@@ -16,8 +16,11 @@ flowchart LR
     Launcher[Nuvasha Launcher]
     CLI[CLI commands]
     Mojang[Mojang metadata & assets]
+    Loaders[Fabric / Quilt / Forge / NeoForge APIs]
     Modrinth[Modrinth v2 API & files]
+    Adoptium[Adoptium API]
     Microsoft[Microsoft / Xbox Live / MC services]
+    Servers[Minecraft servers SLP]
     Secrets[libsecret / Secret Portal]
     Desktop[Desktop URI handler]
     Java[Java runtime]
@@ -26,8 +29,11 @@ flowchart LR
     User <--> Launcher
     User --> CLI --> Launcher
     Launcher --> Mojang
+    Launcher --> Loaders
     Launcher --> Modrinth
+    Launcher --> Adoptium
     Launcher --> Microsoft
+    Launcher --> Servers
     Launcher <--> Secrets
     Launcher --> Java
     Flatpak -. wraps Flatpak build .-> Launcher
@@ -47,6 +53,7 @@ External integrations live in dedicated modules:
 ```mermaid
 flowchart TD
     Main[main.c]
+    CLI[CLI commands]
     Window[Main window & pages]
     Model[Main-window model]
     Instances[Instance model & manager]
@@ -54,38 +61,57 @@ flowchart TD
     Settings[Settings]
     Content[Modrinth & content models]
     Packs[Modpack import/export/install]
+    WorldsServers[Worlds, servers & NBT]
     Versions[Minecraft metadata & rules]
     Loaders[Loader metadata & install]
     Resolve[Version resolver]
     Downloads[Download service & cache]
     Launch[Launcher & process monitor]
-    Java[Java detection]
+    Java[Java detection & download]
     Skins[Skins & capes]
     FS[Filesystem & JSON helpers]
 
     Main --> Window
+    Main --> CLI
+    CLI --> Instances
+    CLI --> Accounts
+    CLI --> Settings
+    CLI --> Launch
+    CLI --> Packs
+    CLI --> WorldsServers
     Window --> Model
+    Window --> Content
+    Window --> Packs
+    Window --> Skins
+    Window --> Java
+    Window --> WorldsServers
     Model --> Instances
     Model --> Accounts
     Model --> Settings
-    Model --> Skins
-    Window --> Content
-    Window --> Packs
+    Model --> Downloads
+    Model --> Launch
     Content --> Downloads
     Packs --> Downloads
     Packs --> Instances
+    Packs --> Loaders
+    Packs --> Content
     Launch --> Versions
     Launch --> Loaders
     Launch --> Resolve
     Launch --> Java
     Launch --> Accounts
+    Launch --> Settings
     Skins --> Accounts
+    Loaders --> Versions
+    Loaders --> Resolve
+    Loaders --> Downloads
     Resolve --> Versions
-    Resolve --> Loaders
     Resolve --> Downloads
+    Versions --> Downloads
+    Java --> Downloads
     Instances --> FS
-    Accounts --> FS
     Downloads --> FS
+    Loaders --> FS
     Skins --> FS
 ```
 
@@ -161,25 +187,34 @@ API JSON responses can be cached with ETag and timestamp according to `cache-exp
 
 ```mermaid
 sequenceDiagram
-    participant UI
+    participant Caller as UI / CLI
     participant L as NuvashaLauncher
     participant A as Accounts
     participant V as Version metadata
-    participant R as Resolver
+    participant M as Mod loaders
     participant J as Java detector
+    participant R as Resolver
     participant P as Game process
 
-    UI->>L: start()
-    L->>A: get active account / refresh
+    Caller->>L: start()
+    L->>A: check MS account & refresh token
     L->>V: fetch manifest & version JSON
+    alt Forge / NeoForge
+        L->>J: detect/select compatible Java
+        L->>M: run installer & merge version JSON
+    else Fabric / Quilt
+        L->>M: fetch loader profile & merge version JSON
+        L->>J: detect/select compatible Java
+    else Vanilla
+        L->>J: detect/select compatible Java
+    end
     L->>R: download & verify game files
     R-->>L: resolved version
-    L->>J: detect/select compatible Java
     L->>L: build & redact argv
     L->>P: spawn
     P-->>L: stdout/stderr lines
     P-->>L: exit status or signal
-    L-->>UI: state & output signals
+    L-->>Caller: state & output signals
 ```
 
 States: `Preparing` → `Downloading` → `Launching` → `Running` → `Stopping` → `Stopped` or `Crashed` (plus `Failed` and `Needs sign-in` before start).
