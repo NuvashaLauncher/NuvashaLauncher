@@ -7,6 +7,7 @@
 
 #include <adwaita.h>
 #include "nuvashalauncher-errors.h"
+#include "nuvashalauncher-launcher.h"
 
 G_BEGIN_DECLS
 
@@ -31,6 +32,13 @@ void nuvashalauncher_ui_error_toast (GtkWidget *page, GtkWidget *overlay,
 void nuvashalauncher_ui_set_action_label (GtkWidget *button, const char *label);
 void nuvashalauncher_ui_prepare_icon_button (GtkWidget *button, const char *label);
 void nuvashalauncher_ui_prepare_dialog_content (GtkWidget *content);
+
+/* Shared Play/Stop button that tracks a launcher's busy state and stop dialog. */
+GtkWidget *nuvashalauncher_ui_play_button_new (NuvashaLauncher *launcher);
+void nuvashalauncher_ui_play_button_set_launcher (GtkWidget *button,
+                                                  NuvashaLauncher *launcher);
+void nuvashalauncher_ui_confirm_stop (GtkWidget *parent,
+                                      NuvashaLauncher *launcher);
 
 G_END_DECLS
 

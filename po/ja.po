@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 16:30-0300\n"
+"POT-Creation-Date: 2026-11-28 11:30-0300\n"
 "Language: ja\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -10,7 +10,7 @@ msgstr ""
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/nuvashalauncher-accounts.c:76
+#: src/nuvashalauncher-accounts.c:76 src/nuvashalauncher-servers-page.c:511
 msgid "Offline"
 msgstr "オフライン"
 
@@ -27,7 +27,7 @@ msgid "A name can only hold letters, digits and underscores."
 msgstr "名前には英字、数字、アンダースコアのみ使用できます."
 
 #: src/nuvashalauncher-auth-microsoft-json.c:297
-#: src/nuvashalauncher-errors.c:101
+#: src/nuvashalauncher-errors.c:103
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -37,7 +37,7 @@ msgstr ""
 "さい。"
 
 #: src/nuvashalauncher-auth-microsoft-json.c:302
-#: src/nuvashalauncher-errors.c:103
+#: src/nuvashalauncher-errors.c:105
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -46,13 +46,13 @@ msgstr ""
 "にこのアカウントを追加する必要があります。"
 
 #: src/nuvashalauncher-auth-microsoft-json.c:307
-#: src/nuvashalauncher-errors.c:105
+#: src/nuvashalauncher-errors.c:107
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr "このアカウントが登録されている国では、Xbox Liveをご利用いただけません"
 
 #: src/nuvashalauncher-auth-microsoft-json.c:312
-#: src/nuvashalauncher-errors.c:107
+#: src/nuvashalauncher-errors.c:109
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -109,82 +109,121 @@ msgstr[0] "%u 個のシェーダーを選択中"
 
 #: src/nuvashalauncher-content-page-browser.c:101
 #, c-format
+msgid "%u datapack selected"
+msgid_plural "%u datapacks selected"
+msgstr[0] "%u 個のデータパックを選択"
+
+#: src/nuvashalauncher-content-page-browser.c:104
+#, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u 個のアイテムを選択中"
 
-#: src/nuvashalauncher-content-page-browser.c:274
-#: src/nuvashalauncher-download-modpack-browser.c:471
+#: src/nuvashalauncher-content-page-browser.c:285
+#: src/nuvashalauncher-download-modpack-browser.c:469
 msgid "Select"
 msgstr "選択"
 
-#: src/nuvashalauncher-content-page-browser.c:286
-#: src/nuvashalauncher-content-page-install.c:609
-#: src/nuvashalauncher-content-page-install.c:615
-#: src/nuvashalauncher-content-page-install.c:624
-#: src/nuvashalauncher-content-page-install.c:1079
-#: src/nuvashalauncher-content-page-ui.c:419
-#: src/nuvashalauncher-download-modpack-browser.c:483
-#: src/nuvashalauncher-download-modpack-browser.c:864
-#: src/nuvashalauncher-download-modpack-details.c:215
-#: src/nuvashalauncher-download-modpack-details.c:223
-#: src/nuvashalauncher-download-modpack-details.c:711
+#: src/nuvashalauncher-content-page-browser.c:297
+#: src/nuvashalauncher-content-page-install.c:785
+#: src/nuvashalauncher-content-page-install.c:791
+#: src/nuvashalauncher-content-page-install.c:800
+#: src/nuvashalauncher-content-page-install.c:1381
+#: src/nuvashalauncher-content-page-ui.c:412
+#: src/nuvashalauncher-download-modpack-browser.c:481
+#: src/nuvashalauncher-download-modpack-browser.c:866
+#: src/nuvashalauncher-download-modpack-details.c:243
+#: src/nuvashalauncher-download-modpack-details.c:251
+#: src/nuvashalauncher-download-modpack-details.c:852
 #: data/ui/nuvashalauncher-modpack-optional.ui:17
 msgid "Install"
 msgstr "インストール"
 
-#: src/nuvashalauncher-content-page-browser.c:391
+#: src/nuvashalauncher-content-page-browser.c:403
 msgid "the next page could not be loaded"
 msgstr "次のページを読み込めませんでした"
 
-#: src/nuvashalauncher-content-page-browser.c:411
-#: src/nuvashalauncher-download-modpack-browser.c:666
+#: src/nuvashalauncher-content-page-browser.c:423
+#: src/nuvashalauncher-download-modpack-browser.c:664
 msgid "Could not search Modrinth"
 msgstr "Modrinth の検索に失敗しました"
 
-#: src/nuvashalauncher-content-page-browser.c:647
+#: src/nuvashalauncher-content-page-browser.c:659
 msgid "Other"
 msgstr "その他"
 
-#: src/nuvashalauncher-content-page-browser.c:722
+#: src/nuvashalauncher-content-page-browser.c:734
 msgid "Could not load categories"
 msgstr "カテゴリを読み込めませんでした"
 
-#: src/nuvashalauncher-content-page-browser.c:725
-#: src/nuvashalauncher-content-page-ui.c:324 src/nuvashalauncher-i18n.c:22
+#: src/nuvashalauncher-content-page-browser.c:737
+#: src/nuvashalauncher-content-page-ui.c:321 src/nuvashalauncher-i18n.c:22
 #: src/nuvashalauncher-java-row.c:541 src/nuvashalauncher-java-row.c:542
 #: src/nuvashalauncher-loader-row.c:503 src/nuvashalauncher-loader-row.c:504
 #: src/nuvashalauncher-version-row.c:367 src/nuvashalauncher-version-row.c:368
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:57
 #: data/ui/nuvashalauncher-modpack-browser-states.ui:41
 #: data/ui/nuvashalauncher-modpack-error.ui:26
 msgid "Retry"
 msgstr "再試行"
 
 #: src/nuvashalauncher-content-page-details.c:81
-#: src/nuvashalauncher-content-page-details.c:250
-#: src/nuvashalauncher-content-page-install.c:704
-#: src/nuvashalauncher-download-modpack-details.c:279
-#: src/nuvashalauncher-download-modpack-details.c:288
-#: src/nuvashalauncher-download-modpack-details.c:295
-#: src/nuvashalauncher-download-modpack-details.c:472
-#: src/nuvashalauncher-download-modpack-details.c:482
+#: src/nuvashalauncher-content-page-details.c:415
+#: src/nuvashalauncher-content-page-install.c:888
+#: src/nuvashalauncher-download-modpack-details.c:307
+#: src/nuvashalauncher-download-modpack-details.c:317
+#: src/nuvashalauncher-download-modpack-details.c:324
+#: src/nuvashalauncher-download-modpack-details.c:605
+#: src/nuvashalauncher-download-modpack-details.c:616
 msgid "Could not load versions. Try again."
 msgstr "バージョンを読み込めませんでした。再試行してください。"
 
 #: src/nuvashalauncher-content-page-details.c:89
-#: src/nuvashalauncher-content-page-details.c:258
-#: src/nuvashalauncher-modrinth.c:677
+#: src/nuvashalauncher-content-page-details.c:423
+#: src/nuvashalauncher-modrinth.c:684
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Minecraft %sの互換性のあるバージョンが見つかりません。"
 
-#: src/nuvashalauncher-content-page-details.c:318
-#: src/nuvashalauncher-download-modpack-details.c:550
-#: src/nuvashalauncher-main-window-actions.c:404
+#: src/nuvashalauncher-content-page-details.c:212
+#: src/nuvashalauncher-content-page-details.c:228
+#: src/nuvashalauncher-content-page-details.c:336
+#: src/nuvashalauncher-download-modpack-details.c:434
+#: src/nuvashalauncher-download-modpack-details.c:530
+#: src/nuvashalauncher-downloads.c:237
+#: src/nuvashalauncher-java-downloader-dialog.c:159
+#: src/nuvashalauncher-java-downloader-dialog.c:306
+msgid "Download"
+msgstr "ダウンロード"
+
+#: src/nuvashalauncher-content-page-details.c:220
+#: src/nuvashalauncher-content-page-details.c:331
+#: src/nuvashalauncher-content-page-ui.c:258
+#: src/nuvashalauncher-content-page-ui.c:552
+#: src/nuvashalauncher-download-modpack-details.c:429
+#: src/nuvashalauncher-java-downloader-dialog.c:135
+#: src/nuvashalauncher-java-downloader-dialog.c:301
+msgid "Installed"
+msgstr "インストール済み"
+
+#: src/nuvashalauncher-content-page-details.c:274
+#: src/nuvashalauncher-content-page-details.c:326
+#: src/nuvashalauncher-download-modpack-details.c:479
+#: src/nuvashalauncher-download-modpack-details.c:525
+#: src/nuvashalauncher-java-downloader-dialog.c:99
+#: src/nuvashalauncher-java-downloader-dialog.c:210
+#: src/nuvashalauncher-java-downloader-dialog.c:220
+#: src/nuvashalauncher-java-downloader-dialog.c:296
+msgid "Downloading…"
+msgstr "ダウンロード中…"
+
+#: src/nuvashalauncher-content-page-details.c:494
+#: src/nuvashalauncher-download-modpack-details.c:684
+#: src/nuvashalauncher-main-window-actions.c:588
 msgid "Versions"
 msgstr "バージョン"
 
-#: src/nuvashalauncher-content-page-identify.c:720
+#: src/nuvashalauncher-content-page-identify.c:790
 msgid "The folder cannot be read"
 msgstr "フォルダーを読み取れません"
 
@@ -193,151 +232,163 @@ msgstr "フォルダーを読み取れません"
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "The duplicate file “%s” could not be removed: %s"
 
-#: src/nuvashalauncher-content-page-install.c:233
-#: src/nuvashalauncher-content-page-install.c:652
+#: src/nuvashalauncher-content-page-install.c:266
+#: src/nuvashalauncher-content-page-install.c:828
 msgid "The file could not be installed"
 msgstr "ファイルをインストールできませんでした"
 
-#: src/nuvashalauncher-content-page-install.c:251 src/nuvashalauncher-i18n.c:31
+#: src/nuvashalauncher-content-page-install.c:338 src/nuvashalauncher-i18n.c:31
 #, c-format
 msgid "The replaced file “%s” could not be removed"
 msgstr "The replaced file “%s” could not be removed"
 
-#: src/nuvashalauncher-content-page-install.c:329
+#: src/nuvashalauncher-content-page-install.c:401
 msgid "The folder cannot be created"
 msgstr "フォルダーを作成できませんでした"
 
-#: src/nuvashalauncher-content-page-install.c:382
+#: src/nuvashalauncher-content-page-install.c:477
 msgid "Content"
 msgstr "目次"
 
-#: src/nuvashalauncher-content-page-install.c:389
+#: src/nuvashalauncher-content-page-install.c:484
 msgid "Installing"
 msgstr "インストール"
 
-#: src/nuvashalauncher-content-page-install.c:508
-#: src/nuvashalauncher-content-page-install.c:1062
+#: src/nuvashalauncher-content-page-install.c:676
+#: src/nuvashalauncher-content-page-install.c:1364
 msgid "Dependencies:"
 msgstr "依存関係："
 
-#: src/nuvashalauncher-content-page-install.c:547
+#: src/nuvashalauncher-content-page-install.c:715
 msgid "Conflicts\n"
 msgstr "対立\n"
 
-#: src/nuvashalauncher-content-page-install.c:584
+#: src/nuvashalauncher-content-page-install.c:752
 #, c-format
 msgid "%s is being installed"
 msgstr "%s をインストールしています"
 
-#: src/nuvashalauncher-content-page-install.c:614
-#: src/nuvashalauncher-download-modpack-details.c:215
+#: src/nuvashalauncher-content-page-install.c:790
+#: src/nuvashalauncher-download-modpack-details.c:243
 #, c-format
 msgid "%s “%s”"
 msgstr "%s「%s」"
 
-#: src/nuvashalauncher-content-page-install.c:622
-#: src/nuvashalauncher-content-page-install.c:1078
-#: src/nuvashalauncher-content-page-installed-delete.c:304
+#: src/nuvashalauncher-content-page-install.c:798
+#: src/nuvashalauncher-content-page-install.c:1380
+#: src/nuvashalauncher-content-page-installed-delete.c:372
 #: src/nuvashalauncher-content-page-ui.c:167
-#: src/nuvashalauncher-content-page-updates.c:275
+#: src/nuvashalauncher-content-page-updates.c:276
 #: src/nuvashalauncher-create-instance-dialog.c:247
-#: src/nuvashalauncher-download-modpack-details.c:222
-#: src/nuvashalauncher-download-modpack-details.c:710
+#: src/nuvashalauncher-download-modpack-details.c:250
+#: src/nuvashalauncher-download-modpack-details.c:851
 #: src/nuvashalauncher-i18n.c:13
 #: src/nuvashalauncher-instance-page-operations.c:257
 #: src/nuvashalauncher-instance-page-operations.c:369
 #: src/nuvashalauncher-instance-page-operations.c:625
-#: src/nuvashalauncher-main-window-actions.c:303
+#: src/nuvashalauncher-main-window-actions.c:325
 #: src/nuvashalauncher-main-window-downloads.c:135
-#: src/nuvashalauncher-offline-account-dialog.c:139
-#: src/nuvashalauncher-servers-page.c:255
-#: src/nuvashalauncher-servers-page.c:373
-#: src/nuvashalauncher-users-popover-skin.c:372
+#: src/nuvashalauncher-offline-account-dialog.c:157
+#: src/nuvashalauncher-servers-page.c:262
+#: src/nuvashalauncher-servers-page.c:388
+#: src/nuvashalauncher-users-popover-skin.c:369
 #: src/nuvashalauncher-users-popover.c:185
-#: src/nuvashalauncher-worlds-page.c:319 src/nuvashalauncher-worlds-page.c:577
+#: src/nuvashalauncher-worlds-page.c:331 src/nuvashalauncher-worlds-page.c:589
 #: data/ui/nuvashalauncher-download-row.ui:21
 #: data/ui/nuvashalauncher-modpack-optional.ui:12
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: src/nuvashalauncher-content-page-install.c:705
+#: src/nuvashalauncher-content-page-install.c:889
 msgid "This project publishes nothing that fits this instance."
 msgstr "このプロジェクトには、このインスタンスに適合する公開物がありません。"
 
-#: src/nuvashalauncher-content-page-install.c:1003
+#: src/nuvashalauncher-content-page-install.c:1299
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "%u 個の Mod をインストールしています"
 
-#: src/nuvashalauncher-content-page-install.c:1006
+#: src/nuvashalauncher-content-page-install.c:1302
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "%u 個のリソースパックをインストールしています"
 
-#: src/nuvashalauncher-content-page-install.c:1009
+#: src/nuvashalauncher-content-page-install.c:1305
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "%u 個のシェーダーをインストールしています"
 
-#: src/nuvashalauncher-content-page-install.c:1012
+#: src/nuvashalauncher-content-page-install.c:1308
+#, c-format
+msgid "%u datapack is being installed"
+msgid_plural "%u datapacks are being installed"
+msgstr[0] "%u 個のデータパックをインストール中"
+
+#: src/nuvashalauncher-content-page-install.c:1311
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "%u 個のアイテムをインストールしています"
 
-#: src/nuvashalauncher-content-page-install.c:1038
+#: src/nuvashalauncher-content-page-install.c:1337
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "次の Mod をインストールしますか？"
 
-#: src/nuvashalauncher-content-page-install.c:1041
+#: src/nuvashalauncher-content-page-install.c:1340
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "次のリソースパックをインストールしますか？"
 
-#: src/nuvashalauncher-content-page-install.c:1044
+#: src/nuvashalauncher-content-page-install.c:1343
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "次のシェーダーをインストールしますか？"
 
-#: src/nuvashalauncher-content-page-install.c:1047
+#: src/nuvashalauncher-content-page-install.c:1346
+msgid "Install the following datapack?"
+msgid_plural "Install the following datapacks?"
+msgstr[0] "次のデータパックをインストールしますか？"
+
+#: src/nuvashalauncher-content-page-install.c:1349
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "次のアイテムをインストールしますか？"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:79
+#: src/nuvashalauncher-content-page-installed-delete.c:165
 msgid "The file cannot be deleted"
 msgstr "ファイルを削除できません"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:176
-#: src/nuvashalauncher-content-page-installed.c:285
-#: src/nuvashalauncher-content-page-installed.c:327
+#: src/nuvashalauncher-content-page-installed-delete.c:253
+#: src/nuvashalauncher-content-page-installed.c:314
+#: src/nuvashalauncher-content-page-installed.c:359
+#: src/nuvashalauncher-content-page-installed.c:473
 msgid "Enable"
 msgstr "有効にする"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:186
+#: src/nuvashalauncher-content-page-installed-delete.c:263
 msgid "A dependent mod cannot be deleted"
 msgstr "依存する Mod を削除できません"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:187
-#: src/nuvashalauncher-content-page-installed.c:69
+#: src/nuvashalauncher-content-page-installed-delete.c:264
+#: src/nuvashalauncher-content-page-installed.c:71
 msgid "The file cannot be renamed"
 msgstr "ファイルの名前を変更できません"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:193
+#: src/nuvashalauncher-content-page-installed-delete.c:270
 msgid "Deleted"
 msgstr "削除しました"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:292
+#: src/nuvashalauncher-content-page-installed-delete.c:360
 #: src/nuvashalauncher-instance-page-operations.c:618
 #, c-format
 msgid "Delete “%s”?"
 msgstr "「%s」を削除しますか？"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:295
+#: src/nuvashalauncher-content-page-installed-delete.c:363
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -346,43 +397,44 @@ msgstr ""
 "次のModは%sに依存しています：\n"
 "%s"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:305
-#: src/nuvashalauncher-content-page-installed.c:345
+#: src/nuvashalauncher-content-page-installed-delete.c:373
+#: src/nuvashalauncher-content-page-installed.c:491
 #: src/nuvashalauncher-i18n.c:24
 #: src/nuvashalauncher-instance-page-operations.c:626
-#: src/nuvashalauncher-servers-page.c:374
-#: src/nuvashalauncher-servers-page.c:469
-#: src/nuvashalauncher-users-popover-skin.c:373
-#: src/nuvashalauncher-users-popover-skin.c:991
-#: src/nuvashalauncher-users-popover-skin.c:1002
-#: src/nuvashalauncher-users-popover.c:277
-#: src/nuvashalauncher-worlds-page.c:578 src/nuvashalauncher-worlds-page.c:655
-#: data/ui/nuvashalauncher-skin-content.ui:44
+#: src/nuvashalauncher-servers-page.c:389
+#: src/nuvashalauncher-servers-page.c:770
+#: src/nuvashalauncher-users-popover-skin.c:370
+#: src/nuvashalauncher-users-popover-skin.c:980
+#: src/nuvashalauncher-users-popover-skin.c:997
+#: src/nuvashalauncher-users-popover.c:264
+#: src/nuvashalauncher-worlds-page.c:590 src/nuvashalauncher-worlds-page.c:926
+#: data/ui/nuvashalauncher-skin-content.ui:43
 msgid "Delete"
 msgstr "削除"
 
-#: src/nuvashalauncher-content-page-installed.c:109
-#: src/nuvashalauncher-content-page-installed.c:330
+#: src/nuvashalauncher-content-page-installed.c:111
+#: src/nuvashalauncher-content-page-installed.c:476
 msgid "Enabled"
 msgstr "有効"
 
-#: src/nuvashalauncher-content-page-installed.c:109
+#: src/nuvashalauncher-content-page-installed.c:111
 msgid "Disabled"
 msgstr "無効"
 
-#: src/nuvashalauncher-content-page-installed.c:285
-#: src/nuvashalauncher-content-page-installed.c:327
+#: src/nuvashalauncher-content-page-installed.c:314
+#: src/nuvashalauncher-content-page-installed.c:359
+#: src/nuvashalauncher-content-page-installed.c:473
 msgid "Disable"
 msgstr "無効にする"
 
 #: src/nuvashalauncher-content-page-ui.c:142
 #: src/nuvashalauncher-content-page-ui.c:146
-#: src/nuvashalauncher-content-page-ui.c:335
-#: src/nuvashalauncher-instance-page-settings.c:748
-#: src/nuvashalauncher-instance-page.c:661 src/nuvashalauncher-logs-page.c:688
-#: src/nuvashalauncher-main-window-actions.c:674
-#: src/nuvashalauncher-servers-page.c:721
-#: src/nuvashalauncher-worlds-page.c:1256
+#: src/nuvashalauncher-content-page-ui.c:332
+#: src/nuvashalauncher-instance-page-settings.c:842
+#: src/nuvashalauncher-instance-page.c:687 src/nuvashalauncher-logs-page.c:688
+#: src/nuvashalauncher-main-window-actions.c:989
+#: src/nuvashalauncher-servers-page.c:1158
+#: src/nuvashalauncher-worlds-page.c:1637
 msgid "Search"
 msgstr "検索"
 
@@ -395,17 +447,17 @@ msgid "Fetching updates"
 msgstr "更新を取得中"
 
 #: src/nuvashalauncher-content-page-ui.c:166
-#: src/nuvashalauncher-content-page-updates.c:147
+#: src/nuvashalauncher-content-page-updates.c:142
 msgid "Progress"
 msgstr "進捗"
 
 #: src/nuvashalauncher-content-page-ui.c:192
-#: src/nuvashalauncher-instance-page-settings.c:985
+#: src/nuvashalauncher-instance-page-settings.c:1240
 #: src/nuvashalauncher-logs-page.c:669
-#: src/nuvashalauncher-users-popover-skin.c:990
-#: src/nuvashalauncher-users-popover-skin.c:999
-#: src/nuvashalauncher-worlds-page.c:1200
-#: data/ui/nuvashalauncher-skin-content.ui:43
+#: src/nuvashalauncher-users-popover-skin.c:979
+#: src/nuvashalauncher-users-popover-skin.c:994
+#: src/nuvashalauncher-worlds-page.c:1557
+#: data/ui/nuvashalauncher-skin-content.ui:42
 msgid "Open folder"
 msgstr "フォルダーを開く"
 
@@ -413,52 +465,47 @@ msgstr "フォルダーを開く"
 msgid "Nothing installed yet"
 msgstr "なにもインストールされていません…"
 
-#: src/nuvashalauncher-content-page-ui.c:222
-#: src/nuvashalauncher-content-page-ui.c:493
-#: src/nuvashalauncher-content-page-ui.c:566
+#: src/nuvashalauncher-content-page-ui.c:219
+#: src/nuvashalauncher-content-page-ui.c:481
+#: src/nuvashalauncher-content-page-ui.c:554
 msgid "Browse"
 msgstr "閲覧"
 
-#: src/nuvashalauncher-content-page-ui.c:261
-#: src/nuvashalauncher-content-page-ui.c:564
-msgid "Installed"
-msgstr "インストール済み"
-
-#: src/nuvashalauncher-content-page-ui.c:321 src/nuvashalauncher-i18n.c:19
+#: src/nuvashalauncher-content-page-ui.c:318 src/nuvashalauncher-i18n.c:19
 #: data/ui/nuvashalauncher-modpack-browser-states.ui:31
 msgid "Loading more…"
 msgstr "読み込み中…"
 
-#: src/nuvashalauncher-content-page-ui.c:349
+#: src/nuvashalauncher-content-page-ui.c:346
 msgid "Filter by category"
 msgstr "カテゴリーで絞り込む"
 
-#: src/nuvashalauncher-content-page-ui.c:385 src/nuvashalauncher-i18n.c:19
+#: src/nuvashalauncher-content-page-ui.c:382 src/nuvashalauncher-i18n.c:19
 #: data/ui/nuvashalauncher-modpack-browser-states.ui:18
 msgid "Nothing to show yet"
 msgstr "表示するものはありません"
 
-#: src/nuvashalauncher-content-page-ui.c:591
+#: src/nuvashalauncher-content-page-ui.c:579
 #: src/nuvashalauncher-main-window-ui.c:165
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: src/nuvashalauncher-content-page-updates.c:177
+#: src/nuvashalauncher-content-page-updates.c:172
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "%u 個のアイテムを更新しました"
 
-#: src/nuvashalauncher-content-page-updates.c:246
+#: src/nuvashalauncher-content-page-updates.c:245
 msgid "Everything is up to date"
 msgstr "すべて最新です"
 
-#: src/nuvashalauncher-content-page-updates.c:258
+#: src/nuvashalauncher-content-page-updates.c:259
 #, c-format
 msgid "Update the following %s"
 msgstr "次の%sを更新"
 
-#: src/nuvashalauncher-content-page-updates.c:276
+#: src/nuvashalauncher-content-page-updates.c:277
 msgid "Confirm"
 msgstr "確認"
 
@@ -486,7 +533,7 @@ msgstr "ローダーのバージョンを選択するか、別のローダーを
 
 #: src/nuvashalauncher-create-instance-dialog.c:234
 #: src/nuvashalauncher-i18n.c:14
-#: src/nuvashalauncher-instance-page-settings.c:856
+#: src/nuvashalauncher-instance-page-settings.c:950
 msgid "Directory"
 msgstr "フォルダー"
 
@@ -500,39 +547,43 @@ msgstr "フォルダーを選択"
 msgid "Create"
 msgstr "作成"
 
-#: src/nuvashalauncher-download-modpack-browser.c:249
+#: src/nuvashalauncher-download-modpack-browser.c:239
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u 個の Modパックを選択中"
 
-#: src/nuvashalauncher-download-modpack-browser.c:698
-#: src/nuvashalauncher-errors.c:33
+#: src/nuvashalauncher-download-modpack-browser.c:696
+#: src/nuvashalauncher-errors.c:35
 msgid "The service returned an invalid response. Try again later."
 msgstr "サービスから無効な応答が返されました。後で再試行してください。"
 
-#: src/nuvashalauncher-download-modpack-browser.c:763
+#: src/nuvashalauncher-download-modpack-browser.c:761
 msgid "All versions"
 msgstr "すべてのバージョン"
 
-#: src/nuvashalauncher-download-modpack-browser.c:767
+#: src/nuvashalauncher-download-modpack-browser.c:765
+msgid "Any modloader"
+msgstr "すべてのModローダー"
+
+#: src/nuvashalauncher-download-modpack-browser.c:769
 #: src/nuvashalauncher-main-window-ui.c:97
 msgid "Downloads"
 msgstr "ダウンロード"
 
-#: src/nuvashalauncher-download-modpack-browser.c:767
+#: src/nuvashalauncher-download-modpack-browser.c:769
 msgid "Relevance"
 msgstr "関連度"
 
-#: src/nuvashalauncher-download-modpack-browser.c:767
+#: src/nuvashalauncher-download-modpack-browser.c:769
 msgid "Newest"
 msgstr "新着順"
 
-#: src/nuvashalauncher-download-modpack-browser.c:767
+#: src/nuvashalauncher-download-modpack-browser.c:769
 msgid "Recently updated"
 msgstr "更新日時順"
 
-#: src/nuvashalauncher-download-modpack-browser.c:768
+#: src/nuvashalauncher-download-modpack-browser.c:770
 msgid "Followers"
 msgstr "フォロワー数"
 
@@ -540,18 +591,18 @@ msgstr "フォロワー数"
 msgid "Filter modpacks"
 msgstr "Modパックを絞り込む"
 
-#: src/nuvashalauncher-download-modpack-browser.c:894
+#: src/nuvashalauncher-download-modpack-browser.c:891
 msgid "Browse modpacks"
 msgstr "Modパックを閲覧する"
 
-#: src/nuvashalauncher-download-modpack-details.c:296
-#: src/nuvashalauncher-download-modpack-details.c:493
-#: src/nuvashalauncher-errors.c:131
+#: src/nuvashalauncher-download-modpack-details.c:325
+#: src/nuvashalauncher-download-modpack-details.c:627
+#: src/nuvashalauncher-errors.c:133
 msgid "The requested file, project, or compatible version was not found."
 msgstr ""
 "指定されたファイル、プロジェクト、または対応バージョンが見つかりません。"
 
-#: src/nuvashalauncher-download-modpack-details.c:693
+#: src/nuvashalauncher-download-modpack-details.c:834
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "次の Modパックをインストールしますか？"
@@ -562,6 +613,8 @@ msgstr "Modpack を読み込み中"
 
 #: src/nuvashalauncher-download-modpack-install.c:89
 #: src/nuvashalauncher-download-modpack-install.c:226
+#: src/nuvashalauncher-download-modpack-install.c:646
+#: src/nuvashalauncher-download-modpack-install.c:720
 msgid "Extracting files"
 msgstr "ファイルを展開中"
 
@@ -576,6 +629,7 @@ msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
 #: src/nuvashalauncher-download-modpack-install.c:225
+#: src/nuvashalauncher-download-modpack-install.c:719
 msgid "Downloading files"
 msgstr "ファイルをダウンロード中"
 
@@ -593,7 +647,7 @@ msgstr ""
 
 #: src/nuvashalauncher-download-modpack-install.c:385
 #: src/nuvashalauncher-download-modpack-install.c:564
-#: src/nuvashalauncher-errors.c:151
+#: src/nuvashalauncher-errors.c:153
 msgid "Pack could not be fetched"
 msgstr "パックを取得できませんでした"
 
@@ -612,33 +666,30 @@ msgstr ""
 "開されていません。"
 
 #: src/nuvashalauncher-download-modpack-install.c:540
+#: src/nuvashalauncher-download-modpack-install.c:823
 msgid "Downloading modpack"
 msgstr "Modpack をダウンロード中"
 
-#: src/nuvashalauncher-downloads.c:237
-msgid "Download"
-msgstr "ダウンロード"
-
-#: src/nuvashalauncher-errors.c:32
+#: src/nuvashalauncher-errors.c:34
 msgid "The connection failed. Check your internet connection and try again."
 msgstr "接続に失敗しました。インターネット接続を確認して再試行してください。"
 
-#: src/nuvashalauncher-errors.c:34
+#: src/nuvashalauncher-errors.c:36
 msgid "The service rejected the request. Try again later."
 msgstr "サービスがリクエストを拒否しました。後で再試行してください。"
 
-#: src/nuvashalauncher-errors.c:35
+#: src/nuvashalauncher-errors.c:37
 msgid "Too many requests. Wait a moment and try again."
 msgstr "リクエストが多すぎます。少し待ってから再試行してください。"
 
-#: src/nuvashalauncher-errors.c:36
+#: src/nuvashalauncher-errors.c:38
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
 msgstr ""
 "ファイルを読み書きできませんでした。場所、権限、空き容量を確認してください。"
 
-#: src/nuvashalauncher-errors.c:37
+#: src/nuvashalauncher-errors.c:39
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
@@ -646,77 +697,78 @@ msgstr ""
 "ダウンロードしたファイルの検証に失敗し、インストールしませんでした。再ダウン"
 "ロードしてください。"
 
-#: src/nuvashalauncher-errors.c:38
+#: src/nuvashalauncher-errors.c:40
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr ""
 "アーカイブが無効または安全でありません。信頼できる配布元から再ダウンロードし"
 "てください。"
 
-#: src/nuvashalauncher-errors.c:41 src/nuvashalauncher-errors.c:70
-#: src/nuvashalauncher-errors.c:155 src/nuvashalauncher-errors.c:195
+#: src/nuvashalauncher-errors.c:43 src/nuvashalauncher-errors.c:72
+#: src/nuvashalauncher-errors.c:157 src/nuvashalauncher-errors.c:178
+#: src/nuvashalauncher-errors.c:213
 msgid "The operation failed. See Technical Details for more information."
 msgstr "操作に失敗しました。技術的な詳細を確認してください。"
 
-#: src/nuvashalauncher-errors.c:47 src/nuvashalauncher-errors.c:162
+#: src/nuvashalauncher-errors.c:49 src/nuvashalauncher-errors.c:164
 #: src/nuvashalauncher-java-row-discovery.c:130
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr ""
 "Java実行ファイルを使用できませんでした。動作するJavaランタイムを選択してくだ"
 "さい。"
 
-#: src/nuvashalauncher-errors.c:61 src/nuvashalauncher-errors.c:77
+#: src/nuvashalauncher-errors.c:63 src/nuvashalauncher-errors.c:79
 msgid "Access was denied. Check the folder permissions."
 msgstr "アクセスが拒否されました。フォルダーの権限を確認してください。"
 
-#: src/nuvashalauncher-errors.c:63 src/nuvashalauncher-errors.c:79
+#: src/nuvashalauncher-errors.c:65 src/nuvashalauncher-errors.c:81
 msgid "There is not enough free disk space."
 msgstr "ディスクの空き容量が不足しています。"
 
-#: src/nuvashalauncher-errors.c:65
+#: src/nuvashalauncher-errors.c:67
 msgid "The file or folder was not found. Check its location."
 msgstr "ファイルまたはフォルダーが見つかりません。場所を確認してください。"
 
-#: src/nuvashalauncher-errors.c:67 src/nuvashalauncher-errors.c:177
+#: src/nuvashalauncher-errors.c:69 src/nuvashalauncher-errors.c:195
 msgid "The destination already exists. Choose another location."
 msgstr "保存先が既に存在します。別の場所を選択してください。"
 
-#: src/nuvashalauncher-errors.c:89
+#: src/nuvashalauncher-errors.c:91
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "The sign-in request expired. Start again to get a new code."
 
-#: src/nuvashalauncher-errors.c:91 src/nuvashalauncher-launcher-control.c:64
+#: src/nuvashalauncher-errors.c:93 src/nuvashalauncher-launcher-control.c:64
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "保存されたログイン情報は無効です。再度ログインしてください。"
 
-#: src/nuvashalauncher-errors.c:93
+#: src/nuvashalauncher-errors.c:95
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr ""
 "ログインが拒否されました。ログインする場合は最初からやり直してください。"
 
-#: src/nuvashalauncher-errors.c:95
+#: src/nuvashalauncher-errors.c:97
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "このアカウントはMinecraft: Java Editionを所有していません。"
 
-#: src/nuvashalauncher-errors.c:97
+#: src/nuvashalauncher-errors.c:99
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr ""
 "minecraft.netでMinecraft: Java Editionのプロフィールを設定してから再試行して"
 "ください。"
 
-#: src/nuvashalauncher-errors.c:99
+#: src/nuvashalauncher-errors.c:101
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr ""
 "このビルドではMicrosoftログインが設定されていません。ランチャーを更新してくだ"
 "さい。"
 
-#: src/nuvashalauncher-errors.c:108
+#: src/nuvashalauncher-errors.c:110
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
-#: src/nuvashalauncher-errors.c:153 src/nuvashalauncher-errors.c:160
-#: src/nuvashalauncher-launcher-loader.c:354
+#: src/nuvashalauncher-errors.c:155 src/nuvashalauncher-errors.c:162
+#: src/nuvashalauncher-launcher-loader.c:551
 msgid ""
 "Could not install this mod loader. Choose another version or inspect "
 "Technical Details."
@@ -724,7 +776,12 @@ msgstr ""
 "このModローダーをインストールできませんでした。別のバージョンを選ぶか、技術的"
 "な詳細を確認してください。"
 
-#: src/nuvashalauncher-errors.c:164 src/nuvashalauncher-errors.c:171
+#: src/nuvashalauncher-errors.c:170
+msgid "This system architecture is not supported by Eclipse Temurin."
+msgstr ""
+"このシステムアーキテクチャは Eclipse Temurin でサポートされていません。"
+
+#: src/nuvashalauncher-errors.c:182 src/nuvashalauncher-errors.c:189
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
@@ -732,24 +789,24 @@ msgstr ""
 "ゲームのメタデータが無効または利用できません。バージョン一覧を更新して再試行"
 "してください。"
 
-#: src/nuvashalauncher-errors.c:181
+#: src/nuvashalauncher-errors.c:199
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr ""
 "このインスタンスは利用できなくなりました。インスタンス一覧を更新してくださ"
 "い。"
 
-#: src/nuvashalauncher-errors.c:182 src/nuvashalauncher-errors.c:187
+#: src/nuvashalauncher-errors.c:200 src/nuvashalauncher-errors.c:205
 msgid "Choose another instance name or directory."
 msgstr "別のインスタンス名またはフォルダーを選択してください。"
 
-#: src/nuvashalauncher-errors.c:185 src/nuvashalauncher-launcher-loader.c:356
+#: src/nuvashalauncher-errors.c:203 src/nuvashalauncher-launcher-loader.c:553
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
 msgstr ""
 "インスタンスの設定が無効です。選択したバージョンとJVM引数を確認してください。"
 
-#: src/nuvashalauncher-errors.c:191
+#: src/nuvashalauncher-errors.c:209
 msgid ""
 "Could not save the account. Check your system keyring and file permissions."
 msgstr ""
@@ -757,7 +814,7 @@ msgstr ""
 "してください。"
 
 #: src/nuvashalauncher-filter-entry.c:109 src/nuvashalauncher-logs-page.c:666
-#: src/nuvashalauncher-main-window-actions.c:304
+#: src/nuvashalauncher-main-window-actions.c:326
 msgid "Clear"
 msgstr "クリア"
 
@@ -780,30 +837,31 @@ msgid "Add offline account"
 msgstr "オフラインアカウントを追加"
 
 #: src/nuvashalauncher-i18n.c:13
-#: src/nuvashalauncher-instance-page-settings.c:824
-#: src/nuvashalauncher-offline-account-dialog.c:131
-#: src/nuvashalauncher-servers-page.c:268
+#: src/nuvashalauncher-instance-page-settings.c:918
+#: src/nuvashalauncher-offline-account-dialog.c:149
+#: src/nuvashalauncher-servers-page.c:275
 msgid "Name"
 msgstr "名前"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-ui.c:65
-#: src/nuvashalauncher-offline-account-dialog.c:140
+#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-java-row.c:555
+#: src/nuvashalauncher-main-window-ui.c:65
+#: src/nuvashalauncher-offline-account-dialog.c:158
 msgid "Add"
 msgstr "追加"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-actions.c:666
-#: src/nuvashalauncher-main-window-actions.c:694
+#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-actions.c:981
+#: src/nuvashalauncher-main-window-actions.c:1009
 #: data/ui/nuvashalauncher-create-instance.ui:4
 msgid "Create instance"
 msgstr "インスタンスを作成"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:695
+#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:1010
 #: data/ui/nuvashalauncher-modpack-browser-toolbar.ui:11
 #: data/ui/nuvashalauncher-modpack-dialog.ui:4
 msgid "Download modpack"
 msgstr "Modpack をダウンロード"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:87
+#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:88
 #: data/ui/nuvashalauncher-modpack-import.ui:4
 msgid "Import modpack"
 msgstr "Modpack をインポート"
@@ -836,7 +894,8 @@ msgstr "ファイルを選択"
 msgid "Could not install"
 msgstr "インストールできませんでした"
 
-#: src/nuvashalauncher-i18n.c:22 data/ui/nuvashalauncher-modpack-error.ui:32
+#: src/nuvashalauncher-i18n.c:22 src/nuvashalauncher-worlds-page.c:1631
+#: data/ui/nuvashalauncher-modpack-error.ui:32
 msgid "Back"
 msgstr "戻る"
 
@@ -845,34 +904,38 @@ msgid "Search the log"
 msgstr "ログを検索"
 
 # UI string
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:18
+#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:17
 msgid "Classic model"
 msgstr "クラシックモデル"
 
 # UI string
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:19
+#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:18
 msgid "Slim model"
 msgstr "スリムモデル"
 
-#: src/nuvashalauncher-i18n.c:24 src/nuvashalauncher-users-popover.c:265
+#: src/nuvashalauncher-i18n.c:24 src/nuvashalauncher-users-popover.c:252
 msgid "Customize"
 msgstr "カスタマイズ"
 
 # UI string
-#: src/nuvashalauncher-i18n.c:25 data/ui/nuvashalauncher-skin-content.ui:40
+#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:977
+#: src/nuvashalauncher-users-popover-skin.c:988
+#: data/ui/nuvashalauncher-skin-content.ui:40
 msgid "Import skin…"
 msgstr "スキンをインポート…"
 
 # UI string
-#: src/nuvashalauncher-i18n.c:25 data/ui/nuvashalauncher-skin-content.ui:41
+#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:978
+#: src/nuvashalauncher-users-popover-skin.c:991
+#: data/ui/nuvashalauncher-skin-content.ui:41
 msgid "Export skin…"
 msgstr "スキンをエクスポート…"
 
-#: src/nuvashalauncher-i18n.c:26 src/nuvashalauncher-users-popover-skin.c:103
+#: src/nuvashalauncher-i18n.c:26 src/nuvashalauncher-users-popover-skin.c:102
 msgid "Minecraft Services error"
 msgstr "Minecraft Services のエラー"
 
-#: src/nuvashalauncher-i18n.c:28 src/nuvashalauncher-main-window-actions.c:65
+#: src/nuvashalauncher-i18n.c:28 src/nuvashalauncher-main-window-actions.c:67
 msgid "The selected modpack file is not local."
 msgstr "The selected modpack file is not local."
 
@@ -881,127 +944,127 @@ msgstr "The selected modpack file is not local."
 msgid "The log folder could not be opened: %s"
 msgstr "The log folder could not be opened: %s"
 
-#: src/nuvashalauncher-i18n.c:44
+#: src/nuvashalauncher-i18n.c:42
 msgid "System default"
 msgstr "システムのデフォルト設定"
 
-#: src/nuvashalauncher-i18n.c:45
+#: src/nuvashalauncher-i18n.c:43
 msgid "English"
 msgstr "English"
 
-#: src/nuvashalauncher-i18n.c:46
+#: src/nuvashalauncher-i18n.c:44
 msgid "Español"
 msgstr "Español"
 
-#: src/nuvashalauncher-i18n.c:47
+#: src/nuvashalauncher-i18n.c:45
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
-#: src/nuvashalauncher-i18n.c:48
+#: src/nuvashalauncher-i18n.c:46
 msgid "Español (España)"
 msgstr "Español (España)"
 
-#: src/nuvashalauncher-i18n.c:49
+#: src/nuvashalauncher-i18n.c:47
 msgid "Português"
 msgstr "Português"
 
-#: src/nuvashalauncher-i18n.c:50
+#: src/nuvashalauncher-i18n.c:48
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
-#: src/nuvashalauncher-i18n.c:51
+#: src/nuvashalauncher-i18n.c:49
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
-#: src/nuvashalauncher-i18n.c:52
+#: src/nuvashalauncher-i18n.c:50
 msgid "Français"
 msgstr "Français"
 
-#: src/nuvashalauncher-i18n.c:53
+#: src/nuvashalauncher-i18n.c:51
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: src/nuvashalauncher-i18n.c:54
+#: src/nuvashalauncher-i18n.c:52
 msgid "Italiano"
 msgstr "Italiano"
 
-#: src/nuvashalauncher-i18n.c:55
+#: src/nuvashalauncher-i18n.c:53
 msgid "日本語"
 msgstr "日本語"
 
-#: src/nuvashalauncher-i18n.c:56
+#: src/nuvashalauncher-i18n.c:54
 msgid "한국어"
 msgstr "한국어"
 
-#: src/nuvashalauncher-i18n.c:57
+#: src/nuvashalauncher-i18n.c:55
 msgid "简体中文"
 msgstr "简体中文"
 
-#: src/nuvashalauncher-i18n.c:58
+#: src/nuvashalauncher-i18n.c:56
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: src/nuvashalauncher-i18n.c:59
+#: src/nuvashalauncher-i18n.c:57
 msgid "Русский"
 msgstr "Русский"
 
-#: src/nuvashalauncher-i18n.c:60
+#: src/nuvashalauncher-i18n.c:58
 msgid "Polski"
 msgstr "Polski"
 
-#: src/nuvashalauncher-i18n.c:61
+#: src/nuvashalauncher-i18n.c:59
 msgid "Čeština"
 msgstr "Čeština"
 
-#: src/nuvashalauncher-i18n.c:62
+#: src/nuvashalauncher-i18n.c:60
 msgid "Magyar"
 msgstr "Magyar"
 
-#: src/nuvashalauncher-i18n.c:63
+#: src/nuvashalauncher-i18n.c:61
 msgid "Українська"
 msgstr "Українська"
 
-#: src/nuvashalauncher-i18n.c:64
+#: src/nuvashalauncher-i18n.c:62
 msgid "Türkçe"
 msgstr "Türkçe"
 
-#: src/nuvashalauncher-i18n.c:65
+#: src/nuvashalauncher-i18n.c:63
 msgid "Nederlands"
 msgstr "Nederlands"
 
-#: src/nuvashalauncher-i18n.c:66
+#: src/nuvashalauncher-i18n.c:64
 msgid "Svenska"
 msgstr "Svenska"
 
-#: src/nuvashalauncher-i18n.c:67
+#: src/nuvashalauncher-i18n.c:65
 msgid "Dansk"
 msgstr "Dansk"
 
-#: src/nuvashalauncher-i18n.c:68
+#: src/nuvashalauncher-i18n.c:66
 msgid "Suomi"
 msgstr "Suomi"
 
-#: src/nuvashalauncher-i18n.c:69
+#: src/nuvashalauncher-i18n.c:67
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
-#: src/nuvashalauncher-i18n.c:70
+#: src/nuvashalauncher-i18n.c:68
 msgid "Română"
 msgstr "Română"
 
-#: src/nuvashalauncher-i18n.c:71
+#: src/nuvashalauncher-i18n.c:69
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
-#: src/nuvashalauncher-i18n.c:72
+#: src/nuvashalauncher-i18n.c:70
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
-#: src/nuvashalauncher-i18n.c:73
+#: src/nuvashalauncher-i18n.c:71
 msgid "العربية"
 msgstr "العربية"
 
-#: src/nuvashalauncher-instance-manager-operations.c:133
+#: src/nuvashalauncher-instance-manager-operations.c:145
 #, c-format
 msgid "Copy of %s"
 msgstr "%sのコピー"
@@ -1040,12 +1103,12 @@ msgid "Exporting modpack"
 msgstr "Modpack をエクスポート中"
 
 #: src/nuvashalauncher-instance-page-operations.c:162
-#: src/nuvashalauncher-instance-page-settings.c:989
+#: src/nuvashalauncher-instance-page-settings.c:1244
 msgid "Export modpack"
 msgstr "Modpack をエクスポート"
 
 #: src/nuvashalauncher-instance-page-operations.c:164
-#: src/nuvashalauncher-main-window-actions.c:90
+#: src/nuvashalauncher-main-window-actions.c:91
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack (*.mrpack)"
 
@@ -1105,7 +1168,7 @@ msgstr "フォルダーを選択"
 msgid "Duplicated to “%s”"
 msgstr "「%s」に複製しました"
 
-#: src/nuvashalauncher-instance-page-settings.c:268
+#: src/nuvashalauncher-instance-page-settings.c:352
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1113,67 +1176,127 @@ msgstr ""
 "設定された Java が検出されません。まだ使える Java 実行ファイルか確認してくだ"
 "さい"
 
-#: src/nuvashalauncher-instance-page-settings.c:274
+#: src/nuvashalauncher-instance-page-settings.c:358
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "このゲームには Java %d 以降が必要です。選択されている Java は %d です"
 
-#: src/nuvashalauncher-instance-page-settings.c:290
-#: src/nuvashalauncher-launcher-prepare.c:78
+#: src/nuvashalauncher-instance-page-settings.c:374
+#: src/nuvashalauncher-launcher-prepare.c:79
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr ""
 "ヘッドレス版ではなく、デスクトップ対応のJavaランタイムを選択してください。"
 
-#: src/nuvashalauncher-instance-page-settings.c:476
+#: src/nuvashalauncher-instance-page-settings.c:570
 msgid "The icon must be a file on this computer"
 msgstr "アイコンはこのコンピューター上のファイルである必要があります"
 
-#: src/nuvashalauncher-instance-page-settings.c:505
-#: src/nuvashalauncher-instance-page-settings.c:840
+#: src/nuvashalauncher-instance-page-settings.c:599
+#: src/nuvashalauncher-instance-page-settings.c:934
 msgid "Choose an Icon"
 msgstr "アイコンを選択"
 
-#: src/nuvashalauncher-instance-page-settings.c:506
+#: src/nuvashalauncher-instance-page-settings.c:600
 msgid "Images"
 msgstr "画像"
 
-#: src/nuvashalauncher-instance-page-settings.c:822
-#: src/nuvashalauncher-main-window-actions.c:406
-#: src/nuvashalauncher-main-window-actions.c:661
+#: src/nuvashalauncher-instance-page-settings.c:916
+#: src/nuvashalauncher-main-window-actions.c:590
+#: src/nuvashalauncher-main-window-actions.c:976
 msgid "General"
 msgstr "一般"
 
-#: src/nuvashalauncher-instance-page-settings.c:834
+#: src/nuvashalauncher-instance-page-settings.c:928
 msgid "Icon"
 msgstr "アイコン"
 
-#: src/nuvashalauncher-instance-page-settings.c:862
+#: src/nuvashalauncher-instance-page-settings.c:956
 msgid "Change the Directory"
 msgstr "フォルダーを変更"
 
-#: src/nuvashalauncher-instance-page-settings.c:885
+#: src/nuvashalauncher-instance-page-settings.c:979
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/nuvashalauncher-instance-page-settings.c:928
+#: src/nuvashalauncher-instance-page-settings.c:1020
+msgid "Open"
+msgstr "開く"
+
+#: src/nuvashalauncher-instance-page-settings.c:1022
 msgid "Java"
 msgstr "Java"
 
-#: src/nuvashalauncher-instance-page-settings.c:964
+#: src/nuvashalauncher-instance-page-settings.c:1026
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:4
+msgid "Java downloader"
+msgstr "Java ダウンローダー"
+
+#: src/nuvashalauncher-instance-page-settings.c:1063
+#: src/nuvashalauncher-main-window-actions.c:759
+msgid "RAM (MiB)"
+msgstr "RAM (MiB)"
+
+#: src/nuvashalauncher-instance-page-settings.c:1071
+#: src/nuvashalauncher-main-window-actions.c:766
 msgid "JVM Arguments"
 msgstr "JVM 引数"
 
-#: src/nuvashalauncher-instance-page-settings.c:980
+#: src/nuvashalauncher-instance-page-settings.c:1085
+msgid "Window"
+msgstr "ウィンドウ"
+
+#: src/nuvashalauncher-instance-page-settings.c:1114
+#: src/nuvashalauncher-main-window-actions.c:783
+msgid "Window width"
+msgstr "ウィンドウの幅"
+
+#: src/nuvashalauncher-instance-page-settings.c:1120
+#: src/nuvashalauncher-main-window-actions.c:796
+msgid "Window height"
+msgstr "ウィンドウの高さ"
+
+#: src/nuvashalauncher-instance-page-settings.c:1126
+#: src/nuvashalauncher-main-window-actions.c:804
+msgid "Start in fullscreen"
+msgstr "フルスクリーンで起動"
+
+#: src/nuvashalauncher-instance-page-settings.c:1154
+msgid "Performance"
+msgstr "パフォーマンス"
+
+#: src/nuvashalauncher-instance-page-settings.c:1185
+#: src/nuvashalauncher-main-window-actions.c:815
+msgid "Use dedicated GPU"
+msgstr "専用 GPU を使用"
+
+#: src/nuvashalauncher-instance-page-settings.c:1191
+#: src/nuvashalauncher-main-window-actions.c:831
+msgid "Use GameMode"
+msgstr "GameMode を使用"
+
+#: src/nuvashalauncher-instance-page-settings.c:1193
+#: src/nuvashalauncher-instance-page-settings.c:1203
+#: src/nuvashalauncher-main-window-actions.c:834
+#: src/nuvashalauncher-main-window-actions.c:855
+msgid "Not installed"
+msgstr "未インストール"
+
+#: src/nuvashalauncher-instance-page-settings.c:1201
+#: src/nuvashalauncher-main-window-actions.c:852
+msgid "Use MangoHud"
+msgstr "MangoHud を使用"
+
+#: src/nuvashalauncher-instance-page-settings.c:1235
 msgid "Actions"
 msgstr "アクション"
 
-#: src/nuvashalauncher-instance-page-settings.c:982
-#: src/nuvashalauncher-worlds-page.c:650
+#: src/nuvashalauncher-instance-page-settings.c:1237
+#: src/nuvashalauncher-worlds-page.c:919
 msgid "Duplicate"
 msgstr "複製"
 
-#: src/nuvashalauncher-instance-page-settings.c:993
+#: src/nuvashalauncher-instance-page-settings.c:1248
 msgid "Delete instance"
 msgstr "インスタンスの削除。"
 
@@ -1240,46 +1363,97 @@ msgstr "合計サイズ"
 msgid "Created on"
 msgstr "作成日"
 
-#: src/nuvashalauncher-instance-page.c:57 src/nuvashalauncher-worlds-page.c:88
+#: src/nuvashalauncher-instance-page.c:57 src/nuvashalauncher-worlds-page.c:94
 msgid "Unknown"
 msgstr "不明"
 
-#: src/nuvashalauncher-instance-page.c:377
-#: src/nuvashalauncher-instance-page.c:616 src/nuvashalauncher-logs-page.c:754
-#: src/nuvashalauncher-main-window-actions.c:456
-msgid "Logs"
-msgstr "ログ"
-
-#: src/nuvashalauncher-instance-page.c:578
-#: src/nuvashalauncher-instance-page.c:588
-#: src/nuvashalauncher-main-window-actions.c:399
-msgid "Settings"
-msgstr "設定"
-
-#: src/nuvashalauncher-instance-page.c:593
-#: src/nuvashalauncher-servers-page.c:285
+#: src/nuvashalauncher-instance-page.c:360
+#: src/nuvashalauncher-instance-page.c:419
+#: src/nuvashalauncher-instance-page.c:619
+#: src/nuvashalauncher-servers-page.c:292
 msgid "Resource packs"
 msgstr "リソースパック"
 
-#: src/nuvashalauncher-instance-page.c:597
+#: src/nuvashalauncher-instance-page.c:362
+#: src/nuvashalauncher-instance-page.c:420
+#: src/nuvashalauncher-instance-page.c:623
 msgid "Shader packs"
 msgstr "シェーダーパック"
 
-#: src/nuvashalauncher-instance-page.c:601
+#: src/nuvashalauncher-instance-page.c:364
+#: src/nuvashalauncher-instance-page.c:421
+#: src/nuvashalauncher-instance-page.c:627
 msgid "Mods"
 msgstr "Mod"
 
-#: src/nuvashalauncher-instance-page.c:605
+#: src/nuvashalauncher-instance-page.c:398
+#: src/nuvashalauncher-instance-page.c:424
+#: src/nuvashalauncher-instance-page.c:642 src/nuvashalauncher-logs-page.c:754
+#: src/nuvashalauncher-main-window-actions.c:651
+msgid "Logs"
+msgstr "ログ"
+
+#: src/nuvashalauncher-instance-page.c:418
+#: src/nuvashalauncher-instance-page.c:604
+#: src/nuvashalauncher-instance-page.c:614
+#: src/nuvashalauncher-main-window-actions.c:583
+msgid "Settings"
+msgstr "設定"
+
+#: src/nuvashalauncher-instance-page.c:422
+#: src/nuvashalauncher-instance-page.c:631
+#: src/nuvashalauncher-worlds-page.c:1621
 msgid "Worlds"
 msgstr "ワールド"
 
-#: src/nuvashalauncher-instance-page.c:609
+#: src/nuvashalauncher-instance-page.c:423
+#: src/nuvashalauncher-instance-page.c:635
 msgid "Servers"
 msgstr "サーバー"
 
-#: src/nuvashalauncher-instance-page.c:620
+#: src/nuvashalauncher-instance-page.c:428
+#: src/nuvashalauncher-instance-page.c:646
 msgid "Stats"
 msgstr "統計"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:107
+msgid "Extracting…"
+msgstr "展開中…"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:151
+#, c-format
+msgid "Installed Eclipse Temurin %d."
+msgstr "Eclipse Temurin %d をインストールしました。"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:213
+#, c-format
+msgid "Eclipse Temurin %d"
+msgstr "Eclipse Temurin %d"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:269
+#, c-format
+msgid "Java %d (LTS) (recommended)"
+msgstr "Java %d (LTS) (推奨)"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:271
+#, c-format
+msgid "Java %d (LTS)"
+msgstr "Java %d (LTS)"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:273
+#, c-format
+msgid "Java %d (recommended)"
+msgstr "Java %d (推奨)"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:275
+#, c-format
+msgid "Java %d"
+msgstr "Java %d"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:475
+#, c-format
+msgid "Linux (%s)"
+msgstr "Linux (%s)"
 
 #: src/nuvashalauncher-java-row-discovery.c:206
 msgid "the chosen file does not report a Java version"
@@ -1299,13 +1473,18 @@ msgstr "読み込み中…"
 msgid "Custom: %s"
 msgstr "カスタム：%s"
 
-#: src/nuvashalauncher-java-row.c:200 src/nuvashalauncher-java-row.c:555
+#: src/nuvashalauncher-java-row.c:200
 msgid "Add Java runtime"
 msgstr "Java ランタイムを追加"
 
 #: src/nuvashalauncher-java-row.c:508
 msgid "Java runtime"
 msgstr "Java ランタイム"
+
+#: src/nuvashalauncher-launcher-control.c:140
+#: src/nuvashalauncher-main-window.c:155
+msgid "Sign in with a Microsoft account to play."
+msgstr "プレイするには Microsoft アカウントでサインインしてください。"
 
 #: src/nuvashalauncher-launcher-finish.c:74
 msgid "A new crash report was created. Open the logs for details."
@@ -1323,9 +1502,26 @@ msgstr "ゲームはシグナル%dによって停止されました"
 msgid "the game exited with code %d"
 msgstr "ゲームはコード%dで終了しました"
 
-#: src/nuvashalauncher-launcher-prepare.c:68
+#: src/nuvashalauncher-launcher-loader.c:82
+#, c-format
+msgid "Minecraft %s"
+msgstr "Minecraft %s"
+
+#: src/nuvashalauncher-launcher-loader.c:92
+msgid "Preparing files…"
+msgstr "ファイルを準備中…"
+
+#: src/nuvashalauncher-launcher-prepare.c:69
 msgid "No compatible Java runtime was found."
 msgstr "互換性のあるJavaランタイムが見つかりません。"
+
+#: src/nuvashalauncher-launcher-prepare.c:526
+msgid "Downloading assets…"
+msgstr "アセットをダウンロード中…"
+
+#: src/nuvashalauncher-launcher-prepare.c:527
+msgid "Downloading dependencies…"
+msgstr "依存関係をダウンロード中…"
 
 #: src/nuvashalauncher-loader-row.c:13
 msgid "the versions of this loader could not be read"
@@ -1379,121 +1575,138 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/nuvashalauncher-logs-page.c:497
-#: src/nuvashalauncher-main-window-actions.c:147
-#: src/nuvashalauncher-main-window-actions.c:170
-#: src/nuvashalauncher-main-window-actions.c:191
-#: src/nuvashalauncher-main-window-actions.c:212
-#: src/nuvashalauncher-main-window-actions.c:232
-#: src/nuvashalauncher-main-window-actions.c:253
-#: src/nuvashalauncher-main-window-actions.c:287
+#: src/nuvashalauncher-main-window-actions.c:148
+#: src/nuvashalauncher-main-window-actions.c:171
+#: src/nuvashalauncher-main-window-actions.c:192
+#: src/nuvashalauncher-main-window-actions.c:213
+#: src/nuvashalauncher-main-window-actions.c:234
+#: src/nuvashalauncher-main-window-actions.c:254
+#: src/nuvashalauncher-main-window-actions.c:275
+#: src/nuvashalauncher-main-window-actions.c:309
+#: src/nuvashalauncher-main-window-actions.c:401
+#: src/nuvashalauncher-main-window-actions.c:420
+#: src/nuvashalauncher-main-window-actions.c:440
+#: src/nuvashalauncher-main-window-actions.c:460
+#: src/nuvashalauncher-main-window-actions.c:480
+#: src/nuvashalauncher-main-window-actions.c:500
+#: src/nuvashalauncher-main-window-actions.c:520
+#: src/nuvashalauncher-main-window-actions.c:540
 #: src/nuvashalauncher-ui-feedback.c:56 src/nuvashalauncher-ui-feedback.c:123
 #: src/nuvashalauncher-ui-feedback.c:151 src/nuvashalauncher-ui-feedback.c:164
 #: src/nuvashalauncher-ui-feedback.c:173
-#: src/nuvashalauncher-users-popover-skin.c:428
-#: src/nuvashalauncher-users-popover-skin.c:450
+#: src/nuvashalauncher-users-popover-skin.c:425
+#: src/nuvashalauncher-users-popover-skin.c:447
 #: src/nuvashalauncher-users-popover.c:61
 msgid "Technical details"
 msgstr "技術的な詳細"
 
-#: src/nuvashalauncher-main-window-actions.c:301
+#: src/nuvashalauncher-main-window-actions.c:323
 msgid "Clear cache?"
 msgstr "Nuvasha Launcherのキャッシュを消去しますか？"
 
-#: src/nuvashalauncher-main-window-actions.c:334
+#: src/nuvashalauncher-main-window-actions.c:356
 msgid "Cache cleared"
 msgstr "キャッシュを消去しました"
 
-#: src/nuvashalauncher-main-window-actions.c:337
+#: src/nuvashalauncher-main-window-actions.c:359
 msgid "Cache cleanup failed"
 msgstr "キャッシュの消去に失敗しました"
 
-#: src/nuvashalauncher-main-window-actions.c:408
+#: src/nuvashalauncher-main-window-actions.c:592
 msgid "Ask for export metadata"
 msgstr "エクスポート時にメタデータを確認"
 
-#: src/nuvashalauncher-main-window-actions.c:410
+#: src/nuvashalauncher-main-window-actions.c:594
 msgid "Show name, summary and version fields before exporting."
 msgstr "エクスポート前に名前、概要、バージョンの入力欄を表示します。"
 
-#: src/nuvashalauncher-main-window-actions.c:420
+#: src/nuvashalauncher-main-window-actions.c:604
 msgid "Deleting a dependency deletes the mod that depended on it"
 msgstr "依存関係を削除すると、その依存関係に依存していた Mod も削除します"
 
-#: src/nuvashalauncher-main-window-actions.c:431
+#: src/nuvashalauncher-main-window-actions.c:615
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "依存関係を無効にすると、それに依存する Mod も無効になります"
+
+#: src/nuvashalauncher-main-window-actions.c:626
 msgid "Show unstable Minecraft versions"
 msgstr "不安定な Minecraft バージョンを表示"
 
-#: src/nuvashalauncher-main-window-actions.c:445
+#: src/nuvashalauncher-main-window-actions.c:640
 msgid "Show unstable mod loader versions"
 msgstr "不安定なMod ローダーのバージョンを表示"
 
-#: src/nuvashalauncher-main-window-actions.c:473
+#: src/nuvashalauncher-main-window-actions.c:668
 #: src/nuvashalauncher-modrinth-categories.c:61
 msgid "Language"
 msgstr "言語"
 
-#: src/nuvashalauncher-main-window-actions.c:475
+#: src/nuvashalauncher-main-window-actions.c:670
 msgid "Interface language"
 msgstr "インターフェース言語"
 
-#: src/nuvashalauncher-main-window-actions.c:494
+#: src/nuvashalauncher-main-window-actions.c:689
 msgid "Line limit"
 msgstr "行数の上限"
 
-#: src/nuvashalauncher-main-window-actions.c:500
+#: src/nuvashalauncher-main-window-actions.c:695
 msgid "Cache"
 msgstr "キャッシュ"
 
-#: src/nuvashalauncher-main-window-actions.c:502
+#: src/nuvashalauncher-main-window-actions.c:697
 msgid "Cache Modrinth API responses"
 msgstr "Modrinth API 応答をキャッシュ"
 
-#: src/nuvashalauncher-main-window-actions.c:512
+#: src/nuvashalauncher-main-window-actions.c:707
 msgid "1 hour"
 msgstr "1時間"
 
-#: src/nuvashalauncher-main-window-actions.c:512
+#: src/nuvashalauncher-main-window-actions.c:707
 msgid "6 hours"
 msgstr "6時間"
 
-#: src/nuvashalauncher-main-window-actions.c:512
+#: src/nuvashalauncher-main-window-actions.c:707
 msgid "1 day"
 msgstr "1日"
 
-#: src/nuvashalauncher-main-window-actions.c:512
+#: src/nuvashalauncher-main-window-actions.c:707
 msgid "7 days"
 msgstr "7日"
 
-#: src/nuvashalauncher-main-window-actions.c:530
+#: src/nuvashalauncher-main-window-actions.c:725
 msgid "Cache expiration"
 msgstr "キャッシュの有効期限"
 
-#: src/nuvashalauncher-main-window-actions.c:542
-#: src/nuvashalauncher-main-window-actions.c:546
+#: src/nuvashalauncher-main-window-actions.c:737
+#: src/nuvashalauncher-main-window-actions.c:741
 msgid "Clear cache"
 msgstr "Nuvasha Launcherのキャッシュをクリアする"
 
-#: src/nuvashalauncher-main-window-actions.c:599
+#: src/nuvashalauncher-main-window-actions.c:749
+msgid "Launch defaults"
+msgstr "起動のデフォルト設定"
+
+#: src/nuvashalauncher-main-window-actions.c:914
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
-#: src/nuvashalauncher-main-window-actions.c:607
+#: src/nuvashalauncher-main-window-actions.c:922
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/nuvashalauncher-main-window-actions.c:609
+#: src/nuvashalauncher-main-window-actions.c:924
 msgid "Minecraft launcher for Linux"
 msgstr "Linux用Minecraftランチャー"
 
-#: src/nuvashalauncher-main-window-actions.c:622
+#: src/nuvashalauncher-main-window-actions.c:937
 msgid "Services & ecosystem"
 msgstr "サービスとエコシステム"
 
-#: src/nuvashalauncher-main-window-actions.c:626
+#: src/nuvashalauncher-main-window-actions.c:941
 msgid "Minecraft disclaimer"
 msgstr "Minecraft免責事項"
 
-#: src/nuvashalauncher-main-window-actions.c:629
+#: src/nuvashalauncher-main-window-actions.c:944
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -1507,11 +1720,11 @@ msgstr ""
 "MinecraftはMojang ABの商標です。このランチャーは独自に開発されたものであり、"
 "Mojang StudiosまたはMicrosoftとは提携していません。"
 
-#: src/nuvashalauncher-main-window-actions.c:634
+#: src/nuvashalauncher-main-window-actions.c:949
 msgid "Modrinth & mod loaders"
 msgstr "ModrinthとModローダー"
 
-#: src/nuvashalauncher-main-window-actions.c:637
+#: src/nuvashalauncher-main-window-actions.c:952
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "created by their respective authors.\n"
@@ -1525,11 +1738,11 @@ msgstr ""
 "ModローダーはFabric、Quilt、Forge、およびNeoForgeプロジェクトによって独自に開"
 "発されています。"
 
-#: src/nuvashalauncher-main-window-actions.c:642
+#: src/nuvashalauncher-main-window-actions.c:957
 msgid "AppStream metadata"
 msgstr "AppStreamメタデータ"
 
-#: src/nuvashalauncher-main-window-actions.c:645
+#: src/nuvashalauncher-main-window-actions.c:960
 msgid ""
 "The AppStream metadata (descriptions, summaries, and release notes) is "
 "released under the Creative Commons CC0 1.0 Universal Public Domain "
@@ -1538,66 +1751,32 @@ msgstr ""
 "AppStreamメタデータ（説明、概要、リリースノート）は、Creative Commons CC0 "
 "1.0 Universal Public Domain Dedicationの下で公開されています。"
 
-#: src/nuvashalauncher-main-window-actions.c:647
-#: src/nuvashalauncher-main-window-actions.c:712
+#: src/nuvashalauncher-main-window-actions.c:962
+#: src/nuvashalauncher-main-window-actions.c:1027
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcherについて"
 
-#: src/nuvashalauncher-main-window-actions.c:664
-#: src/nuvashalauncher-main-window-actions.c:711
+#: src/nuvashalauncher-main-window-actions.c:979
+#: src/nuvashalauncher-main-window-actions.c:1026
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
 
-#: src/nuvashalauncher-main-window-actions.c:668
-#: src/nuvashalauncher-main-window-actions.c:708
+#: src/nuvashalauncher-main-window-actions.c:983
+#: src/nuvashalauncher-main-window-actions.c:1023
 msgid "Preferences"
 msgstr "設定"
 
-#: src/nuvashalauncher-main-window-actions.c:670
+#: src/nuvashalauncher-main-window-actions.c:985
 msgid "Quit"
 msgstr "終了"
 
-#: src/nuvashalauncher-main-window-actions.c:672
+#: src/nuvashalauncher-main-window-actions.c:987
 msgid "Delete selected"
 msgstr "選択した項目を削除"
 
-#: src/nuvashalauncher-main-window-actions.c:696
+#: src/nuvashalauncher-main-window-actions.c:1011
 msgid "Import modpack…"
 msgstr "Modpack をインポート…"
-
-#: src/nuvashalauncher-main-window-instance-row.c:30
-#: src/nuvashalauncher-main-window-instance-row.c:35
-#: src/nuvashalauncher-main-window-instance-row.c:113
-msgid "Stop"
-msgstr "停止"
-
-#: src/nuvashalauncher-main-window-instance-row.c:30
-#: src/nuvashalauncher-main-window-instance-row.c:35
-#: src/nuvashalauncher-main-window-instance-row.c:362
-#: src/nuvashalauncher-main-window-instance-row.c:393
-#: src/nuvashalauncher-servers-page.c:453 src/nuvashalauncher-worlds-page.c:635
-msgid "Play"
-msgstr "プレイ"
-
-#: src/nuvashalauncher-main-window-instance-row.c:105
-#, c-format
-msgid "Stop %s?"
-msgstr "ストップ%s？"
-
-#: src/nuvashalauncher-main-window-instance-row.c:105
-msgid "the game"
-msgstr "そのゲーム"
-
-#: src/nuvashalauncher-main-window-instance-row.c:108
-msgid ""
-"The game is running and will close. Progress since the last save is lost."
-msgstr ""
-"ゲームが実行中ですが、まもなく終了します。前回のセーブ以降に進めた内容は失わ"
-"れます。"
-
-#: src/nuvashalauncher-main-window-instance-row.c:112
-msgid "Keep playing"
-msgstr "プレイを続ける"
 
 #: src/nuvashalauncher-main-window-ui.c:134
 msgid "Accounts"
@@ -1623,8 +1802,6 @@ msgstr "Minecraftがクラッシュしました"
 msgid "Minecraft could not start"
 msgstr "Minecraftを起動できませんでした"
 
-#: src/nuvashalauncher-main-window.c:155
-
 # Minecraft Services API errors
 #: src/nuvashalauncher-minecraft-services.c:104
 #, c-format
@@ -1647,7 +1824,7 @@ msgid "the loader cannot be resolved: %s"
 msgstr "Mod ローダーを特定できません：%s"
 
 #: src/nuvashalauncher-modrinth-categories.c:35
-#: src/nuvashalauncher-worlds-page.c:84
+#: src/nuvashalauncher-worlds-page.c:90
 msgid "Adventure"
 msgstr "冒険"
 
@@ -1873,73 +2050,87 @@ msgstr ""
 msgid "Modrinth does not know this file"
 msgstr "Modrinthはこのファイルを知りません"
 
-#: src/nuvashalauncher-modrinth.c:674
+#: src/nuvashalauncher-modrinth.c:681
 #, c-format
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Minecraft %sと%sの互換性のあるバージョンが見つかりません。"
 
-#: src/nuvashalauncher-offline-account-dialog.c:81
-#: src/nuvashalauncher-offline-account-dialog.c:111
+#: src/nuvashalauncher-offline-account-dialog.c:72
+#: src/nuvashalauncher-offline-account-dialog.c:115
+#: src/nuvashalauncher-users-popover.c:380
+#: src/nuvashalauncher-users-popover.c:426
+msgid "Add a Microsoft account first to create offline accounts."
+msgstr ""
+"オフラインアカウントを作成するには、まず Microsoft アカウントを追加してくださ"
+"い。"
+
+#: src/nuvashalauncher-offline-account-dialog.c:90
+#: src/nuvashalauncher-offline-account-dialog.c:129
 msgid "An offline account with this name already exists."
 msgstr "この名前のオフラインアカウントは既に存在します。"
 
-#: src/nuvashalauncher-servers-page.c:248
+#: src/nuvashalauncher-servers-page.c:255
 msgid "Edit server"
 msgstr "サーバーを編集"
 
-#: src/nuvashalauncher-servers-page.c:248
-#: src/nuvashalauncher-servers-page.c:663
-#: src/nuvashalauncher-servers-page.c:705
+#: src/nuvashalauncher-servers-page.c:255
+#: src/nuvashalauncher-servers-page.c:1095
+#: src/nuvashalauncher-servers-page.c:1142
 msgid "Add server"
 msgstr "サーバーを追加"
 
-#: src/nuvashalauncher-servers-page.c:259
+#: src/nuvashalauncher-servers-page.c:266
 msgid "Save"
 msgstr "保存"
 
-#: src/nuvashalauncher-servers-page.c:273
+#: src/nuvashalauncher-servers-page.c:280
 msgid "Address"
 msgstr "アドレス"
 
-#: src/nuvashalauncher-servers-page.c:278
+#: src/nuvashalauncher-servers-page.c:285
 msgid "Ask to download"
 msgstr "ダウンロード時に確認する"
 
-#: src/nuvashalauncher-servers-page.c:279
+#: src/nuvashalauncher-servers-page.c:286
 msgid "Always download"
 msgstr "常にダウンロード"
 
-#: src/nuvashalauncher-servers-page.c:280
+#: src/nuvashalauncher-servers-page.c:287
 msgid "Never download"
 msgstr "ダウンロードしない"
 
-#: src/nuvashalauncher-servers-page.c:367
+#: src/nuvashalauncher-servers-page.c:382
 #, c-format
 msgid "Remove server “%s”?"
 msgstr "サーバー「%s」を削除しますか？"
 
-#: src/nuvashalauncher-servers-page.c:369
+#: src/nuvashalauncher-servers-page.c:384
 msgid "Remove server"
 msgstr "サーバーを削除"
 
-#: src/nuvashalauncher-servers-page.c:455
-msgid "Move up"
-msgstr "上へ移動"
+#: src/nuvashalauncher-servers-page.c:507
+msgid "Checking…"
+msgstr "確認中…"
 
-#: src/nuvashalauncher-servers-page.c:460
-msgid "Move down"
-msgstr "下へ移動"
+#: src/nuvashalauncher-servers-page.c:516
+#, c-format
+msgid "%lld / %lld players"
+msgstr "%lld / %lld プレイヤー"
 
-#: src/nuvashalauncher-servers-page.c:466
+#: src/nuvashalauncher-servers-page.c:522
+msgid "Online"
+msgstr "オンライン"
+
+#: src/nuvashalauncher-servers-page.c:768
 msgid "Edit"
 msgstr "編集"
 
-#: src/nuvashalauncher-servers-page.c:671
-#: src/nuvashalauncher-worlds-page.c:1204
+#: src/nuvashalauncher-servers-page.c:1103
+#: src/nuvashalauncher-worlds-page.c:1561
 msgid "Refresh"
 msgstr "更新"
 
-#: src/nuvashalauncher-servers-page.c:702
+#: src/nuvashalauncher-servers-page.c:1140
 msgid "No servers"
 msgstr "サーバーがありません"
 
@@ -1968,46 +2159,76 @@ msgstr ""
 msgid "Open the page in your browser, then enter this code:"
 msgstr "ブラウザでページを開き、次のコードを入力します。"
 
+#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
+#: src/nuvashalauncher-ui-feedback.c:352
+msgid "Stop"
+msgstr "停止"
+
+#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
+#: src/nuvashalauncher-ui-feedback.c:296 src/nuvashalauncher-ui-feedback.c:305
+msgid "Play"
+msgstr "プレイ"
+
+#: src/nuvashalauncher-ui-feedback.c:344
+#, c-format
+msgid "Stop %s?"
+msgstr "ストップ%s？"
+
+#: src/nuvashalauncher-ui-feedback.c:344
+msgid "the game"
+msgstr "そのゲーム"
+
+#: src/nuvashalauncher-ui-feedback.c:347
+msgid ""
+"The game is running and will close. Progress since the last save is lost."
+msgstr ""
+"ゲームが実行中ですが、まもなく終了します。前回のセーブ以降に進めた内容は失わ"
+"れます。"
+
+#: src/nuvashalauncher-ui-feedback.c:351
+msgid "Keep playing"
+msgstr "プレイを続ける"
+
 # UI string
 #: src/nuvashalauncher-users-popover-skin-library.c:35
-#: src/nuvashalauncher-users-popover-skin.c:548
-#: src/nuvashalauncher-users-popover-skin.c:1009
+#: src/nuvashalauncher-users-popover-skin.c:545
+#: src/nuvashalauncher-users-popover-skin.c:1004
 msgid "Skin"
 msgstr "Skin"
 
-#: src/nuvashalauncher-users-popover-skin.c:194
-#: src/nuvashalauncher-users-popover-skin.c:206
-#: src/nuvashalauncher-users-popover-skin.c:256
+#: src/nuvashalauncher-users-popover-skin.c:193
+#: src/nuvashalauncher-users-popover-skin.c:205
+#: src/nuvashalauncher-users-popover-skin.c:255
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "スキン画像は64x64または64x32のPNGファイルである必要があります"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:254
+#: src/nuvashalauncher-users-popover-skin.c:253
 msgid "Invalid skin"
 msgstr "無効なスキン"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:261
+#: src/nuvashalauncher-users-popover-skin.c:260
 msgid "OK"
 msgstr "わかった"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:281
+#: src/nuvashalauncher-users-popover-skin.c:280
 msgid "PNG skin texture"
 msgstr "PNGのスキンテクスチャ"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:368
+#: src/nuvashalauncher-users-popover-skin.c:365
 msgid "Delete skin?"
 msgstr "スキンを削除しますか？"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:369
+#: src/nuvashalauncher-users-popover-skin.c:366
 msgid "This skin will be removed from the skin library."
 msgstr "このスキンはスキンライブラリから削除されます。"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:904
+#: src/nuvashalauncher-users-popover-skin.c:891
 msgid "No cape"
 msgstr "マントなし"
 
@@ -2044,579 +2265,76 @@ msgstr "Microsoft アカウントを追加"
 msgid "Minecraft version"
 msgstr "Minecraftバージョン"
 
-#: src/nuvashalauncher-worlds-page.c:80
+#: src/nuvashalauncher-worlds-page.c:86
 msgid "Survival"
 msgstr "サバイバル"
 
-#: src/nuvashalauncher-worlds-page.c:82
+#: src/nuvashalauncher-worlds-page.c:88
 msgid "Creative"
 msgstr "クリエイティブ"
 
-#: src/nuvashalauncher-worlds-page.c:86
+#: src/nuvashalauncher-worlds-page.c:92
 msgid "Spectator"
 msgstr "スペクテイター"
 
-#: src/nuvashalauncher-worlds-page.c:312
+#: src/nuvashalauncher-worlds-page.c:324
 msgid "Rename world"
 msgstr "ワールド名を変更"
 
-#: src/nuvashalauncher-worlds-page.c:320 src/nuvashalauncher-worlds-page.c:648
+#: src/nuvashalauncher-worlds-page.c:332 src/nuvashalauncher-worlds-page.c:917
 msgid "Rename"
 msgstr "名前を変更"
 
-#: src/nuvashalauncher-worlds-page.c:477
+#: src/nuvashalauncher-worlds-page.c:489
 msgid "Copy"
 msgstr "コピー"
 
-#: src/nuvashalauncher-worlds-page.c:499
+#: src/nuvashalauncher-worlds-page.c:511
 msgid "Seed copied to clipboard"
 msgstr "シード値をクリップボードにコピーしました"
 
-#: src/nuvashalauncher-worlds-page.c:571
+#: src/nuvashalauncher-worlds-page.c:583
 #, c-format
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "ワールド「%s」を削除しますか？この操作は取り消せません。"
 
-#: src/nuvashalauncher-worlds-page.c:573
+#: src/nuvashalauncher-worlds-page.c:585
 msgid "Delete world"
 msgstr "ワールドを削除"
 
-#: src/nuvashalauncher-worlds-page.c:653
-msgid "Copy seed"
-msgstr "シード値をコピー"
-
-#: src/nuvashalauncher-worlds-page.c:1071
-msgid "Add world"
-msgstr "ワールドを追加"
-
-#: src/nuvashalauncher-worlds-page.c:1190
-#: src/nuvashalauncher-worlds-page.c:1240
-msgid "Add world…"
-msgstr "ワールドを追加…"
-
-#: src/nuvashalauncher-worlds-page.c:1237
-msgid "No worlds"
-msgstr "ワールドがありません"
-
-#~ msgid "Colored Lighting"
-#~ msgstr "カラーライティング"
-
-#~ msgid "Core Shaders"
-#~ msgstr "コアシェーダー"
-
-#~ msgid "Game Mechanics"
-#~ msgstr "ゲームの仕組み"
-
-#~ msgid "Path Tracing"
-#~ msgstr "パストレーシング"
-
-#~ msgid "Performance Impact"
-#~ msgstr "パフォーマンスへの影響"
-
-#~ msgid "World Generation"
-#~ msgstr "ワールド生成"
-
-#~ msgid "All Versions"
-#~ msgstr "すべてのバージョン"
-
-#~ msgid "Update All"
-#~ msgstr "すべて更新"
-
-#~ msgid "Open Folder"
-#~ msgstr "フォルダーを開く"
-
-#~ msgid "Nothing is selected"
-#~ msgstr "何も選択されていません"
-
-#~ msgid "Create Instance"
-#~ msgstr "インスタンスを作成"
-
-#~ msgid "Download Modpack"
-#~ msgstr "Modpack をダウンロード"
-
-#~ msgid "Duplicated to \"%s\""
-#~ msgstr "「%s」に複製しました"
-
-#~ msgid "Delete \"%s\"?"
-#~ msgstr "「%s」を削除しますか？"
-
-#~ msgid "Java Runtime"
-#~ msgstr "Java ランタイム"
-
-#~ msgid "Add Java Runtime"
-#~ msgstr "Java ランタイムを追加"
-
-#~ msgid ""
-#~ "Minecraft needs a non-headless Java: on Arch use the jre-openjdk package, "
-#~ "not jre-openjdk-headless"
-#~ msgstr ""
-#~ "Minecraft には headless でない Java が必要です。Arch では jre-openjdk-"
-#~ "headless ではなく jre-openjdk パッケージを使ってください"
-
-#~ msgid "Delete Instance"
-#~ msgstr "インスタンスの削除。"
-
-#~ msgid "Resource Packs"
-#~ msgstr "リソースパック"
-
-#~ msgid "Shader Packs"
-#~ msgstr "シェーダーパック"
-
-#~ msgid "Loader Version"
-#~ msgstr "Mod ローダーのバージョン"
-
-#~ msgid "Show unstable Mod Loader versions"
-#~ msgstr "不安定なMod ローダーのバージョンを表示"
-
-#~ msgid "Line Limit"
-#~ msgstr "行数の上限"
-
-#~ msgid "Keyboard Shortcuts"
-#~ msgstr "キーボードショートカット"
-
-#~ msgid "Keep Playing"
-#~ msgstr "プレイを続ける"
-
-#~ msgid "No Instances Yet"
-#~ msgstr "インスタンスはまだありません"
-
-#~ msgid "Use the + button in the header to create one"
-#~ msgstr "ヘッダーの+ボタンを使用して作成します"
-
-#~ msgid "Add Offline Account"
-#~ msgstr "オフラインアカウントを追加"
-
-#~ msgid "a name can only hold letters, digits and underscores"
-#~ msgstr "名前には英字、数字、アンダースコアのみ使用できます"
-
-#~ msgid "a name cannot be empty"
-#~ msgstr "名前を空にすることはできません"
-
-#~ msgid "a name has to be 3 to 16 characters long"
-#~ msgstr "名前は3文字以上16文字以下にしてください"
-
-#~ msgid "asking Microsoft for a code"
-#~ msgstr "マイクロソフトにコードを尋ねる"
-
-#~ msgid "waiting for the sign-in in the browser"
-#~ msgstr "ブラウザでサインインを待っています"
-
-#~ msgid "Sign In"
-#~ msgstr "サインイン"
-
-#~ msgid "Try Again"
-#~ msgstr "もう一度お試しください"
-
-#~ msgid "Add Microsoft Account"
-#~ msgstr "Microsoft アカウントを追加"
-
-#~ msgid "Minecraft Version"
-#~ msgstr "Minecraftバージョン"
-
-#~ msgid "%s \"%s\""
-#~ msgstr "%s「%s」"
-
-#~ msgid "Show Shortcuts"
-#~ msgstr "ショートカットを表示"
-
-# New modpack import/export actions use English until translators provide localized text.
-#~ msgid "Import Modpack"
-#~ msgstr "Modpack をインポート"
-
-#~ msgid "Modrinth Modpacks (*.mrpack)"
-#~ msgstr "Modrinth Modpack (*.mrpack)"
-
-#~ msgid "Export Modpack"
-#~ msgstr "Modpack をエクスポート"
-
-#~ msgid "Clean Export"
-#~ msgstr "クリーンエクスポート"
-
-#~ msgid "Include All Files"
-#~ msgstr "すべてのファイルを含める"
-
-#~ msgid "Pack Name"
-#~ msgstr "パック名"
-
-#~ msgid "The pack does not define its install"
-#~ msgstr "パックにインストール情報がありません"
-
-#~ msgid "Downloading Modpack"
-#~ msgstr "Modpack をダウンロード中"
-
-#~ msgid "Installed %u item"
-#~ msgid_plural "Installed %u items"
-#~ msgstr[0] "%u 個のアイテムをインストールしました"
-
-#~ msgid "no compatible version"
-#~ msgstr "互換性のあるバージョンがありません"
-
-#~ msgid "Cannot create \"%s\": %s"
-#~ msgstr "「%s」を作成できません: %s"
-
-#~ msgid "Cache Cleared"
-#~ msgstr "キャッシュを消去しました"
-
-#~ msgid "Cache Cleanup Failed"
-#~ msgstr "キャッシュの消去に失敗しました"
-
-#~ msgid "The cache could not be cleared."
-#~ msgstr "キャッシュを消去できませんでした。"
-
-#~ msgid "Unavailable"
-#~ msgstr "利用できません"
-
-#~ msgid "This cannot be installed"
-#~ msgstr "これはインストールできません"
-
-#~ msgid "Browse Modpacks"
-#~ msgstr "Modパックを閲覧する"
-
-#~ msgid "Choose Files"
-#~ msgstr "ファイルを選択"
-
-#~ msgid "Clear Nuvasha Launcher Cache"
-#~ msgstr "Nuvasha Launcherのキャッシュをクリアする"
-
-#~ msgid "Clear Nuvasha Launcher Cache?"
-#~ msgstr "Nuvasha Launcherのキャッシュを消去しますか？"
-
-#~ msgid "Could not understand the answer"
-#~ msgstr "その答えが理解できなかった"
-
-#~ msgid "It carries files that Nuvasha Launcher does not recognize."
-#~ msgstr "Nuvasha Launcherが認識できないファイルが含まれています。"
-
-#~ msgid "Microsoft returned an unsafe verification address"
-#~ msgstr "マイクロソフトは、安全でない検証アドレスを返しました"
-
-#~ msgid "No modpack matches what was asked for. Try another word"
-#~ msgstr ""
-#~ "ご指定の内容に一致するモッドパックはありません。別のキーワードをお試しくだ"
-#~ "さい。"
-
-#~ msgid "Nuvasha Launcher cache data was cleared successfully."
-#~ msgstr "Nuvasha Launcherのキャッシュデータは正常に消去されました。"
-
-#~ msgid "Search Modrinth and install a modpack"
-#~ msgstr "Modrinthを検索して、Modpackをインストールする"
-
-#~ msgid "the sign-in did not finish"
-#~ msgstr "サインインが完了しませんでした"
-
-#~ msgid "Application menu"
-#~ msgstr "Application menu"
-
-#~ msgid "The duplicate file \"%s\" could not be removed: %s"
-#~ msgstr "The duplicate file \"%s\" could not be removed: %s"
-
-#~ msgid "The replaced file \"%s\" could not be removed"
-#~ msgstr "The replaced file \"%s\" could not be removed"
-
-#~ msgid "Unknown error"
-#~ msgstr "Unknown error"
-
-#~ msgid "Microsoft could not be reached. Check your connection and try again."
-#~ msgstr ""
-#~ "Microsoft could not be reached. Check your connection and try again."
-
-#~ msgid ""
-#~ "The following instances will be deleted:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "次のインスタンスが削除されます:\n"
-#~ "%s"
-
-#~ msgid "Delete selected %s?"
-#~ msgstr "Delete selected %s?"
-
-#~ msgid ""
-#~ "Selected %s:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Selected %s:\n"
-#~ "%s"
-
-#~ msgid ""
-#~ "Selected %s:\n"
-#~ "%s\n"
-#~ "\n"
-#~ "Dependencies:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Selected %s:\n"
-#~ "%s\n"
-#~ "\n"
-#~ "Dependencies:\n"
-#~ "%s"
-
-#~ msgid "Edit mode"
-#~ msgstr "編集モード"
-
-#~ msgid "Enter Edit Mode"
-#~ msgstr "編集モードに入る"
-
-#~ msgid "Delete Selected"
-#~ msgstr "選択した項目を削除"
-
-#~ msgid "Could not load project details. Try again."
-#~ msgstr "プロジェクトの詳細を読み込めませんでした。再試行してください。"
-
-#~ msgid "Technical Details"
-#~ msgstr "技術的な詳細"
-
-#~ msgid "Services & Ecosystem"
-#~ msgstr "サービスとエコシステム"
-
-#~ msgid "Minecraft Disclaimer"
-#~ msgstr "Minecraft免責事項"
-
-#~ msgid "Modrinth & Mod Loaders"
-#~ msgstr "ModrinthとModローダー"
-
-#~ msgid "AppStream Metadata"
-#~ msgstr "AppStreamメタデータ"
-
-#~ msgid "Reset Icon"
-#~ msgstr "アイコンをリセット"
-
-#~ msgid "Delete World"
-#~ msgstr "ワールドを削除"
-
-#~ msgid "Remove server \"%s\"?"
-#~ msgstr "サーバー「%s」を削除しますか？"
-
-#~ msgid "Remove Server"
-#~ msgstr "サーバーを削除"
-
-#~ msgid "Rename World"
-#~ msgstr "ワールド名を変更"
-
-#~ msgid "Add World"
-#~ msgstr "ワールドを追加"
-
-#~ msgid "Delete world \"%s\"? This cannot be undone."
-#~ msgstr "ワールド「%s」を削除しますか？この操作は取り消せません。"
-
-#~ msgid "Add Server"
-#~ msgstr "サーバーを追加"
-
-#~ msgid "Edit Server"
-#~ msgstr "サーバーを編集"
-
+#: src/nuvashalauncher-worlds-page.c:921 src/nuvashalauncher-worlds-page.c:1509
 msgid "Datapacks"
 msgstr "データパック"
 
-#~ msgid "No Worlds"
-#~ msgstr "ワールドがありません"
+#: src/nuvashalauncher-worlds-page.c:924
+msgid "Copy seed"
+msgstr "シード値をコピー"
 
-#~ msgid "Move Up"
-#~ msgstr "上へ移動"
+#: src/nuvashalauncher-worlds-page.c:1359
+msgid "Add world"
+msgstr "ワールドを追加"
 
-#~ msgid "No Servers"
-#~ msgstr "サーバーがありません"
+#: src/nuvashalauncher-worlds-page.c:1547
+#: src/nuvashalauncher-worlds-page.c:1596
+msgid "Add world…"
+msgstr "ワールドを追加…"
 
-#~ msgid "Move Down"
-#~ msgstr "下へ移動"
+#: src/nuvashalauncher-worlds-page.c:1594
+msgid "No worlds"
+msgstr "ワールドがありません"
 
-#~ msgid "Copy Seed"
-#~ msgstr "シード値をコピー"
-
-#~ msgid "Playtime"
-#~ msgstr "プレイ時間"
-
-#~ msgid "Runs on"
-#~ msgstr "動作環境"
-
-#~ msgid "Last session"
-#~ msgstr "前回のセッション"
-
-#~ msgid "Server joins"
-#~ msgstr "サーバー参加回数"
-
-#~ msgid "World loads"
-#~ msgstr "ワールド読込回数"
-
-#~ msgid "Player Profile"
-#~ msgstr "プレイヤープロファイル"
-
-#~ msgid "Player type"
-#~ msgstr "プレイスタイル"
-
-#~ msgid "Pack style"
-#~ msgstr "構成スタイル"
-
-#~ msgid "Average session"
-#~ msgstr "平均セッション"
-
-#~ msgid "Stability"
-#~ msgstr "安定性"
-
-#~ msgid "Hybrid"
-#~ msgstr "ハイブリッド"
-
-#~ msgid "Server Player"
-#~ msgstr "サーバープレイヤー"
-
-#~ msgid "Singleplayer"
-#~ msgstr "シングルプレイヤー"
-
-#~ msgid "Unplayed"
-#~ msgstr "未プレイ"
-
-#~ msgid "Modpack"
-#~ msgstr "Modpack"
-
-#~ msgid "Lightweight"
-#~ msgstr "軽量"
-
-#~ msgid "Kitchen Sink"
-#~ msgstr "大型パック"
-
-#~ msgid "Quick"
-#~ msgstr "短時間"
-
-#~ msgid "Standard"
-#~ msgstr "標準"
-
-#~ msgid "Marathon"
-#~ msgstr "長時間"
-
-#~ msgid "Stable"
-#~ msgstr "安定"
-
-#~ msgid "%u%% crash rate"
-#~ msgstr "クラッシュ率 %u%%"
-
-msgid "Java downloader"
-msgstr "Java ダウンローダー"
-
-msgid "Open"
-msgstr "開く"
-
-msgid "Downloading…"
-msgstr "ダウンロード中…"
-
-msgid "Extracting…"
-msgstr "展開中…"
-
-msgid "Java %d"
-msgstr "Java %d"
-
-msgid "Java %d (LTS)"
-msgstr "Java %d (LTS)"
-
-msgid "Eclipse Temurin"
-msgstr "Eclipse Temurin"
-
-msgid "Eclipse Temurin %d"
-msgstr "Eclipse Temurin %d"
-
-msgid "Installed Eclipse Temurin %d."
-msgstr "Eclipse Temurin %d をインストールしました。"
-
-msgid "Linux (%s)"
-msgstr "Linux (%s)"
-
-msgid "This system architecture is not supported by Eclipse Temurin."
-msgstr "このシステムアーキテクチャは Eclipse Temurin でサポートされていません。"
-
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:42
 msgid "No Java releases found"
 msgstr "Java リリースが見つかりません"
 
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:43
 msgid "No Eclipse Temurin builds are available for this system."
 msgstr "このシステムで利用可能な Eclipse Temurin ビルドはありません。"
 
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:54
 msgid "Could not load Java releases"
 msgstr "Java リリースを読み込めませんでした"
 
-msgid "Launch defaults"
-msgstr "起動のデフォルト設定"
-
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
-
-msgid "Window"
-msgstr "ウィンドウ"
-
-msgid "Custom window settings"
-msgstr "カスタムウィンドウ設定"
-
-msgid "Window width"
-msgstr "ウィンドウの幅"
-
-msgid "Window height"
-msgstr "ウィンドウの高さ"
-
-msgid "Start in fullscreen"
-msgstr "フルスクリーンで起動"
-
-msgid "Checking…"
-msgstr "確認中…"
-
-msgid "Online"
-msgstr "オンライン"
-
-msgid "%lld / %lld players"
-msgstr "%lld / %lld プレイヤー"
-
-msgid "Java %d (recommended)"
-msgstr "Java %d (推奨)"
-
-msgid "Java %d (LTS) (recommended)"
-msgstr "Java %d (LTS) (推奨)"
-
-msgid "Use dedicated GPU"
-msgstr "専用 GPU を使用"
-
-msgid "Use GameMode"
-msgstr "GameMode を使用"
-
-msgid "Use MangoHud"
-msgstr "MangoHud を使用"
-
-msgid "Not installed"
-msgstr "未インストール"
-
-msgid "Performance"
-msgstr "パフォーマンス"
-
-msgid "Custom performance settings"
-msgstr "カスタムパフォーマンス設定"
-
-msgid "%u datapack selected"
-msgid_plural "%u datapacks selected"
-msgstr[0] "%u 個のデータパックを選択"
-
-msgid "%u datapack is being installed"
-msgid_plural "%u datapacks are being installed"
-msgstr[0] "%u 個のデータパックをインストール中"
-
-msgid "Install the following datapack?"
-msgid_plural "Install the following datapacks?"
-msgstr[0] "次のデータパックをインストールしますか？"
-
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "依存関係を無効にすると、それに依存する Mod も無効になります"
-
-msgid "Add a Microsoft account first to create offline accounts."
-msgstr "オフラインアカウントを作成するには、まず Microsoft アカウントを追加してください。"
-
-msgid "Sign in with a Microsoft account to play."
-msgstr "プレイするには Microsoft アカウントでサインインしてください。"
-
-msgid "Minecraft %s"
-msgstr "Minecraft %s"
-
-msgid "Preparing files…"
-msgstr "ファイルを準備中…"
-
-msgid "Downloading dependencies…"
-msgstr "依存関係をダウンロード中…"
-
-msgid "Downloading assets…"
-msgstr "アセットをダウンロード中…"
-
-#: src/nuvashalauncher-download-modpack-browser.c
-msgid "Any modloader"
-msgstr "すべてのModローダー"
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:85
+msgid "Eclipse Temurin"
+msgstr "Eclipse Temurin"

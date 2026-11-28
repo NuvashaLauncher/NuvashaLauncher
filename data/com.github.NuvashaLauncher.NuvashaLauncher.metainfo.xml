@@ -84,7 +84,7 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="2.0" date="2026-11-26">
+    <release version="2.0" date="2026-11-28">
       <description>
         <p>Release 2.0 adds a built-in Eclipse Temurin Java runtime downloader with automatic recommended-version detection, a per-world Modrinth datapacks browser and manager, global launch defaults with per-instance dedicated GPU, GameMode, and MangoHud toggles, live Minecraft server status and latency pings, drag-and-drop reordering for servers and worlds, direct version-picker downloads with inline spinners, transitive mod dependency tracking with an optional disable-dependents setting, instant cached icons with pack.png fallbacks, and cache/locale fixes.</p>
       </description>

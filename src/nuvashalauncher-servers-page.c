@@ -136,6 +136,12 @@ on_join_server_clicked (GtkButton *button, gpointer user_data)
   if (self->launcher == NULL || index >= self->servers->len)
     return;
 
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
+    {
+      nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), self->launcher);
+      return;
+    }
+
   ServerEntry *s = g_ptr_array_index (self->servers, index);
   if (s->ip == NULL || *s->ip == '\0')
     return;
@@ -693,18 +699,6 @@ on_server_drag_end (GtkGestureDrag *gesture G_GNUC_UNUSED,
 }
 
 static GtkWidget *
-server_action_button (const char *icon_name, const char *tooltip, guint index,
-                      GCallback cb, NuvashaLauncherServersPage *self)
-{
-  GtkWidget *btn = gtk_button_new_from_icon_name (icon_name);
-  gtk_widget_set_valign (btn, GTK_ALIGN_CENTER);
-  nuvashalauncher_ui_prepare_icon_button (btn, tooltip);
-  g_object_set_data (G_OBJECT (btn), "nuvashalauncher-idx", GUINT_TO_POINTER (index));
-  g_signal_connect_object (btn, "clicked", cb, self, 0);
-  return btn;
-}
-
-static GtkWidget *
 build_server_row (NuvashaLauncherServersPage *self, ServerEntry *s, guint index)
 {
   AdwPreferencesRow *row = ADW_PREFERENCES_ROW (adw_preferences_row_new ());
@@ -758,8 +752,9 @@ build_server_row (NuvashaLauncherServersPage *self, ServerEntry *s, guint index)
 
   gtk_box_append (hbox, GTK_WIDGET (vbox));
 
-  play_btn = server_action_button ("media-playback-start-symbolic", _("Play"),
-                                   index, G_CALLBACK (on_join_server_clicked), self);
+  play_btn = nuvashalauncher_ui_play_button_new (self->launcher);
+  g_object_set_data (G_OBJECT (play_btn), "nuvashalauncher-idx", GUINT_TO_POINTER (index));
+  g_signal_connect_object (play_btn, "clicked", G_CALLBACK (on_join_server_clicked), self, 0);
   gtk_box_append (hbox, play_btn);
 
   menu_btn = gtk_menu_button_new ();

@@ -227,3 +227,133 @@ nuvashalauncher_ui_prepare_dialog_content (GtkWidget *content)
   gtk_widget_set_hexpand (content, TRUE);
   gtk_widget_set_vexpand (content, TRUE);
 }
+
+static void
+play_button_update (GtkWidget *play, NuvashaLauncher *launcher)
+{
+  gboolean busy = launcher != NULL &&
+    nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher));
+  GtkWidget *icon =
+    GTK_WIDGET (g_object_get_data (G_OBJECT (play), "nuvashalauncher-icon"));
+  GtkWidget *label =
+    GTK_WIDGET (g_object_get_data (G_OBJECT (play), "nuvashalauncher-label"));
+
+  gtk_label_set_label (GTK_LABEL (label), busy ? _("Stop") : _("Play"));
+  gtk_image_set_from_icon_name (GTK_IMAGE (icon),
+                                busy ? "media-playback-stop-symbolic"
+                                     : "media-playback-start-symbolic");
+  nuvashalauncher_ui_set_action_label (play, busy ? _("Stop") : _("Play"));
+
+  if (busy)
+    gtk_widget_remove_css_class (play, "suggested-action");
+  else
+    gtk_widget_add_css_class (play, "suggested-action");
+}
+
+static void
+on_play_button_launcher_state (NuvashaLauncher *launcher,
+                               NuvashaLauncherLaunchState state G_GNUC_UNUSED,
+                               const char *detail G_GNUC_UNUSED,
+                               gpointer user_data)
+{
+  play_button_update (GTK_WIDGET (user_data), launcher);
+}
+
+void
+nuvashalauncher_ui_play_button_set_launcher (GtkWidget *button,
+                                             NuvashaLauncher *launcher)
+{
+  gpointer previous;
+
+  g_return_if_fail (GTK_IS_BUTTON (button));
+
+  previous = g_object_steal_data (G_OBJECT (button), "nuvashalauncher-launcher");
+  if (previous != NULL)
+    {
+      g_signal_handlers_disconnect_by_data (previous, button);
+      g_object_unref (previous);
+    }
+
+  if (launcher != NULL)
+    {
+      g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-launcher",
+                              g_object_ref (launcher), g_object_unref);
+      g_signal_connect_object (launcher, "state",
+                               G_CALLBACK (on_play_button_launcher_state),
+                               button, 0);
+    }
+
+  play_button_update (button, launcher);
+}
+
+GtkWidget *
+nuvashalauncher_ui_play_button_new (NuvashaLauncher *launcher)
+{
+  GtkButton *play = GTK_BUTTON (gtk_button_new ());
+  GtkBox *play_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
+  GtkImage *play_icon =
+    GTK_IMAGE (gtk_image_new_from_icon_name ("media-playback-start-symbolic"));
+  GtkLabel *play_label = GTK_LABEL (gtk_label_new (_("Play")));
+
+  gtk_image_set_pixel_size (play_icon, 16);
+  gtk_widget_set_size_request (GTK_WIDGET (play_icon), 16, 16);
+  gtk_box_append (play_box, GTK_WIDGET (play_icon));
+  gtk_box_append (play_box, GTK_WIDGET (play_label));
+  gtk_button_set_child (play, GTK_WIDGET (play_box));
+  gtk_widget_set_valign (GTK_WIDGET (play), GTK_ALIGN_CENTER);
+  gtk_widget_add_css_class (GTK_WIDGET (play), "suggested-action");
+  nuvashalauncher_ui_set_action_label (GTK_WIDGET (play), _("Play"));
+
+  g_object_set_data (G_OBJECT (play), "nuvashalauncher-icon", play_icon);
+  g_object_set_data (G_OBJECT (play), "nuvashalauncher-label", play_label);
+
+  if (launcher != NULL)
+    nuvashalauncher_ui_play_button_set_launcher (GTK_WIDGET (play), launcher);
+
+  return GTK_WIDGET (play);
+}
+
+static void
+on_confirm_stop_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  NuvashaLauncher *launcher = NUVASHALAUNCHER_LAUNCHER (user_data);
+  const char *response =
+    adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+
+  if (launcher != NULL && g_strcmp0 (response, "stop") == 0)
+    nuvashalauncher_launcher_stop (launcher);
+
+  g_clear_object (&launcher);
+}
+
+void
+nuvashalauncher_ui_confirm_stop (GtkWidget *parent, NuvashaLauncher *launcher)
+{
+  NuvashaLauncherInstance *instance;
+  g_autofree char *name = NULL;
+  g_autofree char *heading = NULL;
+  AdwAlertDialog *alert;
+
+  g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (launcher));
+
+  instance = nuvashalauncher_launcher_get_instance (launcher);
+  if (instance != NULL)
+    g_object_get (instance, "name", &name, NULL);
+
+  heading = g_strdup_printf (
+    _("Stop %s?"), name != NULL && *name != '\0' ? name : _("the game"));
+
+  alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (
+      heading, _("The game is running and will close. Progress since the last "
+                 "save is lost.")));
+  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
+  adw_alert_dialog_set_body_use_markup (alert, FALSE);
+  adw_alert_dialog_add_response (alert, "cancel", _("Keep playing"));
+  adw_alert_dialog_add_response (alert, "stop", _("Stop"));
+  adw_alert_dialog_set_response_appearance (alert, "stop",
+                                            ADW_RESPONSE_DESTRUCTIVE);
+  adw_alert_dialog_set_default_response (alert, "cancel");
+  adw_alert_dialog_set_close_response (alert, "cancel");
+  adw_alert_dialog_choose (alert, parent, NULL, on_confirm_stop_chosen,
+                           g_object_ref (launcher));
+}

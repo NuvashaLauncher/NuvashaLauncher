@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 16:30-0300\n"
+"POT-Creation-Date: 2026-11-28 11:30-0300\n"
 "Language: id\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -10,7 +10,7 @@ msgstr ""
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/nuvashalauncher-accounts.c:76
+#: src/nuvashalauncher-accounts.c:76 src/nuvashalauncher-servers-page.c:511
 msgid "Offline"
 msgstr "Offline"
 
@@ -27,7 +27,7 @@ msgid "A name can only hold letters, digits and underscores."
 msgstr "sebuah nama hanya dapat memuat huruf, angka, dan garis bawah."
 
 #: src/nuvashalauncher-auth-microsoft-json.c:297
-#: src/nuvashalauncher-errors.c:101
+#: src/nuvashalauncher-errors.c:103
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -36,7 +36,7 @@ msgstr ""
 "ke xbox.com sekali menggunakan akun tersebut, lalu masuk kembali di sini"
 
 #: src/nuvashalauncher-auth-microsoft-json.c:302
-#: src/nuvashalauncher-errors.c:103
+#: src/nuvashalauncher-errors.c:105
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -45,13 +45,13 @@ msgstr ""
 "orang dewasa sebelum si anak dapat bermain"
 
 #: src/nuvashalauncher-auth-microsoft-json.c:307
-#: src/nuvashalauncher-errors.c:105
+#: src/nuvashalauncher-errors.c:107
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr "Xbox Live tidak tersedia di negara tempat akun ini terdaftar"
 
 #: src/nuvashalauncher-auth-microsoft-json.c:312
-#: src/nuvashalauncher-errors.c:107
+#: src/nuvashalauncher-errors.c:109
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -111,83 +111,123 @@ msgstr[1] "%u shader dipilih"
 
 #: src/nuvashalauncher-content-page-browser.c:101
 #, c-format
+msgid "%u datapack selected"
+msgid_plural "%u datapacks selected"
+msgstr[0] "%u paket data dipilih"
+msgstr[1] "%u paket data dipilih"
+
+#: src/nuvashalauncher-content-page-browser.c:104
+#, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u item dipilih"
 msgstr[1] "%u item dipilih"
 
-#: src/nuvashalauncher-content-page-browser.c:274
-#: src/nuvashalauncher-download-modpack-browser.c:471
+#: src/nuvashalauncher-content-page-browser.c:285
+#: src/nuvashalauncher-download-modpack-browser.c:469
 msgid "Select"
 msgstr "Pilih"
 
-#: src/nuvashalauncher-content-page-browser.c:286
-#: src/nuvashalauncher-content-page-install.c:609
-#: src/nuvashalauncher-content-page-install.c:615
-#: src/nuvashalauncher-content-page-install.c:624
-#: src/nuvashalauncher-content-page-install.c:1079
-#: src/nuvashalauncher-content-page-ui.c:419
-#: src/nuvashalauncher-download-modpack-browser.c:483
-#: src/nuvashalauncher-download-modpack-browser.c:864
-#: src/nuvashalauncher-download-modpack-details.c:215
-#: src/nuvashalauncher-download-modpack-details.c:223
-#: src/nuvashalauncher-download-modpack-details.c:711
+#: src/nuvashalauncher-content-page-browser.c:297
+#: src/nuvashalauncher-content-page-install.c:785
+#: src/nuvashalauncher-content-page-install.c:791
+#: src/nuvashalauncher-content-page-install.c:800
+#: src/nuvashalauncher-content-page-install.c:1381
+#: src/nuvashalauncher-content-page-ui.c:412
+#: src/nuvashalauncher-download-modpack-browser.c:481
+#: src/nuvashalauncher-download-modpack-browser.c:866
+#: src/nuvashalauncher-download-modpack-details.c:243
+#: src/nuvashalauncher-download-modpack-details.c:251
+#: src/nuvashalauncher-download-modpack-details.c:852
 #: data/ui/nuvashalauncher-modpack-optional.ui:17
 msgid "Install"
 msgstr "Memasang"
 
-#: src/nuvashalauncher-content-page-browser.c:391
+#: src/nuvashalauncher-content-page-browser.c:403
 msgid "the next page could not be loaded"
 msgstr "halaman berikutnya tidak dapat dimuat"
 
-#: src/nuvashalauncher-content-page-browser.c:411
-#: src/nuvashalauncher-download-modpack-browser.c:666
+#: src/nuvashalauncher-content-page-browser.c:423
+#: src/nuvashalauncher-download-modpack-browser.c:664
 msgid "Could not search Modrinth"
 msgstr "Tidak dapat mencari Modrinth"
 
-#: src/nuvashalauncher-content-page-browser.c:647
+#: src/nuvashalauncher-content-page-browser.c:659
 msgid "Other"
 msgstr "Lainnya"
 
-#: src/nuvashalauncher-content-page-browser.c:722
+#: src/nuvashalauncher-content-page-browser.c:734
 msgid "Could not load categories"
 msgstr "Tidak dapat memuat kategori"
 
-#: src/nuvashalauncher-content-page-browser.c:725
-#: src/nuvashalauncher-content-page-ui.c:324 src/nuvashalauncher-i18n.c:22
+#: src/nuvashalauncher-content-page-browser.c:737
+#: src/nuvashalauncher-content-page-ui.c:321 src/nuvashalauncher-i18n.c:22
 #: src/nuvashalauncher-java-row.c:541 src/nuvashalauncher-java-row.c:542
 #: src/nuvashalauncher-loader-row.c:503 src/nuvashalauncher-loader-row.c:504
 #: src/nuvashalauncher-version-row.c:367 src/nuvashalauncher-version-row.c:368
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:57
 #: data/ui/nuvashalauncher-modpack-browser-states.ui:41
 #: data/ui/nuvashalauncher-modpack-error.ui:26
 msgid "Retry"
 msgstr "Mencoba kembali"
 
 #: src/nuvashalauncher-content-page-details.c:81
-#: src/nuvashalauncher-content-page-details.c:250
-#: src/nuvashalauncher-content-page-install.c:704
-#: src/nuvashalauncher-download-modpack-details.c:279
-#: src/nuvashalauncher-download-modpack-details.c:288
-#: src/nuvashalauncher-download-modpack-details.c:295
-#: src/nuvashalauncher-download-modpack-details.c:472
-#: src/nuvashalauncher-download-modpack-details.c:482
+#: src/nuvashalauncher-content-page-details.c:415
+#: src/nuvashalauncher-content-page-install.c:888
+#: src/nuvashalauncher-download-modpack-details.c:307
+#: src/nuvashalauncher-download-modpack-details.c:317
+#: src/nuvashalauncher-download-modpack-details.c:324
+#: src/nuvashalauncher-download-modpack-details.c:605
+#: src/nuvashalauncher-download-modpack-details.c:616
 msgid "Could not load versions. Try again."
 msgstr "Versi tidak dapat dimuat. Coba lagi."
 
 #: src/nuvashalauncher-content-page-details.c:89
-#: src/nuvashalauncher-content-page-details.c:258
-#: src/nuvashalauncher-modrinth.c:677
+#: src/nuvashalauncher-content-page-details.c:423
+#: src/nuvashalauncher-modrinth.c:684
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Tidak ditemukan versi kompatibel untuk Minecraft %s."
 
-#: src/nuvashalauncher-content-page-details.c:318
-#: src/nuvashalauncher-download-modpack-details.c:550
-#: src/nuvashalauncher-main-window-actions.c:404
+#: src/nuvashalauncher-content-page-details.c:212
+#: src/nuvashalauncher-content-page-details.c:228
+#: src/nuvashalauncher-content-page-details.c:336
+#: src/nuvashalauncher-download-modpack-details.c:434
+#: src/nuvashalauncher-download-modpack-details.c:530
+#: src/nuvashalauncher-downloads.c:237
+#: src/nuvashalauncher-java-downloader-dialog.c:159
+#: src/nuvashalauncher-java-downloader-dialog.c:306
+msgid "Download"
+msgstr "Unduh"
+
+#: src/nuvashalauncher-content-page-details.c:220
+#: src/nuvashalauncher-content-page-details.c:331
+#: src/nuvashalauncher-content-page-ui.c:258
+#: src/nuvashalauncher-content-page-ui.c:552
+#: src/nuvashalauncher-download-modpack-details.c:429
+#: src/nuvashalauncher-java-downloader-dialog.c:135
+#: src/nuvashalauncher-java-downloader-dialog.c:301
+msgid "Installed"
+msgstr "Dipasang"
+
+#: src/nuvashalauncher-content-page-details.c:274
+#: src/nuvashalauncher-content-page-details.c:326
+#: src/nuvashalauncher-download-modpack-details.c:479
+#: src/nuvashalauncher-download-modpack-details.c:525
+#: src/nuvashalauncher-java-downloader-dialog.c:99
+#: src/nuvashalauncher-java-downloader-dialog.c:210
+#: src/nuvashalauncher-java-downloader-dialog.c:220
+#: src/nuvashalauncher-java-downloader-dialog.c:296
+msgid "Downloading…"
+msgstr "Mengunduh…"
+
+#: src/nuvashalauncher-content-page-details.c:494
+#: src/nuvashalauncher-download-modpack-details.c:684
+#: src/nuvashalauncher-main-window-actions.c:588
 msgid "Versions"
 msgstr "Versi"
 
-#: src/nuvashalauncher-content-page-identify.c:720
+#: src/nuvashalauncher-content-page-identify.c:790
 msgid "The folder cannot be read"
 msgstr "Foldernya tidak dapat dibaca"
 
@@ -196,159 +236,173 @@ msgstr "Foldernya tidak dapat dibaca"
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "The duplicate file “%s” could not be removed: %s"
 
-#: src/nuvashalauncher-content-page-install.c:233
-#: src/nuvashalauncher-content-page-install.c:652
+#: src/nuvashalauncher-content-page-install.c:266
+#: src/nuvashalauncher-content-page-install.c:828
 msgid "The file could not be installed"
 msgstr "File tidak dapat diinstal"
 
-#: src/nuvashalauncher-content-page-install.c:251 src/nuvashalauncher-i18n.c:31
+#: src/nuvashalauncher-content-page-install.c:338 src/nuvashalauncher-i18n.c:31
 #, c-format
 msgid "The replaced file “%s” could not be removed"
 msgstr "The replaced file “%s” could not be removed"
 
-#: src/nuvashalauncher-content-page-install.c:329
+#: src/nuvashalauncher-content-page-install.c:401
 msgid "The folder cannot be created"
 msgstr "Folder tidak dapat dibuat"
 
-#: src/nuvashalauncher-content-page-install.c:382
+#: src/nuvashalauncher-content-page-install.c:477
 msgid "Content"
 msgstr "Isi"
 
-#: src/nuvashalauncher-content-page-install.c:389
+#: src/nuvashalauncher-content-page-install.c:484
 msgid "Installing"
 msgstr "Menginstal"
 
-#: src/nuvashalauncher-content-page-install.c:508
-#: src/nuvashalauncher-content-page-install.c:1062
+#: src/nuvashalauncher-content-page-install.c:676
+#: src/nuvashalauncher-content-page-install.c:1364
 msgid "Dependencies:"
 msgstr "Ketergantungan:"
 
-#: src/nuvashalauncher-content-page-install.c:547
+#: src/nuvashalauncher-content-page-install.c:715
 msgid "Conflicts\n"
 msgstr "Konflik\n"
 
-#: src/nuvashalauncher-content-page-install.c:584
+#: src/nuvashalauncher-content-page-install.c:752
 #, c-format
 msgid "%s is being installed"
 msgstr "%s sedang dipasang"
 
-#: src/nuvashalauncher-content-page-install.c:614
-#: src/nuvashalauncher-download-modpack-details.c:215
+#: src/nuvashalauncher-content-page-install.c:790
+#: src/nuvashalauncher-download-modpack-details.c:243
 #, c-format
 msgid "%s “%s”"
 msgstr "%s “%s”"
 
-#: src/nuvashalauncher-content-page-install.c:622
-#: src/nuvashalauncher-content-page-install.c:1078
-#: src/nuvashalauncher-content-page-installed-delete.c:304
+#: src/nuvashalauncher-content-page-install.c:798
+#: src/nuvashalauncher-content-page-install.c:1380
+#: src/nuvashalauncher-content-page-installed-delete.c:372
 #: src/nuvashalauncher-content-page-ui.c:167
-#: src/nuvashalauncher-content-page-updates.c:275
+#: src/nuvashalauncher-content-page-updates.c:276
 #: src/nuvashalauncher-create-instance-dialog.c:247
-#: src/nuvashalauncher-download-modpack-details.c:222
-#: src/nuvashalauncher-download-modpack-details.c:710
+#: src/nuvashalauncher-download-modpack-details.c:250
+#: src/nuvashalauncher-download-modpack-details.c:851
 #: src/nuvashalauncher-i18n.c:13
 #: src/nuvashalauncher-instance-page-operations.c:257
 #: src/nuvashalauncher-instance-page-operations.c:369
 #: src/nuvashalauncher-instance-page-operations.c:625
-#: src/nuvashalauncher-main-window-actions.c:303
+#: src/nuvashalauncher-main-window-actions.c:325
 #: src/nuvashalauncher-main-window-downloads.c:135
-#: src/nuvashalauncher-offline-account-dialog.c:139
-#: src/nuvashalauncher-servers-page.c:255
-#: src/nuvashalauncher-servers-page.c:373
-#: src/nuvashalauncher-users-popover-skin.c:372
+#: src/nuvashalauncher-offline-account-dialog.c:157
+#: src/nuvashalauncher-servers-page.c:262
+#: src/nuvashalauncher-servers-page.c:388
+#: src/nuvashalauncher-users-popover-skin.c:369
 #: src/nuvashalauncher-users-popover.c:185
-#: src/nuvashalauncher-worlds-page.c:319 src/nuvashalauncher-worlds-page.c:577
+#: src/nuvashalauncher-worlds-page.c:331 src/nuvashalauncher-worlds-page.c:589
 #: data/ui/nuvashalauncher-download-row.ui:21
 #: data/ui/nuvashalauncher-modpack-optional.ui:12
 msgid "Cancel"
 msgstr "Membatalkan"
 
-#: src/nuvashalauncher-content-page-install.c:705
+#: src/nuvashalauncher-content-page-install.c:889
 msgid "This project publishes nothing that fits this instance."
 msgstr "Proyek ini tidak menerbitkan apa pun yang sesuai dengan contoh ini."
 
-#: src/nuvashalauncher-content-page-install.c:1003
+#: src/nuvashalauncher-content-page-install.c:1299
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "%u mod sedang dipasang"
 msgstr[1] "%u mod sedang dipasang"
 
-#: src/nuvashalauncher-content-page-install.c:1006
+#: src/nuvashalauncher-content-page-install.c:1302
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "%u paket sumber daya sedang dipasang"
 msgstr[1] "%u paket sumber daya sedang dipasang"
 
-#: src/nuvashalauncher-content-page-install.c:1009
+#: src/nuvashalauncher-content-page-install.c:1305
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "%u shader sedang dipasang"
 msgstr[1] "%u shader sedang dipasang"
 
-#: src/nuvashalauncher-content-page-install.c:1012
+#: src/nuvashalauncher-content-page-install.c:1308
+#, c-format
+msgid "%u datapack is being installed"
+msgid_plural "%u datapacks are being installed"
+msgstr[0] "%u paket data sedang dipasang"
+msgstr[1] "%u paket data sedang dipasang"
+
+#: src/nuvashalauncher-content-page-install.c:1311
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "%u item sedang dipasang"
 msgstr[1] "%u item sedang dipasang"
 
-#: src/nuvashalauncher-content-page-install.c:1038
+#: src/nuvashalauncher-content-page-install.c:1337
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "Pasang mod berikut?"
 msgstr[1] "Pasang mod berikut?"
 
-#: src/nuvashalauncher-content-page-install.c:1041
+#: src/nuvashalauncher-content-page-install.c:1340
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "Pasang paket sumber daya berikut?"
 msgstr[1] "Pasang paket sumber daya berikut?"
 
-#: src/nuvashalauncher-content-page-install.c:1044
+#: src/nuvashalauncher-content-page-install.c:1343
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "Pasang shader berikut?"
 msgstr[1] "Pasang shader berikut?"
 
-#: src/nuvashalauncher-content-page-install.c:1047
+#: src/nuvashalauncher-content-page-install.c:1346
+msgid "Install the following datapack?"
+msgid_plural "Install the following datapacks?"
+msgstr[0] "Pasang paket data berikut?"
+msgstr[1] "Pasang paket data berikut?"
+
+#: src/nuvashalauncher-content-page-install.c:1349
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "Pasang item berikut?"
 msgstr[1] "Pasang item berikut?"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:79
+#: src/nuvashalauncher-content-page-installed-delete.c:165
 msgid "The file cannot be deleted"
 msgstr "File tidak dapat dihapus"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:176
-#: src/nuvashalauncher-content-page-installed.c:285
-#: src/nuvashalauncher-content-page-installed.c:327
+#: src/nuvashalauncher-content-page-installed-delete.c:253
+#: src/nuvashalauncher-content-page-installed.c:314
+#: src/nuvashalauncher-content-page-installed.c:359
+#: src/nuvashalauncher-content-page-installed.c:473
 msgid "Enable"
 msgstr "Aktifkan"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:186
+#: src/nuvashalauncher-content-page-installed-delete.c:263
 msgid "A dependent mod cannot be deleted"
 msgstr "Mod yang bergantung tidak dapat dihapus"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:187
-#: src/nuvashalauncher-content-page-installed.c:69
+#: src/nuvashalauncher-content-page-installed-delete.c:264
+#: src/nuvashalauncher-content-page-installed.c:71
 msgid "The file cannot be renamed"
 msgstr "File tidak dapat diganti namanya"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:193
+#: src/nuvashalauncher-content-page-installed-delete.c:270
 msgid "Deleted"
 msgstr "Dihapus"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:292
+#: src/nuvashalauncher-content-page-installed-delete.c:360
 #: src/nuvashalauncher-instance-page-operations.c:618
 #, c-format
 msgid "Delete “%s”?"
 msgstr "Hapus “%s”?"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:295
+#: src/nuvashalauncher-content-page-installed-delete.c:363
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -357,43 +411,44 @@ msgstr ""
 "Mod berikut bergantung pada %s:\n"
 "%s"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:305
-#: src/nuvashalauncher-content-page-installed.c:345
+#: src/nuvashalauncher-content-page-installed-delete.c:373
+#: src/nuvashalauncher-content-page-installed.c:491
 #: src/nuvashalauncher-i18n.c:24
 #: src/nuvashalauncher-instance-page-operations.c:626
-#: src/nuvashalauncher-servers-page.c:374
-#: src/nuvashalauncher-servers-page.c:469
-#: src/nuvashalauncher-users-popover-skin.c:373
-#: src/nuvashalauncher-users-popover-skin.c:991
-#: src/nuvashalauncher-users-popover-skin.c:1002
-#: src/nuvashalauncher-users-popover.c:277
-#: src/nuvashalauncher-worlds-page.c:578 src/nuvashalauncher-worlds-page.c:655
-#: data/ui/nuvashalauncher-skin-content.ui:44
+#: src/nuvashalauncher-servers-page.c:389
+#: src/nuvashalauncher-servers-page.c:770
+#: src/nuvashalauncher-users-popover-skin.c:370
+#: src/nuvashalauncher-users-popover-skin.c:980
+#: src/nuvashalauncher-users-popover-skin.c:997
+#: src/nuvashalauncher-users-popover.c:264
+#: src/nuvashalauncher-worlds-page.c:590 src/nuvashalauncher-worlds-page.c:926
+#: data/ui/nuvashalauncher-skin-content.ui:43
 msgid "Delete"
 msgstr "Menghapus"
 
-#: src/nuvashalauncher-content-page-installed.c:109
-#: src/nuvashalauncher-content-page-installed.c:330
+#: src/nuvashalauncher-content-page-installed.c:111
+#: src/nuvashalauncher-content-page-installed.c:476
 msgid "Enabled"
 msgstr "Diaktifkan"
 
-#: src/nuvashalauncher-content-page-installed.c:109
+#: src/nuvashalauncher-content-page-installed.c:111
 msgid "Disabled"
 msgstr "Dengan disabilitas"
 
-#: src/nuvashalauncher-content-page-installed.c:285
-#: src/nuvashalauncher-content-page-installed.c:327
+#: src/nuvashalauncher-content-page-installed.c:314
+#: src/nuvashalauncher-content-page-installed.c:359
+#: src/nuvashalauncher-content-page-installed.c:473
 msgid "Disable"
 msgstr "Nonaktifkan"
 
 #: src/nuvashalauncher-content-page-ui.c:142
 #: src/nuvashalauncher-content-page-ui.c:146
-#: src/nuvashalauncher-content-page-ui.c:335
-#: src/nuvashalauncher-instance-page-settings.c:748
-#: src/nuvashalauncher-instance-page.c:661 src/nuvashalauncher-logs-page.c:688
-#: src/nuvashalauncher-main-window-actions.c:674
-#: src/nuvashalauncher-servers-page.c:721
-#: src/nuvashalauncher-worlds-page.c:1256
+#: src/nuvashalauncher-content-page-ui.c:332
+#: src/nuvashalauncher-instance-page-settings.c:842
+#: src/nuvashalauncher-instance-page.c:687 src/nuvashalauncher-logs-page.c:688
+#: src/nuvashalauncher-main-window-actions.c:989
+#: src/nuvashalauncher-servers-page.c:1158
+#: src/nuvashalauncher-worlds-page.c:1637
 msgid "Search"
 msgstr "Mencari"
 
@@ -406,17 +461,17 @@ msgid "Fetching updates"
 msgstr "Mengambil pembaruan"
 
 #: src/nuvashalauncher-content-page-ui.c:166
-#: src/nuvashalauncher-content-page-updates.c:147
+#: src/nuvashalauncher-content-page-updates.c:142
 msgid "Progress"
 msgstr "Progres"
 
 #: src/nuvashalauncher-content-page-ui.c:192
-#: src/nuvashalauncher-instance-page-settings.c:985
+#: src/nuvashalauncher-instance-page-settings.c:1240
 #: src/nuvashalauncher-logs-page.c:669
-#: src/nuvashalauncher-users-popover-skin.c:990
-#: src/nuvashalauncher-users-popover-skin.c:999
-#: src/nuvashalauncher-worlds-page.c:1200
-#: data/ui/nuvashalauncher-skin-content.ui:43
+#: src/nuvashalauncher-users-popover-skin.c:979
+#: src/nuvashalauncher-users-popover-skin.c:994
+#: src/nuvashalauncher-worlds-page.c:1557
+#: data/ui/nuvashalauncher-skin-content.ui:42
 msgid "Open folder"
 msgstr "Buka Folder"
 
@@ -424,53 +479,48 @@ msgstr "Buka Folder"
 msgid "Nothing installed yet"
 msgstr "Belum ada yang terpasang"
 
-#: src/nuvashalauncher-content-page-ui.c:222
-#: src/nuvashalauncher-content-page-ui.c:493
-#: src/nuvashalauncher-content-page-ui.c:566
+#: src/nuvashalauncher-content-page-ui.c:219
+#: src/nuvashalauncher-content-page-ui.c:481
+#: src/nuvashalauncher-content-page-ui.c:554
 msgid "Browse"
 msgstr "Jelajahi"
 
-#: src/nuvashalauncher-content-page-ui.c:261
-#: src/nuvashalauncher-content-page-ui.c:564
-msgid "Installed"
-msgstr "Dipasang"
-
-#: src/nuvashalauncher-content-page-ui.c:321 src/nuvashalauncher-i18n.c:19
+#: src/nuvashalauncher-content-page-ui.c:318 src/nuvashalauncher-i18n.c:19
 #: data/ui/nuvashalauncher-modpack-browser-states.ui:31
 msgid "Loading more…"
 msgstr "Memuat lebih banyak…"
 
-#: src/nuvashalauncher-content-page-ui.c:349
+#: src/nuvashalauncher-content-page-ui.c:346
 msgid "Filter by category"
 msgstr "Filter berdasarkan kategori"
 
-#: src/nuvashalauncher-content-page-ui.c:385 src/nuvashalauncher-i18n.c:19
+#: src/nuvashalauncher-content-page-ui.c:382 src/nuvashalauncher-i18n.c:19
 #: data/ui/nuvashalauncher-modpack-browser-states.ui:18
 msgid "Nothing to show yet"
 msgstr "Belum ada yang bisa ditampilkan"
 
-#: src/nuvashalauncher-content-page-ui.c:591
+#: src/nuvashalauncher-content-page-ui.c:579
 #: src/nuvashalauncher-main-window-ui.c:165
 msgid "Dismiss"
 msgstr "Tutup"
 
-#: src/nuvashalauncher-content-page-updates.c:177
+#: src/nuvashalauncher-content-page-updates.c:172
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "Memperbarui %u item"
 msgstr[1] "Memperbarui %u item"
 
-#: src/nuvashalauncher-content-page-updates.c:246
+#: src/nuvashalauncher-content-page-updates.c:245
 msgid "Everything is up to date"
 msgstr "Semuanya mutakhir"
 
-#: src/nuvashalauncher-content-page-updates.c:258
+#: src/nuvashalauncher-content-page-updates.c:259
 #, c-format
 msgid "Update the following %s"
 msgstr "Perbarui %s berikut"
 
-#: src/nuvashalauncher-content-page-updates.c:276
+#: src/nuvashalauncher-content-page-updates.c:277
 msgid "Confirm"
 msgstr "Mengonfirmasi"
 
@@ -498,7 +548,7 @@ msgstr "Pilih salah satu versi loader, atau pilih loader yang lain."
 
 #: src/nuvashalauncher-create-instance-dialog.c:234
 #: src/nuvashalauncher-i18n.c:14
-#: src/nuvashalauncher-instance-page-settings.c:856
+#: src/nuvashalauncher-instance-page-settings.c:950
 msgid "Directory"
 msgstr "Direktori"
 
@@ -512,40 +562,44 @@ msgstr "Pilih folder"
 msgid "Create"
 msgstr "Membuat"
 
-#: src/nuvashalauncher-download-modpack-browser.c:249
+#: src/nuvashalauncher-download-modpack-browser.c:239
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u modpack dipilih"
 msgstr[1] "%u modpack dipilih"
 
-#: src/nuvashalauncher-download-modpack-browser.c:698
-#: src/nuvashalauncher-errors.c:33
+#: src/nuvashalauncher-download-modpack-browser.c:696
+#: src/nuvashalauncher-errors.c:35
 msgid "The service returned an invalid response. Try again later."
 msgstr "Layanan mengembalikan respons tidak valid. Coba lagi nanti."
 
-#: src/nuvashalauncher-download-modpack-browser.c:763
+#: src/nuvashalauncher-download-modpack-browser.c:761
 msgid "All versions"
 msgstr "Semua versi"
 
-#: src/nuvashalauncher-download-modpack-browser.c:767
+#: src/nuvashalauncher-download-modpack-browser.c:765
+msgid "Any modloader"
+msgstr "Modloader apa saja"
+
+#: src/nuvashalauncher-download-modpack-browser.c:769
 #: src/nuvashalauncher-main-window-ui.c:97
 msgid "Downloads"
 msgstr "Unduhan"
 
-#: src/nuvashalauncher-download-modpack-browser.c:767
+#: src/nuvashalauncher-download-modpack-browser.c:769
 msgid "Relevance"
 msgstr "Relevansi"
 
-#: src/nuvashalauncher-download-modpack-browser.c:767
+#: src/nuvashalauncher-download-modpack-browser.c:769
 msgid "Newest"
 msgstr "Terbaru"
 
-#: src/nuvashalauncher-download-modpack-browser.c:767
+#: src/nuvashalauncher-download-modpack-browser.c:769
 msgid "Recently updated"
 msgstr "Baru diperbarui"
 
-#: src/nuvashalauncher-download-modpack-browser.c:768
+#: src/nuvashalauncher-download-modpack-browser.c:770
 msgid "Followers"
 msgstr "Pengikut"
 
@@ -553,17 +607,17 @@ msgstr "Pengikut"
 msgid "Filter modpacks"
 msgstr "Filter paket mod"
 
-#: src/nuvashalauncher-download-modpack-browser.c:894
+#: src/nuvashalauncher-download-modpack-browser.c:891
 msgid "Browse modpacks"
 msgstr "Jelajahi Modpack"
 
-#: src/nuvashalauncher-download-modpack-details.c:296
-#: src/nuvashalauncher-download-modpack-details.c:493
-#: src/nuvashalauncher-errors.c:131
+#: src/nuvashalauncher-download-modpack-details.c:325
+#: src/nuvashalauncher-download-modpack-details.c:627
+#: src/nuvashalauncher-errors.c:133
 msgid "The requested file, project, or compatible version was not found."
 msgstr "Berkas, proyek, atau versi kompatibel yang diminta tidak ditemukan."
 
-#: src/nuvashalauncher-download-modpack-details.c:693
+#: src/nuvashalauncher-download-modpack-details.c:834
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Pasang modpack berikut?"
@@ -575,6 +629,8 @@ msgstr "Membaca modpack"
 
 #: src/nuvashalauncher-download-modpack-install.c:89
 #: src/nuvashalauncher-download-modpack-install.c:226
+#: src/nuvashalauncher-download-modpack-install.c:646
+#: src/nuvashalauncher-download-modpack-install.c:720
 msgid "Extracting files"
 msgstr "Mengekstrak file"
 
@@ -589,6 +645,7 @@ msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
 #: src/nuvashalauncher-download-modpack-install.c:225
+#: src/nuvashalauncher-download-modpack-install.c:719
 msgid "Downloading files"
 msgstr "Mengunduh file"
 
@@ -607,7 +664,7 @@ msgstr ""
 
 #: src/nuvashalauncher-download-modpack-install.c:385
 #: src/nuvashalauncher-download-modpack-install.c:564
-#: src/nuvashalauncher-errors.c:151
+#: src/nuvashalauncher-errors.c:153
 msgid "Pack could not be fetched"
 msgstr "Paket tidak dapat diambil"
 
@@ -626,26 +683,23 @@ msgstr ""
 "Nuvasha Launcher."
 
 #: src/nuvashalauncher-download-modpack-install.c:540
+#: src/nuvashalauncher-download-modpack-install.c:823
 msgid "Downloading modpack"
 msgstr "Mengunduh Modpack"
 
-#: src/nuvashalauncher-downloads.c:237
-msgid "Download"
-msgstr "Unduh"
-
-#: src/nuvashalauncher-errors.c:32
+#: src/nuvashalauncher-errors.c:34
 msgid "The connection failed. Check your internet connection and try again."
 msgstr "Koneksi gagal. Periksa koneksi internet dan coba lagi."
 
-#: src/nuvashalauncher-errors.c:34
+#: src/nuvashalauncher-errors.c:36
 msgid "The service rejected the request. Try again later."
 msgstr "Layanan menolak permintaan. Coba lagi nanti."
 
-#: src/nuvashalauncher-errors.c:35
+#: src/nuvashalauncher-errors.c:37
 msgid "Too many requests. Wait a moment and try again."
 msgstr "Terlalu banyak permintaan. Tunggu sebentar dan coba lagi."
 
-#: src/nuvashalauncher-errors.c:36
+#: src/nuvashalauncher-errors.c:38
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
@@ -653,76 +707,77 @@ msgstr ""
 "Berkas tidak dapat dibaca atau ditulis. Periksa lokasi, izin, dan ruang "
 "kosong."
 
-#: src/nuvashalauncher-errors.c:37
+#: src/nuvashalauncher-errors.c:39
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
 msgstr "Berkas unduhan gagal diverifikasi dan tidak dipasang. Unduh lagi."
 
-#: src/nuvashalauncher-errors.c:38
+#: src/nuvashalauncher-errors.c:40
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr "Arsip tidak valid atau tidak aman. Unduh ulang dari sumber tepercaya."
 
-#: src/nuvashalauncher-errors.c:41 src/nuvashalauncher-errors.c:70
-#: src/nuvashalauncher-errors.c:155 src/nuvashalauncher-errors.c:195
+#: src/nuvashalauncher-errors.c:43 src/nuvashalauncher-errors.c:72
+#: src/nuvashalauncher-errors.c:157 src/nuvashalauncher-errors.c:178
+#: src/nuvashalauncher-errors.c:213
 msgid "The operation failed. See Technical Details for more information."
 msgstr "Operasi gagal. Lihat rincian teknis untuk informasi lebih lanjut."
 
-#: src/nuvashalauncher-errors.c:47 src/nuvashalauncher-errors.c:162
+#: src/nuvashalauncher-errors.c:49 src/nuvashalauncher-errors.c:164
 #: src/nuvashalauncher-java-row-discovery.c:130
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr ""
 "Program Java tidak dapat digunakan. Pilih lingkungan Java yang berfungsi."
 
-#: src/nuvashalauncher-errors.c:61 src/nuvashalauncher-errors.c:77
+#: src/nuvashalauncher-errors.c:63 src/nuvashalauncher-errors.c:79
 msgid "Access was denied. Check the folder permissions."
 msgstr "Akses ditolak. Periksa izin folder."
 
-#: src/nuvashalauncher-errors.c:63 src/nuvashalauncher-errors.c:79
+#: src/nuvashalauncher-errors.c:65 src/nuvashalauncher-errors.c:81
 msgid "There is not enough free disk space."
 msgstr "Ruang kosong pada disk tidak cukup."
 
-#: src/nuvashalauncher-errors.c:65
+#: src/nuvashalauncher-errors.c:67
 msgid "The file or folder was not found. Check its location."
 msgstr "Berkas atau folder tidak ditemukan. Periksa lokasinya."
 
-#: src/nuvashalauncher-errors.c:67 src/nuvashalauncher-errors.c:177
+#: src/nuvashalauncher-errors.c:69 src/nuvashalauncher-errors.c:195
 msgid "The destination already exists. Choose another location."
 msgstr "Tujuan sudah ada. Pilih lokasi lain."
 
-#: src/nuvashalauncher-errors.c:89
+#: src/nuvashalauncher-errors.c:91
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "The sign-in request expired. Start again to get a new code."
 
-#: src/nuvashalauncher-errors.c:91 src/nuvashalauncher-launcher-control.c:64
+#: src/nuvashalauncher-errors.c:93 src/nuvashalauncher-launcher-control.c:64
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "Informasi masuk tersimpan tidak lagi valid. Masuk lagi."
 
-#: src/nuvashalauncher-errors.c:93
+#: src/nuvashalauncher-errors.c:95
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr "Masuk ditolak. Mulai lagi jika ingin masuk."
 
-#: src/nuvashalauncher-errors.c:95
+#: src/nuvashalauncher-errors.c:97
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "Akun ini tidak memiliki Minecraft: Java Edition."
 
-#: src/nuvashalauncher-errors.c:97
+#: src/nuvashalauncher-errors.c:99
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr "Buat profil Minecraft: Java Edition di minecraft.net, lalu coba lagi."
 
-#: src/nuvashalauncher-errors.c:99
+#: src/nuvashalauncher-errors.c:101
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr ""
 "Masuk Microsoft belum dikonfigurasi dalam build ini. Perbarui peluncur."
 
-#: src/nuvashalauncher-errors.c:108
+#: src/nuvashalauncher-errors.c:110
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
-#: src/nuvashalauncher-errors.c:153 src/nuvashalauncher-errors.c:160
-#: src/nuvashalauncher-launcher-loader.c:354
+#: src/nuvashalauncher-errors.c:155 src/nuvashalauncher-errors.c:162
+#: src/nuvashalauncher-launcher-loader.c:551
 msgid ""
 "Could not install this mod loader. Choose another version or inspect "
 "Technical Details."
@@ -730,7 +785,11 @@ msgstr ""
 "Pemuat mod ini tidak dapat dipasang. Pilih versi lain atau lihat rincian "
 "teknis."
 
-#: src/nuvashalauncher-errors.c:164 src/nuvashalauncher-errors.c:171
+#: src/nuvashalauncher-errors.c:170
+msgid "This system architecture is not supported by Eclipse Temurin."
+msgstr "Arsitektur sistem ini tidak didukung oleh Eclipse Temurin."
+
+#: src/nuvashalauncher-errors.c:182 src/nuvashalauncher-errors.c:189
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
@@ -738,29 +797,29 @@ msgstr ""
 "Metadata gim tidak valid atau tidak tersedia. Segarkan daftar versi dan coba "
 "lagi."
 
-#: src/nuvashalauncher-errors.c:181
+#: src/nuvashalauncher-errors.c:199
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr "Instans ini tidak lagi tersedia. Segarkan daftar instans."
 
-#: src/nuvashalauncher-errors.c:182 src/nuvashalauncher-errors.c:187
+#: src/nuvashalauncher-errors.c:200 src/nuvashalauncher-errors.c:205
 msgid "Choose another instance name or directory."
 msgstr "Pilih nama atau direktori instans lain."
 
-#: src/nuvashalauncher-errors.c:185 src/nuvashalauncher-launcher-loader.c:356
+#: src/nuvashalauncher-errors.c:203 src/nuvashalauncher-launcher-loader.c:553
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
 msgstr ""
 "Pengaturan instans tidak valid. Periksa versi yang dipilih dan argumen JVM."
 
-#: src/nuvashalauncher-errors.c:191
+#: src/nuvashalauncher-errors.c:209
 msgid ""
 "Could not save the account. Check your system keyring and file permissions."
 msgstr ""
 "Akun tidak dapat disimpan. Periksa gantungan kunci sistem dan izin berkas."
 
 #: src/nuvashalauncher-filter-entry.c:109 src/nuvashalauncher-logs-page.c:666
-#: src/nuvashalauncher-main-window-actions.c:304
+#: src/nuvashalauncher-main-window-actions.c:326
 msgid "Clear"
 msgstr "Jernih"
 
@@ -783,30 +842,31 @@ msgid "Add offline account"
 msgstr "Tambahkan Akun Offline"
 
 #: src/nuvashalauncher-i18n.c:13
-#: src/nuvashalauncher-instance-page-settings.c:824
-#: src/nuvashalauncher-offline-account-dialog.c:131
-#: src/nuvashalauncher-servers-page.c:268
+#: src/nuvashalauncher-instance-page-settings.c:918
+#: src/nuvashalauncher-offline-account-dialog.c:149
+#: src/nuvashalauncher-servers-page.c:275
 msgid "Name"
 msgstr "Nama"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-ui.c:65
-#: src/nuvashalauncher-offline-account-dialog.c:140
+#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-java-row.c:555
+#: src/nuvashalauncher-main-window-ui.c:65
+#: src/nuvashalauncher-offline-account-dialog.c:158
 msgid "Add"
 msgstr "Menambahkan"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-actions.c:666
-#: src/nuvashalauncher-main-window-actions.c:694
+#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-actions.c:981
+#: src/nuvashalauncher-main-window-actions.c:1009
 #: data/ui/nuvashalauncher-create-instance.ui:4
 msgid "Create instance"
 msgstr "Buat Contoh"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:695
+#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:1010
 #: data/ui/nuvashalauncher-modpack-browser-toolbar.ui:11
 #: data/ui/nuvashalauncher-modpack-dialog.ui:4
 msgid "Download modpack"
 msgstr "Unduh Modpack"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:87
+#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:88
 #: data/ui/nuvashalauncher-modpack-import.ui:4
 msgid "Import modpack"
 msgstr "Impor Modpack"
@@ -838,7 +898,8 @@ msgstr "Pilih Berkas"
 msgid "Could not install"
 msgstr "Tidak dapat menginstal"
 
-#: src/nuvashalauncher-i18n.c:22 data/ui/nuvashalauncher-modpack-error.ui:32
+#: src/nuvashalauncher-i18n.c:22 src/nuvashalauncher-worlds-page.c:1631
+#: data/ui/nuvashalauncher-modpack-error.ui:32
 msgid "Back"
 msgstr "Kembali"
 
@@ -846,31 +907,35 @@ msgstr "Kembali"
 msgid "Search the log"
 msgstr "Cari lognya"
 
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:18
+#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:17
 msgid "Classic model"
 msgstr "Model klasik"
 
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:19
+#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:18
 msgid "Slim model"
 msgstr "Modelnya ramping"
 
-#: src/nuvashalauncher-i18n.c:24 src/nuvashalauncher-users-popover.c:265
+#: src/nuvashalauncher-i18n.c:24 src/nuvashalauncher-users-popover.c:252
 msgid "Customize"
 msgstr "Sesuaikan"
 
-#: src/nuvashalauncher-i18n.c:25 data/ui/nuvashalauncher-skin-content.ui:40
+#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:977
+#: src/nuvashalauncher-users-popover-skin.c:988
+#: data/ui/nuvashalauncher-skin-content.ui:40
 msgid "Import skin…"
 msgstr "Impor kulit…"
 
-#: src/nuvashalauncher-i18n.c:25 data/ui/nuvashalauncher-skin-content.ui:41
+#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:978
+#: src/nuvashalauncher-users-popover-skin.c:991
+#: data/ui/nuvashalauncher-skin-content.ui:41
 msgid "Export skin…"
 msgstr "Ekspor kulit…"
 
-#: src/nuvashalauncher-i18n.c:26 src/nuvashalauncher-users-popover-skin.c:103
+#: src/nuvashalauncher-i18n.c:26 src/nuvashalauncher-users-popover-skin.c:102
 msgid "Minecraft Services error"
 msgstr "Kesalahan Minecraft Services"
 
-#: src/nuvashalauncher-i18n.c:28 src/nuvashalauncher-main-window-actions.c:65
+#: src/nuvashalauncher-i18n.c:28 src/nuvashalauncher-main-window-actions.c:67
 msgid "The selected modpack file is not local."
 msgstr "The selected modpack file is not local."
 
@@ -879,127 +944,127 @@ msgstr "The selected modpack file is not local."
 msgid "The log folder could not be opened: %s"
 msgstr "The log folder could not be opened: %s"
 
-#: src/nuvashalauncher-i18n.c:44
+#: src/nuvashalauncher-i18n.c:42
 msgid "System default"
 msgstr "Pengaturan default sistem"
 
-#: src/nuvashalauncher-i18n.c:45
+#: src/nuvashalauncher-i18n.c:43
 msgid "English"
 msgstr "English"
 
-#: src/nuvashalauncher-i18n.c:46
+#: src/nuvashalauncher-i18n.c:44
 msgid "Español"
 msgstr "Español"
 
-#: src/nuvashalauncher-i18n.c:47
+#: src/nuvashalauncher-i18n.c:45
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
-#: src/nuvashalauncher-i18n.c:48
+#: src/nuvashalauncher-i18n.c:46
 msgid "Español (España)"
 msgstr "Español (España)"
 
-#: src/nuvashalauncher-i18n.c:49
+#: src/nuvashalauncher-i18n.c:47
 msgid "Português"
 msgstr "Português"
 
-#: src/nuvashalauncher-i18n.c:50
+#: src/nuvashalauncher-i18n.c:48
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
-#: src/nuvashalauncher-i18n.c:51
+#: src/nuvashalauncher-i18n.c:49
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
-#: src/nuvashalauncher-i18n.c:52
+#: src/nuvashalauncher-i18n.c:50
 msgid "Français"
 msgstr "Français"
 
-#: src/nuvashalauncher-i18n.c:53
+#: src/nuvashalauncher-i18n.c:51
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: src/nuvashalauncher-i18n.c:54
+#: src/nuvashalauncher-i18n.c:52
 msgid "Italiano"
 msgstr "Italiano"
 
-#: src/nuvashalauncher-i18n.c:55
+#: src/nuvashalauncher-i18n.c:53
 msgid "日本語"
 msgstr "日本語"
 
-#: src/nuvashalauncher-i18n.c:56
+#: src/nuvashalauncher-i18n.c:54
 msgid "한국어"
 msgstr "한국어"
 
-#: src/nuvashalauncher-i18n.c:57
+#: src/nuvashalauncher-i18n.c:55
 msgid "简体中文"
 msgstr "简体中文"
 
-#: src/nuvashalauncher-i18n.c:58
+#: src/nuvashalauncher-i18n.c:56
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: src/nuvashalauncher-i18n.c:59
+#: src/nuvashalauncher-i18n.c:57
 msgid "Русский"
 msgstr "Русский"
 
-#: src/nuvashalauncher-i18n.c:60
+#: src/nuvashalauncher-i18n.c:58
 msgid "Polski"
 msgstr "Polski"
 
-#: src/nuvashalauncher-i18n.c:61
+#: src/nuvashalauncher-i18n.c:59
 msgid "Čeština"
 msgstr "Čeština"
 
-#: src/nuvashalauncher-i18n.c:62
+#: src/nuvashalauncher-i18n.c:60
 msgid "Magyar"
 msgstr "Magyar"
 
-#: src/nuvashalauncher-i18n.c:63
+#: src/nuvashalauncher-i18n.c:61
 msgid "Українська"
 msgstr "Українська"
 
-#: src/nuvashalauncher-i18n.c:64
+#: src/nuvashalauncher-i18n.c:62
 msgid "Türkçe"
 msgstr "Türkçe"
 
-#: src/nuvashalauncher-i18n.c:65
+#: src/nuvashalauncher-i18n.c:63
 msgid "Nederlands"
 msgstr "Nederlands"
 
-#: src/nuvashalauncher-i18n.c:66
+#: src/nuvashalauncher-i18n.c:64
 msgid "Svenska"
 msgstr "Svenska"
 
-#: src/nuvashalauncher-i18n.c:67
+#: src/nuvashalauncher-i18n.c:65
 msgid "Dansk"
 msgstr "Dansk"
 
-#: src/nuvashalauncher-i18n.c:68
+#: src/nuvashalauncher-i18n.c:66
 msgid "Suomi"
 msgstr "Suomi"
 
-#: src/nuvashalauncher-i18n.c:69
+#: src/nuvashalauncher-i18n.c:67
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
-#: src/nuvashalauncher-i18n.c:70
+#: src/nuvashalauncher-i18n.c:68
 msgid "Română"
 msgstr "Română"
 
-#: src/nuvashalauncher-i18n.c:71
+#: src/nuvashalauncher-i18n.c:69
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
-#: src/nuvashalauncher-i18n.c:72
+#: src/nuvashalauncher-i18n.c:70
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
-#: src/nuvashalauncher-i18n.c:73
+#: src/nuvashalauncher-i18n.c:71
 msgid "العربية"
 msgstr "العربية"
 
-#: src/nuvashalauncher-instance-manager-operations.c:133
+#: src/nuvashalauncher-instance-manager-operations.c:145
 #, c-format
 msgid "Copy of %s"
 msgstr "Salinan %s"
@@ -1038,12 +1103,12 @@ msgid "Exporting modpack"
 msgstr "Mengekspor modpack"
 
 #: src/nuvashalauncher-instance-page-operations.c:162
-#: src/nuvashalauncher-instance-page-settings.c:989
+#: src/nuvashalauncher-instance-page-settings.c:1244
 msgid "Export modpack"
 msgstr "Ekspor Modpack"
 
 #: src/nuvashalauncher-instance-page-operations.c:164
-#: src/nuvashalauncher-main-window-actions.c:90
+#: src/nuvashalauncher-main-window-actions.c:91
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpack Modrinth (*.mrpack)"
 
@@ -1103,7 +1168,7 @@ msgstr "Pilih Direktori"
 msgid "Duplicated to “%s”"
 msgstr "Digandakan menjadi “%s”"
 
-#: src/nuvashalauncher-instance-page-settings.c:268
+#: src/nuvashalauncher-instance-page-settings.c:352
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1111,68 +1176,128 @@ msgstr ""
 "Java yang dikonfigurasi tidak terdeteksi; pastikan itu masih merupakan java "
 "executable yang dapat digunakan"
 
-#: src/nuvashalauncher-instance-page-settings.c:274
+#: src/nuvashalauncher-instance-page-settings.c:358
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr ""
 "Game ini memerlukan Java %d atau lebih baru, Java yang dipilih adalah %d"
 
-#: src/nuvashalauncher-instance-page-settings.c:290
-#: src/nuvashalauncher-launcher-prepare.c:78
+#: src/nuvashalauncher-instance-page-settings.c:374
+#: src/nuvashalauncher-launcher-prepare.c:79
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr ""
 "Pilih lingkungan Java dengan dukungan desktop, bukan instalasi headless."
 
-#: src/nuvashalauncher-instance-page-settings.c:476
+#: src/nuvashalauncher-instance-page-settings.c:570
 msgid "The icon must be a file on this computer"
 msgstr "Ikonnya harus berupa file di komputer ini"
 
-#: src/nuvashalauncher-instance-page-settings.c:505
-#: src/nuvashalauncher-instance-page-settings.c:840
+#: src/nuvashalauncher-instance-page-settings.c:599
+#: src/nuvashalauncher-instance-page-settings.c:934
 msgid "Choose an Icon"
 msgstr "Pilih Ikon"
 
-#: src/nuvashalauncher-instance-page-settings.c:506
+#: src/nuvashalauncher-instance-page-settings.c:600
 msgid "Images"
 msgstr "Gambar"
 
-#: src/nuvashalauncher-instance-page-settings.c:822
-#: src/nuvashalauncher-main-window-actions.c:406
-#: src/nuvashalauncher-main-window-actions.c:661
+#: src/nuvashalauncher-instance-page-settings.c:916
+#: src/nuvashalauncher-main-window-actions.c:590
+#: src/nuvashalauncher-main-window-actions.c:976
 msgid "General"
 msgstr "Umum"
 
-#: src/nuvashalauncher-instance-page-settings.c:834
+#: src/nuvashalauncher-instance-page-settings.c:928
 msgid "Icon"
 msgstr "Ikon"
 
-#: src/nuvashalauncher-instance-page-settings.c:862
+#: src/nuvashalauncher-instance-page-settings.c:956
 msgid "Change the Directory"
 msgstr "Ubah Direktori"
 
-#: src/nuvashalauncher-instance-page-settings.c:885
+#: src/nuvashalauncher-instance-page-settings.c:979
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/nuvashalauncher-instance-page-settings.c:928
+#: src/nuvashalauncher-instance-page-settings.c:1020
+msgid "Open"
+msgstr "Buka"
+
+#: src/nuvashalauncher-instance-page-settings.c:1022
 msgid "Java"
 msgstr "Jawa"
 
-#: src/nuvashalauncher-instance-page-settings.c:964
+#: src/nuvashalauncher-instance-page-settings.c:1026
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:4
+msgid "Java downloader"
+msgstr "Pengunduh Java"
+
+#: src/nuvashalauncher-instance-page-settings.c:1063
+#: src/nuvashalauncher-main-window-actions.c:759
+msgid "RAM (MiB)"
+msgstr "RAM (MiB)"
+
+#: src/nuvashalauncher-instance-page-settings.c:1071
+#: src/nuvashalauncher-main-window-actions.c:766
 msgid "JVM Arguments"
 msgstr "Argumen JVM"
 
-#: src/nuvashalauncher-instance-page-settings.c:980
+#: src/nuvashalauncher-instance-page-settings.c:1085
+msgid "Window"
+msgstr "Jendela"
+
+#: src/nuvashalauncher-instance-page-settings.c:1114
+#: src/nuvashalauncher-main-window-actions.c:783
+msgid "Window width"
+msgstr "Lebar jendela"
+
+#: src/nuvashalauncher-instance-page-settings.c:1120
+#: src/nuvashalauncher-main-window-actions.c:796
+msgid "Window height"
+msgstr "Tinggi jendela"
+
+#: src/nuvashalauncher-instance-page-settings.c:1126
+#: src/nuvashalauncher-main-window-actions.c:804
+msgid "Start in fullscreen"
+msgstr "Mulai dalam layar penuh"
+
+#: src/nuvashalauncher-instance-page-settings.c:1154
+msgid "Performance"
+msgstr "Performa"
+
+#: src/nuvashalauncher-instance-page-settings.c:1185
+#: src/nuvashalauncher-main-window-actions.c:815
+msgid "Use dedicated GPU"
+msgstr "Gunakan GPU khusus"
+
+#: src/nuvashalauncher-instance-page-settings.c:1191
+#: src/nuvashalauncher-main-window-actions.c:831
+msgid "Use GameMode"
+msgstr "Gunakan GameMode"
+
+#: src/nuvashalauncher-instance-page-settings.c:1193
+#: src/nuvashalauncher-instance-page-settings.c:1203
+#: src/nuvashalauncher-main-window-actions.c:834
+#: src/nuvashalauncher-main-window-actions.c:855
+msgid "Not installed"
+msgstr "Tidak terpasang"
+
+#: src/nuvashalauncher-instance-page-settings.c:1201
+#: src/nuvashalauncher-main-window-actions.c:852
+msgid "Use MangoHud"
+msgstr "Gunakan MangoHud"
+
+#: src/nuvashalauncher-instance-page-settings.c:1235
 msgid "Actions"
 msgstr "Tindakan"
 
-#: src/nuvashalauncher-instance-page-settings.c:982
-#: src/nuvashalauncher-worlds-page.c:650
+#: src/nuvashalauncher-instance-page-settings.c:1237
+#: src/nuvashalauncher-worlds-page.c:919
 msgid "Duplicate"
 msgstr "Duplikat"
 
-#: src/nuvashalauncher-instance-page-settings.c:993
+#: src/nuvashalauncher-instance-page-settings.c:1248
 msgid "Delete instance"
 msgstr "Hapus Instans"
 
@@ -1239,46 +1364,97 @@ msgstr "Ukuran total"
 msgid "Created on"
 msgstr "Dibuat pada"
 
-#: src/nuvashalauncher-instance-page.c:57 src/nuvashalauncher-worlds-page.c:88
+#: src/nuvashalauncher-instance-page.c:57 src/nuvashalauncher-worlds-page.c:94
 msgid "Unknown"
 msgstr "Tidak dikenal"
 
-#: src/nuvashalauncher-instance-page.c:377
-#: src/nuvashalauncher-instance-page.c:616 src/nuvashalauncher-logs-page.c:754
-#: src/nuvashalauncher-main-window-actions.c:456
-msgid "Logs"
-msgstr "Log"
-
-#: src/nuvashalauncher-instance-page.c:578
-#: src/nuvashalauncher-instance-page.c:588
-#: src/nuvashalauncher-main-window-actions.c:399
-msgid "Settings"
-msgstr "Pengaturan"
-
-#: src/nuvashalauncher-instance-page.c:593
-#: src/nuvashalauncher-servers-page.c:285
+#: src/nuvashalauncher-instance-page.c:360
+#: src/nuvashalauncher-instance-page.c:419
+#: src/nuvashalauncher-instance-page.c:619
+#: src/nuvashalauncher-servers-page.c:292
 msgid "Resource packs"
 msgstr "Paket Sumber Daya"
 
-#: src/nuvashalauncher-instance-page.c:597
+#: src/nuvashalauncher-instance-page.c:362
+#: src/nuvashalauncher-instance-page.c:420
+#: src/nuvashalauncher-instance-page.c:623
 msgid "Shader packs"
 msgstr "Paket Shader"
 
-#: src/nuvashalauncher-instance-page.c:601
+#: src/nuvashalauncher-instance-page.c:364
+#: src/nuvashalauncher-instance-page.c:421
+#: src/nuvashalauncher-instance-page.c:627
 msgid "Mods"
 msgstr "Modifikasi"
 
-#: src/nuvashalauncher-instance-page.c:605
+#: src/nuvashalauncher-instance-page.c:398
+#: src/nuvashalauncher-instance-page.c:424
+#: src/nuvashalauncher-instance-page.c:642 src/nuvashalauncher-logs-page.c:754
+#: src/nuvashalauncher-main-window-actions.c:651
+msgid "Logs"
+msgstr "Log"
+
+#: src/nuvashalauncher-instance-page.c:418
+#: src/nuvashalauncher-instance-page.c:604
+#: src/nuvashalauncher-instance-page.c:614
+#: src/nuvashalauncher-main-window-actions.c:583
+msgid "Settings"
+msgstr "Pengaturan"
+
+#: src/nuvashalauncher-instance-page.c:422
+#: src/nuvashalauncher-instance-page.c:631
+#: src/nuvashalauncher-worlds-page.c:1621
 msgid "Worlds"
 msgstr "Dunia"
 
-#: src/nuvashalauncher-instance-page.c:609
+#: src/nuvashalauncher-instance-page.c:423
+#: src/nuvashalauncher-instance-page.c:635
 msgid "Servers"
 msgstr "Server"
 
-#: src/nuvashalauncher-instance-page.c:620
+#: src/nuvashalauncher-instance-page.c:428
+#: src/nuvashalauncher-instance-page.c:646
 msgid "Stats"
 msgstr "Statistik"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:107
+msgid "Extracting…"
+msgstr "Mengekstrak…"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:151
+#, c-format
+msgid "Installed Eclipse Temurin %d."
+msgstr "Eclipse Temurin %d terpasang."
+
+#: src/nuvashalauncher-java-downloader-dialog.c:213
+#, c-format
+msgid "Eclipse Temurin %d"
+msgstr "Eclipse Temurin %d"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:269
+#, c-format
+msgid "Java %d (LTS) (recommended)"
+msgstr "Java %d (LTS) (disarankan)"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:271
+#, c-format
+msgid "Java %d (LTS)"
+msgstr "Java %d (LTS)"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:273
+#, c-format
+msgid "Java %d (recommended)"
+msgstr "Java %d (disarankan)"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:275
+#, c-format
+msgid "Java %d"
+msgstr "Java %d"
+
+#: src/nuvashalauncher-java-downloader-dialog.c:475
+#, c-format
+msgid "Linux (%s)"
+msgstr "Linux (%s)"
 
 #: src/nuvashalauncher-java-row-discovery.c:206
 msgid "the chosen file does not report a Java version"
@@ -1298,13 +1474,18 @@ msgstr "Memuat…"
 msgid "Custom: %s"
 msgstr "Khusus: %s"
 
-#: src/nuvashalauncher-java-row.c:200 src/nuvashalauncher-java-row.c:555
+#: src/nuvashalauncher-java-row.c:200
 msgid "Add Java runtime"
 msgstr "Tambahkan Waktu Proses Java"
 
 #: src/nuvashalauncher-java-row.c:508
 msgid "Java runtime"
 msgstr "Waktu Proses Java"
+
+#: src/nuvashalauncher-launcher-control.c:140
+#: src/nuvashalauncher-main-window.c:155
+msgid "Sign in with a Microsoft account to play."
+msgstr "Masuk dengan akun Microsoft untuk bermain."
 
 #: src/nuvashalauncher-launcher-finish.c:74
 msgid "A new crash report was created. Open the logs for details."
@@ -1320,9 +1501,26 @@ msgstr "permainan dihentikan oleh sinyal %d"
 msgid "the game exited with code %d"
 msgstr "permainan keluar dengan kode %d"
 
-#: src/nuvashalauncher-launcher-prepare.c:68
+#: src/nuvashalauncher-launcher-loader.c:82
+#, c-format
+msgid "Minecraft %s"
+msgstr "Minecraft %s"
+
+#: src/nuvashalauncher-launcher-loader.c:92
+msgid "Preparing files…"
+msgstr "Menyiapkan berkas…"
+
+#: src/nuvashalauncher-launcher-prepare.c:69
 msgid "No compatible Java runtime was found."
 msgstr "Tidak ditemukan runtime Java yang kompatibel."
+
+#: src/nuvashalauncher-launcher-prepare.c:526
+msgid "Downloading assets…"
+msgstr "Mengunduh aset…"
+
+#: src/nuvashalauncher-launcher-prepare.c:527
+msgid "Downloading dependencies…"
+msgstr "Mengunduh dependensi…"
 
 #: src/nuvashalauncher-loader-row.c:13
 msgid "the versions of this loader could not be read"
@@ -1376,121 +1574,139 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/nuvashalauncher-logs-page.c:497
-#: src/nuvashalauncher-main-window-actions.c:147
-#: src/nuvashalauncher-main-window-actions.c:170
-#: src/nuvashalauncher-main-window-actions.c:191
-#: src/nuvashalauncher-main-window-actions.c:212
-#: src/nuvashalauncher-main-window-actions.c:232
-#: src/nuvashalauncher-main-window-actions.c:253
-#: src/nuvashalauncher-main-window-actions.c:287
+#: src/nuvashalauncher-main-window-actions.c:148
+#: src/nuvashalauncher-main-window-actions.c:171
+#: src/nuvashalauncher-main-window-actions.c:192
+#: src/nuvashalauncher-main-window-actions.c:213
+#: src/nuvashalauncher-main-window-actions.c:234
+#: src/nuvashalauncher-main-window-actions.c:254
+#: src/nuvashalauncher-main-window-actions.c:275
+#: src/nuvashalauncher-main-window-actions.c:309
+#: src/nuvashalauncher-main-window-actions.c:401
+#: src/nuvashalauncher-main-window-actions.c:420
+#: src/nuvashalauncher-main-window-actions.c:440
+#: src/nuvashalauncher-main-window-actions.c:460
+#: src/nuvashalauncher-main-window-actions.c:480
+#: src/nuvashalauncher-main-window-actions.c:500
+#: src/nuvashalauncher-main-window-actions.c:520
+#: src/nuvashalauncher-main-window-actions.c:540
 #: src/nuvashalauncher-ui-feedback.c:56 src/nuvashalauncher-ui-feedback.c:123
 #: src/nuvashalauncher-ui-feedback.c:151 src/nuvashalauncher-ui-feedback.c:164
 #: src/nuvashalauncher-ui-feedback.c:173
-#: src/nuvashalauncher-users-popover-skin.c:428
-#: src/nuvashalauncher-users-popover-skin.c:450
+#: src/nuvashalauncher-users-popover-skin.c:425
+#: src/nuvashalauncher-users-popover-skin.c:447
 #: src/nuvashalauncher-users-popover.c:61
 msgid "Technical details"
 msgstr "Rincian teknis"
 
-#: src/nuvashalauncher-main-window-actions.c:301
+#: src/nuvashalauncher-main-window-actions.c:323
 msgid "Clear cache?"
 msgstr "Hapus Cache Nuvasha Launcher?"
 
-#: src/nuvashalauncher-main-window-actions.c:334
+#: src/nuvashalauncher-main-window-actions.c:356
 msgid "Cache cleared"
 msgstr "Tembolok Dihapus"
 
-#: src/nuvashalauncher-main-window-actions.c:337
+#: src/nuvashalauncher-main-window-actions.c:359
 msgid "Cache cleanup failed"
 msgstr "Pembersihan Cache Gagal"
 
-#: src/nuvashalauncher-main-window-actions.c:408
+#: src/nuvashalauncher-main-window-actions.c:592
 msgid "Ask for export metadata"
 msgstr "Minta metadata ekspor"
 
-#: src/nuvashalauncher-main-window-actions.c:410
+#: src/nuvashalauncher-main-window-actions.c:594
 msgid "Show name, summary and version fields before exporting."
 msgstr "Tampilkan bidang nama, ringkasan, dan versi sebelum mengekspor."
 
-#: src/nuvashalauncher-main-window-actions.c:420
+#: src/nuvashalauncher-main-window-actions.c:604
 msgid "Deleting a dependency deletes the mod that depended on it"
 msgstr "Menghapus ketergantungan akan menghapus mod yang bergantung padanya"
 
-#: src/nuvashalauncher-main-window-actions.c:431
+#: src/nuvashalauncher-main-window-actions.c:615
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr ""
+"Menonaktifkan dependensi juga menonaktifkan mod yang bergantung padanya"
+
+#: src/nuvashalauncher-main-window-actions.c:626
 msgid "Show unstable Minecraft versions"
 msgstr "Tampilkan versi Minecraft yang tidak stabil"
 
-#: src/nuvashalauncher-main-window-actions.c:445
+#: src/nuvashalauncher-main-window-actions.c:640
 msgid "Show unstable mod loader versions"
 msgstr "Tampilkan versi Mod Loader yang tidak stabil"
 
-#: src/nuvashalauncher-main-window-actions.c:473
+#: src/nuvashalauncher-main-window-actions.c:668
 #: src/nuvashalauncher-modrinth-categories.c:61
 msgid "Language"
 msgstr "Bahasa"
 
-#: src/nuvashalauncher-main-window-actions.c:475
+#: src/nuvashalauncher-main-window-actions.c:670
 msgid "Interface language"
 msgstr "Bahasa antarmuka"
 
-#: src/nuvashalauncher-main-window-actions.c:494
+#: src/nuvashalauncher-main-window-actions.c:689
 msgid "Line limit"
 msgstr "Batas Garis"
 
-#: src/nuvashalauncher-main-window-actions.c:500
+#: src/nuvashalauncher-main-window-actions.c:695
 msgid "Cache"
 msgstr "Cache"
 
-#: src/nuvashalauncher-main-window-actions.c:502
+#: src/nuvashalauncher-main-window-actions.c:697
 msgid "Cache Modrinth API responses"
 msgstr "Tembolok respons API Modrinth"
 
-#: src/nuvashalauncher-main-window-actions.c:512
+#: src/nuvashalauncher-main-window-actions.c:707
 msgid "1 hour"
 msgstr "1 jam"
 
-#: src/nuvashalauncher-main-window-actions.c:512
+#: src/nuvashalauncher-main-window-actions.c:707
 msgid "6 hours"
 msgstr "6 jam"
 
-#: src/nuvashalauncher-main-window-actions.c:512
+#: src/nuvashalauncher-main-window-actions.c:707
 msgid "1 day"
 msgstr "1 hari"
 
-#: src/nuvashalauncher-main-window-actions.c:512
+#: src/nuvashalauncher-main-window-actions.c:707
 msgid "7 days"
 msgstr "7 hari"
 
-#: src/nuvashalauncher-main-window-actions.c:530
+#: src/nuvashalauncher-main-window-actions.c:725
 msgid "Cache expiration"
 msgstr "Kedaluwarsa cache"
 
-#: src/nuvashalauncher-main-window-actions.c:542
-#: src/nuvashalauncher-main-window-actions.c:546
+#: src/nuvashalauncher-main-window-actions.c:737
+#: src/nuvashalauncher-main-window-actions.c:741
 msgid "Clear cache"
 msgstr "Hapus Cache Nuvasha Launcher"
 
-#: src/nuvashalauncher-main-window-actions.c:599
+#: src/nuvashalauncher-main-window-actions.c:749
+msgid "Launch defaults"
+msgstr "Default peluncuran"
+
+#: src/nuvashalauncher-main-window-actions.c:914
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
-#: src/nuvashalauncher-main-window-actions.c:607
+#: src/nuvashalauncher-main-window-actions.c:922
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/nuvashalauncher-main-window-actions.c:609
+#: src/nuvashalauncher-main-window-actions.c:924
 msgid "Minecraft launcher for Linux"
 msgstr "Peluncur Minecraft untuk Linux"
 
-#: src/nuvashalauncher-main-window-actions.c:622
+#: src/nuvashalauncher-main-window-actions.c:937
 msgid "Services & ecosystem"
 msgstr "Layanan & Ekosistem"
 
-#: src/nuvashalauncher-main-window-actions.c:626
+#: src/nuvashalauncher-main-window-actions.c:941
 msgid "Minecraft disclaimer"
 msgstr "Pernyataan Penyangkalan Minecraft"
 
-#: src/nuvashalauncher-main-window-actions.c:629
+#: src/nuvashalauncher-main-window-actions.c:944
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -1504,11 +1720,11 @@ msgstr ""
 "Minecraft adalah merek dagang dari Mojang AB. Peluncur ini dikembangkan "
 "secara independen dan tidak berafiliasi dengan Mojang Studios atau Microsoft."
 
-#: src/nuvashalauncher-main-window-actions.c:634
+#: src/nuvashalauncher-main-window-actions.c:949
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth & Pemuat Mod"
 
-#: src/nuvashalauncher-main-window-actions.c:637
+#: src/nuvashalauncher-main-window-actions.c:952
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "created by their respective authors.\n"
@@ -1522,11 +1738,11 @@ msgstr ""
 "Pemuat mod dikembangkan secara independen oleh proyek Fabric, Quilt, Forge, "
 "dan NeoForge."
 
-#: src/nuvashalauncher-main-window-actions.c:642
+#: src/nuvashalauncher-main-window-actions.c:957
 msgid "AppStream metadata"
 msgstr "Metadata AppStream"
 
-#: src/nuvashalauncher-main-window-actions.c:645
+#: src/nuvashalauncher-main-window-actions.c:960
 msgid ""
 "The AppStream metadata (descriptions, summaries, and release notes) is "
 "released under the Creative Commons CC0 1.0 Universal Public Domain "
@@ -1535,66 +1751,32 @@ msgstr ""
 "Metadata AppStream (deskripsi, ringkasan, dan catatan rilis) dirilis di "
 "bawah Creative Commons CC0 1.0 Universal Public Domain Dedication."
 
-#: src/nuvashalauncher-main-window-actions.c:647
-#: src/nuvashalauncher-main-window-actions.c:712
+#: src/nuvashalauncher-main-window-actions.c:962
+#: src/nuvashalauncher-main-window-actions.c:1027
 msgid "About Nuvasha Launcher"
 msgstr "Tentang Peluncur Nuvasha Launcher"
 
-#: src/nuvashalauncher-main-window-actions.c:664
-#: src/nuvashalauncher-main-window-actions.c:711
+#: src/nuvashalauncher-main-window-actions.c:979
+#: src/nuvashalauncher-main-window-actions.c:1026
 msgid "Keyboard shortcuts"
 msgstr "Pintasan Papan Ketik"
 
-#: src/nuvashalauncher-main-window-actions.c:668
-#: src/nuvashalauncher-main-window-actions.c:708
+#: src/nuvashalauncher-main-window-actions.c:983
+#: src/nuvashalauncher-main-window-actions.c:1023
 msgid "Preferences"
 msgstr "Pengaturan"
 
-#: src/nuvashalauncher-main-window-actions.c:670
+#: src/nuvashalauncher-main-window-actions.c:985
 msgid "Quit"
 msgstr "Berhenti"
 
-#: src/nuvashalauncher-main-window-actions.c:672
+#: src/nuvashalauncher-main-window-actions.c:987
 msgid "Delete selected"
 msgstr "Hapus yang Dipilih"
 
-#: src/nuvashalauncher-main-window-actions.c:696
+#: src/nuvashalauncher-main-window-actions.c:1011
 msgid "Import modpack…"
 msgstr "Impor Modpack…"
-
-#: src/nuvashalauncher-main-window-instance-row.c:30
-#: src/nuvashalauncher-main-window-instance-row.c:35
-#: src/nuvashalauncher-main-window-instance-row.c:113
-msgid "Stop"
-msgstr "Berhenti"
-
-#: src/nuvashalauncher-main-window-instance-row.c:30
-#: src/nuvashalauncher-main-window-instance-row.c:35
-#: src/nuvashalauncher-main-window-instance-row.c:362
-#: src/nuvashalauncher-main-window-instance-row.c:393
-#: src/nuvashalauncher-servers-page.c:453 src/nuvashalauncher-worlds-page.c:635
-msgid "Play"
-msgstr "Bermain"
-
-#: src/nuvashalauncher-main-window-instance-row.c:105
-#, c-format
-msgid "Stop %s?"
-msgstr "Berhenti %s?"
-
-#: src/nuvashalauncher-main-window-instance-row.c:105
-msgid "the game"
-msgstr "permainan itu"
-
-#: src/nuvashalauncher-main-window-instance-row.c:108
-msgid ""
-"The game is running and will close. Progress since the last save is lost."
-msgstr ""
-"Permainan sedang berjalan dan akan ditutup. Kemajuan sejak penyimpanan "
-"terakhir akan hilang."
-
-#: src/nuvashalauncher-main-window-instance-row.c:112
-msgid "Keep playing"
-msgstr "Terus Bermain"
 
 #: src/nuvashalauncher-main-window-ui.c:134
 msgid "Accounts"
@@ -1620,8 +1802,6 @@ msgstr "Minecraft jatuh"
 msgid "Minecraft could not start"
 msgstr "Minecraft tidak dapat dimulai"
 
-#: src/nuvashalauncher-main-window.c:155
-
 # Minecraft Services API errors
 #: src/nuvashalauncher-minecraft-services.c:104
 #, c-format
@@ -1644,7 +1824,7 @@ msgid "the loader cannot be resolved: %s"
 msgstr "pemuat tidak dapat diselesaikan: %s"
 
 #: src/nuvashalauncher-modrinth-categories.c:35
-#: src/nuvashalauncher-worlds-page.c:84
+#: src/nuvashalauncher-worlds-page.c:90
 msgid "Adventure"
 msgstr "Petualangan"
 
@@ -1870,73 +2050,85 @@ msgstr ""
 msgid "Modrinth does not know this file"
 msgstr "Modrinth tidak mengenal berkas ini"
 
-#: src/nuvashalauncher-modrinth.c:674
+#: src/nuvashalauncher-modrinth.c:681
 #, c-format
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Tidak ditemukan versi kompatibel untuk Minecraft %s dan %s."
 
-#: src/nuvashalauncher-offline-account-dialog.c:81
-#: src/nuvashalauncher-offline-account-dialog.c:111
+#: src/nuvashalauncher-offline-account-dialog.c:72
+#: src/nuvashalauncher-offline-account-dialog.c:115
+#: src/nuvashalauncher-users-popover.c:380
+#: src/nuvashalauncher-users-popover.c:426
+msgid "Add a Microsoft account first to create offline accounts."
+msgstr "Tambahkan akun Microsoft terlebih dahulu untuk membuat akun luring."
+
+#: src/nuvashalauncher-offline-account-dialog.c:90
+#: src/nuvashalauncher-offline-account-dialog.c:129
 msgid "An offline account with this name already exists."
 msgstr "Akun luring dengan nama ini sudah ada."
 
-#: src/nuvashalauncher-servers-page.c:248
+#: src/nuvashalauncher-servers-page.c:255
 msgid "Edit server"
 msgstr "Sunting Server"
 
-#: src/nuvashalauncher-servers-page.c:248
-#: src/nuvashalauncher-servers-page.c:663
-#: src/nuvashalauncher-servers-page.c:705
+#: src/nuvashalauncher-servers-page.c:255
+#: src/nuvashalauncher-servers-page.c:1095
+#: src/nuvashalauncher-servers-page.c:1142
 msgid "Add server"
 msgstr "Tambah Server"
 
-#: src/nuvashalauncher-servers-page.c:259
+#: src/nuvashalauncher-servers-page.c:266
 msgid "Save"
 msgstr "Simpan"
 
-#: src/nuvashalauncher-servers-page.c:273
+#: src/nuvashalauncher-servers-page.c:280
 msgid "Address"
 msgstr "Alamat"
 
-#: src/nuvashalauncher-servers-page.c:278
+#: src/nuvashalauncher-servers-page.c:285
 msgid "Ask to download"
 msgstr "Tanya sebelum mengunduh"
 
-#: src/nuvashalauncher-servers-page.c:279
+#: src/nuvashalauncher-servers-page.c:286
 msgid "Always download"
 msgstr "Selalu unduh"
 
-#: src/nuvashalauncher-servers-page.c:280
+#: src/nuvashalauncher-servers-page.c:287
 msgid "Never download"
 msgstr "Jangan pernah mengunduh"
 
-#: src/nuvashalauncher-servers-page.c:367
+#: src/nuvashalauncher-servers-page.c:382
 #, c-format
 msgid "Remove server “%s”?"
 msgstr "Hapus server “%s”?"
 
-#: src/nuvashalauncher-servers-page.c:369
+#: src/nuvashalauncher-servers-page.c:384
 msgid "Remove server"
 msgstr "Hapus Server"
 
-#: src/nuvashalauncher-servers-page.c:455
-msgid "Move up"
-msgstr "Pindah ke Atas"
+#: src/nuvashalauncher-servers-page.c:507
+msgid "Checking…"
+msgstr "Memeriksa…"
 
-#: src/nuvashalauncher-servers-page.c:460
-msgid "Move down"
-msgstr "Pindah ke Bawah"
+#: src/nuvashalauncher-servers-page.c:516
+#, c-format
+msgid "%lld / %lld players"
+msgstr "%lld / %lld pemain"
 
-#: src/nuvashalauncher-servers-page.c:466
+#: src/nuvashalauncher-servers-page.c:522
+msgid "Online"
+msgstr "Daring"
+
+#: src/nuvashalauncher-servers-page.c:768
 msgid "Edit"
 msgstr "Sunting"
 
-#: src/nuvashalauncher-servers-page.c:671
-#: src/nuvashalauncher-worlds-page.c:1204
+#: src/nuvashalauncher-servers-page.c:1103
+#: src/nuvashalauncher-worlds-page.c:1561
 msgid "Refresh"
 msgstr "Segarkan"
 
-#: src/nuvashalauncher-servers-page.c:702
+#: src/nuvashalauncher-servers-page.c:1140
 msgid "No servers"
 msgstr "Tidak Ada Server"
 
@@ -1965,39 +2157,69 @@ msgstr ""
 msgid "Open the page in your browser, then enter this code:"
 msgstr "Buka halaman tersebut di browser Anda, lalu masukkan kode ini:"
 
+#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
+#: src/nuvashalauncher-ui-feedback.c:352
+msgid "Stop"
+msgstr "Berhenti"
+
+#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
+#: src/nuvashalauncher-ui-feedback.c:296 src/nuvashalauncher-ui-feedback.c:305
+msgid "Play"
+msgstr "Bermain"
+
+#: src/nuvashalauncher-ui-feedback.c:344
+#, c-format
+msgid "Stop %s?"
+msgstr "Berhenti %s?"
+
+#: src/nuvashalauncher-ui-feedback.c:344
+msgid "the game"
+msgstr "permainan itu"
+
+#: src/nuvashalauncher-ui-feedback.c:347
+msgid ""
+"The game is running and will close. Progress since the last save is lost."
+msgstr ""
+"Permainan sedang berjalan dan akan ditutup. Kemajuan sejak penyimpanan "
+"terakhir akan hilang."
+
+#: src/nuvashalauncher-ui-feedback.c:351
+msgid "Keep playing"
+msgstr "Terus Bermain"
+
 #: src/nuvashalauncher-users-popover-skin-library.c:35
-#: src/nuvashalauncher-users-popover-skin.c:548
-#: src/nuvashalauncher-users-popover-skin.c:1009
+#: src/nuvashalauncher-users-popover-skin.c:545
+#: src/nuvashalauncher-users-popover-skin.c:1004
 msgid "Skin"
 msgstr "Kulit"
 
-#: src/nuvashalauncher-users-popover-skin.c:194
-#: src/nuvashalauncher-users-popover-skin.c:206
-#: src/nuvashalauncher-users-popover-skin.c:256
+#: src/nuvashalauncher-users-popover-skin.c:193
+#: src/nuvashalauncher-users-popover-skin.c:205
+#: src/nuvashalauncher-users-popover-skin.c:255
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "Gambar kulit harus berupa file PNG 64x64 atau 64x32"
 
-#: src/nuvashalauncher-users-popover-skin.c:254
+#: src/nuvashalauncher-users-popover-skin.c:253
 msgid "Invalid skin"
 msgstr "Kulit tidak valid"
 
-#: src/nuvashalauncher-users-popover-skin.c:261
+#: src/nuvashalauncher-users-popover-skin.c:260
 msgid "OK"
 msgstr "OKE"
 
-#: src/nuvashalauncher-users-popover-skin.c:281
+#: src/nuvashalauncher-users-popover-skin.c:280
 msgid "PNG skin texture"
 msgstr "Tekstur kulit PNG"
 
-#: src/nuvashalauncher-users-popover-skin.c:368
+#: src/nuvashalauncher-users-popover-skin.c:365
 msgid "Delete skin?"
 msgstr "Hapus kulit?"
 
-#: src/nuvashalauncher-users-popover-skin.c:369
+#: src/nuvashalauncher-users-popover-skin.c:366
 msgid "This skin will be removed from the skin library."
 msgstr "Kulit ini akan dihapus dari perpustakaan kulit."
 
-#: src/nuvashalauncher-users-popover-skin.c:904
+#: src/nuvashalauncher-users-popover-skin.c:891
 msgid "No cape"
 msgstr "Tanpa jubah"
 
@@ -2034,581 +2256,76 @@ msgstr "Tambahkan Akun Microsoft"
 msgid "Minecraft version"
 msgstr "Versi Minecraft"
 
-#: src/nuvashalauncher-worlds-page.c:80
+#: src/nuvashalauncher-worlds-page.c:86
 msgid "Survival"
 msgstr "Bertahan Hidup"
 
-#: src/nuvashalauncher-worlds-page.c:82
+#: src/nuvashalauncher-worlds-page.c:88
 msgid "Creative"
 msgstr "Kreatif"
 
-#: src/nuvashalauncher-worlds-page.c:86
+#: src/nuvashalauncher-worlds-page.c:92
 msgid "Spectator"
 msgstr "Penonton"
 
-#: src/nuvashalauncher-worlds-page.c:312
+#: src/nuvashalauncher-worlds-page.c:324
 msgid "Rename world"
 msgstr "Ubah Nama Dunia"
 
-#: src/nuvashalauncher-worlds-page.c:320 src/nuvashalauncher-worlds-page.c:648
+#: src/nuvashalauncher-worlds-page.c:332 src/nuvashalauncher-worlds-page.c:917
 msgid "Rename"
 msgstr "Ubah Nama"
 
-#: src/nuvashalauncher-worlds-page.c:477
+#: src/nuvashalauncher-worlds-page.c:489
 msgid "Copy"
 msgstr "Salin"
 
-#: src/nuvashalauncher-worlds-page.c:499
+#: src/nuvashalauncher-worlds-page.c:511
 msgid "Seed copied to clipboard"
 msgstr "Seed disalin ke papan klip"
 
-#: src/nuvashalauncher-worlds-page.c:571
+#: src/nuvashalauncher-worlds-page.c:583
 #, c-format
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "Hapus dunia “%s”? Tindakan ini tidak dapat dibatalkan."
 
-#: src/nuvashalauncher-worlds-page.c:573
+#: src/nuvashalauncher-worlds-page.c:585
 msgid "Delete world"
 msgstr "Hapus Dunia"
 
-#: src/nuvashalauncher-worlds-page.c:653
-msgid "Copy seed"
-msgstr "Salin Seed"
-
-#: src/nuvashalauncher-worlds-page.c:1071
-msgid "Add world"
-msgstr "Tambah Dunia"
-
-#: src/nuvashalauncher-worlds-page.c:1190
-#: src/nuvashalauncher-worlds-page.c:1240
-msgid "Add world…"
-msgstr "Tambah Dunia…"
-
-#: src/nuvashalauncher-worlds-page.c:1237
-msgid "No worlds"
-msgstr "Tidak Ada Dunia"
-
-#~ msgid "Colored Lighting"
-#~ msgstr "Pencahayaan berwarna"
-
-#~ msgid "Core Shaders"
-#~ msgstr "Shader inti"
-
-#~ msgid "Game Mechanics"
-#~ msgstr "Mekanika permainan"
-
-#~ msgid "Path Tracing"
-#~ msgstr "Pelacakan jalur"
-
-#~ msgid "Performance Impact"
-#~ msgstr "Dampak kinerja"
-
-#~ msgid "World Generation"
-#~ msgstr "Pembuatan dunia"
-
-#~ msgid "All Versions"
-#~ msgstr "Semua versi"
-
-#~ msgid "Update All"
-#~ msgstr "Perbarui Semua"
-
-#~ msgid "Open Folder"
-#~ msgstr "Buka Folder"
-
-#~ msgid "Nothing is selected"
-#~ msgstr "Tidak ada yang dipilih"
-
-#~ msgid "Create Instance"
-#~ msgstr "Buat Contoh"
-
-#~ msgid "Download Modpack"
-#~ msgstr "Unduh Modpack"
-
-#~ msgid "Duplicated to \"%s\""
-#~ msgstr "Digandakan menjadi \"%s\""
-
-#~ msgid "Delete \"%s\"?"
-#~ msgstr "Hapus \"%s\"?"
-
-#~ msgid "Java Runtime"
-#~ msgstr "Waktu Proses Java"
-
-#~ msgid "Add Java Runtime"
-#~ msgstr "Tambahkan Waktu Proses Java"
-
-#~ msgid ""
-#~ "Minecraft needs a non-headless Java: on Arch use the jre-openjdk package, "
-#~ "not jre-openjdk-headless"
-#~ msgstr ""
-#~ "Minecraft memerlukan Java tanpa kepala: di Arch gunakan paket jre-"
-#~ "openjdk, bukan jre-openjdk-headless"
-
-#~ msgid "Delete Instance"
-#~ msgstr "Hapus Instans"
-
-#~ msgid "Resource Packs"
-#~ msgstr "Paket Sumber Daya"
-
-#~ msgid "Shader Packs"
-#~ msgstr "Paket Shader"
-
-#~ msgid "Loader Version"
-#~ msgstr "Versi Pemuat"
-
-#~ msgid "Show unstable Mod Loader versions"
-#~ msgstr "Tampilkan versi Mod Loader yang tidak stabil"
-
-#~ msgid "Line Limit"
-#~ msgstr "Batas Garis"
-
-#~ msgid "Keyboard Shortcuts"
-#~ msgstr "Pintasan Papan Ketik"
-
-#~ msgid "Keep Playing"
-#~ msgstr "Terus Bermain"
-
-#~ msgid "No Instances Yet"
-#~ msgstr "Belum Ada Contoh"
-
-#~ msgid "Use the + button in the header to create one"
-#~ msgstr "Gunakan tombol + di header untuk membuatnya"
-
-#~ msgid "Add Offline Account"
-#~ msgstr "Tambahkan Akun Offline"
-
-#~ msgid "a name can only hold letters, digits and underscores"
-#~ msgstr "sebuah nama hanya dapat memuat huruf, angka, dan garis bawah"
-
-#~ msgid "a name cannot be empty"
-#~ msgstr "sebuah nama tidak boleh kosong"
-
-#~ msgid "a name has to be 3 to 16 characters long"
-#~ msgstr "sebuah nama harus terdiri dari 3 hingga 16 karakter"
-
-#~ msgid "asking Microsoft for a code"
-#~ msgstr "meminta kode kepada Microsoft"
-
-#~ msgid "waiting for the sign-in in the browser"
-#~ msgstr "menunggu masuk di browser"
-
-#~ msgid "Sign In"
-#~ msgstr "Masuk"
-
-#~ msgid "Try Again"
-#~ msgstr "Coba Lagi"
-
-#~ msgid "Add Microsoft Account"
-#~ msgstr "Tambahkan Akun Microsoft"
-
-#~ msgid "Minecraft Version"
-#~ msgstr "Versi Minecraft"
-
-#~ msgid "%s \"%s\""
-#~ msgstr "%s \"%s\""
-
-#~ msgid "Show Shortcuts"
-#~ msgstr "Tampilkan Pintasan"
-
-#~ msgid "Import Modpack"
-#~ msgstr "Impor Modpack"
-
-#~ msgid "Modrinth Modpacks (*.mrpack)"
-#~ msgstr "Modpack Modrinth (*.mrpack)"
-
-#~ msgid "Export Modpack"
-#~ msgstr "Ekspor Modpack"
-
-#~ msgid "Clean Export"
-#~ msgstr "Ekspor Bersih"
-
-#~ msgid "Include All Files"
-#~ msgstr "Sertakan Semua File"
-
-#~ msgid "Pack Name"
-#~ msgstr "Nama Paket"
-
-#~ msgid "The pack does not define its install"
-#~ msgstr "Paket tidak menentukan pemasangannya"
-
-#~ msgid "Downloading Modpack"
-#~ msgstr "Mengunduh Modpack"
-
-#~ msgid "Installed %u item"
-#~ msgid_plural "Installed %u items"
-#~ msgstr[0] "Menginstal %u item"
-#~ msgstr[1] "Menginstal %u item"
-
-#~ msgid "no compatible version"
-#~ msgstr "tidak ada versi yang kompatibel"
-
-#~ msgid "Cannot create \"%s\": %s"
-#~ msgstr "Tidak dapat membuat \"%s\": %s"
-
-#~ msgid "Cache Cleared"
-#~ msgstr "Tembolok Dihapus"
-
-#~ msgid "Cache Cleanup Failed"
-#~ msgstr "Pembersihan Cache Gagal"
-
-#~ msgid "The cache could not be cleared."
-#~ msgstr "Cache tidak dapat dihapus."
-
-#~ msgid "This cannot be installed"
-#~ msgstr "Ini tidak dapat diinstal"
-
-#~ msgid "Browse Modpacks"
-#~ msgstr "Jelajahi Modpack"
-
-#~ msgid "Choose Files"
-#~ msgstr "Pilih Berkas"
-
-#~ msgid "Clear Nuvasha Launcher Cache"
-#~ msgstr "Hapus Cache Nuvasha Launcher"
-
-#~ msgid "Clear Nuvasha Launcher Cache?"
-#~ msgstr "Hapus Cache Nuvasha Launcher?"
-
-#~ msgid "Could not understand the answer"
-#~ msgstr "Tidak bisa memahami jawabannya"
-
-#~ msgid "It carries files that Nuvasha Launcher does not recognize."
-#~ msgstr "File-file tersebut tidak dikenali oleh Nuvasha Launcher."
-
-#~ msgid "Microsoft returned an unsafe verification address"
-#~ msgstr "Microsoft mengembalikan alamat verifikasi yang tidak aman"
-
-#~ msgid "No modpack matches what was asked for. Try another word"
-#~ msgstr ""
-#~ "Tidak ada modpack yang sesuai dengan yang diminta. Coba gunakan kata lain"
-
-#~ msgid "Nuvasha Launcher cache data was cleared successfully."
-#~ msgstr "Data cache Nuvasha Launcher telah dihapus dengan sukses."
-
-#~ msgid "Search Modrinth and install a modpack"
-#~ msgstr "Cari Modrinth dan pasang modpack"
-
-#~ msgid "Unavailable"
-#~ msgstr "Tidak tersedia"
-
-#~ msgid "the sign-in did not finish"
-#~ msgstr "proses masuk belum selesai"
-
-#~ msgid "Application menu"
-#~ msgstr "Application menu"
-
-#~ msgid "The duplicate file \"%s\" could not be removed: %s"
-#~ msgstr "The duplicate file \"%s\" could not be removed: %s"
-
-#~ msgid "The replaced file \"%s\" could not be removed"
-#~ msgstr "The replaced file \"%s\" could not be removed"
-
-#~ msgid "Unknown error"
-#~ msgstr "Unknown error"
-
-#~ msgid "Microsoft could not be reached. Check your connection and try again."
-#~ msgstr ""
-#~ "Microsoft could not be reached. Check your connection and try again."
-
-#~ msgid ""
-#~ "The following instances will be deleted:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Instans berikut akan dihapus:\n"
-#~ "%s"
-
-#~ msgid "Delete selected %s?"
-#~ msgstr "Delete selected %s?"
-
-#~ msgid ""
-#~ "Selected %s:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Selected %s:\n"
-#~ "%s"
-
-#~ msgid ""
-#~ "Selected %s:\n"
-#~ "%s\n"
-#~ "\n"
-#~ "Dependencies:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Selected %s:\n"
-#~ "%s\n"
-#~ "\n"
-#~ "Dependencies:\n"
-#~ "%s"
-
-#~ msgid "Edit mode"
-#~ msgstr "Mode edit"
-
-#~ msgid "Enter Edit Mode"
-#~ msgstr "Masuk Mode Edit"
-
-#~ msgid "Delete Selected"
-#~ msgstr "Hapus yang Dipilih"
-
-#~ msgid "Could not load project details. Try again."
-#~ msgstr "Rincian proyek tidak dapat dimuat. Coba lagi."
-
-#~ msgid "Technical Details"
-#~ msgstr "Rincian teknis"
-
-#~ msgid "Services & Ecosystem"
-#~ msgstr "Layanan & Ekosistem"
-
-#~ msgid "Minecraft Disclaimer"
-#~ msgstr "Pernyataan Penyangkalan Minecraft"
-
-#~ msgid "Modrinth & Mod Loaders"
-#~ msgstr "Modrinth & Pemuat Mod"
-
-#~ msgid "AppStream Metadata"
-#~ msgstr "Metadata AppStream"
-
-#~ msgid "Reset Icon"
-#~ msgstr "Atur Ulang Ikon"
-
-#~ msgid "Delete World"
-#~ msgstr "Hapus Dunia"
-
-#~ msgid "Remove server \"%s\"?"
-#~ msgstr "Hapus server \"%s\"?"
-
-#~ msgid "Remove Server"
-#~ msgstr "Hapus Server"
-
-#~ msgid "Rename World"
-#~ msgstr "Ubah Nama Dunia"
-
-#~ msgid "Add World"
-#~ msgstr "Tambah Dunia"
-
-#~ msgid "Delete world \"%s\"? This cannot be undone."
-#~ msgstr "Hapus dunia \"%s\"? Tindakan ini tidak dapat dibatalkan."
-
-#~ msgid "Add Server"
-#~ msgstr "Tambah Server"
-
-#~ msgid "Edit Server"
-#~ msgstr "Sunting Server"
-
+#: src/nuvashalauncher-worlds-page.c:921 src/nuvashalauncher-worlds-page.c:1509
 msgid "Datapacks"
 msgstr "Paket Data"
 
-#~ msgid "No Worlds"
-#~ msgstr "Tidak Ada Dunia"
+#: src/nuvashalauncher-worlds-page.c:924
+msgid "Copy seed"
+msgstr "Salin Seed"
 
-#~ msgid "Move Up"
-#~ msgstr "Pindah ke Atas"
+#: src/nuvashalauncher-worlds-page.c:1359
+msgid "Add world"
+msgstr "Tambah Dunia"
 
-#~ msgid "No Servers"
-#~ msgstr "Tidak Ada Server"
+#: src/nuvashalauncher-worlds-page.c:1547
+#: src/nuvashalauncher-worlds-page.c:1596
+msgid "Add world…"
+msgstr "Tambah Dunia…"
 
-#~ msgid "Move Down"
-#~ msgstr "Pindah ke Bawah"
+#: src/nuvashalauncher-worlds-page.c:1594
+msgid "No worlds"
+msgstr "Tidak Ada Dunia"
 
-#~ msgid "Copy Seed"
-#~ msgstr "Salin Seed"
-
-#~ msgid "Playtime"
-#~ msgstr "Waktu bermain"
-
-#~ msgid "Runs on"
-#~ msgstr "Berjalan di"
-
-#~ msgid "Last session"
-#~ msgstr "Sesi terakhir"
-
-#~ msgid "Server joins"
-#~ msgstr "Gabung server"
-
-#~ msgid "World loads"
-#~ msgstr "Muat dunia"
-
-#~ msgid "Player Profile"
-#~ msgstr "Profil Pemain"
-
-#~ msgid "Player type"
-#~ msgstr "Tipe pemain"
-
-#~ msgid "Pack style"
-#~ msgstr "Gaya paket"
-
-#~ msgid "Average session"
-#~ msgstr "Rata-rata sesi"
-
-#~ msgid "Stability"
-#~ msgstr "Stabilitas"
-
-#~ msgid "Hybrid"
-#~ msgstr "Hibrida"
-
-#~ msgid "Server Player"
-#~ msgstr "Pemain Server"
-
-#~ msgid "Singleplayer"
-#~ msgstr "Pemain Tunggal"
-
-#~ msgid "Unplayed"
-#~ msgstr "Belum dimainkan"
-
-#~ msgid "Modpack"
-#~ msgstr "Modpack"
-
-#~ msgid "Lightweight"
-#~ msgstr "Ringan"
-
-#~ msgid "Kitchen Sink"
-#~ msgstr "Lengkap"
-
-#~ msgid "Quick"
-#~ msgstr "Singkat"
-
-#~ msgid "Standard"
-#~ msgstr "Standar"
-
-#~ msgid "Marathon"
-#~ msgstr "Maraton"
-
-#~ msgid "Stable"
-#~ msgstr "Stabil"
-
-#~ msgid "%u%% crash rate"
-#~ msgstr "%u%% tingkat crash"
-
-msgid "Java downloader"
-msgstr "Pengunduh Java"
-
-msgid "Open"
-msgstr "Buka"
-
-msgid "Downloading…"
-msgstr "Mengunduh…"
-
-msgid "Extracting…"
-msgstr "Mengekstrak…"
-
-msgid "Java %d"
-msgstr "Java %d"
-
-msgid "Java %d (LTS)"
-msgstr "Java %d (LTS)"
-
-msgid "Eclipse Temurin"
-msgstr "Eclipse Temurin"
-
-msgid "Eclipse Temurin %d"
-msgstr "Eclipse Temurin %d"
-
-msgid "Installed Eclipse Temurin %d."
-msgstr "Eclipse Temurin %d terpasang."
-
-msgid "Linux (%s)"
-msgstr "Linux (%s)"
-
-msgid "This system architecture is not supported by Eclipse Temurin."
-msgstr "Arsitektur sistem ini tidak didukung oleh Eclipse Temurin."
-
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:42
 msgid "No Java releases found"
 msgstr "Tidak ada rilis Java yang ditemukan"
 
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:43
 msgid "No Eclipse Temurin builds are available for this system."
 msgstr "Tidak ada build Eclipse Temurin yang tersedia untuk sistem ini."
 
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:54
 msgid "Could not load Java releases"
 msgstr "Tidak dapat memuat rilis Java"
 
-msgid "Launch defaults"
-msgstr "Default peluncuran"
-
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
-
-msgid "Window"
-msgstr "Jendela"
-
-msgid "Custom window settings"
-msgstr "Pengaturan jendela khusus"
-
-msgid "Window width"
-msgstr "Lebar jendela"
-
-msgid "Window height"
-msgstr "Tinggi jendela"
-
-msgid "Start in fullscreen"
-msgstr "Mulai dalam layar penuh"
-
-msgid "Checking…"
-msgstr "Memeriksa…"
-
-msgid "Online"
-msgstr "Daring"
-
-msgid "%lld / %lld players"
-msgstr "%lld / %lld pemain"
-
-msgid "Java %d (recommended)"
-msgstr "Java %d (disarankan)"
-
-msgid "Java %d (LTS) (recommended)"
-msgstr "Java %d (LTS) (disarankan)"
-
-msgid "Use dedicated GPU"
-msgstr "Gunakan GPU khusus"
-
-msgid "Use GameMode"
-msgstr "Gunakan GameMode"
-
-msgid "Use MangoHud"
-msgstr "Gunakan MangoHud"
-
-msgid "Not installed"
-msgstr "Tidak terpasang"
-
-msgid "Performance"
-msgstr "Performa"
-
-msgid "Custom performance settings"
-msgstr "Pengaturan performa khusus"
-
-msgid "%u datapack selected"
-msgid_plural "%u datapacks selected"
-msgstr[0] "%u paket data dipilih"
-msgstr[1] "%u paket data dipilih"
-
-msgid "%u datapack is being installed"
-msgid_plural "%u datapacks are being installed"
-msgstr[0] "%u paket data sedang dipasang"
-msgstr[1] "%u paket data sedang dipasang"
-
-msgid "Install the following datapack?"
-msgid_plural "Install the following datapacks?"
-msgstr[0] "Pasang paket data berikut?"
-msgstr[1] "Pasang paket data berikut?"
-
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Menonaktifkan dependensi juga menonaktifkan mod yang bergantung padanya"
-
-msgid "Add a Microsoft account first to create offline accounts."
-msgstr "Tambahkan akun Microsoft terlebih dahulu untuk membuat akun luring."
-
-msgid "Sign in with a Microsoft account to play."
-msgstr "Masuk dengan akun Microsoft untuk bermain."
-
-msgid "Minecraft %s"
-msgstr "Minecraft %s"
-
-msgid "Preparing files…"
-msgstr "Menyiapkan berkas…"
-
-msgid "Downloading dependencies…"
-msgstr "Mengunduh dependensi…"
-
-msgid "Downloading assets…"
-msgstr "Mengunduh aset…"
-
-#: src/nuvashalauncher-download-modpack-browser.c
-msgid "Any modloader"
-msgstr "Modloader apa saja"
+#: data/ui/nuvashalauncher-java-downloader-dialog.ui:85
+msgid "Eclipse Temurin"
+msgstr "Eclipse Temurin"

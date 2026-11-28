@@ -184,6 +184,12 @@ on_join_world_clicked (GtkButton *button, gpointer user_data)
   if (self->launcher == NULL || w == NULL)
     return;
 
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
+    {
+      nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), self->launcher);
+      return;
+    }
+
   nuvashalauncher_launcher_set_quick_play (self->launcher, w->folder_name, NULL);
   nuvashalauncher_launcher_start (self->launcher);
 }
@@ -895,9 +901,7 @@ build_world_row (NuvashaLauncherWorldsPage *self, WorldEntry *w, guint index)
   gtk_widget_set_valign (icon, GTK_ALIGN_CENTER);
   adw_action_row_add_prefix (row, icon);
 
-  GtkWidget *join_btn = gtk_button_new_from_icon_name ("media-playback-start-symbolic");
-  gtk_widget_set_valign (join_btn, GTK_ALIGN_CENTER);
-  nuvashalauncher_ui_prepare_icon_button (join_btn, _("Play"));
+  GtkWidget *join_btn = nuvashalauncher_ui_play_button_new (self->launcher);
   g_object_set_data (G_OBJECT (join_btn), "nuvashalauncher-world", w);
   g_signal_connect_object (join_btn, "clicked",
                            G_CALLBACK (on_join_world_clicked), self, 0);
