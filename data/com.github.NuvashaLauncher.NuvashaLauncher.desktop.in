@@ -5,8 +5,11 @@
 Type=Application
 Name=Nuvasha Launcher
 Comment=Minecraft launcher for Linux
+Keywords=minecraft;modpack;modrinth;java;launcher;
 Exec=nuvashalauncher %f
 Icon=com.github.NuvashaLauncher.NuvashaLauncher
 Terminal=false
+StartupNotify=true
+DBusActivatable=true
 Categories=Game;
 MimeType=application/x-modrinth-modpack;

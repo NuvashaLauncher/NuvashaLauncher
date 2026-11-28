@@ -1,12 +1,30 @@
 # Architecture
 
-This document covers Nuvasha Launcher's module boundaries, data flows, persistence layout, and security invariants. Public headers in `src/` serve as the API reference.
+This document covers Nuvasha Launcher's module boundaries, data flows, persistence layout, and security invariants. Public headers under `src/` serve as the API reference.
 
 ## Overview
 
 Nuvasha Launcher is a single-binary GTK 4 / libadwaita desktop application for Linux. It manages Minecraft instances, downloads Minecraft and Modrinth content, selects a compatible Java runtime, and spawns one game process per instance without a background daemon.
 
 Long-running network, filesystem, and subprocess operations expose GIO-style async APIs that return results on the thread-default main context (normally the GTK main loop). UI widgets trigger operations and react to signals, while models, managers, and launchers own the underlying state and transfers.
+
+## Repository Layout
+
+| Path | Contents |
+| --- | --- |
+| `src/main.c` | Process entry point. |
+| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/`, `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (errors, fs, i18n, json, settings, tasks). |
+| `src/ui/` | GTK 4 / libadwaita widgets, grouped into `window/`, `pages/`, `dialogs/`, `users/`, and `widgets/`. |
+| `src/cli/` | Command-line handling (`cli*.c`). |
+| `resources/` | Files compiled into the binary as a GResource: UI templates, stylesheet, fallback icon. |
+| `data/` | Files installed on the system: desktop entry, MIME type, AppStream metainfo, GSettings schema, icons, bash completion, and the man page. |
+| `tests/` | One test binary per `tests/test-*.c`, plus JSON `fixtures/`. |
+| `po/` | Translation catalogs. |
+| `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
+
+File names are unique across the `src/` subdirectories and headers are included by bare name (`#include "fs.h"`); the Makefile passes every module directory with `-I`. Object files are flat (`build/fs.o`).
+
+The version number is written down only in the root `VERSION` file. The Makefile passes it to the compiler, the DEB, RPM and Arch packaging read it, and the man page does not name a version. `CHANGELOG.md` and the AppStream metainfo carry per-release notes, so `tests/test-version-sync.c` checks that their newest entry matches `VERSION`.
 
 ## System Context
 
@@ -121,7 +139,7 @@ flowchart TD
 
 `NuvashaLauncherMainWindowModel` groups the window's shared objects: `NuvashaLauncherInstanceManager`, `NuvashaLauncherDownloadService`, `NuvashaLauncherSettings`, `NuvashaLauncherAccounts`, and hash tables of active launchers and open instance dialogs keyed by instance ID.
 
-UI templates (`data/ui/*.ui`), `data/nuvashalauncher.css`, `data/fallback.png`, and custom symbolic icons (`export-symbolic.svg`, `import-symbolic.svg`, `external-link-symbolic.svg`) are compiled into a GResource embedded in the binary.
+UI templates (`resources/ui/*.ui`), `resources/nuvashalauncher.css`, `resources/fallback.png`, and custom symbolic icons (`export-symbolic.svg`, `import-symbolic.svg`, `external-link-symbolic.svg`) are compiled into a GResource embedded in the binary.
 
 `NuvashaLauncherDownloads` (`nuvashalauncher_downloads_get_default()`) tracks active downloads process-wide for the header-bar popover, decoupled from the dialog that started them so closing a dialog does not cancel its in-flight install.
 
@@ -226,7 +244,7 @@ Stopping sends `SIGTERM` to the process group and escalates to `SIGKILL` after 5
 ## Packaging & Sandbox
 
 - Flatpak (`packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml`) builds with `FLATPAK=1` on the GNOME 51 runtime. It grants `--share=ipc`, `--share=network`, `--socket=x11`, `--socket=wayland`, `--socket=pulseaudio`, and `--device=dri`. It does not grant host filesystem access or direct `org.freedesktop.secrets` D-Bus access (`libsecret` uses the XDG Secret Portal), and it does not bundle a JRE.
-- Native packages are maintained for Fedora/RPM (`packaging/rpm/nuvashalauncher.spec`), Debian/Ubuntu (`packaging/debian/`), and Arch Linux (`packaging/arch/PKGBUILD`).
+- Native packages are maintained for Fedora/RPM (`packaging/rpm/nuvashalauncher.spec`), Debian (`packaging/debian/`), and Arch Linux (`packaging/arch/PKGBUILD`).
 
 ## Persistence Layout
 
@@ -261,6 +279,6 @@ Complete document writes use temporary files and atomic replacement.
 - `make test-debug` (alias `test-lsan`) runs the suite under ASan, UBSan, and LSan.
 - `make test-display` runs the suite against an active Wayland session (skips if none).
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.
-- `make static-analysis` runs GCC `-fanalyzer` across `src/*.c`; `make check-potfiles` validates `po/POTFILES.in`.
+- `make static-analysis` runs GCC `-fanalyzer` across every source file; `make check-potfiles` validates `po/POTFILES.in`.
 
 GitHub Actions runs `build.yml` on `x86_64` and `ARM64` (strict `-Werror` build, `test` and `test-debug` under `dbus-run-session` and `xvfb-run`, `static-analysis`, `check-potfiles`), `flatpak.yml` on `x86_64` pushes to `main`, and `release.yml` when `VERSION` changes on `main` to build and publish `.deb`, `.rpm`, Arch `.pkg.tar.zst`, and `.flatpak` packages with `SHA256SUMS`.

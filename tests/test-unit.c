@@ -94,7 +94,7 @@ static void
 test_desktop_entry (void)
 {
   g_autofree gchar *path =
-    g_build_filename (NUVASHALAUNCHER_DATA_DIR,
+    g_build_filename (NUVASHALAUNCHER_BUILD_DIR,
                       "com.github.NuvashaLauncher.NuvashaLauncher.desktop", NULL);
   g_autoptr (GKeyFile) keys = g_key_file_new ();
   g_autoptr (GError) error = NULL;
@@ -129,6 +129,10 @@ test_desktop_entry (void)
 
   g_assert_true (g_key_file_has_key (keys, "Desktop Entry", "Terminal", NULL));
   g_assert_false (g_key_file_get_boolean (keys, "Desktop Entry", "Terminal", NULL));
+
+  g_assert_true (g_key_file_get_boolean (keys, "Desktop Entry", "StartupNotify", NULL));
+  g_assert_true (g_key_file_get_boolean (keys, "Desktop Entry", "DBusActivatable", NULL));
+  g_assert_true (g_key_file_has_key (keys, "Desktop Entry", "Keywords", NULL));
 
   categories = g_key_file_get_string_list (keys, "Desktop Entry", "Categories", NULL, NULL);
   g_assert_nonnull (categories);

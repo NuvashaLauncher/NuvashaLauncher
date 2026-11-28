@@ -14,6 +14,10 @@ make -j$(nproc)
 make -j$(nproc) debug
 ```
 
+## Releasing
+
+The version number lives only in the root `VERSION` file; the build and the DEB, RPM and Arch packaging read it from there. To cut a release, change `VERSION`, add a top entry to `CHANGELOG.md` (`## [<version>]`) and a matching first `<release>` in `data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in`. `make test` fails if those two disagree with `VERSION`.
+
 ## Running Tests & Checks
 
 CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` and runs the following checks:

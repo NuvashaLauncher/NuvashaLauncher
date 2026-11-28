@@ -14,8 +14,7 @@
 
 # Package artifacts
 /debian/
-/result
-/result-*
+/.flatpak-builder/
 packaging/arch/pkg/
 packaging/arch/src/
 *.deb
@@ -25,4 +24,5 @@ packaging/arch/src/
 *.pkg.tar*
 *.rpm
 *.flatpak
-*.tar.gz
+/*.tar.gz
+/packaging/*/*.tar.gz

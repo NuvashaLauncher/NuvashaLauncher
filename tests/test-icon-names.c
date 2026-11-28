@@ -14,6 +14,7 @@
 
 #include <gtk/gtk.h>
 #include "ui-feedback.h"
+#include "test-sources.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -77,8 +78,6 @@ main (int argc, char **argv)
   g_autoptr (GPtrArray) sorted = NULL;
   g_autoptr (GHashTable) names = NULL;
   GtkIconTheme *theme = NULL;
-  GDir *dir = NULL;
-  const char *entry = NULL;
   guint missing = 0;
 
   (void) argc;
@@ -89,21 +88,12 @@ main (int argc, char **argv)
   names = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   sorted = g_ptr_array_new ();
 
-  dir = g_dir_open (NUVASHALAUNCHER_SRC_DIR, 0, NULL);
-  g_assert_nonnull (dir);
+  {
+    g_autoptr (GPtrArray) sources = test_source_files (NUVASHALAUNCHER_SRC_DIR);
 
-  while ((entry = g_dir_read_name (dir)) != NULL)
-    {
-      g_autofree char *path = NULL;
-
-      if (!g_str_has_suffix (entry, ".c"))
-        continue;
-
-      path = g_build_filename (NUVASHALAUNCHER_SRC_DIR, entry, NULL);
-      scan_file (path, names);
-    }
-
-  g_dir_close (dir);
+    for (guint i = 0; i < sources->len; i++)
+      scan_file (g_ptr_array_index (sources, i), names);
+  }
 
   {
     GHashTableIter iter;

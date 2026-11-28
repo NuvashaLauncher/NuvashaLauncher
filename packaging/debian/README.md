@@ -1,4 +1,4 @@
-# Debian / Ubuntu (.deb) packaging
+# Debian (.deb) packaging
 
 Builds a native `.deb` package using the metadata in `packaging/debian/`.
 
@@ -17,6 +17,7 @@ From the repository root:
 ```sh
 cp -r packaging/debian ./debian
 chmod +x debian/rules
+packaging/debian/make-changelog.sh > debian/changelog
 dpkg-buildpackage -us -uc -b
 rm -rf ./debian
 ```

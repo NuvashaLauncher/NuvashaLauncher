@@ -1,32 +1,89 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
   <schema id="com.github.NuvashaLauncher.NuvashaLauncher" path="/com/github/NuvashaLauncher/NuvashaLauncher/">
-    <key name="show-unstable-versions" type="b"><default>false</default></key>
-    <key name="log-line-limit" type="u"><default>5000</default></key>
-    <key name="show-unstable-loaders" type="b"><default>false</default></key>
-    <key name="language" type="s"><default>''</default></key>
-    <key name="cache-modrinth-api-responses" type="b"><default>true</default></key>
-    <key name="cache-expiration" type="u"><default>3600</default></key>
-    <key name="export-metadata" type="b"><default>false</default></key>
-    <key name="custom-java-paths" type="as"><default>[]</default></key>
-    <key name="delete-dependents" type="b"><default>true</default></key>
-    <key name="disable-dependents" type="b"><default>false</default></key>
-    <key name="default-memory-mib" type="u"><default>2048</default></key>
-    <key name="default-jvm-args" type="s"><default>''</default></key>
-    <key name="default-game-width" type="u"><default>854</default></key>
-    <key name="default-game-height" type="u"><default>480</default></key>
-    <key name="default-game-fullscreen" type="b"><default>false</default></key>
-    <key name="default-use-dedicated-gpu" type="b"><default>false</default></key>
-    <key name="default-use-gamemode" type="b"><default>false</default></key>
-    <key name="default-use-mangohud" type="b"><default>false</default></key>
+    <key name="show-unstable-versions" type="b">
+      <default>false</default>
+      <summary>Show snapshot and pre-release Minecraft versions</summary>
+    </key>
+    <key name="log-line-limit" type="u">
+      <default>5000</default>
+      <summary>Maximum number of lines retained in the instance log view</summary>
+    </key>
+    <key name="show-unstable-loaders" type="b">
+      <default>false</default>
+      <summary>Show beta and unstable mod loader versions</summary>
+    </key>
+    <key name="language" type="s">
+      <default>''</default>
+      <summary>Interface language override (empty uses system locale)</summary>
+    </key>
+    <key name="cache-modrinth-api-responses" type="b">
+      <default>true</default>
+      <summary>Cache Modrinth API responses on disk</summary>
+    </key>
+    <key name="cache-expiration" type="u">
+      <default>3600</default>
+      <summary>Modrinth API cache lifetime in seconds</summary>
+    </key>
+    <key name="export-metadata" type="b">
+      <default>false</default>
+      <summary>Prompt for modpack metadata before exporting an instance</summary>
+    </key>
+    <key name="custom-java-paths" type="as">
+      <default>[]</default>
+      <summary>Additional Java runtime paths configured by the user</summary>
+    </key>
+    <key name="delete-dependents" type="b">
+      <default>true</default>
+      <summary>Remove dependent mods when deleting a required dependency</summary>
+    </key>
+    <key name="disable-dependents" type="b">
+      <default>false</default>
+      <summary>Disable dependent mods when disabling a required dependency</summary>
+    </key>
+    <key name="default-memory-mib" type="u">
+      <default>2048</default>
+      <summary>Default maximum JVM heap memory in MiB</summary>
+    </key>
+    <key name="default-jvm-args" type="s">
+      <default>''</default>
+      <summary>Default extra JVM arguments passed to Minecraft</summary>
+    </key>
+    <key name="default-game-width" type="u">
+      <default>854</default>
+      <summary>Default Minecraft window width in pixels</summary>
+    </key>
+    <key name="default-game-height" type="u">
+      <default>480</default>
+      <summary>Default Minecraft window height in pixels</summary>
+    </key>
+    <key name="default-game-fullscreen" type="b">
+      <default>false</default>
+      <summary>Launch Minecraft in fullscreen by default</summary>
+    </key>
+    <key name="default-use-dedicated-gpu" type="b">
+      <default>false</default>
+      <summary>Offload Minecraft to the dedicated GPU by default</summary>
+    </key>
+    <key name="default-use-gamemode" type="b">
+      <default>false</default>
+      <summary>Run Minecraft with Feral GameMode by default</summary>
+    </key>
+    <key name="default-use-mangohud" type="b">
+      <default>false</default>
+      <summary>Run Minecraft with MangoHud overlay by default</summary>
+    </key>
     <key name="window-width" type="i">
       <default>960</default>
+      <summary>Saved main window width in pixels</summary>
     </key>
     <key name="window-height" type="i">
       <default>720</default>
+      <summary>Saved main window height in pixels</summary>
     </key>
     <key name="window-maximized" type="b">
       <default>false</default>
+      <summary>Whether the main window was maximized when closed</summary>
     </key>
   </schema>
 </schemalist>

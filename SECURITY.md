@@ -6,8 +6,8 @@ Security fixes are released for the latest stable version and the `main` branch.
 
 | Version | Supported |
 | ------- | --------- |
-| `2.0.x` (latest) | Yes |
-| `<= 1.9` | No |
+| Latest release (see the `VERSION` file) | Yes |
+| Older releases | No |
 
 ## Reporting a Vulnerability
 

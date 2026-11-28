@@ -5,7 +5,7 @@
   <summary>Minecraft launcher for Linux</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
-  <developer id="com.github.NuvashaLauncher">
+  <developer id="com.github.nuvashalauncher">
     <name>aKpobzwviq</name>
   </developer>
   <project_group>NuvashaLauncher</project_group>
@@ -42,43 +42,47 @@
     <keyword>launcher</keyword>
   </keywords>
   <branding>
-    <color type="primary">#7774a5</color>
+    <color type="primary" scheme_preference="light">#c3c6ea</color>
+    <color type="primary" scheme_preference="dark">#7774a5</color>
   </branding>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
   <supports>
     <control>pointing</control>
     <control>keyboard</control>
     <control>touch</control>
   </supports>
   <screenshots>
-    <screenshot type="default">
+    <screenshot type="default" environment="gnome">
       <caption>Main instance library (light theme)</caption>
       <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/light/1.png</image>
     </screenshot>
-    <screenshot>
+    <screenshot environment="gnome">
       <caption>3D skin and cape manager (light theme)</caption>
       <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/light/2.png</image>
     </screenshot>
-    <screenshot>
+    <screenshot environment="gnome">
       <caption>Modpack browser and search (light theme)</caption>
       <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/light/3.png</image>
     </screenshot>
-    <screenshot>
+    <screenshot environment="gnome">
       <caption>Mod and content management with installation guide (light theme)</caption>
       <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/light/4.png</image>
     </screenshot>
-    <screenshot>
+    <screenshot environment="gnome:dark">
       <caption>Main instance library (dark theme)</caption>
       <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/dark/1.png</image>
     </screenshot>
-    <screenshot>
+    <screenshot environment="gnome:dark">
       <caption>3D skin and cape manager (dark theme)</caption>
       <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/dark/2.png</image>
     </screenshot>
-    <screenshot>
+    <screenshot environment="gnome:dark">
       <caption>Modpack browser and search (dark theme)</caption>
       <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/dark/3.png</image>
     </screenshot>
-    <screenshot>
+    <screenshot environment="gnome:dark">
       <caption>Mod and content management with installation guide (dark theme)</caption>
       <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/dark/4.png</image>
     </screenshot>
@@ -152,7 +156,7 @@
     </release>
     <release version="1.0" date="2026-11-10">
       <description>
-        <p>Release 1.0 brings Linux distribution packaging (RPM, Debian/Ubuntu,
+        <p>Release 1.0 brings Linux distribution packaging (RPM, Debian,
         Arch Linux, and NixOS flake) with NixOS store Java discovery. This release
         also introduces modern 64px loading spinners, external link and export symbolic
         action icons, streamlined distribution dependencies, comprehensive unit test

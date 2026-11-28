@@ -48,14 +48,21 @@ CPPFLAGS += -DNUVASHALAUNCHER_LOCALE_DIR=\"$(PREFIX)/share/locale\"
 CPPFLAGS += -DNUVASHALAUNCHER_VERSION=\"$(VERSION)\"
 CPPFLAGS += -DNUVASHALAUNCHER_DATA_DIR=\"$(PREFIX)/share/nuvashalauncher\"
 CPPFLAGS += -DNUVASHALAUNCHER_SOURCE_DATA_DIR=\"$(CURDIR)/data\"
+CPPFLAGS += -DNUVASHALAUNCHER_SOURCE_RESOURCE_DIR=\"$(CURDIR)/resources\"
 CPPFLAGS += -DNUVASHALAUNCHER_BUILD_SCHEMA_DIR=\"$(CURDIR)/build/schemas\"
 ifeq ($(FLATPAK),1)
 CPPFLAGS += -DNUVASHALAUNCHER_FLATPAK
 endif
-LOCALES := es es_AR es_ES pt pt_BR pt_PT fr de it ja ko zh_CN zh_TW ru pl uk tr nl cs hu sv da fi nb ro vi id ar
+LOCALES := $(filter-out \#%,$(shell cat po/LINGUAS))
 LOCALE_MOS := $(LOCALES:%=build/locale/%/LC_MESSAGES/nuvashalauncher.mo)
 SCHEMA_XML := data/com.github.NuvashaLauncher.NuvashaLauncher.gschema.xml
 SCHEMA_COMPILED := build/schemas/gschemas.compiled
+DESKTOP_IN := data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
+DESKTOP_OUT := build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+METAINFO_IN := data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+METAINFO_OUT := build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
+DBUS_SERVICE_IN := data/com.github.NuvashaLauncher.NuvashaLauncher.service.in
+DBUS_SERVICE_OUT := build/com.github.NuvashaLauncher.NuvashaLauncher.service
 
 CFLAGS     ?= -std=c17 -Wall -Wextra -Wpedantic -Wno-overlength-strings -MMD -MP -pipe
 override CFLAGS += -Wno-overlength-strings
@@ -66,9 +73,16 @@ DBGFLAGS   := -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-s
 BIN    := build/nuvashalauncher
 DBGBIN := build-debug/nuvashalauncher
 
-SRCS    := $(wildcard src/*.c)
-RELOBJS := $(patsubst src/%.c,build/%.o,$(SRCS))
-DBGOBJS := $(patsubst src/%.c,build-debug/%.o,$(SRCS))
+# Sources live in src/ (main.c) and the module directories below it. Object
+# files are flat (build/foo.o), so file names must stay unique across modules,
+# and headers are included by bare name via the -I flags.
+SRC_DIRS := $(shell find src -type d | sort)
+SRC_INCLUDES := $(patsubst %,-I%,$(SRC_DIRS))
+SRCS    := $(foreach d,$(SRC_DIRS),$(wildcard $(d)/*.c))
+vpath %.c $(SRC_DIRS)
+CPPFLAGS += $(SRC_INCLUDES)
+RELOBJS := $(patsubst %.c,build/%.o,$(notdir $(SRCS)))
+DBGOBJS := $(patsubst %.c,build-debug/%.o,$(notdir $(SRCS)))
 RESOURCE_C := build/nuvashalauncher-resources.c
 RESOURCE_O := build/nuvashalauncher-resources.o
 RESOURCE_DBG_O := build-debug/nuvashalauncher-resources.o
@@ -80,8 +94,8 @@ DBGDEPS := $(DBGOBJS:.o=.d)
 # Tests link the src files they need; src/main.c is excluded because it
 # owns main().
 TESTLIBSRCS := $(filter-out src/main.c,$(SRCS))
-TESTLIBOBJS := $(patsubst src/%.c,build/%.o,$(TESTLIBSRCS))
-TESTLIBDBGOBJS := $(patsubst src/%.c,build-debug/%.o,$(TESTLIBSRCS))
+TESTLIBOBJS := $(patsubst %.c,build/%.o,$(notdir $(TESTLIBSRCS)))
+TESTLIBDBGOBJS := $(patsubst %.c,build-debug/%.o,$(notdir $(TESTLIBSRCS)))
 TESTLIBSO   := build/libnuvashalauncher.so
 TESTLIBDBGA := build-debug/libnuvashalauncher.a
 TESTSRCS    := $(wildcard tests/test-*.c)
@@ -116,7 +130,7 @@ RUNNER_FLAGS := $(if $(filter 1,$(V)),--verbose,) \
 
 .PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan static-analysis pot po-update check-potfiles clean install uninstall help
 
-all: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED)
+all: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(METAINFO_OUT) $(DBUS_SERVICE_OUT)
 
 debug: $(if $(SRCS),$(DBGBIN))
 
@@ -126,16 +140,16 @@ $(BIN): $(RELOBJS) | build
 $(DBGBIN): $(DBGOBJS) | build-debug
 	$(CC) $(DBGFLAGS) -o $@ $(DBGOBJS) $(PKG_LIBS)
 
-build/%.o: src/%.c | build
+build/%.o: %.c | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(RELFLAGS) $(PKG_CFLAGS) -c -o $@ $<
 
-$(RESOURCE_C): data/nuvashalauncher.gresource.xml data/nuvashalauncher.css data/fallback.png $(wildcard data/ui/*.ui) | build
-	glib-compile-resources --generate-source --target=$@ --sourcedir=data $<
+$(RESOURCE_C): resources/nuvashalauncher.gresource.xml resources/nuvashalauncher.css resources/fallback.png $(wildcard resources/ui/*.ui) $(wildcard data/icons/scalable/actions/*.svg) | build
+	glib-compile-resources --generate-source --target=$@ --sourcedir=resources --sourcedir=data $<
 
 $(RESOURCE_O): $(RESOURCE_C) | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(RELFLAGS) $(PKG_CFLAGS) -Wno-overlength-strings -c -o $@ $<
 
-build-debug/%.o: src/%.c | build-debug
+build-debug/%.o: %.c | build-debug
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(DBGFLAGS) $(PKG_CFLAGS) -c -o $@ $<
 
 $(RESOURCE_DBG_O): $(RESOURCE_C) | build-debug
@@ -145,6 +159,7 @@ $(TESTLIBSO): $(TESTLIBOBJS) $(RESOURCE_O) | build
 	$(CC) $(RELFLAGS) -shared -o $@ $(TESTLIBOBJS) $(RESOURCE_O) $(PKG_LIBS)
 
 TEST_CPPFLAGS := -DNUVASHALAUNCHER_DATA_DIR=\"$(CURDIR)/data\" \
+	-DNUVASHALAUNCHER_BUILD_DIR=\"$(CURDIR)/build\" \
 	-DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(BIN)\" \
 	-DNUVASHALAUNCHER_BUILD_SCHEMA_DIR=\"$(CURDIR)/build/schemas\" \
 	-DNUVASHALAUNCHER_TEST_FIXTURES=\"$(CURDIR)/tests/fixtures\" \
@@ -152,10 +167,10 @@ TEST_CPPFLAGS := -DNUVASHALAUNCHER_DATA_DIR=\"$(CURDIR)/data\" \
 	-DNUVASHALAUNCHER_PO_DIR=\"$(CURDIR)/po\"
 
 # Link against libnuvashalauncher.so as an order-only prerequisite so editing
-# a src/*.c implementation only relinks the shared library, not all 54 tests.
+# a source file only relinks the shared library, not all 54 tests.
 build/tests/%: tests/%.c | build/tests $(TESTLIBSO)
 	$(CC) $(CFLAGS) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
-		-Isrc $(PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(TESTLIBSO) $(PKG_LIBS)
+		$(SRC_INCLUDES) $(PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(TESTLIBSO) $(PKG_LIBS)
 
 TESTRUNNER  := build/test-runner
 
@@ -171,7 +186,7 @@ NEEDED_BIN := $(if $(filter build/tests/test-cli build/tests/test-display-guard,
 # Tests never write to the real data directory and never touch the network.
 # Display-backed tests use invisible windows so they can exercise GTK without
 # covering the developer's desktop; they skip when no display is available.
-test: $(if $(SRCS),$(NEEDED_BIN) $(TESTLIBSO)) $(TESTRUNNER) $(SELECTED_TESTBINS) $(SCHEMA_COMPILED)
+test: $(if $(SRCS),$(NEEDED_BIN) $(TESTLIBSO)) $(TESTRUNNER) $(SELECTED_TESTBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)
 	$(call run_test_suite,$(SELECTED_TESTBINS),,)
 
 test-list:
@@ -221,7 +236,7 @@ $(TESTLIBDBGA): $(TESTLIBDBGOBJS) | build-debug
 	$(AR) rcs $@ $(TESTLIBDBGOBJS)
 
 build-debug/tests/%: tests/%.c $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/tests
-	$(CC) $(CFLAGS) $(DBGFLAGS) -Wl,--as-needed -Isrc $(PKG_CFLAGS) \
+	$(CC) $(CFLAGS) $(DBGFLAGS) -Wl,--as-needed $(SRC_INCLUDES) $(PKG_CFLAGS) \
 		$(TEST_CPPFLAGS) -o $@ $< $(RESOURCE_DBG_O) $(TESTLIBDBGA) $(PKG_LIBS)
 
 # The display guard test runs the release launcher, so test-debug builds both
@@ -234,15 +249,15 @@ test-debug: $(if $(SRCS),$(DBGBIN) $(BIN)) $(TESTRUNNER) $(SELECTED_TESTDBGBINS)
 # existing scripts and CI invocations continue to work.
 test-lsan: test-debug
 
-ANALYZER_STAMPS := $(patsubst src/%.c,build/.analyzer/%.stamp,$(SRCS))
+ANALYZER_STAMPS := $(patsubst %.c,build/.analyzer/%.stamp,$(notdir $(SRCS)))
 ANALYZER_DEPS   := $(ANALYZER_STAMPS:.stamp=.d)
 
 build/.analyzer:
 	@mkdir -p $@
 
-build/.analyzer/%.stamp: src/%.c $(SCHEMA_COMPILED) | build/.analyzer
+build/.analyzer/%.stamp: %.c $(SCHEMA_COMPILED) | build/.analyzer
 	$(CC) $(CPPFLAGS) -std=c17 -Wall -Wextra -Wpedantic -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
-		$(PKG_CFLAGS) -Isrc $<
+		$(PKG_CFLAGS) $(SRC_INCLUDES) $<
 	@touch $@
 
 static-analysis: $(ANALYZER_STAMPS)
@@ -264,12 +279,12 @@ po-update: check-potfiles pot
 
 check-potfiles:
 	@set -e; missing=0; \
-	for f in src/*.c; do \
+	for f in $$(find src -name '*.c' | sort); do \
 		if ! grep -Fxq "$$f" po/POTFILES.in; then \
 			echo "Missing from po/POTFILES.in: $$f"; missing=1; \
 		fi; \
 	done; \
-	for f in data/ui/*.ui; do \
+	for f in resources/ui/*.ui; do \
 		if grep -q 'translatable="yes"' "$$f" && ! grep -Fxq "$$f" po/POTFILES.in; then \
 			echo "Missing translatable UI file from po/POTFILES.in: $$f"; missing=1; \
 		fi; \
@@ -282,25 +297,30 @@ check-potfiles:
 	done < po/POTFILES.in; \
 	test $$missing -eq 0 && echo "PASS po/POTFILES.in is up to date"
 
-install: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED)
+install: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(METAINFO_OUT) $(DBUS_SERVICE_OUT)
 	install -Dm755 $(BIN) "$(DESTDIR)$(PREFIX)/bin/nuvashalauncher"
-	install -Dm644 data/fallback.png "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/fallback.png"
-	install -Dm644 data/nuvashalauncher.css "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/nuvashalauncher.css"
-	install -Dm644 data/com.github.NuvashaLauncher.NuvashaLauncher.desktop \
+	install -Dm644 resources/fallback.png "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/fallback.png"
+	install -Dm644 resources/nuvashalauncher.css "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/nuvashalauncher.css"
+	install -Dm644 $(DESKTOP_OUT) \
 		"$(DESTDIR)$(PREFIX)/share/applications/com.github.NuvashaLauncher.NuvashaLauncher.desktop"
+	install -Dm644 $(DBUS_SERVICE_OUT) \
+		"$(DESTDIR)$(PREFIX)/share/dbus-1/services/com.github.NuvashaLauncher.NuvashaLauncher.service"
+	install -Dm644 data/nuvashalauncher.1 "$(DESTDIR)$(PREFIX)/share/man/man1/nuvashalauncher.1"
 	install -Dm644 data/nuvashalauncher.bash \
 		"$(DESTDIR)$(PREFIX)/share/bash-completion/completions/nuvashalauncher"
-	install -Dm644 data/com.github.NuvashaLauncher.NuvashaLauncher.xml \
+	install -Dm644 data/com.github.NuvashaLauncher.NuvashaLauncher.mime.xml \
 		"$(DESTDIR)$(PREFIX)/share/mime/packages/com.github.NuvashaLauncher.NuvashaLauncher.xml"
 	install -Dm644 data/icons/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg \
 		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg"
+	install -Dm644 data/icons/symbolic/apps/com.github.NuvashaLauncher.NuvashaLauncher-symbolic.svg \
+		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/symbolic/apps/com.github.NuvashaLauncher.NuvashaLauncher-symbolic.svg"
 	install -Dm644 data/icons/scalable/actions/export-symbolic.svg \
 		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/export-symbolic.svg"
 	install -Dm644 data/icons/scalable/actions/import-symbolic.svg \
 		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/import-symbolic.svg"
 	install -Dm644 data/icons/scalable/actions/external-link-symbolic.svg \
 		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/external-link-symbolic.svg"
-	install -Dm644 data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml \
+	install -Dm644 $(METAINFO_OUT) \
 		"$(DESTDIR)$(PREFIX)/share/metainfo/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml"
 	install -Dm644 $(SCHEMA_XML) \
 		"$(DESTDIR)$(PREFIX)/share/glib-2.0/schemas/com.github.NuvashaLauncher.NuvashaLauncher.gschema.xml"
@@ -333,9 +353,12 @@ uninstall:
 	rm -f "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/nuvashalauncher.css"
 	rm -rf "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/skins/defaults"
 	rm -f "$(DESTDIR)$(PREFIX)/share/applications/com.github.NuvashaLauncher.NuvashaLauncher.desktop"
+	rm -f "$(DESTDIR)$(PREFIX)/share/dbus-1/services/com.github.NuvashaLauncher.NuvashaLauncher.service"
+	rm -f "$(DESTDIR)$(PREFIX)/share/man/man1/nuvashalauncher.1"
 	rm -f "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/nuvashalauncher"
 	rm -f "$(DESTDIR)$(PREFIX)/share/mime/packages/com.github.NuvashaLauncher.NuvashaLauncher.xml"
 	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg"
+	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/symbolic/apps/com.github.NuvashaLauncher.NuvashaLauncher-symbolic.svg"
 	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/export-symbolic.svg"
 	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/import-symbolic.svg"
 	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/external-link-symbolic.svg"
@@ -368,7 +391,7 @@ help:
 	@echo "  make test-debug [FLAGS]       Run tests with ASan + UBSan + LSan"
 	@echo "  make test-list [TESTS=...]    List available test binaries"
 	@echo "  make test-display             Run tests against an active Wayland session"
-	@echo "  make static-analysis          Run GCC -fanalyzer across src/*.c"
+	@echo "  make static-analysis          Run GCC -fanalyzer across every source file"
 	@echo "  make check-potfiles           Verify po/POTFILES.in matches translatable files"
 	@echo "  make po-update                Refresh po/*.po catalogs from current sources"
 	@echo "  make clean                    Remove build artifacts"
@@ -390,6 +413,15 @@ build build-debug build/tests build-debug/tests:
 
 $(SCHEMA_COMPILED): $(SCHEMA_XML) | build/schemas
 	glib-compile-schemas --targetdir=build/schemas data
+
+$(DESKTOP_OUT): $(DESKTOP_IN) po/LINGUAS $(wildcard po/*.po) | build
+	msgfmt --desktop --template=$< -d po -o $@
+
+$(METAINFO_OUT): $(METAINFO_IN) po/LINGUAS $(wildcard po/*.po) | build
+	msgfmt --xml --template=$< -d po -o $@
+
+$(DBUS_SERVICE_OUT): $(DBUS_SERVICE_IN) | build
+	sed 's|@BINDIR@|$(PREFIX)/bin|g' $< > $@
 
 build/schemas:
 	mkdir -p $@

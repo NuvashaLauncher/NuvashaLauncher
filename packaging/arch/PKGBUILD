@@ -1,7 +1,9 @@
 # Maintainer: aKpobzwviq <nuvashalauncher@gmail.com>
 
 pkgname=nuvashalauncher
-pkgver=${_pkgver:-2.0}
+# The version lives only in the root VERSION file. CI and the README pass it
+# in as _pkgver; a plain checkout reads the file directly.
+pkgver=${_pkgver:-$(tr -d '[:space:]' < "${startdir}/../../VERSION")}
 pkgrel=1
 pkgdesc='Minecraft launcher for Linux'
 arch=('x86_64' 'aarch64')
@@ -45,7 +47,7 @@ check() {
   cd "${pkgname}-${pkgver}"
   local pkg_libs
   pkg_libs="$(pkg-config --libs gtk4 libadwaita-1 json-glib-1.0 libsoup-3.0 libarchive gio-unix-2.0 epoxy libsecret-1) -lm"
-  desktop-file-validate data/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+  desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
   make -j"$(nproc)" test PREFIX=/usr \
     RELFLAGS="${CFLAGS} ${CPPFLAGS}" \
     PKG_LIBS="${LDFLAGS} ${pkg_libs}"

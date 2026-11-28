@@ -1,0 +1,182 @@
+.\" Copyright (C) 2026 aKpobzwviq
+.\" SPDX-License-Identifier: GPL-3.0-only
+.\"
+.\" The version is deliberately not written here: it lives only in the root
+.\" VERSION file, and "nuvashalauncher --version" prints it.
+.TH NUVASHALAUNCHER 1 "" "Nuvasha Launcher"
+.SH NAME
+nuvashalauncher \- Minecraft launcher with instances, mod loaders and Modrinth support
+.SH SYNOPSIS
+.B nuvashalauncher
+.RI [ OPTION ]...\&
+.RI [ FILE.mrpack ]
+.SH DESCRIPTION
+Nuvasha Launcher manages Minecraft instances, downloads Minecraft and
+Modrinth content, picks a compatible Java runtime, and starts the game.
+Started without options it opens the graphical interface.
+Most actions are also available from the command line, either to drive the
+interface (for example, launching a particular instance) or, with
+.BR \-\-headless ,
+without opening a window at all.
+.PP
+A single
+.I FILE.mrpack
+argument is the same as
+.BR \-\-import .
+.SH OPTIONS
+.SS General
+.TP
+.B \-\-help
+Show the list of options.
+.TP
+.B \-\-version
+Print the version and exit.
+.TP
+.B \-\-json
+Format the output of the
+.B \-\-list\-*
+options as JSON.
+.SS Launching
+.TP
+.BR \-l ", " \-\-launch =\fIINSTANCE\fR
+Launch an instance, given by its UUID or name.
+.TP
+.B \-\-headless
+Run
+.B \-\-launch
+or
+.B \-\-import
+without opening a window.
+.TP
+.BI \-\-account= ACCOUNT
+Use this account for
+.BR \-\-launch .
+.TP
+.BR \-s ", " \-\-server =\fIADDRESS\fR
+Join a server directly when using
+.BR \-\-launch .
+.TP
+.BI \-\-world= WORLD
+Join a singleplayer world directly when using
+.BR \-\-launch .
+Cannot be combined with
+.BR \-\-server .
+.SS Instances
+.TP
+.BR \-i ", " \-\-import =\fIFILE\fR
+Import a local Modrinth modpack (\&.mrpack).
+.TP
+.BI \-\-create\-instance= NAME
+Create a new instance.
+Requires
+.BR \-\-mc\-version .
+.TP
+.BI \-\-mc\-version= VERSION
+Minecraft version for
+.BR \-\-create\-instance .
+.TP
+.BI \-\-loader= LOADER
+Mod loader for
+.BR \-\-create\-instance :
+.BR vanilla ,
+.BR fabric ,
+.BR forge ,
+.B neoforge
+or
+.BR quilt .
+.TP
+.BI \-\-loader\-version= VERSION
+Loader version for
+.BR \-\-create\-instance .
+.TP
+.BI \-\-remove\-instance= INSTANCE
+Remove an instance, given by its UUID or name.
+.TP
+.B \-\-keep\-files
+Keep the instance files on disk when using
+.BR \-\-remove\-instance .
+.TP
+.BI \-\-export\-instance= INSTANCE
+Export an instance to a .mrpack archive.
+Requires
+.BR \-\-output .
+.TP
+.BR \-o ", " \-\-output =\fIFILE\fR
+Output .mrpack path for
+.BR \-\-export\-instance .
+.SS Listing
+.TP
+.B \-\-list\-instances
+List instances.
+.TP
+.B \-\-list\-accounts
+List accounts.
+.TP
+.BI \-\-list\-worlds= INSTANCE
+List the singleplayer worlds of an instance.
+.TP
+.BI \-\-list\-servers= INSTANCE
+List the saved servers of an instance.
+.TP
+.B \-\-list\-java
+List the detected Java runtimes.
+.SS Accounts
+.TP
+.B \-\-sign\-in
+Sign in with a Microsoft account (device-code flow).
+.TP
+.BI \-\-add\-offline\-account= NAME
+Create and activate an offline account.
+.TP
+.BI \-\-switch\-account= ACCOUNT
+Make an account active.
+.TP
+.BI \-\-remove\-account= ACCOUNT
+Remove an account, given by its UUID or name.
+.SS Maintenance
+.TP
+.BI \-\-download\-java= MAJOR
+Download an Eclipse Temurin Java runtime, for example
+.BR 21 ,
+.B 17
+or
+.BR 8 .
+.TP
+.B \-\-clear\-cache
+Clear the global download cache.
+.SH EXAMPLES
+List instances, then launch one without a window:
+.PP
+.RS
+.nf
+$ nuvashalauncher \-\-list\-instances
+$ nuvashalauncher \-\-launch "My Instance" \-\-headless
+.fi
+.RE
+.PP
+Create a Fabric instance and export it:
+.PP
+.RS
+.nf
+$ nuvashalauncher \-\-create\-instance Survival \-\-mc\-version 1.21.1 \-\-loader fabric
+$ nuvashalauncher \-\-export\-instance Survival \-o survival.mrpack
+.fi
+.RE
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B non-zero
+An option was misused or the requested action failed.
+The reason is printed to standard error.
+.SH FILES
+.TP
+.I ~/.local/share/nuvashalauncher
+Instances, accounts metadata, skins and Java runtimes.
+When installed as a Flatpak this lives under
+.IR ~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/data/nuvashalauncher .
+.SH SEE ALSO
+The project page, https://github.com/NuvashaLauncher/NuvashaLauncher
+.SH LICENSE
+GNU General Public License, version 3 only.

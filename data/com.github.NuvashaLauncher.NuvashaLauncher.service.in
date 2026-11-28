@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=com.github.NuvashaLauncher.NuvashaLauncher
+Exec=@BINDIR@/nuvashalauncher --gapplication-service

@@ -1,0 +1,69 @@
+name: Bug report
+description: Report a crash, incorrect behavior, or packaging issue
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Launcher version
+      description: Output of `nuvashalauncher --version` (or commit hash if built from source).
+      placeholder: "2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package format
+      options:
+        - Flatpak
+        - Debian (.deb)
+        - Fedora / RPM (.rpm)
+        - Arch Linux
+        - Built from source
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Distribution and display server
+      placeholder: "e.g. Fedora 42, GNOME (Wayland)"
+    validations:
+      required: true
+
+  - type: input
+    id: game
+    attributes:
+      label: Minecraft version, mod loader, and Java version (if relevant)
+      placeholder: "e.g. 1.21.4, Fabric 0.16.10, Temurin 21"
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or terminal output
+      description: Paste relevant output from running `nuvashalauncher` in a terminal or from the instance Logs tab.
+      render: shell
+    validations:
+      required: false

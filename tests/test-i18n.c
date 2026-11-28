@@ -16,6 +16,7 @@
  * Reads the tree and nothing else, and opens no display. */
 
 #include "i18n.h"
+#include "test-sources.h"
 #include <glib.h>
 
 #include <stdlib.h>
@@ -393,21 +394,10 @@ main (void)
   /* Every msgid the source hands to gettext. */
   used = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   {
-    g_autoptr (GDir) sources = g_dir_open (NUVASHALAUNCHER_SRC_DIR, 0, NULL);
-    const char *entry;
+    g_autoptr (GPtrArray) sources = test_source_files (NUVASHALAUNCHER_SRC_DIR);
 
-    g_assert_nonnull (sources);
-
-    while ((entry = g_dir_read_name (sources)) != NULL)
-      {
-        g_autofree char *path = NULL;
-
-        if (!g_str_has_suffix (entry, ".c"))
-          continue;
-
-        path = g_build_filename (NUVASHALAUNCHER_SRC_DIR, entry, NULL);
-        scan_file (path, used);
-      }
+    for (guint i = 0; i < sources->len; i++)
+      scan_file (g_ptr_array_index (sources, i), used);
   }
 
   {

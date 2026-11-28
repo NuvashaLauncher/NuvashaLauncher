@@ -1,5 +1,7 @@
 Name:           nuvashalauncher
-Version:        %{?_version}%{!?_version:2.0}
+# The version lives only in the root VERSION file: pass it with
+# --define "_version $(tr -d '[:space:]' < VERSION)".
+Version:        %{?_version}%{!?_version:%{error:define _version from the VERSION file}}
 Release:        1%{?dist}
 Summary:        Minecraft launcher for Linux
 
@@ -8,10 +10,10 @@ License:        GPL-3.0-only AND CC0-1.0
 URL:            https://github.com/NuvashaLauncher/NuvashaLauncher
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 
+BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
 BuildRequires:  gcc
 BuildRequires:  gettext
-BuildRequires:  libappstream-glib
 BuildRequires:  make
 BuildRequires:  pkgconfig(epoxy)
 BuildRequires:  pkgconfig(gio-unix-2.0)
@@ -59,7 +61,7 @@ find %{buildroot}%{_datadir}/mime -mindepth 1 -maxdepth 1 ! -name packages -exec
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/com.github.NuvashaLauncher.NuvashaLauncher.desktop
-appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
+appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
 %make_build test CC="%{__cc}" PREFIX="%{_prefix}" \
     RELFLAGS="%{build_cflags}" \
     PKG_LIBS="%{build_ldflags} %{pkg_libs}"
@@ -70,9 +72,12 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/com.githu
 %{_bindir}/nuvashalauncher
 %{_datadir}/nuvashalauncher/
 %{_datadir}/applications/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+%{_datadir}/dbus-1/services/com.github.NuvashaLauncher.NuvashaLauncher.service
 %{_datadir}/bash-completion/completions/nuvashalauncher
+%{_mandir}/man1/nuvashalauncher.1*
 %{_datadir}/glib-2.0/schemas/com.github.NuvashaLauncher.NuvashaLauncher.gschema.xml
 %{_datadir}/icons/hicolor/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg
+%{_datadir}/icons/hicolor/symbolic/apps/com.github.NuvashaLauncher.NuvashaLauncher-symbolic.svg
 %{_datadir}/icons/hicolor/scalable/actions/export-symbolic.svg
 %{_datadir}/icons/hicolor/scalable/actions/external-link-symbolic.svg
 %{_datadir}/icons/hicolor/scalable/actions/import-symbolic.svg
@@ -80,35 +85,5 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/com.githu
 %{_datadir}/mime/packages/com.github.NuvashaLauncher.NuvashaLauncher.xml
 
 %changelog
-* Sat Nov 28 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 2.0-1
-- Release Nuvasha Launcher 2.0
-
-* Wed Nov 25 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.9-1
-- Release Nuvasha Launcher 1.9
-
-* Tue Nov 24 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.8-1
-- Release Nuvasha Launcher 1.8
-
-* Tue Nov 24 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.7-1
-- Release Nuvasha Launcher 1.7
-
-* Tue Nov 24 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.6-1
-- Release Nuvasha Launcher 1.6
-
-* Mon Nov 23 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.5-1
-- Release Nuvasha Launcher 1.5
-
-* Mon Nov 23 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.4-1
-- Release Nuvasha Launcher 1.4
-
-* Sun Nov 15 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.3-1
-- Release Nuvasha Launcher 1.3
-
-* Sat Nov 14 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.2-1
-- Release Nuvasha Launcher 1.2
-
-* Sat Nov 14 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.1-1
-- Release Nuvasha Launcher 1.1
-
-* Sat Nov 07 2026 aKpobzwviq <nuvashalauncher@gmail.com> - 1.0-1
-- Initial RPM package for Nuvasha Launcher
+* Sat Nov 28 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}
+- Release notes for every version are in CHANGELOG.md

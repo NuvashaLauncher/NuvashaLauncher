@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="Nuvasha Launcher" src="data/nuvashalauncher-logo.svg" width="40%">
+  <img alt="Nuvasha Launcher" src="docs/nuvashalauncher-logo.svg" width="40%">
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@ flatpak install ./nuvashalauncher-$(uname -m).flatpak
 sudo dnf install "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(uname -m).rpm"
 ```
 
-### Debian / Ubuntu
+### Debian
 
 ```sh
 curl -fLO "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(dpkg --print-architecture).deb"
@@ -48,7 +48,7 @@ sudo pacman -U "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/late
 - [Building & contributing](CONTRIBUTING.md)
 - [Architecture overview](docs/architecture.md)
 - [Security policy](SECURITY.md)
-- Packaging guides: [Flatpak](packaging/flatpak/README.md), [Debian/Ubuntu](packaging/debian/README.md), [Fedora/RPM](packaging/rpm/README.md), [Arch Linux](packaging/arch/README.md)
+- Packaging guides: [Flatpak](packaging/flatpak/README.md), [Debian](packaging/debian/README.md), [Fedora/RPM](packaging/rpm/README.md), [Arch Linux](packaging/arch/README.md)
 
 ## License
 

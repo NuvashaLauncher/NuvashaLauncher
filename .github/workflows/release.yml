@@ -46,8 +46,7 @@ jobs:
             -czf "../nuvashalauncher_${VERSION}.orig.tar.gz" .
           cp -r packaging/debian ./debian
           chmod +x debian/rules
-          printf 'nuvashalauncher (%s-1) unstable; urgency=medium\n\n  * Release Nuvasha Launcher %s.\n\n -- aKpobzwviq <nuvashalauncher@gmail.com>  %s\n' \
-            "$VERSION" "$VERSION" "$(date -R)" > debian/changelog
+          packaging/debian/make-changelog.sh > debian/changelog
           DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -us -uc -b -jauto
           mkdir -p dist
           cp -v ../nuvashalauncher_${VERSION}-1_${{ matrix.arch }}.deb \
@@ -85,7 +84,7 @@ jobs:
             gcc make gettext pkgconf-pkg-config \
             glib2-devel gtk4-devel libadwaita-devel libepoxy-devel \
             json-glib-devel libsoup3-devel libarchive-devel libsecret-devel \
-            desktop-file-utils libappstream-glib
+            desktop-file-utils appstream
 
       - name: Build RPM package
         run: |
