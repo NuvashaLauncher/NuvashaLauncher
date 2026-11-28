@@ -20,7 +20,7 @@
 #define MAX_ATTEMPTS 3
 #define RETRY_DELAY_MS 100
 #define MAX_RETRY_AFTER_MS (30 * 1000)
-#define CHUNK_SIZE (64 * 1024)
+#define CHUNK_SIZE (256 * 1024)
 
 static void read_chunk_ready (GObject *, GAsyncResult *, gpointer);
 static void write_chunk_ready (GObject *, GAsyncResult *, gpointer);

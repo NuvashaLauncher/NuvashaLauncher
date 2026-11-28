@@ -13,9 +13,8 @@
  * file already in place and never leaves a temporary file behind.
  *
  * Everything runs asynchronously in the caller's thread-default main
- * context, normally the GTK main loop: no thread is used and no
- * operation blocks the loop. The one exception is fsync(2) after a
- * completed transfer, which has no asynchronous form in GIO.
+ * context, normally the GTK main loop: no operation blocks the loop,
+ * and fsync(2) after a completed transfer runs in a worker thread.
  *
  * The module keeps one SoupSession and a counter of running transfers
  * for the life of the process, so all of its functions must be called

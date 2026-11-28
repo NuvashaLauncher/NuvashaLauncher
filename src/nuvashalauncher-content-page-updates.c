@@ -12,12 +12,7 @@
 #define UPDATE_CHECK_BATCH_SIZE 200
 
 /* One file with an available update. */
-typedef struct {
-  NuvashaLauncherModrinthVersion *version; /* the newer version, owned */
-  char *title;
-  char *path;
-  gboolean disabled;
-} UpdateItem;
+typedef ContentUpdateItem UpdateItem;
 
 /* One installed file eligible for a batch update check. */
 typedef struct {
@@ -152,8 +147,8 @@ update_progress (NuvashaLauncherContentPage *self, guint done, guint total)
                                    total > 0 ? (double) done / total : 0.0);
 }
 
-/* Starts the next one of a confirmed batch. When the last one is in, the
- * list is read again and the batch is over. */
+/* Starts the confirmed update batch in parallel, or finishes when all items
+ * have been consumed. */
 void
 update_batch_next (NuvashaLauncherContentPage *self)
 {
@@ -183,11 +178,15 @@ update_batch_next (NuvashaLauncherContentPage *self)
       return;
     }
 
-  update_progress (self, index, total);
+  g_autoptr (GPtrArray) batch = g_ptr_array_new ();
+  g_ptr_array_add (batch, item);
+  while ((item = nuvashalauncher_content_install_model_next_update (
+                    self->install_model, &index, &total)) != NULL)
+    g_ptr_array_add (batch, item);
 
+  update_progress (self, 0, total);
   update_button_busy (self, TRUE);
-  start_plan (self, nuvashalauncher_modrinth_version_copy (item->version), item->title,
-              item->path, item->disabled);
+  nuvashalauncher_content_page_start_update_batch (self, batch);
 }
 
 void

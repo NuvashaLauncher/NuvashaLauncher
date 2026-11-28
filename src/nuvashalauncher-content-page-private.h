@@ -20,8 +20,17 @@ typedef struct {
   NuvashaLauncherTaskScope *operation;
 } PageWatch;
 
+typedef struct {
+  NuvashaLauncherModrinthVersion *version; /* the newer version, owned */
+  char *title;
+  char *path;
+  gboolean disabled;
+} ContentUpdateItem;
+
 void update_batch_next (NuvashaLauncherContentPage *self);
 void plan_stopped (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *self,
+                                                      GPtrArray *items);
 
 PageWatch *page_watch_new (NuvashaLauncherContentPage *self);
 void page_watch_free (PageWatch *watch);

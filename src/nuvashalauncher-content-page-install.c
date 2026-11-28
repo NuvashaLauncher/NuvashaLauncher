@@ -166,23 +166,40 @@ remove_duplicate_project_files (NuvashaLauncherContentPage *self, const char *pr
     }
 }
 
-/* A queue of files written one after the other, so that a big file never
- * sits in front of the one that needs it and a failure stops where it
- * happened. The page is only weakly held: it can go away while the last
- * file of it is still on its way, and the folder is kept here so the
- * download finishes without it. */
+/* A batch of files downloaded in parallel through the shared download
+ * scheduler. The page is only weakly held: it can go away while files
+ * are still on their way, and the folder is kept here so the download
+ * finishes without it. */
 typedef struct {
   NuvashaLauncherContentPage *page;   /* weak: the page can go during the run */
   char *folder;           /* where the files go, kept for the whole run */
   GPtrArray *files;       /* InstallFile* */
-  guint index;
+  guint in_flight;
+  guint completed;
+  gboolean failed;
+  gboolean cancelled;
+  GError *first_error;
+  GCancellable *outer_cancellable;
+  GCancellable *children_cancellable;
+  gulong cancel_handler;
   NuvashaLauncherDownload *download;  /* the manager's entry, held while the run lives */
   ContentInstallFinishedFunc on_finished;
   gpointer on_finished_data;
   GDestroyNotify on_finished_destroy;
 } FetchRun;
 
-static void fetch_next (FetchRun *run);
+typedef struct {
+  FetchRun *run;
+  InstallFile *file; /* borrowed from run->files */
+} FetchFileOp;
+
+static void
+on_fetch_outer_cancelled (GCancellable *cancellable G_GNUC_UNUSED,
+                          gpointer user_data)
+{
+  GCancellable *children = user_data;
+  g_cancellable_cancel (children);
+}
 
 static void
 fetch_notify (FetchRun *run, gboolean success)
@@ -210,12 +227,19 @@ fetch_free (FetchRun *run)
       destroy (data);
     }
 
+  if (run->outer_cancellable != NULL && run->cancel_handler != 0)
+    g_cancellable_disconnect (run->outer_cancellable, run->cancel_handler);
+  run->cancel_handler = 0;
+
   if (run->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (run->page), (gpointer *) &run->page);
 
   if (run->download != NULL)
     nuvashalauncher_download_finish (run->download);
 
+  g_clear_object (&run->outer_cancellable);
+  g_clear_object (&run->children_cancellable);
+  g_clear_error (&run->first_error);
   g_clear_object (&run->download);
   g_free (run->folder);
   g_clear_pointer (&run->files, g_ptr_array_unref);
@@ -223,50 +247,87 @@ fetch_free (FetchRun *run)
 }
 
 static void
+fetch_finish_all (FetchRun *run)
+{
+  NuvashaLauncherContentPage *self = run->page;
+
+  if (run->failed)
+    {
+      if (self != NULL)
+        {
+          if (self->install_model->updating)
+            {
+              g_clear_pointer (&self->install_model->updates, g_ptr_array_unref);
+              self->install_model->update_index = 0;
+              self->install_model->updating = FALSE;
+            }
+
+          if (!run->cancelled && run->first_error != NULL)
+            show_error (self, _("The file could not be installed"), run->first_error);
+        }
+
+      fetch_free (run);
+      return;
+    }
+
+  fetch_notify (run, TRUE);
+
+  if (self != NULL)
+    {
+      if (self->install_model->updating)
+        update_batch_next (self);
+      else
+        reload_installed (self);
+    }
+
+  fetch_free (run);
+}
+
+static void
 fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
              gpointer user_data)
 {
-  FetchRun *run = user_data;
+  FetchFileOp *op = user_data;
+  FetchRun *run = op->run;
+  InstallFile *file = op->file;
   g_autoptr (GError) error = NULL;
   gboolean ok = nuvashalauncher_download_file_finish (result, &error);
-  InstallFile *file = NULL;
 
-  if (run->index > 0)
-    file = g_ptr_array_index (run->files, run->index - 1);
+  g_free (op);
+  run->in_flight--;
 
   /* A download that fails or is cancelled wrote nothing: a file only
    * reaches the folder complete and verified. */
   if (!ok)
     {
       gboolean cancelled = g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                                            NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED);
+                                            NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED) ||
+                           g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
 
-      if (run->page != NULL)
+      if (!run->failed)
         {
-          NuvashaLauncherContentPage *page = run->page;
-
-          /* A batch stops at the first file that fails rather than going
-             on to the next with half of it missing. */
-          if (page->install_model->updating)
-            {
-              g_clear_pointer (&page->install_model->updates, g_ptr_array_unref);
-              page->install_model->update_index = 0;
-              page->install_model->updating = FALSE;
-            }
-
-          /* A cancel is not a failure worth a message. */
+          run->failed = TRUE;
+          run->cancelled = cancelled;
           if (!cancelled)
-             show_error (page, _("The file could not be installed"), error);
+            run->first_error = g_steal_pointer (&error);
+          if (run->children_cancellable != NULL)
+            g_cancellable_cancel (run->children_cancellable);
+        }
+      else if (cancelled && run->first_error == NULL)
+        {
+          run->cancelled = TRUE;
         }
 
-      g_clear_error (&error);
-      fetch_free (run);
+      if (run->in_flight == 0)
+        fetch_finish_all (run);
       return;
     }
 
+  run->completed++;
+
   /* Update the header progress after each file completes. */
   if (run->download != NULL)
-    nuvashalauncher_download_set_progress (run->download, run->index, run->files->len);
+    nuvashalauncher_download_set_progress (run->download, run->completed, run->files->len);
 
   /* The new version is in place, so the file it replaces can go. */
   if (file != NULL && file->replaces != NULL)
@@ -291,12 +352,12 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         g_autofree char *instance_directory = content_page_base_directory (run->page);
         NuvashaLauncherContentIndexEntry entry = { 0 };
         entry.filename = file->filename;
-         entry.hash = file->sha1;
-         entry.hash512 = file->sha512;
-         entry.download_url = file->url;
-         entry.env_client = "required";
-         entry.env_server = run->page->type == NUVASHALAUNCHER_CONTENT_MOD
-                              ? "required" : "unsupported";
+        entry.hash = file->sha1;
+        entry.hash512 = file->sha512;
+        entry.download_url = file->url;
+        entry.env_client = "required";
+        entry.env_server = run->page->type == NUVASHALAUNCHER_CONTENT_MOD
+                             ? "required" : "unsupported";
         entry.provider = "Modrinth";
         entry.project_id = file->project_id;
         entry.project_name = file->project_name;
@@ -308,10 +369,7 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         entry.version_name = file->version_name;
         entry.required_dependencies = file->required_dependencies;
         entry.optional_dependencies = file->optional_dependencies;
-         entry.incompatible_dependencies = file->incompatible_dependencies;
-         entry.env_client = "required";
-         entry.env_server = run->page->type == NUVASHALAUNCHER_CONTENT_MOD
-                              ? "required" : "unsupported";
+        entry.incompatible_dependencies = file->incompatible_dependencies;
         nuvashalauncher_task_scope_release_when_done (
           nuvashalauncher_content_index_update_async (instance_directory,
                                           run->page->type, &entry, NULL, NULL),
@@ -319,35 +377,21 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       }
     }
 
-  fetch_next (run);
+  if (run->in_flight == 0)
+    fetch_finish_all (run);
 }
 
 static void
-fetch_next (FetchRun *run)
+fetch_start_all (FetchRun *run)
 {
   NuvashaLauncherContentPage *self = run->page;
-  InstallFile *file = NULL;
-  g_autofree char *path = NULL;
 
-  if (run->index >= run->files->len)
+  if (run->files == NULL || run->files->len == 0)
     {
-      fetch_notify (run, TRUE);
-
-      if (self != NULL)
-        {
-          if (self->install_model->updating)
-            /* One update of the batch is in: start the next one. The
-               list is read once, when the whole batch is done. */
-            update_batch_next (self);
-          else
-            reload_installed (self);
-        }
-
-      fetch_free (run);
+      fetch_finish_all (run);
       return;
     }
 
-  file = g_ptr_array_index (run->files, run->index);
   {
     g_autoptr (GError) error = NULL;
 
@@ -361,13 +405,28 @@ fetch_next (FetchRun *run)
       }
   }
 
-  path = g_build_filename (run->folder, file->filename, NULL);
-  run->index++;
+  run->children_cancellable = g_cancellable_new ();
+  run->outer_cancellable = g_object_ref (nuvashalauncher_download_get_cancellable (run->download));
+  run->cancel_handler = g_cancellable_connect (
+    run->outer_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
+    run->children_cancellable, NULL);
 
-  nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_file_async (nuvashalauncher_downloads_get_service (), file->url, path, file->sha1, G_CHECKSUM_SHA1,
-                             NULL, fetch_ready, run),
-    nuvashalauncher_download_get_cancellable (run->download));
+  for (guint i = 0; i < run->files->len; i++)
+    {
+      InstallFile *file = g_ptr_array_index (run->files, i);
+      g_autofree char *path = g_build_filename (run->folder, file->filename, NULL);
+      FetchFileOp *op = g_new0 (FetchFileOp, 1);
+
+      op->run = run;
+      op->file = file;
+      run->in_flight++;
+
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_download_file_async (
+          nuvashalauncher_downloads_get_service (), file->url, path,
+          file->sha1, G_CHECKSUM_SHA1, NULL, fetch_ready, op),
+        run->children_cancellable);
+    }
 }
 
 static NuvashaLauncherDownloadKind
@@ -426,7 +485,7 @@ start_fetch_with_callback (NuvashaLauncherContentPage *self,
     nuvashalauncher_download_set_progress (run->download, 0, count);
   }
 
-  fetch_next (run);
+  fetch_start_all (run);
 }
 
 /* Takes the files of an install and writes them in order. The run owns
@@ -456,9 +515,13 @@ typedef struct {
   GPtrArray *files;           /* InstallFile* collected, dependencies */
   GHashTable *seen;           /* project ids already in the plan */
   GCancellable *cancellable;
-
-  /* The versions request that has to answer before the plan moves on. */
-  NuvashaLauncherTaskScope *operation;
+  GCancellable *children_cancellable;
+  gulong cancel_handler;
+  guint in_flight;
+  gboolean failed;
+  gboolean cancelled;
+  char *error_heading;
+  GError *first_error;
 
   gboolean skip_confirm;
   ContentInstallFinishedFunc on_finished;
@@ -472,45 +535,80 @@ static void plan_versions_ready (GObject *source, GAsyncResult *result,
                                 gpointer user_data);
 
 static void
+on_plan_outer_cancelled (GCancellable *cancellable G_GNUC_UNUSED,
+                         gpointer user_data)
+{
+  GCancellable *children = user_data;
+  g_cancellable_cancel (children);
+}
+
+static void
+plan_finish_failure (PlanRun *plan)
+{
+  NuvashaLauncherContentPage *self = plan->page;
+
+  if (self != NULL)
+    {
+      if (!plan->cancelled && plan->error_heading != NULL)
+        show_error (self, plan->error_heading, plan->first_error);
+      plan_stopped (self);
+    }
+
+  plan_free (plan);
+}
+
+static void
 plan_next (PlanRun *plan)
 {
-  NuvashaLauncherModrinthDependency *dependency = NULL;
-  g_autofree char *project_id = NULL;
   NuvashaLauncherContentPage *self = plan->page;
 
   if (self == NULL)
     {
-      plan_free (plan);
+      if (plan->children_cancellable != NULL)
+        g_cancellable_cancel (plan->children_cancellable);
+      if (plan->in_flight == 0)
+        plan_free (plan);
       return;
     }
 
-  if (plan->queue->len == 0)
+  if (plan->failed)
+    {
+      if (plan->in_flight == 0)
+        plan_finish_failure (plan);
+      return;
+    }
+
+  /* Drain all currently queued dependencies in parallel so each BFS wave
+   * runs concurrently instead of serializing round-trips. */
+  while (plan->queue->len > 0)
+    {
+      NuvashaLauncherModrinthDependency *dependency =
+        g_ptr_array_steal_index (plan->queue, 0);
+      g_autofree char *project_id = g_strdup (dependency->project_id);
+      nuvashalauncher_modrinth_dependency_free (dependency);
+
+      plan->in_flight++;
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_modrinth_versions_async (project_id, self->type,
+                                                 self->minecraft_version,
+                                                 self->loader,
+                                                 plan_versions_ready, plan),
+        plan->children_cancellable);
+    }
+
+  if (plan->in_flight == 0)
     {
       /* Everything the version needs is resolved, so the version itself
        * comes last: the dependencies it is fetched with are the ones
        * that have to be in the folder first. */
-       InstallFile *own = install_file_of (plan->version, plan->replaces,
-                                           plan->stays_disabled, plan->title);
+      InstallFile *own = install_file_of (plan->version, plan->replaces,
+                                          plan->stays_disabled, plan->title);
 
       if (own != NULL)
         g_ptr_array_add (plan->files, own);
 
       show_plan (self, plan);
-      return;
     }
-
-  /* The dependency is taken out of the queue and its project id copied out:
-     the call below needs the id, and the dependency itself is not wanted
-     once the question has been asked. */
-  dependency = g_ptr_array_steal_index (plan->queue, 0);
-  project_id = g_strdup (dependency->project_id);
-  nuvashalauncher_modrinth_dependency_free (dependency);
-
-  plan->operation = nuvashalauncher_modrinth_versions_async (project_id, self->type,
-                                                 self->minecraft_version,
-                                                 self->loader,
-                                                 plan_versions_ready, plan);
-  nuvashalauncher_task_scope_follow_cancellable (plan->operation, plan->cancellable);
 }
 
 static void
@@ -536,6 +634,10 @@ plan_free (PlanRun *plan)
       destroy (data);
     }
 
+  if (plan->cancellable != NULL && plan->cancel_handler != 0)
+    g_cancellable_disconnect (plan->cancellable, plan->cancel_handler);
+  plan->cancel_handler = 0;
+
   if (plan->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (plan->page),
                                   (gpointer *) &plan->page);
@@ -545,9 +647,9 @@ plan_free (PlanRun *plan)
   g_clear_pointer (&plan->files, g_ptr_array_unref);
   g_clear_pointer (&plan->seen, g_hash_table_unref);
   g_clear_object (&plan->cancellable);
-
-  if (plan->operation != NULL)
-    nuvashalauncher_task_scope_unref (plan->operation);
+  g_clear_object (&plan->children_cancellable);
+  g_clear_pointer (&plan->error_heading, g_free);
+  g_clear_error (&plan->first_error);
 
   g_free (plan->title);
   g_free (plan->replaces);
@@ -759,29 +861,38 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   InstallFile *file = NULL;
 
   versions = nuvashalauncher_modrinth_versions_finish (result, &error);
+  plan->in_flight--;
 
-  /* This answer is in, so the plan does not need the handle that brought
-     it; what is left of the plan owns its own work from here. */
-  if (plan->operation != NULL)
+  if (plan->failed || self == NULL ||
+      g_cancellable_is_cancelled (plan->children_cancellable))
     {
-      nuvashalauncher_task_scope_unref (plan->operation);
-      plan->operation = NULL;
+      if (plan->in_flight == 0)
+        {
+          if (plan->failed)
+            plan_finish_failure (plan);
+          else
+            plan_free (plan);
+        }
+      return;
     }
 
   if (versions == NULL || versions->len == 0)
     {
-      /* What a project publishes for nothing that fits is said in the
-       * words the page shows everywhere else. */
-      if (self != NULL)
-        {
-          show_error (self,
-                      versions == NULL ? _("Could not load versions. Try again.")
-                                       : _("This project publishes nothing that fits this instance."),
-                      error);
-          plan_stopped (self);
-        }
+      gboolean cancelled = g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
 
-      plan_free (plan);
+      plan->failed = TRUE;
+      plan->cancelled = cancelled;
+      if (!cancelled)
+        {
+          plan->error_heading = g_strdup (
+            versions == NULL ? _("Could not load versions. Try again.")
+                             : _("This project publishes nothing that fits this instance."));
+          plan->first_error = g_steal_pointer (&error);
+        }
+      g_cancellable_cancel (plan->children_cancellable);
+
+      if (plan->in_flight == 0)
+        plan_finish_failure (plan);
       return;
     }
 
@@ -812,7 +923,10 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (!plan_take (plan, version))
     {
       nuvashalauncher_modrinth_version_free (version);
-      plan_free (plan);
+      plan->failed = TRUE;
+      g_cancellable_cancel (plan->children_cancellable);
+      if (plan->in_flight == 0)
+        plan_free (plan);
       return;
     }
 
@@ -857,6 +971,10 @@ start_plan_internal (NuvashaLauncherContentPage *self,
       (GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
   plan->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   plan->cancellable = g_object_ref (self->browse.model->cancellable);
+  plan->children_cancellable = g_cancellable_new ();
+  plan->cancel_handler = g_cancellable_connect (
+    plan->cancellable, G_CALLBACK (on_plan_outer_cancelled),
+    plan->children_cancellable, NULL);
 
   if (!plan_take (plan, version))
     {
@@ -903,18 +1021,37 @@ typedef struct {
   GPtrArray *dependency_titles; /* char* */
   GHashTable *seen;             /* project_id -> TRUE */
   GCancellable *cancellable;
-  NuvashaLauncherTaskScope *operation;
+  GCancellable *children_cancellable;
+  gulong cancel_handler;
+  guint in_flight;
+  gboolean skip_confirm;
 } BatchPlanRun;
 
-static void batch_plan_resolve_next_project (BatchPlanRun *batch);
-static void batch_plan_resolve_next_dependency (BatchPlanRun *batch);
+typedef struct {
+  BatchPlanRun *batch;
+  NuvashaLauncherModrinthProject *project; /* borrowed from batch->pending_projects */
+} BatchProjectOp;
+
+static void batch_plan_resolve_projects (BatchPlanRun *batch);
+static void batch_plan_resolve_dependencies (BatchPlanRun *batch);
 static void show_batch_plan (NuvashaLauncherContentPage *self, BatchPlanRun *batch);
+
+static void
+on_batch_outer_cancelled (GCancellable *cancellable G_GNUC_UNUSED,
+                          gpointer user_data)
+{
+  GCancellable *children = user_data;
+  g_cancellable_cancel (children);
+}
 
 static void
 batch_plan_free (BatchPlanRun *batch)
 {
   if (batch == NULL)
     return;
+  if (batch->cancellable != NULL && batch->cancel_handler != 0)
+    g_cancellable_disconnect (batch->cancellable, batch->cancel_handler);
+  batch->cancel_handler = 0;
   if (batch->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (batch->page), (gpointer *) &batch->page);
   g_clear_pointer (&batch->pending_projects, g_ptr_array_unref);
@@ -924,8 +1061,7 @@ batch_plan_free (BatchPlanRun *batch)
   g_clear_pointer (&batch->dependency_titles, g_ptr_array_unref);
   g_clear_pointer (&batch->seen, g_hash_table_unref);
   g_clear_object (&batch->cancellable);
-  if (batch->operation != NULL)
-    nuvashalauncher_task_scope_unref (batch->operation);
+  g_clear_object (&batch->children_cancellable);
   g_free (batch);
 }
 
@@ -934,26 +1070,33 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
                                  GAsyncResult *result,
                                  gpointer user_data)
 {
-  BatchPlanRun *batch = user_data;
+  BatchProjectOp *op = user_data;
+  BatchPlanRun *batch = op->batch;
+  NuvashaLauncherModrinthProject *current = op->project;
   NuvashaLauncherContentPage *self = batch->page;
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions =
     nuvashalauncher_modrinth_versions_finish (result, &error);
 
-  if (self == NULL || (batch->cancellable != NULL && g_cancellable_is_cancelled (batch->cancellable)))
+  g_free (op);
+  batch->in_flight--;
+
+  if (self == NULL || g_cancellable_is_cancelled (batch->children_cancellable))
     {
-      batch_plan_free (batch);
+      g_cancellable_cancel (batch->children_cancellable);
+      if (batch->in_flight == 0)
+        batch_plan_free (batch);
       return;
     }
 
   if (versions != NULL && versions->len > 0)
     {
       NuvashaLauncherModrinthVersion *version = g_ptr_array_index (versions, 0);
-      NuvashaLauncherModrinthProject *current = g_ptr_array_index (batch->pending_projects, 0);
       const char *title = current->title != NULL ? current->title : version->name;
 
       g_ptr_array_add (batch->selected_titles, g_strdup (title));
-      g_hash_table_add (batch->seen, g_strdup (version->project_id));
+      if (version->project_id != NULL && !g_hash_table_contains (batch->seen, version->project_id))
+        g_hash_table_add (batch->seen, g_strdup (version->project_id));
 
       InstallFile *own = install_file_of (version, NULL, FALSE, current->title);
       if (own != NULL)
@@ -975,12 +1118,12 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
         }
     }
 
-  g_ptr_array_remove_index (batch->pending_projects, 0);
-  batch_plan_resolve_next_project (batch);
+  if (batch->in_flight == 0)
+    batch_plan_resolve_dependencies (batch);
 }
 
 static void
-batch_plan_resolve_next_project (BatchPlanRun *batch)
+batch_plan_resolve_projects (BatchPlanRun *batch)
 {
   NuvashaLauncherContentPage *self = batch->page;
   if (self == NULL)
@@ -989,18 +1132,36 @@ batch_plan_resolve_next_project (BatchPlanRun *batch)
       return;
     }
 
-  if (batch->pending_projects->len > 0)
+  if (batch->pending_projects == NULL || batch->pending_projects->len == 0)
     {
-      NuvashaLauncherModrinthProject *p = g_ptr_array_index (batch->pending_projects, 0);
-      batch->operation = nuvashalauncher_modrinth_versions_async (
-        p->project_id, self->type, self->minecraft_version, self->loader,
-        on_batch_project_versions_ready, batch);
-      if (batch->cancellable != NULL)
-        nuvashalauncher_task_scope_follow_cancellable (batch->operation, batch->cancellable);
+      batch_plan_resolve_dependencies (batch);
       return;
     }
 
-  batch_plan_resolve_next_dependency (batch);
+  /* Mark all selected projects as seen before fanning out so sibling
+   * dependencies pointing to another selected project are not duplicated. */
+  for (guint i = 0; i < batch->pending_projects->len; i++)
+    {
+      NuvashaLauncherModrinthProject *p = g_ptr_array_index (batch->pending_projects, i);
+      if (p->project_id != NULL && !g_hash_table_contains (batch->seen, p->project_id))
+        g_hash_table_add (batch->seen, g_strdup (p->project_id));
+    }
+
+  for (guint i = 0; i < batch->pending_projects->len; i++)
+    {
+      NuvashaLauncherModrinthProject *p = g_ptr_array_index (batch->pending_projects, i);
+      BatchProjectOp *op = g_new0 (BatchProjectOp, 1);
+
+      op->batch = batch;
+      op->project = p;
+      batch->in_flight++;
+
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_modrinth_versions_async (
+          p->project_id, self->type, self->minecraft_version, self->loader,
+          on_batch_project_versions_ready, op),
+        batch->children_cancellable);
+    }
 }
 
 static void
@@ -1014,9 +1175,13 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (GPtrArray) versions =
     nuvashalauncher_modrinth_versions_finish (result, &error);
 
-  if (self == NULL || (batch->cancellable != NULL && g_cancellable_is_cancelled (batch->cancellable)))
+  batch->in_flight--;
+
+  if (self == NULL || g_cancellable_is_cancelled (batch->children_cancellable))
     {
-      batch_plan_free (batch);
+      g_cancellable_cancel (batch->children_cancellable);
+      if (batch->in_flight == 0)
+        batch_plan_free (batch);
       return;
     }
 
@@ -1024,9 +1189,20 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
     {
       NuvashaLauncherModrinthVersion *version = g_ptr_array_index (versions, 0);
       const char *title = version->name != NULL ? version->name : version->project_id;
+      NuvashaLauncherContentFile *installed =
+        installed_project_file (self, version->project_id);
+      const char *project_name = NULL;
+
+      if (self->browse.model != NULL && version->project_id != NULL)
+        project_name = g_hash_table_lookup (self->browse.model->project_titles,
+                                            version->project_id);
+
       g_ptr_array_add (batch->dependency_titles, g_strdup (title));
 
-      InstallFile *file = install_file_of (version, NULL, FALSE, NULL);
+      InstallFile *file = install_file_of (version,
+                                           installed != NULL ? installed->path : NULL,
+                                           installed != NULL && !installed->enabled,
+                                           project_name);
       if (file != NULL)
         {
           file->required = TRUE;
@@ -1049,34 +1225,47 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
         }
     }
 
-  batch_plan_resolve_next_dependency (batch);
+  batch_plan_resolve_dependencies (batch);
 }
 
 static void
-batch_plan_resolve_next_dependency (BatchPlanRun *batch)
+batch_plan_resolve_dependencies (BatchPlanRun *batch)
 {
   NuvashaLauncherContentPage *self = batch->page;
   if (self == NULL)
     {
-      batch_plan_free (batch);
+      g_cancellable_cancel (batch->children_cancellable);
+      if (batch->in_flight == 0)
+        batch_plan_free (batch);
       return;
     }
 
-  if (batch->queue->len > 0)
+  /* Drain all queued dependencies in parallel. */
+  while (batch->queue->len > 0)
     {
       NuvashaLauncherModrinthDependency *dep = g_ptr_array_steal_index (batch->queue, 0);
       g_autofree char *project_id = g_strdup (dep->project_id);
       nuvashalauncher_modrinth_dependency_free (dep);
 
-      batch->operation = nuvashalauncher_modrinth_versions_async (
-        project_id, self->type, self->minecraft_version, self->loader,
-        on_batch_dependency_versions_ready, batch);
-      if (batch->cancellable != NULL)
-        nuvashalauncher_task_scope_follow_cancellable (batch->operation, batch->cancellable);
-      return;
+      batch->in_flight++;
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_modrinth_versions_async (
+          project_id, self->type, self->minecraft_version, self->loader,
+          on_batch_dependency_versions_ready, batch),
+        batch->children_cancellable);
     }
 
-  show_batch_plan (self, batch);
+  if (batch->in_flight == 0)
+    {
+      if (batch->skip_confirm)
+        {
+          start_fetch (self, batch->files);
+          batch->files = NULL;
+          batch_plan_free (batch);
+          return;
+        }
+      show_batch_plan (self, batch);
+    }
 }
 
 static void
@@ -1220,8 +1409,85 @@ nuvashalauncher_content_page_start_batch_plan (NuvashaLauncherContentPage *self,
   batch->queue = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
   batch->dependency_titles = g_ptr_array_new_with_free_func (g_free);
   batch->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  batch->children_cancellable = g_cancellable_new ();
   if (self->browse.model != NULL && self->browse.model->cancellable != NULL)
-    batch->cancellable = g_object_ref (self->browse.model->cancellable);
+    {
+      batch->cancellable = g_object_ref (self->browse.model->cancellable);
+      batch->cancel_handler = g_cancellable_connect (
+        batch->cancellable, G_CALLBACK (on_batch_outer_cancelled),
+        batch->children_cancellable, NULL);
+    }
 
-  batch_plan_resolve_next_project (batch);
+  batch_plan_resolve_projects (batch);
+}
+
+void
+nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *self,
+                                                 GPtrArray *items)
+{
+  if (self == NULL || items == NULL || items->len == 0)
+    {
+      if (self != NULL)
+        update_batch_next (self);
+      return;
+    }
+
+  BatchPlanRun *batch = g_new0 (BatchPlanRun, 1);
+  batch->page = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &batch->page);
+  batch->selected_titles = g_ptr_array_new_with_free_func (g_free);
+  batch->files = g_ptr_array_new_with_free_func ((GDestroyNotify) install_file_free);
+  batch->queue = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+  batch->dependency_titles = g_ptr_array_new_with_free_func (g_free);
+  batch->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  batch->skip_confirm = TRUE;
+  batch->children_cancellable = g_cancellable_new ();
+  if (self->browse.model != NULL && self->browse.model->cancellable != NULL)
+    {
+      batch->cancellable = g_object_ref (self->browse.model->cancellable);
+      batch->cancel_handler = g_cancellable_connect (
+        batch->cancellable, G_CALLBACK (on_batch_outer_cancelled),
+        batch->children_cancellable, NULL);
+    }
+
+  /* Mark all updated projects as seen before collecting their required
+   * dependencies so mutual dependencies are not fetched twice. */
+  for (guint i = 0; i < items->len; i++)
+    {
+      ContentUpdateItem *item = g_ptr_array_index (items, i);
+      if (item->version != NULL && item->version->project_id != NULL &&
+          !g_hash_table_contains (batch->seen, item->version->project_id))
+        g_hash_table_add (batch->seen, g_strdup (item->version->project_id));
+    }
+
+  for (guint i = 0; i < items->len; i++)
+    {
+      ContentUpdateItem *item = g_ptr_array_index (items, i);
+      if (item->version == NULL)
+        continue;
+
+      InstallFile *own = install_file_of (item->version, item->path,
+                                          item->disabled, item->title);
+      if (own != NULL)
+        g_ptr_array_add (batch->files, own);
+
+      g_autoptr (GPtrArray) pending =
+        nuvashalauncher_modrinth_resolve_install (item->version, NULL, NULL, NULL);
+      if (pending != NULL)
+        {
+          for (guint j = 0; j < pending->len; j++)
+            {
+              NuvashaLauncherModrinthDependency *dep = g_ptr_array_index (pending, j);
+              if (dep->project_id != NULL &&
+                  !g_hash_table_contains (batch->seen, dep->project_id) &&
+                  installed_project_file (self, dep->project_id) == NULL)
+                {
+                  g_hash_table_add (batch->seen, g_strdup (dep->project_id));
+                  g_ptr_array_add (batch->queue, nuvashalauncher_modrinth_dependency_copy (dep));
+                }
+            }
+        }
+    }
+
+  batch_plan_resolve_dependencies (batch);
 }
