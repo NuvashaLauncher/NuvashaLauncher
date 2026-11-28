@@ -507,33 +507,33 @@ Nuvasha Launcher 0.7 is a broad reliability, usability, testing, and native GTK 
 ## [0.3] - 2026-10-24
 
 ### Branding & UI Architecture
-- Renamed project to **Nuvasha Launcher** (`0cbfac3`) with updated application metadata, icons, repository links, and README logo lockup.
-- Migrated launcher UI construction to compiled `GResource` GtkBuilder `.ui` templates and `AdwViewStack` pages (`727fc9b`, `ead8f5d`).
-- Moved desktop preferences to `GSettings` (`568781c`) and added initial `libsecret` Secret Service token storage (`727fc9b`).
-- Rebuilt the logs tab layout (`5c9b1b3`), fixed modpack browser Adwaita header and dialog sizing (`a5427ca`, `c3ce271`), and fixed instance list hover painting (`46773c7`).
+- Renamed project to **Nuvasha Launcher** with updated application metadata, icons, repository links, and README logo lockup.
+- Migrated launcher UI construction to compiled `GResource` GtkBuilder `.ui` templates and `AdwViewStack` pages.
+- Moved desktop preferences to `GSettings` and added initial `libsecret` Secret Service token storage.
+- Rebuilt the logs tab layout, fixed modpack browser Adwaita header and dialog sizing, and fixed instance list hover painting.
 
 ### Accounts, Skins & Capes
-- Added Minecraft skin and cape synchronization (`9c5b23b`) and centralized Minecraft account/skin services (`282e9c1`).
-- Fixed slim skin classic arm rendering and upload throttling (`9bc2147`, `0e6e0b1`).
-- Preserved selected offline skins and saved skins in account headers and rows (`a7693de`, `9bb1534`, `bc69561`), validated offline account names (`7e2c8d5`), and used the skin filename when exporting (`a8ce75b`).
+- Added Minecraft skin and cape synchronization and centralized Minecraft account/skin services.
+- Fixed slim skin classic arm rendering and upload throttling.
+- Preserved selected offline skins and saved skins in account headers and rows, validated offline account names, and used the skin filename when exporting.
 
 ### CLI, Modpacks & Documentation
-- Added CLI instance launching (`472b47e`), live log auto-scrolling, and background work application hold (`3eb22c3`).
-- Preserved modpack manifests across import/export round trips (`9312d85`) and hardened download validation, sandbox, and skin upload flows (`0a27ee6`, `63a2799`).
-- Added comprehensive architecture documentation in `docs/architecture.md` (`86b14f7`).
+- Added CLI instance launching, live log auto-scrolling, and background work application hold.
+- Preserved modpack manifests across import/export round trips and hardened download validation, sandbox, and skin upload flows.
+- Added architecture documentation in `docs/architecture.md`.
 
 ## [0.2] - 2026-10-18
 
 ### 3D Skin Preview & Skin Management
-- Added an OpenGL (`libepoxy`) 3D skin preview renderer (`c97a594`) with legacy 64x32 skin texture support (`2a7a049`) and fixed skin layer atlas dimensions (`81da60f`).
-- Added an account skin management menu and redesigned skin manager dialog (`3eb09fc`, `d979170`) with cached account avatar textures (`b14e3d1`).
+- Added an OpenGL (`libepoxy`) 3D skin preview renderer with legacy 64x32 skin texture support and fixed skin layer atlas dimensions.
+- Added an account skin management menu and redesigned skin manager dialog with cached account avatar textures.
 
 ### Display Backends & Sandbox
-- Added X11 display backend support alongside Wayland (`a0c700a`).
-- Added an optional Bubblewrap (`bwrap`) game sandbox with isolated per-instance native libraries, restricted user sockets, GPU metadata passthrough, and a safe folder-opening broker (`a7f5c0b`, `e17d12a`, `a0d3681`, `de815d5`, `089f802`).
+- Added X11 display backend support alongside Wayland.
+- Added an optional Bubblewrap (`bwrap`) game sandbox with isolated per-instance native libraries, restricted user sockets, GPU metadata passthrough, and a safe folder-opening broker.
 
 ### Packaging, CI & Branding
-- Updated application icon assets (`e774bf5`, `81420fc`), expanded Linux distribution installation guides, and migrated CI pipelines to GitHub Actions across Debian, Fedora, and Arch Linux (`e8bb956`, `bd91740`, `1997fc9`).
+- Updated application icon assets, expanded Linux distribution installation guides, and migrated CI pipelines to GitHub Actions across Debian, Fedora, and Arch Linux.
 
 ## [0.1] - 2026-10-14
 
