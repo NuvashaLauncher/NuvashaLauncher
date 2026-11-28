@@ -419,6 +419,63 @@ test_extended_cli_commands (void)
   }
   g_assert_true (g_file_test (created_dir, G_FILE_TEST_IS_DIR));
 
+  /* New headless CLI flags and bash completion sync. */
+  {
+    const char *list_java_args[] = { "--list-java", "--json", NULL };
+    const char *bad_java_args[] = { "--download-java", "notanumber", NULL };
+    const char *bad_headless_args[] = { "--headless", NULL };
+    const char *missing_import_args[] = { "--import", "/nonexistent/pack.mrpack", "--headless", NULL };
+    const char *help_args[] = { "--help", NULL };
+
+    CliBatchItem extra[] = {
+      { .args = list_java_args },
+      { .args = bad_java_args },
+      { .args = bad_headless_args },
+      { .args = missing_import_args },
+      { .args = help_args },
+    };
+    run_cli_batch (extra, G_N_ELEMENTS (extra));
+
+    g_assert_true (extra[0].exited && extra[0].exit_status == 0);
+    g_assert_nonnull (strchr (extra[0].stdout_buf, '['));
+    g_free (extra[0].stdout_buf);
+
+    g_assert_true (extra[1].exited && extra[1].exit_status == 2);
+    g_free (extra[1].stdout_buf);
+
+    g_assert_true (extra[2].exited && extra[2].exit_status == 2);
+    g_free (extra[2].stdout_buf);
+
+    g_assert_true (extra[3].exited && extra[3].exit_status != 0);
+    g_free (extra[3].stdout_buf);
+
+    /* Every --flag documented in --help must appear in data/nuvashalauncher.bash. */
+    g_assert_true (extra[4].exited && extra[4].exit_status == 0);
+    g_autofree char *bash_path =
+      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "nuvashalauncher.bash", NULL);
+    g_autofree char *bash_text = NULL;
+    g_autoptr (GError) bash_err = NULL;
+    g_assert_true (g_file_get_contents (bash_path, &bash_text, NULL, &bash_err));
+    g_assert_no_error (bash_err);
+
+    const char *p = extra[4].stdout_buf;
+    while ((p = strstr (p, "--")) != NULL)
+      {
+        const char *start = p;
+        p += 2;
+        if (!g_ascii_isalpha (*p))
+          continue;
+        while (g_ascii_isalnum (*p) || *p == '-')
+          p++;
+        g_autofree char *flag = g_strndup (start, (gsize) (p - start));
+        if (g_strcmp0 (flag, "--list-") == 0)
+          continue;
+        if (strstr (bash_text, flag) == NULL)
+          g_error ("CLI flag \"%s\" is missing from data/nuvashalauncher.bash", flag);
+      }
+    g_free (extra[4].stdout_buf);
+  }
+
   g_print ("ok - extended CLI commands work headlessly\n");
 }
 

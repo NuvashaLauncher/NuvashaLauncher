@@ -186,7 +186,9 @@ on_join_world_clicked (GtkButton *button, gpointer user_data)
 
   if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
     {
-      nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), self->launcher);
+      if (g_strcmp0 (nuvashalauncher_launcher_get_quick_play_world (self->launcher),
+                     w->folder_name) == 0)
+        nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), self->launcher);
       return;
     }
 
@@ -901,7 +903,8 @@ build_world_row (NuvashaLauncherWorldsPage *self, WorldEntry *w, guint index)
   gtk_widget_set_valign (icon, GTK_ALIGN_CENTER);
   adw_action_row_add_prefix (row, icon);
 
-  GtkWidget *join_btn = nuvashalauncher_ui_play_button_new (self->launcher);
+  GtkWidget *join_btn =
+    nuvashalauncher_ui_play_button_new_for_target (self->launcher, w->folder_name, NULL);
   g_object_set_data (G_OBJECT (join_btn), "nuvashalauncher-world", w);
   g_signal_connect_object (join_btn, "clicked",
                            G_CALLBACK (on_join_world_clicked), self, 0);

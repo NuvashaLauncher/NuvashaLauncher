@@ -35,6 +35,9 @@ void nuvashalauncher_ui_prepare_dialog_content (GtkWidget *content);
 
 /* Shared Play/Stop button that tracks a launcher's busy state and stop dialog. */
 GtkWidget *nuvashalauncher_ui_play_button_new (NuvashaLauncher *launcher);
+GtkWidget *nuvashalauncher_ui_play_button_new_for_target (NuvashaLauncher *launcher,
+                                                          const char *world,
+                                                          const char *server);
 void nuvashalauncher_ui_play_button_set_launcher (GtkWidget *button,
                                                   NuvashaLauncher *launcher);
 void nuvashalauncher_ui_confirm_stop (GtkWidget *parent,

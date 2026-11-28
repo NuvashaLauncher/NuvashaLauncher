@@ -136,15 +136,17 @@ on_join_server_clicked (GtkButton *button, gpointer user_data)
   if (self->launcher == NULL || index >= self->servers->len)
     return;
 
-  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
-    {
-      nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), self->launcher);
-      return;
-    }
-
   ServerEntry *s = g_ptr_array_index (self->servers, index);
   if (s->ip == NULL || *s->ip == '\0')
     return;
+
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
+    {
+      if (g_strcmp0 (nuvashalauncher_launcher_get_quick_play_server (self->launcher),
+                     s->ip) == 0)
+        nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), self->launcher);
+      return;
+    }
 
   nuvashalauncher_launcher_set_quick_play (self->launcher, NULL, s->ip);
   nuvashalauncher_launcher_start (self->launcher);
@@ -752,7 +754,7 @@ build_server_row (NuvashaLauncherServersPage *self, ServerEntry *s, guint index)
 
   gtk_box_append (hbox, GTK_WIDGET (vbox));
 
-  play_btn = nuvashalauncher_ui_play_button_new (self->launcher);
+  play_btn = nuvashalauncher_ui_play_button_new_for_target (self->launcher, NULL, s->ip);
   g_object_set_data (G_OBJECT (play_btn), "nuvashalauncher-idx", GUINT_TO_POINTER (index));
   g_signal_connect_object (play_btn, "clicked", G_CALLBACK (on_join_server_clicked), self, 0);
   gtk_box_append (hbox, play_btn);

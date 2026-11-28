@@ -43,6 +43,7 @@ on_play_clicked (GtkButton *button, gpointer user_data)
         nuvashalauncher_instance_manager_set_string (self->model->manager, instance,
                                           "java-path", NULL, NULL);
 
+      nuvashalauncher_launcher_set_quick_play (launcher, NULL, NULL);
       nuvashalauncher_launcher_start (launcher);
     }
 }

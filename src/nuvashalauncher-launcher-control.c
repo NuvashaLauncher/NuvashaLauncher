@@ -176,6 +176,28 @@ nuvashalauncher_launcher_set_quick_play (NuvashaLauncher *self,
                           g_strdup (server), g_free);
 }
 
+const char *
+nuvashalauncher_launcher_get_quick_play_world (NuvashaLauncher *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), NULL);
+
+  if (!nuvashalauncher_launch_state_is_busy (self->state))
+    return NULL;
+
+  return g_object_get_data (G_OBJECT (self), "nuvashalauncher-active-quick-play-world");
+}
+
+const char *
+nuvashalauncher_launcher_get_quick_play_server (NuvashaLauncher *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), NULL);
+
+  if (!nuvashalauncher_launch_state_is_busy (self->state))
+    return NULL;
+
+  return g_object_get_data (G_OBJECT (self), "nuvashalauncher-active-quick-play-server");
+}
+
 void
 nuvashalauncher_launcher_start (NuvashaLauncher *self)
 {
@@ -195,6 +217,15 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
                 nuvashalauncher_launch_state_to_string (self->state));
       return;
     }
+
+  g_object_set_data_full (
+    G_OBJECT (self), "nuvashalauncher-active-quick-play-world",
+    g_strdup (g_object_get_data (G_OBJECT (self), "nuvashalauncher-quick-play-world")),
+    g_free);
+  g_object_set_data_full (
+    G_OBJECT (self), "nuvashalauncher-active-quick-play-server",
+    g_strdup (g_object_get_data (G_OBJECT (self), "nuvashalauncher-quick-play-server")),
+    g_free);
 
   version = nuvashalauncher_instance_component_get_version (
     self->instance, NUVASHALAUNCHER_COMPONENT_MINECRAFT);

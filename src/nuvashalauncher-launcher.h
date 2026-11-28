@@ -247,6 +247,8 @@ void nuvashalauncher_launcher_start (NuvashaLauncher *self);
 void nuvashalauncher_launcher_set_quick_play (NuvashaLauncher *self,
                                               const char *world,
                                               const char *server);
+const char *nuvashalauncher_launcher_get_quick_play_world (NuvashaLauncher *self);
+const char *nuvashalauncher_launcher_get_quick_play_server (NuvashaLauncher *self);
 
 /* Asks a running game to end: SIGTERM first, and when it is still up
  * after NUVASHALAUNCHER_LAUNCH_STOP_TIMEOUT seconds it is stopped for good. A
