@@ -49,12 +49,9 @@ Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAS
 
 Mark user-facing strings in C code with `_("...")`, `N_("...")` (for static tables), or `ngettext("...", "...", n)` (for plurals).
 
-1. Update the POT template and merge catalogs:
+1. Update `po/*.po` catalogs from the current sources:
    ```sh
-   xgettext --from-code=UTF-8 --keyword=_ --keyword=N_ --keyword=ngettext:1,2 \
-     --files-from=po/POTFILES.in --output=po/nuvashalauncher.pot
-   for f in po/*.po; do msgmerge --update --backup=none "$f" po/nuvashalauncher.pot; done
-   rm -f po/nuvashalauncher.pot
+   make po-update
    ```
 2. Translate the strings in `po/<lang>.po` and remove any `#, fuzzy` markers after verifying them.
 3. Validate with `msgfmt --check -o /dev/null po/<lang>.po` and `make test TESTS=test-i18n`.
