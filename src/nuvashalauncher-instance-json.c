@@ -213,18 +213,18 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
   guint memory_mib = 0;
   if (json_object_has_member (object, "memory_mib"))
     {
-      JsonNode *node = json_object_get_member (object, "memory_mib");
-      if (!JSON_NODE_HOLDS_NULL (node))
+      JsonNode *mem_node = json_object_get_member (object, "memory_mib");
+      if (!JSON_NODE_HOLDS_NULL (mem_node))
         {
-          if (!JSON_NODE_HOLDS_VALUE (node) ||
-              json_node_get_value_type (node) != G_TYPE_INT64)
+          if (!JSON_NODE_HOLDS_VALUE (mem_node) ||
+              json_node_get_value_type (mem_node) != G_TYPE_INT64)
             {
               g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_ERROR,
                                    NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
                                    "instance field \"memory_mib\" must be an integer");
               return NULL;
             }
-          gint64 val = json_node_get_int (node);
+          gint64 val = json_node_get_int (mem_node);
           if (val < 0 || val > 1048576)
             {
               g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_ERROR,

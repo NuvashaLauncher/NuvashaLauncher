@@ -277,11 +277,15 @@ nuvashalauncher_accounts_new_for_path (const char *filename)
           {
             NuvashaLauncherAccount *account = g_ptr_array_index (loaded, i);
 
-            if (account->id != NULL && !g_hash_table_contains (seen, account->id))
+            if (account != NULL && account->id != NULL &&
+                !g_hash_table_contains (seen, account->id))
               {
                 NuvashaLauncherAccount *copy = nuvashalauncher_account_copy (account);
-                g_hash_table_add (seen, copy->id);
-                g_ptr_array_add (self->accounts, copy);
+                if (copy != NULL)
+                  {
+                    g_hash_table_add (seen, copy->id);
+                    g_ptr_array_add (self->accounts, copy);
+                  }
               }
           }
 
