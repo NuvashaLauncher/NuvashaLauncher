@@ -18,8 +18,7 @@ From the repository root, create the source archive and run `makepkg`:
 VERSION=$(tr -d '[:space:]' < VERSION)
 git archive --format=tar.gz --prefix="nuvashalauncher-${VERSION}/" HEAD \
   -o packaging/arch/"nuvashalauncher-${VERSION}.tar.gz"
-cd packaging/arch
-_pkgver="${VERSION}" makepkg -sf
+(cd packaging/arch && _pkgver="${VERSION}" makepkg -sf)
 ```
 
 Install the built package:

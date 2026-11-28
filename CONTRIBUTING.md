@@ -1,6 +1,6 @@
 # Contributing to Nuvasha Launcher
 
-Contributions—bug fixes, features, UI improvements, and translations—are welcome. Before making larger changes, read [docs/architecture.md](docs/architecture.md) for module boundaries, async ownership rules, and security invariants.
+Bug fixes, features, UI improvements, and translations are welcome. Before making larger changes, read [docs/architecture.md](docs/architecture.md) for module boundaries, async ownership rules, and security invariants.
 
 ## Building from Source
 
@@ -35,15 +35,15 @@ make check-potfiles
 make test-display
 ```
 
-Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAST=1`, `TIMEOUT=`, `REPEAT=`).
+Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAST=1`, `KEEP_TMP=1`, `TIMEOUT=`, `REPEAT=`).
 
 ## Coding Guidelines
 
-- **Standard:** Strict ISO C17 (`-std=c17`) with zero compiler warnings.
-- **UI:** Follow the GNOME Human Interface Guidelines (sentence case, standard Adwaita widgets).
-- **Async ownership:** Callbacks must not assume the widget that started an operation still exists. Use `NuvashaLauncherTaskScope` / `NuvashaLauncherTaskSequence` and keep long-lived operations owned by their manager or launcher.
-- **Security:** Preserve path traversal checks, symlink/hardlink protections (`O_NOFOLLOW`, `G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS`), HTTPS/TLS verification, and checksum validation. Never log tokens or credentials.
-- **License headers:** Add `SPDX-License-Identifier: GPL-3.0-only` to new source and header files.
+- Write strict ISO C17 (`-std=c17`) with zero compiler warnings.
+- Follow the GNOME Human Interface Guidelines (sentence case, standard Adwaita widgets).
+- Do not assume the widget that started an async operation still exists when its callback fires. Use `NuvashaLauncherTaskScope` / `NuvashaLauncherTaskSequence` and keep long-lived operations owned by their manager or launcher.
+- Preserve path traversal checks, symlink/hardlink protections (`O_NOFOLLOW`, `G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS`), HTTPS/TLS verification, and checksum validation. Never log tokens or credentials.
+- Add `SPDX-License-Identifier: GPL-3.0-only` to new source and header files.
 
 ## Translations
 

@@ -28,9 +28,9 @@ Confirmed issues are fixed privately and released before public disclosure. Cred
 
 In scope:
 
-- **Authentication & credentials:** Microsoft / Xbox Live / Minecraft OAuth token handling, `libsecret` storage (via the XDG Secret Portal in Flatpak or desktop Secret Service natively), and token redaction in logs and launch output.
-- **Archives & downloads:** Path traversal, symlink/hardlink handling, decompression size/entry limits, Modrinth/modpack host allowlists, HTTPS/TLS enforcement, and SHA-1/SHA-512 checksum verification.
-- **Process execution & sandboxing:** Launch argument construction, Java runtime discovery/execution, and Flatpak sandbox boundaries.
+- Microsoft, Xbox Live, and Minecraft OAuth token handling, `libsecret` storage (via the XDG Secret Portal in Flatpak or the desktop Secret Service natively), and token redaction in logs and launch output.
+- Path traversal, symlink/hardlink handling, decompression size/entry limits, Modrinth/modpack host allowlists, HTTPS/TLS enforcement, and SHA-1/SHA-512 checksum verification.
+- Launch argument construction, Java runtime discovery and execution, and Flatpak sandbox boundaries.
 
 Out of scope:
 

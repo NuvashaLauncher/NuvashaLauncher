@@ -8,12 +8,12 @@
 
 ## Features
 
-- **Instance management:** Keep separate Minecraft setups with their own worlds, datapacks, servers, mods, settings, mod loaders, Java runtimes, icons, and logs. Duplicate, rename, move, export, or delete instances independently.
-- **Mod loaders & Java downloader:** Install and launch Vanilla, Fabric, Quilt, Forge, and NeoForge, and download verified Eclipse Temurin Java runtimes directly from inside the launcher with automatic recommended-version detection.
-- **Modrinth browser & `.mrpack` support:** Search and install mods, resource packs, shader packs, per-world datapacks, and modpacks directly from Modrinth, or import and export local `.mrpack` files with checksum verification.
-- **Worlds, servers & performance:** Manage worlds and per-world datapacks, check live server status/ping/player counts, reorder worlds and servers by dragging, configure global and per-instance launch defaults, and toggle dedicated GPU offload, GameMode, and MangoHud.
-- **Accounts & cosmetics:** Sign in with Microsoft accounts (and optionally create offline accounts once a Microsoft account is added), switch accounts per launch, and manage skins, skin models, and capes.
-- **CLI & scripting:** List or manage instances, accounts, worlds, and servers, or launch directly into a world or server from the command line (`nuvashalauncher --help`).
+- Separate Minecraft instances with their own worlds, datapacks, servers, mods, settings, loaders, Java runtimes, icons, and logs. Instances can be duplicated, renamed, moved, exported, or deleted independently.
+- Support for Vanilla, Fabric, Quilt, Forge, and NeoForge, plus a built-in Eclipse Temurin Java downloader that checks SHA-256 hashes and highlights the recommended Java version for each instance.
+- Modrinth browser for mods, resource packs, shader packs, per-world datapacks, and modpacks, along with local `.mrpack` import and export with checksum verification.
+- World and per-world datapack management, live Minecraft server status/ping/player counts, drag-and-drop reordering for worlds and servers, global and per-instance launch defaults, and toggles for dedicated GPU offload, GameMode, and MangoHud.
+- Microsoft account sign-in (with optional offline accounts once a Microsoft account is added), per-launch account switching, and skin/cape management.
+- Command-line interface for listing and managing instances, accounts, worlds, and servers, or launching directly into a world or server (`nuvashalauncher --help`).
 
 ## Installation
 

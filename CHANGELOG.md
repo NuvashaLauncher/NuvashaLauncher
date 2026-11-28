@@ -2,7 +2,7 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
-## [2.0] - 2026-11-26
+## [2.0] - 2026-11-28
 
 ### Java Runtime Downloader
 - **Built-in Eclipse Temurin Downloader**: Added an in-app Java downloader in Instance Settings that fetches Adoptium Eclipse Temurin releases for the host architecture (`x64` / `aarch64`), verifies SHA-256 checksums, extracts `.tar.gz` archives safely into the launcher data directory, and automatically detects installed runtimes.
@@ -27,7 +27,7 @@ All notable changes to Nuvasha Launcher are documented in this file.
 - **Skin Dialog Polish & Instant Player Heads**: Hid the redundant `"Skin"` header title while keeping the close button, tightened dialog spacing, placed fetched Microsoft account skins at the top of the skin list, removed all bundled/auto-fetched Mojang default skins (`Steve`, `Alex`, etc.), kept the standard user icon on the main header button, and switched account heads in both the header dropdown and skin dialog to load immediately from cached skin PNGs (or over `libsoup` HTTP when uncached).
 - **Faster First-Launch Downloads & Header Progress**: Increased concurrent transfer limits (`MAX_CONCURRENT` 8 → 24, `MAX_BULK_CONCURRENT` 6 → 20), added `[state]` log lines for `dependencies` and `assets` download stages, and tracked Minecraft dependency/native/asset downloads in the header downloads popover (`AdwSpinner`) with live counts and cancellation.
 - **Auto-Dismissing Bottom Toasts**: Replaced sticky top error/sign-in banners in the main window and content pages with bottom `AdwToast` notifications that auto-dismiss after 5 seconds.
-- **Microsoft Account Requirement & Asset/Trademark Compliance**: Required at least one Microsoft account to be stored before launching the game or creating offline accounts in both the UI and CLI (matching Prism Launcher / MultiMC), replaced `data/pack.png` with a grayscale custom placeholder image, and added the official Mojang non-affiliation disclaimer to `README.md` and AppStream metadata.
+- **Microsoft Account Requirement & Asset/Trademark Compliance**: Required at least one Microsoft account to be stored before launching the game or creating offline accounts in both the UI and CLI, replaced `data/pack.png` with a grayscale custom placeholder image, and added the official Mojang non-affiliation disclaimer to `README.md` and AppStream metadata.
 
 ### Dependencies, Cache & Localization Fixes
 - **Modpack & Fabric Dependency Tracking**: Persisted `local_id` and `provided_ids` (`provides` aliases and Jar-in-Jar bundled sub-modules from `fabric.mod.json`/`quilt.mod.json`) in `.index` and switched dependent lookup to transitive resolution, fixing dependent listing and cleanup for modpack mods (such as Fabric API dependents).
@@ -36,7 +36,10 @@ All notable changes to Nuvasha Launcher are documented in this file.
 - **Clean Language Overrides**: Stopped mutating `LC_MESSAGES` when switching the interface language and terminated `LANGUAGE` with `:C`, eliminating `Locale not supported by C library` GTK warnings on non-system languages.
 - **Forge & NeoForge Processor Maven Coordinate Resolution**: Resolved direct `[group:artifact:version@ext]` Maven coordinate arguments in Forge/NeoForge `install_profile.json` processors (such as `MCP_DATA`'s `mcp_config` input on Forge 1.20.1) to their `libraries/` paths and queued them for download instead of passing literal bracketed coordinates.
 - **Forge Missing Manifest & Version Prefix Normalization**: Created `META-INF/MANIFEST.MF` with `Manifest-Version: 1.0` when a Forge/NeoForge patched client JAR lacks a manifest before writing `Minecraft-Dists`, and normalized Forge versions missing the `<mc>-` prefix (such as `47.3.1` → `1.20.1-47.3.1`) when fetching the installer.
-- **Modpack Version Filtering by Active Filters**: Applied active modloader and Minecraft version filters when listing, quick-installing, and batch-installing modpack versions so unselected loaders or game versions are excluded, and replaced the modpack loader checkboxes with a dropdown defaulting to **Any modloader** across all 28 translation catalogs.
+- **Modpack Version Filtering by Active Filters**: Applied active modloader and Minecraft version filters when listing, quick-installing, and batch-installing modpack versions so unselected loaders or game versions are excluded, replaced the modpack loader checkboxes with a dropdown defaulting to **Any modloader** across all 28 translation catalogs, and adjusted spacing between filter dropdowns.
+- **Parallel Content Installs, Dependency Resolution & Batch Updates**: Parallelized Modrinth content installs, dependency resolution, and batch update downloads, and increased download transfer buffer chunks from 64 KiB to 256 KiB.
+- **Account Copy & Instance JSON Safety Fixes**: Guarded against a NULL pointer dereference when copying account records (`nuvashalauncher-accounts.c`) and fixed variable shadowing in `nuvashalauncher-instance-json.c`.
+- **Documentation & Architecture Updates**: Updated Mermaid diagrams and module documentation in `docs/architecture.md`, fixed the Arch packaging build command in `packaging/arch/README.md`, and refreshed `README.md`, `CONTRIBUTING.md`, and `SECURITY.md`.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.9...v2.0
 
