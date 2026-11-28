@@ -11,6 +11,7 @@ finish-args:
   - --socket=wayland
   - --socket=pulseaudio
   - --device=dri
+  - --env=PATH=/app/bin:/usr/bin:/usr/lib/extensions/vulkan/MangoHud/bin
 modules:
   - name: nuvashalauncher
     buildsystem: simple
