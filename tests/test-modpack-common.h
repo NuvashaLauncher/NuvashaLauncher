@@ -18,9 +18,9 @@
  * no files and no loader installs from its overrides alone, which is
  * the whole pipeline minus the network. */
 
-#include "nuvashalauncher-download-modpack-dialog.h"
-#include "nuvashalauncher-content-index.h"
-#include "nuvashalauncher-modpack.h"
+#include "download-modpack-dialog.h"
+#include "content-index.h"
+#include "modpack.h"
 
 #include <gtk/gtk.h>
 

@@ -1,7 +1,7 @@
-#include "nuvashalauncher-modrinth-private.h"
-#include "nuvashalauncher-download.h"
-#include "nuvashalauncher-downloads.h"
-#include "nuvashalauncher-settings.h"
+#include "modrinth-private.h"
+#include "download.h"
+#include "downloads.h"
+#include "settings.h"
 
 #include <libsoup/soup.h>
 #include <json-glib/json-glib.h>

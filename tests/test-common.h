@@ -1,7 +1,7 @@
 /* Shared helpers for NuvashaLauncher unit and integration tests. */
 #pragma once
 
-#include "nuvashalauncher-fs.h"
+#include "fs.h"
 
 #include <glib.h>
 

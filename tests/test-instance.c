@@ -6,8 +6,8 @@
  * validation and JSON round trip. Runs headless and touches no
  * directories. */
 
-#include "nuvashalauncher-instance.h"
-#include "nuvashalauncher-instance-components.h"
+#include "instance.h"
+#include "instance-components.h"
 
 #include <glib.h>
 #include <stdlib.h>

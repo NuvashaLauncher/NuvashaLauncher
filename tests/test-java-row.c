@@ -16,7 +16,7 @@
  * no network. Needs a display to build the row, and skips itself when
  * there is none. */
 
-#include "nuvashalauncher-java-row.h"
+#include "java-row.h"
 
 #include <adwaita.h>
 #include <gtk/gtk.h>

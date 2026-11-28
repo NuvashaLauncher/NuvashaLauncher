@@ -12,9 +12,9 @@
  * the argument builder takes is written here by hand, which is the same
  * shape nuvashalauncher_resolve_version_finish() hands back. */
 
-#include "nuvashalauncher-launcher.h"
+#include "launcher.h"
 
-#include "nuvashalauncher-minecraft-resolve.h"
+#include "minecraft-resolve.h"
 
 #include <glib.h>
 #include <stdlib.h>

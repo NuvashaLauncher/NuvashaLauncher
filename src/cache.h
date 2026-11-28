@@ -1,0 +1,30 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#ifndef NUVASHALAUNCHER_CACHE_H
+#define NUVASHALAUNCHER_CACHE_H
+
+#include <gio/gio.h>
+#include "task.h"
+
+G_BEGIN_DECLS
+
+char *nuvashalauncher_cache_get_api_directory (void);
+char *nuvashalauncher_cache_get_files_directory (void);
+
+/* Removes the contents of the global nuvashalauncher cache tree. It never traverses
+ * instance directories, so installed content and its metadata indexes stay
+ * untouched. The callback receives a GTask boolean result. */
+NuvashaLauncherTaskScope *nuvashalauncher_cache_clear_all_async (GAsyncReadyCallback callback,
+                                         gpointer            user_data);
+
+/* Prunes expired or oversized entries from the global cache tree
+ * (api, icons/external, and files) in a background thread. */
+NuvashaLauncherTaskScope *nuvashalauncher_cache_prune_async (gint64              api_max_age_seconds,
+                                         GAsyncReadyCallback callback,
+                                         gpointer            user_data);
+
+G_END_DECLS
+
+#endif /* NUVASHALAUNCHER_CACHE_H */

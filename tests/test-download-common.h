@@ -7,10 +7,10 @@
  * headless: they need neither the internet nor a display. Every test
  * uses its own temporary directory. */
 
-#include "nuvashalauncher-download.h"
+#include "download.h"
 
-#include "nuvashalauncher-downloads.h"
-#include "nuvashalauncher-cache.h"
+#include "downloads.h"
+#include "cache.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

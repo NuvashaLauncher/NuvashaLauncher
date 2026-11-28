@@ -1,0 +1,210 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#ifndef NUVASHALAUNCHER_CONTENT_PAGE_PRIVATE_H
+#define NUVASHALAUNCHER_CONTENT_PAGE_PRIVATE_H
+
+#include "content-page.h"
+#include "ui-feedback.h"
+#include "content-browser-model.h"
+#include "content-install-model.h"
+
+G_BEGIN_DECLS
+
+typedef struct {
+  NuvashaLauncherContentPage *page; /* weak */
+
+  /* The operation this watch was made for, when the caller started one.
+     Released with the watch, so the answer never outlives its handle. */
+  NuvashaLauncherTaskScope *operation;
+} PageWatch;
+
+typedef struct {
+  NuvashaLauncherModrinthVersion *version; /* the newer version, owned */
+  char *title;
+  char *path;
+  gboolean disabled;
+} ContentUpdateItem;
+
+void update_batch_next (NuvashaLauncherContentPage *self);
+void plan_stopped (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *self,
+                                                      GPtrArray *items);
+
+PageWatch *page_watch_new (NuvashaLauncherContentPage *self);
+void page_watch_free (PageWatch *watch);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (PageWatch, page_watch_free)
+void take_rows_out (GList **rows, AdwPreferencesGroup *group);
+void file_row_refresh (GtkWidget *row);
+void installed_filter_rows (NuvashaLauncherContentPage *self);
+GtkWidget *file_row (NuvashaLauncherContentPage *self, NuvashaLauncherContentFile *file);
+void load_visible_icons (NuvashaLauncherContentPage *self);
+void persist_identified_file (NuvashaLauncherContentPage *self,
+                              NuvashaLauncherContentFile *file);
+void queue_persist_identified_file (NuvashaLauncherContentPage *self,
+                                    NuvashaLauncherContentFile *file);
+void flush_dirty_index_files (NuvashaLauncherContentPage *self);
+char *description_line (const char *text, guint max_sentences);
+void row_show_description (GtkWidget *row, const char *description);
+void reload_installed (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_on_installed_scroll_changed (GtkAdjustment *adjustment,
+                                                   gpointer user_data);
+
+struct _NuvashaLauncherContentPage
+{
+  GtkBox parent_instance;
+
+  NuvashaLauncherInstance *instance; /* own reference */
+  NuvashaLauncherContentType type;
+  char *minecraft_version;
+  char *loader; /* NULL for the content that needs none */
+  char *base_directory; /* override directory for the content page */
+  char *folder; /* the folder of the instance this content lives in */
+
+  /* Borrowed widget-tree references; cleared in dispose() before async
+   * callbacks can use them. */
+  AdwToastOverlay *toasts;
+  AdwBanner *banner; /* failure message */
+  AdwViewStack *stack;
+
+  /* Toolbar containing the active list actions and view switcher. */
+  GtkBox *bar;
+  GtkBox *bar_spacer; /* expands between actions and switcher */
+  GtkBox *switcher;
+  AdwHeaderBar *header_bar;
+  AdwClamp *header_search_clamp;
+  GtkToggleButton *switcher_installed; /* the Installed button of the pair */
+  GtkToggleButton *switcher_browse;    /* the Browse button of the pair */
+  struct {
+    GtkBox *actions;
+    GtkSearchEntry *search_bar;
+    GtkSearchEntry *search_entry;
+    GtkButton *search_button;
+    GtkBox *search_spacer;
+    AdwPreferencesGroup *group;
+    GtkScrolledWindow *scroller;
+    AdwStatusPage *status;
+    AdwSpinner *loading;
+    GtkButton *update_all;
+    GtkStack *update_content;
+    AdwSpinner *update_spinner;
+    GtkPopover *update_popover;
+    GtkLabel *update_phase;
+    GtkLabel *update_count;
+    GtkProgressBar *update_bar;
+    GtkButton *update_cancel;
+    GPtrArray *files;     /* NuvashaLauncherContentFile* */
+    GHashTable *rows;     /* path -> row */
+    GList *rows_list;     /* rows of the Installed group */
+    GCancellable *scan;
+    gboolean loaded;
+    gboolean identifying;
+    guint index_flush_source;
+  } installed;
+  GtkBox *browse_actions;
+
+  NuvashaLauncherContentInstallModel *install_model;
+
+  struct {
+    AdwPreferencesGroup *results_group;
+    GtkScrolledWindow *results_scroller;
+    AdwStatusPage *results_status;
+    AdwSpinner *results_loading;
+    GtkEntry *search_entry;
+    GtkEntry *search_bar;
+    GtkBox *filter_box;
+    GtkPopover *filter_popover;
+    GtkBox *loading_more; /* spinner row at the bottom of the list */
+    GtkBox *retry_row;    /* inline retry row when a page fails */
+    GtkLabel *retry_label;
+
+    GList *result_rows;
+    NuvashaLauncherContentBrowserModel *model;
+    GtkActionBar *selection_bar;
+    GtkLabel *selection_label;
+    GtkButton *selection_button;
+    GHashTable *selected_projects;
+  } browse;
+};
+
+
+/* Internal page-construction callbacks shared with the UI module. */
+void nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_set_installed_search_visible (
+  NuvashaLauncherContentPage *self, gboolean visible);
+void nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_build_bar (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_move_actions_into_bar (NuvashaLauncherContentPage *self,
+                                             gboolean browsing);
+void nuvashalauncher_content_page_on_batch_install_clicked (GtkButton *button,
+                                                            gpointer user_data);
+void nuvashalauncher_content_page_clear_selection (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_start_batch_plan (NuvashaLauncherContentPage *self,
+                                                    GPtrArray *projects);
+
+void nuvashalauncher_content_page_on_installed_search_changed (GtkEditable *editable,
+                                                   gpointer user_data);
+void nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
+                                                        gpointer user_data);
+void nuvashalauncher_content_page_on_update_cancel (GtkButton *button,
+                                            gpointer user_data);
+void nuvashalauncher_content_page_on_open_folder_clicked (GtkButton *button,
+                                              gpointer user_data);
+void nuvashalauncher_content_page_on_search_changed (GtkEditable *editable,
+                                         gpointer user_data);
+gboolean nuvashalauncher_content_page_on_search_key (GtkEventControllerKey *controller,
+                                         guint keyval, guint keycode,
+                                         GdkModifierType state,
+                                         gpointer user_data);
+void nuvashalauncher_content_page_on_filter_clicked (GtkWidget *popover,
+                                          gpointer user_data);
+void nuvashalauncher_content_page_on_retry_page_clicked (GtkButton *button,
+                                             gpointer user_data);
+void nuvashalauncher_content_page_on_scroll_changed (GtkAdjustment *adjustment,
+                                         gpointer user_data);
+gboolean nuvashalauncher_content_page_on_content_search_key (GtkEventControllerKey *controller,
+                                                 guint keyval, guint keycode,
+                                                 GdkModifierType state,
+                                                 gpointer user_data);
+void nuvashalauncher_content_page_reset_for_tab_switch (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gboolean append);
+void nuvashalauncher_content_page_on_stack_switched (GObject *stack, GParamSpec *pspec,
+                                         gpointer user_data);
+void on_banner_dismiss (AdwBanner *banner, gpointer user_data);
+void show_toast (NuvashaLauncherContentPage *self, const char *message);
+GtkWidget *plain_label (const char *text);
+void watch_widget (gpointer field, GtkWidget *widget);
+typedef void (*ContentInstallFinishedFunc) (gboolean success, gpointer user_data);
+
+void start_plan (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthVersion *version,
+                 const char *title, const char *replaces, gboolean disabled);
+void start_plan_direct (NuvashaLauncherContentPage *self,
+                        NuvashaLauncherModrinthVersion *version,
+                        const char *title,
+                        ContentInstallFinishedFunc on_finished,
+                        gpointer user_data,
+                        GDestroyNotify destroy_data);
+NuvashaLauncherContentFile *installed_project_file (NuvashaLauncherContentPage *self,
+                                       const char *project_id);
+void remove_duplicate_project_files (NuvashaLauncherContentPage *self,
+                                     const char *project_id,
+                                     const char *keep_path);
+void show_error (NuvashaLauncherContentPage *self, const char *what, GError *error);
+char *content_page_base_directory (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_quick_install_project (NuvashaLauncherContentPage *self,
+                                                         NuvashaLauncherModrinthProject *project);
+void nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
+                                                  NuvashaLauncherModrinthProject *project);
+const char *version_name_of (NuvashaLauncherModrinthVersion *version);
+gboolean nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
+                                                   NuvashaLauncherContentFile *file);
+const char *nuvashalauncher_content_page_file_display_name (NuvashaLauncherContentFile *file);
+void nuvashalauncher_content_page_on_trash_clicked (GtkButton *button,
+                                                    gpointer   user_data);
+GPtrArray *nuvashalauncher_content_page_find_dependents (NuvashaLauncherContentPage *self,
+                                                         NuvashaLauncherContentFile *target);
+
+G_END_DECLS
+
+#endif /* NUVASHALAUNCHER_CONTENT_PAGE_PRIVATE_H */

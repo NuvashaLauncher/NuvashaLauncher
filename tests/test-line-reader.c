@@ -6,7 +6,7 @@
 #include <glib.h>
 #include <string.h>
 
-#include "nuvashalauncher-line-reader.h"
+#include "line-reader.h"
 
 typedef struct {
   GMainLoop *loop;

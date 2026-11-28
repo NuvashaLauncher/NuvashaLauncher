@@ -1,5 +1,5 @@
 #include "test-instance-manager-common.h"
-#include "nuvashalauncher-instance-manager-private.h"
+#include "instance-manager-private.h"
 
 static void
 test_create_and_persist (void)

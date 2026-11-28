@@ -1,5 +1,5 @@
-#include "nuvashalauncher-users-popover-private.h"
-#include "nuvashalauncher-secret-store.h"
+#include "users-popover-private.h"
+#include "secret-store.h"
 
 #include <adwaita.h>
 #include <gtk/gtk.h>

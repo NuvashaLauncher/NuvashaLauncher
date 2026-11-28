@@ -9,8 +9,8 @@
  * store is written into a temporary file, so what a test checks is what
  * a user would find after a restart. */
 
-#include "nuvashalauncher-accounts.h"
-#include "nuvashalauncher-secret-store.h"
+#include "accounts.h"
+#include "secret-store.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

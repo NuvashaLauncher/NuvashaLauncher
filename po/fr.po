@@ -1,35 +1,34 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:30-0300\n"
+"POT-Creation-Date: 2026-11-26 00:34-0300\n"
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/nuvashalauncher-accounts.c:76
+#: src/accounts.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/nuvashalauncher-accounts.c:76 src/nuvashalauncher-servers-page.c:511
+#: src/accounts.c src/servers-page-rows.c
 msgid "Offline"
 msgstr "Hors ligne"
 
-#: src/nuvashalauncher-accounts.c:112
+#: src/accounts.c
 msgid "A name cannot be empty."
 msgstr "un nom ne peut pas être vide."
 
-#: src/nuvashalauncher-accounts.c:120
+#: src/accounts.c
 msgid "A name has to be 3 to 16 characters long."
 msgstr "un nom doit comporter entre 3 et 16 caractères."
 
-#: src/nuvashalauncher-accounts.c:129
+#: src/accounts.c
 msgid "A name can only hold letters, digits and underscores."
 msgstr ""
 "un nom ne peut contenir que des lettres, des chiffres et des traits de "
 "soulignement."
 
-#: src/nuvashalauncher-auth-microsoft-json.c:297
-#: src/nuvashalauncher-errors.c:103
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -37,8 +36,7 @@ msgstr ""
 "Ce compte Microsoft n'est encore associé à aucun profil Xbox : connectez-"
 "vous une fois à xbox.com avec ce compte, puis reconnectez-vous ici."
 
-#: src/nuvashalauncher-auth-microsoft-json.c:302
-#: src/nuvashalauncher-errors.c:105
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -46,15 +44,13 @@ msgstr ""
 "Il s'agit d'un compte enfant : il doit être ajouté à une famille Microsoft "
 "par un adulte avant de pouvoir jouer."
 
-#: src/nuvashalauncher-auth-microsoft-json.c:307
-#: src/nuvashalauncher-errors.c:107
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Xbox Live n'est pas disponible dans le pays où ce compte est enregistré"
 
-#: src/nuvashalauncher-auth-microsoft-json.c:312
-#: src/nuvashalauncher-errors.c:109
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -62,350 +58,288 @@ msgstr ""
 "Ce compte doit être validé par un adulte avant de pouvoir jouer, ce qui est "
 "également le cas pour les comptes sud-coréens."
 
-#: src/nuvashalauncher-auth-microsoft.c:498
+#: src/auth-microsoft.c
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft n'a pas fourni de code permettant de se connecter"
 
-#: src/nuvashalauncher-content-format.c:14
+#: src/content-format.c
 #, c-format
 msgid "%.1fM downloads"
 msgstr "%.1f M téléchargements"
 
-#: src/nuvashalauncher-content-format.c:17
+#: src/content-format.c
 #, c-format
 msgid "%.1fk downloads"
 msgstr "%.1f k téléchargements"
 
-#: src/nuvashalauncher-content-format.c:20
+#: src/content-format.c
 #, c-format
 msgid "%s downloads"
 msgstr "%s téléchargements"
 
-#: src/nuvashalauncher-content-format.c:29
+#: src/content-format.c
 #, c-format
 msgid "%s  ·  by %s"
 msgstr "%s  ·  par %s"
 
-#: src/nuvashalauncher-content-format.c:31
+#: src/content-format.c
 #, c-format
 msgid "by %s"
 msgstr "par %s"
 
-#: src/nuvashalauncher-content-page-browser.c:92
+#: src/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "%u mod sélectionné"
 msgstr[1] "%u mods sélectionnés"
 
-#: src/nuvashalauncher-content-page-browser.c:95
+#: src/content-page-browser.c
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "%u pack de ressources sélectionné"
 msgstr[1] "%u packs de ressources sélectionnés"
 
-#: src/nuvashalauncher-content-page-browser.c:98
+#: src/content-page-browser.c
 #, c-format
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "%u shader sélectionné"
 msgstr[1] "%u shaders sélectionnés"
 
-#: src/nuvashalauncher-content-page-browser.c:101
+#: src/content-page-browser.c
 #, c-format
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "%u pack de données sélectionné"
 msgstr[1] "%u packs de données sélectionnés"
 
-#: src/nuvashalauncher-content-page-browser.c:104
+#: src/content-page-browser.c
 #, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u élément sélectionné"
 msgstr[1] "%u éléments sélectionnés"
 
-#: src/nuvashalauncher-content-page-browser.c:285
-#: src/nuvashalauncher-download-modpack-browser.c:469
+#: src/content-page-browser.c src/download-modpack-browser.c
 msgid "Select"
 msgstr "Sélectionner"
 
-#: src/nuvashalauncher-content-page-browser.c:297
-#: src/nuvashalauncher-content-page-install.c:785
-#: src/nuvashalauncher-content-page-install.c:791
-#: src/nuvashalauncher-content-page-install.c:800
-#: src/nuvashalauncher-content-page-install.c:1381
-#: src/nuvashalauncher-content-page-ui.c:412
-#: src/nuvashalauncher-download-modpack-browser.c:481
-#: src/nuvashalauncher-download-modpack-browser.c:866
-#: src/nuvashalauncher-download-modpack-details.c:243
-#: src/nuvashalauncher-download-modpack-details.c:251
-#: src/nuvashalauncher-download-modpack-details.c:852
-#: data/ui/nuvashalauncher-modpack-optional.ui:17
+#: src/content-page-browser.c src/content-page-install-batch.c
+#: src/content-page-install-plan.c src/content-page-ui.c
+#: src/download-modpack-browser.c src/download-modpack-details.c
+#: data/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Installer"
 
-#: src/nuvashalauncher-content-page-browser.c:403
+#: src/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "La page suivante n’a pas pu être chargée"
 
-#: src/nuvashalauncher-content-page-browser.c:423
-#: src/nuvashalauncher-download-modpack-browser.c:664
+#: src/content-page-browser.c src/download-modpack-browser.c
 msgid "Could not search Modrinth"
 msgstr "Impossible d'effectuer une recherche sur Modrinth"
 
-#: src/nuvashalauncher-content-page-browser.c:659
+#: src/content-page-browser.c
 msgid "Other"
 msgstr "Autre"
 
-#: src/nuvashalauncher-content-page-browser.c:734
+#: src/content-page-browser.c
 msgid "Could not load categories"
 msgstr "Impossible de charger les catégories"
 
-#: src/nuvashalauncher-content-page-browser.c:737
-#: src/nuvashalauncher-content-page-ui.c:321 src/nuvashalauncher-i18n.c:22
-#: src/nuvashalauncher-java-row.c:541 src/nuvashalauncher-java-row.c:542
-#: src/nuvashalauncher-loader-row.c:503 src/nuvashalauncher-loader-row.c:504
-#: src/nuvashalauncher-version-row.c:367 src/nuvashalauncher-version-row.c:368
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:57
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:41
-#: data/ui/nuvashalauncher-modpack-error.ui:26
+#: src/content-page-browser.c src/content-page-ui.c src/i18n.c src/java-row.c
+#: src/loader-row.c src/version-row.c data/ui/java-downloader-dialog.ui
+#: data/ui/modpack-browser-states.ui data/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Réessayer"
 
-#: src/nuvashalauncher-content-page-details.c:81
-#: src/nuvashalauncher-content-page-details.c:415
-#: src/nuvashalauncher-content-page-install.c:888
-#: src/nuvashalauncher-download-modpack-details.c:307
-#: src/nuvashalauncher-download-modpack-details.c:317
-#: src/nuvashalauncher-download-modpack-details.c:324
-#: src/nuvashalauncher-download-modpack-details.c:605
-#: src/nuvashalauncher-download-modpack-details.c:616
+#: src/content-page-details.c src/content-page-install-plan.c
+#: src/download-modpack-details.c
 msgid "Could not load versions. Try again."
 msgstr "Impossible de charger les versions. Réessayez."
 
-#: src/nuvashalauncher-content-page-details.c:89
-#: src/nuvashalauncher-content-page-details.c:423
-#: src/nuvashalauncher-modrinth.c:684
+#: src/content-page-details.c src/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Aucune version compatible trouvée pour Minecraft %s."
 
-#: src/nuvashalauncher-content-page-details.c:212
-#: src/nuvashalauncher-content-page-details.c:228
-#: src/nuvashalauncher-content-page-details.c:336
-#: src/nuvashalauncher-download-modpack-details.c:434
-#: src/nuvashalauncher-download-modpack-details.c:530
-#: src/nuvashalauncher-downloads.c:237
-#: src/nuvashalauncher-java-downloader-dialog.c:159
-#: src/nuvashalauncher-java-downloader-dialog.c:306
+#: src/content-page-details.c src/download-modpack-details.c src/downloads.c
+#: src/java-downloader-dialog.c
 msgid "Download"
 msgstr "Télécharger&#10;"
 
-#: src/nuvashalauncher-content-page-details.c:220
-#: src/nuvashalauncher-content-page-details.c:331
-#: src/nuvashalauncher-content-page-ui.c:258
-#: src/nuvashalauncher-content-page-ui.c:552
-#: src/nuvashalauncher-download-modpack-details.c:429
-#: src/nuvashalauncher-java-downloader-dialog.c:135
-#: src/nuvashalauncher-java-downloader-dialog.c:301
+#: src/content-page-details.c src/content-page-ui.c
+#: src/download-modpack-details.c src/java-downloader-dialog.c
 msgid "Installed"
 msgstr "Installé"
 
-#: src/nuvashalauncher-content-page-details.c:274
-#: src/nuvashalauncher-content-page-details.c:326
-#: src/nuvashalauncher-download-modpack-details.c:479
-#: src/nuvashalauncher-download-modpack-details.c:525
-#: src/nuvashalauncher-java-downloader-dialog.c:99
-#: src/nuvashalauncher-java-downloader-dialog.c:210
-#: src/nuvashalauncher-java-downloader-dialog.c:220
-#: src/nuvashalauncher-java-downloader-dialog.c:296
+#: src/content-page-details.c src/download-modpack-details.c
+#: src/java-downloader-dialog.c
 msgid "Downloading…"
 msgstr "Téléchargement…"
 
-#: src/nuvashalauncher-content-page-details.c:494
-#: src/nuvashalauncher-download-modpack-details.c:684
-#: src/nuvashalauncher-main-window-actions.c:588
+#: src/content-page-details.c src/download-modpack-details.c
+#: src/main-window-settings.c
 msgid "Versions"
 msgstr "Versions"
 
-#: src/nuvashalauncher-content-page-identify.c:790
+#: src/content-page-identify.c
 msgid "The folder cannot be read"
 msgstr "Le dossier ne peut pas être lu"
 
-#: src/nuvashalauncher-content-page-install.c:154 src/nuvashalauncher-i18n.c:30
-#, c-format
-msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
-
-#: src/nuvashalauncher-content-page-install.c:266
-#: src/nuvashalauncher-content-page-install.c:828
-msgid "The file could not be installed"
-msgstr "Le fichier n’a pas pu être installé"
-
-#: src/nuvashalauncher-content-page-install.c:338 src/nuvashalauncher-i18n.c:31
-#, c-format
-msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
-
-#: src/nuvashalauncher-content-page-install.c:401
-msgid "The folder cannot be created"
-msgstr "Le dossier n’a pas pu être créé"
-
-#: src/nuvashalauncher-content-page-install.c:477
-msgid "Content"
-msgstr "Contenu"
-
-#: src/nuvashalauncher-content-page-install.c:484
-msgid "Installing"
-msgstr "Installation"
-
-#: src/nuvashalauncher-content-page-install.c:676
-#: src/nuvashalauncher-content-page-install.c:1364
-msgid "Dependencies:"
-msgstr "Dépendances :"
-
-#: src/nuvashalauncher-content-page-install.c:715
-msgid "Conflicts\n"
-msgstr "Conflits\n"
-
-#: src/nuvashalauncher-content-page-install.c:752
-#, c-format
-msgid "%s is being installed"
-msgstr "Installation de %s"
-
-#: src/nuvashalauncher-content-page-install.c:790
-#: src/nuvashalauncher-download-modpack-details.c:243
-#, c-format
-msgid "%s “%s”"
-msgstr "%s « %s »"
-
-#: src/nuvashalauncher-content-page-install.c:798
-#: src/nuvashalauncher-content-page-install.c:1380
-#: src/nuvashalauncher-content-page-installed-delete.c:372
-#: src/nuvashalauncher-content-page-ui.c:167
-#: src/nuvashalauncher-content-page-updates.c:276
-#: src/nuvashalauncher-create-instance-dialog.c:247
-#: src/nuvashalauncher-download-modpack-details.c:250
-#: src/nuvashalauncher-download-modpack-details.c:851
-#: src/nuvashalauncher-i18n.c:13
-#: src/nuvashalauncher-instance-page-operations.c:257
-#: src/nuvashalauncher-instance-page-operations.c:369
-#: src/nuvashalauncher-instance-page-operations.c:625
-#: src/nuvashalauncher-main-window-actions.c:325
-#: src/nuvashalauncher-main-window-downloads.c:135
-#: src/nuvashalauncher-offline-account-dialog.c:157
-#: src/nuvashalauncher-servers-page.c:262
-#: src/nuvashalauncher-servers-page.c:388
-#: src/nuvashalauncher-users-popover-skin.c:369
-#: src/nuvashalauncher-users-popover.c:185
-#: src/nuvashalauncher-worlds-page.c:331 src/nuvashalauncher-worlds-page.c:589
-#: data/ui/nuvashalauncher-download-row.ui:21
-#: data/ui/nuvashalauncher-modpack-optional.ui:12
-msgid "Cancel"
-msgstr "Annuler"
-
-#: src/nuvashalauncher-content-page-install.c:889
-msgid "This project publishes nothing that fits this instance."
-msgstr "Ce projet ne publie rien qui soit compatible avec cette instance."
-
-#: src/nuvashalauncher-content-page-install.c:1299
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "%u mod est en cours d'installation"
 msgstr[1] "%u mods sont en cours d'installation"
 
-#: src/nuvashalauncher-content-page-install.c:1302
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "%u pack de ressources est en cours d'installation"
 msgstr[1] "%u packs de ressources sont en cours d'installation"
 
-#: src/nuvashalauncher-content-page-install.c:1305
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "%u shader est en cours d'installation"
 msgstr[1] "%u shaders sont en cours d'installation"
 
-#: src/nuvashalauncher-content-page-install.c:1308
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "%u pack de données en cours d’installation"
 msgstr[1] "%u packs de données en cours d’installation"
 
-#: src/nuvashalauncher-content-page-install.c:1311
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "%u élément est en cours d'installation"
 msgstr[1] "%u éléments sont en cours d'installation"
 
-#: src/nuvashalauncher-content-page-install.c:1337
+#: src/content-page-install-batch.c
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "Installer le mod suivant ?"
 msgstr[1] "Installer les mods suivants ?"
 
-#: src/nuvashalauncher-content-page-install.c:1340
+#: src/content-page-install-batch.c
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "Installer le pack de ressources suivant ?"
 msgstr[1] "Installer les packs de ressources suivants ?"
 
-#: src/nuvashalauncher-content-page-install.c:1343
+#: src/content-page-install-batch.c
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "Installer le shader suivant ?"
 msgstr[1] "Installer les shaders suivants ?"
 
-#: src/nuvashalauncher-content-page-install.c:1346
+#: src/content-page-install-batch.c
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "Installer le pack de données suivant ?"
 msgstr[1] "Installer les packs de données suivants ?"
 
-#: src/nuvashalauncher-content-page-install.c:1349
+#: src/content-page-install-batch.c
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "Installer l'élément suivant ?"
 msgstr[1] "Installer les éléments suivants ?"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:165
+#: src/content-page-install-batch.c src/content-page-install-plan.c
+msgid "Dependencies:"
+msgstr "Dépendances :"
+
+#: src/content-page-install-batch.c src/content-page-install-plan.c
+#: src/content-page-installed-delete.c src/content-page-ui.c
+#: src/content-page-updates.c src/create-instance-dialog.c
+#: src/download-modpack-details.c src/i18n.c src/instance-page-operations.c
+#: src/main-window-downloads.c src/main-window-settings.c
+#: src/offline-account-dialog.c src/servers-page-dialogs.c
+#: src/users-popover-skin-actions.c src/users-popover.c
+#: src/worlds-page-actions.c data/ui/download-row.ui
+#: data/ui/modpack-optional.ui
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/content-page-install-plan.c
+msgid "Conflicts\n"
+msgstr "Conflits\n"
+
+#: src/content-page-install-plan.c
+#, c-format
+msgid "%s is being installed"
+msgstr "Installation de %s"
+
+#: src/content-page-install-plan.c src/download-modpack-details.c
+#, c-format
+msgid "%s “%s”"
+msgstr "%s « %s »"
+
+#: src/content-page-install-plan.c src/content-page-install.c
+msgid "The file could not be installed"
+msgstr "Le fichier n’a pas pu être installé"
+
+#: src/content-page-install-plan.c
+msgid "This project publishes nothing that fits this instance."
+msgstr "Ce projet ne publie rien qui soit compatible avec cette instance."
+
+#: src/content-page-install.c src/i18n.c
+#, c-format
+msgid "The duplicate file “%s” could not be removed: %s"
+msgstr "The duplicate file “%s” could not be removed: %s"
+
+#: src/content-page-install.c src/i18n.c
+#, c-format
+msgid "The replaced file “%s” could not be removed"
+msgstr "The replaced file “%s” could not be removed"
+
+#: src/content-page-install.c
+msgid "The folder cannot be created"
+msgstr "Le dossier n’a pas pu être créé"
+
+#: src/content-page-install.c
+msgid "Content"
+msgstr "Contenu"
+
+#: src/content-page-install.c
+msgid "Installing"
+msgstr "Installation"
+
+#: src/content-page-installed-delete.c
 msgid "The file cannot be deleted"
 msgstr "Le fichier ne peut pas être supprimé"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:253
-#: src/nuvashalauncher-content-page-installed.c:314
-#: src/nuvashalauncher-content-page-installed.c:359
-#: src/nuvashalauncher-content-page-installed.c:473
+#: src/content-page-installed-delete.c src/content-page-installed.c
 msgid "Enable"
 msgstr "Activer"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:263
+#: src/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Un mod dépendant ne peut pas être supprimé"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:264
-#: src/nuvashalauncher-content-page-installed.c:71
+#: src/content-page-installed-delete.c src/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "Le fichier ne peut pas être renommé"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:270
+#: src/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Supprimé"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:360
-#: src/nuvashalauncher-instance-page-operations.c:618
+#: src/content-page-installed-delete.c src/instance-page-operations.c
 #, c-format
 msgid "Delete “%s”?"
 msgstr "Supprimer “%s” ?"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:363
+#: src/content-page-installed-delete.c
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -414,249 +348,209 @@ msgstr ""
 "Les mods suivants dépendent de %s :\n"
 "%s"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:373
-#: src/nuvashalauncher-content-page-installed.c:491
-#: src/nuvashalauncher-i18n.c:24
-#: src/nuvashalauncher-instance-page-operations.c:626
-#: src/nuvashalauncher-servers-page.c:389
-#: src/nuvashalauncher-servers-page.c:770
-#: src/nuvashalauncher-users-popover-skin.c:370
-#: src/nuvashalauncher-users-popover-skin.c:980
-#: src/nuvashalauncher-users-popover-skin.c:997
-#: src/nuvashalauncher-users-popover.c:264
-#: src/nuvashalauncher-worlds-page.c:590 src/nuvashalauncher-worlds-page.c:926
-#: data/ui/nuvashalauncher-skin-content.ui:43
+#: src/content-page-installed-delete.c src/content-page-installed.c src/i18n.c
+#: src/instance-page-operations.c src/servers-page-dialogs.c
+#: src/servers-page-rows.c src/users-popover-skin-actions.c
+#: src/users-popover-skin.c src/users-popover.c src/worlds-page-actions.c
+#: src/worlds-page-rows.c data/ui/skin-content.ui
 msgid "Delete"
 msgstr "Effacer"
 
-#: src/nuvashalauncher-content-page-installed.c:111
-#: src/nuvashalauncher-content-page-installed.c:476
+#: src/content-page-installed.c
 msgid "Enabled"
 msgstr "Activé"
 
-#: src/nuvashalauncher-content-page-installed.c:111
+#: src/content-page-installed.c
 msgid "Disabled"
 msgstr "Désactivé"
 
-#: src/nuvashalauncher-content-page-installed.c:314
-#: src/nuvashalauncher-content-page-installed.c:359
-#: src/nuvashalauncher-content-page-installed.c:473
+#: src/content-page-installed.c
 msgid "Disable"
 msgstr "Désactiver"
 
-#: src/nuvashalauncher-content-page-ui.c:142
-#: src/nuvashalauncher-content-page-ui.c:146
-#: src/nuvashalauncher-content-page-ui.c:332
-#: src/nuvashalauncher-instance-page-settings.c:842
-#: src/nuvashalauncher-instance-page.c:687 src/nuvashalauncher-logs-page.c:688
-#: src/nuvashalauncher-main-window-actions.c:989
-#: src/nuvashalauncher-servers-page.c:1158
-#: src/nuvashalauncher-worlds-page.c:1637
+#: src/content-page-ui.c src/instance-page-settings-search.c
+#: src/instance-page.c src/logs-page.c src/main-window-actions.c
+#: src/servers-page.c src/worlds-page.c
 msgid "Search"
 msgstr "Rechercher"
 
-#: src/nuvashalauncher-content-page-ui.c:157
+#: src/content-page-ui.c
 msgid "Update all"
 msgstr "Tout mettre à jour"
 
-#: src/nuvashalauncher-content-page-ui.c:165
+#: src/content-page-ui.c
 msgid "Fetching updates"
 msgstr "Récupération des mises à jour"
 
-#: src/nuvashalauncher-content-page-ui.c:166
-#: src/nuvashalauncher-content-page-updates.c:142
+#: src/content-page-ui.c src/content-page-updates.c
 msgid "Progress"
 msgstr "Progression"
 
-#: src/nuvashalauncher-content-page-ui.c:192
-#: src/nuvashalauncher-instance-page-settings.c:1240
-#: src/nuvashalauncher-logs-page.c:669
-#: src/nuvashalauncher-users-popover-skin.c:979
-#: src/nuvashalauncher-users-popover-skin.c:994
-#: src/nuvashalauncher-worlds-page.c:1557
-#: data/ui/nuvashalauncher-skin-content.ui:42
+#: src/content-page-ui.c src/instance-page-settings.c src/logs-page.c
+#: src/users-popover-skin.c src/worlds-page.c data/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Ouvrir le dossier"
 
-#: src/nuvashalauncher-content-page-ui.c:217
+#: src/content-page-ui.c
 msgid "Nothing installed yet"
 msgstr "Rien d’installé…"
 
-#: src/nuvashalauncher-content-page-ui.c:219
-#: src/nuvashalauncher-content-page-ui.c:481
-#: src/nuvashalauncher-content-page-ui.c:554
+#: src/content-page-ui.c
 msgid "Browse"
 msgstr "Parcourir"
 
-#: src/nuvashalauncher-content-page-ui.c:318 src/nuvashalauncher-i18n.c:19
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:31
+#: src/content-page-ui.c src/i18n.c data/ui/modpack-browser-states.ui
 msgid "Loading more…"
 msgstr "Chargement"
 
-#: src/nuvashalauncher-content-page-ui.c:346
+#: src/content-page-ui.c
 msgid "Filter by category"
 msgstr "Filtrer par forme pharmaceutique"
 
-#: src/nuvashalauncher-content-page-ui.c:382 src/nuvashalauncher-i18n.c:19
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:18
+#: src/content-page-ui.c src/i18n.c data/ui/modpack-browser-states.ui
 msgid "Nothing to show yet"
 msgstr "Rien à afficher"
 
-#: src/nuvashalauncher-content-page-ui.c:579
-#: src/nuvashalauncher-main-window-ui.c:165
+#: src/content-page-ui.c src/main-window-ui.c
 msgid "Dismiss"
 msgstr "Ignorer"
 
-#: src/nuvashalauncher-content-page-updates.c:172
+#: src/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "%u élément mis à jour"
 msgstr[1] "%u éléments mis à jour"
 
-#: src/nuvashalauncher-content-page-updates.c:245
+#: src/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Tout est à jour"
 
-#: src/nuvashalauncher-content-page-updates.c:259
+#: src/content-page-updates.c
 #, c-format
 msgid "Update the following %s"
 msgstr "Mettre à jour les %s suivants"
 
-#: src/nuvashalauncher-content-page-updates.c:277
+#: src/content-page-updates.c
 msgid "Confirm"
 msgstr "Confirmer"
 
-#: src/nuvashalauncher-content-page.c:69 src/nuvashalauncher-i18n.c:27
+#: src/content-page.c src/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
 msgstr "The folder could not be opened: %s"
 
-#: src/nuvashalauncher-content-page.c:91
+#: src/content-page.c
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Impossible de créer « %s » : %s"
 
-#: src/nuvashalauncher-content-page.c:178
+#: src/content-page.c
 msgid "No mod loader"
 msgstr "Aucun chargeur de mods"
 
-#: src/nuvashalauncher-create-instance-dialog.c:139
+#: src/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "Choisissez une version de Minecraft dans la liste."
 
-#: src/nuvashalauncher-create-instance-dialog.c:146
+#: src/create-instance-dialog.c
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "Choisissez une version du chargeur, ou choisissez un autre chargeur."
 
-#: src/nuvashalauncher-create-instance-dialog.c:234
-#: src/nuvashalauncher-i18n.c:14
-#: src/nuvashalauncher-instance-page-settings.c:950
+#: src/create-instance-dialog.c src/i18n.c src/instance-page-settings.c
 msgid "Directory"
 msgstr "Dossier"
 
-#: src/nuvashalauncher-create-instance-dialog.c:237
-#: src/nuvashalauncher-i18n.c:15
+#: src/create-instance-dialog.c src/i18n.c
 msgid "Choose a folder"
 msgstr "Choisir un dossier"
 
-#: src/nuvashalauncher-create-instance-dialog.c:248
-#: src/nuvashalauncher-i18n.c:15
+#: src/create-instance-dialog.c src/i18n.c
 msgid "Create"
 msgstr "Créer"
 
-#: src/nuvashalauncher-download-modpack-browser.c:239
+#: src/download-modpack-browser.c
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u modpack sélectionné"
 msgstr[1] "%u modpacks sélectionnés"
 
-#: src/nuvashalauncher-download-modpack-browser.c:696
-#: src/nuvashalauncher-errors.c:35
+#: src/download-modpack-browser.c src/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "Le service a renvoyé une réponse invalide. Réessayez plus tard."
 
-#: src/nuvashalauncher-download-modpack-browser.c:761
+#: src/download-modpack-browser.c
 msgid "All versions"
 msgstr "Toutes les versions"
 
-#: src/nuvashalauncher-download-modpack-browser.c:765
+#: src/download-modpack-browser.c
 msgid "Any modloader"
 msgstr "Tout chargeur de mods"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
-#: src/nuvashalauncher-main-window-ui.c:97
+#: src/download-modpack-browser.c src/main-window-ui.c
 msgid "Downloads"
 msgstr "Téléchargements"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Relevance"
 msgstr "Pertinence"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Newest"
 msgstr "Les plus récents"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Recently updated"
 msgstr "Mis à jour récemment"
 
-#: src/nuvashalauncher-download-modpack-browser.c:770
+#: src/download-modpack-browser.c
 msgid "Followers"
 msgstr "Abonnés"
 
-#: src/nuvashalauncher-download-modpack-browser.c:784
+#: src/download-modpack-browser.c
 msgid "Filter modpacks"
 msgstr "Filtrer les modpacks"
 
-#: src/nuvashalauncher-download-modpack-browser.c:891
+#: src/download-modpack-browser.c
 msgid "Browse modpacks"
 msgstr "Parcourir les modpacks"
 
-#: src/nuvashalauncher-download-modpack-details.c:325
-#: src/nuvashalauncher-download-modpack-details.c:627
-#: src/nuvashalauncher-errors.c:133
+#: src/download-modpack-details.c src/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr "Le fichier, projet ou version compatible demandé est introuvable."
 
-#: src/nuvashalauncher-download-modpack-details.c:834
+#: src/download-modpack-details.c
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Installer le modpack suivant ?"
 msgstr[1] "Installer les modpacks suivants ?"
 
-#: src/nuvashalauncher-download-modpack-dialog.c:256
+#: src/download-modpack-dialog.c
 msgid "Reading modpack"
 msgstr "Lecture du modpack"
 
-#: src/nuvashalauncher-download-modpack-install.c:89
-#: src/nuvashalauncher-download-modpack-install.c:226
-#: src/nuvashalauncher-download-modpack-install.c:646
-#: src/nuvashalauncher-download-modpack-install.c:720
+#: src/download-modpack-install.c
 msgid "Extracting files"
 msgstr "Extraction des fichiers"
 
-#: src/nuvashalauncher-download-modpack-install.c:132
-#: src/nuvashalauncher-download-modpack-install.c:441
+#: src/download-modpack-install.c
 msgid "Could not install the modpack"
 msgstr "Impossible d'installer le pack de mods"
 
-#: src/nuvashalauncher-download-modpack-install.c:156
-#: src/nuvashalauncher-i18n.c:32
+#: src/download-modpack-install.c src/i18n.c
 msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
-#: src/nuvashalauncher-download-modpack-install.c:225
-#: src/nuvashalauncher-download-modpack-install.c:719
+#: src/download-modpack-install.c
 msgid "Downloading files"
 msgstr "Téléchargement des fichiers"
 
-#: src/nuvashalauncher-download-modpack-install.c:262
+#: src/download-modpack-install.c
 msgid "Optional files"
 msgstr "Fichiers facultatifs"
 
-#: src/nuvashalauncher-download-modpack-install.c:265
+#: src/download-modpack-install.c
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -664,44 +558,41 @@ msgstr ""
 "Le pack liste ces fichiers, mais indique qu’ils ne sont pas nécessaires. "
 "Aucun ne sera installé sans votre demande. Désactivé par défaut"
 
-#: src/nuvashalauncher-download-modpack-install.c:385
-#: src/nuvashalauncher-download-modpack-install.c:564
-#: src/nuvashalauncher-errors.c:153
+#: src/download-modpack-install.c src/errors.c
 msgid "Pack could not be fetched"
 msgstr "Impossible de récupérer le pack"
 
-#: src/nuvashalauncher-download-modpack-install.c:422
+#: src/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Pack invalide"
 
-#: src/nuvashalauncher-download-modpack-install.c:512
+#: src/download-modpack-install.c
 msgid "This version has no pack file"
 msgstr "Cette version ne contient pas de fichier d'installation"
 
-#: src/nuvashalauncher-download-modpack-install.c:513
+#: src/download-modpack-install.c
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "Ce projet ne publie aucun fichier de paquet que Nuvasha Launcher puisse "
 "installer."
 
-#: src/nuvashalauncher-download-modpack-install.c:540
-#: src/nuvashalauncher-download-modpack-install.c:823
+#: src/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Téléchargement du modpack"
 
-#: src/nuvashalauncher-errors.c:34
+#: src/errors.c
 msgid "The connection failed. Check your internet connection and try again."
 msgstr "La connexion a échoué. Vérifiez votre accès à Internet et réessayez."
 
-#: src/nuvashalauncher-errors.c:36
+#: src/errors.c
 msgid "The service rejected the request. Try again later."
 msgstr "Le service a rejeté la requête. Réessayez plus tard."
 
-#: src/nuvashalauncher-errors.c:37
+#: src/errors.c
 msgid "Too many requests. Wait a moment and try again."
 msgstr "Trop de requêtes. Patientez un instant et réessayez."
 
-#: src/nuvashalauncher-errors.c:38
+#: src/errors.c
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
@@ -709,7 +600,7 @@ msgstr ""
 "Impossible de lire ou écrire les fichiers. Vérifiez l’emplacement, les "
 "permissions et l’espace libre."
 
-#: src/nuvashalauncher-errors.c:39
+#: src/errors.c
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
@@ -717,78 +608,74 @@ msgstr ""
 "Le fichier téléchargé n’a pas passé la vérification et n’a pas été installé. "
 "Téléchargez-le à nouveau."
 
-#: src/nuvashalauncher-errors.c:40
+#: src/errors.c
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr ""
 "L’archive est invalide ou non sûre. Téléchargez-la à nouveau depuis une "
 "source fiable."
 
-#: src/nuvashalauncher-errors.c:43 src/nuvashalauncher-errors.c:72
-#: src/nuvashalauncher-errors.c:157 src/nuvashalauncher-errors.c:178
-#: src/nuvashalauncher-errors.c:213
+#: src/errors.c
 msgid "The operation failed. See Technical Details for more information."
 msgstr ""
 "L’opération a échoué. Consultez les détails techniques pour en savoir plus."
 
-#: src/nuvashalauncher-errors.c:49 src/nuvashalauncher-errors.c:164
-#: src/nuvashalauncher-java-row-discovery.c:130
+#: src/errors.c src/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr ""
 "Impossible d’utiliser l’exécutable Java. Sélectionnez un environnement Java "
 "fonctionnel."
 
-#: src/nuvashalauncher-errors.c:63 src/nuvashalauncher-errors.c:79
+#: src/errors.c
 msgid "Access was denied. Check the folder permissions."
 msgstr "Accès refusé. Vérifiez les permissions du dossier."
 
-#: src/nuvashalauncher-errors.c:65 src/nuvashalauncher-errors.c:81
+#: src/errors.c
 msgid "There is not enough free disk space."
 msgstr "L’espace disque libre est insuffisant."
 
-#: src/nuvashalauncher-errors.c:67
+#: src/errors.c
 msgid "The file or folder was not found. Check its location."
 msgstr "Fichier ou dossier introuvable. Vérifiez son emplacement."
 
-#: src/nuvashalauncher-errors.c:69 src/nuvashalauncher-errors.c:195
+#: src/errors.c
 msgid "The destination already exists. Choose another location."
 msgstr "La destination existe déjà. Choisissez un autre emplacement."
 
-#: src/nuvashalauncher-errors.c:91
+#: src/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "The sign-in request expired. Start again to get a new code."
 
-#: src/nuvashalauncher-errors.c:93 src/nuvashalauncher-launcher-control.c:64
+#: src/errors.c src/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "La connexion enregistrée n’est plus valide. Reconnectez-vous."
 
-#: src/nuvashalauncher-errors.c:95
+#: src/errors.c
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr ""
 "La connexion a été refusée. Recommencez si vous souhaitez vous connecter."
 
-#: src/nuvashalauncher-errors.c:97
+#: src/errors.c
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "Ce compte ne possède pas Minecraft: Java Edition."
 
-#: src/nuvashalauncher-errors.c:99
+#: src/errors.c
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr ""
 "Créez un profil Minecraft: Java Edition sur minecraft.net, puis réessayez."
 
-#: src/nuvashalauncher-errors.c:101
+#: src/errors.c
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr ""
 "La connexion Microsoft n’est pas configurée dans cette version du lanceur. "
 "Mettez-le à jour."
 
-#: src/nuvashalauncher-errors.c:110
+#: src/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
-#: src/nuvashalauncher-errors.c:155 src/nuvashalauncher-errors.c:162
-#: src/nuvashalauncher-launcher-loader.c:551
+#: src/errors.c src/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or inspect "
 "Technical Details."
@@ -796,12 +683,12 @@ msgstr ""
 "Impossible d’installer ce chargeur de mods. Choisissez une autre version ou "
 "consultez les détails techniques."
 
-#: src/nuvashalauncher-errors.c:170
+#: src/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
 msgstr ""
 "Cette architecture système n’est pas prise en charge par Eclipse Temurin."
 
-#: src/nuvashalauncher-errors.c:182 src/nuvashalauncher-errors.c:189
+#: src/errors.c
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
@@ -809,16 +696,16 @@ msgstr ""
 "Les métadonnées du jeu sont invalides ou indisponibles. Actualisez la liste "
 "des versions et réessayez."
 
-#: src/nuvashalauncher-errors.c:199
+#: src/errors.c
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr ""
 "Cette instance n’est plus disponible. Actualisez la liste des instances."
 
-#: src/nuvashalauncher-errors.c:200 src/nuvashalauncher-errors.c:205
+#: src/errors.c
 msgid "Choose another instance name or directory."
 msgstr "Choisissez un autre nom ou dossier pour cette instance."
 
-#: src/nuvashalauncher-errors.c:203 src/nuvashalauncher-launcher-loader.c:553
+#: src/errors.c src/launcher-loader.c
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
@@ -826,369 +713,345 @@ msgstr ""
 "Les paramètres de l’instance sont invalides. Vérifiez la version "
 "sélectionnée et les arguments JVM."
 
-#: src/nuvashalauncher-errors.c:209
+#: src/errors.c
 msgid ""
 "Could not save the account. Check your system keyring and file permissions."
 msgstr ""
 "Impossible d’enregistrer le compte. Vérifiez le trousseau système et les "
 "permissions des fichiers."
 
-#: src/nuvashalauncher-filter-entry.c:109 src/nuvashalauncher-logs-page.c:666
-#: src/nuvashalauncher-main-window-actions.c:326
+#: src/filter-entry.c src/logs-page.c src/main-window-settings.c
 msgid "Clear"
 msgstr "Effacer"
 
-#: src/nuvashalauncher-i18n.c:12 data/ui/nuvashalauncher-sign-in.ui:4
+#: src/i18n.c data/ui/sign-in.ui
 msgid "Sign in"
 msgstr "Connexion"
 
-#: src/nuvashalauncher-i18n.c:12 src/nuvashalauncher-sign-in-dialog.c:343
+#: src/i18n.c src/sign-in-dialog.c
 msgid "Open in browser"
 msgstr "Ouvrir dans le navigateur"
 
-#: src/nuvashalauncher-i18n.c:12 src/nuvashalauncher-sign-in-dialog.c:349
-#: src/nuvashalauncher-sign-in-dialog.c:350
+#: src/i18n.c src/sign-in-dialog.c
 msgid "Try again"
 msgstr "Veuillez réessayer"
 
-#: src/nuvashalauncher-i18n.c:13 src/nuvashalauncher-users-popover.c:399
-#: data/ui/nuvashalauncher-offline-account.ui:4
+#: src/i18n.c src/users-popover.c data/ui/offline-account.ui
 msgid "Add offline account"
 msgstr "Ajouter un compte hors ligne"
 
-#: src/nuvashalauncher-i18n.c:13
-#: src/nuvashalauncher-instance-page-settings.c:918
-#: src/nuvashalauncher-offline-account-dialog.c:149
-#: src/nuvashalauncher-servers-page.c:275
+#: src/i18n.c src/instance-page-settings.c src/offline-account-dialog.c
+#: src/servers-page-dialogs.c
 msgid "Name"
 msgstr "Nom"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-java-row.c:555
-#: src/nuvashalauncher-main-window-ui.c:65
-#: src/nuvashalauncher-offline-account-dialog.c:158
+#: src/i18n.c src/java-row.c src/main-window-ui.c src/offline-account-dialog.c
 msgid "Add"
 msgstr "Ajouter"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-actions.c:981
-#: src/nuvashalauncher-main-window-actions.c:1009
-#: data/ui/nuvashalauncher-create-instance.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/create-instance.ui
 msgid "Create instance"
 msgstr "Créer une instance"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:1010
-#: data/ui/nuvashalauncher-modpack-browser-toolbar.ui:11
-#: data/ui/nuvashalauncher-modpack-dialog.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/modpack-browser-toolbar.ui
+#: data/ui/modpack-dialog.ui
 msgid "Download modpack"
 msgstr "Télécharger Modpack"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:88
-#: data/ui/nuvashalauncher-modpack-import.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/modpack-import.ui
 msgid "Import modpack"
 msgstr "Importer un modpack"
 
-#: src/nuvashalauncher-i18n.c:17 data/ui/nuvashalauncher-modpack-import.ui:14
+#: src/i18n.c data/ui/modpack-import.ui
 msgid "Importing modpack…"
 msgstr "Importation du modpack…"
 
-#: src/nuvashalauncher-i18n.c:17
-#: data/ui/nuvashalauncher-modpack-browser-toolbar.ui:28
+#: src/i18n.c data/ui/modpack-browser-toolbar.ui
 msgid "Search modpacks"
 msgstr "Rechercher des modpacks"
 
-#: src/nuvashalauncher-i18n.c:18 src/nuvashalauncher-ui-feedback.c:88
+#: src/i18n.c src/ui-feedback.c
 msgid "Close"
 msgstr "Fermer"
 
-#: src/nuvashalauncher-i18n.c:20
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:19
+#: src/i18n.c data/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
 msgstr ""
 "Aucun modpack ne correspond à ce qui a été demandé. Essayez un autre mot."
 
-#: src/nuvashalauncher-i18n.c:21 data/ui/nuvashalauncher-modpack-optional.ui:4
+#: src/i18n.c data/ui/modpack-optional.ui
 msgid "Choose files"
 msgstr "Sélectionner des fichiers"
 
-#: src/nuvashalauncher-i18n.c:21 data/ui/nuvashalauncher-modpack-error.ui:4
+#: src/i18n.c data/ui/modpack-error.ui
 msgid "Could not install"
 msgstr "Impossible d'installer"
 
-#: src/nuvashalauncher-i18n.c:22 src/nuvashalauncher-worlds-page.c:1631
-#: data/ui/nuvashalauncher-modpack-error.ui:32
+#: src/i18n.c src/worlds-page.c data/ui/modpack-error.ui
 msgid "Back"
 msgstr "Retour"
 
-#: src/nuvashalauncher-i18n.c:22 src/nuvashalauncher-logs-page.c:684
+#: src/i18n.c src/logs-page.c
 msgid "Search the log"
 msgstr "Rechercher dans le journal"
 
 # UI string
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:17
+#: src/i18n.c data/ui/skin-content.ui
 msgid "Classic model"
 msgstr "Modèle classique"
 
 # UI string
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:18
+#: src/i18n.c data/ui/skin-content.ui
 msgid "Slim model"
 msgstr "Modèle fin"
 
-#: src/nuvashalauncher-i18n.c:24 src/nuvashalauncher-users-popover.c:252
+#: src/i18n.c src/users-popover.c
 msgid "Customize"
 msgstr "Personnaliser"
 
 # UI string
-#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:977
-#: src/nuvashalauncher-users-popover-skin.c:988
-#: data/ui/nuvashalauncher-skin-content.ui:40
+#: src/i18n.c src/users-popover-skin.c data/ui/skin-content.ui
 msgid "Import skin…"
 msgstr "Importer un skin…"
 
 # UI string
-#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:978
-#: src/nuvashalauncher-users-popover-skin.c:991
-#: data/ui/nuvashalauncher-skin-content.ui:41
+#: src/i18n.c src/users-popover-skin.c data/ui/skin-content.ui
 msgid "Export skin…"
 msgstr "Exporter le skin…"
 
-#: src/nuvashalauncher-i18n.c:26 src/nuvashalauncher-users-popover-skin.c:102
+#: src/i18n.c src/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Erreur de Minecraft Services"
 
-#: src/nuvashalauncher-i18n.c:28 src/nuvashalauncher-main-window-actions.c:67
+#: src/i18n.c src/main-window-actions.c
 msgid "The selected modpack file is not local."
 msgstr "The selected modpack file is not local."
 
-#: src/nuvashalauncher-i18n.c:29
+#: src/i18n.c
 #, c-format
 msgid "The log folder could not be opened: %s"
 msgstr "The log folder could not be opened: %s"
 
-#: src/nuvashalauncher-i18n.c:42
+#: src/i18n.c
 msgid "System default"
 msgstr "Paramètres par défaut du système"
 
-#: src/nuvashalauncher-i18n.c:43
+#: src/i18n.c
 msgid "English"
 msgstr "English"
 
-#: src/nuvashalauncher-i18n.c:44
+#: src/i18n.c
 msgid "Español"
 msgstr "Español"
 
-#: src/nuvashalauncher-i18n.c:45
+#: src/i18n.c
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
-#: src/nuvashalauncher-i18n.c:46
+#: src/i18n.c
 msgid "Español (España)"
 msgstr "Español (España)"
 
-#: src/nuvashalauncher-i18n.c:47
+#: src/i18n.c
 msgid "Português"
 msgstr "Português"
 
-#: src/nuvashalauncher-i18n.c:48
+#: src/i18n.c
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
-#: src/nuvashalauncher-i18n.c:49
+#: src/i18n.c
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
-#: src/nuvashalauncher-i18n.c:50
+#: src/i18n.c
 msgid "Français"
 msgstr "Français"
 
-#: src/nuvashalauncher-i18n.c:51
+#: src/i18n.c
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: src/nuvashalauncher-i18n.c:52
+#: src/i18n.c
 msgid "Italiano"
 msgstr "Italiano"
 
-#: src/nuvashalauncher-i18n.c:53
+#: src/i18n.c
 msgid "日本語"
 msgstr "日本語"
 
-#: src/nuvashalauncher-i18n.c:54
+#: src/i18n.c
 msgid "한국어"
 msgstr "한국어"
 
-#: src/nuvashalauncher-i18n.c:55
+#: src/i18n.c
 msgid "简体中文"
 msgstr "简体中文"
 
-#: src/nuvashalauncher-i18n.c:56
+#: src/i18n.c
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: src/nuvashalauncher-i18n.c:57
+#: src/i18n.c
 msgid "Русский"
 msgstr "Русский"
 
-#: src/nuvashalauncher-i18n.c:58
+#: src/i18n.c
 msgid "Polski"
 msgstr "Polski"
 
-#: src/nuvashalauncher-i18n.c:59
+#: src/i18n.c
 msgid "Čeština"
 msgstr "Čeština"
 
-#: src/nuvashalauncher-i18n.c:60
+#: src/i18n.c
 msgid "Magyar"
 msgstr "Magyar"
 
-#: src/nuvashalauncher-i18n.c:61
+#: src/i18n.c
 msgid "Українська"
 msgstr "Українська"
 
-#: src/nuvashalauncher-i18n.c:62
+#: src/i18n.c
 msgid "Türkçe"
 msgstr "Türkçe"
 
-#: src/nuvashalauncher-i18n.c:63
+#: src/i18n.c
 msgid "Nederlands"
 msgstr "Nederlands"
 
-#: src/nuvashalauncher-i18n.c:64
+#: src/i18n.c
 msgid "Svenska"
 msgstr "Svenska"
 
-#: src/nuvashalauncher-i18n.c:65
+#: src/i18n.c
 msgid "Dansk"
 msgstr "Dansk"
 
-#: src/nuvashalauncher-i18n.c:66
+#: src/i18n.c
 msgid "Suomi"
 msgstr "Suomi"
 
-#: src/nuvashalauncher-i18n.c:67
+#: src/i18n.c
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
-#: src/nuvashalauncher-i18n.c:68
+#: src/i18n.c
 msgid "Română"
 msgstr "Română"
 
-#: src/nuvashalauncher-i18n.c:69
+#: src/i18n.c
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
-#: src/nuvashalauncher-i18n.c:70
+#: src/i18n.c
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
-#: src/nuvashalauncher-i18n.c:71
+#: src/i18n.c
 msgid "العربية"
 msgstr "العربية"
 
-#: src/nuvashalauncher-instance-manager-operations.c:145
+#: src/instance-manager-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Copie de %s"
 
-#: src/nuvashalauncher-instance-manager.c:522
-#: src/nuvashalauncher-instance-manager.c:618
+#: src/instance-manager-settings.c src/instance-manager.c
 msgid "the instance name is empty"
 msgstr "le nom de l'instance est vide"
 
-#: src/nuvashalauncher-instance-manager.c:524
-#: src/nuvashalauncher-instance-manager.c:620
+#: src/instance-manager-settings.c src/instance-manager.c
 #, c-format
 msgid "Instances cannot contain %s in their name"
 msgstr "Les instances ne peuvent pas contenir %s dans leur nom"
 
-#: src/nuvashalauncher-instance-manager.c:525
-#: src/nuvashalauncher-instance-manager.c:621
+#: src/instance-manager-settings.c src/instance-manager.c
 msgid "the instance name cannot be used as a directory name"
 msgstr "Le nom de l'instance ne peut pas être utilisé comme nom de répertoire."
 
-#: src/nuvashalauncher-instance-page-operations.c:80
+#: src/instance-page-operations.c
 msgid "Modpack exported"
 msgstr "Modpack exporté"
 
-#: src/nuvashalauncher-instance-page-operations.c:123
+#: src/instance-page-operations.c
 msgid "The export location is not a local file"
 msgstr "L’emplacement d’exportation n’est pas un fichier local"
 
-#: src/nuvashalauncher-instance-page-operations.c:130
+#: src/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Exportation du pack de mods"
 
-#: src/nuvashalauncher-instance-page-operations.c:132
-#: src/nuvashalauncher-instance-page-operations.c:344
+#: src/instance-page-operations.c
 msgid "Exporting modpack"
 msgstr "Exportation du pack de mods"
 
-#: src/nuvashalauncher-instance-page-operations.c:162
-#: src/nuvashalauncher-instance-page-settings.c:1244
+#: src/instance-page-operations.c src/instance-page-settings.c
 msgid "Export modpack"
 msgstr "Exporter un modpack"
 
-#: src/nuvashalauncher-instance-page-operations.c:164
-#: src/nuvashalauncher-main-window-actions.c:91
+#: src/instance-page-operations.c src/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Packs de mods Modrinth (*.mrpack)"
 
-#: src/nuvashalauncher-instance-page-operations.c:255
+#: src/instance-page-operations.c
 msgid "Pack information"
 msgstr "Informations du pack"
 
-#: src/nuvashalauncher-instance-page-operations.c:258
+#: src/instance-page-operations.c
 msgid "Export"
 msgstr "Exporter"
 
-#: src/nuvashalauncher-instance-page-operations.c:273
+#: src/instance-page-operations.c
 msgid "Export modpack metadata"
 msgstr "Métadonnées d’exportation"
 
-#: src/nuvashalauncher-instance-page-operations.c:279
+#: src/instance-page-operations.c
 msgid "Pack name"
 msgstr "Nom du pack"
 
-#: src/nuvashalauncher-instance-page-operations.c:281
+#: src/instance-page-operations.c
 msgid "Summary"
 msgstr "Résumé"
 
-#: src/nuvashalauncher-instance-page-operations.c:283
+#: src/instance-page-operations.c
 msgid "Version ID"
 msgstr "ID de version"
 
-#: src/nuvashalauncher-instance-page-operations.c:363
+#: src/instance-page-operations.c
 msgid "Include transient files?"
 msgstr "Inclure les fichiers temporaires ?"
 
-#: src/nuvashalauncher-instance-page-operations.c:364
+#: src/instance-page-operations.c
 msgid ""
 "Logs, crash reports, screenshots, caches and downloads are normally excluded."
 msgstr ""
 "Les journaux, rapports de plantage, captures d’écran, caches et "
 "téléchargements sont normalement exclus."
 
-#: src/nuvashalauncher-instance-page-operations.c:370
+#: src/instance-page-operations.c
 msgid "Clean export"
 msgstr "Exportation propre"
 
-#: src/nuvashalauncher-instance-page-operations.c:371
+#: src/instance-page-operations.c
 msgid "Include all files"
 msgstr "Inclure tous les fichiers"
 
-#: src/nuvashalauncher-instance-page-operations.c:516
+#: src/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr ""
 "Le jeu est en cours d’exécution ; arrêtez-le avant de déplacer son dossier"
 
-#: src/nuvashalauncher-instance-page-operations.c:521
+#: src/instance-page-operations.c
 msgid "Choose a Directory"
 msgstr "Choisir un dossier"
 
-#: src/nuvashalauncher-instance-page-operations.c:547
+#: src/instance-page-operations.c
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Dupliqué vers “%s”"
 
-#: src/nuvashalauncher-instance-page-settings.c:352
+#: src/instance-page-settings-handlers.c
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1196,538 +1059,394 @@ msgstr ""
 "Le Java configuré n’a pas été détecté ; vérifiez qu’il s’agit toujours d’un "
 "exécutable Java utilisable"
 
-#: src/nuvashalauncher-instance-page-settings.c:358
+#: src/instance-page-settings-handlers.c
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Ce jeu nécessite Java %d ou plus récent, le Java sélectionné est %d"
 
-#: src/nuvashalauncher-instance-page-settings.c:374
-#: src/nuvashalauncher-launcher-prepare.c:79
+#: src/instance-page-settings-handlers.c src/launcher-prepare.c
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr ""
 "Sélectionnez un environnement Java avec prise en charge graphique, pas une "
 "installation sans interface graphique."
 
-#: src/nuvashalauncher-instance-page-settings.c:570
+#: src/instance-page-settings-handlers.c
 msgid "The icon must be a file on this computer"
 msgstr "L’icône doit être un fichier sur cet ordinateur"
 
-#: src/nuvashalauncher-instance-page-settings.c:599
-#: src/nuvashalauncher-instance-page-settings.c:934
+#: src/instance-page-settings-handlers.c src/instance-page-settings.c
 msgid "Choose an Icon"
 msgstr "Choisir une icône"
 
-#: src/nuvashalauncher-instance-page-settings.c:600
+#: src/instance-page-settings-handlers.c
 msgid "Images"
 msgstr "Images"
 
-#: src/nuvashalauncher-instance-page-settings.c:916
-#: src/nuvashalauncher-main-window-actions.c:590
-#: src/nuvashalauncher-main-window-actions.c:976
+#: src/instance-page-settings.c src/main-window-actions.c
+#: src/main-window-settings.c
 msgid "General"
 msgstr "Général"
 
-#: src/nuvashalauncher-instance-page-settings.c:928
+#: src/instance-page-settings.c
 msgid "Icon"
 msgstr "Icône"
 
-#: src/nuvashalauncher-instance-page-settings.c:956
+#: src/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Changer le dossier"
 
-#: src/nuvashalauncher-instance-page-settings.c:979
+#: src/instance-page-settings.c
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/nuvashalauncher-instance-page-settings.c:1020
+#: src/instance-page-settings.c
 msgid "Open"
 msgstr "Ouvrir"
 
-#: src/nuvashalauncher-instance-page-settings.c:1022
+#: src/instance-page-settings.c
 msgid "Java"
 msgstr "Java"
 
-#: src/nuvashalauncher-instance-page-settings.c:1026
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:4
+#: src/instance-page-settings.c data/ui/java-downloader-dialog.ui
 msgid "Java downloader"
 msgstr "Téléchargeur Java"
 
-#: src/nuvashalauncher-instance-page-settings.c:1063
-#: src/nuvashalauncher-main-window-actions.c:759
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "RAM (MiB)"
 msgstr "RAM (Mio)"
 
-#: src/nuvashalauncher-instance-page-settings.c:1071
-#: src/nuvashalauncher-main-window-actions.c:766
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "JVM Arguments"
 msgstr "Arguments de la JVM"
 
-#: src/nuvashalauncher-instance-page-settings.c:1085
+#: src/instance-page-settings.c
 msgid "Window"
 msgstr "Fenêtre"
 
-#: src/nuvashalauncher-instance-page-settings.c:1114
-#: src/nuvashalauncher-main-window-actions.c:783
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Window width"
 msgstr "Largeur de la fenêtre"
 
-#: src/nuvashalauncher-instance-page-settings.c:1120
-#: src/nuvashalauncher-main-window-actions.c:796
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Window height"
 msgstr "Hauteur de la fenêtre"
 
-#: src/nuvashalauncher-instance-page-settings.c:1126
-#: src/nuvashalauncher-main-window-actions.c:804
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Start in fullscreen"
 msgstr "Démarrer en plein écran"
 
-#: src/nuvashalauncher-instance-page-settings.c:1154
+#: src/instance-page-settings.c
 msgid "Performance"
 msgstr "Performances"
 
-#: src/nuvashalauncher-instance-page-settings.c:1185
-#: src/nuvashalauncher-main-window-actions.c:815
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use dedicated GPU"
 msgstr "Utiliser le GPU dédié"
 
-#: src/nuvashalauncher-instance-page-settings.c:1191
-#: src/nuvashalauncher-main-window-actions.c:831
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use GameMode"
 msgstr "Utiliser GameMode"
 
-#: src/nuvashalauncher-instance-page-settings.c:1193
-#: src/nuvashalauncher-instance-page-settings.c:1203
-#: src/nuvashalauncher-main-window-actions.c:834
-#: src/nuvashalauncher-main-window-actions.c:855
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Not installed"
 msgstr "Non installé"
 
-#: src/nuvashalauncher-instance-page-settings.c:1201
-#: src/nuvashalauncher-main-window-actions.c:852
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use MangoHud"
 msgstr "Utiliser MangoHud"
 
-#: src/nuvashalauncher-instance-page-settings.c:1235
+#: src/instance-page-settings.c
 msgid "Actions"
 msgstr "Interventions"
 
-#: src/nuvashalauncher-instance-page-settings.c:1237
-#: src/nuvashalauncher-worlds-page.c:919
+#: src/instance-page-settings.c src/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "DUPLIQUER<br>"
 
-#: src/nuvashalauncher-instance-page-settings.c:1248
+#: src/instance-page-settings.c
 msgid "Delete instance"
 msgstr "Supprimer l’instance"
 
-#: src/nuvashalauncher-instance-page-stats.c:35
+#: src/instance-page-stats.c
 msgid "Less than a minute"
 msgstr "Moins d'une minute"
 
-#: src/nuvashalauncher-instance-page-stats.c:37
+#: src/instance-page-stats.c
 #, c-format
 msgid "%llu min"
 msgstr "%llu min"
 
-#: src/nuvashalauncher-instance-page-stats.c:39
+#: src/instance-page-stats.c
 #, c-format
 msgid "%llu h %llu min"
 msgstr "%llu h %llu min"
 
-#: src/nuvashalauncher-instance-page-stats.c:62
+#: src/instance-page-stats.c
 #, c-format
 msgid "Today, %s"
 msgstr "Aujourd'hui, %s"
 
-#: src/nuvashalauncher-instance-page-stats.c:120
+#: src/instance-page-stats.c
 msgid "Not played yet"
 msgstr "Pas encore joué"
 
-#: src/nuvashalauncher-instance-page-stats.c:123
+#: src/instance-page-stats.c
 msgid "Never"
 msgstr "Jamais"
 
-#: src/nuvashalauncher-instance-page-stats.c:212
+#: src/instance-page-stats.c
 msgid "Calculating…"
 msgstr "Calcul…"
 
-#: src/nuvashalauncher-instance-page-stats.c:305
+#: src/instance-page-stats.c
 msgid "Activity"
 msgstr "Activité"
 
-#: src/nuvashalauncher-instance-page-stats.c:306
+#: src/instance-page-stats.c
 msgid "Time played"
 msgstr "Temps joué"
 
-#: src/nuvashalauncher-instance-page-stats.c:307
+#: src/instance-page-stats.c
 msgid "Last played"
 msgstr "Dernière partie"
 
-#: src/nuvashalauncher-instance-page-stats.c:308
+#: src/instance-page-stats.c
 msgid "Total launches"
 msgstr "Lancements totaux"
 
-#: src/nuvashalauncher-instance-page-stats.c:309
+#: src/instance-page-stats.c
 msgid "Total crashes"
 msgstr "Plantages totaux"
 
-#: src/nuvashalauncher-instance-page-stats.c:311
+#: src/instance-page-stats.c
 msgid "Instance"
 msgstr "Instance"
 
-#: src/nuvashalauncher-instance-page-stats.c:312
+#: src/instance-page-stats.c
 msgid "Total size"
 msgstr "Taille totale"
 
-#: src/nuvashalauncher-instance-page-stats.c:313
+#: src/instance-page-stats.c
 msgid "Created on"
 msgstr "Créée le"
 
-#: src/nuvashalauncher-instance-page.c:57 src/nuvashalauncher-worlds-page.c:94
+#: src/instance-page.c src/worlds-page-import.c
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: src/nuvashalauncher-instance-page.c:360
-#: src/nuvashalauncher-instance-page.c:419
-#: src/nuvashalauncher-instance-page.c:619
-#: src/nuvashalauncher-servers-page.c:292
+#: src/instance-page.c src/servers-page-dialogs.c
 msgid "Resource packs"
 msgstr "Packs de ressources"
 
-#: src/nuvashalauncher-instance-page.c:362
-#: src/nuvashalauncher-instance-page.c:420
-#: src/nuvashalauncher-instance-page.c:623
+#: src/instance-page.c
 msgid "Shader packs"
 msgstr "Packs d'ombrage"
 
-#: src/nuvashalauncher-instance-page.c:364
-#: src/nuvashalauncher-instance-page.c:421
-#: src/nuvashalauncher-instance-page.c:627
+#: src/instance-page.c
 msgid "Mods"
 msgstr "Mods"
 
-#: src/nuvashalauncher-instance-page.c:398
-#: src/nuvashalauncher-instance-page.c:424
-#: src/nuvashalauncher-instance-page.c:642 src/nuvashalauncher-logs-page.c:754
-#: src/nuvashalauncher-main-window-actions.c:651
+#: src/instance-page.c src/logs-page.c src/main-window-settings.c
 msgid "Logs"
 msgstr "Journaux"
 
-#: src/nuvashalauncher-instance-page.c:418
-#: src/nuvashalauncher-instance-page.c:604
-#: src/nuvashalauncher-instance-page.c:614
-#: src/nuvashalauncher-main-window-actions.c:583
+#: src/instance-page.c src/main-window-settings.c
 msgid "Settings"
 msgstr "Paramètres"
 
-#: src/nuvashalauncher-instance-page.c:422
-#: src/nuvashalauncher-instance-page.c:631
-#: src/nuvashalauncher-worlds-page.c:1621
+#: src/instance-page.c src/worlds-page.c
 msgid "Worlds"
 msgstr "Mondes"
 
-#: src/nuvashalauncher-instance-page.c:423
-#: src/nuvashalauncher-instance-page.c:635
+#: src/instance-page.c
 msgid "Servers"
 msgstr "Serveurs"
 
-#: src/nuvashalauncher-instance-page.c:428
-#: src/nuvashalauncher-instance-page.c:646
+#: src/instance-page.c
 msgid "Stats"
 msgstr "Statistiques"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:107
+#: src/java-downloader-dialog.c
 msgid "Extracting…"
 msgstr "Extraction…"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:151
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Installed Eclipse Temurin %d."
 msgstr "Eclipse Temurin %d installé."
 
-#: src/nuvashalauncher-java-downloader-dialog.c:213
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Eclipse Temurin %d"
 msgstr "Eclipse Temurin %d"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:269
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (LTS) (recommended)"
 msgstr "Java %d (LTS) (recommandé)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:271
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (LTS)"
 msgstr "Java %d (LTS)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:273
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (recommended)"
 msgstr "Java %d (recommandé)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:275
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:475
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Linux (%s)"
 msgstr "Linux (%s)"
 
-#: src/nuvashalauncher-java-row-discovery.c:206
+#: src/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
 msgstr "le fichier choisi n’indique pas de version Java"
 
-#: src/nuvashalauncher-java-row-discovery.c:222
+#: src/java-row-discovery.c
 msgid "Choose Java executable"
 msgstr "Choisir un exécutable Java"
 
-#: src/nuvashalauncher-java-row.c:92 src/nuvashalauncher-loader-row.c:202
-#: src/nuvashalauncher-version-row.c:76
+#: src/java-row.c src/loader-row.c src/version-row.c
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: src/nuvashalauncher-java-row.c:118
+#: src/java-row.c
 #, c-format
 msgid "Custom: %s"
 msgstr "Personnalisé : %s"
 
-#: src/nuvashalauncher-java-row.c:200
+#: src/java-row.c
 msgid "Add Java runtime"
 msgstr "Ajouter un environnement d’exécution Java"
 
-#: src/nuvashalauncher-java-row.c:508
+#: src/java-row.c
 msgid "Java runtime"
 msgstr "Environnement d’exécution Java"
 
-#: src/nuvashalauncher-launcher-control.c:140
-#: src/nuvashalauncher-main-window.c:155
+#: src/launcher-control.c src/main-window.c
 msgid "Sign in with a Microsoft account to play."
 msgstr "Connectez-vous avec un compte Microsoft pour jouer."
 
-#: src/nuvashalauncher-launcher-finish.c:74
+#: src/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
 msgstr ""
 "Un rapport de plantage a été créé. Ouvrez les journaux pour les détails."
 
-#: src/nuvashalauncher-launcher-finish.c:87
+#: src/launcher-finish.c
 #, c-format
 msgid "the game was stopped by signal %d"
 msgstr "le jeu a été arrêté par le signal %d"
 
-#: src/nuvashalauncher-launcher-finish.c:90
+#: src/launcher-finish.c
 #, c-format
 msgid "the game exited with code %d"
 msgstr "le jeu est sorti avec le code %d"
 
-#: src/nuvashalauncher-launcher-loader.c:82
+#: src/launcher-loader.c
 #, c-format
 msgid "Minecraft %s"
 msgstr "Minecraft %s"
 
-#: src/nuvashalauncher-launcher-loader.c:92
+#: src/launcher-loader.c
 msgid "Preparing files…"
 msgstr "Préparation des fichiers…"
 
-#: src/nuvashalauncher-launcher-prepare.c:69
+#: src/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Aucun environnement d’exécution Java compatible n’a été trouvé."
 
-#: src/nuvashalauncher-launcher-prepare.c:526
+#: src/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "Téléchargement des ressources…"
 
-#: src/nuvashalauncher-launcher-prepare.c:527
+#: src/launcher-prepare.c
 msgid "Downloading dependencies…"
 msgstr "Téléchargement des dépendances…"
 
-#: src/nuvashalauncher-loader-row.c:13
+#: src/loader-row.c
 msgid "the versions of this loader could not be read"
 msgstr "impossible de lire les versions de ce chargeur de mods"
 
-#: src/nuvashalauncher-loader-row.c:174
+#: src/loader-row.c
 #, c-format
 msgid "%s (unstable)"
 msgstr "%s (instable)"
 
-#: src/nuvashalauncher-loader-row.c:230 src/nuvashalauncher-loader-row.c:259
+#: src/loader-row.c
 msgid "None"
 msgstr "Aucun"
 
-#: src/nuvashalauncher-loader-row.c:272 src/nuvashalauncher-loader-row.c:307
+#: src/loader-row.c
 #, c-format
 msgid "No compatible %s version found for Minecraft %s."
 msgstr "Aucune version %s compatible trouvée pour Minecraft %s."
 
-#: src/nuvashalauncher-loader-row.c:451
+#: src/loader-row.c
 msgid "Pick a Minecraft version first"
 msgstr "Choisissez d’abord une version de Minecraft"
 
-#: src/nuvashalauncher-loader-row.c:488
+#: src/loader-row.c
 msgid "Loader"
 msgstr "Chargeur de mods"
 
-#: src/nuvashalauncher-loader-row.c:501
+#: src/loader-row.c
 msgid "Loader version"
 msgstr "Version du chargeur de mods"
 
-#: src/nuvashalauncher-loader-versions.c:63
-#: src/nuvashalauncher-loader-versions.c:78
+#: src/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
 
-#: src/nuvashalauncher-loader-versions.c:66
+#: src/loader-versions.c
 msgid "Fabric"
 msgstr "Fabric"
 
-#: src/nuvashalauncher-loader-versions.c:69
+#: src/loader-versions.c
 msgid "Quilt"
 msgstr "Quilt"
 
-#: src/nuvashalauncher-loader-versions.c:72
+#: src/loader-versions.c
 msgid "Forge"
 msgstr "Forge"
 
-#: src/nuvashalauncher-loader-versions.c:75
+#: src/loader-versions.c
 msgid "NeoForge"
 msgstr "NeoForge"
 
-#: src/nuvashalauncher-logs-page.c:497
-#: src/nuvashalauncher-main-window-actions.c:148
-#: src/nuvashalauncher-main-window-actions.c:171
-#: src/nuvashalauncher-main-window-actions.c:192
-#: src/nuvashalauncher-main-window-actions.c:213
-#: src/nuvashalauncher-main-window-actions.c:234
-#: src/nuvashalauncher-main-window-actions.c:254
-#: src/nuvashalauncher-main-window-actions.c:275
-#: src/nuvashalauncher-main-window-actions.c:309
-#: src/nuvashalauncher-main-window-actions.c:401
-#: src/nuvashalauncher-main-window-actions.c:420
-#: src/nuvashalauncher-main-window-actions.c:440
-#: src/nuvashalauncher-main-window-actions.c:460
-#: src/nuvashalauncher-main-window-actions.c:480
-#: src/nuvashalauncher-main-window-actions.c:500
-#: src/nuvashalauncher-main-window-actions.c:520
-#: src/nuvashalauncher-main-window-actions.c:540
-#: src/nuvashalauncher-ui-feedback.c:56 src/nuvashalauncher-ui-feedback.c:123
-#: src/nuvashalauncher-ui-feedback.c:151 src/nuvashalauncher-ui-feedback.c:164
-#: src/nuvashalauncher-ui-feedback.c:173
-#: src/nuvashalauncher-users-popover-skin.c:425
-#: src/nuvashalauncher-users-popover-skin.c:447
-#: src/nuvashalauncher-users-popover.c:61
+#: src/logs-page.c src/main-window-settings.c src/ui-feedback.c
+#: src/users-popover-skin-actions.c src/users-popover.c
 msgid "Technical details"
 msgstr "Détails techniques"
 
-#: src/nuvashalauncher-main-window-actions.c:323
-msgid "Clear cache?"
-msgstr "Vider le cache de Nuvasha Launcher ?"
-
-#: src/nuvashalauncher-main-window-actions.c:356
-msgid "Cache cleared"
-msgstr "Cache vidée"
-
-#: src/nuvashalauncher-main-window-actions.c:359
-msgid "Cache cleanup failed"
-msgstr "Échec du nettoyage du cache"
-
-#: src/nuvashalauncher-main-window-actions.c:592
-msgid "Ask for export metadata"
-msgstr "Demander les métadonnées à l’exportation"
-
-#: src/nuvashalauncher-main-window-actions.c:594
-msgid "Show name, summary and version fields before exporting."
-msgstr ""
-"Afficher les champs du nom, du résumé et de la version avant l’exportation."
-
-#: src/nuvashalauncher-main-window-actions.c:604
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Supprimer une dépendance supprime le mod qui en dépendait"
-
-#: src/nuvashalauncher-main-window-actions.c:615
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Désactiver une dépendance désactive le mod qui en dépendait"
-
-#: src/nuvashalauncher-main-window-actions.c:626
-msgid "Show unstable Minecraft versions"
-msgstr "Afficher les versions Minecraft instables"
-
-#: src/nuvashalauncher-main-window-actions.c:640
-msgid "Show unstable mod loader versions"
-msgstr "Afficher les versions de chargeur de mods instables"
-
-#: src/nuvashalauncher-main-window-actions.c:668
-#: src/nuvashalauncher-modrinth-categories.c:61
-msgid "Language"
-msgstr "Langue"
-
-#: src/nuvashalauncher-main-window-actions.c:670
-msgid "Interface language"
-msgstr "Langue de l’interface"
-
-#: src/nuvashalauncher-main-window-actions.c:689
-msgid "Line limit"
-msgstr "Limite de lignes"
-
-#: src/nuvashalauncher-main-window-actions.c:695
-msgid "Cache"
-msgstr "Cache"
-
-#: src/nuvashalauncher-main-window-actions.c:697
-msgid "Cache Modrinth API responses"
-msgstr "Mettre en cache les réponses de l’API Modrinth"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "1 hour"
-msgstr "1 heure"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "6 hours"
-msgstr "6 heures"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "1 day"
-msgstr "1 jour"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "7 days"
-msgstr "7 jours"
-
-#: src/nuvashalauncher-main-window-actions.c:725
-msgid "Cache expiration"
-msgstr "Expiration du cache"
-
-#: src/nuvashalauncher-main-window-actions.c:737
-#: src/nuvashalauncher-main-window-actions.c:741
-msgid "Clear cache"
-msgstr "Vider le cache de Nuvasha Launcher"
-
-#: src/nuvashalauncher-main-window-actions.c:749
-msgid "Launch defaults"
-msgstr "Paramètres de lancement par défaut"
-
-#: src/nuvashalauncher-main-window-actions.c:914
+#: src/main-window-actions.c
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
-#: src/nuvashalauncher-main-window-actions.c:922
+#: src/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/nuvashalauncher-main-window-actions.c:924
+#: src/main-window-actions.c
 msgid "Minecraft launcher for Linux"
 msgstr "Lanceur Minecraft pour Linux"
 
-#: src/nuvashalauncher-main-window-actions.c:937
+#: src/main-window-actions.c
 msgid "Services & ecosystem"
 msgstr "Services et écosystème"
 
-#: src/nuvashalauncher-main-window-actions.c:941
+#: src/main-window-actions.c
 msgid "Minecraft disclaimer"
 msgstr "Avertissement légal Minecraft"
 
-#: src/nuvashalauncher-main-window-actions.c:944
+#: src/main-window-actions.c
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -1741,11 +1460,11 @@ msgstr ""
 "Minecraft est une marque déposée de Mojang AB. Le lanceur est développé de "
 "manière indépendante et n'est pas affilié à Mojang Studios ou Microsoft."
 
-#: src/nuvashalauncher-main-window-actions.c:949
+#: src/main-window-actions.c
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth et chargeurs de mods"
 
-#: src/nuvashalauncher-main-window-actions.c:952
+#: src/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "created by their respective authors.\n"
@@ -1759,11 +1478,11 @@ msgstr ""
 "Les chargeurs de mods sont développés indépendamment par les projets Fabric, "
 "Quilt, Forge et NeoForge."
 
-#: src/nuvashalauncher-main-window-actions.c:957
+#: src/main-window-actions.c
 msgid "AppStream metadata"
 msgstr "Métadonnées AppStream"
 
-#: src/nuvashalauncher-main-window-actions.c:960
+#: src/main-window-actions.c
 msgid ""
 "The AppStream metadata (descriptions, summaries, and release notes) is "
 "released under the Creative Commons CC0 1.0 Universal Public Domain "
@@ -1773,402 +1492,473 @@ msgstr ""
 "sont publiées sous la licence Creative Commons CC0 1.0 Universal Public "
 "Domain Dedication."
 
-#: src/nuvashalauncher-main-window-actions.c:962
-#: src/nuvashalauncher-main-window-actions.c:1027
+#: src/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "À propos de l'Nuvasha Launcher"
 
-#: src/nuvashalauncher-main-window-actions.c:979
-#: src/nuvashalauncher-main-window-actions.c:1026
+#: src/main-window-actions.c
 msgid "Keyboard shortcuts"
 msgstr "Raccourcis Clavier"
 
-#: src/nuvashalauncher-main-window-actions.c:983
-#: src/nuvashalauncher-main-window-actions.c:1023
+#: src/main-window-actions.c
 msgid "Preferences"
 msgstr "Paramètres"
 
-#: src/nuvashalauncher-main-window-actions.c:985
+#: src/main-window-actions.c
 msgid "Quit"
 msgstr "Quitter"
 
-#: src/nuvashalauncher-main-window-actions.c:987
+#: src/main-window-actions.c
 msgid "Delete selected"
 msgstr "Supprimer la sélection"
 
-#: src/nuvashalauncher-main-window-actions.c:1011
+#: src/main-window-actions.c
 msgid "Import modpack…"
 msgstr "Importer un modpack…"
 
-#: src/nuvashalauncher-main-window-ui.c:134
+#: src/main-window-settings.c
+msgid "Clear cache?"
+msgstr "Vider le cache de Nuvasha Launcher ?"
+
+#: src/main-window-settings.c
+msgid "Cache cleared"
+msgstr "Cache vidée"
+
+#: src/main-window-settings.c
+msgid "Cache cleanup failed"
+msgstr "Échec du nettoyage du cache"
+
+#: src/main-window-settings.c
+msgid "Ask for export metadata"
+msgstr "Demander les métadonnées à l’exportation"
+
+#: src/main-window-settings.c
+msgid "Show name, summary and version fields before exporting."
+msgstr ""
+"Afficher les champs du nom, du résumé et de la version avant l’exportation."
+
+#: src/main-window-settings.c
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Supprimer une dépendance supprime le mod qui en dépendait"
+
+#: src/main-window-settings.c
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "Désactiver une dépendance désactive le mod qui en dépendait"
+
+#: src/main-window-settings.c
+msgid "Show unstable Minecraft versions"
+msgstr "Afficher les versions Minecraft instables"
+
+#: src/main-window-settings.c
+msgid "Show unstable mod loader versions"
+msgstr "Afficher les versions de chargeur de mods instables"
+
+#: src/main-window-settings.c src/modrinth-categories.c
+msgid "Language"
+msgstr "Langue"
+
+#: src/main-window-settings.c
+msgid "Interface language"
+msgstr "Langue de l’interface"
+
+#: src/main-window-settings.c
+msgid "Line limit"
+msgstr "Limite de lignes"
+
+#: src/main-window-settings.c
+msgid "Cache"
+msgstr "Cache"
+
+#: src/main-window-settings.c
+msgid "Cache Modrinth API responses"
+msgstr "Mettre en cache les réponses de l’API Modrinth"
+
+#: src/main-window-settings.c
+msgid "1 hour"
+msgstr "1 heure"
+
+#: src/main-window-settings.c
+msgid "6 hours"
+msgstr "6 heures"
+
+#: src/main-window-settings.c
+msgid "1 day"
+msgstr "1 jour"
+
+#: src/main-window-settings.c
+msgid "7 days"
+msgstr "7 jours"
+
+#: src/main-window-settings.c
+msgid "Cache expiration"
+msgstr "Expiration du cache"
+
+#: src/main-window-settings.c
+msgid "Clear cache"
+msgstr "Vider le cache de Nuvasha Launcher"
+
+#: src/main-window-settings.c
+msgid "Launch defaults"
+msgstr "Paramètres de lancement par défaut"
+
+#: src/main-window-ui.c
 msgid "Accounts"
 msgstr "Comptes"
 
-#: src/nuvashalauncher-main-window-ui.c:139
+#: src/main-window-ui.c
 msgid "Main menu"
 msgstr "Application menu"
 
-#: src/nuvashalauncher-main-window-ui.c:147
+#: src/main-window-ui.c
 msgid "No instances yet"
 msgstr "Aucune instance pour le moment"
 
-#: src/nuvashalauncher-main-window-ui.c:149
+#: src/main-window-ui.c
 msgid "Press the + to create an instance."
 msgstr "Appuyez sur + pour créer une instance."
 
-#: src/nuvashalauncher-main-window.c:147
+#: src/main-window.c
 msgid "Minecraft crashed"
 msgstr "Minecraft a planté"
 
-#: src/nuvashalauncher-main-window.c:151
+#: src/main-window.c
 msgid "Minecraft could not start"
 msgstr "Minecraft n’a pas pu démarrer"
 
 # Minecraft Services API errors
-#: src/nuvashalauncher-minecraft-services.c:104
+#: src/minecraft-services.c
 #, c-format
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services a refusé la requête (HTTP %u)%s%s"
 
-#: src/nuvashalauncher-modpack-export.c:184
-#: src/nuvashalauncher-modpack-export.c:523
-#: src/nuvashalauncher-modpack-export.c:593
+#: src/modpack-export.c
 msgid "Writing archive"
 msgstr "Écriture de l’archive"
 
-#: src/nuvashalauncher-modpack-export.c:631
+#: src/modpack-export.c
 msgid "Export complete"
 msgstr "Exportation terminée"
 
-#: src/nuvashalauncher-modpack-install.c:483
+#: src/modpack-install.c
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "le chargeur de mods ne peut pas être résolu : %s"
 
-#: src/nuvashalauncher-modrinth-categories.c:35
-#: src/nuvashalauncher-worlds-page.c:90
+#: src/modrinth-categories.c src/worlds-page-import.c
 msgid "Adventure"
 msgstr "Aventure"
 
-#: src/nuvashalauncher-modrinth-categories.c:36
+#: src/modrinth-categories.c
 msgid "Atmosphere"
 msgstr "Atmosphère"
 
-#: src/nuvashalauncher-modrinth-categories.c:37
+#: src/modrinth-categories.c
 msgid "Audio"
 msgstr "Audio"
 
-#: src/nuvashalauncher-modrinth-categories.c:38
+#: src/modrinth-categories.c
 msgid "Blocks"
 msgstr "Blocs"
 
-#: src/nuvashalauncher-modrinth-categories.c:39
+#: src/modrinth-categories.c
 msgid "Bloom"
 msgstr "Éclat lumineux"
 
-#: src/nuvashalauncher-modrinth-categories.c:40
+#: src/modrinth-categories.c
 msgid "Cartoon"
 msgstr "Dessin animé"
 
-#: src/nuvashalauncher-modrinth-categories.c:41
+#: src/modrinth-categories.c
 msgid "Categories"
 msgstr "Catégories"
 
-#: src/nuvashalauncher-modrinth-categories.c:42
+#: src/modrinth-categories.c
 msgid "Colored lighting"
 msgstr "Éclairage coloré"
 
-#: src/nuvashalauncher-modrinth-categories.c:43
+#: src/modrinth-categories.c
 msgid "Combat"
 msgstr "Combat"
 
-#: src/nuvashalauncher-modrinth-categories.c:44
+#: src/modrinth-categories.c
 msgid "Core shaders"
 msgstr "Shaders du jeu de base"
 
-#: src/nuvashalauncher-modrinth-categories.c:45
+#: src/modrinth-categories.c
 msgid "Cursed"
 msgstr "Insolite"
 
-#: src/nuvashalauncher-modrinth-categories.c:46
+#: src/modrinth-categories.c
 msgid "Decoration"
 msgstr "Décoration"
 
-#: src/nuvashalauncher-modrinth-categories.c:47
+#: src/modrinth-categories.c
 msgid "Economy"
 msgstr "Économie"
 
-#: src/nuvashalauncher-modrinth-categories.c:48
+#: src/modrinth-categories.c
 msgid "Entities"
 msgstr "Entités"
 
-#: src/nuvashalauncher-modrinth-categories.c:49
+#: src/modrinth-categories.c
 msgid "Environment"
 msgstr "Environnement"
 
-#: src/nuvashalauncher-modrinth-categories.c:50
+#: src/modrinth-categories.c
 msgid "Equipment"
 msgstr "Équipement"
 
-#: src/nuvashalauncher-modrinth-categories.c:51
+#: src/modrinth-categories.c
 msgid "Fantasy"
 msgstr "Fantastique"
 
-#: src/nuvashalauncher-modrinth-categories.c:52
+#: src/modrinth-categories.c
 msgid "Features"
 msgstr "Fonctionnalités"
 
-#: src/nuvashalauncher-modrinth-categories.c:53
+#: src/modrinth-categories.c
 msgid "Foliage"
 msgstr "Feuillage"
 
-#: src/nuvashalauncher-modrinth-categories.c:54
+#: src/modrinth-categories.c
 msgid "Fonts"
 msgstr "Polices"
 
-#: src/nuvashalauncher-modrinth-categories.c:55
+#: src/modrinth-categories.c
 msgid "Food"
 msgstr "Nourriture"
 
-#: src/nuvashalauncher-modrinth-categories.c:56
+#: src/modrinth-categories.c
 msgid "Game mechanics"
 msgstr "Mécaniques de jeu"
 
-#: src/nuvashalauncher-modrinth-categories.c:57
+#: src/modrinth-categories.c
 msgid "Interface"
 msgstr "Interface"
 
-#: src/nuvashalauncher-modrinth-categories.c:58
+#: src/modrinth-categories.c
 msgid "High"
 msgstr "Élevé"
 
-#: src/nuvashalauncher-modrinth-categories.c:59
+#: src/modrinth-categories.c
 msgid "Items"
 msgstr "Objets"
 
-#: src/nuvashalauncher-modrinth-categories.c:60
+#: src/modrinth-categories.c
 msgid "Library"
 msgstr "Bibliothèque"
 
-#: src/nuvashalauncher-modrinth-categories.c:62
+#: src/modrinth-categories.c
 msgid "Low"
 msgstr "Faible"
 
-#: src/nuvashalauncher-modrinth-categories.c:63
+#: src/modrinth-categories.c
 msgid "Magic"
 msgstr "Magie"
 
-#: src/nuvashalauncher-modrinth-categories.c:64
+#: src/modrinth-categories.c
 msgid "Management"
 msgstr "Gestion"
 
-#: src/nuvashalauncher-modrinth-categories.c:65
+#: src/modrinth-categories.c
 msgid "Medium"
 msgstr "Moyen"
 
-#: src/nuvashalauncher-modrinth-categories.c:66
+#: src/modrinth-categories.c
 msgid "Minigame"
 msgstr "Mini-jeu"
 
-#: src/nuvashalauncher-modrinth-categories.c:67
+#: src/modrinth-categories.c
 msgid "Mobs"
 msgstr "Créatures"
 
-#: src/nuvashalauncher-modrinth-categories.c:68
+#: src/modrinth-categories.c
 msgid "Modded"
 msgstr "Avec des mods"
 
-#: src/nuvashalauncher-modrinth-categories.c:69
+#: src/modrinth-categories.c
 msgid "Models"
 msgstr "Modèles"
 
-#: src/nuvashalauncher-modrinth-categories.c:70
+#: src/modrinth-categories.c
 msgid "Optimization"
 msgstr "Optimisation"
 
-#: src/nuvashalauncher-modrinth-categories.c:71
+#: src/modrinth-categories.c
 msgid "Path tracing"
 msgstr "Traçage de chemins"
 
-#: src/nuvashalauncher-modrinth-categories.c:72
+#: src/modrinth-categories.c
 msgid "Performance impact"
 msgstr "Impact sur les performances"
 
-#: src/nuvashalauncher-modrinth-categories.c:73
+#: src/modrinth-categories.c
 msgid "Potato"
 msgstr "Pour les PC très modestes"
 
-#: src/nuvashalauncher-modrinth-categories.c:74
+#: src/modrinth-categories.c
 msgid "Realistic"
 msgstr "Réaliste"
 
-#: src/nuvashalauncher-modrinth-categories.c:75
+#: src/modrinth-categories.c
 msgid "Reflections"
 msgstr "Reflets"
 
-#: src/nuvashalauncher-modrinth-categories.c:76
+#: src/modrinth-categories.c
 msgid "Resolutions"
 msgstr "Résolutions"
 
-#: src/nuvashalauncher-modrinth-categories.c:77
+#: src/modrinth-categories.c
 msgid "Screenshot"
 msgstr "Capture d'écran"
 
-#: src/nuvashalauncher-modrinth-categories.c:78
+#: src/modrinth-categories.c
 msgid "Semi-realistic"
 msgstr "Semi-réaliste"
 
-#: src/nuvashalauncher-modrinth-categories.c:79
+#: src/modrinth-categories.c
 msgid "Shadows"
 msgstr "Ombres"
 
-#: src/nuvashalauncher-modrinth-categories.c:80
+#: src/modrinth-categories.c
 msgid "Simplistic"
 msgstr "Simpliste"
 
-#: src/nuvashalauncher-modrinth-categories.c:81
+#: src/modrinth-categories.c
 msgid "Social"
 msgstr "Social"
 
-#: src/nuvashalauncher-modrinth-categories.c:82
+#: src/modrinth-categories.c
 msgid "Storage"
 msgstr "Stockage"
 
-#: src/nuvashalauncher-modrinth-categories.c:83
+#: src/modrinth-categories.c
 msgid "Technology"
 msgstr "Technologie"
 
-#: src/nuvashalauncher-modrinth-categories.c:84
+#: src/modrinth-categories.c
 msgid "Themed"
 msgstr "Thématique"
 
-#: src/nuvashalauncher-modrinth-categories.c:85
+#: src/modrinth-categories.c
 msgid "Transportation"
 msgstr "Transport"
 
-#: src/nuvashalauncher-modrinth-categories.c:86
+#: src/modrinth-categories.c
 msgid "Tweaks"
 msgstr "Ajustements"
 
-#: src/nuvashalauncher-modrinth-categories.c:87
+#: src/modrinth-categories.c
 msgid "Utility"
 msgstr "Utilitaires"
 
-#: src/nuvashalauncher-modrinth-categories.c:88
+#: src/modrinth-categories.c
 msgid "Vanilla-like"
 msgstr "Proche du jeu de base"
 
-#: src/nuvashalauncher-modrinth-categories.c:89
+#: src/modrinth-categories.c
 msgid "World generation"
 msgstr "Génération du monde"
 
-#: src/nuvashalauncher-modrinth-requests.c:111
+#: src/modrinth-requests.c
 msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
 msgstr ""
 "Modrinth demande à Nuvasha Launcher de ralentir le rythme, il y a trop de "
 "demandes"
 
-#: src/nuvashalauncher-modrinth-requests.c:178
-#: src/nuvashalauncher-modrinth-requests.c:237
+#: src/modrinth-requests.c
 msgid "Modrinth does not know this file"
 msgstr "Modrinth ne connaît pas ce fichier"
 
-#: src/nuvashalauncher-modrinth.c:681
+#: src/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Aucune version compatible trouvée pour Minecraft %s et %s."
 
-#: src/nuvashalauncher-offline-account-dialog.c:72
-#: src/nuvashalauncher-offline-account-dialog.c:115
-#: src/nuvashalauncher-users-popover.c:380
-#: src/nuvashalauncher-users-popover.c:426
+#: src/offline-account-dialog.c src/users-popover.c
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Ajoutez d’abord un compte Microsoft pour créer des comptes hors ligne."
 
-#: src/nuvashalauncher-offline-account-dialog.c:90
-#: src/nuvashalauncher-offline-account-dialog.c:129
+#: src/offline-account-dialog.c
 msgid "An offline account with this name already exists."
 msgstr "Un compte hors ligne porte déjà ce nom."
 
-#: src/nuvashalauncher-servers-page.c:255
+#: src/servers-page-dialogs.c
 msgid "Edit server"
 msgstr "Modifier le serveur"
 
-#: src/nuvashalauncher-servers-page.c:255
-#: src/nuvashalauncher-servers-page.c:1095
-#: src/nuvashalauncher-servers-page.c:1142
+#: src/servers-page-dialogs.c src/servers-page.c
 msgid "Add server"
 msgstr "Ajouter un serveur"
 
-#: src/nuvashalauncher-servers-page.c:266
+#: src/servers-page-dialogs.c
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/nuvashalauncher-servers-page.c:280
+#: src/servers-page-dialogs.c
 msgid "Address"
 msgstr "Adresse"
 
-#: src/nuvashalauncher-servers-page.c:285
+#: src/servers-page-dialogs.c
 msgid "Ask to download"
 msgstr "Demander avant de télécharger"
 
-#: src/nuvashalauncher-servers-page.c:286
+#: src/servers-page-dialogs.c
 msgid "Always download"
 msgstr "Toujours télécharger"
 
-#: src/nuvashalauncher-servers-page.c:287
+#: src/servers-page-dialogs.c
 msgid "Never download"
 msgstr "Ne jamais télécharger"
 
-#: src/nuvashalauncher-servers-page.c:382
+#: src/servers-page-dialogs.c
 #, c-format
 msgid "Remove server “%s”?"
 msgstr "Supprimer le serveur « %s » ?"
 
-#: src/nuvashalauncher-servers-page.c:384
+#: src/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "Supprimer le serveur"
 
-#: src/nuvashalauncher-servers-page.c:507
+#: src/servers-page-rows.c
 msgid "Checking…"
 msgstr "Vérification…"
 
-#: src/nuvashalauncher-servers-page.c:516
+#: src/servers-page-rows.c
 #, c-format
 msgid "%lld / %lld players"
 msgstr "%lld / %lld joueurs"
 
-#: src/nuvashalauncher-servers-page.c:522
+#: src/servers-page-rows.c
 msgid "Online"
 msgstr "En ligne"
 
-#: src/nuvashalauncher-servers-page.c:768
+#: src/servers-page-rows.c
 msgid "Edit"
 msgstr "Modifier"
 
-#: src/nuvashalauncher-servers-page.c:1103
-#: src/nuvashalauncher-worlds-page.c:1561
+#: src/servers-page.c src/worlds-page.c
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: src/nuvashalauncher-servers-page.c:1140
+#: src/servers-page.c
 msgid "No servers"
 msgstr "Aucun serveur"
 
-#: src/nuvashalauncher-sign-in-dialog.c:14
+#: src/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
 msgstr "demander un code à Microsoft…"
 
-#: src/nuvashalauncher-sign-in-dialog.c:15
+#: src/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "en attente de la connexion dans le navigateur…"
 
-#: src/nuvashalauncher-sign-in-dialog.c:138
+#: src/sign-in-dialog.c
 msgid "Could not open the browser. Open the displayed address manually."
 msgstr ""
 "Impossible d’ouvrir le navigateur. Ouvrez manuellement l’adresse affichée."
 
-#: src/nuvashalauncher-sign-in-dialog.c:154
+#: src/sign-in-dialog.c
 msgid ""
 "Microsoft returned an unsafe sign-in address. Update the launcher before "
 "trying again."
@@ -2176,93 +1966,87 @@ msgstr ""
 "Microsoft a renvoyé une adresse de connexion non sûre. Mettez le lanceur à "
 "jour avant de réessayer."
 
-#: src/nuvashalauncher-sign-in-dialog.c:301
+#: src/sign-in-dialog.c
 msgid "Open the page in your browser, then enter this code:"
 msgstr "Ouvrez la page dans votre navigateur, puis entrez ce code :"
 
-#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
-#: src/nuvashalauncher-ui-feedback.c:352
+#: src/ui-feedback.c
 msgid "Stop"
 msgstr "Arrêter"
 
-#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
-#: src/nuvashalauncher-ui-feedback.c:296 src/nuvashalauncher-ui-feedback.c:305
+#: src/ui-feedback.c
 msgid "Play"
 msgstr "Jouer"
 
-#: src/nuvashalauncher-ui-feedback.c:344
+#: src/ui-feedback.c
 #, c-format
 msgid "Stop %s?"
 msgstr "Stop %s?"
 
-#: src/nuvashalauncher-ui-feedback.c:344
+#: src/ui-feedback.c
 msgid "the game"
 msgstr "le jeu"
 
-#: src/nuvashalauncher-ui-feedback.c:347
+#: src/ui-feedback.c
 msgid ""
 "The game is running and will close. Progress since the last save is lost."
 msgstr ""
 "Le jeu est en cours d'exécution et va se fermer. La progression enregistrée "
 "depuis la dernière sauvegarde sera perdue."
 
-#: src/nuvashalauncher-ui-feedback.c:351
+#: src/ui-feedback.c
 msgid "Keep playing"
 msgstr "Continuer à jouer"
 
-# UI string
-#: src/nuvashalauncher-users-popover-skin-library.c:35
-#: src/nuvashalauncher-users-popover-skin.c:545
-#: src/nuvashalauncher-users-popover-skin.c:1004
-msgid "Skin"
-msgstr "Skin"
-
-#: src/nuvashalauncher-users-popover-skin.c:193
-#: src/nuvashalauncher-users-popover-skin.c:205
-#: src/nuvashalauncher-users-popover-skin.c:255
+#: src/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "Les images de skin doivent être des fichiers PNG de 64x64 ou 64x32"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:253
+#: src/users-popover-skin-actions.c
 msgid "Invalid skin"
 msgstr "Skin non valide"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:260
+#: src/users-popover-skin-actions.c
 msgid "OK"
 msgstr "D'accord"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:280
+#: src/users-popover-skin-actions.c
 msgid "PNG skin texture"
 msgstr "Texture de peau au format PNG"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:365
+#: src/users-popover-skin-actions.c
 msgid "Delete skin?"
 msgstr "Supprimer le skin ?"
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:366
+#: src/users-popover-skin-actions.c
 msgid "This skin will be removed from the skin library."
 msgstr "Ce skin sera supprimé de la bibliothèque."
 
 # UI string
-#: src/nuvashalauncher-users-popover-skin.c:891
+#: src/users-popover-skin-library.c src/users-popover-skin.c
+msgid "Skin"
+msgstr "Skin"
+
+# UI string
+#: src/users-popover-skin.c
 msgid "No cape"
 msgstr "Sans cape"
 
-#: src/nuvashalauncher-users-popover.c:178
+#: src/users-popover.c
 #, c-format
 msgid "Remove %s?"
 msgstr "Supprimer %s?"
 
-#: src/nuvashalauncher-users-popover.c:178
+#: src/users-popover.c
 msgid "this account"
 msgstr "ce compte"
 
-#: src/nuvashalauncher-users-popover.c:181
+#: src/users-popover.c
 msgid ""
 "The account is removed from Nuvasha Launcher and its saved sign-in is "
 "forgotten. The game itself is not touched."
@@ -2270,92 +2054,91 @@ msgstr ""
 "Le compte est supprimé de Nuvasha Launcher et ses identifiants enregistrés "
 "sont effacés. Le jeu lui-même n'est pas affecté."
 
-#: src/nuvashalauncher-users-popover.c:186
+#: src/users-popover.c
 msgid "Remove"
 msgstr "Supprimer"
 
-#: src/nuvashalauncher-users-popover.c:227
+#: src/users-popover.c
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Connexion requise"
 
-#: src/nuvashalauncher-users-popover.c:398
+#: src/users-popover.c
 msgid "Add Microsoft account"
 msgstr "Ajouter un compte Microsoft"
 
-#: src/nuvashalauncher-version-row.c:360
+#: src/version-row.c
 msgid "Minecraft version"
 msgstr "Version Minecraft"
 
-#: src/nuvashalauncher-worlds-page.c:86
-msgid "Survival"
-msgstr "Survie"
-
-#: src/nuvashalauncher-worlds-page.c:88
-msgid "Creative"
-msgstr "Créatif"
-
-#: src/nuvashalauncher-worlds-page.c:92
-msgid "Spectator"
-msgstr "Spectateur"
-
-#: src/nuvashalauncher-worlds-page.c:324
+#: src/worlds-page-actions.c
 msgid "Rename world"
 msgstr "Renommer le monde"
 
-#: src/nuvashalauncher-worlds-page.c:332 src/nuvashalauncher-worlds-page.c:917
+#: src/worlds-page-actions.c src/worlds-page-rows.c
 msgid "Rename"
 msgstr "Renommer"
 
-#: src/nuvashalauncher-worlds-page.c:489
+#: src/worlds-page-actions.c
 msgid "Copy"
 msgstr "Copier"
 
-#: src/nuvashalauncher-worlds-page.c:511
+#: src/worlds-page-actions.c
 msgid "Seed copied to clipboard"
 msgstr "Graine copiée dans le presse-papiers"
 
-#: src/nuvashalauncher-worlds-page.c:583
+#: src/worlds-page-actions.c
 #, c-format
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "Supprimer le monde « %s » ? Cette action est irréversible."
 
-#: src/nuvashalauncher-worlds-page.c:585
+#: src/worlds-page-actions.c
 msgid "Delete world"
 msgstr "Supprimer le monde"
 
-#: src/nuvashalauncher-worlds-page.c:921 src/nuvashalauncher-worlds-page.c:1509
-msgid "Datapacks"
-msgstr "Packs de données"
+#: src/worlds-page-import.c
+msgid "Survival"
+msgstr "Survie"
 
-#: src/nuvashalauncher-worlds-page.c:924
-msgid "Copy seed"
-msgstr "Copier la graine"
+#: src/worlds-page-import.c
+msgid "Creative"
+msgstr "Créatif"
 
-#: src/nuvashalauncher-worlds-page.c:1359
+#: src/worlds-page-import.c
+msgid "Spectator"
+msgstr "Spectateur"
+
+#: src/worlds-page-import.c
 msgid "Add world"
 msgstr "Ajouter un monde"
 
-#: src/nuvashalauncher-worlds-page.c:1547
-#: src/nuvashalauncher-worlds-page.c:1596
+#: src/worlds-page-rows.c src/worlds-page.c
+msgid "Datapacks"
+msgstr "Packs de données"
+
+#: src/worlds-page-rows.c
+msgid "Copy seed"
+msgstr "Copier la graine"
+
+#: src/worlds-page.c
 msgid "Add world…"
 msgstr "Ajouter un monde…"
 
-#: src/nuvashalauncher-worlds-page.c:1594
+#: src/worlds-page.c
 msgid "No worlds"
 msgstr "Aucun monde"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:42
+#: data/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
 msgstr "Aucune version de Java trouvée"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:43
+#: data/ui/java-downloader-dialog.ui
 msgid "No Eclipse Temurin builds are available for this system."
 msgstr "Aucune version d’Eclipse Temurin n’est disponible pour ce système."
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:54
+#: data/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Impossible de charger les versions de Java"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:85
+#: data/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"

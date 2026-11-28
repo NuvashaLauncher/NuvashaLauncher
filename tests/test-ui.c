@@ -20,11 +20,11 @@
 
 #include <glib/gstdio.h>
 
-#include "nuvashalauncher-content-page.h"
-#include "nuvashalauncher-icons.h"
-#include "nuvashalauncher-instance-manager.h"
-#include "nuvashalauncher-modrinth.h"
-#include "nuvashalauncher-ui-feedback.h"
+#include "content-page.h"
+#include "icons.h"
+#include "instance-manager.h"
+#include "modrinth.h"
+#include "ui-feedback.h"
 
 /* The titles the browser has to survive: an ampersand, a tag-like word
  * and a name that reads like markup. */

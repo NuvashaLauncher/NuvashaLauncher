@@ -14,10 +14,10 @@
  * what the loaders themselves published, so nothing here needs the
  * network. */
 
-#include "nuvashalauncher-loaders.h"
+#include "loaders.h"
 
-#include "nuvashalauncher-download.h"
-#include "nuvashalauncher-minecraft-resolve.h"
+#include "download.h"
+#include "minecraft-resolve.h"
 
 #include <glib.h>
 #include <stdlib.h>

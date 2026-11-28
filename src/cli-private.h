@@ -1,0 +1,48 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#ifndef NUVASHALAUNCHER_CLI_PRIVATE_H
+#define NUVASHALAUNCHER_CLI_PRIVATE_H
+
+#include "cli.h"
+#include "accounts.h"
+#include "task.h"
+
+#include <json-glib/json-glib.h>
+
+G_BEGIN_DECLS
+
+/* cli.c */
+void cli_print_json_builder (JsonBuilder *builder);
+gboolean cli_on_scope_signal (gpointer user_data);
+
+/* cli-queries.c */
+int cli_list_instances (gboolean json_output);
+int cli_list_worlds (const char *instance_key, gboolean json_output);
+int cli_list_servers (const char *instance_key, gboolean json_output);
+NuvashaLauncherAccount *cli_find_account (NuvashaLauncherAccounts *accounts, const char *key);
+int cli_list_accounts (gboolean json_output);
+int cli_list_java (gboolean json_output);
+
+/* cli-manage.c */
+int cli_change_account (const char *key, gboolean remove);
+int cli_add_offline_account (const char *name);
+int cli_create_instance (const char *name, const char *mc_version,
+                         const char *loader_name, const char *loader_version);
+int cli_remove_instance (const char *key, gboolean keep_files);
+int cli_export_instance (const char *key, const char *output_path);
+int cli_clear_cache (void);
+
+/* cli-headless.c */
+int cli_sign_in_microsoft (void);
+int cli_import_modpack_headless (const char *zip_path);
+int cli_download_java_headless (const char *major_str);
+int cli_launch_headless (const char *key,
+                         const char *account_key,
+                         const char *server_address,
+                         const char *world_name);
+
+G_END_DECLS
+
+#endif /* NUVASHALAUNCHER_CLI_PRIVATE_H */

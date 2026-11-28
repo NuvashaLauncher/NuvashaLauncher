@@ -1,13 +1,13 @@
 #include <gio/gio.h>
 #include <glib.h>
 #include <gtk/gtk.h>
-#include "nuvashalauncher-create-instance-dialog.h"
-#include "nuvashalauncher-instance-manager.h"
-#include "nuvashalauncher-java-downloader-dialog.h"
-#include "nuvashalauncher-offline-account-dialog.h"
-#include "nuvashalauncher-settings.h"
-#include "nuvashalauncher-sign-in-dialog.h"
-#include "nuvashalauncher-filter-entry.h"
+#include "create-instance-dialog.h"
+#include "instance-manager.h"
+#include "java-downloader-dialog.h"
+#include "offline-account-dialog.h"
+#include "settings.h"
+#include "sign-in-dialog.h"
+#include "filter-entry.h"
 
 static void
 test_templates_are_bundled (void)
@@ -43,16 +43,16 @@ test_builder_templates_parse (void)
 {
   g_type_ensure (NUVASHALAUNCHER_TYPE_FILTER_ENTRY);
   static const char *paths[] = {
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-modpack-import.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-main-shell.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-modpack-browser-toolbar.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-modpack-browser-states.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-modpack-optional.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-modpack-error.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-content-result-row.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-content-file-row.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-download-row.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/nuvashalauncher-skin-row.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-import.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/main-shell.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-browser-toolbar.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-browser-states.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-optional.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-error.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/content-result-row.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/content-file-row.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/download-row.ui",
+    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/skin-row.ui",
   };
 
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)

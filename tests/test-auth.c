@@ -14,7 +14,7 @@
  * services document, so nothing here needs the network and nothing waits
  * for a browser. */
 
-#include "nuvashalauncher-auth-microsoft.h"
+#include "auth-microsoft.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

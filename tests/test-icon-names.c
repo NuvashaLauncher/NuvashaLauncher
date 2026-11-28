@@ -13,7 +13,7 @@
  * so it never turns a headless run into a failure. */
 
 #include <gtk/gtk.h>
-#include "nuvashalauncher-ui-feedback.h"
+#include "ui-feedback.h"
 
 #include <stdlib.h>
 #include <string.h>

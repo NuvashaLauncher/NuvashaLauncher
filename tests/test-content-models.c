@@ -4,8 +4,8 @@
 
 #include <glib.h>
 
-#include "nuvashalauncher-content-browser-model.h"
-#include "nuvashalauncher-content-install-model.h"
+#include "content-browser-model.h"
+#include "content-install-model.h"
 
 static guint freed;
 

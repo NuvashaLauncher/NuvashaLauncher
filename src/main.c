@@ -8,15 +8,15 @@
 #include <adwaita.h>
 #include <gtk/gtk.h>
 
-#include "nuvashalauncher-cli.h"
-#include "nuvashalauncher-instance-manager.h"
-#include "nuvashalauncher-i18n.h"
-#include "nuvashalauncher-main-window.h"
-#include "nuvashalauncher-download.h"
-#include "nuvashalauncher-settings.h"
-#include "nuvashalauncher-errors.h"
-#include "nuvashalauncher-ui-feedback.h"
-#include "nuvashalauncher-java.h"
+#include "cli.h"
+#include "instance-manager.h"
+#include "i18n.h"
+#include "main-window.h"
+#include "download.h"
+#include "settings.h"
+#include "errors.h"
+#include "ui-feedback.h"
+#include "java.h"
 
 static void
 on_quit (GSimpleAction *action G_GNUC_UNUSED,

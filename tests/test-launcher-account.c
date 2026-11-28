@@ -12,11 +12,11 @@
  * that gets past its gate is stopped again at once. The one request that
  * does go out is the manifest of such a launch. */
 
-#include "nuvashalauncher-launcher.h"
-#include "nuvashalauncher-launcher-private.h"
-#include "nuvashalauncher-auth-microsoft.h"
-#include "nuvashalauncher-fs.h"
-#include "nuvashalauncher-secret-store.h"
+#include "launcher.h"
+#include "launcher-private.h"
+#include "auth-microsoft.h"
+#include "fs.h"
+#include "secret-store.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

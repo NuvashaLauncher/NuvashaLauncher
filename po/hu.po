@@ -1,33 +1,32 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:30-0300\n"
+"POT-Creation-Date: 2026-11-26 00:34-0300\n"
 "Language: hu\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/nuvashalauncher-accounts.c:76
+#: src/accounts.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/nuvashalauncher-accounts.c:76 src/nuvashalauncher-servers-page.c:511
+#: src/accounts.c src/servers-page-rows.c
 msgid "Offline"
 msgstr "Offline"
 
-#: src/nuvashalauncher-accounts.c:112
+#: src/accounts.c
 msgid "A name cannot be empty."
 msgstr "a név nem lehet üres."
 
-#: src/nuvashalauncher-accounts.c:120
+#: src/accounts.c
 msgid "A name has to be 3 to 16 characters long."
 msgstr "a névnek 3-16 karakter hosszúságúnak kell lennie."
 
-#: src/nuvashalauncher-accounts.c:129
+#: src/accounts.c
 msgid "A name can only hold letters, digits and underscores."
 msgstr "egy név csak betűket, számokat és aláhúzásjelet tartalmazhat."
 
-#: src/nuvashalauncher-auth-microsoft-json.c:297
-#: src/nuvashalauncher-errors.c:103
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -35,8 +34,7 @@ msgstr ""
 "Ehhez a Microsoft-fiókhoz még nincs társítva Xbox-profil: jelentkezz be vele "
 "egyszer az xbox.com oldalon, majd jelentkezz be újra ide"
 
-#: src/nuvashalauncher-auth-microsoft-json.c:302
-#: src/nuvashalauncher-errors.c:105
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -44,16 +42,14 @@ msgstr ""
 "Ez egy gyermekfiók: ahhoz, hogy a gyermek játszani tudjon, egy felnőttnek "
 "hozzá kell adnia egy Microsoft-családhoz."
 
-#: src/nuvashalauncher-auth-microsoft-json.c:307
-#: src/nuvashalauncher-errors.c:107
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Az Xbox Live nem érhető el abban az országban, ahol ezt a fiókot "
 "regisztrálták"
 
-#: src/nuvashalauncher-auth-microsoft-json.c:312
-#: src/nuvashalauncher-errors.c:109
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -61,350 +57,288 @@ msgstr ""
 "Ezt a fiókot egy felnőttnek kell igazolnia, mielőtt játékra használhatóvá "
 "válik; ez a dél-koreai fiókok esetében is így van."
 
-#: src/nuvashalauncher-auth-microsoft.c:498
+#: src/auth-microsoft.c
 msgid "Microsoft would not give a code to sign in with"
 msgstr "A Microsoft nem adott meg bejelentkezéshez szükséges kódot"
 
-#: src/nuvashalauncher-content-format.c:14
+#: src/content-format.c
 #, c-format
 msgid "%.1fM downloads"
 msgstr "%.1fM letöltések"
 
-#: src/nuvashalauncher-content-format.c:17
+#: src/content-format.c
 #, c-format
 msgid "%.1fk downloads"
 msgstr "%.1fk letöltések"
 
-#: src/nuvashalauncher-content-format.c:20
+#: src/content-format.c
 #, c-format
 msgid "%s downloads"
 msgstr "%s letöltés"
 
-#: src/nuvashalauncher-content-format.c:29
+#: src/content-format.c
 #, c-format
 msgid "%s  ·  by %s"
 msgstr "%s · szerző: %s"
 
-#: src/nuvashalauncher-content-format.c:31
+#: src/content-format.c
 #, c-format
 msgid "by %s"
 msgstr "készítette: %s"
 
-#: src/nuvashalauncher-content-page-browser.c:92
+#: src/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "%u mod kijelölve"
 msgstr[1] "%u mod kijelölve"
 
-#: src/nuvashalauncher-content-page-browser.c:95
+#: src/content-page-browser.c
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "%u erőforráscsomag kijelölve"
 msgstr[1] "%u erőforráscsomag kijelölve"
 
-#: src/nuvashalauncher-content-page-browser.c:98
+#: src/content-page-browser.c
 #, c-format
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "%u shader kijelölve"
 msgstr[1] "%u shader kijelölve"
 
-#: src/nuvashalauncher-content-page-browser.c:101
+#: src/content-page-browser.c
 #, c-format
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "%u adatcsomag kijelölve"
 msgstr[1] "%u adatcsomag kijelölve"
 
-#: src/nuvashalauncher-content-page-browser.c:104
+#: src/content-page-browser.c
 #, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u elem kijelölve"
 msgstr[1] "%u elem kijelölve"
 
-#: src/nuvashalauncher-content-page-browser.c:285
-#: src/nuvashalauncher-download-modpack-browser.c:469
+#: src/content-page-browser.c src/download-modpack-browser.c
 msgid "Select"
 msgstr "Kijelölés"
 
-#: src/nuvashalauncher-content-page-browser.c:297
-#: src/nuvashalauncher-content-page-install.c:785
-#: src/nuvashalauncher-content-page-install.c:791
-#: src/nuvashalauncher-content-page-install.c:800
-#: src/nuvashalauncher-content-page-install.c:1381
-#: src/nuvashalauncher-content-page-ui.c:412
-#: src/nuvashalauncher-download-modpack-browser.c:481
-#: src/nuvashalauncher-download-modpack-browser.c:866
-#: src/nuvashalauncher-download-modpack-details.c:243
-#: src/nuvashalauncher-download-modpack-details.c:251
-#: src/nuvashalauncher-download-modpack-details.c:852
-#: data/ui/nuvashalauncher-modpack-optional.ui:17
+#: src/content-page-browser.c src/content-page-install-batch.c
+#: src/content-page-install-plan.c src/content-page-ui.c
+#: src/download-modpack-browser.c src/download-modpack-details.c
+#: data/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Telepítés"
 
-#: src/nuvashalauncher-content-page-browser.c:403
+#: src/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "a következő oldalt nem sikerült betölteni"
 
-#: src/nuvashalauncher-content-page-browser.c:423
-#: src/nuvashalauncher-download-modpack-browser.c:664
+#: src/content-page-browser.c src/download-modpack-browser.c
 msgid "Could not search Modrinth"
 msgstr "Nem sikerült keresni a „Modrinth” kifejezést"
 
-#: src/nuvashalauncher-content-page-browser.c:659
+#: src/content-page-browser.c
 msgid "Other"
 msgstr "Más"
 
-#: src/nuvashalauncher-content-page-browser.c:734
+#: src/content-page-browser.c
 msgid "Could not load categories"
 msgstr "A kategóriák betöltése nem sikerült"
 
-#: src/nuvashalauncher-content-page-browser.c:737
-#: src/nuvashalauncher-content-page-ui.c:321 src/nuvashalauncher-i18n.c:22
-#: src/nuvashalauncher-java-row.c:541 src/nuvashalauncher-java-row.c:542
-#: src/nuvashalauncher-loader-row.c:503 src/nuvashalauncher-loader-row.c:504
-#: src/nuvashalauncher-version-row.c:367 src/nuvashalauncher-version-row.c:368
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:57
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:41
-#: data/ui/nuvashalauncher-modpack-error.ui:26
+#: src/content-page-browser.c src/content-page-ui.c src/i18n.c src/java-row.c
+#: src/loader-row.c src/version-row.c data/ui/java-downloader-dialog.ui
+#: data/ui/modpack-browser-states.ui data/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Próbálja újra"
 
-#: src/nuvashalauncher-content-page-details.c:81
-#: src/nuvashalauncher-content-page-details.c:415
-#: src/nuvashalauncher-content-page-install.c:888
-#: src/nuvashalauncher-download-modpack-details.c:307
-#: src/nuvashalauncher-download-modpack-details.c:317
-#: src/nuvashalauncher-download-modpack-details.c:324
-#: src/nuvashalauncher-download-modpack-details.c:605
-#: src/nuvashalauncher-download-modpack-details.c:616
+#: src/content-page-details.c src/content-page-install-plan.c
+#: src/download-modpack-details.c
 msgid "Could not load versions. Try again."
 msgstr "A verziók nem tölthetők be. Próbálja újra."
 
-#: src/nuvashalauncher-content-page-details.c:89
-#: src/nuvashalauncher-content-page-details.c:423
-#: src/nuvashalauncher-modrinth.c:684
+#: src/content-page-details.c src/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Nem található a Minecraft %s kompatibilis verziója."
 
-#: src/nuvashalauncher-content-page-details.c:212
-#: src/nuvashalauncher-content-page-details.c:228
-#: src/nuvashalauncher-content-page-details.c:336
-#: src/nuvashalauncher-download-modpack-details.c:434
-#: src/nuvashalauncher-download-modpack-details.c:530
-#: src/nuvashalauncher-downloads.c:237
-#: src/nuvashalauncher-java-downloader-dialog.c:159
-#: src/nuvashalauncher-java-downloader-dialog.c:306
+#: src/content-page-details.c src/download-modpack-details.c src/downloads.c
+#: src/java-downloader-dialog.c
 msgid "Download"
 msgstr "Letöltés"
 
-#: src/nuvashalauncher-content-page-details.c:220
-#: src/nuvashalauncher-content-page-details.c:331
-#: src/nuvashalauncher-content-page-ui.c:258
-#: src/nuvashalauncher-content-page-ui.c:552
-#: src/nuvashalauncher-download-modpack-details.c:429
-#: src/nuvashalauncher-java-downloader-dialog.c:135
-#: src/nuvashalauncher-java-downloader-dialog.c:301
+#: src/content-page-details.c src/content-page-ui.c
+#: src/download-modpack-details.c src/java-downloader-dialog.c
 msgid "Installed"
 msgstr "Telepítve"
 
-#: src/nuvashalauncher-content-page-details.c:274
-#: src/nuvashalauncher-content-page-details.c:326
-#: src/nuvashalauncher-download-modpack-details.c:479
-#: src/nuvashalauncher-download-modpack-details.c:525
-#: src/nuvashalauncher-java-downloader-dialog.c:99
-#: src/nuvashalauncher-java-downloader-dialog.c:210
-#: src/nuvashalauncher-java-downloader-dialog.c:220
-#: src/nuvashalauncher-java-downloader-dialog.c:296
+#: src/content-page-details.c src/download-modpack-details.c
+#: src/java-downloader-dialog.c
 msgid "Downloading…"
 msgstr "Letöltés…"
 
-#: src/nuvashalauncher-content-page-details.c:494
-#: src/nuvashalauncher-download-modpack-details.c:684
-#: src/nuvashalauncher-main-window-actions.c:588
+#: src/content-page-details.c src/download-modpack-details.c
+#: src/main-window-settings.c
 msgid "Versions"
 msgstr "Verziók"
 
-#: src/nuvashalauncher-content-page-identify.c:790
+#: src/content-page-identify.c
 msgid "The folder cannot be read"
 msgstr "A mappa nem olvasható"
 
-#: src/nuvashalauncher-content-page-install.c:154 src/nuvashalauncher-i18n.c:30
-#, c-format
-msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
-
-#: src/nuvashalauncher-content-page-install.c:266
-#: src/nuvashalauncher-content-page-install.c:828
-msgid "The file could not be installed"
-msgstr "A fájl nem telepíthető"
-
-#: src/nuvashalauncher-content-page-install.c:338 src/nuvashalauncher-i18n.c:31
-#, c-format
-msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
-
-#: src/nuvashalauncher-content-page-install.c:401
-msgid "The folder cannot be created"
-msgstr "A mappa nem hozható létre"
-
-#: src/nuvashalauncher-content-page-install.c:477
-msgid "Content"
-msgstr "Tartalom"
-
-#: src/nuvashalauncher-content-page-install.c:484
-msgid "Installing"
-msgstr "Telepítés"
-
-#: src/nuvashalauncher-content-page-install.c:676
-#: src/nuvashalauncher-content-page-install.c:1364
-msgid "Dependencies:"
-msgstr "Függőségek:"
-
-#: src/nuvashalauncher-content-page-install.c:715
-msgid "Conflicts\n"
-msgstr "Konfliktusok\n"
-
-#: src/nuvashalauncher-content-page-install.c:752
-#, c-format
-msgid "%s is being installed"
-msgstr "%s telepítése folyamatban van"
-
-#: src/nuvashalauncher-content-page-install.c:790
-#: src/nuvashalauncher-download-modpack-details.c:243
-#, c-format
-msgid "%s “%s”"
-msgstr "%s „%s”"
-
-#: src/nuvashalauncher-content-page-install.c:798
-#: src/nuvashalauncher-content-page-install.c:1380
-#: src/nuvashalauncher-content-page-installed-delete.c:372
-#: src/nuvashalauncher-content-page-ui.c:167
-#: src/nuvashalauncher-content-page-updates.c:276
-#: src/nuvashalauncher-create-instance-dialog.c:247
-#: src/nuvashalauncher-download-modpack-details.c:250
-#: src/nuvashalauncher-download-modpack-details.c:851
-#: src/nuvashalauncher-i18n.c:13
-#: src/nuvashalauncher-instance-page-operations.c:257
-#: src/nuvashalauncher-instance-page-operations.c:369
-#: src/nuvashalauncher-instance-page-operations.c:625
-#: src/nuvashalauncher-main-window-actions.c:325
-#: src/nuvashalauncher-main-window-downloads.c:135
-#: src/nuvashalauncher-offline-account-dialog.c:157
-#: src/nuvashalauncher-servers-page.c:262
-#: src/nuvashalauncher-servers-page.c:388
-#: src/nuvashalauncher-users-popover-skin.c:369
-#: src/nuvashalauncher-users-popover.c:185
-#: src/nuvashalauncher-worlds-page.c:331 src/nuvashalauncher-worlds-page.c:589
-#: data/ui/nuvashalauncher-download-row.ui:21
-#: data/ui/nuvashalauncher-modpack-optional.ui:12
-msgid "Cancel"
-msgstr "Mégsem"
-
-#: src/nuvashalauncher-content-page-install.c:889
-msgid "This project publishes nothing that fits this instance."
-msgstr "Ez a projekt nem tesz közzé semmit, ami ehhez a példányhoz illik."
-
-#: src/nuvashalauncher-content-page-install.c:1299
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "%u mod telepítése folyamatban"
 msgstr[1] "%u mod telepítése folyamatban"
 
-#: src/nuvashalauncher-content-page-install.c:1302
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "%u erőforráscsomag telepítése folyamatban"
 msgstr[1] "%u erőforráscsomag telepítése folyamatban"
 
-#: src/nuvashalauncher-content-page-install.c:1305
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "%u shader telepítése folyamatban"
 msgstr[1] "%u shader telepítése folyamatban"
 
-#: src/nuvashalauncher-content-page-install.c:1308
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "%u adatcsomag telepítése folyamatban"
 msgstr[1] "%u adatcsomag telepítése folyamatban"
 
-#: src/nuvashalauncher-content-page-install.c:1311
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "%u elem telepítése folyamatban"
 msgstr[1] "%u elem telepítése folyamatban"
 
-#: src/nuvashalauncher-content-page-install.c:1337
+#: src/content-page-install-batch.c
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "Telepíti a következő modot?"
 msgstr[1] "Telepíti a következő modokat?"
 
-#: src/nuvashalauncher-content-page-install.c:1340
+#: src/content-page-install-batch.c
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "Telepíti a következő erőforráscsomagot?"
 msgstr[1] "Telepíti a következő erőforráscsomagokat?"
 
-#: src/nuvashalauncher-content-page-install.c:1343
+#: src/content-page-install-batch.c
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "Telepíti a következő shadert?"
 msgstr[1] "Telepíti a következő shadereket?"
 
-#: src/nuvashalauncher-content-page-install.c:1346
+#: src/content-page-install-batch.c
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "Telepíti a következő adatcsomagot?"
 msgstr[1] "Telepíti a következő adatcsomagokat?"
 
-#: src/nuvashalauncher-content-page-install.c:1349
+#: src/content-page-install-batch.c
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "Telepíti a következő elemet?"
 msgstr[1] "Telepíti a következő elemeket?"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:165
+#: src/content-page-install-batch.c src/content-page-install-plan.c
+msgid "Dependencies:"
+msgstr "Függőségek:"
+
+#: src/content-page-install-batch.c src/content-page-install-plan.c
+#: src/content-page-installed-delete.c src/content-page-ui.c
+#: src/content-page-updates.c src/create-instance-dialog.c
+#: src/download-modpack-details.c src/i18n.c src/instance-page-operations.c
+#: src/main-window-downloads.c src/main-window-settings.c
+#: src/offline-account-dialog.c src/servers-page-dialogs.c
+#: src/users-popover-skin-actions.c src/users-popover.c
+#: src/worlds-page-actions.c data/ui/download-row.ui
+#: data/ui/modpack-optional.ui
+msgid "Cancel"
+msgstr "Mégsem"
+
+#: src/content-page-install-plan.c
+msgid "Conflicts\n"
+msgstr "Konfliktusok\n"
+
+#: src/content-page-install-plan.c
+#, c-format
+msgid "%s is being installed"
+msgstr "%s telepítése folyamatban van"
+
+#: src/content-page-install-plan.c src/download-modpack-details.c
+#, c-format
+msgid "%s “%s”"
+msgstr "%s „%s”"
+
+#: src/content-page-install-plan.c src/content-page-install.c
+msgid "The file could not be installed"
+msgstr "A fájl nem telepíthető"
+
+#: src/content-page-install-plan.c
+msgid "This project publishes nothing that fits this instance."
+msgstr "Ez a projekt nem tesz közzé semmit, ami ehhez a példányhoz illik."
+
+#: src/content-page-install.c src/i18n.c
+#, c-format
+msgid "The duplicate file “%s” could not be removed: %s"
+msgstr "The duplicate file “%s” could not be removed: %s"
+
+#: src/content-page-install.c src/i18n.c
+#, c-format
+msgid "The replaced file “%s” could not be removed"
+msgstr "The replaced file “%s” could not be removed"
+
+#: src/content-page-install.c
+msgid "The folder cannot be created"
+msgstr "A mappa nem hozható létre"
+
+#: src/content-page-install.c
+msgid "Content"
+msgstr "Tartalom"
+
+#: src/content-page-install.c
+msgid "Installing"
+msgstr "Telepítés"
+
+#: src/content-page-installed-delete.c
 msgid "The file cannot be deleted"
 msgstr "A fájl nem törölhető"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:253
-#: src/nuvashalauncher-content-page-installed.c:314
-#: src/nuvashalauncher-content-page-installed.c:359
-#: src/nuvashalauncher-content-page-installed.c:473
+#: src/content-page-installed-delete.c src/content-page-installed.c
 msgid "Enable"
 msgstr "Engedélyezés"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:263
+#: src/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Egy függő mod nem törölhető"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:264
-#: src/nuvashalauncher-content-page-installed.c:71
+#: src/content-page-installed-delete.c src/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "A fájl nem nevezhető át"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:270
+#: src/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Törölve"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:360
-#: src/nuvashalauncher-instance-page-operations.c:618
+#: src/content-page-installed-delete.c src/instance-page-operations.c
 #, c-format
 msgid "Delete “%s”?"
 msgstr "Törli a “%s” fájlt?"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:363
+#: src/content-page-installed-delete.c
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -413,249 +347,209 @@ msgstr ""
 "A következő modok a %s-tól függenek:\n"
 "%s"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:373
-#: src/nuvashalauncher-content-page-installed.c:491
-#: src/nuvashalauncher-i18n.c:24
-#: src/nuvashalauncher-instance-page-operations.c:626
-#: src/nuvashalauncher-servers-page.c:389
-#: src/nuvashalauncher-servers-page.c:770
-#: src/nuvashalauncher-users-popover-skin.c:370
-#: src/nuvashalauncher-users-popover-skin.c:980
-#: src/nuvashalauncher-users-popover-skin.c:997
-#: src/nuvashalauncher-users-popover.c:264
-#: src/nuvashalauncher-worlds-page.c:590 src/nuvashalauncher-worlds-page.c:926
-#: data/ui/nuvashalauncher-skin-content.ui:43
+#: src/content-page-installed-delete.c src/content-page-installed.c src/i18n.c
+#: src/instance-page-operations.c src/servers-page-dialogs.c
+#: src/servers-page-rows.c src/users-popover-skin-actions.c
+#: src/users-popover-skin.c src/users-popover.c src/worlds-page-actions.c
+#: src/worlds-page-rows.c data/ui/skin-content.ui
 msgid "Delete"
 msgstr "Töröl"
 
-#: src/nuvashalauncher-content-page-installed.c:111
-#: src/nuvashalauncher-content-page-installed.c:476
+#: src/content-page-installed.c
 msgid "Enabled"
 msgstr "Engedélyezve"
 
-#: src/nuvashalauncher-content-page-installed.c:111
+#: src/content-page-installed.c
 msgid "Disabled"
 msgstr "Letiltva"
 
-#: src/nuvashalauncher-content-page-installed.c:314
-#: src/nuvashalauncher-content-page-installed.c:359
-#: src/nuvashalauncher-content-page-installed.c:473
+#: src/content-page-installed.c
 msgid "Disable"
 msgstr "Letiltás"
 
-#: src/nuvashalauncher-content-page-ui.c:142
-#: src/nuvashalauncher-content-page-ui.c:146
-#: src/nuvashalauncher-content-page-ui.c:332
-#: src/nuvashalauncher-instance-page-settings.c:842
-#: src/nuvashalauncher-instance-page.c:687 src/nuvashalauncher-logs-page.c:688
-#: src/nuvashalauncher-main-window-actions.c:989
-#: src/nuvashalauncher-servers-page.c:1158
-#: src/nuvashalauncher-worlds-page.c:1637
+#: src/content-page-ui.c src/instance-page-settings-search.c
+#: src/instance-page.c src/logs-page.c src/main-window-actions.c
+#: src/servers-page.c src/worlds-page.c
 msgid "Search"
 msgstr "Keresés"
 
-#: src/nuvashalauncher-content-page-ui.c:157
+#: src/content-page-ui.c
 msgid "Update all"
 msgstr "Összes frissítése"
 
-#: src/nuvashalauncher-content-page-ui.c:165
+#: src/content-page-ui.c
 msgid "Fetching updates"
 msgstr "Frissítések lekérése"
 
-#: src/nuvashalauncher-content-page-ui.c:166
-#: src/nuvashalauncher-content-page-updates.c:142
+#: src/content-page-ui.c src/content-page-updates.c
 msgid "Progress"
 msgstr "Folyamat"
 
-#: src/nuvashalauncher-content-page-ui.c:192
-#: src/nuvashalauncher-instance-page-settings.c:1240
-#: src/nuvashalauncher-logs-page.c:669
-#: src/nuvashalauncher-users-popover-skin.c:979
-#: src/nuvashalauncher-users-popover-skin.c:994
-#: src/nuvashalauncher-worlds-page.c:1557
-#: data/ui/nuvashalauncher-skin-content.ui:42
+#: src/content-page-ui.c src/instance-page-settings.c src/logs-page.c
+#: src/users-popover-skin.c src/worlds-page.c data/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Nyissa meg a mappát"
 
-#: src/nuvashalauncher-content-page-ui.c:217
+#: src/content-page-ui.c
 msgid "Nothing installed yet"
 msgstr "Még nincs telepítve"
 
-#: src/nuvashalauncher-content-page-ui.c:219
-#: src/nuvashalauncher-content-page-ui.c:481
-#: src/nuvashalauncher-content-page-ui.c:554
+#: src/content-page-ui.c
 msgid "Browse"
 msgstr "Tallózás"
 
-#: src/nuvashalauncher-content-page-ui.c:318 src/nuvashalauncher-i18n.c:19
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:31
+#: src/content-page-ui.c src/i18n.c data/ui/modpack-browser-states.ui
 msgid "Loading more…"
 msgstr "Továbbiak betöltése…"
 
-#: src/nuvashalauncher-content-page-ui.c:346
+#: src/content-page-ui.c
 msgid "Filter by category"
 msgstr "Szűrés kategória szerint"
 
-#: src/nuvashalauncher-content-page-ui.c:382 src/nuvashalauncher-i18n.c:19
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:18
+#: src/content-page-ui.c src/i18n.c data/ui/modpack-browser-states.ui
 msgid "Nothing to show yet"
 msgstr "Még nincs mit mutatni"
 
-#: src/nuvashalauncher-content-page-ui.c:579
-#: src/nuvashalauncher-main-window-ui.c:165
+#: src/content-page-ui.c src/main-window-ui.c
 msgid "Dismiss"
 msgstr "Elutasítás"
 
-#: src/nuvashalauncher-content-page-updates.c:172
+#: src/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "%u elem frissítve"
 msgstr[1] "%u elem frissítve"
 
-#: src/nuvashalauncher-content-page-updates.c:245
+#: src/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Minden naprakész"
 
-#: src/nuvashalauncher-content-page-updates.c:259
+#: src/content-page-updates.c
 #, c-format
 msgid "Update the following %s"
 msgstr "Frissítse a következőt: %s"
 
-#: src/nuvashalauncher-content-page-updates.c:277
+#: src/content-page-updates.c
 msgid "Confirm"
 msgstr "Erősítse meg"
 
-#: src/nuvashalauncher-content-page.c:69 src/nuvashalauncher-i18n.c:27
+#: src/content-page.c src/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
 msgstr "The folder could not be opened: %s"
 
-#: src/nuvashalauncher-content-page.c:91
+#: src/content-page.c
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "„%s” nem hozható létre: %s"
 
-#: src/nuvashalauncher-content-page.c:178
+#: src/content-page.c
 msgid "No mod loader"
 msgstr "Nincs mod betöltő"
 
-#: src/nuvashalauncher-create-instance-dialog.c:139
+#: src/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "Válassz ki egy Minecraft-verziót a listából!"
 
-#: src/nuvashalauncher-create-instance-dialog.c:146
+#: src/create-instance-dialog.c
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "Válasszon egy betöltő verziót, vagy válasszon egy másik betöltőt."
 
-#: src/nuvashalauncher-create-instance-dialog.c:234
-#: src/nuvashalauncher-i18n.c:14
-#: src/nuvashalauncher-instance-page-settings.c:950
+#: src/create-instance-dialog.c src/i18n.c src/instance-page-settings.c
 msgid "Directory"
 msgstr "Címtár"
 
-#: src/nuvashalauncher-create-instance-dialog.c:237
-#: src/nuvashalauncher-i18n.c:15
+#: src/create-instance-dialog.c src/i18n.c
 msgid "Choose a folder"
 msgstr "Válasszon egy mappát"
 
-#: src/nuvashalauncher-create-instance-dialog.c:248
-#: src/nuvashalauncher-i18n.c:15
+#: src/create-instance-dialog.c src/i18n.c
 msgid "Create"
 msgstr "Teremt"
 
-#: src/nuvashalauncher-download-modpack-browser.c:239
+#: src/download-modpack-browser.c
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u modcsomag kijelölve"
 msgstr[1] "%u modcsomag kijelölve"
 
-#: src/nuvashalauncher-download-modpack-browser.c:696
-#: src/nuvashalauncher-errors.c:35
+#: src/download-modpack-browser.c src/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "A szolgáltatás érvénytelen választ küldött. Próbálja később."
 
-#: src/nuvashalauncher-download-modpack-browser.c:761
+#: src/download-modpack-browser.c
 msgid "All versions"
 msgstr "Összes verzió"
 
-#: src/nuvashalauncher-download-modpack-browser.c:765
+#: src/download-modpack-browser.c
 msgid "Any modloader"
 msgstr "Bármely modbetöltő"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
-#: src/nuvashalauncher-main-window-ui.c:97
+#: src/download-modpack-browser.c src/main-window-ui.c
 msgid "Downloads"
 msgstr "Letöltések"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Relevance"
 msgstr "Relevancia"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Newest"
 msgstr "Legújabbak"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Recently updated"
 msgstr "Nemrég frissítettek"
 
-#: src/nuvashalauncher-download-modpack-browser.c:770
+#: src/download-modpack-browser.c
 msgid "Followers"
 msgstr "Követők"
 
-#: src/nuvashalauncher-download-modpack-browser.c:784
+#: src/download-modpack-browser.c
 msgid "Filter modpacks"
 msgstr "Modcsomagok szűrése"
 
-#: src/nuvashalauncher-download-modpack-browser.c:891
+#: src/download-modpack-browser.c
 msgid "Browse modpacks"
 msgstr "Modcsomagok böngészése"
 
-#: src/nuvashalauncher-download-modpack-details.c:325
-#: src/nuvashalauncher-download-modpack-details.c:627
-#: src/nuvashalauncher-errors.c:133
+#: src/download-modpack-details.c src/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr "A kért fájl, projekt vagy kompatibilis verzió nem található."
 
-#: src/nuvashalauncher-download-modpack-details.c:834
+#: src/download-modpack-details.c
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Telepíti a következő modcsomagot?"
 msgstr[1] "Telepíti a következő modcsomagokat?"
 
-#: src/nuvashalauncher-download-modpack-dialog.c:256
+#: src/download-modpack-dialog.c
 msgid "Reading modpack"
 msgstr "Modpack olvasása"
 
-#: src/nuvashalauncher-download-modpack-install.c:89
-#: src/nuvashalauncher-download-modpack-install.c:226
-#: src/nuvashalauncher-download-modpack-install.c:646
-#: src/nuvashalauncher-download-modpack-install.c:720
+#: src/download-modpack-install.c
 msgid "Extracting files"
 msgstr "Fájlok kibontása"
 
-#: src/nuvashalauncher-download-modpack-install.c:132
-#: src/nuvashalauncher-download-modpack-install.c:441
+#: src/download-modpack-install.c
 msgid "Could not install the modpack"
 msgstr "A modcsomag telepítése nem sikerült"
 
-#: src/nuvashalauncher-download-modpack-install.c:156
-#: src/nuvashalauncher-i18n.c:32
+#: src/download-modpack-install.c src/i18n.c
 msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
-#: src/nuvashalauncher-download-modpack-install.c:225
-#: src/nuvashalauncher-download-modpack-install.c:719
+#: src/download-modpack-install.c
 msgid "Downloading files"
 msgstr "Fájlok letöltése"
 
-#: src/nuvashalauncher-download-modpack-install.c:262
+#: src/download-modpack-install.c
 msgid "Optional files"
 msgstr "Választható fájlok"
 
-#: src/nuvashalauncher-download-modpack-install.c:265
+#: src/download-modpack-install.c
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -664,46 +558,43 @@ msgstr ""
 "szükség. Ezek közül semmi nincs telepítve, hacsak nem kéred. Az "
 "alapértelmezett ki van kapcsolva"
 
-#: src/nuvashalauncher-download-modpack-install.c:385
-#: src/nuvashalauncher-download-modpack-install.c:564
-#: src/nuvashalauncher-errors.c:153
+#: src/download-modpack-install.c src/errors.c
 msgid "Pack could not be fetched"
 msgstr "A csomagot nem sikerült letölteni"
 
-#: src/nuvashalauncher-download-modpack-install.c:422
+#: src/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Érvénytelen csomag"
 
-#: src/nuvashalauncher-download-modpack-install.c:512
+#: src/download-modpack-install.c
 msgid "This version has no pack file"
 msgstr "Ennek a verziónak nincs csomagfájlja"
 
-#: src/nuvashalauncher-download-modpack-install.c:513
+#: src/download-modpack-install.c
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "Ez a projekt nem tesz közzé olyan csomagfájlt, amelyet a Nuvasha Launcher "
 "telepíthetne."
 
-#: src/nuvashalauncher-download-modpack-install.c:540
-#: src/nuvashalauncher-download-modpack-install.c:823
+#: src/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Modpack letöltése"
 
-#: src/nuvashalauncher-errors.c:34
+#: src/errors.c
 msgid "The connection failed. Check your internet connection and try again."
 msgstr ""
 "A kapcsolat sikertelen. Ellenőrizze az internetkapcsolatot, majd próbálja "
 "újra."
 
-#: src/nuvashalauncher-errors.c:36
+#: src/errors.c
 msgid "The service rejected the request. Try again later."
 msgstr "A szolgáltatás elutasította a kérést. Próbálja később."
 
-#: src/nuvashalauncher-errors.c:37
+#: src/errors.c
 msgid "Too many requests. Wait a moment and try again."
 msgstr "Túl sok kérés. Várjon egy kicsit, majd próbálja újra."
 
-#: src/nuvashalauncher-errors.c:38
+#: src/errors.c
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
@@ -711,7 +602,7 @@ msgstr ""
 "A fájlok nem olvashatók vagy írhatók. Ellenőrizze a helyet, a "
 "jogosultságokat és a szabad tárhelyet."
 
-#: src/nuvashalauncher-errors.c:39
+#: src/errors.c
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
@@ -719,77 +610,73 @@ msgstr ""
 "A letöltött fájl ellenőrzése sikertelen, ezért nem lett telepítve. Töltse le "
 "újra."
 
-#: src/nuvashalauncher-errors.c:40
+#: src/errors.c
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr ""
 "Az archívum érvénytelen vagy nem biztonságos. Töltse le újra megbízható "
 "forrásból."
 
-#: src/nuvashalauncher-errors.c:43 src/nuvashalauncher-errors.c:72
-#: src/nuvashalauncher-errors.c:157 src/nuvashalauncher-errors.c:178
-#: src/nuvashalauncher-errors.c:213
+#: src/errors.c
 msgid "The operation failed. See Technical Details for more information."
 msgstr "A művelet sikertelen. További információ a technikai részleteknél."
 
-#: src/nuvashalauncher-errors.c:49 src/nuvashalauncher-errors.c:164
-#: src/nuvashalauncher-java-row-discovery.c:130
+#: src/errors.c src/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr ""
 "A Java futtatható fájl nem használható. Válasszon működő Java-környezetet."
 
-#: src/nuvashalauncher-errors.c:63 src/nuvashalauncher-errors.c:79
+#: src/errors.c
 msgid "Access was denied. Check the folder permissions."
 msgstr "Hozzáférés megtagadva. Ellenőrizze a mappa jogosultságait."
 
-#: src/nuvashalauncher-errors.c:65 src/nuvashalauncher-errors.c:81
+#: src/errors.c
 msgid "There is not enough free disk space."
 msgstr "Nincs elegendő szabad lemezterület."
 
-#: src/nuvashalauncher-errors.c:67
+#: src/errors.c
 msgid "The file or folder was not found. Check its location."
 msgstr "A fájl vagy mappa nem található. Ellenőrizze a helyét."
 
-#: src/nuvashalauncher-errors.c:69 src/nuvashalauncher-errors.c:195
+#: src/errors.c
 msgid "The destination already exists. Choose another location."
 msgstr "A cél már létezik. Válasszon másik helyet."
 
-#: src/nuvashalauncher-errors.c:91
+#: src/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "The sign-in request expired. Start again to get a new code."
 
-#: src/nuvashalauncher-errors.c:93 src/nuvashalauncher-launcher-control.c:64
+#: src/errors.c src/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "A mentett bejelentkezés már nem érvényes. Jelentkezzen be újra."
 
-#: src/nuvashalauncher-errors.c:95
+#: src/errors.c
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr ""
 "A bejelentkezést elutasították. Ha be szeretne jelentkezni, kezdje újra."
 
-#: src/nuvashalauncher-errors.c:97
+#: src/errors.c
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "Ez a fiók nem rendelkezik Minecraft: Java Editionnel."
 
-#: src/nuvashalauncher-errors.c:99
+#: src/errors.c
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr ""
 "Hozzon létre Minecraft: Java Edition-profilt a minecraft.net oldalon, majd "
 "próbálja újra."
 
-#: src/nuvashalauncher-errors.c:101
+#: src/errors.c
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr ""
 "Ebben a buildben nincs beállítva a Microsoft-bejelentkezés. Frissítse az "
 "indítót."
 
-#: src/nuvashalauncher-errors.c:110
+#: src/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
-#: src/nuvashalauncher-errors.c:155 src/nuvashalauncher-errors.c:162
-#: src/nuvashalauncher-launcher-loader.c:551
+#: src/errors.c src/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or inspect "
 "Technical Details."
@@ -797,11 +684,11 @@ msgstr ""
 "A modbetöltő telepítése sikertelen. Válasszon másik verziót, vagy tekintse "
 "meg a technikai részleteket."
 
-#: src/nuvashalauncher-errors.c:170
+#: src/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
 msgstr "Ezt a rendszerarchitektúrát nem támogatja az Eclipse Temurin."
 
-#: src/nuvashalauncher-errors.c:182 src/nuvashalauncher-errors.c:189
+#: src/errors.c
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
@@ -809,15 +696,15 @@ msgstr ""
 "A játék metaadatai érvénytelenek vagy nem érhetők el. Frissítse a "
 "verziólistát, majd próbálja újra."
 
-#: src/nuvashalauncher-errors.c:199
+#: src/errors.c
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr "Ez a példány már nem érhető el. Frissítse a példánylistát."
 
-#: src/nuvashalauncher-errors.c:200 src/nuvashalauncher-errors.c:205
+#: src/errors.c
 msgid "Choose another instance name or directory."
 msgstr "Válasszon másik példánynevet vagy mappát."
 
-#: src/nuvashalauncher-errors.c:203 src/nuvashalauncher-launcher-loader.c:553
+#: src/errors.c src/launcher-loader.c
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
@@ -825,365 +712,341 @@ msgstr ""
 "A példány beállításai érvénytelenek. Ellenőrizze a kiválasztott verziót és a "
 "JVM-argumentumokat."
 
-#: src/nuvashalauncher-errors.c:209
+#: src/errors.c
 msgid ""
 "Could not save the account. Check your system keyring and file permissions."
 msgstr ""
 "A fiók nem menthető. Ellenőrizze a rendszer kulcstartóját és a "
 "fájljogosultságokat."
 
-#: src/nuvashalauncher-filter-entry.c:109 src/nuvashalauncher-logs-page.c:666
-#: src/nuvashalauncher-main-window-actions.c:326
+#: src/filter-entry.c src/logs-page.c src/main-window-settings.c
 msgid "Clear"
 msgstr "Világos"
 
-#: src/nuvashalauncher-i18n.c:12 data/ui/nuvashalauncher-sign-in.ui:4
+#: src/i18n.c data/ui/sign-in.ui
 msgid "Sign in"
 msgstr "Jelentkezzen be"
 
-#: src/nuvashalauncher-i18n.c:12 src/nuvashalauncher-sign-in-dialog.c:343
+#: src/i18n.c src/sign-in-dialog.c
 msgid "Open in browser"
 msgstr "Megnyitás böngészőben"
 
-#: src/nuvashalauncher-i18n.c:12 src/nuvashalauncher-sign-in-dialog.c:349
-#: src/nuvashalauncher-sign-in-dialog.c:350
+#: src/i18n.c src/sign-in-dialog.c
 msgid "Try again"
 msgstr "Próbáld újra"
 
-#: src/nuvashalauncher-i18n.c:13 src/nuvashalauncher-users-popover.c:399
-#: data/ui/nuvashalauncher-offline-account.ui:4
+#: src/i18n.c src/users-popover.c data/ui/offline-account.ui
 msgid "Add offline account"
 msgstr "Offline fiók hozzáadása"
 
-#: src/nuvashalauncher-i18n.c:13
-#: src/nuvashalauncher-instance-page-settings.c:918
-#: src/nuvashalauncher-offline-account-dialog.c:149
-#: src/nuvashalauncher-servers-page.c:275
+#: src/i18n.c src/instance-page-settings.c src/offline-account-dialog.c
+#: src/servers-page-dialogs.c
 msgid "Name"
 msgstr "Név"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-java-row.c:555
-#: src/nuvashalauncher-main-window-ui.c:65
-#: src/nuvashalauncher-offline-account-dialog.c:158
+#: src/i18n.c src/java-row.c src/main-window-ui.c src/offline-account-dialog.c
 msgid "Add"
 msgstr "Hozzáadás"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-actions.c:981
-#: src/nuvashalauncher-main-window-actions.c:1009
-#: data/ui/nuvashalauncher-create-instance.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/create-instance.ui
 msgid "Create instance"
 msgstr "Példány létrehozása"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:1010
-#: data/ui/nuvashalauncher-modpack-browser-toolbar.ui:11
-#: data/ui/nuvashalauncher-modpack-dialog.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/modpack-browser-toolbar.ui
+#: data/ui/modpack-dialog.ui
 msgid "Download modpack"
 msgstr "Modpack letöltése"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:88
-#: data/ui/nuvashalauncher-modpack-import.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/modpack-import.ui
 msgid "Import modpack"
 msgstr "Modpack importálása"
 
-#: src/nuvashalauncher-i18n.c:17 data/ui/nuvashalauncher-modpack-import.ui:14
+#: src/i18n.c data/ui/modpack-import.ui
 msgid "Importing modpack…"
 msgstr "Modpack importálása…"
 
-#: src/nuvashalauncher-i18n.c:17
-#: data/ui/nuvashalauncher-modpack-browser-toolbar.ui:28
+#: src/i18n.c data/ui/modpack-browser-toolbar.ui
 msgid "Search modpacks"
 msgstr "Modpackok keresése"
 
-#: src/nuvashalauncher-i18n.c:18 src/nuvashalauncher-ui-feedback.c:88
+#: src/i18n.c src/ui-feedback.c
 msgid "Close"
 msgstr "Közeli"
 
-#: src/nuvashalauncher-i18n.c:20
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:19
+#: src/i18n.c data/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
 msgstr ""
 "Nincs olyan modpack, amely megfelelne a keresési feltételeknek. Próbálkozzon "
 "egy másik szóval!."
 
-#: src/nuvashalauncher-i18n.c:21 data/ui/nuvashalauncher-modpack-optional.ui:4
+#: src/i18n.c data/ui/modpack-optional.ui
 msgid "Choose files"
 msgstr "Fájlok kiválasztása"
 
-#: src/nuvashalauncher-i18n.c:21 data/ui/nuvashalauncher-modpack-error.ui:4
+#: src/i18n.c data/ui/modpack-error.ui
 msgid "Could not install"
 msgstr "A telepítés nem sikerült"
 
-#: src/nuvashalauncher-i18n.c:22 src/nuvashalauncher-worlds-page.c:1631
-#: data/ui/nuvashalauncher-modpack-error.ui:32
+#: src/i18n.c src/worlds-page.c data/ui/modpack-error.ui
 msgid "Back"
 msgstr "Vissza"
 
-#: src/nuvashalauncher-i18n.c:22 src/nuvashalauncher-logs-page.c:684
+#: src/i18n.c src/logs-page.c
 msgid "Search the log"
 msgstr "Keresse meg a naplót"
 
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:17
+#: src/i18n.c data/ui/skin-content.ui
 msgid "Classic model"
 msgstr "Klasszikus modell"
 
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:18
+#: src/i18n.c data/ui/skin-content.ui
 msgid "Slim model"
 msgstr "Vékony modell"
 
-#: src/nuvashalauncher-i18n.c:24 src/nuvashalauncher-users-popover.c:252
+#: src/i18n.c src/users-popover.c
 msgid "Customize"
 msgstr "Testreszabás"
 
-#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:977
-#: src/nuvashalauncher-users-popover-skin.c:988
-#: data/ui/nuvashalauncher-skin-content.ui:40
+#: src/i18n.c src/users-popover-skin.c data/ui/skin-content.ui
 msgid "Import skin…"
 msgstr "Import bőr…"
 
-#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:978
-#: src/nuvashalauncher-users-popover-skin.c:991
-#: data/ui/nuvashalauncher-skin-content.ui:41
+#: src/i18n.c src/users-popover-skin.c data/ui/skin-content.ui
 msgid "Export skin…"
 msgstr "Bőr exportálása…"
 
-#: src/nuvashalauncher-i18n.c:26 src/nuvashalauncher-users-popover-skin.c:102
+#: src/i18n.c src/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services-hiba"
 
-#: src/nuvashalauncher-i18n.c:28 src/nuvashalauncher-main-window-actions.c:67
+#: src/i18n.c src/main-window-actions.c
 msgid "The selected modpack file is not local."
 msgstr "The selected modpack file is not local."
 
-#: src/nuvashalauncher-i18n.c:29
+#: src/i18n.c
 #, c-format
 msgid "The log folder could not be opened: %s"
 msgstr "The log folder could not be opened: %s"
 
-#: src/nuvashalauncher-i18n.c:42
+#: src/i18n.c
 msgid "System default"
 msgstr "A rendszer alapértelmezett beállítása"
 
-#: src/nuvashalauncher-i18n.c:43
+#: src/i18n.c
 msgid "English"
 msgstr "English"
 
-#: src/nuvashalauncher-i18n.c:44
+#: src/i18n.c
 msgid "Español"
 msgstr "Español"
 
-#: src/nuvashalauncher-i18n.c:45
+#: src/i18n.c
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
-#: src/nuvashalauncher-i18n.c:46
+#: src/i18n.c
 msgid "Español (España)"
 msgstr "Español (España)"
 
-#: src/nuvashalauncher-i18n.c:47
+#: src/i18n.c
 msgid "Português"
 msgstr "Português"
 
-#: src/nuvashalauncher-i18n.c:48
+#: src/i18n.c
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
-#: src/nuvashalauncher-i18n.c:49
+#: src/i18n.c
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
-#: src/nuvashalauncher-i18n.c:50
+#: src/i18n.c
 msgid "Français"
 msgstr "Français"
 
-#: src/nuvashalauncher-i18n.c:51
+#: src/i18n.c
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: src/nuvashalauncher-i18n.c:52
+#: src/i18n.c
 msgid "Italiano"
 msgstr "Italiano"
 
-#: src/nuvashalauncher-i18n.c:53
+#: src/i18n.c
 msgid "日本語"
 msgstr "日本語"
 
-#: src/nuvashalauncher-i18n.c:54
+#: src/i18n.c
 msgid "한국어"
 msgstr "한국어"
 
-#: src/nuvashalauncher-i18n.c:55
+#: src/i18n.c
 msgid "简体中文"
 msgstr "简体中文"
 
-#: src/nuvashalauncher-i18n.c:56
+#: src/i18n.c
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: src/nuvashalauncher-i18n.c:57
+#: src/i18n.c
 msgid "Русский"
 msgstr "Русский"
 
-#: src/nuvashalauncher-i18n.c:58
+#: src/i18n.c
 msgid "Polski"
 msgstr "Polski"
 
-#: src/nuvashalauncher-i18n.c:59
+#: src/i18n.c
 msgid "Čeština"
 msgstr "Čeština"
 
-#: src/nuvashalauncher-i18n.c:60
+#: src/i18n.c
 msgid "Magyar"
 msgstr "Magyar"
 
-#: src/nuvashalauncher-i18n.c:61
+#: src/i18n.c
 msgid "Українська"
 msgstr "Українська"
 
-#: src/nuvashalauncher-i18n.c:62
+#: src/i18n.c
 msgid "Türkçe"
 msgstr "Türkçe"
 
-#: src/nuvashalauncher-i18n.c:63
+#: src/i18n.c
 msgid "Nederlands"
 msgstr "Nederlands"
 
-#: src/nuvashalauncher-i18n.c:64
+#: src/i18n.c
 msgid "Svenska"
 msgstr "Svenska"
 
-#: src/nuvashalauncher-i18n.c:65
+#: src/i18n.c
 msgid "Dansk"
 msgstr "Dansk"
 
-#: src/nuvashalauncher-i18n.c:66
+#: src/i18n.c
 msgid "Suomi"
 msgstr "Suomi"
 
-#: src/nuvashalauncher-i18n.c:67
+#: src/i18n.c
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
-#: src/nuvashalauncher-i18n.c:68
+#: src/i18n.c
 msgid "Română"
 msgstr "Română"
 
-#: src/nuvashalauncher-i18n.c:69
+#: src/i18n.c
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
-#: src/nuvashalauncher-i18n.c:70
+#: src/i18n.c
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
-#: src/nuvashalauncher-i18n.c:71
+#: src/i18n.c
 msgid "العربية"
 msgstr "العربية"
 
-#: src/nuvashalauncher-instance-manager-operations.c:145
+#: src/instance-manager-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "%s másolata"
 
-#: src/nuvashalauncher-instance-manager.c:522
-#: src/nuvashalauncher-instance-manager.c:618
+#: src/instance-manager-settings.c src/instance-manager.c
 msgid "the instance name is empty"
 msgstr "az példány neve üres"
 
-#: src/nuvashalauncher-instance-manager.c:524
-#: src/nuvashalauncher-instance-manager.c:620
+#: src/instance-manager-settings.c src/instance-manager.c
 #, c-format
 msgid "Instances cannot contain %s in their name"
 msgstr "Az példányok neve nem tartalmazhatja %s"
 
-#: src/nuvashalauncher-instance-manager.c:525
-#: src/nuvashalauncher-instance-manager.c:621
+#: src/instance-manager-settings.c src/instance-manager.c
 msgid "the instance name cannot be used as a directory name"
 msgstr "az instancia neve nem használható könyvtárnévként"
 
-#: src/nuvashalauncher-instance-page-operations.c:80
+#: src/instance-page-operations.c
 msgid "Modpack exported"
 msgstr "Modpack exportálva"
 
-#: src/nuvashalauncher-instance-page-operations.c:123
+#: src/instance-page-operations.c
 msgid "The export location is not a local file"
 msgstr "Az exportálási hely nem helyi fájl"
 
-#: src/nuvashalauncher-instance-page-operations.c:130
+#: src/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Modpack exportálása"
 
-#: src/nuvashalauncher-instance-page-operations.c:132
-#: src/nuvashalauncher-instance-page-operations.c:344
+#: src/instance-page-operations.c
 msgid "Exporting modpack"
 msgstr "Modpack exportálása"
 
-#: src/nuvashalauncher-instance-page-operations.c:162
-#: src/nuvashalauncher-instance-page-settings.c:1244
+#: src/instance-page-operations.c src/instance-page-settings.c
 msgid "Export modpack"
 msgstr "Modpack exportálása"
 
-#: src/nuvashalauncher-instance-page-operations.c:164
-#: src/nuvashalauncher-main-window-actions.c:91
+#: src/instance-page-operations.c src/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack (*.mrpack)"
 
-#: src/nuvashalauncher-instance-page-operations.c:255
+#: src/instance-page-operations.c
 msgid "Pack information"
 msgstr "Csomag információ"
 
-#: src/nuvashalauncher-instance-page-operations.c:258
+#: src/instance-page-operations.c
 msgid "Export"
 msgstr "Exportálás"
 
-#: src/nuvashalauncher-instance-page-operations.c:273
+#: src/instance-page-operations.c
 msgid "Export modpack metadata"
 msgstr "Exportálja a modpack metaadatokat"
 
-#: src/nuvashalauncher-instance-page-operations.c:279
+#: src/instance-page-operations.c
 msgid "Pack name"
 msgstr "Csomag neve"
 
-#: src/nuvashalauncher-instance-page-operations.c:281
+#: src/instance-page-operations.c
 msgid "Summary"
 msgstr "Összegzés"
 
-#: src/nuvashalauncher-instance-page-operations.c:283
+#: src/instance-page-operations.c
 msgid "Version ID"
 msgstr "Verzióazonosító"
 
-#: src/nuvashalauncher-instance-page-operations.c:363
+#: src/instance-page-operations.c
 msgid "Include transient files?"
 msgstr "Tartalmaz átmeneti fájlokat?"
 
-#: src/nuvashalauncher-instance-page-operations.c:364
+#: src/instance-page-operations.c
 msgid ""
 "Logs, crash reports, screenshots, caches and downloads are normally excluded."
 msgstr ""
 "A naplók, hibajelentések, képernyőképek, gyorsítótárak és letöltések "
 "általában nem tartoznak ide."
 
-#: src/nuvashalauncher-instance-page-operations.c:370
+#: src/instance-page-operations.c
 msgid "Clean export"
 msgstr "Tiszta exportálás"
 
-#: src/nuvashalauncher-instance-page-operations.c:371
+#: src/instance-page-operations.c
 msgid "Include all files"
 msgstr "Minden fájl szerepeltetése"
 
-#: src/nuvashalauncher-instance-page-operations.c:516
+#: src/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "A játék fut; állítsa le, mielőtt áthelyezi a könyvtárát"
 
-#: src/nuvashalauncher-instance-page-operations.c:521
+#: src/instance-page-operations.c
 msgid "Choose a Directory"
 msgstr "Válasszon egy könyvtárat"
 
-#: src/nuvashalauncher-instance-page-operations.c:547
+#: src/instance-page-operations.c
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Megkettőzve ide: “%s”"
 
-#: src/nuvashalauncher-instance-page-settings.c:352
+#: src/instance-page-settings-handlers.c
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1191,536 +1054,392 @@ msgstr ""
 "A beállított Java nem észlelhető; győződjön meg róla, hogy továbbra is "
 "használható java futtatható fájl"
 
-#: src/nuvashalauncher-instance-page-settings.c:358
+#: src/instance-page-settings-handlers.c
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Ehhez a játékhoz %d vagy újabb Java szükséges, a kiválasztott Java %d"
 
-#: src/nuvashalauncher-instance-page-settings.c:374
-#: src/nuvashalauncher-launcher-prepare.c:79
+#: src/instance-page-settings-handlers.c src/launcher-prepare.c
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr ""
 "Grafikus támogatású Java-környezetet válasszon, ne headless telepítést."
 
-#: src/nuvashalauncher-instance-page-settings.c:570
+#: src/instance-page-settings-handlers.c
 msgid "The icon must be a file on this computer"
 msgstr "Az ikonnak egy fájlnak kell lennie ezen a számítógépen"
 
-#: src/nuvashalauncher-instance-page-settings.c:599
-#: src/nuvashalauncher-instance-page-settings.c:934
+#: src/instance-page-settings-handlers.c src/instance-page-settings.c
 msgid "Choose an Icon"
 msgstr "Válasszon egy ikont"
 
-#: src/nuvashalauncher-instance-page-settings.c:600
+#: src/instance-page-settings-handlers.c
 msgid "Images"
 msgstr "Képek"
 
-#: src/nuvashalauncher-instance-page-settings.c:916
-#: src/nuvashalauncher-main-window-actions.c:590
-#: src/nuvashalauncher-main-window-actions.c:976
+#: src/instance-page-settings.c src/main-window-actions.c
+#: src/main-window-settings.c
 msgid "General"
 msgstr "Általános"
 
-#: src/nuvashalauncher-instance-page-settings.c:928
+#: src/instance-page-settings.c
 msgid "Icon"
 msgstr "Ikon"
 
-#: src/nuvashalauncher-instance-page-settings.c:956
+#: src/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Módosítsa a címtárat"
 
-#: src/nuvashalauncher-instance-page-settings.c:979
+#: src/instance-page-settings.c
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/nuvashalauncher-instance-page-settings.c:1020
+#: src/instance-page-settings.c
 msgid "Open"
 msgstr "Megnyitás"
 
-#: src/nuvashalauncher-instance-page-settings.c:1022
+#: src/instance-page-settings.c
 msgid "Java"
 msgstr "Jáva"
 
-#: src/nuvashalauncher-instance-page-settings.c:1026
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:4
+#: src/instance-page-settings.c data/ui/java-downloader-dialog.ui
 msgid "Java downloader"
 msgstr "Java-letöltő"
 
-#: src/nuvashalauncher-instance-page-settings.c:1063
-#: src/nuvashalauncher-main-window-actions.c:759
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/nuvashalauncher-instance-page-settings.c:1071
-#: src/nuvashalauncher-main-window-actions.c:766
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "JVM Arguments"
 msgstr "JVM érvek"
 
-#: src/nuvashalauncher-instance-page-settings.c:1085
+#: src/instance-page-settings.c
 msgid "Window"
 msgstr "Ablak"
 
-#: src/nuvashalauncher-instance-page-settings.c:1114
-#: src/nuvashalauncher-main-window-actions.c:783
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Window width"
 msgstr "Ablakszélesség"
 
-#: src/nuvashalauncher-instance-page-settings.c:1120
-#: src/nuvashalauncher-main-window-actions.c:796
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Window height"
 msgstr "Ablakmagasság"
 
-#: src/nuvashalauncher-instance-page-settings.c:1126
-#: src/nuvashalauncher-main-window-actions.c:804
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Start in fullscreen"
 msgstr "Indítás teljes képernyőn"
 
-#: src/nuvashalauncher-instance-page-settings.c:1154
+#: src/instance-page-settings.c
 msgid "Performance"
 msgstr "Teljesítmény"
 
-#: src/nuvashalauncher-instance-page-settings.c:1185
-#: src/nuvashalauncher-main-window-actions.c:815
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use dedicated GPU"
 msgstr "Dedikált GPU használata"
 
-#: src/nuvashalauncher-instance-page-settings.c:1191
-#: src/nuvashalauncher-main-window-actions.c:831
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use GameMode"
 msgstr "GameMode használata"
 
-#: src/nuvashalauncher-instance-page-settings.c:1193
-#: src/nuvashalauncher-instance-page-settings.c:1203
-#: src/nuvashalauncher-main-window-actions.c:834
-#: src/nuvashalauncher-main-window-actions.c:855
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Not installed"
 msgstr "Nincs telepítve"
 
-#: src/nuvashalauncher-instance-page-settings.c:1201
-#: src/nuvashalauncher-main-window-actions.c:852
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use MangoHud"
 msgstr "MangoHud használata"
 
-#: src/nuvashalauncher-instance-page-settings.c:1235
+#: src/instance-page-settings.c
 msgid "Actions"
 msgstr "Akciók"
 
-#: src/nuvashalauncher-instance-page-settings.c:1237
-#: src/nuvashalauncher-worlds-page.c:919
+#: src/instance-page-settings.c src/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Másolat"
 
-#: src/nuvashalauncher-instance-page-settings.c:1248
+#: src/instance-page-settings.c
 msgid "Delete instance"
 msgstr "Példány törlése"
 
-#: src/nuvashalauncher-instance-page-stats.c:35
+#: src/instance-page-stats.c
 msgid "Less than a minute"
 msgstr "Kevesebb mint egy perc"
 
-#: src/nuvashalauncher-instance-page-stats.c:37
+#: src/instance-page-stats.c
 #, c-format
 msgid "%llu min"
 msgstr "%llu perc"
 
-#: src/nuvashalauncher-instance-page-stats.c:39
+#: src/instance-page-stats.c
 #, c-format
 msgid "%llu h %llu min"
 msgstr "%llu ó %llu perc"
 
-#: src/nuvashalauncher-instance-page-stats.c:62
+#: src/instance-page-stats.c
 #, c-format
 msgid "Today, %s"
 msgstr "Ma, %s"
 
-#: src/nuvashalauncher-instance-page-stats.c:120
+#: src/instance-page-stats.c
 msgid "Not played yet"
 msgstr "Még nem játszott"
 
-#: src/nuvashalauncher-instance-page-stats.c:123
+#: src/instance-page-stats.c
 msgid "Never"
 msgstr "Soha"
 
-#: src/nuvashalauncher-instance-page-stats.c:212
+#: src/instance-page-stats.c
 msgid "Calculating…"
 msgstr "Számítás…"
 
-#: src/nuvashalauncher-instance-page-stats.c:305
+#: src/instance-page-stats.c
 msgid "Activity"
 msgstr "Aktivitás"
 
-#: src/nuvashalauncher-instance-page-stats.c:306
+#: src/instance-page-stats.c
 msgid "Time played"
 msgstr "Játszott idő"
 
-#: src/nuvashalauncher-instance-page-stats.c:307
+#: src/instance-page-stats.c
 msgid "Last played"
 msgstr "Utoljára játszva"
 
-#: src/nuvashalauncher-instance-page-stats.c:308
+#: src/instance-page-stats.c
 msgid "Total launches"
 msgstr "Összes indítás"
 
-#: src/nuvashalauncher-instance-page-stats.c:309
+#: src/instance-page-stats.c
 msgid "Total crashes"
 msgstr "Összes összeomlás"
 
-#: src/nuvashalauncher-instance-page-stats.c:311
+#: src/instance-page-stats.c
 msgid "Instance"
 msgstr "Példány"
 
-#: src/nuvashalauncher-instance-page-stats.c:312
+#: src/instance-page-stats.c
 msgid "Total size"
 msgstr "Teljes méret"
 
-#: src/nuvashalauncher-instance-page-stats.c:313
+#: src/instance-page-stats.c
 msgid "Created on"
 msgstr "Létrehozva"
 
-#: src/nuvashalauncher-instance-page.c:57 src/nuvashalauncher-worlds-page.c:94
+#: src/instance-page.c src/worlds-page-import.c
 msgid "Unknown"
 msgstr "Ismeretlen"
 
-#: src/nuvashalauncher-instance-page.c:360
-#: src/nuvashalauncher-instance-page.c:419
-#: src/nuvashalauncher-instance-page.c:619
-#: src/nuvashalauncher-servers-page.c:292
+#: src/instance-page.c src/servers-page-dialogs.c
 msgid "Resource packs"
 msgstr "Erőforrás csomagok"
 
-#: src/nuvashalauncher-instance-page.c:362
-#: src/nuvashalauncher-instance-page.c:420
-#: src/nuvashalauncher-instance-page.c:623
+#: src/instance-page.c
 msgid "Shader packs"
 msgstr "Shader-csomagok"
 
-#: src/nuvashalauncher-instance-page.c:364
-#: src/nuvashalauncher-instance-page.c:421
-#: src/nuvashalauncher-instance-page.c:627
+#: src/instance-page.c
 msgid "Mods"
 msgstr "Modok"
 
-#: src/nuvashalauncher-instance-page.c:398
-#: src/nuvashalauncher-instance-page.c:424
-#: src/nuvashalauncher-instance-page.c:642 src/nuvashalauncher-logs-page.c:754
-#: src/nuvashalauncher-main-window-actions.c:651
+#: src/instance-page.c src/logs-page.c src/main-window-settings.c
 msgid "Logs"
 msgstr "Naplók"
 
-#: src/nuvashalauncher-instance-page.c:418
-#: src/nuvashalauncher-instance-page.c:604
-#: src/nuvashalauncher-instance-page.c:614
-#: src/nuvashalauncher-main-window-actions.c:583
+#: src/instance-page.c src/main-window-settings.c
 msgid "Settings"
 msgstr "Beállítások elemre"
 
-#: src/nuvashalauncher-instance-page.c:422
-#: src/nuvashalauncher-instance-page.c:631
-#: src/nuvashalauncher-worlds-page.c:1621
+#: src/instance-page.c src/worlds-page.c
 msgid "Worlds"
 msgstr "Világok"
 
-#: src/nuvashalauncher-instance-page.c:423
-#: src/nuvashalauncher-instance-page.c:635
+#: src/instance-page.c
 msgid "Servers"
 msgstr "Szerverek"
 
-#: src/nuvashalauncher-instance-page.c:428
-#: src/nuvashalauncher-instance-page.c:646
+#: src/instance-page.c
 msgid "Stats"
 msgstr "Statisztikák"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:107
+#: src/java-downloader-dialog.c
 msgid "Extracting…"
 msgstr "Kicsomagolás…"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:151
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Installed Eclipse Temurin %d."
 msgstr "Az Eclipse Temurin %d telepítve lett."
 
-#: src/nuvashalauncher-java-downloader-dialog.c:213
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Eclipse Temurin %d"
 msgstr "Eclipse Temurin %d"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:269
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (LTS) (recommended)"
 msgstr "Java %d (LTS) (ajánlott)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:271
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (LTS)"
 msgstr "Java %d (LTS)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:273
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (recommended)"
 msgstr "Java %d (ajánlott)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:275
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:475
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Linux (%s)"
 msgstr "Linux (%s)"
 
-#: src/nuvashalauncher-java-row-discovery.c:206
+#: src/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
 msgstr "a kiválasztott fájl nem jelent Java verziót"
 
-#: src/nuvashalauncher-java-row-discovery.c:222
+#: src/java-row-discovery.c
 msgid "Choose Java executable"
 msgstr "Válassza a Java végrehajtható fájlt"
 
-#: src/nuvashalauncher-java-row.c:92 src/nuvashalauncher-loader-row.c:202
-#: src/nuvashalauncher-version-row.c:76
+#: src/java-row.c src/loader-row.c src/version-row.c
 msgid "Loading…"
 msgstr "Terhelés…"
 
-#: src/nuvashalauncher-java-row.c:118
+#: src/java-row.c
 #, c-format
 msgid "Custom: %s"
 msgstr "Egyéni: %s"
 
-#: src/nuvashalauncher-java-row.c:200
+#: src/java-row.c
 msgid "Add Java runtime"
 msgstr "Java Runtime hozzáadása"
 
-#: src/nuvashalauncher-java-row.c:508
+#: src/java-row.c
 msgid "Java runtime"
 msgstr "Java Runtime"
 
-#: src/nuvashalauncher-launcher-control.c:140
-#: src/nuvashalauncher-main-window.c:155
+#: src/launcher-control.c src/main-window.c
 msgid "Sign in with a Microsoft account to play."
 msgstr "A játékhoz jelentkezzen be egy Microsoft-fiókkal."
 
-#: src/nuvashalauncher-launcher-finish.c:74
+#: src/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
 msgstr "Új összeomlási jelentés készült. A részletekhez nyissa meg a naplókat."
 
-#: src/nuvashalauncher-launcher-finish.c:87
+#: src/launcher-finish.c
 #, c-format
 msgid "the game was stopped by signal %d"
 msgstr "a játékot %d jel leállította"
 
-#: src/nuvashalauncher-launcher-finish.c:90
+#: src/launcher-finish.c
 #, c-format
 msgid "the game exited with code %d"
 msgstr "a játék a %d kóddal kilépett"
 
-#: src/nuvashalauncher-launcher-loader.c:82
+#: src/launcher-loader.c
 #, c-format
 msgid "Minecraft %s"
 msgstr "Minecraft %s"
 
-#: src/nuvashalauncher-launcher-loader.c:92
+#: src/launcher-loader.c
 msgid "Preparing files…"
 msgstr "Fájlok előkészítése…"
 
-#: src/nuvashalauncher-launcher-prepare.c:69
+#: src/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Nem találtunk kompatibilis Java futtatókörnyezetet."
 
-#: src/nuvashalauncher-launcher-prepare.c:526
+#: src/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "Erőforrások letöltése…"
 
-#: src/nuvashalauncher-launcher-prepare.c:527
+#: src/launcher-prepare.c
 msgid "Downloading dependencies…"
 msgstr "Függőségek letöltése…"
 
-#: src/nuvashalauncher-loader-row.c:13
+#: src/loader-row.c
 msgid "the versions of this loader could not be read"
 msgstr "ennek a betöltőnek a verziói nem olvashatók"
 
-#: src/nuvashalauncher-loader-row.c:174
+#: src/loader-row.c
 #, c-format
 msgid "%s (unstable)"
 msgstr "%s (instabil)"
 
-#: src/nuvashalauncher-loader-row.c:230 src/nuvashalauncher-loader-row.c:259
+#: src/loader-row.c
 msgid "None"
 msgstr "Nincs"
 
-#: src/nuvashalauncher-loader-row.c:272 src/nuvashalauncher-loader-row.c:307
+#: src/loader-row.c
 #, c-format
 msgid "No compatible %s version found for Minecraft %s."
 msgstr "Nem található a Minecraft %s kompatibilis %s verziója."
 
-#: src/nuvashalauncher-loader-row.c:451
+#: src/loader-row.c
 msgid "Pick a Minecraft version first"
 msgstr "Először válasszon Minecraft verziót"
 
-#: src/nuvashalauncher-loader-row.c:488
+#: src/loader-row.c
 msgid "Loader"
 msgstr "Rakodó"
 
-#: src/nuvashalauncher-loader-row.c:501
+#: src/loader-row.c
 msgid "Loader version"
 msgstr "Betöltő verzió"
 
-#: src/nuvashalauncher-loader-versions.c:63
-#: src/nuvashalauncher-loader-versions.c:78
+#: src/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
 
-#: src/nuvashalauncher-loader-versions.c:66
+#: src/loader-versions.c
 msgid "Fabric"
 msgstr "Fabric"
 
-#: src/nuvashalauncher-loader-versions.c:69
+#: src/loader-versions.c
 msgid "Quilt"
 msgstr "Quilt"
 
-#: src/nuvashalauncher-loader-versions.c:72
+#: src/loader-versions.c
 msgid "Forge"
 msgstr "Forge"
 
-#: src/nuvashalauncher-loader-versions.c:75
+#: src/loader-versions.c
 msgid "NeoForge"
 msgstr "NeoForge"
 
-#: src/nuvashalauncher-logs-page.c:497
-#: src/nuvashalauncher-main-window-actions.c:148
-#: src/nuvashalauncher-main-window-actions.c:171
-#: src/nuvashalauncher-main-window-actions.c:192
-#: src/nuvashalauncher-main-window-actions.c:213
-#: src/nuvashalauncher-main-window-actions.c:234
-#: src/nuvashalauncher-main-window-actions.c:254
-#: src/nuvashalauncher-main-window-actions.c:275
-#: src/nuvashalauncher-main-window-actions.c:309
-#: src/nuvashalauncher-main-window-actions.c:401
-#: src/nuvashalauncher-main-window-actions.c:420
-#: src/nuvashalauncher-main-window-actions.c:440
-#: src/nuvashalauncher-main-window-actions.c:460
-#: src/nuvashalauncher-main-window-actions.c:480
-#: src/nuvashalauncher-main-window-actions.c:500
-#: src/nuvashalauncher-main-window-actions.c:520
-#: src/nuvashalauncher-main-window-actions.c:540
-#: src/nuvashalauncher-ui-feedback.c:56 src/nuvashalauncher-ui-feedback.c:123
-#: src/nuvashalauncher-ui-feedback.c:151 src/nuvashalauncher-ui-feedback.c:164
-#: src/nuvashalauncher-ui-feedback.c:173
-#: src/nuvashalauncher-users-popover-skin.c:425
-#: src/nuvashalauncher-users-popover-skin.c:447
-#: src/nuvashalauncher-users-popover.c:61
+#: src/logs-page.c src/main-window-settings.c src/ui-feedback.c
+#: src/users-popover-skin-actions.c src/users-popover.c
 msgid "Technical details"
 msgstr "Technikai részletek"
 
-#: src/nuvashalauncher-main-window-actions.c:323
-msgid "Clear cache?"
-msgstr "Törölni kell a Nuvasha Launcher gyorsítótárat?"
-
-#: src/nuvashalauncher-main-window-actions.c:356
-msgid "Cache cleared"
-msgstr "Gyorsítótár törölve"
-
-#: src/nuvashalauncher-main-window-actions.c:359
-msgid "Cache cleanup failed"
-msgstr "A gyorsítótár tisztítása nem sikerült"
-
-#: src/nuvashalauncher-main-window-actions.c:592
-msgid "Ask for export metadata"
-msgstr "Kérjen metaadatok exportálását"
-
-#: src/nuvashalauncher-main-window-actions.c:594
-msgid "Show name, summary and version fields before exporting."
-msgstr ""
-"Exportálás előtt jelenítse meg a név, az összefoglaló és a verzió mezőket."
-
-#: src/nuvashalauncher-main-window-actions.c:604
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Egy függőség törlése törli a tőle függő modot"
-
-#: src/nuvashalauncher-main-window-actions.c:615
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Egy függőség letiltása letiltja a tőle függő modot is"
-
-#: src/nuvashalauncher-main-window-actions.c:626
-msgid "Show unstable Minecraft versions"
-msgstr "Instabil Minecraft verziók megjelenítése"
-
-#: src/nuvashalauncher-main-window-actions.c:640
-msgid "Show unstable mod loader versions"
-msgstr "Instabil Mod Loader verziók megjelenítése"
-
-#: src/nuvashalauncher-main-window-actions.c:668
-#: src/nuvashalauncher-modrinth-categories.c:61
-msgid "Language"
-msgstr "Nyelv"
-
-#: src/nuvashalauncher-main-window-actions.c:670
-msgid "Interface language"
-msgstr "Interfész nyelve"
-
-#: src/nuvashalauncher-main-window-actions.c:689
-msgid "Line limit"
-msgstr "Vonalkorlát"
-
-#: src/nuvashalauncher-main-window-actions.c:695
-msgid "Cache"
-msgstr "Gyorsítótár"
-
-#: src/nuvashalauncher-main-window-actions.c:697
-msgid "Cache Modrinth API responses"
-msgstr "Gyorsítótárazza a Modrinth API válaszait"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "1 hour"
-msgstr "1 óra"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "6 hours"
-msgstr "6 óra"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "1 day"
-msgstr "1 nap"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "7 days"
-msgstr "7 nap"
-
-#: src/nuvashalauncher-main-window-actions.c:725
-msgid "Cache expiration"
-msgstr "A gyorsítótár lejárata"
-
-#: src/nuvashalauncher-main-window-actions.c:737
-#: src/nuvashalauncher-main-window-actions.c:741
-msgid "Clear cache"
-msgstr "A Nuvasha Launcher gyorsítótárának törlése"
-
-#: src/nuvashalauncher-main-window-actions.c:749
-msgid "Launch defaults"
-msgstr "Indítási alapértékek"
-
-#: src/nuvashalauncher-main-window-actions.c:914
+#: src/main-window-actions.c
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
-#: src/nuvashalauncher-main-window-actions.c:922
+#: src/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/nuvashalauncher-main-window-actions.c:924
+#: src/main-window-actions.c
 msgid "Minecraft launcher for Linux"
 msgstr "Minecraft indító Linuxra"
 
-#: src/nuvashalauncher-main-window-actions.c:937
+#: src/main-window-actions.c
 msgid "Services & ecosystem"
 msgstr "Szolgáltatások és ökoszisztéma"
 
-#: src/nuvashalauncher-main-window-actions.c:941
+#: src/main-window-actions.c
 msgid "Minecraft disclaimer"
 msgstr "Minecraft jogi nyilatkozat"
 
-#: src/nuvashalauncher-main-window-actions.c:944
+#: src/main-window-actions.c
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -1734,11 +1453,11 @@ msgstr ""
 "A Minecraft a Mojang AB védjegye. Az indító fejlesztése függetlenül "
 "történik, és nem áll kapcsolatban a Mojang Studios-szal vagy a Microsofttal."
 
-#: src/nuvashalauncher-main-window-actions.c:949
+#: src/main-window-actions.c
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth és mod-betöltők"
 
-#: src/nuvashalauncher-main-window-actions.c:952
+#: src/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "created by their respective authors.\n"
@@ -1752,11 +1471,11 @@ msgstr ""
 "A mod-betöltőket függetlenül fejlesztik a Fabric, Quilt, Forge és NeoForge "
 "projektek."
 
-#: src/nuvashalauncher-main-window-actions.c:957
+#: src/main-window-actions.c
 msgid "AppStream metadata"
 msgstr "AppStream metaadatok"
 
-#: src/nuvashalauncher-main-window-actions.c:960
+#: src/main-window-actions.c
 msgid ""
 "The AppStream metadata (descriptions, summaries, and release notes) is "
 "released under the Creative Commons CC0 1.0 Universal Public Domain "
@@ -1766,400 +1485,471 @@ msgstr ""
 "Creative Commons CC0 1.0 Universal Public Domain Dedication licenc alatt "
 "jelennek meg."
 
-#: src/nuvashalauncher-main-window-actions.c:962
-#: src/nuvashalauncher-main-window-actions.c:1027
+#: src/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "A Nuvasha Launcherről"
 
-#: src/nuvashalauncher-main-window-actions.c:979
-#: src/nuvashalauncher-main-window-actions.c:1026
+#: src/main-window-actions.c
 msgid "Keyboard shortcuts"
 msgstr "Billentyűparancsok"
 
-#: src/nuvashalauncher-main-window-actions.c:983
-#: src/nuvashalauncher-main-window-actions.c:1023
+#: src/main-window-actions.c
 msgid "Preferences"
 msgstr "Beállítások elemre"
 
-#: src/nuvashalauncher-main-window-actions.c:985
+#: src/main-window-actions.c
 msgid "Quit"
 msgstr "Kilép"
 
-#: src/nuvashalauncher-main-window-actions.c:987
+#: src/main-window-actions.c
 msgid "Delete selected"
 msgstr "Kijelöltek törlése"
 
-#: src/nuvashalauncher-main-window-actions.c:1011
+#: src/main-window-actions.c
 msgid "Import modpack…"
 msgstr "Modpack importálása…"
 
-#: src/nuvashalauncher-main-window-ui.c:134
+#: src/main-window-settings.c
+msgid "Clear cache?"
+msgstr "Törölni kell a Nuvasha Launcher gyorsítótárat?"
+
+#: src/main-window-settings.c
+msgid "Cache cleared"
+msgstr "Gyorsítótár törölve"
+
+#: src/main-window-settings.c
+msgid "Cache cleanup failed"
+msgstr "A gyorsítótár tisztítása nem sikerült"
+
+#: src/main-window-settings.c
+msgid "Ask for export metadata"
+msgstr "Kérjen metaadatok exportálását"
+
+#: src/main-window-settings.c
+msgid "Show name, summary and version fields before exporting."
+msgstr ""
+"Exportálás előtt jelenítse meg a név, az összefoglaló és a verzió mezőket."
+
+#: src/main-window-settings.c
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Egy függőség törlése törli a tőle függő modot"
+
+#: src/main-window-settings.c
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "Egy függőség letiltása letiltja a tőle függő modot is"
+
+#: src/main-window-settings.c
+msgid "Show unstable Minecraft versions"
+msgstr "Instabil Minecraft verziók megjelenítése"
+
+#: src/main-window-settings.c
+msgid "Show unstable mod loader versions"
+msgstr "Instabil Mod Loader verziók megjelenítése"
+
+#: src/main-window-settings.c src/modrinth-categories.c
+msgid "Language"
+msgstr "Nyelv"
+
+#: src/main-window-settings.c
+msgid "Interface language"
+msgstr "Interfész nyelve"
+
+#: src/main-window-settings.c
+msgid "Line limit"
+msgstr "Vonalkorlát"
+
+#: src/main-window-settings.c
+msgid "Cache"
+msgstr "Gyorsítótár"
+
+#: src/main-window-settings.c
+msgid "Cache Modrinth API responses"
+msgstr "Gyorsítótárazza a Modrinth API válaszait"
+
+#: src/main-window-settings.c
+msgid "1 hour"
+msgstr "1 óra"
+
+#: src/main-window-settings.c
+msgid "6 hours"
+msgstr "6 óra"
+
+#: src/main-window-settings.c
+msgid "1 day"
+msgstr "1 nap"
+
+#: src/main-window-settings.c
+msgid "7 days"
+msgstr "7 nap"
+
+#: src/main-window-settings.c
+msgid "Cache expiration"
+msgstr "A gyorsítótár lejárata"
+
+#: src/main-window-settings.c
+msgid "Clear cache"
+msgstr "A Nuvasha Launcher gyorsítótárának törlése"
+
+#: src/main-window-settings.c
+msgid "Launch defaults"
+msgstr "Indítási alapértékek"
+
+#: src/main-window-ui.c
 msgid "Accounts"
 msgstr "Fiókok"
 
-#: src/nuvashalauncher-main-window-ui.c:139
+#: src/main-window-ui.c
 msgid "Main menu"
 msgstr "Application menu"
 
-#: src/nuvashalauncher-main-window-ui.c:147
+#: src/main-window-ui.c
 msgid "No instances yet"
 msgstr "Még nincsenek példányok"
 
-#: src/nuvashalauncher-main-window-ui.c:149
+#: src/main-window-ui.c
 msgid "Press the + to create an instance."
 msgstr "Nyomja meg a + gombot egy példány létrehozásához."
 
-#: src/nuvashalauncher-main-window.c:147
+#: src/main-window.c
 msgid "Minecraft crashed"
 msgstr "A Minecraft lezuhant"
 
-#: src/nuvashalauncher-main-window.c:151
+#: src/main-window.c
 msgid "Minecraft could not start"
 msgstr "A Minecraft nem tudott elindulni"
 
 # Minecraft Services API errors
-#: src/nuvashalauncher-minecraft-services.c:104
+#: src/minecraft-services.c
 #, c-format
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "A Minecraft Services elutasította a kérést (HTTP %u)%s%s"
 
-#: src/nuvashalauncher-modpack-export.c:184
-#: src/nuvashalauncher-modpack-export.c:523
-#: src/nuvashalauncher-modpack-export.c:593
+#: src/modpack-export.c
 msgid "Writing archive"
 msgstr "Írási archívum"
 
-#: src/nuvashalauncher-modpack-export.c:631
+#: src/modpack-export.c
 msgid "Export complete"
 msgstr "Az exportálás befejeződött"
 
-#: src/nuvashalauncher-modpack-install.c:483
+#: src/modpack-install.c
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "a betöltő nem oldható fel: %s"
 
-#: src/nuvashalauncher-modrinth-categories.c:35
-#: src/nuvashalauncher-worlds-page.c:90
+#: src/modrinth-categories.c src/worlds-page-import.c
 msgid "Adventure"
 msgstr "Kaland"
 
-#: src/nuvashalauncher-modrinth-categories.c:36
+#: src/modrinth-categories.c
 msgid "Atmosphere"
 msgstr "Hangulat"
 
-#: src/nuvashalauncher-modrinth-categories.c:37
+#: src/modrinth-categories.c
 msgid "Audio"
 msgstr "Hang"
 
-#: src/nuvashalauncher-modrinth-categories.c:38
+#: src/modrinth-categories.c
 msgid "Blocks"
 msgstr "Blokkok"
 
-#: src/nuvashalauncher-modrinth-categories.c:39
+#: src/modrinth-categories.c
 msgid "Bloom"
 msgstr "Ragyogás"
 
-#: src/nuvashalauncher-modrinth-categories.c:40
+#: src/modrinth-categories.c
 msgid "Cartoon"
 msgstr "Rajzfilmszerű"
 
-#: src/nuvashalauncher-modrinth-categories.c:41
+#: src/modrinth-categories.c
 msgid "Categories"
 msgstr "Kategóriák"
 
-#: src/nuvashalauncher-modrinth-categories.c:42
+#: src/modrinth-categories.c
 msgid "Colored lighting"
 msgstr "Színes megvilágítás"
 
-#: src/nuvashalauncher-modrinth-categories.c:43
+#: src/modrinth-categories.c
 msgid "Combat"
 msgstr "Harc"
 
-#: src/nuvashalauncher-modrinth-categories.c:44
+#: src/modrinth-categories.c
 msgid "Core shaders"
 msgstr "Alapjáték-shaderek"
 
-#: src/nuvashalauncher-modrinth-categories.c:45
+#: src/modrinth-categories.c
 msgid "Cursed"
 msgstr "Bizarr"
 
-#: src/nuvashalauncher-modrinth-categories.c:46
+#: src/modrinth-categories.c
 msgid "Decoration"
 msgstr "Díszítés"
 
-#: src/nuvashalauncher-modrinth-categories.c:47
+#: src/modrinth-categories.c
 msgid "Economy"
 msgstr "Gazdaság"
 
-#: src/nuvashalauncher-modrinth-categories.c:48
+#: src/modrinth-categories.c
 msgid "Entities"
 msgstr "Entitások"
 
-#: src/nuvashalauncher-modrinth-categories.c:49
+#: src/modrinth-categories.c
 msgid "Environment"
 msgstr "Környezet"
 
-#: src/nuvashalauncher-modrinth-categories.c:50
+#: src/modrinth-categories.c
 msgid "Equipment"
 msgstr "Felszerelés"
 
-#: src/nuvashalauncher-modrinth-categories.c:51
+#: src/modrinth-categories.c
 msgid "Fantasy"
 msgstr "Fantázia"
 
-#: src/nuvashalauncher-modrinth-categories.c:52
+#: src/modrinth-categories.c
 msgid "Features"
 msgstr "Funkciók"
 
-#: src/nuvashalauncher-modrinth-categories.c:53
+#: src/modrinth-categories.c
 msgid "Foliage"
 msgstr "Növényzet"
 
-#: src/nuvashalauncher-modrinth-categories.c:54
+#: src/modrinth-categories.c
 msgid "Fonts"
 msgstr "Betűtípusok"
 
-#: src/nuvashalauncher-modrinth-categories.c:55
+#: src/modrinth-categories.c
 msgid "Food"
 msgstr "Étel"
 
-#: src/nuvashalauncher-modrinth-categories.c:56
+#: src/modrinth-categories.c
 msgid "Game mechanics"
 msgstr "Játékmechanikák"
 
-#: src/nuvashalauncher-modrinth-categories.c:57
+#: src/modrinth-categories.c
 msgid "Interface"
 msgstr "Kezelőfelület"
 
-#: src/nuvashalauncher-modrinth-categories.c:58
+#: src/modrinth-categories.c
 msgid "High"
 msgstr "Magas"
 
-#: src/nuvashalauncher-modrinth-categories.c:59
+#: src/modrinth-categories.c
 msgid "Items"
 msgstr "Tárgyak"
 
-#: src/nuvashalauncher-modrinth-categories.c:60
+#: src/modrinth-categories.c
 msgid "Library"
 msgstr "Könyvtár"
 
-#: src/nuvashalauncher-modrinth-categories.c:62
+#: src/modrinth-categories.c
 msgid "Low"
 msgstr "Alacsony"
 
-#: src/nuvashalauncher-modrinth-categories.c:63
+#: src/modrinth-categories.c
 msgid "Magic"
 msgstr "Mágia"
 
-#: src/nuvashalauncher-modrinth-categories.c:64
+#: src/modrinth-categories.c
 msgid "Management"
 msgstr "Kezelés"
 
-#: src/nuvashalauncher-modrinth-categories.c:65
+#: src/modrinth-categories.c
 msgid "Medium"
 msgstr "Közepes"
 
-#: src/nuvashalauncher-modrinth-categories.c:66
+#: src/modrinth-categories.c
 msgid "Minigame"
 msgstr "Minijáték"
 
-#: src/nuvashalauncher-modrinth-categories.c:67
+#: src/modrinth-categories.c
 msgid "Mobs"
 msgstr "Lények"
 
-#: src/nuvashalauncher-modrinth-categories.c:68
+#: src/modrinth-categories.c
 msgid "Modded"
 msgstr "Modokhoz"
 
-#: src/nuvashalauncher-modrinth-categories.c:69
+#: src/modrinth-categories.c
 msgid "Models"
 msgstr "Modellek"
 
-#: src/nuvashalauncher-modrinth-categories.c:70
+#: src/modrinth-categories.c
 msgid "Optimization"
 msgstr "Optimalizálás"
 
-#: src/nuvashalauncher-modrinth-categories.c:71
+#: src/modrinth-categories.c
 msgid "Path tracing"
 msgstr "Útvonalkövetés"
 
-#: src/nuvashalauncher-modrinth-categories.c:72
+#: src/modrinth-categories.c
 msgid "Performance impact"
 msgstr "Teljesítményre gyakorolt hatás"
 
-#: src/nuvashalauncher-modrinth-categories.c:73
+#: src/modrinth-categories.c
 msgid "Potato"
 msgstr "Nagyon gyenge gépekhez"
 
-#: src/nuvashalauncher-modrinth-categories.c:74
+#: src/modrinth-categories.c
 msgid "Realistic"
 msgstr "Valósághű"
 
-#: src/nuvashalauncher-modrinth-categories.c:75
+#: src/modrinth-categories.c
 msgid "Reflections"
 msgstr "Tükröződések"
 
-#: src/nuvashalauncher-modrinth-categories.c:76
+#: src/modrinth-categories.c
 msgid "Resolutions"
 msgstr "Felbontások"
 
-#: src/nuvashalauncher-modrinth-categories.c:77
+#: src/modrinth-categories.c
 msgid "Screenshot"
 msgstr "Képernyőkép"
 
-#: src/nuvashalauncher-modrinth-categories.c:78
+#: src/modrinth-categories.c
 msgid "Semi-realistic"
 msgstr "Félig valósághű"
 
-#: src/nuvashalauncher-modrinth-categories.c:79
+#: src/modrinth-categories.c
 msgid "Shadows"
 msgstr "Árnyékok"
 
-#: src/nuvashalauncher-modrinth-categories.c:80
+#: src/modrinth-categories.c
 msgid "Simplistic"
 msgstr "Egyszerű"
 
-#: src/nuvashalauncher-modrinth-categories.c:81
+#: src/modrinth-categories.c
 msgid "Social"
 msgstr "Közösségi"
 
-#: src/nuvashalauncher-modrinth-categories.c:82
+#: src/modrinth-categories.c
 msgid "Storage"
 msgstr "Tárolás"
 
-#: src/nuvashalauncher-modrinth-categories.c:83
+#: src/modrinth-categories.c
 msgid "Technology"
 msgstr "Technológia"
 
-#: src/nuvashalauncher-modrinth-categories.c:84
+#: src/modrinth-categories.c
 msgid "Themed"
 msgstr "Tematikus"
 
-#: src/nuvashalauncher-modrinth-categories.c:85
+#: src/modrinth-categories.c
 msgid "Transportation"
 msgstr "Közlekedés"
 
-#: src/nuvashalauncher-modrinth-categories.c:86
+#: src/modrinth-categories.c
 msgid "Tweaks"
 msgstr "Finomhangolások"
 
-#: src/nuvashalauncher-modrinth-categories.c:87
+#: src/modrinth-categories.c
 msgid "Utility"
 msgstr "Segédeszközök"
 
-#: src/nuvashalauncher-modrinth-categories.c:88
+#: src/modrinth-categories.c
 msgid "Vanilla-like"
 msgstr "Az alapjátékhoz hasonló"
 
-#: src/nuvashalauncher-modrinth-categories.c:89
+#: src/modrinth-categories.c
 msgid "World generation"
 msgstr "Világgenerálás"
 
-#: src/nuvashalauncher-modrinth-requests.c:111
+#: src/modrinth-requests.c
 msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
 msgstr "Modrinth arra kéri Nuvashát, hogy lassítson, túl sok a kérés"
 
-#: src/nuvashalauncher-modrinth-requests.c:178
-#: src/nuvashalauncher-modrinth-requests.c:237
+#: src/modrinth-requests.c
 msgid "Modrinth does not know this file"
 msgstr "A Modrinth nem ismeri ezt a fájlt"
 
-#: src/nuvashalauncher-modrinth.c:681
+#: src/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Nem található kompatibilis verzió a Minecraft %s és %s számára."
 
-#: src/nuvashalauncher-offline-account-dialog.c:72
-#: src/nuvashalauncher-offline-account-dialog.c:115
-#: src/nuvashalauncher-users-popover.c:380
-#: src/nuvashalauncher-users-popover.c:426
+#: src/offline-account-dialog.c src/users-popover.c
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr ""
 "Offline fiókok létrehozásához először adjon hozzá egy Microsoft-fiókot."
 
-#: src/nuvashalauncher-offline-account-dialog.c:90
-#: src/nuvashalauncher-offline-account-dialog.c:129
+#: src/offline-account-dialog.c
 msgid "An offline account with this name already exists."
 msgstr "Már létezik ilyen nevű offline fiók."
 
-#: src/nuvashalauncher-servers-page.c:255
+#: src/servers-page-dialogs.c
 msgid "Edit server"
 msgstr "Szerver szerkesztése"
 
-#: src/nuvashalauncher-servers-page.c:255
-#: src/nuvashalauncher-servers-page.c:1095
-#: src/nuvashalauncher-servers-page.c:1142
+#: src/servers-page-dialogs.c src/servers-page.c
 msgid "Add server"
 msgstr "Szerver hozzáadása"
 
-#: src/nuvashalauncher-servers-page.c:266
+#: src/servers-page-dialogs.c
 msgid "Save"
 msgstr "Mentés"
 
-#: src/nuvashalauncher-servers-page.c:280
+#: src/servers-page-dialogs.c
 msgid "Address"
 msgstr "Cím"
 
-#: src/nuvashalauncher-servers-page.c:285
+#: src/servers-page-dialogs.c
 msgid "Ask to download"
 msgstr "Kérdezzen rá letöltés előtt"
 
-#: src/nuvashalauncher-servers-page.c:286
+#: src/servers-page-dialogs.c
 msgid "Always download"
 msgstr "Mindig töltse le"
 
-#: src/nuvashalauncher-servers-page.c:287
+#: src/servers-page-dialogs.c
 msgid "Never download"
 msgstr "Soha ne töltse le"
 
-#: src/nuvashalauncher-servers-page.c:382
+#: src/servers-page-dialogs.c
 #, c-format
 msgid "Remove server “%s”?"
 msgstr "Eltávolítja a(z) „%s” szervert?"
 
-#: src/nuvashalauncher-servers-page.c:384
+#: src/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "Szerver eltávolítása"
 
-#: src/nuvashalauncher-servers-page.c:507
+#: src/servers-page-rows.c
 msgid "Checking…"
 msgstr "Ellenőrzés…"
 
-#: src/nuvashalauncher-servers-page.c:516
+#: src/servers-page-rows.c
 #, c-format
 msgid "%lld / %lld players"
 msgstr "%lld / %lld játékos"
 
-#: src/nuvashalauncher-servers-page.c:522
+#: src/servers-page-rows.c
 msgid "Online"
 msgstr "Online"
 
-#: src/nuvashalauncher-servers-page.c:768
+#: src/servers-page-rows.c
 msgid "Edit"
 msgstr "Szerkesztés"
 
-#: src/nuvashalauncher-servers-page.c:1103
-#: src/nuvashalauncher-worlds-page.c:1561
+#: src/servers-page.c src/worlds-page.c
 msgid "Refresh"
 msgstr "Frissítés"
 
-#: src/nuvashalauncher-servers-page.c:1140
+#: src/servers-page.c
 msgid "No servers"
 msgstr "Nincsenek szerverek"
 
-#: src/nuvashalauncher-sign-in-dialog.c:14
+#: src/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
 msgstr "kódot kér a Microsofttól…"
 
-#: src/nuvashalauncher-sign-in-dialog.c:15
+#: src/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "várja a bejelentkezést a böngészőben…"
 
-#: src/nuvashalauncher-sign-in-dialog.c:138
+#: src/sign-in-dialog.c
 msgid "Could not open the browser. Open the displayed address manually."
 msgstr "A böngésző nem nyitható meg. Nyissa meg kézzel a megjelenített címet."
 
-#: src/nuvashalauncher-sign-in-dialog.c:154
+#: src/sign-in-dialog.c
 msgid ""
 "Microsoft returned an unsafe sign-in address. Update the launcher before "
 "trying again."
@@ -2167,86 +1957,80 @@ msgstr ""
 "A Microsoft nem biztonságos bejelentkezési címet küldött. Frissítse az "
 "indítót az újrapróbálás előtt."
 
-#: src/nuvashalauncher-sign-in-dialog.c:301
+#: src/sign-in-dialog.c
 msgid "Open the page in your browser, then enter this code:"
 msgstr "Nyissa meg az oldalt a böngészőjében, majd írja be ezt a kódot:"
 
-#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
-#: src/nuvashalauncher-ui-feedback.c:352
+#: src/ui-feedback.c
 msgid "Stop"
 msgstr "Stop"
 
-#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
-#: src/nuvashalauncher-ui-feedback.c:296 src/nuvashalauncher-ui-feedback.c:305
+#: src/ui-feedback.c
 msgid "Play"
 msgstr "Játék"
 
-#: src/nuvashalauncher-ui-feedback.c:344
+#: src/ui-feedback.c
 #, c-format
 msgid "Stop %s?"
 msgstr "Megállunk %s?"
 
-#: src/nuvashalauncher-ui-feedback.c:344
+#: src/ui-feedback.c
 msgid "the game"
 msgstr "a játék"
 
-#: src/nuvashalauncher-ui-feedback.c:347
+#: src/ui-feedback.c
 msgid ""
 "The game is running and will close. Progress since the last save is lost."
 msgstr ""
 "A játék fut, és hamarosan bezárul. Az utolsó mentés óta elért eredmények "
 "elvesznek."
 
-#: src/nuvashalauncher-ui-feedback.c:351
+#: src/ui-feedback.c
 msgid "Keep playing"
 msgstr "Játssz tovább"
 
-#: src/nuvashalauncher-users-popover-skin-library.c:35
-#: src/nuvashalauncher-users-popover-skin.c:545
-#: src/nuvashalauncher-users-popover-skin.c:1004
-msgid "Skin"
-msgstr "Bőr"
-
-#: src/nuvashalauncher-users-popover-skin.c:193
-#: src/nuvashalauncher-users-popover-skin.c:205
-#: src/nuvashalauncher-users-popover-skin.c:255
+#: src/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "A felszíni képeknek 64x64-es vagy 64x32-es PNG-fájloknak kell lenniük"
 
-#: src/nuvashalauncher-users-popover-skin.c:253
+#: src/users-popover-skin-actions.c
 msgid "Invalid skin"
 msgstr "Érvénytelen bőr"
 
-#: src/nuvashalauncher-users-popover-skin.c:260
+#: src/users-popover-skin-actions.c
 msgid "OK"
 msgstr "RENDBEN"
 
-#: src/nuvashalauncher-users-popover-skin.c:280
+#: src/users-popover-skin-actions.c
 msgid "PNG skin texture"
 msgstr "PNG bőrtextúra"
 
-#: src/nuvashalauncher-users-popover-skin.c:365
+#: src/users-popover-skin-actions.c
 msgid "Delete skin?"
 msgstr "Törli a bőrt?"
 
-#: src/nuvashalauncher-users-popover-skin.c:366
+#: src/users-popover-skin-actions.c
 msgid "This skin will be removed from the skin library."
 msgstr "Ezt a bőrt eltávolítjuk a bőrkönyvtárból."
 
-#: src/nuvashalauncher-users-popover-skin.c:891
+#: src/users-popover-skin-library.c src/users-popover-skin.c
+msgid "Skin"
+msgstr "Bőr"
+
+#: src/users-popover-skin.c
 msgid "No cape"
 msgstr "Nincs köpeny"
 
-#: src/nuvashalauncher-users-popover.c:178
+#: src/users-popover.c
 #, c-format
 msgid "Remove %s?"
 msgstr "Eltávolítani %s?"
 
-#: src/nuvashalauncher-users-popover.c:178
+#: src/users-popover.c
 msgid "this account"
 msgstr "ez a fiók"
 
-#: src/nuvashalauncher-users-popover.c:181
+#: src/users-popover.c
 msgid ""
 "The account is removed from Nuvasha Launcher and its saved sign-in is "
 "forgotten. The game itself is not touched."
@@ -2254,92 +2038,91 @@ msgstr ""
 "A fiókot eltávolítják a Nuvasha Launcher-ból, és a mentett bejelentkezési "
 "adatok törlődnek. Maga a játék nem változik."
 
-#: src/nuvashalauncher-users-popover.c:186
+#: src/users-popover.c
 msgid "Remove"
 msgstr "Távolítsa el"
 
-#: src/nuvashalauncher-users-popover.c:227
+#: src/users-popover.c
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Bejelentkezés szükséges"
 
-#: src/nuvashalauncher-users-popover.c:398
+#: src/users-popover.c
 msgid "Add Microsoft account"
 msgstr "Microsoft-fiók hozzáadása"
 
-#: src/nuvashalauncher-version-row.c:360
+#: src/version-row.c
 msgid "Minecraft version"
 msgstr "Minecraft verzió"
 
-#: src/nuvashalauncher-worlds-page.c:86
-msgid "Survival"
-msgstr "Túlélő"
-
-#: src/nuvashalauncher-worlds-page.c:88
-msgid "Creative"
-msgstr "Kreatív"
-
-#: src/nuvashalauncher-worlds-page.c:92
-msgid "Spectator"
-msgstr "Szemlélő"
-
-#: src/nuvashalauncher-worlds-page.c:324
+#: src/worlds-page-actions.c
 msgid "Rename world"
 msgstr "Világ átnevezése"
 
-#: src/nuvashalauncher-worlds-page.c:332 src/nuvashalauncher-worlds-page.c:917
+#: src/worlds-page-actions.c src/worlds-page-rows.c
 msgid "Rename"
 msgstr "Átnevezés"
 
-#: src/nuvashalauncher-worlds-page.c:489
+#: src/worlds-page-actions.c
 msgid "Copy"
 msgstr "Másolás"
 
-#: src/nuvashalauncher-worlds-page.c:511
+#: src/worlds-page-actions.c
 msgid "Seed copied to clipboard"
 msgstr "Mag a vágólapra másolva"
 
-#: src/nuvashalauncher-worlds-page.c:583
+#: src/worlds-page-actions.c
 #, c-format
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "Törli a(z) „%s” világot? Ez nem vonható vissza."
 
-#: src/nuvashalauncher-worlds-page.c:585
+#: src/worlds-page-actions.c
 msgid "Delete world"
 msgstr "Világ törlése"
 
-#: src/nuvashalauncher-worlds-page.c:921 src/nuvashalauncher-worlds-page.c:1509
-msgid "Datapacks"
-msgstr "Adatcsomagok"
+#: src/worlds-page-import.c
+msgid "Survival"
+msgstr "Túlélő"
 
-#: src/nuvashalauncher-worlds-page.c:924
-msgid "Copy seed"
-msgstr "Mag másolása"
+#: src/worlds-page-import.c
+msgid "Creative"
+msgstr "Kreatív"
 
-#: src/nuvashalauncher-worlds-page.c:1359
+#: src/worlds-page-import.c
+msgid "Spectator"
+msgstr "Szemlélő"
+
+#: src/worlds-page-import.c
 msgid "Add world"
 msgstr "Világ hozzáadása"
 
-#: src/nuvashalauncher-worlds-page.c:1547
-#: src/nuvashalauncher-worlds-page.c:1596
+#: src/worlds-page-rows.c src/worlds-page.c
+msgid "Datapacks"
+msgstr "Adatcsomagok"
+
+#: src/worlds-page-rows.c
+msgid "Copy seed"
+msgstr "Mag másolása"
+
+#: src/worlds-page.c
 msgid "Add world…"
 msgstr "Világ hozzáadása…"
 
-#: src/nuvashalauncher-worlds-page.c:1594
+#: src/worlds-page.c
 msgid "No worlds"
 msgstr "Nincsenek világok"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:42
+#: data/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
 msgstr "Nem találhatók Java-kiadások"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:43
+#: data/ui/java-downloader-dialog.ui
 msgid "No Eclipse Temurin builds are available for this system."
 msgstr "Ehhez a rendszerhez nem érhetők el Eclipse Temurin buildek."
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:54
+#: data/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Nem sikerült betölteni a Java-kiadásokat"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:85
+#: data/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"

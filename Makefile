@@ -21,7 +21,7 @@ PKGS := gtk4 libadwaita-1 json-glib-1.0 libsoup-3.0 libarchive gio-unix-2.0 epox
 # Goals that compile nothing and so must keep working on hosts without the
 # development packages. test-flatpak-runtime only drives the flatpak CLI to
 # smoke-test an already-installed bundle; clean only deletes build output.
-NO_BUILD_GOALS := test-flatpak-runtime test-list check-potfiles pot uninstall clean help
+NO_BUILD_GOALS := test-flatpak-runtime test-list check-potfiles pot po-update uninstall clean help
 ifneq ($(filter-out $(NO_BUILD_GOALS),$(MAKECMDGOALS)),)
 NEEDS_BUILD := 1
 else ifeq ($(MAKECMDGOALS),)
@@ -114,7 +114,7 @@ RUNNER_FLAGS := $(if $(filter 1,$(V)),--verbose,) \
 	$(if $(filter-out 1,$(REPEAT)),--repeat $(REPEAT),) \
 	$(if $(strip $(CASE)),--case "$(CASE)",)
 
-.PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan static-analysis pot check-potfiles clean install uninstall help
+.PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan static-analysis pot po-update check-potfiles clean install uninstall help
 
 all: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED)
 
@@ -129,7 +129,7 @@ $(DBGBIN): $(DBGOBJS) | build-debug
 build/%.o: src/%.c | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(RELFLAGS) $(PKG_CFLAGS) -c -o $@ $<
 
-$(RESOURCE_C): data/nuvashalauncher.gresource.xml data/nuvashalauncher.css $(wildcard data/ui/*.ui) | build
+$(RESOURCE_C): data/nuvashalauncher.gresource.xml data/nuvashalauncher.css data/fallback.png $(wildcard data/ui/*.ui) | build
 	glib-compile-resources --generate-source --target=$@ --sourcedir=data $<
 
 $(RESOURCE_O): $(RESOURCE_C) | build
@@ -247,9 +247,20 @@ build/.analyzer/%.stamp: src/%.c $(SCHEMA_COMPILED) | build/.analyzer
 
 static-analysis: $(ANALYZER_STAMPS)
 
-pot:
-	xgettext --from-code=UTF-8 --keyword=_ --keyword=N_ \
-		--files-from=po/POTFILES.in --output=po/nuvashalauncher.pot
+PO_LOCATION ?= file
+POT_FILE    := build/nuvashalauncher.pot
+
+pot: | build
+	xgettext --from-code=UTF-8 --keyword=_ --keyword=N_ --keyword=ngettext:1,2 \
+		--add-location=$(PO_LOCATION) \
+		--files-from=po/POTFILES.in --output=$(POT_FILE)
+
+po-update: check-potfiles pot
+	@for po in po/*.po; do \
+		msgmerge --update --backup=none --quiet \
+			--add-location=$(PO_LOCATION) "$$po" $(POT_FILE); \
+	done
+	@echo "Updated $$(ls po/*.po | wc -l) translation catalogs"
 
 check-potfiles:
 	@set -e; missing=0; \
@@ -273,7 +284,7 @@ check-potfiles:
 
 install: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED)
 	install -Dm755 $(BIN) "$(DESTDIR)$(PREFIX)/bin/nuvashalauncher"
-	install -Dm644 data/pack.png "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/pack.png"
+	install -Dm644 data/fallback.png "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/fallback.png"
 	install -Dm644 data/nuvashalauncher.css "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/nuvashalauncher.css"
 	install -Dm644 data/com.github.NuvashaLauncher.NuvashaLauncher.desktop \
 		"$(DESTDIR)$(PREFIX)/share/applications/com.github.NuvashaLauncher.NuvashaLauncher.desktop"
@@ -318,7 +329,7 @@ install: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED)
 # the rest of the launcher.
 uninstall:
 	rm -f "$(DESTDIR)$(PREFIX)/bin/nuvashalauncher"
-	rm -f "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/pack.png"
+	rm -f "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/fallback.png"
 	rm -f "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/nuvashalauncher.css"
 	rm -rf "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/skins/defaults"
 	rm -f "$(DESTDIR)$(PREFIX)/share/applications/com.github.NuvashaLauncher.NuvashaLauncher.desktop"
@@ -359,6 +370,7 @@ help:
 	@echo "  make test-display             Run tests against an active Wayland session"
 	@echo "  make static-analysis          Run GCC -fanalyzer across src/*.c"
 	@echo "  make check-potfiles           Verify po/POTFILES.in matches translatable files"
+	@echo "  make po-update                Refresh po/*.po catalogs from current sources"
 	@echo "  make clean                    Remove build artifacts"
 	@echo ""
 	@echo "Test flags:"

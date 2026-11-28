@@ -5,9 +5,9 @@
 /* Tests for Eclipse Temurin discovery and installation (nuvashalauncher-java-download). */
 #define _GNU_SOURCE
 
-#include "nuvashalauncher-java-download.h"
-#include "nuvashalauncher-download.h"
-#include "nuvashalauncher-fs.h"
+#include "java-download.h"
+#include "download.h"
+#include "fs.h"
 
 #include <archive.h>
 #include <archive_entry.h>

@@ -11,7 +11,7 @@
  * a temporary XDG_CACHE_HOME, set before anything can ask for the
  * real one. */
 
-#include "nuvashalauncher-minecraft-versions.h"
+#include "minecraft-versions.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

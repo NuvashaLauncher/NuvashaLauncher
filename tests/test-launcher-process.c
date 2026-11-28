@@ -12,7 +12,7 @@
  * goes through: the state machine, both output readers and the stop are
  * the ones that run a game. */
 
-#include "nuvashalauncher-launcher.h"
+#include "launcher.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

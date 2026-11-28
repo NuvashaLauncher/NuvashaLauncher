@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "nuvashalauncher-fs.h"
+#include "fs.h"
 
 #include <fcntl.h>
 #include <glib.h>

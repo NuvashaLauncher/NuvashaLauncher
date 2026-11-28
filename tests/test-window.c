@@ -15,9 +15,9 @@
  * Everything lives under a temporary XDG root, so the real settings and
  * accounts are never touched. No display means the test skips itself. */
 
-#include "nuvashalauncher-main-window.h"
-#include "nuvashalauncher-main-window-model.h"
-#include "nuvashalauncher-instance-manager.h"
+#include "main-window.h"
+#include "main-window-model.h"
+#include "instance-manager.h"
 
 #include <adwaita.h>
 #include <gtk/gtk.h>

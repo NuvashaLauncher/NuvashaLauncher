@@ -1,7 +1,7 @@
 #define _GNU_SOURCE
 
-#include "nuvashalauncher-loaders-private.h"
-#include "nuvashalauncher-fs.h"
+#include "loaders-private.h"
+#include "fs.h"
 
 #include <glib/gstdio.h>
 #include <sys/stat.h>

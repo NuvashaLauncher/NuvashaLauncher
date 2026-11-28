@@ -15,7 +15,7 @@
  *
  * Reads the tree and nothing else, and opens no display. */
 
-#include "nuvashalauncher-i18n.h"
+#include "i18n.h"
 #include <glib.h>
 
 #include <stdlib.h>

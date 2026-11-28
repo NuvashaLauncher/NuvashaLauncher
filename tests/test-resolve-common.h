@@ -16,10 +16,10 @@
  * logging file. Nothing needs the internet and nothing needs a display.
  * Every test writes below its own temporary directory. */
 
-#include "nuvashalauncher-minecraft-resolve.h"
+#include "minecraft-resolve.h"
 
-#include "nuvashalauncher-minecraft-versions.h"
-#include "nuvashalauncher-cache.h"
+#include "minecraft-versions.h"
+#include "cache.h"
 
 #include <archive.h>
 #include <archive_entry.h>

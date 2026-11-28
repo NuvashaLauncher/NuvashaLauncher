@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "nuvashalauncher-accounts.h"
-#include "nuvashalauncher-fs.h"
-#include "nuvashalauncher-instance-manager.h"
-#include "nuvashalauncher-nbt.h"
-#include "nuvashalauncher-secret-store.h"
+#include "accounts.h"
+#include "fs.h"
+#include "instance-manager.h"
+#include "nbt.h"
+#include "secret-store.h"
 
 #include <gio/gio.h>
 #include <glib.h>

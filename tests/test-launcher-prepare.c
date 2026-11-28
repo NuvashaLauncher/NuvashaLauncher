@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "nuvashalauncher-launcher-private.h"
-#include "nuvashalauncher-launcher.h"
-#include "nuvashalauncher-task-private.h"
-#include "nuvashalauncher-java.h"
-#include "nuvashalauncher-instance.h"
-#include "nuvashalauncher-minecraft-resolve.h"
-#include "nuvashalauncher-minecraft-versions.h"
+#include "launcher-private.h"
+#include "launcher.h"
+#include "task-private.h"
+#include "java.h"
+#include "instance.h"
+#include "minecraft-resolve.h"
+#include "minecraft-versions.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

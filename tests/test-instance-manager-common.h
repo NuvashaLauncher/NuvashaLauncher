@@ -7,9 +7,9 @@
  * (never the real data directory) and everything runs headless: no
  * application is ever launched. */
 
-#include "nuvashalauncher-instance-manager.h"
+#include "instance-manager.h"
 
-#include "nuvashalauncher-fs.h"
+#include "fs.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

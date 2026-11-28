@@ -1,7 +1,7 @@
 #define _GNU_SOURCE
 
 #include "test-download-common.h"
-#include "nuvashalauncher-download-private.h"
+#include "download-private.h"
 
 static void
 json_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,

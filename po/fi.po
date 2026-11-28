@@ -1,33 +1,32 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 11:30-0300\n"
+"POT-Creation-Date: 2026-11-26 00:34-0300\n"
 "Language: fi\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/nuvashalauncher-accounts.c:76
+#: src/accounts.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/nuvashalauncher-accounts.c:76 src/nuvashalauncher-servers-page.c:511
+#: src/accounts.c src/servers-page-rows.c
 msgid "Offline"
 msgstr "Offline"
 
-#: src/nuvashalauncher-accounts.c:112
+#: src/accounts.c
 msgid "A name cannot be empty."
 msgstr "nimi ei voi olla tyhjä."
 
-#: src/nuvashalauncher-accounts.c:120
+#: src/accounts.c
 msgid "A name has to be 3 to 16 characters long."
 msgstr "Nimen on oltava 3–16 merkkiä pitkä."
 
-#: src/nuvashalauncher-accounts.c:129
+#: src/accounts.c
 msgid "A name can only hold letters, digits and underscores."
 msgstr "nimi voi sisältää vain kirjaimia, numeroita ja alaviivoja."
 
-#: src/nuvashalauncher-auth-microsoft-json.c:297
-#: src/nuvashalauncher-errors.c:103
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -35,8 +34,7 @@ msgstr ""
 "Tähän Microsoft-tiliin ei ole vielä liitetty Xbox-profiilia: kirjaudu sillä "
 "kerran sisään osoitteessa xbox.com ja kirjaudu sitten uudelleen sisään täällä"
 
-#: src/nuvashalauncher-auth-microsoft-json.c:302
-#: src/nuvashalauncher-errors.c:105
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -44,15 +42,13 @@ msgstr ""
 "Tämä on lapsitili: aikuisen on lisättävä se Microsoft-perheeseen, ennen kuin "
 "lapsi voi pelata"
 
-#: src/nuvashalauncher-auth-microsoft-json.c:307
-#: src/nuvashalauncher-errors.c:107
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Xbox Live ei ole käytettävissä siinä maassa, johon tämä tili on rekisteröity"
 
-#: src/nuvashalauncher-auth-microsoft-json.c:312
-#: src/nuvashalauncher-errors.c:109
+#: src/auth-microsoft-json.c src/errors.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -60,350 +56,288 @@ msgstr ""
 "Tämä tili vaatii aikuisen vahvistuksen ennen kuin sillä voi pelata, mikä on "
 "sama menettely kuin Etelä-Korean tileillä"
 
-#: src/nuvashalauncher-auth-microsoft.c:498
+#: src/auth-microsoft.c
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft ei antanut koodia, jolla olisi voinut kirjautua sisään"
 
-#: src/nuvashalauncher-content-format.c:14
+#: src/content-format.c
 #, c-format
 msgid "%.1fM downloads"
 msgstr "%.1fM lataukset"
 
-#: src/nuvashalauncher-content-format.c:17
+#: src/content-format.c
 #, c-format
 msgid "%.1fk downloads"
 msgstr "%.1fk lataukset"
 
-#: src/nuvashalauncher-content-format.c:20
+#: src/content-format.c
 #, c-format
 msgid "%s downloads"
 msgstr "%s latausta"
 
-#: src/nuvashalauncher-content-format.c:29
+#: src/content-format.c
 #, c-format
 msgid "%s  ·  by %s"
 msgstr "%s · kirjoittaja %s"
 
-#: src/nuvashalauncher-content-format.c:31
+#: src/content-format.c
 #, c-format
 msgid "by %s"
 msgstr "kirjoittaja %s"
 
-#: src/nuvashalauncher-content-page-browser.c:92
+#: src/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "%u modi valittu"
 msgstr[1] "%u modia valittu"
 
-#: src/nuvashalauncher-content-page-browser.c:95
+#: src/content-page-browser.c
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "%u resurssipaketti valittu"
 msgstr[1] "%u resurssipakettia valittu"
 
-#: src/nuvashalauncher-content-page-browser.c:98
+#: src/content-page-browser.c
 #, c-format
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "%u varjostin valittu"
 msgstr[1] "%u varjostinta valittu"
 
-#: src/nuvashalauncher-content-page-browser.c:101
+#: src/content-page-browser.c
 #, c-format
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "%u datapaketti valittu"
 msgstr[1] "%u datapakettia valittu"
 
-#: src/nuvashalauncher-content-page-browser.c:104
+#: src/content-page-browser.c
 #, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u kohde valittu"
 msgstr[1] "%u kohdetta valittu"
 
-#: src/nuvashalauncher-content-page-browser.c:285
-#: src/nuvashalauncher-download-modpack-browser.c:469
+#: src/content-page-browser.c src/download-modpack-browser.c
 msgid "Select"
 msgstr "Valitse"
 
-#: src/nuvashalauncher-content-page-browser.c:297
-#: src/nuvashalauncher-content-page-install.c:785
-#: src/nuvashalauncher-content-page-install.c:791
-#: src/nuvashalauncher-content-page-install.c:800
-#: src/nuvashalauncher-content-page-install.c:1381
-#: src/nuvashalauncher-content-page-ui.c:412
-#: src/nuvashalauncher-download-modpack-browser.c:481
-#: src/nuvashalauncher-download-modpack-browser.c:866
-#: src/nuvashalauncher-download-modpack-details.c:243
-#: src/nuvashalauncher-download-modpack-details.c:251
-#: src/nuvashalauncher-download-modpack-details.c:852
-#: data/ui/nuvashalauncher-modpack-optional.ui:17
+#: src/content-page-browser.c src/content-page-install-batch.c
+#: src/content-page-install-plan.c src/content-page-ui.c
+#: src/download-modpack-browser.c src/download-modpack-details.c
+#: data/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Asentaa"
 
-#: src/nuvashalauncher-content-page-browser.c:403
+#: src/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "seuraavaa sivua ei voitu ladata"
 
-#: src/nuvashalauncher-content-page-browser.c:423
-#: src/nuvashalauncher-download-modpack-browser.c:664
+#: src/content-page-browser.c src/download-modpack-browser.c
 msgid "Could not search Modrinth"
 msgstr "Modrinthia ei löytynyt"
 
-#: src/nuvashalauncher-content-page-browser.c:659
+#: src/content-page-browser.c
 msgid "Other"
 msgstr "Muut"
 
-#: src/nuvashalauncher-content-page-browser.c:734
+#: src/content-page-browser.c
 msgid "Could not load categories"
 msgstr "Kategorioita ei voitu ladata"
 
-#: src/nuvashalauncher-content-page-browser.c:737
-#: src/nuvashalauncher-content-page-ui.c:321 src/nuvashalauncher-i18n.c:22
-#: src/nuvashalauncher-java-row.c:541 src/nuvashalauncher-java-row.c:542
-#: src/nuvashalauncher-loader-row.c:503 src/nuvashalauncher-loader-row.c:504
-#: src/nuvashalauncher-version-row.c:367 src/nuvashalauncher-version-row.c:368
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:57
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:41
-#: data/ui/nuvashalauncher-modpack-error.ui:26
+#: src/content-page-browser.c src/content-page-ui.c src/i18n.c src/java-row.c
+#: src/loader-row.c src/version-row.c data/ui/java-downloader-dialog.ui
+#: data/ui/modpack-browser-states.ui data/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Yritä uudelleen"
 
-#: src/nuvashalauncher-content-page-details.c:81
-#: src/nuvashalauncher-content-page-details.c:415
-#: src/nuvashalauncher-content-page-install.c:888
-#: src/nuvashalauncher-download-modpack-details.c:307
-#: src/nuvashalauncher-download-modpack-details.c:317
-#: src/nuvashalauncher-download-modpack-details.c:324
-#: src/nuvashalauncher-download-modpack-details.c:605
-#: src/nuvashalauncher-download-modpack-details.c:616
+#: src/content-page-details.c src/content-page-install-plan.c
+#: src/download-modpack-details.c
 msgid "Could not load versions. Try again."
 msgstr "Versioita ei voitu ladata. Yritä uudelleen."
 
-#: src/nuvashalauncher-content-page-details.c:89
-#: src/nuvashalauncher-content-page-details.c:423
-#: src/nuvashalauncher-modrinth.c:684
+#: src/content-page-details.c src/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Minecraftille %s ei löytynyt yhteensopivaa versiota."
 
-#: src/nuvashalauncher-content-page-details.c:212
-#: src/nuvashalauncher-content-page-details.c:228
-#: src/nuvashalauncher-content-page-details.c:336
-#: src/nuvashalauncher-download-modpack-details.c:434
-#: src/nuvashalauncher-download-modpack-details.c:530
-#: src/nuvashalauncher-downloads.c:237
-#: src/nuvashalauncher-java-downloader-dialog.c:159
-#: src/nuvashalauncher-java-downloader-dialog.c:306
+#: src/content-page-details.c src/download-modpack-details.c src/downloads.c
+#: src/java-downloader-dialog.c
 msgid "Download"
 msgstr "Lataa"
 
-#: src/nuvashalauncher-content-page-details.c:220
-#: src/nuvashalauncher-content-page-details.c:331
-#: src/nuvashalauncher-content-page-ui.c:258
-#: src/nuvashalauncher-content-page-ui.c:552
-#: src/nuvashalauncher-download-modpack-details.c:429
-#: src/nuvashalauncher-java-downloader-dialog.c:135
-#: src/nuvashalauncher-java-downloader-dialog.c:301
+#: src/content-page-details.c src/content-page-ui.c
+#: src/download-modpack-details.c src/java-downloader-dialog.c
 msgid "Installed"
 msgstr "Asennettu"
 
-#: src/nuvashalauncher-content-page-details.c:274
-#: src/nuvashalauncher-content-page-details.c:326
-#: src/nuvashalauncher-download-modpack-details.c:479
-#: src/nuvashalauncher-download-modpack-details.c:525
-#: src/nuvashalauncher-java-downloader-dialog.c:99
-#: src/nuvashalauncher-java-downloader-dialog.c:210
-#: src/nuvashalauncher-java-downloader-dialog.c:220
-#: src/nuvashalauncher-java-downloader-dialog.c:296
+#: src/content-page-details.c src/download-modpack-details.c
+#: src/java-downloader-dialog.c
 msgid "Downloading…"
 msgstr "Ladataan…"
 
-#: src/nuvashalauncher-content-page-details.c:494
-#: src/nuvashalauncher-download-modpack-details.c:684
-#: src/nuvashalauncher-main-window-actions.c:588
+#: src/content-page-details.c src/download-modpack-details.c
+#: src/main-window-settings.c
 msgid "Versions"
 msgstr "Versiot"
 
-#: src/nuvashalauncher-content-page-identify.c:790
+#: src/content-page-identify.c
 msgid "The folder cannot be read"
 msgstr "Kansiota ei voi lukea"
 
-#: src/nuvashalauncher-content-page-install.c:154 src/nuvashalauncher-i18n.c:30
-#, c-format
-msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
-
-#: src/nuvashalauncher-content-page-install.c:266
-#: src/nuvashalauncher-content-page-install.c:828
-msgid "The file could not be installed"
-msgstr "Tiedostoa ei voitu asentaa"
-
-#: src/nuvashalauncher-content-page-install.c:338 src/nuvashalauncher-i18n.c:31
-#, c-format
-msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
-
-#: src/nuvashalauncher-content-page-install.c:401
-msgid "The folder cannot be created"
-msgstr "Kansiota ei voi luoda"
-
-#: src/nuvashalauncher-content-page-install.c:477
-msgid "Content"
-msgstr "Sisältö"
-
-#: src/nuvashalauncher-content-page-install.c:484
-msgid "Installing"
-msgstr "Asennus"
-
-#: src/nuvashalauncher-content-page-install.c:676
-#: src/nuvashalauncher-content-page-install.c:1364
-msgid "Dependencies:"
-msgstr "Riippuvuudet:"
-
-#: src/nuvashalauncher-content-page-install.c:715
-msgid "Conflicts\n"
-msgstr "Konfliktit\n"
-
-#: src/nuvashalauncher-content-page-install.c:752
-#, c-format
-msgid "%s is being installed"
-msgstr "%s asennetaan"
-
-#: src/nuvashalauncher-content-page-install.c:790
-#: src/nuvashalauncher-download-modpack-details.c:243
-#, c-format
-msgid "%s “%s”"
-msgstr "%s “%s”"
-
-#: src/nuvashalauncher-content-page-install.c:798
-#: src/nuvashalauncher-content-page-install.c:1380
-#: src/nuvashalauncher-content-page-installed-delete.c:372
-#: src/nuvashalauncher-content-page-ui.c:167
-#: src/nuvashalauncher-content-page-updates.c:276
-#: src/nuvashalauncher-create-instance-dialog.c:247
-#: src/nuvashalauncher-download-modpack-details.c:250
-#: src/nuvashalauncher-download-modpack-details.c:851
-#: src/nuvashalauncher-i18n.c:13
-#: src/nuvashalauncher-instance-page-operations.c:257
-#: src/nuvashalauncher-instance-page-operations.c:369
-#: src/nuvashalauncher-instance-page-operations.c:625
-#: src/nuvashalauncher-main-window-actions.c:325
-#: src/nuvashalauncher-main-window-downloads.c:135
-#: src/nuvashalauncher-offline-account-dialog.c:157
-#: src/nuvashalauncher-servers-page.c:262
-#: src/nuvashalauncher-servers-page.c:388
-#: src/nuvashalauncher-users-popover-skin.c:369
-#: src/nuvashalauncher-users-popover.c:185
-#: src/nuvashalauncher-worlds-page.c:331 src/nuvashalauncher-worlds-page.c:589
-#: data/ui/nuvashalauncher-download-row.ui:21
-#: data/ui/nuvashalauncher-modpack-optional.ui:12
-msgid "Cancel"
-msgstr "Peruuttaa"
-
-#: src/nuvashalauncher-content-page-install.c:889
-msgid "This project publishes nothing that fits this instance."
-msgstr "Tämä projekti ei julkaise mitään, mikä sopii tähän tapaukseen."
-
-#: src/nuvashalauncher-content-page-install.c:1299
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "Asennetaan %u modi"
 msgstr[1] "Asennetaan %u modia"
 
-#: src/nuvashalauncher-content-page-install.c:1302
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "Asennetaan %u resurssipaketti"
 msgstr[1] "Asennetaan %u resurssipakettia"
 
-#: src/nuvashalauncher-content-page-install.c:1305
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "Asennetaan %u varjostin"
 msgstr[1] "Asennetaan %u varjostinta"
 
-#: src/nuvashalauncher-content-page-install.c:1308
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "%u datapakettia asennetaan"
 msgstr[1] "%u datapakettia asennetaan"
 
-#: src/nuvashalauncher-content-page-install.c:1311
+#: src/content-page-install-batch.c
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "Asennetaan %u kohde"
 msgstr[1] "Asennetaan %u kohdetta"
 
-#: src/nuvashalauncher-content-page-install.c:1337
+#: src/content-page-install-batch.c
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "Asennetaanko seuraava modi?"
 msgstr[1] "Asennetaanko seuraavat modit?"
 
-#: src/nuvashalauncher-content-page-install.c:1340
+#: src/content-page-install-batch.c
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "Asennetaanko seuraava resurssipaketti?"
 msgstr[1] "Asennetaanko seuraavat resurssipaketit?"
 
-#: src/nuvashalauncher-content-page-install.c:1343
+#: src/content-page-install-batch.c
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "Asennetaanko seuraava varjostin?"
 msgstr[1] "Asennetaanko seuraavat varjostimet?"
 
-#: src/nuvashalauncher-content-page-install.c:1346
+#: src/content-page-install-batch.c
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "Asennetaanko seuraava datapaketti?"
 msgstr[1] "Asennetaanko seuraavat datapaketit?"
 
-#: src/nuvashalauncher-content-page-install.c:1349
+#: src/content-page-install-batch.c
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "Asennetaanko seuraava kohde?"
 msgstr[1] "Asennetaanko seuraavat kohteet?"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:165
+#: src/content-page-install-batch.c src/content-page-install-plan.c
+msgid "Dependencies:"
+msgstr "Riippuvuudet:"
+
+#: src/content-page-install-batch.c src/content-page-install-plan.c
+#: src/content-page-installed-delete.c src/content-page-ui.c
+#: src/content-page-updates.c src/create-instance-dialog.c
+#: src/download-modpack-details.c src/i18n.c src/instance-page-operations.c
+#: src/main-window-downloads.c src/main-window-settings.c
+#: src/offline-account-dialog.c src/servers-page-dialogs.c
+#: src/users-popover-skin-actions.c src/users-popover.c
+#: src/worlds-page-actions.c data/ui/download-row.ui
+#: data/ui/modpack-optional.ui
+msgid "Cancel"
+msgstr "Peruuttaa"
+
+#: src/content-page-install-plan.c
+msgid "Conflicts\n"
+msgstr "Konfliktit\n"
+
+#: src/content-page-install-plan.c
+#, c-format
+msgid "%s is being installed"
+msgstr "%s asennetaan"
+
+#: src/content-page-install-plan.c src/download-modpack-details.c
+#, c-format
+msgid "%s “%s”"
+msgstr "%s “%s”"
+
+#: src/content-page-install-plan.c src/content-page-install.c
+msgid "The file could not be installed"
+msgstr "Tiedostoa ei voitu asentaa"
+
+#: src/content-page-install-plan.c
+msgid "This project publishes nothing that fits this instance."
+msgstr "Tämä projekti ei julkaise mitään, mikä sopii tähän tapaukseen."
+
+#: src/content-page-install.c src/i18n.c
+#, c-format
+msgid "The duplicate file “%s” could not be removed: %s"
+msgstr "The duplicate file “%s” could not be removed: %s"
+
+#: src/content-page-install.c src/i18n.c
+#, c-format
+msgid "The replaced file “%s” could not be removed"
+msgstr "The replaced file “%s” could not be removed"
+
+#: src/content-page-install.c
+msgid "The folder cannot be created"
+msgstr "Kansiota ei voi luoda"
+
+#: src/content-page-install.c
+msgid "Content"
+msgstr "Sisältö"
+
+#: src/content-page-install.c
+msgid "Installing"
+msgstr "Asennus"
+
+#: src/content-page-installed-delete.c
 msgid "The file cannot be deleted"
 msgstr "Tiedostoa ei voi poistaa"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:253
-#: src/nuvashalauncher-content-page-installed.c:314
-#: src/nuvashalauncher-content-page-installed.c:359
-#: src/nuvashalauncher-content-page-installed.c:473
+#: src/content-page-installed-delete.c src/content-page-installed.c
 msgid "Enable"
 msgstr "Ota käyttöön"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:263
+#: src/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Riippuvaista modia ei voi poistaa"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:264
-#: src/nuvashalauncher-content-page-installed.c:71
+#: src/content-page-installed-delete.c src/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "Tiedostoa ei voi nimetä uudelleen"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:270
+#: src/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Poistettu"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:360
-#: src/nuvashalauncher-instance-page-operations.c:618
+#: src/content-page-installed-delete.c src/instance-page-operations.c
 #, c-format
 msgid "Delete “%s”?"
 msgstr "Poistetaanko “%s”?"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:363
+#: src/content-page-installed-delete.c
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -412,249 +346,209 @@ msgstr ""
 "Seuraavat modit riippuvat %s:sta:\n"
 "%s"
 
-#: src/nuvashalauncher-content-page-installed-delete.c:373
-#: src/nuvashalauncher-content-page-installed.c:491
-#: src/nuvashalauncher-i18n.c:24
-#: src/nuvashalauncher-instance-page-operations.c:626
-#: src/nuvashalauncher-servers-page.c:389
-#: src/nuvashalauncher-servers-page.c:770
-#: src/nuvashalauncher-users-popover-skin.c:370
-#: src/nuvashalauncher-users-popover-skin.c:980
-#: src/nuvashalauncher-users-popover-skin.c:997
-#: src/nuvashalauncher-users-popover.c:264
-#: src/nuvashalauncher-worlds-page.c:590 src/nuvashalauncher-worlds-page.c:926
-#: data/ui/nuvashalauncher-skin-content.ui:43
+#: src/content-page-installed-delete.c src/content-page-installed.c src/i18n.c
+#: src/instance-page-operations.c src/servers-page-dialogs.c
+#: src/servers-page-rows.c src/users-popover-skin-actions.c
+#: src/users-popover-skin.c src/users-popover.c src/worlds-page-actions.c
+#: src/worlds-page-rows.c data/ui/skin-content.ui
 msgid "Delete"
 msgstr "Poistaa"
 
-#: src/nuvashalauncher-content-page-installed.c:111
-#: src/nuvashalauncher-content-page-installed.c:476
+#: src/content-page-installed.c
 msgid "Enabled"
 msgstr "Käytössä"
 
-#: src/nuvashalauncher-content-page-installed.c:111
+#: src/content-page-installed.c
 msgid "Disabled"
 msgstr "Ei käytössä"
 
-#: src/nuvashalauncher-content-page-installed.c:314
-#: src/nuvashalauncher-content-page-installed.c:359
-#: src/nuvashalauncher-content-page-installed.c:473
+#: src/content-page-installed.c
 msgid "Disable"
 msgstr "Poista käytöstä"
 
-#: src/nuvashalauncher-content-page-ui.c:142
-#: src/nuvashalauncher-content-page-ui.c:146
-#: src/nuvashalauncher-content-page-ui.c:332
-#: src/nuvashalauncher-instance-page-settings.c:842
-#: src/nuvashalauncher-instance-page.c:687 src/nuvashalauncher-logs-page.c:688
-#: src/nuvashalauncher-main-window-actions.c:989
-#: src/nuvashalauncher-servers-page.c:1158
-#: src/nuvashalauncher-worlds-page.c:1637
+#: src/content-page-ui.c src/instance-page-settings-search.c
+#: src/instance-page.c src/logs-page.c src/main-window-actions.c
+#: src/servers-page.c src/worlds-page.c
 msgid "Search"
 msgstr "Haku"
 
-#: src/nuvashalauncher-content-page-ui.c:157
+#: src/content-page-ui.c
 msgid "Update all"
 msgstr "Päivitä kaikki"
 
-#: src/nuvashalauncher-content-page-ui.c:165
+#: src/content-page-ui.c
 msgid "Fetching updates"
 msgstr "Haetaan päivityksiä"
 
-#: src/nuvashalauncher-content-page-ui.c:166
-#: src/nuvashalauncher-content-page-updates.c:142
+#: src/content-page-ui.c src/content-page-updates.c
 msgid "Progress"
 msgstr "Edistyminen"
 
-#: src/nuvashalauncher-content-page-ui.c:192
-#: src/nuvashalauncher-instance-page-settings.c:1240
-#: src/nuvashalauncher-logs-page.c:669
-#: src/nuvashalauncher-users-popover-skin.c:979
-#: src/nuvashalauncher-users-popover-skin.c:994
-#: src/nuvashalauncher-worlds-page.c:1557
-#: data/ui/nuvashalauncher-skin-content.ui:42
+#: src/content-page-ui.c src/instance-page-settings.c src/logs-page.c
+#: src/users-popover-skin.c src/worlds-page.c data/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Avaa kansio"
 
-#: src/nuvashalauncher-content-page-ui.c:217
+#: src/content-page-ui.c
 msgid "Nothing installed yet"
 msgstr "Mitään ei ole vielä asennettu"
 
-#: src/nuvashalauncher-content-page-ui.c:219
-#: src/nuvashalauncher-content-page-ui.c:481
-#: src/nuvashalauncher-content-page-ui.c:554
+#: src/content-page-ui.c
 msgid "Browse"
 msgstr "Selaa"
 
-#: src/nuvashalauncher-content-page-ui.c:318 src/nuvashalauncher-i18n.c:19
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:31
+#: src/content-page-ui.c src/i18n.c data/ui/modpack-browser-states.ui
 msgid "Loading more…"
 msgstr "Ladataan lisää…"
 
-#: src/nuvashalauncher-content-page-ui.c:346
+#: src/content-page-ui.c
 msgid "Filter by category"
 msgstr "Suodata luokan mukaan"
 
-#: src/nuvashalauncher-content-page-ui.c:382 src/nuvashalauncher-i18n.c:19
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:18
+#: src/content-page-ui.c src/i18n.c data/ui/modpack-browser-states.ui
 msgid "Nothing to show yet"
 msgstr "Ei vielä mitään näytettävää"
 
-#: src/nuvashalauncher-content-page-ui.c:579
-#: src/nuvashalauncher-main-window-ui.c:165
+#: src/content-page-ui.c src/main-window-ui.c
 msgid "Dismiss"
 msgstr "Hylkää"
 
-#: src/nuvashalauncher-content-page-updates.c:172
+#: src/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "Päivitetty %u kohdetta"
 msgstr[1] "Päivitetty %u kohdetta"
 
-#: src/nuvashalauncher-content-page-updates.c:245
+#: src/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Kaikki on ajan tasalla"
 
-#: src/nuvashalauncher-content-page-updates.c:259
+#: src/content-page-updates.c
 #, c-format
 msgid "Update the following %s"
 msgstr "Päivitä seuraava %s"
 
-#: src/nuvashalauncher-content-page-updates.c:277
+#: src/content-page-updates.c
 msgid "Confirm"
 msgstr "Vahvistaa"
 
-#: src/nuvashalauncher-content-page.c:69 src/nuvashalauncher-i18n.c:27
+#: src/content-page.c src/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
 msgstr "The folder could not be opened: %s"
 
-#: src/nuvashalauncher-content-page.c:91
+#: src/content-page.c
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Ei voida luoda “%s”: %s"
 
-#: src/nuvashalauncher-content-page.c:178
+#: src/content-page.c
 msgid "No mod loader"
 msgstr "Ei mod loaderia"
 
-#: src/nuvashalauncher-create-instance-dialog.c:139
+#: src/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "Valitse Minecraft-versio luettelosta."
 
-#: src/nuvashalauncher-create-instance-dialog.c:146
+#: src/create-instance-dialog.c
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "Valitse latausohjelman versio tai valitse toinen latausohjelma."
 
-#: src/nuvashalauncher-create-instance-dialog.c:234
-#: src/nuvashalauncher-i18n.c:14
-#: src/nuvashalauncher-instance-page-settings.c:950
+#: src/create-instance-dialog.c src/i18n.c src/instance-page-settings.c
 msgid "Directory"
 msgstr "Hakemisto"
 
-#: src/nuvashalauncher-create-instance-dialog.c:237
-#: src/nuvashalauncher-i18n.c:15
+#: src/create-instance-dialog.c src/i18n.c
 msgid "Choose a folder"
 msgstr "Valitse kansio"
 
-#: src/nuvashalauncher-create-instance-dialog.c:248
-#: src/nuvashalauncher-i18n.c:15
+#: src/create-instance-dialog.c src/i18n.c
 msgid "Create"
 msgstr "Luoda"
 
-#: src/nuvashalauncher-download-modpack-browser.c:239
+#: src/download-modpack-browser.c
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u modipaketti valittu"
 msgstr[1] "%u modipakettia valittu"
 
-#: src/nuvashalauncher-download-modpack-browser.c:696
-#: src/nuvashalauncher-errors.c:35
+#: src/download-modpack-browser.c src/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "Palvelu palautti virheellisen vastauksen. Yritä myöhemmin."
 
-#: src/nuvashalauncher-download-modpack-browser.c:761
+#: src/download-modpack-browser.c
 msgid "All versions"
 msgstr "Kaikki versiot"
 
-#: src/nuvashalauncher-download-modpack-browser.c:765
+#: src/download-modpack-browser.c
 msgid "Any modloader"
 msgstr "Mikä tahansa modilataaja"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
-#: src/nuvashalauncher-main-window-ui.c:97
+#: src/download-modpack-browser.c src/main-window-ui.c
 msgid "Downloads"
 msgstr "Lataukset"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Relevance"
 msgstr "Osuvuus"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Newest"
 msgstr "Uusimmat"
 
-#: src/nuvashalauncher-download-modpack-browser.c:769
+#: src/download-modpack-browser.c
 msgid "Recently updated"
 msgstr "Äskettäin päivitetyt"
 
-#: src/nuvashalauncher-download-modpack-browser.c:770
+#: src/download-modpack-browser.c
 msgid "Followers"
 msgstr "Seuraajat"
 
-#: src/nuvashalauncher-download-modpack-browser.c:784
+#: src/download-modpack-browser.c
 msgid "Filter modpacks"
 msgstr "Suodata modipaketteja"
 
-#: src/nuvashalauncher-download-modpack-browser.c:891
+#: src/download-modpack-browser.c
 msgid "Browse modpacks"
 msgstr "Selaa modpaketteja"
 
-#: src/nuvashalauncher-download-modpack-details.c:325
-#: src/nuvashalauncher-download-modpack-details.c:627
-#: src/nuvashalauncher-errors.c:133
+#: src/download-modpack-details.c src/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr "Pyydettyä tiedostoa, projektia tai yhteensopivaa versiota ei löytynyt."
 
-#: src/nuvashalauncher-download-modpack-details.c:834
+#: src/download-modpack-details.c
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Asennetaanko seuraava modipaketti?"
 msgstr[1] "Asennetaanko seuraavat modipaketit?"
 
-#: src/nuvashalauncher-download-modpack-dialog.c:256
+#: src/download-modpack-dialog.c
 msgid "Reading modpack"
 msgstr "Modpackin lukeminen"
 
-#: src/nuvashalauncher-download-modpack-install.c:89
-#: src/nuvashalauncher-download-modpack-install.c:226
-#: src/nuvashalauncher-download-modpack-install.c:646
-#: src/nuvashalauncher-download-modpack-install.c:720
+#: src/download-modpack-install.c
 msgid "Extracting files"
 msgstr "Tiedostojen purkaminen"
 
-#: src/nuvashalauncher-download-modpack-install.c:132
-#: src/nuvashalauncher-download-modpack-install.c:441
+#: src/download-modpack-install.c
 msgid "Could not install the modpack"
 msgstr "Modpakettia ei voitu asentaa"
 
-#: src/nuvashalauncher-download-modpack-install.c:156
-#: src/nuvashalauncher-i18n.c:32
+#: src/download-modpack-install.c src/i18n.c
 msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
-#: src/nuvashalauncher-download-modpack-install.c:225
-#: src/nuvashalauncher-download-modpack-install.c:719
+#: src/download-modpack-install.c
 msgid "Downloading files"
 msgstr "Tiedostojen lataaminen"
 
-#: src/nuvashalauncher-download-modpack-install.c:262
+#: src/download-modpack-install.c
 msgid "Optional files"
 msgstr "Valinnaiset tiedostot"
 
-#: src/nuvashalauncher-download-modpack-install.c:265
+#: src/download-modpack-install.c
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -662,44 +556,41 @@ msgstr ""
 "Paketissa luetellaan nämä tiedostot, mutta sanotaan, että niitä ei tarvita. "
 "Mitään niistä ei asenneta, ellet pyydä. Oletus on pois päältä"
 
-#: src/nuvashalauncher-download-modpack-install.c:385
-#: src/nuvashalauncher-download-modpack-install.c:564
-#: src/nuvashalauncher-errors.c:153
+#: src/download-modpack-install.c src/errors.c
 msgid "Pack could not be fetched"
 msgstr "Pakettia ei voitu noutaa"
 
-#: src/nuvashalauncher-download-modpack-install.c:422
+#: src/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Virheellinen paketti"
 
-#: src/nuvashalauncher-download-modpack-install.c:512
+#: src/download-modpack-install.c
 msgid "This version has no pack file"
 msgstr "Tässä versiossa ei ole pakettitiedostoa"
 
-#: src/nuvashalauncher-download-modpack-install.c:513
+#: src/download-modpack-install.c
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "Tämä projekti ei julkaise mitään pakettitiedostoa, jonka Nuvasha Launcher "
 "voisi asentaa."
 
-#: src/nuvashalauncher-download-modpack-install.c:540
-#: src/nuvashalauncher-download-modpack-install.c:823
+#: src/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Ladataan Modpackia"
 
-#: src/nuvashalauncher-errors.c:34
+#: src/errors.c
 msgid "The connection failed. Check your internet connection and try again."
 msgstr "Yhteys epäonnistui. Tarkista internetyhteys ja yritä uudelleen."
 
-#: src/nuvashalauncher-errors.c:36
+#: src/errors.c
 msgid "The service rejected the request. Try again later."
 msgstr "Palvelu hylkäsi pyynnön. Yritä myöhemmin."
 
-#: src/nuvashalauncher-errors.c:37
+#: src/errors.c
 msgid "Too many requests. Wait a moment and try again."
 msgstr "Liikaa pyyntöjä. Odota hetki ja yritä uudelleen."
 
-#: src/nuvashalauncher-errors.c:38
+#: src/errors.c
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
@@ -707,7 +598,7 @@ msgstr ""
 "Tiedostoja ei voitu lukea tai kirjoittaa. Tarkista sijainti, oikeudet ja "
 "vapaa levytila."
 
-#: src/nuvashalauncher-errors.c:39
+#: src/errors.c
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
@@ -715,75 +606,71 @@ msgstr ""
 "Ladattu tiedosto ei läpäissyt tarkistusta eikä sitä asennettu. Lataa se "
 "uudelleen."
 
-#: src/nuvashalauncher-errors.c:40
+#: src/errors.c
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr ""
 "Arkisto on virheellinen tai turvaton. Lataa se uudelleen luotetusta "
 "lähteestä."
 
-#: src/nuvashalauncher-errors.c:43 src/nuvashalauncher-errors.c:72
-#: src/nuvashalauncher-errors.c:157 src/nuvashalauncher-errors.c:178
-#: src/nuvashalauncher-errors.c:213
+#: src/errors.c
 msgid "The operation failed. See Technical Details for more information."
 msgstr "Toiminto epäonnistui. Katso lisätietoja teknisistä tiedoista."
 
-#: src/nuvashalauncher-errors.c:49 src/nuvashalauncher-errors.c:164
-#: src/nuvashalauncher-java-row-discovery.c:130
+#: src/errors.c src/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr "Java-ohjelmaa ei voitu käyttää. Valitse toimiva Java-ympäristö."
 
-#: src/nuvashalauncher-errors.c:63 src/nuvashalauncher-errors.c:79
+#: src/errors.c
 msgid "Access was denied. Check the folder permissions."
 msgstr "Käyttö estetty. Tarkista kansion oikeudet."
 
-#: src/nuvashalauncher-errors.c:65 src/nuvashalauncher-errors.c:81
+#: src/errors.c
 msgid "There is not enough free disk space."
 msgstr "Vapaata levytilaa ei ole riittävästi."
 
-#: src/nuvashalauncher-errors.c:67
+#: src/errors.c
 msgid "The file or folder was not found. Check its location."
 msgstr "Tiedostoa tai kansiota ei löytynyt. Tarkista sijainti."
 
-#: src/nuvashalauncher-errors.c:69 src/nuvashalauncher-errors.c:195
+#: src/errors.c
 msgid "The destination already exists. Choose another location."
 msgstr "Kohde on jo olemassa. Valitse toinen sijainti."
 
-#: src/nuvashalauncher-errors.c:91
+#: src/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "The sign-in request expired. Start again to get a new code."
 
-#: src/nuvashalauncher-errors.c:93 src/nuvashalauncher-launcher-control.c:64
+#: src/errors.c src/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "Tallennettu kirjautuminen ei ole enää voimassa. Kirjaudu uudelleen."
 
-#: src/nuvashalauncher-errors.c:95
+#: src/errors.c
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr "Kirjautuminen hylättiin. Aloita uudelleen, jos haluat kirjautua."
 
-#: src/nuvashalauncher-errors.c:97
+#: src/errors.c
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "Tämä tili ei omista Minecraft: Java Editionia."
 
-#: src/nuvashalauncher-errors.c:99
+#: src/errors.c
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr ""
 "Luo Minecraft: Java Edition -profiili osoitteessa minecraft.net ja yritä "
 "uudelleen."
 
-#: src/nuvashalauncher-errors.c:101
+#: src/errors.c
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr ""
 "Microsoft-kirjautumista ei ole määritetty tässä koosteessa. Päivitä "
 "käynnistin."
 
-#: src/nuvashalauncher-errors.c:110
+#: src/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
-#: src/nuvashalauncher-errors.c:155 src/nuvashalauncher-errors.c:162
-#: src/nuvashalauncher-launcher-loader.c:551
+#: src/errors.c src/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or inspect "
 "Technical Details."
@@ -791,11 +678,11 @@ msgstr ""
 "Modilataajaa ei voitu asentaa. Valitse toinen versio tai katso tekniset "
 "tiedot."
 
-#: src/nuvashalauncher-errors.c:170
+#: src/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
 msgstr "Eclipse Temurin ei tue tätä järjestelmäarkkitehtuuria."
 
-#: src/nuvashalauncher-errors.c:182 src/nuvashalauncher-errors.c:189
+#: src/errors.c
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
@@ -803,15 +690,15 @@ msgstr ""
 "Pelin metatiedot ovat virheelliset tai eivät ole saatavilla. Päivitä "
 "versioluettelo ja yritä uudelleen."
 
-#: src/nuvashalauncher-errors.c:199
+#: src/errors.c
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr "Tämä instanssi ei ole enää saatavilla. Päivitä instanssiluettelo."
 
-#: src/nuvashalauncher-errors.c:200 src/nuvashalauncher-errors.c:205
+#: src/errors.c
 msgid "Choose another instance name or directory."
 msgstr "Valitse toinen instanssin nimi tai kansio."
 
-#: src/nuvashalauncher-errors.c:203 src/nuvashalauncher-launcher-loader.c:553
+#: src/errors.c src/launcher-loader.c
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
@@ -819,364 +706,340 @@ msgstr ""
 "Instanssin asetukset ovat virheelliset. Tarkista valittu versio ja JVM-"
 "argumentit."
 
-#: src/nuvashalauncher-errors.c:209
+#: src/errors.c
 msgid ""
 "Could not save the account. Check your system keyring and file permissions."
 msgstr ""
 "Tiliä ei voitu tallentaa. Tarkista järjestelmän avainnippu ja tiedostojen "
 "oikeudet."
 
-#: src/nuvashalauncher-filter-entry.c:109 src/nuvashalauncher-logs-page.c:666
-#: src/nuvashalauncher-main-window-actions.c:326
+#: src/filter-entry.c src/logs-page.c src/main-window-settings.c
 msgid "Clear"
 msgstr "Selkeä"
 
-#: src/nuvashalauncher-i18n.c:12 data/ui/nuvashalauncher-sign-in.ui:4
+#: src/i18n.c data/ui/sign-in.ui
 msgid "Sign in"
 msgstr "Kirjaudu sisään"
 
-#: src/nuvashalauncher-i18n.c:12 src/nuvashalauncher-sign-in-dialog.c:343
+#: src/i18n.c src/sign-in-dialog.c
 msgid "Open in browser"
 msgstr "Avaa selaimessa"
 
-#: src/nuvashalauncher-i18n.c:12 src/nuvashalauncher-sign-in-dialog.c:349
-#: src/nuvashalauncher-sign-in-dialog.c:350
+#: src/i18n.c src/sign-in-dialog.c
 msgid "Try again"
 msgstr "Yritä uudelleen"
 
-#: src/nuvashalauncher-i18n.c:13 src/nuvashalauncher-users-popover.c:399
-#: data/ui/nuvashalauncher-offline-account.ui:4
+#: src/i18n.c src/users-popover.c data/ui/offline-account.ui
 msgid "Add offline account"
 msgstr "Lisää offline-tili"
 
-#: src/nuvashalauncher-i18n.c:13
-#: src/nuvashalauncher-instance-page-settings.c:918
-#: src/nuvashalauncher-offline-account-dialog.c:149
-#: src/nuvashalauncher-servers-page.c:275
+#: src/i18n.c src/instance-page-settings.c src/offline-account-dialog.c
+#: src/servers-page-dialogs.c
 msgid "Name"
 msgstr "Nimi"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-java-row.c:555
-#: src/nuvashalauncher-main-window-ui.c:65
-#: src/nuvashalauncher-offline-account-dialog.c:158
+#: src/i18n.c src/java-row.c src/main-window-ui.c src/offline-account-dialog.c
 msgid "Add"
 msgstr "Lisätä"
 
-#: src/nuvashalauncher-i18n.c:14 src/nuvashalauncher-main-window-actions.c:981
-#: src/nuvashalauncher-main-window-actions.c:1009
-#: data/ui/nuvashalauncher-create-instance.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/create-instance.ui
 msgid "Create instance"
 msgstr "Luo ilmentymä"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:1010
-#: data/ui/nuvashalauncher-modpack-browser-toolbar.ui:11
-#: data/ui/nuvashalauncher-modpack-dialog.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/modpack-browser-toolbar.ui
+#: data/ui/modpack-dialog.ui
 msgid "Download modpack"
 msgstr "Lataa Modpack"
 
-#: src/nuvashalauncher-i18n.c:16 src/nuvashalauncher-main-window-actions.c:88
-#: data/ui/nuvashalauncher-modpack-import.ui:4
+#: src/i18n.c src/main-window-actions.c data/ui/modpack-import.ui
 msgid "Import modpack"
 msgstr "Tuo Modpack"
 
-#: src/nuvashalauncher-i18n.c:17 data/ui/nuvashalauncher-modpack-import.ui:14
+#: src/i18n.c data/ui/modpack-import.ui
 msgid "Importing modpack…"
 msgstr "Tuodaan modpackia…"
 
-#: src/nuvashalauncher-i18n.c:17
-#: data/ui/nuvashalauncher-modpack-browser-toolbar.ui:28
+#: src/i18n.c data/ui/modpack-browser-toolbar.ui
 msgid "Search modpacks"
 msgstr "Etsi modpackeja"
 
-#: src/nuvashalauncher-i18n.c:18 src/nuvashalauncher-ui-feedback.c:88
+#: src/i18n.c src/ui-feedback.c
 msgid "Close"
 msgstr "Lähellä"
 
-#: src/nuvashalauncher-i18n.c:20
-#: data/ui/nuvashalauncher-modpack-browser-states.ui:19
+#: src/i18n.c data/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
 msgstr ""
 "Yhtään modpakettia ei löytynyt haetun mukaisena. Kokeile toista hakusanaa."
 
-#: src/nuvashalauncher-i18n.c:21 data/ui/nuvashalauncher-modpack-optional.ui:4
+#: src/i18n.c data/ui/modpack-optional.ui
 msgid "Choose files"
 msgstr "Valitse tiedostot"
 
-#: src/nuvashalauncher-i18n.c:21 data/ui/nuvashalauncher-modpack-error.ui:4
+#: src/i18n.c data/ui/modpack-error.ui
 msgid "Could not install"
 msgstr "Asennusta ei voitu suorittaa"
 
-#: src/nuvashalauncher-i18n.c:22 src/nuvashalauncher-worlds-page.c:1631
-#: data/ui/nuvashalauncher-modpack-error.ui:32
+#: src/i18n.c src/worlds-page.c data/ui/modpack-error.ui
 msgid "Back"
 msgstr "Takaisin"
 
-#: src/nuvashalauncher-i18n.c:22 src/nuvashalauncher-logs-page.c:684
+#: src/i18n.c src/logs-page.c
 msgid "Search the log"
 msgstr "Etsi lokista"
 
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:17
+#: src/i18n.c data/ui/skin-content.ui
 msgid "Classic model"
 msgstr "Klassinen malli"
 
-#: src/nuvashalauncher-i18n.c:23 data/ui/nuvashalauncher-skin-content.ui:18
+#: src/i18n.c data/ui/skin-content.ui
 msgid "Slim model"
 msgstr "Ohut malli"
 
-#: src/nuvashalauncher-i18n.c:24 src/nuvashalauncher-users-popover.c:252
+#: src/i18n.c src/users-popover.c
 msgid "Customize"
 msgstr "Mukauta"
 
-#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:977
-#: src/nuvashalauncher-users-popover-skin.c:988
-#: data/ui/nuvashalauncher-skin-content.ui:40
+#: src/i18n.c src/users-popover-skin.c data/ui/skin-content.ui
 msgid "Import skin…"
 msgstr "Tuo iho…"
 
-#: src/nuvashalauncher-i18n.c:25 src/nuvashalauncher-users-popover-skin.c:978
-#: src/nuvashalauncher-users-popover-skin.c:991
-#: data/ui/nuvashalauncher-skin-content.ui:41
+#: src/i18n.c src/users-popover-skin.c data/ui/skin-content.ui
 msgid "Export skin…"
 msgstr "Vie ihoa…"
 
-#: src/nuvashalauncher-i18n.c:26 src/nuvashalauncher-users-popover-skin.c:102
+#: src/i18n.c src/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services -virhe"
 
-#: src/nuvashalauncher-i18n.c:28 src/nuvashalauncher-main-window-actions.c:67
+#: src/i18n.c src/main-window-actions.c
 msgid "The selected modpack file is not local."
 msgstr "The selected modpack file is not local."
 
-#: src/nuvashalauncher-i18n.c:29
+#: src/i18n.c
 #, c-format
 msgid "The log folder could not be opened: %s"
 msgstr "The log folder could not be opened: %s"
 
-#: src/nuvashalauncher-i18n.c:42
+#: src/i18n.c
 msgid "System default"
 msgstr "Järjestelmän oletusasetus"
 
-#: src/nuvashalauncher-i18n.c:43
+#: src/i18n.c
 msgid "English"
 msgstr "English"
 
-#: src/nuvashalauncher-i18n.c:44
+#: src/i18n.c
 msgid "Español"
 msgstr "Español"
 
-#: src/nuvashalauncher-i18n.c:45
+#: src/i18n.c
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
-#: src/nuvashalauncher-i18n.c:46
+#: src/i18n.c
 msgid "Español (España)"
 msgstr "Español (España)"
 
-#: src/nuvashalauncher-i18n.c:47
+#: src/i18n.c
 msgid "Português"
 msgstr "Português"
 
-#: src/nuvashalauncher-i18n.c:48
+#: src/i18n.c
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
-#: src/nuvashalauncher-i18n.c:49
+#: src/i18n.c
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
-#: src/nuvashalauncher-i18n.c:50
+#: src/i18n.c
 msgid "Français"
 msgstr "Français"
 
-#: src/nuvashalauncher-i18n.c:51
+#: src/i18n.c
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: src/nuvashalauncher-i18n.c:52
+#: src/i18n.c
 msgid "Italiano"
 msgstr "Italiano"
 
-#: src/nuvashalauncher-i18n.c:53
+#: src/i18n.c
 msgid "日本語"
 msgstr "日本語"
 
-#: src/nuvashalauncher-i18n.c:54
+#: src/i18n.c
 msgid "한국어"
 msgstr "한국어"
 
-#: src/nuvashalauncher-i18n.c:55
+#: src/i18n.c
 msgid "简体中文"
 msgstr "简体中文"
 
-#: src/nuvashalauncher-i18n.c:56
+#: src/i18n.c
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: src/nuvashalauncher-i18n.c:57
+#: src/i18n.c
 msgid "Русский"
 msgstr "Русский"
 
-#: src/nuvashalauncher-i18n.c:58
+#: src/i18n.c
 msgid "Polski"
 msgstr "Polski"
 
-#: src/nuvashalauncher-i18n.c:59
+#: src/i18n.c
 msgid "Čeština"
 msgstr "Čeština"
 
-#: src/nuvashalauncher-i18n.c:60
+#: src/i18n.c
 msgid "Magyar"
 msgstr "Magyar"
 
-#: src/nuvashalauncher-i18n.c:61
+#: src/i18n.c
 msgid "Українська"
 msgstr "Українська"
 
-#: src/nuvashalauncher-i18n.c:62
+#: src/i18n.c
 msgid "Türkçe"
 msgstr "Türkçe"
 
-#: src/nuvashalauncher-i18n.c:63
+#: src/i18n.c
 msgid "Nederlands"
 msgstr "Nederlands"
 
-#: src/nuvashalauncher-i18n.c:64
+#: src/i18n.c
 msgid "Svenska"
 msgstr "Svenska"
 
-#: src/nuvashalauncher-i18n.c:65
+#: src/i18n.c
 msgid "Dansk"
 msgstr "Dansk"
 
-#: src/nuvashalauncher-i18n.c:66
+#: src/i18n.c
 msgid "Suomi"
 msgstr "Suomi"
 
-#: src/nuvashalauncher-i18n.c:67
+#: src/i18n.c
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
-#: src/nuvashalauncher-i18n.c:68
+#: src/i18n.c
 msgid "Română"
 msgstr "Română"
 
-#: src/nuvashalauncher-i18n.c:69
+#: src/i18n.c
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
-#: src/nuvashalauncher-i18n.c:70
+#: src/i18n.c
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
-#: src/nuvashalauncher-i18n.c:71
+#: src/i18n.c
 msgid "العربية"
 msgstr "العربية"
 
-#: src/nuvashalauncher-instance-manager-operations.c:145
+#: src/instance-manager-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Kopio %s:sta"
 
-#: src/nuvashalauncher-instance-manager.c:522
-#: src/nuvashalauncher-instance-manager.c:618
+#: src/instance-manager-settings.c src/instance-manager.c
 msgid "the instance name is empty"
 msgstr "instanssin nimi on tyhjä"
 
-#: src/nuvashalauncher-instance-manager.c:524
-#: src/nuvashalauncher-instance-manager.c:620
+#: src/instance-manager-settings.c src/instance-manager.c
 #, c-format
 msgid "Instances cannot contain %s in their name"
 msgstr "Nimissä ei saa esiintyä %s"
 
-#: src/nuvashalauncher-instance-manager.c:525
-#: src/nuvashalauncher-instance-manager.c:621
+#: src/instance-manager-settings.c src/instance-manager.c
 msgid "the instance name cannot be used as a directory name"
 msgstr "instanssin nimeä ei voi käyttää hakemiston nimenä"
 
-#: src/nuvashalauncher-instance-page-operations.c:80
+#: src/instance-page-operations.c
 msgid "Modpack exported"
 msgstr "Modpack vietiin"
 
-#: src/nuvashalauncher-instance-page-operations.c:123
+#: src/instance-page-operations.c
 msgid "The export location is not a local file"
 msgstr "Vientisijainti ei ole paikallinen tiedosto"
 
-#: src/nuvashalauncher-instance-page-operations.c:130
+#: src/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Modpack vienti"
 
-#: src/nuvashalauncher-instance-page-operations.c:132
-#: src/nuvashalauncher-instance-page-operations.c:344
+#: src/instance-page-operations.c
 msgid "Exporting modpack"
 msgstr "Viedään modpack"
 
-#: src/nuvashalauncher-instance-page-operations.c:162
-#: src/nuvashalauncher-instance-page-settings.c:1244
+#: src/instance-page-operations.c src/instance-page-settings.c
 msgid "Export modpack"
 msgstr "Vie Modpack"
 
-#: src/nuvashalauncher-instance-page-operations.c:164
-#: src/nuvashalauncher-main-window-actions.c:91
+#: src/instance-page-operations.c src/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth-modipaketit (*.mrpack)"
 
-#: src/nuvashalauncher-instance-page-operations.c:255
+#: src/instance-page-operations.c
 msgid "Pack information"
 msgstr "Pakkauksen tiedot"
 
-#: src/nuvashalauncher-instance-page-operations.c:258
+#: src/instance-page-operations.c
 msgid "Export"
 msgstr "Viedä"
 
-#: src/nuvashalauncher-instance-page-operations.c:273
+#: src/instance-page-operations.c
 msgid "Export modpack metadata"
 msgstr "Vie modpack-metatiedot"
 
-#: src/nuvashalauncher-instance-page-operations.c:279
+#: src/instance-page-operations.c
 msgid "Pack name"
 msgstr "Pakkauksen nimi"
 
-#: src/nuvashalauncher-instance-page-operations.c:281
+#: src/instance-page-operations.c
 msgid "Summary"
 msgstr "Yhteenveto"
 
-#: src/nuvashalauncher-instance-page-operations.c:283
+#: src/instance-page-operations.c
 msgid "Version ID"
 msgstr "Version tunnus"
 
-#: src/nuvashalauncher-instance-page-operations.c:363
+#: src/instance-page-operations.c
 msgid "Include transient files?"
 msgstr "Sisällytetäänkö ohimenevät tiedostot?"
 
-#: src/nuvashalauncher-instance-page-operations.c:364
+#: src/instance-page-operations.c
 msgid ""
 "Logs, crash reports, screenshots, caches and downloads are normally excluded."
 msgstr ""
 "Lokit, virheraportit, kuvakaappaukset, välimuistit ja lataukset jätetään "
 "yleensä pois."
 
-#: src/nuvashalauncher-instance-page-operations.c:370
+#: src/instance-page-operations.c
 msgid "Clean export"
 msgstr "Puhdas vienti"
 
-#: src/nuvashalauncher-instance-page-operations.c:371
+#: src/instance-page-operations.c
 msgid "Include all files"
 msgstr "Sisällytä kaikki tiedostot"
 
-#: src/nuvashalauncher-instance-page-operations.c:516
+#: src/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Peli on käynnissä; pysäytä se ennen hakemiston siirtämistä"
 
-#: src/nuvashalauncher-instance-page-operations.c:521
+#: src/instance-page-operations.c
 msgid "Choose a Directory"
 msgstr "Valitse hakemisto"
 
-#: src/nuvashalauncher-instance-page-operations.c:547
+#: src/instance-page-operations.c
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Kopioitu kohteeseen “%s”"
 
-#: src/nuvashalauncher-instance-page-settings.c:352
+#: src/instance-page-settings-handlers.c
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1184,536 +1047,392 @@ msgstr ""
 "Määritettyä Javaa ei havaittu; varmista, että se on edelleen käyttökelpoinen "
 "Java-suoritettava tiedosto"
 
-#: src/nuvashalauncher-instance-page-settings.c:358
+#: src/instance-page-settings-handlers.c
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Tämä peli vaatii Java %d tai uudemman, valittu Java on %d"
 
-#: src/nuvashalauncher-instance-page-settings.c:374
-#: src/nuvashalauncher-launcher-prepare.c:79
+#: src/instance-page-settings-handlers.c src/launcher-prepare.c
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr ""
 "Valitse työpöytätuella varustettu Java-ympäristö, ei headless-asennusta."
 
-#: src/nuvashalauncher-instance-page-settings.c:570
+#: src/instance-page-settings-handlers.c
 msgid "The icon must be a file on this computer"
 msgstr "Kuvakkeen on oltava tällä tietokoneella oleva tiedosto"
 
-#: src/nuvashalauncher-instance-page-settings.c:599
-#: src/nuvashalauncher-instance-page-settings.c:934
+#: src/instance-page-settings-handlers.c src/instance-page-settings.c
 msgid "Choose an Icon"
 msgstr "Valitse kuvake"
 
-#: src/nuvashalauncher-instance-page-settings.c:600
+#: src/instance-page-settings-handlers.c
 msgid "Images"
 msgstr "Kuvat"
 
-#: src/nuvashalauncher-instance-page-settings.c:916
-#: src/nuvashalauncher-main-window-actions.c:590
-#: src/nuvashalauncher-main-window-actions.c:976
+#: src/instance-page-settings.c src/main-window-actions.c
+#: src/main-window-settings.c
 msgid "General"
 msgstr "Kenraali"
 
-#: src/nuvashalauncher-instance-page-settings.c:928
+#: src/instance-page-settings.c
 msgid "Icon"
 msgstr "Kuvake"
 
-#: src/nuvashalauncher-instance-page-settings.c:956
+#: src/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Muuta hakemistoa"
 
-#: src/nuvashalauncher-instance-page-settings.c:979
+#: src/instance-page-settings.c
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/nuvashalauncher-instance-page-settings.c:1020
+#: src/instance-page-settings.c
 msgid "Open"
 msgstr "Avaa"
 
-#: src/nuvashalauncher-instance-page-settings.c:1022
+#: src/instance-page-settings.c
 msgid "Java"
 msgstr "Java"
 
-#: src/nuvashalauncher-instance-page-settings.c:1026
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:4
+#: src/instance-page-settings.c data/ui/java-downloader-dialog.ui
 msgid "Java downloader"
 msgstr "Javan lataaja"
 
-#: src/nuvashalauncher-instance-page-settings.c:1063
-#: src/nuvashalauncher-main-window-actions.c:759
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/nuvashalauncher-instance-page-settings.c:1071
-#: src/nuvashalauncher-main-window-actions.c:766
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "JVM Arguments"
 msgstr "JVM:n argumentit"
 
-#: src/nuvashalauncher-instance-page-settings.c:1085
+#: src/instance-page-settings.c
 msgid "Window"
 msgstr "Ikkuna"
 
-#: src/nuvashalauncher-instance-page-settings.c:1114
-#: src/nuvashalauncher-main-window-actions.c:783
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Window width"
 msgstr "Ikkunan leveys"
 
-#: src/nuvashalauncher-instance-page-settings.c:1120
-#: src/nuvashalauncher-main-window-actions.c:796
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Window height"
 msgstr "Ikkunan korkeus"
 
-#: src/nuvashalauncher-instance-page-settings.c:1126
-#: src/nuvashalauncher-main-window-actions.c:804
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Start in fullscreen"
 msgstr "Käynnistä koko näytössä"
 
-#: src/nuvashalauncher-instance-page-settings.c:1154
+#: src/instance-page-settings.c
 msgid "Performance"
 msgstr "Suorituskyky"
 
-#: src/nuvashalauncher-instance-page-settings.c:1185
-#: src/nuvashalauncher-main-window-actions.c:815
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use dedicated GPU"
 msgstr "Käytä erillistä näytönohjainta"
 
-#: src/nuvashalauncher-instance-page-settings.c:1191
-#: src/nuvashalauncher-main-window-actions.c:831
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use GameMode"
 msgstr "Käytä GameModea"
 
-#: src/nuvashalauncher-instance-page-settings.c:1193
-#: src/nuvashalauncher-instance-page-settings.c:1203
-#: src/nuvashalauncher-main-window-actions.c:834
-#: src/nuvashalauncher-main-window-actions.c:855
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Not installed"
 msgstr "Ei asennettu"
 
-#: src/nuvashalauncher-instance-page-settings.c:1201
-#: src/nuvashalauncher-main-window-actions.c:852
+#: src/instance-page-settings.c src/main-window-settings.c
 msgid "Use MangoHud"
 msgstr "Käytä MangoHudia"
 
-#: src/nuvashalauncher-instance-page-settings.c:1235
+#: src/instance-page-settings.c
 msgid "Actions"
 msgstr "Toiminnot"
 
-#: src/nuvashalauncher-instance-page-settings.c:1237
-#: src/nuvashalauncher-worlds-page.c:919
+#: src/instance-page-settings.c src/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Kopioi"
 
-#: src/nuvashalauncher-instance-page-settings.c:1248
+#: src/instance-page-settings.c
 msgid "Delete instance"
 msgstr "Poista ilmentymä"
 
-#: src/nuvashalauncher-instance-page-stats.c:35
+#: src/instance-page-stats.c
 msgid "Less than a minute"
 msgstr "Alle minuutti"
 
-#: src/nuvashalauncher-instance-page-stats.c:37
+#: src/instance-page-stats.c
 #, c-format
 msgid "%llu min"
 msgstr "%llu min"
 
-#: src/nuvashalauncher-instance-page-stats.c:39
+#: src/instance-page-stats.c
 #, c-format
 msgid "%llu h %llu min"
 msgstr "%llu t %llu min"
 
-#: src/nuvashalauncher-instance-page-stats.c:62
+#: src/instance-page-stats.c
 #, c-format
 msgid "Today, %s"
 msgstr "Tänään, %s"
 
-#: src/nuvashalauncher-instance-page-stats.c:120
+#: src/instance-page-stats.c
 msgid "Not played yet"
 msgstr "Ei vielä pelattu"
 
-#: src/nuvashalauncher-instance-page-stats.c:123
+#: src/instance-page-stats.c
 msgid "Never"
 msgstr "Ei koskaan"
 
-#: src/nuvashalauncher-instance-page-stats.c:212
+#: src/instance-page-stats.c
 msgid "Calculating…"
 msgstr "Lasketaan…"
 
-#: src/nuvashalauncher-instance-page-stats.c:305
+#: src/instance-page-stats.c
 msgid "Activity"
 msgstr "Toiminta"
 
-#: src/nuvashalauncher-instance-page-stats.c:306
+#: src/instance-page-stats.c
 msgid "Time played"
 msgstr "Pelattu aika"
 
-#: src/nuvashalauncher-instance-page-stats.c:307
+#: src/instance-page-stats.c
 msgid "Last played"
 msgstr "Viimeksi pelattu"
 
-#: src/nuvashalauncher-instance-page-stats.c:308
+#: src/instance-page-stats.c
 msgid "Total launches"
 msgstr "Käynnistykset yhteensä"
 
-#: src/nuvashalauncher-instance-page-stats.c:309
+#: src/instance-page-stats.c
 msgid "Total crashes"
 msgstr "Kaatumiset yhteensä"
 
-#: src/nuvashalauncher-instance-page-stats.c:311
+#: src/instance-page-stats.c
 msgid "Instance"
 msgstr "Instanssi"
 
-#: src/nuvashalauncher-instance-page-stats.c:312
+#: src/instance-page-stats.c
 msgid "Total size"
 msgstr "Kokonaiskoko"
 
-#: src/nuvashalauncher-instance-page-stats.c:313
+#: src/instance-page-stats.c
 msgid "Created on"
 msgstr "Luotu"
 
-#: src/nuvashalauncher-instance-page.c:57 src/nuvashalauncher-worlds-page.c:94
+#: src/instance-page.c src/worlds-page-import.c
 msgid "Unknown"
 msgstr "Tuntematon"
 
-#: src/nuvashalauncher-instance-page.c:360
-#: src/nuvashalauncher-instance-page.c:419
-#: src/nuvashalauncher-instance-page.c:619
-#: src/nuvashalauncher-servers-page.c:292
+#: src/instance-page.c src/servers-page-dialogs.c
 msgid "Resource packs"
 msgstr "Resurssipaketit"
 
-#: src/nuvashalauncher-instance-page.c:362
-#: src/nuvashalauncher-instance-page.c:420
-#: src/nuvashalauncher-instance-page.c:623
+#: src/instance-page.c
 msgid "Shader packs"
 msgstr "Shader-paketit"
 
-#: src/nuvashalauncher-instance-page.c:364
-#: src/nuvashalauncher-instance-page.c:421
-#: src/nuvashalauncher-instance-page.c:627
+#: src/instance-page.c
 msgid "Mods"
 msgstr "Modit"
 
-#: src/nuvashalauncher-instance-page.c:398
-#: src/nuvashalauncher-instance-page.c:424
-#: src/nuvashalauncher-instance-page.c:642 src/nuvashalauncher-logs-page.c:754
-#: src/nuvashalauncher-main-window-actions.c:651
+#: src/instance-page.c src/logs-page.c src/main-window-settings.c
 msgid "Logs"
 msgstr "Lokit"
 
-#: src/nuvashalauncher-instance-page.c:418
-#: src/nuvashalauncher-instance-page.c:604
-#: src/nuvashalauncher-instance-page.c:614
-#: src/nuvashalauncher-main-window-actions.c:583
+#: src/instance-page.c src/main-window-settings.c
 msgid "Settings"
 msgstr "Asetukset"
 
-#: src/nuvashalauncher-instance-page.c:422
-#: src/nuvashalauncher-instance-page.c:631
-#: src/nuvashalauncher-worlds-page.c:1621
+#: src/instance-page.c src/worlds-page.c
 msgid "Worlds"
 msgstr "Maailmat"
 
-#: src/nuvashalauncher-instance-page.c:423
-#: src/nuvashalauncher-instance-page.c:635
+#: src/instance-page.c
 msgid "Servers"
 msgstr "Palvelimet"
 
-#: src/nuvashalauncher-instance-page.c:428
-#: src/nuvashalauncher-instance-page.c:646
+#: src/instance-page.c
 msgid "Stats"
 msgstr "Tilastot"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:107
+#: src/java-downloader-dialog.c
 msgid "Extracting…"
 msgstr "Puretaan…"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:151
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Installed Eclipse Temurin %d."
 msgstr "Eclipse Temurin %d asennettu."
 
-#: src/nuvashalauncher-java-downloader-dialog.c:213
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Eclipse Temurin %d"
 msgstr "Eclipse Temurin %d"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:269
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (LTS) (recommended)"
 msgstr "Java %d (LTS) (suositeltu)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:271
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (LTS)"
 msgstr "Java %d (LTS)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:273
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (recommended)"
 msgstr "Java %d (suositeltu)"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:275
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
 
-#: src/nuvashalauncher-java-downloader-dialog.c:475
+#: src/java-downloader-dialog.c
 #, c-format
 msgid "Linux (%s)"
 msgstr "Linux (%s)"
 
-#: src/nuvashalauncher-java-row-discovery.c:206
+#: src/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
 msgstr "valittu tiedosto ei ilmoita Java-versiota"
 
-#: src/nuvashalauncher-java-row-discovery.c:222
+#: src/java-row-discovery.c
 msgid "Choose Java executable"
 msgstr "Valitse Java-suoritettava tiedosto"
 
-#: src/nuvashalauncher-java-row.c:92 src/nuvashalauncher-loader-row.c:202
-#: src/nuvashalauncher-version-row.c:76
+#: src/java-row.c src/loader-row.c src/version-row.c
 msgid "Loading…"
 msgstr "Ladataan…"
 
-#: src/nuvashalauncher-java-row.c:118
+#: src/java-row.c
 #, c-format
 msgid "Custom: %s"
 msgstr "Mukautettu: %s"
 
-#: src/nuvashalauncher-java-row.c:200
+#: src/java-row.c
 msgid "Add Java runtime"
 msgstr "Lisää Java Runtime"
 
-#: src/nuvashalauncher-java-row.c:508
+#: src/java-row.c
 msgid "Java runtime"
 msgstr "Java-ajoympäristö"
 
-#: src/nuvashalauncher-launcher-control.c:140
-#: src/nuvashalauncher-main-window.c:155
+#: src/launcher-control.c src/main-window.c
 msgid "Sign in with a Microsoft account to play."
 msgstr "Kirjaudu sisään Microsoft-tilillä pelataksesi."
 
-#: src/nuvashalauncher-launcher-finish.c:74
+#: src/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
 msgstr "Uusi kaatumisraportti luotiin. Avaa lokit nähdäksesi lisätiedot."
 
-#: src/nuvashalauncher-launcher-finish.c:87
+#: src/launcher-finish.c
 #, c-format
 msgid "the game was stopped by signal %d"
 msgstr "peli pysäytettiin signaalilla %d"
 
-#: src/nuvashalauncher-launcher-finish.c:90
+#: src/launcher-finish.c
 #, c-format
 msgid "the game exited with code %d"
 msgstr "peli poistui koodilla %d"
 
-#: src/nuvashalauncher-launcher-loader.c:82
+#: src/launcher-loader.c
 #, c-format
 msgid "Minecraft %s"
 msgstr "Minecraft %s"
 
-#: src/nuvashalauncher-launcher-loader.c:92
+#: src/launcher-loader.c
 msgid "Preparing files…"
 msgstr "Valmistellaan tiedostoja…"
 
-#: src/nuvashalauncher-launcher-prepare.c:69
+#: src/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Yhteensopivaa Java-ajoympäristöä ei löytynyt."
 
-#: src/nuvashalauncher-launcher-prepare.c:526
+#: src/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "Ladataan resursseja…"
 
-#: src/nuvashalauncher-launcher-prepare.c:527
+#: src/launcher-prepare.c
 msgid "Downloading dependencies…"
 msgstr "Ladataan riippuvuuksia…"
 
-#: src/nuvashalauncher-loader-row.c:13
+#: src/loader-row.c
 msgid "the versions of this loader could not be read"
 msgstr "tämän latausohjelman versioita ei voitu lukea"
 
-#: src/nuvashalauncher-loader-row.c:174
+#: src/loader-row.c
 #, c-format
 msgid "%s (unstable)"
 msgstr "%s (epävakaa)"
 
-#: src/nuvashalauncher-loader-row.c:230 src/nuvashalauncher-loader-row.c:259
+#: src/loader-row.c
 msgid "None"
 msgstr "Ei mitään"
 
-#: src/nuvashalauncher-loader-row.c:272 src/nuvashalauncher-loader-row.c:307
+#: src/loader-row.c
 #, c-format
 msgid "No compatible %s version found for Minecraft %s."
 msgstr "Minecraftille %s ei löytynyt yhteensopivaa %s-versiota."
 
-#: src/nuvashalauncher-loader-row.c:451
+#: src/loader-row.c
 msgid "Pick a Minecraft version first"
 msgstr "Valitse ensin Minecraft-versio"
 
-#: src/nuvashalauncher-loader-row.c:488
+#: src/loader-row.c
 msgid "Loader"
 msgstr "Lataaja"
 
-#: src/nuvashalauncher-loader-row.c:501
+#: src/loader-row.c
 msgid "Loader version"
 msgstr "Loader-versio"
 
-#: src/nuvashalauncher-loader-versions.c:63
-#: src/nuvashalauncher-loader-versions.c:78
+#: src/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
 
-#: src/nuvashalauncher-loader-versions.c:66
+#: src/loader-versions.c
 msgid "Fabric"
 msgstr "Fabric"
 
-#: src/nuvashalauncher-loader-versions.c:69
+#: src/loader-versions.c
 msgid "Quilt"
 msgstr "Quilt"
 
-#: src/nuvashalauncher-loader-versions.c:72
+#: src/loader-versions.c
 msgid "Forge"
 msgstr "Forge"
 
-#: src/nuvashalauncher-loader-versions.c:75
+#: src/loader-versions.c
 msgid "NeoForge"
 msgstr "NeoForge"
 
-#: src/nuvashalauncher-logs-page.c:497
-#: src/nuvashalauncher-main-window-actions.c:148
-#: src/nuvashalauncher-main-window-actions.c:171
-#: src/nuvashalauncher-main-window-actions.c:192
-#: src/nuvashalauncher-main-window-actions.c:213
-#: src/nuvashalauncher-main-window-actions.c:234
-#: src/nuvashalauncher-main-window-actions.c:254
-#: src/nuvashalauncher-main-window-actions.c:275
-#: src/nuvashalauncher-main-window-actions.c:309
-#: src/nuvashalauncher-main-window-actions.c:401
-#: src/nuvashalauncher-main-window-actions.c:420
-#: src/nuvashalauncher-main-window-actions.c:440
-#: src/nuvashalauncher-main-window-actions.c:460
-#: src/nuvashalauncher-main-window-actions.c:480
-#: src/nuvashalauncher-main-window-actions.c:500
-#: src/nuvashalauncher-main-window-actions.c:520
-#: src/nuvashalauncher-main-window-actions.c:540
-#: src/nuvashalauncher-ui-feedback.c:56 src/nuvashalauncher-ui-feedback.c:123
-#: src/nuvashalauncher-ui-feedback.c:151 src/nuvashalauncher-ui-feedback.c:164
-#: src/nuvashalauncher-ui-feedback.c:173
-#: src/nuvashalauncher-users-popover-skin.c:425
-#: src/nuvashalauncher-users-popover-skin.c:447
-#: src/nuvashalauncher-users-popover.c:61
+#: src/logs-page.c src/main-window-settings.c src/ui-feedback.c
+#: src/users-popover-skin-actions.c src/users-popover.c
 msgid "Technical details"
 msgstr "Tekniset tiedot"
 
-#: src/nuvashalauncher-main-window-actions.c:323
-msgid "Clear cache?"
-msgstr "Tyhjennetäänkö Nuvasha Launchern välimuisti?"
-
-#: src/nuvashalauncher-main-window-actions.c:356
-msgid "Cache cleared"
-msgstr "Välimuisti tyhjennetty"
-
-#: src/nuvashalauncher-main-window-actions.c:359
-msgid "Cache cleanup failed"
-msgstr "Välimuistin puhdistus epäonnistui"
-
-#: src/nuvashalauncher-main-window-actions.c:592
-msgid "Ask for export metadata"
-msgstr "Pyydä viemään metatietoja"
-
-#: src/nuvashalauncher-main-window-actions.c:594
-msgid "Show name, summary and version fields before exporting."
-msgstr "Näytä nimi-, yhteenveto- ja versiokentät ennen vientiä."
-
-#: src/nuvashalauncher-main-window-actions.c:604
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Riippuvuuden poistaminen poistaa siitä riippuvan modin"
-
-#: src/nuvashalauncher-main-window-actions.c:615
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr ""
-"Riippuvuuden poistaminen käytöstä poistaa käytöstä siitä riippuvan modin"
-
-#: src/nuvashalauncher-main-window-actions.c:626
-msgid "Show unstable Minecraft versions"
-msgstr "Näytä epävakaat Minecraft-versiot"
-
-#: src/nuvashalauncher-main-window-actions.c:640
-msgid "Show unstable mod loader versions"
-msgstr "Näytä epävakaat Mod Loader -versiot"
-
-#: src/nuvashalauncher-main-window-actions.c:668
-#: src/nuvashalauncher-modrinth-categories.c:61
-msgid "Language"
-msgstr "Kieli"
-
-#: src/nuvashalauncher-main-window-actions.c:670
-msgid "Interface language"
-msgstr "Käyttöliittymän kieli"
-
-#: src/nuvashalauncher-main-window-actions.c:689
-msgid "Line limit"
-msgstr "Linjarajoitus"
-
-#: src/nuvashalauncher-main-window-actions.c:695
-msgid "Cache"
-msgstr "Välimuisti"
-
-#: src/nuvashalauncher-main-window-actions.c:697
-msgid "Cache Modrinth API responses"
-msgstr "Tallenna Modrinth API -vastaukset välimuistiin"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "1 hour"
-msgstr "1 tunti"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "6 hours"
-msgstr "6 tuntia"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "1 day"
-msgstr "1 päivä"
-
-#: src/nuvashalauncher-main-window-actions.c:707
-msgid "7 days"
-msgstr "7 päivää"
-
-#: src/nuvashalauncher-main-window-actions.c:725
-msgid "Cache expiration"
-msgstr "Välimuistin vanheneminen"
-
-#: src/nuvashalauncher-main-window-actions.c:737
-#: src/nuvashalauncher-main-window-actions.c:741
-msgid "Clear cache"
-msgstr "Tyhjennä Nuvasha Launchern välimuisti"
-
-#: src/nuvashalauncher-main-window-actions.c:749
-msgid "Launch defaults"
-msgstr "Käynnistyksen oletukset"
-
-#: src/nuvashalauncher-main-window-actions.c:914
+#: src/main-window-actions.c
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
-#: src/nuvashalauncher-main-window-actions.c:922
+#: src/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/nuvashalauncher-main-window-actions.c:924
+#: src/main-window-actions.c
 msgid "Minecraft launcher for Linux"
 msgstr "Minecraft-käynnistin Linuxille"
 
-#: src/nuvashalauncher-main-window-actions.c:937
+#: src/main-window-actions.c
 msgid "Services & ecosystem"
 msgstr "Palvelut ja ekosysteemi"
 
-#: src/nuvashalauncher-main-window-actions.c:941
+#: src/main-window-actions.c
 msgid "Minecraft disclaimer"
 msgstr "Minecraft-vastuuvapauslauseke"
 
-#: src/nuvashalauncher-main-window-actions.c:944
+#: src/main-window-actions.c
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -1727,11 +1446,11 @@ msgstr ""
 "Minecraft on Mojang AB:n tavaramerkki. Käynnistin on kehitetty itsenäisesti, "
 "eikä se ole sidoksissa Mojang Studiosiin tai Microsoftiin."
 
-#: src/nuvashalauncher-main-window-actions.c:949
+#: src/main-window-actions.c
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth ja modilataajat"
 
-#: src/nuvashalauncher-main-window-actions.c:952
+#: src/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "created by their respective authors.\n"
@@ -1745,11 +1464,11 @@ msgstr ""
 "Modilataajia kehittävät itsenäisesti Fabric-, Quilt-, Forge- ja NeoForge-"
 "projektit."
 
-#: src/nuvashalauncher-main-window-actions.c:957
+#: src/main-window-actions.c
 msgid "AppStream metadata"
 msgstr "AppStream-metatiedot"
 
-#: src/nuvashalauncher-main-window-actions.c:960
+#: src/main-window-actions.c
 msgid ""
 "The AppStream metadata (descriptions, summaries, and release notes) is "
 "released under the Creative Commons CC0 1.0 Universal Public Domain "
@@ -1758,400 +1477,471 @@ msgstr ""
 "AppStream-metatiedot (kuvaukset, yhteenvedot ja julkaisutiedot) julkaistaan "
 "Creative Commons CC0 1.0 Universal Public Domain Dedication -omistuksella."
 
-#: src/nuvashalauncher-main-window-actions.c:962
-#: src/nuvashalauncher-main-window-actions.c:1027
+#: src/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Tietoja Nuvasha Launcherista"
 
-#: src/nuvashalauncher-main-window-actions.c:979
-#: src/nuvashalauncher-main-window-actions.c:1026
+#: src/main-window-actions.c
 msgid "Keyboard shortcuts"
 msgstr "Pikanäppäimet"
 
-#: src/nuvashalauncher-main-window-actions.c:983
-#: src/nuvashalauncher-main-window-actions.c:1023
+#: src/main-window-actions.c
 msgid "Preferences"
 msgstr "Asetukset"
 
-#: src/nuvashalauncher-main-window-actions.c:985
+#: src/main-window-actions.c
 msgid "Quit"
 msgstr "Lopettaa"
 
-#: src/nuvashalauncher-main-window-actions.c:987
+#: src/main-window-actions.c
 msgid "Delete selected"
 msgstr "Poista valitut"
 
-#: src/nuvashalauncher-main-window-actions.c:1011
+#: src/main-window-actions.c
 msgid "Import modpack…"
 msgstr "Tuo Modpack…"
 
-#: src/nuvashalauncher-main-window-ui.c:134
+#: src/main-window-settings.c
+msgid "Clear cache?"
+msgstr "Tyhjennetäänkö Nuvasha Launchern välimuisti?"
+
+#: src/main-window-settings.c
+msgid "Cache cleared"
+msgstr "Välimuisti tyhjennetty"
+
+#: src/main-window-settings.c
+msgid "Cache cleanup failed"
+msgstr "Välimuistin puhdistus epäonnistui"
+
+#: src/main-window-settings.c
+msgid "Ask for export metadata"
+msgstr "Pyydä viemään metatietoja"
+
+#: src/main-window-settings.c
+msgid "Show name, summary and version fields before exporting."
+msgstr "Näytä nimi-, yhteenveto- ja versiokentät ennen vientiä."
+
+#: src/main-window-settings.c
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Riippuvuuden poistaminen poistaa siitä riippuvan modin"
+
+#: src/main-window-settings.c
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr ""
+"Riippuvuuden poistaminen käytöstä poistaa käytöstä siitä riippuvan modin"
+
+#: src/main-window-settings.c
+msgid "Show unstable Minecraft versions"
+msgstr "Näytä epävakaat Minecraft-versiot"
+
+#: src/main-window-settings.c
+msgid "Show unstable mod loader versions"
+msgstr "Näytä epävakaat Mod Loader -versiot"
+
+#: src/main-window-settings.c src/modrinth-categories.c
+msgid "Language"
+msgstr "Kieli"
+
+#: src/main-window-settings.c
+msgid "Interface language"
+msgstr "Käyttöliittymän kieli"
+
+#: src/main-window-settings.c
+msgid "Line limit"
+msgstr "Linjarajoitus"
+
+#: src/main-window-settings.c
+msgid "Cache"
+msgstr "Välimuisti"
+
+#: src/main-window-settings.c
+msgid "Cache Modrinth API responses"
+msgstr "Tallenna Modrinth API -vastaukset välimuistiin"
+
+#: src/main-window-settings.c
+msgid "1 hour"
+msgstr "1 tunti"
+
+#: src/main-window-settings.c
+msgid "6 hours"
+msgstr "6 tuntia"
+
+#: src/main-window-settings.c
+msgid "1 day"
+msgstr "1 päivä"
+
+#: src/main-window-settings.c
+msgid "7 days"
+msgstr "7 päivää"
+
+#: src/main-window-settings.c
+msgid "Cache expiration"
+msgstr "Välimuistin vanheneminen"
+
+#: src/main-window-settings.c
+msgid "Clear cache"
+msgstr "Tyhjennä Nuvasha Launchern välimuisti"
+
+#: src/main-window-settings.c
+msgid "Launch defaults"
+msgstr "Käynnistyksen oletukset"
+
+#: src/main-window-ui.c
 msgid "Accounts"
 msgstr "Tilit"
 
-#: src/nuvashalauncher-main-window-ui.c:139
+#: src/main-window-ui.c
 msgid "Main menu"
 msgstr "Application menu"
 
-#: src/nuvashalauncher-main-window-ui.c:147
+#: src/main-window-ui.c
 msgid "No instances yet"
 msgstr "Ei vielä tapauksia"
 
-#: src/nuvashalauncher-main-window-ui.c:149
+#: src/main-window-ui.c
 msgid "Press the + to create an instance."
 msgstr "Luo instanssi painamalla +."
 
-#: src/nuvashalauncher-main-window.c:147
+#: src/main-window.c
 msgid "Minecraft crashed"
 msgstr "Minecraft kaatui"
 
-#: src/nuvashalauncher-main-window.c:151
+#: src/main-window.c
 msgid "Minecraft could not start"
 msgstr "Minecraft ei voinut käynnistyä"
 
 # Minecraft Services API errors
-#: src/nuvashalauncher-minecraft-services.c:104
+#: src/minecraft-services.c
 #, c-format
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services hylkäsi pyynnön (HTTP %u)%s%s"
 
-#: src/nuvashalauncher-modpack-export.c:184
-#: src/nuvashalauncher-modpack-export.c:523
-#: src/nuvashalauncher-modpack-export.c:593
+#: src/modpack-export.c
 msgid "Writing archive"
 msgstr "Kirjoitusarkisto"
 
-#: src/nuvashalauncher-modpack-export.c:631
+#: src/modpack-export.c
 msgid "Export complete"
 msgstr "Vienti valmis"
 
-#: src/nuvashalauncher-modpack-install.c:483
+#: src/modpack-install.c
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "lataajaa ei voida ratkaista: %s"
 
-#: src/nuvashalauncher-modrinth-categories.c:35
-#: src/nuvashalauncher-worlds-page.c:90
+#: src/modrinth-categories.c src/worlds-page-import.c
 msgid "Adventure"
 msgstr "Seikkailu"
 
-#: src/nuvashalauncher-modrinth-categories.c:36
+#: src/modrinth-categories.c
 msgid "Atmosphere"
 msgstr "Tunnelma"
 
-#: src/nuvashalauncher-modrinth-categories.c:37
+#: src/modrinth-categories.c
 msgid "Audio"
 msgstr "Ääni"
 
-#: src/nuvashalauncher-modrinth-categories.c:38
+#: src/modrinth-categories.c
 msgid "Blocks"
 msgstr "Palikat"
 
-#: src/nuvashalauncher-modrinth-categories.c:39
+#: src/modrinth-categories.c
 msgid "Bloom"
 msgstr "Hohto"
 
-#: src/nuvashalauncher-modrinth-categories.c:40
+#: src/modrinth-categories.c
 msgid "Cartoon"
 msgstr "Sarjakuvamainen"
 
-#: src/nuvashalauncher-modrinth-categories.c:41
+#: src/modrinth-categories.c
 msgid "Categories"
 msgstr "Luokat"
 
-#: src/nuvashalauncher-modrinth-categories.c:42
+#: src/modrinth-categories.c
 msgid "Colored lighting"
 msgstr "Värillinen valaistus"
 
-#: src/nuvashalauncher-modrinth-categories.c:43
+#: src/modrinth-categories.c
 msgid "Combat"
 msgstr "Taistelu"
 
-#: src/nuvashalauncher-modrinth-categories.c:44
+#: src/modrinth-categories.c
 msgid "Core shaders"
 msgstr "Peruspelin varjostimet"
 
-#: src/nuvashalauncher-modrinth-categories.c:45
+#: src/modrinth-categories.c
 msgid "Cursed"
 msgstr "Omituiset"
 
-#: src/nuvashalauncher-modrinth-categories.c:46
+#: src/modrinth-categories.c
 msgid "Decoration"
 msgstr "Koristelu"
 
-#: src/nuvashalauncher-modrinth-categories.c:47
+#: src/modrinth-categories.c
 msgid "Economy"
 msgstr "Talous"
 
-#: src/nuvashalauncher-modrinth-categories.c:48
+#: src/modrinth-categories.c
 msgid "Entities"
 msgstr "Entiteetit"
 
-#: src/nuvashalauncher-modrinth-categories.c:49
+#: src/modrinth-categories.c
 msgid "Environment"
 msgstr "Ympäristö"
 
-#: src/nuvashalauncher-modrinth-categories.c:50
+#: src/modrinth-categories.c
 msgid "Equipment"
 msgstr "Varusteet"
 
-#: src/nuvashalauncher-modrinth-categories.c:51
+#: src/modrinth-categories.c
 msgid "Fantasy"
 msgstr "Fantasia"
 
-#: src/nuvashalauncher-modrinth-categories.c:52
+#: src/modrinth-categories.c
 msgid "Features"
 msgstr "Ominaisuudet"
 
-#: src/nuvashalauncher-modrinth-categories.c:53
+#: src/modrinth-categories.c
 msgid "Foliage"
 msgstr "Kasvillisuus"
 
-#: src/nuvashalauncher-modrinth-categories.c:54
+#: src/modrinth-categories.c
 msgid "Fonts"
 msgstr "Fontit"
 
-#: src/nuvashalauncher-modrinth-categories.c:55
+#: src/modrinth-categories.c
 msgid "Food"
 msgstr "Ruoka"
 
-#: src/nuvashalauncher-modrinth-categories.c:56
+#: src/modrinth-categories.c
 msgid "Game mechanics"
 msgstr "Pelimekaniikat"
 
-#: src/nuvashalauncher-modrinth-categories.c:57
+#: src/modrinth-categories.c
 msgid "Interface"
 msgstr "Käyttöliittymä"
 
-#: src/nuvashalauncher-modrinth-categories.c:58
+#: src/modrinth-categories.c
 msgid "High"
 msgstr "Suuri"
 
-#: src/nuvashalauncher-modrinth-categories.c:59
+#: src/modrinth-categories.c
 msgid "Items"
 msgstr "Esineet"
 
-#: src/nuvashalauncher-modrinth-categories.c:60
+#: src/modrinth-categories.c
 msgid "Library"
 msgstr "Kirjasto"
 
-#: src/nuvashalauncher-modrinth-categories.c:62
+#: src/modrinth-categories.c
 msgid "Low"
 msgstr "Pieni"
 
-#: src/nuvashalauncher-modrinth-categories.c:63
+#: src/modrinth-categories.c
 msgid "Magic"
 msgstr "Taikuus"
 
-#: src/nuvashalauncher-modrinth-categories.c:64
+#: src/modrinth-categories.c
 msgid "Management"
 msgstr "Hallinta"
 
-#: src/nuvashalauncher-modrinth-categories.c:65
+#: src/modrinth-categories.c
 msgid "Medium"
 msgstr "Keskitaso"
 
-#: src/nuvashalauncher-modrinth-categories.c:66
+#: src/modrinth-categories.c
 msgid "Minigame"
 msgstr "Minipeli"
 
-#: src/nuvashalauncher-modrinth-categories.c:67
+#: src/modrinth-categories.c
 msgid "Mobs"
 msgstr "Olennot"
 
-#: src/nuvashalauncher-modrinth-categories.c:68
+#: src/modrinth-categories.c
 msgid "Modded"
 msgstr "Modeille"
 
-#: src/nuvashalauncher-modrinth-categories.c:69
+#: src/modrinth-categories.c
 msgid "Models"
 msgstr "Mallit"
 
-#: src/nuvashalauncher-modrinth-categories.c:70
+#: src/modrinth-categories.c
 msgid "Optimization"
 msgstr "Optimointi"
 
-#: src/nuvashalauncher-modrinth-categories.c:71
+#: src/modrinth-categories.c
 msgid "Path tracing"
 msgstr "Polunseuranta"
 
-#: src/nuvashalauncher-modrinth-categories.c:72
+#: src/modrinth-categories.c
 msgid "Performance impact"
 msgstr "Vaikutus suorituskykyyn"
 
-#: src/nuvashalauncher-modrinth-categories.c:73
+#: src/modrinth-categories.c
 msgid "Potato"
 msgstr "Erittäin heikoille tietokoneille"
 
-#: src/nuvashalauncher-modrinth-categories.c:74
+#: src/modrinth-categories.c
 msgid "Realistic"
 msgstr "Realistinen"
 
-#: src/nuvashalauncher-modrinth-categories.c:75
+#: src/modrinth-categories.c
 msgid "Reflections"
 msgstr "Heijastukset"
 
-#: src/nuvashalauncher-modrinth-categories.c:76
+#: src/modrinth-categories.c
 msgid "Resolutions"
 msgstr "Tarkkuudet"
 
-#: src/nuvashalauncher-modrinth-categories.c:77
+#: src/modrinth-categories.c
 msgid "Screenshot"
 msgstr "Kuvakaappaus"
 
-#: src/nuvashalauncher-modrinth-categories.c:78
+#: src/modrinth-categories.c
 msgid "Semi-realistic"
 msgstr "Puolirealistinen"
 
-#: src/nuvashalauncher-modrinth-categories.c:79
+#: src/modrinth-categories.c
 msgid "Shadows"
 msgstr "Varjot"
 
-#: src/nuvashalauncher-modrinth-categories.c:80
+#: src/modrinth-categories.c
 msgid "Simplistic"
 msgstr "Yksinkertainen"
 
-#: src/nuvashalauncher-modrinth-categories.c:81
+#: src/modrinth-categories.c
 msgid "Social"
 msgstr "Sosiaalinen"
 
-#: src/nuvashalauncher-modrinth-categories.c:82
+#: src/modrinth-categories.c
 msgid "Storage"
 msgstr "Varastointi"
 
-#: src/nuvashalauncher-modrinth-categories.c:83
+#: src/modrinth-categories.c
 msgid "Technology"
 msgstr "Teknologia"
 
-#: src/nuvashalauncher-modrinth-categories.c:84
+#: src/modrinth-categories.c
 msgid "Themed"
 msgstr "Teemallinen"
 
-#: src/nuvashalauncher-modrinth-categories.c:85
+#: src/modrinth-categories.c
 msgid "Transportation"
 msgstr "Kuljetus"
 
-#: src/nuvashalauncher-modrinth-categories.c:86
+#: src/modrinth-categories.c
 msgid "Tweaks"
 msgstr "Hienosäädöt"
 
-#: src/nuvashalauncher-modrinth-categories.c:87
+#: src/modrinth-categories.c
 msgid "Utility"
 msgstr "Apuvälineet"
 
-#: src/nuvashalauncher-modrinth-categories.c:88
+#: src/modrinth-categories.c
 msgid "Vanilla-like"
 msgstr "Peruspelin kaltainen"
 
-#: src/nuvashalauncher-modrinth-categories.c:89
+#: src/modrinth-categories.c
 msgid "World generation"
 msgstr "Maailman luonti"
 
-#: src/nuvashalauncher-modrinth-requests.c:111
+#: src/modrinth-requests.c
 msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
 msgstr ""
 "Modrinth pyytää Nuvasha Launchera hidastamaan vauhtia, pyyntöjä on liikaa"
 
-#: src/nuvashalauncher-modrinth-requests.c:178
-#: src/nuvashalauncher-modrinth-requests.c:237
+#: src/modrinth-requests.c
 msgid "Modrinth does not know this file"
 msgstr "Modrinth ei tunne tätä tiedostoa"
 
-#: src/nuvashalauncher-modrinth.c:681
+#: src/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Minecraftille %s ja %s ei löytynyt yhteensopivaa versiota."
 
-#: src/nuvashalauncher-offline-account-dialog.c:72
-#: src/nuvashalauncher-offline-account-dialog.c:115
-#: src/nuvashalauncher-users-popover.c:380
-#: src/nuvashalauncher-users-popover.c:426
+#: src/offline-account-dialog.c src/users-popover.c
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Lisää ensin Microsoft-tili luodaksesi offline-tilejä."
 
-#: src/nuvashalauncher-offline-account-dialog.c:90
-#: src/nuvashalauncher-offline-account-dialog.c:129
+#: src/offline-account-dialog.c
 msgid "An offline account with this name already exists."
 msgstr "Samanniminen offline-tili on jo olemassa."
 
-#: src/nuvashalauncher-servers-page.c:255
+#: src/servers-page-dialogs.c
 msgid "Edit server"
 msgstr "Muokkaa palvelinta"
 
-#: src/nuvashalauncher-servers-page.c:255
-#: src/nuvashalauncher-servers-page.c:1095
-#: src/nuvashalauncher-servers-page.c:1142
+#: src/servers-page-dialogs.c src/servers-page.c
 msgid "Add server"
 msgstr "Lisää palvelin"
 
-#: src/nuvashalauncher-servers-page.c:266
+#: src/servers-page-dialogs.c
 msgid "Save"
 msgstr "Tallenna"
 
-#: src/nuvashalauncher-servers-page.c:280
+#: src/servers-page-dialogs.c
 msgid "Address"
 msgstr "Osoite"
 
-#: src/nuvashalauncher-servers-page.c:285
+#: src/servers-page-dialogs.c
 msgid "Ask to download"
 msgstr "Kysy ennen lataamista"
 
-#: src/nuvashalauncher-servers-page.c:286
+#: src/servers-page-dialogs.c
 msgid "Always download"
 msgstr "Lataa aina"
 
-#: src/nuvashalauncher-servers-page.c:287
+#: src/servers-page-dialogs.c
 msgid "Never download"
 msgstr "Älä lataa koskaan"
 
-#: src/nuvashalauncher-servers-page.c:382
+#: src/servers-page-dialogs.c
 #, c-format
 msgid "Remove server “%s”?"
 msgstr "Poistetaanko palvelin “%s”?"
 
-#: src/nuvashalauncher-servers-page.c:384
+#: src/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "Poista palvelin"
 
-#: src/nuvashalauncher-servers-page.c:507
+#: src/servers-page-rows.c
 msgid "Checking…"
 msgstr "Tarkistetaan…"
 
-#: src/nuvashalauncher-servers-page.c:516
+#: src/servers-page-rows.c
 #, c-format
 msgid "%lld / %lld players"
 msgstr "%lld / %lld pelaajaa"
 
-#: src/nuvashalauncher-servers-page.c:522
+#: src/servers-page-rows.c
 msgid "Online"
 msgstr "Yhdistetty"
 
-#: src/nuvashalauncher-servers-page.c:768
+#: src/servers-page-rows.c
 msgid "Edit"
 msgstr "Muokkaa"
 
-#: src/nuvashalauncher-servers-page.c:1103
-#: src/nuvashalauncher-worlds-page.c:1561
+#: src/servers-page.c src/worlds-page.c
 msgid "Refresh"
 msgstr "Päivitä"
 
-#: src/nuvashalauncher-servers-page.c:1140
+#: src/servers-page.c
 msgid "No servers"
 msgstr "Ei palvelimia"
 
-#: src/nuvashalauncher-sign-in-dialog.c:14
+#: src/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
 msgstr "pyytää Microsoftilta koodia…"
 
-#: src/nuvashalauncher-sign-in-dialog.c:15
+#: src/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "odottaa sisäänkirjautumista selaimessa…"
 
-#: src/nuvashalauncher-sign-in-dialog.c:138
+#: src/sign-in-dialog.c
 msgid "Could not open the browser. Open the displayed address manually."
 msgstr "Selainta ei voitu avata. Avaa näytetty osoite käsin."
 
-#: src/nuvashalauncher-sign-in-dialog.c:154
+#: src/sign-in-dialog.c
 msgid ""
 "Microsoft returned an unsafe sign-in address. Update the launcher before "
 "trying again."
@@ -2159,86 +1949,80 @@ msgstr ""
 "Microsoft palautti turvattoman kirjautumisosoitteen. Päivitä käynnistin "
 "ennen uutta yritystä."
 
-#: src/nuvashalauncher-sign-in-dialog.c:301
+#: src/sign-in-dialog.c
 msgid "Open the page in your browser, then enter this code:"
 msgstr "Avaa sivu selaimessasi ja kirjoita tämä koodi:"
 
-#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
-#: src/nuvashalauncher-ui-feedback.c:352
+#: src/ui-feedback.c
 msgid "Stop"
 msgstr "Pysähdy"
 
-#: src/nuvashalauncher-ui-feedback.c:241 src/nuvashalauncher-ui-feedback.c:245
-#: src/nuvashalauncher-ui-feedback.c:296 src/nuvashalauncher-ui-feedback.c:305
+#: src/ui-feedback.c
 msgid "Play"
 msgstr "Pelata"
 
-#: src/nuvashalauncher-ui-feedback.c:344
+#: src/ui-feedback.c
 #, c-format
 msgid "Stop %s?"
 msgstr "Pysähdytäänkö %s?"
 
-#: src/nuvashalauncher-ui-feedback.c:344
+#: src/ui-feedback.c
 msgid "the game"
 msgstr "peli"
 
-#: src/nuvashalauncher-ui-feedback.c:347
+#: src/ui-feedback.c
 msgid ""
 "The game is running and will close. Progress since the last save is lost."
 msgstr ""
 "Peli on käynnissä ja sulkeutuu. Edistyksesi viimeisimmän tallennuksen "
 "jälkeen menetetään."
 
-#: src/nuvashalauncher-ui-feedback.c:351
+#: src/ui-feedback.c
 msgid "Keep playing"
 msgstr "Jatka pelaamista"
 
-#: src/nuvashalauncher-users-popover-skin-library.c:35
-#: src/nuvashalauncher-users-popover-skin.c:545
-#: src/nuvashalauncher-users-popover-skin.c:1004
-msgid "Skin"
-msgstr "Iho"
-
-#: src/nuvashalauncher-users-popover-skin.c:193
-#: src/nuvashalauncher-users-popover-skin.c:205
-#: src/nuvashalauncher-users-popover-skin.c:255
+#: src/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "Skin kuvien tulee olla 64 x 64 tai 64 x 32 PNG-tiedostoja"
 
-#: src/nuvashalauncher-users-popover-skin.c:253
+#: src/users-popover-skin-actions.c
 msgid "Invalid skin"
 msgstr "Virheellinen iho"
 
-#: src/nuvashalauncher-users-popover-skin.c:260
+#: src/users-popover-skin-actions.c
 msgid "OK"
 msgstr "Selvä"
 
-#: src/nuvashalauncher-users-popover-skin.c:280
+#: src/users-popover-skin-actions.c
 msgid "PNG skin texture"
 msgstr "PNG-kuvan pintarakenne"
 
-#: src/nuvashalauncher-users-popover-skin.c:365
+#: src/users-popover-skin-actions.c
 msgid "Delete skin?"
 msgstr "Poista iho?"
 
-#: src/nuvashalauncher-users-popover-skin.c:366
+#: src/users-popover-skin-actions.c
 msgid "This skin will be removed from the skin library."
 msgstr "Tämä iho poistetaan ihokirjastosta."
 
-#: src/nuvashalauncher-users-popover-skin.c:891
+#: src/users-popover-skin-library.c src/users-popover-skin.c
+msgid "Skin"
+msgstr "Iho"
+
+#: src/users-popover-skin.c
 msgid "No cape"
 msgstr "Ei viitta"
 
-#: src/nuvashalauncher-users-popover.c:178
+#: src/users-popover.c
 #, c-format
 msgid "Remove %s?"
 msgstr "Poista %s?"
 
-#: src/nuvashalauncher-users-popover.c:178
+#: src/users-popover.c
 msgid "this account"
 msgstr "tämä tili"
 
-#: src/nuvashalauncher-users-popover.c:181
+#: src/users-popover.c
 msgid ""
 "The account is removed from Nuvasha Launcher and its saved sign-in is "
 "forgotten. The game itself is not touched."
@@ -2246,92 +2030,91 @@ msgstr ""
 "Tili poistetaan Nuvasha Launchersta ja sen tallennetut kirjautumistiedot "
 "nollataan. Itse peliin ei tehdä muutoksia."
 
-#: src/nuvashalauncher-users-popover.c:186
+#: src/users-popover.c
 msgid "Remove"
 msgstr "Poistaa"
 
-#: src/nuvashalauncher-users-popover.c:227
+#: src/users-popover.c
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Kirjautuminen vaaditaan"
 
-#: src/nuvashalauncher-users-popover.c:398
+#: src/users-popover.c
 msgid "Add Microsoft account"
 msgstr "Lisää Microsoft-tili"
 
-#: src/nuvashalauncher-version-row.c:360
+#: src/version-row.c
 msgid "Minecraft version"
 msgstr "Minecraft versio"
 
-#: src/nuvashalauncher-worlds-page.c:86
-msgid "Survival"
-msgstr "Selviytyminen"
-
-#: src/nuvashalauncher-worlds-page.c:88
-msgid "Creative"
-msgstr "Luova"
-
-#: src/nuvashalauncher-worlds-page.c:92
-msgid "Spectator"
-msgstr "Katsoja"
-
-#: src/nuvashalauncher-worlds-page.c:324
+#: src/worlds-page-actions.c
 msgid "Rename world"
 msgstr "Nimeä maailma uudelleen"
 
-#: src/nuvashalauncher-worlds-page.c:332 src/nuvashalauncher-worlds-page.c:917
+#: src/worlds-page-actions.c src/worlds-page-rows.c
 msgid "Rename"
 msgstr "Nimeä uudelleen"
 
-#: src/nuvashalauncher-worlds-page.c:489
+#: src/worlds-page-actions.c
 msgid "Copy"
 msgstr "Kopioi"
 
-#: src/nuvashalauncher-worlds-page.c:511
+#: src/worlds-page-actions.c
 msgid "Seed copied to clipboard"
 msgstr "Siemen kopioitu leikepöydälle"
 
-#: src/nuvashalauncher-worlds-page.c:583
+#: src/worlds-page-actions.c
 #, c-format
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "Poistetaanko maailma “%s”? Tätä ei voi kumota."
 
-#: src/nuvashalauncher-worlds-page.c:585
+#: src/worlds-page-actions.c
 msgid "Delete world"
 msgstr "Poista maailma"
 
-#: src/nuvashalauncher-worlds-page.c:921 src/nuvashalauncher-worlds-page.c:1509
-msgid "Datapacks"
-msgstr "Datapaketit"
+#: src/worlds-page-import.c
+msgid "Survival"
+msgstr "Selviytyminen"
 
-#: src/nuvashalauncher-worlds-page.c:924
-msgid "Copy seed"
-msgstr "Kopioi siemen"
+#: src/worlds-page-import.c
+msgid "Creative"
+msgstr "Luova"
 
-#: src/nuvashalauncher-worlds-page.c:1359
+#: src/worlds-page-import.c
+msgid "Spectator"
+msgstr "Katsoja"
+
+#: src/worlds-page-import.c
 msgid "Add world"
 msgstr "Lisää maailma"
 
-#: src/nuvashalauncher-worlds-page.c:1547
-#: src/nuvashalauncher-worlds-page.c:1596
+#: src/worlds-page-rows.c src/worlds-page.c
+msgid "Datapacks"
+msgstr "Datapaketit"
+
+#: src/worlds-page-rows.c
+msgid "Copy seed"
+msgstr "Kopioi siemen"
+
+#: src/worlds-page.c
 msgid "Add world…"
 msgstr "Lisää maailma…"
 
-#: src/nuvashalauncher-worlds-page.c:1594
+#: src/worlds-page.c
 msgid "No worlds"
 msgstr "Ei maailmoja"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:42
+#: data/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
 msgstr "Java-julkaisuja ei löytynyt"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:43
+#: data/ui/java-downloader-dialog.ui
 msgid "No Eclipse Temurin builds are available for this system."
 msgstr "Tälle järjestelmälle ei ole saatavilla Eclipse Temurin -koonteja."
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:54
+#: data/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Java-julkaisujen lataaminen epäonnistui"
 
-#: data/ui/nuvashalauncher-java-downloader-dialog.ui:85
+#: data/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"

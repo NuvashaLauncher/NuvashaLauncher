@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "nuvashalauncher-content-index.h"
+#include "content-index.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

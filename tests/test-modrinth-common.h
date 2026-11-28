@@ -15,8 +15,8 @@
  * version and one for another loader) are shaped after real ones, and
  * the fixture that carries all four dependency kinds says so inside. */
 
-#include "nuvashalauncher-content-page.h"
-#include "nuvashalauncher-modrinth.h"
+#include "content-page.h"
+#include "modrinth.h"
 
 #include <glib.h>
 

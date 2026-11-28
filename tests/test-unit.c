@@ -4,11 +4,11 @@
 
 /* Consolidated pure-unit test suite for stateless modules. */
 
-#include "nuvashalauncher-content-format.h"
-#include "nuvashalauncher-json.h"
-#include "nuvashalauncher-launcher.h"
-#include "nuvashalauncher-minecraft-services.h"
-#include "nuvashalauncher-nbt.h"
+#include "content-format.h"
+#include "json.h"
+#include "launcher.h"
+#include "minecraft-services.h"
+#include "nbt.h"
 
 #include <glib.h>
 #include <json-glib/json-glib.h>

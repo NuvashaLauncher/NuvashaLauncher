@@ -11,7 +11,7 @@
 /* symlink(), like realpath(), only exists under glibc's defaults. */
 #define _GNU_SOURCE
 
-#include "nuvashalauncher-java.h"
+#include "java.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

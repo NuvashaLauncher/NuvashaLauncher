@@ -1,5 +1,5 @@
 #include "test-modpack-common.h"
-#include "nuvashalauncher-loaders-private.h"
+#include "loaders-private.h"
 
 #include <sys/stat.h>
 

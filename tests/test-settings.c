@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "nuvashalauncher-cache.h"
-#include "nuvashalauncher-settings.h"
+#include "cache.h"
+#include "settings.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

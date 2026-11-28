@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "nuvashalauncher-content-page-private.h"
-#include "nuvashalauncher-instance-manager.h"
+#include "content-page-private.h"
+#include "instance-manager.h"
 
 #include <gtk/gtk.h>
 #include <glib/gstdio.h>

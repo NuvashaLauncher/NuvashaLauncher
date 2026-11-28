@@ -11,9 +11,9 @@
 #include <gtk/gtk.h>
 #include <libadwaita-1/adwaita.h>
 
-#include "nuvashalauncher-content-page.h"
-#include "nuvashalauncher-instance-manager.h"
-#include "nuvashalauncher-modrinth.h"
+#include "content-page.h"
+#include "instance-manager.h"
+#include "modrinth.h"
 
 static GtkWidget *
 find_open_folder_button (GtkWidget *w)

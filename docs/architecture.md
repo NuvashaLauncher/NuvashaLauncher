@@ -42,10 +42,10 @@ flowchart LR
 
 External integrations live in dedicated modules:
 
-- `nuvashalauncher-minecraft-versions.c` parses Mojang's version manifest and version JSONs; `nuvashalauncher-download.c` fetches artifacts.
-- `nuvashalauncher-modrinth.c` and `nuvashalauncher-modrinth-requests.c` handle Modrinth search, projects, versions, and hash lookups.
-- `nuvashalauncher-auth-microsoft.c` implements Microsoft device-code login, Xbox Live / XSTS exchange, Minecraft auth, entitlements, and profile loading.
-- `nuvashalauncher-secret-store.c` persists account records and active-account selection via `libsecret` (the XDG Secret Portal in Flatpak builds, or the desktop Secret Service natively).
+- `minecraft-versions.c` parses Mojang's version manifest and version JSONs; `download.c` fetches artifacts.
+- `modrinth.c` and `modrinth-requests.c` handle Modrinth search, projects, versions, and hash lookups.
+- `auth-microsoft.c` implements Microsoft device-code login, Xbox Live / XSTS exchange, Minecraft auth, entitlements, and profile loading.
+- `secret-store.c` persists account records and active-account selection via `libsecret` (the XDG Secret Portal in Flatpak builds, or the desktop Secret Service natively).
 - External links and instance/content folders open asynchronously via `g_app_info_launch_default_for_uri_async()`.
 
 ## Module Layout
@@ -117,11 +117,11 @@ flowchart TD
 
 ### Application & UI
 
-`main.c` initializes translations before creating threads, handles headless CLI commands through `nuvashalauncher-cli.c` (such as listing/managing instances, accounts, worlds, and servers, clearing the cache, or `--launch --headless`), and otherwise starts `AdwApplication` with a single `NuvashaLauncherMainWindow`.
+`main.c` initializes translations before creating threads, handles headless CLI commands through `cli.c` (such as listing/managing instances, accounts, worlds, and servers, clearing the cache, or `--launch --headless`), and otherwise starts `AdwApplication` with a single `NuvashaLauncherMainWindow`.
 
 `NuvashaLauncherMainWindowModel` groups the window's shared objects: `NuvashaLauncherInstanceManager`, `NuvashaLauncherDownloadService`, `NuvashaLauncherSettings`, `NuvashaLauncherAccounts`, and hash tables of active launchers and open instance dialogs keyed by instance ID.
 
-UI templates (`data/ui/*.ui`), `data/nuvashalauncher.css`, `data/pack.png`, and custom symbolic icons (`export-symbolic.svg`, `import-symbolic.svg`, `external-link-symbolic.svg`) are compiled into a GResource embedded in the binary.
+UI templates (`data/ui/*.ui`), `data/nuvashalauncher.css`, `data/fallback.png`, and custom symbolic icons (`export-symbolic.svg`, `import-symbolic.svg`, `external-link-symbolic.svg`) are compiled into a GResource embedded in the binary.
 
 `NuvashaLauncherDownloads` (`nuvashalauncher_downloads_get_default()`) tracks active downloads process-wide for the header-bar popover, decoupled from the dialog that started them so closing a dialog does not cancel its in-flight install.
 
@@ -153,7 +153,7 @@ Schema lookup checks the default system source, `GSETTINGS_SCHEMA_DIR`, local bu
 
 ## Async Ownership
 
-`nuvashalauncher-task.c` defines two primitives:
+`task.c` defines two primitives:
 
 - `NuvashaLauncherTaskScope`: ref-counted owner of a single async operation, its `GCancellable`, tracked GLib source IDs, and lifecycle state. Callers can cancel via `nuvashalauncher_task_scope_cancel()` (or tie it to a cancellable with `nuvashalauncher_task_scope_follow_cancellable()`) without freeing state needed by late callbacks.
 - `NuvashaLauncherTaskSequence`: runs a chain of async steps where each completion callback advances to the next.
@@ -164,22 +164,22 @@ Because dialogs and pages can close while work is in flight, callbacks must neve
 
 ### Download Service
 
-`NuvashaLauncherDownloadService` (`nuvashalauncher-download.c`) owns one `SoupSession` with interactive and bulk queues. Limits are 24 concurrent transfers total and 20 bulk transfers (`MAX_CONCURRENT`, `MAX_BULK_CONCURRENT`).
+`NuvashaLauncherDownloadService` (`download.c`) owns one `SoupSession` with interactive and bulk queues. Limits are 24 concurrent transfers total and 20 bulk transfers (`MAX_CONCURRENT`, `MAX_BULK_CONCURRENT`).
 
 File transfers check the destination and global hash cache first (skipping the global hash cache for already-shared Minecraft `assets/`, `libraries/`, and `versions/` under `<user data>/nuvashalauncher/`, and using `FICLONE` reflinks when supported with an async copy fallback), stream into a temporary file while hashing, verify HTTP status and checksum, `fsync` on a worker thread, and atomically rename into place. Checksum mismatches retry once; network errors, HTTP 5xx, and HTTP 429 retry with bounded backoff and `Retry-After` (up to 3 attempts).
 
-API JSON responses can be cached with ETag and timestamp according to `cache-expiration`, with parsing offloaded to a worker thread and stale fallback when offline. Modrinth requests also deduplicate identical in-flight queries (`nuvashalauncher-modrinth-requests.c`). Clearing the cache removes only the global cache tree, not installed instance content.
+API JSON responses can be cached with ETag and timestamp according to `cache-expiration`, with parsing offloaded to a worker thread and stale fallback when offline. Modrinth requests also deduplicate identical in-flight queries (`modrinth-requests.c`). Clearing the cache removes only the global cache tree, not installed instance content.
 
 ### Minecraft Resolution & Mod Loaders
 
-- Metadata and resolution (`nuvashalauncher-minecraft-versions.c`, `nuvashalauncher-minecraft-resolve.c`) evaluate OS/feature rules, resolve `inheritsFrom` chains (with cycle detection), download and verify client JARs, libraries, logging configs, and assets (with worker-thread asset verification), extract Linux native JARs safely, and assemble the classpath and arguments. Shared client artifacts live under `<user data>/nuvashalauncher/` and are reused across instances.
-- Loaders (`nuvashalauncher-loaders.c`) support Vanilla, Fabric, Quilt, Forge, and NeoForge. Fabric and Quilt merge version profiles directly; Forge and NeoForge download the installer JAR, run client processors with Java, and store the result in the shared data directory. Failed installers never register partial loaders.
+- Metadata and resolution (`minecraft-versions.c`, `minecraft-resolve.c`) evaluate OS/feature rules, resolve `inheritsFrom` chains (with cycle detection), download and verify client JARs, libraries, logging configs, and assets (with worker-thread asset verification), extract Linux native JARs safely, and assemble the classpath and arguments. Shared client artifacts live under `<user data>/nuvashalauncher/` and are reused across instances.
+- Loaders (`loaders.c`) support Vanilla, Fabric, Quilt, Forge, and NeoForge. Fabric and Quilt merge version profiles directly; Forge and NeoForge download the installer JAR, run client processors with Java, and store the result in the shared data directory. Failed installers never register partial loaders.
 
 ### Modrinth Content & Modpacks
 
-- Content (`nuvashalauncher-modrinth.c`, `nuvashalauncher-content-index.c`, `nuvashalauncher-content-page-install.c`, `nuvashalauncher-content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Browser rows support multi-select checkboxes with a `GtkActionBar` batch-install footer and a per-row version picker with inline download buttons and spinners; content installs, dependency resolution, and batch updates run in parallel. Local `.index` metadata tracks hashes, sizes, `mtime_usec`, project/version/local IDs, provided alias/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline; disk-cached icons are applied synchronously on row creation to avoid scroll flicker.
-- Modpacks (`nuvashalauncher-modpack*.c`) validate `modrinth.index.json`, resolve Minecraft and loader dependencies, enforce path/link/host/hash/size checks, and install into a fresh directory before registering the instance. Version-picker downloads run directly in the background without closing the dialog; local `.mrpack` imports run headlessly via the header downloads indicator.
-- Java downloads, worlds, and servers (`nuvashalauncher-java-download.c`, `nuvashalauncher-worlds-page.c`, `nuvashalauncher-servers-page.c`, `nuvashalauncher-server-ping.c`) fetch host-architecture Eclipse Temurin builds with SHA-256 verification and safe `.tar.gz` extraction, ping Minecraft servers over SLP for live status/latency/icons, embed an `AdwNavigationView` in Worlds for per-world datapack management, and support `GtkGestureDrag` row reordering.
+- Content (`modrinth.c`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Browser rows support multi-select checkboxes with a `GtkActionBar` batch-install footer and a per-row version picker with inline download buttons and spinners; content installs, dependency resolution, and batch updates run in parallel. Local `.index` metadata tracks hashes, sizes, `mtime_usec`, project/version/local IDs, provided alias/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline; disk-cached icons are applied synchronously on row creation to avoid scroll flicker.
+- Modpacks (`modpack*.c`) validate `modrinth.index.json`, resolve Minecraft and loader dependencies, enforce path/link/host/hash/size checks, and install into a fresh directory before registering the instance. Version-picker downloads run directly in the background without closing the dialog; local `.mrpack` imports run headlessly via the header downloads indicator.
+- Java downloads, worlds, and servers (`java-download.c`, `worlds-page.c`, `servers-page.c`, `server-ping.c`) fetch host-architecture Eclipse Temurin builds with SHA-256 verification and safe `.tar.gz` extraction, ping Minecraft servers over SLP for live status/latency/icons, embed an `AdwNavigationView` in Worlds for per-world datapack management, and support `GtkGestureDrag` row reordering.
 
 ## Launch Pipeline
 
