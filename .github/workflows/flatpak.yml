@@ -8,6 +8,12 @@ on:
     paths-ignore:
       - 'tests/**'
       - '*.md'
+      - 'docs/**'
+      - 'packaging/*/README.md'
+      - '.github/ISSUE_TEMPLATE/**'
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

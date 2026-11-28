@@ -1,32 +1,32 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 00:34-0300\n"
+"POT-Creation-Date: 2026-11-28 18:12-0300\n"
 "Language: nb\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/accounts.c
+#: src/core/accounts/accounts.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/accounts.c src/servers-page-rows.c
+#: src/core/accounts/accounts.c src/ui/pages/servers-page-rows.c
 msgid "Offline"
 msgstr "Offline"
 
-#: src/accounts.c
+#: src/core/accounts/accounts.c
 msgid "A name cannot be empty."
 msgstr "et navn kan ikke være tomt."
 
-#: src/accounts.c
+#: src/core/accounts/accounts.c
 msgid "A name has to be 3 to 16 characters long."
 msgstr "et navn må bestå av 3 til 16 tegn."
 
-#: src/accounts.c
+#: src/core/accounts/accounts.c
 msgid "A name can only hold letters, digits and underscores."
 msgstr "et navn kan bare inneholde bokstaver, sifre og understreker."
 
-#: src/auth-microsoft-json.c src/errors.c
+#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -34,7 +34,7 @@ msgstr ""
 "Denne Microsoft-kontoen har ikke noen Xbox-profil knyttet til seg ennå: Logg "
 "inn på xbox.com én gang med denne kontoen, og logg deretter inn her igjen"
 
-#: src/auth-microsoft-json.c src/errors.c
+#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -42,13 +42,13 @@ msgstr ""
 "Dette er en barnekonto: Den må legges til i en Microsoft-familie av en "
 "voksen før barnet kan spille"
 
-#: src/auth-microsoft-json.c src/errors.c
+#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Xbox Live er ikke tilgjengelig i det landet denne kontoen er registrert i"
 
-#: src/auth-microsoft-json.c src/errors.c
+#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -56,289 +56,304 @@ msgstr ""
 "Denne kontoen må bekreftes av en voksen før den kan brukes, noe som også "
 "gjelder for sørkoreanske kontoer"
 
-#: src/auth-microsoft.c
+#: src/core/accounts/auth-microsoft.c
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft ville ikke gi meg en kode å logge inn med"
 
-#: src/content-format.c
+#: src/core/content/content-format.c
 #, c-format
 msgid "%.1fM downloads"
 msgstr "%.1fM nedlastinger"
 
-#: src/content-format.c
+#: src/core/content/content-format.c
 #, c-format
 msgid "%.1fk downloads"
 msgstr "%.1fk nedlastinger"
 
-#: src/content-format.c
+#: src/core/content/content-format.c
 #, c-format
 msgid "%s downloads"
 msgstr "%s nedlastinger"
 
-#: src/content-format.c
+#: src/core/content/content-format.c
 #, c-format
 msgid "%s  ·  by %s"
 msgstr "%s · av %s"
 
-#: src/content-format.c
+#: src/core/content/content-format.c
 #, c-format
 msgid "by %s"
 msgstr "av %s"
 
-#: src/content-page-browser.c
+#: src/ui/pages/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "%u mod valgt"
 msgstr[1] "%u mods valgt"
 
-#: src/content-page-browser.c
+#: src/ui/pages/content-page-browser.c
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "%u ressurspakke valgt"
 msgstr[1] "%u ressurspakker valgt"
 
-#: src/content-page-browser.c
+#: src/ui/pages/content-page-browser.c
 #, c-format
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "%u shader valgt"
 msgstr[1] "%u shadere valgt"
 
-#: src/content-page-browser.c
+#: src/ui/pages/content-page-browser.c
 #, c-format
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "%u datapakke valgt"
 msgstr[1] "%u datapakker valgt"
 
-#: src/content-page-browser.c
+#: src/ui/pages/content-page-browser.c
 #, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u element valgt"
 msgstr[1] "%u elementer valgt"
 
-#: src/content-page-browser.c src/download-modpack-browser.c
+#: src/ui/pages/content-page-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Select"
 msgstr "Velg"
 
-#: src/content-page-browser.c src/content-page-install-batch.c
-#: src/content-page-install-plan.c src/content-page-ui.c
-#: src/download-modpack-browser.c src/download-modpack-details.c
-#: data/ui/modpack-optional.ui
+#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content-page-install-plan.c src/ui/pages/content-page-ui.c
+#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-details.c resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Installer"
 
-#: src/content-page-browser.c
+#: src/ui/pages/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "neste side kunne ikke lastes"
 
-#: src/content-page-browser.c src/download-modpack-browser.c
+#: src/ui/pages/content-page-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Could not search Modrinth"
 msgstr "Kunne ikke søke etter Modrinth"
 
-#: src/content-page-browser.c
+#: src/ui/pages/content-page-browser.c
 msgid "Other"
 msgstr "Annen"
 
-#: src/content-page-browser.c
+#: src/ui/pages/content-page-browser.c
 msgid "Could not load categories"
 msgstr "Kunne ikke laste inn kategorier"
 
-#: src/content-page-browser.c src/content-page-ui.c src/i18n.c src/java-row.c
-#: src/loader-row.c src/version-row.c data/ui/java-downloader-dialog.ui
-#: data/ui/modpack-browser-states.ui data/ui/modpack-error.ui
+#: src/ui/pages/content-page-browser.c src/ui/pages/content-page-ui.c
+#: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
+#: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Prøv på nytt"
 
-#: src/content-page-details.c src/content-page-install-plan.c
-#: src/download-modpack-details.c
+#: src/ui/pages/content-page-details.c src/ui/pages/content-page-install-plan.c
+#: src/ui/dialogs/download-modpack-details.c
 msgid "Could not load versions. Try again."
 msgstr "Versjonene kunne ikke lastes. Prøv igjen."
 
-#: src/content-page-details.c src/modrinth.c
+#: src/ui/pages/content-page-details.c src/core/modrinth/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Ingen kompatibel versjon funnet for Minecraft %s."
 
-#: src/content-page-details.c src/download-modpack-details.c src/downloads.c
-#: src/java-downloader-dialog.c
+#: src/ui/pages/content-page-details.c
+#: src/ui/dialogs/download-modpack-details.c src/core/download/downloads.c
+#: src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Last ned"
 
-#: src/content-page-details.c src/content-page-ui.c
-#: src/download-modpack-details.c src/java-downloader-dialog.c
+#: src/ui/pages/content-page-details.c src/ui/pages/content-page-ui.c
+#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
 msgstr "Installert"
 
-#: src/content-page-details.c src/download-modpack-details.c
-#: src/java-downloader-dialog.c
+#: src/ui/pages/content-page-details.c
+#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/dialogs/java-downloader-dialog.c
 msgid "Downloading…"
 msgstr "Laster ned…"
 
-#: src/content-page-details.c src/download-modpack-details.c
-#: src/main-window-settings.c
+#: src/ui/pages/content-page-details.c
+#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/window/main-window-settings.c
 msgid "Versions"
 msgstr "Versjoner"
 
-#: src/content-page-identify.c
+#: src/ui/pages/content-page-identify.c
 msgid "The folder cannot be read"
 msgstr "Mappen kan ikke leses"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "%u mod installeres"
 msgstr[1] "%u mods installeres"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "%u ressurspakke installeres"
 msgstr[1] "%u ressurspakker installeres"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "%u shader installeres"
 msgstr[1] "%u shadere installeres"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 #, c-format
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "%u datapakke installeres"
 msgstr[1] "%u datapakker installeres"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "%u element installeres"
 msgstr[1] "%u elementer installeres"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "Installere følgende mod?"
 msgstr[1] "Installere følgende mods?"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "Installere følgende ressurspakke?"
 msgstr[1] "Installere følgende ressurspakker?"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "Installere følgende shader?"
 msgstr[1] "Installere følgende shadere?"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "Installere følgende datapakke?"
 msgstr[1] "Installere følgende datapakker?"
 
-#: src/content-page-install-batch.c
+#: src/ui/pages/content-page-install-batch.c
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "Installere følgende element?"
 msgstr[1] "Installere følgende elementer?"
 
-#: src/content-page-install-batch.c src/content-page-install-plan.c
+#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content-page-install-plan.c
 msgid "Dependencies:"
 msgstr "Avhengigheter:"
 
-#: src/content-page-install-batch.c src/content-page-install-plan.c
-#: src/content-page-installed-delete.c src/content-page-ui.c
-#: src/content-page-updates.c src/create-instance-dialog.c
-#: src/download-modpack-details.c src/i18n.c src/instance-page-operations.c
-#: src/main-window-downloads.c src/main-window-settings.c
-#: src/offline-account-dialog.c src/servers-page-dialogs.c
-#: src/users-popover-skin-actions.c src/users-popover.c
-#: src/worlds-page-actions.c data/ui/download-row.ui
-#: data/ui/modpack-optional.ui
+#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content-page-installed-delete.c src/ui/pages/content-page-ui.c
+#: src/ui/pages/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/instance-page-operations.c
+#: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
+#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
+#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
+#: resources/ui/modpack-optional.ui
 msgid "Cancel"
 msgstr "Kansellere"
 
-#: src/content-page-install-plan.c
+#: src/ui/pages/content-page-install-plan.c
 msgid "Conflicts\n"
 msgstr "Konflikter\n"
 
-#: src/content-page-install-plan.c
+#: src/ui/pages/content-page-install-plan.c
 #, c-format
 msgid "%s is being installed"
 msgstr "%s blir installert"
 
-#: src/content-page-install-plan.c src/download-modpack-details.c
+#: src/ui/pages/content-page-install-plan.c
+#: src/ui/dialogs/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s &quot;%s&quot;"
 
-#: src/content-page-install-plan.c src/content-page-install.c
+#: src/ui/pages/content-page-install-plan.c src/ui/pages/content-page-install.c
 msgid "The file could not be installed"
 msgstr "Filen kunne ikke installeres"
 
-#: src/content-page-install-plan.c
+#: src/ui/pages/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
 msgstr ""
 "Dette prosjektet publiserer ingenting som passer til denne forekomsten."
 
-#: src/content-page-install.c src/i18n.c
+#: src/ui/pages/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "The duplicate file “%s” could not be removed: %s"
 
-#: src/content-page-install.c src/i18n.c
+#: src/ui/pages/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
 msgstr "The replaced file “%s” could not be removed"
 
-#: src/content-page-install.c
+#: src/ui/pages/content-page-install.c
 msgid "The folder cannot be created"
 msgstr "Mappen kan ikke opprettes"
 
-#: src/content-page-install.c
+#: src/ui/pages/content-page-install.c
 msgid "Content"
 msgstr "Innhold"
 
-#: src/content-page-install.c
+#: src/ui/pages/content-page-install.c
 msgid "Installing"
 msgstr "Installasjon"
 
-#: src/content-page-installed-delete.c
+#: src/ui/pages/content-page-installed-delete.c
 msgid "The file cannot be deleted"
 msgstr "Filen kan ikke slettes"
 
-#: src/content-page-installed-delete.c src/content-page-installed.c
+#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content-page-installed.c
 msgid "Enable"
 msgstr "Aktiver"
 
-#: src/content-page-installed-delete.c
+#: src/ui/pages/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "En avhengig mod kan ikke slettes"
 
-#: src/content-page-installed-delete.c src/content-page-installed.c
+#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "Filen kan ikke gis nytt navn"
 
-#: src/content-page-installed-delete.c
+#: src/ui/pages/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Slettet"
 
-#: src/content-page-installed-delete.c src/instance-page-operations.c
+#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/instance-page-operations.c
 #, c-format
 msgid "Delete “%s”?"
 msgstr "Vil du slette «%s»?"
 
-#: src/content-page-installed-delete.c
+#: src/ui/pages/content-page-installed-delete.c
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -347,210 +362,217 @@ msgstr ""
 "Følgende mods avhenger av %s:\n"
 "%s"
 
-#: src/content-page-installed-delete.c src/content-page-installed.c src/i18n.c
-#: src/instance-page-operations.c src/servers-page-dialogs.c
-#: src/servers-page-rows.c src/users-popover-skin-actions.c
-#: src/users-popover-skin.c src/users-popover.c src/worlds-page-actions.c
-#: src/worlds-page-rows.c data/ui/skin-content.ui
+#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content-page-installed.c src/core/util/i18n.c
+#: src/ui/pages/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
+#: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
+#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
+#: resources/ui/skin-content.ui
 msgid "Delete"
 msgstr "Slett"
 
-#: src/content-page-installed.c
+#: src/ui/pages/content-page-installed.c
 msgid "Enabled"
 msgstr "Aktivert"
 
-#: src/content-page-installed.c
+#: src/ui/pages/content-page-installed.c
 msgid "Disabled"
 msgstr "Funksjonshemmet"
 
-#: src/content-page-installed.c
+#: src/ui/pages/content-page-installed.c
 msgid "Disable"
 msgstr "Deaktiver"
 
-#: src/content-page-ui.c src/instance-page-settings-search.c
-#: src/instance-page.c src/logs-page.c src/main-window-actions.c
-#: src/servers-page.c src/worlds-page.c
+#: src/ui/pages/content-page-ui.c src/ui/pages/instance-page-settings-search.c
+#: src/ui/pages/instance-page.c src/ui/pages/logs-page.c
+#: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "Søk"
 
-#: src/content-page-ui.c
+#: src/ui/pages/content-page-ui.c
 msgid "Update all"
 msgstr "Oppdater alle"
 
-#: src/content-page-ui.c
+#: src/ui/pages/content-page-ui.c
 msgid "Fetching updates"
 msgstr "Henter oppdateringer"
 
-#: src/content-page-ui.c src/content-page-updates.c
+#: src/ui/pages/content-page-ui.c src/ui/pages/content-page-updates.c
 msgid "Progress"
 msgstr "Fremdrift"
 
-#: src/content-page-ui.c src/instance-page-settings.c src/logs-page.c
-#: src/users-popover-skin.c src/worlds-page.c data/ui/skin-content.ui
+#: src/ui/pages/content-page-ui.c src/ui/pages/instance-page-settings.c
+#: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
+#: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Åpne mappe"
 
-#: src/content-page-ui.c
+#: src/ui/pages/content-page-ui.c
 msgid "Nothing installed yet"
 msgstr "Ingenting installert ennå"
 
-#: src/content-page-ui.c
+#: src/ui/pages/content-page-ui.c
 msgid "Browse"
 msgstr "Bla gjennom"
 
-#: src/content-page-ui.c src/i18n.c data/ui/modpack-browser-states.ui
+#: src/ui/pages/content-page-ui.c src/core/util/i18n.c
+#: resources/ui/modpack-browser-states.ui
 msgid "Loading more…"
 msgstr "Laster inn mer …"
 
-#: src/content-page-ui.c
+#: src/ui/pages/content-page-ui.c
 msgid "Filter by category"
 msgstr "Filtrer etter kategori"
 
-#: src/content-page-ui.c src/i18n.c data/ui/modpack-browser-states.ui
+#: src/ui/pages/content-page-ui.c src/core/util/i18n.c
+#: resources/ui/modpack-browser-states.ui
 msgid "Nothing to show yet"
 msgstr "Ingenting å vise ennå"
 
-#: src/content-page-ui.c src/main-window-ui.c
+#: src/ui/pages/content-page-ui.c src/ui/window/main-window-ui.c
 msgid "Dismiss"
 msgstr "Lukk"
 
-#: src/content-page-updates.c
+#: src/ui/pages/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "Oppdaterte %u element"
 msgstr[1] "Oppdaterte %u elementer"
 
-#: src/content-page-updates.c
+#: src/ui/pages/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Alt er oppdatert"
 
-#: src/content-page-updates.c
+#: src/ui/pages/content-page-updates.c
 #, c-format
 msgid "Update the following %s"
 msgstr "Oppdater følgende %s"
 
-#: src/content-page-updates.c
+#: src/ui/pages/content-page-updates.c
 msgid "Confirm"
 msgstr "Bekrefte"
 
-#: src/content-page.c src/i18n.c
+#: src/ui/pages/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
 msgstr "The folder could not be opened: %s"
 
-#: src/content-page.c
+#: src/ui/pages/content-page.c
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Kan ikke opprette “%s”: %s"
 
-#: src/content-page.c
+#: src/ui/pages/content-page.c
 msgid "No mod loader"
 msgstr "Ingen mod-laster"
 
-#: src/create-instance-dialog.c
+#: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "Velg en Minecraft-versjon fra listen."
 
-#: src/create-instance-dialog.c
+#: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "Velg en versjon av lasteprogrammet, eller velg et annet lasteprogram."
 
-#: src/create-instance-dialog.c src/i18n.c src/instance-page-settings.c
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Directory"
 msgstr "Katalog"
 
-#: src/create-instance-dialog.c src/i18n.c
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Choose a folder"
 msgstr "Velg en mappe"
 
-#: src/create-instance-dialog.c src/i18n.c
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Create"
 msgstr "Skape"
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u modpakke valgt"
 msgstr[1] "%u modpakker valgt"
 
-#: src/download-modpack-browser.c src/errors.c
+#: src/ui/dialogs/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "Tjenesten returnerte et ugyldig svar. Prøv senere."
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "All versions"
 msgstr "Alle versjoner"
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Any modloader"
 msgstr "Hvilken som helst modlaster"
 
-#: src/download-modpack-browser.c src/main-window-ui.c
+#: src/ui/dialogs/download-modpack-browser.c src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Nedlastinger"
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Relevance"
 msgstr "Relevans"
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Newest"
 msgstr "Nyeste"
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Recently updated"
 msgstr "Nylig oppdaterte"
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Followers"
 msgstr "Følgere"
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Filter modpacks"
 msgstr "Filtrer modpakker"
 
-#: src/download-modpack-browser.c
+#: src/ui/dialogs/download-modpack-browser.c
 msgid "Browse modpacks"
 msgstr "Bla gjennom modpakker"
 
-#: src/download-modpack-details.c src/errors.c
+#: src/ui/dialogs/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr ""
 "Den forespurte filen, prosjektet eller en kompatibel versjon ble ikke funnet."
 
-#: src/download-modpack-details.c
+#: src/ui/dialogs/download-modpack-details.c
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Installere følgende modpakke?"
 msgstr[1] "Installere følgende modpakker?"
 
-#: src/download-modpack-dialog.c
+#: src/ui/dialogs/download-modpack-dialog.c
 msgid "Reading modpack"
 msgstr "Lese modpack"
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid "Extracting files"
 msgstr "Trekker ut filer"
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid "Could not install the modpack"
 msgstr "Det gikk ikke an å installere modpakken"
 
-#: src/download-modpack-install.c src/i18n.c
+#: src/ui/dialogs/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid "Downloading files"
 msgstr "Laster ned filer"
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid "Optional files"
 msgstr "Valgfrie filer"
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -558,42 +580,42 @@ msgstr ""
 "Pakken viser disse filene, men sier at de ikke er nødvendige. Ingenting av "
 "dem er installert med mindre du spør. Standard er av"
 
-#: src/download-modpack-install.c src/errors.c
+#: src/ui/dialogs/download-modpack-install.c src/core/util/errors.c
 msgid "Pack could not be fetched"
 msgstr "Pakken kunne ikke hentes"
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Ugyldig pakke"
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid "This version has no pack file"
 msgstr "Denne versjonen har ingen pakkefil"
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "Dette prosjektet publiserer ingen pakkefiler som Nuvasha Launcher kan "
 "installere."
 
-#: src/download-modpack-install.c
+#: src/ui/dialogs/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Laster ned Modpack"
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "The connection failed. Check your internet connection and try again."
 msgstr ""
 "Tilkoblingen mislyktes. Kontroller internettforbindelsen og prøv igjen."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "The service rejected the request. Try again later."
 msgstr "Tjenesten avviste forespørselen. Prøv senere."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "Too many requests. Wait a moment and try again."
 msgstr "For mange forespørsler. Vent litt og prøv igjen."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
@@ -601,7 +623,7 @@ msgstr ""
 "Filer kunne ikke leses eller skrives. Kontroller plassering, tillatelser og "
 "ledig diskplass."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
@@ -609,68 +631,68 @@ msgstr ""
 "Den nedlastede filen bestod ikke kontrollen og ble ikke installert. Last den "
 "ned igjen."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr ""
 "Arkivet er ugyldig eller utrygt. Last det ned igjen fra en pålitelig kilde."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "The operation failed. See Technical Details for more information."
 msgstr "Handlingen mislyktes. Se tekniske detaljer for mer informasjon."
 
-#: src/errors.c src/java-row-discovery.c
+#: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr "Java-programmet kunne ikke brukes. Velg et fungerende Java-miljø."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "Access was denied. Check the folder permissions."
 msgstr "Tilgang nektet. Kontroller mappetillatelsene."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "There is not enough free disk space."
 msgstr "Det er ikke nok ledig diskplass."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "The file or folder was not found. Check its location."
 msgstr "Filen eller mappen ble ikke funnet. Kontroller plasseringen."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "The destination already exists. Choose another location."
 msgstr "Målet finnes allerede. Velg en annen plassering."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "The sign-in request expired. Start again to get a new code."
 
-#: src/errors.c src/launcher-control.c
+#: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "Den lagrede innloggingen er ikke lenger gyldig. Logg inn igjen."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr "Innloggingen ble avvist. Begynn på nytt hvis du vil logge inn."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "Denne kontoen eier ikke Minecraft: Java Edition."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr ""
 "Opprett en Minecraft: Java Edition-profil på minecraft.net og prøv igjen."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr ""
 "Microsoft-innlogging er ikke konfigurert i denne utgaven. Oppdater starteren."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
-#: src/errors.c src/launcher-loader.c
+#: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or inspect "
 "Technical Details."
@@ -678,11 +700,11 @@ msgstr ""
 "Modifikasjonslasteren kunne ikke installeres. Velg en annen versjon eller se "
 "tekniske detaljer."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
 msgstr "Denne systemarkitekturen støttes ikke av Eclipse Temurin."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
@@ -690,15 +712,15 @@ msgstr ""
 "Spillets metadata er ugyldige eller utilgjengelige. Oppdater versjonslisten "
 "og prøv igjen."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr "Denne instansen er ikke lenger tilgjengelig. Oppdater instanslisten."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid "Choose another instance name or directory."
 msgstr "Velg et annet instansnavn eller en annen mappe."
 
-#: src/errors.c src/launcher-loader.c
+#: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
@@ -706,340 +728,352 @@ msgstr ""
 "Instansinnstillingene er ugyldige. Kontroller valgt versjon og JVM-"
 "argumenter."
 
-#: src/errors.c
+#: src/core/util/errors.c
 msgid ""
 "Could not save the account. Check your system keyring and file permissions."
 msgstr ""
 "Kontoen kunne ikke lagres. Kontroller systemets nøkkelring og filtillatelser."
 
-#: src/filter-entry.c src/logs-page.c src/main-window-settings.c
+#: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
+#: src/ui/window/main-window-settings.c
 msgid "Clear"
 msgstr "Klar"
 
-#: src/i18n.c data/ui/sign-in.ui
+#: src/core/util/i18n.c resources/ui/sign-in.ui
 msgid "Sign in"
 msgstr "Logg på"
 
-#: src/i18n.c src/sign-in-dialog.c
+#: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
 msgid "Open in browser"
 msgstr "Åpne i nettleser"
 
-#: src/i18n.c src/sign-in-dialog.c
+#: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
 msgid "Try again"
 msgstr "Prøv igjen"
 
-#: src/i18n.c src/users-popover.c data/ui/offline-account.ui
+#: src/core/util/i18n.c src/ui/users/users-popover.c
+#: resources/ui/offline-account.ui
 msgid "Add offline account"
 msgstr "Legg til frakoblet konto"
 
-#: src/i18n.c src/instance-page-settings.c src/offline-account-dialog.c
-#: src/servers-page-dialogs.c
+#: src/core/util/i18n.c src/ui/pages/instance-page-settings.c
+#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
 msgid "Name"
 msgstr "Navn"
 
-#: src/i18n.c src/java-row.c src/main-window-ui.c src/offline-account-dialog.c
+#: src/core/util/i18n.c src/ui/widgets/java-row.c
+#: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
 msgid "Add"
 msgstr "Legge til"
 
-#: src/i18n.c src/main-window-actions.c data/ui/create-instance.ui
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: resources/ui/create-instance.ui
 msgid "Create instance"
 msgstr "Opprett forekomst"
 
-#: src/i18n.c src/main-window-actions.c data/ui/modpack-browser-toolbar.ui
-#: data/ui/modpack-dialog.ui
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
 msgid "Download modpack"
 msgstr "Last ned Modpack"
 
-#: src/i18n.c src/main-window-actions.c data/ui/modpack-import.ui
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: resources/ui/modpack-import.ui
 msgid "Import modpack"
 msgstr "Importer Modpack"
 
-#: src/i18n.c data/ui/modpack-import.ui
+#: src/core/util/i18n.c resources/ui/modpack-import.ui
 msgid "Importing modpack…"
 msgstr "Importerer modpack …"
 
-#: src/i18n.c data/ui/modpack-browser-toolbar.ui
+#: src/core/util/i18n.c resources/ui/modpack-browser-toolbar.ui
 msgid "Search modpacks"
 msgstr "Søk etter modpacks"
 
-#: src/i18n.c src/ui-feedback.c
+#: src/core/util/i18n.c src/ui/widgets/ui-feedback.c
 msgid "Close"
 msgstr "Lukke"
 
-#: src/i18n.c data/ui/modpack-browser-states.ui
+#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
 msgstr ""
 "Det finnes ingen modpakker som samsvarer med det du søkte etter. Prøv et "
 "annet søkeord."
 
-#: src/i18n.c data/ui/modpack-optional.ui
+#: src/core/util/i18n.c resources/ui/modpack-optional.ui
 msgid "Choose files"
 msgstr "Velg filer"
 
-#: src/i18n.c data/ui/modpack-error.ui
+#: src/core/util/i18n.c resources/ui/modpack-error.ui
 msgid "Could not install"
 msgstr "Kunne ikke installere"
 
-#: src/i18n.c src/worlds-page.c data/ui/modpack-error.ui
+#: src/core/util/i18n.c src/ui/pages/worlds-page.c
+#: resources/ui/modpack-error.ui
 msgid "Back"
 msgstr "Tilbake"
 
-#: src/i18n.c src/logs-page.c
+#: src/core/util/i18n.c src/ui/pages/logs-page.c
 msgid "Search the log"
 msgstr "Søk i loggen"
 
-#: src/i18n.c data/ui/skin-content.ui
+#: src/core/util/i18n.c resources/ui/skin-content.ui
 msgid "Classic model"
 msgstr "Klassisk modell"
 
-#: src/i18n.c data/ui/skin-content.ui
+#: src/core/util/i18n.c resources/ui/skin-content.ui
 msgid "Slim model"
 msgstr "Slank modell"
 
-#: src/i18n.c src/users-popover.c
+#: src/core/util/i18n.c src/ui/users/users-popover.c
 msgid "Customize"
 msgstr "Tilpass"
 
-#: src/i18n.c src/users-popover-skin.c data/ui/skin-content.ui
+#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
+#: resources/ui/skin-content.ui
 msgid "Import skin…"
 msgstr "Importer hud…"
 
-#: src/i18n.c src/users-popover-skin.c data/ui/skin-content.ui
+#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
+#: resources/ui/skin-content.ui
 msgid "Export skin…"
 msgstr "Eksporter hud…"
 
-#: src/i18n.c src/users-popover-skin.c
+#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services-feil"
 
-#: src/i18n.c src/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
 msgstr "The selected modpack file is not local."
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 #, c-format
 msgid "The log folder could not be opened: %s"
 msgstr "The log folder could not be opened: %s"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "System default"
 msgstr "Systemstandard"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "English"
 msgstr "English"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Español"
 msgstr "Español"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Español (España)"
 msgstr "Español (España)"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Português"
 msgstr "Português"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Français"
 msgstr "Français"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Italiano"
 msgstr "Italiano"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "日本語"
 msgstr "日本語"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "한국어"
 msgstr "한국어"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "简体中文"
 msgstr "简体中文"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Русский"
 msgstr "Русский"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Polski"
 msgstr "Polski"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Čeština"
 msgstr "Čeština"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Magyar"
 msgstr "Magyar"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Українська"
 msgstr "Українська"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Türkçe"
 msgstr "Türkçe"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Nederlands"
 msgstr "Nederlands"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Svenska"
 msgstr "Svenska"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Dansk"
 msgstr "Dansk"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Suomi"
 msgstr "Suomi"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Română"
 msgstr "Română"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
-#: src/i18n.c
+#: src/core/util/i18n.c
 msgid "العربية"
 msgstr "العربية"
 
-#: src/instance-manager-operations.c
+#: src/core/instance/instance-manager-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Kopi av %s"
 
-#: src/instance-manager-settings.c src/instance-manager.c
+#: src/core/instance/instance-manager-settings.c
+#: src/core/instance/instance-manager.c
 msgid "the instance name is empty"
 msgstr "instansnavnet er tomt"
 
-#: src/instance-manager-settings.c src/instance-manager.c
+#: src/core/instance/instance-manager-settings.c
+#: src/core/instance/instance-manager.c
 #, c-format
 msgid "Instances cannot contain %s in their name"
 msgstr "Instanser kan ikke inneholde %s i navnet sitt"
 
-#: src/instance-manager-settings.c src/instance-manager.c
+#: src/core/instance/instance-manager-settings.c
+#: src/core/instance/instance-manager.c
 msgid "the instance name cannot be used as a directory name"
 msgstr "Instansnavnet kan ikke brukes som katalognavn"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Modpack exported"
 msgstr "Modpack eksportert"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "The export location is not a local file"
 msgstr "Eksportstedet er ikke en lokal fil"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Modpack eksport"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Exporting modpack"
 msgstr "Eksporterer modpack"
 
-#: src/instance-page-operations.c src/instance-page-settings.c
+#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Export modpack"
 msgstr "Eksporter Modpack"
 
-#: src/instance-page-operations.c src/main-window-actions.c
+#: src/ui/pages/instance-page-operations.c src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpacks (*.mrpack)"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Pack information"
 msgstr "Pakkeinformasjon"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Export"
 msgstr "Eksport"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Export modpack metadata"
 msgstr "Eksporter modpack-metadata"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Pack name"
 msgstr "Pakkenavn"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Summary"
 msgstr "Sammendrag"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Version ID"
 msgstr "Versjons-ID"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Include transient files?"
 msgstr "Inkludere forbigående filer?"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid ""
 "Logs, crash reports, screenshots, caches and downloads are normally excluded."
 msgstr ""
 "Logger, krasjrapporter, skjermbilder, cacher og nedlastinger er normalt "
 "ekskludert."
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Clean export"
 msgstr "Ren eksport"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Include all files"
 msgstr "Inkluder alle filer"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Spillet kjører; stopp den før du flytter katalogen"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 msgid "Choose a Directory"
 msgstr "Velg en katalog"
 
-#: src/instance-page-operations.c
+#: src/ui/pages/instance-page-operations.c
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Duplisert til “%s”"
 
-#: src/instance-page-settings-handlers.c
+#: src/ui/pages/instance-page-settings-handlers.c
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1047,392 +1081,401 @@ msgstr ""
 "Den konfigurerte Java ble ikke oppdaget; sørg for at det fortsatt er en "
 "brukbar java-kjørbar"
 
-#: src/instance-page-settings-handlers.c
+#: src/ui/pages/instance-page-settings-handlers.c
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Dette spillet trenger Java %d eller nyere, valgt Java er %d"
 
-#: src/instance-page-settings-handlers.c src/launcher-prepare.c
+#: src/ui/pages/instance-page-settings-handlers.c
+#: src/core/launcher/launcher-prepare.c
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr ""
 "Velg et Java-miljø med skrivebordsstøtte, ikke en headless-installasjon."
 
-#: src/instance-page-settings-handlers.c
+#: src/ui/pages/instance-page-settings-handlers.c
 msgid "The icon must be a file on this computer"
 msgstr "Ikonet må være en fil på denne datamaskinen"
 
-#: src/instance-page-settings-handlers.c src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Choose an Icon"
 msgstr "Velg et ikon"
 
-#: src/instance-page-settings-handlers.c
+#: src/ui/pages/instance-page-settings-handlers.c
 msgid "Images"
 msgstr "Bilder"
 
-#: src/instance-page-settings.c src/main-window-actions.c
-#: src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-settings.c
 msgid "General"
 msgstr "Generelt"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Icon"
 msgstr "Ikon"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Endre katalogen"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Open"
 msgstr "Åpne"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Java"
 msgstr "Java"
 
-#: src/instance-page-settings.c data/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance-page-settings.c resources/ui/java-downloader-dialog.ui
 msgid "Java downloader"
 msgstr "Java-nedlaster"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "JVM Arguments"
 msgstr "JVM-argumenter"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Window"
 msgstr "Vindu"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Window width"
 msgstr "Vindusbredde"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Window height"
 msgstr "Vindushøyde"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Start in fullscreen"
 msgstr "Start i fullskjerm"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Performance"
 msgstr "Ytelse"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use dedicated GPU"
 msgstr "Bruk dedikert GPU"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use GameMode"
 msgstr "Bruk GameMode"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Ikke installert"
 
-#: src/instance-page-settings.c src/main-window-settings.c
+#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use MangoHud"
 msgstr "Bruk MangoHud"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Actions"
 msgstr "Handlinger"
 
-#: src/instance-page-settings.c src/worlds-page-rows.c
+#: src/ui/pages/instance-page-settings.c src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Kopiere"
 
-#: src/instance-page-settings.c
+#: src/ui/pages/instance-page-settings.c
 msgid "Delete instance"
 msgstr "Slett forekomst"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Less than a minute"
 msgstr "Mindre enn ett minutt"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 #, c-format
 msgid "%llu min"
 msgstr "%llu min"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 #, c-format
 msgid "%llu h %llu min"
 msgstr "%llu t %llu min"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 #, c-format
 msgid "Today, %s"
 msgstr "I dag, %s"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Not played yet"
 msgstr "Ikke spilt ennå"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Never"
 msgstr "Aldri"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Calculating…"
 msgstr "Beregner…"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Activity"
 msgstr "Aktivitet"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Time played"
 msgstr "Tid spilt"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Last played"
 msgstr "Sist spilt"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Total launches"
 msgstr "Totale starter"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Total crashes"
 msgstr "Totale krasj"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Instance"
 msgstr "Instans"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Total size"
 msgstr "Total størrelse"
 
-#: src/instance-page-stats.c
+#: src/ui/pages/instance-page-stats.c
 msgid "Created on"
 msgstr "Opprettet"
 
-#: src/instance-page.c src/worlds-page-import.c
+#: src/ui/pages/instance-page.c src/ui/pages/worlds-page-import.c
 msgid "Unknown"
 msgstr "Ukjent"
 
-#: src/instance-page.c src/servers-page-dialogs.c
+#: src/ui/pages/instance-page.c src/ui/pages/servers-page-dialogs.c
 msgid "Resource packs"
 msgstr "Ressurspakker"
 
-#: src/instance-page.c
+#: src/ui/pages/instance-page.c
 msgid "Shader packs"
 msgstr "Shader-pakker"
 
-#: src/instance-page.c
+#: src/ui/pages/instance-page.c
 msgid "Mods"
 msgstr "Mods"
 
-#: src/instance-page.c src/logs-page.c src/main-window-settings.c
+#: src/ui/pages/instance-page.c src/ui/pages/logs-page.c
+#: src/ui/window/main-window-settings.c
 msgid "Logs"
 msgstr "Logger"
 
-#: src/instance-page.c src/main-window-settings.c
+#: src/ui/pages/instance-page.c src/ui/window/main-window-settings.c
 msgid "Settings"
 msgstr "Innstillinger"
 
-#: src/instance-page.c src/worlds-page.c
+#: src/ui/pages/instance-page.c src/ui/pages/worlds-page.c
 msgid "Worlds"
 msgstr "Verdener"
 
-#: src/instance-page.c
+#: src/ui/pages/instance-page.c
 msgid "Servers"
 msgstr "Servere"
 
-#: src/instance-page.c
+#: src/ui/pages/instance-page.c
 msgid "Stats"
 msgstr "Statistikk"
 
-#: src/java-downloader-dialog.c
+#: src/ui/dialogs/java-downloader-dialog.c
 msgid "Extracting…"
 msgstr "Pakker ut…"
 
-#: src/java-downloader-dialog.c
+#: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
 msgid "Installed Eclipse Temurin %d."
 msgstr "Eclipse Temurin %d installert."
 
-#: src/java-downloader-dialog.c
+#: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
 msgid "Eclipse Temurin %d"
 msgstr "Eclipse Temurin %d"
 
-#: src/java-downloader-dialog.c
+#: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (LTS) (recommended)"
 msgstr "Java %d (LTS) (anbefalt)"
 
-#: src/java-downloader-dialog.c
+#: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (LTS)"
 msgstr "Java %d (LTS)"
 
-#: src/java-downloader-dialog.c
+#: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
 msgid "Java %d (recommended)"
 msgstr "Java %d (anbefalt)"
 
-#: src/java-downloader-dialog.c
+#: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
 
-#: src/java-downloader-dialog.c
+#: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
 msgid "Linux (%s)"
 msgstr "Linux (%s)"
 
-#: src/java-row-discovery.c
+#: src/ui/widgets/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
 msgstr "den valgte filen rapporterer ikke en Java-versjon"
 
-#: src/java-row-discovery.c
+#: src/ui/widgets/java-row-discovery.c
 msgid "Choose Java executable"
 msgstr "Velg Java kjørbar"
 
-#: src/java-row.c src/loader-row.c src/version-row.c
+#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/widgets/version-row.c
 msgid "Loading…"
 msgstr "Laster inn …"
 
-#: src/java-row.c
+#: src/ui/widgets/java-row.c
 #, c-format
 msgid "Custom: %s"
 msgstr "Egendefinert: %s"
 
-#: src/java-row.c
+#: src/ui/widgets/java-row.c
 msgid "Add Java runtime"
 msgstr "Legg til Java Runtime"
 
-#: src/java-row.c
+#: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Java kjøretid"
 
-#: src/launcher-control.c src/main-window.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
 msgid "Sign in with a Microsoft account to play."
 msgstr "Logg på med en Microsoft-konto for å spille."
 
-#: src/launcher-finish.c
+#: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
 msgstr "En ny krasjrapport ble opprettet. Åpne loggene for detaljer."
 
-#: src/launcher-finish.c
+#: src/core/launcher/launcher-finish.c
 #, c-format
 msgid "the game was stopped by signal %d"
 msgstr "spillet ble stoppet av signal %d"
 
-#: src/launcher-finish.c
+#: src/core/launcher/launcher-finish.c
 #, c-format
 msgid "the game exited with code %d"
 msgstr "spillet avsluttet med koden %d"
 
-#: src/launcher-loader.c
+#: src/core/launcher/launcher-loader.c
 #, c-format
 msgid "Minecraft %s"
 msgstr "Minecraft %s"
 
-#: src/launcher-loader.c
+#: src/core/launcher/launcher-loader.c
 msgid "Preparing files…"
 msgstr "Forbereder filer…"
 
-#: src/launcher-prepare.c
+#: src/core/launcher/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Det ble ikke funnet noen kompatibel Java-kjøringsmiljø."
 
-#: src/launcher-prepare.c
+#: src/core/launcher/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "Laster ned ressurser…"
 
-#: src/launcher-prepare.c
+#: src/core/launcher/launcher-prepare.c
 msgid "Downloading dependencies…"
 msgstr "Laster ned avhengigheter…"
 
-#: src/loader-row.c
+#: src/ui/widgets/loader-row.c
 msgid "the versions of this loader could not be read"
 msgstr "versjonene av denne lasteren kunne ikke leses"
 
-#: src/loader-row.c
+#: src/ui/widgets/loader-row.c
 #, c-format
 msgid "%s (unstable)"
 msgstr "%s (ustabil)"
 
-#: src/loader-row.c
+#: src/ui/widgets/loader-row.c
 msgid "None"
 msgstr "Ingen"
 
-#: src/loader-row.c
+#: src/ui/widgets/loader-row.c
 #, c-format
 msgid "No compatible %s version found for Minecraft %s."
 msgstr "Ingen kompatibel %s-versjon funnet for Minecraft %s."
 
-#: src/loader-row.c
+#: src/ui/widgets/loader-row.c
 msgid "Pick a Minecraft version first"
 msgstr "Velg en Minecraft-versjon først"
 
-#: src/loader-row.c
+#: src/ui/widgets/loader-row.c
 msgid "Loader"
 msgstr "Laster"
 
-#: src/loader-row.c
+#: src/ui/widgets/loader-row.c
 msgid "Loader version"
 msgstr "Lasterversjon"
 
-#: src/loader-versions.c
+#: src/core/loaders/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
 
-#: src/loader-versions.c
+#: src/core/loaders/loader-versions.c
 msgid "Fabric"
 msgstr "Fabric"
 
-#: src/loader-versions.c
+#: src/core/loaders/loader-versions.c
 msgid "Quilt"
 msgstr "Quilt"
 
-#: src/loader-versions.c
+#: src/core/loaders/loader-versions.c
 msgid "Forge"
 msgstr "Forge"
 
-#: src/loader-versions.c
+#: src/core/loaders/loader-versions.c
 msgid "NeoForge"
 msgstr "NeoForge"
 
-#: src/logs-page.c src/main-window-settings.c src/ui-feedback.c
-#: src/users-popover-skin-actions.c src/users-popover.c
+#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
+#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover-skin-actions.c
+#: src/ui/users/users-popover.c
 msgid "Technical details"
 msgstr "Tekniske detaljer"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
 msgid "Minecraft launcher for Linux"
 msgstr "Minecraft-oppstarter for Linux"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "Services & ecosystem"
 msgstr "Tjenester og økosystem"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "Minecraft disclaimer"
 msgstr "Minecraft-ansvarsfraskrivelse"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -1446,11 +1489,11 @@ msgstr ""
 "Minecraft er et varemerke for Mojang AB. Oppstarteren er utviklet uavhengig "
 "og er ikke tilknyttet Mojang Studios eller Microsoft."
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth og mod-lastere"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "created by their respective authors.\n"
@@ -1464,11 +1507,11 @@ msgstr ""
 "Mod-lastere er utviklet uavhengig av prosjektene Fabric, Quilt, Forge og "
 "NeoForge."
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "AppStream metadata"
 msgstr "AppStream-metadata"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid ""
 "The AppStream metadata (descriptions, summaries, and release notes) is "
 "released under the Creative Commons CC0 1.0 Universal Public Domain "
@@ -1477,472 +1520,472 @@ msgstr ""
 "AppStream-metadataene (beskrivelser, sammendrag og utgivelsesmerknader) er "
 "utgitt under Creative Commons CC0 1.0 Universal Public Domain Dedication."
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Om Nuvasha Launcher"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard shortcuts"
 msgstr "Tastatursnarveier"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "Preferences"
 msgstr "Innstillinger"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Slutte"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "Delete selected"
 msgstr "Slett valgte"
 
-#: src/main-window-actions.c
+#: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
 msgstr "Importer Modpack…"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Clear cache?"
 msgstr "Tømme Nuvasha Launcher-cachen?"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Cache cleared"
 msgstr "Buffer tømt"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Cache cleanup failed"
 msgstr "Bufferopprydding mislyktes"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Ask for export metadata"
 msgstr "Be om eksportmetadata"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Show name, summary and version fields before exporting."
 msgstr "Vis navn, sammendrag og versjonsfelt før eksport."
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Deleting a dependency deletes the mod that depended on it"
 msgstr "Sletting av en avhengighet sletter moden som var avhengig av den"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Disabling a dependency disables the mod that depended on it"
 msgstr ""
 "Deaktivering av en avhengighet deaktiverer modden som var avhengig av den"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Show unstable Minecraft versions"
 msgstr "Vis ustabile Minecraft-versjoner"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Show unstable mod loader versions"
 msgstr "Vis ustabile Mod Loader-versjoner"
 
-#: src/main-window-settings.c src/modrinth-categories.c
+#: src/ui/window/main-window-settings.c src/core/modrinth/modrinth-categories.c
 msgid "Language"
 msgstr "Språk"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Interface language"
 msgstr "Grensesnittspråk"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Line limit"
 msgstr "Linjegrense"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Cache"
 msgstr "Cache"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Cache Modrinth API responses"
 msgstr "Buffer Modrinth API-svar"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "1 hour"
 msgstr "1 time"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "6 hours"
 msgstr "6 timer"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "1 day"
 msgstr "1 dag"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "7 days"
 msgstr "7 dager"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Cache expiration"
 msgstr "Cache-utløp"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "Tøm Nuvasha Launcher-cachen"
 
-#: src/main-window-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Launch defaults"
 msgstr "Standardinnstillinger for oppstart"
 
-#: src/main-window-ui.c
+#: src/ui/window/main-window-ui.c
 msgid "Accounts"
 msgstr "Kontoer"
 
-#: src/main-window-ui.c
+#: src/ui/window/main-window-ui.c
 msgid "Main menu"
 msgstr "Application menu"
 
-#: src/main-window-ui.c
+#: src/ui/window/main-window-ui.c
 msgid "No instances yet"
 msgstr "Ingen tilfeller ennå"
 
-#: src/main-window-ui.c
+#: src/ui/window/main-window-ui.c
 msgid "Press the + to create an instance."
 msgstr "Trykk på + for å opprette en instans."
 
-#: src/main-window.c
+#: src/ui/window/main-window.c
 msgid "Minecraft crashed"
 msgstr "Minecraft krasjet"
 
-#: src/main-window.c
+#: src/ui/window/main-window.c
 msgid "Minecraft could not start"
 msgstr "Minecraft kunne ikke starte"
 
 # Minecraft Services API errors
-#: src/minecraft-services.c
+#: src/core/accounts/minecraft-services.c
 #, c-format
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services avviste forespørselen (HTTP %u)%s%s"
 
-#: src/modpack-export.c
+#: src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Skrivearkiv"
 
-#: src/modpack-export.c
+#: src/core/modpack/modpack-export.c
 msgid "Export complete"
 msgstr "Eksporten er fullført"
 
-#: src/modpack-install.c
+#: src/core/modpack/modpack-install.c
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "lasteren kan ikke løses: %s"
 
-#: src/modrinth-categories.c src/worlds-page-import.c
+#: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
 msgid "Adventure"
 msgstr "Eventyr"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Atmosphere"
 msgstr "Atmosfære"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Audio"
 msgstr "Lyd"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Blocks"
 msgstr "Blokker"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Bloom"
 msgstr "Lysglød"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Cartoon"
 msgstr "Tegnefilm"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Categories"
 msgstr "Kategorier"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Colored lighting"
 msgstr "Farget belysning"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Combat"
 msgstr "Kamp"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Core shaders"
 msgstr "Grunnspillets shadere"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Cursed"
 msgstr "Bisart"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Decoration"
 msgstr "Dekorasjon"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Economy"
 msgstr "Økonomi"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Entities"
 msgstr "Entiteter"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Environment"
 msgstr "Miljø"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Equipment"
 msgstr "Utstyr"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Fantasy"
 msgstr "Fantasi"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Features"
 msgstr "Funksjoner"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Foliage"
 msgstr "Vegetasjon"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Fonts"
 msgstr "Skrifttyper"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Food"
 msgstr "Mat"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Game mechanics"
 msgstr "Spillmekanikk"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Interface"
 msgstr "Grensesnitt"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "High"
 msgstr "Høy"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Items"
 msgstr "Gjenstander"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Library"
 msgstr "Bibliotek"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Low"
 msgstr "Lav"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Magic"
 msgstr "Magi"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Management"
 msgstr "Administrasjon"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Medium"
 msgstr "Middels"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Minigame"
 msgstr "Minispill"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Mobs"
 msgstr "Skapninger"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Modded"
 msgstr "Med modifikasjoner"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Models"
 msgstr "Modeller"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Optimization"
 msgstr "Optimalisering"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Path tracing"
 msgstr "Banesporing"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Performance impact"
 msgstr "Påvirkning på ytelsen"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Potato"
 msgstr "For svært svake datamaskiner"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Realistic"
 msgstr "Realistisk"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Reflections"
 msgstr "Refleksjoner"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Resolutions"
 msgstr "Oppløsninger"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Screenshot"
 msgstr "Skjermbilde"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Semi-realistic"
 msgstr "Halvrealistisk"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Shadows"
 msgstr "Skygger"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Simplistic"
 msgstr "Enkel"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Social"
 msgstr "Sosialt"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Storage"
 msgstr "Oppbevaring"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Technology"
 msgstr "Teknologi"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Themed"
 msgstr "Tematisk"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Transportation"
 msgstr "Transport"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Tweaks"
 msgstr "Justeringer"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Utility"
 msgstr "Verktøy"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "Vanilla-like"
 msgstr "Ligner grunnspillet"
 
-#: src/modrinth-categories.c
+#: src/core/modrinth/modrinth-categories.c
 msgid "World generation"
 msgstr "Verdensgenerering"
 
-#: src/modrinth-requests.c
+#: src/core/modrinth/modrinth-requests.c
 msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
 msgstr ""
 "Modrinth ber Nuvasha Launcher om å ta det litt roligere – det er for mange "
 "forespørsler"
 
-#: src/modrinth-requests.c
+#: src/core/modrinth/modrinth-requests.c
 msgid "Modrinth does not know this file"
 msgstr "Modrinth kjenner ikke til denne filen"
 
-#: src/modrinth.c
+#: src/core/modrinth/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Ingen kompatibel versjon funnet for Minecraft %s og %s."
 
-#: src/offline-account-dialog.c src/users-popover.c
+#: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Legg til en Microsoft-konto først for å opprette frakoblede kontoer."
 
-#: src/offline-account-dialog.c
+#: src/ui/dialogs/offline-account-dialog.c
 msgid "An offline account with this name already exists."
 msgstr "En frakoblet konto med dette navnet finnes allerede."
 
-#: src/servers-page-dialogs.c
+#: src/ui/pages/servers-page-dialogs.c
 msgid "Edit server"
 msgstr "Rediger server"
 
-#: src/servers-page-dialogs.c src/servers-page.c
+#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 msgid "Add server"
 msgstr "Legg til server"
 
-#: src/servers-page-dialogs.c
+#: src/ui/pages/servers-page-dialogs.c
 msgid "Save"
 msgstr "Lagre"
 
-#: src/servers-page-dialogs.c
+#: src/ui/pages/servers-page-dialogs.c
 msgid "Address"
 msgstr "Adresse"
 
-#: src/servers-page-dialogs.c
+#: src/ui/pages/servers-page-dialogs.c
 msgid "Ask to download"
 msgstr "Spør før nedlasting"
 
-#: src/servers-page-dialogs.c
+#: src/ui/pages/servers-page-dialogs.c
 msgid "Always download"
 msgstr "Last ned alltid"
 
-#: src/servers-page-dialogs.c
+#: src/ui/pages/servers-page-dialogs.c
 msgid "Never download"
 msgstr "Aldri last ned"
 
-#: src/servers-page-dialogs.c
+#: src/ui/pages/servers-page-dialogs.c
 #, c-format
 msgid "Remove server “%s”?"
 msgstr "Fjerne serveren «%s»?"
 
-#: src/servers-page-dialogs.c
+#: src/ui/pages/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "Fjern server"
 
-#: src/servers-page-rows.c
+#: src/ui/pages/servers-page-rows.c
 msgid "Checking…"
 msgstr "Sjekker…"
 
-#: src/servers-page-rows.c
+#: src/ui/pages/servers-page-rows.c
 #, c-format
 msgid "%lld / %lld players"
 msgstr "%lld / %lld spillere"
 
-#: src/servers-page-rows.c
+#: src/ui/pages/servers-page-rows.c
 msgid "Online"
 msgstr "Tilkoblet"
 
-#: src/servers-page-rows.c
+#: src/ui/pages/servers-page-rows.c
 msgid "Edit"
 msgstr "Rediger"
 
-#: src/servers-page.c src/worlds-page.c
+#: src/ui/pages/servers-page.c src/ui/pages/worlds-page.c
 msgid "Refresh"
 msgstr "Oppdater"
 
-#: src/servers-page.c
+#: src/ui/pages/servers-page.c
 msgid "No servers"
 msgstr "Ingen servere"
 
-#: src/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
 msgstr "ber Microsoft om en kode…"
 
-#: src/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "venter på påloggingen i nettleseren…"
 
-#: src/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c
 msgid "Could not open the browser. Open the displayed address manually."
 msgstr "Nettleseren kunne ikke åpnes. Åpne den viste adressen manuelt."
 
-#: src/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c
 msgid ""
 "Microsoft returned an unsafe sign-in address. Update the launcher before "
 "trying again."
@@ -1950,80 +1993,80 @@ msgstr ""
 "Microsoft returnerte en usikker innloggingsadresse. Oppdater starteren før "
 "du prøver igjen."
 
-#: src/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c
 msgid "Open the page in your browser, then enter this code:"
 msgstr "Åpne siden i nettleseren din, og skriv inn denne koden:"
 
-#: src/ui-feedback.c
+#: src/ui/widgets/ui-feedback.c
 msgid "Stop"
 msgstr "Stoppe"
 
-#: src/ui-feedback.c
+#: src/ui/widgets/ui-feedback.c
 msgid "Play"
 msgstr "Spille"
 
-#: src/ui-feedback.c
+#: src/ui/widgets/ui-feedback.c
 #, c-format
 msgid "Stop %s?"
 msgstr "Stopp %s?"
 
-#: src/ui-feedback.c
+#: src/ui/widgets/ui-feedback.c
 msgid "the game"
 msgstr "spillet"
 
-#: src/ui-feedback.c
+#: src/ui/widgets/ui-feedback.c
 msgid ""
 "The game is running and will close. Progress since the last save is lost."
 msgstr ""
 "Spillet er i gang og vil snart lukkes. Fremgangen siden siste lagring går "
 "tapt."
 
-#: src/ui-feedback.c
+#: src/ui/widgets/ui-feedback.c
 msgid "Keep playing"
 msgstr "Fortsett å spille"
 
-#: src/users-popover-skin-actions.c
+#: src/ui/users/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "Hudbilder må være 64x64 eller 64x32 PNG-filer"
 
-#: src/users-popover-skin-actions.c
+#: src/ui/users/users-popover-skin-actions.c
 msgid "Invalid skin"
 msgstr "Ugyldig hud"
 
-#: src/users-popover-skin-actions.c
+#: src/ui/users/users-popover-skin-actions.c
 msgid "OK"
 msgstr "Greit"
 
-#: src/users-popover-skin-actions.c
+#: src/ui/users/users-popover-skin-actions.c
 msgid "PNG skin texture"
 msgstr "PNG-hudtekstur"
 
-#: src/users-popover-skin-actions.c
+#: src/ui/users/users-popover-skin-actions.c
 msgid "Delete skin?"
 msgstr "Vil du slette skin?"
 
-#: src/users-popover-skin-actions.c
+#: src/ui/users/users-popover-skin-actions.c
 msgid "This skin will be removed from the skin library."
 msgstr "Denne huden vil bli fjernet fra hudbiblioteket."
 
-#: src/users-popover-skin-library.c src/users-popover-skin.c
+#: src/ui/users/users-popover-skin-library.c src/ui/users/users-popover-skin.c
 msgid "Skin"
 msgstr "Hud"
 
-#: src/users-popover-skin.c
+#: src/ui/users/users-popover-skin.c
 msgid "No cape"
 msgstr "Ingen kappe"
 
-#: src/users-popover.c
+#: src/ui/users/users-popover.c
 #, c-format
 msgid "Remove %s?"
 msgstr "Fjerne %s?"
 
-#: src/users-popover.c
+#: src/ui/users/users-popover.c
 msgid "this account"
 msgstr "denne kontoen"
 
-#: src/users-popover.c
+#: src/ui/users/users-popover.c
 msgid ""
 "The account is removed from Nuvasha Launcher and its saved sign-in is "
 "forgotten. The game itself is not touched."
@@ -2031,91 +2074,186 @@ msgstr ""
 "Kontoen blir slettet fra Nuvasha Launcher, og den lagrede påloggingen blir "
 "slettet. Selve spillet blir ikke berørt."
 
-#: src/users-popover.c
+#: src/ui/users/users-popover.c
 msgid "Remove"
 msgstr "Fjerne"
 
-#: src/users-popover.c
+#: src/ui/users/users-popover.c
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Krever pålogging"
 
-#: src/users-popover.c
+#: src/ui/users/users-popover.c
 msgid "Add Microsoft account"
 msgstr "Legg til Microsoft-konto"
 
-#: src/version-row.c
+#: src/ui/widgets/version-row.c
 msgid "Minecraft version"
 msgstr "Minecraft versjon"
 
-#: src/worlds-page-actions.c
+#: src/ui/pages/worlds-page-actions.c
 msgid "Rename world"
 msgstr "Gi verden nytt navn"
 
-#: src/worlds-page-actions.c src/worlds-page-rows.c
+#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
 msgid "Rename"
 msgstr "Gi nytt navn"
 
-#: src/worlds-page-actions.c
+#: src/ui/pages/worlds-page-actions.c
 msgid "Copy"
 msgstr "Kopier"
 
-#: src/worlds-page-actions.c
+#: src/ui/pages/worlds-page-actions.c
 msgid "Seed copied to clipboard"
 msgstr "Seed kopiert til utklippstavlen"
 
-#: src/worlds-page-actions.c
+#: src/ui/pages/worlds-page-actions.c
 #, c-format
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "Slette verdenen «%s»? Dette kan ikke angres."
 
-#: src/worlds-page-actions.c
+#: src/ui/pages/worlds-page-actions.c
 msgid "Delete world"
 msgstr "Slett verden"
 
-#: src/worlds-page-import.c
+#: src/ui/pages/worlds-page-import.c
 msgid "Survival"
 msgstr "Overlevelse"
 
-#: src/worlds-page-import.c
+#: src/ui/pages/worlds-page-import.c
 msgid "Creative"
 msgstr "Kreativ"
 
-#: src/worlds-page-import.c
+#: src/ui/pages/worlds-page-import.c
 msgid "Spectator"
 msgstr "Tilskuer"
 
-#: src/worlds-page-import.c
+#: src/ui/pages/worlds-page-import.c
 msgid "Add world"
 msgstr "Legg til verden"
 
-#: src/worlds-page-rows.c src/worlds-page.c
+#: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
 msgid "Datapacks"
 msgstr "Datapakker"
 
-#: src/worlds-page-rows.c
+#: src/ui/pages/worlds-page-rows.c
 msgid "Copy seed"
 msgstr "Kopier seed"
 
-#: src/worlds-page.c
+#: src/ui/pages/worlds-page.c
 msgid "Add world…"
 msgstr "Legg til verden…"
 
-#: src/worlds-page.c
+#: src/ui/pages/worlds-page.c
 msgid "No worlds"
 msgstr "Ingen verdener"
 
-#: data/ui/java-downloader-dialog.ui
+#: resources/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
 msgstr "Ingen Java-utgivelser funnet"
 
-#: data/ui/java-downloader-dialog.ui
+#: resources/ui/java-downloader-dialog.ui
 msgid "No Eclipse Temurin builds are available for this system."
 msgstr "Ingen Eclipse Temurin-bygg er tilgjengelige for dette systemet."
 
-#: data/ui/java-downloader-dialog.ui
+#: resources/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Kunne ikke laste Java-utgivelser"
 
-#: data/ui/java-downloader-dialog.ui
+#: resources/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
+msgid "minecraft;modpack;modrinth;java;launcher;"
+msgstr "minecraft;modpack;modrinth;java;launcher;starter;"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid ""
+"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
+"can have its own version, loader, Java runtime, settings, mods, and worlds."
+msgstr ""
+"Nuvasha Launcher holder Minecraft-installasjoner atskilt, slik at hver "
+"instans kan ha sin egen versjon, loader, Java-kjøretid, innstillinger, mods "
+"og verdener."
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid ""
+"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
+"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
+"in the app. Local <code>.mrpack</code> files can be imported and exported, "
+"with downloads checked before they are installed."
+msgstr ""
+"Bla gjennom Modrinth for å installere modpacks, mods, ressurspakker, shadere "
+"og datapakker per verden, eller last ned verifiserte Eclipse Temurin Java-"
+"kjøretider direkte i appen. Lokale <code>.mrpack</code>-filer kan importeres "
+"og eksporteres, og nedlastinger kontrolleres før installasjon."
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid ""
+"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
+"NeoForge loaders. It supports Microsoft accounts (as well as offline "
+"accounts once a Microsoft account is added), and includes account-specific "
+"skins and capes."
+msgstr ""
+"Launcheren støtter vanilla Minecraft samt Fabric-, Quilt-, Forge- og "
+"NeoForge-loadere. Den støtter Microsoft-kontoer (samt frakoblede kontoer når "
+"en Microsoft-konto er lagt til) og inkluderer kontospesifikke skins og "
+"kapper."
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid ""
+"Instances can be duplicated, moved, renamed, exported, and removed "
+"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
+"and is also available as a Flatpak."
+msgstr ""
+"Instanser kan dupliseres, flyttes, gis nytt navn, eksporteres og fjernes "
+"uavhengig. Nuvasha Launcher er bygget med GTK 4 og libadwaita for Linux og "
+"er også tilgjengelig som Flatpak."
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid ""
+"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
+"OR MICROSOFT."
+msgstr ""
+"IKKE ET OFFISIELT MINECRAFT-PRODUKT. IKKE GODKJENT AV ELLER TILKNYTTET "
+"MOJANG ELLER MICROSOFT."
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "modpack"
+msgstr "modpack"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "launcher"
+msgstr "launcher"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "Main instance library (light theme)"
+msgstr "Hovedbibliotek for instanser (lyst tema)"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "3D skin and cape manager (light theme)"
+msgstr "3D-behandling av skins og kapper (lyst tema)"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "Modpack browser and search (light theme)"
+msgstr "Modpack-nettleser og søk (lyst tema)"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "Mod and content management with installation guide (light theme)"
+msgstr "Mod- og innholdsbehandling med installasjonsveiledning (lyst tema)"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "Main instance library (dark theme)"
+msgstr "Hovedbibliotek for instanser (mørkt tema)"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "3D skin and cape manager (dark theme)"
+msgstr "3D-behandling av skins og kapper (mørkt tema)"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "Modpack browser and search (dark theme)"
+msgstr "Modpack-nettleser og søk (mørkt tema)"
+
+#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+msgid "Mod and content management with installation guide (dark theme)"
+msgstr "Mod- og innholdsbehandling med installasjonsveiledning (mørkt tema)"

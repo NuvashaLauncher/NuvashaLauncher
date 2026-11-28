@@ -16,7 +16,7 @@ modules:
   - name: nuvashalauncher
     buildsystem: simple
     build-commands:
-      - make FLATPAK=1 PREFIX=/app
+      - make -j"$FLATPAK_BUILDER_N_JOBS" FLATPAK=1 PREFIX=/app
       - make FLATPAK=1 PREFIX=/app install
     sources:
       - type: git

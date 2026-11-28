@@ -6,7 +6,7 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <developer id="com.github.nuvashalauncher">
-    <name>aKpobzwviq</name>
+    <name translate="no">aKpobzwviq</name>
   </developer>
   <project_group>NuvashaLauncher</project_group>
   <update_contact>nuvashalauncher@gmail.com</update_contact>
@@ -35,10 +35,10 @@
     <binary>nuvashalauncher</binary>
   </provides>
   <keywords>
-    <keyword>minecraft</keyword>
+    <keyword translate="no">minecraft</keyword>
     <keyword>modpack</keyword>
-    <keyword>modrinth</keyword>
-    <keyword>java</keyword>
+    <keyword translate="no">modrinth</keyword>
+    <keyword translate="no">java</keyword>
     <keyword>launcher</keyword>
   </keywords>
   <branding>
@@ -89,44 +89,44 @@
   </screenshots>
   <releases>
     <release version="2.0" date="2026-11-28">
-      <description>
+      <description translate="no">
         <p>Release 2.0 adds a built-in Eclipse Temurin Java runtime downloader with automatic recommended-version detection, a per-world Modrinth datapacks browser and manager, global launch defaults with per-instance dedicated GPU, GameMode, and MangoHud toggles, live Minecraft server status and latency pings, drag-and-drop reordering for servers and worlds, direct version-picker downloads with inline spinners, transitive mod dependency tracking with an optional disable-dependents setting, instant cached icons with pack.png fallbacks, and cache/locale fixes.</p>
       </description>
     </release>
     <release version="1.9" date="2026-11-25">
-      <description>
+      <description translate="no">
         <p>Release 1.9 tightens Flatpak permissions by switching account storage to the XDG Secret Portal, runs local .mrpack imports in the background without opening the modpack browser, updates browser version-picker icons, streamlines empty states and translations, refreshes documentation, and enables headless display tests in CI.</p>
       </description>
     </release>
     <release version="1.8" date="2026-11-24">
-      <description>
+      <description translate="no">
         <p>Release 1.8 enables X11/XWayland socket access in the Flatpak sandbox so Minecraft launches on Wayland sessions, automatically fetches Modrinth titles and icons for modpack-installed content, shows Default instead of 0 for unset instance RAM, and replaces text buttons in the skin dialog with right-aligned import and export icon buttons.</p>
       </description>
     </release>
     <release version="1.7" date="2026-11-24">
-      <description>
+      <description translate="no">
         <p>Release 1.7 adds multi-selection checkboxes and batch installation with dependency resolution for mods, resource packs, shaders, and modpacks, fixes modpack instance icon downloads, simplifies browser row interactions, and adds automatic Java runtime discovery in the launcher data directory.</p>
       </description>
     </release>
     <release version="1.6" date="2026-11-24">
-      <description>
+      <description translate="no">
         <p>Release 1.6 modernizes dialogs and the main window according to GNOME Human Interface Guidelines (HIG), introduces in-app toast feedback, strengthens secret store persistence for accounts, and synchronizes translation catalogs.</p>
       </description>
     </release>
     <release version="1.5" date="2026-11-23">
-      <description>
+      <description translate="no">
         <p>Release 1.5 streamlines UI interactions by removing multi-selection overhead, offloads JSON parsing and asset pre-verification to background threads, adds FICLONE copy-on-write acceleration, normalizes codebase patterns, and hardens tests.</p>
       </description>
     </release>
     <release version="1.4" date="2026-11-23">
-      <description>
+      <description translate="no">
         <p>Release 1.4 adds instance sidebar groups and an instance Stats tab,
         fixes a task completion race and download cache fallback, isolates test
         secret storage, and speeds up builds, tests, and CI packaging.</p>
       </description>
     </release>
     <release version="1.3" date="2026-11-15">
-      <description>
+      <description translate="no">
         <p>Release 1.3 replaces the main window edit mode with direct row
         multi-selection and a per-row Settings button, adds a Java Memory (MiB)
         setting with custom -Xmx precedence, adds multi-selection to Worlds and
@@ -136,7 +136,7 @@
       </description>
     </release>
     <release version="1.2" date="2026-11-14">
-      <description>
+      <description translate="no">
         <p>Release 1.2 adds Worlds and Servers tabs with NBT support
         and QuickPlay direct launch, lazy-loaded version lists, unified top
         header bar controls and search across instance tabs, CLI QuickPlay
@@ -144,7 +144,7 @@
       </description>
     </release>
     <release version="1.1" date="2026-11-14">
-      <description>
+      <description translate="no">
         <p>Release 1.1 focuses on performance, caching, and reduced disk and network
         overhead across the launcher. Highlights include API cache support for the
         Mojang version manifest, Modrinth request deduplication and batched update
@@ -155,7 +155,7 @@
       </description>
     </release>
     <release version="1.0" date="2026-11-10">
-      <description>
+      <description translate="no">
         <p>Release 1.0 brings Linux distribution packaging (RPM, Debian,
         Arch, and NixOS flake) with NixOS store Java discovery. This release
         also introduces modern 64px loading spinners, external link and export symbolic
@@ -166,7 +166,7 @@
       </description>
     </release>
     <release version="0.9" date="2026-10-30">
-      <description>
+      <description translate="no">
         <p>Improved error handling throughout the launcher. User-facing errors
         are now localized across account management, instances, Java and
         loaders, Minecraft launching, content browsing, modpacks, skins, and
@@ -176,7 +176,7 @@
       </description>
     </release>
     <release version="0.8" date="2026-10-28">
-      <description>
+      <description translate="no">
         <p>Account records now use the desktop Secret Service, preserving
         offline and Microsoft identities, tokens, cosmetics, and active-account
         state. This release also improves account persistence tests, headless
@@ -184,14 +184,14 @@
       </description>
     </release>
     <release version="0.7" date="2026-10-27">
-      <description>
+      <description translate="no">
         <p>Improved sign-in, content navigation, instance version handling, and
         skin previews. This release also strengthens archive safety, download
         cleanup, Java discovery, and test coverage.</p>
       </description>
     </release>
     <release version="0.6" date="2026-10-26">
-      <description>
+      <description translate="no">
         <p>Unified technical branding under the nuvashalauncher application ID,
         added CLI flags and Bash completion for managing instances and accounts,
         cached skin and cape previews per session, hardened archive and
@@ -199,14 +199,14 @@
       </description>
     </release>
     <release version="0.5" date="2026-10-25">
-      <description>
+      <description translate="no">
         <p>Added Flatpak packaging for the GNOME 51 runtime, shared custom Java
         runtime directories across instances, reported Java vendor names, and
         removed the legacy nested Bubblewrap sandbox.</p>
       </description>
     </release>
     <release version="0.4" date="2026-10-25">
-      <description>
+      <description translate="no">
         <p>Added instance and content edit modes with multi-selection, bulk
         duplicate/delete/export actions, persistent drag-and-drop instance
         reordering, circular icons, and a cancellable Update All progress
@@ -214,7 +214,7 @@
       </description>
     </release>
     <release version="0.3" date="2026-10-24">
-      <description>
+      <description translate="no">
         <p>Renamed the project to Nuvasha Launcher, migrated UI templates to GResource
         and preferences to GSettings, added Minecraft skin and cape
         synchronization, CLI instance launching, live log auto-scrolling, and
@@ -222,14 +222,14 @@
       </description>
     </release>
     <release version="0.2" date="2026-10-18">
-      <description>
+      <description translate="no">
         <p>Added an OpenGL 3D skin preview renderer, redesigned the account
         skin manager with legacy skin support, added X11 display backend
         support alongside Wayland, and expanded multi-distribution CI.</p>
       </description>
     </release>
     <release version="0.1" date="2026-10-14">
-      <description>
+      <description translate="no">
         <p>Initial release featuring isolated Minecraft instances, Mojang
         version resolution, Fabric/Quilt/Forge/NeoForge loader installation,
         Modrinth browsing and .mrpack import/export, Microsoft and offline

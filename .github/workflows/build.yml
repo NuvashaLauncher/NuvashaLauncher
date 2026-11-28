@@ -4,11 +4,20 @@ on:
   push:
     paths-ignore:
       - '*.md'
+      - 'docs/**'
+      - 'packaging/*/README.md'
+      - '.github/ISSUE_TEMPLATE/**'
       - 'LICENSE'
   pull_request:
     paths-ignore:
       - '*.md'
+      - 'docs/**'
+      - 'packaging/*/README.md'
+      - '.github/ISSUE_TEMPLATE/**'
       - 'LICENSE'
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -68,6 +77,7 @@ jobs:
           apt-get update -o Acquire::Languages=none
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
              gcc make pkg-config gettext \
+             desktop-file-utils appstream \
              dbus xvfb adwaita-icon-theme \
              libasan8 libubsan1 \
              libglib2.0-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
@@ -76,6 +86,8 @@ jobs:
       - name: Build and run tests
         run: |
           make -j$(nproc) all CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+          desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+          appstreamcli validate --no-net build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
             env GDK_BACKEND=x11 GSK_RENDERER=cairo GTK_A11Y=none \
             make -j$(nproc) test CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
