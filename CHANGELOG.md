@@ -15,7 +15,7 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 ### Global Launch Defaults & Performance Controls
 - **Global Launch Defaults**: Added global defaults in **Settings → Launch defaults** for RAM (`2048 MiB`), JVM arguments, window width/height, fullscreen, **Use dedicated GPU**, **Use GameMode**, and **Use MangoHud**, with direct per-instance editing in Instance Settings.
-- **Linux GPU Offload & Wrappers**: Launches Minecraft with `DRI_PRIME=1`, `__NV_PRIME_RENDER_OFFLOAD=1`, `__GLX_VENDOR_LIBRARY_NAME=nvidia`, and `__VK_LAYER_NV_optimus=NVIDIA_only` when dedicated GPU is enabled, and wraps execution with `gamemoderun` / `mangohud` when enabled and installed on `PATH` (showing **Not installed** when unavailable).
+- **Linux GPU Offload & Wrappers**: Launches Minecraft with `DRI_PRIME=1`, `__NV_PRIME_RENDER_OFFLOAD=1`, `__GLX_VENDOR_LIBRARY_NAME=nvidia`, and `__VK_LAYER_NV_optimus=NVIDIA_only` when dedicated GPU is enabled, wraps execution with `gamemoderun` / `mangohud` when enabled and installed on `PATH` (showing **Not installed** when unavailable), and adds the Flatpak MangoHud extension `bin` directory to `PATH`.
 
 ### Servers, Worlds & Browser Polish
 - **Live Server Status Ping**: Added Minecraft Server List Ping (SLP) to the Servers tab displaying live online/offline status, latency in milliseconds, player counts, and fetched server favicons, alongside a 3-dots server action menu.
@@ -42,6 +42,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 - **Worlds & Servers Play/Stop Button**: Replaced the icon-only play button on Worlds and Servers rows with the shared main-menu Play/Stop button; only the main menu button and the specific world or server being launched switch to Stop (with confirmation), while other world/server rows remain Play and disabled until the game stops.
 - **Headless CLI & Bash Completion Upgrades**: Added `--sign-in` (Microsoft OAuth 2.0 device-code login), `--import FILE --headless`, `--list-java` (with `--json`), `--download-java MAJOR`, graceful `SIGINT`/`SIGTERM` shutdown during headless launches/operations, clearer CLI validation messages, updated `data/nuvashalauncher.bash` with all flags and dynamic completions (for both `nuvashalauncher` and Flatpak's `com.github.NuvashaLauncher.NuvashaLauncher`), and added a completion sync check in `tests/test-cli.c`.
 - **Version Sync Test & Packaging Alignment**: Updated RPM, Debian, and Arch packaging version metadata to `2.0`, added `tests/test-version-sync.c` to fail the test suite if `SECURITY.md`, `CHANGELOG.md`, AppStream metainfo, or packaging files fall out of sync with `VERSION`, and removed obsolete/unused entries across all 28 `po/*.po` translation catalogs.
+- **JDK 8 Duplicate Runtime Fix**: Preferred `<home>/bin/java` over `<home>/jre/bin/java` during Java discovery so JDK 8 installations containing both binaries are only listed once.
+- **Asset & Packaging Polish**: Removed redundant metadata chunks from `data/pack.png`.
 - **Documentation & Architecture Updates**: Updated Mermaid diagrams and module documentation in `docs/architecture.md`, fixed the Arch packaging build command in `packaging/arch/README.md`, and refreshed `README.md`, `CONTRIBUTING.md`, and `SECURITY.md`.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.9...v2.0

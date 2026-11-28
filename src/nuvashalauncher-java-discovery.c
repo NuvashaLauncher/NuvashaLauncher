@@ -431,20 +431,24 @@ nuvashalauncher_java_probe_list_finish (GAsyncResult  *result,
  * Detecting the installations on this machine
  * ---------------------------------------------------------- */
 
-static void
+static gboolean
 add_candidate (GPtrArray  *candidates,
                const char *path);
 
-/* Search-gate: @home/bin/java and @home/jre/bin/java. */
+/* Search-gate: prefer @home/bin/java and only fall back to @home/jre/bin/java
+ * when @home/bin/java is absent. JDK 8 installations contain both as separate
+ * binaries, so checking both would list the same JDK twice. */
 static void
 add_jvm_home (GPtrArray  *candidates,
               const char *home)
 {
   g_autofree char *bin_java = g_build_filename (home, "bin", "java", NULL);
+
+  if (add_candidate (candidates, bin_java))
+    return;
+
   g_autofree char *jre_java =
     g_build_filename (home, "jre", "bin", "java", NULL);
-
-  add_candidate (candidates, bin_java);
   add_candidate (candidates, jre_java);
 }
 
@@ -504,16 +508,21 @@ default_roots (void)
   return out;
 }
 
-static void
+static gboolean
 add_candidate (GPtrArray  *candidates,
                const char *path)
 {
   if (path == NULL || *path == '\0')
-    return;
+    return FALSE;
 
   if (g_file_test (path, G_FILE_TEST_IS_REGULAR) &&
       g_file_test (path, G_FILE_TEST_IS_EXECUTABLE))
-    g_ptr_array_add (candidates, g_strdup (path));
+    {
+      g_ptr_array_add (candidates, g_strdup (path));
+      return TRUE;
+    }
+
+  return FALSE;
 }
 
 void

@@ -435,6 +435,11 @@ test_detect_list_jre_layout_and_dedup (void)
     g_build_filename (jre_home, "jre", "bin", NULL);
   g_autofree char *jre_home_lib =
     g_build_filename (jre_home, "jre", "lib", NULL);
+  g_autofree char *jdk8_home = g_build_filename (root, "jdk-8-home", NULL);
+  g_autofree char *jdk8_bin = g_build_filename (jdk8_home, "bin", NULL);
+  g_autofree char *jdk8_jre_bin = g_build_filename (jdk8_home, "jre", "bin", NULL);
+  g_autofree char *jdk8_libawt_dir = g_build_filename (jdk8_home, "jre", "lib", "amd64", NULL);
+  g_autofree char *jdk8_libawt = g_build_filename (jdk8_libawt_dir, "libawt_xawt.so", NULL);
   g_autofree char *real_home = g_build_filename (root, "real-25", NULL);
   g_autofree char *std_link = g_build_filename (root, "default", NULL);
   g_autofree char *plain = g_build_filename (root, "plain", NULL);
@@ -443,6 +448,7 @@ test_detect_list_jre_layout_and_dedup (void)
   char *roots[3];
   JavaCall call = { 0 };
   guint found_jre = 0;
+  guint found_jdk8 = 0;
   guint found_real = 0;
   guint found_head = 0;
 
@@ -469,6 +475,16 @@ test_detect_list_jre_layout_and_dedup (void)
   /* Real installs fake relevant files. */
   g_autofree char *jre_java =
     write_fake_java (jre_home_bin, "java", report_oracle_18);
+  g_assert_cmpint (g_mkdir_with_parents (jdk8_bin, 0755), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (jdk8_jre_bin, 0755), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (jdk8_libawt_dir, 0755), ==, 0);
+  g_autofree char *jdk8_java =
+    write_fake_java (jdk8_bin, "java", report_oracle_18);
+  g_autofree char *jdk8_jre_java =
+    write_fake_java (jdk8_jre_bin, "java", report_oracle_18);
+  g_file_set_contents (jdk8_libawt, "fake", -1, NULL);
+  (void) jdk8_java;
+  (void) jdk8_jre_java;
   g_autofree char *real_java = write_fake_java (real_home_bin, "java",
                                                 report_openjdk_25);
   g_autofree char *head_java = write_fake_java (head_home_bin, "java",
@@ -509,6 +525,11 @@ test_detect_list_jre_layout_and_dedup (void)
           found_jre++;
           g_assert_false (java->headless);
         }
+      else if (g_str_has_suffix (java->executable, "jdk-8-home/bin/java"))
+        {
+          found_jdk8++;
+          g_assert_false (java->headless);
+        }
       else if (g_strstr_len (java->executable, -1, "real-25/bin/java") != NULL ||
                g_strstr_len (java->executable, -1, "default/bin/java") != NULL)
         {
@@ -525,6 +546,7 @@ test_detect_list_jre_layout_and_dedup (void)
     }
 
   g_assert_cmpuint (found_jre, ==, 1);
+  g_assert_cmpuint (found_jdk8, ==, 1);
   g_assert_cmpuint (found_real, ==, 1);
   g_assert_cmpuint (found_head, ==, 1);
 
