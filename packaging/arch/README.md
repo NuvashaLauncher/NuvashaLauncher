@@ -1,6 +1,6 @@
-# Arch Linux packaging
+# Arch packaging
 
-Builds a native Arch Linux package (`.pkg.tar.zst`) using `packaging/arch/PKGBUILD`.
+Builds a native Arch package (`.pkg.tar.zst`) using `packaging/arch/PKGBUILD`.
 
 ## Local build
 

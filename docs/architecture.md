@@ -244,7 +244,7 @@ Stopping sends `SIGTERM` to the process group and escalates to `SIGKILL` after 5
 ## Packaging & Sandbox
 
 - Flatpak (`packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml`) builds with `FLATPAK=1` on the GNOME 51 runtime. It grants `--share=ipc`, `--share=network`, `--socket=x11`, `--socket=wayland`, `--socket=pulseaudio`, and `--device=dri`. It does not grant host filesystem access or direct `org.freedesktop.secrets` D-Bus access (`libsecret` uses the XDG Secret Portal), and it does not bundle a JRE.
-- Native packages are maintained for Fedora/RPM (`packaging/rpm/nuvashalauncher.spec`), Debian (`packaging/debian/`), and Arch Linux (`packaging/arch/PKGBUILD`).
+- Native packages are maintained for Fedora (`packaging/rpm/nuvashalauncher.spec`), Debian (`packaging/debian/`), and Arch (`packaging/arch/PKGBUILD`).
 
 ## Persistence Layout
 

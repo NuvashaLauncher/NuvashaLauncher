@@ -37,8 +37,8 @@ body:
       options:
         - Flatpak
         - Debian (.deb)
-        - Fedora / RPM (.rpm)
-        - Arch Linux
+        - Fedora (.rpm)
+        - Arch
         - Built from source
     validations:
       required: true

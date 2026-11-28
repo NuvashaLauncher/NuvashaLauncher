@@ -107,7 +107,7 @@ jobs:
           if-no-files-found: error
 
   arch:
-    name: Arch Linux x86_64
+    name: Arch x86_64
     runs-on: ubuntu-26.04
     container: archlinux:latest
 

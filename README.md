@@ -37,7 +37,7 @@ curl -fLO "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/do
 sudo apt install ./nuvashalauncher-$(dpkg --print-architecture).deb
 ```
 
-### Arch Linux
+### Arch
 
 ```sh
 sudo pacman -U "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-x86_64.pkg.tar.zst"
@@ -48,7 +48,7 @@ sudo pacman -U "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/late
 - [Building & contributing](CONTRIBUTING.md)
 - [Architecture overview](docs/architecture.md)
 - [Security policy](SECURITY.md)
-- Packaging guides: [Flatpak](packaging/flatpak/README.md), [Debian](packaging/debian/README.md), [Fedora/RPM](packaging/rpm/README.md), [Arch Linux](packaging/arch/README.md)
+- Packaging guides: [Flatpak](packaging/flatpak/README.md), [Debian](packaging/debian/README.md), [Fedora](packaging/rpm/README.md), [Arch](packaging/arch/README.md)
 
 ## License
 
