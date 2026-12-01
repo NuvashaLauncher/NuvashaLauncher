@@ -9,6 +9,7 @@ leak:FcConfigSetDefaultSubstitute
 leak:FcInit
 leak:pango_context_get_metrics
 leak:pango_layout_get_size
+leak:pango_fc_font_map_reload_font
 leak:gtk_list_view_set_model
 leak:gtk_widget_realize
 leak:gtk_widget_show

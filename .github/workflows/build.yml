@@ -78,7 +78,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
              gcc make pkg-config gettext \
              desktop-file-utils appstream \
-             dbus xvfb adwaita-icon-theme \
+             dbus xvfb adwaita-icon-theme default-jre-headless \
              libasan8 libubsan1 \
              libglib2.0-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
              libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev

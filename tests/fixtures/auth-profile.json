@@ -6,11 +6,10 @@
       "id": "0f0d5a2b-1c4d-6e8f-0a2b4c6d8e0f",
       "state": "ACTIVE",
       "url": "https://textures.minecraft.net/texture/0f0d5a2b1c4d6e8f0a2b4c6d8e0f1a3b5c7d9e0f2a4b6c8",
-      "variant": "classic",
-      "metadata": {
-        "model": "default"
-      }
+      "textureKey": "0f0d5a2b1c4d6e8f0a2b4c6d8e0f1a3b5c7d9e0f2a4b6c8",
+      "variant": "CLASSIC"
     }
   ],
-  "capes": []
+  "capes": [],
+  "profileActions": {}
 }

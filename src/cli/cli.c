@@ -218,6 +218,10 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
       return TRUE;
     }
 
+  for (int i = 1; i < *argc; i++)
+    if (g_strcmp0 ((*argv)[i], "--gapplication-service") == 0)
+      return FALSE;
+
   g_auto (GStrv) argv_owned = g_strdupv (*argv);
   g_autofree char **argv_copy = g_memdup2 (argv_owned, (gsize) (*argc + 1) * sizeof (char *));
   int argc_copy = *argc;

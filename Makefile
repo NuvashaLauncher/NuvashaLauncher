@@ -192,15 +192,24 @@ test: $(if $(SRCS),$(NEEDED_BIN) $(TESTLIBSO)) $(TESTRUNNER) $(SELECTED_TESTBINS
 test-list:
 	@printf '%s\n' $(notdir $(SELECTED_TESTBINS))
 
-# Run the same suite with an existing Wayland session. Display-backed GTK
-# coverage is intentionally skipped when no Wayland compositor is available.
+# Run the same suite with an existing Wayland session, or a headless Weston
+# compositor + D-Bus session when none is running.
 test-display:
 	@if test -n "$$WAYLAND_DISPLAY" && test -n "$$XDG_RUNTIME_DIR" && \
 	   test -S "$$XDG_RUNTIME_DIR/$$WAYLAND_DISPLAY"; then \
 		echo "RUN test-display: existing Wayland session"; \
 		GDK_BACKEND=wayland $(MAKE) test; \
+	elif command -v weston >/dev/null 2>&1 && command -v dbus-run-session >/dev/null 2>&1; then \
+		echo "RUN test-display: headless weston + dbus-run-session"; \
+		rt=$$(mktemp -d); \
+		sock="wayland-nuvasha-$$$$"; \
+		XDG_RUNTIME_DIR="$$rt" weston --backend=headless --socket="$$sock" --idle-time=0 >/dev/null 2>&1 & \
+		wpid=$$!; \
+		trap 'kill $$wpid 2>/dev/null || true; rm -rf "$$rt"' EXIT; \
+		i=0; while test ! -S "$$rt/$$sock" && test $$i -lt 50; do sleep 0.1; i=$$((i + 1)); done; \
+		XDG_RUNTIME_DIR="$$rt" WAYLAND_DISPLAY="$$sock" GDK_BACKEND=wayland dbus-run-session -- $(MAKE) test; \
 	else \
-		echo "SKIP test-display: no Wayland session"; exit 77; \
+		echo "SKIP test-display: no Wayland session (and weston/dbus-run-session unavailable)"; exit 77; \
 	fi
 
 # Smoke-test an installed Flatpak without launching Minecraft. The test checks

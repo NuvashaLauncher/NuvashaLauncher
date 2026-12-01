@@ -25,6 +25,7 @@
   "followers": 41479,
   "downloads": 237896647,
   "icon_url": "https://cdn.modrinth.com/data/AANobbMI/295862f4724dc3f78df3447ad6072b2dcd3ef0c9_96.webp",
+  "raw_icon_url": "https://cdn.modrinth.com/data/AANobbMI/295862f4724dc3f78df3447ad6072b2dcd3ef0c9.webp",
   "color": null,
   "thread_id": "C0dImWcA",
   "monetization_status": "monetized",
@@ -52,12 +53,8 @@
       "ordering": 0
     }
   ],
-  "featured_gallery": null,
-  "extended_description": null,
   "environment": "client_only",
-  "approved_at": "2021-01-03T00:55:00.000000+00:00",
-  "queued_at": null,
-  "disclosure_types": [],
-  "donation_urls_all": null,
+  "approved": "2021-01-03T00:55:00.000000+00:00",
+  "queued": null,
   "organization": "CaffeineMC"
 }
