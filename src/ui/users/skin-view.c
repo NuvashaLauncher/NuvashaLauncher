@@ -22,6 +22,13 @@ struct _NuvashaLauncherSkinView
   gboolean slim;
   gboolean slim_texture;
   gboolean ready;
+  gboolean software_fallback;
+  guchar *sw_skin_pixels;
+  int sw_skin_w;
+  int sw_skin_h;
+  guchar *sw_cape_pixels;
+  int sw_cape_w;
+  int sw_cape_h;
   double yaw;
   double pitch;
   double drag_x;
@@ -80,22 +87,21 @@ compile_shader (GLenum type, const char *source)
   return shader;
 }
 
-static void
-upload_texture (NuvashaLauncherSkinView *self, GdkTexture *texture, GLuint *handle,
-                gboolean skin)
+static guchar *
+prepare_texture_pixels (NuvashaLauncherSkinView *self, GdkTexture *texture,
+                        gboolean skin, int *out_width, int *out_height)
 {
   int width, height;
   gsize stride;
   g_autofree guchar *source = NULL;
-  g_autofree guchar *pixels = NULL;
+  guchar *pixels = NULL;
   g_autofree guchar *normalized = NULL;
 
   if (texture == NULL)
     {
-      if (*handle != 0)
-        glDeleteTextures (1, handle);
-      *handle = 0;
-      return;
+      if (out_width != NULL) *out_width = 0;
+      if (out_height != NULL) *out_height = 0;
+      return NULL;
     }
 
   width = gdk_texture_get_width (texture);
@@ -233,6 +239,26 @@ upload_texture (NuvashaLauncherSkinView *self, GdkTexture *texture, GLuint *hand
         to[0] = from[2]; to[1] = from[1]; to[2] = from[0]; to[3] = from[3];
       }
 
+  if (out_width != NULL) *out_width = width;
+  if (out_height != NULL) *out_height = height;
+  return pixels;
+}
+
+static void
+upload_texture (NuvashaLauncherSkinView *self, GdkTexture *texture, GLuint *handle,
+                gboolean skin)
+{
+  int width = 0, height = 0;
+  g_autofree guchar *pixels = prepare_texture_pixels (self, texture, skin, &width, &height);
+
+  if (pixels == NULL)
+    {
+      if (*handle != 0)
+        glDeleteTextures (1, handle);
+      *handle = 0;
+      return;
+    }
+
   if (*handle == 0)
     glGenTextures (1, handle);
   glBindTexture (GL_TEXTURE_2D, *handle);
@@ -243,6 +269,29 @@ upload_texture (NuvashaLauncherSkinView *self, GdkTexture *texture, GLuint *hand
   glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA,
                GL_UNSIGNED_BYTE, pixels);
   glBindTexture (GL_TEXTURE_2D, 0);
+}
+
+static void
+update_software_texture (NuvashaLauncherSkinView *self, GdkTexture *texture,
+                         gboolean skin)
+{
+  int width = 0, height = 0;
+  guchar *pixels = prepare_texture_pixels (self, texture, skin, &width, &height);
+
+  if (skin)
+    {
+      g_free (self->sw_skin_pixels);
+      self->sw_skin_pixels = pixels;
+      self->sw_skin_w = width;
+      self->sw_skin_h = height;
+    }
+  else
+    {
+      g_free (self->sw_cape_pixels);
+      self->sw_cape_pixels = pixels;
+      self->sw_cape_w = width;
+      self->sw_cape_h = height;
+    }
 }
 
 GBytes *
@@ -415,26 +464,22 @@ rotate_cape (GArray *vertices)
 }
 
 static void
-draw_model (NuvashaLauncherSkinView *self)
+build_model_geometry (NuvashaLauncherSkinView *self, GArray *v, GArray *cape_v,
+                      gboolean include_cape, float mvp[16])
 {
-  GArray *v = g_array_new (FALSE, FALSE, sizeof (Vertex));
-  GArray *cape_v = g_array_new (FALSE, FALSE, sizeof (Vertex));
   int arm_width = self->slim ? 3 : 4;
   int arm_x = 40;
-  float model[16], rotation[16], projection[16], mvp[16];
+  float model[16], rotation[16], projection[16];
   int width = gtk_widget_get_width (GTK_WIDGET (self));
   int height = gtk_widget_get_height (GTK_WIDGET (self));
-  guint skin_count;
   float aspect = height > 0 ? (float) width / height : 1.f;
 
-  if (self->skin == NULL || self->skin_texture == 0 || self->program == 0)
-    { g_array_unref (v); g_array_unref (cape_v); return; }
   add_box (v, -4, 0, -4, 8, 8, 8, 0, 0, 8, 8, 8, 64);
   add_box (v, -4, -12, -2, 8, 12, 4, 16, 16, 8, 12, 4, 64);
   add_box (v, -3.9f, -24, -2, 4, 12, 4, 0, 16, 4, 12, 4, 64);
   add_box (v, -.1f, -24, -2, 4, 12, 4, 16, 48, 4, 12, 4, 64);
-   add_box (v, -4 - arm_width, -12, -2, arm_width, 12, 4, arm_x, 16, arm_width, 12, 4, 64);
-   add_box (v, 4, -12, -2, arm_width, 12, 4, 32, 48, arm_width, 12, 4, 64);
+  add_box (v, -4 - arm_width, -12, -2, arm_width, 12, 4, arm_x, 16, arm_width, 12, 4, 64);
+  add_box (v, 4, -12, -2, arm_width, 12, 4, 32, 48, arm_width, 12, 4, 64);
   /* The second layer is slightly larger because it is the hat,
    * jacket, sleeves and trousers layer of the Minecraft skin format. */
   add_box (v, -4.5f, -.5f, -4.5f, 9, 9, 9, 32, 0, 8, 8, 8, 64);
@@ -442,11 +487,11 @@ draw_model (NuvashaLauncherSkinView *self)
   add_box (v, -4.15f, -24.25f, -2.25f, 4.5f, 12.5f, 4.5f, 0, 32, 4, 12, 4, 64);
   add_box (v, -.35f, -24.25f, -2.25f, 4.5f, 12.5f, 4.5f, 0, 48, 4, 12, 4, 64);
   add_box (v, -6 - (arm_width + .5f) / 2.f, -12.25f, -2.25f,
-            arm_width + .5f, 12.5f, 4.5f, 40, 32, arm_width, 12, 4, 64);
+           arm_width + .5f, 12.5f, 4.5f, 40, 32, arm_width, 12, 4, 64);
   add_box (v, 6 - (arm_width + .5f) / 2.f, -12.25f, -2.25f,
-            arm_width + .5f, 12.5f, 4.5f, 48, 48, arm_width, 12, 4, 64);
-  skin_count = v->len;
-  if (self->cape_texture != 0)
+           arm_width + .5f, 12.5f, 4.5f, 48, 48, arm_width, 12, 4, 64);
+
+  if (include_cape)
     {
       add_box (cape_v, -5, -16, 2, 10, 16, 1, 0, 0, 10, 16, 1, 32);
       rotate_cape (cape_v);
@@ -462,6 +507,21 @@ draw_model (NuvashaLauncherSkinView *self)
   matrix_identity (projection);
   projection[0] = 1.55f / aspect; projection[5] = 1.55f;
   matrix_multiply (mvp, projection, model);
+}
+
+static void
+draw_model (NuvashaLauncherSkinView *self)
+{
+  GArray *v = g_array_new (FALSE, FALSE, sizeof (Vertex));
+  GArray *cape_v = g_array_new (FALSE, FALSE, sizeof (Vertex));
+  float mvp[16];
+  guint skin_count;
+
+  if (self->skin == NULL || self->skin_texture == 0 || self->program == 0)
+    { g_array_unref (v); g_array_unref (cape_v); return; }
+
+  build_model_geometry (self, v, cape_v, self->cape_texture != 0, mvp);
+  skin_count = v->len;
 
   glUseProgram (self->program);
   glUniformMatrix4fv (glGetUniformLocation (self->program, "mvp"), 1, GL_FALSE, mvp);
@@ -507,7 +567,13 @@ on_realize (GtkGLArea *area)
   char log[1024] = { 0 };
   int major = 0, minor = 0;
   gtk_gl_area_make_current (area);
-  if (gtk_gl_area_get_error (area) != NULL) return;
+  if (gtk_gl_area_get_error (area) != NULL)
+    {
+      self->software_fallback = TRUE;
+      update_software_texture (self, self->skin, TRUE);
+      update_software_texture (self, self->cape, FALSE);
+      return;
+    }
   gdk_gl_context_get_version (gtk_gl_area_get_context (area), &major, &minor);
   if (gdk_gl_context_get_use_es (gtk_gl_area_get_context (area)))
     {
@@ -621,10 +687,151 @@ on_drag_update (GtkGestureDrag *gesture, double offset_x, double offset_y, gpoin
 }
 
 static void
+rasterize_triangles (const Vertex *verts, guint count, const float mvp[16],
+                     const guchar *tex, int tex_w, int tex_h,
+                     guchar *color_buf, float *depth_buf, int width, int height)
+{
+  if (tex == NULL || tex_w <= 0 || tex_h <= 0)
+    return;
+
+  for (guint i = 0; i + 2 < count; i += 3)
+    {
+      float sx[3], sy[3], sz[3], su[3], sv[3];
+
+      for (int k = 0; k < 3; k++)
+        {
+          const Vertex *vt = &verts[i + k];
+          float cx = mvp[0] * vt->x + mvp[4] * vt->y + mvp[8] * vt->z + mvp[12];
+          float cy = mvp[1] * vt->x + mvp[5] * vt->y + mvp[9] * vt->z + mvp[13];
+          float cz = mvp[2] * vt->x + mvp[6] * vt->y + mvp[10] * vt->z + mvp[14];
+          sx[k] = (cx * 0.5f + 0.5f) * (float) width;
+          sy[k] = (0.5f - cy * 0.5f) * (float) height;
+          sz[k] = cz;
+          su[k] = vt->u;
+          sv[k] = vt->v;
+        }
+
+      float area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sx[2] - sx[0]) * (sy[1] - sy[0]);
+      if (fabsf (area) < 1e-6f)
+        continue;
+
+      int min_x = MAX (0, (int) floorf (fminf (sx[0], fminf (sx[1], sx[2]))));
+      int max_x = MIN (width - 1, (int) ceilf (fmaxf (sx[0], fmaxf (sx[1], sx[2]))));
+      int min_y = MAX (0, (int) floorf (fminf (sy[0], fminf (sy[1], sy[2]))));
+      int max_y = MIN (height - 1, (int) ceilf (fmaxf (sy[0], fmaxf (sy[1], sy[2]))));
+      float inv_area = 1.0f / area;
+
+      for (int y = min_y; y <= max_y; y++)
+        {
+          float py = (float) y + 0.5f;
+          for (int x = min_x; x <= max_x; x++)
+            {
+              float px = (float) x + 0.5f;
+              float w0 = ((sx[1] - px) * (sy[2] - py) - (sx[2] - px) * (sy[1] - py)) * inv_area;
+              float w1 = ((sx[2] - px) * (sy[0] - py) - (sx[0] - px) * (sy[2] - py)) * inv_area;
+              float w2 = 1.0f - w0 - w1;
+              if (w0 < 0.0f || w1 < 0.0f || w2 < 0.0f)
+                continue;
+
+              float z = w0 * sz[0] + w1 * sz[1] + w2 * sz[2];
+              gsize idx = (gsize) y * (gsize) width + (gsize) x;
+              if (z >= depth_buf[idx])
+                continue;
+
+              float u = w0 * su[0] + w1 * su[1] + w2 * su[2];
+              float v = w0 * sv[0] + w1 * sv[1] + w2 * sv[2];
+              int tx = CLAMP ((int) floorf (u * (float) tex_w), 0, tex_w - 1);
+              int ty = CLAMP ((int) floorf (v * (float) tex_h), 0, tex_h - 1);
+              const guchar *src = tex + ((gsize) ty * (gsize) tex_w + (gsize) tx) * 4;
+              if (src[3] < 26)
+                continue;
+
+              depth_buf[idx] = z;
+              guchar *dst = color_buf + idx * 4;
+              if (src[3] == 255)
+                {
+                  dst[0] = src[0];
+                  dst[1] = src[1];
+                  dst[2] = src[2];
+                  dst[3] = 255;
+                }
+              else
+                {
+                  float sa = (float) src[3] / 255.0f;
+                  float da = (float) dst[3] / 255.0f;
+                  float out_a = sa + da * (1.0f - sa);
+                  if (out_a > 0.0f)
+                    {
+                      dst[0] = (guchar) CLAMP ((src[0] * sa + dst[0] * da * (1.0f - sa)) / out_a, 0.0f, 255.0f);
+                      dst[1] = (guchar) CLAMP ((src[1] * sa + dst[1] * da * (1.0f - sa)) / out_a, 0.0f, 255.0f);
+                      dst[2] = (guchar) CLAMP ((src[2] * sa + dst[2] * da * (1.0f - sa)) / out_a, 0.0f, 255.0f);
+                      dst[3] = (guchar) CLAMP (out_a * 255.0f, 0.0f, 255.0f);
+                    }
+                }
+            }
+        }
+    }
+}
+
+static GdkTexture *
+render_software_texture (NuvashaLauncherSkinView *self, int width, int height)
+{
+  if (self->sw_skin_pixels == NULL || width <= 0 || height <= 0)
+    return NULL;
+
+  gsize pixel_count = (gsize) width * (gsize) height;
+  guchar *color_buf = g_malloc0 (pixel_count * 4);
+  g_autofree float *depth_buf = g_new (float, pixel_count);
+  for (gsize i = 0; i < pixel_count; i++)
+    depth_buf[i] = 2.0f;
+
+  GArray *v = g_array_new (FALSE, FALSE, sizeof (Vertex));
+  GArray *cape_v = g_array_new (FALSE, FALSE, sizeof (Vertex));
+  float mvp[16];
+  build_model_geometry (self, v, cape_v, self->sw_cape_pixels != NULL, mvp);
+
+  rasterize_triangles ((const Vertex *) v->data, v->len, mvp,
+                       self->sw_skin_pixels, self->sw_skin_w, self->sw_skin_h,
+                       color_buf, depth_buf, width, height);
+  if (cape_v->len > 0 && self->sw_cape_pixels != NULL)
+    rasterize_triangles ((const Vertex *) cape_v->data, cape_v->len, mvp,
+                         self->sw_cape_pixels, self->sw_cape_w, self->sw_cape_h,
+                         color_buf, depth_buf, width, height);
+
+  g_array_unref (v);
+  g_array_unref (cape_v);
+
+  g_autoptr (GBytes) bytes = g_bytes_new_take (color_buf, pixel_count * 4);
+  return gdk_memory_texture_new (width, height, GDK_MEMORY_R8G8B8A8, bytes,
+                                 (gsize) width * 4);
+}
+
+static void
+nuvashalauncher_skin_view_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
+{
+  NuvashaLauncherSkinView *self = NUVASHALAUNCHER_SKIN_VIEW (widget);
+
+  if (!self->software_fallback && gtk_gl_area_get_error (GTK_GL_AREA (widget)) == NULL)
+    {
+      GTK_WIDGET_CLASS (nuvashalauncher_skin_view_parent_class)->snapshot (widget, snapshot);
+      return;
+    }
+
+  int w = gtk_widget_get_width (widget);
+  int h = gtk_widget_get_height (widget);
+  int scale = gtk_widget_get_scale_factor (widget);
+  g_autoptr (GdkTexture) tex = render_software_texture (self, w * scale, h * scale);
+  if (tex != NULL)
+    gtk_snapshot_append_texture (snapshot, tex, &GRAPHENE_RECT_INIT (0, 0, (float) w, (float) h));
+}
+
+static void
 nuvashalauncher_skin_view_dispose (GObject *object)
 {
   NuvashaLauncherSkinView *self = NUVASHALAUNCHER_SKIN_VIEW (object);
   g_clear_object (&self->skin); g_clear_object (&self->cape);
+  g_clear_pointer (&self->sw_skin_pixels, g_free);
+  g_clear_pointer (&self->sw_cape_pixels, g_free);
   G_OBJECT_CLASS (nuvashalauncher_skin_view_parent_class)->dispose (object);
 }
 
@@ -652,6 +859,7 @@ nuvashalauncher_skin_view_class_init (NuvashaLauncherSkinViewClass *klass)
   object_class->dispose = nuvashalauncher_skin_view_dispose;
   widget_class->realize = nuvashalauncher_skin_view_realize;
   widget_class->unrealize = nuvashalauncher_skin_view_unrealize;
+  widget_class->snapshot = nuvashalauncher_skin_view_snapshot;
   gl_class->render = on_render;
 }
 
@@ -678,7 +886,10 @@ void
 nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *texture)
 {
   g_set_object (&self->skin, texture);
-  if (self->ready) { gtk_gl_area_make_current (GTK_GL_AREA (self)); upload_texture (self, texture, &self->skin_texture, TRUE); }
+  if (self->software_fallback)
+    update_software_texture (self, texture, TRUE);
+  else if (self->ready)
+    { gtk_gl_area_make_current (GTK_GL_AREA (self)); upload_texture (self, texture, &self->skin_texture, TRUE); }
   gtk_widget_queue_draw (GTK_WIDGET (self));
 }
 
@@ -686,7 +897,10 @@ void
 nuvashalauncher_skin_view_set_cape (NuvashaLauncherSkinView *self, GdkTexture *texture)
 {
   g_set_object (&self->cape, texture);
-  if (self->ready) { gtk_gl_area_make_current (GTK_GL_AREA (self)); upload_texture (self, texture, &self->cape_texture, FALSE); }
+  if (self->software_fallback)
+    update_software_texture (self, texture, FALSE);
+  else if (self->ready)
+    { gtk_gl_area_make_current (GTK_GL_AREA (self)); upload_texture (self, texture, &self->cape_texture, FALSE); }
   gtk_widget_queue_draw (GTK_WIDGET (self));
 }
 
@@ -694,7 +908,9 @@ void
 nuvashalauncher_skin_view_set_slim (NuvashaLauncherSkinView *self, gboolean slim)
 {
   self->slim = slim;
-  if (self->ready)
+  if (self->software_fallback)
+    update_software_texture (self, self->skin, TRUE);
+  else if (self->ready)
     {
       gtk_gl_area_make_current (GTK_GL_AREA (self));
       upload_texture (self, self->skin, &self->skin_texture, TRUE);
