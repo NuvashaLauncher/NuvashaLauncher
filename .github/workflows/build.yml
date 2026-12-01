@@ -65,12 +65,15 @@ jobs:
         run: make check-potfiles
 
   linux:
-    name: Linux ${{ matrix.arch }}
+    name: Linux ${{ matrix.arch }} (${{ matrix.mode }})
     runs-on: ${{ matrix.runner }}
     container: ubuntu:26.04
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
     strategy:
       fail-fast: false
       matrix:
+        mode: [release, sanitizer]
         include:
           - arch: x86_64
             runner: ubuntu-26.04
@@ -89,12 +92,20 @@ jobs:
           restore-keys: |
             apt-static-${{ runner.arch }}-
 
+      - name: Cache ccache
+        uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.arch }}-${{ matrix.mode }}-${{ github.sha }}
+          restore-keys: |
+            ccache-${{ matrix.arch }}-${{ matrix.mode }}-
+
       - name: Install dependencies
         run: |
           rm -f /etc/apt/apt.conf.d/docker-clean
           apt-get update -o Acquire::Languages=none
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-             gcc make pkg-config gettext \
+             gcc ccache make pkg-config gettext \
              desktop-file-utils appstream \
              dbus xvfb adwaita-icon-theme default-jre-headless \
              libasan8 libubsan1 \
@@ -102,16 +113,18 @@ jobs:
              libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
 
       - name: Build and run tests
+        if: matrix.mode == 'release'
         run: |
-          make -j$(nproc) all CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+          make -j$(nproc) all CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
           desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
           appstreamcli validate --no-net build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
             env GDK_BACKEND=x11 GSK_RENDERER=cairo GTK_A11Y=none \
-            make -j$(nproc) test CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+            make -j$(nproc) test CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
 
       - name: Run sanitizer tests
+        if: matrix.mode == 'sanitizer'
         run: |
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
             env GDK_BACKEND=x11 GSK_RENDERER=cairo GTK_A11Y=none \
-            make -j$(nproc) test-debug CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+            make -j$(nproc) test-debug CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
