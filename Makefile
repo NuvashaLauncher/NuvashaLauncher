@@ -250,7 +250,7 @@ build-debug/tests/%: tests/%.c $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/te
 
 # The display guard test runs the release launcher, so test-debug builds both
 # binaries.
-test-debug: $(if $(SRCS),$(DBGBIN) $(BIN)) $(TESTRUNNER) $(SELECTED_TESTDBGBINS) $(SCHEMA_COMPILED)
+test-debug: $(if $(SRCS),$(DBGBIN) $(BIN)) $(TESTRUNNER) $(SELECTED_TESTDBGBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)
 	$(call run_test_suite,$(SELECTED_TESTDBGBINS),ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 LSAN_OPTIONS=detect_leaks=1:exitcode=1:suppressions="$(CURDIR)/tests/gtk-lsan.supp",--debug)
 
 # LeakSanitizer is included with the Linux AddressSanitizer runtime and is
