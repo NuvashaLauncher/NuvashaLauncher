@@ -107,7 +107,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
              gcc ccache make pkg-config gettext \
              desktop-file-utils appstream \
-             dbus xvfb adwaita-icon-theme default-jre-headless \
+             dbus weston adwaita-icon-theme default-jre-headless \
              libasan8 libubsan1 \
              libglib2.0-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
              libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
@@ -118,13 +118,21 @@ jobs:
           make -j$(nproc) all CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
           desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
           appstreamcli validate --no-net build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
-            env GDK_BACKEND=x11 GSK_RENDERER=cairo GTK_A11Y=none \
-            make -j$(nproc) test CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+          rt=$(mktemp -d)
+          XDG_RUNTIME_DIR="$rt" weston --backend=headless --socket=wayland-ci --idle-time=0 >/dev/null 2>&1 &
+          wpid=$!
+          trap 'kill $wpid 2>/dev/null || true; rm -rf "$rt"' EXIT
+          i=0; while test ! -S "$rt/wayland-ci" && test $i -lt 50; do sleep 0.1; i=$((i + 1)); done
+          XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY=wayland-ci GDK_BACKEND=wayland GSK_RENDERER=cairo GTK_A11Y=none \
+            dbus-run-session -- make -j$(nproc) test CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
 
       - name: Run sanitizer tests
         if: matrix.mode == 'sanitizer'
         run: |
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
-            env GDK_BACKEND=x11 GSK_RENDERER=cairo GTK_A11Y=none \
-            make -j$(nproc) test-debug CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+          rt=$(mktemp -d)
+          XDG_RUNTIME_DIR="$rt" weston --backend=headless --socket=wayland-ci --idle-time=0 >/dev/null 2>&1 &
+          wpid=$!
+          trap 'kill $wpid 2>/dev/null || true; rm -rf "$rt"' EXIT
+          i=0; while test ! -S "$rt/wayland-ci" && test $i -lt 50; do sleep 0.1; i=$((i + 1)); done
+          XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY=wayland-ci GDK_BACKEND=wayland GSK_RENDERER=cairo GTK_A11Y=none \
+            dbus-run-session -- make -j$(nproc) test-debug CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
