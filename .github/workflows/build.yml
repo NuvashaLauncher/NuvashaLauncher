@@ -41,8 +41,17 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Cache apt archives
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/apt/archives
+          key: apt-static-${{ runner.arch }}-${{ hashFiles('.github/workflows/build.yml') }}
+          restore-keys: |
+            apt-static-${{ runner.arch }}-
+
       - name: Install dependencies
         run: |
+          rm -f /etc/apt/apt.conf.d/docker-clean
           apt-get update -o Acquire::Languages=none
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
              gcc make pkg-config \
@@ -72,8 +81,17 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Cache apt archives
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/apt/archives
+          key: apt-static-${{ runner.arch }}-${{ hashFiles('.github/workflows/build.yml') }}
+          restore-keys: |
+            apt-static-${{ runner.arch }}-
+
       - name: Install dependencies
         run: |
+          rm -f /etc/apt/apt.conf.d/docker-clean
           apt-get update -o Acquire::Languages=none
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
              gcc make pkg-config gettext \

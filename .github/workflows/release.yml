@@ -29,8 +29,18 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Cache apt archives
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/apt/archives
+          key: apt-deb-${{ matrix.arch }}-${{ hashFiles('.github/workflows/release.yml') }}
+          restore-keys: |
+            apt-deb-${{ matrix.arch }}-
+
       - name: Install DEB build dependencies
         run: |
+          rm -f /etc/apt/apt.conf.d/docker-clean
+          echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
           apt-get update -o Acquire::Languages=none
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             build-essential debhelper devscripts desktop-file-utils \
@@ -77,8 +87,19 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Cache dnf packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            /var/cache/dnf
+            /var/cache/libdnf5
+          key: dnf-rpm-${{ matrix.arch }}-${{ hashFiles('.github/workflows/release.yml') }}
+          restore-keys: |
+            dnf-rpm-${{ matrix.arch }}-
+
       - name: Install RPM build dependencies
         run: |
+          echo "keepcache=True" >> /etc/dnf/dnf.conf
           dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
             tar git rpm-build rpmdevtools \
             gcc make gettext pkgconf-pkg-config \
@@ -114,6 +135,14 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
+      - name: Cache pacman packages
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/pacman/pkg
+          key: pacman-arch-${{ runner.arch }}-${{ hashFiles('.github/workflows/release.yml') }}
+          restore-keys: |
+            pacman-arch-${{ runner.arch }}-
 
       - name: Install Arch build dependencies
         run: |
