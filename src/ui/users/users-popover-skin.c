@@ -157,6 +157,46 @@ static void append_profile_skins (SkinMenu *, const char *);
 static void apply_profile_json (SkinMenu *, const char *);
 static void load_profile_skins (SkinMenu *);
 
+typedef struct
+{
+  SkinMenu *menu;       /* borrowed; cleared on dialog close/free */
+  GWeakRef owner_ref;   /* NuvashaLauncherUsersPopover */
+  GWeakRef overlay_ref; /* main window AdwToastOverlay */
+  char *account_key;
+} SkinCallbackCtx;
+
+static void
+skin_callback_ctx_free (gpointer data)
+{
+  SkinCallbackCtx *ctx = data;
+
+  if (ctx == NULL)
+    return;
+  if (ctx->menu != NULL)
+    ctx->menu->callback_ctx = NULL;
+  g_weak_ref_clear (&ctx->owner_ref);
+  g_weak_ref_clear (&ctx->overlay_ref);
+  g_free (ctx->account_key);
+  g_free (ctx);
+}
+
+static GtkWidget *
+skin_callback_ctx_get_overlay (SkinCallbackCtx *ctx)
+{
+  GtkWidget *overlay;
+
+  if (ctx == NULL)
+    return NULL;
+  overlay = g_weak_ref_get (&ctx->overlay_ref);
+  if (overlay != NULL)
+    return overlay;
+
+  g_autoptr (NuvashaLauncherUsersPopover) owner = g_weak_ref_get (&ctx->owner_ref);
+  if (owner == NULL)
+    return NULL;
+  return g_weak_ref_get (&owner->toast_overlay);
+}
+
 SkinMenu *
 skin_menu_ref (SkinMenu *menu)
 {
@@ -173,7 +213,14 @@ skin_menu_free (SkinMenu *menu)
 
   if (menu->owner != NULL)
     g_object_remove_weak_pointer (G_OBJECT (menu->owner), (gpointer *) &menu->owner);
-  nuvashalauncher_skin_service_detach_ui (menu->service);
+  if (menu->callback_ctx != NULL)
+    {
+      ((SkinCallbackCtx *) menu->callback_ctx)->menu = NULL;
+      menu->callback_ctx = NULL;
+    }
+  g_clear_pointer (&menu->initial_skin_url, g_free);
+  g_clear_pointer (&menu->initial_skin_model, g_free);
+  g_clear_pointer (&menu->initial_cape_id, g_free);
   g_clear_pointer (&menu->service, nuvashalauncher_skin_service_unref);
   g_clear_signal_handler (&menu->selection_handler, menu->skin_selection);
   g_clear_object (&menu->cancellable);
@@ -214,7 +261,15 @@ skin_menu_show_error (SkinMenu *menu, const GError *error)
   if (g_error_matches (error, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
                         NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED))
     return;
-  nuvashalauncher_ui_show_error (menu->closed ? NULL : GTK_WIDGET (menu->dialog),
+  if (menu->closed)
+    {
+      g_autoptr (GtkWidget) overlay =
+        skin_callback_ctx_get_overlay (menu->callback_ctx);
+      if (overlay != NULL)
+        nuvashalauncher_ui_error_toast (overlay, overlay, error);
+      return;
+    }
+  nuvashalauncher_ui_show_error (GTK_WIDGET (menu->dialog),
                                 _("Minecraft Services error"), error);
 }
 
@@ -231,10 +286,36 @@ on_skin_dialog_closed (AdwDialog *dialog G_GNUC_UNUSED, gpointer user_data)
 {
   SkinMenu *menu = user_data;
 
-  /* Profile/cape requests belong to the dialog and can stop here. Skin
-   * uploads belong to the detached service and continue in the background. */
+  /* Profile/cape requests belong to the dialog and can stop here. Skin and
+   * cape uploads are queued on close and continue in the background. */
   menu->closed = TRUE;
-  nuvashalauncher_skin_service_detach_ui (menu->service);
+  if (menu->service != NULL && menu->account != NULL)
+    {
+      NuvashaLauncherSkinItem *item = skin_menu_get_selected_item (menu);
+      const char *cur_url = item != NULL
+        ? nuvashalauncher_skin_item_get_url (item)
+        : menu->account->avatar_url;
+      const char *cur_model = menu->account->skin_model != NULL
+        ? menu->account->skin_model : "CLASSIC";
+      const char *init_model = menu->initial_skin_model != NULL
+        ? menu->initial_skin_model : "CLASSIC";
+      gboolean skin_changed =
+        g_strcmp0 (cur_url, menu->initial_skin_url) != 0 ||
+        g_ascii_strcasecmp (cur_model, init_model) != 0;
+
+      if (skin_changed && cur_url != NULL && *cur_url != '\0')
+        nuvashalauncher_skin_service_upload_skin (menu->service, cur_url, cur_model);
+
+      if (g_strcmp0 (menu->account->cape_id, menu->initial_cape_id) != 0)
+        nuvashalauncher_skin_service_set_cape (menu->service, menu->account->cape_id);
+    }
+
+  if (menu->callback_ctx != NULL)
+    {
+      ((SkinCallbackCtx *) menu->callback_ctx)->menu = NULL;
+      menu->callback_ctx = NULL;
+    }
+  g_clear_pointer (&menu->service, nuvashalauncher_skin_service_unref);
   g_cancellable_cancel (menu->cancellable);
   g_clear_signal_handler (&menu->selection_handler, menu->skin_selection);
   if (menu->skins != NULL)
@@ -243,33 +324,57 @@ on_skin_dialog_closed (AdwDialog *dialog G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+skin_callback_ctx_invalidate_profile_cache (SkinCallbackCtx *ctx)
+{
+  if (ctx == NULL || ctx->account_key == NULL)
+    return;
+
+  g_autoptr (NuvashaLauncherUsersPopover) owner = g_weak_ref_get (&ctx->owner_ref);
+  if (owner != NULL && owner->profile_cache != NULL)
+    g_hash_table_remove (owner->profile_cache, ctx->account_key);
+}
+
+static void
 on_skin_service_upload_succeeded (gpointer user_data)
 {
-  SkinMenu *menu = user_data;
+  SkinCallbackCtx *ctx = user_data;
 
-  if (!menu->closed && menu->operation_status != NULL)
-    nuvashalauncher_ui_clear_error_label (menu->operation_status);
-  if (menu->owner != NULL && menu->account != NULL)
-    g_hash_table_remove (menu->owner->profile_cache,
-                         menu->account->uuid != NULL
-                           ? menu->account->uuid : menu->account->id);
+  if (ctx == NULL)
+    return;
+  if (ctx->menu != NULL && !ctx->menu->closed && ctx->menu->operation_status != NULL)
+    nuvashalauncher_ui_clear_error_label (ctx->menu->operation_status);
+  skin_callback_ctx_invalidate_profile_cache (ctx);
 }
 
 static void
 on_skin_service_delete_succeeded (gpointer user_data)
 {
-  SkinMenu *menu = user_data;
+  SkinCallbackCtx *ctx = user_data;
 
-  if (!menu->closed && menu->owner != NULL && menu->account != NULL)
-    g_hash_table_remove (menu->owner->profile_cache,
-                         menu->account->uuid != NULL
-                           ? menu->account->uuid : menu->account->id);
+  if (ctx == NULL)
+    return;
+  skin_callback_ctx_invalidate_profile_cache (ctx);
 }
 
 static void
 on_skin_service_error (const GError *error, gpointer user_data)
 {
-  skin_menu_show_error (user_data, error);
+  SkinCallbackCtx *ctx = user_data;
+
+  if (ctx == NULL || nuvashalauncher_error_is_cancelled (error))
+    return;
+  if (ctx->menu != NULL && !ctx->menu->closed)
+    {
+      skin_menu_show_error (ctx->menu, error);
+      return;
+    }
+  if (g_error_matches (error, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+                        NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED))
+    return;
+
+  g_autoptr (GtkWidget) overlay = skin_callback_ctx_get_overlay (ctx);
+  if (overlay != NULL)
+    nuvashalauncher_ui_error_toast (overlay, overlay, error);
 }
 
 static const NuvashaLauncherSkinServiceCallbacks skin_service_callbacks = {
@@ -604,12 +709,17 @@ apply_profile_json (SkinMenu *menu, const char *json)
   root = json_parser_get_root (parser);
   if (!JSON_NODE_HOLDS_OBJECT (root))
     return;
+  menu->applying_profile = TRUE;
   clear_profile_capes (menu);
+  menu->applying_profile = FALSE;
   append_profile_skins (menu, json);
 
   node = json_object_get_member (json_node_get_object (root), "capes");
   if (node != NULL && JSON_NODE_HOLDS_ARRAY (node))
     {
+      const char *active_cape_id = NULL;
+      guint selected_cape_idx = 0;
+
       capes = json_node_get_array (node);
       menu->applying_profile = TRUE;
       for (guint i = 0; i < json_array_get_length (capes); i++)
@@ -634,14 +744,34 @@ apply_profile_json (SkinMenu *menu, const char *json)
           g_ptr_array_add (menu->cape_urls, g_strdup (url != NULL ? url : ""));
           gtk_string_list_append (menu->cape_list,
                                   alias != NULL && *alias != '\0' ? alias : id);
-          if ((state != NULL && g_str_equal (state, "ACTIVE")) ||
-              (menu->account->cape_id != NULL &&
-               g_str_equal (menu->account->cape_id, id)))
+          if (state != NULL && g_str_equal (state, "ACTIVE"))
+            active_cape_id = id;
+          if (!menu->cape_dirty &&
+              ((state != NULL && g_str_equal (state, "ACTIVE")) ||
+               (menu->account != NULL && menu->account->cape_id != NULL &&
+                g_str_equal (menu->account->cape_id, id))))
             {
-              gtk_drop_down_set_selected (menu->capes, menu->cape_ids->len);
+              selected_cape_idx = menu->cape_ids->len;
               if (url != NULL && *url != '\0')
                 load_view_texture (menu->view, url, TRUE);
             }
+          else if (menu->cape_dirty && menu->account != NULL &&
+                   menu->account->cape_id != NULL &&
+                   g_str_equal (menu->account->cape_id, id))
+            {
+              selected_cape_idx = menu->cape_ids->len;
+            }
+        }
+      if (selected_cape_idx > 0)
+        gtk_drop_down_set_selected (menu->capes, selected_cape_idx);
+      g_free (menu->initial_cape_id);
+      menu->initial_cape_id = g_strdup (active_cape_id);
+      if (!menu->cape_dirty && menu->account != NULL &&
+          g_strcmp0 (menu->account->cape_id, active_cape_id) != 0)
+        {
+          g_free (menu->account->cape_id);
+          menu->account->cape_id = g_strdup (active_cape_id);
+          save_cape_choice (menu);
         }
       menu->applying_profile = FALSE;
     }
@@ -710,13 +840,13 @@ on_cape_selected (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
   if (menu->applying_profile)
     return;
 
+  menu->cape_dirty = TRUE;
   if (selected == 0 || selected - 1 >= menu->cape_urls->len)
     {
       nuvashalauncher_skin_view_set_cape (menu->view, NULL);
       g_free (menu->account->cape_id);
       menu->account->cape_id = NULL;
       save_cape_choice (menu);
-      nuvashalauncher_skin_service_set_cape (menu->service, NULL);
       return;
     }
   load_view_texture (menu->view,
@@ -724,7 +854,6 @@ on_cape_selected (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
   g_free (menu->account->cape_id);
   menu->account->cape_id = g_strdup (g_ptr_array_index (menu->cape_ids, selected - 1));
   save_cape_choice (menu);
-  nuvashalauncher_skin_service_set_cape (menu->service, menu->account->cape_id);
 }
 
 static void
@@ -745,13 +874,6 @@ on_model_toggled (GtkCheckButton *button, gpointer user_data)
           !nuvashalauncher_accounts_update (menu->owner->accounts, menu->account, &error) &&
           error != NULL)
         skin_menu_show_error (menu, error);
-      {
-        NuvashaLauncherSkinItem *item = skin_menu_get_selected_item (menu);
-        const char *url = item != NULL
-          ? nuvashalauncher_skin_item_get_url (item) : NULL;
-        nuvashalauncher_skin_service_upload_skin (menu->service, url,
-          menu->slim_model == button ? "SLIM" : "CLASSIC");
-      }
     }
 }
 
@@ -846,9 +968,38 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner, GtkImag
   data->deleted_skin_ids = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   data->capes = capes;
   data->account = account != NULL ? nuvashalauncher_account_copy (account) : NULL;
-  data->service = nuvashalauncher_skin_service_new (data->account,
-                                                    &skin_service_callbacks,
-                                                    data);
+  if (data->account != NULL)
+    {
+      data->initial_skin_url = g_strdup (data->account->avatar_url);
+      data->initial_skin_model = g_strdup (data->account->skin_model);
+      data->initial_cape_id = g_strdup (data->account->cape_id);
+    }
+  {
+    SkinCallbackCtx *ctx = g_new0 (SkinCallbackCtx, 1);
+    g_autoptr (GtkWidget) overlay = owner != NULL
+      ? g_weak_ref_get (&owner->toast_overlay)
+      : NULL;
+
+    if (overlay == NULL && owner != NULL)
+      {
+        GtkWidget *found =
+          gtk_widget_get_ancestor (GTK_WIDGET (owner), ADW_TYPE_TOAST_OVERLAY);
+        if (found != NULL)
+          overlay = g_object_ref (found);
+      }
+
+    ctx->menu = data;
+    g_weak_ref_init (&ctx->owner_ref, owner);
+    g_weak_ref_init (&ctx->overlay_ref, overlay);
+    if (data->account != NULL)
+      ctx->account_key = g_strdup (data->account->uuid != NULL
+                                     ? data->account->uuid : data->account->id);
+    data->callback_ctx = ctx;
+    data->service = nuvashalauncher_skin_service_new (data->account,
+                                                      &skin_service_callbacks,
+                                                      ctx,
+                                                      skin_callback_ctx_free);
+  }
   data->remove_button = remove;
   gtk_widget_set_sensitive (GTK_WIDGET (remove), FALSE);
   data->operation_status = GTK_LABEL (g_object_ref_sink (gtk_label_new (NULL)));

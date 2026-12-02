@@ -491,6 +491,7 @@ nuvashalauncher_users_popover_constructed (GObject *object)
                                               g_object_unref);
   self->profile_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                                g_free);
+  g_weak_ref_init (&self->toast_overlay, NULL);
   rebuild (self);
 }
 
@@ -508,6 +509,7 @@ nuvashalauncher_users_popover_dispose (GObject *object)
   g_clear_object (&self->button_content);
   g_clear_pointer (&self->avatar_cache, g_hash_table_unref);
   g_clear_pointer (&self->profile_cache, g_hash_table_unref);
+  g_weak_ref_clear (&self->toast_overlay);
 
   G_OBJECT_CLASS (nuvashalauncher_users_popover_parent_class)->dispose (object);
 }
@@ -617,4 +619,12 @@ nuvashalauncher_users_popover_get_button_content (NuvashaLauncherUsersPopover *s
      references to one button, which is what it would want, and never two
      buttons over one avatar. */
   return GTK_WIDGET (g_object_ref (self->button_content));
+}
+
+void
+nuvashalauncher_users_popover_set_toast_overlay (NuvashaLauncherUsersPopover *self,
+                                                 GtkWidget                   *overlay)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_USERS_POPOVER (self));
+  g_weak_ref_set (&self->toast_overlay, overlay);
 }

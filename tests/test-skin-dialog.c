@@ -158,6 +158,7 @@ test_missing_local_skin_cleans_upload_state (void)
   g_autoptr (GdkPixbuf) preview = NULL;
   g_autoptr (GtkImage) image = NULL;
   g_autoptr (GtkWindow) window = NULL;
+  AdwToastOverlay *toast_overlay;
   GtkButton *anchor;
   AdwDialog *dialog;
   GtkWidget *dialog_child;
@@ -191,9 +192,12 @@ test_missing_local_skin_cleans_upload_state (void)
     g_hash_table_replace (owner->profile_cache, g_strdup (account->uuid),
                           g_strdup ("{}"));
   image = GTK_IMAGE (g_object_ref_sink (gtk_image_new ()));
+  toast_overlay = ADW_TOAST_OVERLAY (adw_toast_overlay_new ());
   anchor = GTK_BUTTON (gtk_button_new_with_label ("anchor"));
+  adw_toast_overlay_set_child (toast_overlay, GTK_WIDGET (anchor));
+  nuvashalauncher_users_popover_set_toast_overlay (owner, GTK_WIDGET (toast_overlay));
   window = GTK_WINDOW (gtk_window_new ());
-  gtk_window_set_child (window, GTK_WIDGET (anchor));
+  gtk_window_set_child (window, GTK_WIDGET (toast_overlay));
   gtk_widget_set_opacity (GTK_WIDGET (window), 0.0);
   gtk_widget_set_focusable (GTK_WIDGET (window), FALSE);
   gtk_window_present (window);
@@ -229,16 +233,15 @@ test_missing_local_skin_cleans_upload_state (void)
   nuvashalauncher_skin_item_set_url (target, uri);
   gtk_check_button_set_active (slim, TRUE);
 
-  while (nuvashalauncher_users_skin_background_work_active ())
-    g_main_context_iteration (NULL, TRUE);
-  GtkWidget *status = find_error_label (dialog_child,
-                                        "The file or folder was not found. Check its location.");
-  g_assert_nonnull (status);
-  g_assert_cmpstr (gtk_label_get_text (GTK_LABEL (status)), ==,
-                   "The file or folder was not found. Check its location.");
-
   g_assert_false (nuvashalauncher_users_skin_background_work_active ());
   g_assert_true (adw_dialog_close (dialog));
+  while (nuvashalauncher_users_skin_background_work_active ())
+    g_main_context_iteration (NULL, TRUE);
+  drain ();
+  g_assert_nonnull (find_error_label (
+    GTK_WIDGET (toast_overlay),
+    "The file or folder was not found. Check its location."));
+  g_assert_false (nuvashalauncher_users_skin_background_work_active ());
   drain ();
   gtk_window_destroy (g_steal_pointer (&window));
   drain ();

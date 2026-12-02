@@ -22,7 +22,8 @@ typedef struct
 NuvashaLauncherSkinService *nuvashalauncher_skin_service_new (
   const NuvashaLauncherAccount              *account,
   const NuvashaLauncherSkinServiceCallbacks *callbacks,
-  gpointer                                   user_data);
+  gpointer                                   user_data,
+  GDestroyNotify                             user_data_free);
 
 NuvashaLauncherSkinService *nuvashalauncher_skin_service_ref   (NuvashaLauncherSkinService *self);
 void                        nuvashalauncher_skin_service_unref (NuvashaLauncherSkinService *self);

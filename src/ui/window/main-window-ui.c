@@ -119,15 +119,12 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
                            G_CALLBACK (on_downloads_changed), self, 0);
 
   /* Add the account selector and application menu to the header. */
-  {
-    NuvashaLauncherUsersPopover *users_popover =
-      nuvashalauncher_users_popover_new (self->model->accounts);
-
-    users_child = nuvashalauncher_users_popover_get_button_content (users_popover);
-    gtk_menu_button_set_child (GTK_MENU_BUTTON (users_button), users_child);
-    gtk_menu_button_set_popover (GTK_MENU_BUTTON (users_button),
-                                 GTK_WIDGET (users_popover));
-  }
+  NuvashaLauncherUsersPopover *users_popover =
+    nuvashalauncher_users_popover_new (self->model->accounts);
+  users_child = nuvashalauncher_users_popover_get_button_content (users_popover);
+  gtk_menu_button_set_child (GTK_MENU_BUTTON (users_button), users_child);
+  gtk_menu_button_set_popover (GTK_MENU_BUTTON (users_button),
+                               GTK_WIDGET (users_popover));
   /* The child is a box around the avatar, so the menu button does not
      recognize it as an icon button and would draw a frame behind it. */
    nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (users_button), _("Accounts"));
@@ -151,6 +148,8 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
   gtk_widget_add_css_class (GTK_WIDGET (empty_page), "nuvashalauncher-empty-state");
 
   self->ui.toast_overlay = ADW_TOAST_OVERLAY (gtk_builder_get_object (shell_builder, "toast_overlay"));
+  nuvashalauncher_users_popover_set_toast_overlay (users_popover,
+                                                   GTK_WIDGET (self->ui.toast_overlay));
   self->ui.stack = ADW_VIEW_STACK (gtk_builder_get_object (shell_builder, "stack"));
   adw_view_stack_add_named (self->ui.stack, nuvashalauncher_ui_loading_child (), "loading");
   adw_view_stack_add_named (self->ui.stack, GTK_WIDGET (empty_page), "empty");

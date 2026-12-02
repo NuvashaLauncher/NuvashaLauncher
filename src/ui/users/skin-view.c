@@ -98,6 +98,86 @@ compile_shader (GLenum type, const char *source)
   return shader;
 }
 
+static gboolean
+pixel_is_black_or_transparent (const guchar *px)
+{
+  return px[3] < 128 || (px[0] == 0 && px[1] == 0 && px[2] == 0);
+}
+
+static gboolean
+is_slim_atlas (const guchar *source,
+               int           width,
+               int           height,
+               gsize         stride)
+{
+  if (width < 56 || height <= 20)
+    return FALSE;
+
+  const guchar *p40_20 = source + (gsize) 20 * stride + 40 * 4;
+  const guchar *p55_20 = source + (gsize) 20 * stride + 55 * 4;
+  if (p55_20[3] < 128 && p40_20[3] >= 128)
+    return TRUE;
+
+  if (height < 32)
+    return FALSE;
+
+  /* Some editors/converters pad unused slim columns with opaque black
+   * instead of alpha=0. Require every pixel in the unused slim columns
+   * (54..55, 20..31) and (50..51, 16..19) to be black or transparent, while
+   * adjacent slim arm pixels at (53, 20..31) and (49, 16..19) contain
+   * non-black pixels. */
+  gboolean has_adjacent_side = FALSE;
+  for (int y = 20; y < 32; y++)
+    {
+      if (!pixel_is_black_or_transparent (source + (gsize) y * stride + 54 * 4) ||
+          !pixel_is_black_or_transparent (source + (gsize) y * stride + 55 * 4))
+        return FALSE;
+      if (!pixel_is_black_or_transparent (source + (gsize) y * stride + 53 * 4))
+        has_adjacent_side = TRUE;
+    }
+
+  gboolean has_adjacent_cap = FALSE;
+  for (int y = 16; y < 20; y++)
+    {
+      if (!pixel_is_black_or_transparent (source + (gsize) y * stride + 50 * 4) ||
+          !pixel_is_black_or_transparent (source + (gsize) y * stride + 51 * 4))
+        return FALSE;
+      if (!pixel_is_black_or_transparent (source + (gsize) y * stride + 49 * 4))
+        has_adjacent_cap = TRUE;
+    }
+
+  return has_adjacent_side && has_adjacent_cap;
+}
+
+static void
+expand_slim_arm_region (guchar       *dst,
+                        const guchar *src,
+                        gsize         stride,
+                        int           base_x,
+                        int           base_y)
+{
+  for (int y = base_y; y < base_y + 4; y++)
+    {
+      guchar *row_dst = dst + (gsize) y * stride + (gsize) base_x * 4;
+      const guchar *row_src = src + (gsize) y * stride + (gsize) base_x * 4;
+
+      memcpy (row_dst + 7 * 4, row_src + 6 * 4, 4);
+      memcpy (row_dst + 8 * 4, row_src + 7 * 4, 3 * 4);
+      memcpy (row_dst + 11 * 4, row_src + 9 * 4, 4);
+    }
+
+  for (int y = base_y + 4; y < base_y + 16; y++)
+    {
+      guchar *row_dst = dst + (gsize) y * stride + (gsize) base_x * 4;
+      const guchar *row_src = src + (gsize) y * stride + (gsize) base_x * 4;
+
+      memcpy (row_dst + 7 * 4, row_src + 6 * 4, 4);
+      memcpy (row_dst + 8 * 4, row_src + 7 * 4, 4 * 4);
+      memcpy (row_dst + 12 * 4, row_src + 11 * 4, 3 * 4);
+      memcpy (row_dst + 15 * 4, row_src + 13 * 4, 4);
+    }
+}
+
 static guchar *
 prepare_texture_pixels (NuvashaLauncherSkinView *self, GdkTexture *texture,
                         gboolean skin, int *out_width, int *out_height)
@@ -125,57 +205,22 @@ prepare_texture_pixels (NuvashaLauncherSkinView *self, GdkTexture *texture,
    * faces. If the user asks to display that atlas with classic four-pixel
    * geometry, those columns must not be sampled as part of the arm. */
   if (skin)
-    {
-      self->slim_texture = width >= 56 && height > 20 &&
-        source[(gsize) 20 * stride + 55 * 4 + 3] < 128 &&
-        source[(gsize) 20 * stride + 40 * 4 + 3] >= 128;
-    }
+    self->slim_texture = is_slim_atlas (source, width, height, stride);
 
   /* The legacy skin compatibility path expands a slim atlas to
    * the classic arm layout before drawing it. Without these copied columns,
-   * the classic back-arm UVs land on the unused slim columns (usually black).
-   * Keep the source image intact; this only changes the OpenGL preview. */
+   * the classic back-arm and bottom-arm UVs land on the unused slim columns
+   * (often transparent or black). Keep the source image intact; this only
+   * changes the preview. */
   if (skin && !self->slim && self->slim_texture && width == 64 && height == 64)
     {
       g_autofree guchar *expanded = g_memdup2 (source, stride * height);
 
-      for (int y = 16; y < 32; y++)
-        for (int x = 0; x < 9; x++)
-          memcpy (expanded + (gsize) y * stride + (gsize) (46 + x) * 4,
-                  source + (gsize) y * stride + (gsize) (45 + x) * 4, 4);
-      for (int y = 16; y < 20; y++)
-        for (int x = 0; x < 2; x++)
-          memcpy (expanded + (gsize) y * stride + (gsize) (50 + x) * 4,
-                  source + (gsize) y * stride + (gsize) (49 + x) * 4, 4);
-      for (int y = 20; y < 32; y++)
-        for (int x = 0; x < 2; x++)
-          memcpy (expanded + (gsize) y * stride + (gsize) (54 + x) * 4,
-                  source + (gsize) y * stride + (gsize) (53 + x) * 4, 4);
+      expand_slim_arm_region (expanded, source, stride, 40, 16);
+      expand_slim_arm_region (expanded, source, stride, 40, 32);
+      expand_slim_arm_region (expanded, source, stride, 32, 48);
+      expand_slim_arm_region (expanded, source, stride, 48, 48);
 
-      const int arm_ranges[][2] = { { 40, 56 }, { 32, 48 } };
-      const int arm_rows[][2] = { { 16, 32 }, { 48, 64 } };
-      for (guint range = 0; range < G_N_ELEMENTS (arm_ranges); range++)
-        for (int y = arm_rows[range][0]; y < arm_rows[range][1]; y++)
-          for (int x = arm_ranges[range][0]; x < arm_ranges[range][1]; x++)
-            {
-              guchar *pixel = expanded + (gsize) y * stride + (gsize) x * 4;
-              if (pixel[3] >= 128)
-                continue;
-              int source_x = -1;
-              for (int distance = 1; distance < 16 && source_x < 0; distance++)
-                {
-                  int left = x - distance, right = x + distance;
-                  if (left >= arm_ranges[range][0] &&
-                      expanded[(gsize) y * stride + (gsize) left * 4 + 3] >= 128)
-                    source_x = left;
-                  else if (right < arm_ranges[range][1] &&
-                           expanded[(gsize) y * stride + (gsize) right * 4 + 3] >= 128)
-                    source_x = right;
-                }
-              if (source_x >= 0)
-                memcpy (pixel, expanded + (gsize) y * stride +
-                        (gsize) source_x * 4, 4);
-            }
       g_free (source);
       source = g_steal_pointer (&expanded);
     }
@@ -331,29 +376,16 @@ nuvashalauncher_skin_prepare_classic_upload (GBytes *skin)
   stride = (gsize) width * 4;
   pixels = g_malloc (stride * height);
   gdk_texture_download (texture, pixels, stride);
-  slim = pixels[(gsize) 20 * stride + 55 * 4 + 3] < 128 &&
-         pixels[(gsize) 20 * stride + 40 * 4 + 3] >= 128;
+  slim = is_slim_atlas (pixels, width, height, stride);
   if (!slim)
     return g_bytes_ref (skin);
   source = g_memdup2 (pixels, stride * height);
 
   /* This is the same atlas expansion used by the classic preview above. */
-  for (int y = 16; y < 32; y++)
-    for (int x = 0; x < 9; x++)
-      memcpy (pixels + (gsize) y * stride + (gsize) (46 + x) * 4,
-              source + (gsize) y * stride + (gsize) (45 + x) * 4, 4);
-  for (int y = 16; y < 20; y++)
-    for (int x = 0; x < 2; x++)
-      memcpy (pixels + (gsize) y * stride + (gsize) (50 + x) * 4,
-              source + (gsize) y * stride + (gsize) (49 + x) * 4, 4);
-  for (int y = 20; y < 32; y++)
-    for (int x = 0; x < 2; x++)
-      memcpy (pixels + (gsize) y * stride + (gsize) (54 + x) * 4,
-              source + (gsize) y * stride + (gsize) (53 + x) * 4, 4);
-  for (int y = 48; y < 64; y++)
-    for (int x = 0; x < 2; x++)
-      memcpy (pixels + (gsize) y * stride + (gsize) (46 + x) * 4,
-              source + (gsize) y * stride + (gsize) 45 * 4, 4);
+  expand_slim_arm_region (pixels, source, stride, 40, 16);
+  expand_slim_arm_region (pixels, source, stride, 40, 32);
+  expand_slim_arm_region (pixels, source, stride, 32, 48);
+  expand_slim_arm_region (pixels, source, stride, 48, 48);
 
   /* Match the preview's base-layer alpha normalization as well. */
   for (int y = 0; y < 16; y++)

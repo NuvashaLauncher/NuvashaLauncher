@@ -172,6 +172,8 @@ remove_skin_item (SkinMenu *menu, NuvashaLauncherSkinItem *item)
       {
         gtk_single_selection_set_selected (menu->skin_selection,
                                            GTK_INVALID_LIST_POSITION);
+        if (menu->account != NULL)
+          g_clear_pointer (&menu->account->avatar_url, g_free);
         if (menu->remove_button != NULL)
           gtk_widget_set_sensitive (GTK_WIDGET (menu->remove_button), FALSE);
         nuvashalauncher_users_set_avatar_icon (menu->image);
@@ -301,8 +303,5 @@ skin_menu_on_selection_changed (GObject    *selection G_GNUC_UNUSED,
       if (menu->owner != NULL &&
           !nuvashalauncher_accounts_update (menu->owner->accounts, menu->account, &error))
         skin_menu_show_error (menu, error);
-      nuvashalauncher_skin_service_upload_skin (menu->service, url,
-        g_ascii_strcasecmp (menu->account->skin_model, "SLIM") == 0
-          ? "SLIM" : "CLASSIC");
     }
 }

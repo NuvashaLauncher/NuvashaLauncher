@@ -22,6 +22,7 @@ struct _NuvashaLauncherUsersPopover
   GCancellable *avatars;
   GHashTable *avatar_cache;
   GHashTable *profile_cache; /* account UUID -> last fetched profile JSON */
+  GWeakRef toast_overlay;    /* main window AdwToastOverlay */
   char *active_name;
 };
 

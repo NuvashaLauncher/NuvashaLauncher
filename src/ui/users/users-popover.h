@@ -35,6 +35,10 @@ NuvashaLauncherUsersPopover *nuvashalauncher_users_popover_new (NuvashaLauncherA
 /* Return header-button content for the active account. The caller owns it. */
 GtkWidget *nuvashalauncher_users_popover_get_button_content (NuvashaLauncherUsersPopover *self);
 
+/* Associates the window toast overlay used for background skin/cape errors. */
+void nuvashalauncher_users_popover_set_toast_overlay (NuvashaLauncherUsersPopover *self,
+                                                      GtkWidget                   *overlay);
+
 /* TRUE while a skin or cape request is active or waiting to retry. */
 gboolean nuvashalauncher_users_skin_background_work_active (void);
 

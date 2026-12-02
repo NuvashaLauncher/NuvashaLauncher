@@ -19,6 +19,7 @@ struct _NuvashaLauncherSkinService
   NuvashaLauncherAccount *account;
   NuvashaLauncherSkinServiceCallbacks callbacks;
   gpointer user_data;
+  GDestroyNotify user_data_free;
 
   gboolean upload_in_flight;
   gint64 upload_retry_after;
@@ -177,7 +178,8 @@ skin_upload_background_finish (SkinUpload *upload)
 NuvashaLauncherSkinService *
 nuvashalauncher_skin_service_new (const NuvashaLauncherAccount              *account,
                                   const NuvashaLauncherSkinServiceCallbacks *callbacks,
-                                  gpointer                                   user_data)
+                                  gpointer                                   user_data,
+                                  GDestroyNotify                             user_data_free)
 {
   NuvashaLauncherSkinService *self = g_new0 (NuvashaLauncherSkinService, 1);
 
@@ -186,6 +188,7 @@ nuvashalauncher_skin_service_new (const NuvashaLauncherAccount              *acc
   if (callbacks != NULL)
     self->callbacks = *callbacks;
   self->user_data = user_data;
+  self->user_data_free = user_data_free;
 
   return self;
 }
@@ -208,6 +211,8 @@ skin_service_free (NuvashaLauncherSkinService *self)
   g_clear_pointer (&self->pending_upload_variant, g_free);
   g_clear_pointer (&self->pending_cape_id, g_free);
   g_clear_pointer (&self->account, nuvashalauncher_account_free);
+  if (self->user_data_free != NULL)
+    self->user_data_free (self->user_data);
   g_free (self);
 }
 
@@ -221,11 +226,19 @@ nuvashalauncher_skin_service_unref (NuvashaLauncherSkinService *self)
 void
 nuvashalauncher_skin_service_detach_ui (NuvashaLauncherSkinService *self)
 {
+  gpointer user_data;
+  GDestroyNotify user_data_free;
+
   if (self == NULL)
     return;
 
+  user_data = self->user_data;
+  user_data_free = self->user_data_free;
   memset (&self->callbacks, 0, sizeof (self->callbacks));
   self->user_data = NULL;
+  self->user_data_free = NULL;
+  if (user_data_free != NULL)
+    user_data_free (user_data);
 }
 
 static void
@@ -279,10 +292,8 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   skin_upload_background_finish (upload);
   if (self != NULL && !rate_limited)
     {
-      gboolean succeeded = response != NULL && error == NULL;
-
       start_pending_skin_upload (self);
-      if (succeeded && !self->upload_in_flight)
+      if (!self->upload_in_flight)
         send_pending_cape_change (self);
     }
   notify_skin_background_idle ();
@@ -341,6 +352,8 @@ on_skin_download_done (GObject *source, GAsyncResult *result, gpointer user_data
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
+      if (!self->upload_in_flight)
+        send_pending_cape_change (self);
       notify_skin_background_idle ();
       nuvashalauncher_skin_service_unref (self);
       return;
@@ -377,6 +390,8 @@ on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
+      if (!self->upload_in_flight)
+        send_pending_cape_change (self);
       notify_skin_background_idle ();
       nuvashalauncher_skin_service_unref (self);
       return;

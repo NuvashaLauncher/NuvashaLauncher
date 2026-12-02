@@ -50,6 +50,11 @@ typedef struct _SkinMenu
   GCancellable *cancellable;
   GHashTable *deleted_skin_ids;
   NuvashaLauncherAccount *account;
+  gpointer callback_ctx; /* borrowed SkinCallbackCtx*, owned by service */
+  char *initial_skin_url;
+  char *initial_skin_model;
+  char *initial_cape_id;
+  gboolean cape_dirty;
 } SkinMenu;
 
 /* users-popover-skin.c */
