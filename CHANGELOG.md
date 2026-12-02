@@ -2,6 +2,14 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.3] - 2026-12-02
+
+### Skin & Cape Manager Fixes
+- **Slim-to-Classic Arm & Sleeve Expansion**: Expanded all four slim 64×64 arm/sleeve regions cleanly to the classic 4-pixel layout in both the 3D preview and classic uploads, and hardened slim-atlas detection to recognize slim skins padded with opaque black pixels in unused columns.
+- **Deferred Skin & Cape Uploads on Close**: Queued skin, model, and cape changes when closing the skin menu instead of on every click, synced server-active capes against local state, drained pending cape updates even if a skin upload fails, detached callback state cleanly without reference cycles, and surfaced post-close upload/cape errors as toasts on the main window.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.2...v2.3
+
 ## [2.2] - 2026-12-02
 
 ### Performance & I/O Optimizations

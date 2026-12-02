@@ -88,6 +88,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.3" date="2026-12-02">
+      <description translate="no">
+        <p>Release 2.3 fixes slim-to-classic arm and sleeve rendering and uploads (including opaque-black-padded slim atlases), defers skin and cape uploads until the skin menu closes, and shows post-close upload errors as main-window toasts.</p>
+      </description>
+    </release>
     <release version="2.2" date="2026-12-02">
       <description translate="no">
         <p>Release 2.2 adds a fast-path ZIP reader with openat2 extraction, warm-launch asset and native verification stamps, virtualized GtkListView Instances and Logs lists, expanded cache pruning with algorithm-prefixed files and cached remote skins and capes, Forge maven-metadata discovery, shader and Quilt batch update fixes, cape rate-limit retries, and async lifetime hardening.</p>
