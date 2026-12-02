@@ -2,6 +2,27 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.2] - 2026-12-02
+
+### Performance & I/O Optimizations
+- **Fast-Path ZIP Reader & Extraction**: Added an in-house ZIP reader (`zip-reader.c`), `openat2()` safe extraction, single-pass dual-hash verification, and `FICLONE` reflink restores.
+- **Warm-Launch Verification Stamps & Faster Startup**: Cached verified Minecraft asset and native stamps to skip redundant hashing on warm launches, added a Java `release` file fast path and targeted custom `java-path` probing, offloaded wrapper binary lookups (`mangohud`, `gamemoderun`, `xrandr`) onto worker threads, delayed secondary tabs lazily, moved event-driven account flushes cleanly out of blocking quit paths, and cached OpenGL geometry in the 3D skin preview.
+- **Virtualized Instances & Logs Lists**: Virtualized both the main window Instances list and Logs view with `GtkListView`.
+
+### Caching & Resource Bounds
+- **Separated Skin Caches & Expanded Pruning**: Moved cached remote skins and capes from data storage into `~/.cache/nuvashalauncher/skins/`, stopped double-caching Mojang version JSONs inside `files/`, extended cache pruning to `icons/local/`, `versions/`, `skins/`, `schemas/`, and `java-cache.json`, removed the 7-day API cache retention floor, and prefixed `files/` entries by hash algorithm (`md5-`, `sha1-`, `sha256-`, `sha512-`).
+- **Bounded Memory Caches**: Bounded instance row icons (`InstanceIconLru`) and content browser metadata (`project_icons` and `project_titles` O(1) LRU caches capped at 1,024 entries), and cached Modrinth `/tag/category` responses in-process.
+
+### Loaders, Modrinth, Modpack & Reliability Fixes
+- **Forge Metadata & Java Version Compatibility**: Switched Forge version listing to `maven-metadata.json`, honored explicit `"stable": true` flags while keeping final numeric Fabric releases stable, and allowed explicit per-instance `java-path` overrides with compatible newer Java major versions (`>= required_major`).
+- **Modrinth & Modpack Fixes**: Fixed Modrinth batch update loader filters for shader packs (`["iris", "optifine", "canvas", "vanilla"]`), Quilt (`["quilt", "fabric"]`), and datapacks, guarded empty/NULL search facets, included top-level and per-world `datapacks` in `.mrpack` exports, and tightened non-modpack redirect checks.
+- **Error Handling & Rollbacks**: Added HTTP 429 retry/backoff handling for cape changes, propagated Secret Service and CLI account load/flush errors, rolled back newly created default `icon.png` files when instance creation fails to save, and returned `G_IO_ERROR_CANCELLED` on post-connect server ping cancellation.
+
+### Async Ownership & Hardening
+- **Ref-Counted Services & Destroy Notification**: Reference-counted `NuvashaLauncherDownloadService`, owned `NuvashaLauncherTaskScope` references in Modrinth requests, added `progress_data` + `GDestroyNotify` ownership to `nuvashalauncher_java_download_install_async()` (with ref-counted `InstallJob` in the Java downloader dialog), fixed bulk transfer `fsync()` skipping and JSON EOF cleanup, and added tests covering bounded caches, Forge version maps, shader batch updates, and Java progress cleanup.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.1...v2.2
+
 ## [2.1] - 2026-12-01
 
 ### Async Account & Secret Storage

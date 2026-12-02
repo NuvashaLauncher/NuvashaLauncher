@@ -88,6 +88,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.2" date="2026-12-02">
+      <description translate="no">
+        <p>Release 2.2 adds a fast-path ZIP reader with openat2 extraction, warm-launch asset and native verification stamps, virtualized GtkListView Instances and Logs lists, expanded cache pruning with algorithm-prefixed files and cached remote skins and capes, Forge maven-metadata discovery, shader and Quilt batch update fixes, cape rate-limit retries, and async lifetime hardening.</p>
+      </description>
+    </release>
     <release version="2.1" date="2026-12-01">
       <description translate="no">
         <p>Release 2.1 switches account storage to asynchronous libsecret/XDG Secret Portal I/O, adds raw-body HTTP caching, consolidated .index.json content metadata, a persistent Java runtime probe cache, O(1) same-filesystem instance moves with reflink tree copies, and parallel Minecraft asset verification, virtualizes Content, Modpack, Worlds, Servers, and Skin lists with GtkListView and async icon decoding, fixes duplicate mod cascade toasts and world fallback icons, and runs GTK UI tests inside a private headless display backend.</p>

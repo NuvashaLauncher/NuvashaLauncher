@@ -13,7 +13,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | Path | Contents |
 | --- | --- |
 | `src/main.c` | Process entry point. |
-| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/`, `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (errors, fs, i18n, json, line-reader, settings, tasks). |
+| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/`, `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (errors, fs, i18n, json, line-reader, settings, tasks, zip-reader). |
 | `src/ui/` | GTK 4 / libadwaita widgets, grouped into `window/`, `pages/`, `dialogs/`, `users/`, and `widgets/`. |
 | `src/cli/` | Command-line handling (`cli*.c`). |
 | `resources/` | Files compiled into the binary as a GResource: UI templates, stylesheet, fallback icon. |
@@ -186,7 +186,7 @@ Because dialogs and pages can close while work is in flight, callbacks must neve
 
 `NuvashaLauncherDownloadService` (`download.c`) owns one `SoupSession` with interactive and bulk queues. Limits are 24 concurrent transfers total and 20 bulk transfers (`MAX_CONCURRENT`, `MAX_BULK_CONCURRENT`).
 
-File transfers check the destination and global hash cache before acquiring a network concurrency slot (skipping the global hash cache for already-shared Minecraft `assets/`, `libraries/`, and `versions/` under `<user data>/nuvashalauncher/`, and using `FICLONE` reflinks when supported with an async copy fallback), stream into a temporary file while hashing, verify HTTP status and checksum, run `fsync` on a worker thread for interactive transfers (skipping per-file `fsync` on bulk transfers), and atomically rename into place. Checksum mismatches retry once; network errors, HTTP 5xx, and HTTP 429 retry with bounded backoff and `Retry-After` (up to 3 attempts).
+File transfers check the destination and global hash cache before acquiring a network concurrency slot (skipping the global hash cache for `<user cache>/nuvashalauncher/versions/` and already-shared Minecraft `assets/`, `libraries/`, and `versions/` under `<user data>/nuvashalauncher/`, keying `files/` entries by hash algorithm prefix `md5-`, `sha1-`, `sha256-`, `sha512-`, and using `FICLONE` reflinks when supported with an async copy fallback), stream into a temporary file while hashing, verify HTTP status and checksum, run `fsync` on a worker thread for interactive transfers (skipping per-file `fsync` on bulk transfers), and atomically rename into place. Checksum mismatches retry once; network errors, HTTP 5xx, and HTTP 429 retry with bounded backoff and `Retry-After` (up to 3 attempts).
 
 API JSON responses are cached in the raw-body `NLC1` format (header line with timestamp and ETag followed by unescaped JSON) and checked according to `cache-expiration`, with parsing offloaded to a worker thread, `utimensat()` freshness updates on `304 Not Modified`, and stale fallback when offline. Modrinth requests also deduplicate identical in-flight queries (`modrinth-requests.c`). Clearing the cache removes only the global cache tree, not installed instance content.
 
@@ -197,7 +197,7 @@ API JSON responses are cached in the raw-body `NLC1` format (header line with ti
 
 ### Modrinth Content & Modpacks
 
-- Content (`modrinth.c`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Content, Modpack Browser, Worlds, Servers, and Skin lists use virtualized `GtkListView` models backed by a 1,024-entry LRU icon texture cache (`icons.c`) with off-main-thread decoding and cancellation on row recycle; `logs-page.c` appends filtered log lines incrementally. Browser rows support batch multi-select installs and per-row version downloads, with parallel content installs, dependency resolution, and batch updates. A consolidated per-folder `.index.json` (with coalesced writes) tracks hashes, sizes, `mtime_usec`, IDs, provided aliases/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline.
+- Content (`modrinth.c`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Instances, Content, Modpack Browser, Worlds, Servers, Skin, and Logs lists use virtualized `GtkListView` models backed by a 1,024-entry LRU icon texture cache (`icons.c`) with off-main-thread decoding and cancellation on row recycle; `logs-page.c` appends filtered log lines incrementally. Browser rows support batch multi-select installs and per-row version downloads, with parallel content installs, dependency resolution, and batch updates. A consolidated per-folder `.index.json` (with coalesced writes) tracks hashes, sizes, `mtime_usec`, IDs, provided aliases/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline.
 - Modpacks (`modpack*.c`) validate `modrinth.index.json`, resolve Minecraft and loader dependencies, enforce path/link/host/hash/size checks, reuse matching `sha1` entries from the global download cache, install up to 16 files concurrently into a fresh directory, and then register the instance. Local `.mrpack` imports run in the background via the header downloads indicator.
 - Java discovery, worlds, and servers (`java-discovery.c`, `java-download.c`, `worlds-page.c`, `servers-page.c`, `server-ping.c`) cache Java probe metadata in `<user cache>/nuvashalauncher/java-cache.json`, fetch SHA-256-verified Eclipse Temurin builds, lazy-load Worlds and Servers tabs on first view, reorder rows via native GTK4 drag-and-drop, read/write `servers.dat` asynchronously, and ping servers over SLP with bounded concurrency (`6` in flight).
 
@@ -260,7 +260,8 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 | Accounts & active account | `libsecret` (XDG Secret Portal in Flatpak; desktop Secret Service natively) |
 | Shared game files & loaders | `<user data>/nuvashalauncher/` |
 | Launcher Java runtimes | `<user data>/nuvashalauncher/java/` |
-| Skins & capes | `<user data>/nuvashalauncher/skins/` (`capes/`) |
+| Saved skins | `<user data>/nuvashalauncher/skins/` |
+| Cached remote skins & capes | `<user cache>/nuvashalauncher/skins/` (`capes/`) |
 | Version metadata cache | `<user cache>/nuvashalauncher/versions/` |
 | Icon & fallback schema cache | `<user cache>/nuvashalauncher/icons/`, `<user cache>/nuvashalauncher/schemas/` |
 | API & hash cache | `<user cache>/nuvashalauncher/` |
