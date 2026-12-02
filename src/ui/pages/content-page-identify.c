@@ -26,7 +26,6 @@ typedef struct _IdentifyRun IdentifyRun;
 typedef struct {
   IdentifyRun *run;
   NuvashaLauncherContentFile *file;
-  GtkWidget *row;
 
   /* The operation that answers for this file, released with the request. */
   NuvashaLauncherTaskScope *operation;
@@ -71,10 +70,7 @@ identify_complete (IdentifyRun *run)
     {
       run->finished = TRUE;
       if (run->page != NULL)
-        {
-          run->page->installed.identifying = FALSE;
-          load_visible_icons (run->page);
-        }
+        run->page->installed.identifying = FALSE;
     }
   identify_run_maybe_free (run);
 }
@@ -203,8 +199,6 @@ on_project_title_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (self != NULL && details != NULL)
     {
-      gboolean icons_updated = FALSE;
-
       if (self->browse.model == NULL || self->installed.files == NULL)
         {
           project_title_request_free (request);
@@ -242,26 +236,14 @@ on_project_title_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
               g_free (file->icon_url);
               file->icon_url = g_strdup (details->icon_url);
               changed = TRUE;
-              icons_updated = TRUE;
             }
 
           if (!changed)
             continue;
 
           queue_persist_identified_file (self, file);
-
-          GtkWidget *row = self->installed.rows != NULL
-                             ? GTK_WIDGET (g_hash_table_lookup (
-                                 self->installed.rows, file->path))
-                             : NULL;
-          if (row != NULL)
-            file_row_refresh (row);
-      if (file->icon_url != NULL && *file->icon_url != '\0')
-        load_visible_icons (self);
+          nuvashalauncher_content_page_refresh_file (self, file);
         }
-
-      if (icons_updated)
-        load_visible_icons (self);
     }
 
   project_title_request_free (request);
@@ -334,7 +316,6 @@ on_project_titles_batch_ready (GObject *source G_GNUC_UNUSED,
 
   if (self != NULL && details_map != NULL)
     {
-      gboolean icons_updated = FALSE;
       GHashTableIter iter;
       gpointer key = NULL;
       gpointer val = NULL;
@@ -383,20 +364,13 @@ on_project_titles_batch_ready (GObject *source G_GNUC_UNUSED,
               g_free (file->icon_url);
               file->icon_url = g_strdup (details->icon_url);
               changed = TRUE;
-              icons_updated = TRUE;
             }
           if (changed)
             {
-              GtkWidget *row =
-                g_hash_table_lookup (self->installed.rows, file->path);
-              if (row != NULL)
-                file_row_refresh (row);
+              nuvashalauncher_content_page_refresh_file (self, file);
               queue_persist_identified_file (self, file);
             }
         }
-
-      if (icons_updated)
-        load_visible_icons (self);
     }
 
   project_titles_batch_free (request);
@@ -442,7 +416,6 @@ request_missing_project_titles (NuvashaLauncherContentPage *self,
 static void
 apply_identified_version (NuvashaLauncherContentPage     *self,
                           NuvashaLauncherContentFile     *file,
-                          GtkWidget                      *row,
                           NuvashaLauncherModrinthVersion *version,
                           GPtrArray                      *missing_projects)
 {
@@ -518,7 +491,7 @@ apply_identified_version (NuvashaLauncherContentPage     *self,
   if (file->project_id != NULL && *file->project_id != '\0')
     g_hash_table_add (self->browse.model->projects, g_strdup (file->project_id));
 
-  file_row_refresh (row);
+  nuvashalauncher_content_page_refresh_file (self, file);
 }
 
 static void
@@ -550,17 +523,18 @@ identify_batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         {
           NuvashaLauncherContentFile *file =
             g_ptr_array_index (self->installed.files, i);
-          GtkWidget *row =
-            g_hash_table_lookup (self->installed.rows, file->path);
+          gboolean present = self->installed.items != NULL &&
+                             file->path != NULL &&
+                             g_hash_table_contains (self->installed.items, file->path);
           NuvashaLauncherModrinthVersion *version = NULL;
 
-          if (row == NULL || file->sha1 == NULL ||
+          if (!present || file->sha1 == NULL ||
               (file->version_id != NULL && *file->version_id != '\0'))
             continue;
 
           version = g_hash_table_lookup (versions_map, file->sha1);
           if (version != NULL)
-            apply_identified_version (self, file, row, version,
+            apply_identified_version (self, file, version,
                                       missing_projects);
         }
 
@@ -582,7 +556,6 @@ identify_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherModrinthVersion) version = NULL;
   NuvashaLauncherContentFile *file = request->file;
-  GtkWidget *row = request->row;
 
   version = nuvashalauncher_modrinth_version_by_hash_finish (result, &error);
 
@@ -596,7 +569,9 @@ identify_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  if (self == NULL || file == NULL || row == NULL)
+  if (self == NULL || file == NULL ||
+      self->installed.items == NULL || file->path == NULL ||
+      !g_hash_table_contains (self->installed.items, file->path))
     {
       identify_complete (run);
       identify_request_free (request);
@@ -604,7 +579,7 @@ identify_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
 
   if (version != NULL)
-    apply_identified_version (self, file, row, version, NULL);
+    apply_identified_version (self, file, version, NULL);
 
   /* Modrinth does not know this file, or the network is not there: it
    * keeps its own name and the page works all the same. */
@@ -630,7 +605,6 @@ identify_start (IdentifyRun *run)
       g_autoptr (GPtrArray) batch_hashes =
         g_ptr_array_new_with_free_func (g_free);
       g_autoptr (GPtrArray) missing_projects = NULL;
-      gboolean icons_updated = FALSE;
 
       run->batch_done = TRUE;
 
@@ -638,10 +612,9 @@ identify_start (IdentifyRun *run)
         {
           NuvashaLauncherContentFile *file =
             g_ptr_array_index (self->installed.files, i);
-          GtkWidget *row =
-            g_hash_table_lookup (self->installed.rows, file->path);
 
-          if (row == NULL)
+          if (self->installed.items == NULL || file->path == NULL ||
+              !g_hash_table_contains (self->installed.items, file->path))
             continue;
 
           if (file->project_id != NULL && *file->project_id != '\0')
@@ -678,11 +651,10 @@ identify_start (IdentifyRun *run)
                       file->icon_url = g_strdup (known_icon);
                       needs_icon = FALSE;
                       changed = TRUE;
-                      icons_updated = TRUE;
                     }
                   if (changed)
                     {
-                      file_row_refresh (row);
+                      nuvashalauncher_content_page_refresh_file (self, file);
                       queue_persist_identified_file (self, file);
                     }
                   if (needs_name || needs_icon)
@@ -697,8 +669,6 @@ identify_start (IdentifyRun *run)
           g_ptr_array_add (batch_hashes, g_strdup (file->sha1));
         }
 
-      if (icons_updated)
-        load_visible_icons (self);
       request_missing_project_titles (self, missing_projects);
 
       if (batch_hashes->len > 1)
@@ -721,16 +691,13 @@ identify_start (IdentifyRun *run)
     {
       NuvashaLauncherContentFile *file =
         g_ptr_array_index (self->installed.files, run->next_index++);
-      g_autofree char *key = NULL;
-      GtkWidget *row = NULL;
 
-      key = g_strdup (file->path);
-      row = g_hash_table_lookup (self->installed.rows, key);
-
-      /* A hash-matched index entry already identifies this file. The row is
+      /* A hash-matched index entry already identifies this file. The item is
        * ready from disk and reopening an instance must not ask Modrinth just
        * to rediscover metadata already stored in the index. */
-      if (row == NULL || file->sha1 == NULL)
+      if (self->installed.items == NULL || file->path == NULL ||
+          !g_hash_table_contains (self->installed.items, file->path) ||
+          file->sha1 == NULL)
         continue;
 
       /* Already identified by the bulk hash request above. */
@@ -742,7 +709,6 @@ identify_start (IdentifyRun *run)
       IdentifyRequest *request = g_new0 (IdentifyRequest, 1);
       request->run = run;
       request->file = file;
-      request->row = row;
       run->in_flight++;
       if (file->version_id != NULL && *file->version_id != '\0')
         request->operation =
@@ -795,14 +761,10 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   gtk_widget_set_visible (GTK_WIDGET (self->installed.loading), FALSE);
 
-  /* The rows that pointed into the old list are gone, so the list they
-   * pointed into can go too. */
-  take_rows_out (&self->installed.rows_list,
-                 ADW_PREFERENCES_GROUP (self->installed.group));
+  /* Clear virtual items before dropping the backing ContentFile array. */
+  nuvashalauncher_content_page_clear_installed_items (self);
   g_clear_pointer (&self->installed.files, g_ptr_array_unref);
-  g_clear_pointer (&self->installed.rows, g_hash_table_unref);
   self->installed.files = g_steal_pointer (&files);
-  self->installed.rows = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
   for (guint i = 0; i < self->installed.files->len; i++)
     {
@@ -813,17 +775,9 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         g_hash_table_replace (self->browse.model->project_titles,
                               g_strdup (file->project_id),
                               g_strdup (file->project_name));
-      GtkWidget *row = file_row (self, file);
-
-      adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->installed.group),
-                                  row);
-      self->installed.rows_list = g_list_prepend (self->installed.rows_list, row);
-      g_hash_table_insert (self->installed.rows, g_strdup (file->path), row);
     }
 
-  self->installed.rows_list = g_list_reverse (self->installed.rows_list);
-
-  installed_filter_rows (self);
+  nuvashalauncher_content_page_populate_installed_items (self);
 
   {
     gboolean empty = self->installed.files->len == 0;
@@ -831,8 +785,6 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     gtk_widget_set_visible (GTK_WIDGET (self->installed.status), empty);
     gtk_widget_set_visible (GTK_WIDGET (self->installed.scroller), !empty);
     gtk_widget_set_sensitive (GTK_WIDGET (self->installed.update_all), !empty);
-    if (!empty)
-      load_visible_icons (self);
   }
 
   {
@@ -870,19 +822,11 @@ metadata_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
           if (file != NULL && file->metadata_dirty)
             {
-              GtkWidget *row = self->installed.rows != NULL
-                                 ? GTK_WIDGET (g_hash_table_lookup (
-                                     self->installed.rows, file->path))
-                                 : NULL;
-
-              if (row != NULL)
-                file_row_refresh (row);
-
+              nuvashalauncher_content_page_refresh_file (self, file);
               queue_persist_identified_file (self, file);
               file->metadata_dirty = FALSE;
             }
         }
-      load_visible_icons (self);
     }
 
   g_object_unref (self);
@@ -894,7 +838,7 @@ reload_installed (NuvashaLauncherContentPage *self)
   g_autofree char *directory = NULL;
   GCancellable *previous = self->installed.scan;
 
-  if (self->installed.scan == NULL || self->installed.group == NULL)
+  if (self->installed.scan == NULL || self->installed.list_view == NULL)
     return;
 
   flush_dirty_index_files (self);

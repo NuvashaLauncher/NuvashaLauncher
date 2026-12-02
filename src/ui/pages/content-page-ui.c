@@ -12,19 +12,6 @@
 /* Create a flat toolbar button with a symbolic icon. The label is used as
  * both the tooltip and the accessible name. */
 static GtkWidget *
-clamped_group (AdwPreferencesGroup *group)
-{
-  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
-
-  gtk_widget_set_margin_top (GTK_WIDGET (clamp), 8);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (clamp), 16);
-  gtk_widget_set_margin_start (GTK_WIDGET (clamp), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (clamp), 12);
-  adw_clamp_set_child (clamp, GTK_WIDGET (group));
-  return GTK_WIDGET (clamp);
-}
-
-static GtkWidget *
 toolbar_button (const char *icon_name, const char *label, GCallback callback,
                 gpointer user_data)
 {
@@ -118,9 +105,9 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
   GtkImage *update_icon = GTK_IMAGE (gtk_image_new_from_icon_name (
     "software-update-available-symbolic"));
   AdwSpinner *update_spinner = ADW_SPINNER (adw_spinner_new ());
-   AdwPreferencesGroup *group =
-     ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-   GtkButton *update_all = GTK_BUTTON (gtk_button_new ());
+  GtkListView *list_view =
+    nuvashalauncher_content_page_create_installed_list_view (self);
+  GtkButton *update_all = GTK_BUTTON (gtk_button_new ());
     GtkPopover *update_popover = GTK_POPOVER (gtk_popover_new ());
     GtkScrolledWindow *update_scroller = GTK_SCROLLED_WINDOW (
       gtk_scrolled_window_new ());
@@ -227,22 +214,10 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
   /* The list starts where the row above it ends: its first row is not
      rounded at the top, so the two read as one piece. */
 
-   self->installed.group = group;
+   self->installed.list_view = list_view;
    self->installed.scroller = GTK_SCROLLED_WINDOW (scroller);
-   {
-     GtkAdjustment *vadj =
-       gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (scroller));
-     g_signal_connect_object (
-       vadj, "value-changed",
-       G_CALLBACK (nuvashalauncher_content_page_on_installed_scroll_changed),
-       self, 0);
-     g_signal_connect_object (
-       vadj, "changed",
-       G_CALLBACK (nuvashalauncher_content_page_on_installed_scroll_changed),
-       self, 0);
-   }
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller),
-                                 clamped_group (group));
+                                 GTK_WIDGET (list_view));
   gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller),
                                   GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
@@ -319,8 +294,7 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
   GtkBox *retry_row = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
   GtkLabel *retry_label = GTK_LABEL (gtk_label_new (NULL));
   GtkButton *retry_button = GTK_BUTTON (gtk_button_new_with_label (_("Retry")));
-  AdwPreferencesGroup *group =
-    ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  GtkListView *list_view = nuvashalauncher_content_page_create_browse_list_view (self);
 
    self->browse.search_entry = search_bar;
    self->browse.search_bar = GTK_ENTRY (g_object_ref (search_bar));
@@ -391,10 +365,10 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
   /* The list starts where the row above it ends: its first row is not
      rounded at the top, so the two read as one piece. */
 
-   self->browse.results_group = group;
+   self->browse.list_view = list_view;
    self->browse.results_scroller = GTK_SCROLLED_WINDOW (scroller);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller),
-                                 clamped_group (group));
+                                 GTK_WIDGET (list_view));
   gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller),
                                   GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
@@ -403,6 +377,8 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (self->browse.results_loading));
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (self->browse.results_status));
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (scroller));
+  gtk_box_append (GTK_BOX (content), GTK_WIDGET (loading_more));
+  gtk_box_append (GTK_BOX (content), GTK_WIDGET (retry_row));
   gtk_widget_set_visible (GTK_WIDGET (scroller), FALSE);
   gtk_box_append (GTK_BOX (box), GTK_WIDGET (content));
 
@@ -445,7 +421,6 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
   gtk_widget_set_visible (GTK_WIDGET (loading_more), FALSE);
   gtk_box_append (GTK_BOX (loading_more), GTK_WIDGET (loading_spinner));
   gtk_box_append (GTK_BOX (loading_more), GTK_WIDGET (loading_label));
-  adw_preferences_group_add (group, GTK_WIDGET (loading_more));
 
   gtk_widget_set_halign (GTK_WIDGET (retry_row), GTK_ALIGN_CENTER);
   gtk_widget_set_valign (GTK_WIDGET (retry_row), GTK_ALIGN_CENTER);
@@ -456,7 +431,6 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
   gtk_widget_add_css_class (GTK_WIDGET (retry_label), "dim-label");
   gtk_box_append (GTK_BOX (retry_row), GTK_WIDGET (retry_label));
   gtk_box_append (GTK_BOX (retry_row), GTK_WIDGET (retry_button));
-  adw_preferences_group_add (group, GTK_WIDGET (retry_row));
 
    self->browse.loading_more = GTK_BOX (loading_more);
    self->browse.retry_row = GTK_BOX (retry_row);

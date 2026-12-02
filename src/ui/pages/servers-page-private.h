@@ -6,6 +6,7 @@
 #define NUVASHALAUNCHER_SERVERS_PAGE_PRIVATE_H
 
 #include "servers-page.h"
+#include "nbt.h"
 
 G_BEGIN_DECLS
 
@@ -19,6 +20,7 @@ typedef struct {
   gint8 hidden;
   gboolean has_hidden;
   gboolean ping_done;
+  gboolean ping_in_flight;
   gboolean online;
   gint64 players_online;
   gint64 players_max;
@@ -37,21 +39,31 @@ struct _NuvashaLauncherServersPage {
   GtkWidget *add_button;
   GtkWidget *refresh_button;
   AdwViewStack *stack;
-  AdwPreferencesGroup *group;
-  GtkFixed *drag_layer;
+  GtkListView *list_view;
+  GListStore *store;
+  GtkCustomFilter *filter;
+  GtkFilterListModel *filter_model;
+  char *search_needle;
+  GdkTexture *fallback_texture;
   GtkSearchEntry *search_bar;
   AdwHeaderBar *header_bar;
   AdwClamp *header_search_clamp;
-  GPtrArray *rows;
   GPtrArray *servers;
   GHashTable *icon_cache;
+  GCancellable *load_cancellable;
   GCancellable *ping_cancellable;
+  guint pings_in_flight;
+  guint save_timer;
+  gboolean save_in_flight;
+  gboolean save_pending;
+  NuvashaLauncherNbtTag *dispose_save_root;
 };
 
 /* servers-page.c */
 void servers_page_entry_refresh_search_key (ServerEntry *s);
 void servers_page_entry_free (ServerEntry *s);
-gboolean servers_page_save_dat (NuvashaLauncherServersPage *self, GError **error);
+void servers_page_save_dat_async (NuvashaLauncherServersPage *self);
+void servers_page_schedule_save (NuvashaLauncherServersPage *self);
 void servers_page_persist_and_reload (NuvashaLauncherServersPage *self);
 
 /* servers-page-dialogs.c */
@@ -62,10 +74,10 @@ void servers_page_on_edit_clicked (GtkButton *button, gpointer user_data);
 void servers_page_on_delete_clicked (GtkButton *button, gpointer user_data);
 
 /* servers-page-rows.c */
-void servers_page_apply_icon (NuvashaLauncherServersPage *self,
-                              GtkWidget *icon,
-                              const char *icon_b64);
-void servers_page_update_row_status (GtkWidget *row, const ServerEntry *s);
+GtkListView *servers_page_create_list_view (NuvashaLauncherServersPage *self);
+void servers_page_clear_items (NuvashaLauncherServersPage *self);
+void servers_page_notify_item_changed (NuvashaLauncherServersPage *self,
+                                     guint index);
 void servers_page_filter_rows (NuvashaLauncherServersPage *self);
 void servers_page_rebuild_rows (NuvashaLauncherServersPage *self);
 

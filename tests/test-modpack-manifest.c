@@ -291,15 +291,15 @@ test_index_paths_are_refused (void)
     "\"dependencies\":{}}",
     NUVASHALAUNCHER_MODPACK_ERROR_PATH, "a path with a drive name in it");
 
-  /* Launcher content index metadata directory. */
+  /* Launcher content index metadata file. */
   expect_refused (
     "{\"formatVersion\":1,\"game\":\"minecraft\",\"versionId\":\"1\","
     "\"name\":\"Index Metadata\",\"files\":["
-    "{\"path\":\"mods/.index/index.json\","
+    "{\"path\":\"mods/.index.json\","
     "\"hashes\":{\"sha1\":\"aa\",\"sha512\":\"bb\"},"
     "\"downloads\":[\"https://cdn.modrinth.com/escape.jar\"]}],"
     "\"dependencies\":{}}",
-    NUVASHALAUNCHER_MODPACK_ERROR_PATH, "a path inside .index metadata");
+    NUVASHALAUNCHER_MODPACK_ERROR_PATH, "a path targeting .index.json metadata");
 
   g_print ("ok - a path the instance cannot hold is refused\n");
 }

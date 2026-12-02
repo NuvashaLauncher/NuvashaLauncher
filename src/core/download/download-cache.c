@@ -65,58 +65,61 @@ nuvashalauncher_download_should_global_cache (const char *dest_path)
   return TRUE;
 }
 
-JsonParser *
-nuvashalauncher_download_cache_parser (const char *contents, gsize length,
-              gint64 max_age_seconds, gboolean *out_fresh,
-              char **response, char **etag)
-{
-  g_autoptr (JsonParser) envelope = json_parser_new ();
-  JsonNode *root = NULL;
-  JsonNode *node = NULL;
-  const char *body = NULL;
-  gint64 created = 0;
-  gboolean fresh = FALSE;
-  g_autoptr (JsonParser) parser = NULL;
+#define NLC_HEADER_PREFIX "NLC1 "
+#define NLC_HEADER_PREFIX_LEN 5
 
+JsonParser *
+nuvashalauncher_download_cache_parser (const char *contents,
+                                       gsize length,
+                                       gint64 file_mtime_seconds,
+                                       gint64 max_age_seconds,
+                                       gboolean *out_fresh,
+                                       char **response,
+                                       char **etag)
+{
   if (out_fresh != NULL)
     *out_fresh = FALSE;
 
-  if (!json_parser_load_from_data (envelope, contents, length, NULL))
+  if (contents == NULL || length < NLC_HEADER_PREFIX_LEN ||
+      memcmp (contents, NLC_HEADER_PREFIX, NLC_HEADER_PREFIX_LEN) != 0)
     return NULL;
 
-  root = json_parser_get_root (envelope);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+  const char *newline = memchr (contents, '\n', length);
+  if (newline == NULL)
     return NULL;
 
-  node = json_object_get_member (json_node_get_object (root), "created");
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_INT64)
+  gsize header_len = (gsize) (newline - contents);
+  g_autofree char *header = g_strndup (contents + NLC_HEADER_PREFIX_LEN,
+                                       header_len - NLC_HEADER_PREFIX_LEN);
+  char *endptr = NULL;
+  gint64 created = g_ascii_strtoll (header, &endptr, 10);
+  if (endptr == header || (*endptr != '\0' && *endptr != ' '))
     return NULL;
-  created = json_node_get_int (node);
 
-  node = json_object_get_member (json_node_get_object (root), "response");
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_STRING)
-    return NULL;
-  body = json_node_get_string (node);
+  const char *parsed_etag = NULL;
+  if (*endptr == ' ' && endptr[1] != '\0')
+    parsed_etag = endptr + 1;
 
-  fresh = (g_get_real_time () / G_USEC_PER_SEC - created) <= max_age_seconds;
+  gsize body_offset = header_len + 1;
+  const char *body = contents + body_offset;
+  gsize body_len = length - body_offset;
+  gint64 timestamp = (file_mtime_seconds > 0) ? file_mtime_seconds : created;
+  gboolean fresh = (g_get_real_time () / G_USEC_PER_SEC - timestamp) <= max_age_seconds;
+  g_autoptr (JsonParser) parser = NULL;
 
   if (fresh)
     {
       parser = json_parser_new ();
-      if (!json_parser_load_from_data (parser, body, -1, NULL) ||
+      if (!json_parser_load_from_data (parser, body, (gssize) body_len, NULL) ||
           json_parser_get_root (parser) == NULL)
         return NULL;
     }
 
   if (response != NULL)
-    *response = g_strdup (body);
+    *response = g_strndup (body, body_len);
 
-  node = json_object_get_member (json_node_get_object (root), "etag");
-  if (etag != NULL && node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-      json_node_get_value_type (node) == G_TYPE_STRING)
-    *etag = g_strdup (json_node_get_string (node));
+  if (etag != NULL && parsed_etag != NULL)
+    *etag = g_strdup (parsed_etag);
 
   if (out_fresh != NULL)
     *out_fresh = fresh;
@@ -285,28 +288,38 @@ nuvashalauncher_download_cache_write_cache_done (GObject *source, GAsyncResult *
 }
 
 char *
+nuvashalauncher_download_cache_encode_bytes (const char *response,
+                                           gsize response_len,
+                                           const char *etag,
+                                           gsize *out_length)
+{
+  gint64 now = g_get_real_time () / G_USEC_PER_SEC;
+  gboolean safe_etag = etag != NULL && *etag != '\0' &&
+                       strchr (etag, '\n') == NULL && strchr (etag, '\r') == NULL;
+  g_autofree char *header = safe_etag
+    ? g_strdup_printf (NLC_HEADER_PREFIX "%" G_GINT64_FORMAT " %s\n", now, etag)
+    : g_strdup_printf (NLC_HEADER_PREFIX "%" G_GINT64_FORMAT "\n", now);
+  gsize header_len = strlen (header);
+  gsize total_len = header_len + response_len;
+  char *buf = g_malloc (total_len + 1);
+
+  memcpy (buf, header, header_len);
+  if (response != NULL && response_len > 0)
+    memcpy (buf + header_len, response, response_len);
+  buf[total_len] = '\0';
+
+  if (out_length != NULL)
+    *out_length = total_len;
+  return buf;
+}
+
+char *
 nuvashalauncher_download_cache_encode (const char *response,
                                      const char *etag,
                                      gsize *out_length)
 {
-  g_autoptr (JsonBuilder) builder = json_builder_new ();
-  g_autoptr (JsonGenerator) generator = json_generator_new ();
-  g_autoptr (JsonNode) root = NULL;
-
-  json_builder_begin_object (builder);
-  json_builder_set_member_name (builder, "created");
-  json_builder_add_int_value (builder, g_get_real_time () / G_USEC_PER_SEC);
-  json_builder_set_member_name (builder, "response");
-  json_builder_add_string_value (builder, response != NULL ? response : "");
-  if (etag != NULL)
-    {
-      json_builder_set_member_name (builder, "etag");
-      json_builder_add_string_value (builder, etag);
-    }
-  json_builder_end_object (builder);
-  root = json_builder_get_root (builder);
-  json_generator_set_root (generator, root);
-  return json_generator_to_data (generator, out_length);
+  const char *str = response != NULL ? response : "";
+  return nuvashalauncher_download_cache_encode_bytes (str, strlen (str), etag, out_length);
 }
 
 void

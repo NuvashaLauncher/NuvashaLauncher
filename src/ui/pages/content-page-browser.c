@@ -3,7 +3,6 @@
  */
 
 #include "content-page-private.h"
-#include "icon-load-private.h"
 #include "content-index.h"
 #include "icons.h"
 #include "i18n.h"
@@ -11,8 +10,6 @@
 #include "task.h"
 
 #define RESULTS_PER_PAGE 20
-#define MAX_RESULT_ROWS 400
-#define RESULT_ROWS_TRIM 200
 #define SEARCH_DELAY_MS 300
 
 /* Internal Browse/search workflow for NuvashaLauncherContentPage. */
@@ -110,22 +107,109 @@ update_selection_ui (NuvashaLauncherContentPage *self)
   gtk_action_bar_set_revealed (self->browse.selection_bar, TRUE);
 }
 
+/* ---------------------------------------------------------- *
+ * Virtualized Browse Row Item & Factory
+ * ---------------------------------------------------------- */
+
+typedef struct _ContentProjectRowItem ContentProjectRowItem;
+typedef struct _ContentProjectRowItemClass ContentProjectRowItemClass;
+
+struct _ContentProjectRowItem
+{
+  GObject parent_instance;
+  NuvashaLauncherModrinthProject *project; /* owned by browse.model->results */
+  gboolean selected;
+};
+
+struct _ContentProjectRowItemClass
+{
+  GObjectClass parent_class;
+};
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (ContentProjectRowItem, g_object_unref)
+
+enum {
+  PROJECT_ITEM_SIGNAL_CHANGED,
+  PROJECT_ITEM_N_SIGNALS
+};
+
+static guint project_item_signals[PROJECT_ITEM_N_SIGNALS];
+
+GType content_project_row_item_get_type (void);
+G_DEFINE_TYPE (ContentProjectRowItem, content_project_row_item, G_TYPE_OBJECT)
+
+static void
+content_project_row_item_class_init (ContentProjectRowItemClass *klass)
+{
+  project_item_signals[PROJECT_ITEM_SIGNAL_CHANGED] =
+    g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                  NULL, NULL, NULL, G_TYPE_NONE, 0);
+}
+
+static void
+content_project_row_item_init (ContentProjectRowItem *self G_GNUC_UNUSED)
+{
+}
+
+static ContentProjectRowItem *
+content_project_row_item_new (NuvashaLauncherModrinthProject *project,
+                              gboolean selected)
+{
+  ContentProjectRowItem *item = g_object_new (content_project_row_item_get_type (), NULL);
+  item->project = project;
+  item->selected = selected;
+  return item;
+}
+
+typedef struct {
+  NuvashaLauncherContentPage *page; /* weak/borrowed while page lives */
+  GtkWidget *icon;
+  GtkLabel *title;
+  GtkLabel *subtitle;
+  GtkCheckButton *check;
+  GtkButton *versions_btn;
+  ContentProjectRowItem *item;
+  gulong changed_handler;
+  gulong check_handler;
+  GCancellable *icon_cancellable;
+} BrowseRowWidgets;
+
+static void
+browse_row_widgets_free (gpointer data)
+{
+  BrowseRowWidgets *rw = data;
+  if (rw == NULL)
+    return;
+  if (rw->icon_cancellable != NULL)
+    {
+      g_cancellable_cancel (rw->icon_cancellable);
+      g_clear_object (&rw->icon_cancellable);
+    }
+  g_clear_signal_handler (&rw->changed_handler, rw->item);
+  g_clear_object (&rw->item);
+  g_free (rw);
+}
+
 static void
 on_row_check_toggled (GtkCheckButton *check, gpointer user_data)
 {
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  NuvashaLauncherModrinthProject *project =
-    g_object_get_data (G_OBJECT (check), "nuvashalauncher-project");
+  BrowseRowWidgets *rw = user_data;
+  NuvashaLauncherContentPage *self = rw->page;
 
-  if (project == NULL || project->project_id == NULL)
+  if (self == NULL || rw->item == NULL || rw->item->project == NULL ||
+      rw->item->project->project_id == NULL)
     return;
+
+  NuvashaLauncherModrinthProject *project = rw->item->project;
+  gboolean active = gtk_check_button_get_active (check);
+  rw->item->selected = active;
 
   if (self->browse.selected_projects == NULL)
     self->browse.selected_projects =
       g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                              (GDestroyNotify) nuvashalauncher_modrinth_project_free);
 
-  if (gtk_check_button_get_active (check))
+  if (active)
     {
       if (!g_hash_table_contains (self->browse.selected_projects, project->project_id))
         g_hash_table_insert (self->browse.selected_projects,
@@ -140,6 +224,17 @@ on_row_check_toggled (GtkCheckButton *check, gpointer user_data)
   update_selection_ui (self);
 }
 
+static void
+on_row_card_released (GtkGestureClick *gesture G_GNUC_UNUSED,
+                      int n_press G_GNUC_UNUSED,
+                      double x G_GNUC_UNUSED, double y G_GNUC_UNUSED,
+                      gpointer user_data)
+{
+  BrowseRowWidgets *rw = user_data;
+  if (rw->check != NULL)
+    gtk_check_button_set_active (rw->check, !gtk_check_button_get_active (rw->check));
+}
+
 void
 nuvashalauncher_content_page_clear_selection (NuvashaLauncherContentPage *self)
 {
@@ -150,14 +245,18 @@ nuvashalauncher_content_page_clear_selection (NuvashaLauncherContentPage *self)
     g_hash_table_remove_all (self->browse.selected_projects);
   update_selection_ui (self);
 
-  if (self->browse.result_rows != NULL)
+  if (self->browse.store != NULL)
     {
-      for (GList *l = self->browse.result_rows; l != NULL; l = l->next)
+      guint n = g_list_model_get_n_items (G_LIST_MODEL (self->browse.store));
+      for (guint i = 0; i < n; i++)
         {
-          GtkWidget *row = GTK_WIDGET (l->data);
-          GtkWidget *check = g_object_get_data (G_OBJECT (row), "nuvashalauncher-check");
-          if (check != NULL && GTK_IS_CHECK_BUTTON (check))
-            gtk_check_button_set_active (GTK_CHECK_BUTTON (check), FALSE);
+          g_autoptr (ContentProjectRowItem) item =
+            g_list_model_get_item (G_LIST_MODEL (self->browse.store), i);
+          if (item != NULL && item->selected)
+            {
+              item->selected = FALSE;
+              g_signal_emit (item, project_item_signals[PROJECT_ITEM_SIGNAL_CHANGED], 0);
+            }
         }
     }
 }
@@ -184,37 +283,160 @@ nuvashalauncher_content_page_on_batch_install_clicked (GtkButton *button G_GNUC_
 }
 
 static void
-on_row_versions_clicked (GtkButton *button, gpointer user_data)
+on_row_versions_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  BrowseRowWidgets *rw = user_data;
+  if (rw->page != NULL && rw->item != NULL && rw->item->project != NULL)
+    nuvashalauncher_content_page_choose_version (rw->page, rw->item->project);
+}
+
+static void
+on_project_item_changed (ContentProjectRowItem *item, gpointer user_data)
+{
+  BrowseRowWidgets *rw = user_data;
+  if (rw->check != NULL)
+    {
+      g_signal_handler_block (rw->check, rw->check_handler);
+      gtk_check_button_set_active (rw->check, item->selected);
+      g_signal_handler_unblock (rw->check, rw->check_handler);
+    }
+}
+
+static void
+browse_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                      GtkListItem *list_item,
+                      gpointer user_data)
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  NuvashaLauncherModrinthProject *project =
-    g_object_get_data (G_OBJECT (button), "nuvashalauncher-project");
+  BrowseRowWidgets *rw = g_new0 (BrowseRowWidgets, 1);
+  rw->page = self;
 
-  nuvashalauncher_content_page_choose_version (self, project);
+  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
+  adw_clamp_set_maximum_size (clamp, 800);
+  gtk_widget_set_hexpand (GTK_WIDGET (clamp), TRUE);
+
+  GtkBox *card = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
+  gtk_widget_add_css_class (GTK_WIDGET (card), "card");
+  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-virtual-row");
+  gtk_widget_set_hexpand (GTK_WIDGET (card), TRUE);
+
+  rw->icon = nuvashalauncher_icon_widget_new_pack_placeholder ();
+  gtk_widget_set_valign (rw->icon, GTK_ALIGN_CENTER);
+  gtk_box_append (card, rw->icon);
+
+  GtkBox *labels = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
+  gtk_widget_set_hexpand (GTK_WIDGET (labels), TRUE);
+  gtk_widget_set_valign (GTK_WIDGET (labels), GTK_ALIGN_CENTER);
+
+  rw->title = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (rw->title, 0.0f);
+  gtk_label_set_ellipsize (rw->title, PANGO_ELLIPSIZE_END);
+  gtk_widget_add_css_class (GTK_WIDGET (rw->title), "heading");
+
+  rw->subtitle = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (rw->subtitle, 0.0f);
+  gtk_label_set_lines (rw->subtitle, 2);
+  gtk_label_set_wrap (rw->subtitle, TRUE);
+  gtk_label_set_ellipsize (rw->subtitle, PANGO_ELLIPSIZE_END);
+  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "caption");
+  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "dim-label");
+
+  gtk_box_append (labels, GTK_WIDGET (rw->title));
+  gtk_box_append (labels, GTK_WIDGET (rw->subtitle));
+  gtk_box_append (card, GTK_WIDGET (labels));
+
+  rw->check = GTK_CHECK_BUTTON (gtk_check_button_new ());
+  gtk_widget_set_valign (GTK_WIDGET (rw->check), GTK_ALIGN_CENTER);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (rw->check), _("Select"));
+  rw->check_handler = g_signal_connect (rw->check, "toggled",
+                                        G_CALLBACK (on_row_check_toggled), rw);
+  gtk_box_append (card, GTK_WIDGET (rw->check));
+
+  rw->versions_btn = GTK_BUTTON (gtk_button_new_from_icon_name ("pan-down-symbolic"));
+  gtk_widget_add_css_class (GTK_WIDGET (rw->versions_btn), "flat");
+  gtk_widget_set_valign (GTK_WIDGET (rw->versions_btn), GTK_ALIGN_CENTER);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (rw->versions_btn), _("Install"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (rw->versions_btn),
+                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("Install"), -1);
+  g_signal_connect (rw->versions_btn, "clicked",
+                    G_CALLBACK (on_row_versions_clicked), rw);
+  gtk_box_append (card, GTK_WIDGET (rw->versions_btn));
+
+  GtkGesture *click = gtk_gesture_click_new ();
+  g_signal_connect (click, "released", G_CALLBACK (on_row_card_released), rw);
+  gtk_widget_add_controller (GTK_WIDGET (labels), GTK_EVENT_CONTROLLER (click));
+
+  adw_clamp_set_child (clamp, GTK_WIDGET (card));
+  gtk_list_item_set_child (list_item, GTK_WIDGET (clamp));
+  gtk_list_item_set_activatable (list_item, FALSE);
+  g_object_set_data_full (G_OBJECT (list_item), "nuvashalauncher-browse-rw",
+                          rw, browse_row_widgets_free);
 }
 
-static GtkWidget *
-row_action_button (const char *icon_name, const char *tooltip,
-                   const NuvashaLauncherModrinthProject *project,
-                   GCallback callback, NuvashaLauncherContentPage *self)
+static void
+browse_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                     GtkListItem *list_item,
+                     gpointer user_data G_GNUC_UNUSED)
 {
-  GtkWidget *button = gtk_button_new_from_icon_name (icon_name);
+  BrowseRowWidgets *rw = g_object_get_data (G_OBJECT (list_item), "nuvashalauncher-browse-rw");
+  ContentProjectRowItem *item = gtk_list_item_get_item (list_item);
+  if (rw == NULL || item == NULL || item->project == NULL)
+    return;
 
-  gtk_widget_add_css_class (button, "flat");
-  gtk_widget_set_valign (button, GTK_ALIGN_CENTER);
-  gtk_widget_set_tooltip_text (button, tooltip);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (button),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL, tooltip, -1);
-  g_object_set_data (G_OBJECT (button), "nuvashalauncher-project",
-                     (gpointer) project);
-  g_signal_connect_object (button, "clicked", callback, self, 0);
-  return button;
+  rw->item = g_object_ref (item);
+  rw->changed_handler = g_signal_connect (item, "changed",
+                                          G_CALLBACK (on_project_item_changed), rw);
+
+  gtk_label_set_text (rw->title, item->project->title != NULL ? item->project->title : "");
+  g_autofree char *line = description_line (item->project->description, 0);
+  gtk_label_set_text (rw->subtitle, line != NULL ? line : "");
+
+  g_signal_handler_block (rw->check, rw->check_handler);
+  gtk_check_button_set_active (rw->check, item->selected);
+  g_signal_handler_unblock (rw->check, rw->check_handler);
+
+  g_cancellable_cancel (rw->icon_cancellable);
+  g_clear_object (&rw->icon_cancellable);
+  rw->icon_cancellable = g_cancellable_new ();
+  nuvashalauncher_icon_widget_bind_url (rw->icon, item->project->icon_url,
+                                        rw->icon_cancellable);
 }
 
-/* Puts the project icon in @icon when it has been fetched, and leaves
-   the placeholder in it when there is none. The widget is held for the
-   length of the fetch, so a row that goes away first is still a widget
-   when the answer arrives. */
+static void
+browse_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                       GtkListItem *list_item,
+                       gpointer user_data G_GNUC_UNUSED)
+{
+  BrowseRowWidgets *rw = g_object_get_data (G_OBJECT (list_item), "nuvashalauncher-browse-rw");
+  if (rw == NULL)
+    return;
+
+  g_cancellable_cancel (rw->icon_cancellable);
+  g_clear_object (&rw->icon_cancellable);
+  nuvashalauncher_icon_widget_clear (rw->icon);
+  g_clear_signal_handler (&rw->changed_handler, rw->item);
+  g_clear_object (&rw->item);
+}
+
+GtkListView *
+nuvashalauncher_content_page_create_browse_list_view (NuvashaLauncherContentPage *self)
+{
+  self->browse.store = g_list_store_new (content_project_row_item_get_type ());
+  g_autoptr (GtkNoSelection) selection =
+    gtk_no_selection_new (G_LIST_MODEL (g_object_ref (self->browse.store)));
+  g_autoptr (GtkListItemFactory) factory = gtk_signal_list_item_factory_new ();
+
+  g_signal_connect_object (factory, "setup", G_CALLBACK (browse_factory_setup), self, 0);
+  g_signal_connect_object (factory, "bind", G_CALLBACK (browse_factory_bind), self, 0);
+  g_signal_connect_object (factory, "unbind", G_CALLBACK (browse_factory_unbind), self, 0);
+
+  GtkListView *list_view = GTK_LIST_VIEW (
+    gtk_list_view_new (GTK_SELECTION_MODEL (g_steal_pointer (&selection)),
+                       g_steal_pointer (&factory)));
+  gtk_widget_add_css_class (GTK_WIDGET (list_view), "nuvashalauncher-virtual-list");
+  return list_view;
+}
+
 static void
 results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResults *results,
                  gboolean append)
@@ -223,8 +445,7 @@ results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResult
 
   if (!append)
     {
-      take_rows_out (&self->browse.result_rows,
-                     ADW_PREFERENCES_GROUP (self->browse.results_group));
+      g_list_store_remove_all (self->browse.store);
 
       /* A new search starts at the top of the list. */
       {
@@ -236,117 +457,31 @@ results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResult
       }
     }
 
-  GList *new_rows = NULL;
+  g_autoptr (GPtrArray) batch = g_ptr_array_new_with_free_func (g_object_unref);
 
   for (guint i = 0; i < results->projects->len; i++)
     {
       NuvashaLauncherModrinthProject *project = g_ptr_array_index (results->projects, i);
-      const NuvashaLauncherModrinthProject *stored =
+      NuvashaLauncherModrinthProject *stored =
+        (NuvashaLauncherModrinthProject *)
         nuvashalauncher_content_browser_model_accept_project (self->browse.model, project);
-      GtkWidget *row = NULL;
-      GtkWidget *icon = NULL;
 
-      /* A project already listed is not listed twice: the same answer can
-       * come back for two pages that overlap. */
       if (stored == NULL)
         continue;
 
-      row = GTK_WIDGET (g_object_ref_sink (adw_action_row_new ()));
-      icon = nuvashalauncher_icon_widget_new_pack_placeholder ();
-
-      /* Show the icon, title, and short description. Details contain the
-         author, downloads, game version, and loader. */
-      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row),
-                                     stored->title);
-      {
-        g_autofree char *line = description_line (stored->description, 0);
-
-        adw_action_row_set_subtitle (ADW_ACTION_ROW (row), line);
-      }
-      /* Limit row descriptions to two lines; the full text is on the details
-         page. */
-      adw_action_row_set_subtitle_lines (ADW_ACTION_ROW (row), 2);
-      adw_action_row_set_subtitle_selectable (ADW_ACTION_ROW (row), FALSE);
-
-      gtk_widget_set_valign (icon, GTK_ALIGN_CENTER);
-      nuvashalauncher_icon_load_start (icon, stored->icon_url);
-
-      /* The rows point into the list the model owns, so the projects
-       * live exactly as long as the rows that show them. */
-      g_object_set_data (G_OBJECT (row), "nuvashalauncher-project",
-                         (gpointer) stored);
-
-      adw_action_row_add_prefix (ADW_ACTION_ROW (row), icon);
-
-      {
-        GtkWidget *check = gtk_check_button_new ();
-        gtk_widget_set_valign (check, GTK_ALIGN_CENTER);
-        gtk_widget_set_tooltip_text (check, _("Select"));
-        g_object_set_data (G_OBJECT (check), "nuvashalauncher-project", (gpointer) stored);
-        g_object_set_data (G_OBJECT (row), "nuvashalauncher-check", check);
-
-        if (self->browse.selected_projects != NULL &&
-            g_hash_table_contains (self->browse.selected_projects, stored->project_id))
-          gtk_check_button_set_active (GTK_CHECK_BUTTON (check), TRUE);
-
-        g_signal_connect_object (check, "toggled",
-                                 G_CALLBACK (on_row_check_toggled), self, 0);
-
-        GtkWidget *button =
-          row_action_button ("pan-down-symbolic", _("Install"), stored,
-                             G_CALLBACK (on_row_versions_clicked), self);
-
-        adw_action_row_add_suffix (ADW_ACTION_ROW (row), check);
-        adw_action_row_add_suffix (ADW_ACTION_ROW (row), button);
-        adw_action_row_set_activatable_widget (ADW_ACTION_ROW (row), check);
-      }
-
-      adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->browse.results_group),
-                                 row);
-      new_rows = g_list_prepend (new_rows, row);
+      gboolean selected = self->browse.selected_projects != NULL &&
+                          g_hash_table_contains (self->browse.selected_projects,
+                                                 stored->project_id);
+      g_ptr_array_add (batch, content_project_row_item_new (stored, selected));
       shown++;
     }
 
-  if (new_rows != NULL)
-    self->browse.result_rows =
-      g_list_concat (self->browse.result_rows, g_list_reverse (new_rows));
+  if (batch->len > 0)
+    g_list_store_splice (self->browse.store,
+                         g_list_model_get_n_items (G_LIST_MODEL (self->browse.store)),
+                         0, batch->pdata, batch->len);
 
-  /* The offset is where the next page starts, which is the end of what
-     is listed now. */
   nuvashalauncher_content_browser_model_advance_offset (self->browse.model, shown);
-
-  /* The list does not grow without end: past the cap the oldest rows go,
-     and the scroll is put back where it was, so the user stays on the
-     same project rather than being thrown to the top. */
-  if (self->browse.result_rows != NULL &&
-      g_list_length (self->browse.result_rows) > MAX_RESULT_ROWS)
-    {
-      GtkAdjustment *adjustment =
-        gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (
-          self->browse.results_scroller));
-      gdouble at = gtk_adjustment_get_value (adjustment);
-      gdouble removed = 0;
-
-      for (guint i = 0; i < RESULT_ROWS_TRIM; i++)
-        {
-          GList *oldest = self->browse.result_rows;
-          GtkWidget *row = GTK_WIDGET (oldest->data);
-          gint height = gtk_widget_get_height (GTK_WIDGET (row));
-
-          removed += height > 0 ? height : 48;
-
-          self->browse.result_rows = g_list_delete_link (self->browse.result_rows, oldest);
-          adw_preferences_group_remove (ADW_PREFERENCES_GROUP (
-                                          self->browse.results_group),
-                                        row);
-          g_object_unref (row);
-        }
-
-      gtk_adjustment_set_value (adjustment,
-                                MAX (at - removed,
-                                     gtk_adjustment_get_lower (adjustment)));
-    }
 
   {
     gboolean empty = self->browse.model->results->len == 0;
@@ -356,12 +491,8 @@ results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResult
     adw_status_page_set_description (ADW_STATUS_PAGE (self->browse.results_status), NULL);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), empty);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), !empty);
-    gtk_widget_set_visible (GTK_WIDGET (self->browse.results_group), TRUE);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.loading_more), FALSE);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), FALSE);
-
-    if (!nuvashalauncher_content_browser_model_has_more (self->browse.model))
-      gtk_widget_set_visible (GTK_WIDGET (self->browse.loading_more), FALSE);
   }
 }
 
@@ -409,12 +540,11 @@ search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         }
       else
         {
-          take_rows_out (&self->browse.result_rows,
-                     ADW_PREFERENCES_GROUP (self->browse.results_group));
+          g_list_store_remove_all (self->browse.store);
           if (self->browse.results_loading != NULL)
             gtk_widget_set_visible (GTK_WIDGET (self->browse.results_loading), FALSE);
           gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), TRUE);
-          gtk_widget_set_visible (GTK_WIDGET (self->browse.results_group), FALSE);
+          gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), FALSE);
 
           if (error != NULL &&
               !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))

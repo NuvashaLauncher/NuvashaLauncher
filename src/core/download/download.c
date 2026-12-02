@@ -213,6 +213,16 @@ void
 nuvashalauncher_download_start_transfer (DownloadRequest *request)
 {
   NuvashaLauncherDownloadService *service = request->service;
+
+  /* Run local cache/hash checks before acquiring a network concurrency slot
+   * so cache hits never stall queued network transfers. */
+  if (request->begin != start_attempt)
+    {
+      nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_RUNNING);
+      request->begin (request);
+      return;
+    }
+
   gboolean interactive = request->priority >= DOWNLOAD_PRIORITY_INTERACTIVE;
   guint total = service->interactive_running + service->bulk_running;
   gboolean has_slot = total < MAX_CONCURRENT &&

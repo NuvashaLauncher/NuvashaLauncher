@@ -49,9 +49,8 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherContentIndexEntry,
 
 GQuark nuvashalauncher_content_index_error_quark (void);
 
-char *nuvashalauncher_content_index_entry_path (const char *instance_directory,
-                                    NuvashaLauncherContentType type,
-                                    const char *filename);
+char *nuvashalauncher_content_index_path (const char *instance_directory,
+                                          NuvashaLauncherContentType type);
 GPtrArray *nuvashalauncher_content_index_load_sync (const char *instance_directory,
                                         NuvashaLauncherContentType type,
                                         GError **error);

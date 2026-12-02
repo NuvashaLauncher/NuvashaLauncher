@@ -19,6 +19,8 @@ struct _NuvashaLauncherSkinView
   GLuint vertex_buffer;
   GLuint vertex_array;
   GLuint program;
+  GLint mvp_uniform;
+  GLint tex_uniform;
   gboolean slim;
   gboolean slim_texture;
   gboolean ready;
@@ -524,10 +526,10 @@ draw_model (NuvashaLauncherSkinView *self)
   skin_count = v->len;
 
   glUseProgram (self->program);
-  glUniformMatrix4fv (glGetUniformLocation (self->program, "mvp"), 1, GL_FALSE, mvp);
+  glUniformMatrix4fv (self->mvp_uniform, 1, GL_FALSE, mvp);
   glActiveTexture (GL_TEXTURE0);
   glBindTexture (GL_TEXTURE_2D, self->skin_texture);
-  glUniform1i (glGetUniformLocation (self->program, "texture0"), 0);
+  glUniform1i (self->tex_uniform, 0);
   glBindBuffer (GL_ARRAY_BUFFER, self->vertex_buffer);
   if (self->vertex_array != 0)
     glBindVertexArray (self->vertex_array);
@@ -602,6 +604,9 @@ on_realize (GtkGLArea *area)
                                          "Skin preview shader compilation failed");
       gtk_gl_area_set_error (area, err);
       g_error_free (err);
+      self->software_fallback = TRUE;
+      update_software_texture (self, self->skin, TRUE);
+      update_software_texture (self, self->cape, FALSE);
       return;
     }
   self->program = glCreateProgram (); glAttachShader (self->program, vs); glAttachShader (self->program, fs);
@@ -617,9 +622,14 @@ on_realize (GtkGLArea *area)
       g_error_free (err);
       glDeleteShader (vs); glDeleteShader (fs);
       glDeleteProgram (self->program); self->program = 0;
+      self->software_fallback = TRUE;
+      update_software_texture (self, self->skin, TRUE);
+      update_software_texture (self, self->cape, FALSE);
       return;
     }
   glDeleteShader (vs); glDeleteShader (fs);
+  self->mvp_uniform = glGetUniformLocation (self->program, "mvp");
+  self->tex_uniform = glGetUniformLocation (self->program, "texture0");
   self->ready = TRUE;
   glGenBuffers (1, &self->vertex_buffer);
   if (major >= 3)

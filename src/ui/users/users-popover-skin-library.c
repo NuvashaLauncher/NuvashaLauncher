@@ -128,24 +128,76 @@ is_default_skin_alias (const char *alias)
   return FALSE;
 }
 
-void
-append_local_skins (GtkListBox                   *skins,
-                    GHashTable                   *skin_urls,
-                    GHashTable                   *deleted_skin_ids,
-                    NuvashaLauncherSkinRowFactory row_factory,
-                    gpointer                      user_data)
+typedef struct
+{
+  char *display_name;
+  char *uri;
+} LocalSkinEntry;
+
+static void
+local_skin_entry_free (gpointer ptr)
+{
+  LocalSkinEntry *entry = ptr;
+
+  if (entry == NULL)
+    return;
+  g_free (entry->display_name);
+  g_free (entry->uri);
+  g_free (entry);
+}
+
+typedef struct
+{
+  GWeakRef                         owner_ref;
+  GHashTable                      *skin_urls;
+  GHashTable                      *deleted_skin_ids;
+  NuvashaLauncherSkinEntryCallback on_entry;
+  gpointer                         user_data;
+  GDestroyNotify                   user_data_destroy;
+} LocalSkinsScanData;
+
+static void
+local_skins_scan_data_free (gpointer ptr)
+{
+  LocalSkinsScanData *scan = ptr;
+
+  if (scan == NULL)
+    return;
+  g_weak_ref_clear (&scan->owner_ref);
+  g_clear_pointer (&scan->skin_urls, g_hash_table_unref);
+  g_clear_pointer (&scan->deleted_skin_ids, g_hash_table_unref);
+  if (scan->user_data_destroy != NULL)
+    scan->user_data_destroy (scan->user_data);
+  g_free (scan);
+}
+
+static void
+append_local_skins_thread (GTask        *task,
+                           gpointer      source_object G_GNUC_UNUSED,
+                           gpointer      task_data G_GNUC_UNUSED,
+                           GCancellable *cancellable)
 {
   g_autofree char *directory = skin_directory_path ();
   g_autoptr (GDir) dir = NULL;
+  g_autoptr (GPtrArray) entries =
+    g_ptr_array_new_with_free_func (local_skin_entry_free);
   const char *name;
 
   if (!nuvashalauncher_fs_make_directory (directory, 0755, NULL) ||
       (dir = g_dir_open (directory, 0, NULL)) == NULL)
-    return;
-  while ((name = g_dir_read_name (dir)) != NULL)
+    {
+      g_task_return_pointer (task, g_steal_pointer (&entries),
+                             (GDestroyNotify) g_ptr_array_unref);
+      return;
+    }
+
+  while (!g_cancellable_is_cancelled (cancellable) &&
+         (name = g_dir_read_name (dir)) != NULL)
     {
       g_autofree char *path = NULL;
       g_autofree char *uri = NULL;
+      LocalSkinEntry *entry;
+
       if (strlen (name) <= 4 ||
           g_ascii_strcasecmp (name + strlen (name) - 4, ".png") != 0)
         continue;
@@ -163,12 +215,72 @@ append_local_skins (GtkListBox                   *skins,
         }
       path = g_build_filename (directory, name, NULL);
       uri = g_filename_to_uri (path, NULL, NULL);
-      g_autofree char *identity = uri != NULL ? skin_name_for_url (uri) : NULL;
-      if (uri == NULL || g_hash_table_contains (skin_urls, identity) ||
-          g_hash_table_contains (deleted_skin_ids, identity))
+      if (uri == NULL)
         continue;
-      g_autofree char *display_name = skin_display_name (name);
-      g_autoptr (AdwActionRow) row = row_factory (display_name, uri, user_data);
-      gtk_list_box_append (skins, GTK_WIDGET (row));
+
+      entry = g_new0 (LocalSkinEntry, 1);
+      entry->display_name = skin_display_name (name);
+      entry->uri = g_steal_pointer (&uri);
+      g_ptr_array_add (entries, entry);
     }
+
+  g_task_return_pointer (task, g_steal_pointer (&entries),
+                         (GDestroyNotify) g_ptr_array_unref);
+}
+
+static void
+append_local_skins_done (GObject      *source G_GNUC_UNUSED,
+                         GAsyncResult *result,
+                         gpointer      user_data)
+{
+  LocalSkinsScanData *scan = user_data;
+  GCancellable *cancellable = g_task_get_cancellable (G_TASK (result));
+  g_autoptr (GObject) owner = g_weak_ref_get (&scan->owner_ref);
+  g_autoptr (GPtrArray) entries = NULL;
+
+  entries = g_task_propagate_pointer (G_TASK (result), NULL);
+  if ((cancellable != NULL && g_cancellable_is_cancelled (cancellable)) ||
+      owner == NULL || entries == NULL)
+    {
+      local_skins_scan_data_free (scan);
+      return;
+    }
+
+  for (guint i = 0; i < entries->len; i++)
+    {
+      LocalSkinEntry *entry = g_ptr_array_index (entries, i);
+      g_autofree char *identity = skin_name_for_url (entry->uri);
+
+      if (g_hash_table_contains (scan->skin_urls, identity) ||
+          g_hash_table_contains (scan->deleted_skin_ids, identity))
+        continue;
+
+      if (scan->on_entry != NULL)
+        scan->on_entry (entry->display_name, entry->uri, scan->user_data);
+    }
+
+  local_skins_scan_data_free (scan);
+}
+
+void
+append_local_skins (GObject                         *owner,
+                    GCancellable                    *cancellable,
+                    GHashTable                      *skin_urls,
+                    GHashTable                      *deleted_skin_ids,
+                    NuvashaLauncherSkinEntryCallback on_entry,
+                    gpointer                         user_data,
+                    GDestroyNotify                   user_data_destroy)
+{
+  LocalSkinsScanData *scan = g_new0 (LocalSkinsScanData, 1);
+  g_autoptr (GTask) task = NULL;
+
+  g_weak_ref_init (&scan->owner_ref, owner);
+  scan->skin_urls = g_hash_table_ref (skin_urls);
+  scan->deleted_skin_ids = g_hash_table_ref (deleted_skin_ids);
+  scan->on_entry = on_entry;
+  scan->user_data = user_data;
+  scan->user_data_destroy = user_data_destroy;
+
+  task = g_task_new (NULL, cancellable, append_local_skins_done, scan);
+  g_task_run_in_thread (task, append_local_skins_thread);
 }

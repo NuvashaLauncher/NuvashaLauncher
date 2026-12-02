@@ -7,10 +7,12 @@
 
 #include "java.h"
 #include "java-private.h"
+#include "fs.h"
 #include "settings.h"
 #include "task.h"
 
 #include <gio/gio.h>
+#include <json-glib/json-glib.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -26,8 +28,12 @@ typedef struct
   long mtime_nsec;
 } ProbeCacheEntry;
 
+#define JAVA_PROBE_CACHE_VERSION 1
+
 G_LOCK_DEFINE_STATIC (probe_cache);
 static GHashTable *probe_cache;
+static gboolean probe_cache_loaded = FALSE;
+static gboolean probe_cache_dirty = FALSE;
 
 static NuvashaLauncherJava *
 java_copy (const NuvashaLauncherJava *src)
@@ -73,6 +79,182 @@ probe_cache_stat (const char *executable, struct stat *st)
   return stat (target, st) == 0 && S_ISREG (st->st_mode);
 }
 
+static char *
+probe_cache_file_path (void)
+{
+  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher",
+                           "java-cache.json", NULL);
+}
+
+static void
+probe_cache_ensure_loaded_locked (void)
+{
+  if (probe_cache_loaded)
+    return;
+
+  probe_cache_loaded = TRUE;
+  if (probe_cache == NULL)
+    probe_cache = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                         g_free, probe_cache_entry_free);
+
+  g_autofree char *path = probe_cache_file_path ();
+  g_autofree char *contents = NULL;
+  gsize length = 0;
+  if (!nuvashalauncher_fs_get_contents_within (path,
+                                               NUVASHALAUNCHER_FS_MAX_CONTENT_INDEX_SIZE,
+                                               &contents, &length, NULL))
+    return;
+
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, contents, (gssize) length, NULL))
+    return;
+
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    return;
+
+  JsonObject *root_obj = json_node_get_object (root);
+  if (!json_object_has_member (root_obj, "version") ||
+      json_object_get_int_member (root_obj, "version") != JAVA_PROBE_CACHE_VERSION ||
+      !json_object_has_member (root_obj, "entries"))
+    return;
+
+  JsonNode *entries_node = json_object_get_member (root_obj, "entries");
+  if (entries_node == NULL || !JSON_NODE_HOLDS_OBJECT (entries_node))
+    return;
+
+  JsonObject *entries = json_node_get_object (entries_node);
+  JsonObjectIter iter;
+  const char *exec_key = NULL;
+  JsonNode *val_node = NULL;
+
+  json_object_iter_init (&iter, entries);
+  while (json_object_iter_next (&iter, &exec_key, &val_node))
+    {
+      if (exec_key == NULL || *exec_key == '\0' ||
+          val_node == NULL || !JSON_NODE_HOLDS_OBJECT (val_node))
+        continue;
+
+      JsonObject *obj = json_node_get_object (val_node);
+      if (!json_object_has_member (obj, "dev") ||
+          !json_object_has_member (obj, "ino") ||
+          !json_object_has_member (obj, "size") ||
+          !json_object_has_member (obj, "mtime_sec") ||
+          !json_object_has_member (obj, "mtime_nsec") ||
+          !json_object_has_member (obj, "major_version"))
+        continue;
+
+      NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
+      java->executable = g_strdup (exec_key);
+      java->major_version = (int) json_object_get_int_member (obj, "major_version");
+      if (json_object_has_member (obj, "arch") &&
+          !json_object_get_null_member (obj, "arch"))
+        java->arch = g_strdup (json_object_get_string_member (obj, "arch"));
+      if (json_object_has_member (obj, "vendor") &&
+          !json_object_get_null_member (obj, "vendor"))
+        java->vendor = g_strdup (json_object_get_string_member (obj, "vendor"));
+      if (json_object_has_member (obj, "headless"))
+        java->headless = json_object_get_boolean_member (obj, "headless");
+
+      ProbeCacheEntry *entry = g_new0 (ProbeCacheEntry, 1);
+      entry->java = java;
+      entry->dev = (dev_t) json_object_get_int_member (obj, "dev");
+      entry->ino = (ino_t) json_object_get_int_member (obj, "ino");
+      entry->size = (off_t) json_object_get_int_member (obj, "size");
+      entry->mtime_sec = (time_t) json_object_get_int_member (obj, "mtime_sec");
+      entry->mtime_nsec = (long) json_object_get_int_member (obj, "mtime_nsec");
+
+      g_hash_table_replace (probe_cache, g_strdup (exec_key), entry);
+    }
+}
+
+static void
+probe_cache_save_to_disk (void)
+{
+  g_autofree char *data = NULL;
+  gsize len = 0;
+
+  G_LOCK (probe_cache);
+  if (!probe_cache_dirty || probe_cache == NULL)
+    {
+      G_UNLOCK (probe_cache);
+      return;
+    }
+
+  g_autoptr (JsonBuilder) builder = json_builder_new ();
+  json_builder_begin_object (builder);
+  json_builder_set_member_name (builder, "version");
+  json_builder_add_int_value (builder, JAVA_PROBE_CACHE_VERSION);
+  json_builder_set_member_name (builder, "entries");
+  json_builder_begin_object (builder);
+
+  GHashTableIter iter;
+  gpointer key = NULL;
+  gpointer value = NULL;
+  g_hash_table_iter_init (&iter, probe_cache);
+  while (g_hash_table_iter_next (&iter, &key, &value))
+    {
+      const char *exec_key = key;
+      const ProbeCacheEntry *entry = value;
+      if (entry == NULL || entry->java == NULL)
+        continue;
+
+      json_builder_set_member_name (builder, exec_key);
+      json_builder_begin_object (builder);
+      json_builder_set_member_name (builder, "dev");
+      json_builder_add_int_value (builder, (gint64) entry->dev);
+      json_builder_set_member_name (builder, "ino");
+      json_builder_add_int_value (builder, (gint64) entry->ino);
+      json_builder_set_member_name (builder, "size");
+      json_builder_add_int_value (builder, (gint64) entry->size);
+      json_builder_set_member_name (builder, "mtime_sec");
+      json_builder_add_int_value (builder, (gint64) entry->mtime_sec);
+      json_builder_set_member_name (builder, "mtime_nsec");
+      json_builder_add_int_value (builder, (gint64) entry->mtime_nsec);
+      json_builder_set_member_name (builder, "major_version");
+      json_builder_add_int_value (builder, entry->java->major_version);
+      if (entry->java->arch != NULL)
+        {
+          json_builder_set_member_name (builder, "arch");
+          json_builder_add_string_value (builder, entry->java->arch);
+        }
+      if (entry->java->vendor != NULL)
+        {
+          json_builder_set_member_name (builder, "vendor");
+          json_builder_add_string_value (builder, entry->java->vendor);
+        }
+      json_builder_set_member_name (builder, "headless");
+      json_builder_add_boolean_value (builder, entry->java->headless);
+      json_builder_end_object (builder);
+    }
+
+  json_builder_end_object (builder);
+  json_builder_end_object (builder);
+
+  g_autoptr (JsonGenerator) generator = json_generator_new ();
+  g_autoptr (JsonNode) root = json_builder_get_root (builder);
+  json_generator_set_root (generator, root);
+  data = json_generator_to_data (generator, &len);
+  probe_cache_dirty = FALSE;
+  G_UNLOCK (probe_cache);
+
+  g_autofree char *path = probe_cache_file_path ();
+  g_autofree char *dir = g_path_get_dirname (path);
+  if (nuvashalauncher_fs_make_directory (dir, 0755, NULL))
+    g_file_set_contents_full (path, data, (gssize) len,
+                              G_FILE_SET_CONTENTS_CONSISTENT, 0644, NULL);
+}
+
+void
+nuvashalauncher_java_cache_reset_for_tests (void)
+{
+  G_LOCK (probe_cache);
+  g_clear_pointer (&probe_cache, g_hash_table_unref);
+  probe_cache_loaded = FALSE;
+  probe_cache_dirty = FALSE;
+  G_UNLOCK (probe_cache);
+}
+
 static NuvashaLauncherJava *
 probe_cache_lookup (const char *executable)
 {
@@ -83,6 +265,7 @@ probe_cache_lookup (const char *executable)
     return NULL;
 
   G_LOCK (probe_cache);
+  probe_cache_ensure_loaded_locked ();
   if (probe_cache != NULL)
     entry = g_hash_table_lookup (probe_cache, executable);
   if (entry != NULL &&
@@ -94,6 +277,8 @@ probe_cache_lookup (const char *executable)
     {
       NuvashaLauncherJava *copy = java_copy (entry->java);
       G_UNLOCK (probe_cache);
+      /* Re-check libawt_xawt.so cheaply on disk without spawning a JVM. */
+      copy->headless = !java_has_xawt (copy->executable);
       return copy;
     }
   G_UNLOCK (probe_cache);
@@ -101,7 +286,7 @@ probe_cache_lookup (const char *executable)
 }
 
 static void
-probe_cache_store (const char *executable, const NuvashaLauncherJava *java)
+probe_cache_store (const char *executable, const NuvashaLauncherJava *java, gboolean save_now)
 {
   struct stat st;
   ProbeCacheEntry *entry = NULL;
@@ -118,11 +303,13 @@ probe_cache_store (const char *executable, const NuvashaLauncherJava *java)
   entry->mtime_nsec = st.st_mtim.tv_nsec;
 
   G_LOCK (probe_cache);
-  if (probe_cache == NULL)
-    probe_cache = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                         g_free, probe_cache_entry_free);
+  probe_cache_ensure_loaded_locked ();
   g_hash_table_replace (probe_cache, g_strdup (executable), entry);
+  probe_cache_dirty = TRUE;
   G_UNLOCK (probe_cache);
+
+  if (save_now)
+    probe_cache_save_to_disk ();
 }
 
 typedef struct
@@ -131,6 +318,7 @@ typedef struct
   NuvashaLauncherTaskScope *scope;
   char *executable;
   GSubprocess *process;
+  gboolean defer_cache_save;
 } Probe;
 
 static void
@@ -187,17 +375,18 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
   java->vendor = g_steal_pointer (&vendor_out);
   java->headless = !java_has_xawt (java->executable);
 
-  probe_cache_store (java->executable, java);
+  probe_cache_store (java->executable, java, !probe->defer_cache_save);
 
   nuvashalauncher_task_scope_return_pointer (probe->scope, java,
                                  (GDestroyNotify) nuvashalauncher_java_free);
   probe_destroyed (probe);
 }
 
-NuvashaLauncherTaskScope *
-nuvashalauncher_java_probe_async (const char         *executable,
-                      GAsyncReadyCallback callback,
-                      gpointer            user_data)
+static NuvashaLauncherTaskScope *
+java_probe_async_internal (const char         *executable,
+                           gboolean            defer_cache_save,
+                           GAsyncReadyCallback callback,
+                           gpointer            user_data)
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
@@ -223,6 +412,7 @@ nuvashalauncher_java_probe_async (const char         *executable,
      probe is answered before it goes away. */
   probe->scope = scope;
   probe->executable = g_strdup (executable);
+  probe->defer_cache_save = defer_cache_save;
 
   probe->process = g_subprocess_newv (argv,
                                       G_SUBPROCESS_FLAGS_STDOUT_PIPE |
@@ -242,6 +432,14 @@ nuvashalauncher_java_probe_async (const char         *executable,
                                        probe_communicate, probe);
 
   return g_steal_pointer (&scope);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_java_probe_async (const char         *executable,
+                      GAsyncReadyCallback callback,
+                      gpointer            user_data)
+{
+  return java_probe_async_internal (executable, FALSE, callback, user_data);
 }
 
 NuvashaLauncherJava *
@@ -337,8 +535,8 @@ probe_list_pump (ProbeList *list)
       slot->index = list->next++;
       list->in_flight++;
 
-      probe = nuvashalauncher_java_probe_async (list->executables[slot->index],
-                                                probe_list_slot_probed, slot);
+      probe = java_probe_async_internal (list->executables[slot->index], TRUE,
+                                         probe_list_slot_probed, slot);
       nuvashalauncher_task_scope_follow_cancellable (probe, cancellable);
       nuvashalauncher_task_scope_unref_when_done (probe);
     }
@@ -347,6 +545,7 @@ probe_list_pump (ProbeList *list)
       (g_cancellable_is_cancelled (cancellable) || list->next >= list->total))
     {
       list->finished = TRUE;
+      probe_cache_save_to_disk ();
       if (g_cancellable_is_cancelled (cancellable))
         {
           nuvashalauncher_task_scope_return_error_deferred (

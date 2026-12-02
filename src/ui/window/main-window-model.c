@@ -17,6 +17,7 @@ nuvashalauncher_main_window_model_new (void)
   model->download_service = nuvashalauncher_downloads_get_service ();
   nuvashalauncher_download_set_cache_settings (model->download_service, model->settings);
   model->accounts = nuvashalauncher_accounts_new ();
+  nuvashalauncher_accounts_load_async (model->accounts, NULL, NULL, NULL);
   model->launchers = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                             g_object_unref);
   model->instance_dialogs = g_hash_table_new_full (

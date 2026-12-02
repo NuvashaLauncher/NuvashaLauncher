@@ -40,6 +40,19 @@ gboolean nuvashalauncher_icon_widget_set_cached_url (GtkWidget *widget, const ch
 /* Puts @texture in @widget, sized to fit the square. */
 gboolean nuvashalauncher_icon_widget_set_texture (GtkWidget *widget, GdkTexture *texture);
 
+/* Resets @widget to show its placeholder image. */
+void nuvashalauncher_icon_widget_clear (GtkWidget *widget);
+
+/* Resets @widget to placeholder, then loads @url into it (bound to @cancellable). */
+void nuvashalauncher_icon_widget_bind_url (GtkWidget *widget, const char *url,
+                                           GCancellable *cancellable);
+
+/* Resets @widget to placeholder, then decodes and displays @path asynchronously
+ * (or immediately from the in-memory texture LRU cache), bound to @cancellable. */
+void nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
+                                            const char   *path,
+                                            GCancellable *cancellable);
+
 /* Replaces @path with a 64x64-or-smaller PNG suitable for the icon cache. */
 gboolean nuvashalauncher_icon_scale_file (const char *path);
 

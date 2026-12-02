@@ -662,6 +662,9 @@ test_change_directory_moves_files (void)
   write_file (save_path, "the world");
   write_file (mods_path, "a mod");
 
+  GStatBuf st_before;
+  g_assert_cmpint (g_stat (save_path, &st_before), ==, 0);
+
   g_autofree char *parent =
     g_build_filename (data_dir, "elsewhere", NULL);
   g_autofree char *new_directory =
@@ -697,9 +700,12 @@ test_change_directory_moves_files (void)
     {
       g_autofree char *world = read_file (level);
       g_autofree char *mod = read_file (jar);
+      GStatBuf st_after;
 
       g_assert_cmpstr (world, ==, "the world");
       g_assert_cmpstr (mod, ==, "a mod");
+      g_assert_cmpint (g_stat (level, &st_after), ==, 0);
+      g_assert_cmpuint (st_after.st_ino, ==, st_before.st_ino);
     }
   }
 

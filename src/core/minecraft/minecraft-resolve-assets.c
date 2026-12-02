@@ -312,6 +312,33 @@ file_matches_sha1 (const char *path, const char *expected_hash, gint64 expected_
   return g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_hash) == 0;
 }
 
+typedef struct {
+  char *hash;
+  char *destination;
+  char *bucket;
+  gint64 expected_size;
+  gboolean verified;
+} AssetVerifyItem;
+
+static void
+asset_verify_item_free (gpointer data)
+{
+  AssetVerifyItem *item = data;
+  g_free (item->hash);
+  g_free (item->destination);
+  g_free (item->bucket);
+  g_free (item);
+}
+
+static void
+asset_verify_worker (gpointer data, gpointer user_data G_GNUC_UNUSED)
+{
+  AssetVerifyItem *item = data;
+  g_autoptr (GChecksum) checksum = g_checksum_new (G_CHECKSUM_SHA1);
+  item->verified = file_matches_sha1 (item->destination, item->hash,
+                                      item->expected_size, checksum);
+}
+
 static void
 asset_index_parse_thread (GTask *task,
                           gpointer source_object G_GNUC_UNUSED,
@@ -356,7 +383,8 @@ asset_index_parse_thread (GTask *task,
         JsonNode *node = NULL;
         g_autoptr (GHashTable) seen =
           g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-        g_autoptr (GChecksum) checksum = g_checksum_new (G_CHECKSUM_SHA1);
+        g_autoptr (GPtrArray) verify_items =
+          g_ptr_array_new_with_free_func (asset_verify_item_free);
 
         load->verified_hashes =
           g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
@@ -405,12 +433,34 @@ asset_index_parse_thread (GTask *task,
             if (destination == NULL)
               continue;
 
-            if (file_matches_sha1 (destination, hash, expected_size, checksum))
-              g_hash_table_add (load->verified_hashes, g_strdup (hash));
-            else if (bucket != NULL &&
-                     !g_hash_table_contains (load->ensured_buckets, bucket) &&
-                     nuvashalauncher_resolve_ensure_parent_directory (destination, NULL))
-              g_hash_table_add (load->ensured_buckets, g_steal_pointer (&bucket));
+            AssetVerifyItem *item = g_new0 (AssetVerifyItem, 1);
+            item->hash = g_strdup (hash);
+            item->destination = g_steal_pointer (&destination);
+            item->bucket = g_steal_pointer (&bucket);
+            item->expected_size = expected_size;
+            g_ptr_array_add (verify_items, item);
+          }
+
+        if (verify_items->len > 0)
+          {
+            guint threads = MIN (g_get_num_processors (), 8);
+            GThreadPool *pool = g_thread_pool_new (asset_verify_worker, NULL,
+                                                   (gint) MAX (threads, 1),
+                                                   FALSE, NULL);
+            for (guint i = 0; i < verify_items->len; i++)
+              g_thread_pool_push (pool, g_ptr_array_index (verify_items, i), NULL);
+            g_thread_pool_free (pool, FALSE, TRUE);
+
+            for (guint i = 0; i < verify_items->len; i++)
+              {
+                AssetVerifyItem *item = g_ptr_array_index (verify_items, i);
+                if (item->verified)
+                  g_hash_table_add (load->verified_hashes, g_steal_pointer (&item->hash));
+                else if (item->bucket != NULL &&
+                         !g_hash_table_contains (load->ensured_buckets, item->bucket) &&
+                         nuvashalauncher_resolve_ensure_parent_directory (item->destination, NULL))
+                  g_hash_table_add (load->ensured_buckets, g_steal_pointer (&item->bucket));
+              }
           }
       }
   }

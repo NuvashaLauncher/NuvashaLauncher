@@ -230,7 +230,7 @@ nuvashalauncher_content_page_dispose (GObject *object)
       gtk_widget_get_parent (GTK_WIDGET (self->installed.update_popover)) != NULL)
     gtk_widget_unparent (GTK_WIDGET (self->installed.update_popover));
   watch_widget (&self->installed.update_popover, NULL);
-  self->installed.group = NULL;
+  self->installed.list_view = NULL;
   self->installed.scroller = NULL;
   self->installed.status = NULL;
   self->installed.loading = NULL;
@@ -245,7 +245,7 @@ nuvashalauncher_content_page_dispose (GObject *object)
    self->installed.search_button = NULL;
    self->installed.search_spacer = NULL;
   self->installed.update_all = NULL;
-  self->browse.results_group = NULL;
+  self->browse.list_view = NULL;
   self->browse.results_scroller = NULL;
   self->browse.results_status = NULL;
   self->browse.results_loading = NULL;
@@ -288,16 +288,13 @@ nuvashalauncher_content_page_dispose (GObject *object)
   g_clear_object (&self->installed.actions);
 
   g_clear_object (&self->instance);
-  if (self->installed.rows_list != NULL)
-    {
-      g_list_free (self->installed.rows_list);
-      self->installed.rows_list = NULL;
-    }
-  if (self->browse.result_rows != NULL)
-    {
-      g_list_free (self->browse.result_rows);
-      self->browse.result_rows = NULL;
-    }
+  if (self->installed.filter != NULL)
+    gtk_custom_filter_set_filter_func (self->installed.filter, NULL, NULL, NULL);
+  nuvashalauncher_content_page_clear_installed_items (self);
+  g_clear_object (&self->installed.filter_model);
+  g_clear_object (&self->installed.filter);
+  g_clear_object (&self->installed.store);
+  g_clear_object (&self->browse.store);
 
   G_OBJECT_CLASS (nuvashalauncher_content_page_parent_class)->dispose (object);
 }
@@ -308,7 +305,8 @@ nuvashalauncher_content_page_finalize (GObject *object)
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (object);
 
   g_clear_pointer (&self->installed.files, g_ptr_array_unref);
-  g_clear_pointer (&self->installed.rows, g_hash_table_unref);
+  g_clear_pointer (&self->installed.items, g_hash_table_unref);
+  g_clear_pointer (&self->installed.search_needle, g_free);
   g_clear_pointer (&self->browse.selected_projects, g_hash_table_unref);
   nuvashalauncher_content_browser_model_free (self->browse.model);
   self->browse.model = NULL;

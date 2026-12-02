@@ -196,6 +196,30 @@ nuvashalauncher_account_token_is_valid (const NuvashaLauncherAccount *account, g
  * Secret Service-backed store
  * ---------------------------------------------------------- */
 
+typedef enum {
+  WRITE_OP_SAVE_ACCOUNT,
+  WRITE_OP_SAVE_ACTIVE,
+  WRITE_OP_REMOVE_ACCOUNT,
+  WRITE_OP_CLEAR_ACTIVE
+} AccountWriteOpKind;
+
+typedef struct {
+  AccountWriteOpKind      kind;
+  NuvashaLauncherAccount *account;
+  char                   *account_id;
+} AccountWriteOp;
+
+static void
+account_write_op_free (gpointer data)
+{
+  AccountWriteOp *op = data;
+  if (op == NULL)
+    return;
+  g_clear_pointer (&op->account, nuvashalauncher_account_free);
+  g_free (op->account_id);
+  g_free (op);
+}
+
 struct _NuvashaLauncherAccounts
 {
   GObject parent_instance;
@@ -203,6 +227,10 @@ struct _NuvashaLauncherAccounts
   char *filename; /* retained for the path-constructor API; never persisted */
   GPtrArray *accounts; /* NuvashaLauncherAccount*, element free nuvashalauncher_account_free */
   char *active_id;
+
+  GQueue write_queue; /* AccountWriteOp* */
+  gboolean write_in_flight;
+  GPtrArray *flush_tasks; /* GTask* */
 };
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherAccounts, nuvashalauncher_accounts, G_TYPE_OBJECT)
@@ -240,16 +268,141 @@ nuvashalauncher_accounts_find (NuvashaLauncherAccounts *self, const char *id)
   return NULL;
 }
 
-static gboolean
-save_account (const NuvashaLauncherAccount *account, GError **error)
+static void accounts_pump_writes (NuvashaLauncherAccounts *self);
+
+typedef struct {
+  NuvashaLauncherAccounts *self;
+  AccountWriteOp          *op;
+} WriteOpCall;
+
+static void
+complete_flush_tasks (NuvashaLauncherAccounts *self)
 {
-  return nuvashalauncher_secret_store_save_account (account, error);
+  if (self->flush_tasks == NULL || self->flush_tasks->len == 0)
+    return;
+
+  g_autoptr (GPtrArray) tasks = g_steal_pointer (&self->flush_tasks);
+  for (guint i = 0; i < tasks->len; i++)
+    {
+      GTask *task = g_ptr_array_index (tasks, i);
+      g_task_return_boolean (task, TRUE);
+    }
 }
 
-static gboolean
-save_active (const char *id, GError **error)
+static void
+on_write_op_ready (GObject      *source G_GNUC_UNUSED,
+                   GAsyncResult *result,
+                   gpointer      user_data)
 {
-  return nuvashalauncher_secret_store_save_active (id, error);
+  WriteOpCall *call = user_data;
+  g_autoptr (NuvashaLauncherAccounts) self = call->self;
+  AccountWriteOp *op = call->op;
+  g_autoptr (GError) error = NULL;
+  gboolean ok = TRUE;
+
+  switch (op->kind)
+    {
+    case WRITE_OP_SAVE_ACCOUNT:
+      ok = nuvashalauncher_secret_store_save_account_finish (result, &error);
+      break;
+    case WRITE_OP_SAVE_ACTIVE:
+      ok = nuvashalauncher_secret_store_save_active_finish (result, &error);
+      break;
+    case WRITE_OP_REMOVE_ACCOUNT:
+      ok = nuvashalauncher_secret_store_remove_account_finish (result, &error);
+      break;
+    case WRITE_OP_CLEAR_ACTIVE:
+      ok = nuvashalauncher_secret_store_clear_active_finish (result, &error);
+      break;
+    }
+
+  if (!ok && error != NULL)
+    g_warning ("cannot persist account change to Secret Service: %s", error->message);
+
+  account_write_op_free (op);
+  g_free (call);
+
+  self->write_in_flight = FALSE;
+  accounts_pump_writes (self);
+}
+
+static void
+accounts_pump_writes (NuvashaLauncherAccounts *self)
+{
+  if (self->write_in_flight)
+    return;
+
+  AccountWriteOp *op = g_queue_pop_head (&self->write_queue);
+  if (op == NULL)
+    {
+      complete_flush_tasks (self);
+      return;
+    }
+
+  self->write_in_flight = TRUE;
+  WriteOpCall *call = g_new0 (WriteOpCall, 1);
+  call->self = g_object_ref (self);
+  call->op = op;
+
+  switch (op->kind)
+    {
+    case WRITE_OP_SAVE_ACCOUNT:
+      nuvashalauncher_secret_store_save_account_async (op->account, NULL,
+                                                       on_write_op_ready, call);
+      break;
+    case WRITE_OP_SAVE_ACTIVE:
+      nuvashalauncher_secret_store_save_active_async (op->account_id, NULL,
+                                                      on_write_op_ready, call);
+      break;
+    case WRITE_OP_REMOVE_ACCOUNT:
+      nuvashalauncher_secret_store_remove_account_async (op->account_id, NULL,
+                                                         on_write_op_ready, call);
+      break;
+    case WRITE_OP_CLEAR_ACTIVE:
+      nuvashalauncher_secret_store_clear_active_async (NULL,
+                                                       on_write_op_ready, call);
+      break;
+    }
+}
+
+static void
+enqueue_save_account (NuvashaLauncherAccounts      *self,
+                      const NuvashaLauncherAccount *account)
+{
+  AccountWriteOp *op = g_new0 (AccountWriteOp, 1);
+  op->kind = WRITE_OP_SAVE_ACCOUNT;
+  op->account = nuvashalauncher_account_copy (account);
+  g_queue_push_tail (&self->write_queue, op);
+  accounts_pump_writes (self);
+}
+
+static void
+enqueue_save_active (NuvashaLauncherAccounts *self, const char *id)
+{
+  AccountWriteOp *op = g_new0 (AccountWriteOp, 1);
+  op->kind = WRITE_OP_SAVE_ACTIVE;
+  op->account_id = g_strdup (id);
+  g_queue_push_tail (&self->write_queue, op);
+  accounts_pump_writes (self);
+}
+
+static void
+enqueue_remove_account (NuvashaLauncherAccounts *self, const char *id)
+{
+  AccountWriteOp *op = g_new0 (AccountWriteOp, 1);
+  op->kind = WRITE_OP_REMOVE_ACCOUNT;
+  op->account_id = g_strdup (id);
+  g_queue_push_tail (&self->write_queue, op);
+  accounts_pump_writes (self);
+}
+
+static void
+enqueue_clear_active (NuvashaLauncherAccounts *self)
+{
+  AccountWriteOp *op = g_new0 (AccountWriteOp, 1);
+  op->kind = WRITE_OP_CLEAR_ACTIVE;
+  g_queue_push_tail (&self->write_queue, op);
+  accounts_pump_writes (self);
 }
 
 NuvashaLauncherAccounts *
@@ -264,43 +417,196 @@ nuvashalauncher_accounts_new_for_path (const char *filename)
   self->accounts = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_account_free);
 
-  {
-    g_autoptr (GPtrArray) loaded = NULL;
-    g_autofree char *active = NULL;
-    g_autoptr (GError) error = NULL;
-
-    if (nuvashalauncher_secret_store_load (&loaded, &active, &error))
-      {
-        g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
-
-        for (guint i = 0; i < loaded->len; i++)
-          {
-            NuvashaLauncherAccount *account = g_ptr_array_index (loaded, i);
-
-            if (account != NULL && account->id != NULL &&
-                !g_hash_table_contains (seen, account->id))
-              {
-                NuvashaLauncherAccount *copy = nuvashalauncher_account_copy (account);
-                if (copy != NULL)
-                  {
-                    g_hash_table_add (seen, copy->id);
-                    g_ptr_array_add (self->accounts, copy);
-                  }
-              }
-          }
-
-        if (active != NULL && g_hash_table_contains (seen, active))
-          self->active_id = g_steal_pointer (&active);
-      }
-    else if (error != NULL)
-      /* The account API has no load-error return path. A Secret Service
-       * provider is commonly unavailable in headless CLI/test environments;
-       * treat that the same as an empty store and keep diagnostics quiet. A
-       * later account write still reports the actual backend error. */
-      g_debug ("cannot read accounts from Secret Service: %s", error->message);
-  }
-
   return self;
+}
+
+static void
+on_accounts_load_ready (GObject      *source G_GNUC_UNUSED,
+                        GAsyncResult *result,
+                        gpointer      user_data)
+{
+  g_autoptr (GTask) task = G_TASK (user_data);
+  NuvashaLauncherAccounts *self = g_task_get_source_object (task);
+  g_autoptr (GPtrArray) loaded = NULL;
+  g_autofree char *active = NULL;
+  g_autoptr (GError) error = NULL;
+
+  if (!nuvashalauncher_secret_store_load_finish (result, &loaded, &active, &error))
+    {
+      /* A Secret Service provider is commonly unavailable in headless CLI/test
+       * environments; treat that the same as an empty store and keep
+       * diagnostics quiet. */
+      if (error != NULL)
+        g_debug ("cannot read accounts from Secret Service: %s", error->message);
+      g_task_return_boolean (task, TRUE);
+      return;
+    }
+
+  g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
+  for (guint i = 0; i < self->accounts->len; i++)
+    {
+      NuvashaLauncherAccount *existing = g_ptr_array_index (self->accounts, i);
+      if (existing != NULL && existing->id != NULL)
+        g_hash_table_add (seen, existing->id);
+    }
+
+  gboolean changed = FALSE;
+  for (guint i = 0; i < loaded->len; i++)
+    {
+      NuvashaLauncherAccount *account = g_ptr_array_index (loaded, i);
+
+      if (account != NULL && account->id != NULL &&
+          !g_hash_table_contains (seen, account->id))
+        {
+          NuvashaLauncherAccount *copy = nuvashalauncher_account_copy (account);
+          if (copy != NULL)
+            {
+              g_hash_table_add (seen, copy->id);
+              g_ptr_array_add (self->accounts, copy);
+              changed = TRUE;
+            }
+        }
+    }
+
+  if (self->active_id == NULL && active != NULL && g_hash_table_contains (seen, active))
+    {
+      self->active_id = g_steal_pointer (&active);
+      changed = TRUE;
+    }
+
+  if (changed)
+    emit_changed (self);
+
+  g_task_return_boolean (task, TRUE);
+}
+
+void
+nuvashalauncher_accounts_load_async (NuvashaLauncherAccounts *self,
+                                     GCancellable            *cancellable,
+                                     GAsyncReadyCallback      callback,
+                                     gpointer                 user_data)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self));
+
+  GTask *task = g_task_new (self, cancellable, callback, user_data);
+  nuvashalauncher_secret_store_load_async (cancellable, on_accounts_load_ready, task);
+}
+
+gboolean
+nuvashalauncher_accounts_load_finish (NuvashaLauncherAccounts  *self,
+                                      GAsyncResult             *result,
+                                      GError                  **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self), FALSE);
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+
+  return g_task_propagate_boolean (G_TASK (result), error);
+}
+
+gboolean
+nuvashalauncher_accounts_has_pending_writes (NuvashaLauncherAccounts *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self), FALSE);
+
+  return self->write_in_flight || !g_queue_is_empty (&self->write_queue);
+}
+
+void
+nuvashalauncher_accounts_flush_async (NuvashaLauncherAccounts *self,
+                                      GCancellable            *cancellable,
+                                      GAsyncReadyCallback      callback,
+                                      gpointer                 user_data)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self));
+
+  GTask *task = g_task_new (self, cancellable, callback, user_data);
+
+  if (!nuvashalauncher_accounts_has_pending_writes (self))
+    {
+      g_task_return_boolean (task, TRUE);
+      g_object_unref (task);
+      return;
+    }
+
+  if (self->flush_tasks == NULL)
+    self->flush_tasks = g_ptr_array_new_with_free_func (g_object_unref);
+  g_ptr_array_add (self->flush_tasks, task);
+}
+
+gboolean
+nuvashalauncher_accounts_flush_finish (NuvashaLauncherAccounts  *self,
+                                       GAsyncResult             *result,
+                                       GError                  **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self), FALSE);
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+
+  return g_task_propagate_boolean (G_TASK (result), error);
+}
+
+typedef struct {
+  GMainLoop *loop;
+  gboolean   ok;
+  GError    *error;
+} SyncWait;
+
+static void
+on_sync_load_done (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  SyncWait *wait = user_data;
+  wait->ok = nuvashalauncher_accounts_load_finish (NUVASHALAUNCHER_ACCOUNTS (source),
+                                                   result, &wait->error);
+  g_main_loop_quit (wait->loop);
+}
+
+gboolean
+nuvashalauncher_accounts_load_sync (NuvashaLauncherAccounts  *self,
+                                    GError                  **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self), FALSE);
+
+  SyncWait wait = { .loop = g_main_loop_new (g_main_context_get_thread_default (), FALSE) };
+  nuvashalauncher_accounts_load_async (self, NULL, on_sync_load_done, &wait);
+  g_main_loop_run (wait.loop);
+  g_main_loop_unref (wait.loop);
+
+  if (!wait.ok && wait.error != NULL)
+    g_propagate_error (error, wait.error);
+  else if (wait.error != NULL)
+    g_error_free (wait.error);
+
+  return wait.ok;
+}
+
+static void
+on_sync_flush_done (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  SyncWait *wait = user_data;
+  wait->ok = nuvashalauncher_accounts_flush_finish (NUVASHALAUNCHER_ACCOUNTS (source),
+                                                    result, &wait->error);
+  g_main_loop_quit (wait->loop);
+}
+
+gboolean
+nuvashalauncher_accounts_flush_sync (NuvashaLauncherAccounts  *self,
+                                     GError                  **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self), FALSE);
+
+  if (!nuvashalauncher_accounts_has_pending_writes (self))
+    return TRUE;
+
+  SyncWait wait = { .loop = g_main_loop_new (g_main_context_get_thread_default (), FALSE) };
+  nuvashalauncher_accounts_flush_async (self, NULL, on_sync_flush_done, &wait);
+  g_main_loop_run (wait.loop);
+  g_main_loop_unref (wait.loop);
+
+  if (!wait.ok && wait.error != NULL)
+    g_propagate_error (error, wait.error);
+  else if (wait.error != NULL)
+    g_error_free (wait.error);
+
+  return wait.ok;
 }
 
 NuvashaLauncherAccounts *
@@ -382,18 +688,9 @@ nuvashalauncher_accounts_set_active (NuvashaLauncherAccounts *self, const char *
   if (active_is (self, id))
     return TRUE;
 
-  {
-    g_autofree char *previous = g_steal_pointer (&self->active_id);
-
-    self->active_id = g_strdup (id);
-
-    if (!save_active (id, error))
-      {
-        g_free (self->active_id);
-        self->active_id = g_steal_pointer (&previous);
-        return FALSE;
-      }
-  }
+  g_free (self->active_id);
+  self->active_id = g_strdup (id);
+  enqueue_save_active (self, id);
 
   emit_changed (self);
 
@@ -407,7 +704,6 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
                        GError                      **error)
 {
   NuvashaLauncherAccount *known = NULL;
-  NuvashaLauncherAccount *previous = NULL;
   g_autofree char *previous_active_id = NULL;
   guint added_index = G_MAXUINT;
 
@@ -431,7 +727,6 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
     {
       /* Signing in again replaces what was there, which is how a
          refreshed token and a changed profile are stored. */
-      previous = nuvashalauncher_account_copy (known);
       NuvashaLauncherAccount *replacement = nuvashalauncher_account_copy (account);
 
       /* A sign-in that did not say anything about the avatar, skin or cape
@@ -480,53 +775,9 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
 
   gboolean active_changed = g_strcmp0 (previous_active_id, self->active_id) != 0;
 
-  if (!save_account (target, error) ||
-      (active_changed && !save_active (self->active_id, error)))
-    {
-      if (known != NULL)
-        save_account (previous, NULL);
-      else
-        nuvashalauncher_secret_store_remove_account (account->id, NULL);
-
-      if (active_changed)
-        {
-          if (previous_active_id != NULL)
-            save_active (previous_active_id, NULL);
-          else
-            nuvashalauncher_secret_store_clear_active (NULL);
-        }
-
-      if (known != NULL)
-        {
-          g_free (known->id);
-          g_free (known->name);
-          g_free (known->uuid);
-          g_free (known->access_token);
-          g_free (known->refresh_token);
-          g_free (known->avatar_url);
-          g_free (known->skin_model);
-          g_free (known->cape_id);
-          known->type = previous->type;
-          known->id = g_steal_pointer (&previous->id);
-          known->name = g_steal_pointer (&previous->name);
-          known->uuid = g_steal_pointer (&previous->uuid);
-          known->access_token = g_steal_pointer (&previous->access_token);
-          known->expires_at = previous->expires_at;
-          known->refresh_token = g_steal_pointer (&previous->refresh_token);
-          known->avatar_url = g_steal_pointer (&previous->avatar_url);
-          known->skin_model = g_steal_pointer (&previous->skin_model);
-          known->cape_id = g_steal_pointer (&previous->cape_id);
-        }
-      else if (added_index != G_MAXUINT)
-        g_ptr_array_remove_index (self->accounts, added_index);
-
-      g_clear_pointer (&self->active_id, g_free);
-      self->active_id = g_steal_pointer (&previous_active_id);
-      g_clear_pointer (&previous, nuvashalauncher_account_free);
-      return FALSE;
-    }
-
-  g_clear_pointer (&previous, nuvashalauncher_account_free);
+  enqueue_save_account (self, target);
+  if (active_changed && self->active_id != NULL)
+    enqueue_save_active (self, self->active_id);
 
   emit_changed (self);
 
@@ -581,21 +832,13 @@ nuvashalauncher_accounts_remove (NuvashaLauncherAccounts *self, const char *id, 
                           ->id);
         }
 
-      if (!nuvashalauncher_secret_store_remove_account (id, error) ||
-          (old_active_id != NULL && g_str_equal (old_active_id, id) &&
-           (self->active_id != NULL
-              ? !save_active (self->active_id, error)
-              : !nuvashalauncher_secret_store_clear_active (error))))
+      enqueue_remove_account (self, id);
+      if (old_active_id != NULL && g_str_equal (old_active_id, id))
         {
-          /* Restore both memory and the keyring entry if the second half of
-           * the removal could not be committed. */
-          nuvashalauncher_secret_store_save_account (account, NULL);
-          if (old_active_id != NULL)
-            save_active (old_active_id, NULL);
-          g_ptr_array_insert (self->accounts, i, account);
-          g_free (self->active_id);
-          self->active_id = g_steal_pointer (&old_active_id);
-          return FALSE;
+          if (self->active_id != NULL)
+            enqueue_save_active (self, self->active_id);
+          else
+            enqueue_clear_active (self);
         }
 
       nuvashalauncher_account_free (account);
@@ -619,6 +862,8 @@ nuvashalauncher_accounts_finalize (GObject *object)
 {
   NuvashaLauncherAccounts *self = NUVASHALAUNCHER_ACCOUNTS (object);
 
+  g_queue_clear_full (&self->write_queue, account_write_op_free);
+  g_clear_pointer (&self->flush_tasks, g_ptr_array_unref);
   g_clear_pointer (&self->accounts, g_ptr_array_unref);
   g_free (self->active_id);
   g_free (self->filename);

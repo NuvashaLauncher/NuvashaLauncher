@@ -309,6 +309,25 @@ nuvashalauncher_ui_play_button_set_launcher (GtkWidget *button,
   play_button_update (button, launcher);
 }
 
+void
+nuvashalauncher_ui_play_button_set_target (GtkWidget  *button,
+                                           const char *world,
+                                           const char *server)
+{
+  g_return_if_fail (GTK_IS_BUTTON (button));
+
+  g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-target-world",
+                          world != NULL && *world != '\0' ? g_strdup (world) : NULL,
+                          g_free);
+  g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-target-server",
+                          server != NULL && *server != '\0' ? g_strdup (server) : NULL,
+                          g_free);
+
+  NuvashaLauncher *launcher =
+    g_object_get_data (G_OBJECT (button), "nuvashalauncher-launcher");
+  play_button_update (button, launcher);
+}
+
 GtkWidget *
 nuvashalauncher_ui_play_button_new_for_target (NuvashaLauncher *launcher,
                                                const char *world,

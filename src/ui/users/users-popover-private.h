@@ -42,9 +42,9 @@ AdwDialog *nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *, G
 
 void load_view_texture (NuvashaLauncherSkinView *, const char *, gboolean);
 
-typedef AdwActionRow *(*NuvashaLauncherSkinRowFactory) (const char *title,
-                                                        const char *url,
-                                                        gpointer    user_data);
+typedef void (*NuvashaLauncherSkinEntryCallback) (const char *title,
+                                                  const char *url,
+                                                  gpointer    user_data);
 
 char *skin_directory_path (void);
 char *skin_name_for_url (const char *);
@@ -53,10 +53,12 @@ char *unique_skin_filename (const char *, const char *);
 char *cached_skin_path (const char *);
 char *cached_cape_path (const char *);
 gboolean is_default_skin_alias (const char *);
-void append_local_skins (GtkListBox                   *skins,
-                         GHashTable                   *skin_urls,
-                         GHashTable                   *deleted_skin_ids,
-                         NuvashaLauncherSkinRowFactory row_factory,
-                         gpointer                      user_data);
+void append_local_skins (GObject                         *owner,
+                         GCancellable                    *cancellable,
+                         GHashTable                      *skin_urls,
+                         GHashTable                      *deleted_skin_ids,
+                         NuvashaLauncherSkinEntryCallback on_entry,
+                         gpointer                         user_data,
+                         GDestroyNotify                   user_data_destroy);
 
 #endif

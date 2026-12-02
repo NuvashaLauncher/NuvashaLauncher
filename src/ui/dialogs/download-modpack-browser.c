@@ -4,7 +4,6 @@
 
 /* Modrinth modpack browsing and search. */
 #include "download-modpack-dialog-private.h"
-#include "icon-load-private.h"
 #include "content-format.h"
 #include "downloads.h"
 #include "download.h"
@@ -204,20 +203,87 @@ on_retry_page (NuvashaLauncherDownloadModpackDialog *self)
   run_search (self, TRUE);
 }
 
-static void
-take_rows_out (GPtrArray **rows, AdwPreferencesGroup *group)
+/* ---------------------------------------------------------- *
+ * Virtualized Modpack Row Item & Factory
+ * ---------------------------------------------------------- */
+
+typedef struct _ModpackProjectRowItem ModpackProjectRowItem;
+typedef struct _ModpackProjectRowItemClass ModpackProjectRowItemClass;
+
+struct _ModpackProjectRowItem
 {
-  if (*rows == NULL)
+  GObject parent_instance;
+  NuvashaLauncherModrinthProject *project; /* owned by self->hits */
+  gboolean selected;
+};
+
+struct _ModpackProjectRowItemClass
+{
+  GObjectClass parent_class;
+};
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (ModpackProjectRowItem, g_object_unref)
+
+enum {
+  MODPACK_ITEM_SIGNAL_CHANGED,
+  MODPACK_ITEM_N_SIGNALS
+};
+
+static guint modpack_item_signals[MODPACK_ITEM_N_SIGNALS];
+
+GType modpack_project_row_item_get_type (void);
+G_DEFINE_TYPE (ModpackProjectRowItem, modpack_project_row_item, G_TYPE_OBJECT)
+
+static void
+modpack_project_row_item_class_init (ModpackProjectRowItemClass *klass)
+{
+  modpack_item_signals[MODPACK_ITEM_SIGNAL_CHANGED] =
+    g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                  NULL, NULL, NULL, G_TYPE_NONE, 0);
+}
+
+static void
+modpack_project_row_item_init (ModpackProjectRowItem *self G_GNUC_UNUSED)
+{
+}
+
+static ModpackProjectRowItem *
+modpack_project_row_item_new (NuvashaLauncherModrinthProject *project,
+                              gboolean selected)
+{
+  ModpackProjectRowItem *item = g_object_new (modpack_project_row_item_get_type (), NULL);
+  item->project = project;
+  item->selected = selected;
+  return item;
+}
+
+typedef struct {
+  NuvashaLauncherDownloadModpackDialog *dialog; /* weak/borrowed */
+  GtkWidget *icon;
+  GtkLabel *title;
+  GtkLabel *subtitle;
+  GtkCheckButton *check;
+  GtkButton *versions_btn;
+  ModpackProjectRowItem *item;
+  gulong changed_handler;
+  gulong check_handler;
+  GCancellable *icon_cancellable;
+} ModpackRowWidgets;
+
+static void
+modpack_row_widgets_free (gpointer data)
+{
+  ModpackRowWidgets *rw = data;
+  if (rw == NULL)
+    return;
+  if (rw->icon_cancellable != NULL)
     {
-      *rows = g_ptr_array_new ();
-      return;
+      g_cancellable_cancel (rw->icon_cancellable);
+      g_clear_object (&rw->icon_cancellable);
     }
-
-  for (guint i = 0; i < (*rows)->len; i++)
-    adw_preferences_group_remove (group, g_ptr_array_index (*rows, i));
-
-  g_ptr_array_unref (*rows);
-  *rows = g_ptr_array_new ();
+  g_clear_signal_handler (&rw->changed_handler, rw->item);
+  g_clear_object (&rw->item);
+  g_free (rw);
 }
 
 static void
@@ -245,20 +311,23 @@ update_modpack_selection_ui (NuvashaLauncherDownloadModpackDialog *self)
 static void
 on_modpack_row_check_toggled (GtkCheckButton *check, gpointer user_data)
 {
-  NuvashaLauncherDownloadModpackDialog *self =
-    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-  NuvashaLauncherModrinthProject *project =
-    g_object_get_data (G_OBJECT (check), "nuvashalauncher-project");
+  ModpackRowWidgets *rw = user_data;
+  NuvashaLauncherDownloadModpackDialog *self = rw->dialog;
 
-  if (project == NULL || project->project_id == NULL)
+  if (self == NULL || rw->item == NULL || rw->item->project == NULL ||
+      rw->item->project->project_id == NULL)
     return;
+
+  NuvashaLauncherModrinthProject *project = rw->item->project;
+  gboolean active = gtk_check_button_get_active (check);
+  rw->item->selected = active;
 
   if (self->selected_projects == NULL)
     self->selected_projects =
       g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                              (GDestroyNotify) nuvashalauncher_modrinth_project_free);
 
-  if (gtk_check_button_get_active (check))
+  if (active)
     {
       if (!g_hash_table_contains (self->selected_projects, project->project_id))
         g_hash_table_insert (self->selected_projects,
@@ -273,6 +342,17 @@ on_modpack_row_check_toggled (GtkCheckButton *check, gpointer user_data)
   update_modpack_selection_ui (self);
 }
 
+static void
+on_modpack_card_released (GtkGestureClick *gesture G_GNUC_UNUSED,
+                          int n_press G_GNUC_UNUSED,
+                          double x G_GNUC_UNUSED, double y G_GNUC_UNUSED,
+                          gpointer user_data)
+{
+  ModpackRowWidgets *rw = user_data;
+  if (rw->check != NULL)
+    gtk_check_button_set_active (rw->check, !gtk_check_button_get_active (rw->check));
+}
+
 void
 modpack_dialog_clear_selection (NuvashaLauncherDownloadModpackDialog *self)
 {
@@ -283,16 +363,154 @@ modpack_dialog_clear_selection (NuvashaLauncherDownloadModpackDialog *self)
     g_hash_table_remove_all (self->selected_projects);
   update_modpack_selection_ui (self);
 
-  if (self->rows != NULL)
+  if (self->results_store != NULL)
     {
-      for (guint i = 0; i < self->rows->len; i++)
+      guint n = g_list_model_get_n_items (G_LIST_MODEL (self->results_store));
+      for (guint i = 0; i < n; i++)
         {
-          GtkWidget *row = g_ptr_array_index (self->rows, i);
-          GtkWidget *check = g_object_get_data (G_OBJECT (row), "nuvashalauncher-check");
-          if (check != NULL && GTK_IS_CHECK_BUTTON (check))
-            gtk_check_button_set_active (GTK_CHECK_BUTTON (check), FALSE);
+          g_autoptr (ModpackProjectRowItem) item =
+            g_list_model_get_item (G_LIST_MODEL (self->results_store), i);
+          if (item != NULL && item->selected)
+            {
+              item->selected = FALSE;
+              g_signal_emit (item, modpack_item_signals[MODPACK_ITEM_SIGNAL_CHANGED], 0);
+            }
         }
     }
+}
+
+static void
+on_modpack_item_changed (ModpackProjectRowItem *item, gpointer user_data)
+{
+  ModpackRowWidgets *rw = user_data;
+  if (rw->check != NULL)
+    {
+      g_signal_handler_block (rw->check, rw->check_handler);
+      gtk_check_button_set_active (rw->check, item->selected);
+      g_signal_handler_unblock (rw->check, rw->check_handler);
+    }
+}
+
+static void
+on_modpack_row_versions_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  ModpackRowWidgets *rw = user_data;
+  if (rw->dialog != NULL && rw->item != NULL && rw->item->project != NULL)
+    modpack_choose_version (rw->dialog, rw->item->project);
+}
+
+static void
+modpack_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                       GtkListItem *list_item,
+                       gpointer user_data)
+{
+  NuvashaLauncherDownloadModpackDialog *self =
+    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
+  ModpackRowWidgets *rw = g_new0 (ModpackRowWidgets, 1);
+  rw->dialog = self;
+
+  GtkBox *card = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
+  gtk_widget_add_css_class (GTK_WIDGET (card), "card");
+  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-virtual-row");
+  gtk_widget_set_hexpand (GTK_WIDGET (card), TRUE);
+
+  rw->icon = nuvashalauncher_icon_widget_new_pack_placeholder ();
+  gtk_widget_set_valign (rw->icon, GTK_ALIGN_CENTER);
+  gtk_box_append (card, rw->icon);
+
+  GtkBox *labels = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
+  gtk_widget_set_hexpand (GTK_WIDGET (labels), TRUE);
+  gtk_widget_set_valign (GTK_WIDGET (labels), GTK_ALIGN_CENTER);
+
+  rw->title = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (rw->title, 0.0f);
+  gtk_label_set_ellipsize (rw->title, PANGO_ELLIPSIZE_END);
+  gtk_widget_add_css_class (GTK_WIDGET (rw->title), "heading");
+
+  rw->subtitle = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (rw->subtitle, 0.0f);
+  gtk_label_set_lines (rw->subtitle, 2);
+  gtk_label_set_wrap (rw->subtitle, TRUE);
+  gtk_label_set_ellipsize (rw->subtitle, PANGO_ELLIPSIZE_END);
+  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "caption");
+  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "dim-label");
+
+  gtk_box_append (labels, GTK_WIDGET (rw->title));
+  gtk_box_append (labels, GTK_WIDGET (rw->subtitle));
+  gtk_box_append (card, GTK_WIDGET (labels));
+
+  rw->check = GTK_CHECK_BUTTON (gtk_check_button_new ());
+  gtk_widget_set_valign (GTK_WIDGET (rw->check), GTK_ALIGN_CENTER);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (rw->check), _("Select"));
+  rw->check_handler = g_signal_connect (rw->check, "toggled",
+                                        G_CALLBACK (on_modpack_row_check_toggled), rw);
+  gtk_box_append (card, GTK_WIDGET (rw->check));
+
+  rw->versions_btn = GTK_BUTTON (gtk_button_new_from_icon_name ("pan-down-symbolic"));
+  gtk_widget_add_css_class (GTK_WIDGET (rw->versions_btn), "flat");
+  gtk_widget_set_valign (GTK_WIDGET (rw->versions_btn), GTK_ALIGN_CENTER);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (rw->versions_btn), _("Install"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (rw->versions_btn),
+                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("Install"), -1);
+  g_signal_connect (rw->versions_btn, "clicked",
+                    G_CALLBACK (on_modpack_row_versions_clicked), rw);
+  gtk_box_append (card, GTK_WIDGET (rw->versions_btn));
+
+  GtkGesture *click = gtk_gesture_click_new ();
+  g_signal_connect (click, "released", G_CALLBACK (on_modpack_card_released), rw);
+  gtk_widget_add_controller (GTK_WIDGET (labels), GTK_EVENT_CONTROLLER (click));
+
+  gtk_list_item_set_child (list_item, GTK_WIDGET (card));
+  gtk_list_item_set_activatable (list_item, FALSE);
+  g_object_set_data_full (G_OBJECT (list_item), "nuvashalauncher-modpack-rw",
+                          rw, modpack_row_widgets_free);
+}
+
+static char *one_line (const char *text);
+
+static void
+modpack_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                      GtkListItem *list_item,
+                      gpointer user_data G_GNUC_UNUSED)
+{
+  ModpackRowWidgets *rw = g_object_get_data (G_OBJECT (list_item), "nuvashalauncher-modpack-rw");
+  ModpackProjectRowItem *item = gtk_list_item_get_item (list_item);
+  if (rw == NULL || item == NULL || item->project == NULL)
+    return;
+
+  rw->item = g_object_ref (item);
+  rw->changed_handler = g_signal_connect (item, "changed",
+                                          G_CALLBACK (on_modpack_item_changed), rw);
+
+  gtk_label_set_text (rw->title, item->project->title != NULL ? item->project->title : "");
+  g_autofree char *line = one_line (item->project->description);
+  gtk_label_set_text (rw->subtitle, line != NULL ? line : "");
+
+  g_signal_handler_block (rw->check, rw->check_handler);
+  gtk_check_button_set_active (rw->check, item->selected);
+  g_signal_handler_unblock (rw->check, rw->check_handler);
+
+  g_cancellable_cancel (rw->icon_cancellable);
+  g_clear_object (&rw->icon_cancellable);
+  rw->icon_cancellable = g_cancellable_new ();
+  nuvashalauncher_icon_widget_bind_url (rw->icon, item->project->icon_url,
+                                        rw->icon_cancellable);
+}
+
+static void
+modpack_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                        GtkListItem *list_item,
+                        gpointer user_data G_GNUC_UNUSED)
+{
+  ModpackRowWidgets *rw = g_object_get_data (G_OBJECT (list_item), "nuvashalauncher-modpack-rw");
+  if (rw == NULL)
+    return;
+
+  g_cancellable_cancel (rw->icon_cancellable);
+  g_clear_object (&rw->icon_cancellable);
+  nuvashalauncher_icon_widget_clear (rw->icon);
+  g_clear_signal_handler (&rw->changed_handler, rw->item);
+  g_clear_object (&rw->item);
 }
 
 static void
@@ -315,35 +533,6 @@ on_modpack_batch_install_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user
     g_ptr_array_add (projects, nuvashalauncher_modrinth_project_copy (value));
 
   modpack_dialog_install_batch (self, projects);
-}
-
-static void
-on_modpack_versions_clicked (GtkButton *button, gpointer user_data)
-{
-  NuvashaLauncherDownloadModpackDialog *self =
-    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-  NuvashaLauncherModrinthProject *project =
-    g_object_get_data (G_OBJECT (button), "nuvashalauncher-project");
-
-  modpack_choose_version (self, project);
-}
-
-static GtkWidget *
-modpack_row_action_button (const char *icon_name, const char *tooltip,
-                           NuvashaLauncherModrinthProject *project,
-                           GCallback callback,
-                           NuvashaLauncherDownloadModpackDialog *self)
-{
-  GtkWidget *button = gtk_button_new_from_icon_name (icon_name);
-
-  gtk_widget_add_css_class (button, "flat");
-  gtk_widget_set_valign (button, GTK_ALIGN_CENTER);
-  gtk_widget_set_tooltip_text (button, tooltip);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (button),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL, tooltip, -1);
-  g_object_set_data (G_OBJECT (button), "nuvashalauncher-project", project);
-  g_signal_connect_object (button, "clicked", callback, self, 0);
-  return button;
 }
 
 /* State retained while loading one row icon. */
@@ -390,7 +579,7 @@ results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModr
 
   if (!append)
     {
-      take_rows_out (&self->rows, ADW_PREFERENCES_GROUP (self->results_group));
+      g_list_store_remove_all (self->results_store);
       g_clear_pointer (&self->hits, g_ptr_array_unref);
       self->hits = g_ptr_array_new_with_free_func (
           (GDestroyNotify) nuvashalauncher_modrinth_project_free);
@@ -400,7 +589,7 @@ results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModr
       /* A new search starts at the top of the list. */
       {
         GtkWidget *scroller =
-          gtk_widget_get_ancestor (GTK_WIDGET (self->results_group),
+          gtk_widget_get_ancestor (GTK_WIDGET (self->results_list_view),
                                    GTK_TYPE_SCROLLED_WINDOW);
 
         if (scroller != NULL)
@@ -417,113 +606,38 @@ results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModr
 
   if (results != NULL)
     {
+      g_autoptr (GPtrArray) batch = g_ptr_array_new_with_free_func (g_object_unref);
+
       for (guint i = 0; i < results->projects->len; i++)
         {
           NuvashaLauncherModrinthProject *project =
               g_ptr_array_index (results->projects, i);
-          GtkWidget *row = NULL;
-          GtkWidget *icon = NULL;
 
-          /* The same project is never listed twice, however the pages
-             overlap. */
           if (g_hash_table_contains (self->seen_ids, project->project_id))
             continue;
 
-          row = adw_action_row_new ();
-          icon = nuvashalauncher_icon_widget_new_pack_placeholder ();
-
           g_hash_table_add (self->seen_ids, g_strdup (project->project_id));
+          NuvashaLauncherModrinthProject *stored =
+            nuvashalauncher_modrinth_project_copy (project);
+          g_ptr_array_add (self->hits, stored);
 
-          /* The icon, then the name and the description under it: the
-             author, the download count, the game version and the loader
-             are what the details page is for. Markup off first: the
-             title and the description are plain Modrinth text and may
-             hold an "&". */
-          adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row),
-                                              FALSE);
-          adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row),
-                                         project->title);
-          {
-            g_autofree char *line = one_line (project->description);
-
-            adw_action_row_set_subtitle (ADW_ACTION_ROW (row), line);
-          }
-          /* Two lines at most, ending in an ellipsis when the
-             description is longer: every row is the same height, and the
-             whole description is on the details page. */
-          adw_action_row_set_subtitle_lines (ADW_ACTION_ROW (row), 2);
-          adw_action_row_set_subtitle_selectable (ADW_ACTION_ROW (row), FALSE);
-
-          gtk_widget_set_valign (icon, GTK_ALIGN_CENTER);
-          nuvashalauncher_icon_load_start (icon, project->icon_url);
-
-          adw_action_row_add_prefix (ADW_ACTION_ROW (row), icon);
-
-          g_ptr_array_add (self->hits,
-                           nuvashalauncher_modrinth_project_copy (project));
-          {
-            NuvashaLauncherModrinthProject *stored =
-              g_ptr_array_index (self->hits, self->hits->len - 1);
-            GtkWidget *check = gtk_check_button_new ();
-            gtk_widget_set_valign (check, GTK_ALIGN_CENTER);
-            gtk_widget_set_tooltip_text (check, _("Select"));
-            g_object_set_data (G_OBJECT (check), "nuvashalauncher-project", stored);
-            g_object_set_data (G_OBJECT (row), "nuvashalauncher-check", check);
-
-            if (self->selected_projects != NULL &&
-                g_hash_table_contains (self->selected_projects, stored->project_id))
-              gtk_check_button_set_active (GTK_CHECK_BUTTON (check), TRUE);
-
-            g_signal_connect_object (check, "toggled",
-                                     G_CALLBACK (on_modpack_row_check_toggled), self, 0);
-
-            GtkWidget *button =
-              modpack_row_action_button ("pan-down-symbolic", _("Install"),
-                                         stored,
-                                         G_CALLBACK (on_modpack_versions_clicked),
-                                         self);
-
-            adw_action_row_add_suffix (ADW_ACTION_ROW (row), check);
-            adw_action_row_add_suffix (ADW_ACTION_ROW (row), button);
-            adw_action_row_set_activatable_widget (ADW_ACTION_ROW (row), check);
-          }
-          g_ptr_array_add (self->rows, row);
-
-          adw_preferences_group_add (
-              ADW_PREFERENCES_GROUP (self->results_group), row);
+          gboolean selected = self->selected_projects != NULL &&
+                              g_hash_table_contains (self->selected_projects,
+                                                     stored->project_id);
+          g_ptr_array_add (batch, modpack_project_row_item_new (stored, selected));
           shown++;
         }
+
+      if (batch->len > 0)
+        g_list_store_splice (self->results_store,
+                             g_list_model_get_n_items (G_LIST_MODEL (self->results_store)),
+                             0, batch->pdata, batch->len);
     }
 
   self->offset += shown;
 
-  if (self->rows != NULL && self->rows->len > 400)
-    {
-      GtkWidget *scroller =
-        gtk_widget_get_ancestor (GTK_WIDGET (self->results_group),
-                                 GTK_TYPE_SCROLLED_WINDOW);
-      GtkAdjustment *adjustment = scroller != NULL
-        ? gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (scroller))
-        : NULL;
-      gdouble at = adjustment != NULL ? gtk_adjustment_get_value (adjustment) : 0;
-      gdouble removed = 0;
-
-      for (guint i = 0; i < 200; i++)
-        {
-          GtkWidget *row = g_ptr_array_index (self->rows, i);
-          gint height = gtk_widget_get_height (row);
-
-          removed += height > 0 ? height : 48;
-          adw_preferences_group_remove (
-            ADW_PREFERENCES_GROUP (self->results_group), row);
-        }
-      g_ptr_array_remove_range (self->rows, 0, 200);
-      if (adjustment != NULL)
-        gtk_adjustment_set_value (adjustment, MAX (0, at - removed));
-    }
-
   /* One state at a time: the list, the empty words, or the error. */
-  if (self->results_group != NULL)
+  if (self->results_list_view != NULL)
     {
       gboolean empty = self->hits == NULL || self->hits->len == 0;
 
@@ -738,9 +852,22 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
   self->results_stack = ADW_VIEW_STACK (adw_view_stack_new ());
   gtk_widget_set_vexpand (GTK_WIDGET (self->results_stack), TRUE);
 
-  self->results_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  gtk_widget_add_css_class (GTK_WIDGET (self->results_group),
-                            "nuvashalauncher-modpack-results");
+  self->results_store = g_list_store_new (modpack_project_row_item_get_type ());
+  {
+    g_autoptr (GtkNoSelection) selection =
+      gtk_no_selection_new (G_LIST_MODEL (g_object_ref (self->results_store)));
+    g_autoptr (GtkListItemFactory) factory = gtk_signal_list_item_factory_new ();
+
+    g_signal_connect_object (factory, "setup", G_CALLBACK (modpack_factory_setup), self, 0);
+    g_signal_connect_object (factory, "bind", G_CALLBACK (modpack_factory_bind), self, 0);
+    g_signal_connect_object (factory, "unbind", G_CALLBACK (modpack_factory_unbind), self, 0);
+
+    self->results_list_view = GTK_LIST_VIEW (
+      gtk_list_view_new (GTK_SELECTION_MODEL (g_steal_pointer (&selection)),
+                         g_steal_pointer (&factory)));
+    gtk_widget_add_css_class (GTK_WIDGET (self->results_list_view),
+                              "nuvashalauncher-virtual-list");
+  }
 
   /* The list starts where the search row above it ends: its first row is
      not rounded at the top, so the two read as one piece. */
@@ -802,13 +929,21 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
 
   /* The list. The bottom of it holds a spinner while the next page is on
      its way and a retry row when a page failed. */
+  GtkBox *results_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
+  gtk_widget_set_vexpand (GTK_WIDGET (results_box), TRUE);
+
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller),
+                                  GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller),
+                                 GTK_WIDGET (self->results_list_view));
+  gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
+  gtk_box_append (results_box, GTK_WIDGET (scroller));
+
   gtk_widget_set_visible (GTK_WIDGET (loading_more), FALSE);
-  adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->results_group),
-                              GTK_WIDGET (loading_more));
+  gtk_box_append (results_box, GTK_WIDGET (loading_more));
 
   gtk_widget_add_css_class (GTK_WIDGET (retry_label), "dim-label");
-  adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->results_group),
-                              GTK_WIDGET (retry_row));
+  gtk_box_append (results_box, GTK_WIDGET (retry_row));
 
   self->loading_more = GTK_BOX (loading_more);
   self->retry_row = GTK_BOX (retry_row);
@@ -817,14 +952,7 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
   g_signal_connect_swapped (retry_button, "clicked",
                             G_CALLBACK (on_retry_page), self);
 
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller),
-                                  GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  /* The group is the whole width of the list: a row of the browser has to
-     cover it rather than sit centered in a clamp of its own. */
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller),
-                                 GTK_WIDGET (self->results_group));
-  gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
-  adw_view_stack_add_named (self->results_stack, GTK_WIDGET (scroller), "results");
+  adw_view_stack_add_named (self->results_stack, GTK_WIDGET (results_box), "results");
 
   /* An empty answer. */
   self->results_status = ADW_STATUS_PAGE (g_object_ref (

@@ -360,6 +360,12 @@ copy_tree_sync (GFile *source, GFile *destination, GCancellable *cancellable,
       return TRUE;
     }
 
+  const char *src_path = g_file_peek_path (source);
+  const char *dst_path = g_file_peek_path (destination);
+  if (src_path != NULL && dst_path != NULL
+      && nuvashalauncher_fs_try_clone_path (src_path, dst_path, TRUE))
+    return TRUE;
+
   return g_file_copy (source, destination, G_FILE_COPY_NOFOLLOW_SYMLINKS,
                       cancellable, NULL, NULL, error);
 }

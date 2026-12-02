@@ -23,6 +23,7 @@ test_refuses_to_start_without_display (void)
 
   env = g_environ_unsetenv (env, "DISPLAY");
   env = g_environ_unsetenv (env, "WAYLAND_DISPLAY");
+  env = g_environ_unsetenv (env, "BROADWAY_DISPLAY");
   env = g_environ_setenv (env, "GDK_BACKEND", "invalid", TRUE);
 
   spawned = g_spawn_sync (NULL, argv, env, G_SPAWN_DEFAULT, NULL, NULL,

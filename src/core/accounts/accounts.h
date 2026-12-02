@@ -117,11 +117,38 @@ enum {
   NUVASHALAUNCHER_ACCOUNTS_N_SIGNALS
 };
 
-/* The store of the user's own file. (transfer full) */
+/* The store of the user's own file. Returns immediately with an empty store;
+   call nuvashalauncher_accounts_load_async() (or _load_sync() in CLI/tests)
+   to populate it from the Secret Service. (transfer full) */
 NuvashaLauncherAccounts *nuvashalauncher_accounts_new (void);
 
-/* Create a store backed by @filename. (transfer full) */
+/* Create a store backed by @filename. Returns immediately with an empty store. (transfer full) */
 NuvashaLauncherAccounts *nuvashalauncher_accounts_new_for_path (const char *filename);
+
+void     nuvashalauncher_accounts_load_async (NuvashaLauncherAccounts *self,
+                                              GCancellable            *cancellable,
+                                              GAsyncReadyCallback      callback,
+                                              gpointer                 user_data);
+gboolean nuvashalauncher_accounts_load_finish (NuvashaLauncherAccounts  *self,
+                                               GAsyncResult             *result,
+                                               GError                  **error);
+
+/* TRUE while any async Secret Service write is queued or in flight. */
+gboolean nuvashalauncher_accounts_has_pending_writes (NuvashaLauncherAccounts *self);
+
+void     nuvashalauncher_accounts_flush_async (NuvashaLauncherAccounts *self,
+                                               GCancellable            *cancellable,
+                                               GAsyncReadyCallback      callback,
+                                               gpointer                 user_data);
+gboolean nuvashalauncher_accounts_flush_finish (NuvashaLauncherAccounts  *self,
+                                                GAsyncResult             *result,
+                                                GError                  **error);
+
+/* Convenience GMainLoop wrappers around the async APIs for CLI commands and tests. */
+gboolean nuvashalauncher_accounts_load_sync  (NuvashaLauncherAccounts  *self,
+                                              GError                  **error);
+gboolean nuvashalauncher_accounts_flush_sync (NuvashaLauncherAccounts  *self,
+                                              GError                  **error);
 
 /* (transfer container) The accounts in the order they were added, as
    NuvashaLauncherAccount* this store keeps. */

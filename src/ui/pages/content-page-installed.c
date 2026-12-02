@@ -8,13 +8,12 @@
 #include "content-files-private.h"
 #include "task.h"
 #include "icons.h"
-#include "icon-load-private.h"
 #include "settings.h"
 #include "ui-feedback.h"
 #include "fs.h"
 #include "i18n.h"
 
-/* Installed-content rows, selection, deletion, and icon loading. */
+/* Virtualized installed-content rows, selection, deletion, and icon loading. */
 
 void
 show_error (NuvashaLauncherContentPage *self, const char *what, GError *error)
@@ -28,199 +27,6 @@ show_error (NuvashaLauncherContentPage *self, const char *what, GError *error)
   else
     nuvashalauncher_ui_show_toast (GTK_WIDGET (self),
                                    GTK_WIDGET (self->toasts), what);
-}
-
-/* Remove all rows from a preferences group. */
-void
-take_rows_out (GList **rows, AdwPreferencesGroup *group)
-{
-  for (GList *item = *rows; item != NULL; item = item->next)
-    {
-      g_object_set_data (G_OBJECT (item->data), "nuvashalauncher-file", NULL);
-      if (group != NULL)
-        adw_preferences_group_remove (group, item->data);
-      g_object_unref (item->data);
-    }
-
-  g_list_free (*rows);
-  *rows = NULL;
-}
-
-/* ---------------------------------------------------------- *
- * Installed: file rows and actions
- * ---------------------------------------------------------- */
-
-/* Enable or disable a file by renaming it and update its row. The folder is
- * not rescanned: a rescan rebuilds every row and
- * asks Modrinth about every file a second time, and until it finished the
- * file still said it was enabled, so a fast second toggle tried to rename
- * a path that had already moved. TRUE when the file moved. */
-gboolean
-nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
-                                          NuvashaLauncherContentFile *file)
-{
-  g_autoptr (GError) error = NULL;
-  g_autofree char *renamed = NULL;
-  g_autofree char *old_path = g_strdup (file->path);
-  GtkWidget *row = NULL;
-
-  renamed = nuvashalauncher_content_set_disabled (file->path, file->enabled, &error);
-
-  if (renamed == NULL)
-    {
-       show_error (self, _("The file cannot be renamed"), error);
-      return FALSE;
-    }
-
-  g_free (file->path);
-  file->path = g_steal_pointer (&renamed);
-  file->enabled = !file->enabled;
-
-  {
-    g_autofree char *old_base = g_path_get_basename (old_path);
-    g_autofree char *new_base = g_path_get_basename (file->path);
-    g_autofree char *directory = NULL;
-
-    g_free (file->filename);
-    file->filename = g_steal_pointer (&new_base);
-    if (self->instance != NULL)
-      {
-        directory = content_page_base_directory (self);
-        if (directory != NULL)
-          {
-            nuvashalauncher_task_scope_release_when_done (
-              nuvashalauncher_content_index_remove_async (directory, self->type,
-                                                          old_base, NULL, NULL),
-              self->installed.scan);
-            if (file->sha1 != NULL)
-              persist_identified_file (self, file);
-          }
-      }
-  }
-
-  /* The row the file is about follows the new path, and the table that
-     finds a row by its path is told, so nothing else has to move. */
-  row = g_hash_table_lookup (self->installed.rows, old_path);
-
-  if (row != NULL)
-    {
-      g_hash_table_remove (self->installed.rows, old_path);
-      g_hash_table_insert (self->installed.rows, g_strdup (file->path), row);
-    }
-
-  show_toast (self, file->enabled ? _("Enabled") : _("Disabled"));
-
-  return TRUE;
-}
-
-/* The label shown for an installed file everywhere in the page.  Metadata
- * can be present without a usable project name, so the filename remains the
- * fallback in that case. */
-const char *
-nuvashalauncher_content_page_file_display_name (NuvashaLauncherContentFile *file)
-{
-  if (file != NULL && file->project_name != NULL &&
-      *file->project_name != '\0')
-    return file->project_name;
-
-  return file != NULL ? file->filename : NULL;
-}
-
-static void
-installed_filter_row (GtkWidget *row, const char *needle)
-{
-  NuvashaLauncherContentFile *file = g_object_get_data (G_OBJECT (row), "nuvashalauncher-file");
-  gboolean visible = TRUE;
-
-  if (needle != NULL && *needle != '\0')
-    visible = file != NULL && file->search_key != NULL &&
-              strstr (file->search_key, needle) != NULL;
-
-  gtk_widget_set_visible (row, visible);
-}
-
-static char *
-installed_search_needle (NuvashaLauncherContentPage *self)
-{
-  const char *query = self != NULL && self->installed.search_entry != NULL
-                        ? gtk_editable_get_text (
-                            GTK_EDITABLE (self->installed.search_entry))
-                        : "";
-
-  if (query == NULL || *query == '\0')
-    return NULL;
-
-  return g_utf8_casefold (query, -1);
-}
-
-void
-installed_filter_rows (NuvashaLauncherContentPage *self)
-{
-  g_autofree char *needle = installed_search_needle (self);
-
-  for (GList *item = self->installed.rows_list; item != NULL; item = item->next)
-    installed_filter_row (GTK_WIDGET (item->data), needle);
-}
-
-void
-nuvashalauncher_content_page_on_installed_search_changed (GtkEditable *editable G_GNUC_UNUSED,
-                             gpointer user_data)
-{
-  installed_filter_rows (user_data);
-}
-
-static char *
-content_row_display_title (NuvashaLauncherContentPage *self,
-                           NuvashaLauncherContentFile *file)
-{
-  if (file == NULL)
-    return g_strdup ("");
-
-  if (self != NULL && self->type == NUVASHALAUNCHER_CONTENT_RESOURCE_PACK &&
-      file->filename != NULL && *file->filename != '\0')
-    {
-      g_autofree char *name = nuvashalauncher_content_disabled_name (file->filename, TRUE);
-      gsize len = strlen (name);
-      if (len > 4 && g_ascii_strcasecmp (name + len - 4, ".zip") == 0)
-        return g_strndup (name, len - 4);
-      return g_steal_pointer (&name);
-    }
-
-  const char *display = nuvashalauncher_content_page_file_display_name (file);
-  return g_strdup (display != NULL ? display : "");
-}
-
-void
-file_row_refresh (GtkWidget *row)
-{
-  NuvashaLauncherContentFile *file = g_object_get_data (G_OBJECT (row), "nuvashalauncher-file");
-  NuvashaLauncherContentPage *self =
-    NUVASHALAUNCHER_CONTENT_PAGE (g_object_get_data (G_OBJECT (row), "nuvashalauncher-page"));
-  g_autofree char *title = NULL;
-
-  if (file == NULL || !GTK_IS_WIDGET (row))
-    return;
-
-  nuvashalauncher_content_file_refresh_search_key (file);
-
-  {
-    GtkWidget *trash = g_object_get_data (G_OBJECT (row), "nuvashalauncher-file-trash");
-    GtkWidget *sw = g_object_get_data (G_OBJECT (row), "nuvashalauncher-mod-switch");
-    if (trash != NULL)
-      gtk_widget_set_visible (trash, TRUE);
-    if (sw != NULL)
-      gtk_widget_set_visible (sw, TRUE);
-  }
-
-  title = content_row_display_title (self, file);
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
-  if (file->description != NULL && *file->description != '\0')
-    row_show_description (row, file->description);
-
-  {
-    g_autofree char *needle = installed_search_needle (self);
-    installed_filter_row (row, needle);
-  }
 }
 
 /* The first @max_sentences sentences of @text (0 for all of it), with
@@ -271,47 +77,351 @@ description_line (const char *text, guint max_sentences)
   return g_string_free (g_steal_pointer (&out), FALSE);
 }
 
-/* Build the project label and tooltip for an installed file row. */
-void
-row_show_description (GtkWidget *row, const char *description)
+/* The label shown for an installed file everywhere in the page. Metadata
+ * can be present without a usable project name, so the filename remains the
+ * fallback in that case. */
+const char *
+nuvashalauncher_content_page_file_display_name (NuvashaLauncherContentFile *file)
 {
-  g_autofree char *short_text = NULL;
+  if (file != NULL && file->project_name != NULL &&
+      *file->project_name != '\0')
+    return file->project_name;
 
-  if (row == NULL || description == NULL || *description == '\0')
-    return;
-
-  short_text = description_line (description, 2);
-  adw_action_row_set_subtitle (ADW_ACTION_ROW (row), short_text);
+  return file != NULL ? file->filename : NULL;
 }
 
-/* The switch of a mod row: on means the mod loads, off means its file
- * carries the disabled suffix. The rename updates the row it is about, so
- * only the switch the user touched moves. When the rename fails the
- * switch stays where it was, rather than showing a state the file does
- * not have. */
-static void
-sync_row_mod_switch (NuvashaLauncherContentPage *self, NuvashaLauncherContentFile *file)
+static char *
+content_row_display_title (NuvashaLauncherContentPage *self,
+                           NuvashaLauncherContentFile *file)
 {
-  GtkWidget *row = self->installed.rows != NULL && file->path != NULL
-                     ? g_hash_table_lookup (self->installed.rows, file->path)
-                     : NULL;
-  if (row == NULL)
+  if (file == NULL)
+    return g_strdup ("");
+
+  if (self != NULL && self->type == NUVASHALAUNCHER_CONTENT_RESOURCE_PACK &&
+      file->filename != NULL && *file->filename != '\0')
+    {
+      g_autofree char *name =
+        nuvashalauncher_content_disabled_name (file->filename, TRUE);
+      gsize len = strlen (name);
+      if (len > 4 && g_ascii_strcasecmp (name + len - 4, ".zip") == 0)
+        return g_strndup (name, len - 4);
+      return g_steal_pointer (&name);
+    }
+
+  const char *display = nuvashalauncher_content_page_file_display_name (file);
+  return g_strdup (display != NULL ? display : "");
+}
+
+/* ---------------------------------------------------------- *
+ * Virtualized Installed Row Item & Factory
+ * ---------------------------------------------------------- */
+
+typedef struct _ContentFileRowItem ContentFileRowItem;
+typedef struct _ContentFileRowItemClass ContentFileRowItemClass;
+
+struct _ContentFileRowItem
+{
+  GObject parent_instance;
+  NuvashaLauncherContentFile *file; /* borrowed from installed.files */
+  gboolean local_icon_loading;
+  gboolean local_icon_failed;
+};
+
+struct _ContentFileRowItemClass
+{
+  GObjectClass parent_class;
+};
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (ContentFileRowItem, g_object_unref)
+
+enum {
+  FILE_ITEM_SIGNAL_CHANGED,
+  FILE_ITEM_N_SIGNALS
+};
+
+static guint file_item_signals[FILE_ITEM_N_SIGNALS];
+
+GType content_file_row_item_get_type (void);
+G_DEFINE_TYPE (ContentFileRowItem, content_file_row_item, G_TYPE_OBJECT)
+
+static void
+content_file_row_item_class_init (ContentFileRowItemClass *klass)
+{
+  file_item_signals[FILE_ITEM_SIGNAL_CHANGED] =
+    g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                  NULL, NULL, NULL, G_TYPE_NONE, 0);
+}
+
+static void
+content_file_row_item_init (ContentFileRowItem *self G_GNUC_UNUSED)
+{
+}
+
+static ContentFileRowItem *
+content_file_row_item_new (NuvashaLauncherContentFile *file)
+{
+  ContentFileRowItem *item = g_object_new (content_file_row_item_get_type (), NULL);
+  item->file = file;
+  return item;
+}
+
+typedef struct {
+  NuvashaLauncherContentPage *page; /* weak pointer */
+  GtkWidget *icon;
+  GtkLabel *title;
+  GtkLabel *subtitle;
+  GtkSwitch *mod_switch;
+  GtkButton *trash;
+  ContentFileRowItem *item;
+  gulong changed_handler;
+  gulong switch_handler;
+  GCancellable *icon_cancellable;
+  char *bound_icon_source;
+  gboolean icon_bound;
+} InstalledRowWidgets;
+
+static void
+installed_row_widgets_free (gpointer data)
+{
+  InstalledRowWidgets *rw = data;
+  if (rw == NULL)
     return;
 
-  GtkSwitch *sw = GTK_SWITCH (
-    g_object_get_data (G_OBJECT (row), "nuvashalauncher-mod-switch"));
-  if (sw == NULL)
+  if (rw->icon_cancellable != NULL)
+    {
+      g_cancellable_cancel (rw->icon_cancellable);
+      g_clear_object (&rw->icon_cancellable);
+    }
+  g_clear_signal_handler (&rw->changed_handler, rw->item);
+  g_clear_object (&rw->item);
+  g_clear_pointer (&rw->bound_icon_source, g_free);
+  if (rw->page != NULL)
+    g_object_remove_weak_pointer (G_OBJECT (rw->page), (gpointer *) &rw->page);
+  g_free (rw);
+}
+
+typedef struct {
+  NuvashaLauncherContentPage *page;
+  ContentFileRowItem *item;
+} LocalIconLoad;
+
+static void
+local_icon_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                  gpointer user_data)
+{
+  LocalIconLoad *load = user_data;
+  ContentFileRowItem *item = load->item;
+  NuvashaLauncherContentPage *page = load->page;
+  g_autoptr (GError) error = NULL;
+  g_autofree char *path =
+    nuvashalauncher_content_load_local_icon_finish (result, &error);
+  NuvashaLauncherContentFile *file = item->file;
+  gboolean file_valid = FALSE;
+
+  item->local_icon_loading = FALSE;
+
+  file_valid = file != NULL && file->path != NULL &&
+               page->installed.items != NULL &&
+               g_hash_table_lookup (page->installed.items, file->path) == item;
+
+  if (file_valid)
+    {
+      if (path != NULL)
+        {
+          g_free (file->local_icon_path);
+          file->local_icon_path = g_steal_pointer (&path);
+          queue_persist_identified_file (page, file);
+        }
+      else
+        {
+          item->local_icon_failed = TRUE;
+        }
+      g_signal_emit (item, file_item_signals[FILE_ITEM_SIGNAL_CHANGED], 0);
+    }
+
+  g_object_unref (load->item);
+  g_object_unref (load->page);
+  g_free (load);
+}
+
+static void
+bind_installed_icon (InstalledRowWidgets *rw)
+{
+  ContentFileRowItem *item = rw->item;
+  NuvashaLauncherContentFile *file = item != NULL ? item->file : NULL;
+
+  g_cancellable_cancel (rw->icon_cancellable);
+  g_clear_object (&rw->icon_cancellable);
+  rw->icon_cancellable = g_cancellable_new ();
+  g_clear_pointer (&rw->bound_icon_source, g_free);
+  rw->icon_bound = TRUE;
+
+  if (file == NULL)
+    {
+      nuvashalauncher_icon_widget_clear (rw->icon);
+      return;
+    }
+
+  if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
+    {
+      if (g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
+        {
+          rw->bound_icon_source = g_strdup (file->local_icon_path);
+          nuvashalauncher_icon_widget_bind_file (rw->icon, file->local_icon_path,
+                                                 rw->icon_cancellable);
+          return;
+        }
+      g_clear_pointer (&file->local_icon_path, g_free);
+    }
+
+  if (file->local_icon_member != NULL && !item->local_icon_failed)
+    {
+      nuvashalauncher_icon_widget_clear (rw->icon);
+      if (!item->local_icon_loading && rw->page != NULL &&
+          rw->page->installed.scan != NULL)
+        {
+          LocalIconLoad *load = g_new0 (LocalIconLoad, 1);
+          item->local_icon_loading = TRUE;
+          load->page = g_object_ref (rw->page);
+          load->item = g_object_ref (item);
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_content_load_local_icon_async (file, local_icon_ready, load),
+            rw->page->installed.scan);
+        }
+      return;
+    }
+
+  if (file->icon_url != NULL && *file->icon_url != '\0')
+    {
+      rw->bound_icon_source = g_strdup (file->icon_url);
+      nuvashalauncher_icon_widget_bind_url (rw->icon, file->icon_url,
+                                            rw->icon_cancellable);
+      return;
+    }
+
+  nuvashalauncher_icon_widget_clear (rw->icon);
+}
+
+static void
+sync_installed_row (InstalledRowWidgets *rw)
+{
+  ContentFileRowItem *item = rw->item;
+  NuvashaLauncherContentFile *file = item != NULL ? item->file : NULL;
+
+  if (file == NULL)
     return;
 
-  gulong handler = GPOINTER_TO_SIZE (
-    g_object_get_data (G_OBJECT (sw), "nuvashalauncher-toggle-handler"));
-  if (handler != 0)
-    g_signal_handler_block (sw, handler);
-  gtk_switch_set_active (sw, file->enabled);
-  if (handler != 0)
-    g_signal_handler_unblock (sw, handler);
-  gtk_widget_set_tooltip_text (GTK_WIDGET (sw),
-                               file->enabled ? _("Disable") : _("Enable"));
+  g_autofree char *title = content_row_display_title (rw->page, file);
+  gtk_label_set_text (rw->title, title);
+
+  if (file->description != NULL && *file->description != '\0')
+    {
+      g_autofree char *short_text = description_line (file->description, 2);
+      gtk_label_set_text (rw->subtitle, short_text);
+      gtk_widget_set_visible (GTK_WIDGET (rw->subtitle), *short_text != '\0');
+    }
+  else
+    {
+      gtk_label_set_text (rw->subtitle, "");
+      gtk_widget_set_visible (GTK_WIDGET (rw->subtitle), FALSE);
+    }
+
+  if (rw->mod_switch != NULL)
+    {
+      g_signal_handler_block (rw->mod_switch, rw->switch_handler);
+      gtk_switch_set_active (rw->mod_switch, file->enabled);
+      g_signal_handler_unblock (rw->mod_switch, rw->switch_handler);
+      gtk_widget_set_tooltip_text (GTK_WIDGET (rw->mod_switch),
+                                   file->enabled ? _("Disable") : _("Enable"));
+    }
+
+  g_object_set_data (G_OBJECT (rw->trash), "nuvashalauncher-file", file);
+
+  const char *desired_source = NULL;
+  if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
+    desired_source = file->local_icon_path;
+  else if (file->local_icon_member == NULL || item->local_icon_failed)
+    desired_source = (file->icon_url != NULL && *file->icon_url != '\0')
+                       ? file->icon_url
+                       : NULL;
+
+  gboolean needs_local_extract =
+    file->local_icon_path == NULL &&
+    file->local_icon_member != NULL &&
+    !item->local_icon_failed &&
+    !item->local_icon_loading;
+
+  if (!rw->icon_bound || needs_local_extract ||
+      g_strcmp0 (rw->bound_icon_source, desired_source) != 0)
+    bind_installed_icon (rw);
+}
+
+static void
+on_file_item_changed (ContentFileRowItem *item G_GNUC_UNUSED, gpointer user_data)
+{
+  sync_installed_row (user_data);
+}
+
+/* ---------------------------------------------------------- *
+ * Installed: toggling mods & filtering
+ * ---------------------------------------------------------- */
+
+gboolean
+nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
+                                          NuvashaLauncherContentFile *file)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree char *renamed = NULL;
+  g_autofree char *old_path = g_strdup (file->path);
+
+  renamed = nuvashalauncher_content_set_disabled (file->path, file->enabled, &error);
+
+  if (renamed == NULL)
+    {
+      show_error (self, _("The file cannot be renamed"), error);
+      return FALSE;
+    }
+
+  g_free (file->path);
+  file->path = g_steal_pointer (&renamed);
+  file->enabled = !file->enabled;
+
+  {
+    g_autofree char *old_base = g_path_get_basename (old_path);
+    g_autofree char *new_base = g_path_get_basename (file->path);
+    g_autofree char *directory = NULL;
+
+    g_free (file->filename);
+    file->filename = g_steal_pointer (&new_base);
+    if (self->instance != NULL)
+      {
+        directory = content_page_base_directory (self);
+        if (directory != NULL)
+          {
+            nuvashalauncher_task_scope_release_when_done (
+              nuvashalauncher_content_index_remove_async (directory, self->type,
+                                                          old_base, NULL, NULL),
+              self->installed.scan);
+            if (file->sha1 != NULL)
+              persist_identified_file (self, file);
+          }
+      }
+  }
+
+  if (self->installed.items != NULL && old_path != NULL)
+    {
+      ContentFileRowItem *item = g_hash_table_lookup (self->installed.items, old_path);
+      if (item != NULL)
+        {
+          g_hash_table_remove (self->installed.items, old_path);
+          if (file->path != NULL)
+            g_hash_table_insert (self->installed.items, g_strdup (file->path), item);
+        }
+    }
+
+  nuvashalauncher_content_page_refresh_file (self, file);
+
+  return TRUE;
 }
 
 static char *
@@ -347,16 +457,16 @@ auto_disabled_map (NuvashaLauncherContentPage *self)
 }
 
 static gboolean
-on_mod_toggled (GtkSwitch *sw, gboolean state G_GNUC_UNUSED, gpointer user_data)
+on_mod_toggled (GtkSwitch *sw G_GNUC_UNUSED, gboolean state G_GNUC_UNUSED,
+                gpointer user_data)
 {
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  NuvashaLauncherContentFile *file = g_object_get_data (G_OBJECT (sw), "nuvashalauncher-file");
+  InstalledRowWidgets *rw = user_data;
+  NuvashaLauncherContentPage *self = rw->page;
+  NuvashaLauncherContentFile *file = rw->item != NULL ? rw->item->file : NULL;
 
-  if (file == NULL || !nuvashalauncher_content_page_toggle_file (self, file))
+  if (self == NULL || file == NULL ||
+      !nuvashalauncher_content_page_toggle_file (self, file))
     return TRUE;
-
-  gtk_widget_set_tooltip_text (GTK_WIDGET (sw),
-                                file->enabled ? _("Disable") : _("Enable"));
 
   if (!file->enabled)
     {
@@ -381,7 +491,6 @@ on_mod_toggled (GtkSwitch *sw, gboolean state G_GNUC_UNUSED, gpointer user_data)
 
               if (dep->filename != NULL)
                 g_ptr_array_add (disabled_names, canonical_mod_key (dep->filename));
-              sync_row_mod_switch (self, dep);
             }
 
           if (disabled_names->len > 0 && file->filename != NULL)
@@ -412,8 +521,7 @@ on_mod_toggled (GtkSwitch *sw, gboolean state G_GNUC_UNUSED, gpointer user_data)
 
                   if (g_strcmp0 (cand_key, dep_key) == 0 && !dep->enabled)
                     {
-                      if (nuvashalauncher_content_page_toggle_file (self, dep))
-                        sync_row_mod_switch (self, dep);
+                      nuvashalauncher_content_page_toggle_file (self, dep);
                       break;
                     }
                 }
@@ -422,206 +530,295 @@ on_mod_toggled (GtkSwitch *sw, gboolean state G_GNUC_UNUSED, gpointer user_data)
         }
     }
 
+  show_toast (self, file->enabled ? _("Enabled") : _("Disabled"));
+
   return FALSE;
 }
 
-GtkWidget *
-file_row (NuvashaLauncherContentPage *self, NuvashaLauncherContentFile *file)
+static gboolean
+installed_filter_match (gpointer item_ptr, gpointer user_data)
 {
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_CONTENT_PAGE (self), NULL);
-  g_return_val_if_fail (file != NULL, NULL);
+  ContentFileRowItem *item = item_ptr;
+  NuvashaLauncherContentPage *self = user_data;
 
-  AdwActionRow *row = ADW_ACTION_ROW (g_object_ref_sink (adw_action_row_new ()));
-  gtk_widget_add_css_class (GTK_WIDGET (row), "nuvashalauncher-content-file-row");
-  GtkWidget *icon = nuvashalauncher_icon_widget_new_pack_placeholder ();
+  if (self == NULL || self->installed.search_needle == NULL ||
+      *self->installed.search_needle == '\0')
+    return TRUE;
 
-  /* Treat file names and paths as plain text. The tooltip contains the path;
-     the subtitle contains project metadata when available. */
-  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
-  {
-    g_autofree char *title = content_row_display_title (self, file);
-    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
-  }
-  adw_action_row_set_subtitle_lines (ADW_ACTION_ROW (row), 2);
-  adw_action_row_set_subtitle_selectable (ADW_ACTION_ROW (row), FALSE);
-  if (file->description != NULL && *file->description != '\0')
-    row_show_description (GTK_WIDGET (row), file->description);
+  return item != NULL && item->file != NULL &&
+         item->file->search_key != NULL &&
+         strstr (item->file->search_key, self->installed.search_needle) != NULL;
+}
 
-  /* Use a fixed icon square and replace the placeholder when project data
-     becomes available. Apply already-cached icons immediately so fast
-     scrolling never flashes fallback.png for icons already on disk. */
-  gtk_widget_set_valign (icon, GTK_ALIGN_CENTER);
-  adw_action_row_add_prefix (ADW_ACTION_ROW (row), icon);
-  g_object_set_data (G_OBJECT (row), "nuvashalauncher-icon", icon);
-  if ((file->local_icon_path != NULL &&
-       nuvashalauncher_icon_widget_set_file (icon, file->local_icon_path)) ||
-      (file->icon_url != NULL && *file->icon_url != '\0' &&
-       nuvashalauncher_icon_widget_set_cached_url (icon, file->icon_url)))
-    g_object_set_data (G_OBJECT (row), "nuvashalauncher-icon-loaded",
-                       GINT_TO_POINTER (1));
+void
+installed_filter_rows (NuvashaLauncherContentPage *self)
+{
+  const char *query = self != NULL && self->installed.search_entry != NULL
+                        ? gtk_editable_get_text (
+                            GTK_EDITABLE (self->installed.search_entry))
+                        : "";
 
-  /* Only a mod is something that can be turned off: a resource pack or a
-     shader pack is loaded whenever it is present, so neither has a
-     switch. */
+  g_clear_pointer (&self->installed.search_needle, g_free);
+  if (query != NULL && *query != '\0')
+    self->installed.search_needle = g_utf8_casefold (query, -1);
+
+  if (self->installed.filter != NULL)
+    gtk_filter_changed (GTK_FILTER (self->installed.filter),
+                        GTK_FILTER_CHANGE_DIFFERENT);
+}
+
+void
+nuvashalauncher_content_page_on_installed_search_changed (GtkEditable *editable G_GNUC_UNUSED,
+                             gpointer user_data)
+{
+  installed_filter_rows (user_data);
+}
+
+static void
+installed_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                         GtkListItem *list_item,
+                         gpointer user_data)
+{
+  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
+  InstalledRowWidgets *rw = g_new0 (InstalledRowWidgets, 1);
+  rw->page = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &rw->page);
+
+  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
+  adw_clamp_set_maximum_size (clamp, 800);
+  gtk_widget_set_hexpand (GTK_WIDGET (clamp), TRUE);
+
+  GtkBox *card = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
+  gtk_widget_add_css_class (GTK_WIDGET (card), "card");
+  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-virtual-row");
+  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-content-file-row");
+  gtk_widget_set_hexpand (GTK_WIDGET (card), TRUE);
+
+  rw->icon = nuvashalauncher_icon_widget_new_pack_placeholder ();
+  gtk_widget_set_valign (rw->icon, GTK_ALIGN_CENTER);
+  gtk_box_append (card, rw->icon);
+
+  GtkBox *labels = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
+  gtk_widget_set_hexpand (GTK_WIDGET (labels), TRUE);
+  gtk_widget_set_valign (GTK_WIDGET (labels), GTK_ALIGN_CENTER);
+
+  rw->title = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (rw->title, 0.0f);
+  gtk_label_set_ellipsize (rw->title, PANGO_ELLIPSIZE_END);
+  gtk_widget_add_css_class (GTK_WIDGET (rw->title), "heading");
+
+  rw->subtitle = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (rw->subtitle, 0.0f);
+  gtk_label_set_lines (rw->subtitle, 2);
+  gtk_label_set_wrap (rw->subtitle, TRUE);
+  gtk_label_set_wrap_mode (rw->subtitle, PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_ellipsize (rw->subtitle, PANGO_ELLIPSIZE_END);
+  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "caption");
+  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "dim-label");
+
+  gtk_box_append (labels, GTK_WIDGET (rw->title));
+  gtk_box_append (labels, GTK_WIDGET (rw->subtitle));
+  gtk_box_append (card, GTK_WIDGET (labels));
+
   if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
     {
-      GtkSwitch *sw = GTK_SWITCH (gtk_switch_new ());
-
-      gtk_switch_set_active (GTK_SWITCH (sw), file->enabled);
-      gtk_widget_set_valign (GTK_WIDGET (sw), GTK_ALIGN_CENTER);
-      gtk_widget_set_tooltip_text (GTK_WIDGET (sw),
-                                    file->enabled ? _("Disable") : _("Enable"));
-      gtk_accessible_update_property (GTK_ACCESSIBLE (sw),
+      rw->mod_switch = GTK_SWITCH (gtk_switch_new ());
+      gtk_widget_set_valign (GTK_WIDGET (rw->mod_switch), GTK_ALIGN_CENTER);
+      gtk_accessible_update_property (GTK_ACCESSIBLE (rw->mod_switch),
                                       GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                       _("Enabled"), -1);
-      g_object_set_data (G_OBJECT (sw), "nuvashalauncher-file", file);
-      g_object_set_data (G_OBJECT (row), "nuvashalauncher-mod-switch", sw);
-      g_object_set_data (
-        G_OBJECT (sw), "nuvashalauncher-toggle-handler",
-         GSIZE_TO_POINTER (g_signal_connect_object (
-           sw, "state-set", G_CALLBACK (on_mod_toggled), self, 0)));
-      adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (sw));
+                                      _("Enabled"), -1);
+      rw->switch_handler = g_signal_connect (rw->mod_switch, "state-set",
+                                             G_CALLBACK (on_mod_toggled), rw);
+      gtk_box_append (card, GTK_WIDGET (rw->mod_switch));
     }
 
-  /* Every kind of file can be deleted. On a mod the button sits after
-     the switch, at the right end of the row. */
-  {
-    GtkButton *trash = GTK_BUTTON (gtk_button_new_from_icon_name ("edit-delete-symbolic"));
+  rw->trash = GTK_BUTTON (gtk_button_new_from_icon_name ("edit-delete-symbolic"));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (rw->trash), _("Delete"));
+  gtk_widget_set_focus_on_click (GTK_WIDGET (rw->trash), FALSE);
+  gtk_widget_set_valign (GTK_WIDGET (rw->trash), GTK_ALIGN_CENTER);
+  g_signal_connect_object (rw->trash, "clicked",
+                           G_CALLBACK (nuvashalauncher_content_page_on_trash_clicked),
+                           self, 0);
+  gtk_box_append (card, GTK_WIDGET (rw->trash));
 
-     nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (trash), _("Delete"));
-    /* Do not let clicking delete move keyboard focus into a row that is
-     * about to disappear. GTK would otherwise focus the first remaining row
-     * when this button is removed, which scrolls the list to the top. */
-    gtk_widget_set_focus_on_click (GTK_WIDGET (trash), FALSE);
-    gtk_widget_set_valign (GTK_WIDGET (trash), GTK_ALIGN_CENTER);
-     g_object_set_data (G_OBJECT (trash), "nuvashalauncher-file", file);
-     g_object_set_data (G_OBJECT (row), "nuvashalauncher-file-trash", trash);
-     g_signal_connect_object (trash, "clicked",
-                              G_CALLBACK (nuvashalauncher_content_page_on_trash_clicked),
-                              self, 0);
-     adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (trash));
-  }
-  /* The row carries the file it is about, so the switch does not have to
-     know where the file came from. */
-  g_object_set_data (G_OBJECT (row), "nuvashalauncher-file", file);
-  g_object_set_data (G_OBJECT (row), "nuvashalauncher-page", self);
-
-  file_row_refresh (GTK_WIDGET (row));
-
-  return GTK_WIDGET (row);
+  adw_clamp_set_child (clamp, GTK_WIDGET (card));
+  gtk_list_item_set_child (list_item, GTK_WIDGET (clamp));
+  gtk_list_item_set_activatable (list_item, FALSE);
+  g_object_set_data_full (G_OBJECT (list_item), "nuvashalauncher-installed-rw",
+                          rw, installed_row_widgets_free);
 }
 
-typedef struct {
-  NuvashaLauncherContentPage *page;
-  GtkWidget *row;
-} LocalIconLoad;
+static void
+installed_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                        GtkListItem *list_item,
+                        gpointer user_data G_GNUC_UNUSED)
+{
+  InstalledRowWidgets *rw =
+    g_object_get_data (G_OBJECT (list_item), "nuvashalauncher-installed-rw");
+  ContentFileRowItem *item = gtk_list_item_get_item (list_item);
+
+  if (rw == NULL || item == NULL || item->file == NULL)
+    return;
+
+  rw->item = g_object_ref (item);
+  rw->changed_handler = g_signal_connect (item, "changed",
+                                          G_CALLBACK (on_file_item_changed), rw);
+  rw->icon_bound = FALSE;
+  g_clear_pointer (&rw->bound_icon_source, g_free);
+  sync_installed_row (rw);
+}
 
 static void
-local_icon_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                  gpointer user_data)
+installed_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                          GtkListItem *list_item,
+                          gpointer user_data G_GNUC_UNUSED)
 {
-  LocalIconLoad *load = user_data;
-  NuvashaLauncherContentFile *file = g_object_get_data (G_OBJECT (load->row), "nuvashalauncher-file");
-  g_autoptr (GError) error = NULL;
-  g_autofree char *path =
-    nuvashalauncher_content_load_local_icon_finish (result, &error);
-  gboolean file_valid = FALSE;
+  InstalledRowWidgets *rw =
+    g_object_get_data (G_OBJECT (list_item), "nuvashalauncher-installed-rw");
+  if (rw == NULL)
+    return;
 
-  g_object_set_data (G_OBJECT (load->row), "nuvashalauncher-local-icon-loading", NULL);
+  g_cancellable_cancel (rw->icon_cancellable);
+  g_clear_object (&rw->icon_cancellable);
+  g_clear_pointer (&rw->bound_icon_source, g_free);
+  rw->icon_bound = FALSE;
+  nuvashalauncher_icon_widget_clear (rw->icon);
+  g_object_set_data (G_OBJECT (rw->trash), "nuvashalauncher-file", NULL);
+  g_clear_signal_handler (&rw->changed_handler, rw->item);
+  g_clear_object (&rw->item);
+}
 
-  file_valid = file != NULL && file->path != NULL &&
-               load->page->installed.rows != NULL &&
-               g_hash_table_lookup (load->page->installed.rows, file->path) == load->row;
+GtkListView *
+nuvashalauncher_content_page_create_installed_list_view (
+  NuvashaLauncherContentPage *self)
+{
+  self->installed.store = g_list_store_new (content_file_row_item_get_type ());
+  self->installed.filter =
+    gtk_custom_filter_new (installed_filter_match, self, NULL);
+  self->installed.filter_model = gtk_filter_list_model_new (
+    G_LIST_MODEL (g_object_ref (self->installed.store)),
+    GTK_FILTER (g_object_ref (self->installed.filter)));
+  g_autoptr (GtkNoSelection) selection = gtk_no_selection_new (
+    G_LIST_MODEL (g_object_ref (self->installed.filter_model)));
+  g_autoptr (GtkListItemFactory) factory = gtk_signal_list_item_factory_new ();
 
-  if (path != NULL && file_valid)
+  g_signal_connect_object (factory, "setup",
+                           G_CALLBACK (installed_factory_setup), self, 0);
+  g_signal_connect_object (factory, "bind",
+                           G_CALLBACK (installed_factory_bind), self, 0);
+  g_signal_connect_object (factory, "unbind",
+                           G_CALLBACK (installed_factory_unbind), self, 0);
+
+  GtkWidget *list = gtk_list_view_new (
+    GTK_SELECTION_MODEL (g_steal_pointer (&selection)),
+    g_steal_pointer (&factory));
+  gtk_widget_add_css_class (list, "nuvashalauncher-virtual-list");
+  gtk_list_view_set_single_click_activate (GTK_LIST_VIEW (list), FALSE);
+  return GTK_LIST_VIEW (list);
+}
+
+void
+nuvashalauncher_content_page_clear_installed_items (NuvashaLauncherContentPage *self)
+{
+  if (self == NULL)
+    return;
+
+  if (self->installed.items != NULL)
+    g_hash_table_remove_all (self->installed.items);
+
+  if (self->installed.store != NULL)
     {
-      g_free (file->local_icon_path);
-      file->local_icon_path = g_steal_pointer (&path);
-
-      if (load->page->installed.scroller != NULL)
+      guint n = g_list_model_get_n_items (G_LIST_MODEL (self->installed.store));
+      for (guint i = 0; i < n; i++)
         {
-          GtkWidget *icon = GTK_WIDGET (
-            g_object_get_data (G_OBJECT (load->row), "nuvashalauncher-icon"));
-          if (icon != NULL)
-            nuvashalauncher_icon_widget_set_file (icon, file->local_icon_path);
+          g_autoptr (ContentFileRowItem) item =
+            g_list_model_get_item (G_LIST_MODEL (self->installed.store), i);
+          if (item != NULL)
+            item->file = NULL;
         }
-      queue_persist_identified_file (load->page, file);
-    }
-
-  g_object_unref (load->row);
-  g_object_unref (load->page);
-  g_free (load);
-}
-
-static void
-load_row_icon (NuvashaLauncherContentPage *self, GtkWidget *row, int scroller_height)
-{
-  NuvashaLauncherContentFile *file = g_object_get_data (G_OBJECT (row), "nuvashalauncher-file");
-  GtkWidget *icon =
-    GTK_WIDGET (g_object_get_data (G_OBJECT (row), "nuvashalauncher-icon"));
-  GtkWidget *scroller = GTK_WIDGET (self->installed.scroller);
-  graphene_rect_t bounds;
-
-  if (file == NULL || icon == NULL || scroller == NULL ||
-      !gtk_widget_get_visible (row) ||
-      (file->local_icon_path == NULL && file->local_icon_member == NULL &&
-       (file->icon_url == NULL || *file->icon_url == '\0')) ||
-      g_object_get_data (G_OBJECT (row), "nuvashalauncher-icon-loaded") != NULL ||
-      !gtk_widget_compute_bounds (row, scroller, &bounds))
-    return;
-
-  if (bounds.origin.y + bounds.size.height < -800 ||
-      bounds.origin.y > scroller_height + 800)
-    return;
-
-  if (file->local_icon_path != NULL &&
-      nuvashalauncher_icon_widget_set_file (icon, file->local_icon_path))
-    {
-      g_object_set_data (G_OBJECT (row), "nuvashalauncher-icon-loaded", GINT_TO_POINTER (1));
-      return;
-    }
-
-  g_clear_pointer (&file->local_icon_path, g_free);
-  if (file->local_icon_member != NULL &&
-      g_object_get_data (G_OBJECT (row), "nuvashalauncher-local-icon-loading") == NULL)
-    {
-      LocalIconLoad *load = g_new0 (LocalIconLoad, 1);
-
-      load->page = g_object_ref (self);
-      load->row = g_object_ref (row);
-      g_object_set_data (G_OBJECT (row), "nuvashalauncher-local-icon-loading",
-                         GINT_TO_POINTER (1));
-
-      nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_content_load_local_icon_async (file, local_icon_ready, load),
-        self->installed.scan);
-      return;
-    }
-
-  if (file->icon_url != NULL && *file->icon_url != '\0')
-    {
-      g_object_set_data (G_OBJECT (row), "nuvashalauncher-icon-loaded", GINT_TO_POINTER (1));
-      nuvashalauncher_icon_load_start (icon, file->icon_url);
+      g_list_store_remove_all (self->installed.store);
     }
 }
 
 void
-load_visible_icons (NuvashaLauncherContentPage *self)
+nuvashalauncher_content_page_populate_installed_items (NuvashaLauncherContentPage *self)
 {
-  int scroller_height = self->installed.scroller != NULL
-                          ? gtk_widget_get_height (GTK_WIDGET (self->installed.scroller))
-                          : 0;
-
-  if (scroller_height <= 0)
+  if (self == NULL)
     return;
 
-  for (GList *item = self->installed.rows_list; item != NULL; item = item->next)
-    load_row_icon (self, item->data, scroller_height);
+  nuvashalauncher_content_page_clear_installed_items (self);
+
+  if (self->installed.items == NULL)
+    self->installed.items =
+      g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+
+  if (self->installed.files == NULL || self->installed.files->len == 0)
+    {
+      installed_filter_rows (self);
+      return;
+    }
+
+  g_autoptr (GPtrArray) batch = g_ptr_array_new_with_free_func (g_object_unref);
+  for (guint i = 0; i < self->installed.files->len; i++)
+    {
+      NuvashaLauncherContentFile *file = g_ptr_array_index (self->installed.files, i);
+      nuvashalauncher_content_file_refresh_search_key (file);
+      ContentFileRowItem *item = content_file_row_item_new (file);
+      g_ptr_array_add (batch, item);
+      if (file->path != NULL)
+        g_hash_table_insert (self->installed.items, g_strdup (file->path), item);
+    }
+
+  if (self->installed.store != NULL && batch->len > 0)
+    g_list_store_splice (self->installed.store, 0, 0, batch->pdata, batch->len);
+
+  installed_filter_rows (self);
 }
 
 void
-nuvashalauncher_content_page_on_installed_scroll_changed (
-  GtkAdjustment *adjustment G_GNUC_UNUSED, gpointer user_data)
+nuvashalauncher_content_page_remove_installed_item (NuvashaLauncherContentPage *self,
+                                                    const char *path)
 {
-  load_visible_icons (user_data);
+  if (self == NULL || path == NULL || self->installed.items == NULL)
+    return;
+
+  ContentFileRowItem *item = g_hash_table_lookup (self->installed.items, path);
+  if (item == NULL)
+    return;
+
+  g_object_ref (item);
+  item->file = NULL;
+  g_hash_table_remove (self->installed.items, path);
+
+  if (self->installed.store != NULL)
+    {
+      guint pos = 0;
+      if (g_list_store_find (self->installed.store, item, &pos))
+        g_list_store_remove (self->installed.store, pos);
+    }
+  g_object_unref (item);
+}
+
+void
+nuvashalauncher_content_page_refresh_file (NuvashaLauncherContentPage *self,
+                                           NuvashaLauncherContentFile *file)
+{
+  if (self == NULL || file == NULL)
+    return;
+
+  nuvashalauncher_content_file_refresh_search_key (file);
+
+  ContentFileRowItem *item =
+    self->installed.items != NULL && file->path != NULL
+      ? g_hash_table_lookup (self->installed.items, file->path)
+      : NULL;
+
+  if (item != NULL)
+    g_signal_emit (item, file_item_signals[FILE_ITEM_SIGNAL_CHANGED], 0);
+
+  if (self->installed.search_needle != NULL &&
+      *self->installed.search_needle != '\0' &&
+      self->installed.filter != NULL)
+    gtk_filter_changed (GTK_FILTER (self->installed.filter),
+                        GTK_FILTER_CHANGE_DIFFERENT);
 }

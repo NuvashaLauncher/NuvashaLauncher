@@ -45,6 +45,7 @@ struct _NuvashaLauncherLogsPage
   GString *pending_text;
   guint pending_removed;
   guint flush_timer;
+  guint search_timer;
 };
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherLogsPage, nuvashalauncher_logs_page, GTK_TYPE_BOX)
@@ -163,6 +164,12 @@ show_lines (NuvashaLauncherLogsPage *self)
       g_source_remove (self->flush_timer);
       self->flush_timer = 0;
     }
+
+  if (self->search_timer != 0)
+    {
+      g_source_remove (self->search_timer);
+      self->search_timer = 0;
+    }
   if (self->pending_text != NULL)
     g_string_truncate (self->pending_text, 0);
   self->pending_removed = 0;
@@ -237,6 +244,12 @@ flush_pending_lines (NuvashaLauncherLogsPage *self)
       self->flush_timer = 0;
     }
 
+  if (self->search_timer != 0)
+    {
+      g_source_remove (self->search_timer);
+      self->search_timer = 0;
+    }
+
   if (self->pending_text == NULL || self->pending_text->len == 0 ||
       self->view == NULL)
     {
@@ -297,7 +310,13 @@ append_line (NuvashaLauncherLogsPage *self, const char *line)
   if (display == NULL || *display == '\0')
     return;
 
-  if (!self->filtered && self->view != NULL)
+  const char *needle = (self->filtered && self->search_entry != NULL)
+    ? gtk_editable_get_text (GTK_EDITABLE (self->search_entry))
+    : NULL;
+  gboolean matches_filter = !self->filtered ||
+    (needle != NULL && *needle != '\0' && strstr (display, needle) != NULL);
+
+  if (matches_filter && self->view != NULL)
     {
       GtkTextBuffer *buffer =
         gtk_text_view_get_buffer (GTK_TEXT_VIEW (self->view));
@@ -323,13 +342,14 @@ append_line (NuvashaLauncherLogsPage *self, const char *line)
       removed++;
     }
 
-  /* With no search on, batch incoming lines over a 50ms window so rapid
-     Minecraft startup output does not trigger per-line GTK layout passes. */
-  if (!self->filtered && self->view != NULL)
+  /* Batch incoming lines over a 50ms window so rapid Minecraft startup output
+     does not trigger per-line GTK layout passes (even when filtered). */
+  if (self->view != NULL)
     {
-      self->pending_removed += removed;
+      if (!self->filtered)
+        self->pending_removed += removed;
 
-      if (self->flush_timer == 0)
+      if ((matches_filter || (!self->filtered && removed > 0)) && self->flush_timer == 0)
         self->flush_timer = g_timeout_add (50, flush_pending_cb, self);
 
       return;
@@ -339,6 +359,12 @@ append_line (NuvashaLauncherLogsPage *self, const char *line)
     {
       g_source_remove (self->flush_timer);
       self->flush_timer = 0;
+    }
+
+  if (self->search_timer != 0)
+    {
+      g_source_remove (self->search_timer);
+      self->search_timer = 0;
     }
   if (self->pending_text != NULL)
     g_string_truncate (self->pending_text, 0);
@@ -357,6 +383,16 @@ append_line (NuvashaLauncherLogsPage *self, const char *line)
 /* What is typed only ever changes what the view shows. Nothing is
    removed from self->lines, so an empty entry brings back every line
    there ever was. */
+static gboolean
+search_debounce_cb (gpointer user_data)
+{
+  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+
+  self->search_timer = 0;
+  show_lines (self);
+  return G_SOURCE_REMOVE;
+}
+
 static void
 on_search_changed (GtkEditable *editable G_GNUC_UNUSED, gpointer user_data)
 {
@@ -367,16 +403,27 @@ on_search_changed (GtkEditable *editable G_GNUC_UNUSED, gpointer user_data)
     self->search_entry != NULL &&
     *gtk_editable_get_text (GTK_EDITABLE (self->search_entry)) != '\0';
 
-  show_lines (self);
-
-  /* Coming out of a search the end is not where the view was left, so it
-     is scrolled there again: after clearing a search the user wants the
-     live tail, not the one line they had found. */
-  if (had_search && !self->filtered)
+  if (self->search_timer != 0)
     {
-      self->following = TRUE;
-      scroll_to_end (self);
+      g_source_remove (self->search_timer);
+      self->search_timer = 0;
     }
+
+  if (!self->filtered)
+    {
+      show_lines (self);
+      /* Coming out of a search the end is not where the view was left, so it
+         is scrolled there again: after clearing a search the user wants the
+         live tail, not the one line they had found. */
+      if (had_search)
+        {
+          self->following = TRUE;
+          scroll_to_end (self);
+        }
+      return;
+    }
+
+  self->search_timer = g_timeout_add (150, search_debounce_cb, self);
 }
 
 void
@@ -800,6 +847,12 @@ nuvashalauncher_logs_page_dispose (GObject *object)
     {
       g_source_remove (self->flush_timer);
       self->flush_timer = 0;
+    }
+
+  if (self->search_timer != 0)
+    {
+      g_source_remove (self->search_timer);
+      self->search_timer = 0;
     }
 
   if (self->scroll_idle != 0)

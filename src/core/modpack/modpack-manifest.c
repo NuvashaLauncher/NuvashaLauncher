@@ -88,10 +88,8 @@ file_from_node (JsonNode *node, GError **error)
     }
 
   if (!nuvashalauncher_modpack_path_is_safe (path) ||
-      g_str_equal (path, ".index") ||
-      g_str_has_prefix (path, ".index/") ||
-      strstr (path, "/.index/") != NULL ||
-      g_str_has_suffix (path, "/.index"))
+      g_str_equal (path, ".index.json") ||
+      g_str_has_suffix (path, "/.index.json"))
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
                    "the manifest wants \"%s\", which is not a path the "

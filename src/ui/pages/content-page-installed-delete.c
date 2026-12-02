@@ -120,27 +120,7 @@ remove_installed_file_by_path (NuvashaLauncherContentPage *self, const char *tar
 
       if (g_strcmp0 (file->path, target_path) == 0)
         {
-          GtkWidget *row = self->installed.rows != NULL
-                             ? GTK_WIDGET (g_hash_table_lookup (
-                                 self->installed.rows, target_path))
-                             : NULL;
-          GList *link = g_list_find (self->installed.rows_list, row);
-
-          if (row != NULL)
-            {
-              g_object_set_data (G_OBJECT (row), "nuvashalauncher-file", NULL);
-              if (self->installed.group != NULL)
-                adw_preferences_group_remove (
-                  ADW_PREFERENCES_GROUP (self->installed.group), row);
-              g_hash_table_remove (self->installed.rows, target_path);
-            }
-
-          if (link != NULL)
-            {
-              self->installed.rows_list =
-                g_list_delete_link (self->installed.rows_list, link);
-              g_object_unref (row);
-            }
+          nuvashalauncher_content_page_remove_installed_item (self, target_path);
 
           g_ptr_array_remove_index (self->installed.files, i);
           if (self->installed.status != NULL)
@@ -210,7 +190,6 @@ on_deleted (GObject *source, GAsyncResult *result, gpointer user_data)
           else
             {
               NuvashaLauncherContentFile *dependent_file = NULL;
-              GtkWidget *dependent_row = NULL;
               for (guint j = 0; j < self->installed.files->len; j++)
                 {
                   NuvashaLauncherContentFile *candidate =
@@ -224,36 +203,11 @@ on_deleted (GObject *source, GAsyncResult *result, gpointer user_data)
                 }
 
               if (dependent_file != NULL)
-                {
-                  /* Use the same operation as a user pressing the switch.
-                   * In particular, this performs the filesystem rename and
-                   * updates the file and row maps together. */
-                  changed = !dependent_file->enabled ||
-                            nuvashalauncher_content_page_toggle_file (self, dependent_file);
-                  dependent_row = g_hash_table_lookup (self->installed.rows,
-                                                       dependent_file->path);
-
-                  if (dependent_row != NULL)
-                    {
-                      GtkSwitch *switch_widget = GTK_SWITCH (
-                        g_object_get_data (G_OBJECT (dependent_row),
-                                           "nuvashalauncher-mod-switch"));
-                      if (switch_widget != NULL)
-                        {
-                          gulong handler = GPOINTER_TO_SIZE (
-                            g_object_get_data (G_OBJECT (switch_widget),
-                                               "nuvashalauncher-toggle-handler"));
-
-                          if (handler != 0)
-                            g_signal_handler_block (switch_widget, handler);
-                          gtk_switch_set_active (switch_widget, FALSE);
-                          if (handler != 0)
-                            g_signal_handler_unblock (switch_widget, handler);
-                          gtk_widget_set_tooltip_text (
-                            GTK_WIDGET (switch_widget), _("Enable"));
-                        }
-                    }
-                }
+                /* Use the same operation as a user pressing the switch.
+                 * In particular, this performs the filesystem rename and
+                 * updates the item map and bound view state together. */
+                changed = !dependent_file->enabled ||
+                          nuvashalauncher_content_page_toggle_file (self, dependent_file);
             }
 
           if (!changed)

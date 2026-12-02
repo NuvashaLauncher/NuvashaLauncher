@@ -14,6 +14,7 @@ int
 cli_change_account (const char *key, gboolean remove)
 {
   g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
+  nuvashalauncher_accounts_load_sync (accounts, NULL);
   NuvashaLauncherAccount *account = cli_find_account (accounts, key);
   g_autoptr (GError) error = NULL;
 
@@ -29,6 +30,7 @@ cli_change_account (const char *key, gboolean remove)
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
       return 1;
     }
+  nuvashalauncher_accounts_flush_sync (accounts, NULL);
   return 0;
 }
 
@@ -45,6 +47,7 @@ cli_add_offline_account (const char *name)
     }
 
   g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
+  nuvashalauncher_accounts_load_sync (accounts, NULL);
   if (!nuvashalauncher_accounts_has_microsoft (accounts))
     {
       g_printerr ("Add a Microsoft account first to create offline accounts.\n");
@@ -55,6 +58,7 @@ cli_add_offline_account (const char *name)
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
       return 1;
     }
+  nuvashalauncher_accounts_flush_sync (accounts, NULL);
 
   g_print ("%s  %s\n", account->uuid, account->name);
   return 0;

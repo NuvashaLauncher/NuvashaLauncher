@@ -226,10 +226,8 @@ modpack_install_dispatch_download (InstallFileOp *op)
     }
 
   if (!nuvashalauncher_modpack_path_is_safe (file->path) ||
-      g_str_equal (file->path, ".index") ||
-      g_str_has_prefix (file->path, ".index/") ||
-      strstr (file->path, "/.index/") != NULL ||
-      g_str_has_suffix (file->path, "/.index"))
+      g_str_equal (file->path, ".index.json") ||
+      g_str_has_suffix (file->path, "/.index.json"))
     {
       g_autoptr (GError) error = NULL;
 
@@ -265,7 +263,8 @@ modpack_install_dispatch_download (InstallFileOp *op)
         * republishes a file. The manifest hashes are authoritative, so do
         * not reject a valid file before its checksum can be verified. */
        nuvashalauncher_task_scope_release_when_done (
-       nuvashalauncher_download_file_limited_async (nuvashalauncher_downloads_get_service (), url, dest, NULL, 0,
+       nuvashalauncher_download_file_limited_async (nuvashalauncher_downloads_get_service (), url, dest,
+                                                     file->sha1, 0,
                                                      -1, NULL, install_file_done,
                                  op),
       run->children_cancellable);

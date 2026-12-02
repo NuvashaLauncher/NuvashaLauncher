@@ -49,10 +49,7 @@ test_builder_templates_parse (void)
     "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-browser-states.ui",
     "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-optional.ui",
     "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-error.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/content-result-row.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/content-file-row.ui",
     "/com/github/NuvashaLauncher/NuvashaLauncher/ui/download-row.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/skin-row.ui",
   };
 
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)

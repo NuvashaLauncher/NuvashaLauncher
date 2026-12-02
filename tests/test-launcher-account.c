@@ -17,6 +17,7 @@
 #include "auth-microsoft.h"
 #include "fs.h"
 #include "secret-store.h"
+#include "test-common.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -112,8 +113,9 @@ static NuvashaLauncherAccounts *
 new_store (const char *name)
 {
   g_autofree char *path = g_build_filename (root, name, NULL);
-
-  return nuvashalauncher_accounts_new_for_path (path);
+  NuvashaLauncherAccounts *store = nuvashalauncher_accounts_new_for_path (path);
+  nuvashalauncher_accounts_load_sync (store, NULL);
+  return store;
 }
 
 static void
@@ -206,8 +208,9 @@ test_no_account_is_refused (void)
         nuvashalauncher_launcher_start (other);
         g_assert_cmpint (nuvashalauncher_launcher_get_state (other), ==, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN);
         assert_log_lacks (other, "preparing Minecraft");
-        nuvashalauncher_secret_store_remove_account ("OfflineOnly", NULL);
-        nuvashalauncher_secret_store_clear_active (NULL);
+        nuvashalauncher_accounts_flush_sync (offline_only, NULL);
+        test_secret_store_remove_account ("OfflineOnly");
+        test_secret_store_clear_active ();
       }
   }
 
@@ -434,11 +437,10 @@ main (void)
   /* These tests exercise persistence with fixed identities. Do not leave
    * their Secret Service items in the developer's keyring or in later test
    * processes. */
-  nuvashalauncher_secret_store_remove_account (
-    "069a79f444e94726a5befca90e38aaf5", NULL);
-  nuvashalauncher_secret_store_remove_account ("Alex", NULL);
-  nuvashalauncher_secret_store_remove_account ("Steve", NULL);
-  nuvashalauncher_secret_store_clear_active (NULL);
+  test_secret_store_remove_account ("069a79f444e94726a5befca90e38aaf5");
+  test_secret_store_remove_account ("Alex");
+  test_secret_store_remove_account ("Steve");
+  test_secret_store_clear_active ();
   nuvashalauncher_fs_remove_tree (root);
 
   return EXIT_SUCCESS;

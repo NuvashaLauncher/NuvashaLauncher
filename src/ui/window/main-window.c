@@ -203,6 +203,10 @@ window_has_background_work (NuvashaLauncherMainWindow *self)
   if (nuvashalauncher_users_skin_background_work_active ())
     return TRUE;
 
+  if (self->model != NULL && self->model->accounts != NULL &&
+      nuvashalauncher_accounts_has_pending_writes (self->model->accounts))
+    return TRUE;
+
   return nuvashalauncher_main_window_model_has_active_launch (self->model);
 }
 

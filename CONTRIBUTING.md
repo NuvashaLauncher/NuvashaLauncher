@@ -35,11 +35,11 @@ make -j$(nproc) static-analysis
 # Verify po/POTFILES.in includes all translatable source and UI files
 make check-potfiles
 
-# Run the suite against an active Wayland session (skips if unavailable)
+# Run the suite against a private headless display backend (skips if none is available)
 make test-display
 ```
 
-Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAST=1`, `KEEP_TMP=1`, `TIMEOUT=`, `REPEAT=`).
+Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAST=1`, `KEEP_TMP=1`, `TIMEOUT=`, `REPEAT=`, `REQUIRE_DISPLAY=1`).
 
 ## Coding Guidelines
 

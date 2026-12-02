@@ -10,7 +10,6 @@
  * Minecraft and loader versions come from the pack metadata. */
 
 #include "download-modpack-dialog-private.h"
-#include "icon-load-private.h"
 #include "content-format.h"
 
 #include "dialogs.h"
@@ -108,7 +107,7 @@ dialog_dispose (GObject *object)
   g_clear_pointer (&self->project, nuvashalauncher_modrinth_project_free);
   g_clear_pointer (&self->version, nuvashalauncher_modrinth_version_free);
   g_clear_pointer (&self->modpack, nuvashalauncher_modpack_free);
-  g_clear_pointer (&self->rows, g_ptr_array_unref);
+  g_clear_object (&self->results_store);
   g_clear_pointer (&self->hits, g_ptr_array_unref);
   g_clear_pointer (&self->opt_switch_rows, g_ptr_array_unref);
   g_clear_pointer (&self->opt_files, g_ptr_array_unref);
@@ -183,7 +182,7 @@ nuvashalauncher_download_modpack_dialog_init (NuvashaLauncherDownloadModpackDial
   self->search = g_cancellable_new ();
   self->fetch = g_cancellable_new ();
   self->scope = nuvashalauncher_task_scope_new (NULL, self->search, NULL, NULL);
-  self->rows = NULL;
+  self->results_list_view = NULL;
   self->hits = NULL;
   self->seen_ids = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                           NULL);

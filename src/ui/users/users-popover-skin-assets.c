@@ -109,7 +109,12 @@ apply_avatar_bytes (AvatarLoad *load, GBytes *bytes)
     }
   g_hash_table_replace (load->cache, g_strdup (load->url),
                         g_object_ref (face));
-  gtk_image_set_from_paintable (load->image, GDK_PAINTABLE (face));
+  {
+    const char *bound_url =
+      g_object_get_data (G_OBJECT (load->image), "nuvashalauncher-avatar-url");
+    if (bound_url == NULL || g_strcmp0 (bound_url, load->url) == 0)
+      gtk_image_set_from_paintable (load->image, GDK_PAINTABLE (face));
+  }
 }
 
 static void

@@ -2,6 +2,29 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.1] - 2026-12-01
+
+### Async Account & Secret Storage
+- **Non-Blocking Keyring I/O**: Switched `libsecret` / XDG Secret Portal account loading and saving to fully asynchronous operations with serialized background writes so keyring access never stalls the GTK main loop, keeping the main window alive until pending account writes flush and exposing explicit synchronous load/flush helpers for the headless CLI.
+
+### Performance, Caching & Filesystem Optimizations
+- **Raw-Body API Cache (`NLC1`) & Faster Transfer Pipeline**: Replaced JSON-enveloped HTTP response cache entries with a raw-body `NLC1` cache format (timestamp and ETag header followed by raw JSON) using `utimensat()` freshness updates on `304 Not Modified`, checked destination files and the global hash cache before acquiring a network download slot, and skipped per-file `fsync()` on bulk transfers while keeping atomic `renameat()` replacement.
+- **Consolidated Content Index & Faster Modpack Installs**: Replaced per-file `.index/` directories with a single consolidated `.index.json` per content folder using coalesced batch writes, raised modpack download concurrency to 16, and reused cached SHA-1 hashes during modpack installation.
+- **Persistent Java Discovery Cache**: Cached probed Java runtime metadata (version, major version, vendor, architecture, keyed by path, mtime, and file size) in `~/.cache/nuvashalauncher/java-cache.json` to avoid re-spawning `java -version` on startup.
+- **Fast Instance Moves, CoW Copies & Parallel Asset Verification**: Added an O(1) atomic `rename()` fast path for same-filesystem instance moves (falling back to async copy across filesystems), enabled copy-on-write reflinks in directory tree copies when supported, and parallelized Minecraft asset SHA-1 verification across a `GThreadPool`.
+
+### Virtualized UI, Async I/O & Polish
+- **Virtualized `GtkListView` Across Lists & Skin Manager Redesign**: Migrated Installed content, Modrinth content browsers, the Modpack browser, Worlds, Servers, and the Skin manager list from `GtkListBox` to virtualized `GtkListView` backed by `GListStore` / `GtkFilterListModel`, rebuilt the Skin manager rows to match the launcher's rounded card list style with an accent selection checkmark, moved local skin scanning off the main thread, guarded recycled avatar URLs, removed the Export button from the Skin dialog, retired unused `.ui` row templates and dead CSS rules, and cached OpenGL uniform locations with software fallback on shader compile/link errors in the 3D skin preview.
+- **O(1) LRU Async Icon Cache & Recycled Play/Stop Buttons**: Switched row icon loading to an O(1) 1,024-entry LRU texture cache with off-thread file and URL decoding, and added target rebinding for recycled Worlds and Servers Play/Stop buttons.
+- **Lazy Worlds & Servers Tabs, Fallback World Icons & Native Drag-and-Drop**: Deferred Worlds and Servers loading until each tab is first viewed, replaced the generic symbolic placeholder icon on unloaded/iconless worlds with `fallback.png`, made `servers.dat` loading and debounced saving asynchronous, bounded concurrent server status pings to 6, decoded base64 server favicons off-thread into a capped 256-entry cache, and migrated Worlds and Servers row reordering to native GTK 4 `GtkDragSource`/`GtkDropTarget`.
+- **Single Mod Cascade Toggle Toast & Logs Filtering**: Fixed cascading mod enable/disable toggles (when **Disabling a dependency disables the mod that depended on it** is active) to emit a single **Enabled** / **Disabled** toast instead of one per dependent, batched incremental log appends while filtered, and added a 150 ms search debounce on the Logs page.
+
+### Headless Test Runner, CI & Documentation
+- **Private Headless Display Test Runner**: Updated `build/test-runner` to strip host display environment variables and launch a private headless display backend (`weston --backend=headless`, falling back to `gtk4-broadwayd` and `Xvfb`) so GTK UI tests run without spawning windows on the user's desktop, added `--require-display` / `REQUIRE_DISPLAY=1` for `make test-display` and CI, switched `test-window` to `G_APPLICATION_NON_UNIQUE`, added shared Broadway frame-timing warning filters and an LSan suppression for GTK 4's Broadway exit leak, and simplified `.github/workflows/build.yml` to run display tests directly through `test-runner` on Weston.
+- **Documentation Updates**: Updated `docs/architecture.md` and its Mermaid diagrams for async secret storage, consolidated `.index.json`, the raw-body API cache, Java discovery caching, and virtualized `GtkListView` pages; corrected file/cache paths and secret-storage details in `data/nuvashalauncher.1`; and documented headless display testing in `CONTRIBUTING.md` and `Makefile` help.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.0...v2.1
+
 ## [2.0] - 2026-11-28
 
 ### Java Runtime Downloader

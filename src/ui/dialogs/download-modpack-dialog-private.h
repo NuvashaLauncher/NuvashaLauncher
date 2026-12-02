@@ -42,7 +42,8 @@ struct _NuvashaLauncherDownloadModpackDialog
   AdwStatusPage *results_status;
   AdwViewStack *results_stack; /* one state at a time: loading, results,
                                   empty or error */
-  AdwPreferencesGroup *results_group;
+  GtkListView *results_list_view;
+  GListStore *results_store;
   GtkBox *loading_more;       /* spinner row at the bottom of the list */
   GtkBox *retry_row;          /* inline retry row when a page fails */
   GtkLabel *retry_label;
@@ -86,7 +87,6 @@ struct _NuvashaLauncherDownloadModpackDialog
   guint debounce;
   guint import_idle;
   NuvashaLauncherTaskScope *scope;
-  GPtrArray *rows;
   GPtrArray *hits;
 
   char *directory;     /* where the instance goes, NULL for the default */

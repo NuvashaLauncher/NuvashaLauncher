@@ -118,21 +118,9 @@ jobs:
           make -j$(nproc) all CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
           desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
           appstreamcli validate --no-net build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
-          rt=$(mktemp -d)
-          XDG_RUNTIME_DIR="$rt" weston --backend=headless --socket=wayland-ci --idle-time=0 >/dev/null 2>&1 &
-          wpid=$!
-          trap 'kill $wpid 2>/dev/null || true; rm -rf "$rt"' EXIT
-          i=0; while test ! -S "$rt/wayland-ci" && test $i -lt 50; do sleep 0.1; i=$((i + 1)); done
-          XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY=wayland-ci GDK_BACKEND=wayland GSK_RENDERER=cairo GTK_A11Y=none \
-            dbus-run-session -- make -j$(nproc) test CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+          dbus-run-session -- make -j$(nproc) test-display CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
 
       - name: Run sanitizer tests
         if: matrix.mode == 'sanitizer'
         run: |
-          rt=$(mktemp -d)
-          XDG_RUNTIME_DIR="$rt" weston --backend=headless --socket=wayland-ci --idle-time=0 >/dev/null 2>&1 &
-          wpid=$!
-          trap 'kill $wpid 2>/dev/null || true; rm -rf "$rt"' EXIT
-          i=0; while test ! -S "$rt/wayland-ci" && test $i -lt 50; do sleep 0.1; i=$((i + 1)); done
-          XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY=wayland-ci GDK_BACKEND=wayland GSK_RENDERER=cairo GTK_A11Y=none \
-            dbus-run-session -- make -j$(nproc) test-debug CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+          dbus-run-session -- make -j$(nproc) test-debug REQUIRE_DISPLAY=1 CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"

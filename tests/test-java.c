@@ -12,6 +12,7 @@
 #define _GNU_SOURCE
 
 #include "java.h"
+#include "java-private.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -686,6 +687,83 @@ test_probing_caches_and_invalidates (void)
 }
 
 static void
+test_probe_cache_persists_to_disk (void)
+{
+  g_autofree char *dir = fake_java_dir ();
+  g_autofree char *counter_path = g_build_filename (dir, "count", NULL);
+  g_autofree char *script_path = g_build_filename (dir, "java-disk-cached", NULL);
+  g_autofree char *cache_path = g_build_filename (g_get_user_cache_dir (),
+                                                  "nuvashalauncher", "java-cache.json", NULL);
+  g_autofree char *script_v21 = g_strdup_printf (
+    "#!/bin/sh\n"
+    "echo x >> \"%s\"\n"
+    "cat <<'NUVASHALAUNCHER_REPORT'\n"
+    "%s"
+    "NUVASHALAUNCHER_REPORT\n",
+    counter_path, report_with_settings);
+  g_autofree char *script_v17 = g_strdup_printf (
+    "#!/bin/sh\n"
+    "echo x >> \"%s\"\n"
+    "cat <<'NUVASHALAUNCHER_REPORT'\n"
+    "openjdk version \"17.0.10\" 2024-01-16\n"
+    "OpenJDK Runtime Environment (build 17.0.10+7)\n"
+    "OpenJDK 64-Bit Server VM (build 17.0.10+7, mixed mode)\n"
+    "NUVASHALAUNCHER_REPORT\n",
+    counter_path);
+  g_autofree char *counts = NULL;
+  gsize len = 0;
+
+  nuvashalauncher_java_cache_reset_for_tests ();
+  g_assert_true (g_file_set_contents (script_path, script_v21, -1, NULL));
+  g_assert_cmpint (g_chmod (script_path, 0755), ==, 0);
+
+  {
+    JavaCall call = { 0 };
+    call.operation = nuvashalauncher_java_probe_async (script_path, single_finished, &call);
+    run_one (&call.run);
+    g_assert_no_error (call.error);
+    g_assert_nonnull (call.single);
+    g_assert_cmpint (call.single->major_version, ==, 21);
+    nuvashalauncher_java_free (call.single);
+  }
+
+  g_assert_true (g_file_test (cache_path, G_FILE_TEST_IS_REGULAR));
+
+  /* Drop the in-memory table and re-probe: must hit java-cache.json without spawning. */
+  nuvashalauncher_java_cache_reset_for_tests ();
+  {
+    JavaCall call = { 0 };
+    call.operation = nuvashalauncher_java_probe_async (script_path, single_finished, &call);
+    run_one (&call.run);
+    g_assert_no_error (call.error);
+    g_assert_nonnull (call.single);
+    g_assert_cmpint (call.single->major_version, ==, 21);
+    nuvashalauncher_java_free (call.single);
+  }
+
+  g_assert_true (g_file_get_contents (counter_path, &counts, &len, NULL));
+  g_assert_cmpuint (len, ==, 2); /* still one "x\n" */
+  g_clear_pointer (&counts, g_free);
+
+  /* Overwriting the script invalidates the persisted entry. */
+  g_assert_true (g_file_set_contents (script_path, script_v17, -1, NULL));
+  g_assert_cmpint (g_chmod (script_path, 0755), ==, 0);
+  nuvashalauncher_java_cache_reset_for_tests ();
+  {
+    JavaCall call = { 0 };
+    call.operation = nuvashalauncher_java_probe_async (script_path, single_finished, &call);
+    run_one (&call.run);
+    g_assert_no_error (call.error);
+    g_assert_nonnull (call.single);
+    g_assert_cmpint (call.single->major_version, ==, 17);
+    nuvashalauncher_java_free (call.single);
+  }
+
+  g_assert_true (g_file_get_contents (counter_path, &counts, &len, NULL));
+  g_assert_cmpuint (len, ==, 4); /* two "x\n" */
+}
+
+static void
 test_java_dir (void)
 {
   g_autofree char *java_dir = nuvashalauncher_java_get_dir ();
@@ -735,6 +813,9 @@ main (void)
 
   test_probing_caches_and_invalidates ();
   g_print ("ok - probing caches unchanged executables and invalidates on change\n");
+
+  test_probe_cache_persists_to_disk ();
+  g_print ("ok - Java probe cache persists to disk across resets and invalidates on change\n");
 
   test_detect_list_jre_layout_and_dedup ();
   g_print ("ok - jre layout is found, symlink dirs dedup and non-executables are skipped\n");

@@ -1,5 +1,7 @@
 #include "users-popover-private.h"
+#include "users-popover-skin-private.h"
 #include "secret-store.h"
+#include "test-common.h"
 
 #include <adwaita.h>
 #include <gtk/gtk.h>
@@ -11,7 +13,9 @@ static GLogWriterOutput
 count_criticals (GLogLevelFlags log_level, const GLogField *fields,
                  gsize n_fields, gpointer user_data)
 {
-  (void) fields; (void) n_fields; (void) user_data;
+  (void) user_data;
+  if (test_log_is_broadway_frame_timing_warning (fields, n_fields))
+    return G_LOG_WRITER_HANDLED;
   if (log_level & G_LOG_LEVEL_CRITICAL)
     criticals++;
   return g_log_writer_default (log_level, fields, n_fields, NULL);
@@ -24,17 +28,29 @@ drain (void)
     g_main_context_iteration (NULL, FALSE);
 }
 
-static GtkWidget *
-find_widget (GtkWidget *root, GType type)
+static GtkListView *
+find_skin_list_view (GtkWidget *root)
 {
   GtkWidget *child;
 
-  if (G_TYPE_CHECK_INSTANCE_TYPE (root, type))
-    return root;
+  if (GTK_IS_LIST_VIEW (root))
+    {
+      GtkSelectionModel *model = gtk_list_view_get_model (GTK_LIST_VIEW (root));
+
+      if (GTK_IS_SINGLE_SELECTION (model))
+        {
+          GListModel *underlying =
+            gtk_single_selection_get_model (GTK_SINGLE_SELECTION (model));
+
+          if (underlying != NULL &&
+              g_list_model_get_item_type (underlying) == NUVASHALAUNCHER_TYPE_SKIN_ITEM)
+            return GTK_LIST_VIEW (root);
+        }
+    }
   for (child = gtk_widget_get_first_child (root); child != NULL;
        child = gtk_widget_get_next_sibling (child))
     {
-      GtkWidget *found = find_widget (child, type);
+      GtkListView *found = find_skin_list_view (child);
       if (found != NULL)
         return found;
     }
@@ -104,8 +120,9 @@ test_skin_dialog_close (void)
   gtk_window_destroy (g_steal_pointer (&window));
   drain ();
   g_clear_object (&owner);
-  nuvashalauncher_secret_store_remove_account ("SkinTest", NULL);
-  nuvashalauncher_secret_store_clear_active (NULL);
+  nuvashalauncher_accounts_flush_sync (accounts, NULL);
+  test_secret_store_remove_account ("SkinTest");
+  test_secret_store_clear_active ();
   g_assert_cmpuint (criticals, ==, 0);
 }
 
@@ -144,9 +161,11 @@ test_missing_local_skin_cleans_upload_state (void)
   GtkButton *anchor;
   AdwDialog *dialog;
   GtkWidget *dialog_child;
-  GtkListBox *skins;
+  GtkListView *skins;
+  GtkSingleSelection *selection;
   GtkCheckButton *slim;
-  GtkListBoxRow *target = NULL;
+  g_autoptr (NuvashaLauncherSkinItem) target = NULL;
+  guint target_idx = GTK_INVALID_LIST_POSITION;
 
   g_log_set_fatal_mask (NULL, G_LOG_LEVEL_ERROR | G_LOG_LEVEL_CRITICAL);
   g_log_set_always_fatal (G_LOG_LEVEL_ERROR | G_LOG_LEVEL_CRITICAL);
@@ -186,24 +205,28 @@ test_missing_local_skin_cleans_upload_state (void)
   drain ();
   dialog_child = adw_dialog_get_child (dialog);
   drain ();
-  skins = GTK_LIST_BOX (find_widget (dialog_child, GTK_TYPE_LIST_BOX));
+  skins = find_skin_list_view (dialog_child);
   slim = find_slim_button (dialog_child);
   g_assert_nonnull (skins);
   g_assert_nonnull (slim);
+  selection = GTK_SINGLE_SELECTION (gtk_list_view_get_model (skins));
+  g_assert_nonnull (selection);
 
-  for (GtkListBoxRow *row = gtk_list_box_get_row_at_index (skins, 0);
-       row != NULL; row = gtk_list_box_get_row_at_index (skins,
-                                                         gtk_list_box_row_get_index (row) + 1))
-    if (g_strcmp0 (g_object_get_data (G_OBJECT (row),
-                                      "nuvashalauncher-skin-url"), preview_uri) == 0)
-      {
-        target = row;
-        break;
-      }
+  for (guint i = 0; i < g_list_model_get_n_items (G_LIST_MODEL (selection)); i++)
+    {
+      g_autoptr (NuvashaLauncherSkinItem) item =
+        g_list_model_get_item (G_LIST_MODEL (selection), i);
+      if (g_strcmp0 (nuvashalauncher_skin_item_get_url (item), preview_uri) == 0)
+        {
+          target_idx = i;
+          target = g_steal_pointer (&item);
+          break;
+        }
+    }
   g_assert_nonnull (target);
-  gtk_list_box_select_row (skins, target);
-  g_object_set_data_full (G_OBJECT (target), "nuvashalauncher-skin-url",
-                          g_strdup (uri), g_free);
+  g_assert_cmpuint (target_idx, !=, GTK_INVALID_LIST_POSITION);
+  gtk_single_selection_set_selected (selection, target_idx);
+  nuvashalauncher_skin_item_set_url (target, uri);
   gtk_check_button_set_active (slim, TRUE);
 
   while (nuvashalauncher_users_skin_background_work_active ())
@@ -219,8 +242,9 @@ test_missing_local_skin_cleans_upload_state (void)
   drain ();
   gtk_window_destroy (g_steal_pointer (&window));
   drain ();
-  nuvashalauncher_secret_store_remove_account ("SkinTest", NULL);
-  nuvashalauncher_secret_store_clear_active (NULL);
+  nuvashalauncher_accounts_flush_sync (accounts, NULL);
+  test_secret_store_remove_account ("SkinTest");
+  test_secret_store_clear_active ();
   g_remove (accounts_path);
   g_remove (preview_path);
   g_rmdir (root);
@@ -232,6 +256,7 @@ main (int argc, char **argv)
   g_setenv ("NUVASHALAUNCHER_TEST_SECRET_STORE", "1", TRUE);
   g_setenv ("NUVASHALAUNCHER_TEST_NO_NETWORK", "1", TRUE);
   g_test_init (&argc, &argv, NULL);
+  g_test_log_set_fatal_handler (test_broadway_fatal_handler, NULL);
   if (!gtk_init_check ())
     return 77;
   g_log_set_writer_func (count_criticals, NULL, NULL);

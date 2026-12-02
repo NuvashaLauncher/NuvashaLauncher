@@ -110,6 +110,7 @@ on_worlds_reload_done (GObject *source,
       worlds == NULL)
     return;
 
+  worlds_page_clear_items (self);
   g_clear_pointer (&self->worlds, g_ptr_array_unref);
   self->worlds = g_steal_pointer (&worlds);
   worlds_page_rebuild_rows (self);
@@ -128,6 +129,7 @@ nuvashalauncher_worlds_page_reload (NuvashaLauncherWorldsPage *self)
 
   if (self->saves_dir == NULL || !g_file_test (self->saves_dir, G_FILE_TEST_IS_DIR))
     {
+      worlds_page_clear_items (self);
       g_ptr_array_set_size (self->worlds, 0);
       worlds_page_rebuild_rows (self);
       return;
@@ -170,7 +172,14 @@ nuvashalauncher_worlds_page_dispose (GObject *object)
   g_clear_object (&self->instance);
   g_clear_object (&self->launcher);
   g_clear_pointer (&self->saves_dir, g_free);
-  g_clear_pointer (&self->rows, g_ptr_array_unref);
+  if (self->filter != NULL)
+    gtk_custom_filter_set_filter_func (self->filter, NULL, NULL, NULL);
+  worlds_page_clear_items (self);
+  self->list_view = NULL;
+  g_clear_object (&self->filter_model);
+  g_clear_object (&self->filter);
+  g_clear_object (&self->store);
+  g_clear_pointer (&self->search_needle, g_free);
   g_clear_pointer (&self->worlds, g_ptr_array_unref);
 
   G_OBJECT_CLASS (nuvashalauncher_worlds_page_parent_class)->dispose (object);
@@ -185,7 +194,6 @@ nuvashalauncher_worlds_page_class_init (NuvashaLauncherWorldsPageClass *klass)
 static void
 nuvashalauncher_worlds_page_init (NuvashaLauncherWorldsPage *self)
 {
-  self->rows = g_ptr_array_new ();
   self->worlds = g_ptr_array_new_with_free_func ((GDestroyNotify) worlds_page_world_entry_free);
   gtk_orientable_set_orientation (GTK_ORIENTABLE (self), GTK_ORIENTATION_VERTICAL);
   gtk_widget_set_vexpand (GTK_WIDGET (self), TRUE);
@@ -257,6 +265,15 @@ worlds_page_on_datapacks_clicked (GtkButton *button, gpointer user_data)
   adw_navigation_view_push (self->nav_view, dp_nav);
 }
 
+static void
+on_worlds_first_map (GtkWidget *widget, gpointer user_data G_GNUC_UNUSED)
+{
+  if (g_object_get_data (G_OBJECT (widget), "first-map-done") != NULL)
+    return;
+  g_object_set_data (G_OBJECT (widget), "first-map-done", GINT_TO_POINTER (1));
+  nuvashalauncher_worlds_page_reload (NUVASHALAUNCHER_WORLDS_PAGE (widget));
+}
+
 NuvashaLauncherWorldsPage *
 nuvashalauncher_worlds_page_new (NuvashaLauncherInstance *instance,
                                  NuvashaLauncher *launcher)
@@ -314,17 +331,11 @@ nuvashalauncher_worlds_page_new (NuvashaLauncherInstance *instance,
   self->stack = ADW_VIEW_STACK (adw_view_stack_new ());
   gtk_widget_set_vexpand (GTK_WIDGET (self->stack), TRUE);
 
-  self->group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
-  gtk_widget_set_margin_top (GTK_WIDGET (clamp), 8);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (clamp), 16);
-  gtk_widget_set_margin_start (GTK_WIDGET (clamp), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (clamp), 12);
-  adw_clamp_set_child (clamp, GTK_WIDGET (self->group));
+  self->list_view = worlds_page_create_list_view (self);
 
   GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
   gtk_scrolled_window_set_policy (scroller, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (scroller, GTK_WIDGET (clamp));
+  gtk_scrolled_window_set_child (scroller, GTK_WIDGET (self->list_view));
 
   AdwStatusPage *empty = ADW_STATUS_PAGE (adw_status_page_new ());
   gtk_widget_set_hexpand (GTK_WIDGET (empty), TRUE);
@@ -339,13 +350,7 @@ nuvashalauncher_worlds_page_new (NuvashaLauncherInstance *instance,
   g_signal_connect_object (empty_add_btn, "clicked", G_CALLBACK (worlds_page_on_add_world_clicked), self, 0);
   adw_status_page_set_child (empty, empty_add_btn);
 
-  GtkOverlay *drag_overlay = GTK_OVERLAY (gtk_overlay_new ());
-  gtk_overlay_set_child (drag_overlay, GTK_WIDGET (scroller));
-  self->drag_layer = GTK_FIXED (gtk_fixed_new ());
-  gtk_widget_set_can_target (GTK_WIDGET (self->drag_layer), FALSE);
-  gtk_overlay_add_overlay (drag_overlay, GTK_WIDGET (self->drag_layer));
-
-  adw_view_stack_add_named (self->stack, GTK_WIDGET (drag_overlay), "list");
+  adw_view_stack_add_named (self->stack, GTK_WIDGET (scroller), "list");
   adw_view_stack_add_named (self->stack, GTK_WIDGET (empty), "empty");
   gtk_box_append (inner, GTK_WIDGET (self->stack));
 
@@ -385,7 +390,7 @@ nuvashalauncher_worlds_page_new (NuvashaLauncherInstance *instance,
   g_signal_connect_object (keys, "key-pressed",
                            G_CALLBACK (on_world_search_key), self, 0);
 
-  nuvashalauncher_worlds_page_reload (self);
+  g_signal_connect (self, "map", G_CALLBACK (on_worlds_first_map), NULL);
   return self;
 }
 

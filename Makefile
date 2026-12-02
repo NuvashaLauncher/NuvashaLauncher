@@ -111,6 +111,7 @@ FAIL_FAST ?= 0
 KEEP_TMP ?= 0
 TIMEOUT ?= 0
 REPEAT ?= 1
+REQUIRE_DISPLAY ?= 0
 ifneq ($(strip $(TESTS)),)
 SELECTED_TESTBINS := $(sort $(foreach t,$(TESTS),$(foreach b,$(TESTBINS),$(if $(findstring $(t),$(b)),$(b),))))
 SELECTED_TESTDBGBINS := $(sort $(foreach t,$(TESTS),$(foreach b,$(TESTDBGBINS),$(if $(findstring $(t),$(b)),$(b),))))
@@ -126,6 +127,7 @@ RUNNER_FLAGS := $(if $(filter 1,$(V)),--verbose,) \
 	$(if $(filter 1,$(KEEP_TMP)),--keep-tmp,) \
 	$(if $(filter-out 0,$(TIMEOUT)),--timeout $(TIMEOUT),) \
 	$(if $(filter-out 1,$(REPEAT)),--repeat $(REPEAT),) \
+	$(if $(filter 1,$(REQUIRE_DISPLAY)),--require-display,) \
 	$(if $(strip $(CASE)),--case "$(CASE)",)
 
 .PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan static-analysis pot po-update check-potfiles clean install uninstall help
@@ -184,33 +186,18 @@ endef
 NEEDED_BIN := $(if $(filter build/tests/test-cli build/tests/test-display-guard,$(SELECTED_TESTBINS)),$(BIN),)
 
 # Tests never write to the real data directory and never touch the network.
-# Display-backed tests use invisible windows so they can exercise GTK without
-# covering the developer's desktop; they skip when no display is available.
+# build/test-runner strips host display variables and starts a private headless
+# display backend (weston, gtk4-broadwayd, or Xvfb) so UI tests run off-screen
+# without touching the developer's desktop; display tests skip if none exists.
 test: $(if $(SRCS),$(NEEDED_BIN) $(TESTLIBSO)) $(TESTRUNNER) $(SELECTED_TESTBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)
 	$(call run_test_suite,$(SELECTED_TESTBINS),,)
 
 test-list:
 	@printf '%s\n' $(notdir $(SELECTED_TESTBINS))
 
-# Run the same suite with an existing Wayland session, or a headless Weston
-# compositor + D-Bus session when none is running.
-test-display:
-	@if test -n "$$WAYLAND_DISPLAY" && test -n "$$XDG_RUNTIME_DIR" && \
-	   test -S "$$XDG_RUNTIME_DIR/$$WAYLAND_DISPLAY"; then \
-		echo "RUN test-display: existing Wayland session"; \
-		GDK_BACKEND=wayland $(MAKE) test; \
-	elif command -v weston >/dev/null 2>&1 && command -v dbus-run-session >/dev/null 2>&1; then \
-		echo "RUN test-display: headless weston + dbus-run-session"; \
-		rt=$$(mktemp -d); \
-		sock="wayland-nuvasha-$$$$"; \
-		XDG_RUNTIME_DIR="$$rt" weston --backend=headless --socket="$$sock" --idle-time=0 >/dev/null 2>&1 & \
-		wpid=$$!; \
-		trap 'kill $$wpid 2>/dev/null || true; rm -rf "$$rt"' EXIT; \
-		i=0; while test ! -S "$$rt/$$sock" && test $$i -lt 50; do sleep 0.1; i=$$((i + 1)); done; \
-		XDG_RUNTIME_DIR="$$rt" WAYLAND_DISPLAY="$$sock" GDK_BACKEND=wayland dbus-run-session -- $(MAKE) test; \
-	else \
-		echo "SKIP test-display: no Wayland session (and weston/dbus-run-session unavailable)"; exit 77; \
-	fi
+# Require a private headless display backend (exit 77 if none is available).
+test-display: $(if $(SRCS),$(NEEDED_BIN) $(TESTLIBSO)) $(TESTRUNNER) $(SELECTED_TESTBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)
+	$(call run_test_suite,$(SELECTED_TESTBINS),,--require-display)
 
 # Smoke-test an installed Flatpak without launching Minecraft. The test checks
 # the packaged command, sandbox data directory, and host-data isolation. It is
@@ -399,7 +386,7 @@ help:
 	@echo "  make test [FLAGS]             Run unit/integration tests (compact & live-streamed)"
 	@echo "  make test-debug [FLAGS]       Run tests with ASan + UBSan + LSan"
 	@echo "  make test-list [TESTS=...]    List available test binaries"
-	@echo "  make test-display             Run tests against an active Wayland session"
+	@echo "  make test-display             Run tests requiring a private headless display backend"
 	@echo "  make static-analysis          Run GCC -fanalyzer across every source file"
 	@echo "  make check-potfiles           Verify po/POTFILES.in matches translatable files"
 	@echo "  make po-update                Refresh po/*.po catalogs from current sources"
@@ -413,6 +400,7 @@ help:
 	@echo "  KEEP_TMP=1                    Preserve isolated test temp directories"
 	@echo "  TIMEOUT=10                    Kill any test binary running longer than N seconds"
 	@echo "  REPEAT=5                      Repeat selected tests N times"
+	@echo "  REQUIRE_DISPLAY=1             Require a private headless display backend (exit 77 if unavailable)"
 
 clean:
 	rm -rf build build-debug *.flatpak *.rpm *.deb *.tar.gz

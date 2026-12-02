@@ -9,5 +9,6 @@
 
 gboolean java_has_xawt (const char *executable);
 char *real_path (const char *path);
+void nuvashalauncher_java_cache_reset_for_tests (void);
 
 #endif

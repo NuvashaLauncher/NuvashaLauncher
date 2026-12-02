@@ -76,6 +76,7 @@ typedef struct _DownloadRequest
   gboolean api_cache_mkdir_tried;
   gboolean global_cache_mkdir_tried;
   gboolean holds_slot;
+  gint64 cache_mtime;
   guint priority;
   guint retry_source;    /* pending retry timeout, 0 while there is none */
   guint retry_cancel_source; /* cancellation watch for a pending retry */
@@ -86,10 +87,13 @@ NuvashaLauncherSettings *nuvashalauncher_download_get_cache_settings (DownloadRe
 char *nuvashalauncher_download_api_cache_path (DownloadRequest *request);
 char *nuvashalauncher_download_global_cache_path (const char *hash);
 gboolean nuvashalauncher_download_should_global_cache (const char *dest_path);
-JsonParser *nuvashalauncher_download_cache_parser (const char *contents, gsize length,
-                                       gint64 max_age_seconds,
-                                       gboolean *out_fresh,
-                                       char **response, char **etag);
+JsonParser *nuvashalauncher_download_cache_parser (const char *contents,
+                                                   gsize length,
+                                                   gint64 file_mtime_seconds,
+                                                   gint64 max_age_seconds,
+                                                   gboolean *out_fresh,
+                                                   char **response,
+                                                   char **etag);
 
 GError *nuvashalauncher_download_cancelled_error (void);
 void nuvashalauncher_download_request_fail (DownloadRequest *request, GError *error);
@@ -98,6 +102,10 @@ void nuvashalauncher_download_request_succeed_json (DownloadRequest *request,
 char *nuvashalauncher_download_cache_encode (const char *response,
                                              const char *etag,
                                              gsize *out_length);
+char *nuvashalauncher_download_cache_encode_bytes (const char *response,
+                                                   gsize response_len,
+                                                   const char *etag,
+                                                   gsize *out_length);
 void nuvashalauncher_download_cache_write_encoded (DownloadRequest *request,
                                                    char *encoded_data,
                                                    gsize encoded_length);

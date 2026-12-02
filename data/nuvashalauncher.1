@@ -173,9 +173,19 @@ The reason is printed to standard error.
 .SH FILES
 .TP
 .I ~/.local/share/nuvashalauncher
-Instances, accounts metadata, skins and Java runtimes.
+Instances, shared Minecraft and loader files, skins, and Java runtimes.
 When installed as a Flatpak this lives under
 .IR ~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/data/nuvashalauncher .
+.TP
+.I ~/.cache/nuvashalauncher
+Download and API cache, version metadata cache, icon cache, and Java probe cache
+.RI ( java-cache.json ).
+When installed as a Flatpak this lives under
+.IR ~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/cache/nuvashalauncher .
+.PP
+Account credentials and active-account selection are stored in
+.B libsecret
+(the desktop Secret Service natively, or the XDG Secret Portal in Flatpak).
 .SH SEE ALSO
 The project page, https://github.com/NuvashaLauncher/NuvashaLauncher
 .SH LICENSE

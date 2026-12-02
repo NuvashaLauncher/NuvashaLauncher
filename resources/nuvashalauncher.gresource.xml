@@ -13,10 +13,7 @@
     <file>ui/modpack-browser-states.ui</file>
     <file>ui/modpack-optional.ui</file>
     <file>ui/modpack-error.ui</file>
-    <file>ui/content-result-row.ui</file>
-    <file>ui/content-file-row.ui</file>
     <file>ui/download-row.ui</file>
-    <file>ui/skin-row.ui</file>
     <file>ui/main-shell.ui</file>
     <file>ui/skin-content.ui</file>
     <file alias="icons/scalable/actions/export-symbolic.svg">icons/scalable/actions/export-symbolic.svg</file>

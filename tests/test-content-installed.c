@@ -27,8 +27,7 @@ test_row_toggle_and_selection_keep_state_consistent (void)
   g_autofree char *disabled_path = NULL;
   g_autoptr (NuvashaLauncherContentPage) page = NULL;
   NuvashaLauncherContentFile *file = NULL;
-  GtkWidget *row = NULL;
-  GtkSwitch *sw = NULL;
+  gpointer item = NULL;
 
   g_assert_no_error (error);
   g_assert_nonnull (instance);
@@ -44,34 +43,38 @@ test_row_toggle_and_selection_keep_state_consistent (void)
     instance, NUVASHALAUNCHER_CONTENT_MOD));
   page->installed.files = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_content_file_free);
-  page->installed.rows = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                                g_free, NULL);
   file = g_new0 (NuvashaLauncherContentFile, 1);
   file->path = g_strdup (enabled_path);
   file->filename = g_strdup ("example.jar");
   file->enabled = TRUE;
   file->project_name = g_strdup ("Example Mod");
-  file->search_key = g_strdup ("example mod example.jar");
   g_ptr_array_add (page->installed.files, file);
 
-  row = file_row (page, file);
-  page->installed.rows_list = g_list_append (page->installed.rows_list, row);
-  g_hash_table_insert (page->installed.rows, g_strdup (file->path), row);
-  adw_preferences_group_add (page->installed.group, row);
+  nuvashalauncher_content_page_populate_installed_items (page);
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->installed.store)), ==, 1);
+  item = g_hash_table_lookup (page->installed.items, enabled_path);
+  g_assert_nonnull (item);
 
-  sw = GTK_SWITCH (g_object_get_data (G_OBJECT (row),
-                                      "nuvashalauncher-mod-switch"));
-  g_assert_nonnull (sw);
-
-  gtk_switch_set_active (sw, FALSE);
-  g_assert_false (gtk_switch_get_active (sw));
+  g_assert_true (nuvashalauncher_content_page_toggle_file (page, file));
   g_assert_false (file->enabled);
   g_assert_false (g_file_test (enabled_path, G_FILE_TEST_EXISTS));
   g_assert_true (g_file_test (disabled_path, G_FILE_TEST_IS_REGULAR));
-  g_assert_null (g_hash_table_lookup (page->installed.rows, enabled_path));
-  g_assert_true (g_hash_table_lookup (page->installed.rows, disabled_path) == row);
+  g_assert_null (g_hash_table_lookup (page->installed.items, enabled_path));
+  g_assert_true (g_hash_table_lookup (page->installed.items, disabled_path) == item);
 
-  g_print ("ok - installed row toggles preserve filesystem maps\n");
+  gtk_editable_set_text (GTK_EDITABLE (page->installed.search_entry), "example");
+  g_assert_cmpuint (
+    g_list_model_get_n_items (G_LIST_MODEL (page->installed.filter_model)), ==, 1);
+
+  gtk_editable_set_text (GTK_EDITABLE (page->installed.search_entry), "nomatch");
+  g_assert_cmpuint (
+    g_list_model_get_n_items (G_LIST_MODEL (page->installed.filter_model)), ==, 0);
+
+  gtk_editable_set_text (GTK_EDITABLE (page->installed.search_entry), "");
+  g_assert_cmpuint (
+    g_list_model_get_n_items (G_LIST_MODEL (page->installed.filter_model)), ==, 1);
+
+  g_print ("ok - installed row toggles and search filter keep state consistent\n");
   g_clear_object (&page);
   g_remove (disabled_path);
   g_remove (mods);

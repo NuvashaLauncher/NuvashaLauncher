@@ -10,6 +10,7 @@
 #include "i18n.h"
 #include "task-private.h"
 
+#include <errno.h>
 #include <gio/gio.h>
 #include <glib/gstdio.h>
 #include <string.h>
@@ -653,6 +654,45 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
       move_data_free (data);
       return nuvashalauncher_task_scope_ref (task_scope);
     }
+
+  /* Fast path: atomic same-filesystem rename() on the main thread (O(1)
+   * metadata op, avoiding any GFileMonitor race with check_instance_directories). */
+  if (g_rename (data->old_directory, data->new_directory) == 0)
+    {
+      nuvashalauncher_instance_set_directory (instance, data->new_directory, NULL);
+      if (data->new_icon != NULL)
+        nuvashalauncher_instance_set_string (instance, "icon", data->new_icon, NULL);
+
+      if (!nuvashalauncher_instance_manager_save (self, &local_error))
+        {
+          nuvashalauncher_instance_set_directory (instance, data->old_directory, NULL);
+          if (data->old_icon != NULL)
+            nuvashalauncher_instance_set_string (instance, "icon", data->old_icon, NULL);
+          if (g_rename (data->new_directory, data->old_directory) != 0)
+            g_warning ("cannot restore renamed instance directory %s -> %s: %s",
+                       data->new_directory, data->old_directory, g_strerror (errno));
+          move_return_error (data, g_steal_pointer (&local_error));
+          return nuvashalauncher_task_scope_ref (task_scope);
+        }
+
+      nuvashalauncher_task_scope_return_boolean_deferred (data->scope, TRUE);
+      move_data_free (data);
+      return nuvashalauncher_task_scope_ref (task_scope);
+    }
+
+  {
+    int saved_errno = errno;
+    if (saved_errno != EXDEV && saved_errno != EBUSY)
+      {
+        g_set_error (&local_error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                     NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO,
+                     "cannot move \"%s\" to \"%s\": %s",
+                     data->old_directory, data->new_directory,
+                     g_strerror (saved_errno));
+        move_return_error (data, g_steal_pointer (&local_error));
+        return nuvashalauncher_task_scope_ref (task_scope);
+      }
+  }
 
   {
     g_autoptr (GFile) source = g_file_new_for_path (data->old_directory);

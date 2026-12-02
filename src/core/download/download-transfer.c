@@ -362,6 +362,15 @@ verify_and_install (DownloadRequest *request)
       return;
     }
 
+  /* Bulk transfers (e.g. thousands of Minecraft assets) skip per-file fsync()
+   * to avoid heavy filesystem journal flushes; atomic renameat() still
+   * ensures no partial file is ever visible at dest_path. */
+  if (request->priority > G_PRIORITY_DEFAULT)
+    {
+      publish_download (request);
+      return;
+    }
+
   /* Every byte is in the kernel: flush the file before it gets its final
    * name. The flush runs in a worker because fsync() has no asynchronous GIO
    * equivalent and may block on a slow filesystem. */
@@ -609,6 +618,13 @@ start_attempt (DownloadRequest *request)
   if (g_cancellable_is_cancelled (cancellable))
     {
       nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
+      return;
+    }
+
+  if (!request->holds_slot)
+    {
+      request->begin = start_attempt;
+      nuvashalauncher_download_start_transfer (request);
       return;
     }
 

@@ -42,6 +42,7 @@ on_cli_sign_in_ready (GObject *source G_GNUC_UNUSED,
     }
 
   g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
+  nuvashalauncher_accounts_load_sync (accounts, NULL);
   if (!nuvashalauncher_accounts_add (accounts, account, &error))
     {
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
@@ -49,6 +50,7 @@ on_cli_sign_in_ready (GObject *source G_GNUC_UNUSED,
       g_main_loop_quit (data->loop);
       return;
     }
+  nuvashalauncher_accounts_flush_sync (accounts, NULL);
 
   g_print ("%s  %s\n",
            account->uuid != NULL ? account->uuid : "",
@@ -428,6 +430,7 @@ cli_launch_headless (const char *key,
 
   g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
   g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
+  nuvashalauncher_accounts_load_sync (accounts, NULL);
   g_autoptr (NuvashaLauncher) launcher =
     nuvashalauncher_launcher_new (instance, settings, accounts);
 
@@ -450,6 +453,7 @@ cli_launch_headless (const char *key,
 
   nuvashalauncher_launcher_start (launcher);
   g_main_loop_run (loop);
+  nuvashalauncher_accounts_flush_sync (accounts, NULL);
   g_source_remove (sigint_id);
   g_source_remove (sigterm_id);
   g_main_loop_unref (loop);

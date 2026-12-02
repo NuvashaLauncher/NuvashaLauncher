@@ -13,7 +13,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | Path | Contents |
 | --- | --- |
 | `src/main.c` | Process entry point. |
-| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/`, `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (errors, fs, i18n, json, settings, tasks). |
+| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/`, `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (errors, fs, i18n, json, line-reader, settings, tasks). |
 | `src/ui/` | GTK 4 / libadwaita widgets, grouped into `window/`, `pages/`, `dialogs/`, `users/`, and `widgets/`. |
 | `src/cli/` | Command-line handling (`cli*.c`). |
 | `resources/` | Files compiled into the binary as a GResource: UI templates, stylesheet, fallback icon. |
@@ -97,6 +97,8 @@ flowchart TD
     CLI --> Launch
     CLI --> Packs
     CLI --> WorldsServers
+    CLI --> Java
+    CLI --> Downloads
     Window --> Model
     Window --> Content
     Window --> Packs
@@ -151,17 +153,17 @@ UI templates (`resources/ui/*.ui`), `resources/nuvashalauncher.css`, `resources/
 
 - New directories must be absolute, free of `..`, and non-overlapping with any existing instance directory.
 - Default directories under `<user data>/nuvashalauncher/instances/<id>` are stored as relative paths (`instances/<id>`) so relocating a home directory or Flatpak sandbox keeps them valid; custom directories outside that root remain absolute.
-- Moves and deletes run asynchronously and update the model only after succeeding on disk.
+- Moves use an atomic same-filesystem `rename()` fast path (falling back to async tree copy across filesystems) and deletes run asynchronously, updating the model only after succeeding on disk.
 - Stale custom `java_path` entries are cleared automatically so the instance falls back to auto-detection.
 - A `GFileMonitor` (with a 30-second fallback check) prunes externally deleted instance directories.
 
 ### Accounts & Authentication
 
-Accounts are either **Microsoft** (profile, access token, expiry, refresh token, and cosmetic data) or **Offline** (validated username + `OfflinePlayer:<name>` UUID; creation requires at least one Microsoft account to be stored). Launching Minecraft also requires at least one Microsoft account to be stored. Complete account records and the active account ID are stored as separate `libsecret` items.
+Accounts are either **Microsoft** (profile, access token, expiry, refresh token, and cosmetic data) or **Offline** (validated username + `OfflinePlayer:<name>` UUID; creation requires at least one Microsoft account to be stored). Launching Minecraft also requires at least one Microsoft account to be stored. Complete account records and the active account ID are persisted purely asynchronously as separate `libsecret` items via serialized async writes (`secret-store.c`, `accounts.c`).
 
 Microsoft sign-in follows an async chain: device code request → token polling → Xbox Live → XSTS → Minecraft token → Java entitlements check → profile fetch. No passwords pass through Nuvasha Launcher. Tokens are treated as expired slightly before their reported expiry; if refresh fails, the launcher enters `Needs sign-in`.
 
-Default Mojang skins are neither bundled nor fetched. Account heads are extracted from cached skin PNGs synchronously when present on disk (or fetched over `libsoup` and cached on disk), and skins and capes are cached separately so cape textures never appear in the saved-skin library.
+Default Mojang skins are neither bundled nor fetched. Account heads are extracted from cached skin PNGs synchronously when present on disk (or fetched over `libsoup` and cached on disk), and skins and capes are cached separately so cape textures never appear in the saved-skin library. Local skins are scanned asynchronously, and `skin-view.c` falls back to a CPU software rasterizer when EGL/OpenGL is unavailable.
 
 ### Settings
 
@@ -184,20 +186,20 @@ Because dialogs and pages can close while work is in flight, callbacks must neve
 
 `NuvashaLauncherDownloadService` (`download.c`) owns one `SoupSession` with interactive and bulk queues. Limits are 24 concurrent transfers total and 20 bulk transfers (`MAX_CONCURRENT`, `MAX_BULK_CONCURRENT`).
 
-File transfers check the destination and global hash cache first (skipping the global hash cache for already-shared Minecraft `assets/`, `libraries/`, and `versions/` under `<user data>/nuvashalauncher/`, and using `FICLONE` reflinks when supported with an async copy fallback), stream into a temporary file while hashing, verify HTTP status and checksum, `fsync` on a worker thread, and atomically rename into place. Checksum mismatches retry once; network errors, HTTP 5xx, and HTTP 429 retry with bounded backoff and `Retry-After` (up to 3 attempts).
+File transfers check the destination and global hash cache before acquiring a network concurrency slot (skipping the global hash cache for already-shared Minecraft `assets/`, `libraries/`, and `versions/` under `<user data>/nuvashalauncher/`, and using `FICLONE` reflinks when supported with an async copy fallback), stream into a temporary file while hashing, verify HTTP status and checksum, run `fsync` on a worker thread for interactive transfers (skipping per-file `fsync` on bulk transfers), and atomically rename into place. Checksum mismatches retry once; network errors, HTTP 5xx, and HTTP 429 retry with bounded backoff and `Retry-After` (up to 3 attempts).
 
-API JSON responses can be cached with ETag and timestamp according to `cache-expiration`, with parsing offloaded to a worker thread and stale fallback when offline. Modrinth requests also deduplicate identical in-flight queries (`modrinth-requests.c`). Clearing the cache removes only the global cache tree, not installed instance content.
+API JSON responses are cached in the raw-body `NLC1` format (header line with timestamp and ETag followed by unescaped JSON) and checked according to `cache-expiration`, with parsing offloaded to a worker thread, `utimensat()` freshness updates on `304 Not Modified`, and stale fallback when offline. Modrinth requests also deduplicate identical in-flight queries (`modrinth-requests.c`). Clearing the cache removes only the global cache tree, not installed instance content.
 
 ### Minecraft Resolution & Mod Loaders
 
-- Metadata and resolution (`minecraft-versions.c`, `minecraft-resolve.c`) evaluate OS/feature rules, resolve `inheritsFrom` chains (with cycle detection), download and verify client JARs, libraries, logging configs, and assets (with worker-thread asset verification), extract Linux native JARs safely, and assemble the classpath and arguments. Shared client artifacts live under `<user data>/nuvashalauncher/` and are reused across instances.
+- Metadata and resolution (`minecraft-versions.c`, `minecraft-resolve.c`) evaluate OS/feature rules, resolve `inheritsFrom` chains (with cycle detection), download and verify client JARs, libraries, logging configs, and assets (parallelizing asset SHA-1 checks across a `GThreadPool`), extract Linux native JARs safely, and assemble the classpath and arguments. Shared client artifacts live under `<user data>/nuvashalauncher/` and are reused across instances.
 - Loaders (`loaders.c`) support Vanilla, Fabric, Quilt, Forge, and NeoForge. Fabric and Quilt merge version profiles directly; Forge and NeoForge download the installer JAR, run client processors with Java, and store the result in the shared data directory. Failed installers never register partial loaders.
 
 ### Modrinth Content & Modpacks
 
-- Content (`modrinth.c`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Browser rows support multi-select checkboxes with a `GtkActionBar` batch-install footer and a per-row version picker with inline download buttons and spinners; content installs, dependency resolution, and batch updates run in parallel. Local `.index` metadata tracks hashes, sizes, `mtime_usec`, project/version/local IDs, provided alias/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline; disk-cached icons are applied synchronously on row creation to avoid scroll flicker.
-- Modpacks (`modpack*.c`) validate `modrinth.index.json`, resolve Minecraft and loader dependencies, enforce path/link/host/hash/size checks, and install into a fresh directory before registering the instance. Version-picker downloads run directly in the background without closing the dialog; local `.mrpack` imports run headlessly via the header downloads indicator.
-- Java downloads, worlds, and servers (`java-download.c`, `worlds-page.c`, `servers-page.c`, `server-ping.c`) fetch host-architecture Eclipse Temurin builds with SHA-256 verification and safe `.tar.gz` extraction, ping Minecraft servers over SLP for live status/latency/icons, embed an `AdwNavigationView` in Worlds for per-world datapack management, and support `GtkGestureDrag` row reordering.
+- Content (`modrinth.c`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Content, Modpack Browser, Worlds, Servers, and Skin lists use virtualized `GtkListView` models backed by a 1,024-entry LRU icon texture cache (`icons.c`) with off-main-thread decoding and cancellation on row recycle; `logs-page.c` appends filtered log lines incrementally. Browser rows support batch multi-select installs and per-row version downloads, with parallel content installs, dependency resolution, and batch updates. A consolidated per-folder `.index.json` (with coalesced writes) tracks hashes, sizes, `mtime_usec`, IDs, provided aliases/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline.
+- Modpacks (`modpack*.c`) validate `modrinth.index.json`, resolve Minecraft and loader dependencies, enforce path/link/host/hash/size checks, reuse matching `sha1` entries from the global download cache, install up to 16 files concurrently into a fresh directory, and then register the instance. Local `.mrpack` imports run in the background via the header downloads indicator.
+- Java discovery, worlds, and servers (`java-discovery.c`, `java-download.c`, `worlds-page.c`, `servers-page.c`, `server-ping.c`) cache Java probe metadata in `<user cache>/nuvashalauncher/java-cache.json`, fetch SHA-256-verified Eclipse Temurin builds, lazy-load Worlds and Servers tabs on first view, reorder rows via native GTK4 drag-and-drop, read/write `servers.dat` asynchronously, and ping servers over SLP with bounded concurrency (`6` in flight).
 
 ## Launch Pipeline
 
@@ -218,13 +220,13 @@ sequenceDiagram
     L->>A: check MS account & refresh token
     L->>V: fetch manifest & version JSON
     alt Forge / NeoForge
-        L->>J: detect/select compatible Java
+        L->>J: probe/detect compatible Java
         L->>M: run installer & merge version JSON
     else Fabric / Quilt
         L->>M: fetch loader profile & merge version JSON
-        L->>J: detect/select compatible Java
+        L->>J: probe/detect compatible Java
     else Vanilla
-        L->>J: detect/select compatible Java
+        L->>J: probe/detect compatible Java
     end
     L->>R: download & verify game files
     R-->>L: resolved version
@@ -243,7 +245,7 @@ Stopping sends `SIGTERM` to the process group and escalates to `SIGKILL` after 5
 
 ## Packaging & Sandbox
 
-- Flatpak (`packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml`) builds with `FLATPAK=1` on the GNOME 51 runtime. It grants `--share=ipc`, `--share=network`, `--socket=x11`, `--socket=wayland`, `--socket=pulseaudio`, and `--device=dri`. It does not grant host filesystem access or direct `org.freedesktop.secrets` D-Bus access (`libsecret` uses the XDG Secret Portal), and it does not bundle a JRE.
+- Flatpak (`packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml`) builds with `FLATPAK=1` on the GNOME 51 runtime. It grants `--share=ipc`, `--share=network`, `--socket=x11`, `--socket=wayland`, `--socket=pulseaudio`, `--device=dri`, and `--env=PATH=/app/bin:/usr/bin:/usr/lib/extensions/vulkan/MangoHud/bin`. It does not grant host filesystem access or direct `org.freedesktop.secrets` D-Bus access (`libsecret` uses the XDG Secret Portal), and it does not bundle a JRE.
 - Native packages are maintained for Fedora (`packaging/rpm/nuvashalauncher.spec`), Debian (`packaging/debian/`), and Arch (`packaging/arch/PKGBUILD`).
 
 ## Persistence Layout
@@ -254,6 +256,7 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 | --- | --- |
 | Instance registry | `<user data>/nuvashalauncher/instances.json` |
 | Instance directories | `<user data>/nuvashalauncher/instances/<id>` by default (or custom path) |
+| Content metadata index | `<instance>/{mods,resourcepacks,shaderpacks}/.index.json`, `<world>/datapacks/.index.json` |
 | Accounts & active account | `libsecret` (XDG Secret Portal in Flatpak; desktop Secret Service natively) |
 | Shared game files & loaders | `<user data>/nuvashalauncher/` |
 | Launcher Java runtimes | `<user data>/nuvashalauncher/java/` |
@@ -261,6 +264,7 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 | Version metadata cache | `<user cache>/nuvashalauncher/versions/` |
 | Icon & fallback schema cache | `<user cache>/nuvashalauncher/icons/`, `<user cache>/nuvashalauncher/schemas/` |
 | API & hash cache | `<user cache>/nuvashalauncher/` |
+| Java probe cache | `<user cache>/nuvashalauncher/java-cache.json` |
 | Preferences | GSettings (`com.github.NuvashaLauncher.NuvashaLauncher`) |
 
 Complete document writes use temporary files and atomic replacement.
@@ -275,10 +279,10 @@ Complete document writes use temporary files and atomic replacement.
 ## Build, Test & CI
 
 - `make -j$(nproc)` builds the release binary, resources, schemas, and locales.
-- `make test` links `tests/test-*.c` against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, and fast timers.
+- `make test` links `tests/test-*.c` against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`weston`, `gtk4-broadwayd`, or `Xvfb`).
 - `make test-debug` (alias `test-lsan`) runs the suite under ASan, UBSan, and LSan.
-- `make test-display` runs the suite against an active Wayland session (skips if none).
+- `make test-display` runs the suite passing `--require-display` to require a private headless display backend (exits 77 if none is available).
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.
 - `make static-analysis` runs GCC `-fanalyzer` across every source file; `make check-potfiles` validates `po/POTFILES.in`.
 
-GitHub Actions runs `build.yml` on `x86_64` and `ARM64` (strict `-Werror` build, `test` and `test-debug` under `dbus-run-session` and `xvfb-run`, `static-analysis`, `check-potfiles`), `flatpak.yml` on `x86_64` pushes to `main`, and `release.yml` when `VERSION` changes on `main` to build and publish `.deb`, `.rpm`, Arch `.pkg.tar.zst`, and `.flatpak` packages with `SHA256SUMS`.
+GitHub Actions runs `build.yml` on `x86_64` and `ARM64` (strict `-Werror` build, `test-display` and `test-debug REQUIRE_DISPLAY=1` under `dbus-run-session` using `test-runner`'s private headless display backend, `static-analysis`, `check-potfiles`), `flatpak.yml` on `x86_64` pushes to `main`, and `release.yml` when `VERSION` changes on `main` to build and publish `.deb`, `.rpm`, Arch `.pkg.tar.zst`, and `.flatpak` packages with `SHA256SUMS`.

@@ -697,6 +697,7 @@ test_successful_sign_in_refresh_and_persistence (void)
   g_assert_no_error (error);
   path = g_build_filename (directory, "accounts.json", NULL);
   accounts = nuvashalauncher_accounts_new_for_path (path);
+  nuvashalauncher_accounts_load_sync (accounts, NULL);
   if (!nuvashalauncher_accounts_add (accounts, account, &error))
     {
       g_test_skip ("Secret Service is unavailable in this environment");
@@ -705,7 +706,9 @@ test_successful_sign_in_refresh_and_persistence (void)
       return;
     }
   g_assert_no_error (error);
+  nuvashalauncher_accounts_flush_sync (accounts, NULL);
   reopened = nuvashalauncher_accounts_new_for_path (path);
+  nuvashalauncher_accounts_load_sync (reopened, NULL);
   g_assert_cmpuint (nuvashalauncher_accounts_count (reopened), ==, 1);
   g_assert_cmpstr (nuvashalauncher_accounts_get_active (reopened)->access_token, ==,
                    account->access_token);

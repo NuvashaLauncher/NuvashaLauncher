@@ -304,7 +304,8 @@ json_cache_start (DownloadRequest *request)
 
     g_file_query_info_async (file,
                              G_FILE_ATTRIBUTE_STANDARD_TYPE ","
-                             G_FILE_ATTRIBUTE_STANDARD_SIZE,
+                             G_FILE_ATTRIBUTE_STANDARD_SIZE ","
+                             G_FILE_ATTRIBUTE_TIME_MODIFIED,
                              G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
                              G_PRIORITY_DEFAULT,
                              g_task_get_cancellable (request->task),
@@ -340,6 +341,9 @@ cache_info_ready (GObject *source, GAsyncResult *result, gpointer user_data)
       return;
     }
 
+  request->cache_mtime =
+    (gint64) g_file_info_get_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED);
+
   g_file_load_contents_async (G_FILE (source),
                                g_task_get_cancellable (request->task),
                                cache_load_ready, request);
@@ -348,6 +352,7 @@ cache_info_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 typedef struct {
   char *contents;
   gsize length;
+  gint64 mtime;
   gint64 expiration;
   JsonParser *parser;
   char *response;
@@ -380,7 +385,7 @@ cache_parse_worker (GTask *task,
     return;
 
   state->parser = nuvashalauncher_download_cache_parser (
-    state->contents, state->length, state->expiration,
+    state->contents, state->length, state->mtime, state->expiration,
     &state->fresh, &state->response, &state->etag);
   g_clear_pointer (&state->contents, g_free);
   state->length = 0;
@@ -416,16 +421,16 @@ cache_parse_ready (GObject *source G_GNUC_UNUSED,
   g_clear_pointer (&request->cache_etag, g_free);
   request->cache_etag = g_steal_pointer (&state->etag);
 
-  if (state->response == NULL)
-    {
-      start_attempt (request);
-      return;
-    }
-
   if (state->fresh && state->parser != NULL)
     {
       nuvashalauncher_download_request_succeed_json (
         request, g_steal_pointer (&state->parser));
+      return;
+    }
+
+  if (state->response == NULL)
+    {
+      start_attempt (request);
       return;
     }
 
@@ -468,6 +473,7 @@ cache_load_ready (GObject *source, GAsyncResult *result, gpointer user_data)
   state = g_new0 (CacheParseTask, 1);
   state->contents = g_steal_pointer (&contents);
   state->length = length;
+  state->mtime = request->cache_mtime;
   state->expiration = (gint64) request->cache_expiration;
 
   parse_task = g_task_new (NULL, g_task_get_cancellable (request->task),

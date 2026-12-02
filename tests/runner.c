@@ -2,6 +2,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _XOPEN_SOURCE 500
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <ftw.h>
@@ -13,6 +14,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -20,6 +24,26 @@
 #include <unistd.h>
 
 extern char **environ;
+
+typedef enum
+{
+  DISPLAY_NONE = 0,
+  DISPLAY_WAYLAND,
+  DISPLAY_BROADWAY,
+  DISPLAY_X11,
+} HeadlessDisplayKind;
+
+typedef struct
+{
+  HeadlessDisplayKind kind;
+  pid_t pid;
+  char *runtime_dir;
+  char *wayland_socket;
+  char *broadway_display;
+  char *broadway_sock_name;
+  char *broadway_sock_path;
+  char *x11_display;
+} HeadlessDisplay;
 
 typedef struct
 {
@@ -59,6 +83,7 @@ typedef struct
   int done_count;
   int *order;
   TestResult *results;
+  HeadlessDisplay display;
 } RunnerCtx;
 
 static double
@@ -117,8 +142,362 @@ env_truthy (const char *name)
   return v != NULL && strcmp (v, "") != 0 && strcmp (v, "0") != 0;
 }
 
+static void
+sleep_ms (int ms)
+{
+  struct timespec ts = {
+    .tv_sec = ms / 1000,
+    .tv_nsec = (long) (ms % 1000) * 1000000L,
+  };
+  nanosleep (&ts, NULL);
+}
+
+static bool
+is_socket_path (const char *path)
+{
+  struct stat st;
+  return stat (path, &st) == 0 && S_ISSOCK (st.st_mode);
+}
+
+static bool
+find_executable (const char *name)
+{
+  const char *path_env = getenv ("PATH");
+  if (path_env == NULL || path_env[0] == '\0')
+    return false;
+
+  const char *p = path_env;
+  while (*p != '\0')
+    {
+      const char *colon = strchr (p, ':');
+      size_t len = colon != NULL ? (size_t) (colon - p) : strlen (p);
+      if (len > 0)
+        {
+          char *dir = malloc (len + 1);
+          if (dir == NULL)
+            abort ();
+          memcpy (dir, p, len);
+          dir[len] = '\0';
+          char *full = xasprintf ("%s/%s", dir, name);
+          free (dir);
+          struct stat st;
+          bool ok = stat (full, &st) == 0 && S_ISREG (st.st_mode) &&
+                    access (full, X_OK) == 0;
+          free (full);
+          if (ok)
+            return true;
+        }
+      if (colon == NULL)
+        break;
+      p = colon + 1;
+    }
+  return false;
+}
+
+static char *
+find_broadway_socket (const char *dir)
+{
+  DIR *dp = opendir (dir);
+  if (dp == NULL)
+    return NULL;
+
+  char *found = NULL;
+  struct dirent *ent;
+  while ((ent = readdir (dp)) != NULL)
+    {
+      const char *name = ent->d_name;
+      size_t nlen = strlen (name);
+      if (strncmp (name, "broadway", 8) == 0 &&
+          nlen > 15 &&
+          strcmp (name + nlen - 7, ".socket") == 0)
+        {
+          char *full = xasprintf ("%s/%s", dir, name);
+          bool ok = is_socket_path (full);
+          free (full);
+          if (ok)
+            {
+              found = strdup (name);
+              if (found == NULL)
+                abort ();
+              break;
+            }
+        }
+    }
+  closedir (dp);
+  return found;
+}
+
+static pid_t
+spawn_headless_daemon (char *const argv[], const char *runtime_dir)
+{
+  pid_t pid = fork ();
+  if (pid < 0)
+    return -1;
+
+  if (pid == 0)
+    {
+      setpgid (0, 0);
+#ifdef __linux__
+      prctl (PR_SET_PDEATHSIG, SIGTERM);
+#endif
+      int devnull = open ("/dev/null", O_RDWR);
+      if (devnull >= 0)
+        {
+          dup2 (devnull, STDIN_FILENO);
+          dup2 (devnull, STDOUT_FILENO);
+          dup2 (devnull, STDERR_FILENO);
+          if (devnull > STDERR_FILENO)
+            close (devnull);
+        }
+      unsetenv ("DISPLAY");
+      unsetenv ("WAYLAND_DISPLAY");
+      unsetenv ("BROADWAY_DISPLAY");
+      unsetenv ("GDK_BACKEND");
+      if (runtime_dir != NULL)
+        setenv ("XDG_RUNTIME_DIR", runtime_dir, 1);
+      execvp (argv[0], argv);
+      _exit (127);
+    }
+
+  return pid;
+}
+
+static void
+stop_headless_child (HeadlessDisplay *disp)
+{
+  if (disp->pid <= 0)
+    {
+      disp->pid = -1;
+      return;
+    }
+
+  kill (-disp->pid, SIGTERM);
+  for (int i = 0; i < 100; i++)
+    {
+      int st = 0;
+      pid_t r = waitpid (disp->pid, &st, WNOHANG);
+      if (r == disp->pid || (r < 0 && errno != EINTR))
+        {
+          disp->pid = -1;
+          return;
+        }
+      sleep_ms (10);
+    }
+
+  int st = 0;
+  kill (-disp->pid, SIGKILL);
+  while (waitpid (disp->pid, &st, 0) < 0 && errno == EINTR)
+    ;
+  disp->pid = -1;
+}
+
+static void
+stop_headless_display (HeadlessDisplay *disp)
+{
+  stop_headless_child (disp);
+  free (disp->runtime_dir);
+  free (disp->wayland_socket);
+  free (disp->broadway_display);
+  free (disp->broadway_sock_name);
+  free (disp->broadway_sock_path);
+  free (disp->x11_display);
+  memset (disp, 0, sizeof (*disp));
+  disp->pid = -1;
+}
+
+static bool
+try_start_weston (HeadlessDisplay *disp)
+{
+  if (!find_executable ("weston"))
+    return false;
+
+  char pid_str[32];
+  snprintf (pid_str, sizeof (pid_str), "%ld", (long) getpid ());
+  char *sock_name = xasprintf ("wayland-nuvasha-%s", pid_str, "");
+  char *full_path = xasprintf ("%s/%s", disp->runtime_dir, sock_name);
+  char *sock_arg = xasprintf ("--socket=%s", sock_name, "");
+
+  char *argv[] = {
+    "weston",
+    "--backend=headless",
+    sock_arg,
+    "--idle-time=0",
+    NULL
+  };
+
+  disp->pid = spawn_headless_daemon (argv, disp->runtime_dir);
+  free (sock_arg);
+  free (sock_name);
+  if (disp->pid <= 0)
+    {
+      disp->pid = -1;
+      free (full_path);
+      return false;
+    }
+
+  for (int i = 0; i < 250; i++)
+    {
+      int st = 0;
+      if (waitpid (disp->pid, &st, WNOHANG) == disp->pid)
+        {
+          disp->pid = -1;
+          free (full_path);
+          return false;
+        }
+      if (is_socket_path (full_path))
+        {
+          disp->kind = DISPLAY_WAYLAND;
+          disp->wayland_socket = full_path;
+          return true;
+        }
+      sleep_ms (20);
+    }
+
+  stop_headless_child (disp);
+  free (full_path);
+  return false;
+}
+
+static bool
+try_start_broadway (HeadlessDisplay *disp)
+{
+  if (!find_executable ("gtk4-broadwayd"))
+    return false;
+
+  int disp_num = 100 + ((int) getpid () % 50000);
+  char num[32];
+  snprintf (num, sizeof (num), "%d", disp_num);
+  char *bw_disp = xasprintf (":%s", num, "");
+  char *http_sock = xasprintf ("%s/http.sock", disp->runtime_dir, "");
+
+  char *argv[] = {
+    "gtk4-broadwayd",
+    "-u",
+    http_sock,
+    bw_disp,
+    NULL
+  };
+
+  disp->pid = spawn_headless_daemon (argv, disp->runtime_dir);
+  free (http_sock);
+  if (disp->pid <= 0)
+    {
+      disp->pid = -1;
+      free (bw_disp);
+      return false;
+    }
+
+  for (int i = 0; i < 500; i++)
+    {
+      int st = 0;
+      if (waitpid (disp->pid, &st, WNOHANG) == disp->pid)
+        {
+          disp->pid = -1;
+          free (bw_disp);
+          return false;
+        }
+      char *sock_name = find_broadway_socket (disp->runtime_dir);
+      if (sock_name != NULL)
+        {
+          disp->kind = DISPLAY_BROADWAY;
+          disp->broadway_display = bw_disp;
+          disp->broadway_sock_name = sock_name;
+          disp->broadway_sock_path = xasprintf ("%s/%s", disp->runtime_dir, sock_name);
+          return true;
+        }
+      sleep_ms (10);
+    }
+
+  stop_headless_child (disp);
+  free (bw_disp);
+  return false;
+}
+
+static bool
+try_start_xvfb (HeadlessDisplay *disp)
+{
+  if (!find_executable ("Xvfb"))
+    return false;
+
+  int base = 100 + ((int) getpid () % 800);
+  for (int attempt = 0; attempt < 16; attempt++)
+    {
+      int n = base + attempt;
+      char num[32];
+      snprintf (num, sizeof (num), "%d", n);
+      char *lock_path = xasprintf ("/tmp/.X%s-lock", num, "");
+      char *sock_path = xasprintf ("/tmp/.X11-unix/X%s", num, "");
+      bool busy = access (lock_path, F_OK) == 0 || access (sock_path, F_OK) == 0;
+      free (lock_path);
+      if (busy)
+        {
+          free (sock_path);
+          continue;
+        }
+
+      char *x_disp = xasprintf (":%s", num, "");
+      char *argv[] = {
+        "Xvfb",
+        x_disp,
+        "-screen",
+        "0",
+        "1280x720x24",
+        "-nolisten",
+        "tcp",
+        NULL
+      };
+      disp->pid = spawn_headless_daemon (argv, disp->runtime_dir);
+      if (disp->pid <= 0)
+        {
+          disp->pid = -1;
+          free (x_disp);
+          free (sock_path);
+          return false;
+        }
+
+      for (int i = 0; i < 250; i++)
+        {
+          int st = 0;
+          if (waitpid (disp->pid, &st, WNOHANG) == disp->pid)
+            {
+              disp->pid = -1;
+              break;
+            }
+          if (is_socket_path (sock_path))
+            {
+              free (sock_path);
+              disp->kind = DISPLAY_X11;
+              disp->x11_display = x_disp;
+              return true;
+            }
+          sleep_ms (20);
+        }
+
+      stop_headless_child (disp);
+      free (x_disp);
+      free (sock_path);
+    }
+
+  return false;
+}
+
+static void
+start_headless_display (HeadlessDisplay *disp, const char *root_tmp)
+{
+  memset (disp, 0, sizeof (*disp));
+  disp->pid = -1;
+  disp->runtime_dir = xasprintf ("%s/display", root_tmp, "");
+  mkdir_p (disp->runtime_dir, 0700);
+
+  if (try_start_weston (disp))
+    return;
+  if (try_start_broadway (disp))
+    return;
+  try_start_xvfb (disp);
+}
+
 static char **
-build_env (const char *work, const char *schema_dir)
+build_env (const char *work, const char *schema_dir, const HeadlessDisplay *disp)
 {
   const char *overrides[] = {
     "NUVASHALAUNCHER_TEST_SECRET_STORE",
@@ -132,6 +511,12 @@ build_env (const char *work, const char *schema_dir)
     "XDG_RUNTIME_DIR",
     "GSETTINGS_SCHEMA_DIR",
     "GSETTINGS_BACKEND",
+    "DISPLAY",
+    "WAYLAND_DISPLAY",
+    "BROADWAY_DISPLAY",
+    "GDK_BACKEND",
+    "GSK_RENDERER",
+    "GTK_A11Y",
   };
   size_t n_over = sizeof (overrides) / sizeof (overrides[0]);
   size_t env_count = 0;
@@ -139,7 +524,7 @@ build_env (const char *work, const char *schema_dir)
   while (environ[env_count] != NULL)
     env_count++;
 
-  char **envp = calloc (env_count + n_over + 1, sizeof (char *));
+  char **envp = calloc (env_count + n_over + 8, sizeof (char *));
   if (envp == NULL)
     abort ();
 
@@ -172,6 +557,28 @@ build_env (const char *work, const char *schema_dir)
   envp[out++] = xasprintf ("XDG_RUNTIME_DIR=%s/runtime", work, "");
   envp[out++] = xasprintf ("GSETTINGS_SCHEMA_DIR=%s", schema_dir, "");
   envp[out++] = strdup ("GSETTINGS_BACKEND=memory");
+  envp[out++] = strdup ("GTK_A11Y=none");
+
+  switch (disp->kind)
+    {
+    case DISPLAY_WAYLAND:
+      envp[out++] = xasprintf ("WAYLAND_DISPLAY=%s", disp->wayland_socket, "");
+      envp[out++] = strdup ("GDK_BACKEND=wayland");
+      envp[out++] = strdup ("GSK_RENDERER=cairo");
+      break;
+    case DISPLAY_BROADWAY:
+      envp[out++] = xasprintf ("BROADWAY_DISPLAY=%s", disp->broadway_display, "");
+      envp[out++] = strdup ("GDK_BACKEND=broadway");
+      break;
+    case DISPLAY_X11:
+      envp[out++] = xasprintf ("DISPLAY=%s", disp->x11_display, "");
+      envp[out++] = strdup ("GDK_BACKEND=x11");
+      envp[out++] = strdup ("GSK_RENDERER=cairo");
+      break;
+    case DISPLAY_NONE:
+      break;
+    }
+
   envp[out] = NULL;
   return envp;
 }
@@ -202,7 +609,18 @@ run_one (RunnerCtx *ctx, int idx)
       mkdir_p (sub, i == 4 ? 0700 : 0755);
     }
 
-  char **envp = build_env (work, ctx->schema_dir);
+  if (ctx->display.kind == DISPLAY_BROADWAY &&
+      ctx->display.broadway_sock_name != NULL &&
+      ctx->display.broadway_sock_path != NULL)
+    {
+      char *link_path = xasprintf ("%s/runtime/%s", work,
+                                   ctx->display.broadway_sock_name);
+      if (symlink (ctx->display.broadway_sock_path, link_path) != 0)
+        perror (link_path);
+      free (link_path);
+    }
+
+  char **envp = build_env (work, ctx->schema_dir, &ctx->display);
   int pipefd[2];
   if (pipe (pipefd) != 0)
     abort ();
@@ -609,6 +1027,7 @@ main (int argc, char **argv)
   bool verbose = env_truthy ("NUVASHALAUNCHER_TEST_VERBOSE");
   bool fail_fast = env_truthy ("NUVASHALAUNCHER_TEST_FAIL_FAST");
   bool keep_tmp = env_truthy ("NUVASHALAUNCHER_TEST_KEEP_TMP");
+  bool require_display = env_truthy ("NUVASHALAUNCHER_TEST_REQUIRE_DISPLAY");
   bool is_debug = false;
   bool list_only = false;
 
@@ -648,6 +1067,11 @@ main (int argc, char **argv)
       else if (strcmp (argv[i], "--debug") == 0)
         {
           is_debug = true;
+          i++;
+        }
+      else if (strcmp (argv[i], "--require-display") == 0)
+        {
+          require_display = true;
           i++;
         }
       else if (strcmp (argv[i], "--list") == 0)
@@ -698,7 +1122,7 @@ main (int argc, char **argv)
       fprintf (stderr,
                "usage: %s --schema-dir DIR [--verbose] [--fail-fast] "
                "[--keep-tmp] [--timeout SEC] [--repeat N] [--case PAT] "
-               "[--debug] [--list] TEST...\n",
+               "[--debug] [--require-display] [--list] TEST...\n",
                argv[0]);
       return 2;
     }
@@ -748,10 +1172,25 @@ main (int argc, char **argv)
     .done_count = 0,
     .order = calloc ((size_t) count, sizeof (int)),
     .results = calloc ((size_t) count, sizeof (TestResult)),
+    .display = { .pid = -1 },
   };
   if (ctx.order == NULL || ctx.results == NULL)
     abort ();
   pthread_mutex_init (&ctx.print_lock, NULL);
+
+  start_headless_display (&ctx.display, root_tmp);
+  if (require_display && ctx.display.kind == DISPLAY_NONE)
+    {
+      fprintf (stderr,
+               "SKIP: no headless display backend available "
+               "(install weston, gtk4-broadwayd, or Xvfb)\n");
+      stop_headless_display (&ctx.display);
+      pthread_mutex_destroy (&ctx.print_lock);
+      rm_rf (root_tmp);
+      free (ctx.order);
+      free (ctx.results);
+      return 77;
+    }
 
   for (int r = 0; r < repeat; r++)
     {
@@ -787,6 +1226,7 @@ main (int argc, char **argv)
   for (int j = 0; j < jobs; j++)
     pthread_join (threads[j], NULL);
   free (threads);
+  stop_headless_display (&ctx.display);
   pthread_mutex_destroy (&ctx.print_lock);
 
   int passed = 0;

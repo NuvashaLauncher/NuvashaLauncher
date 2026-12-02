@@ -88,6 +88,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.1" date="2026-12-01">
+      <description translate="no">
+        <p>Release 2.1 switches account storage to asynchronous libsecret/XDG Secret Portal I/O, adds raw-body HTTP caching, consolidated .index.json content metadata, a persistent Java runtime probe cache, O(1) same-filesystem instance moves with reflink tree copies, and parallel Minecraft asset verification, virtualizes Content, Modpack, Worlds, Servers, and Skin lists with GtkListView and async icon decoding, fixes duplicate mod cascade toasts and world fallback icons, and runs GTK UI tests inside a private headless display backend.</p>
+      </description>
+    </release>
     <release version="2.0" date="2026-11-28">
       <description translate="no">
         <p>Release 2.0 adds a built-in Eclipse Temurin Java runtime downloader with automatic recommended-version detection, a per-world Modrinth datapacks browser and manager, global launch defaults with per-instance dedicated GPU, GameMode, and MangoHud toggles, live Minecraft server status and latency pings, drag-and-drop reordering for servers and worlds, direct version-picker downloads with inline spinners, transitive mod dependency tracking with an optional disable-dependents setting, instant cached icons with pack.png fallbacks, and cache/locale fixes.</p>

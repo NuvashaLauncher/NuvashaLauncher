@@ -194,8 +194,8 @@ export_path_is_transient (const char *relative)
   const char *end = strchr (relative, G_DIR_SEPARATOR);
   gsize length = end != NULL ? (gsize) (end - relative) : strlen (relative);
 
-  if (g_str_has_prefix (relative, ".index") ||
-      strstr (relative, G_DIR_SEPARATOR_S ".index") != NULL)
+  if (g_str_equal (relative, ".index.json") ||
+      g_str_has_suffix (relative, G_DIR_SEPARATOR_S ".index.json"))
     return TRUE;
 
   for (guint i = 0; i < G_N_ELEMENTS (names); i++)
@@ -233,8 +233,8 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
         g_build_filename (relative, name, NULL);
       GStatBuf stat_buf;
 
-      if (g_str_has_prefix (child_relative, ".index") ||
-          strstr (child_relative, G_DIR_SEPARATOR_S ".index") != NULL)
+      if (g_str_equal (child_relative, ".index.json") ||
+          g_str_has_suffix (child_relative, G_DIR_SEPARATOR_S ".index.json"))
         continue;
       if (!include_transient && export_path_is_transient (child_relative))
         continue;
@@ -456,8 +456,8 @@ export_count_directory (const char *root, const char *relative,
       g_autofree char *child = g_build_filename (relative, name, NULL);
       GStatBuf stat_buf;
 
-      if (g_str_has_prefix (child, ".index") ||
-          strstr (child, G_DIR_SEPARATOR_S ".index") != NULL)
+      if (g_str_equal (child, ".index.json") ||
+          g_str_has_suffix (child, G_DIR_SEPARATOR_S ".index.json"))
         continue;
       if (!include_transient && export_path_is_transient (child))
         continue;

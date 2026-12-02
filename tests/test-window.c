@@ -18,6 +18,7 @@
 #include "main-window.h"
 #include "main-window-model.h"
 #include "instance-manager.h"
+#include "test-common.h"
 
 #include <adwaita.h>
 #include <gtk/gtk.h>
@@ -89,6 +90,9 @@ count_criticals (GLogLevelFlags   log_level,
                  gpointer         user_data)
 {
   (void) user_data;
+
+  if (test_log_is_broadway_frame_timing_warning (fields, n_fields))
+    return G_LOG_WRITER_HANDLED;
 
   if ((log_level & G_LOG_LEVEL_CRITICAL) != 0)
     criticals++;
@@ -368,7 +372,7 @@ main (int argc, char **argv)
 
   application =
     adw_application_new ("com.github.NuvashaLauncher.NuvashaLauncher.windowtest",
-                                     G_APPLICATION_DEFAULT_FLAGS);
+                         G_APPLICATION_NON_UNIQUE);
   run.application = G_APPLICATION (application);
 
   g_signal_connect (application, "activate", G_CALLBACK (on_activate), &run);

@@ -1,4 +1,5 @@
 #include "test-modpack-common.h"
+#include "test-common.h"
 
 static void
 test_export_import_round_trip (void)
@@ -12,7 +13,7 @@ test_export_import_round_trip (void)
   g_autofree char *override = g_build_filename (source_dir, "config", "test.txt", NULL);
   g_autofree char *log = g_build_filename (source_dir, "logs", "latest.log", NULL);
   g_autofree char *index =
-    g_build_filename (source_dir, "mods", ".index", "index.json", NULL);
+    g_build_filename (source_dir, "mods", ".index.json", NULL);
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherInstanceManager) source_manager = manager_new (source_data);
   g_autoptr (NuvashaLauncherInstanceManager) target_manager = manager_new (target_data);
@@ -110,7 +111,7 @@ test_export_import_round_trip (void)
     g_autofree char *imported_log =
       g_build_filename (imported_dir, "logs", "latest.log", NULL);
     g_autofree char *imported_index =
-      g_build_filename (imported_dir, "mods", ".index", "index.json", NULL);
+      g_build_filename (imported_dir, "mods", ".index.json", NULL);
 
     g_assert_false (g_file_test (imported_log, G_FILE_TEST_EXISTS));
     g_assert_false (g_file_test (imported_index, G_FILE_TEST_EXISTS));
@@ -264,6 +265,7 @@ int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  test_install_broadway_log_filter ();
   g_test_add_func ("/modpack/export-import-round-trip", test_export_import_round_trip);
   g_test_add_func ("/modpack/export-exclusions-and-failure",
                    test_export_atomic_failure_and_exclusions);

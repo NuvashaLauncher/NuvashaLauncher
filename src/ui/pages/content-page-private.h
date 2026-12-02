@@ -35,21 +35,14 @@ void nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage
 PageWatch *page_watch_new (NuvashaLauncherContentPage *self);
 void page_watch_free (PageWatch *watch);
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (PageWatch, page_watch_free)
-void take_rows_out (GList **rows, AdwPreferencesGroup *group);
-void file_row_refresh (GtkWidget *row);
 void installed_filter_rows (NuvashaLauncherContentPage *self);
-GtkWidget *file_row (NuvashaLauncherContentPage *self, NuvashaLauncherContentFile *file);
-void load_visible_icons (NuvashaLauncherContentPage *self);
 void persist_identified_file (NuvashaLauncherContentPage *self,
                               NuvashaLauncherContentFile *file);
 void queue_persist_identified_file (NuvashaLauncherContentPage *self,
                                     NuvashaLauncherContentFile *file);
 void flush_dirty_index_files (NuvashaLauncherContentPage *self);
 char *description_line (const char *text, guint max_sentences);
-void row_show_description (GtkWidget *row, const char *description);
 void reload_installed (NuvashaLauncherContentPage *self);
-void nuvashalauncher_content_page_on_installed_scroll_changed (GtkAdjustment *adjustment,
-                                                   gpointer user_data);
 
 struct _NuvashaLauncherContentPage
 {
@@ -82,7 +75,10 @@ struct _NuvashaLauncherContentPage
     GtkSearchEntry *search_entry;
     GtkButton *search_button;
     GtkBox *search_spacer;
-    AdwPreferencesGroup *group;
+    GtkListView *list_view;
+    GListStore *store;
+    GtkCustomFilter *filter;
+    GtkFilterListModel *filter_model;
     GtkScrolledWindow *scroller;
     AdwStatusPage *status;
     AdwSpinner *loading;
@@ -95,8 +91,8 @@ struct _NuvashaLauncherContentPage
     GtkProgressBar *update_bar;
     GtkButton *update_cancel;
     GPtrArray *files;     /* NuvashaLauncherContentFile* */
-    GHashTable *rows;     /* path -> row */
-    GList *rows_list;     /* rows of the Installed group */
+    GHashTable *items;    /* path -> ContentFileRowItem* (owned by store) */
+    char *search_needle;
     GCancellable *scan;
     gboolean loaded;
     gboolean identifying;
@@ -107,7 +103,8 @@ struct _NuvashaLauncherContentPage
   NuvashaLauncherContentInstallModel *install_model;
 
   struct {
-    AdwPreferencesGroup *results_group;
+    GtkListView *list_view;
+    GListStore *store;
     GtkScrolledWindow *results_scroller;
     AdwStatusPage *results_status;
     AdwSpinner *results_loading;
@@ -119,7 +116,6 @@ struct _NuvashaLauncherContentPage
     GtkBox *retry_row;    /* inline retry row when a page fails */
     GtkLabel *retry_label;
 
-    GList *result_rows;
     NuvashaLauncherContentBrowserModel *model;
     GtkActionBar *selection_bar;
     GtkLabel *selection_label;
@@ -127,6 +123,19 @@ struct _NuvashaLauncherContentPage
     GHashTable *selected_projects;
   } browse;
 };
+
+GtkListView *nuvashalauncher_content_page_create_browse_list_view (
+  NuvashaLauncherContentPage *self);
+GtkListView *nuvashalauncher_content_page_create_installed_list_view (
+  NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_clear_installed_items (
+  NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_populate_installed_items (
+  NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_remove_installed_item (
+  NuvashaLauncherContentPage *self, const char *path);
+void nuvashalauncher_content_page_refresh_file (
+  NuvashaLauncherContentPage *self, NuvashaLauncherContentFile *file);
 
 
 /* Internal page-construction callbacks shared with the UI module. */

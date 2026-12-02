@@ -1,3 +1,5 @@
+#define _POSIX_C_SOURCE 200809L
+
 /* Copyright (C) 2026 aKpobzwviq
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -6,11 +8,17 @@
 
 #include "download-private.h"
 
+#include <fcntl.h>
+#include <sys/stat.h>
+
 typedef struct {
   GBytes *body;
   char *stale_json;
   gboolean is_not_modified;
   gboolean encode_cache;
+  gboolean try_touch_only;
+  gboolean touched_in_place;
+  char *cache_path;
   char *etag;
   GError *status_error;
   JsonParser *parser;
@@ -27,6 +35,7 @@ json_process_task_free (JsonProcessTask *state)
 
   g_clear_pointer (&state->body, g_bytes_unref);
   g_free (state->stale_json);
+  g_free (state->cache_path);
   g_free (state->etag);
   g_clear_error (&state->status_error);
   g_clear_object (&state->parser);
@@ -55,8 +64,14 @@ json_process_body_worker (GTask *task,
         {
           state->parser = g_steal_pointer (&stale);
           if (state->encode_cache)
-            state->cache_data = nuvashalauncher_download_cache_encode (
-              state->stale_json, state->etag, &state->cache_len);
+            {
+              if (state->try_touch_only && state->cache_path != NULL &&
+                  utimensat (AT_FDCWD, state->cache_path, NULL, AT_SYMLINK_NOFOLLOW) == 0)
+                state->touched_in_place = TRUE;
+              else
+                state->cache_data = nuvashalauncher_download_cache_encode (
+                  state->stale_json, state->etag, &state->cache_len);
+            }
         }
       g_clear_pointer (&state->stale_json, g_free);
       g_task_return_boolean (task, TRUE);
@@ -90,11 +105,8 @@ json_process_body_worker (GTask *task,
       {
         state->parser = g_steal_pointer (&parser);
         if (state->encode_cache && data != NULL)
-          {
-            g_autofree char *response = g_strndup (data, size);
-            state->cache_data = nuvashalauncher_download_cache_encode (
-              response, state->etag, &state->cache_len);
-          }
+          state->cache_data = nuvashalauncher_download_cache_encode_bytes (
+            data, size, state->etag, &state->cache_len);
       }
     g_clear_pointer (&state->body, g_bytes_unref);
   }
@@ -130,10 +142,16 @@ json_process_body_ready (GObject *source G_GNUC_UNUSED,
           /* The server confirmed the cached copy: renew its timestamp so it
              is not revalidated on every request. */
           if (request->api_cache && request->cache_path != NULL &&
-              state->cache_data != NULL)
+              (state->touched_in_place || state->cache_data != NULL))
             {
               g_clear_pointer (&request->response_etag, g_free);
-              request->response_etag = g_strdup (request->cache_etag);
+              request->response_etag = g_strdup (state->etag != NULL ? state->etag : request->cache_etag);
+              if (state->touched_in_place)
+                {
+                  nuvashalauncher_download_request_succeed_json (
+                    request, g_steal_pointer (&state->parser));
+                  return;
+                }
               request->pending_parser = g_steal_pointer (&state->parser);
               nuvashalauncher_download_cache_write_encoded (
                 request, g_steal_pointer (&state->cache_data), state->cache_len);
@@ -220,10 +238,22 @@ nuvashalauncher_download_json_process_body (DownloadRequest *request, GBytes *bo
   state->encode_cache = encode_cache;
   if (is_not_modified)
     {
+      const char *resp_etag = soup_message_headers_get_one (
+        soup_message_get_response_headers (request->message), "ETag");
+      gboolean etag_changed = resp_etag != NULL &&
+        g_strcmp0 (resp_etag, request->cache_etag) != 0;
+
       state->stale_json = g_strdup (request->stale_json);
       state->status_error = status_error;
       if (encode_cache)
-        state->etag = g_strdup (request->cache_etag);
+        {
+          state->etag = g_strdup (etag_changed ? resp_etag : request->cache_etag);
+          if (!etag_changed)
+            {
+              state->try_touch_only = TRUE;
+              state->cache_path = g_strdup (request->cache_path);
+            }
+        }
     }
   else
     {

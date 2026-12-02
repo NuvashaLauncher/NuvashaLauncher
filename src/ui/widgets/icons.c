@@ -16,6 +16,121 @@
 #include <glib/gstdio.h>
 #include <string.h>
 
+#define ICON_TEXTURE_LRU_MAX 1024
+
+typedef struct {
+  char *key;
+  GdkTexture *texture;
+} IconLruEntry;
+
+typedef struct {
+  GHashTable *map; /* key -> GList* (node in order queue) */
+  GQueue order;    /* head = MRU, tail = LRU */
+} IconTextureLru;
+
+static void
+icon_lru_entry_free (gpointer data)
+{
+  IconLruEntry *entry = data;
+  if (entry == NULL)
+    return;
+  g_free (entry->key);
+  g_clear_object (&entry->texture);
+  g_free (entry);
+}
+
+static void
+icon_texture_lru_free (gpointer data)
+{
+  IconTextureLru *lru = data;
+  if (lru == NULL)
+    return;
+  g_clear_pointer (&lru->map, g_hash_table_unref);
+  g_queue_clear_full (&lru->order, icon_lru_entry_free);
+  g_free (lru);
+}
+
+static IconTextureLru *
+icon_texture_cache (void)
+{
+  GApplication *app = g_application_get_default ();
+  IconTextureLru *lru;
+
+  if (app == NULL)
+    return NULL;
+
+  lru = g_object_get_data (G_OBJECT (app), "nuvashalauncher-icon-texture-cache");
+  if (lru == NULL)
+    {
+      lru = g_new0 (IconTextureLru, 1);
+      lru->map = g_hash_table_new (g_str_hash, g_str_equal);
+      g_object_set_data_full (G_OBJECT (app), "nuvashalauncher-icon-texture-cache",
+                              lru, icon_texture_lru_free);
+    }
+
+  return lru;
+}
+
+static GdkTexture *
+icon_texture_cache_lookup (IconTextureLru *lru, const char *key)
+{
+  if (lru == NULL || key == NULL)
+    return NULL;
+
+  GList *node = g_hash_table_lookup (lru->map, key);
+  if (node == NULL)
+    return NULL;
+
+  if (node != lru->order.head)
+    {
+      g_queue_unlink (&lru->order, node);
+      g_queue_push_head_link (&lru->order, node);
+    }
+
+  return ((IconLruEntry *) node->data)->texture;
+}
+
+static gboolean
+icon_texture_cache_contains (IconTextureLru *lru, const char *key)
+{
+  return lru != NULL && key != NULL && g_hash_table_contains (lru->map, key);
+}
+
+static void
+icon_texture_cache_insert (IconTextureLru *lru, const char *key, GdkTexture *texture)
+{
+  if (lru == NULL || key == NULL || texture == NULL)
+    return;
+
+  GList *existing = g_hash_table_lookup (lru->map, key);
+  if (existing != NULL)
+    {
+      IconLruEntry *entry = existing->data;
+      g_set_object (&entry->texture, texture);
+      if (existing != lru->order.head)
+        {
+          g_queue_unlink (&lru->order, existing);
+          g_queue_push_head_link (&lru->order, existing);
+        }
+      return;
+    }
+
+  IconLruEntry *entry = g_new0 (IconLruEntry, 1);
+  entry->key = g_strdup (key);
+  entry->texture = g_object_ref (texture);
+  g_queue_push_head (&lru->order, entry);
+  g_hash_table_insert (lru->map, entry->key, lru->order.head);
+
+  while (lru->order.length > ICON_TEXTURE_LRU_MAX)
+    {
+      GList *tail = g_queue_pop_tail_link (&lru->order);
+      IconLruEntry *evicted = tail->data;
+      g_hash_table_remove (lru->map, evicted->key);
+      icon_lru_entry_free (evicted);
+      g_list_free_1 (tail);
+    }
+}
+
 void
 nuvashalauncher_icon_load_free (NuvashaLauncherIconLoad *load)
 {
@@ -31,7 +146,29 @@ nuvashalauncher_icon_load_apply (NuvashaLauncherIconLoad *load, GAsyncResult *re
   g_autoptr (GError) error = NULL;
   g_autofree char *path = nuvashalauncher_icon_load_finish (result, &error);
 
-  if (path != NULL && !nuvashalauncher_icon_widget_set_file (load->icon, path))
+  if (path == NULL)
+    return;
+
+  if (load->operation != NULL &&
+      g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (load->operation)))
+    return;
+
+  GdkPixbuf *decoded = g_object_get_data (G_OBJECT (result), "nuvashalauncher-decoded-pixbuf");
+  if (decoded != NULL && load->icon != NULL && GTK_IS_STACK (load->icon))
+    {
+      IconTextureLru *cache = icon_texture_cache ();
+      G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+      g_autoptr (GdkTexture) texture = gdk_texture_new_for_pixbuf (decoded);
+      G_GNUC_END_IGNORE_DEPRECATIONS
+      if (texture != NULL)
+        {
+          icon_texture_cache_insert (cache, path, texture);
+          nuvashalauncher_icon_widget_set_texture (load->icon, texture);
+          return;
+        }
+    }
+
+  if (!nuvashalauncher_icon_widget_set_file (load->icon, path))
     g_debug ("the icon for \"%s\" could not be decoded",
              (const char *) g_object_get_data (G_OBJECT (load->icon),
                                                "nuvashalauncher-icon-url"));
@@ -75,6 +212,107 @@ nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url)
   load->icon = g_object_ref (icon);
   load->operation = nuvashalauncher_icon_load_async (url, nuvashalauncher_icon_load_ready, load);
   return load;
+}
+
+void
+nuvashalauncher_icon_widget_clear (GtkWidget *widget)
+{
+  if (widget == NULL || !GTK_IS_STACK (widget))
+    return;
+
+  if (gtk_stack_get_child_by_name (GTK_STACK (widget), "placeholder") != NULL)
+    gtk_stack_set_visible_child_name (GTK_STACK (widget), "placeholder");
+}
+
+void
+nuvashalauncher_icon_widget_bind_url (GtkWidget *widget, const char *url,
+                                      GCancellable *cancellable)
+{
+  nuvashalauncher_icon_widget_clear (widget);
+  if (widget == NULL || url == NULL || *url == '\0')
+    return;
+
+  NuvashaLauncherIconLoad *load = nuvashalauncher_icon_load_start (widget, url);
+  if (load != NULL && cancellable != NULL && load->operation != NULL)
+    nuvashalauncher_task_scope_follow_cancellable (load->operation, cancellable);
+}
+
+static void
+icon_file_decode_thread (GTask        *task,
+                         gpointer      source_object G_GNUC_UNUSED,
+                         gpointer      task_data,
+                         GCancellable *cancellable)
+{
+  const char *path = task_data;
+  GdkPixbuf *pixbuf = NULL;
+
+  if (cancellable != NULL && g_cancellable_is_cancelled (cancellable))
+    {
+      g_task_return_pointer (task, NULL, NULL);
+      return;
+    }
+
+  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, NUVASHALAUNCHER_ICON_SIZE,
+                                              NUVASHALAUNCHER_ICON_SIZE, TRUE, NULL);
+  if (pixbuf != NULL)
+    g_task_return_pointer (task, pixbuf, g_object_unref);
+  else
+    g_task_return_pointer (task, NULL, NULL);
+}
+
+static void
+on_icon_file_decode_ready (GObject      *source,
+                           GAsyncResult *result,
+                           gpointer      user_data G_GNUC_UNUSED)
+{
+  GCancellable *cancellable = g_task_get_cancellable (G_TASK (result));
+  g_autoptr (GdkPixbuf) pixbuf =
+    g_task_propagate_pointer (G_TASK (result), NULL);
+
+  if (cancellable != NULL && g_cancellable_is_cancelled (cancellable))
+    return;
+
+  if (pixbuf != NULL && source != NULL && GTK_IS_STACK (source))
+    {
+      IconTextureLru *cache = icon_texture_cache ();
+      const char *path = g_task_get_task_data (G_TASK (result));
+      g_autoptr (GdkTexture) texture = NULL;
+
+      G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+      texture = gdk_texture_new_for_pixbuf (pixbuf);
+      G_GNUC_END_IGNORE_DEPRECATIONS
+      if (texture != NULL)
+        {
+          icon_texture_cache_insert (cache, path, texture);
+          nuvashalauncher_icon_widget_set_texture (GTK_WIDGET (source), texture);
+        }
+    }
+}
+
+void
+nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
+                                       const char   *path,
+                                       GCancellable *cancellable)
+{
+  IconTextureLru *cache = NULL;
+  GdkTexture *cached = NULL;
+  g_autoptr (GTask) task = NULL;
+
+  nuvashalauncher_icon_widget_clear (widget);
+  if (widget == NULL || !GTK_IS_STACK (widget) || path == NULL || *path == '\0')
+    return;
+
+  cache = icon_texture_cache ();
+  cached = icon_texture_cache_lookup (cache, path);
+  if (cached != NULL)
+    {
+      nuvashalauncher_icon_widget_set_texture (widget, cached);
+      return;
+    }
+
+  task = g_task_new (widget, cancellable, on_icon_file_decode_ready, NULL);
+  g_task_set_task_data (task, g_strdup (path), g_free);
+  g_task_run_in_thread (task, icon_file_decode_thread);
 }
 
 /* How many icons are fetched at the same time.
@@ -166,7 +404,18 @@ typedef struct
 {
   IconLoad *load;
   gboolean downloaded;
+  GdkPixbuf *pixbuf;
 } IconScaleRequest;
+
+static void
+icon_scale_request_free (gpointer data)
+{
+  IconScaleRequest *req = data;
+  if (req == NULL)
+    return;
+  g_clear_object (&req->pixbuf);
+  g_free (req);
+}
 
 static void
 icon_scale_worker_thread (GTask *task,
@@ -177,7 +426,11 @@ icon_scale_worker_thread (GTask *task,
   IconScaleRequest *req = task_data;
   gboolean ok = nuvashalauncher_icon_scale_file (req->load->path);
 
-  if (!ok)
+  if (ok)
+    req->pixbuf = gdk_pixbuf_new_from_file_at_scale (
+      req->load->path, NUVASHALAUNCHER_ICON_SIZE,
+      NUVASHALAUNCHER_ICON_SIZE, TRUE, NULL);
+  else
     nuvashalauncher_fs_unlink (req->load->path, NULL);
 
   g_task_return_boolean (task, ok);
@@ -207,6 +460,11 @@ icon_scale_worker_done (GObject *source G_GNUC_UNUSED,
 
   if (scaled)
     {
+      if (req->pixbuf != NULL)
+        g_object_set_data_full (
+          G_OBJECT (nuvashalauncher_task_scope_task (load->scope)),
+          "nuvashalauncher-decoded-pixbuf",
+          g_steal_pointer (&req->pixbuf), g_object_unref);
       nuvashalauncher_task_scope_return_pointer (load->scope, g_strdup (load->path), g_free);
       icon_load_free (load);
       return;
@@ -232,7 +490,7 @@ run_icon_scale_worker (IconLoad *load, gboolean downloaded)
 
   req->load = load;
   req->downloaded = downloaded;
-  g_task_set_task_data (worker, req, g_free);
+  g_task_set_task_data (worker, req, icon_scale_request_free);
   g_task_run_in_thread (worker, icon_scale_worker_thread);
   g_object_unref (worker);
 }
@@ -292,8 +550,6 @@ icon_pump (void)
     }
 }
 
-static GHashTable *icon_texture_cache (void);
-
 static gboolean
 start_icon_download_enqueue (IconLoad *load)
 {
@@ -323,7 +579,7 @@ nuvashalauncher_icon_load_async (const char *url, GAsyncReadyCallback callback,
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   GTask *task = nuvashalauncher_task_scope_task (scope);
   IconLoad *load = NULL;
-  GHashTable *cache = NULL;
+  IconTextureLru *cache = NULL;
 
   g_task_set_check_cancellable (task, FALSE);
 
@@ -347,7 +603,7 @@ nuvashalauncher_icon_load_async (const char *url, GAsyncReadyCallback callback,
   /* Fast path: texture already decoded in memory and file still exists on disk. */
   if (g_file_test (load->path, G_FILE_TEST_IS_REGULAR))
     {
-      if (cache != NULL && g_hash_table_contains (cache, load->path))
+      if (icon_texture_cache_contains (cache, load->path))
         {
           nuvashalauncher_task_scope_return_pointer_deferred (scope, g_strdup (load->path),
                                                   g_free);
@@ -392,30 +648,27 @@ nuvashalauncher_icon_load_finish (GAsyncResult *result, GError **error)
  * The widget
  * ---------------------------------------------------------- */
 
-static GHashTable *icon_texture_cache (void);
-
 GtkWidget *
 nuvashalauncher_icon_widget_new_pack_placeholder (void)
 {
   static const char *resource_path = "/com/github/NuvashaLauncher/NuvashaLauncher/fallback.png";
   static const char *cache_key = "resource:/com/github/NuvashaLauncher/NuvashaLauncher/fallback.png";
   GtkStack *stack = GTK_STACK (gtk_stack_new ());
-  GHashTable *cache = icon_texture_cache ();
+  IconTextureLru *cache = icon_texture_cache ();
   g_autoptr (GdkTexture) texture = NULL;
   GtkWidget *placeholder = NULL;
 
-  if (cache != NULL)
-    {
-      GdkTexture *cached = g_hash_table_lookup (cache, cache_key);
-      if (cached != NULL)
-        texture = g_object_ref (cached);
-    }
+  {
+    GdkTexture *cached = icon_texture_cache_lookup (cache, cache_key);
+    if (cached != NULL)
+      texture = g_object_ref (cached);
+  }
 
   if (texture == NULL)
     {
       texture = gdk_texture_new_from_resource (resource_path);
-      if (texture != NULL && cache != NULL)
-        g_hash_table_replace (cache, g_strdup (cache_key), g_object_ref (texture));
+      if (texture != NULL)
+        icon_texture_cache_insert (cache, cache_key, texture);
     }
 
   gtk_widget_add_css_class (GTK_WIDGET (stack), "nuvashalauncher-content-icon");
@@ -509,13 +762,6 @@ nuvashalauncher_icon_scale_file (const char *path)
   saved = gdk_pixbuf_save_to_callback (pixbuf, save_icon_bytes,
                                        GINT_TO_POINTER (fd), "png", &error,
                                        NULL);
-  if (saved && fsync (fd) != 0)
-    {
-      int saved_errno = errno;
-      g_set_error (&error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
-                   "cannot flush scaled icon: %s", g_strerror (saved_errno));
-      saved = FALSE;
-    }
 
   if (close (fd) != 0)
     saved = FALSE;
@@ -566,45 +812,22 @@ nuvashalauncher_icon_widget_set_texture (GtkWidget *widget, GdkTexture *texture)
   return TRUE;
 }
 
-static GHashTable *
-icon_texture_cache (void)
-{
-  GApplication *app = g_application_get_default ();
-  GHashTable *cache;
-
-  if (app == NULL)
-    return NULL;
-
-  cache = g_object_get_data (G_OBJECT (app), "nuvashalauncher-icon-texture-cache");
-  if (cache == NULL)
-    {
-      cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
-                                     g_object_unref);
-      g_object_set_data_full (G_OBJECT (app), "nuvashalauncher-icon-texture-cache",
-                              cache, (GDestroyNotify) g_hash_table_unref);
-    }
-
-  return cache;
-}
-
 gboolean
 nuvashalauncher_icon_widget_set_file (GtkWidget *widget, const char *path)
 {
   g_autoptr (GdkPixbuf) pixbuf = NULL;
   g_autoptr (GdkTexture) texture = NULL;
-  GHashTable *cache = NULL;
+  IconTextureLru *cache = NULL;
 
   if (widget == NULL || !GTK_IS_STACK (widget) || path == NULL)
     return FALSE;
 
   cache = icon_texture_cache ();
-  if (cache != NULL)
-    {
-      GdkTexture *cached = g_hash_table_lookup (cache, path);
-
-      if (cached != NULL)
-        return nuvashalauncher_icon_widget_set_texture (widget, cached);
-    }
+  {
+    GdkTexture *cached = icon_texture_cache_lookup (cache, path);
+    if (cached != NULL)
+      return nuvashalauncher_icon_widget_set_texture (widget, cached);
+  }
 
   /* Decode at display size rather than retaining a full-size source texture
      for a 64-pixel row. Large modpack icons can otherwise consume megabytes
@@ -624,12 +847,7 @@ nuvashalauncher_icon_widget_set_file (GtkWidget *widget, const char *path)
       return FALSE;
     }
 
-  if (cache != NULL)
-    {
-      if (g_hash_table_size (cache) >= 1024)
-        g_hash_table_remove_all (cache);
-      g_hash_table_replace (cache, g_strdup (path), g_object_ref (texture));
-    }
+  icon_texture_cache_insert (cache, path, texture);
 
   return nuvashalauncher_icon_widget_set_texture (widget, texture);
 }

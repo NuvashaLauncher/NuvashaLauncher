@@ -7,6 +7,7 @@
 #include "instance-manager.h"
 #include "nbt.h"
 #include "secret-store.h"
+#include "test-common.h"
 
 #include <gio/gio.h>
 #include <glib.h>
@@ -142,6 +143,7 @@ test_account_commands (void)
   g_assert_no_error (error);
   g_assert_true (nuvashalauncher_accounts_add (accounts, second, &error));
   g_assert_no_error (error);
+  nuvashalauncher_accounts_flush_sync (accounts, NULL);
 
   output = run_cli ("--list-accounts", NULL, &status);
   g_assert_cmpint (status, ==, 0);
@@ -156,6 +158,7 @@ test_account_commands (void)
   g_clear_pointer (&output, g_free);
   g_clear_object (&accounts);
   accounts = nuvashalauncher_accounts_new_for_path (accounts_path);
+  nuvashalauncher_accounts_load_sync (accounts, NULL);
   g_assert_cmpstr (nuvashalauncher_accounts_get_active_id (accounts), ==, first->id);
 
   output = run_cli ("--remove-account", second->uuid, &status);
@@ -163,6 +166,7 @@ test_account_commands (void)
   g_clear_pointer (&output, g_free);
   g_clear_object (&accounts);
   accounts = nuvashalauncher_accounts_new_for_path (accounts_path);
+  nuvashalauncher_accounts_load_sync (accounts, NULL);
   g_assert_cmpuint (nuvashalauncher_accounts_count (accounts), ==, 1);
   g_assert_nonnull (nuvashalauncher_accounts_find (accounts, first->id));
 
@@ -170,9 +174,9 @@ test_account_commands (void)
   g_assert_cmpint (status, !=, 0);
   g_clear_pointer (&output, g_free);
 
-  nuvashalauncher_secret_store_remove_account (first->id, NULL);
-  nuvashalauncher_secret_store_remove_account (second->id, NULL);
-  nuvashalauncher_secret_store_clear_active (NULL);
+  test_secret_store_remove_account (first->id);
+  test_secret_store_remove_account (second->id);
+  test_secret_store_clear_active ();
 }
 
 static void
@@ -288,6 +292,7 @@ test_extended_cli_commands (void)
       {
         /* Without a Microsoft account, --add-offline-account is refused. */
         g_assert_true (nuvashalauncher_accounts_remove (accounts, probe->id, NULL));
+        nuvashalauncher_accounts_flush_sync (accounts, NULL);
         output = run_cli ("--add-offline-account", "CliOffline", &status);
         g_assert_cmpint (status, !=, 0);
         g_clear_pointer (&output, g_free);
@@ -295,6 +300,7 @@ test_extended_cli_commands (void)
         /* With a Microsoft account stored, --add-offline-account succeeds. */
         g_assert_true (nuvashalauncher_accounts_add (accounts, probe, &probe_error));
         g_assert_no_error (probe_error);
+        nuvashalauncher_accounts_flush_sync (accounts, NULL);
 
         output = run_cli ("--add-offline-account", "CliOffline", &status);
         g_assert_cmpint (status, ==, 0);

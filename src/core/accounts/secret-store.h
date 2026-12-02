@@ -9,16 +9,40 @@
 
 G_BEGIN_DECLS
 
-gboolean nuvashalauncher_secret_store_load (GPtrArray **accounts,
-                                             char      **active_id,
-                                             GError    **error);
-gboolean nuvashalauncher_secret_store_save_account (const NuvashaLauncherAccount *account,
-                                                     GError **error);
-gboolean nuvashalauncher_secret_store_save_active (const char *account_id,
-                                                    GError **error);
-gboolean nuvashalauncher_secret_store_remove_account (const char *account_id,
-                                                       GError **error);
-gboolean nuvashalauncher_secret_store_clear_active (GError **error);
+void     nuvashalauncher_secret_store_load_async (GCancellable        *cancellable,
+                                                  GAsyncReadyCallback  callback,
+                                                  gpointer             user_data);
+gboolean nuvashalauncher_secret_store_load_finish (GAsyncResult  *result,
+                                                   GPtrArray    **accounts,
+                                                   char         **active_id,
+                                                   GError       **error);
+
+void     nuvashalauncher_secret_store_save_account_async (const NuvashaLauncherAccount *account,
+                                                          GCancellable                 *cancellable,
+                                                          GAsyncReadyCallback           callback,
+                                                          gpointer                      user_data);
+gboolean nuvashalauncher_secret_store_save_account_finish (GAsyncResult  *result,
+                                                           GError       **error);
+
+void     nuvashalauncher_secret_store_save_active_async (const char          *account_id,
+                                                         GCancellable        *cancellable,
+                                                         GAsyncReadyCallback  callback,
+                                                         gpointer             user_data);
+gboolean nuvashalauncher_secret_store_save_active_finish (GAsyncResult  *result,
+                                                          GError       **error);
+
+void     nuvashalauncher_secret_store_remove_account_async (const char          *account_id,
+                                                            GCancellable        *cancellable,
+                                                            GAsyncReadyCallback  callback,
+                                                            gpointer             user_data);
+gboolean nuvashalauncher_secret_store_remove_account_finish (GAsyncResult  *result,
+                                                             GError       **error);
+
+void     nuvashalauncher_secret_store_clear_active_async (GCancellable        *cancellable,
+                                                          GAsyncReadyCallback  callback,
+                                                          gpointer             user_data);
+gboolean nuvashalauncher_secret_store_clear_active_finish (GAsyncResult  *result,
+                                                           GError       **error);
 
 G_END_DECLS
 

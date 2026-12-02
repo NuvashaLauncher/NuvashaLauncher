@@ -40,6 +40,9 @@ GtkWidget *nuvashalauncher_ui_play_button_new_for_target (NuvashaLauncher *launc
                                                           const char *server);
 void nuvashalauncher_ui_play_button_set_launcher (GtkWidget *button,
                                                   NuvashaLauncher *launcher);
+void nuvashalauncher_ui_play_button_set_target (GtkWidget  *button,
+                                                const char *world,
+                                                const char *server);
 void nuvashalauncher_ui_confirm_stop (GtkWidget *parent,
                                       NuvashaLauncher *launcher);
 

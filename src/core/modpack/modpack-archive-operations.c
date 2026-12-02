@@ -223,10 +223,8 @@ extract_entry (struct archive *archive,
     return TRUE;
 
   /* nuvashalauncher's content indexes are launcher metadata, never game files. */
-  if (g_str_equal (relative, ".index") ||
-      g_str_has_prefix (relative, ".index/") ||
-      strstr (relative, "/.index/") != NULL ||
-      g_str_has_suffix (relative, "/.index"))
+  if (g_str_equal (relative, ".index.json") ||
+      g_str_has_suffix (relative, "/.index.json"))
     return TRUE;
 
   if (!nuvashalauncher_modpack_path_is_safe (relative))

@@ -5,42 +5,80 @@
 #include "content-index.h"
 #include "task-private.h"
 #include "fs.h"
-
-
 #include "content-page.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 
-#define INDEX_DIRECTORY ".index"
+#define INDEX_FILENAME ".index.json"
 #define INDEX_PROVIDER "Modrinth"
 #define CONTENT_INDEX_FORMAT_VERSION 2
 
-static char *
-index_directory (const char *instance_directory, NuvashaLauncherContentType type)
-{
-  g_autofree char *folder = nuvashalauncher_content_folder_path (instance_directory, type);
+static GMutex index_io_mutex;
 
-  return g_build_filename (folder, INDEX_DIRECTORY, NULL);
+static char *
+index_file_path_for_folder (const char *folder)
+{
+  return g_build_filename (folder, INDEX_FILENAME, NULL);
 }
 
 char *
-nuvashalauncher_content_index_entry_path (const char *instance_directory,
-                              NuvashaLauncherContentType type, const char *filename)
+nuvashalauncher_content_index_path (const char *instance_directory,
+                                    NuvashaLauncherContentType type)
 {
-  g_autofree char *directory = index_directory (instance_directory, type);
-  g_autofree char *key = g_compute_checksum_for_string (G_CHECKSUM_SHA256,
-                                                         filename, -1);
-  g_autofree char *name = g_strconcat (key, ".json", NULL);
+  g_return_val_if_fail (instance_directory != NULL, NULL);
 
-  return g_build_filename (directory, name, NULL);
+  g_autofree char *folder = nuvashalauncher_content_folder_path (instance_directory, type);
+  return index_file_path_for_folder (folder);
 }
 
 GQuark
 nuvashalauncher_content_index_error_quark (void)
 {
   return g_quark_from_static_string ("nuvashalauncher-content-index-error");
+}
+
+static GPtrArray *
+copy_string_array (GPtrArray *src)
+{
+  GPtrArray *copy = g_ptr_array_new_with_free_func (g_free);
+  if (src != NULL)
+    {
+      for (guint i = 0; i < src->len; i++)
+        g_ptr_array_add (copy, g_strdup (g_ptr_array_index (src, i)));
+    }
+  return copy;
+}
+
+static NuvashaLauncherContentIndexEntry *
+entry_deep_copy (const NuvashaLauncherContentIndexEntry *src)
+{
+  NuvashaLauncherContentIndexEntry *copy = g_new0 (NuvashaLauncherContentIndexEntry, 1);
+
+  copy->filename = g_strdup (src->filename);
+  copy->size = src->size;
+  copy->mtime_usec = src->mtime_usec;
+  copy->hash = g_strdup (src->hash);
+  copy->hash512 = g_strdup (src->hash512);
+  copy->download_url = g_strdup (src->download_url);
+  copy->env_client = g_strdup (src->env_client);
+  copy->env_server = g_strdup (src->env_server);
+  copy->provider = g_strdup (src->provider);
+  copy->project_id = g_strdup (src->project_id);
+  copy->local_id = g_strdup (src->local_id);
+  copy->project_name = g_strdup (src->project_name);
+  copy->icon_url = g_strdup (src->icon_url);
+  copy->metadata_checked = src->metadata_checked;
+  copy->local_icon_member = g_strdup (src->local_icon_member);
+  copy->local_icon_path = g_strdup (src->local_icon_path);
+  copy->version_id = g_strdup (src->version_id);
+  copy->version_name = g_strdup (src->version_name);
+  copy->provided_ids = copy_string_array (src->provided_ids);
+  copy->required_dependencies = copy_string_array (src->required_dependencies);
+  copy->optional_dependencies = copy_string_array (src->optional_dependencies);
+  copy->incompatible_dependencies = copy_string_array (src->incompatible_dependencies);
+  return copy;
 }
 
 void
@@ -86,10 +124,11 @@ read_dependencies (JsonObject *object, NuvashaLauncherContentIndexEntry *entry)
       JsonNode *node = json_object_get_member (object, names[kind]);
       if (node == NULL || !JSON_NODE_HOLDS_ARRAY (node))
         continue;
-      for (guint i = 0; i < json_array_get_length (json_node_get_array (node));
-           i++)
+      JsonArray *arr = json_node_get_array (node);
+      guint n = json_array_get_length (arr);
+      for (guint i = 0; i < n; i++)
         {
-          JsonNode *item = json_array_get_element (json_node_get_array (node), i);
+          JsonNode *item = json_array_get_element (arr, i);
           if (JSON_NODE_HOLDS_VALUE (item) &&
               json_node_get_value_type (item) == G_TYPE_STRING)
             g_ptr_array_add (arrays[kind], json_node_dup_string (item));
@@ -101,18 +140,6 @@ static NuvashaLauncherContentIndexEntry *
 entry_from_object (JsonObject *object, GError **error)
 {
   NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
-  JsonNode *version = json_object_get_member (object, "version");
-
-  if (version == NULL || !JSON_NODE_HOLDS_VALUE (version) ||
-      json_node_get_value_type (version) != G_TYPE_INT64 ||
-      json_node_get_int (version) != CONTENT_INDEX_FORMAT_VERSION)
-    {
-      g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                   NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                   "content metadata has unsupported format version");
-      g_free (entry);
-      return NULL;
-    }
 
   entry->filename = g_strdup (json_object_get_string_member_with_default (
     object, "filename", ""));
@@ -124,6 +151,7 @@ entry_from_object (JsonObject *object, GError **error)
       nuvashalauncher_content_index_entry_free (entry);
       return NULL;
     }
+
   {
     JsonNode *node = json_object_get_member (object, "size");
     if (node != NULL && JSON_NODE_HOLDS_VALUE (node))
@@ -170,150 +198,6 @@ entry_from_object (JsonObject *object, GError **error)
   return entry;
 }
 
-static NuvashaLauncherContentIndexEntry *
-entry_from_json (JsonParser *parser, const char *contents, gsize length,
-                 GError **error)
-{
-  g_autoptr (GError) parse_error = NULL;
-  JsonNode *root = NULL;
-
-  /* Callers bound the file before they get here, so the length always
-     fits the signed one the parser takes. */
-  if (!json_parser_load_from_data (parser, contents, (gssize) length,
-                                  &parse_error))
-    {
-      g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                   NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID, "%s",
-                   parse_error->message);
-      return NULL;
-    }
-  root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                           NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                           "content metadata is not an object");
-      return NULL;
-    }
-  return entry_from_object (json_node_get_object (root), error);
-}
-
-static GPtrArray *
-load_entries_sync (const char *instance_directory, NuvashaLauncherContentType type,
-                  GError **error)
-{
-  g_autofree char *directory = index_directory (instance_directory, type);
-  GDir *dir = g_dir_open (directory, 0, NULL);
-  g_autoptr (JsonParser) parser = NULL;
-  GPtrArray *entries = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_content_index_entry_free);
-
-  if (dir == NULL)
-    return entries;
-
-  parser = json_parser_new ();
-
-  for (const char *name = g_dir_read_name (dir); name != NULL;
-       name = g_dir_read_name (dir))
-    {
-      g_autofree char *path = NULL;
-      g_autofree char *contents = NULL;
-      g_autoptr (GError) local_error = NULL;
-      gsize length = 0;
-      NuvashaLauncherContentIndexEntry *entry = NULL;
-
-      if (!g_str_has_suffix (name, ".json"))
-        continue;
-      path = g_build_filename (directory, name, NULL);
-      if (!nuvashalauncher_fs_get_contents_within (path, NUVASHALAUNCHER_FS_MAX_CONTENT_INDEX_SIZE,
-                                       &contents, &length, &local_error))
-        {
-          g_propagate_error (error, g_steal_pointer (&local_error));
-          g_dir_close (dir);
-          g_ptr_array_unref (entries);
-          return NULL;
-        }
-      entry = entry_from_json (parser, contents, length, &local_error);
-      if (entry == NULL)
-        {
-          g_propagate_error (error, g_steal_pointer (&local_error));
-          g_dir_close (dir);
-          g_ptr_array_unref (entries);
-          return NULL;
-        }
-      g_ptr_array_add (entries, entry);
-    }
-  g_dir_close (dir);
-  return entries;
-}
-
-typedef struct {
-  char *instance_directory;
-  NuvashaLauncherContentType type;
-
-  /* Owned until load_thread takes it. */
-  NuvashaLauncherTaskScope *scope;
-} LoadArgs;
-
-static void
-load_args_free (LoadArgs *args)
-{
-  if (args->scope != NULL)
-    nuvashalauncher_task_scope_unref (args->scope);
-  g_free (args->instance_directory);
-  g_free (args);
-}
-
-static void
-load_thread (GTask *task G_GNUC_UNUSED, gpointer source G_GNUC_UNUSED,
-             gpointer task_data,
-             GCancellable *cancellable G_GNUC_UNUSED)
-{
-  LoadArgs *args = task_data;
-  g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&args->scope);
-  g_autoptr (GError) error = NULL;
-  GPtrArray *entries = load_entries_sync (args->instance_directory, args->type,
-                                          &error);
-
-  if (entries == NULL)
-    nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
-  else
-    nuvashalauncher_task_scope_return_pointer (scope, entries,
-                                   (GDestroyNotify) g_ptr_array_unref);
-}
-
-NuvashaLauncherTaskScope *
-nuvashalauncher_content_index_load_async (const char *instance_directory,
-                              NuvashaLauncherContentType type,
-                              GAsyncReadyCallback callback, gpointer user_data)
-{
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  GTask *task = nuvashalauncher_task_scope_task (scope);
-  LoadArgs *args = g_new0 (LoadArgs, 1);
-
-  args->instance_directory = g_strdup (instance_directory);
-  args->type = type;
-  args->scope = nuvashalauncher_task_scope_ref (scope);
-  g_task_set_task_data (task, args, (GDestroyNotify) load_args_free);
-  g_task_run_in_thread (task, load_thread);
-
-  return g_steal_pointer (&scope);
-}
-
-GPtrArray *
-nuvashalauncher_content_index_load_finish (GAsyncResult *result, GError **error)
-{
-  return g_task_propagate_pointer (G_TASK (result), error);
-}
-
-GPtrArray *
-nuvashalauncher_content_index_load_sync (const char *instance_directory, NuvashaLauncherContentType type,
-                             GError **error)
-{
-  return load_entries_sync (instance_directory, type, error);
-}
-
 static void
 add_string_array (JsonBuilder *builder, const char *name, GPtrArray *values)
 {
@@ -324,16 +208,10 @@ add_string_array (JsonBuilder *builder, const char *name, GPtrArray *values)
   json_builder_end_array (builder);
 }
 
-static char *
-entry_to_json (NuvashaLauncherContentIndexEntry *entry, gsize *length)
+static void
+entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
 {
-  g_autoptr (JsonBuilder) builder = json_builder_new ();
-  g_autoptr (JsonGenerator) generator = json_generator_new ();
-  g_autoptr (JsonNode) root = NULL;
-
   json_builder_begin_object (builder);
-  json_builder_set_member_name (builder, "version");
-  json_builder_add_int_value (builder, CONTENT_INDEX_FORMAT_VERSION);
 #define ADD_STRING(name, value) \
   G_STMT_START { json_builder_set_member_name (builder, name); \
     json_builder_add_string_value (builder, (value) != NULL ? (value) : ""); } G_STMT_END
@@ -364,175 +242,505 @@ entry_to_json (NuvashaLauncherContentIndexEntry *entry, gsize *length)
   add_string_array (builder, "optional_dependencies", entry->optional_dependencies);
   add_string_array (builder, "incompatible_dependencies", entry->incompatible_dependencies);
   json_builder_end_object (builder);
+}
+
+static char *
+map_to_json (GHashTable *map, gsize *length)
+{
+  g_autoptr (JsonBuilder) builder = json_builder_new ();
+  g_autoptr (JsonGenerator) generator = json_generator_new ();
+  g_autoptr (JsonNode) root = NULL;
+
+  json_builder_begin_object (builder);
+  json_builder_set_member_name (builder, "version");
+  json_builder_add_int_value (builder, CONTENT_INDEX_FORMAT_VERSION);
+  json_builder_set_member_name (builder, "entries");
+  json_builder_begin_object (builder);
+
+  GHashTableIter iter;
+  gpointer key = NULL;
+  gpointer value = NULL;
+  g_hash_table_iter_init (&iter, map);
+  while (g_hash_table_iter_next (&iter, &key, &value))
+    {
+      const char *filename = key;
+      NuvashaLauncherContentIndexEntry *entry = value;
+      if (filename == NULL || entry == NULL)
+        continue;
+      json_builder_set_member_name (builder, filename);
+      entry_to_builder (builder, entry);
+    }
+
+  json_builder_end_object (builder);
+  json_builder_end_object (builder);
   root = json_builder_get_root (builder);
   json_generator_set_root (generator, root);
-  json_generator_set_pretty (generator, TRUE);
   return json_generator_to_data (generator, length);
 }
 
-typedef struct {
-  char *path;
-  char *directory;
-  char *data;
-  gsize length;
-  gboolean mkdir_tried;
-
-  /* Borrowed: the operation the caller owns until the callback runs. */
-  NuvashaLauncherTaskScope *scope;
-} WriteRun;
-
-static void
-write_run_free (WriteRun *run)
+static gboolean
+write_map_sync (const char *folder, GHashTable *map, GError **error)
 {
-  g_free (run->path);
-  g_free (run->directory);
-  g_free (run->data);
-  g_free (run);
+  g_autofree char *index_path = index_file_path_for_folder (folder);
+
+  if (g_hash_table_size (map) == 0)
+    {
+      if (g_remove (index_path) != 0 && errno != ENOENT)
+        {
+          int saved_errno = errno;
+          g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                       NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
+                       "cannot remove content index \"%s\": %s",
+                       index_path, g_strerror (saved_errno));
+          return FALSE;
+        }
+      return TRUE;
+    }
+
+  if (g_mkdir_with_parents (folder, 0755) != 0)
+    {
+      int saved_errno = errno;
+      g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                   NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
+                   "cannot create content folder \"%s\": %s",
+                   folder, g_strerror (saved_errno));
+      return FALSE;
+    }
+
+  gsize length = 0;
+  g_autofree char *data = map_to_json (map, &length);
+  g_autoptr (GError) local_error = NULL;
+  if (!g_file_set_contents_full (index_path, data, (gssize) length,
+                                 G_FILE_SET_CONTENTS_CONSISTENT, 0644,
+                                 &local_error))
+    {
+      g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                   NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
+                   "cannot write content index \"%s\": %s",
+                   index_path, local_error->message);
+      return FALSE;
+    }
+
+  return TRUE;
 }
 
-static void write_done (GObject *source, GAsyncResult *result, gpointer user_data);
-
-static void
-write_mkdir_done (GObject *source, GAsyncResult *result, gpointer user_data)
+static gboolean
+load_folder_map_locked (const char *folder,
+                        GHashTable **out_map,
+                        GError **error)
 {
-  WriteRun *run = user_data;
-  g_autoptr (GError) error = NULL;
+  g_autofree char *index_path = index_file_path_for_folder (folder);
+  g_autoptr (GHashTable) map = g_hash_table_new_full (
+    g_str_hash, g_str_equal, g_free,
+    (GDestroyNotify) nuvashalauncher_content_index_entry_free);
 
-  if (!nuvashalauncher_fs_make_directory_finish (G_FILE (source), result, &error) &&
-      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_EXISTS))
+  if (!g_file_test (index_path, G_FILE_TEST_EXISTS))
     {
-      nuvashalauncher_task_scope_return_error (
-        run->scope,
-        g_error_new (NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+      *out_map = g_steal_pointer (&map);
+      return TRUE;
+    }
+
+  {
+    g_autofree char *contents = NULL;
+    gsize length = 0;
+    g_autoptr (GError) local_error = NULL;
+
+    if (!nuvashalauncher_fs_get_contents_within (index_path,
+                                                 NUVASHALAUNCHER_FS_MAX_CONTENT_INDEX_SIZE,
+                                                 &contents, &length, &local_error))
+      {
+        g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
                      NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                     "cannot create index directory \"%s\": %s",
-                     run->directory, error->message));
-      write_run_free (run);
-      return;
-    }
+                     "%s", local_error->message);
+        return FALSE;
+      }
 
-  g_autoptr (GFile) file = g_file_new_for_path (run->path);
-  nuvashalauncher_fs_replace_contents_async (
-    file, run->data, run->length, NULL, FALSE,
-    G_FILE_CREATE_REPLACE_DESTINATION,
-    nuvashalauncher_task_scope_get_cancellable (run->scope),
-    write_done, run);
+    g_autoptr (JsonParser) parser = json_parser_new ();
+    if (!json_parser_load_from_data (parser, contents, (gssize) length, &local_error))
+      {
+        g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                     NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
+                     "%s", local_error->message);
+        return FALSE;
+      }
+
+    JsonNode *root = json_parser_get_root (parser);
+    if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+      {
+        g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                             NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
+                             "content index is not an object");
+        return FALSE;
+      }
+
+    JsonObject *root_obj = json_node_get_object (root);
+    JsonNode *ver = json_object_get_member (root_obj, "version");
+    if (ver == NULL || !JSON_NODE_HOLDS_VALUE (ver) ||
+        json_node_get_value_type (ver) != G_TYPE_INT64 ||
+        json_node_get_int (ver) != CONTENT_INDEX_FORMAT_VERSION)
+      {
+        g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                             NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
+                             "content index has unsupported format version");
+        return FALSE;
+      }
+
+    JsonNode *entries_node = json_object_get_member (root_obj, "entries");
+    if (entries_node == NULL || !JSON_NODE_HOLDS_OBJECT (entries_node))
+      {
+        g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                             NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
+                             "content index entries field is not an object");
+        return FALSE;
+      }
+
+    JsonObject *entries_obj = json_node_get_object (entries_node);
+    JsonObjectIter iter;
+    const char *key = NULL;
+    JsonNode *val_node = NULL;
+    json_object_iter_init (&iter, entries_obj);
+    while (json_object_iter_next (&iter, &key, &val_node))
+      {
+        if (val_node == NULL || !JSON_NODE_HOLDS_OBJECT (val_node))
+          {
+            g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                                 NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
+                                 "content metadata entry is not an object");
+            return FALSE;
+          }
+        NuvashaLauncherContentIndexEntry *entry =
+          entry_from_object (json_node_get_object (val_node), error);
+        if (entry == NULL)
+          return FALSE;
+        g_hash_table_replace (map, g_strdup (entry->filename), entry);
+      }
+
+    *out_map = g_steal_pointer (&map);
+    return TRUE;
+  }
+}
+
+static GPtrArray *
+load_entries_sync (const char *instance_directory, NuvashaLauncherContentType type,
+                   GError **error)
+{
+  g_autofree char *folder = nuvashalauncher_content_folder_path (instance_directory, type);
+  g_autoptr (GHashTable) map = NULL;
+
+  g_mutex_lock (&index_io_mutex);
+  gboolean ok = load_folder_map_locked (folder, &map, error);
+  g_mutex_unlock (&index_io_mutex);
+
+  if (!ok)
+    return NULL;
+
+  GPtrArray *entries = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_content_index_entry_free);
+  GHashTableIter iter;
+  gpointer value = NULL;
+  g_hash_table_iter_init (&iter, map);
+  while (g_hash_table_iter_next (&iter, NULL, &value))
+    g_ptr_array_add (entries, entry_deep_copy (value));
+  return entries;
+}
+
+typedef struct {
+  char *instance_directory;
+  NuvashaLauncherContentType type;
+  NuvashaLauncherTaskScope *scope;
+} LoadArgs;
+
+static void
+load_args_free (LoadArgs *args)
+{
+  if (args->scope != NULL)
+    nuvashalauncher_task_scope_unref (args->scope);
+  g_free (args->instance_directory);
+  g_free (args);
 }
 
 static void
-write_done (GObject *source, GAsyncResult *result, gpointer user_data)
+load_thread (GTask *task G_GNUC_UNUSED, gpointer source G_GNUC_UNUSED,
+             gpointer task_data,
+             GCancellable *cancellable G_GNUC_UNUSED)
 {
-  WriteRun *run = user_data;
+  LoadArgs *args = task_data;
+  g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&args->scope);
   g_autoptr (GError) error = NULL;
+  GPtrArray *entries = load_entries_sync (args->instance_directory, args->type,
+                                          &error);
 
-  if (nuvashalauncher_fs_replace_contents_finish (G_FILE (source), result, NULL, &error))
-    {
-      nuvashalauncher_task_scope_return_boolean (run->scope, TRUE);
-      write_run_free (run);
-      return;
-    }
-
-  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) &&
-      !run->mkdir_tried)
-    {
-      g_autoptr (GFile) dir = g_file_new_for_path (run->directory);
-      run->mkdir_tried = TRUE;
-      nuvashalauncher_fs_make_directory_async (
-        dir, G_PRIORITY_DEFAULT,
-        nuvashalauncher_task_scope_get_cancellable (run->scope),
-        write_mkdir_done, run);
-      return;
-    }
-
-  nuvashalauncher_task_scope_return_error (run->scope, g_steal_pointer (&error));
-  write_run_free (run);
+  if (entries == NULL)
+    nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
+  else
+    nuvashalauncher_task_scope_return_pointer (scope, entries,
+                                               (GDestroyNotify) g_ptr_array_unref);
 }
 
-static NuvashaLauncherTaskScope *
-write_entry_async (const char *instance_directory, NuvashaLauncherContentType type,
-                   NuvashaLauncherContentIndexEntry *entry, GAsyncReadyCallback callback,
-                   gpointer user_data)
+NuvashaLauncherTaskScope *
+nuvashalauncher_content_index_load_async (const char *instance_directory,
+                                          NuvashaLauncherContentType type,
+                                          GAsyncReadyCallback callback, gpointer user_data)
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  WriteRun *run = g_new0 (WriteRun, 1);
+  GTask *task = nuvashalauncher_task_scope_task (scope);
+  LoadArgs *args = g_new0 (LoadArgs, 1);
 
-  run->directory = index_directory (instance_directory, type);
-  run->path = nuvashalauncher_content_index_entry_path (instance_directory, type,
-                                            entry->filename);
-  run->data = entry_to_json (entry, &run->length);
-  run->scope = scope;
-
-  {
-    g_autoptr (GFile) file = g_file_new_for_path (run->path);
-
-    nuvashalauncher_fs_replace_contents_async (file, run->data, run->length, NULL, FALSE,
-                                   G_FILE_CREATE_REPLACE_DESTINATION,
-                                   nuvashalauncher_task_scope_get_cancellable (scope),
-                                   write_done, run);
-  }
+  args->instance_directory = g_strdup (instance_directory);
+  args->type = type;
+  args->scope = nuvashalauncher_task_scope_ref (scope);
+  g_task_set_task_data (task, args, (GDestroyNotify) load_args_free);
+  g_task_run_in_thread (task, load_thread);
 
   return g_steal_pointer (&scope);
 }
 
-typedef struct {
-  char *path;
+GPtrArray *
+nuvashalauncher_content_index_load_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_pointer (G_TASK (result), error);
+}
 
-  /* Borrowed: the operation the caller owns until the callback runs. */
+GPtrArray *
+nuvashalauncher_content_index_load_sync (const char *instance_directory,
+                                         NuvashaLauncherContentType type,
+                                         GError **error)
+{
+  return load_entries_sync (instance_directory, type, error);
+}
+
+/* ---------------------------------------------------------- *
+ * Coalesced, serialized per-folder batch writer
+ * ---------------------------------------------------------- */
+
+typedef struct {
+  gboolean is_remove;
+  char *filename;
+  NuvashaLauncherContentIndexEntry *entry;
   NuvashaLauncherTaskScope *scope;
-} RemoveRun;
+} IndexWriteOp;
 
 static void
-remove_run_free (RemoveRun *run)
+index_write_op_free (gpointer data)
 {
-  g_free (run->path);
-  g_free (run);
+  IndexWriteOp *op = data;
+  if (op == NULL)
+    return;
+  g_free (op->filename);
+  g_clear_pointer (&op->entry, nuvashalauncher_content_index_entry_free);
+  g_clear_pointer (&op->scope, nuvashalauncher_task_scope_unref);
+  g_free (op);
+}
+
+typedef struct {
+  char *folder;
+  GPtrArray *pending; /* IndexWriteOp* */
+  guint idle_id;
+  gboolean in_flight;
+} FolderWriteQueue;
+
+typedef struct {
+  FolderWriteQueue *queue;
+  char *folder;
+  GPtrArray *batch; /* IndexWriteOp* */
+  GError *error;
+} BatchRun;
+
+static GHashTable *folder_queues; /* folder -> FolderWriteQueue* (main thread only) */
+
+static void
+folder_write_queue_free (gpointer data)
+{
+  FolderWriteQueue *queue = data;
+  if (queue == NULL)
+    return;
+  if (queue->idle_id != 0)
+    g_source_remove (queue->idle_id);
+  g_clear_pointer (&queue->pending, g_ptr_array_unref);
+  g_free (queue->folder);
+  g_free (queue);
 }
 
 static void
-remove_done (GObject *source, GAsyncResult *result, gpointer user_data)
+batch_run_free (gpointer data)
 {
-  RemoveRun *run = user_data;
+  BatchRun *run = data;
+  if (run == NULL)
+    return;
+  g_free (run->folder);
+  g_clear_pointer (&run->batch, g_ptr_array_unref);
+  g_clear_error (&run->error);
+  g_free (run);
+}
+
+static gboolean folder_queue_flush_idle (gpointer user_data);
+
+static void
+folder_batch_write_thread (GTask *task, gpointer source G_GNUC_UNUSED,
+                           gpointer task_data, GCancellable *cancellable G_GNUC_UNUSED)
+{
+  BatchRun *run = task_data;
+  g_autoptr (GHashTable) map = NULL;
   g_autoptr (GError) error = NULL;
 
-  if (!nuvashalauncher_fs_delete_finish (G_FILE (source), result, &error) &&
-      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-    nuvashalauncher_task_scope_return_error (run->scope, g_steal_pointer (&error));
-  else
-    nuvashalauncher_task_scope_return_boolean (run->scope, TRUE);
-  remove_run_free (run);
+  g_mutex_lock (&index_io_mutex);
+  if (load_folder_map_locked (run->folder, &map, &error))
+    {
+      for (guint i = 0; i < run->batch->len; i++)
+        {
+          IndexWriteOp *op = g_ptr_array_index (run->batch, i);
+          if (op->is_remove)
+            g_hash_table_remove (map, op->filename);
+          else if (op->entry != NULL && op->entry->filename != NULL)
+            g_hash_table_replace (map, g_strdup (op->entry->filename),
+                                  entry_deep_copy (op->entry));
+        }
+
+      write_map_sync (run->folder, map, &error);
+    }
+  g_mutex_unlock (&index_io_mutex);
+
+  if (error != NULL)
+    run->error = g_steal_pointer (&error);
+  g_task_return_boolean (task, run->error == NULL);
+}
+
+static void
+folder_batch_write_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                          gpointer user_data)
+{
+  BatchRun *run = user_data;
+  FolderWriteQueue *queue = run->queue;
+
+  g_task_propagate_boolean (G_TASK (result), NULL);
+
+  for (guint i = 0; i < run->batch->len; i++)
+    {
+      IndexWriteOp *op = g_ptr_array_index (run->batch, i);
+      if (nuvashalauncher_task_scope_return_error_if_cancelled (op->scope))
+        continue;
+      if (run->error != NULL)
+        nuvashalauncher_task_scope_return_error (op->scope, g_error_copy (run->error));
+      else
+        nuvashalauncher_task_scope_return_boolean (op->scope, TRUE);
+    }
+
+  queue->in_flight = FALSE;
+  if (queue->pending->len > 0)
+    {
+      if (queue->idle_id == 0)
+        queue->idle_id = g_idle_add (folder_queue_flush_idle, queue);
+    }
+  else if (folder_queues != NULL)
+    {
+      g_hash_table_remove (folder_queues, queue->folder);
+    }
+}
+
+static gboolean
+folder_queue_flush_idle (gpointer user_data)
+{
+  FolderWriteQueue *queue = user_data;
+  queue->idle_id = 0;
+
+  if (queue->in_flight)
+    return G_SOURCE_REMOVE;
+
+  GPtrArray *batch = g_ptr_array_new_with_free_func (index_write_op_free);
+  for (guint i = 0; i < queue->pending->len; i++)
+    {
+      IndexWriteOp *op = g_ptr_array_index (queue->pending, i);
+      g_ptr_array_index (queue->pending, i) = NULL;
+      if (nuvashalauncher_task_scope_return_error_if_cancelled (op->scope))
+        index_write_op_free (op);
+      else
+        g_ptr_array_add (batch, op);
+    }
+  g_ptr_array_set_size (queue->pending, 0);
+
+  if (batch->len == 0)
+    {
+      g_ptr_array_unref (batch);
+      if (folder_queues != NULL)
+        g_hash_table_remove (folder_queues, queue->folder);
+      return G_SOURCE_REMOVE;
+    }
+
+  queue->in_flight = TRUE;
+  BatchRun *run = g_new0 (BatchRun, 1);
+  run->queue = queue;
+  run->folder = g_strdup (queue->folder);
+  run->batch = batch;
+
+  g_autoptr (GTask) task = g_task_new (NULL, NULL, folder_batch_write_ready, run);
+  g_task_set_task_data (task, run, batch_run_free);
+  g_task_run_in_thread (task, folder_batch_write_thread);
+  return G_SOURCE_REMOVE;
+}
+
+static NuvashaLauncherTaskScope *
+enqueue_index_op (const char *instance_directory, NuvashaLauncherContentType type,
+                  gboolean is_remove, const char *filename,
+                  const NuvashaLauncherContentIndexEntry *entry,
+                  GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherTaskScope) scope =
+    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+  nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
+
+  g_autofree char *folder = nuvashalauncher_content_folder_path (instance_directory, type);
+
+  if (folder_queues == NULL)
+    folder_queues = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                           g_free, folder_write_queue_free);
+
+  FolderWriteQueue *queue = g_hash_table_lookup (folder_queues, folder);
+  if (queue == NULL)
+    {
+      queue = g_new0 (FolderWriteQueue, 1);
+      queue->folder = g_strdup (folder);
+      queue->pending = g_ptr_array_new_with_free_func (index_write_op_free);
+      g_hash_table_insert (folder_queues, g_strdup (folder), queue);
+    }
+
+  IndexWriteOp *op = g_new0 (IndexWriteOp, 1);
+  op->is_remove = is_remove;
+  op->filename = g_strdup (filename);
+  op->entry = entry != NULL ? entry_deep_copy (entry) : NULL;
+  op->scope = nuvashalauncher_task_scope_ref (scope);
+  g_ptr_array_add (queue->pending, op);
+
+  if (!queue->in_flight && queue->idle_id == 0)
+    queue->idle_id = g_idle_add (folder_queue_flush_idle, queue);
+
+  return g_steal_pointer (&scope);
 }
 
 NuvashaLauncherTaskScope *
 nuvashalauncher_content_index_update_async (const char *instance_directory,
-                                NuvashaLauncherContentType type,
-                                NuvashaLauncherContentIndexEntry *entry,
-                                GAsyncReadyCallback callback,
-                                gpointer user_data)
+                                            NuvashaLauncherContentType type,
+                                            NuvashaLauncherContentIndexEntry *entry,
+                                            GAsyncReadyCallback callback,
+                                            gpointer user_data)
 {
   g_return_val_if_fail (entry != NULL, NULL);
 
-  return write_entry_async (instance_directory, type, entry, callback,
-                            user_data);
+  return enqueue_index_op (instance_directory, type, FALSE, entry->filename,
+                           entry, callback, user_data);
 }
 
 NuvashaLauncherTaskScope *
 nuvashalauncher_content_index_remove_async (const char *instance_directory,
-                                NuvashaLauncherContentType type, const char *filename,
-                                GAsyncReadyCallback callback, gpointer user_data)
+                                            NuvashaLauncherContentType type,
+                                            const char *filename,
+                                            GAsyncReadyCallback callback,
+                                            gpointer user_data)
 {
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  RemoveRun *run = g_new0 (RemoveRun, 1);
-  g_autoptr (GFile) file = NULL;
+  g_return_val_if_fail (filename != NULL, NULL);
 
-  run->path = nuvashalauncher_content_index_entry_path (instance_directory, type, filename);
-  run->scope = scope;
-  file = g_file_new_for_path (run->path);
-  nuvashalauncher_fs_delete_async (file, G_PRIORITY_DEFAULT,
-                       nuvashalauncher_task_scope_get_cancellable (scope), remove_done, run);
-
-  return g_steal_pointer (&scope);
+  return enqueue_index_op (instance_directory, type, TRUE, filename,
+                           NULL, callback, user_data);
 }
 
 gboolean

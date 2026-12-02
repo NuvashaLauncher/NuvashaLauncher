@@ -77,8 +77,7 @@
   margin: 0 12px 12px;
 }
 
-.nuvashalauncher-content-file-row,
-.nuvashalauncher-skin-row {
+.nuvashalauncher-content-file-row {
   min-height: 52px;
 }
 
@@ -147,16 +146,31 @@
   box-shadow: inset 0 2px 0 0 @accent_bg_color;
 }
 
-.nuvashalauncher-drag-ghost {
-  border-radius: 12px;
-  background-color: @card_bg_color;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
 .nuvashalauncher-preferences-surface > row {
   min-height: 48px;
 }
 
 .nuvashalauncher-page-actions {
   padding: 8px 12px;
+}
+
+.nuvashalauncher-virtual-list {
+  background: transparent;
+  padding: 8px 12px 12px;
+}
+
+.nuvashalauncher-virtual-list > row {
+  background: transparent;
+  padding: 2px 0;
+}
+
+.nuvashalauncher-virtual-list > row:hover,
+.nuvashalauncher-virtual-list > row:selected {
+  background: transparent;
+}
+
+.nuvashalauncher-virtual-row {
+  padding: 8px 12px;
+  min-height: 52px;
+  border-radius: 10px;
 }

@@ -3,6 +3,10 @@
 #include "test-download-common.h"
 #include "download-private.h"
 
+#include <fcntl.h>
+#include <glib/gstdio.h>
+#include <sys/stat.h>
+
 static void
 json_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                gpointer user_data)
@@ -352,10 +356,14 @@ test_api_cache_expiration_and_failed_response (void)
   async_run_clear (&run);
   path = cached_path ("GET", url, NULL);
   {
+    gint64 two_days_ago =
+      (gint64) (g_get_real_time () / G_USEC_PER_SEC) - 2 * 24 * 60 * 60;
     g_autofree char *contents = g_strdup_printf (
-      "{\"created\":%" G_GINT64_FORMAT ",\"response\":\"{\\\"kind\\\": \\\"test\\\", \\\"value\\\": 42}\"}",
-      (gint64) (g_get_real_time () / G_USEC_PER_SEC) - 2 * 24 * 60 * 60);
+      "NLC1 %" G_GINT64_FORMAT "\n{\"kind\": \"test\", \"value\": 42}",
+      two_days_ago);
+    struct timespec times[2] = { { two_days_ago, 0 }, { two_days_ago, 0 } };
     g_assert_true (g_file_set_contents (path, contents, -1, NULL));
+    g_assert_cmpint (utimensat (AT_FDCWD, path, times, AT_SYMLINK_NOFOLLOW), ==, 0);
   }
   async_run_init (&run);
   call_cached_json (&run, &call, url);
@@ -400,12 +408,12 @@ test_api_cache_etag (void)
   AsyncRun run = { 0 };
   AsyncCall first = { 0 };
   AsyncCall second = { 0 };
+  AsyncCall third = { 0 };
   g_autofree char *url = server_url ("/etag");
   g_autofree char *path = NULL;
-  g_autofree char *contents = NULL;
-  g_autoptr (GString) stale = NULL;
-  char *created = NULL;
-  gsize length = 0;
+  GStatBuf st_before;
+  GStatBuf st_after;
+  struct timespec times[2] = { { 1, 0 }, { 1, 0 } };
 
   clear_api_cache ();
   g_assert_true (nuvashalauncher_settings_set_cache_modrinth_api_responses (
@@ -422,21 +430,8 @@ test_api_cache_etag (void)
   async_run_clear (&run);
 
   path = cached_path ("GET", url, NULL);
-  g_assert_true (g_file_get_contents (path, &contents, &length, NULL));
-  stale = g_string_new_len (contents, length);
-  created = strstr (stale->str, "\"created\"");
-  g_assert_nonnull (created);
-  created = strchr (created, ':');
-  g_assert_nonnull (created);
-  created++;
-  while (*created == ' ')
-    created++;
-  while (g_ascii_isdigit (*created))
-    {
-      memmove (created, created + 1, strlen (created));
-    }
-  g_string_insert (stale, created - stale->str, "0");
-  g_assert_true (g_file_set_contents (path, stale->str, -1, NULL));
+  g_assert_cmpint (g_stat (path, &st_before), ==, 0);
+  g_assert_cmpint (utimensat (AT_FDCWD, path, times, AT_SYMLINK_NOFOLLOW), ==, 0);
 
   async_run_init (&run);
   call_cached_json (&run, &second, url);
@@ -444,7 +439,19 @@ test_api_cache_etag (void)
   g_assert_no_error (second.error);
   g_assert_nonnull (second.parser);
   g_assert_cmpuint (fixture.hits, ==, 2);
+  g_assert_cmpint (g_stat (path, &st_after), ==, 0);
+  g_assert_cmpuint (st_after.st_ino, ==, st_before.st_ino);
   async_call_clear (&second);
+  async_run_clear (&run);
+
+  /* A third fetch must hit the touched cache entry without hitting the server. */
+  async_run_init (&run);
+  call_cached_json (&run, &third, url);
+  async_run_wait (&run);
+  g_assert_no_error (third.error);
+  g_assert_nonnull (third.parser);
+  g_assert_cmpuint (fixture.hits, ==, 2);
+  async_call_clear (&third);
   async_run_clear (&run);
 
   g_print ("ok - expired API cache entries revalidate with ETag\n");
@@ -514,7 +521,7 @@ test_api_cache_encoding_and_worker (void)
     g_assert_cmpuint (encoded_len, >, 0);
 
     parser = nuvashalauncher_download_cache_parser (
-      encoded, encoded_len, NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
+      encoded, encoded_len, 0, NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
       &fresh, &resp, &etag);
     g_assert_nonnull (parser);
     g_assert_true (fresh);
@@ -537,7 +544,7 @@ test_api_cache_encoding_and_worker (void)
     g_autoptr (JsonParser) parser = NULL;
 
     parser = nuvashalauncher_download_cache_parser (
-      encoded, encoded_len, NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
+      encoded, encoded_len, 0, NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
       &fresh, &resp, &etag);
     g_assert_nonnull (parser);
     g_assert_true (fresh);
@@ -553,7 +560,7 @@ test_api_cache_encoding_and_worker (void)
     g_autoptr (JsonParser) parser = NULL;
 
     parser = nuvashalauncher_download_cache_parser (
-      "{corrupt json", 13, NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
+      "{corrupt json", 13, 0, NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
       &fresh, &resp, &etag);
     g_assert_null (parser);
     g_assert_null (resp);

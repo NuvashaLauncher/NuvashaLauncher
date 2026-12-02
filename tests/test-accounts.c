@@ -11,6 +11,7 @@
 
 #include "accounts.h"
 #include "secret-store.h"
+#include "test-common.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -225,14 +226,15 @@ test_one_active_account (void)
   g_autoptr (NuvashaLauncherAccount) two = NULL;
   g_autoptr (GError) error = NULL;
 
-  nuvashalauncher_secret_store_remove_account ("TestUser", NULL);
-  nuvashalauncher_secret_store_remove_account ("jeb_", NULL);
-  nuvashalauncher_secret_store_remove_account ("069a79f444e94726a5befca90e38aaf5", NULL);
-  nuvashalauncher_secret_store_remove_account ("SkinTest", NULL);
-  nuvashalauncher_secret_store_remove_account ("Steve", NULL);
-  nuvashalauncher_secret_store_remove_account ("Alex", NULL);
-  nuvashalauncher_secret_store_clear_active (NULL);
+  test_secret_store_remove_account ("TestUser");
+  test_secret_store_remove_account ("jeb_");
+  test_secret_store_remove_account ("069a79f444e94726a5befca90e38aaf5");
+  test_secret_store_remove_account ("SkinTest");
+  test_secret_store_remove_account ("Steve");
+  test_secret_store_remove_account ("Alex");
+  test_secret_store_clear_active ();
   store = nuvashalauncher_accounts_new_for_path (path);
+  nuvashalauncher_accounts_load_sync (store, NULL);
   g_assert_cmpuint (nuvashalauncher_accounts_count (store), ==, 0);
 
   /* A store with nothing in it has no active account, which is what a
@@ -290,6 +292,7 @@ test_one_active_account (void)
   g_assert_false (nuvashalauncher_accounts_remove (store, "jeb_", &error));
   g_assert_error (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN);
 
+  nuvashalauncher_accounts_flush_sync (store, NULL);
   remove_temporary_path (path);
 
   g_print ("ok - there is one active account and it is one of them\n");
@@ -308,6 +311,7 @@ test_persistence (void)
   g_autoptr (GError) error = NULL;
 
   store = nuvashalauncher_accounts_new_for_path (path);
+  nuvashalauncher_accounts_load_sync (store, NULL);
   account = microsoft_account (1800000000, "the-access-token");
   account->refresh_token = g_strdup ("the-refresh-token");
   account->avatar_url = g_strdup ("https://example.invalid/skin.png");
@@ -316,7 +320,7 @@ test_persistence (void)
 
   /* Secret Service is an installation requirement for account persistence,
    * but headless test environments may not provide one. */
-  nuvashalauncher_secret_store_remove_account (account->id, NULL);
+  test_secret_store_remove_account (account->id);
   if (!nuvashalauncher_accounts_add (store, account, &error))
     {
       g_test_skip ("Secret Service is unavailable in this environment");
@@ -328,12 +332,14 @@ test_persistence (void)
   g_autoptr (NuvashaLauncherAccount) offline =
     nuvashalauncher_account_new_offline ("OfflineHero", &error);
   g_assert_no_error (error);
-  nuvashalauncher_secret_store_remove_account (offline->id, NULL);
+  test_secret_store_remove_account (offline->id);
   g_assert_true (nuvashalauncher_accounts_add (store, offline, &error));
   g_assert_no_error (error);
   g_assert_false (g_file_test (path, G_FILE_TEST_EXISTS));
+  nuvashalauncher_accounts_flush_sync (store, NULL);
 
   reopened = nuvashalauncher_accounts_new_for_path (path);
+  nuvashalauncher_accounts_load_sync (reopened, NULL);
   g_assert_cmpuint (nuvashalauncher_accounts_count (reopened), ==, 2);
   found = nuvashalauncher_accounts_get_active (reopened);
   g_assert_nonnull (found);
@@ -361,6 +367,7 @@ test_persistence (void)
   g_assert_true (nuvashalauncher_accounts_remove (
     store, offline->id, &error));
   g_assert_no_error (error);
+  nuvashalauncher_accounts_flush_sync (store, NULL);
   g_assert_cmpuint (nuvashalauncher_accounts_count (store), ==, 0);
   g_assert_null (nuvashalauncher_accounts_get_active (store));
 
@@ -389,10 +396,11 @@ test_adding_the_same_account_twice (void)
   g_autoptr (GError) error = NULL;
   guint changed = 0;
 
-  nuvashalauncher_secret_store_remove_account ("069a79f444e94726a5befca90e38aaf5", NULL);
-  nuvashalauncher_secret_store_remove_account ("TestUser", NULL);
-  nuvashalauncher_secret_store_clear_active (NULL);
+  test_secret_store_remove_account ("069a79f444e94726a5befca90e38aaf5");
+  test_secret_store_remove_account ("TestUser");
+  test_secret_store_clear_active ();
   store = nuvashalauncher_accounts_new_for_path (path);
+  nuvashalauncher_accounts_load_sync (store, NULL);
 
   g_signal_connect (store, "changed", G_CALLBACK (on_changed), &changed);
 
@@ -435,9 +443,10 @@ test_adding_the_same_account_twice (void)
   g_assert_no_error (error);
   g_assert_cmpuint (changed, ==, 0);
 
-  nuvashalauncher_secret_store_remove_account ("069a79f444e94726a5befca90e38aaf5", NULL);
-  nuvashalauncher_secret_store_remove_account ("TestUser", NULL);
-  nuvashalauncher_secret_store_clear_active (NULL);
+  nuvashalauncher_accounts_flush_sync (store, NULL);
+  test_secret_store_remove_account ("069a79f444e94726a5befca90e38aaf5");
+  test_secret_store_remove_account ("TestUser");
+  test_secret_store_clear_active ();
 
   remove_temporary_path (path);
 

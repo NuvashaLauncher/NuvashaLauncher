@@ -38,12 +38,14 @@ struct _NuvashaLauncherWorldsPage {
   GtkWidget *add_button;
   GtkWidget *right_actions;
   AdwViewStack *stack;
-  AdwPreferencesGroup *group;
-  GtkFixed *drag_layer;
+  GtkListView *list_view;
+  GListStore *store;
+  GtkCustomFilter *filter;
+  GtkFilterListModel *filter_model;
+  char *search_needle;
   GtkSearchEntry *search_bar;
   AdwHeaderBar *header_bar;
   AdwClamp *header_search_clamp;
-  GPtrArray *rows;
   GPtrArray *worlds;
   GCancellable *reload_cancellable;
 };
@@ -69,6 +71,8 @@ void worlds_page_on_delete_clicked (GtkButton *button, gpointer user_data);
 void worlds_page_on_open_folder_clicked (GtkButton *button, gpointer user_data);
 
 /* worlds-page-rows.c */
+GtkListView *worlds_page_create_list_view (NuvashaLauncherWorldsPage *self);
+void worlds_page_clear_items (NuvashaLauncherWorldsPage *self);
 void worlds_page_filter_rows (NuvashaLauncherWorldsPage *self);
 void worlds_page_rebuild_rows (NuvashaLauncherWorldsPage *self);
 

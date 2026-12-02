@@ -20,3 +20,6 @@ leak:gtk_widget_show
 leak:gtk_settings_style_provider_get_color
 # GTK's X11 GL setup leaves Mesa/EGL process-global state alive at exit.
 leak:gdk_display_prepare_gl
+# GTK's Broadway renderer leaves its last-frame node lookup GHashTable (and
+# referenced GSK render nodes) alive when a surface is unrealized.
+leak:gsk_broadway_renderer_render
