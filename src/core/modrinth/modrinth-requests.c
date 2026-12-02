@@ -41,6 +41,7 @@ request_free (gpointer data)
   if (request->data != NULL && request->free_data != NULL)
     request->free_data (request->data);
 
+  g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_free (request);
 }
 
@@ -48,14 +49,31 @@ void
 nuvashalauncher_modrinth_request_return_error (GTask *task, GError *error)
 {
   Request *request = g_task_get_task_data (task);
-  nuvashalauncher_task_scope_return_error (request->scope, error);
+  g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&request->scope);
+
+  if (scope == NULL)
+    {
+      g_clear_error (&error);
+      return;
+    }
+
+  nuvashalauncher_task_scope_return_error (scope, error);
 }
 
 void
 nuvashalauncher_modrinth_request_return_pointer (GTask *task, gpointer value, GDestroyNotify free_value)
 {
   Request *request = g_task_get_task_data (task);
-  nuvashalauncher_task_scope_return_pointer (request->scope, value, free_value);
+  g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&request->scope);
+
+  if (scope == NULL)
+    {
+      if (free_value != NULL && value != NULL)
+        free_value (value);
+      return;
+    }
+
+  nuvashalauncher_task_scope_return_pointer (scope, value, free_value);
 }
 
 NuvashaLauncherTaskScope *
@@ -67,17 +85,17 @@ nuvashalauncher_modrinth_request_new (GAsyncReadyCallback callback, gpointer use
   GTask *task = nuvashalauncher_task_scope_task (scope);
   Request *request = g_new0 (Request, 1);
 
-  /* Borrowed: this request is the task's own data and the scope owns that
-     task. The caller keeps the operation alive until its callback. */
-  request->scope = scope;
+  /* Hold a strong ref until request_return_* completes (broken on return). */
+  request->scope = nuvashalauncher_task_scope_ref (scope);
 
   request->answer = answer;
   request->not_found = not_found;
   request->data = data;
   request->free_data = free_data;
 
-  /* Cancellation is reported in this module's own domain, so GTask must
-   * not replace the error with G_IO_ERROR_CANCELLED. */
+  /* Defer cancellation handling to nuvashalauncher_modrinth_fail() and
+   * json_flight_done() so G_IO_ERROR_CANCELLED and NOT_FOUND_IS_ABSENT
+   * are handled consistently without GTask auto-overwriting errors. */
   g_task_set_check_cancellable (task, FALSE);
   g_task_set_task_data (task, request, request_free);
 
@@ -89,15 +107,14 @@ nuvashalauncher_modrinth_request_new (GAsyncReadyCallback callback, gpointer use
 void
 nuvashalauncher_modrinth_fail (GTask *task, GError *error)
 {
-  Request *request = g_task_get_task_data (task);
   GError *wrapped = NULL;
 
   if (g_cancellable_is_cancelled (g_task_get_cancellable (task)))
     {
       g_clear_error (&error);
 
-      nuvashalauncher_task_scope_return_error (
-        request->scope,
+      nuvashalauncher_modrinth_request_return_error (
+        task,
         g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,
                              "the request was cancelled"));
       return;
@@ -105,8 +122,8 @@ nuvashalauncher_modrinth_fail (GTask *task, GError *error)
 
   if (error == NULL)
     {
-      nuvashalauncher_task_scope_return_error (
-        request->scope,
+      nuvashalauncher_modrinth_request_return_error (
+        task,
         g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR,
                              NUVASHALAUNCHER_MODRINTH_ERROR_NETWORK,
                              "the request failed"));
@@ -137,7 +154,7 @@ nuvashalauncher_modrinth_fail (GTask *task, GError *error)
                            "%s", error->message);
 
   g_clear_error (&error);
-  nuvashalauncher_task_scope_return_error (request->scope, wrapped);
+  nuvashalauncher_modrinth_request_return_error (task, wrapped);
 }
 
 /* Check whether a download error represents HTTP 404. */
@@ -168,25 +185,31 @@ json_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       GTask *task = g_ptr_array_index (flight->tasks, i);
       Request *request = g_task_get_task_data (task);
 
-      if (nuvashalauncher_task_scope_return_error_if_cancelled (request->scope))
-        continue;
+      if (g_cancellable_is_cancelled (g_task_get_cancellable (task)))
+        {
+          nuvashalauncher_modrinth_request_return_error (
+            task,
+            g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                                 "cancelled"));
+          continue;
+        }
 
       if (parser == NULL)
         {
           if (nuvashalauncher_modrinth_error_is_not_found (error) &&
               request->not_found == NUVASHALAUNCHER_NOT_FOUND_IS_ABSENT)
             {
-               nuvashalauncher_task_scope_return_pointer (request->scope, NULL, NULL);
+              nuvashalauncher_modrinth_request_return_pointer (task, NULL, NULL);
               continue;
             }
 
           if (nuvashalauncher_modrinth_error_is_not_found (error))
             {
-               nuvashalauncher_task_scope_return_error (
-                 request->scope,
-                 g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR,
-                                      NUVASHALAUNCHER_MODRINTH_ERROR_NOT_FOUND,
-                                       _("Modrinth does not know this file")));
+              nuvashalauncher_modrinth_request_return_error (
+                task,
+                g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR,
+                                     NUVASHALAUNCHER_MODRINTH_ERROR_NOT_FOUND,
+                                     _("Modrinth does not know this file")));
               continue;
             }
 
@@ -196,11 +219,11 @@ json_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
       if (root == NULL)
         {
-           nuvashalauncher_task_scope_return_error (
-             request->scope,
-             g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR,
-                                  NUVASHALAUNCHER_MODRINTH_ERROR_PARSE,
-                                  "the answer holds no JSON"));
+          nuvashalauncher_modrinth_request_return_error (
+            task,
+            g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR,
+                                 NUVASHALAUNCHER_MODRINTH_ERROR_PARSE,
+                                 "the answer holds no JSON"));
           continue;
         }
 

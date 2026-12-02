@@ -16,8 +16,9 @@
 #define CACHE_ICONS_MAX_BYTES (64u * 1024u * 1024u)
 #define CACHE_VERSIONS_MAX_BYTES (32u * 1024u * 1024u)
 #define CACHE_SKINS_MAX_BYTES (64u * 1024u * 1024u)
+#define CACHE_SCHEMAS_MAX_BYTES (4u * 1024u * 1024u)
+#define CACHE_JAVA_INDEX_MAX_BYTES (4u * 1024u * 1024u)
 #define CACHE_FILES_MAX_BYTES (512u * 1024u * 1024u)
-#define CACHE_API_MIN_STALE_SECONDS (7 * 24 * 60 * 60)
 #define CACHE_ICONS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
 #define CACHE_VERSIONS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
 #define CACHE_SKINS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
@@ -173,10 +174,14 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
     g_build_filename (cache_root, CACHE_SUBDIR, "skins", NULL);
   g_autofree char *capes_dir =
     g_build_filename (cache_root, CACHE_SUBDIR, "skins", "capes", NULL);
+  g_autofree char *schemas_dir =
+    g_build_filename (cache_root, CACHE_SUBDIR, "schemas", NULL);
+  g_autofree char *java_cache_file =
+    g_build_filename (cache_root, CACHE_SUBDIR, "java-cache.json", NULL);
   g_autofree char *files_dir = nuvashalauncher_cache_get_files_directory ();
 
   prune_directory (api_dir,
-                   MAX (data->api_max_age_seconds, CACHE_API_MIN_STALE_SECONDS),
+                   data->api_max_age_seconds > 0 ? data->api_max_age_seconds : 3600,
                    CACHE_API_MAX_BYTES, cancellable);
   prune_directory (icons_external_dir, CACHE_ICONS_MAX_AGE_SECONDS,
                    CACHE_ICONS_MAX_BYTES, cancellable);
@@ -188,6 +193,18 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
                    CACHE_SKINS_MAX_BYTES, cancellable);
   prune_directory (capes_dir, CACHE_SKINS_MAX_AGE_SECONDS,
                    CACHE_SKINS_MAX_BYTES, cancellable);
+  prune_directory (schemas_dir, CACHE_ICONS_MAX_AGE_SECONDS,
+                   CACHE_SCHEMAS_MAX_BYTES, cancellable);
+  {
+    GStatBuf st;
+    gint64 now = g_get_real_time () / G_USEC_PER_SEC;
+
+    if (!g_cancellable_is_cancelled (cancellable) &&
+        g_lstat (java_cache_file, &st) == 0 && S_ISREG (st.st_mode) &&
+        ((now - (gint64) st.st_mtime > CACHE_ICONS_MAX_AGE_SECONDS) ||
+         (st.st_size > 0 && (guint64) st.st_size > CACHE_JAVA_INDEX_MAX_BYTES)))
+      g_unlink (java_cache_file);
+  }
   prune_directory (files_dir, 0, CACHE_FILES_MAX_BYTES, cancellable);
 
   if (!nuvashalauncher_task_scope_return_error_if_cancelled (data->scope))

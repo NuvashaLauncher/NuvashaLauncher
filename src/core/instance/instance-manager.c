@@ -19,8 +19,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void assign_default_instance_icon (NuvashaLauncherInstance *instance,
-                                          const char *directory);
+static gboolean assign_default_instance_icon (NuvashaLauncherInstance *instance,
+                                              const char *directory);
 
 #define METADATA_FILE "instances.json"
 
@@ -468,7 +468,7 @@ nuvashalauncher_instance_manager_default_directory (NuvashaLauncherInstanceManag
   return default_instance_directory (self, unique);
 }
 
-static void
+static gboolean
 assign_default_instance_icon (NuvashaLauncherInstance *instance, const char *directory)
 {
   g_autofree char *source_path = nuvashalauncher_instance_default_icon_path ();
@@ -482,8 +482,13 @@ assign_default_instance_icon (NuvashaLauncherInstance *instance, const char *dir
       g_autoptr (GFile) source = g_file_new_for_path (source_path);
       g_autoptr (GFile) target = g_file_new_for_path (target_path);
       if (nuvashalauncher_fs_copy_file (source, target, G_FILE_COPY_OVERWRITE, NULL, NULL))
-        nuvashalauncher_instance_set_string (instance, "icon", target_path, NULL);
+        {
+          nuvashalauncher_instance_set_string (instance, "icon", target_path, NULL);
+          return TRUE;
+        }
     }
+
+  return FALSE;
 }
 
 NuvashaLauncherInstance *
@@ -639,7 +644,7 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
       created_dir = TRUE;
     }
 
-  assign_default_instance_icon (instance, path);
+  gboolean created_icon = assign_default_instance_icon (instance, path);
   g_list_store_append (self->instances, instance);
 
   if (!nuvashalauncher_instance_manager_save (self, error))
@@ -649,6 +654,11 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
                            g_list_model_get_n_items (G_LIST_MODEL (self->instances)) - 1);
       if (created_dir)
         nuvashalauncher_fs_remove_tree (path);
+      else if (created_icon)
+        {
+          g_autofree char *default_icon = g_build_filename (path, "icon.png", NULL);
+          nuvashalauncher_fs_unlink (default_icon, NULL);
+        }
       return NULL;
     }
 

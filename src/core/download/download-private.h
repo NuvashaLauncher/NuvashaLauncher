@@ -108,7 +108,7 @@ gboolean nuvashalauncher_download_verify_file_hashes_finish (GAsyncResult *resul
                                                              GError **error);
 NuvashaLauncherSettings *nuvashalauncher_download_get_cache_settings (DownloadRequest *request);
 char *nuvashalauncher_download_api_cache_path (DownloadRequest *request);
-char *nuvashalauncher_download_global_cache_path (const char *hash);
+char *nuvashalauncher_download_global_cache_path (GChecksumType hash_type, const char *hash);
 gboolean nuvashalauncher_download_should_global_cache (const char *dest_path);
 JsonParser *nuvashalauncher_download_cache_parser (const char *contents,
                                                    gsize length,

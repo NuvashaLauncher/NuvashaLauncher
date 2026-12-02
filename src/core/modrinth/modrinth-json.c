@@ -433,11 +433,15 @@ nuvashalauncher_modrinth_facets (const NuvashaLauncherModrinthSearch *search)
 
   if (search->minecraft_versions != NULL && search->minecraft_versions->len > 0)
     {
-      GPtrArray *inner = g_ptr_array_new_with_free_func (g_free);
+      g_autoptr (GPtrArray) inner = g_ptr_array_new_with_free_func (g_free);
       for (guint i = 0; i < search->minecraft_versions->len; i++)
-        g_ptr_array_add (inner, g_strdup_printf ("versions:%s",
-                          (char *) g_ptr_array_index (search->minecraft_versions, i)));
-      g_ptr_array_add (facets, g_steal_pointer (&inner));
+        {
+          const char *version = g_ptr_array_index (search->minecraft_versions, i);
+          if (version != NULL && *version != '\0')
+            g_ptr_array_add (inner, g_strdup_printf ("versions:%s", version));
+        }
+      if (inner->len > 0)
+        g_ptr_array_add (facets, g_steal_pointer (&inner));
     }
 
   /* Only a mod is narrowed by loader: the game loads a resource pack
@@ -448,11 +452,15 @@ nuvashalauncher_modrinth_facets (const NuvashaLauncherModrinthSearch *search)
 
   if (search->loaders != NULL && search->loaders->len > 0)
     {
-      GPtrArray *inner = g_ptr_array_new_with_free_func (g_free);
+      g_autoptr (GPtrArray) inner = g_ptr_array_new_with_free_func (g_free);
       for (guint i = 0; i < search->loaders->len; i++)
-        g_ptr_array_add (inner, g_strdup_printf ("categories:%s",
-                          (char *) g_ptr_array_index (search->loaders, i)));
-      g_ptr_array_add (facets, g_steal_pointer (&inner));
+        {
+          const char *loader = g_ptr_array_index (search->loaders, i);
+          if (loader != NULL && *loader != '\0')
+            g_ptr_array_add (inner, g_strdup_printf ("categories:%s", loader));
+        }
+      if (inner->len > 0)
+        g_ptr_array_add (facets, g_steal_pointer (&inner));
     }
 
   if (search->categories != NULL)

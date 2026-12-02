@@ -500,12 +500,11 @@ on_accounts_load_ready (GObject      *source G_GNUC_UNUSED,
 
   if (!nuvashalauncher_secret_store_load_finish (result, &loaded, &active, &error))
     {
-      /* A Secret Service provider is commonly unavailable in headless CLI/test
-       * environments; treat that the same as an empty store and keep
-       * diagnostics quiet. */
-      if (error != NULL)
-        g_debug ("cannot read accounts from Secret Service: %s", error->message);
-      g_task_return_boolean (task, TRUE);
+      if (error == NULL)
+        g_set_error_literal (&error, NUVASHALAUNCHER_ACCOUNTS_ERROR,
+                             NUVASHALAUNCHER_ACCOUNTS_ERROR_IO,
+                             "could not load saved accounts");
+      g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 

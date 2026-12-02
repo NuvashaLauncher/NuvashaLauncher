@@ -61,7 +61,7 @@ nuvashalauncher_modpack_redirect_allowed (const char *original,
   static const char *const github_only[] = { "github.com" };
 
   if (!nuvashalauncher_modpack_download_url_allowed (original))
-    return TRUE;
+    return FALSE;
 
   if (nuvashalauncher_modpack_download_url_allowed (redirected))
     return TRUE;

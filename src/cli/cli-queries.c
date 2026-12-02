@@ -267,7 +267,9 @@ int
 cli_list_accounts (gboolean json_output)
 {
   g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
-  nuvashalauncher_accounts_load_sync (accounts, NULL);
+  g_autoptr (GError) load_error = NULL;
+  if (!nuvashalauncher_accounts_load_sync (accounts, &load_error))
+    g_printerr ("warning: %s\n", nuvashalauncher_error_message (load_error));
   const char *active_id = nuvashalauncher_accounts_get_active_id (accounts);
   guint count = nuvashalauncher_accounts_count (accounts);
 

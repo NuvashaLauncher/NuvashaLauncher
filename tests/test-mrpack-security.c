@@ -422,7 +422,7 @@ test_download_url_allowed (void)
     "https://release-assets.githubusercontent.com/x"));
   g_assert_false (nuvashalauncher_modpack_redirect_allowed (
     "https://github.com/u/r/raw/f", "https://evil.example/x"));
-  g_assert_true (nuvashalauncher_modpack_redirect_allowed (
+  g_assert_false (nuvashalauncher_modpack_redirect_allowed (
     "https://example.test/x", "https://evil.example/x"));
 
   g_print ("ok - a download URL is asked of the hosts the format names\n");

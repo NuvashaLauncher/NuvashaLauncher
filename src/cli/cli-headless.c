@@ -42,7 +42,9 @@ on_cli_sign_in_ready (GObject *source G_GNUC_UNUSED,
     }
 
   g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
-  nuvashalauncher_accounts_load_sync (accounts, NULL);
+  g_autoptr (GError) load_error = NULL;
+  if (!nuvashalauncher_accounts_load_sync (accounts, &load_error))
+    g_printerr ("warning: %s\n", nuvashalauncher_error_message (load_error));
   if (!nuvashalauncher_accounts_add (accounts, account, &error))
     {
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
@@ -50,7 +52,13 @@ on_cli_sign_in_ready (GObject *source G_GNUC_UNUSED,
       g_main_loop_quit (data->loop);
       return;
     }
-  nuvashalauncher_accounts_flush_sync (accounts, NULL);
+  if (!nuvashalauncher_accounts_flush_sync (accounts, &error))
+    {
+      g_printerr ("%s\n", nuvashalauncher_error_message (error));
+      data->exit_code = 1;
+      g_main_loop_quit (data->loop);
+      return;
+    }
 
   g_print ("%s  %s\n",
            account->uuid != NULL ? account->uuid : "",
@@ -445,7 +453,12 @@ cli_launch_headless (const char *key,
 
   g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
   g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
-  nuvashalauncher_accounts_load_sync (accounts, NULL);
+  g_autoptr (GError) accounts_error = NULL;
+  if (!nuvashalauncher_accounts_load_sync (accounts, &accounts_error))
+    {
+      g_printerr ("warning: %s\n", nuvashalauncher_error_message (accounts_error));
+      g_clear_error (&accounts_error);
+    }
   g_autoptr (NuvashaLauncher) launcher =
     nuvashalauncher_launcher_new (instance, settings, accounts);
 
@@ -470,7 +483,8 @@ cli_launch_headless (const char *key,
 
   nuvashalauncher_launcher_start (launcher);
   g_main_loop_run (loop);
-  nuvashalauncher_accounts_flush_sync (accounts, NULL);
+  if (!nuvashalauncher_accounts_flush_sync (accounts, &accounts_error))
+    g_printerr ("warning: %s\n", nuvashalauncher_error_message (accounts_error));
   g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
   g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_main_loop_unref (loop);

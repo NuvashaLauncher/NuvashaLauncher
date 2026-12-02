@@ -607,7 +607,9 @@ cache_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       start_attempt (request);
       return;
     }
-  request->global_cache_path = nuvashalauncher_download_global_cache_path (request->expected_hash);
+  request->global_cache_path =
+    nuvashalauncher_download_global_cache_path (request->hash_type,
+                                                request->expected_hash);
   {
     g_autoptr (GFile) global =
       g_file_new_for_path (request->global_cache_path);

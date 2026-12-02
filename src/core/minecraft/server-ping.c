@@ -249,6 +249,27 @@ parse_status_json (const char *json,
 }
 
 static void
+ping_worker_finish (GTask                       *task,
+                    GSocketConnection           *conn,
+                    GCancellable                *cancellable,
+                    NuvashaLauncherServerStatus *status)
+{
+  if (conn != NULL)
+    g_io_stream_close (G_IO_STREAM (conn), NULL, NULL);
+
+  if (g_cancellable_is_cancelled (cancellable))
+    {
+      nuvashalauncher_server_status_free (status);
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                               "cancelled");
+      return;
+    }
+
+  g_task_return_pointer (task, status,
+                         (GDestroyNotify) nuvashalauncher_server_status_free);
+}
+
+static void
 ping_worker (GTask *task,
              gpointer source_object G_GNUC_UNUSED,
              gpointer task_data,
@@ -354,16 +375,14 @@ ping_worker (GTask *task,
   if (!send_packet (out, handshake, cancellable) ||
       !send_packet (out, status_req, cancellable))
     {
-      g_task_return_pointer (task, g_steal_pointer (&status),
-                             (GDestroyNotify) nuvashalauncher_server_status_free);
+      ping_worker_finish (task, conn, cancellable, g_steal_pointer (&status));
       return;
     }
 
   if (!read_varint_stream (in, &packet_len, NULL, cancellable) ||
       packet_len == 0 || packet_len > SLP_MAX_PACKET_LEN)
     {
-      g_task_return_pointer (task, g_steal_pointer (&status),
-                             (GDestroyNotify) nuvashalauncher_server_status_free);
+      ping_worker_finish (task, conn, cancellable, g_steal_pointer (&status));
       return;
     }
 
@@ -371,8 +390,7 @@ ping_worker (GTask *task,
   if (!g_input_stream_read_all (in, packet_buf, packet_len, &n_read, cancellable, NULL) ||
       n_read != packet_len)
     {
-      g_task_return_pointer (task, g_steal_pointer (&status),
-                             (GDestroyNotify) nuvashalauncher_server_status_free);
+      ping_worker_finish (task, conn, cancellable, g_steal_pointer (&status));
       return;
     }
   t_status_end = g_get_monotonic_time ();
@@ -382,8 +400,7 @@ ping_worker (GTask *task,
       !read_varint_buf (packet_buf, packet_len, &pos, &json_len) ||
       json_len > packet_len - pos)
     {
-      g_task_return_pointer (task, g_steal_pointer (&status),
-                             (GDestroyNotify) nuvashalauncher_server_status_free);
+      ping_worker_finish (task, conn, cancellable, g_steal_pointer (&status));
       return;
     }
 
@@ -445,9 +462,7 @@ ping_worker (GTask *task,
       }
   }
 
-  g_io_stream_close (G_IO_STREAM (conn), NULL, NULL);
-  g_task_return_pointer (task, g_steal_pointer (&status),
-                         (GDestroyNotify) nuvashalauncher_server_status_free);
+  ping_worker_finish (task, conn, cancellable, g_steal_pointer (&status));
 }
 
 typedef struct {

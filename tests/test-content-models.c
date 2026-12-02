@@ -22,7 +22,6 @@ test_browser_model (void)
   g_autoptr (NuvashaLauncherContentBrowserModel) model =
     nuvashalauncher_content_browser_model_new ();
 
-  g_assert_nonnull (model->projects);
   g_assert_nonnull (model->project_icons);
   g_assert_nonnull (model->project_titles);
   g_assert_nonnull (model->categories);

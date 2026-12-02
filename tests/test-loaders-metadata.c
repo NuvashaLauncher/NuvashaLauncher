@@ -294,6 +294,23 @@ test_forge_version_list (void)
   g_assert_cmpuint (versions->len, ==, 1);
   g_assert_cmpstr (version_at (versions, 0)->version, ==, "1.16.5-36.2.34");
 
+  g_clear_pointer (&versions, g_ptr_array_unref);
+  versions = nuvashalauncher_loaders_maven_versions_from_json (
+    NUVASHALAUNCHER_LOADER_FORGE, "1.20.1",
+    "{\"1.20.1\":[\"1.20.1-47.1.7\",\"1.20.1-47.3.0\"]}", -1, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (versions->len, ==, 2);
+  g_assert_cmpstr (version_at (versions, 0)->version, ==, "1.20.1-47.3.0");
+  g_assert_cmpstr (version_at (versions, 1)->version, ==, "1.20.1-47.1.7");
+
+  g_clear_pointer (&versions, g_ptr_array_unref);
+  versions = nuvashalauncher_loaders_maven_versions_from_json (
+    NUVASHALAUNCHER_LOADER_FORGE, "1.19.2",
+    "{\"1.20.1\":[\"1.20.1-47.1.7\",\"1.20.1-47.3.0\"]}", -1, &error);
+  g_assert_null (versions);
+  g_assert_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_VERSIONS);
+  g_clear_error (&error);
+
   g_print ("ok - a Forge maven is read and filtered by game version\n");
 }
 

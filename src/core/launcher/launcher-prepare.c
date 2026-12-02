@@ -89,15 +89,48 @@ remember_java (NuvashaLauncher *self, const NuvashaLauncherJava *java)
   self->preparation.java_major_version = java->major_version;
 }
 
-/* The last step of every launch: the arguments the game is started with,
- * and the game. Everything before this has only been deciding what they
- * will be. */
+typedef struct {
+  NuvashaLauncher *launcher;
+  guint64 generation;
+  char *jvm_args;
+  guint memory_mib;
+  guint effective_width;
+  guint effective_height;
+  gboolean effective_fullscreen;
+  gboolean find_mangohud;
+  gboolean find_gamemode;
+  gboolean find_xrandr;
+  char *mangohud_bin;
+  char *gamemode_bin;
+  gboolean has_xrandr;
+} LaunchGamePlan;
+
 static void
-run_the_game (NuvashaLauncher *self)
+launch_game_plan_free (gpointer data)
+{
+  LaunchGamePlan *plan = data;
+  if (plan == NULL)
+    return;
+  g_clear_object (&plan->launcher);
+  g_free (plan->jvm_args);
+  g_free (plan->mangohud_bin);
+  g_free (plan->gamemode_bin);
+  g_free (plan);
+}
+
+static void
+finish_run_the_game (NuvashaLauncher *self,
+                     const char      *effective_jvm_args,
+                     guint            memory_mib,
+                     guint            effective_width,
+                     guint            effective_height,
+                     gboolean         effective_fullscreen,
+                     gboolean         has_xrandr,
+                     const char      *mangohud_bin,
+                     const char      *gamemode_bin)
 {
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) argv = NULL;
-  g_autofree char *jvm_args = NULL;
   g_autofree char *offline_uuid = NULL;
   NuvashaLauncherAccount *account = NULL;
   NuvashaLauncherLaunchSession session;
@@ -126,67 +159,11 @@ run_the_game (NuvashaLauncher *self)
 
   set_log_private_values (self, &session);
 
-  guint memory_mib = 0;
-  guint game_width = 0;
-  guint game_height = 0;
-  gint game_fullscreen = -1;
-  gint use_dedicated_gpu = -1;
-  gint use_gamemode = -1;
-  gint use_mangohud = -1;
-  g_autoptr (NuvashaLauncherSettings) settings =
-    self->settings != NULL ? g_object_ref (self->settings) : nuvashalauncher_settings_new ();
-  const char *effective_jvm_args = NULL;
-  guint effective_width = 0;
-  guint effective_height = 0;
-  gboolean effective_fullscreen = FALSE;
-  gboolean effective_gpu = FALSE;
-  gboolean effective_gamemode = FALSE;
-  gboolean effective_mangohud = FALSE;
-
-  g_object_get (self->instance,
-                "jvm-args", &jvm_args,
-                "memory-mib", &memory_mib,
-                "game-width", &game_width,
-                "game-height", &game_height,
-                "game-fullscreen", &game_fullscreen,
-                "use-dedicated-gpu", &use_dedicated_gpu,
-                "use-gamemode", &use_gamemode,
-                "use-mangohud", &use_mangohud,
-                NULL);
-
-  if (memory_mib == 0)
-    memory_mib = nuvashalauncher_settings_get_default_memory_mib (settings);
-
-  effective_jvm_args = (jvm_args != NULL && *jvm_args != '\0')
-                         ? jvm_args
-                         : nuvashalauncher_settings_get_default_jvm_args (settings);
-
-  effective_width = game_width > 0
-                      ? game_width
-                      : nuvashalauncher_settings_get_default_game_width (settings);
-  effective_height = game_height > 0
-                       ? game_height
-                       : nuvashalauncher_settings_get_default_game_height (settings);
-  effective_fullscreen = game_fullscreen >= 0
-                           ? (game_fullscreen != 0)
-                           : nuvashalauncher_settings_get_default_game_fullscreen (settings);
-  effective_gpu = use_dedicated_gpu >= 0
-                    ? (use_dedicated_gpu != 0)
-                    : nuvashalauncher_settings_get_default_use_dedicated_gpu (settings);
-  effective_gamemode = use_gamemode >= 0
-                         ? (use_gamemode != 0)
-                         : nuvashalauncher_settings_get_default_use_gamemode (settings);
-  effective_mangohud = use_mangohud >= 0
-                         ? (use_mangohud != 0)
-                         : nuvashalauncher_settings_get_default_use_mangohud (settings);
-
-  self->preparation.use_dedicated_gpu = effective_gpu;
-
-  argv = nuvashalauncher_launch_build_arguments_with_memory (
-                                     self->preparation.resolved, &session,
-                                     self->preparation.java_executable,
-                                     self->game_directory, effective_jvm_args,
-                                     memory_mib, &error);
+  argv = nuvashalauncher_launch_build_arguments_internal (
+    self->preparation.resolved, &session,
+    self->preparation.java_executable,
+    self->game_directory, effective_jvm_args,
+    memory_mib, FALSE, has_xrandr, &error);
 
   if (argv == NULL)
     {
@@ -247,21 +224,11 @@ run_the_game (NuvashaLauncher *self)
   }
 
   /* Optional performance wrappers: gamemoderun wraps mangohud which wraps java. */
-  if (effective_mangohud)
-    {
-      g_autofree char *mangohud_bin = g_find_program_in_path ("mangohud");
+  if (mangohud_bin != NULL)
+    g_ptr_array_insert (argv, 0, g_strdup (mangohud_bin));
 
-      if (mangohud_bin != NULL)
-        g_ptr_array_insert (argv, 0, g_steal_pointer (&mangohud_bin));
-    }
-
-  if (effective_gamemode)
-    {
-      g_autofree char *gamemode_bin = g_find_program_in_path ("gamemoderun");
-
-      if (gamemode_bin != NULL)
-        g_ptr_array_insert (argv, 0, g_steal_pointer (&gamemode_bin));
-    }
+  if (gamemode_bin != NULL)
+    g_ptr_array_insert (argv, 0, g_strdup (gamemode_bin));
 
   /* Who the game is about to run as. The token is not in this line: the
      command line that is logged by the spawn carries it redacted, and
@@ -277,6 +244,146 @@ run_the_game (NuvashaLauncher *self)
   /* The spawn reports its own failure as the Failed state; the error is
      only here for a caller that asked for one. */
   nuvashalauncher_launcher_spawn (self, argv, NULL);
+}
+
+static void
+launch_tools_lookup_thread (GTask        *task,
+                            gpointer      source_object G_GNUC_UNUSED,
+                            gpointer      task_data,
+                            GCancellable *cancellable G_GNUC_UNUSED)
+{
+  LaunchGamePlan *plan = task_data;
+
+  if (plan->find_mangohud)
+    plan->mangohud_bin = g_find_program_in_path ("mangohud");
+  if (plan->find_gamemode)
+    plan->gamemode_bin = g_find_program_in_path ("gamemoderun");
+  if (plan->find_xrandr)
+    {
+      g_autofree char *xrandr = g_find_program_in_path ("xrandr");
+      plan->has_xrandr = (xrandr != NULL);
+    }
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+on_launch_tools_ready (GObject      *source G_GNUC_UNUSED,
+                       GAsyncResult *result,
+                       gpointer      user_data)
+{
+  LaunchGamePlan *plan = user_data;
+  NuvashaLauncher *self = plan->launcher;
+
+  g_task_propagate_boolean (G_TASK (result), NULL);
+
+  if (plan->generation != self->launch_generation ||
+      self->process.stop_requested ||
+      (self->preparation.cancellable != NULL &&
+       g_cancellable_is_cancelled (self->preparation.cancellable)))
+    return;
+
+  finish_run_the_game (self, plan->jvm_args, plan->memory_mib,
+                       plan->effective_width, plan->effective_height,
+                       plan->effective_fullscreen, plan->has_xrandr,
+                       plan->mangohud_bin, plan->gamemode_bin);
+}
+
+/* The last step of every launch: the arguments the game is started with,
+ * and the game. Everything before this has only been deciding what they
+ * will be. */
+static void
+run_the_game (NuvashaLauncher *self)
+{
+  g_autofree char *jvm_args = NULL;
+
+  if (self->process.stop_requested || self->preparation.resolved == NULL)
+    return;
+
+  guint memory_mib = 0;
+  guint game_width = 0;
+  guint game_height = 0;
+  gint game_fullscreen = -1;
+  gint use_dedicated_gpu = -1;
+  gint use_gamemode = -1;
+  gint use_mangohud = -1;
+  g_autoptr (NuvashaLauncherSettings) settings =
+    self->settings != NULL ? g_object_ref (self->settings) : nuvashalauncher_settings_new ();
+  const char *effective_jvm_args = NULL;
+  guint effective_width = 0;
+  guint effective_height = 0;
+  gboolean effective_fullscreen = FALSE;
+  gboolean effective_gpu = FALSE;
+  gboolean effective_gamemode = FALSE;
+  gboolean effective_mangohud = FALSE;
+  gboolean need_xrandr = FALSE;
+
+  g_object_get (self->instance,
+                "jvm-args", &jvm_args,
+                "memory-mib", &memory_mib,
+                "game-width", &game_width,
+                "game-height", &game_height,
+                "game-fullscreen", &game_fullscreen,
+                "use-dedicated-gpu", &use_dedicated_gpu,
+                "use-gamemode", &use_gamemode,
+                "use-mangohud", &use_mangohud,
+                NULL);
+
+  if (memory_mib == 0)
+    memory_mib = nuvashalauncher_settings_get_default_memory_mib (settings);
+
+  effective_jvm_args = (jvm_args != NULL && *jvm_args != '\0')
+                         ? jvm_args
+                         : nuvashalauncher_settings_get_default_jvm_args (settings);
+
+  effective_width = game_width > 0
+                      ? game_width
+                      : nuvashalauncher_settings_get_default_game_width (settings);
+  effective_height = game_height > 0
+                       ? game_height
+                       : nuvashalauncher_settings_get_default_game_height (settings);
+  effective_fullscreen = game_fullscreen >= 0
+                           ? (game_fullscreen != 0)
+                           : nuvashalauncher_settings_get_default_game_fullscreen (settings);
+  effective_gpu = use_dedicated_gpu >= 0
+                    ? (use_dedicated_gpu != 0)
+                    : nuvashalauncher_settings_get_default_use_dedicated_gpu (settings);
+  effective_gamemode = use_gamemode >= 0
+                         ? (use_gamemode != 0)
+                         : nuvashalauncher_settings_get_default_use_gamemode (settings);
+  effective_mangohud = use_mangohud >= 0
+                         ? (use_mangohud != 0)
+                         : nuvashalauncher_settings_get_default_use_mangohud (settings);
+
+  self->preparation.use_dedicated_gpu = effective_gpu;
+  need_xrandr =
+    nuvashalauncher_launch_classpath_uses_lwjgl2 (self->preparation.resolved->classpath);
+
+  if (effective_mangohud || effective_gamemode || need_xrandr)
+    {
+      LaunchGamePlan *plan = g_new0 (LaunchGamePlan, 1);
+      g_autoptr (GTask) worker = NULL;
+
+      plan->launcher = g_object_ref (self);
+      plan->generation = self->launch_generation;
+      plan->jvm_args = g_strdup (effective_jvm_args);
+      plan->memory_mib = memory_mib;
+      plan->effective_width = effective_width;
+      plan->effective_height = effective_height;
+      plan->effective_fullscreen = effective_fullscreen;
+      plan->find_mangohud = effective_mangohud;
+      plan->find_gamemode = effective_gamemode;
+      plan->find_xrandr = need_xrandr;
+
+      worker = g_task_new (NULL, self->preparation.cancellable,
+                           on_launch_tools_ready, plan);
+      g_task_set_task_data (worker, plan, launch_game_plan_free);
+      g_task_run_in_thread (worker, launch_tools_lookup_thread);
+      return;
+    }
+
+  finish_run_the_game (self, effective_jvm_args, memory_mib,
+                       effective_width, effective_height,
+                       effective_fullscreen, FALSE, NULL, NULL);
 }
 
 /* The Java search of a launch: the launcher, which a stop can take away

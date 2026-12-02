@@ -34,12 +34,33 @@ nuvashalauncher_download_api_cache_path (DownloadRequest *request)
   return g_build_filename (directory, digest, NULL);
 }
 
+static const char *
+global_cache_hash_prefix (GChecksumType hash_type)
+{
+  switch (hash_type)
+    {
+    case G_CHECKSUM_MD5:
+      return "md5-";
+    case G_CHECKSUM_SHA1:
+      return "sha1-";
+    case G_CHECKSUM_SHA256:
+      return "sha256-";
+    case G_CHECKSUM_SHA512:
+      return "sha512-";
+    default:
+      return "hash-";
+    }
+}
+
 char *
-nuvashalauncher_download_global_cache_path (const char *hash)
+nuvashalauncher_download_global_cache_path (GChecksumType hash_type,
+                                            const char   *hash)
 {
   g_autofree char *directory = nuvashalauncher_cache_get_files_directory ();
+  g_autofree char *name = g_strconcat (global_cache_hash_prefix (hash_type),
+                                       hash != NULL ? hash : "", NULL);
 
-  return g_build_filename (directory, hash, NULL);
+  return g_build_filename (directory, name, NULL);
 }
 
 /* Minecraft assets, libraries, versions, and Java downloads live under

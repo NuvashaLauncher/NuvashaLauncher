@@ -488,9 +488,6 @@ apply_identified_version (NuvashaLauncherContentPage     *self,
    * already obtained from the version-by-hash response. */
   queue_persist_identified_file (self, file);
 
-  if (file->project_id != NULL && *file->project_id != '\0')
-    g_hash_table_add (self->browse.model->projects, g_strdup (file->project_id));
-
   nuvashalauncher_content_page_refresh_file (self, file);
 }
 

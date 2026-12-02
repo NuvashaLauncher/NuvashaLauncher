@@ -71,6 +71,7 @@ G_BEGIN_DECLS
  * two are not the same base. */
 #define NUVASHALAUNCHER_NEOFORGE_API_URL "https://maven.neoforged.net"
 #define NUVASHALAUNCHER_FORGE_API_URL "https://maven.minecraftforge.net"
+#define NUVASHALAUNCHER_FORGE_VERSIONS_URL "https://files.minecraftforge.net/net/minecraftforge/forge/maven-metadata.json"
 
 /* Where a loader is installed, under the same data directory the resolve
  * module writes the games it fetches into. */

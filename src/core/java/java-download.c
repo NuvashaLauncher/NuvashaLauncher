@@ -5,6 +5,7 @@
 /* Eclipse Temurin JDK discovery and installation via the Adoptium v3 API. */
 #include "java-download-private.h"
 #include "java.h"
+#include "java-private.h"
 #include "json.h"
 
 #include <string.h>
@@ -145,7 +146,7 @@ nuvashalauncher_java_download_is_installed (const NuvashaLauncherJavaRelease *re
 
   if (base_dir == NULL)
     {
-      default_dir = nuvashalauncher_java_get_dir ();
+      default_dir = nuvashalauncher_java_default_dir_path ();
       base_dir = default_dir;
     }
   if (base_dir == NULL)

@@ -15,8 +15,6 @@ nuvashalauncher_content_browser_model_new (void)
   model->seen_ids = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                            NULL);
   model->categories = g_ptr_array_new_with_free_func (g_free);
-  model->projects = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
-                                           NULL);
   model->project_icons = g_hash_table_new_full (g_str_hash, g_str_equal,
                                                 g_free, g_free);
   model->project_titles = g_hash_table_new_full (g_str_hash, g_str_equal,
@@ -39,7 +37,6 @@ nuvashalauncher_content_browser_model_free (NuvashaLauncherContentBrowserModel *
   g_clear_object (&model->more);
   g_clear_object (&model->cancellable);
   g_clear_pointer (&model->seen_ids, g_hash_table_unref);
-  g_clear_pointer (&model->projects, g_hash_table_unref);
   g_clear_pointer (&model->project_icons, g_hash_table_unref);
   g_clear_pointer (&model->project_titles, g_hash_table_unref);
   g_clear_pointer (&model->categories, g_ptr_array_unref);

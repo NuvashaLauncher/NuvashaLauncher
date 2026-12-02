@@ -546,7 +546,9 @@ publish_download (DownloadRequest *request)
       nuvashalauncher_download_should_global_cache (request->dest_path))
     {
       if (request->global_cache_path == NULL)
-        request->global_cache_path = nuvashalauncher_download_global_cache_path (request->expected_hash);
+        request->global_cache_path =
+          nuvashalauncher_download_global_cache_path (request->hash_type,
+                                                      request->expected_hash);
       global_cache_copy (request);
       return;
     }

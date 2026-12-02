@@ -418,12 +418,6 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
 {
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   g_autoptr (JsonNode) root = NULL;
-  const char *loader_name =
-    type == NUVASHALAUNCHER_CONTENT_DATAPACK
-      ? "datapack"
-      : (nuvashalauncher_content_type_needs_loader (type) && loader != NULL
-           ? loader
-           : "minecraft");
 
   json_builder_begin_object (builder);
 
@@ -443,7 +437,29 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
 
   json_builder_set_member_name (builder, "loaders");
   json_builder_begin_array (builder);
-  json_builder_add_string_value (builder, loader_name);
+  if (type == NUVASHALAUNCHER_CONTENT_DATAPACK)
+    {
+      json_builder_add_string_value (builder, "datapack");
+    }
+  else if (type == NUVASHALAUNCHER_CONTENT_SHADER_PACK)
+    {
+      static const char *const shader_loaders[] = {
+        "iris", "optifine", "canvas", "vanilla", "minecraft"
+      };
+      for (gsize i = 0; i < G_N_ELEMENTS (shader_loaders); i++)
+        json_builder_add_string_value (builder, shader_loaders[i]);
+    }
+  else if (nuvashalauncher_content_type_needs_loader (type) &&
+           loader != NULL && *loader != '\0')
+    {
+      json_builder_add_string_value (builder, loader);
+      if (g_strcmp0 (loader, "quilt") == 0)
+        json_builder_add_string_value (builder, "fabric");
+    }
+  else
+    {
+      json_builder_add_string_value (builder, "minecraft");
+    }
   json_builder_end_array (builder);
 
   json_builder_set_member_name (builder, "game_versions");
@@ -484,8 +500,9 @@ nuvashalauncher_modrinth_updates_by_hashes_url_async (
         g_str_hash, g_str_equal, g_free,
         (GDestroyNotify) nuvashalauncher_modrinth_version_free);
 
-      nuvashalauncher_task_scope_return_pointer (scope, empty,
-                                                 (GDestroyNotify) g_hash_table_unref);
+      nuvashalauncher_modrinth_request_return_pointer (
+        nuvashalauncher_task_scope_task (scope), empty,
+        (GDestroyNotify) g_hash_table_unref);
       return g_steal_pointer (&scope);
     }
 
@@ -583,8 +600,9 @@ nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
         g_str_hash, g_str_equal, g_free,
         (GDestroyNotify) nuvashalauncher_modrinth_version_free);
 
-      nuvashalauncher_task_scope_return_pointer (scope, empty,
-                                                 (GDestroyNotify) g_hash_table_unref);
+      nuvashalauncher_modrinth_request_return_pointer (
+        nuvashalauncher_task_scope_task (scope), empty,
+        (GDestroyNotify) g_hash_table_unref);
       return g_steal_pointer (&scope);
     }
 
@@ -656,7 +674,7 @@ nuvashalauncher_modrinth_projects_by_ids_async (GPtrArray          *project_ids,
   g_autofree char *ids_json = NULL;
   g_autofree char *escaped = NULL;
   g_autofree char *url = NULL;
-  JsonNode *root = NULL;
+  g_autoptr (JsonNode) root = NULL;
 
   if (project_ids == NULL || project_ids->len == 0)
     {
@@ -669,8 +687,9 @@ nuvashalauncher_modrinth_projects_by_ids_async (GPtrArray          *project_ids,
         g_str_hash, g_str_equal, g_free,
         (GDestroyNotify) nuvashalauncher_modrinth_details_free);
 
-      nuvashalauncher_task_scope_return_pointer (scope, empty,
-                                                 (GDestroyNotify) g_hash_table_unref);
+      nuvashalauncher_modrinth_request_return_pointer (
+        nuvashalauncher_task_scope_task (scope), empty,
+        (GDestroyNotify) g_hash_table_unref);
       return g_steal_pointer (&scope);
     }
 

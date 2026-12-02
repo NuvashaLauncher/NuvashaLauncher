@@ -349,13 +349,16 @@ versions_request_free (gpointer data)
   g_free (request);
 }
 
-/* Reads one entry of a version list: {"loader": {"version": …}}. */
+/* Reads one entry of a version list: {"loader": {"version": …, "stable": …}}. */
 static NuvashaLauncherLoaderVersion *
 version_from_entry (JsonNode *entry)
 {
   JsonNode *loader = NULL;
   JsonObject *object = NULL;
+  JsonObject *loader_obj = NULL;
   const char *version = NULL;
+  gboolean has_stable_bool = FALSE;
+  gboolean json_stable = FALSE;
   NuvashaLauncherLoaderVersion *result = NULL;
 
   if (!JSON_NODE_HOLDS_OBJECT (entry))
@@ -367,9 +370,9 @@ version_from_entry (JsonNode *entry)
   if (loader == NULL || !JSON_NODE_HOLDS_OBJECT (loader))
     return NULL;
 
+  loader_obj = json_node_get_object (loader);
   {
-    JsonNode *value = json_object_get_member (json_node_get_object (loader),
-                                              "version");
+    JsonNode *value = json_object_get_member (loader_obj, "version");
 
     if (value == NULL || !JSON_NODE_HOLDS_VALUE (value) ||
         json_node_get_value_type (value) != G_TYPE_STRING)
@@ -378,12 +381,23 @@ version_from_entry (JsonNode *entry)
     version = json_node_get_string (value);
   }
 
+  {
+    JsonNode *stable_node = json_object_get_member (loader_obj, "stable");
+
+    if (stable_node != NULL && JSON_NODE_HOLDS_VALUE (stable_node) &&
+        json_node_get_value_type (stable_node) == G_TYPE_BOOLEAN)
+      {
+        has_stable_bool = TRUE;
+        json_stable = json_node_get_boolean (stable_node);
+      }
+  }
+
   if (version == NULL || *version == '\0')
     return NULL;
 
   result = g_new0 (NuvashaLauncherLoaderVersion, 1);
   result->version = g_strdup (version);
-    result->stable = version_is_final (version);
+  result->stable = (has_stable_bool && json_stable) || version_is_final (version);
 
   return result;
 }
@@ -534,12 +548,19 @@ versions_from_maven (JsonNode     *root,
   JsonArray *array = NULL;
 
   if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
-    node = json_object_get_member (json_node_get_object (root), "versions");
+    {
+      JsonObject *obj = json_node_get_object (root);
+      node = json_object_get_member (obj, "versions");
+      if (node == NULL && loader == NUVASHALAUNCHER_LOADER_FORGE)
+        node = json_object_get_member (obj, game_version);
+    }
 
   if (node == NULL || !JSON_NODE_HOLDS_ARRAY (node))
     {
       g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_VERSIONS,
-                   "the loader did not answer with a list of versions");
+                   loader == NUVASHALAUNCHER_LOADER_FORGE
+                     ? "this loader has no version for this Minecraft version"
+                     : "the loader did not answer with a list of versions");
       return NULL;
     }
 
@@ -666,7 +687,11 @@ nuvashalauncher_loaders_versions_async (NuvashaLauncherLoader           loader,
 
   nuvashalauncher_task_scope_set_check_cancellable (request->scope, FALSE);
 
-  if (api != NULL)
+  if (loader == NUVASHALAUNCHER_LOADER_FORGE)
+    {
+      url = g_strdup (NUVASHALAUNCHER_FORGE_VERSIONS_URL);
+    }
+  else if (api != NULL)
     {
       /* The maven of the loader holds every version it ever published,
          for every Minecraft version; which of them runs the one that was

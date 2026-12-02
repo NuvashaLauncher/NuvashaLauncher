@@ -28,6 +28,10 @@ struct _NuvashaLauncherSkinService
   char *pending_upload_variant;
   GCancellable *upload_cancellable;
   char *pending_cape_id;
+  gboolean cape_in_flight;
+  gint64 cape_retry_after;
+  guint cape_retry_source;
+  guint cape_retry_attempt;
 };
 
 typedef struct
@@ -39,6 +43,13 @@ typedef struct
   SoupMessage *message;
   gboolean background_counted;
 } SkinUpload;
+
+typedef struct
+{
+  NuvashaLauncherSkinService *service;
+  char *cape_id;
+  SoupMessage *message;
+} CapeChange;
 
 static guint skin_background_operations = 0;
 
@@ -190,8 +201,8 @@ nuvashalauncher_skin_service_ref (NuvashaLauncherSkinService *self)
 static void
 skin_service_free (NuvashaLauncherSkinService *self)
 {
-  if (self->upload_retry_source != 0)
-    g_source_remove (self->upload_retry_source);
+  g_clear_handle_id (&self->upload_retry_source, g_source_remove);
+  g_clear_handle_id (&self->cape_retry_source, g_source_remove);
   g_clear_object (&self->upload_cancellable);
   g_clear_pointer (&self->pending_upload_url, g_free);
   g_clear_pointer (&self->pending_upload_variant, g_free);
@@ -533,24 +544,85 @@ on_active_skin_delete_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 }
 
 static void
+cape_change_free (CapeChange *change)
+{
+  if (change == NULL)
+    return;
+  g_clear_pointer (&change->service, nuvashalauncher_skin_service_unref);
+  g_free (change->cape_id);
+  g_clear_object (&change->message);
+  g_free (change);
+}
+
+static gboolean
+retry_pending_cape_change (gpointer user_data)
+{
+  NuvashaLauncherSkinService *self = user_data;
+
+  self->cape_retry_source = 0;
+  self->cape_retry_after = 0;
+  send_pending_cape_change (self);
+  return G_SOURCE_REMOVE;
+}
+
+static void
+schedule_pending_cape_change (NuvashaLauncherSkinService *self, guint delay)
+{
+  g_clear_handle_id (&self->cape_retry_source, g_source_remove);
+  self->cape_retry_source = g_timeout_add_seconds_full (
+    G_PRIORITY_DEFAULT, MAX (1u, delay), retry_pending_cape_change,
+    nuvashalauncher_skin_service_ref (self),
+    (GDestroyNotify) nuvashalauncher_skin_service_unref);
+}
+
+static void
 on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
 {
-  NuvashaLauncherSkinService *self = user_data;
+  CapeChange *change = user_data;
+  NuvashaLauncherSkinService *self =
+    nuvashalauncher_skin_service_ref (change->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
     g_task_propagate_pointer (G_TASK (result), &error);
+  gboolean rate_limited = error != NULL &&
+                          error->domain == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR &&
+                          error->code == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED;
 
   if (skin_background_operations > 0)
     skin_background_operations--;
 
-  if (bytes == NULL || error != NULL)
+  self->cape_in_flight = FALSE;
+
+  if ((bytes == NULL || error != NULL) && rate_limited)
     {
+      guint delay = nuvashalauncher_minecraft_services_retry_delay (
+        change->message, self->cape_retry_attempt++);
+
+      if (self->pending_cape_id == NULL && change->cape_id != NULL)
+        self->pending_cape_id = g_strdup (change->cape_id);
+      self->cape_retry_after = g_get_real_time () / 1000000 + delay;
+      schedule_pending_cape_change (self, delay);
       g_warning ("%s", nuvashalauncher_error_message (error));
       notify_error (self, error);
     }
+  else if (bytes == NULL || error != NULL)
+    {
+      self->cape_retry_attempt = 0;
+      g_warning ("%s", nuvashalauncher_error_message (error));
+      notify_error (self, error);
+    }
+  else
+    {
+      self->cape_retry_after = 0;
+      self->cape_retry_attempt = 0;
+    }
+
+  if (!rate_limited && !self->upload_in_flight)
+    send_pending_cape_change (self);
 
   notify_skin_background_idle ();
+  cape_change_free (change);
   nuvashalauncher_skin_service_unref (self);
 }
 
@@ -558,13 +630,25 @@ static void
 send_pending_cape_change (NuvashaLauncherSkinService *self)
 {
   SoupMessage *message;
+  CapeChange *change;
   g_autofree char *cape_id = NULL;
+  gint64 now = g_get_real_time () / 1000000;
 
-  if (self == NULL || self->pending_cape_id == NULL)
+  if (self == NULL || self->pending_cape_id == NULL || self->cape_in_flight)
     return;
   if (self->account == NULL || self->account->access_token == NULL ||
-      !nuvashalauncher_account_token_is_valid (self->account, g_get_real_time () / 1000000))
+      !nuvashalauncher_account_token_is_valid (self->account, now))
     return;
+  if (self->cape_retry_after > now)
+    {
+      guint delay = (guint) (self->cape_retry_after - now);
+
+      if (self->cape_retry_source == 0)
+        schedule_pending_cape_change (self, delay);
+      return;
+    }
+  g_clear_handle_id (&self->cape_retry_source, g_source_remove);
+
   cape_id = g_steal_pointer (&self->pending_cape_id);
   message = nuvashalauncher_minecraft_services_message (
     cape_id != NULL && *cape_id != '\0' ? SOUP_METHOD_PUT : SOUP_METHOD_DELETE,
@@ -589,11 +673,18 @@ send_pending_cape_change (NuvashaLauncherSkinService *self)
       soup_message_set_request_body_from_bytes (message, "application/json",
                                                 body_bytes);
     }
+
+  self->cape_in_flight = TRUE;
+  change = g_new0 (CapeChange, 1);
+  change->service = nuvashalauncher_skin_service_ref (self);
+  change->cape_id = g_steal_pointer (&cape_id);
+  change->message = g_object_ref (message);
+
   skin_background_operations++;
   nuvashalauncher_task_scope_unref_when_done (
     nuvashalauncher_minecraft_services_send_async (message, NULL,
                                                    on_cape_change_done,
-                                                   nuvashalauncher_skin_service_ref (self)));
+                                                   change));
   g_object_unref (message);
 }
 
@@ -607,7 +698,7 @@ nuvashalauncher_skin_service_set_cape (NuvashaLauncherSkinService *self,
   g_free (self->pending_cape_id);
   self->pending_cape_id = g_strdup (cape_id != NULL ? cape_id : "");
 
-  if (self->upload_in_flight)
+  if (self->upload_in_flight || self->cape_in_flight)
     return;
 
   send_pending_cape_change (self);

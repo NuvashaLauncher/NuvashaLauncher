@@ -122,6 +122,17 @@ void remember_java (NuvashaLauncher *self, const NuvashaLauncherJava *java);
 void on_resolved (GObject *source, GAsyncResult *result, gpointer user_data);
 void on_resolve_progress (const NuvashaLauncherResolveProgress *progress,
                           gpointer user_data);
+gboolean nuvashalauncher_launch_classpath_uses_lwjgl2 (const char *classpath);
+GPtrArray *nuvashalauncher_launch_build_arguments_internal (
+  const NuvashaLauncherResolvedVersion *resolved,
+  const NuvashaLauncherLaunchSession   *session,
+  const char                           *java_executable,
+  const char                           *game_directory,
+  const char                           *jvm_args,
+  guint                                 memory_mib,
+  gboolean                              check_xrandr,
+  gboolean                              has_xrandr,
+  GError                              **error);
 void nuvashalauncher_launcher_signal_process_group (NuvashaLauncher *self,
                                                     int signal_number);
 

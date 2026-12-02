@@ -944,7 +944,7 @@ default_roots (void)
                                             "java", NULL);
   g_autofree char *mise = g_build_filename (home, ".local", "share", "mise",
                                             "installs", "java", NULL);
-  g_autofree char *launcher_java = nuvashalauncher_java_get_dir ();
+  g_autofree char *launcher_java = nuvashalauncher_java_default_dir_path ();
   char **out = g_new0 (char *, G_N_ELEMENTS (system) + 6);
   guint n = 0;
 
@@ -1170,9 +1170,13 @@ candidate_scan_thread (GTask *task,
   if (scan->use_custom_roots)
     collected = collect_candidates_list (scan->roots);
   else
-    collected = collect_candidates_from_inputs (
-      scan->roots, scan->java_home, scan->on_path, scan->custom,
-      &scan->valid_custom, &scan->pruned);
+    {
+      scan->roots = default_roots ();
+      scan->on_path = g_find_program_in_path ("java");
+      collected = collect_candidates_from_inputs (
+        scan->roots, scan->java_home, scan->on_path, scan->custom,
+        &scan->valid_custom, &scan->pruned);
+    }
 
   scan->candidates = dedupe_candidates (collected);
   g_task_return_boolean (task, TRUE);
@@ -1232,9 +1236,7 @@ nuvashalauncher_java_detect_async (GAsyncReadyCallback callback, gpointer user_d
 
   scan->scope = nuvashalauncher_task_scope_ref (scope);
   scan->use_custom_roots = FALSE;
-  scan->roots = default_roots ();
   scan->java_home = g_strdup (g_getenv ("JAVA_HOME"));
-  scan->on_path = g_find_program_in_path ("java");
   scan->custom = settings != NULL
                    ? g_settings_get_strv (settings, "custom-java-paths")
                    : NULL;

@@ -8,6 +8,7 @@
 #include "java-download-private.h"
 #include "fs.h"
 #include "java.h"
+#include "java-private.h"
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -572,6 +573,10 @@ on_archive_progress (goffset bytes_done, goffset total, gpointer user_data)
 {
   InstallState *state = user_data;
 
+  if (state->scope == NULL ||
+      g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (state->scope)))
+    return;
+
   if (state->progress != NULL)
     {
       goffset effective_total = total > 0 ? total : (goffset) state->release->size;
@@ -605,6 +610,8 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED,
 
   if (state->progress != NULL)
     state->progress (NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING, 0, 0, state->user_data);
+  state->progress = NULL;
+  state->user_data = NULL;
 
   job = g_new0 (ExtractJob, 1);
   job->tmp_dir = g_steal_pointer (&state->tmp_dir);
@@ -651,7 +658,7 @@ nuvashalauncher_java_download_install_async (
 
   resolved_dir = (target_dir != NULL && *target_dir != '\0')
                    ? g_strdup (target_dir)
-                   : nuvashalauncher_java_get_dir ();
+                   : nuvashalauncher_java_default_dir_path ();
   if (resolved_dir == NULL ||
       !nuvashalauncher_fs_make_directory (resolved_dir, 0755, &error))
     {

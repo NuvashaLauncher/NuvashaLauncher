@@ -62,6 +62,18 @@ nuvashalauncher_downloads_get_default (void)
   return default_downloads;
 }
 
+static gboolean
+downloads_redirect_allowed (const char *original,
+                            const char *redirected)
+{
+  /* The shared download service also serves Mojang/Adoptium/Maven requests, so
+   * only enforce modpack redirect rules when the initial URL is a modpack URL. */
+  if (!nuvashalauncher_modpack_download_url_allowed (original))
+    return TRUE;
+
+  return nuvashalauncher_modpack_redirect_allowed (original, redirected);
+}
+
 NuvashaLauncherDownloadService *
 nuvashalauncher_downloads_get_service (void)
 {
@@ -71,7 +83,7 @@ nuvashalauncher_downloads_get_service (void)
     {
       self->service = nuvashalauncher_download_service_new ();
       nuvashalauncher_download_service_set_redirect_validator (
-        self->service, nuvashalauncher_modpack_redirect_allowed);
+        self->service, downloads_redirect_allowed);
     }
   return self->service;
 }

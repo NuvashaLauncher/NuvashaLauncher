@@ -148,15 +148,25 @@ nuvashalauncher_launch_build_arguments (const NuvashaLauncherResolvedVersion *re
     resolved, session, java_executable, game_directory, jvm_args, 0, error);
 }
 
+gboolean
+nuvashalauncher_launch_classpath_uses_lwjgl2 (const char *classpath)
+{
+  return classpath != NULL &&
+         (strstr (classpath, "/org/lwjgl/lwjgl/lwjgl/") != NULL ||
+          strstr (classpath, "/org/lwjgl/lwjgl/lwjgl-platform/") != NULL);
+}
+
 GPtrArray *
-nuvashalauncher_launch_build_arguments_with_memory (
-                            const NuvashaLauncherResolvedVersion *resolved,
-                            const NuvashaLauncherLaunchSession   *session,
-                            const char             *java_executable,
-                            const char             *game_directory,
-                            const char             *jvm_args,
-                            guint                   memory_mib,
-                            GError                **error)
+nuvashalauncher_launch_build_arguments_internal (
+  const NuvashaLauncherResolvedVersion *resolved,
+  const NuvashaLauncherLaunchSession   *session,
+  const char                           *java_executable,
+  const char                           *game_directory,
+  const char                           *jvm_args,
+  guint                                 memory_mib,
+  gboolean                              check_xrandr,
+  gboolean                              has_xrandr,
+  GError                              **error)
 {
   g_autoptr (GHashTable) placeholders = NULL;
   g_autoptr (GPtrArray) argv = NULL;
@@ -266,13 +276,12 @@ nuvashalauncher_launch_build_arguments_with_memory (
    * disables that path and lets LWJGL use its XF86VidMode fallback when
    * xrandr is unavailable. LWJGL 3 does not
    * read this property, so it is safe to add it only to old classpaths. */
-  if (resolved->classpath != NULL &&
-      (strstr (resolved->classpath, "/org/lwjgl/lwjgl/lwjgl/") != NULL ||
-       strstr (resolved->classpath, "/org/lwjgl/lwjgl/lwjgl-platform/") != NULL))
+  if (nuvashalauncher_launch_classpath_uses_lwjgl2 (resolved->classpath))
     {
-      g_autofree char *xrandr = g_find_program_in_path ("xrandr");
+      g_autofree char *xrandr = check_xrandr ? g_find_program_in_path ("xrandr") : NULL;
+      gboolean effective_xrandr = check_xrandr ? (xrandr != NULL) : has_xrandr;
 
-      if (xrandr == NULL)
+      if (!effective_xrandr)
         g_ptr_array_add (argv, g_strdup ("-DLWJGL_DISABLE_XRANDR=true"));
     }
 
@@ -309,6 +318,21 @@ nuvashalauncher_launch_build_arguments_with_memory (
     }
 
   return g_steal_pointer (&argv);
+}
+
+GPtrArray *
+nuvashalauncher_launch_build_arguments_with_memory (
+  const NuvashaLauncherResolvedVersion *resolved,
+  const NuvashaLauncherLaunchSession   *session,
+  const char                           *java_executable,
+  const char                           *game_directory,
+  const char                           *jvm_args,
+  guint                                 memory_mib,
+  GError                              **error)
+{
+  return nuvashalauncher_launch_build_arguments_internal (
+    resolved, session, java_executable, game_directory, jvm_args, memory_mib,
+    TRUE, FALSE, error);
 }
 
 /* g_shell_quote() quotes every word, which is what a terminal needs and

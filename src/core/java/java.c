@@ -178,11 +178,12 @@ nuvashalauncher_java_select (GPtrArray  *javas,
 
           if (java_matches_real (java, instance_java_path, path_real))
             {
-               /* An explicit path is preferred, but it must still satisfy
-                * the Java version named by Minecraft. A zero requirement
-                * means the version document did not declare one. */
+               /* An explicit path is preferred, and any compatible runtime
+                * (>= required_major) satisfies it. A zero requirement means the
+                * version document did not declare one. */
                 return required_major == 0 ||
-                       java->major_version == required_major ? java : NULL;
+                       nuvashalauncher_java_is_compatible (java, required_major)
+                         ? java : NULL;
             }
         }
 
@@ -218,9 +219,16 @@ nuvashalauncher_java_select (GPtrArray  *javas,
 }
 
 char *
+nuvashalauncher_java_default_dir_path (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "java", NULL);
+}
+
+char *
 nuvashalauncher_java_get_dir (void)
 {
-  char *dir = g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "java", NULL);
+  char *dir = nuvashalauncher_java_default_dir_path ();
+
   g_mkdir_with_parents (dir, 0755);
   return dir;
 }

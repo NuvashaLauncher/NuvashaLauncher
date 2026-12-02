@@ -22,7 +22,6 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherContentBrowserModel,
 
 struct _NuvashaLauncherContentBrowserModel
 {
-  GHashTable *projects;             /* project id -> NULL */
   GHashTable *project_icons;        /* project id -> icon URL */
   GHashTable *project_titles;       /* project id -> title */
   char *query;
