@@ -16,7 +16,6 @@
 
 static void install_file_op_free (InstallFileOp *op);
 static void install_file_done (GObject *, GAsyncResult *, gpointer);
-static void install_file_verified (GObject *, GAsyncResult *, gpointer);
 static void install_index_written (GObject *, GAsyncResult *, gpointer);
 
 static char *
@@ -261,12 +260,13 @@ modpack_install_dispatch_download (InstallFileOp *op)
 
        /* fileSize is advisory metadata and can become stale when a CDN
         * republishes a file. The manifest hashes are authoritative, so do
-        * not reject a valid file before its checksum can be verified. */
+        * not reject a valid file before its checksums can be verified. */
        nuvashalauncher_task_scope_release_when_done (
-       nuvashalauncher_download_file_limited_async (nuvashalauncher_downloads_get_service (), url, dest,
-                                                     file->sha1, 0,
-                                                     -1, NULL, install_file_done,
-                                 op),
+       nuvashalauncher_download_file_dual_hash_async (
+         nuvashalauncher_downloads_get_service (), url, dest,
+         file->sha1, G_CHECKSUM_SHA1,
+         file->sha512, G_CHECKSUM_SHA512,
+         -1, NULL, install_file_done, op),
       run->children_cancellable);
   }
 }
@@ -301,11 +301,21 @@ install_file_done (GObject *source G_GNUC_UNUSED,
           return;
         }
 
-      op->saw_download_error = TRUE;
-      g_free (op->last_download_url);
-      op->last_download_url = g_strdup (failed_url);
-      g_free (op->last_download_error);
-      op->last_download_error = g_strdup (error->message);
+      if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                           NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM))
+        {
+          g_autofree char *dest = g_build_filename (run->temp, file->path, NULL);
+          nuvashalauncher_fs_unlink (dest, NULL);
+          op->saw_hash_error = TRUE;
+        }
+      else
+        {
+          op->saw_download_error = TRUE;
+          g_free (op->last_download_url);
+          op->last_download_url = g_strdup (failed_url);
+          g_free (op->last_download_error);
+          op->last_download_error = g_strdup (error->message);
+        }
 
       /* The next URL of the same file may work where the last did not. */
       op->attempt++;
@@ -313,64 +323,6 @@ install_file_done (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (run->failed)
-    {
-      run->in_flight--;
-      install_file_op_free (op);
-      return;
-    }
-
-  {
-    g_autofree char *dest = g_build_filename (run->temp, file->path, NULL);
-
-    nuvashalauncher_task_scope_release_when_done (
-      nuvashalauncher_modpack_verify_file_async (file, dest, install_file_verified, op),
-      run->children_cancellable);
-  }
-}
-
-static void
-install_file_verified (GObject *source G_GNUC_UNUSED,
-                       GAsyncResult *result,
-                       gpointer user_data)
-{
-  InstallFileOp *op = user_data;
-  InstallRun *run = op->run;
-  g_autoptr (GError) error = NULL;
-  NuvashaLauncherModpackFile *file = NULL;
-  g_autofree char *dest = NULL;
-
-  if (!nuvashalauncher_modpack_verify_file_finish (result, &error))
-    {
-      /* A hash that does not match is no good download: wrong in a way
-       * a try of the next URL may put right. */
-      if (run->failed ||
-          g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED) ||
-          g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        {
-          run->in_flight--;
-          modpack_install_fail (
-            run,
-            g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
-                                 NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED, "cancelled"));
-          install_file_op_free (op);
-          return;
-        }
-
-      file = g_ptr_array_index (run->files, op->file_index);
-      dest = g_build_filename (run->temp, file->path, NULL);
-
-      nuvashalauncher_fs_unlink (dest, NULL);
-
-      op->saw_hash_error = TRUE;
-      op->attempt++;
-
-      modpack_install_dispatch_download (op);
-      return;
-    }
-
-  file = g_ptr_array_index (run->files, op->file_index);
   run->in_flight--;
 
   if (run->failed)
@@ -379,8 +331,7 @@ install_file_verified (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  /* The file that arrived has the two hashes: update progress and keep
-   * the pipeline full. */
+  /* Both SHA-1 and SHA-512 were verified during download/cache check. */
   run->current++;
 
   if (run->progress != NULL)

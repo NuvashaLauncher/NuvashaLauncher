@@ -336,6 +336,10 @@ accounts_pump_writes (NuvashaLauncherAccounts *self)
   if (op == NULL)
     {
       complete_flush_tasks (self);
+      g_signal_emit (
+        self,
+        nuvashalauncher_accounts_signals[NUVASHALAUNCHER_ACCOUNTS_SIGNAL_WRITES_IDLE],
+        0);
       return;
     }
 
@@ -880,6 +884,10 @@ nuvashalauncher_accounts_class_init (NuvashaLauncherAccountsClass *klass)
 
   nuvashalauncher_accounts_signals[NUVASHALAUNCHER_ACCOUNTS_SIGNAL_CHANGED] =
     g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                  NULL, NULL, NULL, G_TYPE_NONE, 0);
+
+  nuvashalauncher_accounts_signals[NUVASHALAUNCHER_ACCOUNTS_SIGNAL_WRITES_IDLE] =
+    g_signal_new ("writes-idle", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
                   NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 

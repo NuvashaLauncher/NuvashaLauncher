@@ -19,20 +19,21 @@ struct _NuvashaLauncherMainWindow
 
   NuvashaLauncherMainWindowModel *model;
   GSettings *window_settings;
-  guint background_quit_source;
+  gboolean loading;
 
   /* Core window UI state. */
   struct {
-    AdwViewStack *stack; /* empty state or instance list */
+    AdwViewStack *stack; /* loading, empty state, or instance list */
     AdwBanner *banner;  /* launch failures and crash details */
     AdwToolbarView *toolbar;
     AdwToastOverlay *toast_overlay;
-    GtkListBox *instances;
+    GtkListView *instances;
   } ui;
 
   /* Active downloads shown next to the "+" menu. */
   struct {
     GtkMenuButton *button; /* around the spinner */
+    GtkPopover *popover;
     AdwSpinner *spinner;
     GtkImage *icon;        /* icon beside the spinner */
     GtkBox *list;          /* the box inside the dropdown */
@@ -43,6 +44,8 @@ struct _NuvashaLauncherMainWindow
 
 void refresh_downloads (NuvashaLauncherMainWindow *self);
 void on_downloads_changed (NuvashaLauncherDownloads *downloads, gpointer user_data);
+void on_downloads_popover_show (GtkWidget *popover, gpointer user_data);
+void on_downloads_popover_closed (GtkWidget *popover, gpointer user_data);
 void nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self);
 void download_row_free (gpointer data);
 NuvashaLauncher *window_launcher (NuvashaLauncherMainWindow *self, const char *instance_id);
@@ -50,9 +53,9 @@ void update_visible_page (NuvashaLauncherMainWindow *self);
 void nuvashalauncher_main_window_show_crash_logs (NuvashaLauncherMainWindow *self,
                                           NuvashaLauncher *launcher);
 void nuvashalauncher_main_window_maybe_quit_background (NuvashaLauncherMainWindow *self);
-GtkWidget *create_instance_row (gpointer item, gpointer user_data);
-void on_row_activate (GtkListBox *list, GtkListBoxRow *row,
-                      gpointer user_data);
+GtkListItemFactory *create_instance_row_factory (NuvashaLauncherMainWindow *self);
+void on_instance_list_activate (GtkListView *list, guint position,
+                                gpointer user_data);
 void on_instances_changed (NuvashaLauncherMainWindow *self, GListModel *model,
                            guint position, guint removed, guint added);
 void open_instance_dialog (NuvashaLauncherMainWindow *self, NuvashaLauncherInstance *instance);

@@ -101,6 +101,20 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_file_limited_async (NuvashaLa
                                                 GAsyncReadyCallback callback,
                                                 gpointer user_data);
 
+/* Like nuvashalauncher_download_file_limited_async(), also verifying a second
+ * optional digest (@expected_hash2, @hash_type2) in the same streaming pass. */
+NuvashaLauncherTaskScope *nuvashalauncher_download_file_dual_hash_async (NuvashaLauncherDownloadService *service,
+                                                                          const char *url,
+                                                                          const char *dest_path,
+                                                                          const char *expected_hash,
+                                                                          GChecksumType hash_type,
+                                                                          const char *expected_hash2,
+                                                                          GChecksumType hash_type2,
+                                                                          goffset max_size,
+                                                                          NuvashaLauncherDownloadProgressFunc progress,
+                                                                          GAsyncReadyCallback callback,
+                                                                          gpointer user_data);
+
 /* TRUE on success. Errors use NuvashaLauncherDownloadError. */
 gboolean nuvashalauncher_download_file_finish (GAsyncResult *result,
                                    GError     **error);

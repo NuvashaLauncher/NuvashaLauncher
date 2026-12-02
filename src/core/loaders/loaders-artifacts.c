@@ -129,7 +129,7 @@ queue_unpacked (InstallRequest *request, const char *entry)
 }
 
 
-#define LOADER_ARTIFACT_CONCURRENCY 6
+#define LOADER_ARTIFACT_CONCURRENCY 16
 
 typedef struct
 {

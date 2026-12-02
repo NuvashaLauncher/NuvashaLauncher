@@ -11,6 +11,9 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <glib/gstdio.h>
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -18,6 +21,7 @@
 #define ASSET_BUCKET_LENGTH 2
 #define ASSET_RESOURCE_PREFIX "minecraft/"
 #define ASSET_SHA1_LENGTH 40
+#define ASSET_STAMP_PREFIX "NLAS1 "
 
 /* Asset-index planning, object downloads, and virtual asset copies. */
 
@@ -210,9 +214,49 @@ resolve_copies (ResolveRequest *request)
   }
 }
 
-/* Every object of the index is on the disk now. */
+static char *
+asset_stamp_path (const char *indexes_dir, const char *asset_index_id)
+{
+  if (indexes_dir == NULL || asset_index_id == NULL)
+    return NULL;
+
+  g_autofree char *name = g_strdup_printf (".%s.verified", asset_index_id);
+  return g_build_filename (indexes_dir, name, NULL);
+}
+
+typedef struct {
+  guint64 ino;
+  gint64 size;
+  gint64 mtime_sec;
+  long mtime_nsec;
+} AssetStampEntry;
+
+typedef struct {
+  ResolveRequest *request;
+  char *index_path;
+  char *stamp_path;
+  char *objects_dir;
+  char *index_sha1;
+  GPtrArray *hashes;
+} WriteAssetStampOp;
+
 static void
-assets_downloaded (ResolveRequest *request)
+write_asset_stamp_op_free (gpointer ptr)
+{
+  WriteAssetStampOp *op = ptr;
+
+  if (op == NULL)
+    return;
+  g_free (op->index_path);
+  g_free (op->stamp_path);
+  g_free (op->objects_dir);
+  g_free (op->index_sha1);
+  g_clear_pointer (&op->hashes, g_ptr_array_unref);
+  g_free (op);
+}
+
+static void
+after_asset_stamp (ResolveRequest *request)
 {
   if (request->error != NULL)
     {
@@ -226,6 +270,105 @@ assets_downloaded (ResolveRequest *request)
     resolve_copies (request);
   else
     resolve_finish (request);
+}
+
+static void
+write_asset_stamp_thread (GTask *task,
+                          gpointer source_object G_GNUC_UNUSED,
+                          gpointer task_data,
+                          GCancellable *cancellable)
+{
+  WriteAssetStampOp *op = task_data;
+  GStatBuf idx_st;
+
+  if (g_cancellable_is_cancelled (cancellable) ||
+      op->stamp_path == NULL || op->index_path == NULL ||
+      g_lstat (op->index_path, &idx_st) != 0 || !S_ISREG (idx_st.st_mode))
+    {
+      g_task_return_boolean (task, TRUE);
+      return;
+    }
+
+  g_autoptr (GString) out = g_string_sized_new (op->hashes->len * 72 + 128);
+  g_string_append_printf (out, ASSET_STAMP_PREFIX "%" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT
+                          " %" G_GINT64_FORMAT " %" G_GINT64_FORMAT " %ld %s\n",
+                          (guint64) idx_st.st_dev,
+                          (guint64) idx_st.st_ino,
+                          (gint64) idx_st.st_size,
+                          (gint64) idx_st.st_mtim.tv_sec,
+                          idx_st.st_mtim.tv_nsec,
+                          (op->index_sha1 != NULL && *op->index_sha1 != '\0')
+                            ? op->index_sha1 : "-");
+
+  for (guint i = 0; i < op->hashes->len; i++)
+    {
+      const char *hash = g_ptr_array_index (op->hashes, i);
+      g_autofree char *obj = asset_object_path (op->objects_dir, hash, NULL);
+      GStatBuf st;
+
+      if (obj == NULL || g_lstat (obj, &st) != 0 || !S_ISREG (st.st_mode))
+        continue;
+
+      g_string_append_printf (out, "%s %" G_GUINT64_FORMAT " %" G_GINT64_FORMAT
+                              " %" G_GINT64_FORMAT " %ld\n",
+                              hash,
+                              (guint64) st.st_ino,
+                              (gint64) st.st_size,
+                              (gint64) st.st_mtim.tv_sec,
+                              st.st_mtim.tv_nsec);
+    }
+
+  nuvashalauncher_fs_replace_contents (op->stamp_path, out->str, (gssize) out->len,
+                                       0644, NULL);
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+write_asset_stamp_ready (GObject *source G_GNUC_UNUSED,
+                         GAsyncResult *result G_GNUC_UNUSED,
+                         gpointer user_data)
+{
+  WriteAssetStampOp *op = user_data;
+  operation_finished (op->request, after_asset_stamp, NULL);
+}
+
+/* Every object of the index is on the disk now. */
+static void
+assets_downloaded (ResolveRequest *request)
+{
+  if (request->error != NULL)
+    {
+      resolve_finish (request);
+      return;
+    }
+
+  if (request->asset_stamp_dirty && !request->asset_stamp_written &&
+      request->indexes_dir != NULL && request->asset_index_id != NULL &&
+      request->objects_dir != NULL && request->asset_hashes != NULL &&
+      request->asset_hashes->len > 0)
+    {
+      WriteAssetStampOp *op = g_new0 (WriteAssetStampOp, 1);
+      op->request = request;
+      op->index_path = g_build_filename (request->indexes_dir, request->asset_index_id, NULL);
+      op->stamp_path = asset_stamp_path (request->indexes_dir, request->asset_index_id);
+      op->objects_dir = g_strdup (request->objects_dir);
+      op->index_sha1 = (request->description != NULL && request->description->asset_index != NULL)
+                         ? g_strdup (request->description->asset_index->sha1)
+                         : NULL;
+      op->hashes = g_ptr_array_new_full (request->asset_hashes->len, g_free);
+      for (guint i = 0; i < request->asset_hashes->len; i++)
+        g_ptr_array_add (op->hashes, g_strdup (g_ptr_array_index (request->asset_hashes, i)));
+
+      request->asset_stamp_written = TRUE;
+      operation_started (request);
+      GTask *worker = g_task_new (NULL, request->cancellable, write_asset_stamp_ready, op);
+      g_task_set_task_data (worker, op, write_asset_stamp_op_free);
+      g_task_run_in_thread (worker, write_asset_stamp_thread);
+      g_object_unref (worker);
+      return;
+    }
+
+  after_asset_stamp (request);
 }
 
 static void
@@ -253,8 +396,11 @@ typedef struct
   ResolveRequest *request;
   char *path;
   char *objects_dir;
+  char *stamp_path;
+  char *index_sha1;
   GHashTable *verified_hashes;
   GHashTable *ensured_buckets;
+  gboolean stamp_dirty;
 } AssetIndexLoad;
 
 static void
@@ -265,6 +411,8 @@ asset_index_load_free (AssetIndexLoad *load)
 
   g_free (load->path);
   g_free (load->objects_dir);
+  g_free (load->stamp_path);
+  g_free (load->index_sha1);
   g_clear_pointer (&load->verified_hashes, g_hash_table_unref);
   g_clear_pointer (&load->ensured_buckets, g_hash_table_unref);
   g_free (load);
@@ -339,6 +487,81 @@ asset_verify_worker (gpointer data, gpointer user_data G_GNUC_UNUSED)
                                       item->expected_size, checksum);
 }
 
+static GHashTable *
+load_verified_stamp (const char *stamp_path,
+                   const char *index_path,
+                   const char *expected_index_sha1)
+{
+  GStatBuf idx_st;
+  g_autofree char *contents = NULL;
+  gsize length = 0;
+
+  if (stamp_path == NULL || index_path == NULL ||
+      g_lstat (index_path, &idx_st) != 0 || !S_ISREG (idx_st.st_mode))
+    return NULL;
+
+  if (!nuvashalauncher_fs_get_contents_within (stamp_path, NUVASHALAUNCHER_FS_MAX_ASSET_INDEX_SIZE,
+                                               &contents, &length, NULL))
+    return NULL;
+
+  const char *newline = strchr (contents, '\n');
+  if (newline == NULL)
+    return NULL;
+
+  g_autofree char *header = g_strndup (contents, (gsize) (newline - contents));
+  guint64 dev = 0, ino = 0;
+  gint64 size = 0, sec = 0;
+  long nsec = 0;
+  char sha1_buf[128] = { 0 };
+  if (sscanf (header, ASSET_STAMP_PREFIX "%" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT
+              " %" G_GINT64_FORMAT " %" G_GINT64_FORMAT " %ld %127s",
+              &dev, &ino, &size, &sec, &nsec, sha1_buf) != 6)
+    return NULL;
+
+  if (dev != (guint64) idx_st.st_dev || ino != (guint64) idx_st.st_ino ||
+      size != (gint64) idx_st.st_size ||
+      sec != (gint64) idx_st.st_mtim.tv_sec ||
+      nsec != idx_st.st_mtim.tv_nsec)
+    return NULL;
+
+  if (expected_index_sha1 != NULL && *expected_index_sha1 != '\0' &&
+      g_ascii_strcasecmp (sha1_buf, expected_index_sha1) != 0)
+    return NULL;
+
+  GHashTable *map = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+  const char *cursor = newline + 1;
+  while (*cursor != '\0')
+    {
+      const char *end = strchr (cursor, '\n');
+      gsize line_len = end != NULL ? (gsize) (end - cursor) : strlen (cursor);
+      if (line_len > 0)
+        {
+          g_autofree char *line = g_strndup (cursor, line_len);
+          char obj_hash[64] = { 0 };
+          guint64 obj_ino = 0;
+          gint64 obj_size = 0, obj_sec = 0;
+          long obj_nsec = 0;
+          if (sscanf (line, "%63s %" G_GUINT64_FORMAT " %" G_GINT64_FORMAT
+                      " %" G_GINT64_FORMAT " %ld",
+                      obj_hash, &obj_ino, &obj_size, &obj_sec, &obj_nsec) == 5 &&
+              strlen (obj_hash) == ASSET_SHA1_LENGTH)
+            {
+              AssetStampEntry *entry = g_new0 (AssetStampEntry, 1);
+              entry->ino = obj_ino;
+              entry->size = obj_size;
+              entry->mtime_sec = obj_sec;
+              entry->mtime_nsec = obj_nsec;
+              g_hash_table_replace (map, g_strdup (obj_hash), entry);
+            }
+        }
+      if (end == NULL)
+        break;
+      cursor = end + 1;
+    }
+
+  return map;
+}
+
 static void
 asset_index_parse_thread (GTask *task,
                           gpointer source_object G_GNUC_UNUSED,
@@ -391,6 +614,11 @@ asset_index_parse_thread (GTask *task,
         load->ensured_buckets =
           g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
+        g_autoptr (GHashTable) stamp_entries = load_verified_stamp (
+          load->stamp_path, load->path, load->index_sha1);
+        if (stamp_entries == NULL)
+          load->stamp_dirty = TRUE;
+
         json_object_iter_init (&iter, objects);
         while (json_object_iter_next (&iter, &name, &node))
           {
@@ -421,7 +649,7 @@ asset_index_parse_thread (GTask *task,
                   JsonNode *size_node = json_object_get_member (object, "size");
                   if (JSON_NODE_HOLDS_VALUE (size_node) &&
                       json_node_get_value_type (size_node) == G_TYPE_INT64)
-                    expected_size = json_node_get_int (size_node);
+                    expected_size = json_object_get_int_member (object, "size");
                 }
             }
 
@@ -433,6 +661,25 @@ asset_index_parse_thread (GTask *task,
             if (destination == NULL)
               continue;
 
+            if (stamp_entries != NULL && expected_size >= 0)
+              {
+                const AssetStampEntry *stamped = g_hash_table_lookup (stamp_entries, hash);
+                GStatBuf st;
+                if (stamped != NULL &&
+                    g_lstat (destination, &st) == 0 &&
+                    S_ISREG (st.st_mode) &&
+                    (gint64) st.st_size == expected_size &&
+                    (guint64) st.st_ino == stamped->ino &&
+                    (gint64) st.st_size == stamped->size &&
+                    (gint64) st.st_mtim.tv_sec == stamped->mtime_sec &&
+                    st.st_mtim.tv_nsec == stamped->mtime_nsec)
+                  {
+                    g_hash_table_add (load->verified_hashes, g_strdup (hash));
+                    continue;
+                  }
+              }
+
+            load->stamp_dirty = TRUE;
             AssetVerifyItem *item = g_new0 (AssetVerifyItem, 1);
             item->hash = g_strdup (hash);
             item->destination = g_steal_pointer (&destination);
@@ -507,6 +754,7 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
     }
 
   objects = json_object_get_object_member (root, "objects");
+  request->asset_stamp_dirty = load->stamp_dirty;
   request->asset_virtual = json_object_has_member (root, "virtual") &&
                            json_object_get_boolean_member (root, "virtual");
   request->asset_map_to_resources =
@@ -693,6 +941,9 @@ resolve_objects (ResolveRequest *request)
   load->request = request;
   load->path = g_build_filename (request->indexes_dir, request->asset_index_id, NULL);
   load->objects_dir = g_strdup (request->objects_dir);
+  load->stamp_path = asset_stamp_path (request->indexes_dir, request->asset_index_id);
+  if (request->description != NULL && request->description->asset_index != NULL)
+    load->index_sha1 = g_strdup (request->description->asset_index->sha1);
 
   operation_started (request);
   GTask *worker = g_task_new (NULL, request->cancellable, asset_index_parsed_ready, load);

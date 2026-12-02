@@ -40,6 +40,9 @@ gboolean nuvashalauncher_main_window_launch_instance_with_options (NuvashaLaunch
 void nuvashalauncher_main_window_import_file (NuvashaLauncherMainWindow *self,
                                       const char *path);
 
+void nuvashalauncher_main_window_set_loading (NuvashaLauncherMainWindow *self,
+                                              gboolean                   loading);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_MAIN_WINDOW_H */

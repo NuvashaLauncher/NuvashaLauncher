@@ -42,18 +42,25 @@ nuvashalauncher_download_global_cache_path (const char *hash)
   return g_build_filename (directory, hash, NULL);
 }
 
-/* Minecraft assets, libraries, and version JARs already live in globally
- * shared directories under <user data>/nuvashalauncher/, so duplicating
- * them into ~/.cache/nuvashalauncher/files/ wastes space and I/O. */
+/* Minecraft assets, libraries, versions, and Java downloads live under
+ * dedicated global locations (and cache files live under user cache dir),
+ * so duplicating them into ~/.cache/nuvashalauncher/files/ wastes space
+ * and I/O. */
 gboolean
 nuvashalauncher_download_should_global_cache (const char *dest_path)
 {
   if (dest_path == NULL || *dest_path == '\0')
     return FALSE;
 
+  g_autofree char *cache_root =
+    g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", NULL);
+  g_autofree char *cache_prefix = g_strdup_printf ("%s/", cache_root);
+  if (g_str_has_prefix (dest_path, cache_prefix))
+    return FALSE;
+
   g_autofree char *data_root =
     g_build_filename (g_get_user_data_dir (), "nuvashalauncher", NULL);
-  static const char *const shared_subdirs[] = { "assets", "libraries", "versions" };
+  static const char *const shared_subdirs[] = { "assets", "libraries", "versions", "java" };
 
   for (gsize i = 0; i < G_N_ELEMENTS (shared_subdirs); i++)
     {

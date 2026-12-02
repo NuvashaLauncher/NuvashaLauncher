@@ -389,21 +389,36 @@ request_free (DownloadRequest *request)
     }
 
   nuvashalauncher_download_close_sink (request);
-  g_clear_pointer (&request->chunk, g_bytes_unref);
+  g_clear_pointer (&request->queued_chunk, g_bytes_unref);
   g_clear_pointer (&request->json_body, g_byte_array_unref);
   g_clear_pointer (&request->checksum, g_checksum_free);
+  g_clear_pointer (&request->checksum2, g_checksum_free);
   g_clear_pointer (&request->tmp_path, g_free);
   g_clear_pointer (&request->tmp_name, g_free);
   g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   if (request->parent_fd >= 0)
     close (request->parent_fd);
+  if (request->global_cache_tmp_path != NULL)
+    {
+      if (request->global_cache_parent_fd >= 0 && request->global_cache_tmp_name != NULL)
+        nuvashalauncher_fs_unlink_at (request->global_cache_parent_fd,
+                                      request->global_cache_tmp_name, NULL);
+      else
+        nuvashalauncher_fs_unlink (request->global_cache_tmp_path, NULL);
+      g_clear_pointer (&request->global_cache_tmp_path, g_free);
+    }
+  g_clear_pointer (&request->global_cache_tmp_name, g_free);
+  if (request->global_cache_parent_fd >= 0)
+    close (request->global_cache_parent_fd);
   g_clear_object (&request->source);
   g_clear_object (&request->message);
   g_clear_object (&request->task);
   g_clear_error (&request->pending_error);
+  g_clear_error (&request->worker_error);
   g_free (request->url);
   g_free (request->dest_path);
   g_free (request->expected_hash);
+  g_free (request->expected_hash2);
   g_free (request->body);
   g_free (request->user_agent);
   g_free (request->cache_path);
@@ -513,6 +528,20 @@ nuvashalauncher_download_file_limited_async (NuvashaLauncherDownloadService *ser
                           NuvashaLauncherDownloadProgressFunc progress,
                           GAsyncReadyCallback callback, gpointer user_data)
 {
+  return nuvashalauncher_download_file_dual_hash_async (
+    service, url, dest_path, expected_hash, hash_type, NULL, G_CHECKSUM_SHA1,
+    max_size, progress, callback, user_data);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_download_file_dual_hash_async (NuvashaLauncherDownloadService *service,
+                          const char *url, const char *dest_path,
+                          const char *expected_hash, GChecksumType hash_type,
+                          const char *expected_hash2, GChecksumType hash_type2,
+                          goffset max_size,
+                          NuvashaLauncherDownloadProgressFunc progress,
+                          GAsyncReadyCallback callback, gpointer user_data)
+{
   g_return_val_if_fail (service != NULL, NULL);
   g_return_val_if_fail (url != NULL, NULL);
   g_return_val_if_fail (dest_path != NULL, NULL);
@@ -526,8 +555,10 @@ nuvashalauncher_download_file_limited_async (NuvashaLauncherDownloadService *ser
      so GTask must not replace the error with G_IO_ERROR_CANCELLED. */
   g_task_set_check_cancellable (nuvashalauncher_task_scope_task (scope), FALSE);
 
-  if (expected_hash != NULL &&
-      !usable_expected_hash (expected_hash, hash_type))
+  if ((expected_hash != NULL &&
+       !usable_expected_hash (expected_hash, hash_type)) ||
+      (expected_hash2 != NULL &&
+       !usable_expected_hash (expected_hash2, hash_type2)))
     {
       nuvashalauncher_task_scope_return_error_deferred (
         scope,
@@ -551,6 +582,8 @@ nuvashalauncher_download_file_limited_async (NuvashaLauncherDownloadService *ser
 
   DownloadRequest *request = g_new0 (DownloadRequest, 1);
   request->parent_fd = -1;
+  request->global_cache_parent_fd = -1;
+  request->global_cache_parent_fd = -1;
 
   /* Held: the request holds a reference until freed. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
@@ -559,8 +592,10 @@ nuvashalauncher_download_file_limited_async (NuvashaLauncherDownloadService *ser
   request->url = g_strdup (url);
   request->dest_path = g_strdup (dest_path);
   request->expected_hash = g_strdup (expected_hash);
+  request->expected_hash2 = g_strdup (expected_hash2);
   request->max_size = max_size;
   request->hash_type = hash_type;
+  request->hash_type2 = hash_type2;
   request->progress = progress;
   request->user_data = user_data;
   request->fd = -1;
@@ -609,6 +644,7 @@ nuvashalauncher_download_json_async (NuvashaLauncherDownloadService *service, co
 
    DownloadRequest *request = g_new0 (DownloadRequest, 1);
    request->parent_fd = -1;
+   request->global_cache_parent_fd = -1;
 
   /* Held: the request holds a reference until freed. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
@@ -671,6 +707,7 @@ download_json_cached_internal (NuvashaLauncherDownloadService *service,
 
   DownloadRequest *request = g_new0 (DownloadRequest, 1);
   request->parent_fd = -1;
+  request->global_cache_parent_fd = -1;
   /* Held: the request holds a reference until freed. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
   request->service = service;
@@ -731,6 +768,7 @@ nuvashalauncher_download_json_post_cached_async (NuvashaLauncherDownloadService 
 
    DownloadRequest *request = g_new0 (DownloadRequest, 1);
    request->parent_fd = -1;
+   request->global_cache_parent_fd = -1;
   /* Held: the request holds a reference until freed. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
    request->service = service;

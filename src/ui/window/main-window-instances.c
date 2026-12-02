@@ -211,16 +211,16 @@ close_dialogs_of_removed_instances (NuvashaLauncherMainWindow *self)
     adw_dialog_force_close (g_ptr_array_index (doomed, i));
 }
 
-/* A row clicked anywhere outside its Play button opens the instance dialog. */
+/* A row activated anywhere outside its Play button opens the instance dialog. */
 void
-on_row_activate (GtkListBox *list G_GNUC_UNUSED, GtkListBoxRow *row,
-                 gpointer user_data)
+on_instance_list_activate (GtkListView *list G_GNUC_UNUSED,
+                           guint        position,
+                           gpointer     user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
   GListStore *instances = nuvashalauncher_instance_manager_get_instances (self->model->manager);
   g_autoptr (NuvashaLauncherInstance) instance =
-    g_list_model_get_item (G_LIST_MODEL (instances),
-                           (guint) gtk_list_box_row_get_index (row));
+    g_list_model_get_item (G_LIST_MODEL (instances), position);
 
   if (instance == NULL)
     return;
@@ -231,6 +231,12 @@ on_row_activate (GtkListBox *list G_GNUC_UNUSED, GtkListBoxRow *row,
 void
 update_visible_page (NuvashaLauncherMainWindow *self)
 {
+  if (self->loading)
+    {
+      adw_view_stack_set_visible_child_name (self->ui.stack, "loading");
+      return;
+    }
+
   GListStore *instances = nuvashalauncher_instance_manager_get_instances (self->model->manager);
   guint n_items = g_list_model_get_n_items (G_LIST_MODEL (instances));
 

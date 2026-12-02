@@ -100,29 +100,6 @@ count_criticals (GLogLevelFlags   log_level,
   return g_log_writer_default (log_level, fields, n_fields, NULL);
 }
 
-/* The row of the instance list: activating the row opens the instance
- * dialog. */
-static GtkWidget *
-find_activatable_row (GtkWidget *widget)
-{
-  for (GtkWidget *child = gtk_widget_get_first_child (widget); child != NULL;
-       child = gtk_widget_get_next_sibling (child))
-    {
-      GtkWidget *found = NULL;
-
-      if (GTK_IS_LIST_BOX_ROW (child) &&
-          gtk_list_box_row_get_activatable (GTK_LIST_BOX_ROW (child)))
-        return child;
-
-      found = find_activatable_row (child);
-
-      if (found != NULL)
-        return found;
-    }
-
-  return NULL;
-}
-
 static GtkWidget *
 find_entry_titled (GtkWidget *widget, const char *title)
 {
@@ -241,17 +218,18 @@ advance (gpointer user_data)
       return G_SOURCE_CONTINUE;
 
     case 1:
-      widget = find_activatable_row (GTK_WIDGET (run->window));
+      widget = find_widget_type (GTK_WIDGET (run->window), GTK_TYPE_LIST_VIEW);
 
-      if (widget == NULL)
+      if (widget == NULL ||
+          gtk_list_view_get_model (GTK_LIST_VIEW (widget)) == NULL ||
+          g_list_model_get_n_items (
+            G_LIST_MODEL (gtk_list_view_get_model (GTK_LIST_VIEW (widget)))) == 0)
         {
           run->step = 1;
           return G_SOURCE_CONTINUE;
         }
 
-      g_signal_emit_by_name (
-        gtk_widget_get_ancestor (widget, GTK_TYPE_LIST_BOX), "row-activated",
-        widget);
+      g_signal_emit_by_name (widget, "activate", (guint) 0);
       return G_SOURCE_CONTINUE;
 
     case 2: /* the dialog of the instance is presented */

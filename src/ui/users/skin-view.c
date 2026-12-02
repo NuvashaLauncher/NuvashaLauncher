@@ -35,6 +35,15 @@ struct _NuvashaLauncherSkinView
   double pitch;
   double drag_x;
   double drag_y;
+  gboolean geometry_dirty;
+  guint skin_vertex_count;
+  guint cape_vertex_count;
+  GArray *cached_skin_verts;
+  GArray *cached_cape_verts;
+  guchar *sw_color_buf;
+  float *sw_depth_buf;
+  gsize sw_buf_pixels;
+  gboolean dragging;
 };
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinView, nuvashalauncher_skin_view, GTK_TYPE_GL_AREA)
@@ -466,15 +475,11 @@ rotate_cape (GArray *vertices)
 }
 
 static void
-build_model_geometry (NuvashaLauncherSkinView *self, GArray *v, GArray *cape_v,
-                      gboolean include_cape, float mvp[16])
+build_model_vertices (NuvashaLauncherSkinView *self, GArray *v, GArray *cape_v,
+                      gboolean include_cape)
 {
   int arm_width = self->slim ? 3 : 4;
   int arm_x = 40;
-  float model[16], rotation[16], projection[16];
-  int width = gtk_widget_get_width (GTK_WIDGET (self));
-  int height = gtk_widget_get_height (GTK_WIDGET (self));
-  float aspect = height > 0 ? (float) width / height : 1.f;
 
   add_box (v, -4, 0, -4, 8, 8, 8, 0, 0, 8, 8, 8, 64);
   add_box (v, -4, -12, -2, 8, 12, 4, 16, 16, 8, 12, 4, 64);
@@ -498,6 +503,15 @@ build_model_geometry (NuvashaLauncherSkinView *self, GArray *v, GArray *cape_v,
       add_box (cape_v, -5, -16, 2, 10, 16, 1, 0, 0, 10, 16, 1, 32);
       rotate_cape (cape_v);
     }
+}
+
+static void
+compute_mvp_matrix (NuvashaLauncherSkinView *self, float mvp[16])
+{
+  float model[16], rotation[16], projection[16];
+  int width = gtk_widget_get_width (GTK_WIDGET (self));
+  int height = gtk_widget_get_height (GTK_WIDGET (self));
+  float aspect = height > 0 ? (float) width / height : 1.f;
 
   matrix_identity (rotation);
   matrix_rotate (rotation, (float) self->yaw, 0, 1, 0);
@@ -512,51 +526,104 @@ build_model_geometry (NuvashaLauncherSkinView *self, GArray *v, GArray *cape_v,
 }
 
 static void
+ensure_cached_geometry (NuvashaLauncherSkinView *self, gboolean include_cape)
+{
+  if (self->cached_skin_verts == NULL)
+    self->cached_skin_verts = g_array_new (FALSE, FALSE, sizeof (Vertex));
+  if (self->cached_cape_verts == NULL)
+    self->cached_cape_verts = g_array_new (FALSE, FALSE, sizeof (Vertex));
+
+  if (!self->geometry_dirty)
+    return;
+
+  g_array_set_size (self->cached_skin_verts, 0);
+  g_array_set_size (self->cached_cape_verts, 0);
+  build_model_vertices (self, self->cached_skin_verts, self->cached_cape_verts,
+                        include_cape);
+  self->skin_vertex_count = self->cached_skin_verts->len;
+  self->cape_vertex_count = self->cached_cape_verts->len;
+  self->geometry_dirty = FALSE;
+}
+
+static void
 draw_model (NuvashaLauncherSkinView *self)
 {
-  GArray *v = g_array_new (FALSE, FALSE, sizeof (Vertex));
-  GArray *cape_v = g_array_new (FALSE, FALSE, sizeof (Vertex));
   float mvp[16];
-  guint skin_count;
 
   if (self->skin == NULL || self->skin_texture == 0 || self->program == 0)
-    { g_array_unref (v); g_array_unref (cape_v); return; }
+    return;
 
-  build_model_geometry (self, v, cape_v, self->cape_texture != 0, mvp);
-  skin_count = v->len;
+  if (self->geometry_dirty)
+    {
+      ensure_cached_geometry (self, self->cape_texture != 0);
 
+      g_autoptr (GArray) combined = g_array_sized_new (
+        FALSE, FALSE, sizeof (Vertex),
+        self->skin_vertex_count + self->cape_vertex_count);
+      if (self->skin_vertex_count > 0)
+        g_array_append_vals (combined, self->cached_skin_verts->data,
+                             self->skin_vertex_count);
+      if (self->cape_vertex_count > 0)
+        g_array_append_vals (combined, self->cached_cape_verts->data,
+                             self->cape_vertex_count);
+
+      if (self->vertex_array != 0)
+        glBindVertexArray (self->vertex_array);
+      glBindBuffer (GL_ARRAY_BUFFER, self->vertex_buffer);
+      glBufferData (GL_ARRAY_BUFFER,
+                    (GLsizeiptr) (combined->len * sizeof (Vertex)),
+                    combined->data, GL_STATIC_DRAW);
+      if (self->vertex_array != 0)
+        {
+          glEnableVertexAttribArray (0);
+          glEnableVertexAttribArray (1);
+          glVertexAttribPointer (0, 3, GL_FLOAT, GL_FALSE, sizeof (Vertex), (void *) 0);
+          glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, sizeof (Vertex),
+                                 (void *) (3 * sizeof (float)));
+        }
+    }
+
+  compute_mvp_matrix (self, mvp);
   glUseProgram (self->program);
   glUniformMatrix4fv (self->mvp_uniform, 1, GL_FALSE, mvp);
   glActiveTexture (GL_TEXTURE0);
-  glBindTexture (GL_TEXTURE_2D, self->skin_texture);
   glUniform1i (self->tex_uniform, 0);
-  glBindBuffer (GL_ARRAY_BUFFER, self->vertex_buffer);
+
   if (self->vertex_array != 0)
-    glBindVertexArray (self->vertex_array);
-  glEnableVertexAttribArray (0); glEnableVertexAttribArray (1);
-  glVertexAttribPointer (0, 3, GL_FLOAT, GL_FALSE, sizeof (Vertex), (void *) 0);
-  glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, sizeof (Vertex),
-                         (void *) (3 * sizeof (float)));
-  g_array_append_vals (v, cape_v->data, cape_v->len);
-  glBufferData (GL_ARRAY_BUFFER, (GLsizeiptr) (v->len * sizeof (Vertex)),
-                v->data, GL_DYNAMIC_DRAW);
-  glDrawArrays (GL_TRIANGLES, 0, (GLsizei) skin_count);
-  if (cape_v->len > 0 && self->cape_texture != 0)
     {
-      glBindTexture (GL_TEXTURE_2D, self->cape_texture);
+      glBindVertexArray (self->vertex_array);
+    }
+  else
+    {
+      glBindBuffer (GL_ARRAY_BUFFER, self->vertex_buffer);
+      glEnableVertexAttribArray (0);
+      glEnableVertexAttribArray (1);
       glVertexAttribPointer (0, 3, GL_FLOAT, GL_FALSE, sizeof (Vertex), (void *) 0);
       glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, sizeof (Vertex),
                              (void *) (3 * sizeof (float)));
-      glDrawArrays (GL_TRIANGLES, (GLint) skin_count,
-                    (GLsizei) cape_v->len);
     }
-  glDisableVertexAttribArray (0); glDisableVertexAttribArray (1);
-  glBindBuffer (GL_ARRAY_BUFFER, 0);
+
+  glBindTexture (GL_TEXTURE_2D, self->skin_texture);
+  glDrawArrays (GL_TRIANGLES, 0, (GLsizei) self->skin_vertex_count);
+  if (self->cape_vertex_count > 0 && self->cape_texture != 0)
+    {
+      glBindTexture (GL_TEXTURE_2D, self->cape_texture);
+      glDrawArrays (GL_TRIANGLES, (GLint) self->skin_vertex_count,
+                    (GLsizei) self->cape_vertex_count);
+    }
+
   if (self->vertex_array != 0)
-    glBindVertexArray (0);
-  glBindTexture (GL_TEXTURE_2D, 0); glUseProgram (0);
-  g_array_unref (v);
-  g_array_unref (cape_v);
+    {
+      glBindVertexArray (0);
+    }
+  else
+    {
+      glDisableVertexAttribArray (0);
+      glDisableVertexAttribArray (1);
+    }
+  glBindBuffer (GL_ARRAY_BUFFER, 0);
+  glBindTexture (GL_TEXTURE_2D, 0);
+  glUseProgram (0);
 }
 
 static void
@@ -631,6 +698,7 @@ on_realize (GtkGLArea *area)
   self->mvp_uniform = glGetUniformLocation (self->program, "mvp");
   self->tex_uniform = glGetUniformLocation (self->program, "texture0");
   self->ready = TRUE;
+  self->geometry_dirty = TRUE;
   glGenBuffers (1, &self->vertex_buffer);
   if (major >= 3)
     glGenVertexArrays (1, &self->vertex_array);
@@ -651,6 +719,9 @@ on_unrealize (GtkGLArea *area)
   if (self->vertex_array) glDeleteVertexArrays (1, &self->vertex_array);
   if (self->program) glDeleteProgram (self->program);
   self->skin_texture = self->cape_texture = self->program = self->vertex_buffer = self->vertex_array = 0;
+  self->skin_vertex_count = 0;
+  self->cape_vertex_count = 0;
+  self->geometry_dirty = TRUE;
   self->ready = FALSE;
   gdk_gl_context_clear_current ();
 }
@@ -680,6 +751,33 @@ on_drag_begin (GtkGestureDrag *gesture G_GNUC_UNUSED, double start_x G_GNUC_UNUS
 {
   NuvashaLauncherSkinView *self = user_data;
   self->drag_x = self->drag_y = 0;
+  self->dragging = TRUE;
+}
+
+static void
+on_drag_end (GtkGestureDrag *gesture G_GNUC_UNUSED, double offset_x G_GNUC_UNUSED,
+             double offset_y G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherSkinView *self = user_data;
+
+  if (self->dragging)
+    {
+      self->dragging = FALSE;
+      gtk_widget_queue_draw (GTK_WIDGET (self));
+    }
+}
+
+static void
+on_drag_cancel (GtkGesture *gesture G_GNUC_UNUSED, GdkEventSequence *sequence G_GNUC_UNUSED,
+                gpointer user_data)
+{
+  NuvashaLauncherSkinView *self = user_data;
+
+  if (self->dragging)
+    {
+      self->dragging = FALSE;
+      gtk_widget_queue_draw (GTK_WIDGET (self));
+    }
 }
 
 static void
@@ -790,28 +888,32 @@ render_software_texture (NuvashaLauncherSkinView *self, int width, int height)
     return NULL;
 
   gsize pixel_count = (gsize) width * (gsize) height;
-  guchar *color_buf = g_malloc0 (pixel_count * 4);
-  g_autofree float *depth_buf = g_new (float, pixel_count);
+  if (pixel_count > self->sw_buf_pixels)
+    {
+      self->sw_color_buf = g_realloc (self->sw_color_buf, pixel_count * 4);
+      self->sw_depth_buf = g_renew (float, self->sw_depth_buf, pixel_count);
+      self->sw_buf_pixels = pixel_count;
+    }
+
+  memset (self->sw_color_buf, 0, pixel_count * 4);
   for (gsize i = 0; i < pixel_count; i++)
-    depth_buf[i] = 2.0f;
+    self->sw_depth_buf[i] = 2.0f;
 
-  GArray *v = g_array_new (FALSE, FALSE, sizeof (Vertex));
-  GArray *cape_v = g_array_new (FALSE, FALSE, sizeof (Vertex));
   float mvp[16];
-  build_model_geometry (self, v, cape_v, self->sw_cape_pixels != NULL, mvp);
+  ensure_cached_geometry (self, self->sw_cape_pixels != NULL);
+  compute_mvp_matrix (self, mvp);
 
-  rasterize_triangles ((const Vertex *) v->data, v->len, mvp,
+  rasterize_triangles ((const Vertex *) self->cached_skin_verts->data,
+                       self->skin_vertex_count, mvp,
                        self->sw_skin_pixels, self->sw_skin_w, self->sw_skin_h,
-                       color_buf, depth_buf, width, height);
-  if (cape_v->len > 0 && self->sw_cape_pixels != NULL)
-    rasterize_triangles ((const Vertex *) cape_v->data, cape_v->len, mvp,
+                       self->sw_color_buf, self->sw_depth_buf, width, height);
+  if (self->cape_vertex_count > 0 && self->sw_cape_pixels != NULL)
+    rasterize_triangles ((const Vertex *) self->cached_cape_verts->data,
+                         self->cape_vertex_count, mvp,
                          self->sw_cape_pixels, self->sw_cape_w, self->sw_cape_h,
-                         color_buf, depth_buf, width, height);
+                         self->sw_color_buf, self->sw_depth_buf, width, height);
 
-  g_array_unref (v);
-  g_array_unref (cape_v);
-
-  g_autoptr (GBytes) bytes = g_bytes_new_take (color_buf, pixel_count * 4);
+  g_autoptr (GBytes) bytes = g_bytes_new (self->sw_color_buf, pixel_count * 4);
   return gdk_memory_texture_new (width, height, GDK_MEMORY_R8G8B8A8, bytes,
                                  (gsize) width * 4);
 }
@@ -830,7 +932,9 @@ nuvashalauncher_skin_view_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
   int w = gtk_widget_get_width (widget);
   int h = gtk_widget_get_height (widget);
   int scale = gtk_widget_get_scale_factor (widget);
-  g_autoptr (GdkTexture) tex = render_software_texture (self, w * scale, h * scale);
+  int rw = self->dragging ? MAX (1, (w * scale) / 2) : w * scale;
+  int rh = self->dragging ? MAX (1, (h * scale) / 2) : h * scale;
+  g_autoptr (GdkTexture) tex = render_software_texture (self, rw, rh);
   if (tex != NULL)
     gtk_snapshot_append_texture (snapshot, tex, &GRAPHENE_RECT_INIT (0, 0, (float) w, (float) h));
 }
@@ -842,6 +946,11 @@ nuvashalauncher_skin_view_dispose (GObject *object)
   g_clear_object (&self->skin); g_clear_object (&self->cape);
   g_clear_pointer (&self->sw_skin_pixels, g_free);
   g_clear_pointer (&self->sw_cape_pixels, g_free);
+  g_clear_pointer (&self->sw_color_buf, g_free);
+  g_clear_pointer (&self->sw_depth_buf, g_free);
+  self->sw_buf_pixels = 0;
+  g_clear_pointer (&self->cached_skin_verts, g_array_unref);
+  g_clear_pointer (&self->cached_cape_verts, g_array_unref);
   G_OBJECT_CLASS (nuvashalauncher_skin_view_parent_class)->dispose (object);
 }
 
@@ -881,9 +990,12 @@ nuvashalauncher_skin_view_init (NuvashaLauncherSkinView *self)
   gtk_gl_area_set_auto_render (GTK_GL_AREA (self), TRUE);
   g_signal_connect (drag, "drag-begin", G_CALLBACK (on_drag_begin), self);
   g_signal_connect (drag, "drag-update", G_CALLBACK (on_drag_update), self);
+  g_signal_connect (drag, "drag-end", G_CALLBACK (on_drag_end), self);
+  g_signal_connect (drag, "cancel", G_CALLBACK (on_drag_cancel), self);
   gtk_widget_add_controller (GTK_WIDGET (self), GTK_EVENT_CONTROLLER (drag));
   /* The atlas front is on the opposite side of the initial model view. */
   self->yaw = G_PI; self->pitch = 0;
+  self->geometry_dirty = TRUE;
 }
 
 NuvashaLauncherSkinView *
@@ -896,6 +1008,7 @@ void
 nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *texture)
 {
   g_set_object (&self->skin, texture);
+  self->geometry_dirty = TRUE;
   if (self->software_fallback)
     update_software_texture (self, texture, TRUE);
   else if (self->ready)
@@ -907,6 +1020,7 @@ void
 nuvashalauncher_skin_view_set_cape (NuvashaLauncherSkinView *self, GdkTexture *texture)
 {
   g_set_object (&self->cape, texture);
+  self->geometry_dirty = TRUE;
   if (self->software_fallback)
     update_software_texture (self, texture, FALSE);
   else if (self->ready)
@@ -918,6 +1032,7 @@ void
 nuvashalauncher_skin_view_set_slim (NuvashaLauncherSkinView *self, gboolean slim)
 {
   self->slim = slim;
+  self->geometry_dirty = TRUE;
   if (self->software_fallback)
     update_software_texture (self, self->skin, TRUE);
   else if (self->ready)

@@ -344,25 +344,79 @@ sync_header_to_visible_page (NuvashaLauncherInstancePage *self)
   sync_sidebar_search_button (self);
 }
 
-/* The content pages read the loader and the Minecraft version of the
- * instance when they are built, so changing either of them has to build
- * them again: the Mods page in particular keeps saying "No mod loader"
- * until it is built for the loader the instance now runs. */
-void
-rebuild_content_pages (NuvashaLauncherInstancePage *self)
+static GtkWidget *
+ensure_tab_created (NuvashaLauncherInstancePage *self, const char *name)
 {
-  static const struct {
-    NuvashaLauncherContentType type;
-    const char *name;
-    const char *title;
-    const char *icon;
-  } pages[] = {
-    { NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resource-packs", N_("Resource packs"),
-      "image-x-generic-symbolic" },
-    { NUVASHALAUNCHER_CONTENT_SHADER_PACK, "shader-packs", N_("Shader packs"),
-      "applications-graphics-symbolic" },
-    { NUVASHALAUNCHER_CONTENT_MOD, "mods", N_("Mods"), "package-x-generic-symbolic" },
-  };
+  GtkWidget *existing;
+  GtkWidget *widget = NULL;
+  const char *title = NULL;
+  const char *icon = NULL;
+
+  if (self->stack == NULL || name == NULL)
+    return NULL;
+
+  existing = adw_view_stack_get_child_by_name (ADW_VIEW_STACK (self->stack), name);
+  if (existing != NULL)
+    return existing;
+
+  if (g_str_equal (name, "resource-packs"))
+    {
+      widget = GTK_WIDGET (nuvashalauncher_content_page_new (
+        self->instance, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK));
+      title = _("Resource packs");
+      icon = "image-x-generic-symbolic";
+    }
+  else if (g_str_equal (name, "shader-packs"))
+    {
+      widget = GTK_WIDGET (nuvashalauncher_content_page_new (
+        self->instance, NUVASHALAUNCHER_CONTENT_SHADER_PACK));
+      title = _("Shader packs");
+      icon = "applications-graphics-symbolic";
+    }
+  else if (g_str_equal (name, "mods"))
+    {
+      widget = GTK_WIDGET (nuvashalauncher_content_page_new (
+        self->instance, NUVASHALAUNCHER_CONTENT_MOD));
+      title = _("Mods");
+      icon = "package-x-generic-symbolic";
+    }
+  else if (g_str_equal (name, "worlds"))
+    {
+      widget = GTK_WIDGET (nuvashalauncher_worlds_page_new (self->instance, self->launcher));
+      title = _("Worlds");
+      icon = "checkbox-symbolic";
+    }
+  else if (g_str_equal (name, "servers"))
+    {
+      widget = GTK_WIDGET (nuvashalauncher_servers_page_new (self->instance, self->launcher));
+      title = _("Servers");
+      icon = "network-server-symbolic";
+    }
+  else if (g_str_equal (name, "logs"))
+    {
+      widget = GTK_WIDGET (nuvashalauncher_logs_page_new (self->launcher));
+      title = _("Logs");
+      icon = "utilities-terminal-symbolic";
+    }
+  else if (g_str_equal (name, "stats"))
+    {
+      widget = create_stats_page (self);
+      title = _("Stats");
+      icon = "power-profile-performance-symbolic";
+    }
+
+  if (widget != NULL)
+    adw_view_stack_add_titled_with_icon (ADW_VIEW_STACK (self->stack),
+                                         widget, name, title, icon);
+
+  return widget;
+}
+
+static void
+reset_tabs (NuvashaLauncherInstancePage *self,
+            const char * const          *names,
+            gsize                        n_names)
+{
   g_autofree char *visible = NULL;
 
   if (self->stack == NULL)
@@ -373,36 +427,43 @@ rebuild_content_pages (NuvashaLauncherInstancePage *self)
   visible = g_strdup (adw_view_stack_get_visible_child_name (
                         ADW_VIEW_STACK (self->stack)));
 
-  for (guint i = 0; i < G_N_ELEMENTS (pages); i++)
+  for (gsize i = 0; i < n_names; i++)
     {
       GtkWidget *old = adw_view_stack_get_child_by_name (
-        ADW_VIEW_STACK (self->stack), pages[i].name);
+        ADW_VIEW_STACK (self->stack), names[i]);
 
       if (old != NULL)
         adw_view_stack_remove (ADW_VIEW_STACK (self->stack), old);
-
-      adw_view_stack_add_titled_with_icon (
-        ADW_VIEW_STACK (self->stack),
-        GTK_WIDGET (nuvashalauncher_content_page_new (self->instance, pages[i].type)),
-         pages[i].name, _(pages[i].title), pages[i].icon);
-    }
-
-  /* A page that is added again lands at the end, after Logs. Logs is put
-     back where it belongs, last, so the order of the switcher never
-     changes: Settings, Resource Packs, Shader Packs, Mods, Logs. */
-  if (self->logs_page != NULL)
-    {
-      adw_view_stack_remove (ADW_VIEW_STACK (self->stack),
-                             GTK_WIDGET (self->logs_page));
-      adw_view_stack_add_titled_with_icon (ADW_VIEW_STACK (self->stack),
-                                            GTK_WIDGET (self->logs_page), "logs", _("Logs"),
-                                            "utilities-terminal-symbolic");
     }
 
   if (visible != NULL)
-    adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack),
-                                           visible);
+    {
+      ensure_tab_created (self, visible);
+      adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack),
+                                             visible);
+    }
   sync_header_to_visible_page (self);
+}
+
+/* The content pages read the loader and the Minecraft version of the
+ * instance when they are built, so changing either of them drops any
+ * created tabs so they rebuild lazily on next selection. */
+void
+rebuild_content_pages (NuvashaLauncherInstancePage *self)
+{
+  static const char * const names[] = { "resource-packs", "shader-packs", "mods" };
+
+  reset_tabs (self, names, G_N_ELEMENTS (names));
+}
+
+void
+invalidate_directory_dependent_tabs (NuvashaLauncherInstancePage *self)
+{
+  static const char * const names[] = {
+    "resource-packs", "shader-packs", "mods", "worlds", "servers"
+  };
+
+  reset_tabs (self, names, G_N_ELEMENTS (names));
 }
 
 typedef struct {
@@ -492,6 +553,7 @@ on_sidebar_row_selected (GtkListBox    *box G_GNUC_UNUSED,
   if (name == NULL)
     return;
 
+  ensure_tab_created (self, name);
   adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack), name);
   if (self->split_view != NULL)
     adw_navigation_split_view_set_show_content (self->split_view, TRUE);
@@ -612,42 +674,9 @@ nuvashalauncher_instance_page_new (NuvashaLauncherInstanceManager *manager, Nuva
   adw_view_stack_add_titled_with_icon (ADW_VIEW_STACK (stack),
                                        GTK_WIDGET (settings_navigation),
                                        "settings", _("Settings"),
-                                        "emblem-system-symbolic");
-  adw_view_stack_add_titled_with_icon (
-    ADW_VIEW_STACK (stack),
-    GTK_WIDGET (nuvashalauncher_content_page_new (instance, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK)),
-     "resource-packs", _("Resource packs"), "image-x-generic-symbolic");
-  adw_view_stack_add_titled_with_icon (
-    ADW_VIEW_STACK (stack),
-    GTK_WIDGET (nuvashalauncher_content_page_new (instance, NUVASHALAUNCHER_CONTENT_SHADER_PACK)),
-     "shader-packs", _("Shader packs"), "applications-graphics-symbolic");
-  adw_view_stack_add_titled_with_icon (
-    ADW_VIEW_STACK (stack),
-    GTK_WIDGET (nuvashalauncher_content_page_new (instance, NUVASHALAUNCHER_CONTENT_MOD)),
-     "mods", _("Mods"), "package-x-generic-symbolic");
-  adw_view_stack_add_titled_with_icon (
-    ADW_VIEW_STACK (stack),
-    GTK_WIDGET (nuvashalauncher_worlds_page_new (instance, launcher)),
-     "worlds", _("Worlds"), "checkbox-symbolic");
-  adw_view_stack_add_titled_with_icon (
-    ADW_VIEW_STACK (stack),
-    GTK_WIDGET (nuvashalauncher_servers_page_new (instance, launcher)),
-     "servers", _("Servers"), "network-server-symbolic");
+                                       "emblem-system-symbolic");
 
-  /* The logs of the instance are the logs of the launcher the window
-     shares with the row, so the game can be watched from here. */
-  self->logs_page = nuvashalauncher_logs_page_new (launcher);
-  g_object_ref (self->logs_page);
-  adw_view_stack_add_titled_with_icon (ADW_VIEW_STACK (stack),
-                                        GTK_WIDGET (self->logs_page), "logs", _("Logs"),
-                                       "utilities-terminal-symbolic");
-
-  adw_view_stack_add_titled_with_icon (ADW_VIEW_STACK (stack), create_stats_page (self),
-                                       stats_section.name, _("Stats"),
-                                       stats_section.icon);
-
-  /* Kept so that the content pages can be built again when the loader or
-     the Minecraft version changes. */
+  /* Keep the stack up-to-date when content/tabs are built lazily on selection. */
   g_signal_connect_object (stack, "notify::visible-child",
                            G_CALLBACK (on_content_tab_switched), self, 0);
 
@@ -739,7 +768,10 @@ nuvashalauncher_instance_page_show_logs (NuvashaLauncherInstancePage *self)
   g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_PAGE (self));
 
   if (self->stack != NULL)
-    adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack), "logs");
+    {
+      ensure_tab_created (self, "logs");
+      adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack), "logs");
+    }
 }
 
 static void
@@ -761,7 +793,6 @@ nuvashalauncher_instance_page_dispose (GObject *object)
   self->sidebar_search_button = NULL;
   self->sidebar_list = NULL;
   self->stats_list = NULL;
-  g_clear_object (&self->logs_page);
   self->java_row = NULL;
   self->directory_row = NULL;
   self->directory_change = NULL;

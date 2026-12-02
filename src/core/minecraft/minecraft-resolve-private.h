@@ -52,6 +52,8 @@ struct ResolveRequest
   GHashTable *asset_paths;
   gboolean asset_virtual;
   gboolean asset_map_to_resources;
+  gboolean asset_stamp_dirty;
+  gboolean asset_stamp_written;
 };
 
 char *nuvashalauncher_resolve_classpath_from_files (GPtrArray  *files,

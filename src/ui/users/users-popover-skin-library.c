@@ -15,6 +15,12 @@ skin_directory_path (void)
 }
 
 char *
+skin_cache_directory_path (void)
+{
+  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", "skins", NULL);
+}
+
+char *
 skin_name_for_url (const char *url)
 {
   if (url != NULL && (g_str_has_prefix (url, "http://") ||
@@ -89,7 +95,7 @@ cached_skin_path (const char *url)
   {
     g_autofree char *identity = skin_name_for_url (url);
     g_autofree char *name = g_strconcat (identity, ".png", NULL);
-    g_autofree char *dir = skin_directory_path ();
+    g_autofree char *dir = skin_cache_directory_path ();
     return g_build_filename (dir, name, NULL);
   }
 }
@@ -106,8 +112,57 @@ cached_cape_path (const char *url)
     return NULL;
   identity = skin_name_for_url (url);
   name = g_strconcat (identity, ".png", NULL);
-  dir = skin_directory_path ();
+  dir = skin_cache_directory_path ();
   return g_build_filename (dir, "capes", name, NULL);
+}
+
+typedef struct {
+  char *path;
+  GBytes *bytes;
+} CacheSkinWriteData;
+
+static void
+cache_skin_write_data_free (gpointer ptr)
+{
+  CacheSkinWriteData *data = ptr;
+
+  if (data == NULL)
+    return;
+  g_free (data->path);
+  g_clear_pointer (&data->bytes, g_bytes_unref);
+  g_free (data);
+}
+
+static void
+cache_skin_write_worker (GTask        *task,
+                         gpointer      source_object G_GNUC_UNUSED,
+                         gpointer      task_data,
+                         GCancellable *cancellable G_GNUC_UNUSED)
+{
+  CacheSkinWriteData *data = task_data;
+  g_autofree char *dir = g_path_get_dirname (data->path);
+  gsize len = 0;
+  gconstpointer raw = g_bytes_get_data (data->bytes, &len);
+
+  if (nuvashalauncher_fs_make_directory (dir, 0755, NULL))
+    nuvashalauncher_fs_replace_contents (data->path, raw, (gssize) len, 0600, NULL);
+
+  g_task_return_boolean (task, TRUE);
+}
+
+void
+cache_skin_bytes_async (const char *path, GBytes *bytes)
+{
+  if (path == NULL || *path == '\0' || bytes == NULL)
+    return;
+
+  CacheSkinWriteData *data = g_new0 (CacheSkinWriteData, 1);
+  data->path = g_strdup (path);
+  data->bytes = g_bytes_ref (bytes);
+
+  g_autoptr (GTask) task = g_task_new (NULL, NULL, NULL, NULL);
+  g_task_set_task_data (task, data, cache_skin_write_data_free);
+  g_task_run_in_thread (task, cache_skin_write_worker);
 }
 
 /* The Mojang default characters are never fetched or bundled. A profile
@@ -201,18 +256,6 @@ append_local_skins_thread (GTask        *task,
       if (strlen (name) <= 4 ||
           g_ascii_strcasecmp (name + strlen (name) - 4, ".png") != 0)
         continue;
-      /* SHA-256 URL caches are refreshed from the profile response. They are
-       * not user-imported skins; keeping them out of this local-library scan
-       * also prevents old cape caches from appearing as skins. */
-      if (strlen (name) == 68)
-        {
-          gboolean hash_name = TRUE;
-          for (gsize i = 0; i < 64; i++)
-            if (!g_ascii_isxdigit (name[i]))
-              { hash_name = FALSE; break; }
-          if (hash_name)
-            continue;
-        }
       path = g_build_filename (directory, name, NULL);
       uri = g_filename_to_uri (path, NULL, NULL);
       if (uri == NULL)

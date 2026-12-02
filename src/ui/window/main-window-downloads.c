@@ -55,6 +55,27 @@ download_count_text (NuvashaLauncherDownload *download)
                           total);
 }
 
+static void
+clear_download_rows (NuvashaLauncherMainWindow *self)
+{
+  GHashTableIter iter;
+  gpointer key;
+  gpointer value;
+
+  if (self->downloads.rows == NULL)
+    return;
+
+  g_hash_table_iter_init (&iter, self->downloads.rows);
+  while (g_hash_table_iter_next (&iter, &key, &value))
+    {
+      DownloadRow *row = value;
+      if (self->downloads.list != NULL && row->box != NULL &&
+          gtk_widget_get_parent (GTK_WIDGET (row->box)) == GTK_WIDGET (self->downloads.list))
+        gtk_box_remove (GTK_BOX (self->downloads.list), GTK_WIDGET (row->box));
+      g_hash_table_iter_remove (&iter);
+    }
+}
+
 void
 refresh_downloads (NuvashaLauncherMainWindow *self)
 {
@@ -63,8 +84,32 @@ refresh_downloads (NuvashaLauncherMainWindow *self)
   GHashTableIter iter;
   gpointer key;
   gpointer value;
+  gboolean has_jobs = jobs->len > 0;
 
   if (self->downloads.list == NULL)
+    return;
+
+  gtk_widget_set_visible (GTK_WIDGET (self->downloads.button), has_jobs);
+  gtk_widget_set_visible (GTK_WIDGET (self->downloads.spinner), has_jobs);
+  gtk_widget_set_visible (GTK_WIDGET (self->downloads.icon), !has_jobs);
+
+  if (!has_jobs)
+    {
+      GtkPopover *popover = self->downloads.popover != NULL
+        ? self->downloads.popover
+        : gtk_menu_button_get_popover (GTK_MENU_BUTTON (self->downloads.button));
+
+      /* The last download is over: a dropdown with nothing left in it
+         should not stay open over the window. */
+      if (popover != NULL)
+        gtk_popover_popdown (popover);
+
+      clear_download_rows (self);
+      return;
+    }
+
+  if (self->downloads.popover == NULL ||
+      !gtk_widget_get_visible (GTK_WIDGET (self->downloads.popover)))
     return;
 
   if (g_hash_table_size (self->downloads.rows) > 0)
@@ -164,34 +209,22 @@ refresh_downloads (NuvashaLauncherMainWindow *self)
       else
         gtk_progress_bar_pulse (GTK_PROGRESS_BAR (row->bar));
     }
+}
 
-  /* The button is the page of the header: the spinner that appears while
-     anything is downloading and opens a dropdown of what is, and the
-     number of what the content pages have picked on the icon beside it.
-     Either of the two is a reason for it to be there at all. */
-  if (jobs->len > 0)
-    {
-      gtk_widget_set_visible (GTK_WIDGET (self->downloads.button), TRUE);
-    }
-  else
-    {
-      GtkPopover *popover = gtk_menu_button_get_popover (
-        GTK_MENU_BUTTON (self->downloads.button));
+void
+on_downloads_popover_show (GtkWidget *popover G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
 
-      /* The last download is over: a dropdown with nothing left in it
-         should not stay open over the window. */
-      if (popover != NULL)
-        gtk_popover_popdown (popover);
+  refresh_downloads (self);
+}
 
-       gtk_widget_set_visible (GTK_WIDGET (self->downloads.button), FALSE);
-    }
+void
+on_downloads_popover_closed (GtkWidget *popover G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
 
-  /* Browser selections are shown by the browser's own button, not in this
-     menu. This header button is only for transfers that are running. */
-  {
-    gtk_widget_set_visible (GTK_WIDGET (self->downloads.spinner), jobs->len > 0);
-    gtk_widget_set_visible (GTK_WIDGET (self->downloads.icon), jobs->len == 0);
-  }
+  clear_download_rows (self);
 }
 
 void

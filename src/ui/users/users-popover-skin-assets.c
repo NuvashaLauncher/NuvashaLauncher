@@ -98,14 +98,8 @@ apply_avatar_bytes (AvatarLoad *load, GBytes *bytes)
       g_str_has_prefix (load->url, "https://"))
     {
       g_autofree char *cached = cached_skin_path (load->url);
-      if (cached != NULL && !g_file_test (cached, G_FILE_TEST_IS_REGULAR))
-        {
-          g_autofree char *dir = g_path_get_dirname (cached);
-          gsize len = 0;
-          const char *raw = g_bytes_get_data (bytes, &len);
-          if (nuvashalauncher_fs_make_directory (dir, 0755, NULL))
-            nuvashalauncher_fs_replace_contents (cached, raw, (gssize) len, 0600, NULL);
-        }
+      if (cached != NULL)
+        cache_skin_bytes_async (cached, bytes);
     }
   g_hash_table_replace (load->cache, g_strdup (load->url),
                         g_object_ref (face));
@@ -207,24 +201,117 @@ nuvashalauncher_users_set_avatar_icon (GtkImage *image)
   gtk_image_set_from_icon_name (image, "avatar-default-symbolic");
 }
 
-static GHashTable *
+#define LOCAL_AVATAR_LRU_MAX 256
+
+typedef struct {
+  char *key;
+  GdkTexture *texture;
+} LocalAvatarEntry;
+
+typedef struct {
+  GHashTable *map; /* key -> GList* (node in order) */
+  GQueue order;    /* head = MRU, tail = LRU */
+} LocalAvatarLru;
+
+static void
+local_avatar_entry_free (gpointer data)
+{
+  LocalAvatarEntry *entry = data;
+
+  if (entry == NULL)
+    return;
+  g_free (entry->key);
+  g_clear_object (&entry->texture);
+  g_free (entry);
+}
+
+static void
+local_avatar_lru_free (gpointer data)
+{
+  LocalAvatarLru *lru = data;
+
+  if (lru == NULL)
+    return;
+  g_clear_pointer (&lru->map, g_hash_table_unref);
+  g_queue_clear_full (&lru->order, local_avatar_entry_free);
+  g_free (lru);
+}
+
+static LocalAvatarLru *
 local_avatar_cache (void)
 {
   GApplication *app = g_application_get_default ();
-  GHashTable *cache;
+  LocalAvatarLru *lru;
 
   if (app == NULL)
     return NULL;
 
-  cache = g_object_get_data (G_OBJECT (app), "nuvashalauncher-local-avatar-cache");
-  if (cache == NULL)
+  lru = g_object_get_data (G_OBJECT (app), "nuvashalauncher-local-avatar-cache");
+  if (lru == NULL)
     {
-      cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+      lru = g_new0 (LocalAvatarLru, 1);
+      lru->map = g_hash_table_new (g_str_hash, g_str_equal);
       g_object_set_data_full (G_OBJECT (app), "nuvashalauncher-local-avatar-cache",
-                              cache, (GDestroyNotify) g_hash_table_unref);
+                              lru, local_avatar_lru_free);
     }
 
-  return cache;
+  return lru;
+}
+
+static GdkTexture *
+local_avatar_cache_lookup (LocalAvatarLru *lru, const char *key)
+{
+  if (lru == NULL || key == NULL)
+    return NULL;
+
+  GList *node = g_hash_table_lookup (lru->map, key);
+  if (node == NULL)
+    return NULL;
+
+  if (node != lru->order.head)
+    {
+      g_queue_unlink (&lru->order, node);
+      g_queue_push_head_link (&lru->order, node);
+    }
+
+  return ((LocalAvatarEntry *) node->data)->texture;
+}
+
+static void
+local_avatar_cache_insert (LocalAvatarLru *lru,
+                           const char     *key,
+                           GdkTexture     *texture)
+{
+  if (lru == NULL || key == NULL || texture == NULL)
+    return;
+
+  GList *existing = g_hash_table_lookup (lru->map, key);
+  if (existing != NULL)
+    {
+      LocalAvatarEntry *entry = existing->data;
+      g_set_object (&entry->texture, texture);
+      if (existing != lru->order.head)
+        {
+          g_queue_unlink (&lru->order, existing);
+          g_queue_push_head_link (&lru->order, existing);
+        }
+      return;
+    }
+
+  LocalAvatarEntry *entry = g_new0 (LocalAvatarEntry, 1);
+  entry->key = g_strdup (key);
+  entry->texture = g_object_ref (texture);
+  g_queue_push_head (&lru->order, entry);
+  g_hash_table_insert (lru->map, entry->key, lru->order.head);
+
+  while (lru->order.length > LOCAL_AVATAR_LRU_MAX)
+    {
+      GList *tail = g_queue_pop_tail_link (&lru->order);
+      LocalAvatarEntry *evicted = tail->data;
+      g_hash_table_remove (lru->map, evicted->key);
+      local_avatar_entry_free (evicted);
+      g_list_free_1 (tail);
+    }
 }
 
 gboolean
@@ -233,8 +320,8 @@ nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
   if (path == NULL || *path == '\0')
     return FALSE;
 
-  GHashTable *cache = local_avatar_cache ();
-  GdkTexture *cached = cache != NULL ? g_hash_table_lookup (cache, path) : NULL;
+  LocalAvatarLru *cache = local_avatar_cache ();
+  GdkTexture *cached = local_avatar_cache_lookup (cache, path);
 
   if (cached != NULL)
     {
@@ -249,8 +336,7 @@ nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
 
   if (skin == NULL || (face = face_texture (skin)) == NULL)
     return FALSE;
-  if (cache != NULL)
-    g_hash_table_replace (cache, g_strdup (path), g_object_ref (face));
+  local_avatar_cache_insert (cache, path, face);
   gtk_image_set_from_paintable (image, GDK_PAINTABLE (face));
   return TRUE;
 }

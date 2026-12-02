@@ -774,6 +774,39 @@ test_java_dir (void)
   g_assert_true (g_file_test (java_dir, G_FILE_TEST_IS_DIR));
 }
 
+static void
+test_probe_release_file_fast_path (void)
+{
+  g_autofree char *dir = fake_java_dir ();
+  g_autofree char *home = g_build_filename (dir, "jdk21", NULL);
+  g_autofree char *bin_dir = g_build_filename (home, "bin", NULL);
+  g_autofree char *java_exec = g_build_filename (bin_dir, "java", NULL);
+  g_autofree char *release_path = g_build_filename (home, "release", NULL);
+  JavaCall call = { 0 };
+
+  nuvashalauncher_java_cache_reset_for_tests ();
+  g_assert_cmpint (g_mkdir_with_parents (bin_dir, 0755), ==, 0);
+  g_assert_true (g_file_set_contents (java_exec, "#!/bin/sh\nexit 1\n", -1, NULL));
+  g_assert_cmpint (g_chmod (java_exec, 0755), ==, 0);
+  g_assert_true (g_file_set_contents (
+    release_path,
+    "JAVA_VERSION=\"21.0.5\"\n"
+    "OS_ARCH=\"amd64\"\n"
+    "IMPLEMENTOR=\"Eclipse Adoptium\"\n"
+    "IMPLEMENTOR_VERSION=\"Temurin-21.0.5+11\"\n",
+    -1, NULL));
+
+  call.operation = nuvashalauncher_java_probe_async (java_exec, single_finished, &call);
+  run_one (&call.run);
+
+  g_assert_no_error (call.error);
+  g_assert_nonnull (call.single);
+  g_assert_cmpint (call.single->major_version, ==, 21);
+  g_assert_cmpstr (call.single->arch, ==, "amd64");
+  g_assert_cmpstr (call.single->vendor, ==, "Temurin");
+  nuvashalauncher_java_free (call.single);
+}
+
 int
 main (void)
 {
@@ -822,6 +855,9 @@ main (void)
 
   test_detect_headless_roots ();
   g_print ("ok - libawt_xawt.so presence decides the headless flag\n");
+
+  test_probe_release_file_fast_path ();
+  g_print ("ok - <home>/release fast path probes Java without spawning subprocess\n");
 
   return 0;
 }

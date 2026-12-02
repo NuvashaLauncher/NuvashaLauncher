@@ -10,6 +10,7 @@
 #include "task-private.h"
 #include "fs.h"
 #include "icons.h"
+#include "zip-reader.h"
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -312,9 +313,9 @@ archive_entry_bytes (struct archive *archive, struct archive_entry *header,
 }
 
 static void
-read_archive_members (const char *path, const char * const *members,
-                      gsize count, gboolean stop_on_first,
-                      GByteArray **out_results)
+read_archive_members_libarchive (const char *path, const char * const *members,
+                                 gsize count, gboolean stop_on_first,
+                                 GByteArray **out_results)
 {
   struct archive *archive = archive_read_new ();
   struct archive_entry *header = NULL;
@@ -375,6 +376,45 @@ read_archive_members (const char *path, const char * const *members,
 
   archive_read_close (archive);
   archive_read_free (archive);
+}
+
+static void
+read_archive_members (const char *path, const char * const *members,
+                      gsize count, gboolean stop_on_first,
+                      GByteArray **out_results)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherZipReader) reader = NULL;
+
+  for (gsize i = 0; i < count; i++)
+    out_results[i] = NULL;
+
+  reader = nuvashalauncher_zip_reader_open (path, 0, &error);
+  if (reader == NULL)
+    return;
+
+  for (gsize i = 0; i < count; i++)
+    {
+      if (!nuvashalauncher_zip_reader_has_entry (reader, members[i]))
+        continue;
+
+      g_autoptr (GError) entry_error = NULL;
+      out_results[i] = nuvashalauncher_zip_reader_read_entry (
+        reader, members[i], MAX_LOCAL_ARCHIVE_MEMBER_SIZE, &entry_error);
+      if (out_results[i] == NULL &&
+          g_error_matches (entry_error, NUVASHALAUNCHER_ZIP_ERROR,
+                           NUVASHALAUNCHER_ZIP_ERROR_UNSUPPORTED_METHOD))
+        {
+          for (gsize j = 0; j < count; j++)
+            g_clear_pointer (&out_results[j], g_byte_array_unref);
+          g_clear_pointer (&reader, nuvashalauncher_zip_reader_free);
+          read_archive_members_libarchive (path, members, count, stop_on_first,
+                                           out_results);
+          return;
+        }
+      if (stop_on_first && out_results[i] != NULL)
+        break;
+    }
 }
 
 static char *

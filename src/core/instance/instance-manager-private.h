@@ -17,7 +17,20 @@ struct _NuvashaLauncherInstanceManager
   char *instances_dir;
   GFileMonitor *instances_monitor;
   guint directory_check_source;
+
+  gboolean deferred_save;
+  guint save_debounce_source;
+  gboolean save_in_flight;
+  gboolean save_dirty;
+  GPtrArray *flush_tasks;
+  GMutex save_io_mutex;
+
+  guint dir_check_debounce_source;
+  gboolean dir_check_in_flight;
+  gboolean dir_check_again;
 };
+
+extern guint nuvashalauncher_instance_manager_signals[NUVASHALAUNCHER_INSTANCE_MANAGER_N_SIGNALS];
 
 char *instance_directory (NuvashaLauncherInstance *instance);
 char *instance_name (NuvashaLauncherInstance *instance);
@@ -40,5 +53,7 @@ NuvashaLauncherTaskScope *copy_tree_async (GFile *source, GFile *destination,
                                gpointer user_data);
 gboolean copy_tree_finish (GAsyncResult *result, GError **error);
 gboolean check_instance_directories (gpointer user_data);
+void check_instance_directories_async (NuvashaLauncherInstanceManager *self);
+void instance_manager_dispose_saves (NuvashaLauncherInstanceManager *self);
 
 #endif

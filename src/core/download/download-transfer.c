@@ -11,7 +11,6 @@
 #include "modpack.h"
 #include <errno.h>
 #include <fcntl.h>
-#include <gio/gunixoutputstream.h>
 #include <libsoup/soup.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -23,6 +22,7 @@
 #define CHUNK_SIZE (256 * 1024)
 
 static void read_chunk_ready (GObject *, GAsyncResult *, gpointer);
+static void start_write_chunk (DownloadRequest *, GBytes *);
 static void write_chunk_ready (GObject *, GAsyncResult *, gpointer);
 static void source_closed_ready (GObject *, GAsyncResult *, gpointer);
 static void attempt_next (DownloadRequest *);
@@ -219,9 +219,110 @@ send_ready (GObject *source, GAsyncResult *result, gpointer user_data)
   read_next_chunk (request);
 }
 
+typedef struct
+{
+  DownloadRequest *request;
+  GBytes *bytes;
+  gsize written;
+} WriteChunkData;
+
+static void
+write_chunk_data_free (gpointer ptr)
+{
+  WriteChunkData *data = ptr;
+
+  if (data == NULL)
+    return;
+  g_clear_pointer (&data->bytes, g_bytes_unref);
+  g_free (data);
+}
+
+static void
+write_chunk_thread (GTask *task,
+                    gpointer source_object G_GNUC_UNUSED,
+                    gpointer task_data,
+                    GCancellable *cancellable G_GNUC_UNUSED)
+{
+  WriteChunkData *data = task_data;
+  DownloadRequest *request = data->request;
+  gsize size = 0;
+  const guint8 *ptr = g_bytes_get_data (data->bytes, &size);
+  gsize written = 0;
+
+  /* Single-worker invariant guarantees request->checksum* and request->fd
+   * are touched exclusively by this task until write_chunk_ready() runs. */
+  if (request->checksum != NULL && size > 0)
+    g_checksum_update (request->checksum, ptr, size);
+  if (request->checksum2 != NULL && size > 0)
+    g_checksum_update (request->checksum2, ptr, size);
+
+  while (written < size)
+    {
+      ssize_t put = write (request->fd, ptr + written, size - written);
+      if (put < 0)
+        {
+          int errsv = errno;
+          if (errsv == EINTR)
+            continue;
+          g_task_return_new_error (task, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                                   NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
+                                   "cannot write to \"%s\": %s",
+                                   request->tmp_path, g_strerror (errsv));
+          return;
+        }
+      written += (gsize) put;
+    }
+
+  data->written = written;
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+maybe_finish_attempt (DownloadRequest *request)
+{
+  if (request->read_in_flight || request->write_in_flight)
+    return;
+
+  if (request->pending_error != NULL)
+    {
+      end_attempt (request, g_steal_pointer (&request->pending_error));
+      return;
+    }
+
+  if (request->worker_error != NULL)
+    {
+      end_attempt (request, g_steal_pointer (&request->worker_error));
+      return;
+    }
+
+  if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
+    {
+      end_attempt (request, nuvashalauncher_download_cancelled_error ());
+      return;
+    }
+
+  if (request->read_eof)
+    end_attempt (request, NULL);
+}
+
+static void
+start_write_chunk (DownloadRequest *request, GBytes *bytes)
+{
+  WriteChunkData *data = g_new0 (WriteChunkData, 1);
+  GTask *task = g_task_new (NULL, NULL, write_chunk_ready, request);
+
+  data->request = request;
+  data->bytes = bytes;
+  request->write_in_flight = TRUE;
+  g_task_set_task_data (task, data, write_chunk_data_free);
+  g_task_run_in_thread (task, write_chunk_thread);
+  g_object_unref (task);
+}
+
 void
 read_next_chunk (DownloadRequest *request)
 {
+  request->read_in_flight = TRUE;
   g_input_stream_read_bytes_async (request->source, CHUNK_SIZE,
                                    G_PRIORITY_DEFAULT,
                                    g_task_get_cancellable (request->task),
@@ -232,49 +333,42 @@ static void
 read_chunk_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   DownloadRequest *request = user_data;
+  GCancellable *cancellable = g_task_get_cancellable (request->task);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
     g_input_stream_read_bytes_finish (G_INPUT_STREAM (source), result, &error);
 
+  request->read_in_flight = FALSE;
+
   if (bytes == NULL)
     {
-      end_attempt (request, g_steal_pointer (&error));
+      if (request->pending_error == NULL)
+        request->pending_error = g_steal_pointer (&error);
+      g_clear_pointer (&request->queued_chunk, g_bytes_unref);
+      maybe_finish_attempt (request);
       return;
     }
 
   if (g_bytes_get_size (bytes) == 0)
     {
+      request->read_eof = TRUE;
       /* End of the response body. */
       if (request->json)
         {
           g_autoptr (GBytes) body =
             g_byte_array_free_to_bytes (g_steal_pointer (&request->json_body));
           nuvashalauncher_download_json_process_body (request, body);
+          return;
         }
-      else
-        end_attempt (request, NULL);
+      maybe_finish_attempt (request);
       return;
     }
 
-  gsize size = 0;
-  const char *data = NULL;
-
-  request->chunk = g_steal_pointer (&bytes);
-  data = g_bytes_get_data (request->chunk, &size);
-
-  if (!request->json && request->max_size >= 0 &&
-      (request->done > request->max_size ||
-       (goffset) size > request->max_size - request->done))
-    {
-      end_attempt (request,
-                   g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                                        NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                                        "the download is larger than the permitted size"));
-      return;
-    }
+  gsize size = g_bytes_get_size (bytes);
 
   if (request->json)
     {
+      const char *data = g_bytes_get_data (bytes, &size);
       if (request->json_body->len + size > MAX_JSON_RESPONSE_SIZE)
         {
           end_attempt (request,
@@ -284,53 +378,85 @@ read_chunk_ready (GObject *source, GAsyncResult *result, gpointer user_data)
           return;
         }
       g_byte_array_append (request->json_body, (const guint8 *) data, size);
-      g_clear_pointer (&request->chunk, g_bytes_unref);
       read_next_chunk (request);
       return;
     }
 
-  g_output_stream_write_all_async (request->sink, data, size,
-                                   G_PRIORITY_DEFAULT,
-                                   g_task_get_cancellable (request->task),
-                                   write_chunk_ready, request);
-}
-
-static void
-write_chunk_ready (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  DownloadRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-  gsize written = 0;
-
-  if (!g_output_stream_write_all_finish (G_OUTPUT_STREAM (source), result,
-                                         &written, &error))
+  if (request->worker_error != NULL || request->pending_error != NULL ||
+      g_cancellable_is_cancelled (cancellable))
     {
-      g_clear_pointer (&request->chunk, g_bytes_unref);
-
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        {
-          /* The bytes arrived, putting them on disk did not work. */
-          GError *io = g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
-                                    "cannot write to \"%s\": %s",
-                                    request->tmp_path, error->message);
-
-          g_clear_error (&error);
-          error = io;
-        }
-
-      end_attempt (request, g_steal_pointer (&error));
+      g_clear_pointer (&request->queued_chunk, g_bytes_unref);
+      maybe_finish_attempt (request);
       return;
     }
 
-  if (request->checksum != NULL)
-    g_checksum_update (request->checksum,
-                       g_bytes_get_data (request->chunk, NULL), written);
+  if (request->max_size >= 0 &&
+      (request->received_bytes > request->max_size ||
+       (goffset) size > request->max_size - request->received_bytes))
+    {
+      request->pending_error =
+        g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                             NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
+                             "the download is larger than the permitted size");
+      g_clear_pointer (&request->queued_chunk, g_bytes_unref);
+      maybe_finish_attempt (request);
+      return;
+    }
 
-  request->done += written;
-  g_clear_pointer (&request->chunk, g_bytes_unref);
+  request->received_bytes += (goffset) size;
 
+  if (!request->write_in_flight)
+    {
+      start_write_chunk (request, g_steal_pointer (&bytes));
+      read_next_chunk (request);
+    }
+  else
+    {
+      g_assert (request->queued_chunk == NULL);
+      request->queued_chunk = g_steal_pointer (&bytes);
+    }
+}
+
+static void
+write_chunk_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  DownloadRequest *request = user_data;
+  GCancellable *cancellable = g_task_get_cancellable (request->task);
+  WriteChunkData *data = g_task_get_task_data (G_TASK (result));
+  g_autoptr (GError) error = NULL;
+
+  request->write_in_flight = FALSE;
+
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
+    {
+      if (request->worker_error == NULL)
+        request->worker_error = g_steal_pointer (&error);
+      g_clear_pointer (&request->queued_chunk, g_bytes_unref);
+      maybe_finish_attempt (request);
+      return;
+    }
+
+  request->done += (goffset) data->written;
   report_progress (request);
-  read_next_chunk (request);
+
+  if (request->pending_error != NULL || g_cancellable_is_cancelled (cancellable))
+    {
+      g_clear_pointer (&request->queued_chunk, g_bytes_unref);
+      maybe_finish_attempt (request);
+      return;
+    }
+
+  if (request->queued_chunk != NULL)
+    {
+      GBytes *next = g_steal_pointer (&request->queued_chunk);
+      start_write_chunk (request, next);
+      if (!request->read_in_flight && !request->read_eof)
+        read_next_chunk (request);
+      return;
+    }
+
+  if (request->read_eof)
+    maybe_finish_attempt (request);
 }
 
 /* The whole body arrived: verify it, get it onto the disk and move it
@@ -362,10 +488,27 @@ verify_and_install (DownloadRequest *request)
       return;
     }
 
+  if (request->expected_hash2 != NULL &&
+      g_ascii_strcasecmp (g_checksum_get_string (request->checksum2),
+                          request->expected_hash2) != 0)
+    {
+      g_autofree char *got =
+        g_strdup (g_checksum_get_string (request->checksum2));
+
+      attempt_failed (request,
+                      g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                                   NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM,
+                                   "secondary checksum of \"%s\" does not match: "
+                                   "expected %s, got %s",
+                                   request->dest_path, request->expected_hash2,
+                                   got));
+      return;
+    }
+
   /* Bulk transfers (e.g. thousands of Minecraft assets) skip per-file fsync()
    * to avoid heavy filesystem journal flushes; atomic renameat() still
    * ensures no partial file is ever visible at dest_path. */
-  if (request->priority > G_PRIORITY_DEFAULT)
+  if (request->priority < DOWNLOAD_PRIORITY_INTERACTIVE)
     {
       publish_download (request);
       return;
@@ -535,6 +678,15 @@ attempt_failed (DownloadRequest *request, GError *error)
 
   if (retry)
     {
+      if (!g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                            NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED) ||
+          delay_ms == RETRY_DELAY_MS)
+        {
+          guint shift = request->attempts > 0 ? MIN (request->attempts - 1, 6u) : 0u;
+          guint backoff = MIN ((guint) (RETRY_DELAY_MS << shift), (guint) MAX_RETRY_AFTER_MS);
+          guint jitter = backoff > 4 ? (guint) g_random_int_range (0, (gint) (backoff / 4 + 1)) : 0u;
+          delay_ms = MIN (backoff + jitter, (guint) MAX_RETRY_AFTER_MS);
+        }
       if (delay_ms > 1 && g_getenv ("NUVASHALAUNCHER_TEST_FAST_TIMERS") != NULL)
         delay_ms = 1;
       nuvashalauncher_download_discard_temporary (request);
@@ -630,11 +782,17 @@ start_attempt (DownloadRequest *request)
 
   g_clear_object (&request->message);
   g_clear_object (&request->source);
-  g_clear_pointer (&request->chunk, g_bytes_unref);
+  g_clear_pointer (&request->queued_chunk, g_bytes_unref);
   g_clear_pointer (&request->json_body, g_byte_array_unref);
   g_clear_pointer (&request->checksum, g_checksum_free);
+  g_clear_pointer (&request->checksum2, g_checksum_free);
   g_clear_error (&request->pending_error);
+  g_clear_error (&request->worker_error);
+  request->read_in_flight = FALSE;
+  request->write_in_flight = FALSE;
+  request->read_eof = FALSE;
   request->done = 0;
+  request->received_bytes = 0;
   request->total = -1;
   request->http_status = 0;
   request->attempts++;
@@ -689,6 +847,8 @@ start_attempt (DownloadRequest *request)
 
   if (request->expected_hash != NULL)
     request->checksum = g_checksum_new (request->hash_type);
+  if (request->expected_hash2 != NULL)
+    request->checksum2 = g_checksum_new (request->hash_type2);
 
   soup_session_send_async (get_session (request->service), request->message,
                            G_PRIORITY_DEFAULT, cancellable, send_ready,
@@ -702,13 +862,11 @@ start_attempt (DownloadRequest *request)
 void
 nuvashalauncher_download_close_sink (DownloadRequest *request)
 {
-  if (request->sink != NULL)
+  if (request->fd >= 0)
     {
-      g_output_stream_close (request->sink, NULL, NULL);
-      g_clear_object (&request->sink);
+      close (request->fd);
+      request->fd = -1;
     }
-
-  request->fd = -1;
 }
 
 void
@@ -748,7 +906,6 @@ nuvashalauncher_download_open_temporary (DownloadRequest *request, GError **erro
     error);
   if (request->fd < 0)
     return FALSE;
-  request->sink = g_unix_output_stream_new (request->fd, TRUE);
 
   return TRUE;
 }

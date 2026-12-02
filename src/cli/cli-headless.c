@@ -365,10 +365,10 @@ on_launch_signal (gpointer user_data)
 static void
 on_launch_output (NuvashaLauncher *launcher G_GNUC_UNUSED,
                   const char *line,
-                  const char *tag,
+                  gboolean is_stderr,
                   gpointer user_data G_GNUC_UNUSED)
 {
-  if (g_strcmp0 (tag, "stderr") == 0)
+  if (is_stderr)
     g_printerr ("%s\n", line);
   else
     g_print ("%s\n", line);

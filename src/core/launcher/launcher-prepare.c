@@ -303,6 +303,10 @@ java_search_free (JavaSearch *search)
 }
 
 static void
+on_java_detected (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                  gpointer user_data);
+
+static void
 on_custom_java_probed (GObject *source G_GNUC_UNUSED,
                        GAsyncResult *result,
                        gpointer user_data)
@@ -325,11 +329,14 @@ on_custom_java_probed (GObject *source G_GNUC_UNUSED,
   if (custom == NULL)
     {
       nuvashalauncher_instance_set_string (self->instance, "java-path", NULL, NULL);
+      g_clear_pointer (&search->operation, nuvashalauncher_task_scope_unref);
+      search->operation = nuvashalauncher_java_detect_async (on_java_detected, search);
+      nuvashalauncher_task_scope_follow_cancellable (search->operation,
+                                                     self->preparation.cancellable);
+      return;
     }
-  else
-    {
-      g_ptr_array_add (search->javas, g_steal_pointer (&custom));
-    }
+
+  g_ptr_array_add (search->javas, g_steal_pointer (&custom));
 
   java = choose_java (self, search->javas,
                       self->preparation.resolved != NULL

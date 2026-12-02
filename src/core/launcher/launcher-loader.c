@@ -126,6 +126,11 @@ finish_resolve_java_check (ResolveJavaCheck *check, GPtrArray *javas)
 }
 
 static void
+on_resolve_java_detected (GObject *source G_GNUC_UNUSED,
+                          GAsyncResult *result,
+                          gpointer user_data);
+
+static void
 on_resolve_custom_java_probed (GObject *source G_GNUC_UNUSED,
                                GAsyncResult *result,
                                gpointer user_data)
@@ -144,10 +149,17 @@ on_resolve_custom_java_probed (GObject *source G_GNUC_UNUSED,
     }
 
   if (custom == NULL)
-    nuvashalauncher_instance_set_string (self->instance, "java-path", NULL, NULL);
-  else
-    g_ptr_array_add (check->javas, g_steal_pointer (&custom));
+    {
+      nuvashalauncher_instance_set_string (self->instance, "java-path", NULL, NULL);
+      g_clear_pointer (&check->operation, nuvashalauncher_task_scope_unref);
+      check->operation = nuvashalauncher_java_detect_async (
+        on_resolve_java_detected, check);
+      nuvashalauncher_task_scope_follow_cancellable (check->operation,
+                                                     self->preparation.cancellable);
+      return;
+    }
 
+  g_ptr_array_add (check->javas, g_steal_pointer (&custom));
   finish_resolve_java_check (check, check->javas);
 }
 
@@ -290,29 +302,12 @@ on_install_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 /* The Java that runs the processors of an install is the Java the game
    runs, so it is chosen once and kept for the launch itself. */
 static void
-on_java_for_the_install (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                         gpointer user_data)
+finish_java_for_the_install (LoaderRequest *request, GPtrArray *javas)
 {
-  LoaderRequest *request = user_data;
   NuvashaLauncher *self = request->launcher;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) javas = nuvashalauncher_java_detect_finish (result, &error);
   g_autofree char *instance_java = NULL;
   const NuvashaLauncherJava *java = NULL;
   int required = 0;
-
-  if (javas == NULL)
-    {
-      launch_finished_with_error (self, g_steal_pointer (&error));
-      loader_request_free (request);
-      return;
-    }
-
-  if (self->process.stop_requested)
-    {
-      loader_request_free (request);
-      return;
-    }
 
   /* The Java version the game asks for is the one the Minecraft document
      names: a loader document of its own does not say. */
@@ -334,13 +329,72 @@ on_java_for_the_install (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   /* The Java answer is in: its handle is released and the install takes
    the request's one. */
-  nuvashalauncher_task_scope_unref (request->operation);
+  g_clear_pointer (&request->operation, nuvashalauncher_task_scope_unref);
   request->operation = nuvashalauncher_loaders_install_async (
     request->loader, request->game_version, request->loader_version,
     request->profile, java->executable, NULL, on_install_progress, self,
     on_install_done, request);
   nuvashalauncher_task_scope_follow_cancellable (request->operation,
                                      self->preparation.cancellable);
+}
+
+static void
+on_java_for_the_install (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                         gpointer user_data)
+{
+  LoaderRequest *request = user_data;
+  NuvashaLauncher *self = request->launcher;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) javas = nuvashalauncher_java_detect_finish (result, &error);
+
+  if (javas == NULL)
+    {
+      launch_finished_with_error (self, g_steal_pointer (&error));
+      loader_request_free (request);
+      return;
+    }
+
+  if (self->process.stop_requested)
+    {
+      loader_request_free (request);
+      return;
+    }
+
+  finish_java_for_the_install (request, javas);
+}
+
+static void
+on_custom_java_for_the_install (GObject *source G_GNUC_UNUSED,
+                                GAsyncResult *result,
+                                gpointer user_data)
+{
+  LoaderRequest *request = user_data;
+  NuvashaLauncher *self = request->launcher;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherJava) custom =
+    nuvashalauncher_java_probe_finish (result, &error);
+
+  if (self->process.stop_requested ||
+      g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    {
+      loader_request_free (request);
+      return;
+    }
+
+  if (custom == NULL)
+    {
+      nuvashalauncher_instance_set_string (self->instance, "java-path", NULL, NULL);
+      g_clear_pointer (&request->operation, nuvashalauncher_task_scope_unref);
+      request->operation = nuvashalauncher_java_detect_async (on_java_for_the_install, request);
+      nuvashalauncher_task_scope_follow_cancellable (request->operation,
+                                         self->preparation.cancellable);
+      return;
+    }
+
+  g_autoptr (GPtrArray) javas =
+    g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_java_free);
+  g_ptr_array_add (javas, g_steal_pointer (&custom));
+  finish_java_for_the_install (request, javas);
 }
 
 /* ---------------------------------------------------------- *
@@ -380,7 +434,31 @@ on_game_document (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   set_state (self, NUVASHALAUNCHER_LAUNCH_LAUNCHING, "choosing Java");
 
-  request->operation = nuvashalauncher_java_detect_async (on_java_for_the_install, request);
+  g_clear_pointer (&request->operation, nuvashalauncher_task_scope_unref);
+  {
+    g_autofree char *instance_java = NULL;
+    g_object_get (self->instance, "java-path", &instance_java, NULL);
+    if (instance_java != NULL && *instance_java != '\0')
+      {
+        if (g_file_test (instance_java, G_FILE_TEST_IS_REGULAR) &&
+            g_file_test (instance_java, G_FILE_TEST_IS_EXECUTABLE))
+          {
+            request->operation = nuvashalauncher_java_probe_async (
+              instance_java, on_custom_java_for_the_install, request);
+          }
+        else
+          {
+            nuvashalauncher_instance_set_string (self->instance, "java-path", NULL, NULL);
+            request->operation = nuvashalauncher_java_detect_async (
+              on_java_for_the_install, request);
+          }
+      }
+    else
+      {
+        request->operation = nuvashalauncher_java_detect_async (
+          on_java_for_the_install, request);
+      }
+  }
   nuvashalauncher_task_scope_follow_cancellable (request->operation,
                                      self->preparation.cancellable);
 }

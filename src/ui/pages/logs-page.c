@@ -7,6 +7,49 @@
 #include "ui-feedback.h"
 
 #include <gdk/gdkevents.h>
+#include <string.h>
+
+#define LOG_LINE_TYPE_ITEM (log_line_item_get_type ())
+G_DECLARE_FINAL_TYPE (LogLineItem, log_line_item, NUVASHALAUNCHER, LOG_LINE_ITEM, GObject)
+
+struct _LogLineItem
+{
+  GObject parent_instance;
+  char *text;
+  gboolean is_error;
+};
+
+G_DEFINE_FINAL_TYPE (LogLineItem, log_line_item, G_TYPE_OBJECT)
+
+static void
+log_line_item_finalize (GObject *object)
+{
+  LogLineItem *self = NUVASHALAUNCHER_LOG_LINE_ITEM (object);
+
+  g_free (self->text);
+  G_OBJECT_CLASS (log_line_item_parent_class)->finalize (object);
+}
+
+static void
+log_line_item_class_init (LogLineItemClass *klass)
+{
+  G_OBJECT_CLASS (klass)->finalize = log_line_item_finalize;
+}
+
+static void
+log_line_item_init (LogLineItem *self G_GNUC_UNUSED)
+{
+}
+
+static LogLineItem *
+log_line_item_new (char *text_take, gboolean is_error)
+{
+  LogLineItem *item = g_object_new (LOG_LINE_TYPE_ITEM, NULL);
+
+  item->text = text_take;
+  item->is_error = is_error;
+  return item;
+}
 
 struct _NuvashaLauncherLogsPage
 {
@@ -16,9 +59,10 @@ struct _NuvashaLauncherLogsPage
 
   GtkLabel *state;
   GtkLabel *detail;
+  GtkButton *copy;
   GtkButton *clear;
   GtkButton *open;
-  GtkTextView *view;
+  GtkListView *view;
   GtkScrolledWindow *scroller;
   GtkSearchEntry *search_bar;
   GtkSearchEntry *search_entry;
@@ -29,29 +73,23 @@ struct _NuvashaLauncherLogsPage
   AdwHeaderBar *header_bar;
   AdwClamp *header_search_clamp;
 
-  /* Number of rendered lines and whether the view follows the end. */
-  guint rendered;
+  GListStore *store;
+  GtkCustomFilter *filter;
+  GtkFilterListModel *filter_model;
+  GtkNoSelection *selection;
+  char *filter_query_folded;
+
   gboolean following;
-
-  GQueue *lines; /* char*, one line per entry, in display order */
   gboolean filtered;
-
-  /* Setting the adjustment while GTK is recalculating its bounds emits a
-   * value-changed signal too. Keep that internal move from looking like a
-   * user scrolling away from the live tail. */
   gboolean auto_scrolling;
   guint scroll_idle;
-
-  GString *pending_text;
-  guint pending_removed;
-  guint flush_timer;
   guint search_timer;
+  gulong first_map_handler;
 };
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherLogsPage, nuvashalauncher_logs_page, GTK_TYPE_BOX)
 
 static void scroll_to_end (NuvashaLauncherLogsPage *self);
-static void show_lines (NuvashaLauncherLogsPage *self);
 
 static gboolean
 scroll_to_end_idle (gpointer user_data)
@@ -79,12 +117,16 @@ schedule_scroll_to_end (NuvashaLauncherLogsPage *self)
  * emit Log4j XML records. Keep those details for diagnostics internally,
  * but show the readable message in the log view. */
 static char *
-display_line (const char *line)
+display_line (const char *line, gboolean *out_is_error)
 {
   const char *body = NULL;
   const char *tag_start = NULL;
   const char *tag_end = NULL;
   g_autofree char *formatted = NULL;
+  gboolean is_error = FALSE;
+
+  if (out_is_error != NULL)
+    *out_is_error = FALSE;
 
   if (line == NULL)
     return NULL;
@@ -110,6 +152,7 @@ display_line (const char *line)
             {
               g_free (g_steal_pointer (&formatted));
               formatted = g_strdup_printf ("%.8s [error] %s", line, body);
+              is_error = TRUE;
             }
         }
     }
@@ -130,247 +173,175 @@ display_line (const char *line)
     const char *suffix = strstr (body, "]]></log4j:Message>");
 
     if (suffix != NULL)
-      return g_strdup_printf ("%.8s %.*s", formatted, (int) (suffix - body),
-                              body);
+      {
+        char *xml_line = g_strdup_printf ("%.8s %.*s", formatted,
+                                          (int) (suffix - body), body);
+        if (!is_error &&
+            (strstr (xml_line, "[error]") != NULL ||
+             strstr (xml_line, "/ERROR]") != NULL ||
+             strstr (xml_line, "[STDERR]") != NULL))
+          is_error = TRUE;
+        if (out_is_error != NULL)
+          *out_is_error = is_error;
+        return xml_line;
+      }
   }
+
+  if (!is_error &&
+      (strstr (formatted, "[error]") != NULL ||
+       strstr (formatted, "/ERROR]") != NULL ||
+       strstr (formatted, "[STDERR]") != NULL))
+    is_error = TRUE;
+
+  if (out_is_error != NULL)
+    *out_is_error = is_error;
 
   return g_steal_pointer (&formatted);
 }
 
+static LogLineItem *
+create_log_line_item (const char *raw_line)
+{
+  gboolean is_error = FALSE;
+  char *text = display_line (raw_line, &is_error);
+
+  if (text == NULL || *text == '\0')
+    {
+      g_free (text);
+      return NULL;
+    }
+
+  return log_line_item_new (text, is_error);
+}
+
 /* ---------------------------------------------------------- *
- * The lines
- *
- * The lines live in self->lines and the text view is only a picture of
- * them. That is what lets a search hide lines without losing any of
- * them: clearing the search puts them all back, and a line that arrives
- * while a search is on is kept even when it does not match.
+ * Filtering and virtualized list items
  * ---------------------------------------------------------- */
 
-/* Writes the lines that pass the current search into the view: one line
-   per row and nothing else, so the view never grows an empty row at the
-   end. A search that matches nothing leaves the view empty rather than
-   showing the last line it happened to have. */
-static void
-show_lines (NuvashaLauncherLogsPage *self)
+static gboolean
+log_filter_match_func (gpointer item_ptr, gpointer user_data)
 {
-  GtkTextBuffer *buffer =
-    gtk_text_view_get_buffer (GTK_TEXT_VIEW (self->view));
-  const char *needle = NULL;
-  GString *built = NULL;
-  guint shown = 0;
+  NuvashaLauncherLogsPage *self = user_data;
+  LogLineItem *item = item_ptr;
 
-  if (self->flush_timer != 0)
+  if (self == NULL || self->filter_query_folded == NULL ||
+      *self->filter_query_folded == '\0')
+    return TRUE;
+
+  if (item == NULL || item->text == NULL)
+    return FALSE;
+
+  g_autofree char *folded = g_utf8_casefold (item->text, -1);
+  return strstr (folded, self->filter_query_folded) != NULL;
+}
+
+static void
+apply_search_filter (NuvashaLauncherLogsPage *self)
+{
+  const char *needle = self->search_entry != NULL
+    ? gtk_editable_get_text (GTK_EDITABLE (self->search_entry))
+    : NULL;
+  gboolean prev_following = self->following;
+
+  g_clear_pointer (&self->filter_query_folded, g_free);
+  if (needle != NULL && *needle != '\0')
+    self->filter_query_folded = g_utf8_casefold (needle, -1);
+
+  if (self->filter != NULL)
     {
-      g_source_remove (self->flush_timer);
-      self->flush_timer = 0;
+      self->auto_scrolling = TRUE;
+      gtk_filter_changed (GTK_FILTER (self->filter), GTK_FILTER_CHANGE_DIFFERENT);
+      self->auto_scrolling = FALSE;
+      self->following = prev_following;
     }
-
-  if (self->search_timer != 0)
-    {
-      g_source_remove (self->search_timer);
-      self->search_timer = 0;
-    }
-  if (self->pending_text != NULL)
-    g_string_truncate (self->pending_text, 0);
-  self->pending_removed = 0;
-
-  if (self->search_entry != NULL)
-    needle = gtk_editable_get_text (GTK_EDITABLE (self->search_entry));
-
-  {
-    gsize estimate = (gsize) g_queue_get_length (self->lines) * 96;
-    built = g_string_sized_new (MAX (estimate, 256));
-  }
-
-  for (GList *item = self->lines->head; item != NULL; item = item->next)
-    {
-       const char *line = item->data;
-
-      if (needle != NULL && *needle != '\0' &&
-          strstr (line, needle) == NULL)
-        continue;
-
-      if (built->len > 0)
-        g_string_append_c (built, '\n');
-
-      g_string_append (built, line);
-      shown++;
-    }
-
-  gtk_text_buffer_set_text (buffer, built->str,
-                            (gint) MIN (built->len, (gsize) G_MAXINT));
-  self->rendered = shown;
-
-  g_string_free (built, TRUE);
 }
 
 static void
 reload_log_line_cb (gpointer data, gpointer user_data)
 {
   const char *raw_line = data;
-  NuvashaLauncherLogsPage *self = user_data;
-  g_autofree char *line = display_line (raw_line);
+  GPtrArray *items = user_data;
+  LogLineItem *item = create_log_line_item (raw_line);
 
-  if (line != NULL && *line != '\0')
-    g_queue_push_tail (self->lines, g_steal_pointer (&line));
+  if (item != NULL)
+    g_ptr_array_add (items, item);
 }
 
 /* The whole log as it is now: what the page shows when it appears and
-   after a clear. */
+ * after a clear. */
 static void
 reload_log (NuvashaLauncherLogsPage *self)
 {
-  g_queue_clear_full (self->lines, g_free);
+  g_autoptr (GPtrArray) items = g_ptr_array_new_with_free_func (g_object_unref);
+  guint old_len;
 
-  if (self->launcher != NULL)
-    nuvashalauncher_launcher_foreach_log_line (self->launcher, reload_log_line_cb, self);
-
-  self->filtered = FALSE;
-  show_lines (self);
-  self->following = TRUE;
-  scroll_to_end (self);
-}
-
-static void
-flush_pending_lines (NuvashaLauncherLogsPage *self)
-{
-  GtkTextBuffer *buffer;
-  GtkTextIter start;
-  GtkTextIter end;
-
-  if (self->flush_timer != 0)
-    {
-      g_source_remove (self->flush_timer);
-      self->flush_timer = 0;
-    }
-
-  if (self->search_timer != 0)
-    {
-      g_source_remove (self->search_timer);
-      self->search_timer = 0;
-    }
-
-  if (self->pending_text == NULL || self->pending_text->len == 0 ||
-      self->view == NULL)
-    {
-      self->pending_removed = 0;
-      if (self->pending_text != NULL)
-        g_string_truncate (self->pending_text, 0);
-      return;
-    }
-
-  buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (self->view));
-
-  if (self->pending_removed > 0)
-    {
-      gint total_lines = gtk_text_buffer_get_line_count (buffer);
-      gint del_lines = (gint) self->pending_removed;
-
-      if (del_lines >= total_lines)
-        {
-          gtk_text_buffer_get_bounds (buffer, &start, &end);
-          gtk_text_buffer_delete (buffer, &start, &end);
-        }
-      else
-        {
-          gtk_text_buffer_get_start_iter (buffer, &start);
-          gtk_text_buffer_get_iter_at_line (buffer, &end, del_lines);
-          gtk_text_buffer_delete (buffer, &start, &end);
-        }
-      self->pending_removed = 0;
-    }
-
-  gtk_text_buffer_get_end_iter (buffer, &end);
-  gtk_text_buffer_insert (buffer, &end, self->pending_text->str,
-                          (gint) self->pending_text->len);
-  g_string_truncate (self->pending_text, 0);
-  self->rendered = g_queue_get_length (self->lines);
-
-  if (self->following)
-    schedule_scroll_to_end (self);
-}
-
-static gboolean
-flush_pending_cb (gpointer user_data)
-{
-  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
-
-  self->flush_timer = 0;
-  flush_pending_lines (self);
-  return G_SOURCE_REMOVE;
-}
-
-static void
-append_line (NuvashaLauncherLogsPage *self, const char *line)
-{
-  g_autofree char *display = display_line (line);
-  guint limit = 0;
-  guint removed = 0;
-
-  if (display == NULL || *display == '\0')
+  if (self->store == NULL)
     return;
 
-  const char *needle = (self->filtered && self->search_entry != NULL)
-    ? gtk_editable_get_text (GTK_EDITABLE (self->search_entry))
-    : NULL;
-  gboolean matches_filter = !self->filtered ||
-    (needle != NULL && *needle != '\0' && strstr (display, needle) != NULL);
+  if (self->launcher != NULL)
+    nuvashalauncher_launcher_foreach_log_line (self->launcher, reload_log_line_cb, items);
 
-  if (matches_filter && self->view != NULL)
+  old_len = g_list_model_get_n_items (G_LIST_MODEL (self->store));
+  self->auto_scrolling = TRUE;
+  g_list_store_splice (self->store, 0, old_len, items->pdata, items->len);
+  self->auto_scrolling = FALSE;
+
+  self->following = TRUE;
+  scroll_to_end (self);
+  schedule_scroll_to_end (self);
+}
+
+static void
+on_output_batch (NuvashaLauncher *launcher G_GNUC_UNUSED,
+                 GPtrArray       *lines,
+                 gpointer         user_data)
+{
+  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+  g_autoptr (GPtrArray) items = NULL;
+  guint limit;
+  guint old_len;
+  guint total_len;
+  gboolean prev_following;
+
+  if (self->store == NULL || lines == NULL || lines->len == 0)
+    return;
+
+  items = g_ptr_array_sized_new (lines->len);
+  g_ptr_array_set_free_func (items, g_object_unref);
+
+  for (guint i = 0; i < lines->len; i++)
     {
-      GtkTextBuffer *buffer =
-        gtk_text_view_get_buffer (GTK_TEXT_VIEW (self->view));
-
-      if (self->pending_text == NULL)
-        self->pending_text = g_string_new (NULL);
-
-      if (self->pending_text->len > 0 ||
-          gtk_text_buffer_get_char_count (buffer) > 0)
-        g_string_append_c (self->pending_text, '\n');
-
-      g_string_append (self->pending_text, display);
+      LogLineItem *item = create_log_line_item (g_ptr_array_index (lines, i));
+      if (item != NULL)
+        g_ptr_array_add (items, item);
     }
 
-  limit = nuvashalauncher_launcher_get_line_limit (self->launcher);
-  g_queue_push_tail (self->lines, g_steal_pointer (&display));
+  if (items->len == 0)
+    return;
 
-  /* The launcher drops the oldest line when its log is full, so the page
-     drops the same one and stays the same log. */
-  while (g_queue_get_length (self->lines) > limit)
+  limit = self->launcher != NULL
+    ? nuvashalauncher_launcher_get_line_limit (self->launcher)
+    : NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT;
+  prev_following = self->following;
+  self->auto_scrolling = TRUE;
+
+  old_len = g_list_model_get_n_items (G_LIST_MODEL (self->store));
+  if (items->len >= limit)
     {
-      g_free (g_queue_pop_head (self->lines));
-      removed++;
+      guint drop = items->len - limit;
+      g_list_store_splice (self->store, 0, old_len,
+                           items->pdata + drop, items->len - drop);
+    }
+  else
+    {
+      g_list_store_splice (self->store, old_len, 0, items->pdata, items->len);
+      total_len = g_list_model_get_n_items (G_LIST_MODEL (self->store));
+      if (total_len > limit)
+        g_list_store_splice (self->store, 0, total_len - limit, NULL, 0);
     }
 
-  /* Batch incoming lines over a 50ms window so rapid Minecraft startup output
-     does not trigger per-line GTK layout passes (even when filtered). */
-  if (self->view != NULL)
-    {
-      if (!self->filtered)
-        self->pending_removed += removed;
-
-      if ((matches_filter || (!self->filtered && removed > 0)) && self->flush_timer == 0)
-        self->flush_timer = g_timeout_add (50, flush_pending_cb, self);
-
-      return;
-    }
-
-  if (self->flush_timer != 0)
-    {
-      g_source_remove (self->flush_timer);
-      self->flush_timer = 0;
-    }
-
-  if (self->search_timer != 0)
-    {
-      g_source_remove (self->search_timer);
-      self->search_timer = 0;
-    }
-  if (self->pending_text != NULL)
-    g_string_truncate (self->pending_text, 0);
-  self->pending_removed = 0;
-
-  show_lines (self);
+  self->auto_scrolling = FALSE;
+  self->following = prev_following;
 
   if (self->following)
     schedule_scroll_to_end (self);
@@ -380,16 +351,13 @@ append_line (NuvashaLauncherLogsPage *self, const char *line)
  * Searching the lines
  * ---------------------------------------------------------- */
 
-/* What is typed only ever changes what the view shows. Nothing is
-   removed from self->lines, so an empty entry brings back every line
-   there ever was. */
 static gboolean
 search_debounce_cb (gpointer user_data)
 {
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
 
   self->search_timer = 0;
-  show_lines (self);
+  apply_search_filter (self);
   return G_SOURCE_REMOVE;
 }
 
@@ -411,7 +379,7 @@ on_search_changed (GtkEditable *editable G_GNUC_UNUSED, gpointer user_data)
 
   if (!self->filtered)
     {
-      show_lines (self);
+      apply_search_filter (self);
       /* Coming out of a search the end is not where the view was left, so it
          is scrolled there again: after clearing a search the user wants the
          live tail, not the one line they had found. */
@@ -419,6 +387,7 @@ on_search_changed (GtkEditable *editable G_GNUC_UNUSED, gpointer user_data)
         {
           self->following = TRUE;
           scroll_to_end (self);
+          schedule_scroll_to_end (self);
         }
       return;
     }
@@ -472,12 +441,7 @@ on_search_button_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
 /* Escape means "forget what I typed". This bar can be closed as well, so
  * Escape does both and the focus goes back to the page: a bar closed with
- * words still in it looks like a search that is still on.
- *
- * GTK4 has no key-press-event signal and no stop-searching signal on
- * GtkSearchEntry, so the key is taken with a controller of its own. It is
- * added after the one inside the search entry and both run on the bubble
- * phase, so this one is asked first. */
+ * words still in it looks like a search that is still on. */
 static gboolean
 on_search_key (GtkEventControllerKey *controller G_GNUC_UNUSED, guint keyval,
                guint keycode G_GNUC_UNUSED, GdkModifierType state
@@ -522,6 +486,40 @@ update_controls (NuvashaLauncherLogsPage *self)
   if (self->open != NULL)
     gtk_widget_set_sensitive (GTK_WIDGET (self->open),
                               g_file_test (directory, G_FILE_TEST_IS_DIR));
+}
+
+static void
+on_copy_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+  GdkDisplay *display = gtk_widget_get_display (GTK_WIDGET (self));
+  GdkClipboard *clipboard = NULL;
+  guint n = 0;
+
+  if (self->filter_model == NULL || display == NULL)
+    return;
+
+  n = g_list_model_get_n_items (G_LIST_MODEL (self->filter_model));
+  if (n == 0)
+    return;
+
+  GString *built = g_string_sized_new ((gsize) n * 96);
+  for (guint i = 0; i < n; i++)
+    {
+      g_autoptr (LogLineItem) item =
+        g_list_model_get_item (G_LIST_MODEL (self->filter_model), i);
+      if (item == NULL || item->text == NULL)
+        continue;
+      if (built->len > 0)
+        g_string_append_c (built, '\n');
+      g_string_append (built, item->text);
+    }
+
+  clipboard = gdk_display_get_clipboard (display);
+  if (clipboard != NULL)
+    gdk_clipboard_set_text (clipboard, built->str);
+
+  g_string_free (built, TRUE);
 }
 
 static void
@@ -578,15 +576,6 @@ on_state_changed (NuvashaLauncher *launcher G_GNUC_UNUSED,
   update_controls (self);
 }
 
-static void
-on_output (NuvashaLauncher *launcher G_GNUC_UNUSED, const char *line,
-           gboolean stderr G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
-
-  append_line (self, line);
-}
-
 /* ---------------------------------------------------------- *
  * Scrolling
  * ---------------------------------------------------------- */
@@ -594,15 +583,17 @@ on_output (NuvashaLauncher *launcher G_GNUC_UNUSED, const char *line,
 static void
 scroll_to_end (NuvashaLauncherLogsPage *self)
 {
-  GtkAdjustment *adjustment =
-    gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (self->scroller));
-  gdouble end = gtk_adjustment_get_upper (adjustment) -
-                gtk_adjustment_get_page_size (adjustment);
-  gdouble lower = gtk_adjustment_get_lower (adjustment);
+  guint n;
 
-  end = MAX (lower, end);
+  if (self->view == NULL || self->filter_model == NULL)
+    return;
+
+  n = g_list_model_get_n_items (G_LIST_MODEL (self->filter_model));
+  if (n == 0)
+    return;
+
   self->auto_scrolling = TRUE;
-  gtk_adjustment_set_value (adjustment, end);
+  gtk_list_view_scroll_to (self->view, n - 1, GTK_LIST_SCROLL_NONE, NULL);
   self->auto_scrolling = FALSE;
 }
 
@@ -625,10 +616,6 @@ on_adjustment_changed (GtkAdjustment *adjustment, gpointer user_data)
   self->following = gtk_adjustment_get_value (adjustment) >= at_end - 1.0;
 }
 
-/* GtkTextView updates the adjustment's upper bound after its buffer changes.
- * Setting the value before that happens only reaches the old bottom. The
- * `changed` signal is the GTK-supported point at which the new bottom exists,
- * so follow it there when the user was already following the log. */
 static void
 on_adjustment_bounds_changed (GtkAdjustment *adjustment G_GNUC_UNUSED,
                               gpointer user_data)
@@ -648,7 +635,64 @@ on_first_map (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
 
   scroll_to_end (self);
-  g_signal_handlers_disconnect_by_data (self, self);
+  schedule_scroll_to_end (self);
+  if (self->first_map_handler != 0)
+    {
+      g_signal_handler_disconnect (self, self->first_map_handler);
+      self->first_map_handler = 0;
+    }
+}
+
+/* ---------------------------------------------------------- *
+ * GtkListView row factory
+ * ---------------------------------------------------------- */
+
+static void
+log_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+               GtkListItem              *list_item,
+               gpointer                  user_data G_GNUC_UNUSED)
+{
+  GtkWidget *label = gtk_label_new (NULL);
+
+  gtk_list_item_set_activatable (list_item, FALSE);
+  gtk_list_item_set_selectable (list_item, FALSE);
+
+  gtk_label_set_xalign (GTK_LABEL (label), 0.0f);
+  gtk_label_set_wrap (GTK_LABEL (label), TRUE);
+  gtk_label_set_wrap_mode (GTK_LABEL (label), PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_selectable (GTK_LABEL (label), TRUE);
+  gtk_widget_set_hexpand (label, TRUE);
+  gtk_widget_add_css_class (label, "monospace");
+  gtk_widget_add_css_class (label, "nuvashalauncher-log-line");
+
+  gtk_list_item_set_child (list_item, label);
+}
+
+static void
+log_row_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+              GtkListItem              *list_item,
+              gpointer                  user_data G_GNUC_UNUSED)
+{
+  GtkWidget *label = gtk_list_item_get_child (list_item);
+  LogLineItem *item = gtk_list_item_get_item (list_item);
+
+  gtk_label_set_text (GTK_LABEL (label),
+                      item != NULL && item->text != NULL ? item->text : "");
+  if (item != NULL && item->is_error)
+    gtk_widget_add_css_class (label, "error");
+  else
+    gtk_widget_remove_css_class (label, "error");
+}
+
+static void
+log_row_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
+                GtkListItem              *list_item,
+                gpointer                  user_data G_GNUC_UNUSED)
+{
+  GtkWidget *label = gtk_list_item_get_child (list_item);
+
+  gtk_label_set_text (GTK_LABEL (label), "");
+  gtk_widget_remove_css_class (label, "error");
 }
 
 /* ---------------------------------------------------------- *
@@ -659,7 +703,7 @@ on_first_map (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
    discoverable without taking room beside the log. */
 static GtkWidget *
 toolbar_button (const char *icon_name, const char *label, GCallback callback,
-               gpointer user_data)
+                gpointer user_data)
 {
   GtkButton *button = GTK_BUTTON (gtk_button_new_from_icon_name (icon_name));
 
@@ -677,32 +721,31 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   GtkWidget *row;
   GtkWidget *actions;
   GtkWidget *card;
-  GtkWidget *text;
   GtkWidget *inner;
   AdwViewStack *stack;
   AdwNavigationSplitView *split;
   AdwNavigationPage *page;
   AdwBanner *banner;
   GtkAdjustment *adjustment;
+  g_autoptr (GtkListItemFactory) factory = NULL;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (launcher), NULL);
 
   self = g_object_new (NUVASHALAUNCHER_TYPE_LOGS_PAGE, NULL);
   self->launcher = g_object_ref (launcher);
-  self->lines = g_queue_new ();
   inner = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 
   gtk_orientable_set_orientation (GTK_ORIENTABLE (self),
                                   GTK_ORIENTATION_VERTICAL);
   gtk_widget_set_vexpand (GTK_WIDGET (self), TRUE);
 
-   /* Use the same toolbar surface as every content tab. */
-   row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-   gtk_widget_add_css_class (row, "nuvashalauncher-content-toolbar");
-   gtk_widget_add_css_class (row, "nuvashalauncher-compact-toolbar");
-   gtk_widget_add_css_class (row, "nuvashalauncher-page-actions");
-    gtk_widget_set_margin_start (row, 0);
-    gtk_widget_set_margin_end (row, 0);
+  /* Use the same toolbar surface as every content tab. */
+  row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_widget_add_css_class (row, "nuvashalauncher-content-toolbar");
+  gtk_widget_add_css_class (row, "nuvashalauncher-compact-toolbar");
+  gtk_widget_add_css_class (row, "nuvashalauncher-page-actions");
+  gtk_widget_set_margin_start (row, 0);
+  gtk_widget_set_margin_end (row, 0);
 
   self->state = GTK_LABEL (g_object_ref_sink (gtk_label_new (NULL)));
   gtk_widget_add_css_class (GTK_WIDGET (self->state), "heading");
@@ -710,69 +753,81 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   gtk_label_set_ellipsize (GTK_LABEL (self->detail), PANGO_ELLIPSIZE_END);
   gtk_widget_add_css_class (GTK_WIDGET (self->detail), "dim-label");
 
+  self->copy = GTK_BUTTON (toolbar_button ("edit-copy-symbolic", _("Copy"),
+                               G_CALLBACK (on_copy_clicked), self));
   self->clear = GTK_BUTTON (toolbar_button ("edit-clear-symbolic", _("Clear"),
                                 G_CALLBACK (on_clear_clicked), self));
-
-   self->open = GTK_BUTTON (toolbar_button ("folder-symbolic", _("Open folder"),
-                                G_CALLBACK (on_open_clicked), self));
-   actions = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-   gtk_widget_set_valign (actions, GTK_ALIGN_CENTER);
+  self->open = GTK_BUTTON (toolbar_button ("folder-symbolic", _("Open folder"),
+                               G_CALLBACK (on_open_clicked), self));
+  actions = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_widget_set_valign (actions, GTK_ALIGN_CENTER);
+  gtk_box_append (GTK_BOX (actions), GTK_WIDGET (self->copy));
   gtk_box_append (GTK_BOX (actions), GTK_WIDGET (self->clear));
   gtk_box_append (GTK_BOX (actions), GTK_WIDGET (self->open));
 
   /* Searching the log: a bar over the lines, closed until Ctrl+F opens
    * it. The lines are kept either way, so nothing here can lose one. */
-    self->search_bar = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
-     self->search_entry = self->search_bar;
-     self->search_button = GTK_BUTTON (gtk_button_new_from_icon_name ("system-search-symbolic"));
-    self->search_spacer = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0));
-   gtk_widget_set_valign (GTK_WIDGET (self->search_entry), GTK_ALIGN_CENTER);
+  self->search_bar = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
+  self->search_entry = self->search_bar;
+  self->search_button = GTK_BUTTON (gtk_button_new_from_icon_name ("system-search-symbolic"));
+  self->search_spacer = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0));
+  gtk_widget_set_valign (GTK_WIDGET (self->search_entry), GTK_ALIGN_CENTER);
   gtk_search_entry_set_placeholder_text (GTK_SEARCH_ENTRY (self->search_entry),
                                          _("Search the log"));
-     gtk_widget_set_visible (GTK_WIDGET (self->search_bar), FALSE);
+  gtk_widget_set_visible (GTK_WIDGET (self->search_bar), FALSE);
   g_signal_connect_object (self->search_entry, "changed",
                            G_CALLBACK (on_search_changed), self, 0);
-   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->search_button), _("Search"));
-   gtk_widget_set_valign (GTK_WIDGET (self->search_button), GTK_ALIGN_CENTER);
-   g_signal_connect_object (self->search_button, "clicked",
-                            G_CALLBACK (on_search_button_clicked), self, 0);
-   {
-     GtkEventController *keys = gtk_event_controller_key_new ();
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->search_button), _("Search"));
+  gtk_widget_set_valign (GTK_WIDGET (self->search_button), GTK_ALIGN_CENTER);
+  g_signal_connect_object (self->search_button, "clicked",
+                           G_CALLBACK (on_search_button_clicked), self, 0);
+  {
+    GtkEventController *keys = gtk_event_controller_key_new ();
 
-     gtk_event_controller_set_propagation_phase (keys, GTK_PHASE_CAPTURE);
-     gtk_widget_add_controller (GTK_WIDGET (self), keys);
-      g_signal_connect_object (keys, "key-pressed", G_CALLBACK (on_search_key), self, 0);
-   }
+    gtk_event_controller_set_propagation_phase (keys, GTK_PHASE_CAPTURE);
+    gtk_widget_add_controller (GTK_WIDGET (self), keys);
+    g_signal_connect_object (keys, "key-pressed", G_CALLBACK (on_search_key), self, 0);
+  }
 
-    gtk_widget_set_hexpand (GTK_WIDGET (self->search_entry), FALSE);
-     gtk_box_append (GTK_BOX (row), GTK_WIDGET (self->search_button));
-     gtk_box_append (GTK_BOX (row), GTK_WIDGET (self->search_bar));
-    {
-      gtk_widget_set_hexpand (GTK_WIDGET (self->search_spacer), TRUE);
-      gtk_box_append (GTK_BOX (row), GTK_WIDGET (self->search_spacer));
-    }
-    gtk_box_append (GTK_BOX (row), actions);
-   gtk_widget_set_hexpand (row, TRUE);
-   gtk_box_append (GTK_BOX (inner), row);
+  gtk_widget_set_hexpand (GTK_WIDGET (self->search_entry), FALSE);
+  gtk_box_append (GTK_BOX (row), GTK_WIDGET (self->search_button));
+  gtk_box_append (GTK_BOX (row), GTK_WIDGET (self->search_bar));
+  {
+    gtk_widget_set_hexpand (GTK_WIDGET (self->search_spacer), TRUE);
+    gtk_box_append (GTK_BOX (row), GTK_WIDGET (self->search_spacer));
+  }
+  gtk_box_append (GTK_BOX (row), actions);
+  gtk_widget_set_hexpand (row, TRUE);
+  gtk_box_append (GTK_BOX (inner), row);
   self->bar = GTK_BOX (row);
   self->actions_box = g_object_ref_sink (GTK_BOX (actions));
-   g_object_ref (self->search_bar);
-   g_object_ref (self->search_button);
+  g_object_ref (self->search_bar);
+  g_object_ref (self->search_button);
 
-  /* The lines themselves. Read only: this is what the game printed,
-     nothing to write into. */
-  text = gtk_text_view_new ();
-  gtk_text_view_set_editable (GTK_TEXT_VIEW (text), FALSE);
-  gtk_text_view_set_cursor_visible (GTK_TEXT_VIEW (text), FALSE);
-  gtk_text_view_set_monospace (GTK_TEXT_VIEW (text), TRUE);
-  gtk_text_view_set_wrap_mode (GTK_TEXT_VIEW (text), GTK_WRAP_WORD_CHAR);
-  gtk_text_view_set_left_margin (GTK_TEXT_VIEW (text), 12);
-  gtk_text_view_set_top_margin (GTK_TEXT_VIEW (text), 6);
-  gtk_text_view_set_bottom_margin (GTK_TEXT_VIEW (text), 6);
-  self->view = GTK_TEXT_VIEW (text);
+  /* Virtualized list view of log lines. */
+  self->store = g_list_store_new (LOG_LINE_TYPE_ITEM);
+  self->filter = gtk_custom_filter_new (log_filter_match_func, self, NULL);
+  self->filter_model = gtk_filter_list_model_new (
+    G_LIST_MODEL (g_object_ref (self->store)),
+    GTK_FILTER (g_object_ref (self->filter)));
+  self->selection = gtk_no_selection_new (
+    G_LIST_MODEL (g_object_ref (self->filter_model)));
+
+  factory = gtk_signal_list_item_factory_new ();
+  g_signal_connect (factory, "setup", G_CALLBACK (log_row_setup), NULL);
+  g_signal_connect (factory, "bind", G_CALLBACK (log_row_bind), NULL);
+  g_signal_connect (factory, "unbind", G_CALLBACK (log_row_unbind), NULL);
+
+  self->view = GTK_LIST_VIEW (gtk_list_view_new (
+    GTK_SELECTION_MODEL (g_object_ref (self->selection)),
+    g_steal_pointer (&factory)));
+  gtk_widget_add_css_class (GTK_WIDGET (self->view), "nuvashalauncher-log-list");
+  gtk_widget_set_hexpand (GTK_WIDGET (self->view), TRUE);
+  gtk_widget_set_vexpand (GTK_WIDGET (self->view), TRUE);
 
   self->scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (self->scroller), text);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (self->scroller),
+                                 GTK_WIDGET (self->view));
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (self->scroller),
                                   GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
   gtk_widget_set_vexpand (GTK_WIDGET (self->scroller), TRUE);
@@ -784,43 +839,44 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   gtk_widget_set_margin_end (card, 12);
   gtk_widget_set_margin_bottom (card, 12);
   gtk_widget_set_vexpand (card, TRUE);
-   banner = ADW_BANNER (adw_banner_new (""));
-   adw_banner_set_revealed (banner, FALSE);
-   gtk_box_insert_child_after (GTK_BOX (inner), GTK_WIDGET (banner), NULL);
+  banner = ADW_BANNER (adw_banner_new (""));
+  adw_banner_set_revealed (banner, FALSE);
+  gtk_box_insert_child_after (GTK_BOX (inner), GTK_WIDGET (banner), NULL);
 
-   stack = ADW_VIEW_STACK (adw_view_stack_new ());
-   gtk_widget_set_vexpand (GTK_WIDGET (stack), TRUE);
-   adw_view_stack_add_named (stack, card, "logs");
-   gtk_box_append (GTK_BOX (inner), GTK_WIDGET (stack));
+  stack = ADW_VIEW_STACK (adw_view_stack_new ());
+  gtk_widget_set_vexpand (GTK_WIDGET (stack), TRUE);
+  adw_view_stack_add_named (stack, card, "logs");
+  gtk_box_append (GTK_BOX (inner), GTK_WIDGET (stack));
 
-   /* Match the content tabs: their page is a collapsed navigation split with
-    * the visible content held by an AdwNavigationPage. This keeps the Logs
-    * toolbar and surface in the same layout chain as Mods and packs. */
-   split = ADW_NAVIGATION_SPLIT_VIEW (adw_navigation_split_view_new ());
-   gtk_widget_set_vexpand (GTK_WIDGET (split), TRUE);
-   page = ADW_NAVIGATION_PAGE (adw_navigation_page_new (inner, _("Logs")));
-   adw_navigation_split_view_set_sidebar (split, page);
-   adw_navigation_split_view_set_collapsed (split, TRUE);
-   adw_navigation_split_view_set_sidebar_width_fraction (split, 0.5);
-   adw_navigation_split_view_set_min_sidebar_width (split, 360);
-   adw_navigation_split_view_set_max_sidebar_width (split, 700);
-   gtk_box_append (GTK_BOX (self), GTK_WIDGET (split));
+  /* Match the content tabs: their page is a collapsed navigation split with
+   * the visible content held by an AdwNavigationPage. This keeps the Logs
+   * toolbar and surface in the same layout chain as Mods and packs. */
+  split = ADW_NAVIGATION_SPLIT_VIEW (adw_navigation_split_view_new ());
+  gtk_widget_set_vexpand (GTK_WIDGET (split), TRUE);
+  page = ADW_NAVIGATION_PAGE (adw_navigation_page_new (inner, _("Logs")));
+  adw_navigation_split_view_set_sidebar (split, page);
+  adw_navigation_split_view_set_collapsed (split, TRUE);
+  adw_navigation_split_view_set_sidebar_width_fraction (split, 0.5);
+  adw_navigation_split_view_set_min_sidebar_width (split, 360);
+  adw_navigation_split_view_set_max_sidebar_width (split, 700);
+  gtk_box_append (GTK_BOX (self), GTK_WIDGET (split));
 
-   adjustment =
-     gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (self->scroller));
-    g_signal_connect_object (adjustment, "value-changed",
-                             G_CALLBACK (on_adjustment_changed), self, 0);
-    g_signal_connect_object (adjustment, "changed",
-                             G_CALLBACK (on_adjustment_bounds_changed), self, 0);
+  adjustment =
+    gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (self->scroller));
+  g_signal_connect_object (adjustment, "value-changed",
+                           G_CALLBACK (on_adjustment_changed), self, 0);
+  g_signal_connect_object (adjustment, "changed",
+                           G_CALLBACK (on_adjustment_bounds_changed), self, 0);
 
   g_signal_connect_object (self->launcher, "state", G_CALLBACK (on_state_changed),
                            self, 0);
-  g_signal_connect_object (self->launcher, "output", G_CALLBACK (on_output),
-                           self, 0);
+  g_signal_connect_object (self->launcher, "output-batch",
+                           G_CALLBACK (on_output_batch), self, 0);
 
   update_controls (self);
   reload_log (self);
-   g_signal_connect_object (self, "map", G_CALLBACK (on_first_map), self, 0);
+  self->first_map_handler =
+    g_signal_connect (self, "map", G_CALLBACK (on_first_map), self);
 
   return self;
 }
@@ -829,6 +885,12 @@ static void
 nuvashalauncher_logs_page_dispose (GObject *object)
 {
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (object);
+
+  if (self->first_map_handler != 0)
+    {
+      g_signal_handler_disconnect (self, self->first_map_handler);
+      self->first_map_handler = 0;
+    }
 
   if (self->header_bar != NULL)
     nuvashalauncher_logs_page_detach_header (self, self->header_bar);
@@ -843,24 +905,18 @@ nuvashalauncher_logs_page_dispose (GObject *object)
   if (self->launcher != NULL)
     g_signal_handlers_disconnect_by_data (self->launcher, self);
 
-  if (self->flush_timer != 0)
-    {
-      g_source_remove (self->flush_timer);
-      self->flush_timer = 0;
-    }
+  g_clear_handle_id (&self->search_timer, g_source_remove);
+  g_clear_handle_id (&self->scroll_idle, g_source_remove);
 
-  if (self->search_timer != 0)
-    {
-      g_source_remove (self->search_timer);
-      self->search_timer = 0;
-    }
+  if (self->filter != NULL)
+    gtk_custom_filter_set_filter_func (self->filter, NULL, NULL, NULL);
+  g_clear_object (&self->selection);
+  g_clear_object (&self->filter_model);
+  g_clear_object (&self->filter);
+  g_clear_object (&self->store);
 
-  if (self->scroll_idle != 0)
-    {
-      g_source_remove (self->scroll_idle);
-      self->scroll_idle = 0;
-    }
-
+  self->view = NULL;
+  self->scroller = NULL;
   g_clear_object (&self->state);
   g_clear_object (&self->detail);
 
@@ -873,16 +929,7 @@ nuvashalauncher_logs_page_finalize (GObject *object)
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (object);
 
   g_clear_object (&self->launcher);
-  if (self->pending_text != NULL)
-    {
-      g_string_free (self->pending_text, TRUE);
-      self->pending_text = NULL;
-    }
-  if (self->lines != NULL)
-    {
-      g_queue_free_full (self->lines, g_free);
-      self->lines = NULL;
-    }
+  g_clear_pointer (&self->filter_query_folded, g_free);
 
   G_OBJECT_CLASS (nuvashalauncher_logs_page_parent_class)->finalize (object);
 }

@@ -14,9 +14,13 @@
 #define CACHE_SUBDIR "nuvashalauncher"
 #define CACHE_API_MAX_BYTES (64u * 1024u * 1024u)
 #define CACHE_ICONS_MAX_BYTES (64u * 1024u * 1024u)
+#define CACHE_VERSIONS_MAX_BYTES (32u * 1024u * 1024u)
+#define CACHE_SKINS_MAX_BYTES (64u * 1024u * 1024u)
 #define CACHE_FILES_MAX_BYTES (512u * 1024u * 1024u)
 #define CACHE_API_MIN_STALE_SECONDS (7 * 24 * 60 * 60)
 #define CACHE_ICONS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
+#define CACHE_VERSIONS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
+#define CACHE_SKINS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
 
 static char *
 cache_directory (const char *child)
@@ -157,17 +161,33 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
                     GCancellable *cancellable)
 {
   CachePruneData *data = task_data;
+  const char *cache_root = g_get_user_cache_dir ();
   g_autofree char *api_dir = nuvashalauncher_cache_get_api_directory ();
-  g_autofree char *icons_dir =
-    g_build_filename (g_get_user_cache_dir (), CACHE_SUBDIR, "icons",
-                      "external", NULL);
+  g_autofree char *icons_external_dir =
+    g_build_filename (cache_root, CACHE_SUBDIR, "icons", "external", NULL);
+  g_autofree char *icons_local_dir =
+    g_build_filename (cache_root, CACHE_SUBDIR, "icons", "local", NULL);
+  g_autofree char *versions_dir =
+    g_build_filename (cache_root, CACHE_SUBDIR, "versions", NULL);
+  g_autofree char *skins_dir =
+    g_build_filename (cache_root, CACHE_SUBDIR, "skins", NULL);
+  g_autofree char *capes_dir =
+    g_build_filename (cache_root, CACHE_SUBDIR, "skins", "capes", NULL);
   g_autofree char *files_dir = nuvashalauncher_cache_get_files_directory ();
 
   prune_directory (api_dir,
                    MAX (data->api_max_age_seconds, CACHE_API_MIN_STALE_SECONDS),
                    CACHE_API_MAX_BYTES, cancellable);
-  prune_directory (icons_dir, CACHE_ICONS_MAX_AGE_SECONDS,
+  prune_directory (icons_external_dir, CACHE_ICONS_MAX_AGE_SECONDS,
                    CACHE_ICONS_MAX_BYTES, cancellable);
+  prune_directory (icons_local_dir, CACHE_ICONS_MAX_AGE_SECONDS,
+                   CACHE_ICONS_MAX_BYTES, cancellable);
+  prune_directory (versions_dir, CACHE_VERSIONS_MAX_AGE_SECONDS,
+                   CACHE_VERSIONS_MAX_BYTES, cancellable);
+  prune_directory (skins_dir, CACHE_SKINS_MAX_AGE_SECONDS,
+                   CACHE_SKINS_MAX_BYTES, cancellable);
+  prune_directory (capes_dir, CACHE_SKINS_MAX_AGE_SECONDS,
+                   CACHE_SKINS_MAX_BYTES, cancellable);
   prune_directory (files_dir, 0, CACHE_FILES_MAX_BYTES, cancellable);
 
   if (!nuvashalauncher_task_scope_return_error_if_cancelled (data->scope))

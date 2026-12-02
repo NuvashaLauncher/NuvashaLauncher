@@ -437,6 +437,7 @@ on_change_directory_ready (GObject *source, GAsyncResult *result,
       /* The instance stores the new path; the row reads it from there, so
          what it says is what the file says. */
       update_directory_row (self);
+      invalidate_directory_dependent_tabs (self);
     }
   else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {

@@ -43,6 +43,12 @@ void nuvashalauncher_skin_service_delete_active_skin (NuvashaLauncherSkinService
 
 gboolean nuvashalauncher_skin_service_background_work_active (void);
 
+typedef void (*NuvashaLauncherSkinIdleWatch) (gpointer user_data);
+void nuvashalauncher_skin_service_add_idle_watch    (NuvashaLauncherSkinIdleWatch func,
+                                                     gpointer                     user_data);
+void nuvashalauncher_skin_service_remove_idle_watch (NuvashaLauncherSkinIdleWatch func,
+                                                     gpointer                     user_data);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_SKIN_SERVICE_H */

@@ -26,6 +26,8 @@ static void assign_default_instance_icon (NuvashaLauncherInstance *instance,
 
 G_DEFINE_TYPE (NuvashaLauncherInstanceManager, nuvashalauncher_instance_manager, G_TYPE_OBJECT)
 
+guint nuvashalauncher_instance_manager_signals[NUVASHALAUNCHER_INSTANCE_MANAGER_N_SIGNALS];
+
 GQuark
 nuvashalauncher_instance_manager_error_quark (void)
 {
@@ -282,6 +284,16 @@ check_instance_directory (NuvashaLauncherInstanceManager  *self,
   return TRUE;
 }
 
+static gboolean
+on_dir_check_debounce (gpointer user_data)
+{
+  NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (user_data);
+
+  self->dir_check_debounce_source = 0;
+  check_instance_directories_async (self);
+  return G_SOURCE_REMOVE;
+}
+
 static void
 on_instances_dir_changed (GFileMonitor      *monitor G_GNUC_UNUSED,
                           GFile             *file G_GNUC_UNUSED,
@@ -294,7 +306,10 @@ on_instances_dir_changed (GFileMonitor      *monitor G_GNUC_UNUSED,
   if (event_type == G_FILE_MONITOR_EVENT_DELETED ||
       event_type == G_FILE_MONITOR_EVENT_MOVED_OUT ||
       event_type == G_FILE_MONITOR_EVENT_RENAMED)
-    check_instance_directories (self);
+    {
+      g_clear_handle_id (&self->dir_check_debounce_source, g_source_remove);
+      self->dir_check_debounce_source = g_timeout_add (250, on_dir_check_debounce, self);
+    }
 }
 
 static void
@@ -303,11 +318,13 @@ nuvashalauncher_instance_manager_dispose (GObject *object)
   NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (object);
 
   g_clear_handle_id (&self->directory_check_source, g_source_remove);
+  g_clear_handle_id (&self->dir_check_debounce_source, g_source_remove);
   if (self->instances_monitor != NULL)
     {
       g_file_monitor_cancel (self->instances_monitor);
       g_clear_object (&self->instances_monitor);
     }
+  instance_manager_dispose_saves (self);
   g_clear_object (&self->instances);
 
   G_OBJECT_CLASS (nuvashalauncher_instance_manager_parent_class)->dispose (object);
@@ -318,11 +335,21 @@ nuvashalauncher_instance_manager_finalize (GObject *object)
 {
   NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (object);
 
+  g_mutex_clear (&self->save_io_mutex);
   g_free (self->data_dir);
   g_free (self->metadata_path);
   g_free (self->instances_dir);
 
   G_OBJECT_CLASS (nuvashalauncher_instance_manager_parent_class)->finalize (object);
+}
+
+static gboolean
+on_directory_check_timeout (gpointer user_data)
+{
+  NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (user_data);
+
+  check_instance_directories_async (self);
+  return G_SOURCE_CONTINUE;
 }
 
 static void
@@ -332,14 +359,19 @@ nuvashalauncher_instance_manager_class_init (NuvashaLauncherInstanceManagerClass
 
   object_class->dispose = nuvashalauncher_instance_manager_dispose;
   object_class->finalize = nuvashalauncher_instance_manager_finalize;
+
+  nuvashalauncher_instance_manager_signals[NUVASHALAUNCHER_INSTANCE_MANAGER_SIGNAL_SAVES_IDLE] =
+    g_signal_new ("saves-idle", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                  NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
 static void
 nuvashalauncher_instance_manager_init (NuvashaLauncherInstanceManager *self)
 {
+  g_mutex_init (&self->save_io_mutex);
   self->instances = g_list_store_new (NUVASHALAUNCHER_TYPE_INSTANCE);
   self->directory_check_source =
-    g_timeout_add_seconds (30, check_instance_directories, self);
+    g_timeout_add_seconds (30, on_directory_check_timeout, self);
   g_source_set_name_by_id (self->directory_check_source,
                            "nuvashalauncher-instance-directory-check");
 }
@@ -662,6 +694,191 @@ check_instance_directories (gpointer user_data)
     }
 
   return G_SOURCE_CONTINUE;
+}
+
+typedef enum {
+  DIR_ACTION_KEEP,
+  DIR_ACTION_MIGRATE,
+  DIR_ACTION_REMOVE,
+} DirCheckAction;
+
+typedef struct {
+  char *id;
+  char *orig_directory;
+  char *new_directory;
+  DirCheckAction action;
+} DirCheckEntry;
+
+typedef struct {
+  char *instances_dir;
+  GPtrArray *entries;
+} DirCheckWork;
+
+static void
+dir_check_entry_free (gpointer ptr)
+{
+  DirCheckEntry *entry = ptr;
+
+  if (entry == NULL)
+    return;
+  g_free (entry->id);
+  g_free (entry->orig_directory);
+  g_free (entry->new_directory);
+  g_free (entry);
+}
+
+static void
+dir_check_work_free (gpointer ptr)
+{
+  DirCheckWork *work = ptr;
+
+  if (work == NULL)
+    return;
+  g_free (work->instances_dir);
+  g_clear_pointer (&work->entries, g_ptr_array_unref);
+  g_free (work);
+}
+
+static void
+dir_check_worker_thread (GTask        *task,
+                         gpointer      source_object G_GNUC_UNUSED,
+                         gpointer      task_data,
+                         GCancellable *cancellable G_GNUC_UNUSED)
+{
+  DirCheckWork *work = task_data;
+
+  for (guint i = 0; i < work->entries->len; i++)
+    {
+      DirCheckEntry *entry = g_ptr_array_index (work->entries, i);
+
+      if (g_file_test (entry->orig_directory, G_FILE_TEST_IS_DIR))
+        {
+          entry->action = DIR_ACTION_KEEP;
+          continue;
+        }
+
+      g_autofree char *basename = g_path_get_basename (entry->orig_directory);
+      g_autofree char *candidate = g_build_filename (work->instances_dir, basename, NULL);
+      if (g_file_test (candidate, G_FILE_TEST_IS_DIR))
+        {
+          entry->action = DIR_ACTION_MIGRATE;
+          entry->new_directory = g_steal_pointer (&candidate);
+        }
+      else
+        {
+          entry->action = DIR_ACTION_REMOVE;
+        }
+    }
+
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+on_dir_check_done (GObject      *source,
+                   GAsyncResult *result,
+                   gpointer      user_data G_GNUC_UNUSED)
+{
+  NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (source);
+  DirCheckWork *work = g_task_get_task_data (G_TASK (result));
+  gboolean changed = FALSE;
+
+  g_task_propagate_boolean (G_TASK (result), NULL);
+  self->dir_check_in_flight = FALSE;
+
+  if (self->instances != NULL && work != NULL)
+    {
+      for (guint i = 0; i < work->entries->len; i++)
+        {
+          DirCheckEntry *entry = g_ptr_array_index (work->entries, i);
+
+          if (entry->action == DIR_ACTION_KEEP)
+            continue;
+
+          NuvashaLauncherInstance *instance =
+            nuvashalauncher_instance_manager_get_by_id (self, entry->id);
+          if (instance == NULL)
+            continue;
+
+          g_autofree char *current_dir = instance_directory (instance);
+          if (g_strcmp0 (current_dir, entry->orig_directory) != 0)
+            continue;
+
+          if (entry->action == DIR_ACTION_MIGRATE)
+            {
+              g_autoptr (GError) error = NULL;
+              if (nuvashalauncher_instance_set_directory (instance, entry->new_directory, &error))
+                {
+                  changed = TRUE;
+                  g_debug ("migrated instance directory to: %s", entry->new_directory);
+                }
+            }
+          else if (entry->action == DIR_ACTION_REMOVE)
+            {
+              guint position = 0;
+              if (g_list_store_find (self->instances, instance, &position))
+                {
+                  g_list_store_remove (self->instances, position);
+                  changed = TRUE;
+                  g_debug ("removed instance whose directory disappeared: %s",
+                           entry->orig_directory);
+                }
+            }
+        }
+
+      if (changed)
+        {
+          g_autoptr (GError) error = NULL;
+          if (!nuvashalauncher_instance_manager_save (self, &error))
+            g_warning ("could not persist instance directory changes: %s",
+                       error->message);
+        }
+    }
+
+  if (self->dir_check_again)
+    {
+      self->dir_check_again = FALSE;
+      check_instance_directories_async (self);
+    }
+}
+
+void
+check_instance_directories_async (NuvashaLauncherInstanceManager *self)
+{
+  guint n_items;
+
+  if (self == NULL || self->instances == NULL)
+    return;
+
+  if (self->dir_check_in_flight)
+    {
+      self->dir_check_again = TRUE;
+      return;
+    }
+
+  n_items = g_list_model_get_n_items (G_LIST_MODEL (self->instances));
+  if (n_items == 0)
+    return;
+
+  DirCheckWork *work = g_new0 (DirCheckWork, 1);
+  work->instances_dir = g_strdup (self->instances_dir);
+  work->entries = g_ptr_array_new_full (n_items, dir_check_entry_free);
+
+  for (guint i = 0; i < n_items; i++)
+    {
+      g_autoptr (NuvashaLauncherInstance) instance =
+        g_list_model_get_item (G_LIST_MODEL (self->instances), i);
+      DirCheckEntry *entry = g_new0 (DirCheckEntry, 1);
+      entry->id = g_strdup (nuvashalauncher_instance_get_id (instance));
+      entry->orig_directory = instance_directory (instance);
+      g_ptr_array_add (work->entries, entry);
+    }
+
+  self->dir_check_in_flight = TRUE;
+  self->dir_check_again = FALSE;
+
+  g_autoptr (GTask) task = g_task_new (self, NULL, on_dir_check_done, NULL);
+  g_task_set_task_data (task, work, dir_check_work_free);
+  g_task_run_in_thread (task, dir_check_worker_thread);
 }
 
 NuvashaLauncherTaskScope *

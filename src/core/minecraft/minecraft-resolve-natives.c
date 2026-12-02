@@ -1,3 +1,5 @@
+#define _POSIX_C_SOURCE 200809L
+
 /* Copyright (C) 2026 aKpobzwviq
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -14,10 +16,13 @@
 #include <fcntl.h>
 #include <glib/gstdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #define MAX_NATIVE_ENTRY_SIZE (64 * 1024 * 1024)
 #define MAX_NATIVE_TOTAL_SIZE (256 * 1024 * 1024)
+#define NATIVES_STAMP_FILENAME ".nuvashalauncher-natives-stamp"
+#define NATIVES_STAMP_PREFIX "NLNS1 "
 
 /* ---------------------------------------------------------- *
  * Unpacking the natives
@@ -250,6 +255,7 @@ extract_single_entry (ExtractRequest *request, struct archive *archive,
 
 static gboolean
 extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *jar,
+                    GPtrArray *extracted_files, GHashTable *seen_files,
                     GCancellable *cancellable, GError **error)
 {
   g_autoptr (GFile) file = g_file_new_for_path (jar->path);
@@ -359,6 +365,9 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
           archive_read_free (archive);
           return FALSE;
         }
+      if (extracted_files != NULL && seen_files != NULL &&
+          g_hash_table_add (seen_files, g_strdup (relative)))
+        g_ptr_array_add (extracted_files, g_strdup (relative));
     }
 
   if (status != ARCHIVE_EOF)
@@ -374,6 +383,186 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
   return TRUE;
 }
 
+static char *
+build_natives_stamp_key (const GPtrArray *jars)
+{
+  if (jars == NULL || jars->len == 0)
+    return NULL;
+
+  g_autoptr (GString) desc = g_string_new (NULL);
+  for (guint i = 0; i < jars->len; i++)
+    {
+      const NuvashaLauncherResolveFile *jar = g_ptr_array_index (jars, i);
+      GStatBuf st;
+
+      if (jar == NULL || jar->path == NULL ||
+          g_lstat (jar->path, &st) != 0 || !S_ISREG (st.st_mode))
+        return NULL;
+
+      g_string_append_printf (desc, "%u\n%s\n%s\n%" G_GUINT64_FORMAT ":%" G_GUINT64_FORMAT
+                              ":%" G_GINT64_FORMAT ":%" G_GINT64_FORMAT ":%ld\n",
+                              i, jar->path,
+                              (jar->sha1 != NULL && *jar->sha1 != '\0') ? jar->sha1 : "-",
+                              (guint64) st.st_dev,
+                              (guint64) st.st_ino,
+                              (gint64) st.st_size,
+                              (gint64) st.st_mtim.tv_sec,
+                              st.st_mtim.tv_nsec);
+      if (jar->exclude == NULL)
+        {
+          g_string_append (desc, "D\n");
+        }
+      else
+        {
+          g_string_append_printf (desc, "E:%u\n", jar->exclude->len);
+          for (guint j = 0; j < jar->exclude->len; j++)
+            g_string_append_printf (desc, "X:%s\n",
+                                    (const char *) g_ptr_array_index (jar->exclude, j));
+        }
+    }
+
+  return g_compute_checksum_for_string (G_CHECKSUM_SHA256, desc->str, (gssize) desc->len);
+}
+
+static gboolean
+natives_stamp_matches (const char *directory, const char *stamp_key)
+{
+  if (directory == NULL || stamp_key == NULL)
+    return FALSE;
+
+  int dir_fd = nuvashalauncher_fs_open_directory_nofollow (directory, NULL);
+  if (dir_fd < 0)
+    return FALSE;
+
+  int fd = openat (dir_fd, NATIVES_STAMP_FILENAME, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0)
+    {
+      close (dir_fd);
+      return FALSE;
+    }
+
+  g_autoptr (GByteArray) raw = g_byte_array_new ();
+  guint8 buf[8192];
+  gboolean read_ok = TRUE;
+  for (;;)
+    {
+      ssize_t n = read (fd, buf, sizeof (buf));
+      if (n < 0)
+        {
+          if (errno == EINTR)
+            continue;
+          read_ok = FALSE;
+          break;
+        }
+      if (n == 0)
+        break;
+      if (raw->len + (gsize) n > 4u * 1024u * 1024u)
+        {
+          read_ok = FALSE;
+          break;
+        }
+      g_byte_array_append (raw, buf, (guint) n);
+    }
+  close (fd);
+
+  if (!read_ok || raw->len == 0)
+    {
+      close (dir_fd);
+      return FALSE;
+    }
+  g_byte_array_append (raw, (const guint8 *) "", 1);
+
+  const char *text = (const char *) raw->data;
+  const char *newline = strchr (text, '\n');
+  if (newline == NULL)
+    {
+      close (dir_fd);
+      return FALSE;
+    }
+
+  g_autofree char *expected_header = g_strconcat (NATIVES_STAMP_PREFIX, stamp_key, NULL);
+  if ((gsize) (newline - text) != strlen (expected_header) ||
+      memcmp (text, expected_header, (gsize) (newline - text)) != 0)
+    {
+      close (dir_fd);
+      return FALSE;
+    }
+
+  const char *cursor = newline + 1;
+  while (*cursor != '\0')
+    {
+      const char *end = strchr (cursor, '\n');
+      gsize line_len = end != NULL ? (gsize) (end - cursor) : strlen (cursor);
+      if (line_len > 0)
+        {
+          g_autofree char *rel = g_strndup (cursor, line_len);
+          struct stat st;
+          if (!nuvashalauncher_resolve_entry_name_is_safe (rel) ||
+              fstatat (dir_fd, rel, &st, AT_SYMLINK_NOFOLLOW) != 0 ||
+              !S_ISREG (st.st_mode))
+            {
+              close (dir_fd);
+              return FALSE;
+            }
+        }
+      if (end == NULL)
+        break;
+      cursor = end + 1;
+    }
+
+  close (dir_fd);
+  return TRUE;
+}
+
+static void
+remove_natives_stamp (const char *directory)
+{
+  int dir_fd = nuvashalauncher_fs_open_directory_nofollow (directory, NULL);
+  if (dir_fd >= 0)
+    {
+      (void) unlinkat (dir_fd, NATIVES_STAMP_FILENAME, 0);
+      close (dir_fd);
+    }
+}
+
+static void
+write_natives_stamp (const char *directory, const char *stamp_key,
+                     const GPtrArray *extracted_files)
+{
+  if (directory == NULL || stamp_key == NULL)
+    return;
+
+  g_autofree char *tmp_name = NULL;
+  g_autofree char *tmp_path = NULL;
+  int parent_fd = -1;
+  int fd = nuvashalauncher_fs_open_temporary_file_nofollow (
+    directory, &tmp_name, &tmp_path, &parent_fd, NULL);
+  if (fd < 0)
+    return;
+
+  g_autoptr (GString) out = g_string_new (NATIVES_STAMP_PREFIX);
+  g_string_append (out, stamp_key);
+  g_string_append_c (out, '\n');
+  if (extracted_files != NULL)
+    {
+      for (guint i = 0; i < extracted_files->len; i++)
+        {
+          g_string_append (out, g_ptr_array_index (extracted_files, i));
+          g_string_append_c (out, '\n');
+        }
+    }
+
+  gboolean ok = write_all_bytes (fd, (const guint8 *) out->str, out->len,
+                                 NATIVES_STAMP_FILENAME, NULL);
+  if (close (fd) != 0)
+    ok = FALSE;
+  if (ok)
+    ok = nuvashalauncher_fs_rename_at (parent_fd, tmp_name, NATIVES_STAMP_FILENAME, NULL);
+  if (!ok)
+    nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+  close (parent_fd);
+}
+
 static void
 extract_natives_worker_thread (GTask *task,
                                gpointer source_object G_GNUC_UNUSED,
@@ -382,17 +571,35 @@ extract_natives_worker_thread (GTask *task,
 {
   ExtractRequest *request = task_data;
   g_autoptr (GError) error = NULL;
+  g_autofree char *stamp_key = build_natives_stamp_key (request->jars);
+
+  if (stamp_key != NULL && !g_cancellable_is_cancelled (cancellable) &&
+      natives_stamp_matches (request->directory, stamp_key))
+    {
+      g_task_return_boolean (task, TRUE);
+      return;
+    }
+
+  remove_natives_stamp (request->directory);
+
+  g_autoptr (GPtrArray) extracted_files = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GHashTable) seen_files =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
   for (guint i = 0; i < request->jars->len; i++)
     {
       const NuvashaLauncherResolveFile *jar = g_ptr_array_index (request->jars, i);
 
-      if (!extract_single_jar (request, jar, cancellable, &error))
+      if (!extract_single_jar (request, jar, extracted_files, seen_files,
+                               cancellable, &error))
         {
           g_task_return_error (task, g_steal_pointer (&error));
           return;
         }
     }
+
+  if (stamp_key != NULL)
+    write_natives_stamp (request->directory, stamp_key, extracted_files);
 
   g_task_return_boolean (task, TRUE);
 }

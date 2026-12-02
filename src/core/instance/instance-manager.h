@@ -30,6 +30,11 @@ typedef enum {
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO          /* file could not be read or written */
 } NuvashaLauncherInstanceManagerError;
 
+enum {
+  NUVASHALAUNCHER_INSTANCE_MANAGER_SIGNAL_SAVES_IDLE,
+  NUVASHALAUNCHER_INSTANCE_MANAGER_N_SIGNALS
+};
+
 GQuark nuvashalauncher_instance_manager_error_quark (void);
 
 /* @data_dir is the directory holding instances.json and the "instances"
@@ -43,11 +48,32 @@ NuvashaLauncherInstanceManager *nuvashalauncher_instance_manager_new (const char
 gboolean nuvashalauncher_instance_manager_load (NuvashaLauncherInstanceManager *self,
                                     GError **error);
 
+void nuvashalauncher_instance_manager_load_async (NuvashaLauncherInstanceManager *self,
+                                                  GCancellable                   *cancellable,
+                                                  GAsyncReadyCallback             callback,
+                                                  gpointer                        user_data);
+gboolean nuvashalauncher_instance_manager_load_finish (NuvashaLauncherInstanceManager  *self,
+                                                       GAsyncResult                    *result,
+                                                       GError                         **error);
+
 /* Writes instances.json atomically: the data goes to a temporary file
  * in the same directory, is flushed and fsynced and then renamed over
  * the old file, so a failed or interrupted save cannot corrupt it. */
 gboolean nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self,
                                     GError **error);
+
+/* When enabled, saves are validated synchronously and flushed off-thread
+ * on a short debounce timer instead of blocking the main thread. */
+void nuvashalauncher_instance_manager_set_deferred_save (NuvashaLauncherInstanceManager *self,
+                                                         gboolean                        deferred);
+gboolean nuvashalauncher_instance_manager_has_pending_saves (NuvashaLauncherInstanceManager *self);
+void nuvashalauncher_instance_manager_flush_async (NuvashaLauncherInstanceManager *self,
+                                                   GCancellable                   *cancellable,
+                                                   GAsyncReadyCallback             callback,
+                                                   gpointer                        user_data);
+gboolean nuvashalauncher_instance_manager_flush_finish (NuvashaLauncherInstanceManager  *self,
+                                                        GAsyncResult                    *result,
+                                                        GError                         **error);
 
 /* Owned by the manager, do not unref: it is a GListStore of
  * NuvashaLauncherInstance. */

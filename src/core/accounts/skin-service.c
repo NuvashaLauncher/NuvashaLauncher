@@ -41,9 +41,82 @@ typedef struct
 
 static guint skin_background_operations = 0;
 
+typedef struct
+{
+  NuvashaLauncherSkinIdleWatch func;
+  gpointer user_data;
+} SkinIdleWatch;
+
+static GPtrArray *skin_idle_watches = NULL;
+
 static void schedule_pending_skin_upload (NuvashaLauncherSkinService *self, guint delay);
 static void start_pending_skin_upload (NuvashaLauncherSkinService *self);
 static void send_pending_cape_change (NuvashaLauncherSkinService *self);
+
+static void
+notify_skin_background_idle (void)
+{
+  if (skin_background_operations != 0 || skin_idle_watches == NULL ||
+      skin_idle_watches->len == 0)
+    return;
+
+  g_autoptr (GPtrArray) snapshot = g_ptr_array_new_with_free_func (g_free);
+  for (guint i = 0; i < skin_idle_watches->len; i++)
+    {
+      SkinIdleWatch *watch = g_ptr_array_index (skin_idle_watches, i);
+      SkinIdleWatch *copy = g_new (SkinIdleWatch, 1);
+      *copy = *watch;
+      g_ptr_array_add (snapshot, copy);
+    }
+
+  for (guint i = 0; i < snapshot->len; i++)
+    {
+      SkinIdleWatch *copy = g_ptr_array_index (snapshot, i);
+      copy->func (copy->user_data);
+    }
+}
+
+void
+nuvashalauncher_skin_service_add_idle_watch (NuvashaLauncherSkinIdleWatch func,
+                                             gpointer                     user_data)
+{
+  g_return_if_fail (func != NULL);
+
+  if (skin_idle_watches == NULL)
+    skin_idle_watches = g_ptr_array_new_with_free_func (g_free);
+
+  for (guint i = 0; i < skin_idle_watches->len; i++)
+    {
+      SkinIdleWatch *existing = g_ptr_array_index (skin_idle_watches, i);
+      if (existing->func == func && existing->user_data == user_data)
+        return;
+    }
+
+  SkinIdleWatch *watch = g_new (SkinIdleWatch, 1);
+  watch->func = func;
+  watch->user_data = user_data;
+  g_ptr_array_add (skin_idle_watches, watch);
+}
+
+void
+nuvashalauncher_skin_service_remove_idle_watch (NuvashaLauncherSkinIdleWatch func,
+                                                gpointer                     user_data)
+{
+  if (skin_idle_watches == NULL)
+    return;
+
+  for (guint i = 0; i < skin_idle_watches->len; i++)
+    {
+      SkinIdleWatch *existing = g_ptr_array_index (skin_idle_watches, i);
+      if (existing->func == func && existing->user_data == user_data)
+        {
+          g_ptr_array_remove_index (skin_idle_watches, i);
+          if (skin_idle_watches->len == 0)
+            g_clear_pointer (&skin_idle_watches, g_ptr_array_unref);
+          return;
+        }
+    }
+}
 
 gboolean
 nuvashalauncher_skin_service_background_work_active (void)
@@ -197,6 +270,7 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       if (succeeded && !self->upload_in_flight)
         send_pending_cape_change (self);
     }
+  notify_skin_background_idle ();
 
   if (upload != NULL)
     skin_upload_free (upload);
@@ -252,6 +326,7 @@ on_skin_download_done (GObject *source, GAsyncResult *result, gpointer user_data
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
+      notify_skin_background_idle ();
       nuvashalauncher_skin_service_unref (self);
       return;
     }
@@ -276,6 +351,7 @@ on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
+      notify_skin_background_idle ();
       nuvashalauncher_skin_service_unref (self);
       return;
     }
@@ -286,6 +362,7 @@ on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
+      notify_skin_background_idle ();
       nuvashalauncher_skin_service_unref (self);
       return;
     }
@@ -436,6 +513,7 @@ on_active_skin_delete_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           error->domain == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR &&
           error->code == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED)
         {
+          notify_skin_background_idle ();
           nuvashalauncher_skin_service_unref (self);
           return;
         }
@@ -443,6 +521,7 @@ on_active_skin_delete_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       notify_error (self, error);
     }
 
+  notify_skin_background_idle ();
   nuvashalauncher_skin_service_unref (self);
 }
 

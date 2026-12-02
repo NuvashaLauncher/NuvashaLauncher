@@ -28,6 +28,9 @@ enum {
 
 static guint signals[N_SIGNALS];
 
+#define PROGRESS_THROTTLE_MS 50
+#define PROGRESS_THROTTLE_US (PROGRESS_THROTTLE_MS * G_GINT64_CONSTANT (1000))
+
 struct _NuvashaLauncherDownloads
 {
   GObject parent_instance;
@@ -40,6 +43,9 @@ struct _NuvashaLauncherDownloads
      not stop anything: it is what the header counts on the icon of the
      downloads button. */
   guint picked;
+
+  guint progress_emit_source;
+  gint64 last_progress_emit_us;
 };
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherDownloads, nuvashalauncher_downloads, G_TYPE_OBJECT)
@@ -68,8 +74,48 @@ nuvashalauncher_downloads_get_service (void)
 static void
 emit_changed (void)
 {
-  if (default_downloads != NULL)
-    g_signal_emit (default_downloads, signals[SIGNAL_CHANGED], 0);
+  if (default_downloads == NULL)
+    return;
+
+  if (default_downloads->progress_emit_source != 0)
+    {
+      g_source_remove (default_downloads->progress_emit_source);
+      default_downloads->progress_emit_source = 0;
+    }
+
+  g_signal_emit (default_downloads, signals[SIGNAL_CHANGED], 0);
+}
+
+static gboolean
+progress_emit_timeout_cb (gpointer user_data)
+{
+  NuvashaLauncherDownloads *self = user_data;
+
+  self->progress_emit_source = 0;
+  self->last_progress_emit_us = g_get_monotonic_time ();
+  g_signal_emit (self, signals[SIGNAL_CHANGED], 0);
+  return G_SOURCE_REMOVE;
+}
+
+static void
+emit_progress_changed (guint64 done, guint64 total, gboolean force_immediate)
+{
+  if (default_downloads == NULL)
+    return;
+
+  gint64 now = g_get_monotonic_time ();
+  if (force_immediate || done == 0 || (total > 0 && done >= total) ||
+      default_downloads->last_progress_emit_us == 0 ||
+      now - default_downloads->last_progress_emit_us >= PROGRESS_THROTTLE_US)
+    {
+      default_downloads->last_progress_emit_us = now;
+      emit_changed ();
+      return;
+    }
+
+  if (default_downloads->progress_emit_source == 0)
+    default_downloads->progress_emit_source =
+      g_timeout_add (PROGRESS_THROTTLE_MS, progress_emit_timeout_cb, default_downloads);
 }
 
 /* ---------------------------------------------------------- *
@@ -185,33 +231,39 @@ nuvashalauncher_download_set_detail (NuvashaLauncherDownload *self, const char *
 void
 nuvashalauncher_download_set_progress (NuvashaLauncherDownload *self, guint64 done, guint64 total)
 {
+  gboolean unit_changed;
+
   g_return_if_fail (NUVASHALAUNCHER_IS_DOWNLOAD (self));
 
   if (self->unit == NUVASHALAUNCHER_DOWNLOAD_UNIT_COUNT && self->done == done &&
       self->total == total)
     return;
 
+  unit_changed = self->unit != NUVASHALAUNCHER_DOWNLOAD_UNIT_COUNT;
   self->unit = NUVASHALAUNCHER_DOWNLOAD_UNIT_COUNT;
   self->done = done;
   self->total = total;
 
-  emit_changed ();
+  emit_progress_changed (done, total, unit_changed);
 }
 
 void
 nuvashalauncher_download_set_bytes (NuvashaLauncherDownload *self, guint64 done, guint64 total)
 {
+  gboolean unit_changed;
+
   g_return_if_fail (NUVASHALAUNCHER_IS_DOWNLOAD (self));
 
   if (self->unit == NUVASHALAUNCHER_DOWNLOAD_UNIT_BYTES && self->done == done &&
       self->total == total)
     return;
 
+  unit_changed = self->unit != NUVASHALAUNCHER_DOWNLOAD_UNIT_BYTES;
   self->unit = NUVASHALAUNCHER_DOWNLOAD_UNIT_BYTES;
   self->done = done;
   self->total = total;
 
-  emit_changed ();
+  emit_progress_changed (done, total, unit_changed);
 }
 
 void
@@ -304,6 +356,12 @@ static void
 nuvashalauncher_downloads_dispose (GObject *object)
 {
   NuvashaLauncherDownloads *self = NUVASHALAUNCHER_DOWNLOADS (object);
+
+  if (self->progress_emit_source != 0)
+    {
+      g_source_remove (self->progress_emit_source);
+      self->progress_emit_source = 0;
+    }
 
   nuvashalauncher_download_service_free (self->service);
   self->service = NULL;

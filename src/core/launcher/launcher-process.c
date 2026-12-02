@@ -22,7 +22,7 @@ on_output_line (const char *line, gboolean stderr_line, gpointer user_data)
 {
   NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
 
-  log_line (self, stderr_line ? TAG_STDERR : TAG_STDOUT, "%s", line);
+  log_line_raw (self, stderr_line ? TAG_STDERR : TAG_STDOUT, line);
 }
 
 static void

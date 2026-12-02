@@ -10,6 +10,7 @@
 #include "loaders-private.h"
 #include "fs.h"
 #include "modpack.h"
+#include "zip-reader.h"
 
 #include <archive.h>
 #include <fcntl.h>
@@ -73,8 +74,8 @@ nuvashalauncher_loader_write_install_file (const char *path, const void *data, g
 }
 
 /* Read @entry from the installer JAR at @path. */
-GBytes *
-nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GError **error)
+static GBytes *
+read_zip_entry_libarchive (const char *path, const char *entry, GError **error)
 {
   struct archive *archive = NULL;
   struct archive_entry *header = NULL;
@@ -194,6 +195,53 @@ nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GErr
   return g_byte_array_free_to_bytes (bytes);
 }
 
+GBytes *
+nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GError **error)
+{
+  g_autoptr (GError) zip_error = NULL;
+  g_autoptr (NuvashaLauncherZipReader) reader =
+    nuvashalauncher_zip_reader_open (path, 0, &zip_error);
+
+  if (reader == NULL)
+    {
+      g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                   "the installer at \"%s\" cannot be read: %s",
+                   path, zip_error != NULL ? zip_error->message : "unknown error");
+      return NULL;
+    }
+
+  g_autoptr (GBytes) bytes = nuvashalauncher_zip_reader_read_entry_bytes (
+    reader, entry, MAX_INSTALLER_ENTRY_SIZE, &zip_error);
+  if (bytes != NULL)
+    return g_steal_pointer (&bytes);
+
+  if (g_error_matches (zip_error, NUVASHALAUNCHER_ZIP_ERROR,
+                       NUVASHALAUNCHER_ZIP_ERROR_UNSUPPORTED_METHOD))
+    {
+      g_clear_pointer (&reader, nuvashalauncher_zip_reader_free);
+      return read_zip_entry_libarchive (path, entry, error);
+    }
+
+  if (g_error_matches (zip_error, NUVASHALAUNCHER_ZIP_ERROR,
+                       NUVASHALAUNCHER_ZIP_ERROR_TOO_LARGE))
+    g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+                 NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                 "the \"%s\" of the installer is too large", entry);
+  else if (g_error_matches (zip_error, NUVASHALAUNCHER_ZIP_ERROR,
+                            NUVASHALAUNCHER_ZIP_ERROR_NOT_FOUND))
+    g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+                 NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                 "the installer at \"%s\" has no \"%s\"", path, entry);
+  else
+    g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+                 NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                 "the installer at \"%s\" cannot be read: %s",
+                 path, zip_error != NULL ? zip_error->message : "unknown error");
+
+  return NULL;
+}
+
 #define MAX_MANIFEST_ENTRY_SIZE (8ULL * 1024ULL * 1024ULL)
 
 static char *
@@ -263,9 +311,42 @@ nuvashalauncher_loader_jar_manifest_attribute (const char *path, const char *nam
  * it is. The loader of the game reads that attribute before it loads
  * anything, and refuses to start with "the installation is corrupted"
  * when the jar says nothing. */
-gboolean
-nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const char *name,
-                              const char *value, GError **error)
+typedef struct
+{
+  const char *name;
+  const char *value;
+} ManifestUpdateData;
+
+static char *
+format_updated_manifest (GBytes *existing, const char *name, const char *value)
+{
+  if (existing == NULL)
+    return g_strdup_printf ("Manifest-Version: 1.0\r\n%s: %s\r\n", name, value);
+
+  g_autofree char *text = g_strndup (g_bytes_get_data (existing, NULL),
+                                     g_bytes_get_size (existing));
+  g_autofree char *attribute = g_strconcat (name, ": ", value, "\r\n", NULL);
+  const char *split = strstr (text, "\r\n\r\n");
+  g_autofree char *head = g_strndup (text, split != NULL
+                                      ? (gsize) (split - text)
+                                      : strlen (text));
+
+  return g_strconcat (head, "\r\n", attribute, split != NULL ? split : "", NULL);
+}
+
+static GBytes *
+transform_manifest_cb (GBytes *existing, gpointer user_data,
+                       GError **error G_GNUC_UNUSED)
+{
+  ManifestUpdateData *data = user_data;
+  char *updated = format_updated_manifest (existing, data->name, data->value);
+
+  return g_bytes_new_take (updated, strlen (updated));
+}
+
+static gboolean
+write_jar_manifest_attribute_libarchive (const char *path, const char *name,
+                                         const char *value, GError **error)
 {
   struct archive *in = NULL;
   struct archive *out = NULL;
@@ -302,9 +383,6 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
       return FALSE;
     }
 
-  /* The jar is written out beside itself and moved over it only once it
-     is whole, the same way a download is: a jar that is half written is a
-     broken game. */
   {
     g_autoptr (GError) temporary_error = NULL;
     temporary_fd = nuvashalauncher_fs_open_temporary_file (
@@ -348,7 +426,7 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
       const void *block = NULL;
       size_t size = 0;
       la_int64_t offset = 0;
-       int copy_status;
+      int copy_status;
       const char *entry_name = archive_entry_pathname (header);
 
       if (entry_name == NULL ||
@@ -364,16 +442,12 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
 
       if (g_str_equal (archive_entry_pathname (header), "META-INF/MANIFEST.MF"))
         {
-          g_autofree char *attribute = NULL;
           GByteArray *manifest_bytes = g_byte_array_new ();
 
-          /* Read the entry from the archive handle already being iterated.
-           * Reopening @path here made the manifest come from a different
-           * file if the pathname changed during the rewrite. */
           for (;;)
             {
               int read_status = archive_read_data_block (in, &block, &size,
-                                                          &offset);
+                                                         &offset);
               if (read_status == ARCHIVE_EOF)
                 break;
               if (read_status != ARCHIVE_OK ||
@@ -393,26 +467,7 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
 
           if (bytes != NULL)
             {
-              text = g_strndup (g_bytes_get_data (bytes, NULL),
-                                g_bytes_get_size (bytes));
-
-              /* The main attributes are what comes before the first empty
-                 line of a manifest; the entries of the jar follow it. */
-              attribute = g_strconcat (name, ": ", value, "\r\n", NULL);
-
-              {
-                const char *split = strstr (text, "\r\n\r\n");
-                g_autofree char *head = g_strndup (text, split != NULL
-                                                    ? (gsize) (split - text)
-                                                    : strlen (text));
-                g_autofree char *with_attribute =
-                  g_strconcat (head, "\r\n", attribute,
-                               split != NULL ? split : "", NULL);
-
-                g_free (text);
-                text = g_steal_pointer (&with_attribute);
-              }
-
+              text = format_updated_manifest (bytes, name, value);
               archive_entry_set_size (copy, strlen (text));
               if (archive_write_header (out, copy) != ARCHIVE_OK)
                 ok = FALSE;
@@ -464,13 +519,10 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
   if (status != ARCHIVE_EOF)
     ok = FALSE;
 
-  /* Some Forge/NeoForge patched client jars have no META-INF/MANIFEST.MF;
-     create a minimal manifest with the requested attribute in that case. */
   if (ok && !written)
     {
       struct archive_entry *manifest = archive_entry_new ();
-      g_autofree char *text =
-        g_strdup_printf ("Manifest-Version: 1.0\r\n%s: %s\r\n", name, value);
+      g_autofree char *text = format_updated_manifest (NULL, name, value);
       gsize len = strlen (text);
 
       archive_entry_set_pathname (manifest, "META-INF/MANIFEST.MF");
@@ -528,6 +580,30 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
     }
 
   return TRUE;
+}
+
+gboolean
+nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const char *name,
+                              const char *value, GError **error)
+{
+  ManifestUpdateData data = { .name = name, .value = value };
+  g_autoptr (GError) zip_error = NULL;
+
+  if (nuvashalauncher_zip_transform_entry (path, "META-INF/MANIFEST.MF",
+                                           MAX_MANIFEST_ENTRY_SIZE, 0,
+                                           transform_manifest_cb, &data,
+                                           &zip_error))
+    return TRUE;
+
+  if (g_error_matches (zip_error, NUVASHALAUNCHER_ZIP_ERROR,
+                       NUVASHALAUNCHER_ZIP_ERROR_UNSUPPORTED_METHOD))
+    return write_jar_manifest_attribute_libarchive (path, name, value, error);
+
+  g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+               NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+               "the patched client jar at \"%s\" cannot be updated: %s",
+               path, zip_error != NULL ? zip_error->message : "unknown error");
+  return FALSE;
 }
 
 /* Return the JAR's Main-Class attribute. */

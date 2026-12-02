@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "java.h"
+#include "java-private.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -16,8 +17,8 @@
 /* The major number out of the banner's version string: "1.8.0_x" is 8,
  * everything else starts with the major itself. Returns FALSE when the
  * string has no usable number. */
-static gboolean
-parse_major (const char *version, int *major)
+gboolean
+nuvashalauncher_java_parse_major (const char *version, int *major)
 {
   g_auto (GStrv) parts = g_strsplit (version, ".", 0);
 
@@ -67,7 +68,7 @@ nuvashalauncher_java_parse_version (const char  *output,
             {
               g_autofree char *version = g_strndup (start, end - start);
 
-              parse_major (version, &major);
+              nuvashalauncher_java_parse_major (version, &major);
             }
         }
 

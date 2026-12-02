@@ -17,24 +17,52 @@ censor_private_text (NuvashaLauncher *self, const char *text)
   const char *secrets[] = { self->log_access_token, self->log_session,
                             self->log_uuid };
   g_autofree char *result = NULL;
+  gboolean has_secret = FALSE;
 
   if (text == NULL || *text == '\0')
     return NULL;
 
   for (guint i = 0; i < G_N_ELEMENTS (secrets); i++)
-    {
-      g_auto (GStrv) parts = NULL;
-      g_autofree char *joined = NULL;
-      const char *haystack = result != NULL ? result : text;
+    if (secrets[i] != NULL && secrets[i][0] != '\0')
+      {
+        has_secret = TRUE;
+        break;
+      }
 
-      if (secrets[i] == NULL || secrets[i][0] == '\0' ||
-          strstr (haystack, secrets[i]) == NULL)
+  if (!has_secret)
+    return NULL;
+
+  for (guint i = 0; i < G_N_ELEMENTS (secrets); i++)
+    {
+      const char *secret = secrets[i];
+      const char *haystack = result != NULL ? result : text;
+      const char *match;
+      gsize secret_len;
+      GString *out;
+
+      if (secret == NULL || secret[0] == '\0')
         continue;
 
-      parts = g_strsplit (haystack, secrets[i], -1);
-      joined = g_strjoinv ("***", parts);
+      match = strstr (haystack, secret);
+      if (match == NULL)
+        continue;
+
+      secret_len = strlen (secret);
+      out = g_string_sized_new (strlen (haystack));
+      const char *cur = haystack;
+
+      do
+        {
+          g_string_append_len (out, cur, (gssize) (match - cur));
+          g_string_append_len (out, "***", 3);
+          cur = match + secret_len;
+          match = strstr (cur, secret);
+        }
+      while (match != NULL);
+
+      g_string_append (out, cur);
       g_free (g_steal_pointer (&result));
-      result = g_steal_pointer (&joined);
+      result = g_string_free (out, FALSE);
     }
 
   return g_steal_pointer (&result);
@@ -62,32 +90,54 @@ nuvashalauncher_launcher_get_line_limit (NuvashaLauncher *self)
   return limit > 0 ? limit : NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT;
 }
 
+void
+flush_log_batch (NuvashaLauncher *self)
+{
+  g_clear_handle_id (&self->batch_flush_source, g_source_remove);
+
+  if (self->pending_batch == NULL || self->pending_batch->len == 0)
+    return;
+
+  g_autoptr (GPtrArray) batch = g_steal_pointer (&self->pending_batch);
+  self->pending_batch = g_ptr_array_new_with_free_func (g_free);
+
+  if (g_signal_has_handler_pending (
+        self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT_BATCH],
+        0, FALSE))
+    g_signal_emit (
+      self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT_BATCH],
+      0, batch);
+}
+
+static gboolean
+on_batch_flush_timeout (gpointer user_data)
+{
+  NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
+
+  self->batch_flush_source = 0;
+  flush_log_batch (self);
+  return G_SOURCE_REMOVE;
+}
+
 /* One line of the log: the time it happened, where it came from and the
  * line itself. Everything a game prints goes through here, and so does
  * everything nuvashalauncher says about the launch. */
 void
-log_line (NuvashaLauncher *self,
-          const char  *tag,
-          const char  *format,
-          ...)
+log_line_raw (NuvashaLauncher *self,
+              const char      *tag,
+              const char      *text)
 {
   static gint64 cached_second = -1;
   static char cached_stamp[16] = "--:--:--";
   gint64 current_second = g_get_real_time () / G_USEC_PER_SEC;
   const char *stamp = cached_stamp;
-  g_autofree char *body = NULL;
   g_autofree char *censored = NULL;
   const char *safe_body = NULL;
   g_autofree char *line = NULL;
-  va_list args;
   guint limit;
 
-  va_start (args, format);
-  body = g_strdup_vprintf (format, args);
-  va_end (args);
-
-  censored = censor_private_text (self, body);
-  safe_body = censored != NULL ? censored : body;
+  censored = censor_private_text (self, text);
+  safe_body = censored != NULL ? censored : (text != NULL ? text : "");
 
   if (current_second != cached_second)
     {
@@ -112,8 +162,40 @@ log_line (NuvashaLauncher *self,
   while (g_queue_get_length (self->lines) > limit)
     g_free (g_queue_pop_head (self->lines));
 
-  g_signal_emit (self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT], 0,
-                 line, g_strcmp0 (tag, TAG_STDERR) == 0);
+  if (g_signal_has_handler_pending (
+        self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT],
+        0, FALSE))
+    g_signal_emit (self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT], 0,
+                   line, g_strcmp0 (tag, TAG_STDERR) == 0);
+
+  if (self->pending_batch != NULL &&
+      g_signal_has_handler_pending (
+        self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT_BATCH],
+        0, FALSE))
+    {
+      g_ptr_array_add (self->pending_batch, g_strdup (line));
+      if (self->pending_batch->len > limit)
+        g_ptr_array_remove_range (self->pending_batch, 0,
+                                  self->pending_batch->len - limit);
+      if (self->batch_flush_source == 0)
+        self->batch_flush_source = g_timeout_add (50, on_batch_flush_timeout, self);
+    }
+}
+
+void
+log_line (NuvashaLauncher *self,
+          const char  *tag,
+          const char  *format,
+          ...)
+{
+  g_autofree char *body = NULL;
+  va_list args;
+
+  va_start (args, format);
+  body = g_strdup_vprintf (format, args);
+  va_end (args);
+
+  log_line_raw (self, tag, body);
 }
 
 guint
@@ -160,5 +242,8 @@ nuvashalauncher_launcher_clear_log (NuvashaLauncher *self)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self));
 
+  g_clear_handle_id (&self->batch_flush_source, g_source_remove);
+  if (self->pending_batch != NULL)
+    g_ptr_array_set_size (self->pending_batch, 0);
   g_queue_clear_full (self->lines, g_free);
 }

@@ -34,8 +34,10 @@ typedef struct _DownloadRequest
   char *url;
   char *dest_path;       /* NULL for a JSON request */
   char *expected_hash;   /* NULL for an unverified request */
+  char *expected_hash2;  /* optional secondary digest */
   goffset max_size;      /* -1 when the caller supplied no limit */
   GChecksumType hash_type;
+  GChecksumType hash_type2;
   char *body;            /* NULL: a GET request */
   char *user_agent;      /* NULL: the session's own */
   NuvashaLauncherDownloadProgressFunc progress;
@@ -45,6 +47,9 @@ typedef struct _DownloadRequest
   gboolean api_cache_always;
   char *cache_path;
   char *global_cache_path;
+  char *global_cache_tmp_path;
+  char *global_cache_tmp_name;
+  int global_cache_parent_fd;
   char *stale_json;
   char *cache_etag;
   char *response_etag;
@@ -59,17 +64,22 @@ typedef struct _DownloadRequest
   /* One attempt at a time. */
   SoupMessage *message;
   GInputStream *source;  /* response body, closed when it ends */
-  GOutputStream *sink;   /* the temporary file */
-  GBytes *chunk;         /* block being written */
+  GBytes *queued_chunk;  /* next block waiting on worker write */
   GByteArray *json_body; /* bounded JSON response being streamed */
   GChecksum *checksum;   /* hash of the received bytes */
+  GChecksum *checksum2;  /* optional secondary hash of received bytes */
   char *tmp_path;
   char *tmp_name;
   int parent_fd;
   int fd;
   goffset total;         /* announced length, -1 when unknown */
   goffset done;
-  GError *pending_error; /* waits for the response stream to close */
+  goffset received_bytes;
+  GError *pending_error; /* waits for in-flight read/write + stream close */
+  GError *worker_error;  /* waits for in-flight read/write */
+  gboolean read_in_flight;
+  gboolean write_in_flight;
+  gboolean read_eof;
   guint http_status;     /* status of a failed attempt */
   guint attempts;        /* attempts used, MAX_ATTEMPTS at most */
   gboolean hash_retried; /* a wrong hash is retried only once */
@@ -83,6 +93,17 @@ typedef struct _DownloadRequest
   guint queue_cancel_source; /* cancellation watch while queued */
   NuvashaLauncherTaskScope *scope;
 } DownloadRequest;
+
+NuvashaLauncherTaskScope *nuvashalauncher_download_verify_file_hashes_async (
+  GFile *file,
+  const char *expected_hash,
+  GChecksumType type,
+  const char *expected_hash2,
+  GChecksumType type2,
+  GAsyncReadyCallback callback,
+  gpointer user_data);
+gboolean nuvashalauncher_download_verify_file_hashes_finish (GAsyncResult *result,
+                                                             GError **error);
 NuvashaLauncherSettings *nuvashalauncher_download_get_cache_settings (DownloadRequest *request);
 char *nuvashalauncher_download_api_cache_path (DownloadRequest *request);
 char *nuvashalauncher_download_global_cache_path (const char *hash);

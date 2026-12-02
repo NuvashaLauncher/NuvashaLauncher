@@ -111,9 +111,11 @@ typedef struct _NuvashaLauncherAccounts NuvashaLauncherAccounts;
 
 G_DECLARE_FINAL_TYPE (NuvashaLauncherAccounts, nuvashalauncher_accounts, NUVASHALAUNCHER, ACCOUNTS, GObject)
 
-/* Emitted when the list, active account, or account tokens change. */
+/* Emitted when the list, active account, or account tokens change, or when
+ * queued Secret Service writes become idle. */
 enum {
   NUVASHALAUNCHER_ACCOUNTS_SIGNAL_CHANGED,
+  NUVASHALAUNCHER_ACCOUNTS_SIGNAL_WRITES_IDLE,
   NUVASHALAUNCHER_ACCOUNTS_N_SIGNALS
 };
 

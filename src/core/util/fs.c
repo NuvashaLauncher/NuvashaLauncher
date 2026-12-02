@@ -12,9 +12,18 @@
 #include <fcntl.h>
 #include <glib/gstdio.h>
 #include <linux/fs.h>
+#include <stdatomic.h>
+#include <stdbool.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#if defined(SYS_openat2)
+#include <linux/openat2.h>
+#define HAVE_LINUX_OPENAT2 1
+#endif
+#endif
 
 gboolean
 nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
@@ -359,17 +368,131 @@ nuvashalauncher_fs_delete_finish (GFile *file, GAsyncResult *result, GError **er
   return g_file_delete_finish (file, result, error);
 }
 
+#ifdef HAVE_LINUX_OPENAT2
+static atomic_bool openat2_unsupported = false;
+#endif
+
+static gboolean
+absolute_path_has_dot_component (const char *path)
+{
+  const char *cursor = path + 1;
+
+  while (*cursor != '\0')
+    {
+      while (*cursor == G_DIR_SEPARATOR)
+        cursor++;
+      if (*cursor == '\0')
+        break;
+      const char *end = strchr (cursor, G_DIR_SEPARATOR);
+      gsize len = end != NULL ? (gsize) (end - cursor) : strlen (cursor);
+      if ((len == 1 && cursor[0] == '.') ||
+          (len == 2 && cursor[0] == '.' && cursor[1] == '.'))
+        return TRUE;
+      cursor += len;
+    }
+  return FALSE;
+}
+
+static gboolean
+relative_path_is_valid (const char *relative)
+{
+  const char *cursor = relative;
+
+  if (relative == NULL || relative[0] == '\0')
+    return FALSE;
+
+  while (TRUE)
+    {
+      const char *slash = strchr (cursor, '/');
+      gsize len = slash != NULL ? (gsize) (slash - cursor) : strlen (cursor);
+      if (len == 0 ||
+          (len == 1 && cursor[0] == '.') ||
+          (len == 2 && cursor[0] == '.' && cursor[1] == '.'))
+        return FALSE;
+      if (slash == NULL)
+        break;
+      cursor = slash + 1;
+    }
+  return TRUE;
+}
+
+static int
+openat2_try (int dirfd, const char *path, int flags, int mode,
+             gboolean beneath, int *out_errno)
+{
+#ifdef HAVE_LINUX_OPENAT2
+  if (atomic_load_explicit (&openat2_unsupported, memory_order_relaxed))
+    {
+      *out_errno = ENOSYS;
+      errno = ENOSYS;
+      return -1;
+    }
+
+  gboolean needs_mode = (flags & O_CREAT) != 0;
+#ifdef O_TMPFILE
+  if ((flags & O_TMPFILE) == O_TMPFILE)
+    needs_mode = TRUE;
+#endif
+
+  struct open_how how = {
+    .flags = (guint64) (unsigned int) flags,
+    .mode = needs_mode ? (guint64) (unsigned int) (mode & 07777) : 0,
+    .resolve = RESOLVE_NO_SYMLINKS | (beneath ? RESOLVE_BENEATH : 0),
+  };
+
+  int fd = (int) syscall (SYS_openat2, dirfd, path, &how, sizeof (how));
+  if (fd >= 0)
+    return fd;
+
+  int err = errno;
+  if (err == ENOSYS)
+    atomic_store_explicit (&openat2_unsupported, true, memory_order_relaxed);
+  *out_errno = err;
+  errno = err;
+  return -1;
+#else
+  (void) dirfd;
+  (void) path;
+  (void) flags;
+  (void) mode;
+  (void) beneath;
+  *out_errno = ENOSYS;
+  errno = ENOSYS;
+  return -1;
+#endif
+}
+
 gboolean
 nuvashalauncher_fs_directory_is_real (const char *path)
 {
   g_auto (GStrv) parts = NULL;
   int current = -1;
 
-  if (path == NULL || !g_path_is_absolute (path))
+  if (path == NULL || !g_path_is_absolute (path) ||
+      absolute_path_has_dot_component (path))
     {
       errno = EINVAL;
       return FALSE;
     }
+
+  {
+    int err = 0;
+    int fd = openat2_try (AT_FDCWD, path,
+                          O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
+                          0, FALSE, &err);
+    if (fd >= 0)
+      {
+        close (fd);
+        return TRUE;
+      }
+    if (err == ENOENT)
+      return TRUE;
+    if (err != ENOSYS && err != EPERM)
+      {
+        errno = err;
+        return FALSE;
+      }
+  }
 
   parts = g_strsplit (path + 1, G_DIR_SEPARATOR_S, -1);
   current = open (G_DIR_SEPARATOR_S,
@@ -425,11 +548,27 @@ nuvashalauncher_fs_open_directory_nofollow (const char *path, GError **error)
   g_auto (GStrv) parts = NULL;
   int current = -1;
 
-  if (path == NULL || !g_path_is_absolute (path))
+  if (path == NULL || !g_path_is_absolute (path) ||
+      absolute_path_has_dot_component (path))
     {
       errno = EINVAL;
       goto failed;
     }
+
+  {
+    int err = 0;
+    int fd = openat2_try (AT_FDCWD, path,
+                          O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
+                          0, FALSE, &err);
+    if (fd >= 0)
+      return fd;
+    if (err != ENOSYS && err != EPERM)
+      {
+        errno = err;
+        goto failed;
+      }
+  }
+
   parts = g_strsplit (path + 1, G_DIR_SEPARATOR_S, -1);
   current = open (G_DIR_SEPARATOR_S,
                   O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
@@ -546,11 +685,33 @@ nuvashalauncher_fs_make_directory_tree_nofollow (const char *directory, const ch
   g_auto (GStrv) parts = NULL;
   int current = -1;
 
-  if (relative == NULL || relative[0] == '\0')
+  if (!relative_path_is_valid (relative))
     {
       errno = EINVAL;
       goto failed;
     }
+
+  current = nuvashalauncher_fs_open_directory_nofollow (directory, error);
+  if (current < 0)
+    return FALSE;
+
+  {
+    int err = 0;
+    int fd = openat2_try (current, relative,
+                          O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
+                          0, TRUE, &err);
+    if (fd >= 0)
+      {
+        close (fd);
+        close (current);
+        return TRUE;
+      }
+    if (err != ENOSYS && err != EPERM && err != ENOENT)
+      {
+        errno = err;
+        goto failed;
+      }
+  }
 
   parts = g_strsplit (relative, "/", -1);
   if (parts[0] == NULL)
@@ -558,20 +719,6 @@ nuvashalauncher_fs_make_directory_tree_nofollow (const char *directory, const ch
       errno = EINVAL;
       goto failed;
     }
-  for (guint i = 0; parts[i] != NULL; i++)
-    {
-      if (parts[i][0] == '\0' ||
-          g_str_equal (parts[i], ".") ||
-          g_str_equal (parts[i], ".."))
-        {
-          errno = EINVAL;
-          goto failed;
-        }
-    }
-
-  current = nuvashalauncher_fs_open_directory_nofollow (directory, error);
-  if (current < 0)
-    return FALSE;
 
   for (guint i = 0; parts[i] != NULL; i++)
     {
@@ -611,11 +758,34 @@ nuvashalauncher_fs_open_file_nofollow (const char *directory, const char *relati
   int current = -1;
   guint last = 0;
 
-  if (relative == NULL || relative[0] == '\0')
+  if (!relative_path_is_valid (relative))
     {
       errno = EINVAL;
       goto failed;
     }
+
+  current = nuvashalauncher_fs_open_directory_nofollow (directory, error);
+  if (current < 0)
+    return -1;
+
+  {
+    int err = 0;
+    int fd = openat2_try (current, relative, flags | O_CLOEXEC | O_NOFOLLOW,
+                          mode, TRUE, &err);
+    if (fd >= 0)
+      {
+        close (current);
+        return fd;
+      }
+    gboolean retry_with_parents =
+      err == ENOSYS || err == EPERM ||
+      (err == ENOENT && (flags & O_CREAT) != 0 && strchr (relative, '/') != NULL);
+    if (!retry_with_parents)
+      {
+        errno = err;
+        goto failed;
+      }
+  }
 
   parts = g_strsplit (relative, "/", -1);
   if (parts[0] == NULL)
@@ -623,20 +793,6 @@ nuvashalauncher_fs_open_file_nofollow (const char *directory, const char *relati
       errno = EINVAL;
       goto failed;
     }
-  for (guint i = 0; parts[i] != NULL; i++)
-    {
-      if (parts[i][0] == '\0' ||
-          g_str_equal (parts[i], ".") ||
-          g_str_equal (parts[i], ".."))
-        {
-          errno = EINVAL;
-          goto failed;
-        }
-    }
-
-  current = nuvashalauncher_fs_open_directory_nofollow (directory, error);
-  if (current < 0)
-    return -1;
 
   while (parts[last + 1] != NULL)
     last++;

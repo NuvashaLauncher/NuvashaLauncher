@@ -33,6 +33,8 @@ struct _NuvashaLauncher
 
   /* Log lines, newest last and bounded by settings. */
   GQueue *lines;
+  GPtrArray *pending_batch;
+  guint batch_flush_source;
 
   /* Values selected during launch preparation. */
   struct {
@@ -70,6 +72,8 @@ extern guint nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_N_SIGNALS
 
 void log_line (NuvashaLauncher *self, const char *tag, const char *format, ...)
   G_GNUC_PRINTF (3, 4);
+void log_line_raw (NuvashaLauncher *self, const char *tag, const char *text);
+void flush_log_batch (NuvashaLauncher *self);
 void set_state (NuvashaLauncher *self, NuvashaLauncherLaunchState state,
                 const char *detail);
 void launcher_failed (NuvashaLauncher *self, const char *reason);

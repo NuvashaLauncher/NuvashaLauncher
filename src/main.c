@@ -79,6 +79,7 @@ create_main_window (GApplication *app, gboolean present)
   g_autoptr (GError) error = NULL;
   NuvashaLauncherMainWindow *window;
 
+  nuvashalauncher_instance_manager_set_deferred_save (manager, TRUE);
   if (!nuvashalauncher_instance_manager_load (manager, &error))
     g_warning ("%s", nuvashalauncher_error_message (error));
 
@@ -87,6 +88,21 @@ create_main_window (GApplication *app, gboolean present)
     gtk_window_present (GTK_WINDOW (window));
 
   return window;
+}
+
+static void
+on_instances_loaded (GObject      *source,
+                     GAsyncResult *result,
+                     gpointer      user_data)
+{
+  g_autoptr (NuvashaLauncherMainWindow) window = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+  g_autoptr (GError) error = NULL;
+
+  if (!nuvashalauncher_instance_manager_load_finish (
+        NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error))
+    g_warning ("%s", nuvashalauncher_error_message (error));
+
+  nuvashalauncher_main_window_set_loading (window, FALSE);
 }
 
 static void
@@ -108,7 +124,15 @@ on_activate (GApplication *app, gpointer user_data G_GNUC_UNUSED)
       return;
     }
 
-  create_main_window (app, TRUE);
+  g_autoptr (NuvashaLauncherInstanceManager) manager =
+    nuvashalauncher_instance_manager_new (NULL);
+  nuvashalauncher_instance_manager_set_deferred_save (manager, TRUE);
+  NuvashaLauncherMainWindow *main_window =
+    nuvashalauncher_main_window_new (ADW_APPLICATION (app), manager);
+  nuvashalauncher_main_window_set_loading (main_window, TRUE);
+  gtk_window_present (GTK_WINDOW (main_window));
+  nuvashalauncher_instance_manager_load_async (
+    manager, NULL, on_instances_loaded, g_object_ref (main_window));
 }
 
 static NuvashaLauncherMainWindow *

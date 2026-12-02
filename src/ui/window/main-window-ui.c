@@ -109,7 +109,12 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
     gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller),
                                    GTK_WIDGET (self->downloads.list));
     gtk_popover_set_child (GTK_POPOVER (popover), GTK_WIDGET (scroller));
-     gtk_popover_set_has_arrow (GTK_POPOVER (popover), TRUE);
+    gtk_popover_set_has_arrow (GTK_POPOVER (popover), TRUE);
+    self->downloads.popover = popover;
+    g_signal_connect_object (popover, "show",
+                             G_CALLBACK (on_downloads_popover_show), self, 0);
+    g_signal_connect_object (popover, "closed",
+                             G_CALLBACK (on_downloads_popover_closed), self, 0);
     gtk_menu_button_set_popover (GTK_MENU_BUTTON (self->downloads.button),
                                  GTK_WIDGET (popover));
 
@@ -153,6 +158,7 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
 
   self->ui.toast_overlay = ADW_TOAST_OVERLAY (gtk_builder_get_object (shell_builder, "toast_overlay"));
   self->ui.stack = ADW_VIEW_STACK (gtk_builder_get_object (shell_builder, "stack"));
+  adw_view_stack_add_named (self->ui.stack, nuvashalauncher_ui_loading_child (), "loading");
   adw_view_stack_add_named (self->ui.stack, GTK_WIDGET (empty_page), "empty");
   gtk_widget_set_hexpand (GTK_WIDGET (self->ui.stack), TRUE);
   gtk_widget_set_vexpand (GTK_WIDGET (self->ui.stack), TRUE);

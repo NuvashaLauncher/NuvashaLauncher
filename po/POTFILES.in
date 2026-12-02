@@ -145,6 +145,7 @@ src/ui/pages/worlds-page-actions.c
 src/ui/pages/worlds-page-import.c
 src/ui/pages/worlds-page-rows.c
 src/ui/pages/worlds-page.c
+src/core/util/zip-reader.c
 resources/ui/create-instance.ui
 resources/ui/download-row.ui
 resources/ui/java-downloader-dialog.ui

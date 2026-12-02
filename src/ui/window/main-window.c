@@ -18,6 +18,7 @@
 #include "i18n.h"
 #include "launcher.h"
 #include "settings.h"
+#include "skin-service.h"
 #include "task-private.h"
 #include "users-popover.h"
 #include "ui-feedback.h"
@@ -207,6 +208,10 @@ window_has_background_work (NuvashaLauncherMainWindow *self)
       nuvashalauncher_accounts_has_pending_writes (self->model->accounts))
     return TRUE;
 
+  if (self->model != NULL && self->model->manager != NULL &&
+      nuvashalauncher_instance_manager_has_pending_saves (self->model->manager))
+    return TRUE;
+
   return nuvashalauncher_main_window_model_has_active_launch (self->model);
 }
 
@@ -219,26 +224,16 @@ nuvashalauncher_main_window_maybe_quit_background (NuvashaLauncherMainWindow *se
       GTK_WINDOW (self))));
 }
 
-static gboolean
-background_quit_tick (gpointer user_data)
+static void
+on_background_idle_signal (gpointer emitter G_GNUC_UNUSED, gpointer user_data)
 {
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+  nuvashalauncher_main_window_maybe_quit_background (NUVASHALAUNCHER_MAIN_WINDOW (user_data));
+}
 
-  if (gtk_widget_get_visible (GTK_WIDGET (self)))
-    {
-      self->background_quit_source = 0;
-      return G_SOURCE_REMOVE;
-    }
-
-  if (!window_has_background_work (self))
-    {
-      self->background_quit_source = 0;
-      g_application_quit (G_APPLICATION (gtk_window_get_application (
-        GTK_WINDOW (self))));
-      return G_SOURCE_REMOVE;
-    }
-
-  return G_SOURCE_CONTINUE;
+static void
+on_skin_background_idle (gpointer user_data)
+{
+  nuvashalauncher_main_window_maybe_quit_background (NUVASHALAUNCHER_MAIN_WINDOW (user_data));
 }
 
 static gboolean
@@ -247,15 +242,6 @@ on_window_close_request (GtkWindow *window, gpointer user_data)
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
   int width = 0;
   int height = 0;
-
-  if (window_has_background_work (self))
-    {
-      gtk_widget_set_visible (GTK_WIDGET (window), FALSE);
-      if (self->background_quit_source == 0)
-        self->background_quit_source =
-          g_timeout_add_seconds (1, background_quit_tick, self);
-      return TRUE;
-    }
 
   if (self->window_settings != NULL)
     {
@@ -266,6 +252,16 @@ on_window_close_request (GtkWindow *window, gpointer user_data)
         g_settings_set_int (self->window_settings, "window-height", height);
       g_settings_set_boolean (self->window_settings, "window-maximized",
                               gtk_window_is_maximized (window));
+    }
+
+  if (self->model != NULL && self->model->manager != NULL &&
+      nuvashalauncher_instance_manager_has_pending_saves (self->model->manager))
+    nuvashalauncher_instance_manager_flush_async (self->model->manager, NULL, NULL, NULL);
+
+  if (window_has_background_work (self))
+    {
+      gtk_widget_set_visible (GTK_WIDGET (window), FALSE);
+      return TRUE;
     }
 
   return FALSE;
@@ -312,6 +308,10 @@ nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
     }
   g_signal_connect_object (self, "close-request",
                            G_CALLBACK (on_window_close_request), self, 0);
+  if (self->model->accounts != NULL)
+    g_signal_connect_object (self->model->accounts, "writes-idle",
+                             G_CALLBACK (on_background_idle_signal), self, 0);
+  nuvashalauncher_skin_service_add_idle_watch (on_skin_background_idle, self);
   nuvashalauncher_main_window_build_ui (self);
 }
 
@@ -326,10 +326,14 @@ nuvashalauncher_main_window_new (AdwApplication *application, NuvashaLauncherIns
                                       "application", application,
                                       NULL);
   GListStore *instances = nuvashalauncher_instance_manager_get_instances (manager);
-   GtkListBox *list = NULL;
-   GtkScrolledWindow *scroll = NULL;
+  g_autoptr (GtkNoSelection) selection = NULL;
+  g_autoptr (GtkListItemFactory) factory = NULL;
+  GtkListView *list = NULL;
+  GtkScrolledWindow *scroll = NULL;
 
   self->model->manager = g_object_ref (manager);
+  g_signal_connect_object (manager, "saves-idle",
+                           G_CALLBACK (on_background_idle_signal), self, 0);
 
   /* The standard shortcuts, registered on the application because the
      window is not the one that owns them. */
@@ -348,37 +352,23 @@ nuvashalauncher_main_window_new (AdwApplication *application, NuvashaLauncherIns
     gtk_application_set_accels_for_action (GTK_APPLICATION (application), "app.quit", quit);
   }
 
-  /* The instances are a boxed list, the same list the content pages and
-     the modpack browser use, on a margin the way a boxed list is meant
-     to sit: its card has round corners on every side. */
-   list = GTK_LIST_BOX (gtk_list_box_new ());
-   gtk_widget_add_css_class (GTK_WIDGET (list), "boxed-list");
-   gtk_widget_add_css_class (GTK_WIDGET (list), "nuvashalauncher-list-section");
-  /* The card background of the list only covers its rows: the space
-     under them is the window background, the same colour as the hairline
-     between two rows, instead of the whole window being card coloured. */
-   gtk_widget_set_valign (GTK_WIDGET (list), GTK_ALIGN_START);
-   gtk_list_box_set_selection_mode (list, GTK_SELECTION_NONE);
-    g_signal_connect_object (list, "row-activated", G_CALLBACK (on_row_activate),
-                             self, 0);
-   gtk_list_box_bind_model (list, G_LIST_MODEL (instances),
-                            create_instance_row, self, NULL);
+  selection = gtk_no_selection_new (G_LIST_MODEL (g_object_ref (instances)));
+  factory = create_instance_row_factory (self);
+  list = GTK_LIST_VIEW (gtk_list_view_new (
+    GTK_SELECTION_MODEL (g_steal_pointer (&selection)),
+    g_steal_pointer (&factory)));
+  gtk_list_view_set_single_click_activate (list, TRUE);
+  gtk_widget_add_css_class (GTK_WIDGET (list), "nuvashalauncher-virtual-list");
+  g_signal_connect_object (list, "activate",
+                           G_CALLBACK (on_instance_list_activate), self, 0);
 
-   AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
-   adw_clamp_set_maximum_size (clamp, 860);
-   adw_clamp_set_tightening_threshold (clamp, 600);
-   adw_clamp_set_child (clamp, GTK_WIDGET (list));
-
-   scroll = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-   gtk_scrolled_window_set_child (scroll, GTK_WIDGET (clamp));
-   gtk_widget_set_margin_top (GTK_WIDGET (scroll), 12);
-   gtk_widget_set_margin_bottom (GTK_WIDGET (scroll), 12);
-   gtk_widget_set_margin_start (GTK_WIDGET (scroll), 12);
-   gtk_widget_set_margin_end (GTK_WIDGET (scroll), 12);
-   gtk_widget_set_hexpand (GTK_WIDGET (scroll), TRUE);
-   gtk_widget_set_vexpand (GTK_WIDGET (scroll), TRUE);
-   adw_view_stack_add_named (self->ui.stack, GTK_WIDGET (scroll), "instances");
-   self->ui.instances = list;
+  scroll = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
+  gtk_scrolled_window_set_policy (scroll, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (scroll, GTK_WIDGET (list));
+  gtk_widget_set_hexpand (GTK_WIDGET (scroll), TRUE);
+  gtk_widget_set_vexpand (GTK_WIDGET (scroll), TRUE);
+  adw_view_stack_add_named (self->ui.stack, GTK_WIDGET (scroll), "instances");
+  self->ui.instances = list;
 
   /* The connection goes away with the window, which outlives every
    * callback it could receive. */
@@ -390,22 +380,33 @@ nuvashalauncher_main_window_new (AdwApplication *application, NuvashaLauncherIns
   return self;
 }
 
+void
+nuvashalauncher_main_window_set_loading (NuvashaLauncherMainWindow *self,
+                                         gboolean                   loading)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW (self));
+
+  if (self->loading == loading)
+    return;
+
+  self->loading = loading;
+  update_visible_page (self);
+}
+
 static void
 nuvashalauncher_main_window_dispose (GObject *object)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (object);
 
-  if (self->background_quit_source != 0)
-    {
-      g_source_remove (self->background_quit_source);
-      self->background_quit_source = 0;
-    }
+  nuvashalauncher_skin_service_remove_idle_watch (on_skin_background_idle, self);
 
   /* A running game keeps its own launcher alive through the process
      readers, so dropping the table here never kills a game in front of
      the user; it only lets go of the ones that are not running. */
   nuvashalauncher_main_window_model_free (self->model);
   self->model = NULL;
+  self->downloads.popover = NULL;
+  self->ui.instances = NULL;
   g_clear_object (&self->window_settings);
   g_clear_pointer (&self->downloads.rows, g_hash_table_unref);
 

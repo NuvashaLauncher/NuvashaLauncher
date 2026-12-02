@@ -17,6 +17,7 @@ typedef struct
 {
   NuvashaLauncherSkinView *view;
   gboolean cape;
+  gboolean from_cache;
   char *url;
   SoupMessage *message;
   guint attempt;
@@ -35,12 +36,9 @@ static void
 cache_skin_bytes (NuvashaLauncherSkinView *view, const char *url, GBytes *bytes,
                   gboolean cape)
 {
-  g_autofree char *cache_directory = skin_directory_path ();
   g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256,
                                                           url, -1);
   g_autofree char *path = cape ? cached_cape_path (url) : cached_skin_path (url);
-  gsize length = 0;
-  gconstpointer data = g_bytes_get_data (bytes, &length);
 
   {
     GHashTable *deleted = g_object_get_data (G_OBJECT (view),
@@ -48,15 +46,8 @@ cache_skin_bytes (NuvashaLauncherSkinView *view, const char *url, GBytes *bytes,
     if (!cape && deleted != NULL && g_hash_table_contains (deleted, hash))
       return;
   }
-  if (cape)
-    {
-      g_autofree char *cape_directory =
-        g_build_filename (cache_directory, "capes", NULL);
-      g_clear_pointer (&cache_directory, g_free);
-      cache_directory = g_steal_pointer (&cape_directory);
-    }
-  if (nuvashalauncher_fs_make_directory (cache_directory, 0755, NULL))
-    nuvashalauncher_fs_replace_contents (path, data, (gssize) length, 0600, NULL);
+
+  cache_skin_bytes_async (path, bytes);
 }
 
 static void
@@ -67,10 +58,10 @@ finish_view_texture_load (SkinTextureLoad *load, GBytes *bytes, GError *error)
 
   if (bytes != NULL)
     texture = gdk_texture_new_from_bytes (bytes, &decode_error);
-  if (bytes != NULL && load->url != NULL &&
+  if (!load->from_cache && bytes != NULL && load->url != NULL &&
       (g_str_has_prefix (load->url, "http://") ||
        g_str_has_prefix (load->url, "https://")))
-     cache_skin_bytes (load->view, load->url, bytes, load->cape);
+    cache_skin_bytes (load->view, load->url, bytes, load->cape);
   const GError *report_error = error != NULL ? error : decode_error;
   if (texture == NULL && report_error != NULL)
     {
@@ -207,6 +198,7 @@ load_view_texture (NuvashaLauncherSkinView *view, const char *url, gboolean cape
   load = g_new0 (SkinTextureLoad, 1);
   load->view = g_object_ref (view);
   load->cape = cape;
+  load->from_cache = cached != NULL && g_file_test (cached, G_FILE_TEST_IS_REGULAR);
   load->url = g_strdup (url);
 
   if ((g_str_has_prefix (url, "http://") ||

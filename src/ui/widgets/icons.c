@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#define _POSIX_C_SOURCE 200809L
+
 #include "icons.h"
 #include "icon-load-private.h"
 
@@ -12,9 +14,11 @@
 #include "errors.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <glib/gstdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #define ICON_TEXTURE_LRU_MAX 1024
 
@@ -90,12 +94,6 @@ icon_texture_cache_lookup (IconTextureLru *lru, const char *key)
   return ((IconLruEntry *) node->data)->texture;
 }
 
-static gboolean
-icon_texture_cache_contains (IconTextureLru *lru, const char *key)
-{
-  return lru != NULL && key != NULL && g_hash_table_contains (lru->map, key);
-}
-
 static void
 icon_texture_cache_insert (IconTextureLru *lru, const char *key, GdkTexture *texture)
 {
@@ -153,10 +151,13 @@ nuvashalauncher_icon_load_apply (NuvashaLauncherIconLoad *load, GAsyncResult *re
       g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (load->operation)))
     return;
 
+  if (load->icon == NULL || !GTK_IS_STACK (load->icon))
+    return;
+
+  IconTextureLru *cache = icon_texture_cache ();
   GdkPixbuf *decoded = g_object_get_data (G_OBJECT (result), "nuvashalauncher-decoded-pixbuf");
-  if (decoded != NULL && load->icon != NULL && GTK_IS_STACK (load->icon))
+  if (decoded != NULL)
     {
-      IconTextureLru *cache = icon_texture_cache ();
       G_GNUC_BEGIN_IGNORE_DEPRECATIONS
       g_autoptr (GdkTexture) texture = gdk_texture_new_for_pixbuf (decoded);
       G_GNUC_END_IGNORE_DEPRECATIONS
@@ -164,14 +165,15 @@ nuvashalauncher_icon_load_apply (NuvashaLauncherIconLoad *load, GAsyncResult *re
         {
           icon_texture_cache_insert (cache, path, texture);
           nuvashalauncher_icon_widget_set_texture (load->icon, texture);
-          return;
         }
+      return;
     }
 
-  if (!nuvashalauncher_icon_widget_set_file (load->icon, path))
-    g_debug ("the icon for \"%s\" could not be decoded",
-             (const char *) g_object_get_data (G_OBJECT (load->icon),
-                                               "nuvashalauncher-icon-url"));
+  {
+    GdkTexture *cached = icon_texture_cache_lookup (cache, path);
+    if (cached != NULL)
+      nuvashalauncher_icon_widget_set_texture (load->icon, cached);
+  }
 }
 
 void
@@ -204,8 +206,17 @@ nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url)
   g_object_set_data_full (G_OBJECT (icon), "nuvashalauncher-icon-url", g_strdup (url),
                           g_free);
 
-  if (nuvashalauncher_icon_widget_set_cached_url (icon, url))
-    return NULL;
+  if (icon != NULL && GTK_IS_STACK (icon) && url != NULL && *url != '\0')
+    {
+      g_autofree char *path = cache_path_for (url);
+      GdkTexture *cached = icon_texture_cache_lookup (icon_texture_cache (), path);
+
+      if (cached != NULL)
+        {
+          nuvashalauncher_icon_widget_set_texture (icon, cached);
+          return NULL;
+        }
+    }
 
   NuvashaLauncherIconLoad *load = g_new0 (NuvashaLauncherIconLoad, 1);
 
@@ -323,7 +334,7 @@ nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
  * each would fill that queue and make the search that fills the list wait
  * behind artwork. A couple at a time is plenty for a list a user
  * scrolls. */
-#define ICONS_AT_ONCE 2
+#define ICONS_AT_ONCE 8
 
 char *
 nuvashalauncher_icon_cache_directory (void)
@@ -417,20 +428,46 @@ icon_scale_request_free (gpointer data)
   g_free (req);
 }
 
+static gboolean icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf);
+
 static void
 icon_scale_worker_thread (GTask *task,
                           gpointer source_object G_GNUC_UNUSED,
                           gpointer task_data,
-                          GCancellable *cancellable G_GNUC_UNUSED)
+                          GCancellable *cancellable)
 {
   IconScaleRequest *req = task_data;
-  gboolean ok = nuvashalauncher_icon_scale_file (req->load->path);
+  gboolean ok = FALSE;
 
-  if (ok)
-    req->pixbuf = gdk_pixbuf_new_from_file_at_scale (
-      req->load->path, NUVASHALAUNCHER_ICON_SIZE,
-      NUVASHALAUNCHER_ICON_SIZE, TRUE, NULL);
-  else
+  if (cancellable != NULL && g_cancellable_is_cancelled (cancellable))
+    {
+      g_task_return_boolean (task, FALSE);
+      return;
+    }
+
+  if (!req->downloaded)
+    {
+      GStatBuf st;
+      time_t now;
+
+      if (g_lstat (req->load->path, &st) != 0 || !S_ISREG (st.st_mode))
+        {
+          g_task_return_boolean (task, FALSE);
+          return;
+        }
+
+      now = (time_t) (g_get_real_time () / G_USEC_PER_SEC);
+      if (st.st_mtime < now - 86400)
+        {
+          if (utimensat (AT_FDCWD, req->load->path, NULL, AT_SYMLINK_NOFOLLOW) != 0)
+            {
+              /* Best-effort LRU touch only. */
+            }
+        }
+    }
+
+  ok = icon_scale_file_internal (req->load->path, &req->pixbuf);
+  if (!ok)
     nuvashalauncher_fs_unlink (req->load->path, NULL);
 
   g_task_return_boolean (task, ok);
@@ -600,39 +637,16 @@ nuvashalauncher_icon_load_async (const char *url, GAsyncReadyCallback callback,
   load->path = cache_path_for (url);
   cache = icon_texture_cache ();
 
-  /* Fast path: texture already decoded in memory and file still exists on disk. */
-  if (g_file_test (load->path, G_FILE_TEST_IS_REGULAR))
+  /* Fast path: texture already decoded in RAM LRU. */
+  if (icon_texture_cache_lookup (cache, load->path) != NULL)
     {
-      if (icon_texture_cache_contains (cache, load->path))
-        {
-          nuvashalauncher_task_scope_return_pointer_deferred (scope, g_strdup (load->path),
-                                                  g_free);
-          icon_load_free (load);
-          return g_steal_pointer (&scope);
-        }
-
-      run_icon_scale_worker (load, FALSE);
+      nuvashalauncher_task_scope_return_pointer_deferred (scope, g_strdup (load->path),
+                                              g_free);
+      icon_load_free (load);
       return g_steal_pointer (&scope);
     }
 
-  {
-    g_autofree char *directory = nuvashalauncher_icon_cache_directory ();
-    if (!nuvashalauncher_fs_make_directory (directory, 0755, NULL))
-      {
-        int saved_errno = errno;
-        nuvashalauncher_task_scope_return_error_deferred (
-          scope,
-          g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED,
-                       "cannot create \"%s\": %s", directory,
-                       g_strerror (saved_errno)));
-        icon_load_free (load);
-        return g_steal_pointer (&scope);
-      }
-  }
-
-  g_queue_push_tail (&pending, load);
-  icon_pump ();
-
+  run_icon_scale_worker (load, FALSE);
   return g_steal_pointer (&scope);
 }
 
@@ -717,8 +731,8 @@ nuvashalauncher_icon_widget_new (const char *placeholder_icon_name)
   return GTK_WIDGET (stack);
 }
 
-gboolean
-nuvashalauncher_icon_scale_file (const char *path)
+static gboolean
+icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
 {
   g_autoptr (GdkPixbuf) pixbuf = NULL;
   GdkPixbufFormat *format = NULL;
@@ -732,6 +746,9 @@ nuvashalauncher_icon_scale_file (const char *path)
   int fd = -1;
   gboolean saved = FALSE;
 
+  if (out_pixbuf != NULL)
+    *out_pixbuf = NULL;
+
   if (path == NULL)
     return FALSE;
 
@@ -744,7 +761,16 @@ nuvashalauncher_icon_scale_file (const char *path)
           info_width > 0 && info_height > 0 &&
           info_width <= NUVASHALAUNCHER_ICON_SIZE &&
           info_height <= NUVASHALAUNCHER_ICON_SIZE)
-        return TRUE;
+        {
+          if (out_pixbuf != NULL)
+            {
+              *out_pixbuf = gdk_pixbuf_new_from_file_at_scale (
+                path, NUVASHALAUNCHER_ICON_SIZE,
+                NUVASHALAUNCHER_ICON_SIZE, TRUE, NULL);
+              return *out_pixbuf != NULL;
+            }
+          return TRUE;
+        }
     }
 
   pixbuf = gdk_pixbuf_new_from_file_at_scale (path, NUVASHALAUNCHER_ICON_SIZE,
@@ -772,9 +798,17 @@ nuvashalauncher_icon_scale_file (const char *path)
 
   if (!saved)
     nuvashalauncher_fs_unlink_at (parent_fd, temporary_name, NULL);
+  else if (out_pixbuf != NULL)
+    *out_pixbuf = g_steal_pointer (&pixbuf);
 
   close (parent_fd);
   return saved;
+}
+
+gboolean
+nuvashalauncher_icon_scale_file (const char *path)
+{
+  return icon_scale_file_internal (path, NULL);
 }
 
 gboolean

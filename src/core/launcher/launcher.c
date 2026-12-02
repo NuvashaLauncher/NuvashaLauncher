@@ -86,6 +86,9 @@ set_state (NuvashaLauncher *self,
       g_clear_object (&self->preparation.download);
     }
 
+  if (!nuvashalauncher_launch_state_is_busy (state))
+    flush_log_batch (self);
+
   if (changed)
     g_signal_emit (self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_STATE], 0,
                    state, detail);
@@ -244,6 +247,10 @@ nuvashalauncher_launcher_dispose (GObject *object)
 {
   NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (object);
 
+  g_clear_handle_id (&self->batch_flush_source, g_source_remove);
+  if (self->pending_batch != NULL)
+    g_ptr_array_set_size (self->pending_batch, 0);
+
   /* Downloads in flight stop when the owner lets go of the launcher.
      The game itself is not killed: the readers and the wait hold a
      reference for as long as it runs. */
@@ -272,6 +279,7 @@ nuvashalauncher_launcher_finalize (GObject *object)
   g_clear_object (&self->settings);
   g_clear_object (&self->accounts);
   g_clear_pointer (&self->account_id_override, g_free);
+  g_clear_pointer (&self->pending_batch, g_ptr_array_unref);
   if (self->lines != NULL)
     {
       g_queue_free_full (self->lines, g_free);
@@ -308,12 +316,17 @@ nuvashalauncher_launcher_class_init (NuvashaLauncherClass *klass)
     g_signal_new ("output", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
                   NULL, NULL, NULL, G_TYPE_NONE, 2, G_TYPE_STRING,
                   G_TYPE_BOOLEAN);
+
+  nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT_BATCH] =
+    g_signal_new ("output-batch", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                  NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_PTR_ARRAY);
 }
 
 static void
 nuvashalauncher_launcher_init (NuvashaLauncher *self)
 {
   self->lines = g_queue_new ();
+  self->pending_batch = g_ptr_array_new_with_free_func (g_free);
   self->scope = nuvashalauncher_task_scope_new (NULL, NULL, NULL, NULL);
   self->state = NUVASHALAUNCHER_LAUNCH_STOPPED;
 }

@@ -198,6 +198,9 @@ probe_cache_save_to_disk (void)
       const ProbeCacheEntry *entry = value;
       if (entry == NULL || entry->java == NULL)
         continue;
+      if (strchr (exec_key, G_DIR_SEPARATOR) != NULL &&
+          !g_file_test (exec_key, G_FILE_TEST_IS_REGULAR))
+        continue;
 
       json_builder_set_member_name (builder, exec_key);
       json_builder_begin_object (builder);
@@ -382,6 +385,128 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
   probe_destroyed (probe);
 }
 
+static char *
+strip_release_quotes (const char *raw)
+{
+  if (raw == NULL)
+    return NULL;
+
+  g_autofree char *trimmed = g_strdup (raw);
+  g_strstrip (trimmed);
+  gsize len = strlen (trimmed);
+  if (len >= 2 &&
+      ((trimmed[0] == '"' && trimmed[len - 1] == '"') ||
+       (trimmed[0] == '\'' && trimmed[len - 1] == '\'')))
+    return g_strndup (trimmed + 1, len - 2);
+  return g_steal_pointer (&trimmed);
+}
+
+static gboolean
+read_release_file_bounded (const char *path, char **contents)
+{
+  struct stat st;
+  gsize len = 0;
+
+  if (stat (path, &st) != 0 || !S_ISREG (st.st_mode) ||
+      st.st_size <= 0 || st.st_size > 65536)
+    return FALSE;
+
+  return g_file_get_contents (path, contents, &len, NULL) &&
+         *contents != NULL && len <= 65536;
+}
+
+/* Fast path for JDK 9+ (and JDK 8 with a top-level release file): read the
+ * static `<java_home>/release` key-value file instead of spawning a JVM. */
+static NuvashaLauncherJava *
+try_probe_from_release (const char *executable)
+{
+  g_autofree char *resolved_in_path = NULL;
+  const char *target = executable;
+  g_autofree char *real_exec = NULL;
+  g_autofree char *bin_dir = NULL;
+  g_autofree char *bin_name = NULL;
+  g_autofree char *home_dir = NULL;
+  g_autofree char *home_name = NULL;
+  g_autofree char *release_path = NULL;
+  g_autofree char *contents = NULL;
+
+  if (executable == NULL || *executable == '\0')
+    return NULL;
+
+  if (strchr (executable, G_DIR_SEPARATOR) == NULL)
+    {
+      resolved_in_path = g_find_program_in_path (executable);
+      if (resolved_in_path == NULL)
+        return NULL;
+      target = resolved_in_path;
+    }
+
+  if (!g_file_test (target, G_FILE_TEST_IS_REGULAR) ||
+      access (target, X_OK) != 0)
+    return NULL;
+
+  real_exec = real_path (target);
+  bin_dir = g_path_get_dirname (real_exec);
+  bin_name = g_path_get_basename (bin_dir);
+  if (g_strcmp0 (bin_name, "bin") != 0)
+    return NULL;
+
+  home_dir = g_path_get_dirname (bin_dir);
+  release_path = g_build_filename (home_dir, "release", NULL);
+  if (!read_release_file_bounded (release_path, &contents))
+    {
+      home_name = g_path_get_basename (home_dir);
+      if (g_strcmp0 (home_name, "jre") == 0)
+        {
+          g_autofree char *jdk_dir = g_path_get_dirname (home_dir);
+          g_autofree char *jdk_release = g_build_filename (jdk_dir, "release", NULL);
+          if (!read_release_file_bounded (jdk_release, &contents))
+            return NULL;
+        }
+      else
+        return NULL;
+    }
+
+  g_auto (GStrv) lines = g_strsplit (contents, "\n", 0);
+  g_autofree char *java_version = NULL;
+  g_autofree char *os_arch = NULL;
+  g_autofree char *implementor = NULL;
+  g_autofree char *impl_version = NULL;
+
+  for (guint i = 0; lines[i] != NULL; i++)
+    {
+      const char *line = lines[i];
+      if (java_version == NULL && g_str_has_prefix (line, "JAVA_VERSION="))
+        java_version = strip_release_quotes (line + strlen ("JAVA_VERSION="));
+      else if (os_arch == NULL && g_str_has_prefix (line, "OS_ARCH="))
+        os_arch = strip_release_quotes (line + strlen ("OS_ARCH="));
+      else if (implementor == NULL && g_str_has_prefix (line, "IMPLEMENTOR="))
+        implementor = strip_release_quotes (line + strlen ("IMPLEMENTOR="));
+      else if (impl_version == NULL && g_str_has_prefix (line, "IMPLEMENTOR_VERSION="))
+        impl_version = strip_release_quotes (line + strlen ("IMPLEMENTOR_VERSION="));
+    }
+
+  int major = 0;
+  if (java_version == NULL ||
+      !nuvashalauncher_java_parse_major (java_version, &major) || major <= 0)
+    return NULL;
+
+  char *vendor = NULL;
+  if (impl_version != NULL && g_str_has_prefix (impl_version, "Temurin-"))
+    vendor = g_strdup ("Temurin");
+  else if (implementor != NULL && *implementor != '\0' &&
+           g_strcmp0 (implementor, "N/A") != 0)
+    vendor = g_strdup (implementor);
+
+  NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
+  java->executable = g_strdup (executable);
+  java->major_version = major;
+  java->arch = (os_arch != NULL && *os_arch != '\0') ? g_steal_pointer (&os_arch) : NULL;
+  java->vendor = vendor;
+  java->headless = !java_has_xawt (java->executable);
+  return java;
+}
+
 static NuvashaLauncherTaskScope *
 java_probe_async_internal (const char         *executable,
                            gboolean            defer_cache_save,
@@ -401,6 +526,15 @@ java_probe_async_internal (const char         *executable,
   cached = probe_cache_lookup (executable);
   if (cached != NULL)
     {
+      nuvashalauncher_task_scope_return_pointer_deferred (
+        scope, cached, (GDestroyNotify) nuvashalauncher_java_free);
+      return g_steal_pointer (&scope);
+    }
+
+  cached = try_probe_from_release (executable);
+  if (cached != NULL)
+    {
+      probe_cache_store (cached->executable, cached, !defer_cache_save);
       nuvashalauncher_task_scope_return_pointer_deferred (
         scope, cached, (GDestroyNotify) nuvashalauncher_java_free);
       return g_steal_pointer (&scope);

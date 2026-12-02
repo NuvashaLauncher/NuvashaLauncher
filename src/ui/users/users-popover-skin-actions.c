@@ -142,10 +142,7 @@ remove_skin_item (SkinMenu *menu, NuvashaLauncherSkinItem *item)
   else if (url != NULL && (g_str_has_prefix (url, "http://") ||
                            g_str_has_prefix (url, "https://")))
     {
-      g_autofree char *identity = skin_name_for_url (url);
-      g_autofree char *name = g_strconcat (identity, ".png", NULL);
-      g_autofree char *dir = skin_directory_path ();
-      path = g_build_filename (dir, name, NULL);
+      path = cached_skin_path (url);
     }
   if (path != NULL)
     {

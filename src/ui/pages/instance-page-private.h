@@ -43,7 +43,6 @@ struct _NuvashaLauncherInstancePage
   GtkListBox *sidebar_list;
   GtkListBox *stats_list; /* the Stats row, pinned under the sidebar */
   gboolean syncing_sidebar;
-  NuvashaLauncherLogsPage *logs_page; /* the last page, kept so a rebuild can move it back */
 
   /* Directory chooser and move-progress spinner. */
   AdwActionRow *directory_row;
@@ -75,6 +74,7 @@ char *instance_string (NuvashaLauncherInstance *instance, const char *property);
 char *loader_display_name (NuvashaLauncherInstance *instance);
 GtkWidget *instance_page_dialog_parent (NuvashaLauncherInstancePage *self);
 void rebuild_content_pages (NuvashaLauncherInstancePage *self);
+void invalidate_directory_dependent_tabs (NuvashaLauncherInstancePage *self);
 GtkWidget *create_settings_page (NuvashaLauncherInstancePage *self);
 GtkWidget *create_stats_page (NuvashaLauncherInstancePage *self);
 gboolean nuvashalauncher_settings_page_has_search (GtkWidget *widget);

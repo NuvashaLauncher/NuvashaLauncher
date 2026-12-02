@@ -587,6 +587,105 @@ test_api_cache_encoding_and_worker (void)
   g_print ("ok - download cache encoding and worker parser handle valid and corrupt data\n");
 }
 
+static void
+test_global_cache_exclusions (void)
+{
+  g_autofree char *versions_path = g_build_filename (
+    g_get_user_cache_dir (), "nuvashalauncher", "versions", "1.21.json", NULL);
+  g_autofree char *icon_path = g_build_filename (
+    g_get_user_cache_dir (), "nuvashalauncher", "icons", "external", "a.png", NULL);
+  g_autofree char *java_path = g_build_filename (
+    g_get_user_data_dir (), "nuvashalauncher", "java", "jdk.tar.gz", NULL);
+  g_autofree char *mod_path = g_build_filename (
+    g_get_user_data_dir (), "nuvashalauncher", "instances", "Inst", "mods", "a.jar", NULL);
+
+  g_assert_false (nuvashalauncher_download_should_global_cache (versions_path));
+  g_assert_false (nuvashalauncher_download_should_global_cache (icon_path));
+  g_assert_false (nuvashalauncher_download_should_global_cache (java_path));
+  g_assert_true (nuvashalauncher_download_should_global_cache (mod_path));
+
+  g_print ("ok - global cache skips cache root and Java archives\n");
+}
+
+static void
+call_dual_file (AsyncRun *run, AsyncCall *call, const char *url,
+                const char *dest_path,
+                const char *hash1, GChecksumType type1,
+                const char *hash2, GChecksumType type2)
+{
+  call->run = run;
+  run->pending++;
+  call->operation = nuvashalauncher_download_file_dual_hash_async (
+    nuvashalauncher_downloads_get_service (), url, dest_path,
+    hash1, type1, hash2, type2, -1, progress_cb, download_finished, call);
+  nuvashalauncher_task_scope_follow_cancellable (call->operation, run->cancellable);
+}
+
+static void
+test_dual_hash_download (void)
+{
+  g_autofree char *dir = make_test_dir ();
+  g_autofree char *dest = g_build_filename (dir, "dual.jar", NULL);
+  g_autofree char *url = server_url ("/file");
+  g_autofree char *sha1 =
+    hash_of (fixture.file_body->str, fixture.file_body->len, G_CHECKSUM_SHA1);
+  g_autofree char *sha512 =
+    hash_of (fixture.file_body->str, fixture.file_body->len, G_CHECKSUM_SHA512);
+  g_autofree char *bad_sha512 = g_strdup (sha512);
+  g_autofree char *bad_sha1 = g_strdup (sha1);
+  AsyncRun run = { 0 };
+  AsyncCall call = { 0 };
+
+  bad_sha512[0] = (bad_sha512[0] == 'a') ? 'b' : 'a';
+  bad_sha1[0] = (bad_sha1[0] == 'a') ? 'b' : 'a';
+
+  clear_global_file_cache ();
+  async_run_init (&run);
+  call_dual_file (&run, &call, url, dest,
+                  sha1, G_CHECKSUM_SHA1, sha512, G_CHECKSUM_SHA512);
+  async_run_wait (&run);
+  g_assert_no_error (call.error);
+  g_assert_true (call.success);
+  {
+    g_autofree char *contents = read_text_file (dest);
+    g_assert_cmpmem (contents, FILE_BODY_SIZE, fixture.file_body->str,
+                     fixture.file_body->len);
+  }
+  async_call_clear (&call);
+  async_run_clear (&run);
+
+  /* Mismatch on secondary SHA-512 must fail even if SHA-1 matches. */
+  g_remove (dest);
+  clear_global_file_cache ();
+  async_run_init (&run);
+  call_dual_file (&run, &call, url, dest,
+                  sha1, G_CHECKSUM_SHA1, bad_sha512, G_CHECKSUM_SHA512);
+  async_run_wait (&run);
+  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                  NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM);
+  g_assert_false (call.success);
+  g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
+  async_call_clear (&call);
+  async_run_clear (&run);
+
+  /* Mismatch on primary SHA-1 must also fail even if SHA-512 matches. */
+  g_remove (dest);
+  clear_global_file_cache ();
+  async_run_init (&run);
+  call_dual_file (&run, &call, url, dest,
+                  bad_sha1, G_CHECKSUM_SHA1, sha512, G_CHECKSUM_SHA512);
+  async_run_wait (&run);
+  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                  NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM);
+  g_assert_false (call.success);
+  g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
+  async_call_clear (&call);
+  async_run_clear (&run);
+
+  remove_test_dir (dir);
+  g_print ("ok - dual-hash download verifies both digests in one pass\n");
+}
+
 int
 main (int argc, char **argv)
 {
@@ -616,6 +715,8 @@ main (int argc, char **argv)
   test_api_cache_stale_offline ();
   test_api_cache_cancellation ();
   test_api_cache_encoding_and_worker ();
+  test_global_cache_exclusions ();
+  test_dual_hash_download ();
   fixture_stop ();
   return EXIT_SUCCESS;
 }

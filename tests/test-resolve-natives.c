@@ -1,5 +1,8 @@
 #include "test-resolve-common.h"
 
+#include <fcntl.h>
+#include <sys/stat.h>
+
 static void
 test_natives_extraction (void)
 {
@@ -249,6 +252,70 @@ test_symlinked_directory (void)
   g_print ("ok - a symlinked directory of the natives is refused\n");
 }
 
+static void
+test_natives_stamp_reuse_and_invalidation (void)
+{
+  static const JarEntry entries[] = {
+    { "liblwjgl.so", "the lwjgl native", FALSE },
+  };
+  g_autofree char *dir = make_test_dir ();
+  g_autofree char *jar = g_build_filename (dir, "natives.jar", NULL);
+  g_autofree char *natives = g_build_filename (dir, "natives", NULL);
+  g_autofree char *so_path = g_build_filename (natives, "liblwjgl.so", NULL);
+  g_autofree char *stamp_path = g_build_filename (natives, ".nuvashalauncher-natives-stamp", NULL);
+  g_autoptr (GPtrArray) exclude = g_ptr_array_new_with_free_func (g_free);
+  AsyncRun run = { 0 };
+  ExtractCall call = { 0 };
+  GStatBuf st_before, st_after;
+  struct timespec times[2];
+  g_autofree char *text = NULL;
+
+  g_assert_cmpint (g_mkdir_with_parents (natives, 0755), ==, 0);
+  write_jar (jar, entries, G_N_ELEMENTS (entries));
+  call.run = &run;
+
+  /* Cold extraction creates natives and stamp. */
+  async_run_init (&run);
+  extract_one (jar, natives, exclude, &call);
+  async_run_wait (&run);
+  async_run_clear (&run);
+  g_assert_no_error (call.error);
+  g_assert_true (call.success);
+  g_assert_true (g_file_test (stamp_path, G_FILE_TEST_IS_REGULAR));
+  g_assert_true (g_file_test (so_path, G_FILE_TEST_IS_REGULAR));
+
+  /* Backdate extracted .so mtime; warm extraction must skip overwriting it. */
+  g_assert_cmpint (g_stat (so_path, &st_before), ==, 0);
+  times[0].tv_sec = st_before.st_atim.tv_sec;
+  times[0].tv_nsec = st_before.st_atim.tv_nsec;
+  times[1].tv_sec = st_before.st_mtim.tv_sec - 60;
+  times[1].tv_nsec = 0;
+  g_assert_cmpint (utimensat (AT_FDCWD, so_path, times, AT_SYMLINK_NOFOLLOW), ==, 0);
+
+  async_run_init (&run);
+  extract_one (jar, natives, exclude, &call);
+  async_run_wait (&run);
+  async_run_clear (&run);
+  g_assert_no_error (call.error);
+  g_assert_true (call.success);
+  g_assert_cmpint (g_stat (so_path, &st_after), ==, 0);
+  g_assert_cmpint (st_after.st_mtim.tv_sec, ==, times[1].tv_sec);
+
+  /* Missing extracted file invalidates the stamp and triggers re-extraction. */
+  g_assert_cmpint (g_unlink (so_path), ==, 0);
+  async_run_init (&run);
+  extract_one (jar, natives, exclude, &call);
+  async_run_wait (&run);
+  async_run_clear (&run);
+  g_assert_no_error (call.error);
+  g_assert_true (call.success);
+  g_assert_true (g_file_get_contents (so_path, &text, NULL, NULL));
+  g_assert_cmpstr (text, ==, "the lwjgl native");
+
+  remove_test_dir (dir);
+  g_print ("ok - natives stamp reuses valid extractions and invalidates on missing output\n");
+}
+
 int
 main (int argc, char **argv)
 {
@@ -259,6 +326,7 @@ main (int argc, char **argv)
   test_default_exclude ();
   test_malicious_jar ();
   test_symlinked_directory ();
+  test_natives_stamp_reuse_and_invalidation ();
   fixture_stop ();
   cache_stop ();
   return EXIT_SUCCESS;
