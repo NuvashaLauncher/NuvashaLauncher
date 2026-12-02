@@ -86,12 +86,16 @@ typedef void (*NuvashaLauncherJavaDownloadProgressFunc) (
   gpointer user_data);
 
 /* Downloads, verifies (SHA256), and extracts @release into @target_dir (or
- * nuvashalauncher_java_get_dir() when @target_dir is NULL). */
+ * nuvashalauncher_java_get_dir() when @target_dir is NULL).
+ * @progress_destroy, if non-NULL, frees @progress_data once progress reporting
+ * ends (either when extraction begins or on cancellation/failure). */
 NuvashaLauncherTaskScope *nuvashalauncher_java_download_install_async (
   NuvashaLauncherDownloadService *service,
   const NuvashaLauncherJavaRelease *release,
   const char *target_dir,
   NuvashaLauncherJavaDownloadProgressFunc progress,
+  gpointer progress_data,
+  GDestroyNotify progress_destroy,
   GAsyncReadyCallback callback,
   gpointer user_data);
 

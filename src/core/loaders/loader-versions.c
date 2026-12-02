@@ -397,6 +397,10 @@ version_from_entry (JsonNode *entry)
 
   result = g_new0 (NuvashaLauncherLoaderVersion, 1);
   result->version = g_strdup (version);
+  /* Fabric Meta sets "stable": true only on the newest promoted release and
+   * marks all older final numeric releases "stable": false, while Quilt
+   * omits "stable" altogether. Honor explicit "stable": true and treat final
+   * numeric releases without pre-release/build suffixes as stable too. */
   result->stable = (has_stable_bool && json_stable) || version_is_final (version);
 
   return result;

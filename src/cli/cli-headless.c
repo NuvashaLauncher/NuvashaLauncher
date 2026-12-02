@@ -319,7 +319,7 @@ on_cli_java_download_list_ready (GObject *source G_GNUC_UNUSED,
 
   g_clear_pointer (&data->scope, nuvashalauncher_task_scope_unref);
   data->scope = nuvashalauncher_java_download_install_async (
-    data->service, data->release, NULL, NULL,
+    data->service, data->release, NULL, NULL, NULL, NULL,
     on_cli_java_download_install_ready, data);
 }
 

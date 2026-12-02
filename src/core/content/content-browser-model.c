@@ -17,10 +17,67 @@ nuvashalauncher_content_browser_model_new (void)
   model->categories = g_ptr_array_new_with_free_func (g_free);
   model->project_icons = g_hash_table_new_full (g_str_hash, g_str_equal,
                                                 g_free, g_free);
+  model->project_icon_order = g_queue_new ();
+  model->project_icon_nodes = g_hash_table_new (g_str_hash, g_str_equal);
   model->project_titles = g_hash_table_new_full (g_str_hash, g_str_equal,
                                                  g_free, g_free);
+  model->project_title_order = g_queue_new ();
+  model->project_title_nodes = g_hash_table_new (g_str_hash, g_str_equal);
 
   return model;
+}
+
+static void
+bounded_string_cache_clear (GHashTable *values,
+                            GQueue     *order,
+                            GHashTable *nodes)
+{
+  if (nodes != NULL)
+    g_hash_table_remove_all (nodes);
+  if (order != NULL)
+    g_queue_clear_full (order, g_free);
+  if (values != NULL)
+    g_hash_table_remove_all (values);
+}
+
+static void
+bounded_string_cache_put (GHashTable *values,
+                          GQueue     *order,
+                          GHashTable *nodes,
+                          const char *key,
+                          const char *value)
+{
+  GList *existing;
+
+  if (values == NULL || order == NULL || nodes == NULL ||
+      key == NULL || *key == '\0' || value == NULL || *value == '\0')
+    return;
+
+  existing = g_hash_table_lookup (nodes, key);
+  if (existing != NULL)
+    {
+      g_queue_unlink (order, existing);
+      g_queue_push_tail_link (order, existing);
+      g_hash_table_replace (values, g_strdup (key), g_strdup (value));
+      return;
+    }
+
+  while (g_queue_get_length (order) >= NUVASHALAUNCHER_CONTENT_BROWSER_META_CACHE_MAX)
+    {
+      char *oldest = g_queue_pop_head (order);
+      if (oldest == NULL)
+        break;
+      g_hash_table_remove (nodes, oldest);
+      g_hash_table_remove (values, oldest);
+      g_free (oldest);
+    }
+
+  {
+    char *order_key = g_strdup (key);
+    g_queue_push_tail (order, order_key);
+    g_hash_table_insert (nodes, order_key, g_queue_peek_tail_link (order));
+    g_hash_table_replace (values, g_strdup (key), g_strdup (value));
+  }
 }
 
 void
@@ -37,6 +94,18 @@ nuvashalauncher_content_browser_model_free (NuvashaLauncherContentBrowserModel *
   g_clear_object (&model->more);
   g_clear_object (&model->cancellable);
   g_clear_pointer (&model->seen_ids, g_hash_table_unref);
+  g_clear_pointer (&model->project_icon_nodes, g_hash_table_unref);
+  g_clear_pointer (&model->project_title_nodes, g_hash_table_unref);
+  if (model->project_icon_order != NULL)
+    {
+      g_queue_free_full (model->project_icon_order, g_free);
+      model->project_icon_order = NULL;
+    }
+  if (model->project_title_order != NULL)
+    {
+      g_queue_free_full (model->project_title_order, g_free);
+      model->project_title_order = NULL;
+    }
   g_clear_pointer (&model->project_icons, g_hash_table_unref);
   g_clear_pointer (&model->project_titles, g_hash_table_unref);
   g_clear_pointer (&model->categories, g_ptr_array_unref);
@@ -84,8 +153,12 @@ nuvashalauncher_content_browser_model_finish_page (
         (GDestroyNotify) nuvashalauncher_modrinth_project_free);
       model->total_hits = total_hits;
       g_hash_table_remove_all (model->seen_ids);
-      g_hash_table_remove_all (model->project_icons);
-      g_hash_table_remove_all (model->project_titles);
+      bounded_string_cache_clear (model->project_icons,
+                                  model->project_icon_order,
+                                  model->project_icon_nodes);
+      bounded_string_cache_clear (model->project_titles,
+                                  model->project_title_order,
+                                  model->project_title_nodes);
     }
 
   return append;
@@ -108,6 +181,28 @@ nuvashalauncher_content_browser_model_fail_page (
   return append;
 }
 
+void
+nuvashalauncher_content_browser_model_set_project_icon (
+  NuvashaLauncherContentBrowserModel *model,
+  const char                         *project_id,
+  const char                         *icon_url)
+{
+  g_return_if_fail (model != NULL);
+  bounded_string_cache_put (model->project_icons, model->project_icon_order,
+                            model->project_icon_nodes, project_id, icon_url);
+}
+
+void
+nuvashalauncher_content_browser_model_set_project_title (
+  NuvashaLauncherContentBrowserModel *model,
+  const char                         *project_id,
+  const char                         *title)
+{
+  g_return_if_fail (model != NULL);
+  bounded_string_cache_put (model->project_titles, model->project_title_order,
+                            model->project_title_nodes, project_id, title);
+}
+
 const NuvashaLauncherModrinthProject *
 nuvashalauncher_content_browser_model_accept_project (
   NuvashaLauncherContentBrowserModel *model,
@@ -124,14 +219,10 @@ nuvashalauncher_content_browser_model_accept_project (
 
   g_hash_table_add (model->seen_ids, g_strdup (project->project_id));
 
-  if (project->icon_url != NULL && *project->icon_url != '\0')
-    g_hash_table_insert (model->project_icons,
-                         g_strdup (project->project_id),
-                         g_strdup (project->icon_url));
-  if (project->title != NULL && *project->title != '\0')
-    g_hash_table_insert (model->project_titles,
-                         g_strdup (project->project_id),
-                         g_strdup (project->title));
+  nuvashalauncher_content_browser_model_set_project_icon (
+    model, project->project_id, project->icon_url);
+  nuvashalauncher_content_browser_model_set_project_title (
+    model, project->project_id, project->title);
 
   if (model->results == NULL)
     model->results = g_ptr_array_new_with_free_func (

@@ -314,13 +314,28 @@ on_list_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user
   g_main_loop_quit (call->loop);
 }
 
+typedef struct {
+  AsyncCall *call;
+  guint *destroyed;
+} ProgressContext;
+
+static void
+on_progress_context_destroy (gpointer data)
+{
+  ProgressContext *ctx = data;
+  if (ctx->destroyed != NULL)
+    (*ctx->destroyed)++;
+  g_free (ctx);
+}
+
 static void
 on_install_progress (NuvashaLauncherJavaDownloadStage stage,
                      goffset bytes_done G_GNUC_UNUSED,
                      goffset bytes_total G_GNUC_UNUSED,
                      gpointer user_data)
 {
-  AsyncCall *call = user_data;
+  ProgressContext *ctx = user_data;
+  AsyncCall *call = ctx->call;
   if (stage == NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_DOWNLOADING)
     call->saw_downloading = TRUE;
   else if (stage == NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING)
@@ -373,8 +388,13 @@ test_list_and_install_temurin (void)
   g_assert_false (nuvashalauncher_java_download_is_installed (r0, tmp_dir));
 
   AsyncCall install_call = { .loop = g_main_loop_new (NULL, FALSE) };
+  guint progress_destroyed = 0;
+  ProgressContext *ctx = g_new0 (ProgressContext, 1);
+  ctx->call = &install_call;
+  ctx->destroyed = &progress_destroyed;
   scope = nuvashalauncher_java_download_install_async (
-    service, r0, tmp_dir, on_install_progress, on_install_done, &install_call);
+    service, r0, tmp_dir, on_install_progress, ctx, on_progress_context_destroy,
+    on_install_done, &install_call);
   g_main_loop_run (install_call.loop);
   nuvashalauncher_task_scope_unref (scope);
   g_main_loop_unref (install_call.loop);
@@ -382,6 +402,7 @@ test_list_and_install_temurin (void)
   g_assert_no_error (install_call.error);
   g_assert_nonnull (install_call.installed_path);
   g_assert_true (install_call.saw_extracting);
+  g_assert_cmpuint (progress_destroyed, ==, 1);
   g_assert_true (g_file_test (install_call.installed_path, G_FILE_TEST_IS_EXECUTABLE));
   g_assert_true (nuvashalauncher_java_download_is_installed (r0, tmp_dir));
 
@@ -409,7 +430,7 @@ test_rejects_unsafe_archives (void)
 
   AsyncCall call1 = { .loop = g_main_loop_new (NULL, FALSE) };
   NuvashaLauncherTaskScope *scope = nuvashalauncher_java_download_install_async (
-    service, &evil, tmp_dir, NULL, on_install_done, &call1);
+    service, &evil, tmp_dir, NULL, NULL, NULL, on_install_done, &call1);
   g_main_loop_run (call1.loop);
   nuvashalauncher_task_scope_unref (scope);
   g_main_loop_unref (call1.loop);
@@ -429,7 +450,7 @@ test_rejects_unsafe_archives (void)
 
   AsyncCall call2 = { .loop = g_main_loop_new (NULL, FALSE) };
   scope = nuvashalauncher_java_download_install_async (
-    service, &sym, tmp_dir, NULL, on_install_done, &call2);
+    service, &sym, tmp_dir, NULL, NULL, NULL, on_install_done, &call2);
   g_main_loop_run (call2.loop);
   nuvashalauncher_task_scope_unref (scope);
   g_main_loop_unref (call2.loop);
@@ -438,6 +459,30 @@ test_rejects_unsafe_archives (void)
   g_assert_error (call2.error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
                   NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE);
   g_clear_error (&call2.error);
+
+  NuvashaLauncherJavaRelease invalid = {
+    .major_version = 21,
+    .release_name = "jdk-21.0.5+11",
+    .download_url = "",
+    .sha256 = "not-a-sha256",
+  };
+  AsyncCall call3 = { .loop = g_main_loop_new (NULL, FALSE) };
+  guint early_destroyed = 0;
+  ProgressContext *early_ctx = g_new0 (ProgressContext, 1);
+  early_ctx->call = &call3;
+  early_ctx->destroyed = &early_destroyed;
+  scope = nuvashalauncher_java_download_install_async (
+    service, &invalid, tmp_dir, on_install_progress, early_ctx, on_progress_context_destroy,
+    on_install_done, &call3);
+  g_main_loop_run (call3.loop);
+  nuvashalauncher_task_scope_unref (scope);
+  g_main_loop_unref (call3.loop);
+
+  g_assert_cmpuint (early_destroyed, ==, 1);
+  g_assert_null (call3.installed_path);
+  g_assert_error (call3.error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                  NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_FORMAT);
+  g_clear_error (&call3.error);
 
   nuvashalauncher_fs_remove_tree (tmp_dir);
   nuvashalauncher_download_service_free (service);

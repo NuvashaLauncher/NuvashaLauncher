@@ -108,10 +108,60 @@ test_install_model (void)
   g_assert_cmpuint (freed, ==, 1);
 }
 
+static void
+test_browser_model_bounded_meta_caches (void)
+{
+  g_autoptr (NuvashaLauncherContentBrowserModel) model =
+    nuvashalauncher_content_browser_model_new ();
+
+  for (guint i = 0; i < NUVASHALAUNCHER_CONTENT_BROWSER_META_CACHE_MAX; i++)
+    {
+      g_autofree char *id = g_strdup_printf ("p%u", i);
+      g_autofree char *title = g_strdup_printf ("Title %u", i);
+      g_autofree char *icon = g_strdup_printf ("https://example.invalid/%u.png", i);
+
+      nuvashalauncher_content_browser_model_set_project_title (model, id, title);
+      nuvashalauncher_content_browser_model_set_project_icon (model, id, icon);
+    }
+
+  /* Refresh p0 so p1 becomes the oldest entry before overflowing. */
+  nuvashalauncher_content_browser_model_set_project_title (model, "p0", "Title 0 updated");
+  nuvashalauncher_content_browser_model_set_project_icon (
+    model, "p0", "https://example.invalid/0-updated.png");
+
+  for (guint i = NUVASHALAUNCHER_CONTENT_BROWSER_META_CACHE_MAX;
+       i < NUVASHALAUNCHER_CONTENT_BROWSER_META_CACHE_MAX + 5; i++)
+    {
+      g_autofree char *id = g_strdup_printf ("p%u", i);
+      g_autofree char *title = g_strdup_printf ("Title %u", i);
+      g_autofree char *icon = g_strdup_printf ("https://example.invalid/%u.png", i);
+
+      nuvashalauncher_content_browser_model_set_project_title (model, id, title);
+      nuvashalauncher_content_browser_model_set_project_icon (model, id, icon);
+    }
+
+  g_assert_cmpuint (g_hash_table_size (model->project_titles), ==,
+                    NUVASHALAUNCHER_CONTENT_BROWSER_META_CACHE_MAX);
+  g_assert_cmpuint (g_hash_table_size (model->project_icons), ==,
+                    NUVASHALAUNCHER_CONTENT_BROWSER_META_CACHE_MAX);
+
+  g_assert_null (g_hash_table_lookup (model->project_titles, "p1"));
+  g_assert_null (g_hash_table_lookup (model->project_icons, "p1"));
+  g_assert_cmpstr (g_hash_table_lookup (model->project_titles, "p0"), ==, "Title 0 updated");
+  g_assert_cmpstr (g_hash_table_lookup (model->project_icons, "p0"), ==,
+                   "https://example.invalid/0-updated.png");
+
+  g_autofree char *last_id =
+    g_strdup_printf ("p%u", NUVASHALAUNCHER_CONTENT_BROWSER_META_CACHE_MAX + 4);
+  g_assert_nonnull (g_hash_table_lookup (model->project_titles, last_id));
+  g_assert_nonnull (g_hash_table_lookup (model->project_icons, last_id));
+}
+
 int
 main (void)
 {
   test_browser_model ();
+  test_browser_model_bounded_meta_caches ();
   test_install_model ();
   g_print ("ok - content browser and install models own their state\n");
   return 0;

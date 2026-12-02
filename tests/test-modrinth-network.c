@@ -81,6 +81,34 @@ server_handler (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *message,
              "}"
              "}");
     }
+  else if (g_str_equal (path, "/version_files/update-shader"))
+    {
+      SoupMessageBody *req_body = soup_server_message_get_request_body (message);
+      const char *method = soup_server_message_get_method (message);
+
+      g_assert_cmpstr (method, ==, "POST");
+      g_assert_nonnull (req_body);
+      g_assert_nonnull (req_body->data);
+      g_assert_nonnull (strstr (req_body->data, "\"shaderhash1\""));
+      g_assert_nonnull (strstr (req_body->data, "\"algorithm\":\"sha1\""));
+      g_assert_nonnull (strstr (req_body->data,
+                                "\"loaders\":[\"iris\",\"optifine\",\"canvas\",\"vanilla\"]"));
+      g_assert_null (strstr (req_body->data, "\"minecraft\""));
+      g_assert_nonnull (strstr (req_body->data, "\"game_versions\":[\"1.20.1\"]"));
+
+      reply (message, 200,
+             "{"
+             "\"shaderhash1\":{"
+               "\"id\":\"sv2\","
+               "\"project_id\":\"shaderproj1\","
+               "\"name\":\"Shader Update 2\","
+               "\"version_number\":\"2.0.0\","
+               "\"game_versions\":[\"1.20.1\"],"
+               "\"loaders\":[\"iris\"],"
+               "\"files\":[{\"url\":\"https://example.invalid/shader2.zip\",\"filename\":\"shader2.zip\",\"primary\":true,\"hashes\":{\"sha1\":\"newshader1\"}}]"
+             "}"
+             "}");
+    }
   else if (g_str_equal (path, "/bad"))
     reply (message, 200, "not json");
   else if (g_str_equal (path, "/missing"))
@@ -284,6 +312,33 @@ test_batch_updates_network (NetworkFixture *fixture)
 
   g_hash_table_unref (empty_wait.updates);
   g_main_loop_unref (empty_wait.loop);
+
+  {
+    g_autofree char *shader_url = url_for (fixture, "/version_files/update-shader");
+    g_autoptr (GPtrArray) shader_hashes = g_ptr_array_new ();
+    BatchUpdatesWait shader_wait = { 0 };
+    NuvashaLauncherModrinthVersion *sv = NULL;
+
+    g_ptr_array_add (shader_hashes, "shaderhash1");
+    hits_before = fixture->hits;
+    shader_wait.loop = g_main_loop_new (NULL, FALSE);
+    shader_wait.operation = nuvashalauncher_modrinth_updates_by_hashes_url_async (
+      shader_url, NUVASHALAUNCHER_CONTENT_SHADER_PACK, shader_hashes, "1.20.1", "fabric",
+      batch_updates_finished, &shader_wait);
+    g_main_loop_run (shader_wait.loop);
+
+    g_assert_no_error (shader_wait.error);
+    g_assert_nonnull (shader_wait.updates);
+    g_assert_cmpuint (fixture->hits, ==, hits_before + 1);
+    g_assert_cmpuint (g_hash_table_size (shader_wait.updates), ==, 1);
+
+    sv = g_hash_table_lookup (shader_wait.updates, "shaderhash1");
+    g_assert_nonnull (sv);
+    g_assert_cmpstr (sv->version_id, ==, "sv2");
+
+    g_hash_table_unref (shader_wait.updates);
+    g_main_loop_unref (shader_wait.loop);
+  }
 
   g_print ("ok - batch Modrinth updates send one POST and filter incompatible versions\n");
 }

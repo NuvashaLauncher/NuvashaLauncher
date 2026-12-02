@@ -90,9 +90,9 @@ typedef enum {
 
 GQuark nuvashalauncher_loaders_error_quark (void);
 
-/* One version of one loader. @stable is FALSE for versions whose
- * version string carries a pre-release suffix ("-beta", "-alpha",
- * "-rc", etc.) as determined by version_is_final(). */
+/* One version of one loader. @stable is TRUE when the metadata service marks
+ * "stable": true or when version_is_final() accepts a numeric release without
+ * pre-release/build suffixes ("-beta", "-alpha", "-rc", "+build", etc.). */
 typedef struct {
   char *version;
   gboolean stable;

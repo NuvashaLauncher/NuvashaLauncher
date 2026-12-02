@@ -55,6 +55,7 @@ show_toast (NuvashaLauncherJavaDownloaderDialog *self, const char *message)
 }
 
 typedef struct {
+  gatomicrefcount refs;
   NuvashaLauncherJavaRelease *release;
   char *dir_name;
   NuvashaLauncherDownload *download;
@@ -64,10 +65,20 @@ typedef struct {
   GWeakRef java_row_ref;
 } InstallJob;
 
-static void
-install_job_free (InstallJob *job)
+static InstallJob *
+install_job_ref (InstallJob *job)
 {
   if (job == NULL)
+    return NULL;
+
+  g_atomic_ref_count_inc (&job->refs);
+  return job;
+}
+
+static void
+install_job_unref (InstallJob *job)
+{
+  if (job == NULL || !g_atomic_ref_count_dec (&job->refs))
     return;
 
   if (job->dir_name != NULL && active_installs != NULL)
@@ -167,7 +178,7 @@ on_install_done (GObject *source G_GNUC_UNUSED,
         }
     }
 
-  install_job_free (job);
+  install_job_unref (job);
 }
 
 typedef struct {
@@ -213,6 +224,7 @@ on_download_clicked (GtkButton *button, gpointer user_data)
   title = g_strdup_printf (_("Eclipse Temurin %d"), action->release->major_version);
 
   job = g_new0 (InstallJob, 1);
+  g_atomic_ref_count_init (&job->refs);
   job->release = nuvashalauncher_java_release_copy (action->release);
   job->dir_name = g_steal_pointer (&dir_name);
   job->download = g_object_ref (
@@ -228,6 +240,8 @@ on_download_clicked (GtkButton *button, gpointer user_data)
     action->release,
     NULL,
     on_install_progress,
+    install_job_ref (job),
+    (GDestroyNotify) install_job_unref,
     on_install_done,
     job);
   nuvashalauncher_task_scope_release_when_done (

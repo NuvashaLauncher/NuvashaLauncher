@@ -415,14 +415,31 @@ typedef struct {
   char *tmp_dir;
   char *archive_path;
   NuvashaLauncherJavaDownloadProgressFunc progress;
-  gpointer user_data;
+  gpointer progress_data;
+  GDestroyNotify progress_destroy;
 } InstallState;
+
+static void
+install_state_clear_progress (InstallState *state)
+{
+  gpointer data = state->progress_data;
+  GDestroyNotify destroy = state->progress_destroy;
+
+  state->progress = NULL;
+  state->progress_data = NULL;
+  state->progress_destroy = NULL;
+
+  if (destroy != NULL)
+    destroy (data);
+}
 
 static void
 install_state_free (InstallState *state)
 {
   if (state == NULL)
     return;
+
+  install_state_clear_progress (state);
 
   if (state->archive_path != NULL)
     {
@@ -581,7 +598,7 @@ on_archive_progress (goffset bytes_done, goffset total, gpointer user_data)
     {
       goffset effective_total = total > 0 ? total : (goffset) state->release->size;
       state->progress (NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_DOWNLOADING,
-                       bytes_done, effective_total, state->user_data);
+                       bytes_done, effective_total, state->progress_data);
     }
 }
 
@@ -609,9 +626,9 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED,
     }
 
   if (state->progress != NULL)
-    state->progress (NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING, 0, 0, state->user_data);
-  state->progress = NULL;
-  state->user_data = NULL;
+    state->progress (NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING, 0, 0,
+                     state->progress_data);
+  install_state_clear_progress (state);
 
   job = g_new0 (ExtractJob, 1);
   job->tmp_dir = g_steal_pointer (&state->tmp_dir);
@@ -632,6 +649,8 @@ nuvashalauncher_java_download_install_async (
   const NuvashaLauncherJavaRelease *release,
   const char *target_dir,
   NuvashaLauncherJavaDownloadProgressFunc progress,
+  gpointer progress_data,
+  GDestroyNotify progress_destroy,
   GAsyncReadyCallback callback,
   gpointer user_data)
 {
@@ -648,6 +667,8 @@ nuvashalauncher_java_download_install_async (
       release->download_url == NULL || *release->download_url == '\0' ||
       !java_download_is_valid_sha256_hex (release->sha256))
     {
+      if (progress_destroy != NULL)
+        progress_destroy (progress_data);
       nuvashalauncher_task_scope_return_error_deferred (
         scope,
         g_error_new_literal (NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
@@ -662,6 +683,8 @@ nuvashalauncher_java_download_install_async (
   if (resolved_dir == NULL ||
       !nuvashalauncher_fs_make_directory (resolved_dir, 0755, &error))
     {
+      if (progress_destroy != NULL)
+        progress_destroy (progress_data);
       nuvashalauncher_task_scope_return_error_deferred (
         scope,
         error != NULL
@@ -676,6 +699,8 @@ nuvashalauncher_java_download_install_async (
     resolved_dir, ".temurin-dl-XXXXXX", &error);
   if (tmp_dir == NULL)
     {
+      if (progress_destroy != NULL)
+        progress_destroy (progress_data);
       nuvashalauncher_task_scope_return_error_deferred (scope, g_steal_pointer (&error));
       return scope;
     }
@@ -689,7 +714,8 @@ nuvashalauncher_java_download_install_async (
   state->tmp_dir = g_steal_pointer (&tmp_dir);
   state->archive_path = g_steal_pointer (&tmp_archive);
   state->progress = progress;
-  state->user_data = user_data;
+  state->progress_data = progress_data;
+  state->progress_destroy = progress_destroy;
 
   child = nuvashalauncher_download_file_limited_async (
     service,

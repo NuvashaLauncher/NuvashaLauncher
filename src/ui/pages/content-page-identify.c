@@ -205,14 +205,10 @@ on_project_title_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           return;
         }
 
-      if (details->title != NULL && *details->title != '\0')
-        g_hash_table_replace (self->browse.model->project_titles,
-                              g_strdup (request->project_id),
-                              g_strdup (details->title));
-      if (details->icon_url != NULL && *details->icon_url != '\0')
-        g_hash_table_replace (self->browse.model->project_icons,
-                              g_strdup (request->project_id),
-                              g_strdup (details->icon_url));
+      nuvashalauncher_content_browser_model_set_project_title (
+        self->browse.model, request->project_id, details->title);
+      nuvashalauncher_content_browser_model_set_project_icon (
+        self->browse.model, request->project_id, details->icon_url);
 
       for (guint i = 0; i < self->installed.files->len; i++)
         {
@@ -325,14 +321,10 @@ on_project_titles_batch_ready (GObject *source G_GNUC_UNUSED,
         {
           NuvashaLauncherModrinthDetails *details = val;
 
-          if (details->title != NULL && *details->title != '\0')
-            g_hash_table_replace (self->browse.model->project_titles,
-                                  g_strdup (details->project_id),
-                                  g_strdup (details->title));
-          if (details->icon_url != NULL && *details->icon_url != '\0')
-            g_hash_table_replace (self->browse.model->project_icons,
-                                  g_strdup (details->project_id),
-                                  g_strdup (details->icon_url));
+          nuvashalauncher_content_browser_model_set_project_title (
+            self->browse.model, details->project_id, details->title);
+          nuvashalauncher_content_browser_model_set_project_icon (
+            self->browse.model, details->project_id, details->icon_url);
         }
 
       for (guint i = 0; self->installed.files != NULL &&
@@ -767,11 +759,8 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     {
       NuvashaLauncherContentFile *file = g_ptr_array_index (self->installed.files, i);
 
-      if (file->project_id != NULL && file->project_name != NULL &&
-          *file->project_name != '\0')
-        g_hash_table_replace (self->browse.model->project_titles,
-                              g_strdup (file->project_id),
-                              g_strdup (file->project_name));
+      nuvashalauncher_content_browser_model_set_project_title (
+        self->browse.model, file->project_id, file->project_name);
     }
 
   nuvashalauncher_content_page_populate_installed_items (self);

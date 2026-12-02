@@ -444,7 +444,7 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
   else if (type == NUVASHALAUNCHER_CONTENT_SHADER_PACK)
     {
       static const char *const shader_loaders[] = {
-        "iris", "optifine", "canvas", "vanilla", "minecraft"
+        "iris", "optifine", "canvas", "vanilla"
       };
       for (gsize i = 0; i < G_N_ELEMENTS (shader_loaders); i++)
         json_builder_add_string_value (builder, shader_loaders[i]);
