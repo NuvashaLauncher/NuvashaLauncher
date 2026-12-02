@@ -129,7 +129,7 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
                 "loader-version", &loader_version,
                 "icon", &icon,
                 "java-path", &java_path,
-                "jvm_args", &jvm_args,
+                "jvm-args", &jvm_args,
                 "memory-mib", &memory_mib,
                 "game-width", &game_width,
                 "game-height", &game_height,
@@ -143,9 +143,10 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
                 NULL);
 
   g_autofree char *id = g_uuid_string_random ();
-   g_autofree char *name = g_strdup_printf (_("Copy of %s"), source_name);
-   g_autofree char *unique_name = unique_instance_name (self, name);
-   g_autofree char *directory = default_instance_directory (self, unique_name);
+  g_autofree char *raw_name = g_strdup_printf (_("Copy of %s"), source_name);
+  g_autofree char *name = nuvashalauncher_instance_sanitize_name (raw_name);
+  g_autofree char *unique_name = unique_instance_name (self, name);
+  g_autofree char *directory = default_instance_directory (self, unique_name);
   g_autofree char *canonical = NULL;
   g_autoptr (GError) local_error = NULL;
 
@@ -182,7 +183,7 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
                 "loader-version", loader_version,
                 "icon", icon,
                 "java-path", java_path,
-                "jvm_args", jvm_args,
+                "jvm-args", jvm_args,
                 "memory-mib", memory_mib,
                 "game-width", game_width,
                 "game-height", game_height,

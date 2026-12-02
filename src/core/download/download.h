@@ -24,8 +24,17 @@ G_BEGIN_DECLS
 
 typedef struct _NuvashaLauncherDownloadService NuvashaLauncherDownloadService;
 
+typedef gboolean (*NuvashaLauncherDownloadRedirectFunc) (const char *original_url,
+                                                         const char *final_url);
+
 NuvashaLauncherDownloadService *nuvashalauncher_download_service_new (void);
+NuvashaLauncherDownloadService *nuvashalauncher_download_service_ref (
+  NuvashaLauncherDownloadService *service);
+void nuvashalauncher_download_service_unref (NuvashaLauncherDownloadService *service);
 void nuvashalauncher_download_service_free (NuvashaLauncherDownloadService *service);
+void nuvashalauncher_download_service_set_redirect_validator (
+  NuvashaLauncherDownloadService    *service,
+  NuvashaLauncherDownloadRedirectFunc validator);
 /* Cancel every request waiting for a transfer slot. Active transfers are
  * unaffected; their callers still own their individual cancellables. */
 void nuvashalauncher_download_service_cancel_queued (NuvashaLauncherDownloadService *service);

@@ -23,10 +23,8 @@ char *
 nuvashalauncher_instance_component_get_version (NuvashaLauncherInstance *instance,
                                     const char *component_id)
 {
-  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
   GHashTable *components = NULL;
   const char *version = NULL;
-  const char *loader_id = NULL;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
   g_return_val_if_fail (component_id != NULL, NULL);
@@ -35,18 +33,6 @@ nuvashalauncher_instance_component_get_version (NuvashaLauncherInstance *instanc
   version = g_hash_table_lookup (components, component_id);
   if (version != NULL)
     return g_strdup (version);
-
-  if (g_str_equal (component_id, NUVASHALAUNCHER_COMPONENT_MINECRAFT))
-    {
-      return NULL;
-    }
-
-  g_object_get (instance, "loader", &loader, NULL);
-  loader_id = nuvashalauncher_instance_component_id_for_loader (loader);
-  if (loader_id != NULL && g_str_equal (loader_id, component_id))
-    {
-      return NULL;
-    }
 
   return NULL;
 }

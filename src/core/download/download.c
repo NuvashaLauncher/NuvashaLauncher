@@ -79,38 +79,25 @@ NuvashaLauncherDownloadService *
 nuvashalauncher_download_service_new (void)
 {
   NuvashaLauncherDownloadService *service = g_new0 (NuvashaLauncherDownloadService, 1);
+  g_atomic_ref_count_init (&service->ref_count);
   g_queue_init (&service->interactive_waiting);
   g_queue_init (&service->bulk_waiting);
   service->prefer_interactive = TRUE;
   return service;
 }
 
-void
-nuvashalauncher_download_service_free (NuvashaLauncherDownloadService *owned_service)
+NuvashaLauncherDownloadService *
+nuvashalauncher_download_service_ref (NuvashaLauncherDownloadService *service)
 {
-  if (owned_service == NULL)
-    return;
-  nuvashalauncher_download_service_cancel_queued (owned_service);
-  if (owned_service->interactive_running != 0 ||
-      owned_service->bulk_running != 0)
-    {
-      /* Requests borrow the scheduler.  Defer destruction until the last
-       * request releases its slot instead of leaking the service forever. */
-      owned_service->destroy_requested = TRUE;
-      return;
-    }
-  if (owned_service->session != NULL)
-    soup_session_abort (owned_service->session);
-  g_clear_object (&owned_service->session);
-  g_clear_object (&owned_service->cache_settings);
-  g_free (owned_service);
+  g_return_val_if_fail (service != NULL, NULL);
+  g_atomic_ref_count_inc (&service->ref_count);
+  return service;
 }
 
-static void
-service_destroy_if_requested (NuvashaLauncherDownloadService *service)
+void
+nuvashalauncher_download_service_unref (NuvashaLauncherDownloadService *service)
 {
-  if (!service->destroy_requested ||
-      service->interactive_running != 0 || service->bulk_running != 0)
+  if (service == NULL || !g_atomic_ref_count_dec (&service->ref_count))
     return;
 
   if (service->session != NULL)
@@ -118,6 +105,25 @@ service_destroy_if_requested (NuvashaLauncherDownloadService *service)
   g_clear_object (&service->session);
   g_clear_object (&service->cache_settings);
   g_free (service);
+}
+
+void
+nuvashalauncher_download_service_set_redirect_validator (
+  NuvashaLauncherDownloadService     *service,
+  NuvashaLauncherDownloadRedirectFunc validator)
+{
+  g_return_if_fail (service != NULL);
+  service->redirect_validator = validator;
+}
+
+void
+nuvashalauncher_download_service_free (NuvashaLauncherDownloadService *owned_service)
+{
+  if (owned_service == NULL)
+    return;
+  owned_service->destroy_requested = TRUE;
+  nuvashalauncher_download_service_cancel_queued (owned_service);
+  nuvashalauncher_download_service_unref (owned_service);
 }
 
 SoupSession *
@@ -321,8 +327,6 @@ nuvashalauncher_download_release_slot (DownloadRequest *request)
                nuvashalauncher_download_service_queued_bulk (service));
       next->begin (next);
     }
-
-  service_destroy_if_requested (service);
 }
 
 void
@@ -385,7 +389,7 @@ request_free (DownloadRequest *request)
     {
       g_queue_remove (&request->service->interactive_waiting, request);
       g_queue_remove (&request->service->bulk_waiting, request);
-      request->service = NULL;
+      g_clear_pointer (&request->service, nuvashalauncher_download_service_unref);
     }
 
   nuvashalauncher_download_close_sink (request);
@@ -587,7 +591,7 @@ nuvashalauncher_download_file_dual_hash_async (NuvashaLauncherDownloadService *s
 
   /* Held: the request holds a reference until freed. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
-  request->service = service;
+  request->service = nuvashalauncher_download_service_ref (service);
   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
   request->url = g_strdup (url);
   request->dest_path = g_strdup (dest_path);
@@ -648,7 +652,7 @@ nuvashalauncher_download_json_async (NuvashaLauncherDownloadService *service, co
 
   /* Held: the request holds a reference until freed. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
-   request->service = service;
+   request->service = nuvashalauncher_download_service_ref (service);
    request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
   request->url = g_strdup (url);
   request->json = TRUE;
@@ -710,11 +714,10 @@ download_json_cached_internal (NuvashaLauncherDownloadService *service,
   request->global_cache_parent_fd = -1;
   /* Held: the request holds a reference until freed. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
-  request->service = service;
+  request->service = nuvashalauncher_download_service_ref (service);
   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
   request->url = g_strdup (url);
   request->json = TRUE;
-  request->api_cache = TRUE;
   request->api_cache_always = always_cache;
   request->fd = -1;
   request->total = -1;
@@ -771,13 +774,12 @@ nuvashalauncher_download_json_post_cached_async (NuvashaLauncherDownloadService 
    request->global_cache_parent_fd = -1;
   /* Held: the request holds a reference until freed. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
-   request->service = service;
+   request->service = nuvashalauncher_download_service_ref (service);
    request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
   request->url = g_strdup (url);
   request->body = g_strdup (body);
   request->user_agent = g_strdup (user_agent);
   request->json = TRUE;
-  request->api_cache = TRUE;
   request->fd = -1;
   request->total = -1;
   request->priority = DOWNLOAD_PRIORITY_INTERACTIVE;

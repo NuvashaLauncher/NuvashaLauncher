@@ -4,6 +4,7 @@
 
 #include "downloads.h"
 #include "download.h"
+#include "modpack.h"
 #include "i18n.h"
 
 struct _NuvashaLauncherDownload
@@ -67,7 +68,11 @@ nuvashalauncher_downloads_get_service (void)
   NuvashaLauncherDownloads *self = nuvashalauncher_downloads_get_default ();
 
   if (self->service == NULL)
-    self->service = nuvashalauncher_download_service_new ();
+    {
+      self->service = nuvashalauncher_download_service_new ();
+      nuvashalauncher_download_service_set_redirect_validator (
+        self->service, nuvashalauncher_modpack_redirect_allowed);
+    }
   return self->service;
 }
 

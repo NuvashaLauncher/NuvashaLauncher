@@ -61,67 +61,75 @@ cli_options_clear (CliOptions *opts)
   g_free (opts->download_java);
 }
 
+static const GOptionEntry cli_option_templates[] = {
+  { "version", 0, 0, G_OPTION_ARG_NONE, NULL, "Show the version", NULL },
+  { "import", 'i', 0, G_OPTION_ARG_FILENAME, NULL, "Import a local .mrpack", "FILE" },
+  { "launch", 'l', 0, G_OPTION_ARG_STRING, NULL, "Launch an instance by UUID or name", "INSTANCE" },
+  { "headless", 0, 0, G_OPTION_ARG_NONE, NULL, "Run --launch or --import without opening a window", NULL },
+  { "account", 0, 0, G_OPTION_ARG_STRING, NULL, "Use this account for --launch", "ACCOUNT" },
+  { "server", 's', 0, G_OPTION_ARG_STRING, NULL, "Join a server directly when using --launch", "ADDRESS" },
+  { "world", 0, 0, G_OPTION_ARG_STRING, NULL, "Join a singleplayer world directly when using --launch", "WORLD" },
+  { "list-instances", 0, 0, G_OPTION_ARG_NONE, NULL, "List instances", NULL },
+  { "list-accounts", 0, 0, G_OPTION_ARG_NONE, NULL, "List accounts", NULL },
+  { "list-worlds", 0, 0, G_OPTION_ARG_STRING, NULL, "List singleplayer worlds for an instance", "INSTANCE" },
+  { "list-servers", 0, 0, G_OPTION_ARG_STRING, NULL, "List saved servers for an instance", "INSTANCE" },
+  { "list-java", 0, 0, G_OPTION_ARG_NONE, NULL, "List detected Java runtimes", NULL },
+  { "download-java", 0, 0, G_OPTION_ARG_STRING, NULL, "Download an Eclipse Temurin Java runtime (e.g. 21, 17, 8)", "MAJOR" },
+  { "json", 0, 0, G_OPTION_ARG_NONE, NULL, "Format --list-* output as JSON", NULL },
+  { "sign-in", 0, 0, G_OPTION_ARG_NONE, NULL, "Sign in with a Microsoft account (device-code flow)", NULL },
+  { "switch-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Make an account active", "ACCOUNT" },
+  { "remove-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Remove an account by UUID or name", "ACCOUNT" },
+  { "add-offline-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Create and activate an offline account", "NAME" },
+  { "create-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Create a new instance", "NAME" },
+  { "mc-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Minecraft version for --create-instance", "VERSION" },
+  { "loader", 0, 0, G_OPTION_ARG_STRING, NULL, "Mod loader for --create-instance (vanilla, fabric, forge, neoforge, quilt)", "LOADER" },
+  { "loader-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Loader version for --create-instance", "VERSION" },
+  { "remove-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Remove an instance by UUID or name", "INSTANCE" },
+  { "keep-files", 0, 0, G_OPTION_ARG_NONE, NULL, "Keep instance files on disk when using --remove-instance", NULL },
+  { "export-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Export an instance to a .mrpack archive", "INSTANCE" },
+  { "output", 'o', 0, G_OPTION_ARG_FILENAME, NULL, "Output .mrpack path for --export-instance", "FILE" },
+  { "clear-cache", 0, 0, G_OPTION_ARG_NONE, NULL, "Clear the global download cache", NULL },
+  { NULL, 0, 0, 0, NULL, NULL, NULL }
+};
+
 static GOptionContext *
 build_option_context (CliOptions *opts)
 {
-  const GOptionEntry entries[] = {
-    { "version", 0, 0, G_OPTION_ARG_NONE, &opts->show_version,
-      "Show the version", NULL },
-    { "import", 'i', 0, G_OPTION_ARG_FILENAME, &opts->import_path,
-      "Import a local .mrpack", "FILE" },
-    { "launch", 'l', 0, G_OPTION_ARG_STRING, &opts->launch_key,
-      "Launch an instance by UUID or name", "INSTANCE" },
-    { "headless", 0, 0, G_OPTION_ARG_NONE, &opts->headless,
-      "Run --launch or --import without opening a window", NULL },
-    { "account", 0, 0, G_OPTION_ARG_STRING, &opts->account_key,
-      "Use this account for --launch", "ACCOUNT" },
-    { "server", 's', 0, G_OPTION_ARG_STRING, &opts->server_address,
-      "Join a server directly when using --launch", "ADDRESS" },
-    { "world", 0, 0, G_OPTION_ARG_STRING, &opts->world_name,
-      "Join a singleplayer world directly when using --launch", "WORLD" },
-    { "list-instances", 0, 0, G_OPTION_ARG_NONE, &opts->show_instances,
-      "List instances", NULL },
-    { "list-accounts", 0, 0, G_OPTION_ARG_NONE, &opts->show_accounts,
-      "List accounts", NULL },
-    { "list-worlds", 0, 0, G_OPTION_ARG_STRING, &opts->list_worlds,
-      "List singleplayer worlds for an instance", "INSTANCE" },
-    { "list-servers", 0, 0, G_OPTION_ARG_STRING, &opts->list_servers,
-      "List saved servers for an instance", "INSTANCE" },
-    { "list-java", 0, 0, G_OPTION_ARG_NONE, &opts->list_java,
-      "List detected Java runtimes", NULL },
-    { "download-java", 0, 0, G_OPTION_ARG_STRING, &opts->download_java,
-      "Download an Eclipse Temurin Java runtime (e.g. 21, 17, 8)", "MAJOR" },
-    { "json", 0, 0, G_OPTION_ARG_NONE, &opts->json_output,
-      "Format --list-* output as JSON", NULL },
-    { "sign-in", 0, 0, G_OPTION_ARG_NONE, &opts->sign_in,
-      "Sign in with a Microsoft account (device-code flow)", NULL },
-    { "switch-account", 0, 0, G_OPTION_ARG_STRING, &opts->switch_account,
-      "Make an account active", "ACCOUNT" },
-    { "remove-account", 0, 0, G_OPTION_ARG_STRING, &opts->remove_account,
-      "Remove an account by UUID or name", "ACCOUNT" },
-    { "add-offline-account", 0, 0, G_OPTION_ARG_STRING, &opts->add_offline_account,
-      "Create and activate an offline account", "NAME" },
-    { "create-instance", 0, 0, G_OPTION_ARG_STRING, &opts->create_instance,
-      "Create a new instance", "NAME" },
-    { "mc-version", 0, 0, G_OPTION_ARG_STRING, &opts->mc_version,
-      "Minecraft version for --create-instance", "VERSION" },
-    { "loader", 0, 0, G_OPTION_ARG_STRING, &opts->loader_name,
-      "Mod loader for --create-instance (vanilla, fabric, forge, neoforge, quilt)",
-      "LOADER" },
-    { "loader-version", 0, 0, G_OPTION_ARG_STRING, &opts->loader_version,
-      "Loader version for --create-instance", "VERSION" },
-    { "remove-instance", 0, 0, G_OPTION_ARG_STRING, &opts->remove_instance,
-      "Remove an instance by UUID or name", "INSTANCE" },
-    { "keep-files", 0, 0, G_OPTION_ARG_NONE, &opts->keep_files,
-      "Keep instance files on disk when using --remove-instance", NULL },
-    { "export-instance", 0, 0, G_OPTION_ARG_STRING, &opts->export_instance,
-      "Export an instance to a .mrpack archive", "INSTANCE" },
-    { "output", 'o', 0, G_OPTION_ARG_FILENAME, &opts->output_path,
-      "Output .mrpack path for --export-instance", "FILE" },
-    { "clear-cache", 0, 0, G_OPTION_ARG_NONE, &opts->clear_cache,
-      "Clear the global download cache", NULL },
-    { NULL, 0, 0, 0, NULL, NULL, NULL }
+  GOptionEntry entries[G_N_ELEMENTS (cli_option_templates)];
+  void *const bindings[] = {
+    &opts->show_version,
+    &opts->import_path,
+    &opts->launch_key,
+    &opts->headless,
+    &opts->account_key,
+    &opts->server_address,
+    &opts->world_name,
+    &opts->show_instances,
+    &opts->show_accounts,
+    &opts->list_worlds,
+    &opts->list_servers,
+    &opts->list_java,
+    &opts->download_java,
+    &opts->json_output,
+    &opts->sign_in,
+    &opts->switch_account,
+    &opts->remove_account,
+    &opts->add_offline_account,
+    &opts->create_instance,
+    &opts->mc_version,
+    &opts->loader_name,
+    &opts->loader_version,
+    &opts->remove_instance,
+    &opts->keep_files,
+    &opts->export_instance,
+    &opts->output_path,
+    &opts->clear_cache,
   };
+  G_STATIC_ASSERT (G_N_ELEMENTS (bindings) + 1 == G_N_ELEMENTS (cli_option_templates));
+
+  memcpy (entries, cli_option_templates, sizeof (cli_option_templates));
+  for (gsize i = 0; i < G_N_ELEMENTS (bindings); i++)
+    entries[i].arg_data = bindings[i];
 
   GOptionContext *ctx = g_option_context_new ("[FILE.mrpack]");
   g_option_context_add_main_entries (ctx, entries, NULL);
@@ -132,38 +140,7 @@ build_option_context (CliOptions *opts)
 void
 nuvashalauncher_cli_add_options (GApplication *app)
 {
-  const GOptionEntry entries[] = {
-    { "version", 0, 0, G_OPTION_ARG_NONE, NULL, "Show the version", NULL },
-    { "import", 'i', 0, G_OPTION_ARG_FILENAME, NULL, "Import a local .mrpack", "FILE" },
-    { "launch", 'l', 0, G_OPTION_ARG_STRING, NULL, "Launch an instance by UUID or name", "INSTANCE" },
-    { "headless", 0, 0, G_OPTION_ARG_NONE, NULL, "Run --launch or --import without opening a window", NULL },
-    { "account", 0, 0, G_OPTION_ARG_STRING, NULL, "Use this account for --launch", "ACCOUNT" },
-    { "server", 's', 0, G_OPTION_ARG_STRING, NULL, "Join a server directly when using --launch", "ADDRESS" },
-    { "world", 0, 0, G_OPTION_ARG_STRING, NULL, "Join a singleplayer world directly when using --launch", "WORLD" },
-    { "list-instances", 0, 0, G_OPTION_ARG_NONE, NULL, "List instances", NULL },
-    { "list-accounts", 0, 0, G_OPTION_ARG_NONE, NULL, "List accounts", NULL },
-    { "list-worlds", 0, 0, G_OPTION_ARG_STRING, NULL, "List singleplayer worlds for an instance", "INSTANCE" },
-    { "list-servers", 0, 0, G_OPTION_ARG_STRING, NULL, "List saved servers for an instance", "INSTANCE" },
-    { "list-java", 0, 0, G_OPTION_ARG_NONE, NULL, "List detected Java runtimes", NULL },
-    { "download-java", 0, 0, G_OPTION_ARG_STRING, NULL, "Download an Eclipse Temurin Java runtime (e.g. 21, 17, 8)", "MAJOR" },
-    { "json", 0, 0, G_OPTION_ARG_NONE, NULL, "Format --list-* output as JSON", NULL },
-    { "sign-in", 0, 0, G_OPTION_ARG_NONE, NULL, "Sign in with a Microsoft account (device-code flow)", NULL },
-    { "switch-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Make an account active", "ACCOUNT" },
-    { "remove-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Remove an account by UUID or name", "ACCOUNT" },
-    { "add-offline-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Create and activate an offline account", "NAME" },
-    { "create-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Create a new instance", "NAME" },
-    { "mc-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Minecraft version for --create-instance", "VERSION" },
-    { "loader", 0, 0, G_OPTION_ARG_STRING, NULL, "Mod loader for --create-instance (vanilla, fabric, forge, neoforge, quilt)", "LOADER" },
-    { "loader-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Loader version for --create-instance", "VERSION" },
-    { "remove-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Remove an instance by UUID or name", "INSTANCE" },
-    { "keep-files", 0, 0, G_OPTION_ARG_NONE, NULL, "Keep instance files on disk when using --remove-instance", NULL },
-    { "export-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Export an instance to a .mrpack archive", "INSTANCE" },
-    { "output", 'o', 0, G_OPTION_ARG_FILENAME, NULL, "Output .mrpack path for --export-instance", "FILE" },
-    { "clear-cache", 0, 0, G_OPTION_ARG_NONE, NULL, "Clear the global download cache", NULL },
-    { NULL, 0, 0, 0, NULL, NULL, NULL }
-  };
-
-  g_application_add_main_option_entries (app, entries);
+  g_application_add_main_option_entries (app, cli_option_templates);
 }
 
 void
@@ -180,10 +157,14 @@ cli_print_json_builder (JsonBuilder *builder)
 gboolean
 cli_on_scope_signal (gpointer user_data)
 {
-  NuvashaLauncherTaskScope **scope_ptr = user_data;
+  CliSignalWatch *watch = user_data;
 
-  if (scope_ptr != NULL && *scope_ptr != NULL)
-    nuvashalauncher_task_scope_cancel (*scope_ptr);
+  if (watch != NULL)
+    {
+      watch->source_id = 0;
+      if (watch->scope != NULL && *watch->scope != NULL)
+        nuvashalauncher_task_scope_cancel (*watch->scope);
+    }
 
   return G_SOURCE_REMOVE;
 }

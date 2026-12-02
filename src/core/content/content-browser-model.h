@@ -24,7 +24,6 @@ struct _NuvashaLauncherContentBrowserModel
 {
   GHashTable *projects;             /* project id -> NULL */
   GHashTable *project_icons;        /* project id -> icon URL */
-  GHashTable *project_descriptions; /* project id -> description */
   GHashTable *project_titles;       /* project id -> title */
   char *query;
   GPtrArray *categories;            /* char* */

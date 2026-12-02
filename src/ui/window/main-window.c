@@ -84,14 +84,10 @@ nuvashalauncher_main_window_launch_instance_with_options (NuvashaLauncherMainWin
 void
 nuvashalauncher_main_window_import_file (NuvashaLauncherMainWindow *self, const char *path)
 {
-  NuvashaLauncherDownloadModpackDialog *dialog;
-
   g_return_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW (self));
   g_return_if_fail (path != NULL && *path != '\0');
 
-  dialog = g_object_ref_sink (nuvashalauncher_download_modpack_dialog_new_for_file (
-    self->model->manager, path));
-  g_object_unref (dialog);
+  nuvashalauncher_download_modpack_dialog_import_file (self->model->manager, path);
 }
 
 /* Tracks launch count, play time, last session, and crashes on @instance. */
@@ -178,8 +174,7 @@ on_window_launcher_state (NuvashaLauncher *launcher G_GNUC_UNUSED,
 
   if (self->ui.toast_overlay != NULL)
     {
-      const GError *launch_error =
-        g_object_get_data (G_OBJECT (launcher), "launch-error");
+      const GError *launch_error = nuvashalauncher_launcher_get_error (launcher);
 
       if (launch_error != NULL)
         nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
@@ -297,15 +292,6 @@ nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
       nuvashalauncher_settings_get_cache_expiration (self->model->settings),
       NULL, NULL));
   self->window_settings = nuvashalauncher_settings_open_gsettings ();
-  if (self->window_settings != NULL)
-    {
-      gtk_window_set_default_size (
-        GTK_WINDOW (self),
-        g_settings_get_int (self->window_settings, "window-width"),
-        g_settings_get_int (self->window_settings, "window-height"));
-      if (g_settings_get_boolean (self->window_settings, "window-maximized"))
-        gtk_window_maximize (GTK_WINDOW (self));
-    }
   g_signal_connect_object (self, "close-request",
                            G_CALLBACK (on_window_close_request), self, 0);
   if (self->model->accounts != NULL)
@@ -313,6 +299,16 @@ nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
                              G_CALLBACK (on_background_idle_signal), self, 0);
   nuvashalauncher_skin_service_add_idle_watch (on_skin_background_idle, self);
   nuvashalauncher_main_window_build_ui (self);
+  if (self->window_settings != NULL)
+    {
+      int width = g_settings_get_int (self->window_settings, "window-width");
+      int height = g_settings_get_int (self->window_settings, "window-height");
+
+      if (width > 0 && height > 0)
+        gtk_window_set_default_size (GTK_WINDOW (self), width, height);
+      if (g_settings_get_boolean (self->window_settings, "window-maximized"))
+        gtk_window_maximize (GTK_WINDOW (self));
+    }
 }
 
 

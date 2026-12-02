@@ -71,6 +71,7 @@ typedef struct {
   GPtrArray *processors;
   guint index;
   char *main_class;
+  GPtrArray *processor_args;
   GHashTable *variables;
   GPtrArray *pending;
   guint done;

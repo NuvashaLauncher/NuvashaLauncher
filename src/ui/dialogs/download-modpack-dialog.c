@@ -262,6 +262,22 @@ nuvashalauncher_download_modpack_dialog_new_for_file (NuvashaLauncherInstanceMan
   return self;
 }
 
+void
+nuvashalauncher_download_modpack_dialog_import_file (NuvashaLauncherInstanceManager *manager,
+                                                     const char *path)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (manager));
+  g_return_if_fail (path != NULL && *path != '\0');
+
+  /* start_import_idle() holds a strong reference until import completion, so
+   * sinking and dropping the initial floating widget reference here transfers
+   * ownership cleanly without leaking an unparented dialog. */
+  NuvashaLauncherDownloadModpackDialog *dialog =
+    nuvashalauncher_download_modpack_dialog_new_for_file (manager, path);
+  g_object_ref_sink (dialog);
+  g_object_unref (dialog);
+}
+
 
 
 

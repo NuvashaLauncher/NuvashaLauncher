@@ -392,6 +392,7 @@ nuvashalauncher_content_metadata_finish (GAsyncResult *result, GError **error)
 static void
 scan_free (ScanRun *run)
 {
+  g_clear_pointer (&run->scope, nuvashalauncher_task_scope_unref);
   g_clear_object (&run->enumerator);
   g_clear_object (&run->folder);
   if (run->index_operation != NULL)
@@ -490,6 +491,14 @@ batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (run->scope)))
     {
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        {
+          g_clear_error (&error);
+          error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                                       "cancelled");
+        }
+      nuvashalauncher_task_scope_return_error (run->scope,
+                                               g_steal_pointer (&error));
       scan_free (run);
       return;
     }
@@ -748,7 +757,7 @@ nuvashalauncher_content_scan_async (const char *instance_directory, NuvashaLaunc
 
   folder = nuvashalauncher_content_folder_path (instance_directory, type);
   run = g_new0 (ScanRun, 1);
-  run->scope = scope;
+  run->scope = nuvashalauncher_task_scope_ref (scope);
   nuvashalauncher_task_scope_set_check_cancellable (run->scope, FALSE);
   run->folder = g_file_new_for_path (folder);
   run->instance_directory = g_strdup (instance_directory);

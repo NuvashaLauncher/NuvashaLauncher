@@ -418,11 +418,13 @@ read_archive_members (const char *path, const char * const *members,
 }
 
 static char *
-local_icon_cache_path (const char *sha1, char **out_directory)
+local_icon_cache_path (const char *key, char **out_directory)
 {
   g_autofree char *directory = g_build_filename (
     g_get_user_cache_dir (), "nuvashalauncher", "icons", "local", NULL);
-  g_autofree char *name = g_strconcat (sha1, ".png", NULL);
+  g_autofree char *digest = g_compute_checksum_for_string (
+    G_CHECKSUM_SHA256, key != NULL ? key : "", -1);
+  g_autofree char *name = g_strconcat (digest, ".png", NULL);
   char *path = g_build_filename (directory, name, NULL);
 
   if (out_directory != NULL)
@@ -563,7 +565,9 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
       if (g_strcmp0 (name, "fabric.mod.json") == 0)
         {
           g_free (file->project_name);
+          g_free (file->local_id);
           g_free (file->version_name);
+          g_free (*icon_member);
           file->project_name = loose_json_string (data, length, "name");
           file->local_id = loose_json_string (data, length, "id");
           file->version_name = loose_json_string (data, length, "version");
@@ -583,6 +587,7 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
       if (object == NULL)
         return;
       g_free (file->project_name);
+      g_free (file->local_id);
       g_free (file->version_name);
       file->project_name = json_string_member (object, "id");
       file->local_id = json_string_member (object, "id");
@@ -600,7 +605,9 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
               }
             else
               g_free (metadata_name);
+            g_free (file->description);
             file->description = description;
+            g_free (*icon_member);
             *icon_member = json_icon_member (metadata);
           }
       }
@@ -613,7 +620,10 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
     return;
   object = json_node_get_object (root);
   g_free (file->project_name);
+  g_free (file->local_id);
+  g_free (file->description);
   g_free (file->version_name);
+  g_free (*icon_member);
   file->project_name = json_string_member (object, "name");
   file->local_id = json_string_member (object, "id");
   file->description = json_string_member (object, "description");
@@ -654,7 +664,10 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
   if (object == NULL)
     return;
   g_free (file->project_name);
+  g_free (file->local_id);
+  g_free (file->description);
   g_free (file->version_name);
+  g_free (*icon_member);
   file->project_name = json_string_member (object, "name");
   file->local_id = json_string_member (object, "modid");
   file->description = json_string_member (object, "description");
@@ -692,6 +705,7 @@ apply_local_toml (NuvashaLauncherContentFile *file, const guint8 *data, gsize le
   /* Forge often puts logoFile before the [[mods]] table, while the name
    * fields live inside it. */
   icon = toml_string (contents, "logoFile");
+  g_free (file->local_id);
   file->local_id = g_strdup (id);
   if (name == NULL)
     name = g_steal_pointer (&id);
@@ -706,7 +720,10 @@ apply_local_toml (NuvashaLauncherContentFile *file, const guint8 *data, gsize le
       file->version_name = g_steal_pointer (&version);
     }
   if (description != NULL)
-    file->description = g_steal_pointer (&description);
+    {
+      g_free (file->description);
+      file->description = g_steal_pointer (&description);
+    }
   if (icon != NULL)
     {
       g_free (*icon_member);
@@ -740,7 +757,10 @@ apply_resource_metadata (NuvashaLauncherContentFile *file)
                                         : NULL;
               if (description != NULL && JSON_NODE_HOLDS_VALUE (description) &&
                   json_node_get_value_type (description) == G_TYPE_STRING)
-                file->description = json_node_dup_string (description);
+                {
+                  g_free (file->description);
+                  file->description = json_node_dup_string (description);
+                }
             }
         }
 
@@ -766,6 +786,7 @@ apply_resource_metadata (NuvashaLauncherContentFile *file)
       cached_icon = local_icon_cache_path (file->sha1, NULL);
       if (g_file_test (cached_icon, G_FILE_TEST_IS_REGULAR))
         {
+          g_free (file->local_icon_path);
           file->local_icon_path = g_steal_pointer (&cached_icon);
           query_count = 1;
         }
@@ -791,14 +812,20 @@ apply_resource_metadata (NuvashaLauncherContentFile *file)
                                     : NULL;
           if (description != NULL && JSON_NODE_HOLDS_VALUE (description) &&
               json_node_get_value_type (description) == G_TYPE_STRING)
-            file->description = json_node_dup_string (description);
+            {
+              g_free (file->description);
+              file->description = json_node_dup_string (description);
+            }
         }
     }
   if (icon != NULL && file->sha1 != NULL && file->local_icon_path == NULL)
     {
       g_autofree char *path = NULL;
       if (write_cached_local_icon (file->sha1, icon->data, icon->len, &path, NULL))
-        file->local_icon_path = g_steal_pointer (&path);
+        {
+          g_free (file->local_icon_path);
+          file->local_icon_path = g_steal_pointer (&path);
+        }
     }
   file->local_metadata = TRUE;
 }
@@ -959,5 +986,6 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
   for (gsize i = 0; i < G_N_ELEMENTS (results); i++)
     g_clear_pointer (&results[i], g_byte_array_unref);
 
+  g_free (file->local_icon_member);
   file->local_icon_member = icon_member;
 }

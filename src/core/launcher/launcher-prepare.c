@@ -54,13 +54,11 @@ choose_java (NuvashaLauncher *self, GPtrArray *javas, int required,
   const NuvashaLauncherJava *java = NULL;
 
   g_object_get (self->instance, "java-path", instance_java, NULL);
-  if (*instance_java != NULL && **instance_java != '\0' &&
-      !(g_file_test (*instance_java, G_FILE_TEST_IS_REGULAR) &&
-        g_file_test (*instance_java, G_FILE_TEST_IS_EXECUTABLE)))
-    {
-      nuvashalauncher_instance_set_string (self->instance, "java-path", NULL, NULL);
-      g_clear_pointer (instance_java, g_free);
-    }
+  if (self->preparation.ignore_custom_java ||
+      (*instance_java != NULL && **instance_java != '\0' &&
+       !(g_file_test (*instance_java, G_FILE_TEST_IS_REGULAR) &&
+         g_file_test (*instance_java, G_FILE_TEST_IS_EXECUTABLE))))
+    g_clear_pointer (instance_java, g_free);
 
   java = nuvashalauncher_java_select (javas, *instance_java, required);
 
@@ -135,7 +133,8 @@ run_the_game (NuvashaLauncher *self)
   gint use_dedicated_gpu = -1;
   gint use_gamemode = -1;
   gint use_mangohud = -1;
-  g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
+  g_autoptr (NuvashaLauncherSettings) settings =
+    self->settings != NULL ? g_object_ref (self->settings) : nuvashalauncher_settings_new ();
   const char *effective_jvm_args = NULL;
   guint effective_width = 0;
   guint effective_height = 0;
@@ -229,10 +228,8 @@ run_the_game (NuvashaLauncher *self)
     }
 
   {
-    const char *qp_world =
-      g_object_get_data (G_OBJECT (self), "nuvashalauncher-quick-play-world");
-    const char *qp_server =
-      g_object_get_data (G_OBJECT (self), "nuvashalauncher-quick-play-server");
+    const char *qp_world = self->active_quick_play_world;
+    const char *qp_server = self->active_quick_play_server;
 
     if (qp_world != NULL && *qp_world != '\0')
       {
@@ -245,8 +242,8 @@ run_the_game (NuvashaLauncher *self)
         g_ptr_array_add (argv, g_strdup (qp_server));
       }
 
-    g_object_set_data (G_OBJECT (self), "nuvashalauncher-quick-play-world", NULL);
-    g_object_set_data (G_OBJECT (self), "nuvashalauncher-quick-play-server", NULL);
+    g_clear_pointer (&self->active_quick_play_world, g_free);
+    g_clear_pointer (&self->active_quick_play_server, g_free);
   }
 
   /* Optional performance wrappers: gamemoderun wraps mangohud which wraps java. */
@@ -288,6 +285,7 @@ typedef struct {
   NuvashaLauncher *launcher;
   NuvashaLauncherTaskScope *operation;
   GPtrArray *javas;
+  guint64 generation;
 } JavaSearch;
 
 static void
@@ -319,7 +317,8 @@ on_custom_java_probed (GObject *source G_GNUC_UNUSED,
   g_autofree char *instance_java = NULL;
   const NuvashaLauncherJava *java = NULL;
 
-  if (self->process.stop_requested ||
+  if (search->generation != self->launch_generation ||
+      self->process.stop_requested ||
       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
       java_search_free (search);
@@ -328,7 +327,7 @@ on_custom_java_probed (GObject *source G_GNUC_UNUSED,
 
   if (custom == NULL)
     {
-      nuvashalauncher_instance_set_string (self->instance, "java-path", NULL, NULL);
+      self->preparation.ignore_custom_java = TRUE;
       g_clear_pointer (&search->operation, nuvashalauncher_task_scope_unref);
       search->operation = nuvashalauncher_java_detect_async (on_java_detected, search);
       nuvashalauncher_task_scope_follow_cancellable (search->operation,
@@ -364,6 +363,12 @@ on_java_detected (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autofree char *instance_java = NULL;
   const NuvashaLauncherJava *java = NULL;
 
+  if (search->generation != self->launch_generation || self->process.stop_requested)
+    {
+      java_search_free (search);
+      return;
+    }
+
   if (javas == NULL)
     {
       launch_finished_with_error (self, g_steal_pointer (&error));
@@ -371,24 +376,18 @@ on_java_detected (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  /* A stop during the Java search ends the launch here: nothing runs
-     after it. */
-  if (self->process.stop_requested)
-    {
-      java_search_free (search);
-      return;
-    }
-
   g_object_get (self->instance, "java-path", &instance_java, NULL);
-  if (instance_java != NULL && *instance_java != '\0' &&
+  if (!self->preparation.ignore_custom_java &&
+      instance_java != NULL && *instance_java != '\0' &&
       !(g_file_test (instance_java, G_FILE_TEST_IS_REGULAR) &&
         g_file_test (instance_java, G_FILE_TEST_IS_EXECUTABLE)))
     {
-      nuvashalauncher_instance_set_string (self->instance, "java-path", NULL, NULL);
+      self->preparation.ignore_custom_java = TRUE;
       g_clear_pointer (&instance_java, g_free);
     }
 
-  if (instance_java != NULL && *instance_java != '\0')
+  if (!self->preparation.ignore_custom_java &&
+      instance_java != NULL && *instance_java != '\0')
     {
       /* Explicit runtimes selected through Flatpak portals are not part of
        * the host-runtime scan. Probe that configured executable directly and
@@ -425,9 +424,21 @@ void
 on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
              gpointer user_data)
 {
-  NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
+  LauncherGenCall *call = user_data;
+  NuvashaLauncher *self = call->launcher;
+  guint64 generation = call->generation;
   g_autoptr (GError) error = NULL;
   NuvashaLauncherResolvedVersion *resolved = nuvashalauncher_resolve_version_finish (result, &error);
+
+  if (generation != self->launch_generation || self->process.stop_requested)
+    {
+      if (resolved != NULL)
+        nuvashalauncher_resolved_version_free (resolved);
+      launcher_gen_call_free (call);
+      return;
+    }
+
+  launcher_gen_call_free (call);
 
   if (self->preparation.download != NULL)
     {
@@ -438,14 +449,6 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (resolved == NULL)
     {
       launch_finished_with_error (self, g_steal_pointer (&error));
-      g_object_unref (self);
-      return;
-    }
-
-  if (self->process.stop_requested)
-    {
-      nuvashalauncher_resolved_version_free (resolved);
-      g_object_unref (self);
       return;
     }
 
@@ -459,7 +462,6 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (self->preparation.java_executable != NULL)
     {
       run_the_game (self);
-      g_object_unref (self);
       return;
     }
 
@@ -470,6 +472,7 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     JavaSearch *search = g_new0 (JavaSearch, 1);
 
     search->launcher = g_object_ref (self);
+    search->generation = generation;
     g_object_get (self->instance, "java-path", &instance_java, NULL);
 
     if (instance_java != NULL && *instance_java != '\0')
@@ -484,8 +487,7 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           }
         else
           {
-            nuvashalauncher_instance_set_string (self->instance, "java-path",
-                                                 NULL, NULL);
+            self->preparation.ignore_custom_java = TRUE;
             search->operation = nuvashalauncher_java_detect_async (
               on_java_detected, search);
           }
@@ -499,8 +501,6 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     nuvashalauncher_task_scope_follow_cancellable (search->operation,
                                        self->preparation.cancellable);
   }
-
-  g_object_unref (self);
 }
 
 /* The resolve reports what it is fetching as it goes, which is where
@@ -515,7 +515,7 @@ on_resolve_progress (const NuvashaLauncherResolveProgress *progress, gpointer us
   guint percent;
   g_autofree char *detail = NULL;
 
-  if (self->process.stop_requested)
+  if (!nuvashalauncher_launch_state_is_busy (self->state) || self->process.stop_requested)
     return;
 
   if (progress->stage != NULL &&

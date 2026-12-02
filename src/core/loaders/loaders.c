@@ -53,6 +53,7 @@ install_request_free (gpointer data)
   g_clear_object (&request->description);
   g_clear_pointer (&request->processors, g_ptr_array_unref);
   g_clear_pointer (&request->pending, g_ptr_array_unref);
+  g_clear_pointer (&request->processor_args, g_ptr_array_unref);
   g_clear_pointer (&request->variables, g_hash_table_unref);
   g_free (request->data_dir);
   g_free (request->game_version);
@@ -172,12 +173,12 @@ stage_installer (InstallRequest *request)
  * with. Those are what installs the loader, not what runs the game with
  * it, so they are kept off the class path of the game. */
 static gboolean
-is_a_processor_tool (InstallRequest *request, const char *name)
+is_a_processor_tool (GPtrArray *processors, const char *name)
 {
-  for (guint i = 0; i < request->processors->len; i++)
+  for (guint i = 0; i < processors->len; i++)
     {
       JsonObject *processor =
-        json_node_get_object (g_ptr_array_index (request->processors, i));
+        json_node_get_object (g_ptr_array_index (processors, i));
       JsonNode *node = json_object_get_member (processor, "jar");
 
       if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
@@ -218,7 +219,11 @@ is_a_processor_tool (InstallRequest *request, const char *name)
  * processors are left out, because they install the loader rather than
  * run the game with it. */
 static NuvashaLauncherVersionDescription *
-document_with_install_libraries (InstallRequest *request, const char *json,
+document_with_install_libraries (NuvashaLauncherLoader loader,
+                                 const char *loader_version,
+                                 JsonObject *profile_obj,
+                                 GPtrArray *processors,
+                                 const char *json,
                                  gssize length, GError **error)
 {
   g_autoptr (JsonParser) parser = NULL;
@@ -240,8 +245,8 @@ document_with_install_libraries (InstallRequest *request, const char *json,
     {
       g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
                    "the version document of %s %s is not a document nuvashalauncher can "
-                   "read", nuvashalauncher_loader_display_name (request->loader),
-                   request->loader_version);
+                   "read", nuvashalauncher_loader_display_name (loader),
+                   loader_version);
       return NULL;
     }
 
@@ -260,7 +265,7 @@ document_with_install_libraries (InstallRequest *request, const char *json,
     }
 
   array = json_node_get_array (libraries);
-  installed = json_object_get_member (install_profile (request), "libraries");
+  installed = json_object_get_member (profile_obj, "libraries");
 
   if (installed != NULL && JSON_NODE_HOLDS_ARRAY (installed))
     {
@@ -299,7 +304,7 @@ document_with_install_libraries (InstallRequest *request, const char *json,
                 known = TRUE;
             }
 
-          if (known || is_a_processor_tool (request, json_node_get_string (name)))
+          if (known || is_a_processor_tool (processors, json_node_get_string (name)))
             continue;
 
           json_array_add_element (array, json_node_copy (entry));
@@ -317,67 +322,88 @@ document_with_install_libraries (InstallRequest *request, const char *json,
   return g_steal_pointer (&document);
 }
 
-/* The install profile out of the installer jar, and the document the
- * loader runs the game with, which is in the same jar. */
-static void
-stage_profile (InstallRequest *request)
+typedef struct
 {
+  InstallRequest *request;
+  NuvashaLauncherLoader loader;
+  char *loader_version;
+  char *installer;
+
+  JsonParser *profile;
+  GPtrArray *processors;
+  NuvashaLauncherVersionDescription *description;
+} ProfileLoadWork;
+
+static void
+profile_load_work_free (ProfileLoadWork *work)
+{
+  if (work == NULL)
+    return;
+  g_free (work->loader_version);
+  g_free (work->installer);
+  g_clear_object (&work->profile);
+  g_clear_pointer (&work->processors, g_ptr_array_unref);
+  g_clear_object (&work->description);
+  g_free (work);
+}
+
+static void
+stage_profile_thread (GTask        *task,
+                      gpointer      source_object G_GNUC_UNUSED,
+                      gpointer      task_data,
+                      GCancellable *cancellable)
+{
+  ProfileLoadWork *work = task_data;
   g_autoptr (GBytes) profile_bytes = NULL;
   g_autoptr (GBytes) document_bytes = NULL;
-  g_autoptr (NuvashaLauncherVersionDescription) description = NULL;
   g_autoptr (GError) error = NULL;
-  JsonParser *parser = NULL;
+  g_autoptr (JsonParser) parser = NULL;
   const char *json_entry = "version.json";
   JsonNode *node = NULL;
+  JsonObject *profile_obj = NULL;
 
-  request->stage = STAGE_PROFILE;
+  if (g_cancellable_is_cancelled (cancellable))
+    {
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                               "cancelled");
+      return;
+    }
 
-  profile_bytes =
-    nuvashalauncher_loader_read_zip_entry (request->installer, "install_profile.json", &error);
-
+  profile_bytes = nuvashalauncher_loader_read_zip_entry (
+    work->installer, "install_profile.json", &error);
   if (profile_bytes == NULL)
     {
-      install_failed (request, g_steal_pointer (&error));
+      g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
   parser = json_parser_new ();
-
   if (!json_parser_load_from_data (parser,
                                    g_bytes_get_data (profile_bytes, NULL),
                                    (gssize) g_bytes_get_size (profile_bytes),
                                    &error))
     {
-      g_object_unref (parser);
-      install_failed (request, g_steal_pointer (&error));
+      g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
   node = json_parser_get_root (parser);
-
   if (node == NULL || !JSON_NODE_HOLDS_OBJECT (node))
     {
-      g_object_unref (parser);
-      install_failed (request,
-                      g_error_new (NUVASHALAUNCHER_LOADERS_ERROR,
-                                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                                   "the install profile of %s %s is not a "
-                                   "document nuvashalauncher can read",
-                                   nuvashalauncher_loader_display_name (request->loader),
-                                   request->loader_version));
+      g_task_return_new_error (task,
+                               NUVASHALAUNCHER_LOADERS_ERROR,
+                               NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                               "the install profile of %s %s is not a "
+                               "document nuvashalauncher can read",
+                               nuvashalauncher_loader_display_name (work->loader),
+                               work->loader_version);
       return;
     }
 
-  /* Keep the parser alive because processor nodes belong to its profile. */
-  request->profile = parser;
+  profile_obj = json_node_get_object (node);
+  work->processors = g_ptr_array_new ();
 
-  /* The processors of the client side: the ones that name no side at all,
-     and the ones that name this one. They are parts of the profile, which
-     the parser keeps, and the document below is read with them known. */
-  request->processors = g_ptr_array_new ();
-
-  node = json_object_get_member (install_profile (request), "processors");
-
+  node = json_object_get_member (profile_obj, "processors");
   if (node != NULL && JSON_NODE_HOLDS_ARRAY (node))
     {
       JsonArray *array = json_node_get_array (node);
@@ -393,17 +419,13 @@ stage_profile (InstallRequest *request)
 
           sides = json_object_get_member (json_node_get_object (element),
                                           "sides");
-
           if (sides != NULL && JSON_NODE_HOLDS_ARRAY (sides))
             {
               JsonArray *side_array = json_node_get_array (sides);
-
               wanted = FALSE;
-
               for (guint j = 0; j < json_array_get_length (side_array); j++)
                 {
                   JsonNode *side = json_array_get_element (side_array, j);
-
                   if (JSON_NODE_HOLDS_VALUE (side) &&
                       json_node_get_value_type (side) == G_TYPE_STRING &&
                       g_str_equal (json_node_get_string (side), "client"))
@@ -412,27 +434,24 @@ stage_profile (InstallRequest *request)
             }
 
           if (wanted)
-            g_ptr_array_add (request->processors, element);
+            g_ptr_array_add (work->processors, element);
         }
     }
 
-  if (request->processors->len == 0)
+  if (work->processors->len == 0)
     {
-      install_failed (request,
-                      g_error_new (NUVASHALAUNCHER_LOADERS_ERROR,
-                                   NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
-                                   "the install profile of %s %s runs no "
-                                   "processor for the client, which is not a "
-                                   "shape nuvashalauncher knows how to install",
-                                   nuvashalauncher_loader_display_name (request->loader),
-                                   request->loader_version));
+      g_task_return_new_error (task,
+                               NUVASHALAUNCHER_LOADERS_ERROR,
+                               NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
+                               "the install profile of %s %s runs no "
+                               "processor for the client, which is not a "
+                               "shape nuvashalauncher knows how to install",
+                               nuvashalauncher_loader_display_name (work->loader),
+                               work->loader_version);
       return;
     }
 
-  /* The document of the loader is in the jar as well, and the profile says
-     under what name. */
-  node = json_object_get_member (install_profile (request), "json");
-
+  node = json_object_get_member (profile_obj, "json");
   if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
       json_node_get_value_type (node) == G_TYPE_STRING)
     json_entry = json_node_get_string (node);
@@ -440,29 +459,153 @@ stage_profile (InstallRequest *request)
   while (*json_entry == '/')
     json_entry++;
 
-  document_bytes = nuvashalauncher_loader_read_zip_entry (request->installer, json_entry, &error);
-
+  document_bytes = nuvashalauncher_loader_read_zip_entry (
+    work->installer, json_entry, &error);
   if (document_bytes == NULL)
     {
-      install_failed (request, g_steal_pointer (&error));
+      g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
-  description = document_with_install_libraries (
-    request, g_bytes_get_data (document_bytes, NULL),
+  work->description = document_with_install_libraries (
+    work->loader, work->loader_version, profile_obj, work->processors,
+    g_bytes_get_data (document_bytes, NULL),
     (gssize) g_bytes_get_size (document_bytes), &error);
-
-  if (description == NULL)
+  if (work->description == NULL)
     {
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
+
+  work->profile = g_steal_pointer (&parser);
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+stage_profile_ready (GObject      *source G_GNUC_UNUSED,
+                     GAsyncResult *result,
+                     gpointer      user_data)
+{
+  ProfileLoadWork *work = user_data;
+  InstallRequest *request = work->request;
+  g_autoptr (GError) error = NULL;
+
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
+    {
+      profile_load_work_free (work);
       install_failed (request, g_steal_pointer (&error));
       return;
     }
 
-  request->description = g_steal_pointer (&description);
+  request->profile = g_steal_pointer (&work->profile);
+  request->processors = g_steal_pointer (&work->processors);
+  request->description = g_steal_pointer (&work->description);
+  profile_load_work_free (work);
 
   install_step_done (request);
 }
 
+/* The install profile out of the installer jar, and the document the
+ * loader runs the game with, which is in the same jar. */
+static void
+stage_profile (InstallRequest *request)
+{
+  ProfileLoadWork *work = g_new0 (ProfileLoadWork, 1);
+  g_autoptr (GTask) worker = NULL;
+
+  request->stage = STAGE_PROFILE;
+  work->request = request;
+  work->loader = request->loader;
+  work->loader_version = g_strdup (request->loader_version);
+  work->installer = g_strdup (request->installer);
+
+  worker = g_task_new (NULL, g_task_get_cancellable (request->task),
+                       stage_profile_ready, work);
+  g_task_set_task_data (worker, work, NULL);
+  g_task_run_in_thread (worker, stage_profile_thread);
+}
+
+typedef struct
+{
+  InstallRequest *request;
+  NuvashaLauncherLoader loader;
+  char *loader_version;
+  char *patched_jar;
+} InstallDoneWork;
+
+static void
+install_done_work_free (InstallDoneWork *work)
+{
+  if (work == NULL)
+    return;
+  g_free (work->loader_version);
+  g_free (work->patched_jar);
+  g_free (work);
+}
+
+static void
+install_done_thread (GTask        *task,
+                     gpointer      source_object G_GNUC_UNUSED,
+                     gpointer      task_data,
+                     GCancellable *cancellable)
+{
+  InstallDoneWork *work = task_data;
+  g_autoptr (GError) error = NULL;
+  g_autofree char *dists = NULL;
+
+  if (g_cancellable_is_cancelled (cancellable))
+    {
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                               "cancelled");
+      return;
+    }
+
+  if (work->patched_jar == NULL ||
+      !g_file_test (work->patched_jar, G_FILE_TEST_IS_REGULAR))
+    {
+      g_task_return_new_error (
+        task, NUVASHALAUNCHER_LOADERS_ERROR,
+        NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
+        "the processors of %s %s did not leave a patched client jar behind, "
+        "which is not a shape nuvashalauncher knows how to install",
+        nuvashalauncher_loader_display_name (work->loader),
+        work->loader_version);
+      return;
+    }
+
+  dists = nuvashalauncher_loader_jar_manifest_attribute (
+    work->patched_jar, "Minecraft-Dists");
+  if (dists == NULL)
+    dists = nuvashalauncher_loader_jar_manifest_attribute (
+      work->patched_jar, "Minecraft-Dist");
+
+  if (dists == NULL &&
+      !nuvashalauncher_loader_write_jar_manifest_attribute (
+        work->patched_jar, "Minecraft-Dists", "client", &error))
+    {
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
+
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+install_done_ready (GObject      *source G_GNUC_UNUSED,
+                    GAsyncResult *result,
+                    gpointer      user_data)
+{
+  InstallDoneWork *work = user_data;
+  InstallRequest *request = work->request;
+  g_autoptr (GError) error = NULL;
+  gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
+
+  install_done_work_free (work);
+  if (!ok)
+    install_failed (request, g_steal_pointer (&error));
+  else
+    install_finished (request, NULL);
+}
 
 /* The patched client jar is what the game starts from, and the loader of
  * the game reads one thing out of it before it loads anything: which
@@ -472,40 +615,18 @@ stage_profile (InstallRequest *request)
 static void
 install_done (InstallRequest *request)
 {
-  g_autoptr (GError) error = NULL;
-  g_autofree char *dists = NULL;
+  InstallDoneWork *work = g_new0 (InstallDoneWork, 1);
+  g_autoptr (GTask) worker = NULL;
 
-  if (request->patched_jar == NULL ||
-      !g_file_test (request->patched_jar, G_FILE_TEST_IS_REGULAR))
-    {
-      install_failed (request,
-                      g_error_new (NUVASHALAUNCHER_LOADERS_ERROR,
-                                   NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
-                                   "the processors of %s %s did not leave a "
-                                   "patched client jar behind, which is not a "
-                                   "shape nuvashalauncher knows how to install",
-                                   nuvashalauncher_loader_display_name (request->loader),
-                                   request->loader_version));
-      return;
-    }
+  work->request = request;
+  work->loader = request->loader;
+  work->loader_version = g_strdup (request->loader_version);
+  work->patched_jar = g_strdup (request->patched_jar);
 
-  dists = nuvashalauncher_loader_jar_manifest_attribute (request->patched_jar, "Minecraft-Dists");
-
-  if (dists == NULL)
-    dists = nuvashalauncher_loader_jar_manifest_attribute (request->patched_jar, "Minecraft-Dist");
-
-  if (dists == NULL)
-    {
-      if (!nuvashalauncher_loader_write_jar_manifest_attribute (request->patched_jar,
-                                         "Minecraft-Dists", "client",
-                                         &error))
-        {
-          install_failed (request, g_steal_pointer (&error));
-          return;
-        }
-    }
-
-  install_finished (request, NULL);
+  worker = g_task_new (NULL, g_task_get_cancellable (request->task),
+                       install_done_ready, work);
+  g_task_set_task_data (worker, work, NULL);
+  g_task_run_in_thread (worker, install_done_thread);
 }
 
 void
@@ -676,12 +797,6 @@ nuvashalauncher_loaders_install_async (NuvashaLauncherLoader              loader
   request->client_jar = g_build_filename (versions_dir, jar_name, NULL);
 
   request->stage = STAGE_CLIENT_JAR;
-
-  if (g_file_test (request->client_jar, G_FILE_TEST_IS_REGULAR))
-    {
-      stage_installer (request);
-      return g_steal_pointer (&scope);
-    }
 
   queue_file (request, FILE_FETCH, game_document->client->url, NULL,
               request->client_jar, game_document->client->sha1, FALSE);

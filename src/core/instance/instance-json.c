@@ -276,7 +276,7 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
                 "loader-version", loader_version,
                 "icon", icon,
                  "java-path", java_path,
-                 "jvm_args", jvm_args,
+                 "jvm-args", jvm_args,
                  "memory-mib", memory_mib,
                  "game-width", game_width,
                  "game-height", game_height,
@@ -289,9 +289,9 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
                  "created-at", created_at,
                  "launch-count", launch_count,
                  "crash-count", crash_count,
-                 "modpack_name", modpack_name,
-                 "modpack_summary", modpack_summary,
-                 "modpack_version_id", modpack_version_id,
+                 "modpack-name", modpack_name,
+                 "modpack-summary", modpack_summary,
+                 "modpack-version-id", modpack_version_id,
                  NULL);
 
   if (!nuvashalauncher_instance_validate (self, error))

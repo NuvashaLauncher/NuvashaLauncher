@@ -9,6 +9,7 @@
 #include "task.h"
 #include "users-popover.h"
 
+#include <json-glib/json-glib.h>
 #include <libsoup/soup.h>
 #include <string.h>
 
@@ -247,7 +248,10 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       notify_error (self, error);
     }
   else if (self != NULL && (response == NULL || error != NULL))
-    notify_error (self, error);
+    {
+      self->upload_retry_attempt = 0;
+      notify_error (self, error);
+    }
 
   if (self != NULL)
     {
@@ -321,6 +325,17 @@ on_skin_download_done (GObject *source, GAsyncResult *result, gpointer user_data
   if (bytes == NULL)
     {
       notify_error (self, error);
+      self->upload_in_flight = FALSE;
+      g_clear_object (&self->upload_cancellable);
+      skin_upload_background_finish (upload);
+      skin_upload_free (upload);
+      start_pending_skin_upload (self);
+      notify_skin_background_idle ();
+      nuvashalauncher_skin_service_unref (self);
+      return;
+    }
+  if (self->pending_upload_url != NULL)
+    {
       self->upload_in_flight = FALSE;
       g_clear_object (&self->upload_cancellable);
       skin_upload_background_finish (upload);
@@ -509,14 +524,28 @@ on_active_skin_delete_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
   else
     {
-      if (error != NULL &&
-          error->domain == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR &&
-          error->code == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED)
-        {
-          notify_skin_background_idle ();
-          nuvashalauncher_skin_service_unref (self);
-          return;
-        }
+      g_warning ("%s", nuvashalauncher_error_message (error));
+      notify_error (self, error);
+    }
+
+  notify_skin_background_idle ();
+  nuvashalauncher_skin_service_unref (self);
+}
+
+static void
+on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                     gpointer user_data)
+{
+  NuvashaLauncherSkinService *self = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GBytes) bytes =
+    g_task_propagate_pointer (G_TASK (result), &error);
+
+  if (skin_background_operations > 0)
+    skin_background_operations--;
+
+  if (bytes == NULL || error != NULL)
+    {
       g_warning ("%s", nuvashalauncher_error_message (error));
       notify_error (self, error);
     }
@@ -529,7 +558,6 @@ static void
 send_pending_cape_change (NuvashaLauncherSkinService *self)
 {
   SoupMessage *message;
-  g_autofree char *json = NULL;
   g_autofree char *cape_id = NULL;
 
   if (self == NULL || self->pending_cape_id == NULL)
@@ -543,16 +571,28 @@ send_pending_cape_change (NuvashaLauncherSkinService *self)
     "/minecraft/profile/capes/active", self->account->access_token);
   if (cape_id != NULL && *cape_id != '\0')
     {
+      g_autoptr (JsonBuilder) builder = json_builder_new ();
+      g_autoptr (JsonGenerator) generator = json_generator_new ();
+      g_autoptr (JsonNode) root = NULL;
+      gsize json_len = 0;
+      g_autofree char *json = NULL;
       g_autoptr (GBytes) body_bytes = NULL;
-      json = g_strdup_printf ("{\"capeId\":\"%s\"}", cape_id);
-      body_bytes = g_bytes_new (json, strlen (json));
+
+      json_builder_begin_object (builder);
+      json_builder_set_member_name (builder, "capeId");
+      json_builder_add_string_value (builder, cape_id);
+      json_builder_end_object (builder);
+      root = json_builder_get_root (builder);
+      json_generator_set_root (generator, root);
+      json = json_generator_to_data (generator, &json_len);
+      body_bytes = g_bytes_new_take (g_steal_pointer (&json), json_len);
       soup_message_set_request_body_from_bytes (message, "application/json",
                                                 body_bytes);
     }
   skin_background_operations++;
   nuvashalauncher_task_scope_unref_when_done (
     nuvashalauncher_minecraft_services_send_async (message, NULL,
-                                                   on_active_skin_delete_done,
+                                                   on_cape_change_done,
                                                    nuvashalauncher_skin_service_ref (self)));
   g_object_unref (message);
 }
@@ -581,7 +621,8 @@ nuvashalauncher_skin_service_delete_active_skin (NuvashaLauncherSkinService *sel
 
   if (self == NULL || self->account == NULL ||
       self->account->type != NUVASHALAUNCHER_ACCOUNT_MICROSOFT ||
-      self->account->access_token == NULL)
+      self->account->access_token == NULL ||
+      !nuvashalauncher_account_token_is_valid (self->account, g_get_real_time () / 1000000))
     return;
 
   message = nuvashalauncher_minecraft_services_message (

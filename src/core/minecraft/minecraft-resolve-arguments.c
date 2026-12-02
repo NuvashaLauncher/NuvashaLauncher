@@ -115,10 +115,9 @@ build_result (ResolveRequest *request, GError **error)
     resolved->java_major_version =
       request->description->java_version->major_version;
 
-  /* A virtual index is a directory the game reads its assets from
-     directly, so that directory is used as its assets root
-     and it is told no index name at all. */
-  if (request->asset_virtual)
+  /* Virtual and map_to_resources indexes are read as files, so the game is
+     pointed at the copies; every other index is read from the objects themselves. */
+  if (request->asset_virtual || request->asset_map_to_resources)
     {
       resolved->assets_directory =
         g_build_filename (request->virtual_dir, request->asset_index_name,

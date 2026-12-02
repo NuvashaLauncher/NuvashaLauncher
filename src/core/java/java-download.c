@@ -348,6 +348,7 @@ list_state_free (ListState *state)
     return;
 
   g_clear_pointer (&state->scope, nuvashalauncher_task_scope_unref);
+  g_clear_pointer (&state->service, nuvashalauncher_download_service_unref);
   g_free (state->api_base);
   g_free (state->arch);
   g_clear_pointer (&state->releases, g_ptr_array_unref);
@@ -560,7 +561,7 @@ nuvashalauncher_java_download_list_async (NuvashaLauncherDownloadService *servic
 
   state = g_new0 (ListState, 1);
   state->scope = nuvashalauncher_task_scope_ref (scope);
-  state->service = service;
+  state->service = nuvashalauncher_download_service_ref (service);
   state->api_base = g_strdup ((api_base != NULL && *api_base != '\0')
                                 ? api_base
                                 : NUVASHALAUNCHER_ADOPTIUM_API_BASE);

@@ -94,12 +94,18 @@ void
 nuvashalauncher_task_scope_set_state (NuvashaLauncherTaskScope *scope, NuvashaLauncherTaskState state)
 {
   g_return_if_fail (scope != NULL);
-  NuvashaLauncherTaskState previous =
-    (NuvashaLauncherTaskState) g_atomic_int_get (&scope->state);
-  if (previous != state)
-    g_debug ("operation=%" G_GUINT64_FORMAT " state=%d->%d", scope->id,
-             previous, state);
-  g_atomic_int_set (&scope->state, state);
+  gint previous;
+
+  do
+    {
+      previous = g_atomic_int_get (&scope->state);
+      if (previous == (gint) state)
+        return;
+    }
+  while (!g_atomic_int_compare_and_exchange (&scope->state, previous, (gint) state));
+
+  g_debug ("operation=%" G_GUINT64_FORMAT " state=%d->%d", scope->id,
+           previous, state);
 }
 
 static void
@@ -274,10 +280,15 @@ scope_release_when_done (NuvashaLauncherTaskScope *scope)
 }
 
 static void
-scope_try_release_when_done (NuvashaLauncherTaskScope *scope)
+scope_try_release_when_done (NuvashaLauncherTaskScope *scope, gboolean from_idle)
 {
   if (g_atomic_int_compare_and_exchange (&scope->unref_when_done, TRUE, FALSE))
-    scope_release_when_done (scope);
+    {
+      if (from_idle)
+        nuvashalauncher_task_scope_unref (scope);
+      else
+        scope_release_when_done (scope);
+    }
 }
 
 void
@@ -289,7 +300,7 @@ nuvashalauncher_task_scope_release_attached (GTask *task)
 
   scope = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
   if (scope != NULL)
-    scope_try_release_when_done (scope);
+    scope_try_release_when_done (scope, FALSE);
 }
 
 gboolean
@@ -312,16 +323,18 @@ nuvashalauncher_task_scope_return_error_if_cancelled (NuvashaLauncherTaskScope *
   if (cancelled)
     {
       nuvashalauncher_task_scope_set_state (scope, NUVASHALAUNCHER_TASK_STATE_CANCELLED);
-      scope_try_release_when_done (scope);
+      scope_try_release_when_done (scope, FALSE);
     }
 
   nuvashalauncher_task_scope_unref (hold);
   return cancelled;
 }
 
-void
-nuvashalauncher_task_scope_return_pointer (NuvashaLauncherTaskScope *scope, gpointer result,
-                               GDestroyNotify result_free)
+static void
+scope_return_pointer_internal (NuvashaLauncherTaskScope *scope,
+                               gpointer                  result,
+                               GDestroyNotify            result_free,
+                               gboolean                  from_idle)
 {
   NuvashaLauncherTaskScope *hold;
 
@@ -337,12 +350,21 @@ nuvashalauncher_task_scope_return_pointer (NuvashaLauncherTaskScope *scope, gpoi
 
   hold = nuvashalauncher_task_scope_ref (scope);
   g_task_return_pointer (scope->task, result, result_free);
-  scope_try_release_when_done (scope);
+  scope_try_release_when_done (scope, from_idle);
   nuvashalauncher_task_scope_unref (hold);
 }
 
 void
-nuvashalauncher_task_scope_return_error (NuvashaLauncherTaskScope *scope, GError *error)
+nuvashalauncher_task_scope_return_pointer (NuvashaLauncherTaskScope *scope, gpointer result,
+                                GDestroyNotify result_free)
+{
+  scope_return_pointer_internal (scope, result, result_free, FALSE);
+}
+
+static void
+scope_return_error_internal (NuvashaLauncherTaskScope *scope,
+                             GError                   *error,
+                             gboolean                  from_idle)
 {
   NuvashaLauncherTaskScope *hold;
 
@@ -357,12 +379,20 @@ nuvashalauncher_task_scope_return_error (NuvashaLauncherTaskScope *scope, GError
 
   hold = nuvashalauncher_task_scope_ref (scope);
   g_task_return_error (scope->task, error);
-  scope_try_release_when_done (scope);
+  scope_try_release_when_done (scope, from_idle);
   nuvashalauncher_task_scope_unref (hold);
 }
 
 void
-nuvashalauncher_task_scope_return_boolean (NuvashaLauncherTaskScope *scope, gboolean result)
+nuvashalauncher_task_scope_return_error (NuvashaLauncherTaskScope *scope, GError *error)
+{
+  scope_return_error_internal (scope, error, FALSE);
+}
+
+static void
+scope_return_boolean_internal (NuvashaLauncherTaskScope *scope,
+                               gboolean                  result,
+                               gboolean                  from_idle)
 {
   NuvashaLauncherTaskScope *hold;
 
@@ -375,8 +405,14 @@ nuvashalauncher_task_scope_return_boolean (NuvashaLauncherTaskScope *scope, gboo
 
   hold = nuvashalauncher_task_scope_ref (scope);
   g_task_return_boolean (scope->task, result);
-  scope_try_release_when_done (scope);
+  scope_try_release_when_done (scope, from_idle);
   nuvashalauncher_task_scope_unref (hold);
+}
+
+void
+nuvashalauncher_task_scope_return_boolean (NuvashaLauncherTaskScope *scope, gboolean result)
+{
+  scope_return_boolean_internal (scope, result, FALSE);
 }
 
 NuvashaLauncherTaskScope *
@@ -385,7 +421,7 @@ nuvashalauncher_task_scope_unref_when_done (NuvashaLauncherTaskScope *scope)
   g_return_val_if_fail (scope != NULL, NULL);
   g_atomic_int_set (&scope->unref_when_done, TRUE);
   if (g_atomic_int_get (&scope->returned))
-    scope_try_release_when_done (scope);
+    scope_try_release_when_done (scope, FALSE);
   return scope;
 }
 
@@ -447,27 +483,29 @@ deferred_completion_return (gpointer user_data)
      still answered and can release the handle it was given. */
   if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (deferred->scope)))
     {
-      nuvashalauncher_task_scope_return_error (
+      scope_return_error_internal (
         deferred->scope,
         g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,
-                             "the operation was cancelled"));
+                             "the operation was cancelled"),
+        TRUE);
       return G_SOURCE_REMOVE;
     }
 
   switch (deferred->kind)
     {
     case DEFERRED_POINTER:
-      nuvashalauncher_task_scope_return_pointer (deferred->scope, deferred->value,
-                                     deferred->value_free);
+      scope_return_pointer_internal (deferred->scope, deferred->value,
+                                     deferred->value_free, TRUE);
       deferred->value = NULL;
       deferred->value_free = NULL;
       break;
     case DEFERRED_ERROR:
-      nuvashalauncher_task_scope_return_error (deferred->scope,
-                                   g_steal_pointer (&deferred->error));
+      scope_return_error_internal (deferred->scope,
+                                   g_steal_pointer (&deferred->error),
+                                   TRUE);
       break;
     case DEFERRED_BOOLEAN:
-      nuvashalauncher_task_scope_return_boolean (deferred->scope, deferred->result);
+      scope_return_boolean_internal (deferred->scope, deferred->result, TRUE);
       break;
     }
 

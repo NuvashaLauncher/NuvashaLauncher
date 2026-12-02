@@ -207,6 +207,22 @@ export_path_is_transient (const char *relative)
 }
 
 static gboolean
+path_is_within_root (const char *path, const char *root)
+{
+  if (path == NULL || root == NULL)
+    return FALSE;
+
+  gsize root_len = strlen (root);
+  while (root_len > 1 && root[root_len - 1] == '/')
+    root_len--;
+
+  if (strncmp (path, root, root_len) != 0)
+    return FALSE;
+
+  return path[root_len] == '/' || path[root_len] == '\0';
+}
+
+static gboolean
 export_directory (ExportRun *run, struct archive *archive, const char *root,
                   const char *relative, GHashTable *indexed_paths,
                   gboolean include_transient, GCancellable *cancellable,
@@ -270,7 +286,7 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
                /* An externally selected icon supersedes the stale default
                 * icon that may still be present in the instance directory. */
                if (g_str_equal (child_relative, "icon.png") &&
-                   !g_str_has_prefix (run->icon_path, root))
+                   !path_is_within_root (run->icon_path, root))
                  continue;
              }
 
@@ -297,8 +313,13 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
 static gboolean
 export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
 {
-  static const char *folders[] = {
-    "mods", "resourcepacks", "shaderpacks"
+  static const struct {
+    const char *folder;
+    NuvashaLauncherContentType type;
+  } content_folders[] = {
+    { "mods",          NUVASHALAUNCHER_CONTENT_MOD },
+    { "resourcepacks", NUVASHALAUNCHER_CONTENT_RESOURCE_PACK },
+    { "shaderpacks",   NUVASHALAUNCHER_CONTENT_SHADER_PACK },
   };
   g_autoptr (JsonParser) manifest_parser = json_parser_new ();
   JsonNode *manifest_root = NULL;
@@ -312,7 +333,7 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
   manifest = json_node_get_object (manifest_root);
   files = json_object_get_array_member (manifest, "files");
 
-  for (guint folder_index = 0; folder_index < G_N_ELEMENTS (folders);
+  for (guint folder_index = 0; folder_index < G_N_ELEMENTS (content_folders);
        folder_index++)
     {
       if (g_cancellable_is_cancelled (cancellable))
@@ -325,7 +346,8 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
       g_autoptr (GError) index_error = NULL;
       g_autoptr (GPtrArray) entries =
         nuvashalauncher_content_index_load_sync (run->instance_directory,
-                                     folder_index, &index_error);
+                                                 content_folders[folder_index].type,
+                                                 &index_error);
 
       if (entries == NULL)
         continue;
@@ -368,11 +390,12 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
             continue;
 
           g_autofree char *relative =
-            g_build_filename (folders[folder_index], filename, NULL);
+            g_build_filename (content_folders[folder_index].folder, filename, NULL);
           if (!nuvashalauncher_modpack_path_is_safe (relative))
             continue;
 
-          source = g_build_filename (run->instance_directory, folders[folder_index],
+          source = g_build_filename (run->instance_directory,
+                                     content_folders[folder_index].folder,
                                      filename, NULL);
 
           gboolean have_reg =
@@ -416,12 +439,13 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
           json_object_set_int_member (file, "fileSize", stat_buf.st_size);
           json_array_add_object_element (files, file);
           g_hash_table_add (run->indexed_paths,
-                            g_build_filename (folders[folder_index], filename,
-                                              NULL));
+                            g_build_filename (content_folders[folder_index].folder,
+                                              filename, NULL));
           if (disabled)
             g_hash_table_add (run->indexed_paths,
-                              g_strconcat (folders[folder_index], G_DIR_SEPARATOR_S,
-                                           filename, ".disabled", NULL));
+                              g_strconcat (content_folders[folder_index].folder,
+                                           G_DIR_SEPARATOR_S, filename,
+                                           ".disabled", NULL));
         }
     }
 

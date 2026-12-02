@@ -27,7 +27,8 @@ start_preparing (NuvashaLauncher *self)
   {
     NuvashaLauncherTaskScope *fetching =
       nuvashalauncher_version_manifest_fetch_async (NUVASHALAUNCHER_VERSION_MANIFEST_URL,
-                                        on_manifest_ready, g_object_ref (self));
+                                        on_manifest_ready,
+                                        launcher_gen_call_new (self));
 
     /* One read of a launch: it stops with the launch, and releases itself
        when the launch has what it needs. */
@@ -77,8 +78,8 @@ launcher_auth_failed (NuvashaLauncher *self, const GError *error)
   if (g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_REAUTH) ||
       g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_DECLINED))
     {
-      g_object_set_data_full (G_OBJECT (self), "launch-error", g_error_copy (error),
-                              (GDestroyNotify) g_error_free);
+      g_clear_error (&self->launch_error);
+      self->launch_error = g_error_copy (error);
       launcher_needs_sign_in (self, nuvashalauncher_error_message (error));
     }
   else
@@ -90,14 +91,21 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
                       GAsyncResult *result,
                       gpointer      user_data)
 {
-  g_autoptr (NuvashaLauncher) self = user_data;
+  LauncherGenCall *call = user_data;
+  NuvashaLauncher *self = call->launcher;
+  guint64 generation = call->generation;
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherAccount) account = NULL;
 
   account = nuvashalauncher_auth_refresh_finish (result, &error);
 
-  if (self->process.stop_requested)
-    return;
+  if (generation != self->launch_generation || self->process.stop_requested)
+    {
+      launcher_gen_call_free (call);
+      return;
+    }
+
+  launcher_gen_call_free (call);
 
   if (account == NULL)
     {
@@ -157,7 +165,8 @@ account_for_launch (NuvashaLauncher *self)
             account->name != NULL ? account->name : "the account");
 
   nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_auth_refresh_async (account, on_account_refreshed, g_object_ref (self)),
+    nuvashalauncher_auth_refresh_async (account, on_account_refreshed,
+                                        launcher_gen_call_new (self)),
     self->preparation.cancellable);
 
   return FALSE;
@@ -170,10 +179,10 @@ nuvashalauncher_launcher_set_quick_play (NuvashaLauncher *self,
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self));
 
-  g_object_set_data_full (G_OBJECT (self), "nuvashalauncher-quick-play-world",
-                          g_strdup (world), g_free);
-  g_object_set_data_full (G_OBJECT (self), "nuvashalauncher-quick-play-server",
-                          g_strdup (server), g_free);
+  g_free (self->pending_quick_play_world);
+  g_free (self->pending_quick_play_server);
+  self->pending_quick_play_world = g_strdup (world);
+  self->pending_quick_play_server = g_strdup (server);
 }
 
 const char *
@@ -184,7 +193,7 @@ nuvashalauncher_launcher_get_quick_play_world (NuvashaLauncher *self)
   if (!nuvashalauncher_launch_state_is_busy (self->state))
     return NULL;
 
-  return g_object_get_data (G_OBJECT (self), "nuvashalauncher-active-quick-play-world");
+  return self->active_quick_play_world;
 }
 
 const char *
@@ -195,7 +204,7 @@ nuvashalauncher_launcher_get_quick_play_server (NuvashaLauncher *self)
   if (!nuvashalauncher_launch_state_is_busy (self->state))
     return NULL;
 
-  return g_object_get_data (G_OBJECT (self), "nuvashalauncher-active-quick-play-server");
+  return self->active_quick_play_server;
 }
 
 void
@@ -218,24 +227,22 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
       return;
     }
 
-  g_object_set_data_full (
-    G_OBJECT (self), "nuvashalauncher-active-quick-play-world",
-    g_strdup (g_object_get_data (G_OBJECT (self), "nuvashalauncher-quick-play-world")),
-    g_free);
-  g_object_set_data_full (
-    G_OBJECT (self), "nuvashalauncher-active-quick-play-server",
-    g_strdup (g_object_get_data (G_OBJECT (self), "nuvashalauncher-quick-play-server")),
-    g_free);
+  self->launch_generation++;
+  g_free (self->active_quick_play_world);
+  g_free (self->active_quick_play_server);
+  self->active_quick_play_world = g_steal_pointer (&self->pending_quick_play_world);
+  self->active_quick_play_server = g_steal_pointer (&self->pending_quick_play_server);
 
   version = nuvashalauncher_instance_component_get_version (
     self->instance, NUVASHALAUNCHER_COMPONENT_MINECRAFT);
-  g_object_set_data (G_OBJECT (self), "launch-error", NULL);
+  g_clear_error (&self->launch_error);
 
   g_free (self->version);
   self->version = version;
 
   g_clear_object (&self->preparation.cancellable);
   self->preparation.cancellable = g_cancellable_new ();
+  self->process.exited = FALSE;
   self->process.stop_requested = FALSE;
   self->process.last_percent = G_MAXUINT;
   g_clear_pointer (&self->process.last_stage, g_free);
@@ -244,6 +251,7 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
      a loader that has to be installed first chooses its own. */
   g_clear_pointer (&self->preparation.java_executable, g_free);
   self->preparation.java_major_version = 0;
+  self->preparation.ignore_custom_java = FALSE;
 
   set_state (self, NUVASHALAUNCHER_LAUNCH_PREPARING, self->version);
 
@@ -273,6 +281,9 @@ nuvashalauncher_launcher_stop (NuvashaLauncher *self)
       if (self->process.exited)
         return;
 
+      self->launch_generation++;
+      g_clear_pointer (&self->active_quick_play_world, g_free);
+      g_clear_pointer (&self->active_quick_play_server, g_free);
       log_line (self, TAG_STATE, "stopping before the game starts");
       g_cancellable_cancel (self->preparation.cancellable);
       set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);

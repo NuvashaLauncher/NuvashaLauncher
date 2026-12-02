@@ -341,6 +341,39 @@ substitute_argument (InstallRequest *request, const char *argument,
 
   return g_strdup (result->str);
 }
+static gboolean
+resolve_processor_args (InstallRequest *request, JsonObject *processor,
+                        GError **error)
+{
+  JsonNode *node = json_object_get_member (processor, "args");
+
+  g_clear_pointer (&request->processor_args, g_ptr_array_unref);
+  request->processor_args = g_ptr_array_new_with_free_func (g_free);
+
+  if (node == NULL || !JSON_NODE_HOLDS_ARRAY (node))
+    return TRUE;
+
+  JsonArray *array = json_node_get_array (node);
+  for (guint i = 0; i < json_array_get_length (array); i++)
+    {
+      JsonNode *element = json_array_get_element (array, i);
+      g_autofree char *argument = NULL;
+
+      if (!JSON_NODE_HOLDS_VALUE (element) ||
+          json_node_get_value_type (element) != G_TYPE_STRING)
+        continue;
+
+      argument = substitute_argument (
+        request, json_node_get_string (element), error);
+      if (argument == NULL)
+        return FALSE;
+
+      g_ptr_array_add (request->processor_args, g_steal_pointer (&argument));
+    }
+
+  return TRUE;
+}
+
   /* Resolve processor variables and required JARs before execution. */
 void
 stage_processor (InstallRequest *request)
@@ -375,30 +408,10 @@ stage_processor (InstallRequest *request)
   g_clear_pointer (&request->main_class, g_free);
 
   /* Resolve the files referenced by processor arguments. */
-  node = json_object_get_member (processor, "args");
-
-  if (node != NULL && JSON_NODE_HOLDS_ARRAY (node))
+  if (!resolve_processor_args (request, processor, &error))
     {
-      JsonArray *array = json_node_get_array (node);
-
-      for (guint i = 0; i < json_array_get_length (array); i++)
-        {
-          JsonNode *element = json_array_get_element (array, i);
-          g_autofree char *argument = NULL;
-
-          if (!JSON_NODE_HOLDS_VALUE (element) ||
-              json_node_get_value_type (element) != G_TYPE_STRING)
-            continue;
-
-          argument = substitute_argument (
-            request, json_node_get_string (element), &error);
-
-          if (argument == NULL)
-            {
-              install_failed (request, g_steal_pointer (&error));
-              return;
-            }
-        }
+      install_failed (request, g_steal_pointer (&error));
+      return;
     }
 
   /* Then the jars it runs with: the tools of the processor, and the jar of
@@ -428,70 +441,68 @@ stage_processor (InstallRequest *request)
   drain_pending (request);
 }
 
-/* Run one processor using the configured Java and processor main class. */
-void
-stage_run (InstallRequest *request)
+typedef struct
 {
+  InstallRequest *request;
+  char *jar;
+  char *tool;
+} ProcessorRunPrep;
+
+static void
+processor_run_prep_free (ProcessorRunPrep *prep)
+{
+  if (prep == NULL)
+    return;
+  g_free (prep->jar);
+  g_free (prep->tool);
+  g_free (prep);
+}
+
+static void
+processor_main_class_thread (GTask        *task,
+                             gpointer      source_object G_GNUC_UNUSED,
+                             gpointer      task_data,
+                             GCancellable *cancellable G_GNUC_UNUSED)
+{
+  ProcessorRunPrep *prep = task_data;
+  g_autoptr (GError) error = NULL;
+  char *main_class = nuvashalauncher_loader_jar_main_class (prep->jar, &error);
+
+  if (main_class == NULL)
+    g_task_return_error (task, g_steal_pointer (&error));
+  else
+    g_task_return_pointer (task, main_class, g_free);
+}
+
+static void
+processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
+                            GAsyncResult *result,
+                            gpointer      user_data)
+{
+  ProcessorRunPrep *prep = user_data;
+  InstallRequest *request = prep->request;
   JsonObject *processor =
     json_node_get_object (g_ptr_array_index (request->processors,
                                              request->index));
+  g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) argv = NULL;
   g_autoptr (GString) classpath = NULL;
-  g_autoptr (GError) error = NULL;
   JsonNode *node = NULL;
-  const char *tool = NULL;
 
-  request->stage = STAGE_RUN;
-
-  node = json_object_get_member (processor, "jar");
-
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_STRING)
+  request->main_class = g_task_propagate_pointer (G_TASK (result), &error);
+  if (request->main_class == NULL)
     {
-      install_failed (request,
-                      g_error_new (NUVASHALAUNCHER_LOADERS_ERROR,
-                                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                                   "a processor of %s %s names no jar to run",
-                                   nuvashalauncher_loader_display_name (request->loader),
-                                   request->loader_version));
+      processor_run_prep_free (prep);
+      install_failed (request, g_steal_pointer (&error));
       return;
     }
-
-  tool = json_node_get_string (node);
-
-  {
-    g_autofree char *jar = artifact_path (request, tool);
-
-    if (jar == NULL)
-      {
-        install_failed (
-          request,
-          g_error_new (NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_MAVEN,
-                       "\"%s\" is no path a processor of %s can live at", tool,
-                       nuvashalauncher_loader_display_name (request->loader)));
-        return;
-      }
-
-    request->main_class = nuvashalauncher_loader_jar_main_class (jar, &error);
-
-    if (request->main_class == NULL)
-      {
-        install_failed (request, g_steal_pointer (&error));
-        return;
-      }
-  }
 
   /* The class path of a processor is the jar of the processor and the jars
      it runs with: NeoForge names its tool among them and Forge does not,
      and a tool that is not on its own class path has no class to run. */
   classpath = g_string_new (NULL);
-
-  {
-    g_autofree char *own = artifact_path (request, tool);
-
-    if (own != NULL)
-      g_string_append (classpath, own);
-  }
+  g_string_append (classpath, prep->jar);
+  processor_run_prep_free (prep);
 
   node = json_object_get_member (processor, "classpath");
 
@@ -520,40 +531,25 @@ stage_run (InstallRequest *request)
         }
     }
 
+  if (request->processor_args == NULL &&
+      !resolve_processor_args (request, processor, &error))
+    {
+      install_failed (request, g_steal_pointer (&error));
+      return;
+    }
+
   argv = g_ptr_array_new_with_free_func (g_free);
   g_ptr_array_add (argv, g_strdup (request->java));
   g_ptr_array_add (argv, g_strdup ("-cp"));
   g_ptr_array_add (argv, g_strdup (classpath->str));
   g_ptr_array_add (argv, g_strdup (request->main_class));
 
-  node = json_object_get_member (processor, "args");
+  for (guint i = 0;
+       request->processor_args != NULL && i < request->processor_args->len; i++)
+    g_ptr_array_add (argv,
+                     g_strdup (g_ptr_array_index (request->processor_args, i)));
 
-  if (node != NULL && JSON_NODE_HOLDS_ARRAY (node))
-    {
-      JsonArray *array = json_node_get_array (node);
-
-      for (guint i = 0; i < json_array_get_length (array); i++)
-        {
-          JsonNode *element = json_array_get_element (array, i);
-          g_autofree char *argument = NULL;
-
-          if (!JSON_NODE_HOLDS_VALUE (element) ||
-              json_node_get_value_type (element) != G_TYPE_STRING)
-            continue;
-
-          argument = substitute_argument (
-            request, json_node_get_string (element), &error);
-
-          if (argument == NULL)
-            {
-              install_failed (request, g_steal_pointer (&error));
-              return;
-            }
-
-          g_ptr_array_add (argv, g_steal_pointer (&argument));
-        }
-    }
-
+  g_clear_pointer (&request->processor_args, g_ptr_array_unref);
   g_ptr_array_add (argv, NULL);
 
   {
@@ -574,4 +570,56 @@ stage_run (InstallRequest *request)
       process, NULL, g_task_get_cancellable (request->task),
       processor_finished, request);
   }
+}
+
+/* Run one processor using the configured Java and processor main class. */
+void
+stage_run (InstallRequest *request)
+{
+  JsonObject *processor =
+    json_node_get_object (g_ptr_array_index (request->processors,
+                                             request->index));
+  JsonNode *node = NULL;
+  const char *tool = NULL;
+  g_autofree char *jar = NULL;
+  ProcessorRunPrep *prep = NULL;
+  g_autoptr (GTask) worker = NULL;
+
+  request->stage = STAGE_RUN;
+
+  node = json_object_get_member (processor, "jar");
+
+  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
+      json_node_get_value_type (node) != G_TYPE_STRING)
+    {
+      install_failed (request,
+                      g_error_new (NUVASHALAUNCHER_LOADERS_ERROR,
+                                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                                   "a processor of %s %s names no jar to run",
+                                   nuvashalauncher_loader_display_name (request->loader),
+                                   request->loader_version));
+      return;
+    }
+
+  tool = json_node_get_string (node);
+  jar = artifact_path (request, tool);
+  if (jar == NULL)
+    {
+      install_failed (
+        request,
+        g_error_new (NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_MAVEN,
+                     "\"%s\" is no path a processor of %s can live at", tool,
+                     nuvashalauncher_loader_display_name (request->loader)));
+      return;
+    }
+
+  prep = g_new0 (ProcessorRunPrep, 1);
+  prep->request = request;
+  prep->jar = g_steal_pointer (&jar);
+  prep->tool = g_strdup (tool);
+
+  worker = g_task_new (NULL, g_task_get_cancellable (request->task),
+                       processor_main_class_ready, prep);
+  g_task_set_task_data (worker, prep, NULL);
+  g_task_run_in_thread (worker, processor_main_class_thread);
 }

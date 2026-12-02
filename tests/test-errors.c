@@ -96,7 +96,7 @@ test_error_widgets (void)
   GtkWidget *label = gtk_expander_get_child (GTK_EXPANDER (details));
   g_assert_false (gtk_label_get_use_markup (GTK_LABEL (label)));
   g_assert_cmpstr (gtk_label_get_text (GTK_LABEL (label)), ==,
-                   "Access was denied. Check the folder permissions.");
+                   "<b>literal diagnostic</b>");
 
   g_autoptr (NuvashaLauncherOfflineAccountDialog) dialog = g_object_ref_sink (
     nuvashalauncher_offline_account_dialog_new ());

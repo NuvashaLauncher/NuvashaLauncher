@@ -21,6 +21,80 @@ static void finish_after_natives_removed (GObject *source, GAsyncResult *result,
                                           gpointer user_data);
 static void finish_launch_after_natives (NuvashaLauncher *self);
 
+typedef struct {
+  NuvashaLauncher *launcher;
+  GFileEnumerator *files;
+} CrashReportScan;
+
+static void
+crash_report_scan_free (CrashReportScan *scan)
+{
+  if (scan == NULL)
+    return;
+  g_clear_object (&scan->files);
+  g_clear_object (&scan->launcher);
+  g_free (scan);
+}
+
+static void
+crash_reports_batch_ready (GObject      *source,
+                           GAsyncResult *result,
+                           gpointer      user_data)
+{
+  CrashReportScan *scan = user_data;
+  NuvashaLauncher *self = scan->launcher;
+  g_autoptr (GError) error = NULL;
+  GList *batch = g_file_enumerator_next_files_finish (G_FILE_ENUMERATOR (source),
+                                                      result, &error);
+  gboolean crashed = FALSE;
+  gint64 started_seconds = self->process.started_at / G_USEC_PER_SEC;
+
+  for (GList *it = batch; it != NULL; it = it->next)
+    {
+      GFileInfo *info = it->data;
+
+      if (g_file_info_get_file_type (info) == G_FILE_TYPE_REGULAR)
+        {
+          guint64 modified_seconds = g_file_info_get_attribute_uint64 (
+            info, G_FILE_ATTRIBUTE_TIME_MODIFIED);
+
+          /* Crash-report mtimes are not consistently available with
+           * microsecond precision (notably on some ARM filesystems).
+           * The launch boundary is deliberately second-granularity:
+           * accepting any report from the launch second avoids treating
+           * a report written after spawn as an old report merely because
+           * its timestamp was rounded down. */
+          if (modified_seconds >= (guint64) started_seconds)
+            {
+              crashed = TRUE;
+              break;
+            }
+        }
+    }
+
+  if (batch != NULL)
+    {
+      gboolean has_more = !crashed;
+      g_list_free_full (batch, g_object_unref);
+      if (has_more)
+        {
+          g_file_enumerator_next_files_async (
+            scan->files, 32, G_PRIORITY_DEFAULT, NULL,
+            crash_reports_batch_ready, scan);
+          return;
+        }
+    }
+
+  g_file_enumerator_close_async (scan->files, G_PRIORITY_DEFAULT, NULL, NULL, NULL);
+
+  if (crashed)
+    game_crashed (self, _("A new crash report was created. Open the logs for details."));
+  else
+    set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
+
+  crash_report_scan_free (scan);
+}
+
 /* Nothing else can make a game that ended with zero a crash except a
  * report it wrote while it was dying, so that is what is asked for. A
  * report of an earlier run does not count: the launch time is what the
@@ -32,50 +106,20 @@ crash_reports_listed (GObject *source, GAsyncResult *result,
   NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
   g_autoptr (GError) error = NULL;
   g_autoptr (GFileEnumerator) files = NULL;
-  g_autoptr (GFileInfo) info = NULL;
-  gboolean crashed = FALSE;
 
   files = g_file_enumerate_children_finish (G_FILE (source), result, &error);
-
-  if (files != NULL)
+  if (files == NULL)
     {
-      while ((info = g_file_enumerator_next_file (files, NULL, NULL)) != NULL)
-        {
-          gboolean written_now = FALSE;
-
-          if (g_file_info_get_file_type (info) == G_FILE_TYPE_REGULAR)
-            {
-              guint64 modified_seconds = g_file_info_get_attribute_uint64 (
-                info, G_FILE_ATTRIBUTE_TIME_MODIFIED);
-              gint64 started_seconds = self->process.started_at / G_USEC_PER_SEC;
-
-              /* Crash-report mtimes are not consistently available with
-               * microsecond precision (notably on some ARM filesystems).
-               * The launch boundary is deliberately second-granularity:
-               * accepting any report from the launch second avoids treating
-               * a report written after spawn as an old report merely because
-               * its timestamp was rounded down. */
-              written_now = modified_seconds >= (guint64) started_seconds;
-            }
-
-          /* Every report is looked at, and what is left of the
-             directory goes with the loop instead of piling up. */
-          g_clear_object (&info);
-
-          if (written_now)
-            {
-              crashed = TRUE;
-              break;
-            }
-        }
+      set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
+      g_object_unref (self);
+      return;
     }
 
-  if (crashed)
-    game_crashed (self, _("A new crash report was created. Open the logs for details."));
-  else
-    set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
-
-  g_object_unref (self);
+  CrashReportScan *scan = g_new0 (CrashReportScan, 1);
+  scan->launcher = self;
+  scan->files = g_steal_pointer (&files);
+  g_file_enumerator_next_files_async (scan->files, 32, G_PRIORITY_DEFAULT,
+                                      NULL, crash_reports_batch_ready, scan);
 }
 
 static void
@@ -145,12 +189,6 @@ finish_launch_after_natives (NuvashaLauncher *self)
   {
     g_autofree char *directory = nuvashalauncher_launcher_get_crash_report_directory (self);
     g_autoptr (GFile) reports = g_file_new_for_path (directory);
-
-    if (!g_file_query_exists (reports, NULL))
-      {
-        set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
-        return;
-      }
 
     g_file_enumerate_children_async (
       reports,

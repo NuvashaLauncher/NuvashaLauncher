@@ -14,12 +14,6 @@
 #include "users-popover.h"
 #include "ui-feedback.h"
 
-static void
-on_main_window_banner_dismiss (AdwBanner *banner, gpointer user_data G_GNUC_UNUSED)
-{
-  adw_banner_set_revealed (banner, FALSE);
-}
-
 void
 nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
 {
@@ -166,15 +160,6 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
 
   /* The list is the content of the window: an instance is a window of
      its own and is never a page here. */
-  /* Keep launch failures in a banner so the user can read them later. */
-  self->ui.banner = ADW_BANNER (adw_banner_new (""));
-  adw_banner_set_button_label (ADW_BANNER (self->ui.banner), _("Dismiss"));
-  adw_banner_set_revealed (ADW_BANNER (self->ui.banner), FALSE);
-  g_signal_connect_object (self->ui.banner, "button-clicked",
-                           G_CALLBACK (on_main_window_banner_dismiss), self, 0);
-  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar),
-                                GTK_WIDGET (self->ui.banner));
-
   adw_application_window_set_content (ADW_APPLICATION_WINDOW (self),
                                       GTK_WIDGET (toolbar));
 

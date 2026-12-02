@@ -632,7 +632,17 @@ nuvashalauncher_resolve_extract_natives_async (GPtrArray         *jars,
 
   g_return_val_if_fail (jars != NULL, NULL);
   g_return_val_if_fail (natives_directory != NULL, NULL);
-  g_return_val_if_fail (g_path_is_absolute (natives_directory), NULL);
+
+  if (!g_path_is_absolute (natives_directory))
+    {
+      nuvashalauncher_task_scope_return_error_deferred (
+        scope,
+        g_error_new (NUVASHALAUNCHER_RESOLVE_ERROR,
+                     NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
+                     "natives directory \"%s\" is not an absolute path",
+                     natives_directory));
+      return g_steal_pointer (&scope);
+    }
 
   request = g_new0 (ExtractRequest, 1);
   request->scope = nuvashalauncher_task_scope_ref (scope);

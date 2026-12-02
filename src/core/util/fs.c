@@ -25,29 +25,105 @@
 #endif
 #endif
 
+static gboolean
+write_all_fd (int fd, const guint8 *data, gsize length, const char *path, GError **error)
+{
+  gsize written = 0;
+
+  while (written < length)
+    {
+      ssize_t n = write (fd, data + written, length - written);
+      if (n < 0)
+        {
+          if (errno == EINTR)
+            continue;
+          int saved_errno = errno;
+          g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+                       "cannot write \"%s\": %s", path, g_strerror (saved_errno));
+          return FALSE;
+        }
+      written += (gsize) n;
+    }
+
+  return TRUE;
+}
+
 gboolean
 nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
                          gssize length, int mode, GError **error)
 {
-  g_autoptr (GError) local_error = NULL;
+  g_autofree char *directory = NULL;
+  g_autofree char *tmp_path = NULL;
+  gsize byte_len = 0;
+  int fd = -1;
 
-  if (!g_file_set_contents_full (path, contents, length,
-                                 G_FILE_SET_CONTENTS_CONSISTENT |
-                                 G_FILE_SET_CONTENTS_DURABLE,
-                                 mode, &local_error))
+  if (path == NULL || (contents == NULL && length != 0))
     {
-      g_propagate_error (error, g_steal_pointer (&local_error));
+      errno = EINVAL;
+      g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_INVAL,
+                   "cannot replace \"%s\": invalid arguments",
+                   path != NULL ? path : "");
       return FALSE;
     }
 
-  /* GLib preserves the permissions of an existing file when replacing it.
-   * Enforce the requested mode explicitly so callers storing credentials do
-   * not silently retain permissions such as 0644 from an older file. */
-  if (g_chmod (path, mode) != 0)
+  byte_len = length < 0 ? strlen ((const char *) contents) : (gsize) length;
+  directory = g_path_get_dirname (path);
+  fd = nuvashalauncher_fs_open_temporary_file (
+    directory, ".nuvashalauncher-replace-XXXXXX", &tmp_path, error);
+  if (fd < 0)
+    return FALSE;
+
+  if ((byte_len > 0 && !write_all_fd (fd, (const guint8 *) contents, byte_len, path, error)))
+    {
+      close (fd);
+      g_unlink (tmp_path);
+      return FALSE;
+    }
+
+  /* Apply the target mode on the open descriptor before renaming so the
+   * final path never exists atomically with overly broad permissions. */
+  if (fchmod (fd, (mode_t) mode) != 0)
     {
       int saved_errno = errno;
+      close (fd);
+      g_unlink (tmp_path);
       g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
                    "cannot set permissions on \"%s\": %s", path,
+                   g_strerror (saved_errno));
+      return FALSE;
+    }
+
+  while (fsync (fd) != 0)
+    {
+      if (errno == EINTR)
+        continue;
+      if (errno == EINVAL || errno == ENOTSUP || errno == EROFS)
+        break;
+      {
+        int saved_errno = errno;
+        close (fd);
+        g_unlink (tmp_path);
+        g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+                     "cannot flush \"%s\": %s", path, g_strerror (saved_errno));
+        return FALSE;
+      }
+    }
+
+  if (close (fd) != 0)
+    {
+      int saved_errno = errno;
+      g_unlink (tmp_path);
+      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+                   "cannot close \"%s\": %s", path, g_strerror (saved_errno));
+      return FALSE;
+    }
+
+  if (g_rename (tmp_path, path) != 0)
+    {
+      int saved_errno = errno;
+      g_unlink (tmp_path);
+      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+                   "cannot rename \"%s\" to \"%s\": %s", tmp_path, path,
                    g_strerror (saved_errno));
       return FALSE;
     }
@@ -281,6 +357,9 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
                   (exclusive ? O_EXCL : O_TRUNC);
   gboolean cloned = FALSE;
 
+  struct stat st;
+  mode_t dst_mode = 0644;
+
   if (source_path == NULL || target_path == NULL)
     return FALSE;
 
@@ -288,7 +367,10 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
   if (src_fd < 0)
     return FALSE;
 
-  dst_fd = open (target_path, dst_flags, 0644);
+  if (fstat (src_fd, &st) == 0 && (st.st_mode & 0777) != 0)
+    dst_mode = st.st_mode & 0777;
+
+  dst_fd = open (target_path, dst_flags, dst_mode);
   if (dst_fd < 0)
     {
       close (src_fd);

@@ -37,7 +37,8 @@ test_manifest_ready_error_handling (void)
   nuvashalauncher_task_scope_return_error (
     scope, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_FAILED, "failed to get manifest"));
 
-  on_manifest_ready (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)), g_object_ref (launcher));
+  on_manifest_ready (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)),
+                     launcher_gen_call_new (launcher));
   nuvashalauncher_task_scope_unref (scope);
 
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);
@@ -67,7 +68,8 @@ test_manifest_ready_unsupported_loader (void)
     NULL, NULL, NULL, NULL, "nuvashalauncher-task-scope");
   nuvashalauncher_task_scope_return_pointer (scope, g_object_ref (manifest), g_object_unref);
 
-  on_manifest_ready (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)), g_object_ref (launcher));
+  on_manifest_ready (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)),
+                     launcher_gen_call_new (launcher));
   nuvashalauncher_task_scope_unref (scope);
 
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);

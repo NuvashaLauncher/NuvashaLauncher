@@ -156,6 +156,8 @@ default_instance_directory (NuvashaLauncherInstanceManager *self,
   return g_build_filename (self->instances_dir, safe_name, NULL);
 }
 
+#define MAX_INSTANCE_NAME_BYTES 64 /* matches MAX_NAME_LENGTH in instance-validation.c */
+
 /* Instance names are case-insensitively unique. Keep the first requested
  * name unchanged and give later instances the smallest numeric suffix that
  * is still available: test, test 1, test 2, ... . */
@@ -165,10 +167,40 @@ unique_instance_name (NuvashaLauncherInstanceManager *self, const char *name)
   if (!instance_name_is_taken (self, NULL, name))
     return g_strdup (name);
 
+  gsize name_len = strlen (name);
+
   for (guint suffix = 1; ; suffix++)
     {
-      g_autofree char *candidate =
-        g_strdup_printf ("%s %u", name, suffix);
+      char suffix_buf[32];
+      g_snprintf (suffix_buf, sizeof (suffix_buf), " %u", suffix);
+      gsize suffix_len = strlen (suffix_buf);
+      g_autofree char *candidate = NULL;
+
+      if (name_len + suffix_len <= MAX_INSTANCE_NAME_BYTES)
+        {
+          candidate = g_strconcat (name, suffix_buf, NULL);
+        }
+      else
+        {
+          gsize max_prefix = MAX_INSTANCE_NAME_BYTES > suffix_len
+                               ? MAX_INSTANCE_NAME_BYTES - suffix_len
+                               : 0;
+          gsize offset = 0;
+          gsize limit = 0;
+
+          while (offset <= max_prefix && offset < name_len)
+            {
+              limit = offset;
+              offset = (gsize) (g_utf8_next_char (name + offset) - name);
+            }
+          while (limit > 0 && (name[limit - 1] == ' ' || name[limit - 1] == '.'))
+            limit--;
+
+          g_autofree char *prefix = limit > 0
+                                      ? g_strndup (name, limit)
+                                      : g_strdup ("instance");
+          candidate = g_strconcat (prefix, suffix_buf, NULL);
+        }
 
       if (!instance_name_is_taken (self, NULL, candidate))
         return g_steal_pointer (&candidate);
@@ -593,14 +625,18 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
   g_object_set (instance, "created-at", g_get_real_time () / G_USEC_PER_SEC, NULL);
 
   g_autoptr (GError) path_error = NULL;
-  if (!g_file_test (path, G_FILE_TEST_IS_DIR) &&
-      !nuvashalauncher_fs_make_directory (path, 0755, &path_error))
+  gboolean created_dir = FALSE;
+  if (!g_file_test (path, G_FILE_TEST_IS_DIR))
     {
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO,
-                    "cannot create \"%s\": %s", path,
-                    path_error->message);
-      return NULL;
+      if (!nuvashalauncher_fs_make_directory (path, 0755, &path_error))
+        {
+          g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO,
+                        "cannot create \"%s\": %s", path,
+                        path_error->message);
+          return NULL;
+        }
+      created_dir = TRUE;
     }
 
   assign_default_instance_icon (instance, path);
@@ -611,6 +647,8 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
       /* Nothing on disk lists the instance, so nothing lists it here. */
       g_list_store_remove (self->instances,
                            g_list_model_get_n_items (G_LIST_MODEL (self->instances)) - 1);
+      if (created_dir)
+        nuvashalauncher_fs_remove_tree (path);
       return NULL;
     }
 

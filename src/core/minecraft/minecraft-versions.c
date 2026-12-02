@@ -85,7 +85,6 @@ typedef struct
 {
   NuvashaLauncherTaskSequence *sequence;
   char *url;
-  char *path;
 } FetchRequest;
 
 typedef struct
@@ -101,7 +100,6 @@ typedef struct
 static void
 fetch_request_free (FetchRequest *request)
 {
-  g_free (request->path);
   g_free (request->url);
   g_free (request);
 }

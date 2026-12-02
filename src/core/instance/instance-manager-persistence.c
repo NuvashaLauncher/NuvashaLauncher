@@ -615,7 +615,11 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
     }
 
   if (res->needs_resave)
-    nuvashalauncher_instance_manager_save (self, NULL);
+    {
+      g_autoptr (GError) resave_error = NULL;
+      if (!nuvashalauncher_instance_manager_save (self, &resave_error))
+        g_warning ("Could not resave instances: %s", resave_error->message);
+    }
 }
 
 gboolean

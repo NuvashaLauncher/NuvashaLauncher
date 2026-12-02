@@ -223,13 +223,15 @@ parse_status_json (const char *json,
           if (json_object_has_member (players, "online"))
             {
               JsonNode *n = json_object_get_member (players, "online");
-              if (n != NULL && JSON_NODE_HOLDS_VALUE (n))
+              if (n != NULL && JSON_NODE_HOLDS_VALUE (n) &&
+                  json_node_get_value_type (n) == G_TYPE_INT64)
                 status->players_online = json_node_get_int (n);
             }
           if (json_object_has_member (players, "max"))
             {
               JsonNode *n = json_object_get_member (players, "max");
-              if (n != NULL && JSON_NODE_HOLDS_VALUE (n))
+              if (n != NULL && JSON_NODE_HOLDS_VALUE (n) &&
+                  json_node_get_value_type (n) == G_TYPE_INT64)
                 status->players_max = json_node_get_int (n);
             }
         }
@@ -415,8 +417,30 @@ ping_worker (GTask *task,
         if (g_input_stream_read_all (in, pong_buf, pong_len, &pong_read, cancellable, NULL) &&
             pong_read == pong_len)
           {
-            gint64 rtt = (g_get_monotonic_time () - t_ping_start) / 1000;
-            status->ping_ms = MAX (0, rtt);
+            guint32 packet_id = 0;
+            guint shift = 0;
+            gsize offset = 0;
+            gboolean valid_id = FALSE;
+
+            while (offset < pong_read && offset < 5)
+              {
+                guint8 b = pong_buf[offset++];
+                packet_id |= (guint32) (b & 0x7FU) << shift;
+                if ((b & 0x80U) == 0)
+                  {
+                    valid_id = TRUE;
+                    break;
+                  }
+                shift += 7;
+              }
+
+            if (valid_id && packet_id == 0x01 &&
+                pong_read - offset == sizeof (token_be) &&
+                memcmp (pong_buf + offset, token_be, sizeof (token_be)) == 0)
+              {
+                gint64 rtt = (g_get_monotonic_time () - t_ping_start) / 1000;
+                status->ping_ms = MAX (0, rtt);
+              }
           }
       }
   }

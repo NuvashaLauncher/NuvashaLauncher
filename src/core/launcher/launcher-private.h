@@ -25,6 +25,13 @@ struct _NuvashaLauncher
 
   NuvashaLauncherLaunchState state;
   char *detail; /* optional state detail */
+  GError *launch_error;
+  guint64 launch_generation;
+
+  char *pending_quick_play_world;
+  char *pending_quick_play_server;
+  char *active_quick_play_world;
+  char *active_quick_play_server;
 
   /* Per-launch values that must not appear in game output or launcher logs. */
   char *log_access_token;
@@ -44,6 +51,7 @@ struct _NuvashaLauncher
     char *java_executable;
     int java_major_version;
     gboolean use_dedicated_gpu;
+    gboolean ignore_custom_java;
   } preparation;
   struct {
     GSubprocess *process;
@@ -69,6 +77,29 @@ struct _NuvashaLauncher
 };
 
 extern guint nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_N_SIGNALS];
+
+typedef struct {
+  NuvashaLauncher *launcher;
+  guint64          generation;
+} LauncherGenCall;
+
+static inline LauncherGenCall *
+launcher_gen_call_new (NuvashaLauncher *self)
+{
+  LauncherGenCall *call = g_new0 (LauncherGenCall, 1);
+  call->launcher = g_object_ref (self);
+  call->generation = self->launch_generation;
+  return call;
+}
+
+static inline void
+launcher_gen_call_free (LauncherGenCall *call)
+{
+  if (call == NULL)
+    return;
+  g_clear_object (&call->launcher);
+  g_free (call);
+}
 
 void log_line (NuvashaLauncher *self, const char *tag, const char *format, ...)
   G_GNUC_PRINTF (3, 4);

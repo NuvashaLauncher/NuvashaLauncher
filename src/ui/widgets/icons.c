@@ -54,25 +54,57 @@ icon_texture_lru_free (gpointer data)
   g_free (lru);
 }
 
+static IconTextureLru *cached_icon_lru = NULL;
+static GApplication *cached_icon_lru_app = NULL;
+
+static void
+on_icon_app_weak_notify (gpointer  data G_GNUC_UNUSED,
+                         GObject  *where_the_object_was)
+{
+  if ((GObject *) cached_icon_lru_app == where_the_object_was)
+    {
+      cached_icon_lru_app = NULL;
+      g_clear_pointer (&cached_icon_lru, icon_texture_lru_free);
+    }
+}
+
+__attribute__ ((destructor)) static void
+clear_cached_icon_lru (void)
+{
+  if (cached_icon_lru_app != NULL)
+    {
+      g_object_weak_unref (G_OBJECT (cached_icon_lru_app),
+                           on_icon_app_weak_notify, NULL);
+      cached_icon_lru_app = NULL;
+    }
+  g_clear_pointer (&cached_icon_lru, icon_texture_lru_free);
+}
+
 static IconTextureLru *
 icon_texture_cache (void)
 {
   GApplication *app = g_application_get_default ();
-  IconTextureLru *lru;
 
   if (app == NULL)
     return NULL;
 
-  lru = g_object_get_data (G_OBJECT (app), "nuvashalauncher-icon-texture-cache");
-  if (lru == NULL)
+  if (cached_icon_lru_app != app)
     {
-      lru = g_new0 (IconTextureLru, 1);
-      lru->map = g_hash_table_new (g_str_hash, g_str_equal);
-      g_object_set_data_full (G_OBJECT (app), "nuvashalauncher-icon-texture-cache",
-                              lru, icon_texture_lru_free);
+      if (cached_icon_lru_app != NULL)
+        g_object_weak_unref (G_OBJECT (cached_icon_lru_app),
+                             on_icon_app_weak_notify, NULL);
+      g_clear_pointer (&cached_icon_lru, icon_texture_lru_free);
+      cached_icon_lru_app = app;
+      g_object_weak_ref (G_OBJECT (app), on_icon_app_weak_notify, NULL);
     }
 
-  return lru;
+  if (cached_icon_lru == NULL)
+    {
+      cached_icon_lru = g_new0 (IconTextureLru, 1);
+      cached_icon_lru->map = g_hash_table_new (g_str_hash, g_str_equal);
+    }
+
+  return cached_icon_lru;
 }
 
 static GdkTexture *
@@ -348,7 +380,7 @@ nuvashalauncher_icon_cache_directory (void)
 static char *
 cache_path_for (const char *url)
 {
-  g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1,
+  g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256,
                                                          url, -1);
   g_autofree char *directory = nuvashalauncher_icon_cache_directory ();
   g_autofree char *leaf = g_strdup_printf ("%s.png", hash);

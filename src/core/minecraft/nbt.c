@@ -747,6 +747,87 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
     }
 }
 
+static gboolean
+nbt_validate_tag (const NuvashaLauncherNbtTag *tag, guint depth, GError **error)
+{
+  if (tag == NULL)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "NBT tree contains NULL tag");
+      return FALSE;
+    }
+  if (depth > NBT_MAX_DEPTH)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "NBT nesting too deep");
+      return FALSE;
+    }
+
+  switch (tag->type)
+    {
+    case NUVASHALAUNCHER_NBT_BYTE_ARRAY:
+      if ((tag->v_byte_array.data != NULL ? tag->v_byte_array.len : 0) > G_MAXINT32)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                               "NBT byte array exceeds maximum 32-bit length");
+          return FALSE;
+        }
+      return TRUE;
+    case NUVASHALAUNCHER_NBT_INT_ARRAY:
+      if ((tag->v_int_array.data != NULL ? tag->v_int_array.len : 0) > G_MAXINT32)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                               "NBT int array exceeds maximum 32-bit length");
+          return FALSE;
+        }
+      return TRUE;
+    case NUVASHALAUNCHER_NBT_LONG_ARRAY:
+      if ((tag->v_long_array.data != NULL ? tag->v_long_array.len : 0) > G_MAXINT32)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                               "NBT long array exceeds maximum 32-bit length");
+          return FALSE;
+        }
+      return TRUE;
+    case NUVASHALAUNCHER_NBT_LIST:
+      {
+        guint count = tag->v_list.items != NULL ? tag->v_list.items->len : 0;
+        if ((gsize) count > G_MAXINT32)
+          {
+            g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                                 "NBT list exceeds maximum 32-bit length");
+            return FALSE;
+          }
+        for (guint i = 0; i < count; i++)
+          {
+            const NuvashaLauncherNbtTag *elem = g_ptr_array_index (tag->v_list.items, i);
+            if (elem == NULL || elem->type != tag->v_list.elem_type)
+              {
+                g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                                     "NBT list contains element with mismatched tag type");
+                return FALSE;
+              }
+            if (!nbt_validate_tag (elem, depth + 1, error))
+              return FALSE;
+          }
+        return TRUE;
+      }
+    case NUVASHALAUNCHER_NBT_COMPOUND:
+      if (tag->v_compound != NULL)
+        {
+          for (guint i = 0; i < tag->v_compound->len; i++)
+            {
+              const NuvashaLauncherNbtTag *child = g_ptr_array_index (tag->v_compound, i);
+              if (!nbt_validate_tag (child, depth + 1, error))
+                return FALSE;
+            }
+        }
+      return TRUE;
+    default:
+      return TRUE;
+    }
+}
+
 GBytes *
 nuvashalauncher_nbt_serialize (const NuvashaLauncherNbtTag *root,
                                gboolean gzip,
@@ -756,6 +837,9 @@ nuvashalauncher_nbt_serialize (const NuvashaLauncherNbtTag *root,
   gsize total_size = 0;
 
   g_return_val_if_fail (root != NULL && root->type == NUVASHALAUNCHER_NBT_COMPOUND, NULL);
+
+  if (!nbt_validate_tag (root, 0, error))
+    return NULL;
 
   total_size = 1 + string_payload_size (root->name) + nbt_payload_size (root);
   buf = g_byte_array_sized_new ((guint) MIN (total_size, G_MAXUINT));

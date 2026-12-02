@@ -15,6 +15,7 @@
 #define DOWNLOAD_PRIORITY_INTERACTIVE 100
 
 struct _NuvashaLauncherDownloadService {
+  gatomicrefcount ref_count;
   SoupSession *session;
   guint interactive_running;
   guint bulk_running;
@@ -23,6 +24,7 @@ struct _NuvashaLauncherDownloadService {
   gboolean prefer_interactive;
   gboolean destroy_requested;
   NuvashaLauncherSettings *cache_settings;
+  NuvashaLauncherDownloadRedirectFunc redirect_validator;
 };
 
 typedef struct _DownloadRequest

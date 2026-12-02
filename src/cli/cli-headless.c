@@ -94,14 +94,16 @@ cli_sign_in_microsoft (void)
 {
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   SignInData data = { loop, NULL, NULL, 1 };
-  guint sigint_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &data.scope);
-  guint sigterm_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &data.scope);
+  CliSignalWatch sigint_watch = { &data.scope, 0 };
+  CliSignalWatch sigterm_watch = { &data.scope, 0 };
+  sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
+  sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
 
   data.scope = nuvashalauncher_auth_device_code_async (on_cli_device_code_ready, &data);
   g_main_loop_run (loop);
 
-  g_source_remove (sigint_id);
-  g_source_remove (sigterm_id);
+  g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
+  g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
   g_clear_pointer (&data.code, nuvashalauncher_device_code_free);
   g_main_loop_unref (loop);
@@ -206,15 +208,17 @@ cli_import_modpack_headless (const char *zip_path)
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   ImportHeadlessData data = { loop, NULL, manager, NULL, 1 };
-  guint sigint_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &data.scope);
-  guint sigterm_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &data.scope);
+  CliSignalWatch sigint_watch = { &data.scope, 0 };
+  CliSignalWatch sigterm_watch = { &data.scope, 0 };
+  sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
+  sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
 
   data.scope = nuvashalauncher_modpack_new_from_zip_async (
     zip_path, on_cli_import_zip_ready, &data);
   g_main_loop_run (loop);
 
-  g_source_remove (sigint_id);
-  g_source_remove (sigterm_id);
+  g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
+  g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
   g_clear_pointer (&data.modpack, nuvashalauncher_modpack_free);
   g_main_loop_unref (loop);
@@ -329,15 +333,17 @@ cli_download_java_headless (const char *major_str)
     nuvashalauncher_download_service_new ();
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   DownloadJavaData data = { loop, service, NULL, NULL, (int) parsed, 1 };
-  guint sigint_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &data.scope);
-  guint sigterm_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &data.scope);
+  CliSignalWatch sigint_watch = { &data.scope, 0 };
+  CliSignalWatch sigterm_watch = { &data.scope, 0 };
+  sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
+  sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
 
   data.scope = nuvashalauncher_java_download_list_async (
     service, NULL, on_cli_java_download_list_ready, &data);
   g_main_loop_run (loop);
 
-  g_source_remove (sigint_id);
-  g_source_remove (sigterm_id);
+  g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
+  g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
   g_clear_pointer (&data.release, nuvashalauncher_java_release_free);
   g_main_loop_unref (loop);
@@ -351,13 +357,22 @@ typedef struct {
   int exit_code;
 } HeadlessLaunchData;
 
+typedef struct {
+  NuvashaLauncher *launcher;
+  guint source_id;
+} LaunchSignalWatch;
+
 static gboolean
 on_launch_signal (gpointer user_data)
 {
-  HeadlessLaunchData *data = user_data;
+  LaunchSignalWatch *watch = user_data;
 
-  if (data != NULL && data->launcher != NULL)
-    nuvashalauncher_launcher_stop (data->launcher);
+  if (watch != NULL)
+    {
+      watch->source_id = 0;
+      if (watch->launcher != NULL)
+        nuvashalauncher_launcher_stop (watch->launcher);
+    }
 
   return G_SOURCE_REMOVE;
 }
@@ -446,16 +461,18 @@ cli_launch_headless (const char *key,
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   HeadlessLaunchData data = { loop, launcher, 1 };
-  guint sigint_id = g_unix_signal_add (SIGINT, on_launch_signal, &data);
-  guint sigterm_id = g_unix_signal_add (SIGTERM, on_launch_signal, &data);
+  LaunchSignalWatch sigint_watch = { launcher, 0 };
+  LaunchSignalWatch sigterm_watch = { launcher, 0 };
+  sigint_watch.source_id = g_unix_signal_add (SIGINT, on_launch_signal, &sigint_watch);
+  sigterm_watch.source_id = g_unix_signal_add (SIGTERM, on_launch_signal, &sigterm_watch);
   g_signal_connect (launcher, "output", G_CALLBACK (on_launch_output), NULL);
   g_signal_connect (launcher, "state", G_CALLBACK (on_launch_state), &data);
 
   nuvashalauncher_launcher_start (launcher);
   g_main_loop_run (loop);
   nuvashalauncher_accounts_flush_sync (accounts, NULL);
-  g_source_remove (sigint_id);
-  g_source_remove (sigterm_id);
+  g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
+  g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_main_loop_unref (loop);
   return data.exit_code;
 }

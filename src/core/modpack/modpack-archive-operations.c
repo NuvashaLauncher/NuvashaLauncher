@@ -342,6 +342,7 @@ extract_layers (const char *archive_path, const char *directory,
   struct archive_entry *header = NULL;
   g_autoptr (GHashTable) client_overridden =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  gboolean root_icon_extracted = FALSE;
   int status = ARCHIVE_OK;
   guint paths = 0;
 
@@ -402,27 +403,37 @@ extract_layers (const char *archive_path, const char *directory,
         prefix = "icon.png";
       else if (name != NULL && g_str_has_prefix (name, "client-overrides/"))
         {
-          prefix = "client-overrides/";
+          const char *rel = name + strlen ("client-overrides/");
           if (archive_entry_filetype (header) == AE_IFREG)
-            g_hash_table_add (client_overridden,
-                              g_strdup (name + strlen ("client-overrides/")));
+            {
+              g_hash_table_add (client_overridden, g_strdup (rel));
+              if (!root_icon_extracted || !g_str_equal (rel, "icon.png"))
+                prefix = "client-overrides/";
+            }
+          else
+            prefix = "client-overrides/";
         }
       else if (name != NULL && g_str_has_prefix (name, "overrides/"))
         {
           const char *rel = name + strlen ("overrides/");
           if (archive_entry_filetype (header) != AE_IFREG ||
-              !g_hash_table_contains (client_overridden, rel))
+              (!g_hash_table_contains (client_overridden, rel) &&
+               (!root_icon_extracted || !g_str_equal (rel, "icon.png"))))
             prefix = "overrides/";
         }
 
-      if (prefix != NULL &&
-          !extract_entry (archive, header, directory, prefix, used, error))
+      if (prefix != NULL)
         {
-          archive_read_close (archive);
-          close (fd);
-          fd = -1;
-          archive_read_free (archive);
-          return FALSE;
+          if (!extract_entry (archive, header, directory, prefix, used, error))
+            {
+              archive_read_close (archive);
+              close (fd);
+              fd = -1;
+              archive_read_free (archive);
+              return FALSE;
+            }
+          if (g_str_equal (prefix, "icon.png"))
+            root_icon_extracted = TRUE;
         }
 
       if (archive_read_data_skip (archive) != ARCHIVE_OK)

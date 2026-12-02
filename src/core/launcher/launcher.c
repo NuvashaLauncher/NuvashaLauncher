@@ -87,7 +87,11 @@ set_state (NuvashaLauncher *self,
     }
 
   if (!nuvashalauncher_launch_state_is_busy (state))
-    flush_log_batch (self);
+    {
+      g_clear_pointer (&self->active_quick_play_world, g_free);
+      g_clear_pointer (&self->active_quick_play_server, g_free);
+      flush_log_batch (self);
+    }
 
   if (changed)
     g_signal_emit (self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_STATE], 0,
@@ -109,17 +113,19 @@ launch_finished_with_error (NuvashaLauncher *self, GError *error)
   g_autoptr (GError) owned_error = error;
   if (nuvashalauncher_error_is_cancelled (error))
     {
-      log_line (self, TAG_STATE,
-                "the launch was cancelled before the game started");
-      set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
+      if (nuvashalauncher_launch_state_is_busy (self->state))
+        {
+          log_line (self, TAG_STATE,
+                    "the launch was cancelled before the game started");
+          set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
+        }
       return;
     }
 
   if (error != NULL)
     log_line (self, TAG_STATE, "%s", error->message);
-  g_object_set_data_full (G_OBJECT (self), "launch-error",
-                          error != NULL ? g_error_copy (error) : NULL,
-                          (GDestroyNotify) g_error_free);
+  g_clear_error (&self->launch_error);
+  self->launch_error = error != NULL ? g_error_copy (error) : NULL;
   launcher_failed (self, nuvashalauncher_error_message (error));
 }
 
@@ -149,6 +155,14 @@ nuvashalauncher_launcher_get_state_detail (NuvashaLauncher *self)
   g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), NULL);
 
   return self->detail;
+}
+
+const GError *
+nuvashalauncher_launcher_get_error (NuvashaLauncher *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), NULL);
+
+  return self->launch_error;
 }
 
 const char *
@@ -285,6 +299,11 @@ nuvashalauncher_launcher_finalize (GObject *object)
       g_queue_free_full (self->lines, g_free);
       self->lines = NULL;
     }
+  g_clear_error (&self->launch_error);
+  g_free (self->pending_quick_play_world);
+  g_free (self->pending_quick_play_server);
+  g_free (self->active_quick_play_world);
+  g_free (self->active_quick_play_server);
   g_free (self->detail);
   g_free (self->log_access_token);
   g_free (self->log_session);

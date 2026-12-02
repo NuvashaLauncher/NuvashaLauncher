@@ -123,7 +123,7 @@ nuvashalauncher_download_hash_file_async (GFile *file, GChecksumType type,
 char *
 nuvashalauncher_download_hash_file_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (G_IS_TASK (result), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

@@ -486,8 +486,45 @@ nuvashalauncher_version_description_merge (NuvashaLauncherVersionDescription *pa
   self->libraries = concat_libraries (parent->libraries, child->libraries);
   self->jvm_arguments = concat_arguments (parent->jvm_arguments,
                                           child->jvm_arguments);
-  self->game_arguments = concat_arguments (parent->game_arguments,
-                                           child->game_arguments);
+
+  if (self->modern_arguments &&
+      parent->modern_arguments != child->modern_arguments)
+    {
+      NuvashaLauncherVersionDescription *legacy_side =
+        !parent->modern_arguments ? parent : child;
+      GPtrArray *legacy_words =
+        nuvashalauncher_version_description_legacy_argv (legacy_side);
+      NuvashaLauncherArgument *legacy_arg = NULL;
+
+      if (legacy_words->len > 0)
+        {
+          legacy_arg = g_new0 (NuvashaLauncherArgument, 1);
+          legacy_arg->values = g_steal_pointer (&legacy_words);
+        }
+      else
+        g_ptr_array_unref (legacy_words);
+
+      if (!parent->modern_arguments && legacy_arg != NULL)
+        {
+          g_autoptr (GPtrArray) base =
+            g_ptr_array_new_with_free_func (nuvashalauncher_mc_free_argument);
+          g_ptr_array_add (base, legacy_arg);
+          self->game_arguments = concat_arguments (base, child->game_arguments);
+        }
+      else if (legacy_arg != NULL)
+        {
+          g_autoptr (GPtrArray) tail =
+            g_ptr_array_new_with_free_func (nuvashalauncher_mc_free_argument);
+          g_ptr_array_add (tail, legacy_arg);
+          self->game_arguments = concat_arguments (parent->game_arguments, tail);
+        }
+      else
+        self->game_arguments = concat_arguments (parent->game_arguments,
+                                                 child->game_arguments);
+    }
+  else
+    self->game_arguments = concat_arguments (parent->game_arguments,
+                                             child->game_arguments);
 
   return self;
 }

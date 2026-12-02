@@ -237,25 +237,57 @@ local_avatar_lru_free (gpointer data)
   g_free (lru);
 }
 
+static LocalAvatarLru *cached_avatar_lru = NULL;
+static GApplication *cached_avatar_lru_app = NULL;
+
+static void
+on_avatar_app_weak_notify (gpointer  data G_GNUC_UNUSED,
+                           GObject  *where_the_object_was)
+{
+  if ((GObject *) cached_avatar_lru_app == where_the_object_was)
+    {
+      cached_avatar_lru_app = NULL;
+      g_clear_pointer (&cached_avatar_lru, local_avatar_lru_free);
+    }
+}
+
+__attribute__ ((destructor)) static void
+clear_cached_avatar_lru (void)
+{
+  if (cached_avatar_lru_app != NULL)
+    {
+      g_object_weak_unref (G_OBJECT (cached_avatar_lru_app),
+                           on_avatar_app_weak_notify, NULL);
+      cached_avatar_lru_app = NULL;
+    }
+  g_clear_pointer (&cached_avatar_lru, local_avatar_lru_free);
+}
+
 static LocalAvatarLru *
 local_avatar_cache (void)
 {
   GApplication *app = g_application_get_default ();
-  LocalAvatarLru *lru;
 
   if (app == NULL)
     return NULL;
 
-  lru = g_object_get_data (G_OBJECT (app), "nuvashalauncher-local-avatar-cache");
-  if (lru == NULL)
+  if (cached_avatar_lru_app != app)
     {
-      lru = g_new0 (LocalAvatarLru, 1);
-      lru->map = g_hash_table_new (g_str_hash, g_str_equal);
-      g_object_set_data_full (G_OBJECT (app), "nuvashalauncher-local-avatar-cache",
-                              lru, local_avatar_lru_free);
+      if (cached_avatar_lru_app != NULL)
+        g_object_weak_unref (G_OBJECT (cached_avatar_lru_app),
+                             on_avatar_app_weak_notify, NULL);
+      g_clear_pointer (&cached_avatar_lru, local_avatar_lru_free);
+      cached_avatar_lru_app = app;
+      g_object_weak_ref (G_OBJECT (app), on_avatar_app_weak_notify, NULL);
     }
 
-  return lru;
+  if (cached_avatar_lru == NULL)
+    {
+      cached_avatar_lru = g_new0 (LocalAvatarLru, 1);
+      cached_avatar_lru->map = g_hash_table_new (g_str_hash, g_str_equal);
+    }
+
+  return cached_avatar_lru;
 }
 
 static GdkTexture *

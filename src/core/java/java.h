@@ -75,8 +75,8 @@ const NuvashaLauncherJava *nuvashalauncher_java_select (GPtrArray *javas,
                                 const char *instance_java_path,
                                 int         required_major);
 
-/* Runs "<executable> -version" (stderr is merged into stdout, the
- * flags Go answers) and parses what comes back. */
+/* Runs "<executable> -XshowSettings:properties -version" (stderr is merged
+ * into stdout) and parses what comes back. */
 NuvashaLauncherTaskScope *nuvashalauncher_java_probe_async (const char *executable,
                                      GAsyncReadyCallback callback,
                                      gpointer user_data);

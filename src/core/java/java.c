@@ -200,15 +200,21 @@ nuvashalauncher_java_select (GPtrArray  *javas,
    * newer JVM may be technically compatible, but it is not the runtime the
    * required major version and can behave differently with loaders and launchers.
    * Leave the automatic choice unset until the required major is present. */
+  NuvashaLauncherJava *best_headless = NULL;
   for (guint i = 0; i < javas->len; i++)
     {
       NuvashaLauncherJava *java = g_ptr_array_index (javas, i);
 
-      if (java->major_version == required_major && !java->headless)
-        return java;
+      if (java->major_version == required_major)
+        {
+          if (!java->headless)
+            return java;
+          if (best_headless == NULL)
+            best_headless = java;
+        }
     }
 
-  return NULL;
+  return best_headless;
 }
 
 char *

@@ -273,7 +273,8 @@ resolve_dependencies (ResolveRequest *request)
   g_autoptr (GPtrArray) files = NULL;
   g_autoptr (GError) error = NULL;
 
-  if (description->client == NULL || description->client->url == NULL)
+  if (request->client_jar_override == NULL &&
+      (description->client == NULL || description->client->url == NULL))
     {
       request_fail (request,
                     g_error_new (NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
@@ -398,6 +399,17 @@ resolve_natives (ResolveRequest *request)
   {
     NuvashaLauncherTaskScope *extracting = nuvashalauncher_resolve_extract_natives_async (
       request->natives, request->natives_dir, natives_extracted, request);
+
+    if (extracting == NULL)
+      {
+        request_fail (request,
+                      g_error_new (NUVASHALAUNCHER_RESOLVE_ERROR,
+                                   NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
+                                   "cannot extract natives into \"%s\"",
+                                   request->natives_dir != NULL ? request->natives_dir : ""));
+        resolve_finish (request);
+        return;
+      }
 
     nuvashalauncher_task_scope_follow_cancellable (extracting, request->cancellable);
     nuvashalauncher_task_scope_unref_when_done (extracting);

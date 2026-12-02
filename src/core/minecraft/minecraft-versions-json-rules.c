@@ -7,7 +7,6 @@
 #include "minecraft-versions-json-private.h"
 #include "json.h"
 
-#include <regex.h>
 #include <sys/utsname.h>
 
 #define MAX_VERSION_REGEX_LENGTH 1024

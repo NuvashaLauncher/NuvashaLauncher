@@ -264,9 +264,9 @@ after_asset_stamp (ResolveRequest *request)
       return;
     }
 
-  /* A virtual index is read as files, so the game is pointed at the
-     copies; every other index is read from the objects themselves. */
-  if (request->asset_virtual)
+  /* Virtual and map_to_resources indexes are read as files, so the game is
+     pointed at the copies; every other index is read from the objects themselves. */
+  if (request->asset_virtual || request->asset_map_to_resources)
     resolve_copies (request);
   else
     resolve_finish (request);
@@ -766,8 +766,7 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (GHashTable) ensured_buckets =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
-  request->total = request->done + json_object_get_size (objects);
-  report (request);
+  request->total = request->done;
 
   json_object_iter_init (&iter, objects);
 
@@ -825,7 +824,7 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
                 json_node_get_value_type (path_node) == G_TYPE_STRING)
               asset_path = json_node_get_string (path_node);
           }
-        else if (request->asset_virtual)
+        else if (request->asset_virtual || request->asset_map_to_resources)
           {
             asset_path = name;
           }
@@ -851,7 +850,7 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
              game looks under; one that does not is read as a resource
              of the game. */
           g_autofree char *target_rel = NULL;
-          if (request->asset_virtual && request->asset_map_to_resources &&
+          if (request->asset_map_to_resources &&
               !g_str_has_prefix (asset_path, ASSET_RESOURCE_PREFIX))
             target_rel = g_strconcat (ASSET_RESOURCE_PREFIX, asset_path, NULL);
           else
@@ -865,6 +864,7 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
         {
           g_hash_table_add (seen_hashes, g_strdup (hash));
           g_ptr_array_add (request->asset_hashes, g_strdup (hash));
+          request->total++;
 
           destination = asset_object_path (request->objects_dir, hash, &bucket);
 

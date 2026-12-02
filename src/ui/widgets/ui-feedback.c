@@ -52,7 +52,11 @@ nuvashalauncher_ui_clear_error_label (GtkLabel *label)
 GtkWidget *
 nuvashalauncher_ui_error_details (const GError *error)
 {
-  GtkWidget *details = gtk_label_new (nuvashalauncher_error_message (error));
+  const char *detail =
+    (error != NULL && error->message != NULL && *error->message != '\0')
+      ? error->message
+      : nuvashalauncher_error_message (error);
+  GtkWidget *details = gtk_label_new (detail);
   GtkWidget *expander = gtk_expander_new (_("Technical details"));
   gtk_label_set_use_markup (GTK_LABEL (details), FALSE);
   gtk_label_set_wrap (GTK_LABEL (details), TRUE);
@@ -79,11 +83,13 @@ nuvashalauncher_ui_show_error (GtkWidget *parent, const char *title,
   if (parent == NULL)
     return;
 
-  dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (
-    title, error != NULL ? nuvashalauncher_error_message (error) : NULL));
+  const char *friendly = error != NULL ? nuvashalauncher_error_message (error) : NULL;
+
+  dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (title, friendly));
   adw_alert_dialog_set_heading_use_markup (dialog, FALSE);
   adw_alert_dialog_set_body_use_markup (dialog, FALSE);
-  if (error != NULL)
+  if (error != NULL && error->message != NULL && *error->message != '\0' &&
+      g_strcmp0 (error->message, friendly) != 0)
     adw_alert_dialog_set_extra_child (dialog, nuvashalauncher_ui_error_details (error));
   adw_alert_dialog_add_response (dialog, "close", _("Close"));
   adw_alert_dialog_set_default_response (dialog, "close");
@@ -96,8 +102,11 @@ nuvashalauncher_ui_error_label (GtkLabel *label, const GError *error)
 {
   gtk_label_set_text (label, nuvashalauncher_error_message (error));
   /* Inline errors keep the original diagnostic available on hover. */
-  gtk_widget_set_tooltip_text (GTK_WIDGET (label),
-                               error != NULL ? nuvashalauncher_error_message (error) : NULL);
+  gtk_widget_set_tooltip_text (
+    GTK_WIDGET (label),
+    (error != NULL && error->message != NULL && *error->message != '\0')
+      ? error->message
+      : NULL);
   gtk_widget_set_visible (GTK_WIDGET (label), TRUE);
 }
 

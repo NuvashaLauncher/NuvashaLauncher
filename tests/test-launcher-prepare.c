@@ -80,6 +80,7 @@ test_resolve_progress_tracking (void)
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
   NuvashaLauncherResolveProgress prog = { 0 };
 
+  launcher->state = NUVASHALAUNCHER_LAUNCH_PREPARING;
   prog.stage = "Downloading assets";
   prog.done = 50;
   prog.total = 100;
@@ -119,8 +120,8 @@ test_on_resolved_lifecycle (void)
   nuvashalauncher_task_scope_return_error (
     scope, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_FAILED, "failed resolve"));
 
-  g_object_ref (launcher);
-  on_resolved (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)), launcher);
+  on_resolved (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)),
+               launcher_gen_call_new (launcher));
   nuvashalauncher_task_scope_unref (scope);
 
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);
@@ -140,8 +141,8 @@ test_on_resolved_success_triggers_java_search (void)
     NULL, NULL, NULL, NULL, "nuvashalauncher-task-scope");
   nuvashalauncher_task_scope_return_pointer (scope, res, (GDestroyNotify) nuvashalauncher_resolved_version_free);
 
-  g_object_ref (launcher);
-  on_resolved (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)), launcher);
+  on_resolved (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)),
+               launcher_gen_call_new (launcher));
   nuvashalauncher_task_scope_unref (scope);
 
   /* Should set state to launching and detail to choosing Java */
@@ -168,8 +169,8 @@ test_on_resolved_with_preset_java_runs_game (void)
     NULL, NULL, NULL, NULL, "nuvashalauncher-task-scope");
   nuvashalauncher_task_scope_return_pointer (scope, res, (GDestroyNotify) nuvashalauncher_resolved_version_free);
 
-  g_object_ref (launcher);
-  on_resolved (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)), launcher);
+  on_resolved (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)),
+               launcher_gen_call_new (launcher));
   nuvashalauncher_task_scope_unref (scope);
 
   /* Fake java executable won't spawn successfully, so state becomes failed */

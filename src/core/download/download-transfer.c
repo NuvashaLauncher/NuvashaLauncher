@@ -8,7 +8,6 @@
 #include "fs.h"
 #include "task-private.h"
 #include "downloads.h"
-#include "modpack.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <libsoup/soup.h>
@@ -167,10 +166,10 @@ send_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 
   request->source = stream;
 
-  /* Modrinth pack manifests permit only a small host allowlist.  libsoup
-   * follows redirects by default, so validate the final URI as well as the
-   * manifest URL before accepting the body. */
-  if (nuvashalauncher_modpack_download_url_allowed (request->url))
+  /* Validate redirected destinations against the caller-supplied allowlist
+   * before accepting the response body. */
+  if (request->service != NULL &&
+      request->service->redirect_validator != NULL)
     {
       g_autofree char *final_url = NULL;
       GUri *uri = soup_message_get_uri (request->message);
@@ -178,13 +177,12 @@ send_ready (GObject *source, GAsyncResult *result, gpointer user_data)
       if (uri != NULL)
         final_url = g_uri_to_string (uri);
 
-      if (final_url == NULL ||
-          !nuvashalauncher_modpack_redirect_allowed (request->url, final_url))
+      if (!request->service->redirect_validator (request->url, final_url))
         {
           end_attempt (request,
                        g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,
                                             NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                                            "a modpack download redirected to an unapproved host"));
+                                            "a download redirected to an unapproved host"));
           return;
         }
     }
@@ -355,9 +353,7 @@ read_chunk_ready (GObject *source, GAsyncResult *result, gpointer user_data)
       /* End of the response body. */
       if (request->json)
         {
-          g_autoptr (GBytes) body =
-            g_byte_array_free_to_bytes (g_steal_pointer (&request->json_body));
-          nuvashalauncher_download_json_process_body (request, body);
+          end_attempt (request, NULL);
           return;
         }
       maybe_finish_attempt (request);
@@ -596,6 +592,14 @@ attempt_next (DownloadRequest *request)
   if (error != NULL)
     {
       attempt_failed (request, g_steal_pointer (&error));
+      return;
+    }
+
+  if (request->json)
+    {
+      g_autoptr (GBytes) body =
+        g_byte_array_free_to_bytes (g_steal_pointer (&request->json_body));
+      nuvashalauncher_download_json_process_body (request, body);
       return;
     }
 

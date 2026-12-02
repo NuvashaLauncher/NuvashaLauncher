@@ -22,18 +22,6 @@ sequence_finalize (gpointer user_data)
   nuvashalauncher_task_sequence_unref (user_data);
 }
 
-/* Lets go of the step state and finishes the sequence. The struct itself
- * is not freed here: it is handed to the task it was built on, which
- * frees it when the task is finalized.
- *
- * The reason is the finished flag. A caller keeps the sequence pointer
- * after the sequence completes, and a late second completion reads that
- * flag to see that there is nothing left to do. Freeing the struct at
- * the moment of completion makes that read a read of freed memory, so
- * the flag can never be true and the protection it is written to give is
- * not there at all. Tying the struct to the task keeps it readable for
- * as long as anyone can still hold the pointer, because a caller that
- * holds the pointer also holds the task. */
 static void
 sequence_finish (NuvashaLauncherTaskSequence *sequence)
 {
@@ -44,15 +32,9 @@ sequence_finish (NuvashaLauncherTaskSequence *sequence)
       sequence->user_data = NULL;
     }
 
-  /* Transfer the sequence's internal lifetime reference to the task. */
-  g_task_set_task_data (sequence->task, sequence, sequence_finalize);
   nuvashalauncher_task_scope_release_attached (sequence->task);
-
-  /* The task goes out to whoever completes it, and the sequence rides
-     along with it, so the reference taken in nuvashalauncher_task_sequence_new is
-     given back here. A completed sequence has no task left to hand
-     out, which is why the finished flag is checked before that. */
   g_clear_object (&sequence->task);
+  nuvashalauncher_task_sequence_unref (sequence);
 }
 
 NuvashaLauncherTaskSequence *
@@ -90,10 +72,12 @@ nuvashalauncher_task_sequence_new (GCancellable *cancellable,
   NuvashaLauncherTaskSequence *sequence = g_new0 (NuvashaLauncherTaskSequence, 1);
 
   g_atomic_ref_count_init (&sequence->refs);
-  /* One reference belongs to the caller; the other lasts until completion
-   * transfers it to the GTask's task data. */
+  /* Hold one reference for the active sequence until sequence_finish() and one
+   * on the GTask so late async callbacks stay safe until task finalization. */
   g_atomic_ref_count_inc (&sequence->refs);
   sequence->task = g_task_new (NULL, cancellable, callback, callback_data);
+  g_task_set_task_data (sequence->task, nuvashalauncher_task_sequence_ref (sequence),
+                        sequence_finalize);
   g_task_set_source_tag (sequence->task, "nuvashalauncher-task-sequence");
   nuvashalauncher_task_scope_attach_task (sequence->task);
   sequence->step = step;

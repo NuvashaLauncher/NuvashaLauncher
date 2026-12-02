@@ -226,6 +226,9 @@ NuvashaLauncherLaunchState nuvashalauncher_launcher_get_state (NuvashaLauncher *
  * Borrowed. */
 const char *nuvashalauncher_launcher_get_state_detail (NuvashaLauncher *self);
 
+/* Structured error from the most recent failed launch, if any. Borrowed. */
+const GError *nuvashalauncher_launcher_get_error (NuvashaLauncher *self);
+
 /* The directory the game runs in and writes its own files to. Borrowed
  * from the instance. */
 const char *nuvashalauncher_launcher_get_game_directory (NuvashaLauncher *self);

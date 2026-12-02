@@ -103,6 +103,16 @@ nuvashalauncher_modrinth_fail (GTask *task, GError *error)
       return;
     }
 
+  if (error == NULL)
+    {
+      nuvashalauncher_task_scope_return_error (
+        request->scope,
+        g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR,
+                             NUVASHALAUNCHER_MODRINTH_ERROR_NETWORK,
+                             "the request failed"));
+      return;
+    }
+
   if (error->domain == NUVASHALAUNCHER_DOWNLOAD_ERROR)
     {
       if (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED)
@@ -134,7 +144,8 @@ nuvashalauncher_modrinth_fail (GTask *task, GError *error)
 gboolean
 nuvashalauncher_modrinth_error_is_not_found (const GError *error)
 {
-  return error->domain == NUVASHALAUNCHER_DOWNLOAD_ERROR &&
+  return error != NULL &&
+         error->domain == NUVASHALAUNCHER_DOWNLOAD_ERROR &&
          error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP &&
          strstr (error->message, "HTTP 404") != NULL;
 }

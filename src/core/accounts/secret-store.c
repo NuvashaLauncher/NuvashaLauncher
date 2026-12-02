@@ -197,18 +197,26 @@ file_store_read (const char  *path,
   if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
     {
       obj = json_node_get_object (root);
-      if (json_object_has_member (obj, "active") &&
-          !json_object_get_null_member (obj, "active"))
-        active = g_strdup (json_object_get_string_member (obj, "active"));
+      if (json_object_has_member (obj, "active"))
+        {
+          JsonNode *active_node = json_object_get_member (obj, "active");
+          if (active_node != NULL && JSON_NODE_HOLDS_VALUE (active_node) &&
+              json_node_get_value_type (active_node) == G_TYPE_STRING)
+            active = json_node_dup_string (active_node);
+        }
 
       if (json_object_has_member (obj, "accounts"))
         {
-          JsonArray *arr = json_object_get_array_member (obj, "accounts");
+          JsonNode *arr_node = json_object_get_member (obj, "accounts");
+          JsonArray *arr = arr_node != NULL && JSON_NODE_HOLDS_ARRAY (arr_node)
+                             ? json_node_get_array (arr_node) : NULL;
           guint n = arr != NULL ? json_array_get_length (arr) : 0;
 
           for (guint i = 0; i < n; i++)
             {
-              JsonObject *item = json_array_get_object_element (arr, i);
+              JsonNode *elem = json_array_get_element (arr, i);
+              JsonObject *item = elem != NULL && JSON_NODE_HOLDS_OBJECT (elem)
+                                   ? json_node_get_object (elem) : NULL;
               g_autoptr (NuvashaLauncherAccount) acc =
                 item != NULL ? account_from_json (item) : NULL;
 
@@ -485,8 +493,26 @@ on_search_ready (GObject      *source G_GNUC_UNUSED,
       SecretRetrievable *retrievable = SECRET_RETRIEVABLE (item->data);
       g_autoptr (GHashTable) item_attrs = secret_retrievable_get_attributes (retrievable);
 
-      if (item_attrs != NULL && g_hash_table_contains (item_attrs, "account-id"))
-        g_ptr_array_add (to_retrieve, g_object_ref (retrievable));
+      if (item_attrs == NULL || !g_hash_table_contains (item_attrs, "account-id"))
+        continue;
+
+      /* SECRET_SEARCH_LOAD_SECRETS already attaches SecretValue on SecretItem;
+       * only fall back to retrieve_secret() if it was not populated. */
+      if (SECRET_IS_ITEM (retrievable))
+        {
+          SecretValue *val = secret_item_get_secret (SECRET_ITEM (retrievable));
+          if (val != NULL)
+            {
+              g_autoptr (NuvashaLauncherAccount) acc =
+                account_from_payload (secret_value_get_text (val));
+              secret_value_unref (val);
+              if (acc != NULL)
+                g_ptr_array_add (state->loaded, g_steal_pointer (&acc));
+              continue;
+            }
+        }
+
+      g_ptr_array_add (to_retrieve, g_object_ref (retrievable));
     }
   g_list_free_full (items, g_object_unref);
 

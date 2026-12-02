@@ -24,7 +24,6 @@ struct _NuvashaLauncherMainWindow
   /* Core window UI state. */
   struct {
     AdwViewStack *stack; /* loading, empty state, or instance list */
-    AdwBanner *banner;  /* launch failures and crash details */
     AdwToolbarView *toolbar;
     AdwToastOverlay *toast_overlay;
     GtkListView *instances;

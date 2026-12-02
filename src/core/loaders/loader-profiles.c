@@ -89,11 +89,13 @@ give_libraries_their_downloads (JsonNode *root, GError **error)
         if (path == NULL || !nuvashalauncher_resolve_entry_name_is_safe (path))
           {
             g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_MAVEN,
-                         "the coordinates \"%s\" are no library path", path);
+                         "the coordinates \"%s\" are no library path", coordinate);
             return FALSE;
           }
 
-        url = g_strconcat (repository, path, NULL);
+        url = g_str_has_suffix (repository, "/")
+                ? g_strconcat (repository, path, NULL)
+                : g_strconcat (repository, "/", path, NULL);
 
         artifact = json_object_new ();
         json_object_set_string_member (artifact, "path", path);

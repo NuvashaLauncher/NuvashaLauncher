@@ -242,6 +242,22 @@ nuvashalauncher_modrinth_versions_finish (GAsyncResult *result, GError **error)
 }
 
 static void
+modrinth_post_json_ready (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GTask) task = G_TASK (user_data);
+  nuvashalauncher_modrinth_json_ready (source, result, task);
+}
+
+static JsonNode *cached_categories_root = NULL;
+
+__attribute__ ((destructor))
+static void
+modrinth_cleanup_cached_categories (void)
+{
+  g_clear_pointer (&cached_categories_root, json_node_unref);
+}
+
+static void
 categories_answer (GTask *task, JsonNode *root)
 {
   g_autoptr (GError) error = NULL;
@@ -257,6 +273,9 @@ categories_answer (GTask *task, JsonNode *root)
       return;
     }
 
+  g_clear_pointer (&cached_categories_root, json_node_unref);
+  cached_categories_root = json_node_ref (root);
+
   nuvashalauncher_modrinth_request_return_pointer (task, categories, (GDestroyNotify) g_ptr_array_unref);
 }
 
@@ -265,6 +284,24 @@ nuvashalauncher_modrinth_categories_async (const char        *project_type,
                                GAsyncReadyCallback callback,
                                gpointer           user_data)
 {
+  if (cached_categories_root != NULL)
+    {
+      g_autoptr (NuvashaLauncherTaskScope) scope =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      g_autoptr (GError) error = NULL;
+      GPtrArray *categories =
+        nuvashalauncher_modrinth_categories_from_node (cached_categories_root,
+                                                       project_type, &error);
+
+      if (categories == NULL)
+        nuvashalauncher_task_scope_return_error_deferred (scope, g_steal_pointer (&error));
+      else
+        nuvashalauncher_task_scope_return_pointer_deferred (
+          scope, categories, (GDestroyNotify) g_ptr_array_unref);
+
+      return g_steal_pointer (&scope);
+    }
+
   g_autofree char *url = g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/tag/category");
 
   return nuvashalauncher_modrinth_get_with_data_async (
@@ -458,8 +495,8 @@ nuvashalauncher_modrinth_updates_by_hashes_url_async (
     nuvashalauncher_download_json_post_cached_async (
       nuvashalauncher_downloads_get_service (), url, body,
       NUVASHALAUNCHER_MODRINTH_USER_AGENT,
-      nuvashalauncher_modrinth_json_ready,
-      nuvashalauncher_task_scope_task (scope)),
+      modrinth_post_json_ready,
+      g_object_ref (nuvashalauncher_task_scope_task (scope))),
     nuvashalauncher_task_scope_get_cancellable (scope));
 
   return g_steal_pointer (&scope);
@@ -491,7 +528,7 @@ static char *
 build_batch_hashes_body (GPtrArray *hashes)
 {
   g_autoptr (JsonBuilder) builder = json_builder_new ();
-  JsonNode *root = NULL;
+  g_autoptr (JsonNode) root = NULL;
 
   json_builder_begin_object (builder);
   json_builder_set_member_name (builder, "hashes");
@@ -558,8 +595,8 @@ nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
       nuvashalauncher_downloads_get_service (),
       NUVASHALAUNCHER_MODRINTH_URL "/version_files", body,
       NUVASHALAUNCHER_MODRINTH_USER_AGENT,
-      nuvashalauncher_modrinth_json_ready,
-      nuvashalauncher_task_scope_task (scope)),
+      modrinth_post_json_ready,
+      g_object_ref (nuvashalauncher_task_scope_task (scope))),
     nuvashalauncher_task_scope_get_cancellable (scope));
 
   return g_steal_pointer (&scope);

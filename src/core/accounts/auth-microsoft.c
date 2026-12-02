@@ -3,6 +3,7 @@
  */
 
 #include "auth-microsoft-private.h"
+#include "accounts-private.h"
 #include "i18n.h"
 
 #include <libsoup/soup.h>
@@ -46,7 +47,7 @@ no_client_id_error (void)
   return g_error_new (
       NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NO_CLIENT_ID,
       "signing in is not set up in this build: NUVASHALAUNCHER_MICROSOFT_CLIENT_ID in "
-      "src/nuvashalauncher-auth-microsoft.h is empty, and it has to hold the application "
+      "src/core/accounts/auth-microsoft.h is empty, and it has to hold the application "
       "(client) ID of an Azure application registered for the device code "
       "flow of a public client");
 }
@@ -83,14 +84,14 @@ auth_request_free (gpointer data)
   g_clear_object (&self->message);
   g_clear_object (&self->response_stream);
   g_clear_pointer (&self->response_bytes, g_byte_array_unref);
-  g_free (self->body);
-  g_free (self->device_code);
-  g_free (self->refresh_token);
-  g_free (self->microsoft_refresh_token);
-  g_free (self->xbl_token);
-  g_free (self->xbl_user_hash);
-  g_free (self->xsts_token);
-  g_free (self->mc_access_token);
+  nuvashalauncher_secure_clear_string (&self->body);
+  nuvashalauncher_secure_clear_string (&self->device_code);
+  nuvashalauncher_secure_clear_string (&self->refresh_token);
+  nuvashalauncher_secure_clear_string (&self->microsoft_refresh_token);
+  nuvashalauncher_secure_clear_string (&self->xbl_token);
+  nuvashalauncher_secure_clear_string (&self->xbl_user_hash);
+  nuvashalauncher_secure_clear_string (&self->xsts_token);
+  nuvashalauncher_secure_clear_string (&self->mc_access_token);
   g_free (self->client_id);
   g_free (self);
 }

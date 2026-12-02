@@ -6,6 +6,7 @@
  * authentication chain remains in nuvashalauncher-auth-microsoft.c. */
 
 #include "auth-microsoft.h"
+#include "accounts-private.h"
 #include "i18n.h"
 
 #include <string.h>
@@ -160,8 +161,8 @@ nuvashalauncher_oauth_token_free (NuvashaLauncherOAuthToken *token)
   if (token == NULL)
     return;
 
-  g_free (token->access_token);
-  g_free (token->refresh_token);
+  nuvashalauncher_secure_clear_string (&token->access_token);
+  nuvashalauncher_secure_clear_string (&token->refresh_token);
   g_free (token);
 }
 

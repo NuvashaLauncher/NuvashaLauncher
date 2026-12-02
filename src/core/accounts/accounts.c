@@ -8,6 +8,7 @@
 #include "accounts-private.h"
 #include "i18n.h"
 #include "secret-store.h"
+#include "task-private.h"
 
 #include <string.h>
 
@@ -21,8 +22,8 @@ nuvashalauncher_accounts_error_quark (void)
  * One account
  * ---------------------------------------------------------- */
 
-static void
-secure_clear_string (char **str_ptr)
+void
+nuvashalauncher_secure_clear_string (char **str_ptr)
 {
   if (str_ptr != NULL && *str_ptr != NULL)
     {
@@ -41,8 +42,8 @@ nuvashalauncher_account_free (NuvashaLauncherAccount *account)
   g_free (account->id);
   g_free (account->name);
   g_free (account->uuid);
-  secure_clear_string (&account->access_token);
-  secure_clear_string (&account->refresh_token);
+  nuvashalauncher_secure_clear_string (&account->access_token);
+  nuvashalauncher_secure_clear_string (&account->refresh_token);
   g_free (account->avatar_url);
   g_free (account->skin_model);
   g_free (account->cape_id);
@@ -224,13 +225,13 @@ struct _NuvashaLauncherAccounts
 {
   GObject parent_instance;
 
-  char *filename; /* retained for the path-constructor API; never persisted */
   GPtrArray *accounts; /* NuvashaLauncherAccount*, element free nuvashalauncher_account_free */
   char *active_id;
 
   GQueue write_queue; /* AccountWriteOp* */
   gboolean write_in_flight;
-  GPtrArray *flush_tasks; /* GTask* */
+  GError *write_error;
+  GPtrArray *flush_tasks; /* FlushWaiter* */
 };
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherAccounts, nuvashalauncher_accounts, G_TYPE_OBJECT)
@@ -275,17 +276,71 @@ typedef struct {
   AccountWriteOp          *op;
 } WriteOpCall;
 
+typedef struct {
+  NuvashaLauncherAccounts *self; /* borrowed while queued in flush_tasks */
+  GTask                   *task;
+  guint                    cancel_source;
+} FlushWaiter;
+
+static void
+flush_waiter_disarm (FlushWaiter *waiter)
+{
+  if (waiter->cancel_source != 0)
+    {
+      GMainContext *ctx = g_task_get_context (waiter->task);
+      GSource *src = g_main_context_find_source_by_id (ctx, waiter->cancel_source);
+      waiter->cancel_source = 0;
+      if (src != NULL)
+        g_source_destroy (src);
+    }
+}
+
+static void
+flush_waiter_free (gpointer data)
+{
+  FlushWaiter *waiter = data;
+  if (waiter == NULL)
+    return;
+  flush_waiter_disarm (waiter);
+  g_clear_object (&waiter->task);
+  g_free (waiter);
+}
+
+static gboolean
+on_flush_cancelled (gpointer user_data)
+{
+  FlushWaiter *waiter = user_data;
+  GTask *task = g_object_ref (waiter->task);
+
+  waiter->cancel_source = 0;
+  if (waiter->self->flush_tasks != NULL)
+    g_ptr_array_remove (waiter->self->flush_tasks, waiter);
+  else
+    flush_waiter_free (waiter);
+
+  g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                           "account flush was cancelled");
+  g_object_unref (task);
+  return G_SOURCE_REMOVE;
+}
+
 static void
 complete_flush_tasks (NuvashaLauncherAccounts *self)
 {
+  g_autoptr (GError) write_error = g_steal_pointer (&self->write_error);
+
   if (self->flush_tasks == NULL || self->flush_tasks->len == 0)
     return;
 
   g_autoptr (GPtrArray) tasks = g_steal_pointer (&self->flush_tasks);
   for (guint i = 0; i < tasks->len; i++)
     {
-      GTask *task = g_ptr_array_index (tasks, i);
-      g_task_return_boolean (task, TRUE);
+      FlushWaiter *waiter = g_ptr_array_index (tasks, i);
+      flush_waiter_disarm (waiter);
+      if (write_error != NULL)
+        g_task_return_error (waiter->task, g_error_copy (write_error));
+      else
+        g_task_return_boolean (waiter->task, TRUE);
     }
 }
 
@@ -316,8 +371,17 @@ on_write_op_ready (GObject      *source G_GNUC_UNUSED,
       break;
     }
 
-  if (!ok && error != NULL)
-    g_warning ("cannot persist account change to Secret Service: %s", error->message);
+  if (!ok)
+    {
+      if (error != NULL)
+        g_warning ("cannot persist account change to Secret Service: %s", error->message);
+      if (self->write_error == NULL)
+        self->write_error = error != NULL
+          ? g_steal_pointer (&error)
+          : g_error_new_literal (NUVASHALAUNCHER_ACCOUNTS_ERROR,
+                                 NUVASHALAUNCHER_ACCOUNTS_ERROR_IO,
+                                 "cannot persist account change to Secret Service");
+    }
 
   account_write_op_free (op);
   g_free (call);
@@ -417,7 +481,6 @@ nuvashalauncher_accounts_new_for_path (const char *filename)
   g_return_val_if_fail (filename != NULL, NULL);
 
   self = g_object_new (NUVASHALAUNCHER_TYPE_ACCOUNTS, NULL);
-  self->filename = g_strdup (filename);
   self->accounts = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_account_free);
 
@@ -525,16 +588,33 @@ nuvashalauncher_accounts_flush_async (NuvashaLauncherAccounts *self,
 
   GTask *task = g_task_new (self, cancellable, callback, user_data);
 
+  if (g_task_return_error_if_cancelled (task))
+    {
+      g_object_unref (task);
+      return;
+    }
+
   if (!nuvashalauncher_accounts_has_pending_writes (self))
     {
-      g_task_return_boolean (task, TRUE);
+      g_autoptr (GError) write_error = g_steal_pointer (&self->write_error);
+      if (write_error != NULL)
+        g_task_return_error (task, g_steal_pointer (&write_error));
+      else
+        g_task_return_boolean (task, TRUE);
       g_object_unref (task);
       return;
     }
 
   if (self->flush_tasks == NULL)
-    self->flush_tasks = g_ptr_array_new_with_free_func (g_object_unref);
-  g_ptr_array_add (self->flush_tasks, task);
+    self->flush_tasks = g_ptr_array_new_with_free_func (flush_waiter_free);
+
+  FlushWaiter *waiter = g_new0 (FlushWaiter, 1);
+  waiter->self = self;
+  waiter->task = task;
+  if (cancellable != NULL)
+    waiter->cancel_source = nuvashalauncher_cancellable_watch (
+      cancellable, on_flush_cancelled, waiter, NULL);
+  g_ptr_array_add (self->flush_tasks, waiter);
 }
 
 gboolean
@@ -568,6 +648,7 @@ nuvashalauncher_accounts_load_sync (NuvashaLauncherAccounts  *self,
                                     GError                  **error)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self), FALSE);
+  g_return_val_if_fail (g_main_depth () == 0, FALSE);
 
   SyncWait wait = { .loop = g_main_loop_new (g_main_context_get_thread_default (), FALSE) };
   nuvashalauncher_accounts_load_async (self, NULL, on_sync_load_done, &wait);
@@ -596,9 +677,18 @@ nuvashalauncher_accounts_flush_sync (NuvashaLauncherAccounts  *self,
                                      GError                  **error)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self), FALSE);
+  g_return_val_if_fail (g_main_depth () == 0, FALSE);
 
   if (!nuvashalauncher_accounts_has_pending_writes (self))
-    return TRUE;
+    {
+      g_autoptr (GError) write_error = g_steal_pointer (&self->write_error);
+      if (write_error != NULL)
+        {
+          g_propagate_error (error, g_steal_pointer (&write_error));
+          return FALSE;
+        }
+      return TRUE;
+    }
 
   SyncWait wait = { .loop = g_main_loop_new (g_main_context_get_thread_default (), FALSE) };
   nuvashalauncher_accounts_flush_async (self, NULL, on_sync_flush_done, &wait);
@@ -745,8 +835,8 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
       g_free (known->id);
       g_free (known->name);
       g_free (known->uuid);
-      g_clear_pointer (&known->access_token, g_free);
-      g_clear_pointer (&known->refresh_token, g_free);
+      nuvashalauncher_secure_clear_string (&known->access_token);
+      nuvashalauncher_secure_clear_string (&known->refresh_token);
       g_clear_pointer (&known->avatar_url, g_free);
       g_clear_pointer (&known->skin_model, g_free);
       g_clear_pointer (&known->cape_id, g_free);
@@ -867,10 +957,10 @@ nuvashalauncher_accounts_finalize (GObject *object)
   NuvashaLauncherAccounts *self = NUVASHALAUNCHER_ACCOUNTS (object);
 
   g_queue_clear_full (&self->write_queue, account_write_op_free);
+  g_clear_error (&self->write_error);
   g_clear_pointer (&self->flush_tasks, g_ptr_array_unref);
   g_clear_pointer (&self->accounts, g_ptr_array_unref);
   g_free (self->active_id);
-  g_free (self->filename);
 
   G_OBJECT_CLASS (nuvashalauncher_accounts_parent_class)->finalize (object);
 }

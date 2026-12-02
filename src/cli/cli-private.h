@@ -13,6 +13,11 @@
 
 G_BEGIN_DECLS
 
+typedef struct {
+  NuvashaLauncherTaskScope **scope;
+  guint source_id;
+} CliSignalWatch;
+
 /* cli.c */
 void cli_print_json_builder (JsonBuilder *builder);
 gboolean cli_on_scope_signal (gpointer user_data);
@@ -40,8 +45,8 @@ int cli_import_modpack_headless (const char *zip_path);
 int cli_download_java_headless (const char *major_str);
 int cli_launch_headless (const char *key,
                          const char *account_key,
-                         const char *server_address,
-                         const char *world_name);
+                         const char *world_name,
+                         const char *server_address);
 
 G_END_DECLS
 

@@ -89,15 +89,9 @@ typedef enum {
 
 GQuark nuvashalauncher_loaders_error_quark (void);
 
-/* One version of one loader. @stable is FALSE for a version the loader
- * itself does not call stable, which is what the "(unstable)" in the
- * lists is about:
- *
- *   Fabric says so: of the loaders that run a game version, the one the
- *   loader recommends is the only one with "stable" set.
- *   Quilt does not say anything, so a version that carries a pre-release
- *   suffix ("0.20.0-beta.9", "0.18.4-pre.3") is the one that is not
- *   stable. */
+/* One version of one loader. @stable is FALSE for versions whose
+ * version string carries a pre-release suffix ("-beta", "-alpha",
+ * "-rc", etc.) as determined by version_is_final(). */
 typedef struct {
   char *version;
   gboolean stable;

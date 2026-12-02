@@ -11,5 +11,6 @@ void account_to_json (JsonBuilder *builder,
                       const NuvashaLauncherAccount *account);
 NuvashaLauncherAccount *account_from_json (JsonObject *object);
 char *string_member (JsonObject *object, const char *name);
+void nuvashalauncher_secure_clear_string (char **str_ptr);
 
 #endif

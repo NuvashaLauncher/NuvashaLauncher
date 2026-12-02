@@ -36,6 +36,9 @@ NuvashaLauncherDownloadModpackDialog *nuvashalauncher_download_modpack_dialog_ne
 NuvashaLauncherDownloadModpackDialog *nuvashalauncher_download_modpack_dialog_new_for_file (
     NuvashaLauncherInstanceManager *manager, const char *path);
 
+void nuvashalauncher_download_modpack_dialog_import_file (
+    NuvashaLauncherInstanceManager *manager, const char *path);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG_H */

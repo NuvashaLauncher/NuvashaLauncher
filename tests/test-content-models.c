@@ -24,7 +24,6 @@ test_browser_model (void)
 
   g_assert_nonnull (model->projects);
   g_assert_nonnull (model->project_icons);
-  g_assert_nonnull (model->project_descriptions);
   g_assert_nonnull (model->project_titles);
   g_assert_nonnull (model->categories);
   g_assert_nonnull (model->seen_ids);

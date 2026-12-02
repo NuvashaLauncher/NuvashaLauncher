@@ -78,8 +78,16 @@ load (NuvashaLauncherSettings *self)
   self->language = g_settings_get_string (self->desktop_settings, LANGUAGE_KEY);
   self->cache_modrinth_api_responses = g_settings_get_boolean (
     self->desktop_settings, CACHE_MODRINTH_API_RESPONSES_KEY);
-  self->cache_expiration = g_settings_get_uint (
-    self->desktop_settings, CACHE_EXPIRATION_KEY);
+  {
+    guint exp = g_settings_get_uint (self->desktop_settings, CACHE_EXPIRATION_KEY);
+    if (exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR ||
+        exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS ||
+        exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY ||
+        exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS)
+      self->cache_expiration = (NuvashaLauncherSettingsCacheExpiration) exp;
+    else
+      self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
+  }
   self->export_metadata = g_settings_get_boolean (
     self->desktop_settings, EXPORT_METADATA_KEY);
   self->delete_dependents = g_settings_get_boolean (
@@ -112,7 +120,7 @@ static gboolean
 save_boolean (NuvashaLauncherSettings *self, const char *key, gboolean value)
 {
   if (self->desktop_settings != NULL)
-    g_settings_set_boolean (self->desktop_settings, key, value);
+    return g_settings_set_boolean (self->desktop_settings, key, value);
   return TRUE;
 }
 
@@ -120,7 +128,7 @@ static gboolean
 save_uint (NuvashaLauncherSettings *self, const char *key, guint value)
 {
   if (self->desktop_settings != NULL)
-    g_settings_set_uint (self->desktop_settings, key, value);
+    return g_settings_set_uint (self->desktop_settings, key, value);
   return TRUE;
 }
 
@@ -128,8 +136,8 @@ static gboolean
 save_string (NuvashaLauncherSettings *self, const char *key, const char *value)
 {
   if (self->desktop_settings != NULL)
-    g_settings_set_string (self->desktop_settings, key,
-                           value != NULL ? value : "");
+    return g_settings_set_string (self->desktop_settings, key,
+                                  value != NULL ? value : "");
   return TRUE;
 }
 
@@ -683,6 +691,7 @@ lookup_nuvashalauncher_schema (GSettingsSchemaSource *source)
   return g_settings_schema_source_lookup (source, "com.github.NuvashaLauncher.NuvashaLauncher", TRUE);
 }
 
+static GMutex cached_schema_mutex;
 static GSettingsSchema *cached_settings_schema = NULL;
 static char *cached_schema_env_dir = NULL;
 static gboolean cached_schema_initialized = FALSE;
@@ -690,13 +699,15 @@ static gboolean cached_schema_initialized = FALSE;
 __attribute__ ((destructor)) static void
 clear_cached_settings_schema (void)
 {
+  g_mutex_lock (&cached_schema_mutex);
   g_clear_pointer (&cached_settings_schema, g_settings_schema_unref);
   g_clear_pointer (&cached_schema_env_dir, g_free);
   cached_schema_initialized = FALSE;
+  g_mutex_unlock (&cached_schema_mutex);
 }
 
 static GSettingsSchema *
-cache_and_return_schema (GSettingsSchema *schema, const char *env_dir)
+cache_and_return_schema_locked (GSettingsSchema *schema, const char *env_dir)
 {
   g_clear_pointer (&cached_settings_schema, g_settings_schema_unref);
   g_free (cached_schema_env_dir);
@@ -707,7 +718,7 @@ cache_and_return_schema (GSettingsSchema *schema, const char *env_dir)
 }
 
 static GSettingsSchema *
-find_settings_schema (void)
+find_settings_schema_locked (void)
 {
   const char *env_dir = g_getenv ("GSETTINGS_SCHEMA_DIR");
 
@@ -718,7 +729,7 @@ find_settings_schema (void)
   GSettingsSchemaSource *default_source = g_settings_schema_source_get_default ();
   GSettingsSchema *schema = lookup_nuvashalauncher_schema (default_source);
   if (schema != NULL)
-    return cache_and_return_schema (schema, env_dir);
+    return cache_and_return_schema_locked (schema, env_dir);
 
   if (env_dir != NULL && g_file_test (env_dir, G_FILE_TEST_IS_DIR))
     {
@@ -728,7 +739,7 @@ find_settings_schema (void)
           schema = lookup_nuvashalauncher_schema (src);
           g_settings_schema_source_unref (src);
           if (schema != NULL)
-            return cache_and_return_schema (schema, env_dir);
+            return cache_and_return_schema_locked (schema, env_dir);
         }
     }
 
@@ -747,7 +758,7 @@ find_settings_schema (void)
               schema = lookup_nuvashalauncher_schema (src);
               g_settings_schema_source_unref (src);
               if (schema != NULL)
-                return cache_and_return_schema (schema, env_dir);
+                return cache_and_return_schema_locked (schema, env_dir);
             }
         }
     }
@@ -766,7 +777,7 @@ find_settings_schema (void)
               schema = lookup_nuvashalauncher_schema (src);
               g_settings_schema_source_unref (src);
               if (schema != NULL)
-                return cache_and_return_schema (schema, env_dir);
+                return cache_and_return_schema_locked (schema, env_dir);
             }
         }
     }
@@ -804,7 +815,7 @@ find_settings_schema (void)
                       schema = lookup_nuvashalauncher_schema (src);
                       g_settings_schema_source_unref (src);
                       if (schema != NULL)
-                        return cache_and_return_schema (schema, env_dir);
+                        return cache_and_return_schema_locked (schema, env_dir);
                     }
                 }
             }
@@ -812,6 +823,17 @@ find_settings_schema (void)
     }
 
   return NULL;
+}
+
+static GSettingsSchema *
+find_settings_schema (void)
+{
+  GSettingsSchema *schema;
+
+  g_mutex_lock (&cached_schema_mutex);
+  schema = find_settings_schema_locked ();
+  g_mutex_unlock (&cached_schema_mutex);
+  return schema;
 }
 
 GSettings *

@@ -1,3 +1,5 @@
+#define _GNU_SOURCE
+
 /* Copyright (C) 2026 aKpobzwviq
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -5,8 +7,10 @@
 #include "launcher-private.h"
 #include "i18n.h"
 
+#include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include <time.h>
 
 /* Replace per-launch credentials before a line is retained, emitted or
  * shown. This also catches old Minecraft versions that print their complete
@@ -127,10 +131,9 @@ log_line_raw (NuvashaLauncher *self,
               const char      *tag,
               const char      *text)
 {
-  static gint64 cached_second = -1;
-  static char cached_stamp[16] = "--:--:--";
-  gint64 current_second = g_get_real_time () / G_USEC_PER_SEC;
-  const char *stamp = cached_stamp;
+  time_t current_second = (time_t) (g_get_real_time () / G_USEC_PER_SEC);
+  struct tm local_tm;
+  char stamp[16];
   g_autofree char *censored = NULL;
   const char *safe_body = NULL;
   g_autofree char *line = NULL;
@@ -139,16 +142,11 @@ log_line_raw (NuvashaLauncher *self,
   censored = censor_private_text (self, text);
   safe_body = censored != NULL ? censored : (text != NULL ? text : "");
 
-  if (current_second != cached_second)
-    {
-      g_autoptr (GDateTime) now = g_date_time_new_from_unix_local (current_second);
-      g_autofree char *formatted = now != NULL
-        ? g_date_time_format (now, "%H:%M:%S")
-        : NULL;
-      g_strlcpy (cached_stamp, formatted != NULL ? formatted : "--:--:--",
-                 sizeof (cached_stamp));
-      cached_second = current_second;
-    }
+  if (localtime_r (&current_second, &local_tm) != NULL)
+    snprintf (stamp, sizeof (stamp), "%02d:%02d:%02d",
+              local_tm.tm_hour, local_tm.tm_min, local_tm.tm_sec);
+  else
+    g_strlcpy (stamp, "--:--:--", sizeof (stamp));
 
   /* The time it happened, where it came from and the line itself. */
   line = g_strdup_printf ("%s [%s] %s", stamp, tag, safe_body);

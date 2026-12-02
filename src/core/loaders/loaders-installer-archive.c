@@ -326,12 +326,31 @@ format_updated_manifest (GBytes *existing, const char *name, const char *value)
   g_autofree char *text = g_strndup (g_bytes_get_data (existing, NULL),
                                      g_bytes_get_size (existing));
   g_autofree char *attribute = g_strconcat (name, ": ", value, "\r\n", NULL);
-  const char *split = strstr (text, "\r\n\r\n");
-  g_autofree char *head = g_strndup (text, split != NULL
-                                      ? (gsize) (split - text)
-                                      : strlen (text));
+  const char *crlf_split = strstr (text, "\r\n\r\n");
+  const char *lf_split = strstr (text, "\n\n");
+  const char *split = NULL;
+  const char *rest = NULL;
 
-  return g_strconcat (head, "\r\n", attribute, split != NULL ? split : "", NULL);
+  if (crlf_split != NULL && (lf_split == NULL || crlf_split <= lf_split))
+    {
+      split = crlf_split;
+      rest = crlf_split + 4;
+    }
+  else if (lf_split != NULL)
+    {
+      split = lf_split;
+      rest = lf_split + 2;
+    }
+
+  gsize head_len = split != NULL ? (gsize) (split - text) : strlen (text);
+  while (head_len > 0 && (text[head_len - 1] == '\r' || text[head_len - 1] == '\n'))
+    head_len--;
+
+  g_autofree char *head = g_strndup (text, head_len);
+  if (rest != NULL && *rest != '\0')
+    return g_strconcat (head, "\r\n", attribute, "\r\n", rest, NULL);
+
+  return g_strconcat (head, "\r\n", attribute, NULL);
 }
 
 static GBytes *

@@ -13,6 +13,7 @@
 #include <archive_entry.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <glib/gstdio.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -410,6 +411,7 @@ typedef struct {
   NuvashaLauncherDownloadService *service;
   NuvashaLauncherJavaRelease *release;
   char *target_dir;
+  char *tmp_dir;
   char *archive_path;
   NuvashaLauncherJavaDownloadProgressFunc progress;
   gpointer user_data;
@@ -426,14 +428,21 @@ install_state_free (InstallState *state)
       nuvashalauncher_fs_unlink (state->archive_path, NULL);
       g_free (state->archive_path);
     }
+  if (state->tmp_dir != NULL)
+    {
+      g_rmdir (state->tmp_dir);
+      g_free (state->tmp_dir);
+    }
 
   g_clear_pointer (&state->scope, nuvashalauncher_task_scope_unref);
+  g_clear_pointer (&state->service, nuvashalauncher_download_service_unref);
   g_clear_pointer (&state->release, nuvashalauncher_java_release_free);
   g_free (state->target_dir);
   g_free (state);
 }
 
 typedef struct {
+  char *tmp_dir;
   char *archive_path;
   char *target_dir;
   char *dir_name;
@@ -451,6 +460,11 @@ extract_job_free (gpointer data)
     {
       nuvashalauncher_fs_unlink (job->archive_path, NULL);
       g_free (job->archive_path);
+    }
+  if (job->tmp_dir != NULL)
+    {
+      g_rmdir (job->tmp_dir);
+      g_free (job->tmp_dir);
     }
   g_free (job->target_dir);
   g_free (job->dir_name);
@@ -593,6 +607,7 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED,
     state->progress (NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING, 0, 0, state->user_data);
 
   job = g_new0 (ExtractJob, 1);
+  job->tmp_dir = g_steal_pointer (&state->tmp_dir);
   job->archive_path = g_steal_pointer (&state->archive_path);
   job->target_dir = g_strdup (state->target_dir);
   job->dir_name = nuvashalauncher_java_download_install_dir_name (state->release);
@@ -617,8 +632,8 @@ nuvashalauncher_java_download_install_async (
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   g_autoptr (GError) error = NULL;
   g_autofree char *resolved_dir = NULL;
+  g_autofree char *tmp_dir = NULL;
   g_autofree char *tmp_archive = NULL;
-  int tmp_fd = -1;
   InstallState *state;
   NuvashaLauncherTaskScope *child;
 
@@ -650,22 +665,21 @@ nuvashalauncher_java_download_install_async (
       return scope;
     }
 
-  tmp_fd = nuvashalauncher_fs_open_temporary_file (
-    resolved_dir, ".temurin-archive-XXXXXX", &tmp_archive, &error);
-  if (tmp_fd < 0)
+  tmp_dir = nuvashalauncher_fs_make_temporary_directory (
+    resolved_dir, ".temurin-dl-XXXXXX", &error);
+  if (tmp_dir == NULL)
     {
       nuvashalauncher_task_scope_return_error_deferred (scope, g_steal_pointer (&error));
       return scope;
     }
-  close (tmp_fd);
-  /* Remove placeholder so download service writes fresh bytes to it. */
-  nuvashalauncher_fs_unlink (tmp_archive, NULL);
+  tmp_archive = g_build_filename (tmp_dir, "archive", NULL);
 
   state = g_new0 (InstallState, 1);
   state->scope = nuvashalauncher_task_scope_ref (scope);
-  state->service = service;
+  state->service = nuvashalauncher_download_service_ref (service);
   state->release = nuvashalauncher_java_release_copy (release);
   state->target_dir = g_steal_pointer (&resolved_dir);
+  state->tmp_dir = g_steal_pointer (&tmp_dir);
   state->archive_path = g_steal_pointer (&tmp_archive);
   state->progress = progress;
   state->user_data = user_data;

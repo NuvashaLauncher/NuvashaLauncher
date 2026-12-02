@@ -19,10 +19,8 @@ nuvashalauncher_content_browser_model_new (void)
                                            NULL);
   model->project_icons = g_hash_table_new_full (g_str_hash, g_str_equal,
                                                 g_free, g_free);
-  model->project_descriptions = g_hash_table_new_full (
-    g_str_hash, g_str_equal, g_free, g_free);
   model->project_titles = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                                g_free, g_free);
+                                                 g_free, g_free);
 
   return model;
 }
@@ -43,7 +41,6 @@ nuvashalauncher_content_browser_model_free (NuvashaLauncherContentBrowserModel *
   g_clear_pointer (&model->seen_ids, g_hash_table_unref);
   g_clear_pointer (&model->projects, g_hash_table_unref);
   g_clear_pointer (&model->project_icons, g_hash_table_unref);
-  g_clear_pointer (&model->project_descriptions, g_hash_table_unref);
   g_clear_pointer (&model->project_titles, g_hash_table_unref);
   g_clear_pointer (&model->categories, g_ptr_array_unref);
   g_clear_pointer (&model->results, g_ptr_array_unref);
@@ -90,6 +87,8 @@ nuvashalauncher_content_browser_model_finish_page (
         (GDestroyNotify) nuvashalauncher_modrinth_project_free);
       model->total_hits = total_hits;
       g_hash_table_remove_all (model->seen_ids);
+      g_hash_table_remove_all (model->project_icons);
+      g_hash_table_remove_all (model->project_titles);
     }
 
   return append;
@@ -132,10 +131,6 @@ nuvashalauncher_content_browser_model_accept_project (
     g_hash_table_insert (model->project_icons,
                          g_strdup (project->project_id),
                          g_strdup (project->icon_url));
-  if (project->description != NULL && *project->description != '\0')
-    g_hash_table_insert (model->project_descriptions,
-                         g_strdup (project->project_id),
-                         g_strdup (project->description));
   if (project->title != NULL && *project->title != '\0')
     g_hash_table_insert (model->project_titles,
                          g_strdup (project->project_id),

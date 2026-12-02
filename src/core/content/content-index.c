@@ -154,10 +154,16 @@ entry_from_object (JsonObject *object, GError **error)
 
   {
     JsonNode *node = json_object_get_member (object, "size");
-    if (node != NULL && JSON_NODE_HOLDS_VALUE (node))
-      entry->size = (guint64) json_node_get_int (node);
+    if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
+        json_node_get_value_type (node) == G_TYPE_INT64)
+      {
+        gint64 val = json_node_get_int (node);
+        if (val >= 0)
+          entry->size = (guint64) val;
+      }
     node = json_object_get_member (object, "mtime_usec");
-    if (node != NULL && JSON_NODE_HOLDS_VALUE (node))
+    if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
+        json_node_get_value_type (node) == G_TYPE_INT64)
       entry->mtime_usec = json_node_get_int (node);
   }
   entry->hash = g_strdup (json_object_get_string_member_with_default (
@@ -618,10 +624,11 @@ folder_batch_write_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   for (guint i = 0; i < run->batch->len; i++)
     {
       IndexWriteOp *op = g_ptr_array_index (run->batch, i);
-      if (nuvashalauncher_task_scope_return_error_if_cancelled (op->scope))
-        continue;
       if (run->error != NULL)
-        nuvashalauncher_task_scope_return_error (op->scope, g_error_copy (run->error));
+        {
+          if (!nuvashalauncher_task_scope_return_error_if_cancelled (op->scope))
+            nuvashalauncher_task_scope_return_error (op->scope, g_error_copy (run->error));
+        }
       else
         nuvashalauncher_task_scope_return_boolean (op->scope, TRUE);
     }

@@ -49,24 +49,6 @@ on_play_clicked (GtkButton *button, gpointer user_data)
     }
 }
 
-static GdkTexture *
-get_fallback_pack_texture (void)
-{
-  GApplication *app = g_application_get_default ();
-  GdkTexture *cached = app != NULL
-    ? g_object_get_data (G_OBJECT (app), "nuvashalauncher-fallback-pack-texture")
-    : NULL;
-  if (cached != NULL)
-    return g_object_ref (cached);
-
-  GdkTexture *texture = gdk_texture_new_from_resource (
-    "/com/github/NuvashaLauncher/NuvashaLauncher/fallback.png");
-  if (texture != NULL && app != NULL)
-    g_object_set_data_full (G_OBJECT (app), "nuvashalauncher-fallback-pack-texture",
-                            g_object_ref (texture), g_object_unref);
-  return texture;
-}
-
 typedef struct {
   char *key;
   GdkTexture *texture;
@@ -76,6 +58,10 @@ typedef struct {
   GHashTable *map; /* key -> GList* (node in order) */
   GQueue order;    /* head = MRU, tail = LRU */
 } InstanceIconLru;
+
+static GdkTexture *cached_fallback_pack_texture = NULL;
+static GApplication *cached_instance_row_app = NULL;
+static InstanceIconLru *cached_instance_icon_lru = NULL;
 
 static void
 cached_instance_icon_free (gpointer data)
@@ -102,25 +88,81 @@ instance_icon_lru_free (gpointer data)
   g_free (lru);
 }
 
-static InstanceIconLru *
-instance_icon_cache (void)
+static void
+on_instance_row_app_weak_notify (gpointer  data G_GNUC_UNUSED,
+                                 GObject  *where_the_object_was)
+{
+  if ((GObject *) cached_instance_row_app == where_the_object_was)
+    {
+      cached_instance_row_app = NULL;
+      g_clear_object (&cached_fallback_pack_texture);
+      g_clear_pointer (&cached_instance_icon_lru, instance_icon_lru_free);
+    }
+}
+
+__attribute__ ((destructor)) static void
+clear_cached_instance_row_caches (void)
+{
+  if (cached_instance_row_app != NULL)
+    {
+      g_object_weak_unref (G_OBJECT (cached_instance_row_app),
+                           on_instance_row_app_weak_notify, NULL);
+      cached_instance_row_app = NULL;
+    }
+  g_clear_object (&cached_fallback_pack_texture);
+  g_clear_pointer (&cached_instance_icon_lru, instance_icon_lru_free);
+}
+
+static GApplication *
+ensure_instance_row_app (void)
 {
   GApplication *app = g_application_get_default ();
-  InstanceIconLru *lru = NULL;
 
   if (app == NULL)
     return NULL;
 
-  lru = g_object_get_data (G_OBJECT (app), "nuvashalauncher-instance-icon-cache");
-  if (lru == NULL)
+  if (cached_instance_row_app != app)
     {
-      lru = g_new0 (InstanceIconLru, 1);
-      lru->map = g_hash_table_new (g_str_hash, g_str_equal);
-      g_object_set_data_full (G_OBJECT (app), "nuvashalauncher-instance-icon-cache",
-                              lru, instance_icon_lru_free);
+      if (cached_instance_row_app != NULL)
+        g_object_weak_unref (G_OBJECT (cached_instance_row_app),
+                             on_instance_row_app_weak_notify, NULL);
+      g_clear_object (&cached_fallback_pack_texture);
+      g_clear_pointer (&cached_instance_icon_lru, instance_icon_lru_free);
+      cached_instance_row_app = app;
+      g_object_weak_ref (G_OBJECT (app), on_instance_row_app_weak_notify, NULL);
     }
 
-  return lru;
+  return app;
+}
+
+static GdkTexture *
+get_fallback_pack_texture (void)
+{
+  GApplication *app = ensure_instance_row_app ();
+
+  if (app != NULL && cached_fallback_pack_texture != NULL)
+    return g_object_ref (cached_fallback_pack_texture);
+
+  GdkTexture *texture = gdk_texture_new_from_resource (
+    "/com/github/NuvashaLauncher/NuvashaLauncher/fallback.png");
+  if (texture != NULL && app != NULL)
+    cached_fallback_pack_texture = g_object_ref (texture);
+  return texture;
+}
+
+static InstanceIconLru *
+instance_icon_cache (void)
+{
+  if (ensure_instance_row_app () == NULL)
+    return NULL;
+
+  if (cached_instance_icon_lru == NULL)
+    {
+      cached_instance_icon_lru = g_new0 (InstanceIconLru, 1);
+      cached_instance_icon_lru->map = g_hash_table_new (g_str_hash, g_str_equal);
+    }
+
+  return cached_instance_icon_lru;
 }
 
 static GdkTexture *
