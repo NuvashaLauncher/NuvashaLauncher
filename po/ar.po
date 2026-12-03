@@ -1500,12 +1500,6 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
-#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
-#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover.c
-msgid "Technical details"
-msgstr "التفاصيل التقنية"
-
 #: src/ui/window/main-window-actions.c
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
@@ -2307,3 +2301,12 @@ msgstr "متصفح وبحث حزم التعديلات (المظهر الداكن
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
 msgid "Mod and content management with installation guide (dark theme)"
 msgstr "إدارة التعديلات والمحتوى مع دليل التثبيت (المظهر الداكن)"
+
+msgid "Uploaded skin"
+msgstr "Uploaded skin"
+
+msgid "Current skin"
+msgstr "Current skin"
+
+msgid "Error"
+msgstr "Error"

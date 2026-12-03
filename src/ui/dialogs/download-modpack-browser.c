@@ -771,7 +771,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
             {
               g_autofree char *escaped =
                 g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-              adw_status_page_set_child (self->error_status, nuvashalauncher_ui_error_details (error));
+              adw_status_page_set_child (self->error_status, NULL);
 
               adw_status_page_set_title (
                 ADW_STATUS_PAGE (self->error_status),
@@ -804,7 +804,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
       else
         {
           g_autofree char *escaped = g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-          adw_status_page_set_child (self->error_status, nuvashalauncher_ui_error_details (error));
+          adw_status_page_set_child (self->error_status, NULL);
 
           adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
                                       _("The service returned an invalid response. Try again later."));

@@ -363,11 +363,6 @@ on_skin_service_error (const GError *error, gpointer user_data)
 
   if (ctx == NULL || nuvashalauncher_error_is_cancelled (error))
     return;
-  if (ctx->menu != NULL && !ctx->menu->closed)
-    {
-      skin_menu_show_error (ctx->menu, error);
-      return;
-    }
   if (g_error_matches (error, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
                         NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED))
     return;

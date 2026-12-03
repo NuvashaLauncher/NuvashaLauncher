@@ -98,7 +98,6 @@ done:
             : nuvashalauncher_error_message (error)));
       adw_alert_dialog_set_heading_use_markup (alert, FALSE);
       adw_alert_dialog_set_body_use_markup (alert, FALSE);
-      adw_alert_dialog_set_extra_child (alert, nuvashalauncher_ui_error_details (error));
       adw_alert_dialog_add_response (alert, "ok", _("OK"));
       adw_alert_dialog_set_close_response (alert, "ok");
       adw_dialog_present (ADW_DIALOG (alert), GTK_WIDGET (menu->dialog));

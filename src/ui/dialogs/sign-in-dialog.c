@@ -65,7 +65,7 @@ show_error (NuvashaLauncherSignInDialog *self, const GError *error,
     }
   if (error != NULL)
     {
-      self->error_details = nuvashalauncher_ui_error_details (error);
+      self->error_details = NULL;
       gtk_box_insert_child_after (self->body, self->error_details, GTK_WIDGET (self->error_label));
     }
   gtk_widget_set_visible (GTK_WIDGET (self->retry_button), TRUE);

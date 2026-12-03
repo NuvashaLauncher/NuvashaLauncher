@@ -1454,12 +1454,6 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
-#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
-#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover.c
-msgid "Technical details"
-msgstr "Dettagli tecnici"
-
 #: src/ui/window/main-window-actions.c
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
@@ -2276,3 +2270,12 @@ msgstr "Browser e ricerca modpack (tema scuro)"
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
 msgid "Mod and content management with installation guide (dark theme)"
 msgstr "Gestione di mod e contenuti con guida all'installazione (tema scuro)"
+
+msgid "Uploaded skin"
+msgstr "Uploaded skin"
+
+msgid "Current skin"
+msgstr "Current skin"
+
+msgid "Error"
+msgstr "Error"

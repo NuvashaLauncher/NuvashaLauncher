@@ -542,7 +542,7 @@ open_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (GError) error = NULL;
 
   if (!g_app_info_launch_default_for_uri_finish (result, &error))
-    nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Technical details"), error);
+    nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Error"), error);
 
   g_object_unref (self);
 }

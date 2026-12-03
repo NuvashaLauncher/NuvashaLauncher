@@ -1415,12 +1415,6 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
-#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
-#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover.c
-msgid "Technical details"
-msgstr "技術詳細資料"
-
 #: src/ui/window/main-window-actions.c
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
@@ -2211,3 +2205,12 @@ msgstr "模組包瀏覽與搜尋（深色主題）"
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
 msgid "Mod and content management with installation guide (dark theme)"
 msgstr "附帶安裝指南的模組與內容管理（深色主題）"
+
+msgid "Uploaded skin"
+msgstr "Uploaded skin"
+
+msgid "Current skin"
+msgstr "Current skin"
+
+msgid "Error"
+msgstr "Error"

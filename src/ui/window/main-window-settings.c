@@ -56,7 +56,7 @@ on_log_limit_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
     {
       adw_spin_row_set_value (
         row, nuvashalauncher_settings_get_log_line_limit (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -79,7 +79,7 @@ on_show_unstable_loaders_toggled (GObject *object,
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_show_unstable_loaders (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -100,7 +100,7 @@ on_export_metadata_toggled (GObject *object,
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_export_metadata (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -121,7 +121,7 @@ on_delete_dependents_toggled (GObject *object,
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_delete_dependents (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -142,7 +142,7 @@ on_disable_dependents_toggled (GObject *object,
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_disable_dependents (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -162,7 +162,7 @@ on_language_selected (GObject *object,
     return;
 
   if (!nuvashalauncher_settings_set_language (self->model->settings, languages[selected].code, &error))
-    nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+    nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
 }
 
 static void
@@ -183,7 +183,7 @@ on_cache_modrinth_api_responses_toggled (GObject *object,
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_cache_modrinth_api_responses (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -217,7 +217,7 @@ on_cache_expiration_selected (GObject *object,
         if (values[i] == current)
           current_index = i;
       adw_combo_row_set_selected (row, current_index);
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -309,7 +309,7 @@ on_default_memory_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
     {
       adw_spin_row_set_value (
         row, nuvashalauncher_settings_get_default_memory_mib (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -328,7 +328,7 @@ on_default_jvm_args_apply (AdwEntryRow *row, gpointer user_data)
       gtk_editable_set_text (
         GTK_EDITABLE (row),
         nuvashalauncher_settings_get_default_jvm_args (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -348,7 +348,7 @@ on_default_game_width_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
     {
       adw_spin_row_set_value (
         row, nuvashalauncher_settings_get_default_game_width (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -368,7 +368,7 @@ on_default_game_height_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED
     {
       adw_spin_row_set_value (
         row, nuvashalauncher_settings_get_default_game_height (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -388,7 +388,7 @@ on_default_game_fullscreen_toggled (GObject *object, GParamSpec *pspec G_GNUC_UN
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_default_game_fullscreen (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -408,7 +408,7 @@ on_default_use_dedicated_gpu_toggled (GObject *object, GParamSpec *pspec G_GNUC_
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_default_use_dedicated_gpu (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -428,7 +428,7 @@ on_default_use_gamemode_toggled (GObject *object, GParamSpec *pspec G_GNUC_UNUSE
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_default_use_gamemode (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
@@ -448,7 +448,7 @@ on_default_use_mangohud_toggled (GObject *object, GParamSpec *pspec G_GNUC_UNUSE
     {
       adw_switch_row_set_active (
         row, nuvashalauncher_settings_get_default_use_mangohud (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Technical details"), error);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 

@@ -58,7 +58,7 @@ static void
 show_error (NuvashaLauncherUsersPopover *self, const GError *error)
 {
   nuvashalauncher_ui_error_label (self->error_label, error);
-  nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Technical details"), error);
+  nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Error"), error);
 }
 
 /* The account a widget in a row is about, which is the id of the account

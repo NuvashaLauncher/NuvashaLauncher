@@ -1458,12 +1458,6 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
-#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
-#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover.c
-msgid "Technical details"
-msgstr "Technické podrobnosti"
-
 #: src/ui/window/main-window-actions.c
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
@@ -2266,3 +2260,12 @@ msgstr "Prohlížeč a vyhledávání modpacků (tmavý motiv)"
 #: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
 msgid "Mod and content management with installation guide (dark theme)"
 msgstr "Správa módů a obsahu s průvodcem instalací (tmavý motiv)"
+
+msgid "Uploaded skin"
+msgstr "Uploaded skin"
+
+msgid "Current skin"
+msgstr "Current skin"
+
+msgid "Error"
+msgstr "Error"

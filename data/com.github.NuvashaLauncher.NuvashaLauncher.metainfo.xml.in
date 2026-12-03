@@ -88,6 +88,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.5" date="2026-12-03">
+      <description>
+        <p>Skin/cape upload error handling, friendly skin selector labels, logs scroll shadow clipping, and removal of technical details sections.</p>
+      </description>
+    </release>
     <release version="2.4" date="2026-12-02">
       <description translate="no">
         <p>Release 2.4 makes -l/--launch always headless with quiet output, makes -o optional on --export-instance with path canonicalization, adds --ram and --jvm-args launch flags, adds CLI progress bars, and adds -v, -a, and -j short flags with JSON output for instance creation and modpack import.</p>

@@ -22,7 +22,6 @@ void nuvashalauncher_ui_clear_error_label (GtkLabel *label);
 void nuvashalauncher_ui_cancel_dialog (GtkButton *button, gpointer user_data);
 void nuvashalauncher_ui_show_error (GtkWidget *parent, const char *title,
                                    const GError *error);
-GtkWidget *nuvashalauncher_ui_error_details (const GError *error);
 void nuvashalauncher_ui_error_label (GtkLabel *label, const GError *error);
 void nuvashalauncher_ui_error_banner (AdwBanner *banner, const GError *error);
 void nuvashalauncher_ui_error_toast (GtkWidget *page, GtkWidget *overlay,
