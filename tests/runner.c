@@ -306,7 +306,7 @@ stop_headless_display (HeadlessDisplay *disp)
 }
 
 static bool
-try_start_weston (HeadlessDisplay *disp)
+try_start_weston_with (HeadlessDisplay *disp, const char *renderer_arg)
 {
   if (!find_executable ("weston"))
     return false;
@@ -322,6 +322,7 @@ try_start_weston (HeadlessDisplay *disp)
     "--backend=headless",
     sock_arg,
     "--idle-time=0",
+    (char *) renderer_arg,
     NULL
   };
 
@@ -356,6 +357,16 @@ try_start_weston (HeadlessDisplay *disp)
   stop_headless_child (disp);
   free (full_path);
   return false;
+}
+
+/* Weston 15's headless backend defaults to a no-op renderer that GTK clients
+ * cannot draw to, so ask for pixman first and fall back to the default for
+ * Weston versions that do not know --renderer. */
+static bool
+try_start_weston (HeadlessDisplay *disp)
+{
+  return try_start_weston_with (disp, "--renderer=pixman")
+         || try_start_weston_with (disp, NULL);
 }
 
 static bool

@@ -56,12 +56,6 @@ jobs:
           restore-keys: |
             ccache-${{ matrix.arch }}-release-
 
-      - name: Weston diagnostics
-        continue-on-error: true
-        run: |
-          mkdir -p /tmp/xdg && chmod 700 /tmp/xdg
-          XDG_RUNTIME_DIR=/tmp/xdg timeout 5 weston --backend=headless --socket=dbg --idle-time=0 2>&1 | head -40 | sed 's/^/::warning::/' || true
-
       - name: Build and run tests
         run: |
           set -o pipefail
