@@ -27,7 +27,7 @@ jobs:
   analyze:
     name: Static analysis (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    container: debian:trixie
+    container: ubuntu:26.04
     strategy:
       fail-fast: false
       matrix:
@@ -67,7 +67,7 @@ jobs:
   linux:
     name: Linux ${{ matrix.arch }} (${{ matrix.mode }})
     runs-on: ${{ matrix.runner }}
-    container: debian:trixie
+    container: ubuntu:26.04
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
     strategy:
