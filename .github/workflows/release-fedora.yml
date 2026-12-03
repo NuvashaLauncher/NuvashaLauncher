@@ -39,7 +39,7 @@ jobs:
         run: |
           echo "keepcache=True" >> /etc/dnf/dnf.conf
           dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
-            tar rpm-build zstd \
+            tar rpm-build \
             gcc make gettext pkgconf-pkg-config \
             glib2-devel gtk4-devel libadwaita-devel libepoxy-devel \
             json-glib-devel libsoup3-devel libarchive-devel libsecret-devel \
