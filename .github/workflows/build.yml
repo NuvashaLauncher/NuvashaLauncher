@@ -24,46 +24,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analyze:
-    name: Static analysis (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    container: ubuntu:26.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x86_64
-            runner: ubuntu-26.04
-          - arch: aarch64
-            runner: ubuntu-26.04-arm
-
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
-      - name: Cache apt archives
-        uses: actions/cache@v6
-        with:
-          path: /var/cache/apt/archives
-          key: apt-static-${{ runner.arch }}-${{ hashFiles('.github/workflows/build.yml') }}
-          restore-keys: |
-            apt-static-${{ runner.arch }}-
-
-      - name: Install dependencies
-        run: |
-          rm -f /etc/apt/apt.conf.d/docker-clean
-          apt-get update -o Acquire::Languages=none
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-             gcc make pkg-config \
-             libglib2.0-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
-             libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
-
-      - name: Run static analysis
-        run: make -j$(nproc) static-analysis
-
-      - name: Check POTFILES.in
-        run: make check-potfiles
-
   linux:
     name: ${{ matrix.mode == 'release' && 'Build' || 'Sanitizers' }} (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
@@ -124,3 +84,43 @@ jobs:
         if: matrix.mode == 'sanitizer'
         run: |
           dbus-run-session -- make -j$(nproc) test-debug REQUIRE_DISPLAY=1 CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+
+  analyze:
+    name: Static analysis (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: ubuntu:26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-26.04
+          - arch: aarch64
+            runner: ubuntu-26.04-arm
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Cache apt archives
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/apt/archives
+          key: apt-static-${{ runner.arch }}-${{ hashFiles('.github/workflows/build.yml') }}
+          restore-keys: |
+            apt-static-${{ runner.arch }}-
+
+      - name: Install dependencies
+        run: |
+          rm -f /etc/apt/apt.conf.d/docker-clean
+          apt-get update -o Acquire::Languages=none
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+             gcc make pkg-config \
+             libglib2.0-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
+             libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
+
+      - name: Run static analysis
+        run: make -j$(nproc) static-analysis
+
+      - name: Check POTFILES.in
+        run: make check-potfiles
