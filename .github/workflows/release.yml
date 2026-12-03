@@ -13,16 +13,16 @@ permissions:
 
 jobs:
   deb:
-    name: Debian ${{ matrix.arch == 'amd64' && 'x86_64' || 'aarch64' }}
+    name: Debian ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     container: ubuntu:26.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - arch: amd64
+          - arch: x86_64
             runner: ubuntu-26.04
-          - arch: arm64
+          - arch: aarch64
             runner: ubuntu-26.04-arm
 
     steps:
