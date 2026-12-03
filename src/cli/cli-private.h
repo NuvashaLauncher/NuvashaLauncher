@@ -61,7 +61,8 @@ int cli_launch_headless (const char *key,
                          const char *world_name,
                          const char *server_address,
                          int ram_mib,
-                         const char *jvm_args);
+                         const char *jvm_args,
+                         gboolean quiet);
 
 G_END_DECLS
 

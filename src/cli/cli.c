@@ -18,6 +18,7 @@ typedef struct {
   gboolean json_output;
   gboolean keep_files;
   gboolean clear_cache;
+  gboolean quiet;
   int ram_mib;
   char *import_path;
   char *launch_key;
@@ -73,6 +74,7 @@ static const GOptionEntry cli_option_templates[] = {
   { "world", 0, 0, G_OPTION_ARG_STRING, NULL, "Join a singleplayer world directly when using --launch", "WORLD" },
   { "ram", 0, 0, G_OPTION_ARG_INT, NULL, "Maximum RAM in MiB for --launch", "MIB" },
   { "jvm-args", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom JVM arguments for --launch", "ARGS" },
+  { "quiet", 'q', 0, G_OPTION_ARG_NONE, NULL, "Suppress game log output when using --launch", NULL },
   { "list-instances", 0, 0, G_OPTION_ARG_NONE, NULL, "List instances", NULL },
   { "list-accounts", 0, 0, G_OPTION_ARG_NONE, NULL, "List accounts", NULL },
   { "list-worlds", 0, 0, G_OPTION_ARG_STRING, NULL, "List singleplayer worlds for an instance", "INSTANCE" },
@@ -109,6 +111,7 @@ build_option_context (CliOptions *opts)
     &opts->world_name,
     &opts->ram_mib,
     &opts->jvm_args,
+    &opts->quiet,
     &opts->show_instances,
     &opts->show_accounts,
     &opts->list_worlds,
@@ -314,7 +317,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   else if (opts.launch_key != NULL)
     *exit_code = cli_launch_headless (opts.launch_key, opts.account_key,
                                   opts.world_name, opts.server_address,
-                                  opts.ram_mib, opts.jvm_args);
+                                  opts.ram_mib, opts.jvm_args, opts.quiet);
   else
     {
       (void) import_target;

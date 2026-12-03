@@ -428,6 +428,94 @@ on_launch_signal (gpointer user_data)
   return G_SOURCE_REMOVE;
 }
 
+static char *
+format_cli_log_line (const char *line, gboolean *out_is_error)
+{
+  g_autofree char *formatted = NULL;
+  const char *body = NULL;
+  gboolean is_error = FALSE;
+
+  if (line == NULL)
+    return NULL;
+
+  formatted = g_strdup (line);
+
+  if (strlen (line) >= 10 && line[2] == ':' && line[5] == ':' &&
+      line[8] == ' ' && line[9] == '[')
+    {
+      const char *tag_start = line + 9;
+      const char *tag_end = strchr (tag_start, ']');
+
+      if (tag_end != NULL && tag_end[1] == ' ')
+        {
+          body = tag_end + 2;
+
+          if (g_str_has_prefix (tag_start, "[state]"))
+            return NULL;
+          if (g_str_has_prefix (tag_start, "[stdout]"))
+            {
+              g_free (g_steal_pointer (&formatted));
+              formatted = g_strdup_printf ("%.8s %s", line, body);
+            }
+          else if (g_str_has_prefix (tag_start, "[stderr]"))
+            {
+              g_free (g_steal_pointer (&formatted));
+              formatted = g_strdup_printf ("%.8s [error] %s", line, body);
+              is_error = TRUE;
+            }
+        }
+    }
+
+  body = formatted;
+  if (strlen (formatted) >= 10 && formatted[8] == ' ')
+    body = formatted + 9;
+
+  if (g_str_has_prefix (body, "<log4j:Event ") ||
+      g_str_equal (body, "</log4j:Event>") ||
+      g_str_equal (body, "</log4j:Message>"))
+    return NULL;
+
+  if (g_str_has_prefix (body, "<log4j:Message><![CDATA["))
+    body += strlen ("<log4j:Message><![CDATA[");
+
+  const char *suffix = strstr (body, "]]></log4j:Message>");
+  if (suffix != NULL)
+    {
+      char *xml_line = g_strdup_printf ("%.8s %.*s", formatted,
+                                        (int) (suffix - body), body);
+      if (!is_error &&
+          (strstr (xml_line, "[error]") != NULL ||
+           strstr (xml_line, "/ERROR]") != NULL ||
+           strstr (xml_line, "[STDERR]") != NULL))
+        is_error = TRUE;
+      if (out_is_error != NULL)
+        *out_is_error = is_error;
+      return xml_line;
+    }
+
+  if (out_is_error != NULL)
+    *out_is_error = is_error;
+  return g_steal_pointer (&formatted);
+}
+
+static void
+on_launch_output (NuvashaLauncher *launcher G_GNUC_UNUSED,
+                  const char *line,
+                  gboolean is_error,
+                  gpointer user_data G_GNUC_UNUSED)
+{
+  gboolean formatted_error = is_error;
+  g_autofree char *clean = format_cli_log_line (line, &formatted_error);
+
+  if (clean == NULL)
+    return;
+
+  if (formatted_error)
+    g_printerr ("%s\n", clean);
+  else
+    g_print ("%s\n", clean);
+}
+
 static void
 on_launch_state (NuvashaLauncher *launcher,
                  NuvashaLauncherLaunchState state,
@@ -474,7 +562,8 @@ cli_launch_headless (const char *key,
                  const char *world_name,
                  const char *server_address,
                  int ram_mib,
-                 const char *jvm_args)
+                 const char *jvm_args,
+                 gboolean quiet)
 {
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (NULL);
@@ -528,6 +617,8 @@ cli_launch_headless (const char *key,
   sigint_watch.source_id = g_unix_signal_add (SIGINT, on_launch_signal, &sigint_watch);
   sigterm_watch.source_id = g_unix_signal_add (SIGTERM, on_launch_signal, &sigterm_watch);
   g_signal_connect (launcher, "state", G_CALLBACK (on_launch_state), &data);
+  if (!quiet)
+    g_signal_connect (launcher, "output", G_CALLBACK (on_launch_output), NULL);
 
   nuvashalauncher_launcher_start (launcher);
   g_main_loop_run (loop);
