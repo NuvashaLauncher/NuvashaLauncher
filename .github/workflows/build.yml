@@ -1,4 +1,4 @@
-name: Build and test
+name: Native
 
 on:
   push:
@@ -65,7 +65,7 @@ jobs:
         run: make check-potfiles
 
   linux:
-    name: ${{ matrix.mode == 'release' && 'Release' || 'Sanitizers' }} (${{ matrix.arch }})
+    name: ${{ matrix.mode == 'release' && 'Build' || 'Sanitizers' }} (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: ubuntu:26.04
     env:
