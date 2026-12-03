@@ -21,10 +21,19 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-26.04
+    name: ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
     container:
       image: ubuntu:26.04
       options: --privileged
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-26.04
+          - arch: aarch64
+            runner: ubuntu-26.04-arm
     steps:
       - name: Check out source
         uses: actions/checkout@v7
