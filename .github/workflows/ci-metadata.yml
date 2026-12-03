@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Metadata ({{ matrix.arch }})
+    name: Metadata (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     strategy:
@@ -45,7 +45,10 @@ jobs:
           profile: metadata
 
       - name: Build metadata files
-        run: make build/com.github.NuvashaLauncher.NuvashaLauncher.desktop build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
+        run: |
+          mkdir -p build
+          msgfmt --desktop --template=data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in -d po -o build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+          msgfmt --xml --template=data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in -d po -o build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
 
       - name: Validate desktop file
         run: desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop

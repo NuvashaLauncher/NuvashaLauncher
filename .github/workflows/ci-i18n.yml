@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   potfiles:
-    name: POTFILES ({{ matrix.arch }})
+    name: POTFILES (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     strategy:
