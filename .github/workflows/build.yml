@@ -34,7 +34,7 @@ jobs:
         include:
           - arch: x86_64
             runner: ubuntu-26.04
-          - arch: ARM64
+          - arch: aarch64
             runner: ubuntu-26.04-arm
 
     steps:
@@ -77,7 +77,7 @@ jobs:
         include:
           - arch: x86_64
             runner: ubuntu-26.04
-          - arch: ARM64
+          - arch: aarch64
             runner: ubuntu-26.04-arm
 
     steps:
