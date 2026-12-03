@@ -34,6 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         mode: [release, sanitizer]
+        arch: [x86_64, aarch64]
         include:
           - arch: x86_64
             runner: ubuntu-26.04
