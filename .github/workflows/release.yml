@@ -59,7 +59,8 @@ jobs:
           packaging/debian/make-changelog.sh > debian/changelog
           DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -us -uc -b -jauto
           mkdir -p dist
-          cp -v ../nuvashalauncher_${VERSION}-1_${{ matrix.arch }}.deb \
+          DEB_ARCH=$(dpkg --print-architecture)
+          cp -v ../nuvashalauncher_${VERSION}-1_${DEB_ARCH}.deb \
             dist/nuvashalauncher-${{ matrix.arch }}.deb
           rm -rf ./debian
 

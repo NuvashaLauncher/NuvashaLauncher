@@ -49,7 +49,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /var/cache/apt/archives
-          key: apt-static-${{ runner.arch }}-${{ hashFiles('.github/workflows/build.yml') }}
+          key: apt-static-${{ runner.arch }}-${{ hashFiles('.github/workflows/native.yml') }}
           restore-keys: |
             apt-static-${{ runner.arch }}-
 
@@ -107,7 +107,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /var/cache/apt/archives
-          key: apt-static-${{ runner.arch }}-${{ hashFiles('.github/workflows/build.yml') }}
+          key: apt-static-${{ runner.arch }}-${{ hashFiles('.github/workflows/native.yml') }}
           restore-keys: |
             apt-static-${{ runner.arch }}-
 
