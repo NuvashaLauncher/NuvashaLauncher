@@ -66,7 +66,8 @@ DBUS_SERVICE_OUT := build/com.github.NuvashaLauncher.NuvashaLauncher.service
 
 CFLAGS     ?= -std=c17 -Wall -Wextra -Wpedantic -Wno-overlength-strings -MMD -MP -pipe
 override CFLAGS += -Wno-overlength-strings
-RELFLAGS   := -O2 -flto=auto -D_FORTIFY_SOURCE=2 -fstack-protector-strong -ffunction-sections -fdata-sections -fPIC
+FORTIFY_FLAG := $(if $(findstring _FORTIFY_SOURCE,$(CFLAGS) $(CPPFLAGS)),,-D_FORTIFY_SOURCE=2)
+RELFLAGS   := -O2 -flto=auto $(FORTIFY_FLAG) -fstack-protector-strong -ffunction-sections -fdata-sections -fPIC
 RELLDFLAGS := -pie -flto=auto -Wl,-z,relro,-z,now -Wl,--gc-sections -Wl,--as-needed -Wl,-Bsymbolic-functions
 DBGFLAGS   := -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
 

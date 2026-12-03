@@ -143,7 +143,8 @@ display_line (const char *line, gboolean *out_is_error)
         {
           body = tag_end + 2;
 
-          if (g_str_has_prefix (tag_start, "[stdout]"))
+          if (g_str_has_prefix (tag_start, "[stdout]") ||
+              g_str_has_prefix (tag_start, "[state]"))
             {
               g_free (g_steal_pointer (&formatted));
               formatted = g_strdup_printf ("%.8s %s", line, body);
@@ -160,6 +161,8 @@ display_line (const char *line, gboolean *out_is_error)
   body = formatted;
   if (strlen (formatted) >= 10 && formatted[8] == ' ')
     body = formatted + 9;
+  while (*body == ' ' || *body == '\t')
+    body++;
 
   if (g_str_has_prefix (body, "<log4j:Event ") ||
       g_str_equal (body, "</log4j:Event>") ||
