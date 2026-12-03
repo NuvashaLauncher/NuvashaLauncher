@@ -837,6 +837,7 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
 
   card = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
   gtk_widget_add_css_class (card, "card");
+  gtk_widget_set_overflow (card, GTK_OVERFLOW_HIDDEN);
   gtk_box_append (GTK_BOX (card), GTK_WIDGET (self->scroller));
   gtk_widget_set_margin_start (card, 12);
   gtk_widget_set_margin_end (card, 12);

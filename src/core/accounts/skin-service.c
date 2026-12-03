@@ -255,7 +255,8 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                           error->domain == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR &&
                           error->code == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED;
 
-  if (self != NULL && (response == NULL || error != NULL) && rate_limited)
+  if (self != NULL && (response == NULL || error != NULL) && rate_limited &&
+      self->upload_retry_attempt < 3)
     {
       guint delay = nuvashalauncher_minecraft_services_retry_delay (
         upload != NULL ? upload->message : NULL, self->upload_retry_attempt++);
@@ -273,8 +274,20 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
   else if (self != NULL && (response == NULL || error != NULL))
     {
+      g_autoptr (GError) final_error = NULL;
       self->upload_retry_attempt = 0;
-      notify_error (self, error);
+      if (rate_limited)
+        {
+          final_error = g_error_new_literal (
+            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_HTTP,
+            nuvashalauncher_error_message (error));
+          notify_error (self, final_error);
+        }
+      else
+        {
+          notify_error (self, error);
+        }
     }
 
   if (self != NULL)
@@ -609,7 +622,8 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   self->cape_in_flight = FALSE;
 
-  if ((bytes == NULL || error != NULL) && rate_limited)
+  if ((bytes == NULL || error != NULL) && rate_limited &&
+      self->cape_retry_attempt < 3)
     {
       guint delay = nuvashalauncher_minecraft_services_retry_delay (
         change->message, self->cape_retry_attempt++);
@@ -623,9 +637,21 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
   else if (bytes == NULL || error != NULL)
     {
+      g_autoptr (GError) final_error = NULL;
       self->cape_retry_attempt = 0;
       g_warning ("%s", nuvashalauncher_error_message (error));
-      notify_error (self, error);
+      if (rate_limited)
+        {
+          final_error = g_error_new_literal (
+            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_HTTP,
+            nuvashalauncher_error_message (error));
+          notify_error (self, final_error);
+        }
+      else
+        {
+          notify_error (self, error);
+        }
     }
   else
     {

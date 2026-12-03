@@ -2,6 +2,15 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.5] - 2026-12-03
+
+### Skin & Logs UI Fixes
+- **Visible Skin & Cape Upload Errors**: Capped automatic HTTP 429 rate-limit retries to 3 attempts in `skin-service.c` and surfaced exhausted rate-limit errors as user-visible error toasts instead of retrying indefinitely in silence.
+- **Friendly Skin Selector Names**: Replaced raw SHA-256 URL hashes with `"Current skin"` and `"Uploaded skin"` labels in the skin selector menu when Mojang profile skins lack an alias.
+- **Clipped Logs Scroll Shadow**: Set `GTK_OVERFLOW_HIDDEN` on the logs `.card` container so GTK4's `undershoot.top` scroll shadow no longer overflows the rounded top corners.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.4...v2.5
+
 ## [2.4] - 2026-12-02
 
 ### CLI Improvements
