@@ -24,7 +24,7 @@ jobs:
     name: Build (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container:
-      image: debian:forky
+      image: ubuntu:26.04
       options: --privileged
     strategy:
       fail-fast: false

@@ -15,7 +15,7 @@ jobs:
   deb:
     name: Debian (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    container: debian:forky
+    container: ubuntu:26.04
     strategy:
       fail-fast: false
       matrix:
@@ -178,7 +178,7 @@ jobs:
     name: Flatpak (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container:
-      image: debian:forky
+      image: ubuntu:26.04
       options: --privileged
     strategy:
       fail-fast: false
