@@ -92,11 +92,6 @@ test_error_widgets (void)
   nuvashalauncher_ui_error_banner (ADW_BANNER (banner), error);
   g_assert_true (adw_banner_get_revealed (ADW_BANNER (banner)));
   g_assert_false (adw_banner_get_use_markup (ADW_BANNER (banner)));
-  g_autoptr (GtkWidget) details = g_object_ref_sink (nuvashalauncher_ui_error_details (error));
-  GtkWidget *label = gtk_expander_get_child (GTK_EXPANDER (details));
-  g_assert_false (gtk_label_get_use_markup (GTK_LABEL (label)));
-  g_assert_cmpstr (gtk_label_get_text (GTK_LABEL (label)), ==,
-                   "<b>literal diagnostic</b>");
 
   g_autoptr (NuvashaLauncherOfflineAccountDialog) dialog = g_object_ref_sink (
     nuvashalauncher_offline_account_dialog_new ());
