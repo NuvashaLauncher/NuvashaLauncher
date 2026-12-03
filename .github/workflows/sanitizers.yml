@@ -46,7 +46,7 @@ jobs:
       - name: Set up Fedora
         uses: ./.github/actions/setup-fedora
         with:
-          profile: build
+          profile: sanitize
 
       - name: Cache ccache
         uses: actions/cache@v6

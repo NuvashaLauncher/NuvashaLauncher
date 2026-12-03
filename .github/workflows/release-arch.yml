@@ -28,7 +28,7 @@ jobs:
       - name: Install Arch build dependencies
         run: |
           pacman -Syu --noconfirm --needed \
-            base-devel tar git gettext pkgconf desktop-file-utils \
+            base-devel tar gettext pkgconf desktop-file-utils \
             gtk4 libadwaita libepoxy json-glib libsoup3 libarchive libsecret \
             hicolor-icon-theme shared-mime-info
 
