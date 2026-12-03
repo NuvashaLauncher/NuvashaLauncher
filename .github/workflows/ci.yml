@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-26.04
+    outputs:
+      native: ${{ steps.filter.outputs.native }}
+      metadata: ${{ steps.filter.outputs.metadata }}
+      i18n: ${{ steps.filter.outputs.i18n }}
+      flatpak: ${{ steps.filter.outputs.flatpak }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Filter changed paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            native:
+              - 'src/**'
+              - 'tests/**'
+              - 'resources/**'
+              - 'data/**'
+              - 'po/**'
+              - 'Makefile'
+              - 'VERSION'
+              - 'CHANGELOG.md'
+              - '.github/workflows/**'
+              - '.github/actions/**'
+            metadata:
+              - 'data/**'
+              - 'po/**'
+              - '.github/workflows/metadata.yml'
+              - '.github/workflows/ci.yml'
+              - '.github/actions/**'
+            i18n:
+              - 'src/**'
+              - 'resources/**'
+              - 'po/**'
+              - 'Makefile'
+              - '.github/workflows/i18n.yml'
+              - '.github/workflows/ci.yml'
+              - '.github/actions/**'
+            flatpak:
+              - 'packaging/flatpak/**'
+              - 'src/**'
+              - 'data/**'
+              - 'resources/**'
+              - 'po/**'
+              - 'Makefile'
+              - '.github/workflows/flatpak.yml'
+              - '.github/workflows/ci.yml'
+
+  build:
+    name: Build
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/build.yml
+
+  sanitizers:
+    name: Sanitizers
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/sanitizers.yml
+
+  static-analysis:
+    name: Static analysis
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/static-analysis.yml
+
+  metadata:
+    name: Metadata
+    needs: changes
+    if: needs.changes.outputs.metadata == 'true'
+    uses: ./.github/workflows/metadata.yml
+
+  i18n:
+    name: i18n
+    needs: changes
+    if: needs.changes.outputs.i18n == 'true'
+    uses: ./.github/workflows/i18n.yml
+
+  flatpak:
+    name: Flatpak
+    needs: changes
+    if: >-
+      needs.changes.outputs.flatpak == 'true' &&
+      (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+    uses: ./.github/workflows/flatpak.yml
+
+  passed:
+    name: CI passed
+    if: always()
+    needs:
+      - changes
+      - build
+      - sanitizers
+      - static-analysis
+      - metadata
+      - i18n
+      - flatpak
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Require every check to pass or be skipped
+        run: |
+          echo '${{ toJSON(needs) }}'
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "A required check failed or was cancelled." >&2
+            exit 1
+          fi

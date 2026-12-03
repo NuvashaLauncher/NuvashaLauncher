@@ -1,31 +1,11 @@
 name: Flatpak
 
 on:
+  workflow_call:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'packaging/flatpak/**'
-      - 'src/**'
-      - 'data/**'
-      - 'resources/**'
-      - 'Makefile'
-      - '.github/workflows/flatpak.yml'
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - 'tests/**'
-      - '*.md'
-      - 'docs/**'
-      - 'packaging/*/README.md'
-      - '.github/ISSUE_TEMPLATE/**'
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:

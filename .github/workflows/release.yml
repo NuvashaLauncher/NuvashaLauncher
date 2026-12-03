@@ -2,6 +2,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      test_tag:
+        description: "Dry run: publish a throwaway pre-release under this tag (must start with ci-test-) instead of v<VERSION>"
+        required: false
+        default: ""
   push:
     branches:
       - main
@@ -12,6 +17,26 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    name: Build
+    uses: ./.github/workflows/build.yml
+
+  sanitizers:
+    name: Sanitizers
+    uses: ./.github/workflows/sanitizers.yml
+
+  static-analysis:
+    name: Static analysis
+    uses: ./.github/workflows/static-analysis.yml
+
+  metadata:
+    name: Metadata
+    uses: ./.github/workflows/metadata.yml
+
+  i18n:
+    name: i18n
+    uses: ./.github/workflows/i18n.yml
+
   debian:
     name: Debian
     uses: ./.github/workflows/release-debian.yml
@@ -31,6 +56,11 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs:
+      - build
+      - sanitizers
+      - static-analysis
+      - metadata
+      - i18n
       - debian
       - fedora
       - arch
@@ -54,6 +84,15 @@ jobs:
         run: |
           VERSION=$(tr -d '[:space:]' < VERSION)
           TAG="v${VERSION}"
+          EXTRA_ARGS=""
+          if [ -n "${{ inputs.test_tag }}" ]; then
+            case "${{ inputs.test_tag }}" in
+              ci-test-*) ;;
+              *) echo "test_tag must start with ci-test-" >&2; exit 1 ;;
+            esac
+            TAG="${{ inputs.test_tag }}"
+            EXTRA_ARGS="--prerelease"
+          fi
           ls -la dist/
 
           # Generate SHA256 checksums for all release artifacts
@@ -88,5 +127,5 @@ jobs:
             gh release create "$TAG" dist/* \
               --target "${{ github.sha }}" \
               --title "Nuvasha Launcher ${VERSION}" \
-              $NOTES_ARGS
+              $NOTES_ARGS $EXTRA_ARGS
           fi

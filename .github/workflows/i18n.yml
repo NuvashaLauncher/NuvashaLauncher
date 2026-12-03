@@ -1,27 +1,11 @@
 name: i18n
 
 on:
-  push:
-    paths-ignore:
-      - '*.md'
-      - 'docs/**'
-      - 'packaging/*/README.md'
-      - '.github/ISSUE_TEMPLATE/**'
-      - 'LICENSE'
-  pull_request:
-    paths-ignore:
-      - '*.md'
-      - 'docs/**'
-      - 'packaging/*/README.md'
-      - '.github/ISSUE_TEMPLATE/**'
-      - 'LICENSE'
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   potfiles:
