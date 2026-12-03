@@ -286,18 +286,18 @@ Complete document writes use temporary files and atomic replacement.
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.
 - `make static-analysis` runs GCC `-fanalyzer` across every source file; `make check-potfiles` validates `po/POTFILES.in`.
 
-GitHub Actions lives in `.github/workflows/`, with one workflow per kind of check. Every job runs in a container on an Ubuntu runner (`ubuntu-26.04`, or `ubuntu-26.04-arm` for `aarch64`). The test jobs use `fedora:45` and share `.github/actions/setup-fedora`, a composite action that caches dnf packages and installs the dependencies for a profile (`build`, `sanitize`, `lint`, `metadata`, `i18n`). Display tests run on `gtk4-broadwayd`, because weston 15's headless backend does not work with GTK clients.
+GitHub Actions lives in `.github/workflows/`. `ci.yml` is the only entry point for checks: on push and PR it detects the changed paths (`dorny/paths-filter`), calls the check workflows below as reusable workflows, and ends with a `CI passed` job that fails if any check failed or was cancelled (skipped checks pass). Use `CI passed` as the required check in branch protection. Jobs run in containers on Ubuntu runners (`ubuntu-26.04`, or `ubuntu-26.04-arm` for `aarch64`). The test jobs use `fedora:45` and share `.github/actions/setup-fedora`, a composite action that caches dnf packages and installs the dependencies for a profile (`build`, `sanitize`, `lint`, `metadata`, `i18n`). Display tests run on `gtk4-broadwayd`, because weston 15's headless backend does not work with GTK clients. Each check workflow also has `workflow_dispatch` to run on its own.
 
-| Workflow | Runs | Trigger | Checks |
+| Workflow | Runs | Runs when | Checks |
 |---|---|---|---|
-| `build.yml` | `x86_64`, `aarch64` | push, PR | strict `-Werror` build and `test-display` |
-| `sanitizers.yml` | `x86_64`, `aarch64` | push, PR | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
-| `static-analysis.yml` | `x86_64`, `aarch64` | push, PR | `static-analysis` (`-fanalyzer`) |
-| `metadata.yml` | `x86_64` | push, PR | `desktop-file-validate` and `appstreamcli validate` |
-| `i18n.yml` | `x86_64` | push, PR | `check-potfiles` |
-| `flatpak.yml` | `x86_64`, `aarch64` | push to `main`, PRs touching Flatpak, source, data or Makefile files, manual | bundle build and `test-flatpak-runtime` |
+| `build.yml` | `x86_64`, `aarch64` | code, tests, data, `po/`, Makefile, `VERSION` or `CHANGELOG.md` change | strict `-Werror` build and `test-display` |
+| `sanitizers.yml` | `x86_64`, `aarch64` | same as `build.yml` | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
+| `static-analysis.yml` | `x86_64`, `aarch64` | same as `build.yml` | `static-analysis` (`-fanalyzer`) |
+| `metadata.yml` | `x86_64` | `data/` or `po/` change | `desktop-file-validate` and `appstreamcli validate` |
+| `i18n.yml` | `x86_64` | `src/`, `resources/`, `po/` or Makefile change | `check-potfiles` |
+| `flatpak.yml` | `x86_64`, `aarch64` | Flatpak, source, data, `po/` or Makefile files change, on `main` and PRs only | bundle build and `test-flatpak-runtime` |
 
-Releases are split into reusable workflows. `release.yml` is the only entry point: it runs when `VERSION` changes on `main` (or manually) and calls the package workflows in parallel. Its `publish` job is the only one with `contents: write`; it waits for all of them, so a failed package build never publishes a release.
+Releases are split into reusable workflows. `release.yml` is the only entry point: it runs when `VERSION` changes on `main` (or manually). It first calls the test workflows (`build`, `sanitizers`, `static-analysis`, `metadata`, `i18n`) and the package workflows in parallel. Its `publish` job is the only one with `contents: write`; it waits for all of them, so a failed test or package build never publishes a release. To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>`, which you then delete with `gh release delete <tag> --cleanup-tag`.
 
 | Workflow | Container | Runs | Artifact |
 |---|---|---|---|
