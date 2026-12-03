@@ -1077,6 +1077,20 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner, GtkImag
                       data->skin_urls, data->deleted_skin_ids,
                       on_local_skin_found, skin_menu_ref (data),
                       (GDestroyNotify) skin_menu_unref);
+  if (account != NULL && account->avatar_url != NULL &&
+      g_str_has_prefix (account->avatar_url, "file://"))
+    {
+      g_autofree char *avatar_skin_name =
+        skin_name_for_url (account->avatar_url);
+
+      if (!g_hash_table_contains (data->skin_urls, avatar_skin_name) &&
+          !g_hash_table_contains (data->deleted_skin_ids, avatar_skin_name))
+        {
+          NuvashaLauncherSkinItem *item =
+            skin_menu_add_item (data, avatar_skin_name, account->avatar_url, 0);
+          g_set_object (&data->current_skin_item, item);
+        }
+    }
   data->applying_profile = TRUE;
   select_saved_skin (data);
   data->applying_profile = FALSE;

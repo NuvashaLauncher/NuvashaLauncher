@@ -27,7 +27,7 @@ jobs:
   linux:
     name: ${{ matrix.mode == 'release' && 'Build' || 'Sanitizers' }} (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    container: ubuntu:26.04
+    container: debian:forky
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
     strategy:
@@ -89,7 +89,7 @@ jobs:
   analyze:
     name: Static analysis (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    container: ubuntu:26.04
+    container: debian:forky
     strategy:
       fail-fast: false
       matrix:
