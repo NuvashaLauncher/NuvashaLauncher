@@ -23,7 +23,7 @@ runs:
       shell: bash
       run: |
         case "${{ inputs.profile }}" in
-          build) PKGS="gcc ccache make pkgconf-pkg-config gettext desktop-file-utils appstream dbus-daemon xorg-x11-server-Xvfb adwaita-icon-theme java-latest-openjdk-headless libasan libubsan glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
+          build) PKGS="gcc ccache make pkgconf-pkg-config gettext desktop-file-utils appstream dbus-daemon adwaita-icon-theme java-latest-openjdk-headless libasan libubsan glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
           lint) PKGS="gcc make pkgconf-pkg-config glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
           metadata) PKGS="make gettext desktop-file-utils appstream" ;;
           i18n) PKGS="make" ;;
