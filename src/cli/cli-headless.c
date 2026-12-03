@@ -123,20 +123,22 @@ typedef struct {
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherInstanceManager *manager;
   NuvashaLauncherModpack *modpack;
+  CliProgressBar progress;
+  gboolean json_output;
   int exit_code;
 } ImportHeadlessData;
 
 static void
 on_cli_import_progress (guint files_done,
                         guint files_total,
-                        const char *path,
-                        gpointer user_data G_GNUC_UNUSED)
+                        const char *path G_GNUC_UNUSED,
+                        gpointer user_data)
 {
+  ImportHeadlessData *data = user_data;
+
   if (files_total > 0)
-    {
-      g_print ("[%u/%u] %s\n", files_done, files_total, path != NULL ? path : "");
-      fflush (stdout);
-    }
+    cli_progress_update (&data->progress, "Importing modpack",
+                         (double) files_done / (double) files_total);
 }
 
 static void
@@ -149,6 +151,8 @@ on_cli_import_install_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (NuvashaLauncherInstance) instance =
     nuvashalauncher_modpack_install_finish (result, &error);
 
+  cli_progress_finish (&data->progress);
+
   if (instance == NULL)
     {
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
@@ -159,9 +163,22 @@ on_cli_import_install_ready (GObject *source G_GNUC_UNUSED,
 
   g_autofree char *name = NULL;
   g_object_get (instance, "name", &name, NULL);
-  g_print ("%s  %s\n",
-           nuvashalauncher_instance_get_id (instance),
-           name != NULL ? name : "");
+  const char *id = nuvashalauncher_instance_get_id (instance);
+  if (data->json_output)
+    {
+      g_autoptr (JsonBuilder) builder = json_builder_new ();
+      json_builder_begin_object (builder);
+      json_builder_set_member_name (builder, "id");
+      json_builder_add_string_value (builder, id != NULL ? id : "");
+      json_builder_set_member_name (builder, "name");
+      json_builder_add_string_value (builder, name != NULL ? name : "");
+      json_builder_end_object (builder);
+      cli_print_json_builder (builder);
+    }
+  else
+    {
+      g_print ("%s  %s\n", id != NULL ? id : "", name != NULL ? name : "");
+    }
   data->exit_code = 0;
   g_main_loop_quit (data->loop);
 }
@@ -202,7 +219,7 @@ on_cli_import_zip_ready (GObject *source G_GNUC_UNUSED,
 }
 
 int
-cli_import_modpack_headless (const char *zip_path)
+cli_import_modpack_headless (const char *zip_path, gboolean json_output)
 {
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (NULL);
@@ -215,7 +232,8 @@ cli_import_modpack_headless (const char *zip_path)
     }
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  ImportHeadlessData data = { loop, NULL, manager, NULL, 1 };
+  ImportHeadlessData data = { loop, NULL, manager, NULL, { 0 }, json_output, 1 };
+  cli_progress_init (&data.progress);
   CliSignalWatch sigint_watch = { &data.scope, 0 };
   CliSignalWatch sigterm_watch = { &data.scope, 0 };
   sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
@@ -238,9 +256,29 @@ typedef struct {
   NuvashaLauncherDownloadService *service;
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherJavaRelease *release;
+  CliProgressBar progress;
   int major;
   int exit_code;
 } DownloadJavaData;
+
+static void
+on_cli_java_download_progress (NuvashaLauncherJavaDownloadStage stage,
+                               goffset bytes_done,
+                               goffset bytes_total,
+                               gpointer user_data)
+{
+  DownloadJavaData *data = user_data;
+  const char *label = "Downloading Java";
+  double fraction = -1.0;
+
+  if (stage == NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING)
+    label = "Extracting Java";
+
+  if (bytes_total > 0)
+    fraction = (double) bytes_done / (double) bytes_total;
+
+  cli_progress_update (&data->progress, label, fraction);
+}
 
 static void
 on_cli_java_download_install_ready (GObject *source G_GNUC_UNUSED,
@@ -251,6 +289,8 @@ on_cli_java_download_install_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (GError) error = NULL;
   g_autofree char *java_path =
     nuvashalauncher_java_download_install_finish (result, &error);
+
+  cli_progress_finish (&data->progress);
 
   if (java_path == NULL)
     {
@@ -319,7 +359,8 @@ on_cli_java_download_list_ready (GObject *source G_GNUC_UNUSED,
 
   g_clear_pointer (&data->scope, nuvashalauncher_task_scope_unref);
   data->scope = nuvashalauncher_java_download_install_async (
-    data->service, data->release, NULL, NULL, NULL, NULL,
+    data->service, data->release, NULL,
+    on_cli_java_download_progress, data, NULL,
     on_cli_java_download_install_ready, data);
 }
 
@@ -340,7 +381,8 @@ cli_download_java_headless (const char *major_str)
   NuvashaLauncherDownloadService *service =
     nuvashalauncher_download_service_new ();
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  DownloadJavaData data = { loop, service, NULL, NULL, (int) parsed, 1 };
+  DownloadJavaData data = { loop, service, NULL, NULL, { 0 }, (int) parsed, 1 };
+  cli_progress_init (&data.progress);
   CliSignalWatch sigint_watch = { &data.scope, 0 };
   CliSignalWatch sigterm_watch = { &data.scope, 0 };
   sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
@@ -362,6 +404,7 @@ cli_download_java_headless (const char *major_str)
 typedef struct {
   GMainLoop *loop;
   NuvashaLauncher *launcher;
+  CliProgressBar progress;
   int exit_code;
 } HeadlessLaunchData;
 
@@ -386,18 +429,6 @@ on_launch_signal (gpointer user_data)
 }
 
 static void
-on_launch_output (NuvashaLauncher *launcher G_GNUC_UNUSED,
-                  const char *line,
-                  gboolean is_stderr,
-                  gpointer user_data G_GNUC_UNUSED)
-{
-  if (is_stderr)
-    g_printerr ("%s\n", line);
-  else
-    g_print ("%s\n", line);
-}
-
-static void
 on_launch_state (NuvashaLauncher *launcher,
                  NuvashaLauncherLaunchState state,
                  const char *detail,
@@ -407,13 +438,18 @@ on_launch_state (NuvashaLauncher *launcher,
 
   switch (state)
     {
+    case NUVASHALAUNCHER_LAUNCH_RUNNING:
+      cli_progress_finish (&data->progress);
+      break;
     case NUVASHALAUNCHER_LAUNCH_STOPPED:
+      cli_progress_finish (&data->progress);
       data->exit_code = 0;
       g_main_loop_quit (data->loop);
       break;
     case NUVASHALAUNCHER_LAUNCH_CRASHED:
     case NUVASHALAUNCHER_LAUNCH_FAILED:
     case NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN:
+      cli_progress_finish (&data->progress);
       if (detail != NULL && *detail != '\0')
         g_printerr ("%s\n", detail);
       else
@@ -423,6 +459,11 @@ on_launch_state (NuvashaLauncher *launcher,
       break;
     default:
       (void) launcher;
+      cli_progress_update (&data->progress,
+                           (detail != NULL && *detail != '\0')
+                             ? detail
+                             : nuvashalauncher_launch_state_to_string (state),
+                           -1.0);
       break;
     }
 }
@@ -431,7 +472,9 @@ int
 cli_launch_headless (const char *key,
                  const char *account_key,
                  const char *world_name,
-                 const char *server_address)
+                 const char *server_address,
+                 int ram_mib,
+                 const char *jvm_args)
 {
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (NULL);
@@ -459,6 +502,11 @@ cli_launch_headless (const char *key,
       g_printerr ("warning: %s\n", nuvashalauncher_error_message (accounts_error));
       g_clear_error (&accounts_error);
     }
+  if (ram_mib > 0)
+    g_object_set (instance, "memory-mib", (guint) ram_mib, NULL);
+  if (jvm_args != NULL)
+    g_object_set (instance, "jvm-args", jvm_args, NULL);
+
   g_autoptr (NuvashaLauncher) launcher =
     nuvashalauncher_launcher_new (instance, settings, accounts);
 
@@ -473,12 +521,12 @@ cli_launch_headless (const char *key,
     nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  HeadlessLaunchData data = { loop, launcher, 1 };
+  HeadlessLaunchData data = { loop, launcher, { 0 }, 1 };
+  cli_progress_init (&data.progress);
   LaunchSignalWatch sigint_watch = { launcher, 0 };
   LaunchSignalWatch sigterm_watch = { launcher, 0 };
   sigint_watch.source_id = g_unix_signal_add (SIGINT, on_launch_signal, &sigint_watch);
   sigterm_watch.source_id = g_unix_signal_add (SIGTERM, on_launch_signal, &sigterm_watch);
-  g_signal_connect (launcher, "output", G_CALLBACK (on_launch_output), NULL);
   g_signal_connect (launcher, "state", G_CALLBACK (on_launch_state), &data);
 
   nuvashalauncher_launcher_start (launcher);

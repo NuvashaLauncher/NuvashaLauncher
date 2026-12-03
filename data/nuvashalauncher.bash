@@ -45,9 +45,9 @@ _nuvashalauncher()
 
     if [[ "$cur" == -* ]]; then
         COMPREPLY=( $(compgen -W \
-            "--help --version --import --launch --headless --account --server --world \
+            "-h --help -v --version -i --import -l --launch -a --account -s --server --world --ram --jvm-args \
              --list-instances --list-accounts --list-worlds --list-servers --list-java \
-             --download-java --json --sign-in --switch-account --remove-account \
+             --download-java -j --json --sign-in --switch-account --remove-account \
              --add-offline-account --create-instance --mc-version --loader \
              --loader-version --remove-instance --keep-files --export-instance \
              --output --clear-cache" \

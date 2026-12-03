@@ -80,7 +80,8 @@ cli_add_offline_account (const char *name)
 
 int
 cli_create_instance (const char *name, const char *mc_version,
-                 const char *loader_name, const char *loader_version)
+                 const char *loader_name, const char *loader_version,
+                 gboolean json_output)
 {
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
   if (loader_name != NULL &&
@@ -112,9 +113,22 @@ cli_create_instance (const char *name, const char *mc_version,
 
   g_autofree char *created_name = NULL;
   g_object_get (instance, "name", &created_name, NULL);
-  g_print ("%s  %s\n",
-           nuvashalauncher_instance_get_id (instance),
-           created_name != NULL ? created_name : "");
+  const char *id = nuvashalauncher_instance_get_id (instance);
+  if (json_output)
+    {
+      g_autoptr (JsonBuilder) builder = json_builder_new ();
+      json_builder_begin_object (builder);
+      json_builder_set_member_name (builder, "id");
+      json_builder_add_string_value (builder, id != NULL ? id : "");
+      json_builder_set_member_name (builder, "name");
+      json_builder_add_string_value (builder, created_name != NULL ? created_name : "");
+      json_builder_end_object (builder);
+      cli_print_json_builder (builder);
+    }
+  else
+    {
+      g_print ("%s  %s\n", id != NULL ? id : "", created_name != NULL ? created_name : "");
+    }
   return 0;
 }
 
@@ -170,6 +184,17 @@ cli_remove_instance (const char *key, gboolean keep_files)
 }
 
 static void
+on_export_progress (guint64 done, guint64 total,
+                    const char *detail G_GNUC_UNUSED,
+                    gpointer user_data)
+{
+  CliProgressBar *bar = user_data;
+  double fraction = total > 0 ? (double) done / (double) total : -1.0;
+
+  cli_progress_update (bar, "Exporting instance", fraction);
+}
+
+static void
 finish_export (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
   AsyncOpData *data = user_data;
@@ -201,14 +226,43 @@ cli_export_instance (const char *key, const char *output_path)
       return 1;
     }
 
+  g_autofree char *resolved_path = NULL;
+  g_autofree char *name = NULL;
+  g_object_get (instance, "name", &name, NULL);
+  const char *id = nuvashalauncher_instance_get_id (instance);
+  g_autofree char *base = g_strdup (name != NULL && *name != '\0' ? name : id);
+  g_strdelimit (base, "/\\", '_');
+  g_autofree char *filename = g_strdup_printf ("%s.mrpack", base);
+
+  if (output_path == NULL || *output_path == '\0')
+    {
+      resolved_path = g_canonicalize_filename (filename, NULL);
+    }
+  else
+    {
+      resolved_path = g_canonicalize_filename (output_path, NULL);
+      if (g_file_test (resolved_path, G_FILE_TEST_IS_DIR))
+        {
+          g_autofree char *joined = g_build_filename (resolved_path, filename, NULL);
+          g_free (resolved_path);
+          resolved_path = g_steal_pointer (&joined);
+        }
+    }
+
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   AsyncOpData data = { loop, NULL, FALSE };
+  CliProgressBar progress;
+  cli_progress_init (&progress);
   NuvashaLauncherTaskScope *scope =
-    nuvashalauncher_modpack_export_async (instance, output_path, NULL, NULL, NULL,
-                                          FALSE, NULL, NULL, finish_export, &data);
-  g_main_loop_run (loop);
+    nuvashalauncher_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
+                                          FALSE, on_export_progress, &progress,
+                                          finish_export, &data);
   if (scope != NULL)
-    nuvashalauncher_task_scope_unref (scope);
+    {
+      g_main_loop_run (loop);
+      nuvashalauncher_task_scope_unref (scope);
+    }
+  cli_progress_finish (&progress);
   g_main_loop_unref (loop);
   return data.success ? 0 : 1;
 }

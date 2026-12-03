@@ -233,7 +233,7 @@ test_extended_cli_commands (void)
     const char *both_args[] = { "--launch", "Inst", "--server", "play.example.com",
                                 "--world", "MyWorld", NULL };
     const char *cache_args[] = { "--clear-cache", NULL };
-    const char *missing_launch[] = { "--launch", "DoesNotExist", "--headless", NULL };
+    const char *missing_launch[] = { "--launch", "DoesNotExist", NULL };
     const char *missing_worlds[] = { "--list-worlds", "DoesNotExist", "--json", NULL };
     const char *missing_servers[] = { "--list-servers", "DoesNotExist", "--json", NULL };
     const char *missing_acct[] = { "--switch-account", "NoSuchPlayer", NULL };
@@ -429,15 +429,15 @@ test_extended_cli_commands (void)
   {
     const char *list_java_args[] = { "--list-java", "--json", NULL };
     const char *bad_java_args[] = { "--download-java", "notanumber", NULL };
-    const char *bad_headless_args[] = { "--headless", NULL };
-    const char *missing_import_args[] = { "--import", "/nonexistent/pack.mrpack", "--headless", NULL };
+    const char *bad_export_args[] = { "--export-instance", "DoesNotExist", NULL };
+    const char *bad_output_args[] = { "--output", "out.mrpack", NULL };
     const char *help_args[] = { "--help", NULL };
 
     CliBatchItem extra[] = {
       { .args = list_java_args },
       { .args = bad_java_args },
-      { .args = bad_headless_args },
-      { .args = missing_import_args },
+      { .args = bad_export_args },
+      { .args = bad_output_args },
       { .args = help_args },
     };
     run_cli_batch (extra, G_N_ELEMENTS (extra));
@@ -449,10 +449,10 @@ test_extended_cli_commands (void)
     g_assert_true (extra[1].exited && extra[1].exit_status == 2);
     g_free (extra[1].stdout_buf);
 
-    g_assert_true (extra[2].exited && extra[2].exit_status == 2);
+    g_assert_true (extra[2].exited && extra[2].exit_status == 1);
     g_free (extra[2].stdout_buf);
 
-    g_assert_true (extra[3].exited && extra[3].exit_status != 0);
+    g_assert_true (extra[3].exited && extra[3].exit_status == 2);
     g_free (extra[3].stdout_buf);
 
     /* Every --flag documented in --help must appear in data/nuvashalauncher.bash

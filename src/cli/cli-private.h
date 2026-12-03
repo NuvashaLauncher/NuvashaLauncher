@@ -18,9 +18,21 @@ typedef struct {
   guint source_id;
 } CliSignalWatch;
 
+typedef struct {
+  gboolean is_tty;
+  gboolean active;
+  gint64 last_draw_us;
+  int last_percent;
+  int last_milestone;
+  char last_label[64];
+} CliProgressBar;
+
 /* cli.c */
 void cli_print_json_builder (JsonBuilder *builder);
 gboolean cli_on_scope_signal (gpointer user_data);
+void cli_progress_init (CliProgressBar *bar);
+void cli_progress_update (CliProgressBar *bar, const char *label, double fraction);
+void cli_progress_finish (CliProgressBar *bar);
 
 /* cli-queries.c */
 int cli_list_instances (gboolean json_output);
@@ -34,19 +46,22 @@ int cli_list_java (gboolean json_output);
 int cli_change_account (const char *key, gboolean remove);
 int cli_add_offline_account (const char *name);
 int cli_create_instance (const char *name, const char *mc_version,
-                         const char *loader_name, const char *loader_version);
+                         const char *loader_name, const char *loader_version,
+                         gboolean json_output);
 int cli_remove_instance (const char *key, gboolean keep_files);
 int cli_export_instance (const char *key, const char *output_path);
 int cli_clear_cache (void);
 
 /* cli-headless.c */
 int cli_sign_in_microsoft (void);
-int cli_import_modpack_headless (const char *zip_path);
+int cli_import_modpack_headless (const char *zip_path, gboolean json_output);
 int cli_download_java_headless (const char *major_str);
 int cli_launch_headless (const char *key,
                          const char *account_key,
                          const char *world_name,
-                         const char *server_address);
+                         const char *server_address,
+                         int ram_mib,
+                         const char *jvm_args);
 
 G_END_DECLS
 

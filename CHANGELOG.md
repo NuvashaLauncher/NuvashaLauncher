@@ -2,6 +2,16 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.4] - 2026-12-02
+
+### CLI Improvements
+- **Headless `-l` / `--launch` & Quiet Output**: Removed `--headless` so `-l` / `--launch` always runs headlessly, and silenced game stdout/stderr and `[state]` log lines in CLI mode (printing only launch failure/crash/sign-in details).
+- **Optional `-o` & Path Canonicalization**: Made `-o` / `--output` optional on `--export-instance` (defaulting to `<cwd>/<instance>.mrpack`) and canonicalized relative/directory output paths.
+- **Launch Overrides**: Added `--ram MIB` and `--jvm-args ARGS` for `--launch`.
+- **Progress Bars & Short Flags**: Added package-manager-style TTY progress bars (and non-TTY milestone lines) for Java downloads, modpack imports, instance exports, and pre-launch states; added `-v` (`--version`), `-a` (`--account`), and `-j` (`--json`), and enabled `--json` output on `--create-instance` and `--import`.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.3...v2.4
+
 ## [2.3] - 2026-12-02
 
 ### Skin & Cape Manager Fixes

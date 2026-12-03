@@ -15,9 +15,7 @@ Nuvasha Launcher manages Minecraft instances, downloads Minecraft and
 Modrinth content, picks a compatible Java runtime, and starts the game.
 Started without options it opens the graphical interface.
 Most actions are also available from the command line, either to drive the
-interface (for example, launching a particular instance) or, with
-.BR \-\-headless ,
-without opening a window at all.
+interface (for example, importing a modpack) or headlessly without opening a window.
 .PP
 A single
 .I FILE.mrpack
@@ -29,26 +27,19 @@ argument is the same as
 .B \-\-help
 Show the list of options.
 .TP
-.B \-\-version
+.B \-v, \-\-version
 Print the version and exit.
 .TP
-.B \-\-json
+.B \-j, \-\-json
 Format the output of the
 .B \-\-list\-*
 options as JSON.
 .SS Launching
 .TP
 .BR \-l ", " \-\-launch =\fIINSTANCE\fR
-Launch an instance, given by its UUID or name.
+Launch an instance headlessly, given by its UUID or name.
 .TP
-.B \-\-headless
-Run
-.B \-\-launch
-or
-.B \-\-import
-without opening a window.
-.TP
-.BI \-\-account= ACCOUNT
+.BI \-a\  ACCOUNT ", " \-\-account= ACCOUNT
 Use this account for
 .BR \-\-launch .
 .TP
@@ -58,6 +49,14 @@ Join a server directly when using
 .TP
 .BI \-\-world= WORLD
 Join a singleplayer world directly when using
+.BR \-\-launch .
+.TP
+.BI \-\-ram= MIB
+Maximum RAM in MiB for
+.BR \-\-launch .
+.TP
+.BI \-\-jvm\-args= ARGS
+Custom JVM arguments for
 .BR \-\-launch .
 Cannot be combined with
 .BR \-\-server .
@@ -150,7 +149,7 @@ List instances, then launch one without a window:
 .RS
 .nf
 $ nuvashalauncher \-\-list\-instances
-$ nuvashalauncher \-\-launch "My Instance" \-\-headless
+$ nuvashalauncher \-\-launch "My Instance"
 .fi
 .RE
 .PP
