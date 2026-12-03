@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   deb:
-    name: Debian ${{ matrix.arch }}
+    name: Debian (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: ubuntu:26.04
     strategy:
@@ -71,7 +71,7 @@ jobs:
           if-no-files-found: error
 
   rpm:
-    name: Fedora ${{ matrix.arch }}
+    name: Fedora (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: fedora:latest
     strategy:
@@ -128,7 +128,7 @@ jobs:
           if-no-files-found: error
 
   arch:
-    name: Arch x86_64
+    name: Arch (x86_64)
     runs-on: ubuntu-26.04
     container: archlinux:latest
 
@@ -175,7 +175,7 @@ jobs:
           if-no-files-found: error
 
   flatpak:
-    name: Flatpak ${{ matrix.arch }}
+    name: Flatpak (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container:
       image: ubuntu:26.04

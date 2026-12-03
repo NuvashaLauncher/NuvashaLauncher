@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   build:
-    name: ${{ matrix.arch }}
+    name: Build (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container:
       image: ubuntu:26.04
