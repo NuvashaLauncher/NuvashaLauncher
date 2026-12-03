@@ -10,6 +10,11 @@ All notable changes to Nuvasha Launcher are documented in this file.
 - **Clipped Logs Scroll Shadow**: Set `GTK_OVERFLOW_HIDDEN` on the logs `.card` container so GTK4's `undershoot.top` scroll shadow no longer overflows the rounded top corners.
 - **Toast-Only Skin Errors & No Technical Details**: Routed skin/cape upload errors exclusively to main-window toasts, removed all `"Technical details"` expanders, toast/banner buttons, dialog headings, and translations, and synced `VERSION`, AppStream metainfo, and `po/*.po` catalogs for `2.5`.
 
+### CI, Workflows & Packaging
+- **Split Workflow Cleanup**: Renamed `build.yml` to `native.yml` with explicit `x86_64`/`aarch64` matrices ordered Build → Sanitizers → Static analysis, added `aarch64` to the `flatpak.yml` matrix, and kept `native.yml`, `flatpak.yml`, and `release.yml` as separate workflows.
+- **Consistent Job & Artifact Names**: Standardized CI and release job names to `<Task> (<arch>)`, renamed release jobs to Debian/Fedora/Arch, and staged Debian/RPM artifacts as `x86_64`/`aarch64` using `dpkg --print-architecture`.
+- **Reliable Packaging Caches**: Added apt/dnf/pacman package caches to release workflows and installed `zstd` in the Fedora RPM job so `actions/cache` saves cleanly.
+
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.4...v2.5
 
 ## [2.4] - 2026-12-02
