@@ -1,0 +1,56 @@
+name: Release Arch
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arch:
+    name: Arch (x86_64)
+    runs-on: ubuntu-26.04
+    container: archlinux:latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Cache pacman packages
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/pacman/pkg
+          key: pacman-arch-${{ runner.arch }}-${{ hashFiles('.github/workflows/release-arch.yml') }}
+          restore-keys: |
+            pacman-arch-${{ runner.arch }}-
+
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel tar git gettext pkgconf desktop-file-utils \
+            gtk4 libadwaita libepoxy json-glib libsoup3 libarchive libsecret \
+            hicolor-icon-theme shared-mime-info
+
+      - name: Build Arch package
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          useradd -m builder
+          sed -i 's/ debug/ !debug/' /etc/makepkg.conf
+          mkdir -p /tmp/archbuild
+          cp packaging/arch/PKGBUILD /tmp/archbuild/PKGBUILD
+          tar --exclude='./.git' --exclude='./build' --exclude='./build-debug' --exclude='./dist' \
+            --transform="s,^\.,nuvashalauncher-${VERSION}," \
+            -czf /tmp/archbuild/"nuvashalauncher-${VERSION}.tar.gz" .
+          chown -R builder:builder /tmp/archbuild
+          su builder -c "cd /tmp/archbuild && _pkgver=${VERSION} PKGEXT='.pkg.tar.zst' makepkg -sf --noconfirm --nocheck"
+          mkdir -p dist
+          cp -v /tmp/archbuild/nuvashalauncher-${VERSION}-1-x86_64.pkg.tar.zst \
+            dist/nuvashalauncher-x86_64.pkg.tar.zst
+
+      - name: Upload Arch artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: arch-x86_64
+          path: dist/*.pkg.tar.zst
+          if-no-files-found: error

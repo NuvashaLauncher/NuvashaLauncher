@@ -1,0 +1,68 @@
+name: Release Debian
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: Debian (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: debian:forky
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-26.04
+          - arch: aarch64
+            runner: ubuntu-26.04-arm
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Cache apt archives
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/apt/archives
+          key: apt-deb-${{ matrix.arch }}-${{ hashFiles('.github/workflows/release-debian.yml') }}
+          restore-keys: |
+            apt-deb-${{ matrix.arch }}-
+
+      - name: Install DEB build dependencies
+        run: |
+          rm -f /etc/apt/apt.conf.d/docker-clean
+          echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
+          apt-get update -o Acquire::Languages=none
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential debhelper devscripts desktop-file-utils \
+            pkg-config gettext \
+            libglib2.0-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
+            libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
+
+      - name: Build DEB package
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          tar --exclude='./.git' --exclude='./build' --exclude='./build-debug' --exclude='./dist' --exclude='./debian' \
+            --transform="s,^\.,nuvashalauncher-${VERSION}," \
+            -czf "../nuvashalauncher_${VERSION}.orig.tar.gz" .
+          cp -r packaging/debian ./debian
+          chmod +x debian/rules
+          packaging/debian/make-changelog.sh > debian/changelog
+          DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -us -uc -b -jauto
+          mkdir -p dist
+          DEB_ARCH=$(dpkg --print-architecture)
+          cp -v ../nuvashalauncher_${VERSION}-1_${DEB_ARCH}.deb \
+            dist/nuvashalauncher-${{ matrix.arch }}.deb
+          rm -rf ./debian
+
+      - name: Upload DEB artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: deb-${{ matrix.arch }}
+          path: dist/*.deb
+          if-no-files-found: error

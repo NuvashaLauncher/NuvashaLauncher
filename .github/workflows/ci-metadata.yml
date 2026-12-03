@@ -1,0 +1,54 @@
+name: CI Metadata
+
+on:
+  push:
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - 'packaging/*/README.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      - 'LICENSE'
+  pull_request:
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - 'packaging/*/README.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Metadata ({{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: fedora:45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-26.04
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Fedora
+        uses: ./.github/actions/setup-fedora
+        with:
+          profile: metadata
+
+      - name: Build metadata files
+        run: make build/com.github.NuvashaLauncher.NuvashaLauncher.desktop build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
+
+      - name: Validate desktop file
+        run: desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+
+      - name: Validate AppStream metainfo
+        run: appstreamcli validate --no-net build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml

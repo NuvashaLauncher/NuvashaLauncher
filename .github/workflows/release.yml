@@ -9,249 +9,35 @@ on:
       - 'VERSION'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  deb:
-    name: Debian (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    container: ubuntu:26.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x86_64
-            runner: ubuntu-26.04
-          - arch: aarch64
-            runner: ubuntu-26.04-arm
+  debian:
+    name: Debian
+    uses: ./.github/workflows/release-debian.yml
 
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
-      - name: Cache apt archives
-        uses: actions/cache@v6
-        with:
-          path: /var/cache/apt/archives
-          key: apt-deb-${{ matrix.arch }}-${{ hashFiles('.github/workflows/release.yml') }}
-          restore-keys: |
-            apt-deb-${{ matrix.arch }}-
-
-      - name: Install DEB build dependencies
-        run: |
-          rm -f /etc/apt/apt.conf.d/docker-clean
-          echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
-          apt-get update -o Acquire::Languages=none
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential debhelper devscripts desktop-file-utils \
-            pkg-config gettext \
-            libglib2.0-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
-            libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
-
-      - name: Build DEB package
-        run: |
-          VERSION=$(tr -d '[:space:]' < VERSION)
-          tar --exclude='./.git' --exclude='./build' --exclude='./build-debug' --exclude='./dist' --exclude='./debian' \
-            --transform="s,^\.,nuvashalauncher-${VERSION}," \
-            -czf "../nuvashalauncher_${VERSION}.orig.tar.gz" .
-          cp -r packaging/debian ./debian
-          chmod +x debian/rules
-          packaging/debian/make-changelog.sh > debian/changelog
-          DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -us -uc -b -jauto
-          mkdir -p dist
-          DEB_ARCH=$(dpkg --print-architecture)
-          cp -v ../nuvashalauncher_${VERSION}-1_${DEB_ARCH}.deb \
-            dist/nuvashalauncher-${{ matrix.arch }}.deb
-          rm -rf ./debian
-
-      - name: Upload DEB artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: deb-${{ matrix.arch }}
-          path: dist/*.deb
-          if-no-files-found: error
-
-  rpm:
-    name: Fedora (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    container: fedora:latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x86_64
-            runner: ubuntu-26.04
-          - arch: aarch64
-            runner: ubuntu-26.04-arm
-
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
-      - name: Cache dnf packages
-        uses: actions/cache@v6
-        with:
-          path: |
-            /var/cache/dnf
-            /var/cache/libdnf5
-          key: dnf-rpm-${{ matrix.arch }}-${{ hashFiles('.github/workflows/release.yml') }}
-          restore-keys: |
-            dnf-rpm-${{ matrix.arch }}-
-
-      - name: Install RPM build dependencies
-        run: |
-          echo "keepcache=True" >> /etc/dnf/dnf.conf
-          dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
-            tar git rpm-build rpmdevtools zstd \
-            gcc make gettext pkgconf-pkg-config \
-            glib2-devel gtk4-devel libadwaita-devel libepoxy-devel \
-            json-glib-devel libsoup3-devel libarchive-devel libsecret-devel \
-            desktop-file-utils appstream
-
-      - name: Build RPM package
-        run: |
-          VERSION=$(tr -d '[:space:]' < VERSION)
-          rpmdev-setuptree
-          tar --exclude='./.git' --exclude='./build' --exclude='./build-debug' --exclude='./dist' \
-            --transform="s,^\.,nuvashalauncher-${VERSION}," \
-            -czf ~/rpmbuild/SOURCES/"nuvashalauncher-${VERSION}.tar.gz" .
-          rpmbuild -bb --nocheck --define "debug_package %{nil}" --define "_version ${VERSION}" packaging/rpm/nuvashalauncher.spec
-          mkdir -p dist
-          find ~/rpmbuild/RPMS -name "nuvashalauncher-${VERSION}-*.rpm" \
-            ! -name "*-debuginfo-*" ! -name "*-debugsource-*" \
-            -exec cp -v {} dist/nuvashalauncher-${{ matrix.arch }}.rpm \;
-
-      - name: Upload RPM artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: rpm-${{ matrix.arch }}
-          path: dist/*.rpm
-          if-no-files-found: error
+  fedora:
+    name: Fedora
+    uses: ./.github/workflows/release-fedora.yml
 
   arch:
-    name: Arch (x86_64)
-    runs-on: ubuntu-26.04
-    container: archlinux:latest
-
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
-      - name: Cache pacman packages
-        uses: actions/cache@v6
-        with:
-          path: /var/cache/pacman/pkg
-          key: pacman-arch-${{ runner.arch }}-${{ hashFiles('.github/workflows/release.yml') }}
-          restore-keys: |
-            pacman-arch-${{ runner.arch }}-
-
-      - name: Install Arch build dependencies
-        run: |
-          pacman -Syu --noconfirm --needed \
-            base-devel tar git gettext pkgconf desktop-file-utils \
-            gtk4 libadwaita libepoxy json-glib libsoup3 libarchive libsecret \
-            hicolor-icon-theme shared-mime-info
-
-      - name: Build Arch package
-        run: |
-          VERSION=$(tr -d '[:space:]' < VERSION)
-          useradd -m builder
-          sed -i 's/ debug/ !debug/' /etc/makepkg.conf
-          mkdir -p /tmp/archbuild
-          cp packaging/arch/PKGBUILD /tmp/archbuild/PKGBUILD
-          tar --exclude='./.git' --exclude='./build' --exclude='./build-debug' --exclude='./dist' \
-            --transform="s,^\.,nuvashalauncher-${VERSION}," \
-            -czf /tmp/archbuild/"nuvashalauncher-${VERSION}.tar.gz" .
-          chown -R builder:builder /tmp/archbuild
-          su builder -c "cd /tmp/archbuild && _pkgver=${VERSION} PKGEXT='.pkg.tar.zst' makepkg -sf --noconfirm --nocheck"
-          mkdir -p dist
-          cp -v /tmp/archbuild/nuvashalauncher-${VERSION}-1-x86_64.pkg.tar.zst \
-            dist/nuvashalauncher-x86_64.pkg.tar.zst
-
-      - name: Upload Arch artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: arch-x86_64
-          path: dist/*.pkg.tar.zst
-          if-no-files-found: error
+    name: Arch
+    uses: ./.github/workflows/release-arch.yml
 
   flatpak:
-    name: Flatpak (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    container:
-      image: ubuntu:26.04
-      options: --privileged
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x86_64
-            runner: ubuntu-26.04
-          - arch: aarch64
-            runner: ubuntu-26.04-arm
+    name: Flatpak
+    uses: ./.github/workflows/release-flatpak.yml
 
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
-      - name: Install Flatpak tooling
-        run: |
-          apt-get update -o Acquire::Languages=none
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates \
-            elfutils \
-            flatpak \
-            flatpak-builder \
-            git \
-            make
-          flatpak remote-add --user --if-not-exists flathub \
-            https://flathub.org/repo/flathub.flatpakrepo
-
-      - name: Cache flatpak-builder state
-        uses: actions/cache@v6
-        with:
-          path: .flatpak-builder
-          key: flatpak-builder-${{ matrix.arch }}-${{ hashFiles('packaging/flatpak/**') }}
-          restore-keys: |
-            flatpak-builder-${{ matrix.arch }}-
-
-      - name: Build Flatpak bundle
-        run: |
-          flatpak-builder --user --arch=${{ matrix.arch }} --force-clean --disable-rofiles-fuse \
-            --install-deps-from=flathub --repo=flatpak-repo \
-            flatpak-build packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml
-          flatpak build-bundle --arch=${{ matrix.arch }} flatpak-repo \
-            "nuvashalauncher-${{ matrix.arch }}.flatpak" \
-            com.github.NuvashaLauncher.NuvashaLauncher
-
-      - name: Install Flatpak bundle
-        run: |
-          flatpak install --user --noninteractive "nuvashalauncher-${{ matrix.arch }}.flatpak"
-
-      - name: Run Flatpak smoke test
-        run: make test-flatpak-runtime
-
-      - name: Stage Flatpak bundle
-        run: |
-          mkdir -p dist
-          mv "nuvashalauncher-${{ matrix.arch }}.flatpak" \
-            "dist/nuvashalauncher-${{ matrix.arch }}.flatpak"
-
-      - name: Upload Flatpak artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: flatpak-${{ matrix.arch }}
-          path: dist/*.flatpak
-          if-no-files-found: error
-
-  release:
+  publish:
     name: Publish GitHub Release
     needs:
-      - deb
-      - rpm
+      - debian
+      - fedora
       - arch
       - flatpak
     runs-on: ubuntu-26.04
+    permissions:
+      contents: write
     steps:
       - name: Check out source
         uses: actions/checkout@v7

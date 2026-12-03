@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  A lightweight, native Linux Minecraft launcher built with GTK 4 and libadwaita.
+  A lightweight, native Linux Minecraft launcher built with GTK 4 and libadwaita (1.8 or newer).
 </p>
 
 ## Features

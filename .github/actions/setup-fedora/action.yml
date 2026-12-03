@@ -1,0 +1,33 @@
+name: Set up Fedora build environment
+description: Cache dnf packages and install the dependencies for a CI profile.
+
+inputs:
+  profile:
+    description: "Dependency profile: build | lint | metadata | i18n"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Cache dnf packages
+      uses: actions/cache@v6
+      with:
+        path: |
+          /var/cache/libdnf5
+          /var/cache/dnf
+        key: dnf-${{ inputs.profile }}-${{ runner.arch }}-${{ hashFiles('.github/actions/setup-fedora/action.yml') }}
+        restore-keys: |
+          dnf-${{ inputs.profile }}-${{ runner.arch }}-
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        case "${{ inputs.profile }}" in
+          build) PKGS="gcc ccache make pkgconf-pkg-config gettext desktop-file-utils appstream dbus-daemon weston adwaita-icon-theme java-latest-openjdk-headless libasan libubsan glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
+          lint) PKGS="gcc make pkgconf-pkg-config glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
+          metadata) PKGS="make gettext desktop-file-utils appstream" ;;
+          i18n) PKGS="make" ;;
+          *) echo "unknown profile" >&2; exit 1 ;;
+        esac
+        echo "keepcache=True" >> /etc/dnf/dnf.conf
+        dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs tar git $PKGS

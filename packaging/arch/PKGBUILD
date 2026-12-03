@@ -15,7 +15,7 @@ depends=(
   'gtk4'
   'hicolor-icon-theme'
   'json-glib'
-  'libadwaita'
+  'libadwaita>=1.8'
   'libarchive'
   'libepoxy'
   'libsecret'
