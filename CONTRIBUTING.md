@@ -20,7 +20,7 @@ The version number lives only in the root `VERSION` file; the build and the DEB,
 
 ## Running Tests & Checks
 
-CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` and runs the following checks:
+The launcher needs libadwaita 1.8 or newer. CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` in `fedora:45` containers and runs the following checks (one workflow per check, see [docs/architecture.md](docs/architecture.md#build-test--ci)):
 
 ```sh
 # Build with strict warnings and run unit/integration tests

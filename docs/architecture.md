@@ -286,4 +286,25 @@ Complete document writes use temporary files and atomic replacement.
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.
 - `make static-analysis` runs GCC `-fanalyzer` across every source file; `make check-potfiles` validates `po/POTFILES.in`.
 
-GitHub Actions runs one workflow per kind of check: `build.yml` (strict `-Werror` build, `test-display`) and `sanitizers.yml` (`test-debug REQUIRE_DISPLAY=1`) and `static-analysis.yml` on `x86_64` and `aarch64`, `metadata.yml` (desktop file and AppStream validation) and `i18n.yml` (`check-potfiles`) on `x86_64`, and `flatpak.yml` on `x86_64` and `aarch64` for pushes to `main` and Flatpak-related PRs. All run in `fedora:45` containers through the `.github/actions/setup-fedora` composite action. `release.yml` runs when `VERSION` changes on `main` (or manually) to build and publish `.deb`, `.rpm`, Arch `.pkg.tar.zst`, and `.flatpak` packages with `SHA256SUMS`.
+GitHub Actions lives in `.github/workflows/`, with one workflow per kind of check. Every job runs in a container on an Ubuntu runner (`ubuntu-26.04`, or `ubuntu-26.04-arm` for `aarch64`). The test jobs use `fedora:45` and share `.github/actions/setup-fedora`, a composite action that caches dnf packages and installs the dependencies for a profile (`build`, `sanitize`, `lint`, `metadata`, `i18n`). Display tests run on `gtk4-broadwayd`, because weston 15's headless backend does not work with GTK clients.
+
+| Workflow | Runs | Trigger | Checks |
+|---|---|---|---|
+| `build.yml` | `x86_64`, `aarch64` | push, PR | strict `-Werror` build and `test-display` |
+| `sanitizers.yml` | `x86_64`, `aarch64` | push, PR | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
+| `static-analysis.yml` | `x86_64`, `aarch64` | push, PR | `static-analysis` (`-fanalyzer`) |
+| `metadata.yml` | `x86_64` | push, PR | `desktop-file-validate` and `appstreamcli validate` |
+| `i18n.yml` | `x86_64` | push, PR | `check-potfiles` |
+| `flatpak.yml` | `x86_64`, `aarch64` | push to `main`, PRs touching Flatpak, source, data or Makefile files, manual | bundle build and `test-flatpak-runtime` |
+
+Releases are split into reusable workflows. `release.yml` is the only entry point: it runs when `VERSION` changes on `main` (or manually) and calls the package workflows in parallel. Its `publish` job is the only one with `contents: write`; it waits for all of them, so a failed package build never publishes a release.
+
+| Workflow | Container | Runs | Artifact |
+|---|---|---|---|
+| `release-debian.yml` | `debian:forky` | `x86_64`, `aarch64` | `.deb` |
+| `release-fedora.yml` | `fedora:45` | `x86_64`, `aarch64` | `.rpm` |
+| `release-arch.yml` | `archlinux:latest` | `x86_64` | `.pkg.tar.zst` |
+| `release-flatpak.yml` | `fedora:45` (privileged) | `x86_64`, `aarch64` | `.flatpak` |
+| `release.yml` (`publish`) | runner | one job | GitHub Release with `SHA256SUMS` and notes from `CHANGELOG.md` |
+
+The `release-*.yml` files also have `workflow_dispatch`, so a package build can be run on its own from the Actions tab without publishing. The launcher needs libadwaita 1.8 or newer, which the Debian, RPM and Arch packages declare.
