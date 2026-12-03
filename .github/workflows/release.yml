@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   deb:
-    name: DEB ${{ matrix.arch }}
+    name: Debian ${{ matrix.arch == 'amd64' && 'x86_64' || 'aarch64' }}
     runs-on: ${{ matrix.runner }}
     container: ubuntu:26.04
     strategy:
@@ -71,7 +71,7 @@ jobs:
           if-no-files-found: error
 
   rpm:
-    name: RPM ${{ matrix.arch }}
+    name: Fedora ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     container: fedora:latest
     strategy:
