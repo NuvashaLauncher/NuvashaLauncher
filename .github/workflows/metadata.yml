@@ -1,4 +1,4 @@
-name: CI i18n
+name: Metadata
 
 on:
   push:
@@ -24,8 +24,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  potfiles:
-    name: POTFILES (${{ matrix.arch }})
+  validate:
+    name: Metadata (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     strategy:
@@ -42,7 +42,16 @@ jobs:
       - name: Set up Fedora
         uses: ./.github/actions/setup-fedora
         with:
-          profile: i18n
+          profile: metadata
 
-      - name: Check POTFILES.in
-        run: make check-potfiles
+      - name: Build metadata files
+        run: |
+          mkdir -p build
+          msgfmt --desktop --template=data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in -d po -o build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+          msgfmt --xml --template=data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in -d po -o build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
+
+      - name: Validate desktop file
+        run: desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+
+      - name: Validate AppStream metainfo
+        run: appstreamcli validate --no-net build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml

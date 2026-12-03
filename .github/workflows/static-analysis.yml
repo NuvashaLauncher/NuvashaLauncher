@@ -1,4 +1,4 @@
-name: CI Metadata
+name: Static Analysis
 
 on:
   push:
@@ -24,8 +24,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Metadata (${{ matrix.arch }})
+  analyze:
+    name: Static analysis (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     strategy:
@@ -34,6 +34,8 @@ jobs:
         include:
           - arch: x86_64
             runner: ubuntu-26.04
+          - arch: aarch64
+            runner: ubuntu-26.04-arm
 
     steps:
       - name: Check out source
@@ -42,16 +44,7 @@ jobs:
       - name: Set up Fedora
         uses: ./.github/actions/setup-fedora
         with:
-          profile: metadata
+          profile: lint
 
-      - name: Build metadata files
-        run: |
-          mkdir -p build
-          msgfmt --desktop --template=data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in -d po -o build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
-          msgfmt --xml --template=data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in -d po -o build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
-
-      - name: Validate desktop file
-        run: desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
-
-      - name: Validate AppStream metainfo
-        run: appstreamcli validate --no-net build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
+      - name: Run static analysis
+        run: make -j$(nproc) static-analysis

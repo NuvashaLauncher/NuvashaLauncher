@@ -1,4 +1,4 @@
-name: CI Static Analysis
+name: i18n
 
 on:
   push:
@@ -24,8 +24,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analyze:
-    name: Static analysis (${{ matrix.arch }})
+  potfiles:
+    name: POTFILES (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     strategy:
@@ -34,8 +34,6 @@ jobs:
         include:
           - arch: x86_64
             runner: ubuntu-26.04
-          - arch: aarch64
-            runner: ubuntu-26.04-arm
 
     steps:
       - name: Check out source
@@ -44,7 +42,7 @@ jobs:
       - name: Set up Fedora
         uses: ./.github/actions/setup-fedora
         with:
-          profile: lint
+          profile: i18n
 
-      - name: Run static analysis
-        run: make -j$(nproc) static-analysis
+      - name: Check POTFILES.in
+        run: make check-potfiles

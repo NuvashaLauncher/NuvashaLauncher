@@ -1,4 +1,4 @@
-name: CI Build
+name: Sanitizers
 
 on:
   push:
@@ -24,8 +24,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build (${{ matrix.arch }})
+  sanitizers:
+    name: Sanitizers (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     env:
@@ -52,11 +52,13 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .ccache
-          key: ccache-${{ matrix.arch }}-release-${{ github.sha }}
+          key: ccache-${{ matrix.arch }}-sanitizer-${{ github.sha }}
           restore-keys: |
-            ccache-${{ matrix.arch }}-release-
+            ccache-${{ matrix.arch }}-sanitizer-
 
-      - name: Build and run tests
+      - name: Run sanitizer tests
         run: |
-          make -j$(nproc) all CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
-          dbus-run-session -- make -j$(nproc) test-display CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+          set -o pipefail
+          {
+            dbus-run-session -- make -j$(nproc) test-debug REQUIRE_DISPLAY=1 CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+          } 2>&1 | tee /tmp/out.log || { grep -v '^$' /tmp/out.log | tail -n 40 | sed 's/^/::error::/'; exit 1; }

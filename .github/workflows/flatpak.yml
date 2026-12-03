@@ -1,4 +1,4 @@
-name: CI Flatpak
+name: Flatpak
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
       - 'data/**'
       - 'resources/**'
       - 'Makefile'
-      - '.github/workflows/ci-flatpak.yml'
+      - '.github/workflows/flatpak.yml'
   push:
     branches:
       - main
