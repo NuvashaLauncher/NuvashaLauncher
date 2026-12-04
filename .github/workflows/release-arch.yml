@@ -2,20 +2,34 @@ name: Release Arch
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: "Commit to package (defaults to the triggering commit)"
+        required: false
+        type: string
+        default: ""
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit to package (defaults to the triggering commit)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   arch:
-    name: Arch (x86_64)
+    name: x86_64
     runs-on: ubuntu-26.04
     container: archlinux:latest
 
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Cache pacman packages
         uses: actions/cache@v6

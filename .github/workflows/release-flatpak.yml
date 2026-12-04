@@ -2,14 +2,26 @@ name: Release Flatpak
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: "Commit to package (defaults to the triggering commit)"
+        required: false
+        type: string
+        default: ""
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit to package (defaults to the triggering commit)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   flatpak:
-    name: Flatpak (${{ matrix.arch }})
+    name: ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     container:
       image: fedora:45
@@ -26,6 +38,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install Flatpak tooling
         run: |

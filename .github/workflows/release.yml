@@ -17,50 +17,71 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build
-    uses: ./.github/workflows/build.yml
-
-  sanitizers:
-    name: Sanitizers
-    uses: ./.github/workflows/sanitizers.yml
-
-  static-analysis:
-    name: Static analysis
-    uses: ./.github/workflows/static-analysis.yml
-
-  metadata:
-    name: Metadata
-    uses: ./.github/workflows/metadata.yml
-
-  i18n:
-    name: i18n
-    uses: ./.github/workflows/i18n.yml
+  gate:
+    name: Wait for checks
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ github.sha }}
+    steps:
+      - name: Wait for the Checks workflow on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA="${{ github.sha }}"
+          RUN_ID=""
+          for i in $(seq 1 30); do
+            RUN_ID=$(gh run list --repo "${{ github.repository }}" --workflow Checks \
+              --commit "$SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$RUN_ID" ] && break
+            sleep 10
+          done
+          if [ -z "$RUN_ID" ]; then
+            echo "No Checks run found for $SHA." >&2
+            exit 1
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            # Manual run: Checks must already have passed.
+            gh run view "$RUN_ID" --repo "${{ github.repository }}" --json conclusion --jq .conclusion | grep -qx success \
+              || { echo "Checks have not passed for $SHA." >&2; exit 1; }
+          else
+            gh run watch "$RUN_ID" --repo "${{ github.repository }}" --exit-status
+          fi
 
   debian:
-    name: Debian
+    needs: gate
+    name: Package (Debian)
     uses: ./.github/workflows/release-debian.yml
+    with:
+      ref: ${{ needs.gate.outputs.sha }}
 
   fedora:
-    name: Fedora
+    needs: gate
+    name: Package (Fedora)
     uses: ./.github/workflows/release-fedora.yml
+    with:
+      ref: ${{ needs.gate.outputs.sha }}
 
   arch:
-    name: Arch
+    needs: gate
+    name: Package (Arch)
     uses: ./.github/workflows/release-arch.yml
+    with:
+      ref: ${{ needs.gate.outputs.sha }}
 
   flatpak:
-    name: Flatpak
+    needs: gate
+    name: Package Flatpak
     uses: ./.github/workflows/release-flatpak.yml
+    with:
+      ref: ${{ needs.gate.outputs.sha }}
 
   publish:
-    name: Publish GitHub Release
+    name: Publish release on GitHub
     needs:
-      - build
-      - sanitizers
-      - static-analysis
-      - metadata
-      - i18n
+      - gate
       - debian
       - fedora
       - arch
@@ -71,6 +92,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
 
       - name: Download package artifacts
         uses: actions/download-artifact@v8
@@ -125,7 +148,7 @@ jobs:
             fi
           else
             gh release create "$TAG" dist/* \
-              --target "${{ github.sha }}" \
+              --target "${{ needs.gate.outputs.sha }}" \
               --title "Nuvasha Launcher ${VERSION}" \
               $NOTES_ARGS $EXTRA_ARGS
           fi

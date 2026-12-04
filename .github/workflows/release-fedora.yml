@@ -2,14 +2,26 @@ name: Release Fedora
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: "Commit to package (defaults to the triggering commit)"
+        required: false
+        type: string
+        default: ""
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit to package (defaults to the triggering commit)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   rpm:
-    name: Fedora (${{ matrix.arch }})
+    name: ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     strategy:
@@ -24,6 +36,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Cache dnf packages
         uses: actions/cache@v6

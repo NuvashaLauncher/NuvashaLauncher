@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   validate:
-    name: Metadata (${{ matrix.arch }})
+    name: ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     strategy:
