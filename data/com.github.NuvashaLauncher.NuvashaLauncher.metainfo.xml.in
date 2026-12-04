@@ -88,6 +88,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.6" date="2026-12-03">
+      <description>
+        <p>Clearer CI check names, every check now runs on every push, and releases wait for passing checks before packaging.</p>
+      </description>
+    </release>
     <release version="2.5" date="2026-12-03">
       <description>
         <p>Skin/cape upload error handling, friendly skin selector labels, logs scroll shadow clipping, and removal of technical details sections.</p>

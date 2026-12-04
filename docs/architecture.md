@@ -286,18 +286,18 @@ Complete document writes use temporary files and atomic replacement.
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.
 - `make static-analysis` runs GCC `-fanalyzer` across every source file; `make check-potfiles` validates `po/POTFILES.in`.
 
-GitHub Actions lives in `.github/workflows/`. `ci.yml` is the only entry point for checks: on push and PR it detects the changed paths (`dorny/paths-filter`), calls the check workflows below as reusable workflows, and ends with a `CI passed` job that fails if any check failed or was cancelled (skipped checks pass). Use `CI passed` as the required check in branch protection. Jobs run in containers on Ubuntu runners (`ubuntu-26.04`, or `ubuntu-26.04-arm` for `aarch64`). The test jobs use `fedora:45` and share `.github/actions/setup-fedora`, a composite action that caches dnf packages and installs the dependencies for a profile (`build`, `sanitize`, `lint`, `metadata`, `i18n`). Display tests run on `gtk4-broadwayd`, because weston 15's headless backend does not work with GTK clients. Each check workflow also has `workflow_dispatch` to run on its own.
+GitHub Actions lives in `.github/workflows/`. `ci.yml` (the `Checks` workflow) is the only entry point for checks: on every push and PR it calls the check workflows below as reusable workflows, all of them every time, and ends with an `All checks passed` job that fails if any check failed or was cancelled. Use `Checks / All checks passed` as the required check in branch protection. Jobs show on GitHub as `Checks / <check> / <arch>`. Jobs run in containers on Ubuntu runners (`ubuntu-26.04`, or `ubuntu-26.04-arm` for `aarch64`). The test jobs use `fedora:45` and share `.github/actions/setup-fedora`, a composite action that caches dnf packages and installs the dependencies for a profile (`build`, `sanitize`, `lint`, `metadata`, `i18n`). Display tests run on `gtk4-broadwayd`, because weston 15's headless backend does not work with GTK clients. Each check workflow also has `workflow_dispatch` to run on its own.
 
-| Workflow | Runs | Runs when | Checks |
+| Workflow | Job name | Runs | Checks |
 |---|---|---|---|
-| `build.yml` | `x86_64`, `aarch64` | code, tests, data, `po/`, Makefile, `VERSION` or `CHANGELOG.md` change | strict `-Werror` build and `test-display` |
-| `sanitizers.yml` | `x86_64`, `aarch64` | same as `build.yml` | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
-| `static-analysis.yml` | `x86_64`, `aarch64` | same as `build.yml` | `static-analysis` (`-fanalyzer`) |
-| `metadata.yml` | `x86_64` | `data/` or `po/` change | `desktop-file-validate` and `appstreamcli validate` |
-| `i18n.yml` | `x86_64` | `src/`, `resources/`, `po/` or Makefile change | `check-potfiles` |
-| `flatpak.yml` | `x86_64`, `aarch64` | Flatpak, source, data, `po/` or Makefile files change, on `main` and PRs only | bundle build and `test-flatpak-runtime` |
+| `build.yml` | Compile and test | `x86_64`, `aarch64` | strict `-Werror` build and `test-display` |
+| `sanitizers.yml` | Memory sanitizers | `x86_64`, `aarch64` | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
+| `static-analysis.yml` | Static analysis | `x86_64`, `aarch64` | `static-analysis` (`-fanalyzer`) |
+| `metadata.yml` | Desktop and AppStream metadata | `x86_64` | `desktop-file-validate` and `appstreamcli validate` |
+| `i18n.yml` | Translations | `x86_64` | `check-potfiles` |
+| `flatpak.yml` | Flatpak build | `x86_64`, `aarch64` | bundle build and `test-flatpak-runtime` |
 
-Releases are split into reusable workflows. `release.yml` is the only entry point: it runs when `VERSION` changes on `main` (or manually). It first calls the test workflows (`build`, `sanitizers`, `static-analysis`, `metadata`, `i18n`) and the package workflows in parallel. Its `publish` job is the only one with `contents: write`; it waits for all of them, so a failed test or package build never publishes a release. To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>`, which you then delete with `gh release delete <tag> --cleanup-tag`.
+Releases are split into reusable workflows. `release.yml` is the only entry point: it runs when `VERSION` changes on `main` (or manually). Its first job, `Wait for checks`, waits for the `Checks` run on the same commit and fails if it did not pass (a manual run requires `Checks` to have already passed). It does not repeat the checks. The package workflows (`release-debian.yml`, `release-fedora.yml`, `release-arch.yml`, `release-flatpak.yml`, shown as `Package (<distro>)`) then build the tested commit, passed in as `ref`. The `publish` job is the only one with `contents: write`; it waits for all of them, so a failed check or package build never publishes a release. To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>`, which you then delete with `gh release delete <tag> --cleanup-tag`.
 
 | Workflow | Container | Runs | Artifact |
 |---|---|---|---|

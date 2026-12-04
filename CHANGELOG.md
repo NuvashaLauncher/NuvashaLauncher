@@ -2,6 +2,15 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.6] - 2026-12-03
+
+### CI, Workflows & Releases
+- **Clearer Check Names**: Renamed the `CI` workflow to `Checks` and every job to a descriptive name (Compile and test, Memory sanitizers, Static analysis, Desktop and AppStream metadata, Translations, Flatpak build, All checks passed). Inner jobs are now just the architecture, and release jobs read `Package (<distro>)`.
+- **Every Check Runs Every Time**: Removed the changed-files detection job and all path filters, so all checks run on every push and pull request. The required branch-protection check is now `Checks / All checks passed`.
+- **Releases Gated on Passing Checks**: `release.yml` no longer re-runs the checks. It starts only when `VERSION` changes on `main`, waits for the `Checks` run on that commit, and packages and publishes that exact commit. Manual dry runs require `Checks` to have already passed.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.5...v2.6
+
 ## [2.5] - 2026-12-03
 
 ### Skin & Logs UI Fixes
