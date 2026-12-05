@@ -20,6 +20,7 @@ PAGES = {
     "index": "Nuvasha Launcher - Minecraft launcher for Linux",
     "install": "Install - Nuvasha Launcher",
     "docs": "Documentation - Nuvasha Launcher",
+    "cli": "CLI - Nuvasha Launcher",
     "changelog": "Changelog - Nuvasha Launcher",
 }
 
@@ -43,6 +44,50 @@ def render_md(path: Path) -> str:
     return '    <div class="prose">\n%s\n    </div>\n' % html
 
 
+def render_man(path: Path) -> str:
+    import html as html_mod
+    lines = path.read_text(encoding="utf-8").splitlines()
+    out = ['    <div class="prose">', '      <h1>Command-line interface</h1>']
+    in_tp = False
+    for raw in lines:
+        if raw.startswith('.\\"') or raw.startswith('.TH '):
+            continue
+        if raw.startswith('.SH '):
+            if in_tp:
+                out.append('</p>')
+                in_tp = False
+            out.append(f'      <h2>{html_mod.escape(raw[4:].strip("\""))}</h2>')
+        elif raw.startswith('.SS '):
+            if in_tp:
+                out.append('</p>')
+                in_tp = False
+            out.append(f'      <h3>{html_mod.escape(raw[4:].strip("\""))}</h3>')
+        elif raw == '.TP':
+            if in_tp:
+                out.append('</p>')
+            out.append('      <p><code>')
+            in_tp = True
+        elif raw == '.PP':
+            if in_tp:
+                out.append('</p>')
+                in_tp = False
+            out.append('      <p>')
+        elif raw.startswith('.'):
+            txt = re.sub(r'^\\.[A-Z]+\s*', '', raw).replace('\\-', '-').replace('\\&', '')
+            txt = re.sub(r'\\f[BIRP]', '', txt).replace('"', '')
+            if in_tp:
+                out[-1] += html_mod.escape(txt) + '</code><br>'
+                in_tp = False
+            else:
+                out.append(f'      <p>{html_mod.escape(txt)}</p>')
+        else:
+            txt = raw.replace('\\-', '-').replace('\\&', '')
+            txt = re.sub(r'\\f[BIRP]', '', txt)
+            out.append('      ' + html_mod.escape(txt))
+    out.append('    </div>')
+    return '\n'.join(out) + '\n'
+
+
 def main() -> None:
     version = (ROOT / "VERSION").read_text().strip()
     template = (SITE / "template.html").read_text(encoding="utf-8")
@@ -64,6 +109,7 @@ def main() -> None:
         "index": (SITE / "pages/index.html").read_text(encoding="utf-8"),
         "install": (SITE / "pages/install.html").read_text(encoding="utf-8"),
         "docs": render_md(ROOT / "docs/architecture.md"),
+        "cli": render_man(ROOT / "data/nuvashalauncher.1"),
         "changelog": render_md(ROOT / "CHANGELOG.md"),
     }
 
