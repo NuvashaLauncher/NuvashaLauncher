@@ -27,6 +27,13 @@ PAGES = {
 def render_md(path: Path) -> str:
     text = path.read_text(encoding="utf-8")
     html = markdown.markdown(text, extensions=["fenced_code", "tables", "toc", "sane_lists"])
+    # Convert fenced mermaid blocks into <div class="mermaid"> for client-side rendering.
+    html = re.sub(
+        r'<pre><code class="language-mermaid">(.*?)</code></pre>',
+        r'<div class="mermaid">\1</div>',
+        html,
+        flags=re.DOTALL,
+    )
     # Links to other repository files: point to GitHub.
     html = re.sub(
         r'href="(?!https?:|#|mailto:)([^"]+)"',

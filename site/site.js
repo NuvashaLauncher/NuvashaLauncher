@@ -19,3 +19,11 @@ document.querySelectorAll('.code button.copy').forEach(function (btn) {
     });
   });
 });
+
+if (document.querySelector('.mermaid')) {
+  import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then(function (m) {
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    m.default.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+    m.default.run();
+  });
+}
