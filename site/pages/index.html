@@ -1,17 +1,12 @@
     <section class="hero-center">
-      <h1>Nuvasha Launcher</h1>
+      <div class="hero-brand">
+        <img class="hero-icon" src="assets/icon.svg" alt="Nuvasha Launcher">
+        <h1>Nuvasha Launcher</h1>
+      </div>
       <p class="lead">A native Linux Minecraft launcher built with GTK&nbsp;4 and libadwaita.</p>
-      <div class="quick-install" id="quick-install">
-        <div class="qi-tabs" role="tablist">
-          <button data-qi="flatpak" aria-selected="true">Flatpak</button>
-          <button data-qi="fedora">Fedora</button>
-          <button data-qi="debian">Debian</button>
-          <button data-qi="arch">Arch</button>
-        </div>
-        <div class="qi-cmd">
-          <code id="qi-code">flatpak install 'https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.flatpakref'</code>
-          <button class="qi-copy" type="button">Copy</button>
-        </div>
+      <div class="hero-actions">
+        <a class="btn" href="#install">Install</a>
+        <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source on GitHub</a>
       </div>
       <div class="hero-window shot-frame" title="Click to enlarge">
         <img class="light" src="assets/screenshots/light/1.png" alt="Nuvasha Launcher instance library">
@@ -71,5 +66,36 @@
             <img class="dark" src="assets/screenshots/dark/2.png" alt="Skin menu (dark)" loading="lazy">
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="install-section" id="install">
+      <div class="section-head">
+        <h2>Install</h2>
+        <p>Choose your distribution.</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button data-tab="flatpak" aria-selected="true">Flatpak</button>
+        <button data-tab="fedora">Fedora</button>
+        <button data-tab="debian">Debian</button>
+        <button data-tab="arch">Arch</button>
+      </div>
+      <div class="panel show" id="flatpak">
+        <div class="code"><button class="copy">Copy</button><pre>flatpak install 'https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.flatpakref'</pre></div>
+      </div>
+      <div class="panel" id="fedora">
+        <div class="code"><button class="copy">Copy</button><pre>sudo dnf config-manager addrepo --from-repofile=https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.repo
+sudo dnf install nuvashalauncher</pre></div>
+      </div>
+      <div class="panel" id="debian">
+        <div class="code"><button class="copy">Copy</button><pre>curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.gpg | sudo tee /usr/share/keyrings/nuvashalauncher.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/nuvashalauncher.gpg] https://nuvashalauncher.github.io/NuvashaLauncher/apt stable main" | sudo tee /etc/apt/sources.list.d/nuvashalauncher.list >/dev/null
+sudo apt update && sudo apt install nuvashalauncher</pre></div>
+      </div>
+      <div class="panel" id="arch">
+        <div class="code"><button class="copy">Copy</button><pre>curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key 5AB7274D8F929725BED8D68DE2BE7F035584147A
+printf '\n[nuvashalauncher]\nServer = https://nuvashalauncher.github.io/NuvashaLauncher/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Sy nuvashalauncher</pre></div>
       </div>
     </section>

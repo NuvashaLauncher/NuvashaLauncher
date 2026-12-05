@@ -78,11 +78,23 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
   pointer-events: none; z-index: -1;
 }
+.hero-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.hero-icon {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 8px 20px rgba(91, 87, 168, 0.3));
+}
 .hero-center h1 {
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
-  line-height: 1.06;
+  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+  line-height: 1.08;
   letter-spacing: -0.03em;
-  margin: 0 0 18px;
+  margin: 0;
 }
 .hero-center p.lead {
   font-size: 1.12rem;
@@ -139,7 +151,13 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   background: var(--surface); color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
 }
 .exp-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-.exp-panel { display: none; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: center; }
+.exp-stage {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+}
+.exp-panel { display: none; grid-template-columns: 1fr 1.25fr; gap: 36px; align-items: center; }
 .exp-panel.show { display: grid; }
 .exp-copy h3 { font-size: 1.45rem; letter-spacing: -0.015em; margin: 0 0 10px; }
 .exp-copy p { color: var(--muted); margin: 0 0 14px; }
@@ -147,23 +165,14 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .exp-copy li { margin-bottom: 5px; }
 .exp-copy code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
 
-/* Technical Grid */
-.tech-grid {
+/* Install section on home */
+.install-section {
   border-top: 1px solid var(--border);
-  padding: 48px 0 68px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  padding: 56px 0 72px;
+  max-width: 780px;
+  margin: 0 auto;
 }
-.tech-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 22px 24px;
-}
-.tech-card h3 { font-size: 1rem; margin: 0 0 8px; }
-.tech-card p { font-size: 0.92rem; color: var(--muted); margin: 0; }
-.tech-card code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+.install-section .tabs { justify-content: center; }
 .btns { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .btn {
   display: inline-block; padding: 10px 22px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
