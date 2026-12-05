@@ -20,7 +20,6 @@ PAGES = {
     "index": "Nuvasha Launcher - Minecraft launcher for Linux",
     "install": "Install - Nuvasha Launcher",
     "docs": "Documentation - Nuvasha Launcher",
-    "cli": "CLI - Nuvasha Launcher",
     "changelog": "Changelog - Nuvasha Launcher",
 }
 
@@ -109,7 +108,6 @@ def main() -> None:
         "index": (SITE / "pages/index.html").read_text(encoding="utf-8"),
         "install": (SITE / "pages/install.html").read_text(encoding="utf-8"),
         "docs": render_md(ROOT / "docs/architecture.md"),
-        "cli": render_man(ROOT / "data/nuvashalauncher.1"),
         "changelog": render_md(ROOT / "CHANGELOG.md"),
     }
 
