@@ -20,21 +20,22 @@
 ### Flatpak
 
 ```sh
-curl -fLO "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(uname -m).flatpak"
-flatpak install ./nuvashalauncher-$(uname -m).flatpak
+flatpak install 'https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.flatpakref'
 ```
 
 ### Fedora
 
 ```sh
-sudo dnf install "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(uname -m).rpm"
+sudo dnf config-manager addrepo --from-repofile=https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.repo
+sudo dnf install nuvashalauncher
 ```
 
 ### Debian
 
 ```sh
-curl -fLO "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(dpkg --print-architecture).deb"
-sudo apt install ./nuvashalauncher-$(dpkg --print-architecture).deb
+curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.gpg | sudo tee /usr/share/keyrings/nuvashalauncher.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/nuvashalauncher.gpg] https://nuvashalauncher.github.io/NuvashaLauncher/apt stable main" | sudo tee /etc/apt/sources.list.d/nuvashalauncher.list >/dev/null
+sudo apt update && sudo apt install nuvashalauncher
 ```
 
 ### Arch

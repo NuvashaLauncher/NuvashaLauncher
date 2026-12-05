@@ -152,3 +152,127 @@ jobs:
               --title "Nuvasha Launcher ${VERSION}" \
               $NOTES_ARGS $EXTRA_ARGS
           fi
+
+  publish-pages:
+    name: Publish package repos to Pages
+    needs:
+      - gate
+      - debian
+      - fedora
+      - arch
+      - flatpak
+    if: inputs.test_tag == ''
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+
+      - name: Download package artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Install repo tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            flatpak createrepo-c dpkg-dev apt-utils python3-markdown
+
+      - name: Import GPG key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+          echo "KEY_ID=$KEY_ID" >> "$GITHUB_ENV"
+
+      - name: Build website and signed package repos
+        run: |
+          python3 site/build.py _site
+
+          BASE_URL="https://nuvashalauncher.github.io/NuvashaLauncher"
+          gpg --export "$KEY_ID" > _site/nuvashalauncher.gpg
+          gpg --armor --export "$KEY_ID" > _site/nuvashalauncher.asc
+          GPG_B64=$(base64 -w0 _site/nuvashalauncher.gpg)
+
+          # Flatpak OSTree repo + .flatpakref
+          mkdir -p _site/flatpak/repo
+          ostree init --mode=archive-z2 --repo=_site/flatpak/repo
+          for bundle in dist/*.flatpak; do
+            flatpak build-import-bundle --gpg-sign="$KEY_ID" _site/flatpak/repo "$bundle"
+          done
+          flatpak build-update-repo --gpg-sign="$KEY_ID" --generate-static-deltas _site/flatpak/repo
+          cat > _site/nuvashalauncher.flatpakref <<EOF
+          [Flatpak Ref]
+          Name=com.github.NuvashaLauncher.NuvashaLauncher
+          Branch=stable
+          Title=Nuvasha Launcher
+          IsRuntime=false
+          Url=${BASE_URL}/flatpak/repo
+          RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          GPGKey=${GPG_B64}
+          EOF
+
+          # Fedora RPM repo + .repo
+          mkdir -p _site/rpm
+          cp dist/*.rpm _site/rpm/
+          createrepo_c _site/rpm
+          gpg --batch --yes --detach-sign --armor -u "$KEY_ID" _site/rpm/repodata/repomd.xml
+          cat > _site/nuvashalauncher.repo <<EOF
+          [nuvashalauncher]
+          name=Nuvasha Launcher
+          baseurl=${BASE_URL}/rpm/
+          enabled=1
+          gpgcheck=1
+          repo_gpgcheck=1
+          gpgkey=${BASE_URL}/nuvashalauncher.asc
+          EOF
+
+          # Debian / Ubuntu APT repo
+          mkdir -p _site/apt/pool/main
+          cp dist/*.deb _site/apt/pool/main/
+          for arch in amd64 arm64; do
+            mkdir -p "_site/apt/dists/stable/main/binary-${arch}"
+            (cd _site/apt && dpkg-scanpackages --arch "$arch" pool/main > "dists/stable/main/binary-${arch}/Packages")
+            gzip -9c "_site/apt/dists/stable/main/binary-${arch}/Packages" > "_site/apt/dists/stable/main/binary-${arch}/Packages.gz"
+          done
+          (
+            cd _site/apt/dists/stable
+            apt-ftparchive \
+              -o APT::FTPArchive::Release::Origin="Nuvasha Launcher" \
+              -o APT::FTPArchive::Release::Label="Nuvasha Launcher" \
+              -o APT::FTPArchive::Release::Suite="stable" \
+              -o APT::FTPArchive::Release::Codename="stable" \
+              -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
+              -o APT::FTPArchive::Release::Components="main" \
+              release . > Release
+          )
+          gpg --batch --yes --detach-sign --armor -u "$KEY_ID" -o _site/apt/dists/stable/Release.gpg _site/apt/dists/stable/Release
+          gpg --batch --yes --clearsign -u "$KEY_ID" -o _site/apt/dists/stable/InRelease _site/apt/dists/stable/Release
+
+          # Arch pacman repo (x86_64)
+          mkdir -p _site/arch/x86_64
+          cp dist/*.pkg.tar.zst _site/arch/x86_64/
+          for pkg in _site/arch/x86_64/*.pkg.tar.zst; do
+            gpg --batch --yes --detach-sign -u "$KEY_ID" "$pkg"
+          done
+          bsdtar -cf - -C _site/arch/x86_64 . >/dev/null
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

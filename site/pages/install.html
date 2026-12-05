@@ -11,20 +11,21 @@
 
       <div class="panel" id="flatpak">
         <h2>Flatpak</h2>
-        <div class="code"><button class="copy">Copy</button><pre>curl -fLO "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(uname -m).flatpak"
-flatpak install ./nuvashalauncher-$(uname -m).flatpak</pre></div>
-        <p class="note">Run it afterwards with <code>flatpak run com.github.NuvashaLauncher.NuvashaLauncher</code> or from your app grid.</p>
+        <div class="code"><button class="copy">Copy</button><pre>flatpak install 'https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.flatpakref'</pre></div>
+        <p class="note">Run it afterwards with <code>flatpak run com.github.NuvashaLauncher.NuvashaLauncher</code> or from your app grid. Updates automatically via <code>flatpak update</code>.</p>
       </div>
 
       <div class="panel" id="fedora">
         <h2>Fedora</h2>
-        <div class="code"><button class="copy">Copy</button><pre>sudo dnf install "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(uname -m).rpm"</pre></div>
+        <div class="code"><button class="copy">Copy</button><pre>sudo dnf config-manager addrepo --from-repofile=https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.repo
+sudo dnf install nuvashalauncher</pre></div>
       </div>
 
       <div class="panel" id="debian">
         <h2>Debian / Ubuntu</h2>
-        <div class="code"><button class="copy">Copy</button><pre>curl -fLO "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(dpkg --print-architecture).deb"
-sudo apt install ./nuvashalauncher-$(dpkg --print-architecture).deb</pre></div>
+        <div class="code"><button class="copy">Copy</button><pre>curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.gpg | sudo tee /usr/share/keyrings/nuvashalauncher.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/nuvashalauncher.gpg] https://nuvashalauncher.github.io/NuvashaLauncher/apt stable main" | sudo tee /etc/apt/sources.list.d/nuvashalauncher.list >/dev/null
+sudo apt update && sudo apt install nuvashalauncher</pre></div>
       </div>
 
       <div class="panel" id="arch">
