@@ -13,7 +13,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | Path | Contents |
 | --- | --- |
 | `src/main.c` | Process entry point. |
-| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/`, `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (errors, fs, i18n, json, line-reader, settings, tasks, zip-reader). |
+| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/`, `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (errors, fs, fs-tree, i18n, json, line-reader, settings, task, task-sequence, task-watch, zip-reader). |
 | `src/ui/` | GTK 4 / libadwaita widgets, grouped into `window/`, `pages/`, `dialogs/`, `users/`, and `widgets/`. |
 | `src/cli/` | Command-line handling (`cli*.c`). |
 | `resources/` | Files compiled into the binary as a GResource: UI templates, stylesheet, fallback icon. |
@@ -27,7 +27,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 
 File names are unique across the `src/` subdirectories and headers are included by bare name (`#include "fs.h"`); the Makefile passes every module directory with `-I`. Object files are flat (`build/fs.o`).
 
-The version number is written down only in the root `VERSION` file. The Makefile passes it to the compiler, the DEB, RPM and Arch packaging read it, and the man page does not name a version. `CHANGELOG.md` and the AppStream metainfo carry per-release notes, so `tests/test-version-sync.c` checks that their newest entry matches `VERSION`.
+The version number is written down only in the root `VERSION` file, and `tests/test-version-sync.c` checks that the newest `CHANGELOG.md` and AppStream metainfo entries match it. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for cutting a release.
 
 ## System Context
 
@@ -140,11 +140,11 @@ flowchart TD
 
 ### Application & UI
 
-`main.c` initializes translations before creating threads, handles headless CLI commands through `cli.c` (such as listing/managing instances, accounts, worlds, and servers, clearing the cache, or `--launch --headless`), and otherwise starts `AdwApplication` with a single `NuvashaLauncherMainWindow`.
+`main.c` initializes translations before creating threads, handles headless CLI commands through `cli.c` (such as listing/managing instances, accounts, worlds, and servers, clearing the cache, or `--launch`), and otherwise starts `AdwApplication` with a single `NuvashaLauncherMainWindow`.
 
 `NuvashaLauncherMainWindowModel` groups the window's shared objects: `NuvashaLauncherInstanceManager`, `NuvashaLauncherDownloadService`, `NuvashaLauncherSettings`, `NuvashaLauncherAccounts`, and hash tables of active launchers and open instance dialogs keyed by instance ID.
 
-UI templates (`resources/ui/*.ui`), `resources/nuvashalauncher.css`, `resources/fallback.png`, and custom symbolic icons (`export-symbolic.svg`, `import-symbolic.svg`, `external-link-symbolic.svg`) are compiled into a GResource embedded in the binary.
+UI templates (`resources/ui/*.ui`), `resources/nuvashalauncher.css`, `resources/fallback.png`, and custom symbolic icons from `data/icons/scalable/actions/` (`export-symbolic.svg`, `import-symbolic.svg`, `external-link-symbolic.svg`) are compiled into a GResource embedded in the binary.
 
 `NuvashaLauncherDownloads` (`nuvashalauncher_downloads_get_default()`) tracks active downloads process-wide for the header-bar popover, decoupled from the dialog that started them so closing a dialog does not cancel its in-flight install.
 
@@ -280,7 +280,7 @@ Complete document writes use temporary files and atomic replacement.
 - Resource bounds are capped: remote JSON (64 MiB), native ZIP entries (64 MiB per entry, 256 MiB total), `modrinth.index.json` (8 MiB), `.mrpack` entries (65,536), and total unpacked `.mrpack` size (4 GiB).
 - Account tokens are redacted from logs and error messages before recording (Minecraft still receives the token via launch arguments). External/service strings rendered in GTK widgets disable Pango markup.
 
-## Build, Test & CI
+## Build, Test and CI
 
 - `make -j$(nproc)` builds the release binary, resources, schemas, and locales.
 - `make test` links `tests/test-*.c` against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`weston`, `gtk4-broadwayd`, or `Xvfb`).
@@ -289,18 +289,18 @@ Complete document writes use temporary files and atomic replacement.
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.
 - `make static-analysis` runs GCC `-fanalyzer` across every source file; `make check-potfiles` validates `po/POTFILES.in`.
 
-GitHub Actions lives in `.github/workflows/`. `ci.yml` (the `Checks` workflow) is the only entry point for checks: on every push and PR it calls the check workflows below as reusable workflows, all of them every time, and ends with an `All checks passed` job that fails if any check failed or was cancelled. Use `Checks / All checks passed` as the required check in branch protection. Jobs show on GitHub as `Checks / <check> / <arch>`. Jobs run in containers on Ubuntu runners (`ubuntu-26.04`, or `ubuntu-26.04-arm` for `aarch64`). The test jobs use `fedora:45` and share `.github/actions/setup-fedora`, a composite action that caches dnf packages and installs the dependencies for a profile (`build`, `sanitize`, `lint`, `metadata`, `i18n`). Display tests run on `gtk4-broadwayd`, because weston 15's headless backend does not work with GTK clients. Each check workflow also has `workflow_dispatch` to run on its own.
+GitHub Actions lives in `.github/workflows/`. `ci.yml` (the `Checks` workflow) is the entry point for automatic checks: on every push and PR it calls every check workflow below as reusable workflows and ends with an `All checks passed` job that fails if any check failed or was cancelled. Use `Checks / All checks passed` as the required check in branch protection; jobs show on GitHub as `Checks / <check> / <arch>`. Jobs run on Ubuntu runners (`ubuntu-26.04`, or `ubuntu-26.04-arm` for `aarch64`). The test jobs share `.github/actions/setup-fedora`, a composite action that caches dnf packages and installs the dependencies for a profile (`build`, `sanitize`, `lint`, `metadata`, `i18n`). Display tests run on `gtk4-broadwayd`, because weston 15's headless backend does not work with GTK clients. Each check workflow also has `workflow_dispatch` to run on its own.
 
-| Workflow | Job name | Runs | Checks |
-|---|---|---|---|
-| `build.yml` | Compile and test | `x86_64`, `aarch64` | strict `-Werror` build and `test-display` |
-| `sanitizers.yml` | Memory sanitizers | `x86_64`, `aarch64` | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
-| `static-analysis.yml` | Static analysis | `x86_64`, `aarch64` | `static-analysis` (`-fanalyzer`) |
-| `metadata.yml` | Desktop and AppStream metadata | `x86_64` | `desktop-file-validate` and `appstreamcli validate` |
-| `i18n.yml` | Translations | `x86_64` | `check-potfiles` |
-| `flatpak.yml` | Flatpak build | `x86_64`, `aarch64` | bundle build and `test-flatpak-runtime` |
+| Workflow | Job name | Container | Runs | Checks |
+|---|---|---|---|---|
+| `build.yml` | Compile and test | `fedora:45` | `x86_64`, `aarch64` | strict `-Werror` build and `test-display` |
+| `sanitizers.yml` | Memory sanitizers | `fedora:45` | `x86_64`, `aarch64` | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
+| `static-analysis.yml` | Static analysis | `fedora:45` | `x86_64`, `aarch64` | `static-analysis` (`-fanalyzer`) |
+| `metadata.yml` | Desktop and AppStream metadata | `fedora:45` | `x86_64` | `desktop-file-validate` and `appstreamcli validate` |
+| `i18n.yml` | Translations | `fedora:45` | `x86_64` | `check-potfiles` |
+| `flatpak.yml` | Flatpak build | `fedora:45` (privileged) | `x86_64`, `aarch64` | bundle build and `test-flatpak-runtime` |
 
-Releases are split into reusable workflows. `release.yml` is the only entry point: it runs when `VERSION` changes on `main` (or manually). Its first job, `Wait for checks`, waits for the `Checks` run on the same commit and fails if it did not pass (a manual run requires `Checks` to have already passed). It does not repeat the checks. The package workflows (`release-debian.yml`, `release-fedora.yml`, `release-arch.yml`, `release-flatpak.yml`, shown as `Package (<distro>)`) then build the tested commit, passed in as `ref`. The `publish` job is the only one with `contents: write`; it waits for all of them, so a failed check or package build never publishes a release. To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>`, which you then delete with `gh release delete <tag> --cleanup-tag`.
+Releases are split into reusable workflows. `release.yml` is the entry point for releases: it runs when `VERSION` changes on `main` (or manually). Its first job, `Wait for checks`, waits for the `Checks` run on the same commit and fails if it did not pass (a manual run requires `Checks` to have already passed); it does not repeat the checks. The package workflows below then build the tested commit, passed in as `ref`. `publish` waits for all of them, so a failed check or package build never publishes a release; `publish` and `publish-pages` are the only jobs with `contents: write`. After packaging, `arch-repo` signs the Arch package and rebuilds the pacman database, and `publish-pages` rebuilds the signed package repositories and deploys them with the website. To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>`, which you then delete with `gh release delete <tag> --cleanup-tag`.
 
 | Workflow | Container | Runs | Artifact |
 |---|---|---|---|
@@ -308,8 +308,10 @@ Releases are split into reusable workflows. `release.yml` is the only entry poin
 | `release-fedora.yml` | `fedora:45` | `x86_64`, `aarch64` | `.rpm` |
 | `release-arch.yml` | `archlinux:latest` | `x86_64` | `.pkg.tar.zst` |
 | `release-flatpak.yml` | `fedora:45` (privileged) | `x86_64`, `aarch64` | `.flatpak` |
+| `release.yml` (`arch-repo`) | `archlinux:latest` | one job | signed Arch package repository |
 | `release.yml` (`publish`) | runner | one job | GitHub Release with `SHA256SUMS` and notes from `CHANGELOG.md` |
+| `release.yml` (`publish-pages`) | runner | one job | Pages deployment with the website and signed package repositories |
 
 The `release-*.yml` files also have `workflow_dispatch`, so a package build can be run on its own from the Actions tab without publishing. The launcher needs libadwaita 1.8 or newer, which the Debian, RPM and Arch packages declare.
 
-The website is deployed by `pages.yml`: it builds `website/` with `website/build.py` on pull requests and deploys on pushes to `main` that touch the website, architecture document, screenshots, changelog, version, or app icon. Because GitHub Pages also hosts the signed package repositories, `release.yml` keeps their tree on the `pages-packages` branch and the website workflow merges it into every deployment; both deployments share the `pages` concurrency group.
+The website is deployed by `pages.yml`: it builds `website/` with `website/build.py` on pull requests and deploys on pushes to `main` that touch the website, README, architecture document, screenshots, changelog, version, app icon, or the Pages workflow. Because GitHub Pages also hosts the signed package repositories, `release.yml` keeps their tree on the `pages-packages` branch and the website workflow merges it into every deployment; both deployments share the `pages` concurrency group.

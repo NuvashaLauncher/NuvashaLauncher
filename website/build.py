@@ -24,6 +24,20 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else WEBSITE / "build"
 REPO_URL = "https://github.com/NuvashaLauncher/NuvashaLauncher"
 RAW_URL = "https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main"
 
+# Repository documents that are also rendered as pages on this website.
+DOC_LINKS = {
+    "README.md": "docs-overview.html",
+    "CONTRIBUTING.md": "docs-contributing.html",
+    "SECURITY.md": "docs-security.html",
+    "CODE_OF_CONDUCT.md": "docs-conduct.html",
+    "docs/architecture.md": "docs-architecture.html",
+    "docs/troubleshooting.md": "docs-troubleshooting.html",
+    "packaging/flatpak/README.md": "docs-packaging.html",
+    "packaging/debian/README.md": "docs-packaging.html",
+    "packaging/rpm/README.md": "docs-packaging.html",
+    "packaging/arch/README.md": "docs-packaging.html",
+}
+
 NAV_ITEMS = ("index", "docs", "changelog")
 
 DOC_GROUPS = [
@@ -33,12 +47,17 @@ DOC_GROUPS = [
             (
                 "docs-overview",
                 "Overview & installation",
-                "Features, requirements and the install commands for every supported distribution.",
+                "Learn about Nuvasha, its features, system requirements and installation.",
             ),
             (
                 "docs-cli",
                 "Command-line interface",
-                "Launch instances, manage accounts and worlds, install loaders or Java, and import modpacks.",
+                "Command-line usage, available options, examples and exit codes.",
+            ),
+            (
+                "docs-troubleshooting",
+                "Troubleshooting",
+                "Diagnose real launcher errors, find logs, and recover from sign-in, download, Java, instance, modpack and launch failures.",
             ),
         ],
     ),
@@ -48,27 +67,27 @@ DOC_GROUPS = [
             (
                 "docs-architecture",
                 "Architecture",
-                "Repository layout, module boundaries, async ownership, persistence and security invariants.",
+                "Explore the internal architecture, modules and application design.",
             ),
             (
                 "docs-contributing",
                 "Contributing",
-                "Build the launcher, run the checks, cut a release and update translations.",
+                "Set up a development environment and learn how to contribute.",
             ),
             (
                 "docs-security",
                 "Security policy",
-                "Supported versions and how to report a vulnerability privately.",
+                "Report security vulnerabilities and review supported versions.",
             ),
             (
                 "docs-packaging",
                 "Packaging",
-                "Flatpak, Debian, RPM and Arch packaging guides.",
+                "Build and package Nuvasha for supported Linux distributions.",
             ),
             (
                 "docs-conduct",
                 "Code of conduct",
-                "What the project expects from contributors and how to report unacceptable behaviour.",
+                "Community standards and contribution guidelines.",
             ),
         ],
     ),
@@ -80,6 +99,7 @@ DOC_SOURCES = {
     "docs-contributing": ROOT / "CONTRIBUTING.md",
     "docs-security": ROOT / "SECURITY.md",
     "docs-conduct": ROOT / "CODE_OF_CONDUCT.md",
+    "docs-troubleshooting": ROOT / "docs/troubleshooting.md",
 }
 
 PAGES = {
@@ -102,12 +122,17 @@ def render_markdown(path: Path) -> str:
         html,
         flags=re.DOTALL,
     )
-    # Links to other repository files: point to GitHub.
-    html = re.sub(
-        r'href="(?!https?:|#|mailto:)([^"]+)"',
-        lambda m: 'href="%s/blob/main/%s"' % (REPO_URL, m.group(1).lstrip("./")),
-        html,
-    )
+    # Links to other repository files: use the local page when the document is
+    # rendered here, otherwise point to GitHub.
+    def rewrite_href(match: re.Match) -> str:
+        target = match.group(1)
+        path, sep, anchor = target.partition("#")
+        page = DOC_LINKS.get(path.lstrip("./"))
+        if page is not None:
+            return 'href="%s%s"' % (page, sep + anchor)
+        return 'href="%s/blob/main/%s"' % (REPO_URL, target.lstrip("./"))
+
+    html = re.sub(r'href="(?!https?:|#|mailto:)([^"]+)"', rewrite_href, html)
     html = re.sub(
         r'src="(?!https?:|data:)([^"]+)"',
         lambda m: 'src="%s/%s"' % (RAW_URL, m.group(1).lstrip("./")),
@@ -244,11 +269,64 @@ def render_man(path: Path) -> str:
     return '\n'.join(out) + '\n'
 
 
-def render_packaging() -> str:
-    return '\n'.join(
-        render_markdown(ROOT / "packaging" / name / "README.md")
-        for name in ("flatpak", "debian", "rpm", "arch")
+def add_heading_ids(body: str) -> str:
+    """Give every h2/h3 an id, keeping existing ids and de-duplicating slugs."""
+    seen: dict[str, int] = {}
+
+    def replace(match: re.Match) -> str:
+        level, attrs, text = match.group(1), match.group(2), match.group(3)
+        if 'id="' in attrs:
+            return match.group(0)
+        slug = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', text).lower()).strip('-')
+        slug = slug or 'section'
+        seen[slug] = seen.get(slug, 0) + 1
+        if seen[slug] > 1:
+            slug = '%s-%d' % (slug, seen[slug])
+        return '<h%s id="%s"%s>%s</h%s>' % (level, slug, attrs, text, level)
+
+    return re.sub(r'<h([23])([^>]*)>(.*?)</h\1>', replace, body, flags=re.DOTALL)
+
+
+def add_toc(body: str) -> str:
+    """Insert an on-this-page bar after the title when a page has enough h2s."""
+    body = add_heading_ids(body)
+    headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body, flags=re.DOTALL)
+    if len(headings) < 3:
+        return body
+    links = '\n'.join(
+        '        <a href="#%s">%s</a>' % (heading_id, re.sub(r'<[^>]+>', '', text).strip())
+        for heading_id, text in headings
     )
+    toc = '      <nav class="toc-bar" aria-label="On this page">\n%s\n      </nav>\n' % links
+    match = re.search(r'</h1>', body)
+    if match is None:
+        return toc + body
+    return body[:match.end()] + '\n' + toc + body[match.end():]
+
+
+def demote_headings(html: str, prefix: str) -> str:
+    """Shift headings down one level and namespace their ids."""
+    def replace(match: re.Match) -> str:
+        level = min(int(match.group(1)) + 1, 6)
+        heading_id = match.group(2)
+        if not heading_id.startswith(prefix + "-"):
+            heading_id = "%s-%s" % (prefix, heading_id)
+        return '<h%d id="%s">%s</h%d>' % (level, heading_id, match.group(3), level)
+
+    return re.sub(r'<h([1-6]) id="([^"]*)">(.*?)</h\1>', replace, html, flags=re.DOTALL)
+
+
+def render_packaging() -> str:
+    guides = '\n'.join(
+        demote_headings(render_markdown(ROOT / "packaging" / package / "README.md"), prefix)
+        for package, prefix in (
+            ("flatpak", "flatpak"),
+            ("debian", "debian"),
+            ("rpm", "fedora"),
+            ("arch", "arch"),
+        )
+    )
+    return '<h1 id="packaging">Packaging</h1>\n%s' % guides
 
 
 def install_commands() -> dict[str, str]:
@@ -316,12 +394,12 @@ def page_contents() -> dict[str, str]:
     contents = {
         "index": (WEBSITE / "pages/index.html").read_text(encoding="utf-8"),
         "docs": render_docs_hub(),
-        "docs-cli": docs_layout("docs-cli", render_man(ROOT / "data/nuvashalauncher.1")),
-        "docs-packaging": docs_layout("docs-packaging", render_packaging()),
+        "docs-cli": docs_layout("docs-cli", add_toc(render_man(ROOT / "data/nuvashalauncher.1"))),
+        "docs-packaging": docs_layout("docs-packaging", add_toc(render_packaging())),
         "changelog": render_md(ROOT / "CHANGELOG.md"),
     }
     for name, path in DOC_SOURCES.items():
-        contents[name] = docs_layout(name, render_markdown(path))
+        contents[name] = docs_layout(name, add_toc(render_markdown(path)))
     return contents
 
 

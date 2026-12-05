@@ -1,3 +1,5 @@
+# Nuvasha Launcher
+
 <p align="center">
   <img alt="Nuvasha Launcher" src="docs/nuvashalauncher-logo.svg" width="40%">
 </p>
@@ -44,7 +46,7 @@ sudo apt update && sudo apt install nuvashalauncher
 curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.asc | sudo pacman-key --add -
 sudo pacman-key --lsign-key 5AB7274D8F929725BED8D68DE2BE7F035584147A
 printf '\n[nuvashalauncher]\nServer = https://nuvashalauncher.github.io/NuvashaLauncher/arch/$arch\n' | sudo tee -a /etc/pacman.conf
-sudo pacman -Sy nuvashalauncher
+sudo pacman -Syu nuvashalauncher
 ```
 
 ## Documentation

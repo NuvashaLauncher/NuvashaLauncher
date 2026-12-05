@@ -15,7 +15,7 @@ void nuvashalauncher_cli_add_options (GApplication *app);
 
 /* Parses @argc/@argv and executes headless CLI commands (including --help,
  * --version, instance/account management, cache clearing, export, and
- * --launch --headless) without requiring a display.
+ * --launch) without requiring a display.
  *
  * Returns TRUE if the CLI handled the invocation and set *@exit_code;
  * returns FALSE when the GUI / GApplication flow should proceed. */

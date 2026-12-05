@@ -3,7 +3,7 @@ description: Cache dnf packages and install the dependencies for a CI profile.
 
 inputs:
   profile:
-    description: "Dependency profile: build | lint | metadata | i18n"
+    description: "Dependency profile: build | sanitize | lint | metadata | i18n"
     required: true
 
 runs:

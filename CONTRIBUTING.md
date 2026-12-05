@@ -20,7 +20,7 @@ The version number lives only in the root `VERSION` file; the build and the DEB,
 
 ## Running Tests & Checks
 
-The launcher needs libadwaita 1.8 or newer. CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` in `fedora:45` containers and runs the following checks (one workflow per check, see [docs/architecture.md](docs/architecture.md#build-test--ci)):
+The launcher needs libadwaita 1.8 or newer. CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` in `fedora:45` containers and runs the following checks (one workflow per check, see [docs/architecture.md](docs/architecture.md#build-test-and-ci)):
 
 ```sh
 # Build with strict warnings and run unit/integration tests
@@ -53,7 +53,7 @@ make website
 make website-serve
 ```
 
-`.github/workflows/pages.yml` builds the site on pull requests and deploys it on pushes to `main`. GitHub Pages also serves the signed Flatpak, RPM, APT and Arch repositories built by `release.yml`; the release workflow stores that tree on the machine-managed `pages-packages` branch, and the website workflow merges it into every deployment. Never deploy a Pages artifact that contains only the website, or the package URLs in `README.md` will break.
+`.github/workflows/pages.yml` builds the site on pull requests and deploys it on pushes to `main`. GitHub Pages also serves the signed Flatpak, RPM, APT and Arch repositories, so never deploy a Pages artifact that contains only the website, or the package URLs in `README.md` will break; see [docs/architecture.md](docs/architecture.md) for the deployment details.
 
 ## Coding Guidelines
 
