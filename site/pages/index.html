@@ -1,14 +1,14 @@
     <section class="hero">
       <div class="hero-copy">
-        <span class="meta">Version {{VERSION}} · GTK 4 &amp; libadwaita</span>
+        <span class="pill">v{{VERSION}} · GTK 4 &amp; libadwaita</span>
         <h1>Nuvasha Launcher</h1>
-        <p class="lead">A native Linux Minecraft launcher with isolated instances, mod loader support, and built-in Modrinth integration.</p>
+        <p class="lead">A lightweight, native Linux Minecraft launcher with isolated instances, mod loader management, and built-in Modrinth support.</p>
         <div class="btns">
           <a class="btn" href="install.html">Install</a>
-          <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source on GitHub</a>
+          <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source</a>
         </div>
       </div>
-      <div class="hero-shot">
+      <div class="shot-frame" title="Click to enlarge">
         <img class="light" src="assets/screenshots/light/1.png" alt="Nuvasha Launcher instance library">
         <img class="dark" src="assets/screenshots/dark/1.png" alt="Nuvasha Launcher instance library (dark)">
       </div>
@@ -17,10 +17,16 @@
     <section class="showcase">
       <div class="row">
         <div class="row-copy">
+          <div class="kicker">Content</div>
           <h2>Modrinth and modpacks</h2>
-          <p>Browse and install mods, resource packs, shaders, and modpacks directly from Modrinth, or import and export .mrpack archives with checksum verification.</p>
+          <p>Browse and install mods, resource packs, shaders, and modpacks without leaving the launcher.</p>
+          <ul>
+            <li>Import and export <code>.mrpack</code> archives with checksum verification</li>
+            <li>Per-world datapack management</li>
+            <li>Automatic dependency resolution</li>
+          </ul>
         </div>
-        <div class="row-shot">
+        <div class="row-shot shot-frame" title="Click to enlarge">
           <img class="light" src="assets/screenshots/light/4.png" alt="Modrinth modpack browser" loading="lazy">
           <img class="dark" src="assets/screenshots/dark/4.png" alt="Modrinth modpack browser (dark)" loading="lazy">
         </div>
@@ -28,10 +34,16 @@
 
       <div class="row reverse">
         <div class="row-copy">
-          <h2>Instances, worlds, and servers</h2>
-          <p>Keep worlds, mods, datapacks, settings, and Java runtimes isolated per instance. Check live server status and reorder entries with drag and drop.</p>
+          <div class="kicker">Instances</div>
+          <h2>Worlds, servers, and launch options</h2>
+          <p>Each instance keeps its own worlds, mods, settings, loader, Java runtime, and logs.</p>
+          <ul>
+            <li>Live server status, ping, and player counts</li>
+            <li>Drag-and-drop ordering for worlds and servers</li>
+            <li>Dedicated GPU offload, GameMode, and MangoHud toggles</li>
+          </ul>
         </div>
-        <div class="row-shot">
+        <div class="row-shot shot-frame" title="Click to enlarge">
           <img class="light" src="assets/screenshots/light/3.png" alt="Instance management and server list" loading="lazy">
           <img class="dark" src="assets/screenshots/dark/3.png" alt="Instance management and server list (dark)" loading="lazy">
         </div>
@@ -39,10 +51,15 @@
 
       <div class="row">
         <div class="row-copy">
-          <h2>Accounts and skins</h2>
-          <p>Sign in with Microsoft, add optional offline accounts, switch profiles per launch, and manage skins and capes.</p>
+          <div class="kicker">Accounts</div>
+          <h2>Profiles, skins, and capes</h2>
+          <p>Sign in with Microsoft, add optional offline accounts, and switch profiles per launch.</p>
+          <ul>
+            <li>Upload and switch skins and capes</li>
+            <li>Separate local skin library</li>
+          </ul>
         </div>
-        <div class="row-shot">
+        <div class="row-shot shot-frame" title="Click to enlarge">
           <img class="light" src="assets/screenshots/light/2.png" alt="Skin and cape management" loading="lazy">
           <img class="dark" src="assets/screenshots/dark/2.png" alt="Skin and cape management (dark)" loading="lazy">
         </div>
@@ -52,14 +69,14 @@
     <section class="specs">
       <div class="spec">
         <h3>Mod loaders</h3>
-        <p>Supports Vanilla, Fabric, Quilt, Forge, and NeoForge out of the box.</p>
+        <p>Vanilla, Fabric, Quilt, Forge, and NeoForge.</p>
       </div>
       <div class="spec">
         <h3>Java runtimes</h3>
-        <p>Downloads verified Eclipse Temurin builds and recommends the right version per instance.</p>
+        <p>Built-in Eclipse Temurin downloader with SHA-256 verification.</p>
       </div>
       <div class="spec">
-        <h3>Linux integration</h3>
-        <p>Available as a Flatpak and as signed native packages for Fedora, Debian, and Arch.</p>
+        <h3>Native Linux</h3>
+        <p>Flatpak and signed packages for Fedora, Debian, and Arch, plus a headless CLI.</p>
       </div>
     </section>
