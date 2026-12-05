@@ -291,7 +291,6 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   font: inherit; font-size: 0.85rem; color: var(--text);
   background: var(--surface-2); border: 1px solid var(--border);
   border-radius: 8px; padding: 4px 30px 4px 11px; cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
 }
 .toc-select:hover { border-color: var(--accent); background: var(--surface); }
 .toc-select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
