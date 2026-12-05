@@ -31,4 +31,5 @@ runs:
           *) echo "unknown profile" >&2; exit 1 ;;
         esac
         echo "keepcache=True" >> /etc/dnf/dnf.conf
-        dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs tar $PKGS
+        # Install zstd alongside dependencies that may upgrade libzstd.
+        dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs tar zstd $PKGS

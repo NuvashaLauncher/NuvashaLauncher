@@ -133,11 +133,6 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .section-head h2 { font-size: 1.9rem; letter-spacing: -0.02em; margin: 0 0 6px; }
 .section-head p { color: var(--muted); margin: 0; }
 .exp-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-.exp-tabs button {
-  min-height: 38px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
-  background: var(--surface); color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-}
-.exp-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .exp-stage {
   display: grid;
   background: var(--surface);
@@ -174,15 +169,21 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   margin: 0 auto;
 }
 .install-section .tabs { justify-content: center; }
-.btns { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.btn {
+:is(.btn, [role="tab"]) {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 38px; padding: 9px 20px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
-  line-height: 1.2; background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent);
+  min-height: 38px; padding: 9px 20px; border-radius: 10px;
+  font: inherit; font-size: 0.95rem; font-weight: 600; line-height: 1.2;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  cursor: pointer;
 }
-.btn:hover { text-decoration: none; background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn.secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
-.btn.secondary:hover { background: var(--surface-2); }
+:is(.btn, [role="tab"]):hover { text-decoration: none; background: var(--surface-2); }
+:is(.btn, [role="tab"]):focus-visible { border-radius: 10px; }
+:is(.btn:not(.secondary), [role="tab"][aria-selected="true"]) {
+  background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+}
+:is(.btn:not(.secondary), [role="tab"][aria-selected="true"]):hover {
+  background: var(--accent-hover); border-color: var(--accent-hover);
+}
 
 .shot-frame {
   padding: 0; min-width: 0;
@@ -258,12 +259,6 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 
 /* Install */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
-.tabs button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 38px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--surface); color: var(--text); font: inherit; font-size: 0.92rem; font-weight: 500; cursor: pointer;
-}
-.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .panel { display: none; }
 .panel.show { display: block; }
 .code { position: relative; margin: 12px 0 16px; }
