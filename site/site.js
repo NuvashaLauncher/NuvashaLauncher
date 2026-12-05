@@ -163,7 +163,10 @@ document.querySelectorAll('.code button.copy').forEach(function (btn) {
         sel.value = '';
       }
     });
-    bar.appendChild(sel);
+    var wrap = document.createElement('span');
+    wrap.className = 'select-wrap';
+    wrap.appendChild(sel);
+    bar.appendChild(wrap);
   }
   var firstH1 = prose.querySelector('h1');
   if (firstH1 && firstH1.nextSibling) prose.insertBefore(bar, firstH1.nextSibling);

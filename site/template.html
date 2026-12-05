@@ -10,9 +10,18 @@
   <link rel="stylesheet" href="style.css">
   <script>
     (function () {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
       var saved = localStorage.getItem('theme');
-      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      function apply(dark) {
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      }
+      apply(saved ? saved === 'dark' : mq.matches);
+      // Keep following the OS theme until the user picks one explicitly.
+      function onSystemChange(e) {
+        if (!localStorage.getItem('theme')) apply(e.matches);
+      }
+      if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+      else if (mq.addListener) mq.addListener(onSystemChange);
     })();
   </script>
 </head>

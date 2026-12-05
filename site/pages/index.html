@@ -8,28 +8,35 @@
         <a class="btn" href="#install">Install</a>
         <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source on GitHub</a>
       </div>
-      <div class="hero-window shot-frame" title="Click to enlarge">
-        <img class="light" src="assets/screenshots/light/1.png" alt="Nuvasha Launcher instance library">
-        <img class="dark" src="assets/screenshots/dark/1.png" alt="Nuvasha Launcher instance library (dark)">
+      <div class="hero-window">
+        <img class="hero-image" src="assets/screenshots/hero.png" alt="Nuvasha Launcher">
       </div>
     </section>
 
     <section class="explorer">
       <div class="exp-tabs" role="tablist">
-        <button data-exp="exp-instances" aria-selected="true">Instance settings</button>
+        <button data-exp="exp-main" aria-selected="true">Main menu</button>
+        <button data-exp="exp-instances">Instance settings</button>
         <button data-exp="exp-modrinth">Modpack downloader</button>
         <button data-exp="exp-accounts">Skin menu</button>
       </div>
       <div class="exp-stage">
-        <div class="exp-panel show" id="exp-instances">
+        <div class="exp-panel show" id="exp-main">
+          <div class="exp-copy">
+            <h3>Main menu</h3>
+            <p>Everything you need sits in one place. Search Modrinth and install mods, shaderpacks, modpacks, resourcepacks and datapacks without leaving the launcher, pull the right Java runtime from Eclipse Temurin or Microsoft in a couple of clicks, and manage offline accounts after signing in with Microsoft.</p>
+            <p>Modpacks import and export cleanly, you can attach whatever metadata you like, and nothing feels bloated — you get the full feature set without the weight.</p>
+          </div>
+          <div class="shot-frame" title="Click to enlarge">
+            <img class="light" src="assets/screenshots/light/1.png" alt="Nuvasha Launcher main menu" loading="lazy">
+            <img class="dark" src="assets/screenshots/dark/1.png" alt="Nuvasha Launcher main menu (dark)" loading="lazy">
+          </div>
+        </div>
+
+        <div class="exp-panel" id="exp-instances">
           <div class="exp-copy">
             <h3>Instance settings</h3>
-            <p>Each instance keeps its own worlds, mods, settings, loader, and Java runtime.</p>
-            <ul>
-              <li>Live server status and player counts</li>
-              <li>Drag-and-drop ordering for worlds and servers</li>
-              <li>Per-instance GPU offload, GameMode, and MangoHud</li>
-            </ul>
+            <p>Tune every instance from a single menu: mods, resourcepacks, shaderpacks, worlds and servers all live together. Read your game logs, watch per-instance stats, and reach for the extensive settings when you want to go deeper — no config files required.</p>
           </div>
           <div class="shot-frame" title="Click to enlarge">
             <img class="light" src="assets/screenshots/light/3.png" alt="Instance settings" loading="lazy">
@@ -40,11 +47,7 @@
         <div class="exp-panel" id="exp-modrinth">
           <div class="exp-copy">
             <h3>Modpack downloader</h3>
-            <p>Browse and install mods, resource packs, shaders, and modpacks directly from Modrinth.</p>
-            <ul>
-              <li>Automatic dependency installation</li>
-              <li>Import and export <code>.mrpack</code> files</li>
-            </ul>
+            <p>Browse mods, resource packs, shaders and modpacks from Modrinth and install them in one click. A filter button keeps searches narrow, downloads run in parallel, dependencies are handled for you, and packs move in and out as <code>.mrpack</code> files.</p>
           </div>
           <div class="shot-frame" title="Click to enlarge">
             <img class="light" src="assets/screenshots/light/4.png" alt="Modpack downloader" loading="lazy">
@@ -55,11 +58,7 @@
         <div class="exp-panel" id="exp-accounts">
           <div class="exp-copy">
             <h3>Skin menu</h3>
-            <p>Manage your Minecraft accounts, skins, and capes in one place.</p>
-            <ul>
-              <li>Microsoft sign-in and optional offline accounts</li>
-              <li>Upload and switch skins and capes</li>
-            </ul>
+            <p>Swap your skin and cape whenever you like, and import skins in any common format. Nuvasha uploads them to Mojang so they show up in multiplayer, while your Microsoft account and optional offline profiles stay in one place.</p>
           </div>
           <div class="shot-frame" title="Click to enlarge">
             <img class="light" src="assets/screenshots/light/2.png" alt="Skin menu" loading="lazy">
