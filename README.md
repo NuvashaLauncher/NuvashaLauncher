@@ -49,6 +49,7 @@ sudo pacman -Sy nuvashalauncher
 
 ## Documentation
 
+- [Website](https://nuvashalauncher.github.io/NuvashaLauncher/)
 - [Building & contributing](CONTRIBUTING.md)
 - [Architecture overview](docs/architecture.md)
 - [Security policy](SECURITY.md)

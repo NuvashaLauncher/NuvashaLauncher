@@ -27,3 +27,7 @@ packaging/arch/src/
 *.flatpak
 /*.tar.gz
 /packaging/*/*.tar.gz
+
+# Python cache
+__pycache__/
+*.pyc

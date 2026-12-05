@@ -197,9 +197,12 @@ jobs:
     if: inputs.test_tag == ''
     runs-on: ubuntu-26.04
     permissions:
-      contents: read
+      contents: write
       pages: write
       id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -298,6 +301,33 @@ jobs:
           cp -r dist/arch-repo/* _site/arch/x86_64/ 2>/dev/null || true
           if [ -f dist/nuvashalauncher.db.tar.gz ]; then
             cp dist/nuvashalauncher.db* dist/nuvashalauncher.files* dist/*.pkg.tar.zst* _site/arch/x86_64/
+          fi
+
+      # Keep the package repositories on their own branch so later website
+      # deployments can merge them back into the Pages artifact.
+      - name: Save package repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo_dir=$(mktemp -d)
+          git -C "$repo_dir" init -q -b pages-packages
+          git -C "$repo_dir" config user.name "github-actions[bot]"
+          git -C "$repo_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for entry in flatpak rpm apt arch \
+            nuvashalauncher.gpg nuvashalauncher.asc \
+            nuvashalauncher.repo nuvashalauncher.flatpakref; do
+            if [ -e "_site/$entry" ]; then
+              cp -a "_site/$entry" "$repo_dir/"
+            fi
+          done
+          git -C "$repo_dir" add -A
+          if git -C "$repo_dir" diff --cached --quiet; then
+            echo "Package repositories unchanged; keeping pages-packages as is."
+          else
+            git -C "$repo_dir" commit -q -m "Package repositories for ${GITHUB_SHA}"
+            gh auth setup-git
+            git -C "$repo_dir" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+            git -C "$repo_dir" push --force origin pages-packages
           fi
 
       - name: Upload Pages artifact

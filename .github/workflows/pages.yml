@@ -6,46 +6,78 @@ on:
       - main
     paths:
       - 'site/**'
-      - 'docs/**'
+      - 'README.md'
+      - 'docs/architecture.md'
+      - 'docs/screenshots/**'
       - 'CHANGELOG.md'
       - 'VERSION'
-      - 'data/icons/**'
+      - 'data/icons/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'README.md'
+      - 'docs/architecture.md'
+      - 'docs/screenshots/**'
+      - 'CHANGELOG.md'
+      - 'VERSION'
+      - 'data/icons/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
     name: Build site
     runs-on: ubuntu-26.04
+    outputs:
+      ready: ${{ steps.packages.outputs.ready }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
 
       - name: Install Markdown
-        run: pip install --break-system-packages markdown
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-markdown
 
       - name: Build site
         run: python3 site/build.py _site
 
+      # Package repositories are produced by release.yml and kept on this
+      # branch so a website-only deployment never deletes them from Pages.
+      - name: Restore package repositories
+        id: packages
+        if: github.event_name != 'pull_request'
+        run: |
+          if git ls-remote --exit-code --heads origin pages-packages >/dev/null 2>&1; then
+            git fetch --depth=1 origin pages-packages
+            git archive FETCH_HEAD | tar -x -C _site
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No pages-packages branch yet; skipping deployment so the published package repositories are not deleted. Run the release workflow once to create it."
+          fi
+
       - name: Upload site
+        if: github.event_name != 'pull_request' && steps.packages.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
     name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request' && needs.build.outputs.ready == 'true'
     needs: build
     runs-on: ubuntu-26.04
     permissions:
       pages: write
       id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

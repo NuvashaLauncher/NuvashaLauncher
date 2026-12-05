@@ -41,6 +41,20 @@ make test-display
 
 Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAST=1`, `KEEP_TMP=1`, `TIMEOUT=`, `REPEAT=`, `REQUIRE_DISPLAY=1`).
 
+## Website & GitHub Pages
+
+The website source lives in `site/`: `build.py` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet and JavaScript, and `template.html` is the shared layout. The installation commands on the home page are read from `README.md` at build time, so update the README snippets instead of editing the generated HTML.
+
+```sh
+# Build into the ignored _site/ directory
+make site
+
+# Build and preview at http://localhost:8000
+make site-serve
+```
+
+`.github/workflows/pages.yml` builds the site on pull requests and deploys it on pushes to `main`. GitHub Pages also serves the signed Flatpak, RPM, APT and Arch repositories built by `release.yml`; the release workflow stores that tree on the machine-managed `pages-packages` branch, and the website workflow merges it into every deployment. Never deploy a Pages artifact that contains only the website, or the package URLs in `README.md` will break.
+
 ## Coding Guidelines
 
 - Write strict ISO C17 (`-std=c17`) with zero compiler warnings.

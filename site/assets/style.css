@@ -105,40 +105,6 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 }
 .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
 
-.quick-install {
-  max-width: 720px;
-  margin: 0 auto 44px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  text-align: left;
-}
-.qi-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
-  padding: 4px 8px 0;
-  gap: 4px;
-}
-.qi-tabs button {
-  background: transparent; border: none; color: var(--muted);
-  padding: 8px 14px; font: inherit; font-size: 0.85rem; font-weight: 600;
-  cursor: pointer; border-bottom: 2px solid transparent;
-}
-.qi-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
-.qi-cmd {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 14px;
-}
-.qi-cmd code {
-  font-size: 0.85rem; overflow-x: auto; white-space: nowrap; color: var(--text);
-}
-.qi-copy {
-  flex-shrink: 0; padding: 5px 12px; border-radius: 6px;
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-  font: inherit; font-size: 0.8rem; cursor: pointer;
-}
 .hero-window { max-width: 960px; margin: 0 auto; }
 .hero-image {
   width: 100%;
