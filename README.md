@@ -41,7 +41,10 @@ sudo apt update && sudo apt install nuvashalauncher
 ### Arch
 
 ```sh
-sudo pacman -U "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-x86_64.pkg.tar.zst"
+curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key 5AB7274D8F929725BED8D68DE2BE7F035584147A
+printf '\n[nuvashalauncher]\nServer = https://nuvashalauncher.github.io/NuvashaLauncher/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Sy nuvashalauncher
 ```
 
 ## Documentation

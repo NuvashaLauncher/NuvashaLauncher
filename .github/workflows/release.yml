@@ -153,6 +153,38 @@ jobs:
               $NOTES_ARGS $EXTRA_ARGS
           fi
 
+  arch-repo:
+    name: Build Arch repo
+    needs:
+      - gate
+      - arch
+    if: inputs.test_tag == ''
+    runs-on: ubuntu-26.04
+    container: archlinux:latest
+    steps:
+      - name: Download Arch package
+        uses: actions/download-artifact@v8
+        with:
+          name: arch-x86_64
+          path: arch-repo
+
+      - name: Sign package and build pacman database
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+          for pkg in arch-repo/*.pkg.tar.zst; do
+            gpg --batch --yes --detach-sign -u "$KEY_ID" "$pkg"
+          done
+          repo-add -s -k "$KEY_ID" arch-repo/nuvashalauncher.db.tar.gz arch-repo/*.pkg.tar.zst
+
+      - name: Upload Arch repo
+        uses: actions/upload-artifact@v7
+        with:
+          name: arch-repo
+          path: arch-repo
+
   publish-pages:
     name: Publish package repos to Pages
     needs:
@@ -160,6 +192,7 @@ jobs:
       - debian
       - fedora
       - arch
+      - arch-repo
       - flatpak
     if: inputs.test_tag == ''
     runs-on: ubuntu-26.04
@@ -262,11 +295,10 @@ jobs:
 
           # Arch pacman repo (x86_64)
           mkdir -p _site/arch/x86_64
-          cp dist/*.pkg.tar.zst _site/arch/x86_64/
-          for pkg in _site/arch/x86_64/*.pkg.tar.zst; do
-            gpg --batch --yes --detach-sign -u "$KEY_ID" "$pkg"
-          done
-          bsdtar -cf - -C _site/arch/x86_64 . >/dev/null
+          cp -r dist/arch-repo/* _site/arch/x86_64/ 2>/dev/null || true
+          if [ -f dist/nuvashalauncher.db.tar.gz ]; then
+            cp dist/nuvashalauncher.db* dist/nuvashalauncher.files* dist/*.pkg.tar.zst* _site/arch/x86_64/
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
