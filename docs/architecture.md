@@ -21,7 +21,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `tests/` | One test binary per `tests/test-*.c`, plus JSON `fixtures/`. |
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
-| `site/` | Website source (template, page bodies, stylesheet, JavaScript) and its static build script; builds into the ignored `_site/` directory. |
+| `site/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static build script; builds into the ignored `_site/` directory. |
 | `docs/` | Developer documentation and screenshots; `architecture.md` and `screenshots/` are also rendered into the website. |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 

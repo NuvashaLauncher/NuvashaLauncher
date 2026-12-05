@@ -102,6 +102,7 @@ document.querySelectorAll('.code button.copy').forEach(function (btn) {
 (function () {
   var prose = document.querySelector('.prose');
   if (!prose) return;
+  if (document.querySelector('.docs-nav')) return;
   var headings = Array.prototype.slice.call(prose.querySelectorAll('h2'));
   if (headings.length < 3) return;
   var bar = document.createElement('div');

@@ -43,7 +43,7 @@ Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAS
 
 ## Website & GitHub Pages
 
-The website source lives in `site/`: `build.py` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet and JavaScript, and `template.html` is the shared layout. The installation commands on the home page are read from `README.md` at build time, so update the README snippets instead of editing the generated HTML.
+The website source lives in `site/`: `build.py` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet, JavaScript, and website-only images, and `template.html` is the shared layout. The installation commands on the home page are read from `README.md` at build time, so update the README snippets instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
 
 ```sh
 # Build into the ignored _site/ directory

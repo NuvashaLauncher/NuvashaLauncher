@@ -24,14 +24,75 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
 REPO_URL = "https://github.com/NuvashaLauncher/NuvashaLauncher"
 RAW_URL = "https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main"
 
-PAGES = {
-    "index": "Nuvasha Launcher - Minecraft launcher for Linux",
-    "docs": "Documentation - Nuvasha Launcher",
-    "changelog": "Changelog - Nuvasha Launcher",
+NAV_ITEMS = ("index", "docs", "changelog")
+
+DOC_GROUPS = [
+    (
+        "User documentation",
+        [
+            (
+                "docs-overview",
+                "Overview & installation",
+                "Features, requirements and the install commands for every supported distribution.",
+            ),
+            (
+                "docs-cli",
+                "Command-line interface",
+                "Launch instances, manage accounts and worlds, install loaders or Java, and import modpacks.",
+            ),
+        ],
+    ),
+    (
+        "Developer documentation",
+        [
+            (
+                "docs-architecture",
+                "Architecture",
+                "Repository layout, module boundaries, async ownership, persistence and security invariants.",
+            ),
+            (
+                "docs-contributing",
+                "Contributing",
+                "Build the launcher, run the checks, cut a release and update translations.",
+            ),
+            (
+                "docs-security",
+                "Security policy",
+                "Supported versions and how to report a vulnerability privately.",
+            ),
+            (
+                "docs-packaging",
+                "Packaging",
+                "Flatpak, Debian, RPM and Arch packaging guides.",
+            ),
+            (
+                "docs-conduct",
+                "Code of conduct",
+                "What the project expects from contributors and how to report unacceptable behaviour.",
+            ),
+        ],
+    ),
+]
+
+DOC_SOURCES = {
+    "docs-overview": ROOT / "README.md",
+    "docs-architecture": ROOT / "docs/architecture.md",
+    "docs-contributing": ROOT / "CONTRIBUTING.md",
+    "docs-security": ROOT / "SECURITY.md",
+    "docs-conduct": ROOT / "CODE_OF_CONDUCT.md",
 }
 
+PAGES = {
+    "index": ("Nuvasha Launcher - Minecraft launcher for Linux", "index"),
+    "docs": ("Documentation - Nuvasha Launcher", "docs"),
+    "changelog": ("Changelog - Nuvasha Launcher", "changelog"),
+}
+for _group, _items in DOC_GROUPS:
+    for _name, _title, _description in _items:
+        PAGES[_name] = ("%s - Nuvasha Launcher" % _title, "docs")
 
-def render_md(path: Path) -> str:
+
+def render_markdown(path: Path) -> str:
     text = path.read_text(encoding="utf-8")
     html = markdown.markdown(text, extensions=["fenced_code", "tables", "toc", "sane_lists"])
     # Convert fenced mermaid blocks into <div class="mermaid"> for client-side rendering.
@@ -52,12 +113,20 @@ def render_md(path: Path) -> str:
         lambda m: 'src="%s/%s"' % (RAW_URL, m.group(1).lstrip("./")),
         html,
     )
-    return '    <div class="prose">\n%s\n    </div>\n' % html
+    return html
+
+
+def prose(body: str) -> str:
+    return '    <div class="prose">\n%s\n    </div>\n' % body
+
+
+def render_md(path: Path) -> str:
+    return prose(render_markdown(path))
 
 
 def render_man(path: Path) -> str:
     lines = path.read_text(encoding="utf-8").splitlines()
-    out = ['    <div class="prose">', '      <h1>Command-line interface</h1>']
+    out = ['      <h1>Command-line interface</h1>']
     in_tp = False
     for raw in lines:
         if raw.startswith('.\\"') or raw.startswith('.TH '):
@@ -94,8 +163,14 @@ def render_man(path: Path) -> str:
             txt = raw.replace('\\-', '-').replace('\\&', '')
             txt = re.sub(r'\\f[BIRP]', '', txt)
             out.append('      ' + html_mod.escape(txt))
-    out.append('    </div>')
     return '\n'.join(out) + '\n'
+
+
+def render_packaging() -> str:
+    return '\n'.join(
+        render_markdown(ROOT / "packaging" / name / "README.md")
+        for name in ("flatpak", "debian", "rpm", "arch")
+    )
 
 
 def install_commands() -> dict[str, str]:
@@ -112,10 +187,83 @@ def install_commands() -> dict[str, str]:
     return commands
 
 
+def docs_nav(active: str) -> str:
+    out = ['      <aside class="docs-nav" aria-label="Documentation">']
+    for group, items in DOC_GROUPS:
+        out.append('        <div class="docs-group">')
+        out.append('          <div class="docs-group-title">%s</div>' % group)
+        out.append('          <ul>')
+        for name, title, _description in items:
+            current = ' class="active"' if name == active else ''
+            out.append('            <li><a href="%s.html"%s>%s</a></li>' % (name, current, title))
+        out.append('          </ul>')
+        out.append('        </div>')
+    out.extend(
+        [
+            '        <div class="docs-group">',
+            '          <div class="docs-group-title">Project</div>',
+            '          <ul>',
+            '            <li><a href="changelog.html">Changelog</a></li>',
+            '            <li><a href="%s/releases">Releases</a></li>' % REPO_URL,
+            '            <li><a href="%s/issues">Issue tracker</a></li>' % REPO_URL,
+            '          </ul>',
+            '        </div>',
+            '      </aside>',
+        ]
+    )
+    return '\n'.join(out)
+
+
+def docs_layout(active: str, body: str) -> str:
+    return (
+        '    <div class="docs-layout">\n'
+        '%s\n'
+        '      <article class="docs-body prose">\n'
+        '%s\n'
+        '      </article>\n'
+        '    </div>\n' % (docs_nav(active), body)
+    )
+
+
+def render_docs_hub() -> str:
+    out = [
+        '    <section class="docs-hub">',
+        '      <h1>Documentation</h1>',
+        '      <p class="docs-intro">Practical instructions for using Nuvasha Launcher, plus the technical documentation behind it.</p>',
+    ]
+    for group, items in DOC_GROUPS:
+        out.append('      <section class="docs-section">')
+        out.append('        <h2>%s</h2>' % group)
+        out.append('        <div class="docs-cards">')
+        for name, title, description in items:
+            out.append(
+                '          <a class="docs-card" href="%s.html"><h3>%s</h3><p>%s</p></a>'
+                % (name, title, description)
+            )
+        out.append('        </div>')
+        out.append('      </section>')
+    out.append('    </section>')
+    return '\n'.join(out) + '\n'
+
+
+def page_contents() -> dict[str, str]:
+    contents = {
+        "index": (SITE / "pages/index.html").read_text(encoding="utf-8"),
+        "docs": render_docs_hub(),
+        "docs-cli": docs_layout("docs-cli", render_man(ROOT / "data/nuvashalauncher.1")),
+        "docs-packaging": docs_layout("docs-packaging", render_packaging()),
+        "changelog": render_md(ROOT / "CHANGELOG.md"),
+    }
+    for name, path in DOC_SOURCES.items():
+        contents[name] = docs_layout(name, render_markdown(path))
+    return contents
+
+
 def main() -> None:
     version = (ROOT / "VERSION").read_text().strip()
     template = (SITE / "template.html").read_text(encoding="utf-8")
     commands = install_commands()
+    contents = page_contents()
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -123,6 +271,8 @@ def main() -> None:
 
     shutil.copy(ASSETS / "style.css", OUT / "style.css")
     shutil.copy(ASSETS / "site.js", OUT / "site.js")
+    for hero in ("hero-light.webp", "hero-dark.webp"):
+        shutil.copy(ASSETS / hero, OUT / "assets" / hero)
     shutil.copy(
         ROOT / "data/icons/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg",
         OUT / "assets/icon.svg",
@@ -130,16 +280,10 @@ def main() -> None:
     shutil.copytree(ROOT / "docs/screenshots", OUT / "assets/screenshots")
     (OUT / ".nojekyll").write_text("")
 
-    contents = {
-        "index": (SITE / "pages/index.html").read_text(encoding="utf-8"),
-        "docs": render_md(ROOT / "docs/architecture.md"),
-        "changelog": render_md(ROOT / "CHANGELOG.md"),
-    }
-
-    for name, title in PAGES.items():
+    for name, (title, nav_key) in PAGES.items():
         page = template.replace("{{TITLE}}", title).replace("{{CONTENT}}", contents[name])
-        for other in PAGES:
-            page = page.replace("{{ACTIVE_%s}}" % other, ' class="active"' if other == name else "")
+        for nav in NAV_ITEMS:
+            page = page.replace("{{ACTIVE_%s}}" % nav, ' class="active"' if nav == nav_key else "")
         for key, code in commands.items():
             page = page.replace("{{INSTALL_%s}}" % key.upper(), html_mod.escape(code))
         page = page.replace("{{VERSION}}", version)

@@ -75,7 +75,7 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   content: "";
   position: absolute;
   top: 20px; left: 50%; transform: translateX(-50%);
-  width: 680px; height: 360px;
+  width: min(680px, 100%); height: 360px;
   background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
   pointer-events: none; z-index: -1;
 }
@@ -298,21 +298,76 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .prose h1 { font-size: 2.2rem; letter-spacing: -0.025em; margin-top: 0; }
 .prose h2 { margin-top: 2.2em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
 .prose h3 { margin-top: 1.6em; }
+.prose, .prose p, .prose li, .prose dd { overflow-wrap: break-word; }
 .prose code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
+.prose :not(pre) > code { overflow-wrap: anywhere; }
 .prose pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; }
 .prose pre code { background: none; padding: 0; }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; }
 .prose th, .prose td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
 .prose img { max-width: 100%; }
 
+/* Documentation */
+.docs-hub { padding: 48px 0 72px; max-width: 980px; }
+.docs-hub h1 { font-size: 2.2rem; letter-spacing: -0.025em; margin: 0 0 8px; }
+.docs-intro { color: var(--muted); margin: 0 0 32px; max-width: 60ch; }
+.docs-section { margin-top: 36px; }
+.docs-section h2 {
+  font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); margin: 0 0 14px;
+}
+.docs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.docs-card {
+  display: block; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px 20px; color: var(--text);
+}
+.docs-card:hover { border-color: var(--accent); box-shadow: 0 4px 18px var(--accent-soft); text-decoration: none; }
+.docs-card h3 { margin: 0 0 6px; font-size: 1rem; }
+.docs-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+.docs-layout {
+  display: grid; grid-template-columns: 210px minmax(0, 1fr);
+  gap: 40px; align-items: start; padding: 40px 0 72px;
+}
+.docs-nav { position: sticky; top: 84px; font-size: 0.9rem; }
+.docs-group + .docs-group { margin-top: 22px; }
+.docs-group-title {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); margin: 0 0 6px 10px;
+}
+.docs-nav ul { list-style: none; margin: 0; padding: 0; }
+.docs-nav li a {
+  display: block; padding: 5px 10px; border-left: 2px solid transparent;
+  color: var(--muted); border-radius: 0 6px 6px 0;
+}
+.docs-nav li a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+.docs-nav li a.active {
+  color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600;
+}
+.docs-body { max-width: none; margin: 0; padding: 0; min-width: 0; }
+.docs-body h1:first-child { margin-top: 0; }
+.docs-body img { max-width: 100%; height: auto; }
+
 /* Footer */
 footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: 0.85rem; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
-footer .links { display: flex; gap: 18px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 18px; }
+footer .links a { color: var(--muted); }
+footer .links a:hover { color: var(--text); }
+footer .links .footer-strong { color: var(--text); font-weight: 600; }
 
 @media (max-width: 840px) {
   .exp-panel { grid-template-columns: 1fr; gap: 24px; }
   .hero-center { padding: 40px 0 32px; }
   nav { gap: 14px; }
   .theme-btn { display: none; }
+  .docs-layout { grid-template-columns: 1fr; gap: 20px; padding-top: 24px; }
+  .docs-nav { position: static; }
+  .docs-group ul { display: flex; flex-wrap: wrap; gap: 4px; }
+  .docs-nav li a {
+    border-left: 0; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); padding: 4px 10px; font-size: 0.85rem;
+  }
+  .docs-nav li a.active { border-color: var(--accent); }
+  .docs-hub { padding-top: 32px; }
 }

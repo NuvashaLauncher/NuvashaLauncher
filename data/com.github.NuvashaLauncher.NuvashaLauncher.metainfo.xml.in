@@ -55,36 +55,36 @@
   </supports>
   <screenshots>
     <screenshot type="default" environment="gnome">
-      <caption>Main instance library (light theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/light/1.png</image>
+      <caption>Main menu (light theme)</caption>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/main-menu-light.png</image>
     </screenshot>
     <screenshot environment="gnome">
-      <caption>3D skin and cape manager (light theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/light/2.png</image>
+      <caption>Skin and cape manager (light theme)</caption>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/skin-menu-light.png</image>
     </screenshot>
     <screenshot environment="gnome">
-      <caption>Modpack browser and search (light theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/light/3.png</image>
+      <caption>Instance settings (light theme)</caption>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/instance-settings-light.png</image>
     </screenshot>
     <screenshot environment="gnome">
-      <caption>Mod and content management with installation guide (light theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/light/4.png</image>
+      <caption>Modpack browser and downloader (light theme)</caption>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/modpack-downloader-light.png</image>
     </screenshot>
     <screenshot environment="gnome:dark">
-      <caption>Main instance library (dark theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/dark/1.png</image>
+      <caption>Main menu (dark theme)</caption>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/main-menu-dark.png</image>
     </screenshot>
     <screenshot environment="gnome:dark">
-      <caption>3D skin and cape manager (dark theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/dark/2.png</image>
+      <caption>Skin and cape manager (dark theme)</caption>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/skin-menu-dark.png</image>
     </screenshot>
     <screenshot environment="gnome:dark">
-      <caption>Modpack browser and search (dark theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/dark/3.png</image>
+      <caption>Instance settings (dark theme)</caption>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/instance-settings-dark.png</image>
     </screenshot>
     <screenshot environment="gnome:dark">
-      <caption>Mod and content management with installation guide (dark theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/dark/4.png</image>
+      <caption>Modpack browser and downloader (dark theme)</caption>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/modpack-downloader-dark.png</image>
     </screenshot>
   </screenshots>
   <releases>
