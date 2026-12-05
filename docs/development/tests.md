@@ -1,6 +1,6 @@
 # Writing and running tests
 
-Every `tests/test-*.c` is a separate binary, discovered automatically by the Makefile. It links against `build/libnuvashalauncher.so` (all sources except `src/main.c`) and runs through `build/test-runner`.
+Every `tests/test-*.c` is a separate binary, discovered automatically by the Makefile. Each test links against `build/libnuvashalauncher.so` or, for sanitizer builds, `build-debug/libnuvashalauncher.a`. Both libraries exclude `src/main.c`. The runner is `build/test-runner`.
 
 ## Writing a test
 
@@ -73,7 +73,7 @@ Display tests exit 77 when no backend is available; `--require-display` turns th
 ```sh
 make test                       # all tests
 make test TESTS=download        # substring match on binary names
-make test CASE=/unit/json       # GTest subtest pattern
+make test TESTS=test-unit CASE=/unit/json/int-range
 make test V=1                   # verbose output
 make test FAIL_FAST=1 KEEP_TMP=1 # stop on first failure, keep temp dirs
 make test-debug                 # ASan + UBSan + LSan

@@ -31,5 +31,7 @@ runs:
           *) echo "unknown profile" >&2; exit 1 ;;
         esac
         echo "keepcache=True" >> /etc/dnf/dnf.conf
-        # Install zstd alongside dependencies that may upgrade libzstd.
         dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs tar zstd $PKGS
+        # DNF can update libzstd as a dependency while keeping the older zstd CLI.
+        dnf upgrade -y --best --setopt=install_weak_deps=False --setopt=tsflags=nodocs zstd libzstd
+        printf "cache compression check\n" | zstdmt -q -c >/dev/null

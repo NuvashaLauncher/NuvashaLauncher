@@ -35,7 +35,7 @@ make -j$(nproc) static-analysis
 # Verify po/POTFILES.in includes all translatable source and UI files
 make check-potfiles
 
-# Run the suite against a private headless display backend (skips if none is available)
+# Run the suite and require a private headless display backend
 make test-display
 ```
 

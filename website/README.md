@@ -30,7 +30,7 @@ The generator requires a C17 compiler, Make, pkg-config and development files fo
 | Distribution | Generator | Local preview |
 | --- | --- | --- |
 | Fedora | `gcc make pkgconf-pkg-config glib2-devel libxml2-devel md4c-devel` | `libsoup3-devel` |
-| Debian / Ubuntu | `build-essential pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev` | `libsoup-3.0-dev` |
+| Debian | `build-essential pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev` | `libsoup-3.0-dev` |
 | Arch | `gcc make pkgconf glib2 libxml2 md4c` | `libsoup3` |
 
 ```sh

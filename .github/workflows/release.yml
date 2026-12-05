@@ -275,7 +275,7 @@ jobs:
           gpgkey=${BASE_URL}/nuvashalauncher.asc
           EOF
 
-          # Debian / Ubuntu APT repo
+          # Debian APT repo
           mkdir -p website/build/apt/pool/main
           cp dist/*.deb website/build/apt/pool/main/
           for arch in amd64 arm64; do
