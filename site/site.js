@@ -23,6 +23,47 @@
   });
 })();
 
+// Quick-install widget on home page
+(function () {
+  var box = document.getElementById('quick-install');
+  if (!box) return;
+  var cmds = {
+    flatpak: "flatpak install 'https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.flatpakref'",
+    fedora: "sudo dnf config-manager addrepo --from-repofile=https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.repo && sudo dnf install nuvashalauncher",
+    debian: "curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.gpg | sudo tee /usr/share/keyrings/nuvashalauncher.gpg >/dev/null && echo \"deb [signed-by=/usr/share/keyrings/nuvashalauncher.gpg] https://nuvashalauncher.github.io/NuvashaLauncher/apt stable main\" | sudo tee /etc/apt/sources.list.d/nuvashalauncher.list >/dev/null && sudo apt update && sudo apt install nuvashalauncher",
+    arch: "curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.asc | sudo pacman-key --add - && sudo pacman-key --lsign-key 5AB7274D8F929725BED8D68DE2BE7F035584147A && printf '\\n[nuvashalauncher]\\nServer = https://nuvashalauncher.github.io/NuvashaLauncher/arch/$arch\\n' | sudo tee -a /etc/pacman.conf && sudo pacman -Sy nuvashalauncher"
+  };
+  var code = document.getElementById('qi-code');
+  var tabs = box.querySelectorAll('.qi-tabs button');
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      code.textContent = cmds[b.dataset.qi];
+    });
+  });
+  box.querySelector('.qi-copy').addEventListener('click', function () {
+    var btn = this;
+    navigator.clipboard.writeText(code.textContent).then(function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+    });
+  });
+})();
+
+// Interactive feature explorer tabs
+(function () {
+  var tabs = document.querySelectorAll('.exp-tabs button');
+  if (!tabs.length) return;
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      document.querySelectorAll('.exp-panel').forEach(function (p) {
+        p.classList.toggle('show', p.id === b.dataset.exp);
+      });
+    });
+  });
+})();
+
 // Install page tabs
 document.querySelectorAll('.tabs').forEach(function (tabs) {
   var buttons = tabs.querySelectorAll('button');

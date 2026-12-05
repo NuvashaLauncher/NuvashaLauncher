@@ -1,81 +1,99 @@
-    <section class="hero">
-      <div class="hero-copy">
-        <h1>Nuvasha Launcher</h1>
-        <p class="lead">A lightweight, native Linux Minecraft launcher with isolated instances, mod loader management, and built-in Modrinth support.</p>
-        <div class="btns">
-          <a class="btn" href="install.html">Install</a>
-          <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source</a>
+    <section class="hero-center">
+      <h1>Minecraft on Linux,<br>built native.</h1>
+      <p class="lead">A fast, lightweight launcher written in C with GTK&nbsp;4 and libadwaita. Isolated instances, every major mod loader, Modrinth integration, and a full CLI.</p>
+      <div class="hero-actions">
+        <a class="btn" href="install.html">Install Nuvasha</a>
+        <a class="btn secondary" href="docs.html">Architecture &amp; Docs</a>
+      </div>
+      <div class="quick-install" id="quick-install">
+        <div class="qi-tabs" role="tablist">
+          <button data-qi="flatpak" aria-selected="true">Flatpak</button>
+          <button data-qi="fedora">Fedora</button>
+          <button data-qi="debian">Debian</button>
+          <button data-qi="arch">Arch</button>
+        </div>
+        <div class="qi-cmd">
+          <code id="qi-code">flatpak install 'https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.flatpakref'</code>
+          <button class="qi-copy" type="button">Copy</button>
         </div>
       </div>
-      <div class="shot-frame" title="Click to enlarge">
+      <div class="hero-window shot-frame" title="Click to enlarge">
         <img class="light" src="assets/screenshots/light/1.png" alt="Nuvasha Launcher instance library">
         <img class="dark" src="assets/screenshots/dark/1.png" alt="Nuvasha Launcher instance library (dark)">
       </div>
     </section>
 
-    <section class="showcase">
-      <div class="row">
-        <div class="row-copy">
-          <div class="kicker">Content</div>
-          <h2>Modrinth and modpacks</h2>
-          <p>Browse and install mods, resource packs, shaders, and modpacks without leaving the launcher.</p>
-          <ul>
-            <li>Import and export <code>.mrpack</code> archives with checksum verification</li>
-            <li>Per-world datapack management</li>
-            <li>Automatic dependency resolution</li>
-          </ul>
-        </div>
-        <div class="row-shot shot-frame" title="Click to enlarge">
-          <img class="light" src="assets/screenshots/light/4.png" alt="Modrinth modpack browser" loading="lazy">
-          <img class="dark" src="assets/screenshots/dark/4.png" alt="Modrinth modpack browser (dark)" loading="lazy">
-        </div>
+    <section class="explorer">
+      <div class="section-head">
+        <h2>Inside the launcher</h2>
+        <p>Click a tab to inspect each part of the interface.</p>
       </div>
-
-      <div class="row">
-        <div class="row-copy">
-          <div class="kicker">Instances</div>
-          <h2>Worlds, servers, and launch options</h2>
-          <p>Each instance keeps its own worlds, mods, settings, loader, Java runtime, and logs.</p>
-          <ul>
-            <li>Live server status, ping, and player counts</li>
-            <li>Drag-and-drop ordering for worlds and servers</li>
-            <li>Dedicated GPU offload, GameMode, and MangoHud toggles</li>
-          </ul>
-        </div>
-        <div class="row-shot shot-frame" title="Click to enlarge">
-          <img class="light" src="assets/screenshots/light/3.png" alt="Instance management and server list" loading="lazy">
-          <img class="dark" src="assets/screenshots/dark/3.png" alt="Instance management and server list (dark)" loading="lazy">
-        </div>
+      <div class="exp-tabs" role="tablist">
+        <button data-exp="exp-instances" aria-selected="true">Instances &amp; Servers</button>
+        <button data-exp="exp-modrinth">Modrinth &amp; Modpacks</button>
+        <button data-exp="exp-accounts">Accounts &amp; Skins</button>
       </div>
-
-      <div class="row">
-        <div class="row-copy">
-          <div class="kicker">Accounts</div>
-          <h2>Profiles, skins, and capes</h2>
-          <p>Sign in with Microsoft, add optional offline accounts, and switch profiles per launch.</p>
-          <ul>
-            <li>Upload and switch skins and capes</li>
-            <li>Separate local skin library</li>
-          </ul>
+      <div class="exp-stage">
+        <div class="exp-panel show" id="exp-instances">
+          <div class="exp-copy">
+            <h3>Isolated instances &amp; live server status</h3>
+            <p>Every instance keeps its own worlds, mods, datapacks, settings, loader, Java runtime, and logs. Duplicate, rename, move, or export instances independently.</p>
+            <ul>
+              <li>Live server ping, MOTD, and player counts</li>
+              <li>Drag-and-drop ordering for worlds and servers</li>
+              <li>Per-instance GPU offload, GameMode, and MangoHud</li>
+            </ul>
+          </div>
+          <div class="shot-frame" title="Click to enlarge">
+            <img class="light" src="assets/screenshots/light/3.png" alt="Instance management and server list" loading="lazy">
+            <img class="dark" src="assets/screenshots/dark/3.png" alt="Instance management and server list (dark)" loading="lazy">
+          </div>
         </div>
-        <div class="row-shot shot-frame" title="Click to enlarge">
-          <img class="light" src="assets/screenshots/light/2.png" alt="Skin and cape management" loading="lazy">
-          <img class="dark" src="assets/screenshots/dark/2.png" alt="Skin and cape management (dark)" loading="lazy">
+
+        <div class="exp-panel" id="exp-modrinth">
+          <div class="exp-copy">
+            <h3>Built-in Modrinth browser &amp; .mrpack</h3>
+            <p>Search and install mods, resource packs, shaders, per-world datapacks, and full modpacks directly from Modrinth.</p>
+            <ul>
+              <li>Automatic dependency resolution</li>
+              <li>Local <code>.mrpack</code> import and export</li>
+              <li>SHA-256 / SHA-512 checksum verification</li>
+            </ul>
+          </div>
+          <div class="shot-frame" title="Click to enlarge">
+            <img class="light" src="assets/screenshots/light/4.png" alt="Modrinth modpack browser" loading="lazy">
+            <img class="dark" src="assets/screenshots/dark/4.png" alt="Modrinth modpack browser (dark)" loading="lazy">
+          </div>
+        </div>
+
+        <div class="exp-panel" id="exp-accounts">
+          <div class="exp-copy">
+            <h3>Microsoft accounts, skins &amp; capes</h3>
+            <p>Sign in with Microsoft, add optional offline accounts, and switch profiles per launch.</p>
+            <ul>
+              <li>Upload and switch skins and capes</li>
+              <li>Separate local skin library</li>
+            </ul>
+          </div>
+          <div class="shot-frame" title="Click to enlarge">
+            <img class="light" src="assets/screenshots/light/2.png" alt="Skin and cape management" loading="lazy">
+            <img class="dark" src="assets/screenshots/dark/2.png" alt="Skin and cape management (dark)" loading="lazy">
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="specs">
-      <div class="spec">
-        <h3>Mod loaders</h3>
-        <p>Vanilla, Fabric, Quilt, Forge, and NeoForge.</p>
+    <section class="tech-grid">
+      <div class="tech-card">
+        <h3>Loaders &amp; Java</h3>
+        <p>Supports Vanilla, Fabric, Quilt, Forge, and NeoForge. Built-in Eclipse Temurin downloader verifies SHA-256 hashes and recommends the right Java version per instance.</p>
       </div>
-      <div class="spec">
-        <h3>Java runtimes</h3>
-        <p>Built-in Eclipse Temurin downloader with SHA-256 verification.</p>
+      <div class="tech-card">
+        <h3>Headless CLI</h3>
+        <p>Manage instances, accounts, worlds, and servers from the terminal, or launch directly with <code>--launch</code>, <code>--import</code>, <code>--export-instance</code>, and <code>--json</code>.</p>
       </div>
-      <div class="spec">
-        <h3>Native Linux</h3>
-        <p>Flatpak and signed packages for Fedora, Debian, and Arch, plus a headless CLI.</p>
+      <div class="tech-card">
+        <h3>Native &amp; Signed</h3>
+        <p>Written in C with GTK&nbsp;4 and libadwaita. Distributed as a signed Flatpak, Fedora RPM, Debian APT, and Arch pacman repository under GPL-3.0-only.</p>
       </div>
     </section>
