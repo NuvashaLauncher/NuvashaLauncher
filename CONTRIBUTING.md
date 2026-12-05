@@ -43,14 +43,14 @@ Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAS
 
 ## Website & GitHub Pages
 
-The website source lives in `site/`: `build.py` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet, JavaScript, and website-only images, and `template.html` is the shared layout. The installation commands on the home page are read from `README.md` at build time, so update the README snippets instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
+The website source lives in `website/`: `build.py` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet, JavaScript, and website-only images, and `template.html` is the shared layout. The installation commands on the home page are read from `README.md` at build time, so update the README snippets instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
 
 ```sh
-# Build into the ignored _site/ directory
-make site
+# Build into the ignored website/build/ directory
+make website
 
 # Build and preview at http://localhost:8000
-make site-serve
+make website-serve
 ```
 
 `.github/workflows/pages.yml` builds the site on pull requests and deploys it on pushes to `main`. GitHub Pages also serves the signed Flatpak, RPM, APT and Arch repositories built by `release.yml`; the release workflow stores that tree on the machine-managed `pages-packages` branch, and the website workflow merges it into every deployment. Never deploy a Pages artifact that contains only the website, or the package URLs in `README.md` will break.

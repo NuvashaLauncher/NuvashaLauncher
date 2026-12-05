@@ -234,21 +234,21 @@ jobs:
 
       - name: Build website and signed package repos
         run: |
-          python3 site/build.py _site
+          python3 website/build.py website/build
 
           BASE_URL="https://nuvashalauncher.github.io/NuvashaLauncher"
-          gpg --export "$KEY_ID" > _site/nuvashalauncher.gpg
-          gpg --armor --export "$KEY_ID" > _site/nuvashalauncher.asc
-          GPG_B64=$(base64 -w0 _site/nuvashalauncher.gpg)
+          gpg --export "$KEY_ID" > website/build/nuvashalauncher.gpg
+          gpg --armor --export "$KEY_ID" > website/build/nuvashalauncher.asc
+          GPG_B64=$(base64 -w0 website/build/nuvashalauncher.gpg)
 
           # Flatpak OSTree repo + .flatpakref
-          mkdir -p _site/flatpak/repo
-          ostree init --mode=archive-z2 --repo=_site/flatpak/repo
+          mkdir -p website/build/flatpak/repo
+          ostree init --mode=archive-z2 --repo=website/build/flatpak/repo
           for bundle in dist/*.flatpak; do
-            flatpak build-import-bundle --gpg-sign="$KEY_ID" _site/flatpak/repo "$bundle"
+            flatpak build-import-bundle --gpg-sign="$KEY_ID" website/build/flatpak/repo "$bundle"
           done
-          flatpak build-update-repo --gpg-sign="$KEY_ID" --generate-static-deltas _site/flatpak/repo
-          cat > _site/nuvashalauncher.flatpakref <<EOF
+          flatpak build-update-repo --gpg-sign="$KEY_ID" --generate-static-deltas website/build/flatpak/repo
+          cat > website/build/nuvashalauncher.flatpakref <<EOF
           [Flatpak Ref]
           Name=com.github.NuvashaLauncher.NuvashaLauncher
           Branch=stable
@@ -260,11 +260,11 @@ jobs:
           EOF
 
           # Fedora RPM repo + .repo
-          mkdir -p _site/rpm
-          cp dist/*.rpm _site/rpm/
-          createrepo_c _site/rpm
-          gpg --batch --yes --detach-sign --armor -u "$KEY_ID" _site/rpm/repodata/repomd.xml
-          cat > _site/nuvashalauncher.repo <<EOF
+          mkdir -p website/build/rpm
+          cp dist/*.rpm website/build/rpm/
+          createrepo_c website/build/rpm
+          gpg --batch --yes --detach-sign --armor -u "$KEY_ID" website/build/rpm/repodata/repomd.xml
+          cat > website/build/nuvashalauncher.repo <<EOF
           [nuvashalauncher]
           name=Nuvasha Launcher
           baseurl=${BASE_URL}/rpm/
@@ -275,15 +275,15 @@ jobs:
           EOF
 
           # Debian / Ubuntu APT repo
-          mkdir -p _site/apt/pool/main
-          cp dist/*.deb _site/apt/pool/main/
+          mkdir -p website/build/apt/pool/main
+          cp dist/*.deb website/build/apt/pool/main/
           for arch in amd64 arm64; do
-            mkdir -p "_site/apt/dists/stable/main/binary-${arch}"
-            (cd _site/apt && dpkg-scanpackages --arch "$arch" pool/main > "dists/stable/main/binary-${arch}/Packages")
-            gzip -9c "_site/apt/dists/stable/main/binary-${arch}/Packages" > "_site/apt/dists/stable/main/binary-${arch}/Packages.gz"
+            mkdir -p "website/build/apt/dists/stable/main/binary-${arch}"
+            (cd website/build/apt && dpkg-scanpackages --arch "$arch" pool/main > "dists/stable/main/binary-${arch}/Packages")
+            gzip -9c "website/build/apt/dists/stable/main/binary-${arch}/Packages" > "website/build/apt/dists/stable/main/binary-${arch}/Packages.gz"
           done
           (
-            cd _site/apt/dists/stable
+            cd website/build/apt/dists/stable
             apt-ftparchive \
               -o APT::FTPArchive::Release::Origin="Nuvasha Launcher" \
               -o APT::FTPArchive::Release::Label="Nuvasha Launcher" \
@@ -293,14 +293,14 @@ jobs:
               -o APT::FTPArchive::Release::Components="main" \
               release . > Release
           )
-          gpg --batch --yes --detach-sign --armor -u "$KEY_ID" -o _site/apt/dists/stable/Release.gpg _site/apt/dists/stable/Release
-          gpg --batch --yes --clearsign -u "$KEY_ID" -o _site/apt/dists/stable/InRelease _site/apt/dists/stable/Release
+          gpg --batch --yes --detach-sign --armor -u "$KEY_ID" -o website/build/apt/dists/stable/Release.gpg website/build/apt/dists/stable/Release
+          gpg --batch --yes --clearsign -u "$KEY_ID" -o website/build/apt/dists/stable/InRelease website/build/apt/dists/stable/Release
 
           # Arch pacman repo (x86_64)
-          mkdir -p _site/arch/x86_64
-          cp -r dist/arch-repo/* _site/arch/x86_64/ 2>/dev/null || true
+          mkdir -p website/build/arch/x86_64
+          cp -r dist/arch-repo/* website/build/arch/x86_64/ 2>/dev/null || true
           if [ -f dist/nuvashalauncher.db.tar.gz ]; then
-            cp dist/nuvashalauncher.db* dist/nuvashalauncher.files* dist/*.pkg.tar.zst* _site/arch/x86_64/
+            cp dist/nuvashalauncher.db* dist/nuvashalauncher.files* dist/*.pkg.tar.zst* website/build/arch/x86_64/
           fi
 
       # Keep the package repositories on their own branch so later website
@@ -316,8 +316,8 @@ jobs:
           for entry in flatpak rpm apt arch \
             nuvashalauncher.gpg nuvashalauncher.asc \
             nuvashalauncher.repo nuvashalauncher.flatpakref; do
-            if [ -e "_site/$entry" ]; then
-              cp -a "_site/$entry" "$repo_dir/"
+            if [ -e "website/build/$entry" ]; then
+              cp -a "website/build/$entry" "$repo_dir/"
             fi
           done
           git -C "$repo_dir" add -A
@@ -333,7 +333,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: website/build
 
       - name: Deploy to GitHub Pages
         id: deployment

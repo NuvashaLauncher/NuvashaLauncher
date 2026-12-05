@@ -131,7 +131,7 @@ RUNNER_FLAGS := $(if $(filter 1,$(V)),--verbose,) \
 	$(if $(filter 1,$(REQUIRE_DISPLAY)),--require-display,) \
 	$(if $(strip $(CASE)),--case "$(CASE)",)
 
-.PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan static-analysis pot po-update check-potfiles site site-serve clean install uninstall help
+.PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan static-analysis pot po-update check-potfiles website website-serve clean install uninstall help
 
 all: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(METAINFO_OUT) $(DBUS_SERVICE_OUT)
 
@@ -381,11 +381,11 @@ uninstall:
 		gtk-update-icon-cache -f -t "$$icon_dir"; \
 	fi
 
-site:
-	python3 site/build.py _site
+website:
+	python3 website/build.py website/build
 
-site-serve: site
-	python3 -m http.server 8000 -d _site
+website-serve: website
+	python3 -m http.server 8000 -d website/build
 
 help:
 	@echo "Nuvasha Launcher build targets:"
@@ -397,8 +397,8 @@ help:
 	@echo "  make static-analysis          Run GCC -fanalyzer across every source file"
 	@echo "  make check-potfiles           Verify po/POTFILES.in matches translatable files"
 	@echo "  make po-update                Refresh po/*.po catalogs from current sources"
-	@echo "  make site                     Build the website into _site/"
-	@echo "  make site-serve               Build the website and serve it on http://localhost:8000"
+	@echo "  make website                  Build the website into website/build/"
+	@echo "  make website-serve            Build the website and serve it on http://localhost:8000"
 	@echo "  make clean                    Remove build artifacts"
 	@echo ""
 	@echo "Test flags:"
@@ -412,7 +412,7 @@ help:
 	@echo "  REQUIRE_DISPLAY=1             Require a private headless display backend (exit 77 if unavailable)"
 
 clean:
-	rm -rf build build-debug _site *.flatpak *.rpm *.deb *.tar.gz
+	rm -rf build build-debug website/build *.flatpak *.rpm *.deb *.tar.gz
 
 build build-debug build/tests build-debug/tests:
 	mkdir -p $@

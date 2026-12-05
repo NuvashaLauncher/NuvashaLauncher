@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the Nuvasha Launcher website into _site/.
+"""Build the Nuvasha Launcher website into website/build/.
 
-Usage: python3 site/build.py [output-dir]
+Usage: python3 website/build.py [output-dir]
 
 Requires the `markdown` package (pip install markdown).
 
@@ -17,9 +17,9 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = ROOT / "site"
-ASSETS = SITE / "assets"
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
+WEBSITE = ROOT / "website"
+ASSETS = WEBSITE / "assets"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else WEBSITE / "build"
 
 REPO_URL = "https://github.com/NuvashaLauncher/NuvashaLauncher"
 RAW_URL = "https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main"
@@ -276,19 +276,7 @@ def docs_nav(active: str) -> str:
             out.append('            <li><a href="%s.html"%s>%s</a></li>' % (name, current, title))
         out.append('          </ul>')
         out.append('        </div>')
-    out.extend(
-        [
-            '        <div class="docs-group">',
-            '          <div class="docs-group-title">Project</div>',
-            '          <ul>',
-            '            <li><a href="changelog.html">Changelog</a></li>',
-            '            <li><a href="%s/releases">Releases</a></li>' % REPO_URL,
-            '            <li><a href="%s/issues">Issue tracker</a></li>' % REPO_URL,
-            '          </ul>',
-            '        </div>',
-            '      </aside>',
-        ]
-    )
+    out.append('      </aside>')
     return '\n'.join(out)
 
 
@@ -326,7 +314,7 @@ def render_docs_hub() -> str:
 
 def page_contents() -> dict[str, str]:
     contents = {
-        "index": (SITE / "pages/index.html").read_text(encoding="utf-8"),
+        "index": (WEBSITE / "pages/index.html").read_text(encoding="utf-8"),
         "docs": render_docs_hub(),
         "docs-cli": docs_layout("docs-cli", render_man(ROOT / "data/nuvashalauncher.1")),
         "docs-packaging": docs_layout("docs-packaging", render_packaging()),
@@ -339,7 +327,7 @@ def page_contents() -> dict[str, str]:
 
 def main() -> None:
     version = (ROOT / "VERSION").read_text().strip()
-    template = (SITE / "template.html").read_text(encoding="utf-8")
+    template = (WEBSITE / "template.html").read_text(encoding="utf-8")
     commands = install_commands()
     contents = page_contents()
 

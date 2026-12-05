@@ -21,7 +21,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `tests/` | One test binary per `tests/test-*.c`, plus JSON `fixtures/`. |
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
-| `site/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static build script; builds into the ignored `_site/` directory. |
+| `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static build script; builds into the ignored `website/build/` directory. |
 | `docs/` | Developer documentation and screenshots; `architecture.md` and `screenshots/` are also rendered into the website. |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
@@ -312,4 +312,4 @@ Releases are split into reusable workflows. `release.yml` is the only entry poin
 
 The `release-*.yml` files also have `workflow_dispatch`, so a package build can be run on its own from the Actions tab without publishing. The launcher needs libadwaita 1.8 or newer, which the Debian, RPM and Arch packages declare.
 
-The website is deployed by `pages.yml`: it builds `site/` with `site/build.py` on pull requests and deploys on pushes to `main` that touch the site, architecture document, screenshots, changelog, version, or app icon. Because GitHub Pages also hosts the signed package repositories, `release.yml` keeps their tree on the `pages-packages` branch and the website workflow merges it into every deployment; both deployments share the `pages` concurrency group.
+The website is deployed by `pages.yml`: it builds `website/` with `website/build.py` on pull requests and deploys on pushes to `main` that touch the website, architecture document, screenshots, changelog, version, or app icon. Because GitHub Pages also hosts the signed package repositories, `release.yml` keeps their tree on the `pages-packages` branch and the website workflow merges it into every deployment; both deployments share the `pages` concurrency group.

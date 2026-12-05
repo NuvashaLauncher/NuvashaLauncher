@@ -1,7 +1,7 @@
 # Build artifacts
 /build/
 /build-debug/
-/_site/
+/website/build/
 
 # Core dumps
 /core

@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'site/**'
+      - 'website/**'
       - 'README.md'
       - 'docs/architecture.md'
       - 'docs/screenshots/**'
@@ -15,7 +15,7 @@ on:
       - '.github/workflows/pages.yml'
   pull_request:
     paths:
-      - 'site/**'
+      - 'website/**'
       - 'README.md'
       - 'docs/architecture.md'
       - 'docs/screenshots/**'
@@ -44,7 +44,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends python3-markdown
 
       - name: Build site
-        run: python3 site/build.py _site
+        run: python3 website/build.py website/build
 
       # Package repositories are produced by release.yml and kept on this
       # branch so a website-only deployment never deletes them from Pages.
@@ -54,7 +54,7 @@ jobs:
         run: |
           if git ls-remote --exit-code --heads origin pages-packages >/dev/null 2>&1; then
             git fetch --depth=1 origin pages-packages
-            git archive FETCH_HEAD | tar -x -C _site
+            git archive FETCH_HEAD | tar -x -C website/build
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -65,7 +65,7 @@ jobs:
         if: github.event_name != 'pull_request' && steps.packages.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: website/build
 
   deploy:
     name: Deploy to GitHub Pages

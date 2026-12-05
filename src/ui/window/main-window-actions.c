@@ -140,7 +140,7 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
   adw_about_dialog_set_comments (ADW_ABOUT_DIALOG (dialog),
                                  _("Minecraft launcher for Linux"));
   adw_about_dialog_set_website (ADW_ABOUT_DIALOG (dialog),
-                                "https://github.com/NuvashaLauncher/NuvashaLauncher");
+                                "https://nuvashalauncher.github.io/NuvashaLauncher/");
   adw_about_dialog_set_issue_url (ADW_ABOUT_DIALOG (dialog),
                                   "https://github.com/NuvashaLauncher/NuvashaLauncher/issues");
   adw_about_dialog_set_support_url (ADW_ABOUT_DIALOG (dialog),
