@@ -124,45 +124,123 @@ def render_md(path: Path) -> str:
     return prose(render_markdown(path))
 
 
+def man_text(text: str) -> str:
+    text = text.replace('\\ ', ' ')
+    text = text.replace('\\-', '-').replace('\\&', '')
+    text = re.sub(r'\\f[\[(]?[BIRP][\])]?', '', text)
+    return text.replace('\\e', '\\').replace('\\~', ' ')
+
+
+def man_args(text: str) -> list[str]:
+    """Split roff arguments on spaces, honouring quotes and escaped spaces."""
+    tokens: list[str] = []
+    current: list[str] = []
+    quoted = False
+    for ch in text:
+        if ch == '"':
+            quoted = not quoted
+        elif ch == ' ' and not quoted and not (current and current[-1] == '\\'):
+            if current:
+                tokens.append(''.join(current))
+                current = []
+        else:
+            current.append(ch)
+    if current:
+        tokens.append(''.join(current))
+    return tokens
+
+
+def man_inline(macro: str, rest: str) -> str:
+    alternating = {
+        "BR": ("strong", None),
+        "BI": ("strong", "em"),
+        "RI": (None, "em"),
+        "IR": ("em", None),
+        "RB": (None, "strong"),
+        "IB": ("em", "strong"),
+    }
+    args = man_args(rest)
+    if macro == "B":
+        styles = ["strong"] * len(args)
+    elif macro == "I":
+        styles = ["em"] * len(args)
+    elif macro in alternating:
+        styles = [alternating[macro][i % 2] for i in range(len(args))]
+    else:
+        styles = [None] * len(args)
+    parts: list[str] = []
+    last = ""
+    for arg, style in zip(args, styles):
+        plain = man_text(arg).strip()
+        if not plain:
+            continue
+        text = html_mod.escape(plain)
+        if style == "strong":
+            text = "<strong>%s</strong>" % text
+        elif style == "em":
+            text = "<em>%s</em>" % text
+        if parts and not (plain[0] in ",.:=" or last.endswith("=")):
+            parts.append(" ")
+        parts.append(text)
+        last = plain
+    return "".join(parts)
+
+
 def render_man(path: Path) -> str:
     lines = path.read_text(encoding="utf-8").splitlines()
-    out = ['      <h1>Command-line interface</h1>']
+    out = ['<h1>Command-line interface</h1>']
+    paragraph: list[str] = []
+    preformatted: list[str] | None = None
     in_tp = False
+
+    def flush() -> None:
+        nonlocal paragraph
+        if paragraph:
+            out.append('<p>%s</p>' % ' '.join(paragraph))
+            paragraph = []
+
     for raw in lines:
         if raw.startswith('.\\"') or raw.startswith('.TH '):
             continue
-        if raw.startswith('.SH '):
-            if in_tp:
-                out.append('</p>')
-                in_tp = False
-            out.append(f'      <h2>{html_mod.escape(raw[4:].strip("\""))}</h2>')
+        if preformatted is not None:
+            if raw == '.fi':
+                out.append('<pre><code>%s</code></pre>' % html_mod.escape('\n'.join(preformatted)))
+                preformatted = None
+            else:
+                preformatted.append(man_text(raw))
+            continue
+        if raw == '.nf':
+            flush()
+            preformatted = []
+        elif raw in ('.fi', '.RS', '.RE'):
+            flush()
+        elif raw.startswith('.SH '):
+            flush()
+            out.append('<h2>%s</h2>' % html_mod.escape(raw[4:].strip('"')))
         elif raw.startswith('.SS '):
-            if in_tp:
-                out.append('</p>')
-                in_tp = False
-            out.append(f'      <h3>{html_mod.escape(raw[4:].strip("\""))}</h3>')
-        elif raw == '.TP':
-            if in_tp:
-                out.append('</p>')
-            out.append('      <p><code>')
-            in_tp = True
+            flush()
+            out.append('<h3>%s</h3>' % html_mod.escape(raw[4:].strip('"')))
         elif raw == '.PP':
-            if in_tp:
-                out.append('</p>')
-                in_tp = False
-            out.append('      <p>')
+            flush()
+        elif raw == '.TP':
+            flush()
+            in_tp = True
         elif raw.startswith('.'):
-            txt = re.sub(r'^\\.[A-Z]+\s*', '', raw).replace('\\-', '-').replace('\\&', '')
-            txt = re.sub(r'\\f[BIRP]', '', txt).replace('"', '')
+            match = re.match(r'^\.([A-Za-z]+)\s*(.*)$', raw)
+            inline = man_inline(match.group(1), match.group(2)) if match else html_mod.escape(raw)
             if in_tp:
-                out[-1] += html_mod.escape(txt) + '</code><br>'
+                out.append('<p><code>%s</code></p>' % inline)
                 in_tp = False
             else:
-                out.append(f'      <p>{html_mod.escape(txt)}</p>')
+                paragraph.append(inline)
         else:
-            txt = raw.replace('\\-', '-').replace('\\&', '')
-            txt = re.sub(r'\\f[BIRP]', '', txt)
-            out.append('      ' + html_mod.escape(txt))
+            text = html_mod.escape(man_text(raw))
+            if in_tp:
+                out.append('<p><code>%s</code></p>' % text)
+                in_tp = False
+            else:
+                paragraph.append(text)
+    flush()
     return '\n'.join(out) + '\n'
 
 
