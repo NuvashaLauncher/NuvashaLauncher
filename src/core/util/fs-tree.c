@@ -261,9 +261,9 @@ symlink_target_is_safe (const char *target)
   return TRUE;
 }
 
-static gboolean
-copy_tree_sync (GFile *source, GFile *destination, GCancellable *cancellable,
-                GError **error)
+gboolean
+nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination, GCancellable *cancellable,
+                              GError **error)
 {
   g_autoptr (GFileInfo) info = NULL;
   g_autoptr (GError) local_error = NULL;
@@ -321,8 +321,8 @@ copy_tree_sync (GFile *source, GFile *destination, GCancellable *cancellable,
           g_autoptr (GFile) child_destination = g_file_get_child (
             destination, g_file_info_get_name (child_info));
 
-          if (!copy_tree_sync (child_source, child_destination, cancellable,
-                               error))
+          if (!nuvashalauncher_fs_copy_tree (child_source, child_destination, cancellable,
+                                             error))
             {
               g_object_unref (child_info);
               return FALSE;
@@ -379,8 +379,8 @@ copy_tree_thread (GTask *task G_GNUC_UNUSED,
   g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&data->scope);
   g_autoptr (GError) error = NULL;
 
-  if (copy_tree_sync (data->source, data->destination, cancellable,
-                      &error))
+  if (nuvashalauncher_fs_copy_tree (data->source, data->destination, cancellable,
+                                  &error))
     nuvashalauncher_task_scope_return_boolean (scope, TRUE);
   else
     nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));

@@ -21,13 +21,13 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `tests/` | One test binary per `tests/test-*.c`, plus JSON `fixtures/`. |
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
-| `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static build script; builds into the ignored `website/build/` directory. |
+| `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static site generator; builds into the ignored `website/build/` directory. |
 | `docs/` | Developer documentation and screenshots; `architecture.md` and `screenshots/` are also rendered into the website. |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
 File names are unique across the `src/` subdirectories and headers are included by bare name (`#include "fs.h"`); the Makefile passes every module directory with `-I`. Object files are flat (`build/fs.o`).
 
-The version number is written down only in the root `VERSION` file, and `tests/test-version-sync.c` checks that the newest `CHANGELOG.md` and AppStream metainfo entries match it. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for cutting a release.
+The version number is written down only in the root `VERSION` file, and `tests/test-version-sync.c` checks that the newest `CHANGELOG.md` and AppStream metainfo entries match it. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for cutting a release.
 
 ## System Context
 
@@ -300,7 +300,7 @@ GitHub Actions lives in `.github/workflows/`. `ci.yml` (the `Checks` workflow) i
 | `i18n.yml` | Translations | `fedora:45` | `x86_64` | `check-potfiles` |
 | `flatpak.yml` | Flatpak build | `fedora:45` (privileged) | `x86_64`, `aarch64` | bundle build and `test-flatpak-runtime` |
 
-Releases are split into reusable workflows. `release.yml` is the entry point for releases: it runs when `VERSION` changes on `main` (or manually). Its first job, `Wait for checks`, waits for the `Checks` run on the same commit and fails if it did not pass (a manual run requires `Checks` to have already passed); it does not repeat the checks. The package workflows below then build the tested commit, passed in as `ref`. `publish` waits for all of them, so a failed check or package build never publishes a release; `publish` and `publish-pages` are the only jobs with `contents: write`. After packaging, `arch-repo` signs the Arch package and rebuilds the pacman database, and `publish-pages` rebuilds the signed package repositories and deploys them with the website. To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>`, which you then delete with `gh release delete <tag> --cleanup-tag`.
+Releases are split into reusable workflows. `release.yml` is the entry point for releases: it runs when `VERSION` changes on `main` (or manually). Its first job, `Wait for checks`, waits for the `Checks` run on the same commit and fails if it did not pass (a manual run requires `Checks` to have already passed); it does not repeat the checks. The package workflows below then build the tested commit, passed in as `ref`. `publish` waits for all of them, so a failed check or package build never publishes a release; `publish` is the only job with `contents: write`. After packaging, `arch-repo` signs the Arch package and rebuilds the pacman database, and `publish-pages` rebuilds the signed package repositories and deploys them with the website (it uses `pages: write` and `id-token: write`). To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>`, which you then delete with `gh release delete <tag> --cleanup-tag`.
 
 | Workflow | Container | Runs | Artifact |
 |---|---|---|---|
@@ -314,4 +314,4 @@ Releases are split into reusable workflows. `release.yml` is the entry point for
 
 The `release-*.yml` files also have `workflow_dispatch`, so a package build can be run on its own from the Actions tab without publishing. The launcher needs libadwaita 1.8 or newer, which the Debian, RPM and Arch packages declare.
 
-The website is deployed by `pages.yml`: it builds `website/` with `website/build.py` on pull requests and deploys on pushes to `main` that touch the website, README, architecture document, screenshots, changelog, version, app icon, or the Pages workflow. Because GitHub Pages also hosts the signed package repositories, `release.yml` keeps their tree on the `pages-packages` branch and the website workflow merges it into every deployment; both deployments share the `pages` concurrency group.
+The website is deployed by `pages.yml`. It builds `website/` with `make website` on pull requests and on pushes to `main` that touch the website or its source documents (`website/**`, `Makefile`, the shared filesystem and task utilities, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/architecture.md`, `docs/troubleshooting.md`, `docs/development/**`, `docs/screenshots/**`, `packaging/*/README.md`, `data/nuvashalauncher.1`, `CHANGELOG.md`, `VERSION`, the app icon, or the workflow itself). It also supports `workflow_dispatch`. Because GitHub Pages also hosts the signed Flatpak, RPM, APT, and Arch repositories, the workflow restores the package repository tree from the `pages-packages` branch before uploading; if that branch does not exist yet, it skips deployment with a warning so a website-only deploy cannot delete published package URLs. `release.yml` keeps `pages-packages` up to date and deploys the website together with the signed package repositories. Both deployment workflows share the `pages` concurrency group.

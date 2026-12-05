@@ -18,11 +18,10 @@ FLATPAK    ?= 0
 # file descriptor.
 PKGS := gtk4 libadwaita-1 json-glib-1.0 libsoup-3.0 libarchive gio-unix-2.0 epoxy libsecret-1
 
-# Goals that compile nothing and so must keep working on hosts without the
-# development packages. test-flatpak-runtime only drives the flatpak CLI to
-# smoke-test an already-installed bundle; clean only deletes build output.
-NO_BUILD_GOALS := test-flatpak-runtime test-list check-potfiles pot po-update uninstall clean help
-ifneq ($(filter-out $(NO_BUILD_GOALS),$(MAKECMDGOALS)),)
+# Goals that do not need the launcher's GTK development packages.
+NO_LAUNCHER_GOALS := test-flatpak-runtime test-list check-potfiles pot po-update uninstall clean help \
+                     website website-serve build/nuvasha-website build/nuvasha-website-server
+ifneq ($(filter-out $(NO_LAUNCHER_GOALS),$(MAKECMDGOALS)),)
 NEEDS_BUILD := 1
 else ifeq ($(MAKECMDGOALS),)
 # No goal named: the default goal builds the launcher.
@@ -39,8 +38,7 @@ ifeq ($(strip $(PKG_CFLAGS)),)
 $(error pkg-config could not find the required development packages: $(PKGS))
 endif
 else
-# This goal compiles nothing, so skip pkg-config entirely: probing it here
-# would only print "not found" noise on hosts without the dev packages.
+# These goals do not need the launcher libraries.
 PKG_CFLAGS :=
 PKG_LIBS    :=
 endif
@@ -381,11 +379,29 @@ uninstall:
 		gtk-update-icon-cache -f -t "$$icon_dir"; \
 	fi
 
-website:
-	python3 website/build.py website/build
+WEBSITE_UTIL_DIR := src/core/util
+WEBSITE_SRCS := website/build.c website/render.c website/man.c \
+                $(addprefix $(WEBSITE_UTIL_DIR)/,fs.c fs-tree.c task.c)
+WEBSITE_HEADERS := website/render.h $(addprefix $(WEBSITE_UTIL_DIR)/,fs.h task.h task-private.h)
+WEBSITE_PKGS := gio-2.0 libxml-2.0 md4c-html
+WEBSITE_CFLAGS := $(filter-out -MMD -MP,$(CFLAGS))
 
-website-serve: website
-	python3 -m http.server 8000 -d website/build
+build/nuvasha-website: $(WEBSITE_SRCS) $(WEBSITE_HEADERS) Makefile | build
+	$(PKG_CONFIG) --print-errors --exists $(WEBSITE_PKGS)
+	$(CC) $(WEBSITE_CFLAGS) -I$(WEBSITE_UTIL_DIR) -DWEBSITE_SOURCE_ROOT='"$(CURDIR)"' \
+		$$($(PKG_CONFIG) --cflags $(WEBSITE_PKGS)) $(LDFLAGS) -o $@ $(WEBSITE_SRCS) \
+		$$($(PKG_CONFIG) --libs $(WEBSITE_PKGS))
+
+build/nuvasha-website-server: website/serve.c Makefile | build
+	$(PKG_CONFIG) --print-errors --exists libsoup-3.0
+	$(CC) $(WEBSITE_CFLAGS) $$($(PKG_CONFIG) --cflags libsoup-3.0) \
+		$(LDFLAGS) -o $@ $< $$($(PKG_CONFIG) --libs libsoup-3.0)
+
+website: build/nuvasha-website
+	./build/nuvasha-website
+
+website-serve: website build/nuvasha-website-server
+	./build/nuvasha-website-server website/build
 
 help:
 	@echo "Nuvasha Launcher build targets:"

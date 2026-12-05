@@ -15,55 +15,55 @@
     </section>
 
     <section class="explorer">
-      <div class="exp-tabs" role="tablist">
-        <button data-exp="exp-main" aria-selected="true">Main menu</button>
-        <button data-exp="exp-instances">Instance settings</button>
-        <button data-exp="exp-modrinth">Modpack downloader</button>
-        <button data-exp="exp-accounts">Skin menu</button>
+      <div class="exp-tabs" role="tablist" aria-label="Launcher features">
+        <button type="button" role="tab" id="tab-exp-main" aria-controls="exp-main" aria-selected="true">Main menu</button>
+        <button type="button" role="tab" id="tab-exp-instances" aria-controls="exp-instances" aria-selected="false" tabindex="-1">Instance settings</button>
+        <button type="button" role="tab" id="tab-exp-modrinth" aria-controls="exp-modrinth" aria-selected="false" tabindex="-1">Modpack downloader</button>
+        <button type="button" role="tab" id="tab-exp-accounts" aria-controls="exp-accounts" aria-selected="false" tabindex="-1">Skin menu</button>
       </div>
       <div class="exp-stage">
-        <div class="exp-panel show" id="exp-main">
+        <div class="exp-panel show" id="exp-main" role="tabpanel" aria-labelledby="tab-exp-main" tabindex="0">
           <div class="exp-copy">
             <h3>Main menu</h3>
             <p>Search Modrinth for mods, modpacks, resource packs, shader packs, and data packs, download Java runtimes from Eclipse Temurin, and use offline accounts after signing in with a Microsoft account. Modpacks import and export cleanly with custom metadata, keeping the launcher light without dropping features.</p>
           </div>
-          <div class="shot-frame" title="Click to enlarge">
+          <button class="shot-frame" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot: Main menu">
             <img class="light" src="assets/screenshots/main-menu-light.png" alt="Main menu" loading="lazy">
             <img class="dark" src="assets/screenshots/main-menu-dark.png" alt="Main menu" loading="lazy">
-          </div>
+          </button>
         </div>
 
-        <div class="exp-panel" id="exp-instances">
+        <div class="exp-panel" id="exp-instances" role="tabpanel" aria-labelledby="tab-exp-instances" tabindex="0">
           <div class="exp-copy">
             <h3>Instance settings</h3>
             <p>Tune every instance from one menu: mods, resource packs, shader packs, worlds, and servers all live together. Read game logs, track playtime and per-instance stats, and open deeper launch options whenever you need them without touching manual config files.</p>
           </div>
-          <div class="shot-frame" title="Click to enlarge">
+          <button class="shot-frame" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot: Instance settings">
             <img class="light" src="assets/screenshots/instance-settings-light.png" alt="Instance settings" loading="lazy">
             <img class="dark" src="assets/screenshots/instance-settings-dark.png" alt="Instance settings" loading="lazy">
-          </div>
+          </button>
         </div>
 
-        <div class="exp-panel" id="exp-modrinth">
+        <div class="exp-panel" id="exp-modrinth" role="tabpanel" aria-labelledby="tab-exp-modrinth" tabindex="0">
           <div class="exp-copy">
             <h3>Modpack downloader</h3>
             <p>Browse mods, modpacks, resource packs, and shader packs from Modrinth and install them in one click. Use filters to narrow results, run downloads in parallel with automatic dependencies, and import or export .mrpack files cleanly.</p>
           </div>
-          <div class="shot-frame" title="Click to enlarge">
+          <button class="shot-frame" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot: Modpack downloader">
             <img class="light" src="assets/screenshots/modpack-downloader-light.png" alt="Modpack downloader" loading="lazy">
             <img class="dark" src="assets/screenshots/modpack-downloader-dark.png" alt="Modpack downloader" loading="lazy">
-          </div>
+          </button>
         </div>
 
-        <div class="exp-panel" id="exp-accounts">
+        <div class="exp-panel" id="exp-accounts" role="tabpanel" aria-labelledby="tab-exp-accounts" tabindex="0">
           <div class="exp-copy">
             <h3>Skin menu</h3>
             <p>Swap your skin and cape anytime, or import skins in any common format. Nuvasha uploads changes to Mojang for multiplayer while keeping your Microsoft account and offline profiles organized together in one place.</p>
           </div>
-          <div class="shot-frame" title="Click to enlarge">
+          <button class="shot-frame" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot: Skin menu">
             <img class="light" src="assets/screenshots/skin-menu-light.png" alt="Skin menu" loading="lazy">
             <img class="dark" src="assets/screenshots/skin-menu-dark.png" alt="Skin menu" loading="lazy">
-          </div>
+          </button>
         </div>
       </div>
     </section>
@@ -73,22 +73,22 @@
         <h2>Install</h2>
         <p>Choose your distribution.</p>
       </div>
-      <div class="tabs" role="tablist">
-        <button data-tab="flatpak" aria-selected="true">Flatpak</button>
-        <button data-tab="fedora">Fedora</button>
-        <button data-tab="debian">Debian</button>
-        <button data-tab="arch">Arch</button>
+      <div class="tabs" role="tablist" aria-label="Installation methods">
+        <button type="button" role="tab" id="tab-flatpak" aria-controls="flatpak" aria-selected="true">Flatpak</button>
+        <button type="button" role="tab" id="tab-fedora" aria-controls="fedora" aria-selected="false" tabindex="-1">Fedora</button>
+        <button type="button" role="tab" id="tab-debian" aria-controls="debian" aria-selected="false" tabindex="-1">Debian</button>
+        <button type="button" role="tab" id="tab-arch" aria-controls="arch" aria-selected="false" tabindex="-1">Arch</button>
       </div>
-      <div class="panel show" id="flatpak">
+      <div class="panel show" id="flatpak" role="tabpanel" aria-labelledby="tab-flatpak" tabindex="0">
         <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_FLATPAK}}</pre></div>
       </div>
-      <div class="panel" id="fedora">
+      <div class="panel" id="fedora" role="tabpanel" aria-labelledby="tab-fedora" tabindex="0">
         <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_FEDORA}}</pre></div>
       </div>
-      <div class="panel" id="debian">
+      <div class="panel" id="debian" role="tabpanel" aria-labelledby="tab-debian" tabindex="0">
         <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_DEBIAN}}</pre></div>
       </div>
-      <div class="panel" id="arch">
+      <div class="panel" id="arch" role="tabpanel" aria-labelledby="tab-arch" tabindex="0">
         <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_ARCH}}</pre></div>
       </div>
     </section>

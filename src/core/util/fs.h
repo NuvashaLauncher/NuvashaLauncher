@@ -100,6 +100,9 @@ NuvashaLauncherTaskScope *nuvashalauncher_fs_remove_tree_async (const char *path
                                         gpointer user_data);
 gboolean nuvashalauncher_fs_remove_tree_finish (GAsyncResult *result, GError **error);
 
+gboolean nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination,
+                                      GCancellable *cancellable, GError **error);
+
 NuvashaLauncherTaskScope *nuvashalauncher_fs_copy_tree_async (GFile *source, GFile *destination,
                                       GAsyncReadyCallback callback,
                                       gpointer user_data);

@@ -1,0 +1,49 @@
+# Project structure
+
+The complete directory table lives in [Architecture](../architecture.md#repository-layout). This page covers the rules that matter when adding files.
+
+## The three source layers
+
+| Layer | Directory | Rules |
+| --- | --- | --- |
+| Core | `src/core/<subsystem>/` | No widgets and no GTK. Models, managers, downloaders, parsers and filesystem helpers. |
+| UI | `src/ui/<area>/` | GTK 4 / libadwaita only. Widgets, pages, dialogs, window actions and user popovers. |
+| CLI | `src/cli/` | Option parsing and headless commands. It calls core APIs, never widgets. |
+
+`src/main.c` is the only file with `main()`. Tests link every source except `main.c` into `build/libnuvashalauncher.so` (see the Makefile), which is why core and UI code must not depend on process globals.
+
+## File rules
+
+- **File names are unique across all of `src/`.** The Makefile compiles into a flat `build/` directory, so two `fs.c` files would collide.
+- **Headers are included by bare name** (`#include "fs.h"`). Every source directory is passed with `-I`; do not write `#include "../core/util/fs.h"`.
+- **One module is one header/source pair.** `java-download.h` is the public API, `java-download.c` the implementation, and `java-download-private.h` holds definitions shared with sibling files in the same subsystem.
+- **Subsystem folders own a topic**, not a layer: `src/core/instance/` contains the model, manager, JSON, validation and operations; `src/ui/pages/` contains the main window pages.
+- Split a file when it grows a second responsibility, following existing names: `instance-manager.c`, `instance-manager-operations.c`, `instance-manager-persistence.c`, `instance-manager-settings.c`.
+
+## Where a new file goes
+
+| You are adding | Put it in | Example |
+| --- | --- | --- |
+| A launcher capability with no UI | `src/core/<closest subsystem>/` | `src/core/java/java-discovery.c` |
+| A reusable widget or helper | `src/ui/widgets/` | `src/ui/widgets/loader-row.c` |
+| A main-window page | `src/ui/pages/` | `src/ui/pages/logs-page.c` |
+| A dialog | `src/ui/dialogs/` | `src/ui/dialogs/offline-account-dialog.c` |
+| A window action or menu entry | `src/ui/window/` | `src/ui/window/main-window-actions.c` |
+| A headless command or option | `src/cli/` | `src/cli/cli-manage.c` |
+| A `.ui` template | `resources/ui/` and `resources/nuvashalauncher.gresource.xml` | `resources/ui/offline-account.ui` |
+| A unit or integration test | `tests/` | `tests/test-line-reader.c` |
+
+You do not edit the Makefile to add a source or test: it globs `src/**/*.c` and `tests/test-*.c`. You *do* edit `resources/nuvashalauncher.gresource.xml` for every new resource.
+
+## Resources, data and translations
+
+- `resources/` is compiled into the binary as a GResource (`resources/nuvashalauncher.gresource.xml`). UI templates, the app stylesheet and fallback icon live here.
+- `data/` is installed on the system: desktop entry, metainfo, GSettings schema, icons, completion, man page and D-Bus service.
+- `po/POTFILES.in` must list every translatable source and every `.ui` file with `translatable="yes"`. `make check-potfiles` enforces it.
+
+## Tests, packaging and docs
+
+- `tests/test-*.c` are discovered automatically and run by `build/test-runner`; `tests/fixtures/` holds JSON and other inputs.
+- `packaging/` holds the Flatpak, Debian, RPM and Arch recipes.
+- `docs/` holds developer documentation, this handbook and the screenshots shared with AppStream.
+- `website/` is the project website source; `website/build/` is generated and ignored. See [Website](../../website/README.md) for what is source and what is generated.

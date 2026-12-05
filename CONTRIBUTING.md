@@ -43,7 +43,11 @@ Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAS
 
 ## Website & GitHub Pages
 
-The website source lives in `website/`: `build.py` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet, JavaScript, and website-only images, and `template.html` is the shared layout. The installation commands on the home page are read from `README.md` at build time, so update the README snippets instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
+The website source lives in `website/`: `build.c` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet, JavaScript, and website-only images, and `template.html` is the shared layout. The installation commands on the home page are read from `README.md` at build time, so update the README snippets instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
+
+### Optional website dependencies
+
+Building the website is optional and separate from the launcher build and tests. The static generator uses a C17 compiler, GLib/GIO, libxml2 and MD4C. The local preview uses libsoup 3. See the [website README](website/README.md) for the development packages.
 
 ```sh
 # Build into the ignored website/build/ directory
@@ -53,7 +57,9 @@ make website
 make website-serve
 ```
 
-`.github/workflows/pages.yml` builds the site on pull requests and deploys it on pushes to `main`. GitHub Pages also serves the signed Flatpak, RPM, APT and Arch repositories, so never deploy a Pages artifact that contains only the website, or the package URLs in `README.md` will break; see [docs/architecture.md](docs/architecture.md) for the deployment details.
+`website/build.c` renders repository Markdown/man-page sources into the website and validates that `README.md` contains installation code blocks used by the home page.
+
+`.github/workflows/pages.yml` builds the site on pull requests and deploys it on pushes to `main` when website/source-document paths change (and on manual dispatch). GitHub Pages also serves the signed Flatpak, RPM, APT and Arch repositories, so never deploy a Pages artifact that contains only the website, or the package URLs in `README.md` will break; see [docs/architecture.md](docs/architecture.md) for the deployment details.
 
 ## Coding Guidelines
 

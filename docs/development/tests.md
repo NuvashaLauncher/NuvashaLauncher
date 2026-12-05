@@ -1,0 +1,84 @@
+# Writing and running tests
+
+Every `tests/test-*.c` is a separate binary, discovered automatically by the Makefile. It links against `build/libnuvashalauncher.so` (all sources except `src/main.c`) and runs through `build/test-runner`.
+
+## Writing a test
+
+Tests are ordinary C programs with a `main()`. Most are plain assert-and-print, some use GLib's GTest framework.
+
+```c
+#include "line-reader.h"
+
+static void
+test_reads_lines_until_eof (void)
+{
+  /* ... */
+  g_assert_true (result.done);
+  g_assert_cmpuint (result.lines->len, ==, 2);
+  g_assert_cmpstr (g_ptr_array_index (result.lines, 0), ==, "first line");
+}
+
+int
+main (int argc, char **argv)
+{
+  (void) argc;
+  (void) argv;
+
+  g_print ("# Line reader\n");
+  test_reads_lines_until_eof ();
+  return 0;
+}
+```
+
+`tests/test-line-reader.c` is the full example. Tests that use GTest call `g_test_init()`, register cases with `g_test_add_func()` and end with `g_test_run()`; the runner's `CASE=` flag filters those subtests.
+
+Guidelines:
+
+- Test the public header API, not static helpers.
+- Cover the failure path (`GError` domain/code, ownership after failure), not only success.
+- Release everything you create; the sanitizer run will catch leaks.
+- Do not touch the network or the real user data directory. The runner already isolates the environment.
+- Name the binary after the area it covers: `test-download-transfer.c`, `test-instance-manager-create.c`.
+
+## Shared helpers and fixtures
+
+`tests/test-common.h` provides temporary directories, file reading, main-context draining and secret-store cleanup. `tests/fixtures/` holds JSON and other inputs; the Makefile passes its path as `NUVASHALAUNCHER_TEST_FIXTURES`.
+
+## Async tests
+
+Run a main loop and quit it from the completion callback, as `tests/test-line-reader.c` does:
+
+```c
+result.loop = g_main_loop_new (NULL, FALSE);
+reader = nuvashalauncher_line_reader_new (stream, TRUE, on_line, on_done, &result, on_result_free);
+nuvashalauncher_line_reader_start (reader);
+g_main_loop_run (result.loop);
+```
+
+Assert inside callbacks where possible; a failed assertion aborts the test binary and the runner reports it.
+
+## The runner
+
+`tests/runner.c` runs binaries in parallel and isolates each one:
+
+- temporary `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` and `XDG_RUNTIME_DIR`;
+- `GSETTINGS_BACKEND=memory` and an isolated test secret store;
+- fast timers and stripped host display variables;
+- a private headless display backend (`weston`, `gtk4-broadwayd` or `Xvfb`) for UI tests.
+
+Display tests exit 77 when no backend is available; `--require-display` turns that into a real requirement.
+
+## Running
+
+```sh
+make test                       # all tests
+make test TESTS=download        # substring match on binary names
+make test CASE=/unit/json       # GTest subtest pattern
+make test V=1                   # verbose output
+make test FAIL_FAST=1 KEEP_TMP=1 # stop on first failure, keep temp dirs
+make test-debug                 # ASan + UBSan + LSan
+make test-display               # require a headless display backend
+make static-analysis            # GCC -fanalyzer
+```
+
+`make test-list` prints the available binaries. `CONTRIBUTING.md` lists every runner flag and the CI matrix.

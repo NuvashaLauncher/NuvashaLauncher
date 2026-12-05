@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef WEBSITE_RENDER_H
+#define WEBSITE_RENDER_H
+
+#include <glib.h>
+
+#define WEBSITE_REPO_URL "https://github.com/NuvashaLauncher/NuvashaLauncher"
+
+char *website_render_markdown (const char *root, const char *source,
+                               GHashTable *doc_links, const char *prefix,
+                               gboolean toc, GError **error);
+char *website_render_man (const char *path, GError **error);
+char *website_add_toc (const char *html, gboolean assign_ids, GError **error);
+
+#endif

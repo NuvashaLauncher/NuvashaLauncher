@@ -222,7 +222,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            flatpak createrepo-c dpkg-dev apt-utils python3-markdown
+            flatpak createrepo-c dpkg-dev apt-utils \
+            build-essential pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev
 
       - name: Import GPG key
         env:
@@ -234,7 +235,7 @@ jobs:
 
       - name: Build website and signed package repos
         run: |
-          python3 website/build.py website/build
+          make website
 
           BASE_URL="https://nuvashalauncher.github.io/NuvashaLauncher"
           gpg --export "$KEY_ID" > website/build/nuvashalauncher.gpg
