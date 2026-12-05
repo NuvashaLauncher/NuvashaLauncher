@@ -5,17 +5,21 @@
 </p>
 
 <p align="center">
-  A lightweight, native Linux Minecraft launcher built with GTK 4 and libadwaita (1.8 or newer).
+  A lightweight, native Linux Minecraft launcher built with GTK 4 and libadwaita.
 </p>
 
 ## Features
 
-- Separate Minecraft instances with their own worlds, datapacks, servers, mods, settings, loaders, Java runtimes, icons, and logs. Instances can be duplicated, renamed, moved, exported, or deleted independently.
-- Support for Vanilla, Fabric, Quilt, Forge, and NeoForge, plus a built-in Eclipse Temurin Java downloader that checks SHA-256 hashes and highlights the recommended Java version for each instance.
-- Modrinth browser for mods, resource packs, shader packs, per-world datapacks, and modpacks, along with local `.mrpack` import and export with checksum verification.
-- World and per-world datapack management, live Minecraft server status/ping/player counts, drag-and-drop reordering for worlds and servers, global and per-instance launch defaults, and toggles for dedicated GPU offload, GameMode, and MangoHud.
-- Microsoft account sign-in (with optional offline accounts once a Microsoft account is added), per-launch account switching, and skin/cape management.
-- Command-line interface for listing and managing instances, accounts, worlds, and servers, or launching directly into a world or server (`nuvashalauncher --help`).
+- **Separate instances for everything.** Each instance keeps its own Minecraft version, mod loader, Java runtime, settings, mods, resource packs, shader packs, worlds, servers, datapacks, icon, and logs. Instances can be grouped, duplicated, renamed, moved, exported, or deleted independently.
+- **Modrinth built in.** Browse and search mods, modpacks, resource packs, shader packs, and per-world datapacks; install in one click with dependency handling, batch installs, and update checks.
+- **Every major mod loader.** Vanilla, Fabric, Quilt, Forge, and NeoForge, with automatic profile merging or installer handling as each loader requires.
+- **Java handled for you.** Detects installed runtimes, recommends a compatible one for each instance, remembers custom paths, and downloads SHA-256-verified Eclipse Temurin builds when none is suitable.
+- **Worlds, servers, and logs.** Import and manage worlds and their datapacks, reorder worlds and servers by drag and drop, see live server ping and player counts, and read, search, copy, or open the game log from the launcher.
+- **Accounts and skins.** Microsoft sign-in with the device-code flow, offline accounts once a Microsoft account is added, per-launch account switching, and skin/cape management with a 3D preview.
+- **Launch tuning.** Global and per-instance defaults for memory, JVM arguments, window size, fullscreen, dedicated GPU offload, GameMode, and MangoHud.
+- **Modpack files.** Import and export `.mrpack` archives with checksum verification, or install straight from the Modrinth browser.
+- **Command-line interface.** Create, list, export, or remove instances; import and export modpacks; manage accounts, worlds, and servers; list or download Java; clear the cache; and launch headlessly, optionally straight into a world or server, with JSON output for scripts (`nuvashalauncher --help`).
+- **Native, translated, and packaged.** GTK 4 and libadwaita, 28 languages, and Flatpak plus Fedora, Debian, and Arch packages.
 
 ## Installation
 
