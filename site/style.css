@@ -252,6 +252,11 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   font-size: 0.85rem; color: var(--muted); padding: 3px 9px; border-radius: 6px; background: var(--surface-2);
 }
 .toc-bar a:hover { color: var(--text); text-decoration: none; }
+.toc-select {
+  font: inherit; font-size: 0.85rem; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 3px 8px; cursor: pointer;
+}
 
 /* Install */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }

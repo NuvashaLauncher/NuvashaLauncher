@@ -133,13 +133,38 @@ document.querySelectorAll('.code button.copy').forEach(function (btn) {
   if (headings.length < 3) return;
   var bar = document.createElement('div');
   bar.className = 'toc-bar';
+  var isChangelog = location.pathname.indexOf('changelog') !== -1;
+  var limit = isChangelog ? 3 : headings.length;
   headings.forEach(function (h, i) {
     if (!h.id) h.id = 'sec-' + i;
-    var a = document.createElement('a');
-    a.href = '#' + h.id;
-    a.textContent = h.textContent;
-    bar.appendChild(a);
+    if (i < limit) {
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      bar.appendChild(a);
+    }
   });
+  if (isChangelog && headings.length > limit) {
+    var sel = document.createElement('select');
+    sel.className = 'toc-select';
+    var def = document.createElement('option');
+    def.value = '';
+    def.textContent = 'Older versions…';
+    sel.appendChild(def);
+    headings.slice(limit).forEach(function (h) {
+      var opt = document.createElement('option');
+      opt.value = '#' + h.id;
+      opt.textContent = h.textContent;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', function () {
+      if (sel.value) {
+        location.hash = sel.value;
+        sel.value = '';
+      }
+    });
+    bar.appendChild(sel);
+  }
   var firstH1 = prose.querySelector('h1');
   if (firstH1 && firstH1.nextSibling) prose.insertBefore(bar, firstH1.nextSibling);
 })();
