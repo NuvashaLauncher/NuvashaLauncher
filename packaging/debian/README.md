@@ -1,4 +1,4 @@
-# Debian (.deb) packaging
+# Debian packaging
 
 Builds a native `.deb` package using the metadata in `packaging/debian/`.
 

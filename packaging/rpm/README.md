@@ -1,4 +1,4 @@
-# Fedora (.rpm) packaging
+# Fedora packaging
 
 Builds an RPM package for Fedora using `packaging/rpm/nuvashalauncher.spec`.
 
