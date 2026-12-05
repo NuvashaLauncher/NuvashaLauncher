@@ -1,39 +1,65 @@
     <section class="hero">
-      <img class="icon" src="assets/icon.svg" alt="Nuvasha Launcher icon">
-      <h1>Nuvasha Launcher</h1>
-      <p class="lead">A native Linux Minecraft launcher built with GTK&nbsp;4 and libadwaita.</p>
-      <div class="btns">
-        <a class="btn" href="install.html">Install</a>
-        <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source on GitHub</a>
+      <div class="hero-copy">
+        <span class="meta">Version {{VERSION}} · GTK 4 &amp; libadwaita</span>
+        <h1>Nuvasha Launcher</h1>
+        <p class="lead">A native Linux Minecraft launcher with isolated instances, mod loader support, and built-in Modrinth integration.</p>
+        <div class="btns">
+          <a class="btn" href="install.html">Install</a>
+          <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source on GitHub</a>
+        </div>
       </div>
-      <div class="badge">Version {{VERSION}} · Flatpak, Fedora, Debian, Arch</div>
-    </section>
-
-    <section class="block">
-      <h2>Features</h2>
-      <div class="grid">
-        <div class="card"><h3>Isolated instances</h3><p>Separate worlds, mods, settings, loaders, and Java runtimes per instance.</p></div>
-        <div class="card"><h3>Mod loaders</h3><p>Supports Vanilla, Fabric, Quilt, Forge, and NeoForge.</p></div>
-        <div class="card"><h3>Modrinth</h3><p>Browse and install mods, resource packs, shaders, datapacks, and modpacks, or import and export .mrpack files.</p></div>
-        <div class="card"><h3>Java management</h3><p>Downloads verified Eclipse Temurin runtimes and recommends the right version per instance.</p></div>
-        <div class="card"><h3>Worlds and servers</h3><p>Manage worlds and datapacks, view live server status, and reorder entries with drag and drop.</p></div>
-        <div class="card"><h3>Accounts and skins</h3><p>Microsoft sign-in, optional offline accounts, and skin and cape management.</p></div>
+      <div class="hero-shot">
+        <img class="light" src="assets/screenshots/light/1.png" alt="Nuvasha Launcher instance library">
+        <img class="dark" src="assets/screenshots/dark/1.png" alt="Nuvasha Launcher instance library (dark)">
       </div>
     </section>
 
-    <section class="block">
-      <h2>Interface</h2>
-      <p class="sub">Adapts to your system light and dark theme.</p>
-      <div class="gallery">
-        <figure><img class="light" src="assets/screenshots/light/1.png" alt="Instance library" loading="lazy"><img class="dark" src="assets/screenshots/dark/1.png" alt="Instance library (dark)" loading="lazy"><figcaption>Instance library</figcaption></figure>
-        <figure><img class="light" src="assets/screenshots/light/2.png" alt="Skin and cape management" loading="lazy"><img class="dark" src="assets/screenshots/dark/2.png" alt="Skin and cape management (dark)" loading="lazy"><figcaption>Skin and cape management</figcaption></figure>
-        <figure><img class="light" src="assets/screenshots/light/3.png" alt="Instance management and server list" loading="lazy"><img class="dark" src="assets/screenshots/dark/3.png" alt="Instance management and server list (dark)" loading="lazy"><figcaption>Instance management and server list</figcaption></figure>
-        <figure><img class="light" src="assets/screenshots/light/4.png" alt="Modrinth modpack browser" loading="lazy"><img class="dark" src="assets/screenshots/dark/4.png" alt="Modrinth modpack browser (dark)" loading="lazy"><figcaption>Modrinth modpack browser</figcaption></figure>
+    <section class="showcase">
+      <div class="row">
+        <div class="row-copy">
+          <h2>Modrinth and modpacks</h2>
+          <p>Browse and install mods, resource packs, shaders, and modpacks directly from Modrinth, or import and export .mrpack archives with checksum verification.</p>
+        </div>
+        <div class="row-shot">
+          <img class="light" src="assets/screenshots/light/4.png" alt="Modrinth modpack browser" loading="lazy">
+          <img class="dark" src="assets/screenshots/dark/4.png" alt="Modrinth modpack browser (dark)" loading="lazy">
+        </div>
+      </div>
+
+      <div class="row reverse">
+        <div class="row-copy">
+          <h2>Instances, worlds, and servers</h2>
+          <p>Keep worlds, mods, datapacks, settings, and Java runtimes isolated per instance. Check live server status and reorder entries with drag and drop.</p>
+        </div>
+        <div class="row-shot">
+          <img class="light" src="assets/screenshots/light/3.png" alt="Instance management and server list" loading="lazy">
+          <img class="dark" src="assets/screenshots/dark/3.png" alt="Instance management and server list (dark)" loading="lazy">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-copy">
+          <h2>Accounts and skins</h2>
+          <p>Sign in with Microsoft, add optional offline accounts, switch profiles per launch, and manage skins and capes.</p>
+        </div>
+        <div class="row-shot">
+          <img class="light" src="assets/screenshots/light/2.png" alt="Skin and cape management" loading="lazy">
+          <img class="dark" src="assets/screenshots/dark/2.png" alt="Skin and cape management (dark)" loading="lazy">
+        </div>
       </div>
     </section>
 
-    <section class="cta">
-      <h2>Installation</h2>
-      <p>Available as a Flatpak and as signed native packages for Fedora, Debian, and Arch.</p>
-      <div class="btns"><a class="btn" href="install.html">View install instructions</a></div>
+    <section class="specs">
+      <div class="spec">
+        <h3>Mod loaders</h3>
+        <p>Supports Vanilla, Fabric, Quilt, Forge, and NeoForge out of the box.</p>
+      </div>
+      <div class="spec">
+        <h3>Java runtimes</h3>
+        <p>Downloads verified Eclipse Temurin builds and recommends the right version per instance.</p>
+      </div>
+      <div class="spec">
+        <h3>Linux integration</h3>
+        <p>Available as a Flatpak and as signed native packages for Fedora, Debian, and Arch.</p>
+      </div>
     </section>
