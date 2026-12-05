@@ -47,7 +47,14 @@
       <div>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</div>
     </div>
   </footer>
-  <div class="lightbox" id="lightbox"><img alt=""></div>
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lb-nav lb-prev" type="button" aria-label="Previous screenshot">&#8249;</button>
+    <div class="lb-inner">
+      <img alt="">
+      <div class="lb-caption"></div>
+    </div>
+    <button class="lb-nav lb-next" type="button" aria-label="Next screenshot">&#8250;</button>
+  </div>
   <script src="site.js"></script>
 </body>
 </html>

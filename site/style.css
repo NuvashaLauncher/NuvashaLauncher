@@ -167,8 +167,27 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   display: none; align-items: center; justify-content: center; padding: 24px;
   cursor: zoom-out;
 }
-.lightbox.open { display: flex; }
-.lightbox img { max-width: 100%; max-height: 90vh; border-radius: 10px; box-shadow: 0 24px 80px rgba(0,0,0,0.6); }
+.lightbox.open { display: flex; gap: 16px; }
+.lb-inner { display: flex; flex-direction: column; align-items: center; max-width: 90vw; }
+.lightbox img { max-width: 100%; max-height: 82vh; border-radius: 10px; box-shadow: 0 24px 80px rgba(0,0,0,0.6); cursor: default; }
+.lb-caption { color: #e4e4e7; font-size: 0.92rem; margin-top: 12px; text-align: center; }
+.lb-nav {
+  background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 999px; width: 42px; height: 42px; font-size: 1.5rem; line-height: 1;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.lb-nav:hover { background: rgba(255,255,255,0.22); }
+
+/* On-this-page TOC */
+.toc-bar {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px 14px; margin: 0 0 28px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.toc-bar a {
+  font-size: 0.85rem; color: var(--muted); padding: 3px 9px; border-radius: 6px; background: var(--surface-2);
+}
+.toc-bar a:hover { color: var(--text); text-decoration: none; }
 
 /* Install */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
