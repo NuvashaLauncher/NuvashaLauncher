@@ -1,0 +1,40 @@
+    <div class="prose">
+      <h1>Install Nuvasha Launcher</h1>
+      <p>Version {{VERSION}}. Pick your distribution. Packages are built for <code>x86_64</code> and <code>aarch64</code> (Arch: <code>x86_64</code> only).</p>
+
+      <div class="tabs" role="tablist">
+        <button data-tab="flatpak">Flatpak</button>
+        <button data-tab="fedora">Fedora</button>
+        <button data-tab="debian">Debian / Ubuntu</button>
+        <button data-tab="arch">Arch</button>
+      </div>
+
+      <div class="panel" id="flatpak">
+        <h2>Flatpak</h2>
+        <div class="code"><button class="copy">Copy</button><pre>curl -fLO "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(uname -m).flatpak"
+flatpak install ./nuvashalauncher-$(uname -m).flatpak</pre></div>
+        <p class="note">Run it afterwards with <code>flatpak run com.github.NuvashaLauncher.NuvashaLauncher</code> or from your app grid.</p>
+      </div>
+
+      <div class="panel" id="fedora">
+        <h2>Fedora</h2>
+        <div class="code"><button class="copy">Copy</button><pre>sudo dnf install "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(uname -m).rpm"</pre></div>
+      </div>
+
+      <div class="panel" id="debian">
+        <h2>Debian / Ubuntu</h2>
+        <div class="code"><button class="copy">Copy</button><pre>curl -fLO "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-$(dpkg --print-architecture).deb"
+sudo apt install ./nuvashalauncher-$(dpkg --print-architecture).deb</pre></div>
+      </div>
+
+      <div class="panel" id="arch">
+        <h2>Arch</h2>
+        <div class="code"><button class="copy">Copy</button><pre>sudo pacman -U "https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest/download/nuvashalauncher-x86_64.pkg.tar.zst"</pre></div>
+      </div>
+
+      <h2>Requirements</h2>
+      <p>Nuvasha Launcher needs GTK&nbsp;4 and libadwaita 1.8 or newer. The Flatpak bundles everything it needs.</p>
+
+      <h2>Other downloads</h2>
+      <p>All packages and a <code>SHA256SUMS</code> file are on the <a href="https://github.com/NuvashaLauncher/NuvashaLauncher/releases/latest">latest release page</a>. Build from source with the <a href="https://github.com/NuvashaLauncher/NuvashaLauncher/blob/main/CONTRIBUTING.md">contributing guide</a>.</p>
+    </div>

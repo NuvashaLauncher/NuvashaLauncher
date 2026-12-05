@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="A lightweight, native Linux Minecraft launcher built with GTK 4 and libadwaita.">
+  <meta name="theme-color" content="#7774a5">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="assets/icon.svg" alt="">Nuvasha Launcher</a>
+      <nav>
+        <a href="index.html"{{ACTIVE_index}}>Home</a>
+        <a href="install.html"{{ACTIVE_install}}>Install</a>
+        <a href="docs.html"{{ACTIVE_docs}}>Docs</a>
+        <a href="changelog.html"{{ACTIVE_changelog}}>Changelog</a>
+        <a href="https://github.com/NuvashaLauncher/NuvashaLauncher">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+{{CONTENT}}
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="links">
+        <a href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source</a>
+        <a href="https://github.com/NuvashaLauncher/NuvashaLauncher/issues">Report an issue</a>
+        <a href="https://github.com/NuvashaLauncher/NuvashaLauncher/releases">Releases</a>
+      </div>
+      <div>Nuvasha Launcher {{VERSION}} · GPL-3.0-only</div>
+    </div>
+    <div class="wrap" style="margin-top:12px">
+      <div>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</div>
+    </div>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>
