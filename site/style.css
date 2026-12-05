@@ -58,8 +58,9 @@ nav { display: flex; gap: 22px; }
 nav a { color: var(--muted); font-size: 0.93rem; font-weight: 500; }
 nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .theme-btn {
+  display: inline-flex; align-items: center; justify-content: center;
   background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-  border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 0.82rem; cursor: pointer;
+  border-radius: 8px; width: 34px; height: 34px; padding: 0; cursor: pointer;
 }
 .theme-btn:hover { color: var(--text); border-color: var(--muted); }
 
@@ -172,7 +173,8 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 /* Install */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
 .tabs button {
-  padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--surface); color: var(--text); font: inherit; font-size: 0.92rem; font-weight: 500; cursor: pointer;
 }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }

@@ -1,18 +1,28 @@
     <div class="prose">
       <h1>Install Nuvasha Launcher</h1>
-      <p>Version {{VERSION}}. Pick your distribution. Packages are built for <code>x86_64</code> and <code>aarch64</code> (Arch: <code>x86_64</code> only).</p>
 
       <div class="tabs" role="tablist">
-        <button data-tab="flatpak">Flatpak</button>
-        <button data-tab="fedora">Fedora</button>
-        <button data-tab="debian">Debian</button>
-        <button data-tab="arch">Arch</button>
+        <button data-tab="flatpak">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          Flatpak
+        </button>
+        <button data-tab="fedora">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 12h6"/></svg>
+          Fedora
+        </button>
+        <button data-tab="debian">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 8.66-5"/><path d="M12 16a4 4 0 1 1 3.46-2"/></svg>
+          Debian
+        </button>
+        <button data-tab="arch">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 20h6l3-6 3 6h6L12 2z"/></svg>
+          Arch
+        </button>
       </div>
 
       <div class="panel" id="flatpak">
         <h2>Flatpak</h2>
         <div class="code"><button class="copy">Copy</button><pre>flatpak install 'https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.flatpakref'</pre></div>
-        <p class="note">Run it afterwards with <code>flatpak run com.github.NuvashaLauncher.NuvashaLauncher</code> or from your app grid. Updates automatically via <code>flatpak update</code>.</p>
       </div>
 
       <div class="panel" id="fedora">
