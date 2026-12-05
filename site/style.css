@@ -83,6 +83,7 @@ section.block p.sub { text-align: center; color: var(--muted); margin: 0 auto 36
 
 .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
 .gallery figure { margin: 0; }
+.gallery figcaption { margin-top: 10px; text-align: center; color: var(--muted); font-size: 0.92rem; }
 .gallery img { width: 100%; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); }
 
 .cta { text-align: center; background: var(--accent-soft); border-radius: 24px; padding: 56px 24px; margin: 40px 0 72px; }
