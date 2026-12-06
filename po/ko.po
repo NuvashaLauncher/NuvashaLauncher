@@ -1475,19 +1475,6 @@ msgstr ""
 "습니다."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "AppStream 메타데이터"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"AppStream 메타데이터(설명, 요약 및 릴리스 정보)는 Creative Commons CC0 1.0 "
-"Universal Public Domain Dedication에 따라 배포됩니다."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcher 소개"
 
@@ -1590,10 +1577,6 @@ msgstr "캐시 만료"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "Nuvasha Launcher 캐시 지우기"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "기본 실행 설정"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2196,43 +2179,37 @@ msgstr "모드팩"
 msgid "launcher"
 msgstr "런처"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "메인 인스턴스 라이브러리 (라이트 테마)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "3D 스킨 및 망토 관리자 (라이트 테마)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "모드팩 브라우저 및 검색 (라이트 테마)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "설치 가이드가 포함된 모드 및 콘텐츠 관리 (라이트 테마)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "메인 인스턴스 라이브러리 (다크 테마)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "3D 스킨 및 망토 관리자 (다크 테마)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "모드팩 브라우저 및 검색 (다크 테마)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "설치 가이드가 포함된 모드 및 콘텐츠 관리 (다크 테마)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "모드 및 모드팩"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "파일당 한도(GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "압축 해제 한도(GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "모드팩 다운로드 한도에 도달했습니다. 설정에서 한도를 높일 수 있습니다."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "다운로드 용량이 너무 큽니다."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "모드팩 설치 중 다운로드하는 개별 파일의 최대 크기입니다."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr ".mrpack 아카이브에서 압축을 푼 파일의 최대 총 크기입니다."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "선택"

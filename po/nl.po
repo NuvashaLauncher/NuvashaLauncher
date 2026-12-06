@@ -1507,20 +1507,6 @@ msgstr ""
 "en NeoForge-projecten."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "AppStream-metadata"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"De AppStream-metadata (beschrijvingen, samenvattingen en release-"
-"opmerkingen) worden uitgebracht onder de Creative Commons CC0 1.0 Universal "
-"Public Domain Dedication."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Over Nuvasha Launcher"
 
@@ -1626,10 +1612,6 @@ msgstr "Verlooptijd van cache"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "De cache van Nuvasha Launcher wissen"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "Standaard startinstellingen"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2236,43 +2218,37 @@ msgstr "modpack"
 msgid "launcher"
 msgstr "launcher"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "Hoofdbibliotheek voor instanties (licht thema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "3D-skin- en capebeheer (licht thema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "Modpack-browser en zoeken (licht thema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "Mod- en inhoudsbeheer met installatiehandleiding (licht thema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "Hoofdbibliotheek voor instanties (donker thema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "3D-skin- en capebeheer (donker thema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "Modpack-browser en zoeken (donker thema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "Mod- en inhoudsbeheer met installatiehandleiding (donker thema)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "Mods en modpacks"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "Limiet per bestand (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "Uitpaklimiet (GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "De downloadlimiet voor het modpack is bereikt. Je kunt die verhogen in de instellingen."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "De download is te groot."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Maximale grootte van elk bestand dat tijdens de installatie van een modpack wordt gedownload."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Maximale totale grootte van de bestanden die uit het .mrpack-archief worden uitgepakt."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "Kiezen"

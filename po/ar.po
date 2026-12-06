@@ -1556,19 +1556,6 @@ msgstr ""
 "NeoForge."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "بيانات AppStream الوصفية"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"يتم إصدار بيانات AppStream الوصفية (الأوصاف والملخصات وملاحظات الإصدار) تحت "
-"إهداء الملكية العامة العالمي Creative Commons CC0 1.0."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "حول نوفاشا قاذفة"
 
@@ -1671,10 +1658,6 @@ msgstr "انتهاء صلاحية ذاكرة التخزين المؤقت"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "مسح ذاكرة التخزين المؤقت لـ Nuvasha Launcher"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "إعدادات التشغيل الافتراضية"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2270,43 +2253,37 @@ msgstr "حزمة تعديلات"
 msgid "launcher"
 msgstr "مشغل"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "مكتبة المثيلات الرئيسية (المظهر الفاتح)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "مدير المظاهر والأوشحة ثلاثي الأبعاد (المظهر الفاتح)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "متصفح وبحث حزم التعديلات (المظهر الفاتح)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "إدارة التعديلات والمحتوى مع دليل التثبيت (المظهر الفاتح)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "مكتبة المثيلات الرئيسية (المظهر الداكن)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "مدير المظاهر والأوشحة ثلاثي الأبعاد (المظهر الداكن)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "متصفح وبحث حزم التعديلات (المظهر الداكن)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "إدارة التعديلات والمحتوى مع دليل التثبيت (المظهر الداكن)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "التعديلات وحزم التعديلات"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "الحد لكل ملف (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "حد فك الضغط (GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "تم بلوغ حد تنزيل حزمة التعديلات. يمكنك رفعه في الإعدادات."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "حجم التنزيل أكبر من المسموح به."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "الحد الأقصى لحجم كل ملف يُنزّل أثناء تثبيت حزمة تعديلات."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "الحد الأقصى للحجم الإجمالي للملفات المستخرجة من أرشيف .mrpack."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "اختر"

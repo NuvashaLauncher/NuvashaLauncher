@@ -9,10 +9,27 @@
 #include "launcher.h"
 #include "minecraft-versions.h"
 #include "version-row.h"
+#include "settings-controls.h"
 
 /* ---------------------------------------------------------- *
  * The five pages
  * ---------------------------------------------------------- */
+
+static void
+update_window_size_limits (GtkWidget *widget, WindowOverrideControls *ctrl)
+{
+  guint width, height;
+
+  nuvashalauncher_settings_window_limits (widget, &width, &height);
+  GtkAdjustment *width_adjustment = adw_spin_row_get_adjustment (ctrl->width_row);
+  GtkAdjustment *height_adjustment = adw_spin_row_get_adjustment (ctrl->height_row);
+  ctrl->syncing = TRUE;
+  gtk_adjustment_set_upper (width_adjustment, width);
+  gtk_adjustment_set_upper (height_adjustment, height);
+  gtk_adjustment_set_value (width_adjustment, MIN (gtk_adjustment_get_value (width_adjustment), width));
+  gtk_adjustment_set_value (height_adjustment, MIN (gtk_adjustment_get_value (height_adjustment), height));
+  ctrl->syncing = FALSE;
+}
 
 GtkWidget *
 create_settings_page (NuvashaLauncherInstancePage *self)
@@ -207,11 +224,10 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   g_object_get (self->instance, "memory-mib", &memory_mib, NULL);
   if (memory_mib == 0)
     memory_mib = nuvashalauncher_settings_get_default_memory_mib (self->settings);
-  AdwSpinRow *memory_row = ADW_SPIN_ROW (adw_spin_row_new_with_range (512, 65536, 512));
-  adw_spin_row_set_digits (memory_row, 0);
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (memory_row), _("RAM (MiB)"));
-  adw_spin_row_set_value (memory_row, (double) memory_mib);
-  g_signal_connect_object (memory_row, "notify::value",
+  GtkAdjustment *memory = gtk_adjustment_new (
+    memory_mib, 512, nuvashalauncher_settings_get_max_memory_mib (), 128, 1024, 0);
+  AdwSpinRow *memory_row = nuvashalauncher_settings_spin_row_new (_("RAM (MiB)"), memory);
+  g_signal_connect_object (memory, "value-changed",
                            G_CALLBACK (instance_settings_on_memory_changed), self, 0);
   adw_preferences_group_add (java, GTK_WIDGET (memory_row));
   nuvashalauncher_preferences_search_add_row (java_group, GTK_WIDGET (memory_row));
@@ -257,13 +273,15 @@ create_settings_page (NuvashaLauncherInstancePage *self)
     ctrl->page = self;
     ctrl->syncing = TRUE;
 
-    ctrl->width_row = ADW_SPIN_ROW (adw_spin_row_new_with_range (320, 7680, 10));
+    ctrl->width_row = ADW_SPIN_ROW (adw_spin_row_new_with_range (
+      320, 7680, NUVASHALAUNCHER_WINDOW_SIZE_STEP));
     adw_spin_row_set_digits (ctrl->width_row, 0);
     adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (ctrl->width_row), FALSE);
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (ctrl->width_row), _("Window width"));
     adw_spin_row_set_value (ctrl->width_row, (double) shown_width);
 
-    ctrl->height_row = ADW_SPIN_ROW (adw_spin_row_new_with_range (240, 4320, 10));
+    ctrl->height_row = ADW_SPIN_ROW (adw_spin_row_new_with_range (
+      240, 4320, NUVASHALAUNCHER_WINDOW_SIZE_STEP));
     adw_spin_row_set_digits (ctrl->height_row, 0);
     adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (ctrl->height_row), FALSE);
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (ctrl->height_row), _("Window height"));
@@ -279,6 +297,7 @@ create_settings_page (NuvashaLauncherInstancePage *self)
     g_object_set_data_full (G_OBJECT (window_group_widget),
                             "nuvashalauncher-window-override", ctrl, g_free);
 
+    g_signal_connect (window_group_widget, "map", G_CALLBACK (update_window_size_limits), ctrl);
     g_signal_connect (ctrl->width_row, "notify::value",
                       G_CALLBACK (instance_settings_on_window_override_changed), ctrl);
     g_signal_connect (ctrl->height_row, "notify::value",

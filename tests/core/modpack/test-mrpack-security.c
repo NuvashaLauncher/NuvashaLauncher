@@ -619,7 +619,7 @@ test_archive_size_bomb_is_refused (void)
   expect_zip_refused ("an archive that announces too much content", zip_path,
                       NUVASHALAUNCHER_MODPACK_ERROR_BOMB);
 
-  nuvashalauncher_modpack_set_content_limit (NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE);
+  nuvashalauncher_modpack_set_content_limit (0);
   remove_recursive (dir);
   g_print ("ok - an archive of too much content is refused\n");
 }

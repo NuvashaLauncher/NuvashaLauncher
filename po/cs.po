@@ -1516,19 +1516,6 @@ msgstr ""
 "NeoForge."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "Metadata AppStream"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"Metadata AppStream (popisy, souhrny a poznámky k vydání) jsou vydána pod "
-"licencí Creative Commons CC0 1.0 Universal Public Domain Dedication."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "O Nuvasha Launcher"
 
@@ -1631,10 +1618,6 @@ msgstr "Vypršení platnosti mezipaměti"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "Vymazat mezipaměť Nuvasha Launcher"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "Výchozí nastavení spuštění"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2229,43 +2212,37 @@ msgstr "modpack"
 msgid "launcher"
 msgstr "spouštěč"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "Hlavní knihovna instancí (světlý motiv)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "3D správce skinů a plášťů (světlý motiv)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "Prohlížeč a vyhledávání modpacků (světlý motiv)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "Správa módů a obsahu s průvodcem instalací (světlý motiv)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "Hlavní knihovna instancí (tmavý motiv)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "3D správce skinů a plášťů (tmavý motiv)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "Prohlížeč a vyhledávání modpacků (tmavý motiv)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "Správa módů a obsahu s průvodcem instalací (tmavý motiv)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "Mody a modpacky"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "Limit na soubor (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "Limit rozbalení (GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "Byl dosažen limit stahování modpacku. Můžete jej zvýšit v nastavení."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Stahovaný soubor je příliš velký."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Maximální velikost jednotlivých souborů stahovaných při instalaci modpacku."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Maximální celková velikost souborů rozbalených z archivu .mrpack."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "Vybrat"

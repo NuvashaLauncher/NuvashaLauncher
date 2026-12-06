@@ -6,7 +6,9 @@
 #include "ui-feedback.h"
 #include "cache.h"
 #include "i18n.h"
+#include "java-downloader-dialog.h"
 #include "task.h"
+#include "settings-controls.h"
 
 /* Written the moment it is switched. When the file cannot be written
  * the setting keeps the value it had, the switch goes back to it and
@@ -294,12 +296,10 @@ on_clear_cache_confirmed (GObject *source, GAsyncResult *result,
 }
 
 static void
-on_default_memory_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
-                           gpointer user_data)
+on_default_memory_changed (GtkAdjustment *adjustment, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-  AdwSpinRow *row = ADW_SPIN_ROW (object);
-  guint value = (guint) adw_spin_row_get_value (row);
+  guint value = (guint) gtk_adjustment_get_value (adjustment);
   g_autoptr (GError) error = NULL;
 
   if (value == nuvashalauncher_settings_get_default_memory_mib (self->model->settings))
@@ -307,9 +307,9 @@ on_default_memory_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
 
   if (!nuvashalauncher_settings_set_default_memory_mib (self->model->settings, value, &error))
     {
-      adw_spin_row_set_value (
-        row, nuvashalauncher_settings_get_default_memory_mib (self->model->settings));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
+      gtk_adjustment_set_value (
+        adjustment, nuvashalauncher_settings_get_default_memory_mib (self->model->settings));
+      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Error"), error);
     }
 }
 
@@ -452,6 +452,54 @@ on_default_use_mangohud_toggled (GObject *object, GParamSpec *pspec G_GNUC_UNUSE
     }
 }
 
+static void
+add_modpack_download_limits (AdwPreferencesGroup *group)
+{
+  g_autoptr (GSettings) settings = nuvashalauncher_settings_open_modpack_downloads ();
+  const struct {
+    const char *key;
+    const char *title;
+    const char *subtitle;
+    guint default_value;
+    guint max_value;
+  } limits[] = {
+    { NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY, _("Per-file limit (GiB)"),
+      _("Maximum size of each file downloaded during a modpack installation."),
+      NUVASHALAUNCHER_SETTINGS_DEFAULT_MODPACK_FILE_LIMIT_GIB,
+      NUVASHALAUNCHER_SETTINGS_MAX_MODPACK_FILE_LIMIT_GIB },
+    { NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY, _("Extraction limit (GiB)"),
+      _("Maximum combined size of files unpacked from the .mrpack archive."),
+      NUVASHALAUNCHER_SETTINGS_DEFAULT_MODPACK_EXTRACTION_LIMIT_GIB,
+      NUVASHALAUNCHER_SETTINGS_MAX_MODPACK_EXTRACTION_LIMIT_GIB },
+  };
+
+  for (guint i = 0; i < G_N_ELEMENTS (limits); i++)
+    {
+      GtkAdjustment *adjustment = gtk_adjustment_new (
+        limits[i].default_value, 1, limits[i].max_value, 2, 10, 0);
+      AdwSpinRow *row = nuvashalauncher_settings_spin_row_new (limits[i].title, adjustment);
+      adw_action_row_set_subtitle (ADW_ACTION_ROW (row), limits[i].subtitle);
+      adw_preferences_group_add (group, GTK_WIDGET (row));
+      if (settings != NULL)
+        {
+          g_settings_bind (settings, limits[i].key, adjustment, "value", G_SETTINGS_BIND_DEFAULT);
+          g_settings_bind_writable (settings, limits[i].key, row, "sensitive", FALSE);
+        }
+      else
+        gtk_widget_set_sensitive (GTK_WIDGET (row), FALSE);
+    }
+
+}
+
+static void
+on_java_downloader_open_clicked (GtkButton *button, gpointer user_data G_GNUC_UNUSED)
+{
+  NuvashaLauncherJavaDownloaderDialog *dialog =
+    nuvashalauncher_java_downloader_dialog_new (NULL, 0);
+
+  adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (button));
+}
+
 AdwDialog *
 main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
 {
@@ -459,10 +507,12 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   AdwPreferencesPage *page = ADW_PREFERENCES_PAGE (adw_preferences_page_new ());
   AdwPreferencesGroup *versions_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
   AdwPreferencesGroup *logs_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  AdwPreferencesGroup *language_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  AdwPreferencesGroup *mods_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
   AdwPreferencesGroup *cache_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
   AdwPreferencesGroup *general_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  AdwPreferencesGroup *defaults_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  AdwPreferencesGroup *java_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  AdwPreferencesGroup *window_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  AdwPreferencesGroup *performance_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
   AdwComboRow *language_row = ADW_COMBO_ROW (adw_combo_row_new ());
   AdwSwitchRow *row = ADW_SWITCH_ROW (adw_switch_row_new ());
   AdwSpinRow *limit_row = NULL;
@@ -499,6 +549,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
                                      _("Versions"));
   adw_preferences_group_set_title (general_group,
                                     _("General"));
+  adw_preferences_group_set_title (mods_group, _("Mods & modpacks"));
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (export_metadata_row),
                                   _("Ask for export metadata"));
   adw_action_row_set_subtitle (ADW_ACTION_ROW (export_metadata_row),
@@ -507,7 +558,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
                              nuvashalauncher_settings_get_export_metadata (self->model->settings));
     g_signal_connect_object (export_metadata_row, "notify::active",
                              G_CALLBACK (on_export_metadata_toggled), self, 0);
-   adw_preferences_group_add (general_group,
+   adw_preferences_group_add (mods_group,
                                 GTK_WIDGET (export_metadata_row));
 
    adw_preferences_row_set_title (
@@ -518,7 +569,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
      nuvashalauncher_settings_get_delete_dependents (self->model->settings));
     g_signal_connect_object (delete_dependents_row, "notify::active",
                              G_CALLBACK (on_delete_dependents_toggled), self, 0);
-   adw_preferences_group_add (general_group,
+   adw_preferences_group_add (mods_group,
                                  GTK_WIDGET (delete_dependents_row));
 
    adw_preferences_row_set_title (
@@ -529,7 +580,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
      nuvashalauncher_settings_get_disable_dependents (self->model->settings));
    g_signal_connect_object (disable_dependents_row, "notify::active",
                             G_CALLBACK (on_disable_dependents_toggled), self, 0);
-   adw_preferences_group_add (general_group,
+   adw_preferences_group_add (mods_group,
                               GTK_WIDGET (disable_dependents_row));
 
 
@@ -575,8 +626,6 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
           selected = (guint) i;
       }
 
-    adw_preferences_group_set_title (language_group,
-                                     _("Language"));
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (language_row),
                                    _("Interface language"));
     adw_combo_row_set_model (ADW_COMBO_ROW (language_row),
@@ -584,7 +633,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     adw_combo_row_set_selected (ADW_COMBO_ROW (language_row), selected);
      g_signal_connect_object (language_row, "notify::selected",
                               G_CALLBACK (on_language_selected), self, 0);
-    adw_preferences_group_add (language_group,
+    adw_preferences_group_add (general_group,
                                 GTK_WIDGET (language_row));
     g_object_unref (model);
   }
@@ -656,21 +705,26 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   }
   adw_preferences_group_add (cache_group, GTK_WIDGET (clear_cache_row));
 
-  /* Global launch defaults */
-  adw_preferences_group_set_title (defaults_group, _("Launch defaults"));
+  adw_preferences_group_set_title (java_group, _("Java"));
   {
-    AdwSpinRow *ram_row = ADW_SPIN_ROW (adw_spin_row_new (
-      gtk_adjustment_new (
-        nuvashalauncher_settings_get_default_memory_mib (self->model->settings),
-        512, 65536, 512, 2048, 0),
-      0, 0));
-    adw_spin_row_set_digits (ram_row, 0);
-    adw_spin_row_set_numeric (ram_row, TRUE);
-    adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (ram_row), FALSE);
-    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (ram_row), _("RAM (MiB)"));
-    g_signal_connect_object (ram_row, "notify::value",
+    AdwActionRow *downloader_row = ADW_ACTION_ROW (adw_action_row_new ());
+    GtkWidget *open_button = gtk_button_new_with_label (_("Open"));
+
+    adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (downloader_row), FALSE);
+    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (downloader_row), _("Java downloader"));
+    gtk_widget_set_valign (open_button, GTK_ALIGN_CENTER);
+    g_signal_connect (open_button, "clicked", G_CALLBACK (on_java_downloader_open_clicked), NULL);
+    adw_action_row_add_suffix (downloader_row, open_button);
+    adw_action_row_set_activatable_widget (downloader_row, open_button);
+    adw_preferences_group_add (java_group, GTK_WIDGET (downloader_row));
+
+    GtkAdjustment *ram = gtk_adjustment_new (
+      nuvashalauncher_settings_get_default_memory_mib (self->model->settings),
+      512, nuvashalauncher_settings_get_max_memory_mib (), 128, 1024, 0);
+    AdwSpinRow *ram_row = nuvashalauncher_settings_spin_row_new (_("RAM (MiB)"), ram);
+    g_signal_connect_object (ram, "value-changed",
                              G_CALLBACK (on_default_memory_changed), self, 0);
-    adw_preferences_group_add (defaults_group, GTK_WIDGET (ram_row));
+    adw_preferences_group_add (java_group, GTK_WIDGET (ram_row));
 
     AdwEntryRow *jvm_row = ADW_ENTRY_ROW (adw_entry_row_new ());
     adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (jvm_row), FALSE);
@@ -681,12 +735,18 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
       nuvashalauncher_settings_get_default_jvm_args (self->model->settings));
     g_signal_connect_object (jvm_row, "apply",
                              G_CALLBACK (on_default_jvm_args_apply), self, 0);
-    adw_preferences_group_add (defaults_group, GTK_WIDGET (jvm_row));
+    adw_preferences_group_add (java_group, GTK_WIDGET (jvm_row));
+  }
+
+  adw_preferences_group_set_title (window_group, _("Window"));
+  {
+    guint max_width, max_height;
+    nuvashalauncher_settings_window_limits (GTK_WIDGET (self), &max_width, &max_height);
 
     AdwSpinRow *width_row = ADW_SPIN_ROW (adw_spin_row_new (
       gtk_adjustment_new (
         nuvashalauncher_settings_get_default_game_width (self->model->settings),
-        320, 7680, 10, 100, 0),
+        320, max_width, NUVASHALAUNCHER_WINDOW_SIZE_STEP, 128, 0),
       0, 0));
     adw_spin_row_set_digits (width_row, 0);
     adw_spin_row_set_numeric (width_row, TRUE);
@@ -694,12 +754,12 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (width_row), _("Window width"));
     g_signal_connect_object (width_row, "notify::value",
                              G_CALLBACK (on_default_game_width_changed), self, 0);
-    adw_preferences_group_add (defaults_group, GTK_WIDGET (width_row));
+    adw_preferences_group_add (window_group, GTK_WIDGET (width_row));
 
     AdwSpinRow *height_row = ADW_SPIN_ROW (adw_spin_row_new (
       gtk_adjustment_new (
         nuvashalauncher_settings_get_default_game_height (self->model->settings),
-        240, 4320, 10, 100, 0),
+        240, max_height, NUVASHALAUNCHER_WINDOW_SIZE_STEP, 128, 0),
       0, 0));
     adw_spin_row_set_digits (height_row, 0);
     adw_spin_row_set_numeric (height_row, TRUE);
@@ -707,7 +767,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (height_row), _("Window height"));
     g_signal_connect_object (height_row, "notify::value",
                              G_CALLBACK (on_default_game_height_changed), self, 0);
-    adw_preferences_group_add (defaults_group, GTK_WIDGET (height_row));
+    adw_preferences_group_add (window_group, GTK_WIDGET (height_row));
 
     AdwSwitchRow *fullscreen_row = ADW_SWITCH_ROW (adw_switch_row_new ());
     adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (fullscreen_row), FALSE);
@@ -718,8 +778,11 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
       nuvashalauncher_settings_get_default_game_fullscreen (self->model->settings));
     g_signal_connect_object (fullscreen_row, "notify::active",
                              G_CALLBACK (on_default_game_fullscreen_toggled), self, 0);
-    adw_preferences_group_add (defaults_group, GTK_WIDGET (fullscreen_row));
+    adw_preferences_group_add (window_group, GTK_WIDGET (fullscreen_row));
+  }
 
+  adw_preferences_group_set_title (performance_group, _("Performance"));
+  {
     AdwSwitchRow *gpu_row = ADW_SWITCH_ROW (adw_switch_row_new ());
     adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (gpu_row), FALSE);
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (gpu_row),
@@ -729,7 +792,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
       nuvashalauncher_settings_get_default_use_dedicated_gpu (self->model->settings));
     g_signal_connect_object (gpu_row, "notify::active",
                              G_CALLBACK (on_default_use_dedicated_gpu_toggled), self, 0);
-    adw_preferences_group_add (defaults_group, GTK_WIDGET (gpu_row));
+    adw_preferences_group_add (performance_group, GTK_WIDGET (gpu_row));
 
     {
       g_autofree char *gamemode_bin = g_find_program_in_path ("gamemoderun");
@@ -749,7 +812,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
       adw_switch_row_set_active (gamemode_row, gamemode_active);
       g_signal_connect_object (gamemode_row, "notify::active",
                                G_CALLBACK (on_default_use_gamemode_toggled), self, 0);
-      adw_preferences_group_add (defaults_group, GTK_WIDGET (gamemode_row));
+      adw_preferences_group_add (performance_group, GTK_WIDGET (gamemode_row));
     }
 
     {
@@ -770,20 +833,25 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
       adw_switch_row_set_active (mangohud_row, mangohud_active);
       g_signal_connect_object (mangohud_row, "notify::active",
                                G_CALLBACK (on_default_use_mangohud_toggled), self, 0);
-      adw_preferences_group_add (defaults_group, GTK_WIDGET (mangohud_row));
+      adw_preferences_group_add (performance_group, GTK_WIDGET (mangohud_row));
     }
   }
 
   adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
                              general_group);
   adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
-                             defaults_group);
+                             java_group);
+  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
+                             window_group);
+  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
+                             performance_group);
   adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
                              versions_group);
+  add_modpack_download_limits (mods_group);
+  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
+                             mods_group);
   adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
                              logs_group);
-  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
-                             language_group);
   adw_preferences_page_add (ADW_PREFERENCES_PAGE (page),
                              cache_group);
   adw_preferences_dialog_add (ADW_PREFERENCES_DIALOG (dialog),

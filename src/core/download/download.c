@@ -419,6 +419,7 @@ request_free (DownloadRequest *request)
   g_clear_object (&request->task);
   g_clear_error (&request->pending_error);
   g_clear_error (&request->worker_error);
+  g_clear_pointer (&request->redirect_uri, g_uri_unref);
   g_free (request->url);
   g_free (request->dest_path);
   g_free (request->expected_hash);

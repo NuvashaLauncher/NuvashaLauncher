@@ -1455,19 +1455,6 @@ msgstr ""
 "模组加载器由 Fabric、Quilt、Forge 和 NeoForge 项目独立开发。"
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "AppStream 元数据"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"AppStream 元数据（描述、摘要和发行说明）遵循 Creative Commons CC0 1.0 "
-"Universal Public Domain Dedication 协议发布。"
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "关于Nuvasha Launcher"
 
@@ -1570,10 +1557,6 @@ msgstr "缓存过期时间"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "清除 Nuvasha Launcher 缓存"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "默认启动设置"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2167,43 +2150,37 @@ msgstr "整合包"
 msgid "launcher"
 msgstr "启动器"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "主实例库（浅色主题）"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "3D 皮肤与披风管理器（浅色主题）"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "整合包浏览与搜索（浅色主题）"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "带安装指南的模组与内容管理（浅色主题）"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "主实例库（深色主题）"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "3D 皮肤与披风管理器（深色主题）"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "整合包浏览与搜索（深色主题）"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "带安装指南的模组与内容管理（深色主题）"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "模组和整合包"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "单个文件上限（GiB）"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "解压大小上限（GiB）"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "已达到整合包下载上限。你可以在设置中提高上限。"
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "下载内容过大。"
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "安装整合包时下载的单个文件的大小上限。"
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "从 .mrpack 归档中解压的文件总大小上限。"
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "选择"

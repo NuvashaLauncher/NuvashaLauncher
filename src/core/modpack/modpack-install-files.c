@@ -189,7 +189,15 @@ modpack_install_dispatch_download (InstallFileOp *op)
     {
       g_autoptr (GError) error = NULL;
 
-      if (op->saw_hash_error)
+      if (op->saw_size_limit)
+        {
+          g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR,
+                       op->max_size < run->max_file_size
+                         ? NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD
+                         : NUVASHALAUNCHER_MODPACK_ERROR_SIZE_LIMIT,
+                       "the download for \"%s\" exceeds the remaining size limit", file->path);
+        }
+      else if (op->saw_hash_error)
         {
           g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH,
                        "what arrived for \"%s\" did not match the hashes of "
@@ -258,15 +266,13 @@ modpack_install_dispatch_download (InstallFileOp *op)
         return;
       }
 
-       /* fileSize is advisory metadata and can become stale when a CDN
-        * republishes a file. The manifest hashes are authoritative, so do
-        * not reject a valid file before its checksums can be verified. */
+       /* Enforce the reserved size independently of advisory manifest metadata. */
        nuvashalauncher_task_scope_release_when_done (
        nuvashalauncher_download_file_dual_hash_async (
          nuvashalauncher_downloads_get_service (), url, dest,
          file->sha1, G_CHECKSUM_SHA1,
          file->sha512, G_CHECKSUM_SHA512,
-         -1, NULL, install_file_done, op),
+         op->max_size, NULL, install_file_done, op),
       run->children_cancellable);
   }
 }
@@ -302,7 +308,10 @@ install_file_done (GObject *source G_GNUC_UNUSED,
         }
 
       if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM))
+                           NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT))
+        op->saw_size_limit = TRUE;
+      else if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                                NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM))
         {
           g_autofree char *dest = g_build_filename (run->temp, file->path, NULL);
           nuvashalauncher_fs_unlink (dest, NULL);
@@ -331,7 +340,22 @@ install_file_done (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  /* Both SHA-1 and SHA-512 were verified during download/cache check. */
+  g_autofree char *dest = g_build_filename (run->temp, file->path, NULL);
+  GStatBuf info;
+  if (g_lstat (dest, &info) != 0 || !S_ISREG (info.st_mode) ||
+      info.st_size > op->max_size)
+    {
+      modpack_install_fail (
+        run,
+        g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
+                             NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD,
+                             "a downloaded modpack file is missing or exceeds the size limit"));
+      install_file_op_free (op);
+      return;
+    }
+
+  run->reserved_download_bytes -= op->max_size;
+  run->download_bytes += info.st_size;
   run->current++;
 
   if (run->progress != NULL)

@@ -119,6 +119,7 @@ nuvashalauncher_error_message (const GError *error)
         case NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED: return rate;
         case NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM: return hash;
         case NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID: return response;
+        case NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT: return _("The download is too large.");
         default: return io;
         }
     }
@@ -151,6 +152,8 @@ nuvashalauncher_error_message (const GError *error)
         case NUVASHALAUNCHER_MODPACK_ERROR_HASH: return hash;
         case NUVASHALAUNCHER_MODPACK_ERROR_IO: return io;
         case NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD: return _("Pack could not be fetched");
+        case NUVASHALAUNCHER_MODPACK_ERROR_SIZE_LIMIT:
+          return _("Modpack download limit reached. You can raise it in Settings.");
         case NUVASHALAUNCHER_MODPACK_ERROR_LOADER:
           return _("Could not install this mod loader. Choose another version or inspect Technical Details.");
         case NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED:

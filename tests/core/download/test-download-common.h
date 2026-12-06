@@ -66,6 +66,12 @@ server_handler (SoupServer *server, SoupServerMessage *message,
   if (g_str_equal (path, "/file"))
     reply_with (message, 200, "application/octet-stream",
                 self->file_body->str, self->file_body->len);
+  else if (g_str_equal (path, "/redirect-file"))
+    soup_server_message_set_redirect (message, 302, "/file");
+  else if (g_str_equal (path, "/redirect-json"))
+    soup_server_message_set_redirect (message, 302, "/bad-json");
+  else if (g_str_equal (path, "/redirect-chain"))
+    soup_server_message_set_redirect (message, 302, "/redirect-file");
   else if (g_str_equal (path, "/big"))
     reply_with (message, 200, "application/octet-stream", self->big_body->str,
                 self->big_body->len);

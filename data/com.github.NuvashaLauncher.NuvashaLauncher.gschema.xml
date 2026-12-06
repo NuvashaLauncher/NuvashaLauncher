@@ -25,6 +25,16 @@
       <default>3600</default>
       <summary>Modrinth API cache lifetime in seconds</summary>
     </key>
+    <key name="modpack-file-limit-gib" type="u">
+      <range min="1" max="32"/>
+      <default>4</default>
+      <summary>Maximum GiB per file downloaded for a modpack</summary>
+    </key>
+    <key name="modpack-extraction-limit-gib" type="u">
+      <range min="1" max="256"/>
+      <default>32</default>
+      <summary>Maximum total GiB unpacked from one modpack archive</summary>
+    </key>
     <key name="export-metadata" type="b">
       <default>false</default>
       <summary>Prompt for modpack metadata before exporting an instance</summary>

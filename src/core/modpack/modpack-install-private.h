@@ -11,6 +11,7 @@
 G_BEGIN_DECLS
 
 #define MODPACK_DOWNLOAD_CONCURRENCY 16
+#define MODPACK_DOWNLOAD_MAX_TOTAL_SIZE (64 * G_GINT64_CONSTANT (1024 * 1024 * 1024))
 
 typedef struct
 {
@@ -28,6 +29,10 @@ typedef struct
   guint current;
   guint next_index;
   guint in_flight;
+  goffset max_file_size;
+  guint64 max_extracted_size;
+  goffset download_bytes;
+  goffset reserved_download_bytes;
   gboolean failed;
   guint pending_index_writes;
   GError *index_error;
@@ -42,10 +47,12 @@ typedef struct
 {
   InstallRun *run;
   guint file_index;
+  goffset max_size;
   guint attempt;       /* which URL of the current file */
   gboolean saw_disallowed;
   gboolean saw_download_error;
   gboolean saw_hash_error;
+  gboolean saw_size_limit;
   char *last_download_url;
   char *last_download_error;
 } InstallFileOp;

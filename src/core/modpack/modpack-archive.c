@@ -7,6 +7,7 @@
 #include "modpack.h"
 #include "fs.h"
 #include "modpack-private.h"
+#include "settings.h"
 
 #include "json.h"
 #include "i18n.h"
@@ -25,18 +26,26 @@
 #include <sys/stat.h>
 
 /* Maximum inflated archive size. Tests may lower this limit. */
-static guint64 max_content_size = NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE;
+static guint64 test_content_limit;
 
 void
 nuvashalauncher_modpack_set_content_limit (guint64 bytes)
 {
-  max_content_size = bytes;
+  test_content_limit = bytes;
 }
 
 guint64
 nuvashalauncher_modpack_get_content_limit (void)
 {
-  return max_content_size;
+  if (test_content_limit != 0)
+    return test_content_limit;
+
+  g_autoptr (GSettings) settings = nuvashalauncher_settings_open_modpack_downloads ();
+  if (settings == NULL)
+    return NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE;
+
+  return (guint64) g_settings_get_uint (
+    settings, NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY) * 1024 * 1024 * 1024;
 }
 
 GQuark
@@ -174,6 +183,7 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
   g_autoptr (GBytes) index_bytes = NULL;
   guint64 paths = 0;
   guint64 size = 0;
+  guint64 max_content_size = nuvashalauncher_modpack_get_content_limit ();
   int status = ARCHIVE_OK;
   gboolean has_root_icon = FALSE;
   gboolean has_override_icon = FALSE;
@@ -192,7 +202,6 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
       return NULL;
     }
 
-  archive_read_support_filter_all (archive);
   if (archive_read_support_format_zip (archive) != ARCHIVE_OK ||
       archive_read_open_fd (archive, fd, 65536) != ARCHIVE_OK)
     {

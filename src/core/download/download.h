@@ -51,7 +51,8 @@ typedef enum {
   NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM,      /* received bytes have the wrong hash */
   NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,            /* local file system failure */
   NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED,     /* the caller cancelled the request */
-  NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID        /* unsafe URL, malformed/oversized response */
+  NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,       /* unsafe URL, malformed/oversized response */
+  NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT    /* file exceeds the requested size limit */
 } NuvashaLauncherDownloadError;
 
 GQuark nuvashalauncher_download_error_quark (void);

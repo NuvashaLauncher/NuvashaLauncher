@@ -179,6 +179,7 @@ extract_entry (struct archive *archive,
                const char *directory,
                const char *prefix,
                guint64 *used,
+               guint64 max_size,
                GError **error)
 {
   const char *name = archive_entry_pathname (header);
@@ -298,8 +299,8 @@ extract_entry (struct archive *archive,
         {
           /* The bomb protection runs on the bytes that did inflate, not
            * on what the entry announced. */
-          if (*used > nuvashalauncher_modpack_get_content_limit () ||
-              (guint64) size > nuvashalauncher_modpack_get_content_limit () - *used)
+          if (*used > max_size ||
+              (guint64) size > max_size - *used)
             {
               fclose (out);
               g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
@@ -336,7 +337,7 @@ extract_entry (struct archive *archive,
  * client-overrides/ always wins over overrides/ regardless of entry order. */
 static gboolean
 extract_layers (const char *archive_path, const char *directory,
-                guint64 *used, GError **error)
+                guint64 *used, guint64 max_size, GError **error)
 {
   struct archive *archive = NULL;
   struct archive_entry *header = NULL;
@@ -358,7 +359,6 @@ extract_layers (const char *archive_path, const char *directory,
       return FALSE;
     }
 
-  archive_read_support_filter_all (archive);
   if (archive_read_support_format_zip (archive) != ARCHIVE_OK ||
       archive_read_open_fd (archive, fd, 65536) != ARCHIVE_OK)
     {
@@ -424,7 +424,7 @@ extract_layers (const char *archive_path, const char *directory,
 
       if (prefix != NULL)
         {
-          if (!extract_entry (archive, header, directory, prefix, used, error))
+          if (!extract_entry (archive, header, directory, prefix, used, max_size, error))
             {
               archive_read_close (archive);
               close (fd);
@@ -475,20 +475,14 @@ nuvashalauncher_modpack_extract_overrides (const char *archive_path,
 {
   guint64 used = 0;
 
-  return extract_layers (archive_path, directory, &used, error);
-}
-
-static gboolean
-extract_overrides (const char *archive_path,
-                   const char *directory,
-                   GError **error)
-{
-  return nuvashalauncher_modpack_extract_overrides (archive_path, directory, error);
+  return extract_layers (archive_path, directory, &used,
+                         nuvashalauncher_modpack_get_content_limit (), error);
 }
 
 typedef struct {
   char *archive_path;
   char *directory;
+  guint64 max_size;
   NuvashaLauncherTaskScope *scope;
 } ExtractRun;
 
@@ -520,7 +514,8 @@ extract_thread (GTask *task G_GNUC_UNUSED,
       return;
     }
 
-  if (!extract_overrides (run->archive_path, run->directory, &error))
+  guint64 used = 0;
+  if (!extract_layers (run->archive_path, run->directory, &used, run->max_size, &error))
     {
       nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
       return;
@@ -537,7 +532,7 @@ extract_thread (GTask *task G_GNUC_UNUSED,
 
 NuvashaLauncherTaskScope *
 extract_overrides_async (const char *archive_path, const char *directory,
-                         GAsyncReadyCallback callback, gpointer user_data)
+                         guint64 max_size, GAsyncReadyCallback callback, gpointer user_data)
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
@@ -548,6 +543,7 @@ extract_overrides_async (const char *archive_path, const char *directory,
   run->scope = nuvashalauncher_task_scope_ref (scope);
   run->archive_path = g_strdup (archive_path);
   run->directory = g_strdup (directory);
+  run->max_size = max_size;
   g_task_set_task_data (task, run, (GDestroyNotify) extract_run_free);
   g_task_run_in_thread (task, extract_thread);
 

@@ -65,6 +65,8 @@ typedef struct _DownloadRequest
 
   /* One attempt at a time. */
   SoupMessage *message;
+  GUri *redirect_uri;
+  guint redirects;
   GInputStream *source;  /* response body, closed when it ends */
   GBytes *queued_chunk;  /* next block waiting on worker write */
   GByteArray *json_body; /* bounded JSON response being streamed */
@@ -139,6 +141,9 @@ void nuvashalauncher_download_discard_temporary (DownloadRequest *request);
 gboolean nuvashalauncher_download_open_temporary (DownloadRequest *request, GError **error);
 
 void start_attempt (DownloadRequest *request);
+GInputStream *download_finish_response (DownloadRequest *request,
+                                       SoupSession *session,
+                                       GAsyncResult *result);
 void nuvashalauncher_download_start_transfer (DownloadRequest *request);
 void nuvashalauncher_download_release_slot (DownloadRequest *request);
 SoupSession *get_session (NuvashaLauncherDownloadService *service);

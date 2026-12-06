@@ -45,6 +45,12 @@ GQuark nuvashalauncher_settings_error_quark (void);
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT 5000
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION \
   NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR
+#define NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY "modpack-file-limit-gib"
+#define NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY "modpack-extraction-limit-gib"
+#define NUVASHALAUNCHER_SETTINGS_DEFAULT_MODPACK_FILE_LIMIT_GIB 4U
+#define NUVASHALAUNCHER_SETTINGS_DEFAULT_MODPACK_EXTRACTION_LIMIT_GIB 32U
+#define NUVASHALAUNCHER_SETTINGS_MAX_MODPACK_FILE_LIMIT_GIB 32U
+#define NUVASHALAUNCHER_SETTINGS_MAX_MODPACK_EXTRACTION_LIMIT_GIB 256U
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB 2048U
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH 854U
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT 480U
@@ -52,6 +58,7 @@ GQuark nuvashalauncher_settings_error_quark (void);
 /* Looks up or compiles the application GSettings schema and opens a new
  * GSettings instance, returning NULL when no schema source is available. */
 GSettings *nuvashalauncher_settings_open_gsettings (void);
+GSettings *nuvashalauncher_settings_open_modpack_downloads (void);
 
 /* Reads the installed GSettings schema and defaults. Never returns NULL. */
 NuvashaLauncherSettings *nuvashalauncher_settings_new (void);
@@ -120,6 +127,7 @@ gboolean nuvashalauncher_settings_set_disable_dependents (NuvashaLauncherSetting
                                                           GError **error);
 
 /* Global launch defaults (overridable per instance). */
+guint nuvashalauncher_settings_get_max_memory_mib (void);
 guint nuvashalauncher_settings_get_default_memory_mib (NuvashaLauncherSettings *self);
 gboolean nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
                                                           guint value,

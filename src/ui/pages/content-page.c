@@ -176,6 +176,13 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
                                          nuvashalauncher_content_type_icon (type));
           adw_status_page_set_title (ADW_STATUS_PAGE (status),
                                       _("No mod loader"));
+
+          GtkWidget *choose = gtk_button_new_with_label (_("Choose"));
+          gtk_widget_add_css_class (choose, "suggested-action");
+          gtk_widget_add_css_class (choose, "pill");
+          gtk_widget_set_halign (choose, GTK_ALIGN_CENTER);
+          gtk_actionable_set_action_name (GTK_ACTIONABLE (choose), "instance.choose-loader");
+          adw_status_page_set_child (status, choose);
           gtk_box_append (GTK_BOX (self), GTK_WIDGET (status));
 
           return self;

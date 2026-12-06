@@ -1495,19 +1495,6 @@ msgstr ""
 "dan NeoForge."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "Metadata AppStream"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"Metadata AppStream (deskripsi, ringkasan, dan catatan rilis) dirilis di "
-"bawah Creative Commons CC0 1.0 Universal Public Domain Dedication."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Tentang Peluncur Nuvasha Launcher"
 
@@ -1611,10 +1598,6 @@ msgstr "Kedaluwarsa cache"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "Hapus Cache Nuvasha Launcher"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "Default peluncuran"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2212,43 +2195,37 @@ msgstr "modpack"
 msgid "launcher"
 msgstr "peluncur"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "Pustaka instans utama (tema terang)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "Pengelola skin dan jubah 3D (tema terang)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "Peramban dan pencarian modpack (tema terang)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "Pengelolaan mod dan konten dengan panduan pemasangan (tema terang)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "Pustaka instans utama (tema gelap)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "Pengelola skin dan jubah 3D (tema gelap)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "Peramban dan pencarian modpack (tema gelap)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "Pengelolaan mod dan konten dengan panduan pemasangan (tema gelap)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "Mod dan modpack"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "Batas per berkas (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "Batas ekstraksi (GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "Batas unduhan modpack tercapai. Anda dapat menaikkannya di pengaturan."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Unduhan terlalu besar."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Ukuran maksimum setiap berkas yang diunduh saat memasang modpack."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Ukuran total maksimum berkas yang diekstrak dari arsip .mrpack."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "Pilih"

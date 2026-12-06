@@ -11,6 +11,7 @@
 
 NuvashaLauncherTaskScope *extract_overrides_async (const char *archive_path,
                                        const char *directory,
+                                       guint64 max_size,
                                        GAsyncReadyCallback callback,
                                        gpointer user_data);
 gboolean extract_overrides_finish (GAsyncResult *result, GError **error);

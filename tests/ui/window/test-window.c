@@ -15,9 +15,11 @@
  * Everything lives under a temporary XDG root, so the real settings and
  * accounts are never touched. No display means the test skips itself. */
 
-#include "main-window.h"
+#include "main-window-private.h"
 #include "main-window-model.h"
 #include "instance-manager.h"
+#include "modpack.h"
+#include "settings-controls.h"
 #include "test-common.h"
 
 #include <adwaita.h>
@@ -119,6 +121,26 @@ find_entry_titled (GtkWidget *widget, const char *title)
         return found;
     }
 
+  return NULL;
+}
+
+static GtkWidget *
+find_mod_loader_shortcut (GtkWidget *widget, gboolean find_tab)
+{
+  if (find_tab && GTK_IS_LIST_BOX_ROW (widget) &&
+      g_strcmp0 (g_object_get_data (G_OBJECT (widget), "nuvashalauncher-page-name"), "mods") == 0)
+    return widget;
+  if (!find_tab && GTK_IS_BUTTON (widget) &&
+      g_strcmp0 (gtk_actionable_get_action_name (GTK_ACTIONABLE (widget)), "instance.choose-loader") == 0)
+    return widget;
+
+  for (GtkWidget *child = gtk_widget_get_first_child (widget); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *match = find_mod_loader_shortcut (child, find_tab);
+      if (match != NULL)
+        return match;
+    }
   return NULL;
 }
 
@@ -247,6 +269,20 @@ advance (gpointer user_data)
          is named after the instance. */
       g_assert_cmpuint (g_list_length (windows), ==, 1);
       g_assert_cmpstr (adw_dialog_get_title (run->dialog), ==, "Test");
+      GtkWidget *mods_tab = find_mod_loader_shortcut (GTK_WIDGET (run->dialog), TRUE);
+      g_assert_nonnull (mods_tab);
+      gtk_list_box_select_row (GTK_LIST_BOX (gtk_widget_get_parent (mods_tab)),
+                               GTK_LIST_BOX_ROW (mods_tab));
+      GtkWidget *choose = find_mod_loader_shortcut (GTK_WIDGET (run->dialog), FALSE);
+      g_assert_nonnull (choose);
+      g_assert_cmpstr (gtk_button_get_label (GTK_BUTTON (choose)), ==, "Choose");
+      g_signal_emit_by_name (choose, "clicked");
+      GtkWidget *focus = gtk_root_get_focus (gtk_widget_get_root (GTK_WIDGET (run->dialog)));
+      g_assert_nonnull (focus);
+      GtkWidget *loader = ADW_IS_COMBO_ROW (focus) ? focus :
+        gtk_widget_get_ancestor (focus, ADW_TYPE_COMBO_ROW);
+      g_assert_nonnull (loader);
+      g_assert_cmpstr (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (loader)), ==, "Loader");
       run->reached_dialog = TRUE;
       return G_SOURCE_CONTINUE;
 
@@ -267,6 +303,122 @@ advance (gpointer user_data)
       g_timeout_add (50, finish, run);
       return G_SOURCE_REMOVE;
     }
+}
+
+static GtkWidget *
+find_preferences_row (GtkWidget *widget, const char *title)
+{
+  if (ADW_IS_PREFERENCES_ROW (widget) &&
+      g_strcmp0 (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (widget)), title) == 0)
+    return widget;
+
+  for (GtkWidget *child = gtk_widget_get_first_child (widget); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *row = find_preferences_row (child, title);
+      if (row != NULL)
+        return row;
+    }
+  return NULL;
+}
+
+static void
+test_settings_controls (NuvashaLauncherMainWindow *window)
+{
+  g_autoptr (GSettings) settings = nuvashalauncher_settings_open_modpack_downloads ();
+  g_autoptr (AdwDialog) dialog = g_object_ref_sink (main_window_create_settings_dialog (window));
+  AdwPreferencesPage *page = adw_preferences_dialog_get_visible_page (ADW_PREFERENCES_DIALOG (dialog));
+  g_assert_nonnull (page);
+  const struct {
+    const char *row_title;
+    const char *group_title;
+  } launch_rows[] = {
+    { "Java downloader", "Java" },
+    { "RAM (MiB)", "Java" },
+    { "JVM Arguments", "Java" },
+    { "Window width", "Window" },
+    { "Window height", "Window" },
+    { "Start in fullscreen", "Window" },
+    { "Use dedicated GPU", "Performance" },
+    { "Use GameMode", "Performance" },
+    { "Use MangoHud", "Performance" },
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (launch_rows); i++)
+    {
+      GtkWidget *row = find_preferences_row (GTK_WIDGET (page), launch_rows[i].row_title);
+      g_assert_nonnull (row);
+      GtkWidget *group = gtk_widget_get_ancestor (row, ADW_TYPE_PREFERENCES_GROUP);
+      g_assert_nonnull (group);
+      g_assert_cmpstr (adw_preferences_group_get_title (ADW_PREFERENCES_GROUP (group)),
+                       ==, launch_rows[i].group_title);
+    }
+
+  GtkWidget *downloader = find_preferences_row (GTK_WIDGET (page), "Java downloader");
+  GtkWidget *open_button = adw_action_row_get_activatable_widget (ADW_ACTION_ROW (downloader));
+  g_assert_true (GTK_IS_BUTTON (open_button));
+  g_assert_cmpstr (gtk_button_get_label (GTK_BUTTON (open_button)), ==, "Open");
+
+  GtkWidget *file = find_preferences_row (GTK_WIDGET (page), "Per-file limit (GiB)");
+  GtkWidget *total = find_preferences_row (GTK_WIDGET (page), "Extraction limit (GiB)");
+  GtkWidget *ram = find_preferences_row (GTK_WIDGET (page), "RAM (MiB)");
+  GtkWidget *width = find_preferences_row (GTK_WIDGET (page), "Window width");
+  GtkWidget *height = find_preferences_row (GTK_WIDGET (page), "Window height");
+  GtkWidget *logs = find_preferences_row (GTK_WIDGET (page), "Line limit");
+  g_assert_true (ADW_IS_SPIN_ROW (file));
+  g_assert_true (ADW_IS_SPIN_ROW (total));
+  g_assert_true (ADW_IS_SPIN_ROW (ram));
+  g_assert_true (ADW_IS_SPIN_ROW (logs));
+  GtkAdjustment *file_adjustment = adw_spin_row_get_adjustment (ADW_SPIN_ROW (file));
+  GtkAdjustment *total_adjustment = adw_spin_row_get_adjustment (ADW_SPIN_ROW (total));
+  GtkAdjustment *ram_adjustment = adw_spin_row_get_adjustment (ADW_SPIN_ROW (ram));
+
+  g_assert_nonnull (settings);
+  g_assert_true (ADW_IS_SPIN_ROW (width));
+  g_assert_true (ADW_IS_SPIN_ROW (height));
+  guint max_width, max_height;
+  nuvashalauncher_settings_window_limits (GTK_WIDGET (window), &max_width, &max_height);
+  g_assert_cmpfloat (gtk_adjustment_get_upper (adw_spin_row_get_adjustment (ADW_SPIN_ROW (width))), ==, max_width);
+  g_assert_cmpfloat (gtk_adjustment_get_upper (adw_spin_row_get_adjustment (ADW_SPIN_ROW (height))), ==, max_height);
+  g_assert_cmpfloat (gtk_adjustment_get_step_increment (adw_spin_row_get_adjustment (ADW_SPIN_ROW (width))), ==, 32);
+  g_assert_cmpfloat (gtk_adjustment_get_step_increment (adw_spin_row_get_adjustment (ADW_SPIN_ROW (height))), ==, 32);
+
+  g_assert_cmpfloat (gtk_adjustment_get_value (file_adjustment), ==, 4);
+  g_assert_cmpfloat (gtk_adjustment_get_upper (file_adjustment), ==, 32);
+  g_assert_cmpfloat (gtk_adjustment_get_value (total_adjustment), ==, 32);
+  g_assert_cmpfloat (gtk_adjustment_get_upper (total_adjustment), ==, 256);
+  g_assert_cmpfloat (gtk_adjustment_get_step_increment (file_adjustment), ==, 2);
+  g_assert_cmpfloat (gtk_adjustment_get_step_increment (total_adjustment), ==, 2);
+  g_assert_cmpuint (nuvashalauncher_modpack_get_content_limit (), ==, 32ULL * 1024 * 1024 * 1024);
+
+  gtk_adjustment_set_value (file_adjustment, 8);
+  gtk_editable_set_text (GTK_EDITABLE (total), "128");
+  adw_spin_row_update (ADW_SPIN_ROW (total));
+  g_assert_cmpfloat (adw_spin_row_get_value (ADW_SPIN_ROW (total)), ==, 128);
+  g_assert_cmpuint (g_settings_get_uint (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY), ==, 8);
+  g_assert_cmpuint (g_settings_get_uint (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY), ==, 128);
+  g_assert_cmpuint (nuvashalauncher_modpack_get_content_limit (), ==, 128ULL * 1024 * 1024 * 1024);
+
+  g_assert_cmpfloat (gtk_adjustment_get_upper (ram_adjustment), ==,
+                     nuvashalauncher_settings_get_max_memory_mib ());
+  guint max_memory = nuvashalauncher_settings_get_max_memory_mib ();
+  double original = adw_spin_row_get_value (ADW_SPIN_ROW (ram));
+  g_autofree char *invalid_ram = g_strdup_printf ("%u", max_memory + 1);
+  gtk_editable_set_text (GTK_EDITABLE (ram), invalid_ram);
+  adw_spin_row_update (ADW_SPIN_ROW (ram));
+  g_assert_cmpfloat (adw_spin_row_get_value (ADW_SPIN_ROW (ram)), ==, original);
+  adw_spin_row_set_value (ADW_SPIN_ROW (ram), max_memory);
+  g_autoptr (GError) error = NULL;
+  g_assert_false (nuvashalauncher_settings_set_default_memory_mib (
+    window->model->settings, max_memory + 1, &error));
+  g_assert_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID);
+  g_assert_cmpfloat (gtk_adjustment_get_value (ram_adjustment), ==,
+                     nuvashalauncher_settings_get_max_memory_mib ());
+  g_assert_cmpuint (nuvashalauncher_settings_get_default_memory_mib (window->model->settings), ==,
+                    nuvashalauncher_settings_get_max_memory_mib ());
+
+  g_settings_reset (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY);
+  g_settings_reset (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY);
+  g_settings_reset (settings, "default-memory-mib");
 }
 
 static void
@@ -292,6 +444,7 @@ on_activate (GApplication *application, gpointer user_data)
   run->window = GTK_WINDOW (nuvashalauncher_main_window_new (ADW_APPLICATION (application),
                                                  manager));
   g_assert_nonnull (run->window);
+  test_settings_controls (NUVASHALAUNCHER_MAIN_WINDOW (run->window));
 
   /* This is an interaction/ownership test, not a screenshot test. Keep the
    * real display-backed widget tree without covering the user's desktop. */

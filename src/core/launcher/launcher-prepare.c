@@ -134,6 +134,7 @@ finish_run_the_game (NuvashaLauncher *self,
   g_autofree char *offline_uuid = NULL;
   NuvashaLauncherAccount *account = NULL;
   NuvashaLauncherLaunchSession session;
+  guint main_class_index;
 
   if (self->process.stop_requested || self->preparation.resolved == NULL)
     return;
@@ -163,7 +164,7 @@ finish_run_the_game (NuvashaLauncher *self,
     self->preparation.resolved, &session,
     self->preparation.java_executable,
     self->game_directory, effective_jvm_args,
-    memory_mib, FALSE, has_xrandr, &error);
+    memory_mib, FALSE, has_xrandr, &main_class_index, &error);
 
   if (argv == NULL)
     {
@@ -225,10 +226,16 @@ finish_run_the_game (NuvashaLauncher *self,
 
   /* Optional performance wrappers: gamemoderun wraps mangohud which wraps java. */
   if (mangohud_bin != NULL)
-    g_ptr_array_insert (argv, 0, g_strdup (mangohud_bin));
+    {
+      g_ptr_array_insert (argv, 0, g_strdup (mangohud_bin));
+      main_class_index++;
+    }
 
   if (gamemode_bin != NULL)
-    g_ptr_array_insert (argv, 0, g_strdup (gamemode_bin));
+    {
+      g_ptr_array_insert (argv, 0, g_strdup (gamemode_bin));
+      main_class_index++;
+    }
 
   /* Who the game is about to run as. The token is not in this line: the
      command line that is logged by the spawn carries it redacted, and
@@ -243,7 +250,7 @@ finish_run_the_game (NuvashaLauncher *self,
 
   /* The spawn reports its own failure as the Failed state; the error is
      only here for a caller that asked for one. */
-  nuvashalauncher_launcher_spawn (self, argv, NULL);
+  nuvashalauncher_launcher_spawn_game (self, argv, main_class_index, NULL);
 }
 
 static void
@@ -330,6 +337,17 @@ run_the_game (NuvashaLauncher *self)
 
   if (memory_mib == 0)
     memory_mib = nuvashalauncher_settings_get_default_memory_mib (settings);
+
+  guint max_memory_mib = nuvashalauncher_settings_get_max_memory_mib ();
+  if (memory_mib > max_memory_mib)
+    {
+      launch_finished_with_error (
+        self, g_error_new (NUVASHALAUNCHER_LAUNCH_ERROR,
+                           NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS,
+                           "the configured RAM (%u MiB) exceeds the system limit (%u MiB)",
+                           memory_mib, max_memory_mib));
+      return;
+    }
 
   effective_jvm_args = (jvm_args != NULL && *jvm_args != '\0')
                          ? jvm_args

@@ -67,11 +67,10 @@ instance_settings_on_jvm_args_apply (AdwEntryRow *row, gpointer user_data)
 }
 
 void
-instance_settings_on_memory_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED, gpointer user_data)
+instance_settings_on_memory_changed (GtkAdjustment *adjustment, gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
-  AdwSpinRow *row = ADW_SPIN_ROW (object);
-  guint value = (guint) adw_spin_row_get_value (row);
+  guint value = (guint) gtk_adjustment_get_value (adjustment);
   guint current = 0;
   g_autoptr (GError) error = NULL;
 
@@ -86,7 +85,7 @@ instance_settings_on_memory_changed (GObject *object, GParamSpec *pspec G_GNUC_U
                          ? current
                          : nuvashalauncher_settings_get_default_memory_mib (self->settings);
       instance_page_show_error (self, error);
-      adw_spin_row_set_value (row, (double) fallback);
+      gtk_adjustment_set_value (adjustment, fallback);
     }
 }
 

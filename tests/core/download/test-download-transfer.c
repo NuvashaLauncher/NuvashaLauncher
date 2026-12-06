@@ -71,7 +71,7 @@ test_file_size_limit (void)
   async_run_wait (&run);
 
   g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                  NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID);
+                  NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT);
   g_assert_false (call.success);
   g_assert_cmpuint (fixture.hits, ==, 1);
   g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
@@ -376,7 +376,7 @@ bad_json_finished (GObject *source G_GNUC_UNUSED,
 static void
 test_malformed_json_is_not_retried (void)
 {
-  g_autofree char *url = server_url ("/bad-json");
+  g_autofree char *url = server_url ("/redirect-json");
   AsyncRun run = { 0 };
   AsyncCall call = { 0 };
 
@@ -391,12 +391,55 @@ test_malformed_json_is_not_retried (void)
 
   g_assert_nonnull (call.error);
   g_assert_cmpint (call.error->domain, ==, JSON_PARSER_ERROR);
-  g_assert_cmpuint (fixture.hits, ==, 1);
+  g_assert_cmpuint (fixture.hits, ==, 2);
 
   async_call_clear (&call);
   async_run_clear (&run);
 
-  g_print ("ok - malformed JSON fails once without retrying\n");
+  g_print ("ok - JSON follows a valid redirect and malformed JSON fails once without retrying\n");
+}
+
+static gboolean
+reject_file_redirect (const char *original, const char *redirected)
+{
+  g_assert_true (g_str_has_suffix (original, "/redirect-chain"));
+  return !g_str_has_suffix (redirected, "/file");
+}
+
+static void
+test_redirects (void)
+{
+  g_autofree char *dir = make_test_dir ();
+  g_autofree char *dest = g_build_filename (dir, "redirected.jar", NULL);
+  g_autofree char *url = server_url ("/redirect-chain");
+  NuvashaLauncherDownloadService *service = nuvashalauncher_downloads_get_service ();
+  AsyncRun run = { 0 };
+  AsyncCall call = { 0 };
+
+  nuvashalauncher_download_service_set_redirect_validator (service, reject_file_redirect);
+  fixture.hits = 0;
+  async_run_init (&run);
+  call_file (&run, &call, url, dest, NULL, G_CHECKSUM_SHA256);
+  async_run_wait (&run);
+  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                  NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID);
+  g_assert_cmpuint (fixture.hits, ==, 2);
+  g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
+  async_call_clear (&call);
+  async_run_clear (&run);
+  nuvashalauncher_download_service_set_redirect_validator (service, NULL);
+
+  fixture.hits = 0;
+  async_run_init (&run);
+  call_file (&run, &call, url, dest, NULL, G_CHECKSUM_SHA256);
+  async_run_wait (&run);
+  g_assert_no_error (call.error);
+  g_assert_true (call.success);
+  g_assert_cmpuint (fixture.hits, ==, 3);
+  async_call_clear (&call);
+  async_run_clear (&run);
+  remove_test_dir (dir);
+  g_print ("ok - each redirect is validated before the request is sent\n");
 }
 
 int
@@ -427,6 +470,7 @@ main (int argc, char **argv)
   test_invalid_url ();
   test_connection_refused ();
   test_malformed_json_is_not_retried ();
+  test_redirects ();
   fixture_stop ();
   return EXIT_SUCCESS;
 }

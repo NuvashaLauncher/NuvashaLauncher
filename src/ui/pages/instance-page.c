@@ -855,11 +855,28 @@ nuvashalauncher_instance_page_finalize (GObject *object)
 }
 
 static void
+choose_loader (GtkWidget *widget,
+               const char *action_name G_GNUC_UNUSED,
+               GVariant *parameter G_GNUC_UNUSED)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (widget);
+  GtkWidget *settings = adw_view_stack_get_child_by_name (self->stack, "settings");
+
+  nuvashalauncher_settings_page_set_search_visible (settings_page_widget (settings), FALSE);
+  adw_view_stack_set_visible_child (self->stack, settings);
+  adw_navigation_split_view_set_show_content (self->split_view, TRUE);
+  gtk_widget_grab_focus (GTK_WIDGET (nuvashalauncher_loader_row_get_loader_row (self->loader_row)));
+}
+
+static void
 nuvashalauncher_instance_page_class_init (NuvashaLauncherInstancePageClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   object_class->dispose = nuvashalauncher_instance_page_dispose;
   object_class->finalize = nuvashalauncher_instance_page_finalize;
+
+  gtk_widget_class_install_action (GTK_WIDGET_CLASS (klass), "instance.choose-loader",
+                                   NULL, choose_loader);
 }
 
 static void

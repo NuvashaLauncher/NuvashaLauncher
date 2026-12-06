@@ -6,6 +6,8 @@
 
 #include "settings.h"
 
+#include <unistd.h>
+
 /* The keys stored by the desktop settings schema. */
 #define SHOW_UNSTABLE_VERSIONS_KEY "show-unstable-versions"
 #define LOG_LINE_LIMIT_KEY "log-line-limit"
@@ -417,6 +419,19 @@ nuvashalauncher_settings_set_cache_expiration (NuvashaLauncherSettings *self,
 }
 
 guint
+nuvashalauncher_settings_get_max_memory_mib (void)
+{
+  long pages = sysconf (_SC_PHYS_PAGES);
+  long page_size = sysconf (_SC_PAGESIZE);
+
+  if (pages <= 0 || page_size <= 0 || (guint64) pages > G_MAXUINT64 / (guint64) page_size)
+    return NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB;
+
+  guint64 total_mib = (guint64) pages * (guint64) page_size / (1024 * 1024);
+  return (guint) CLAMP (total_mib, 512, 1048576);
+}
+
+guint
 nuvashalauncher_settings_get_default_memory_mib (NuvashaLauncherSettings *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self),
@@ -434,7 +449,7 @@ nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (value < 512 || value > 1048576)
+  if (value < 512 || value > nuvashalauncher_settings_get_max_memory_mib ())
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
                    "the default RAM value is out of range");
@@ -683,12 +698,24 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
   object_class->finalize = nuvashalauncher_settings_finalize;
 }
 
+static gboolean
+schema_has_modpack_limits (GSettingsSchema *schema)
+{
+  return schema != NULL &&
+         g_settings_schema_has_key (schema, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY) &&
+         g_settings_schema_has_key (schema, NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY);
+}
+
 static GSettingsSchema *
 lookup_nuvashalauncher_schema (GSettingsSchemaSource *source)
 {
   if (source == NULL)
     return NULL;
-  return g_settings_schema_source_lookup (source, "com.github.NuvashaLauncher.NuvashaLauncher", TRUE);
+  GSettingsSchema *schema = g_settings_schema_source_lookup (
+    source, "com.github.NuvashaLauncher.NuvashaLauncher", TRUE);
+  if (schema != NULL && !schema_has_modpack_limits (schema))
+    g_clear_pointer (&schema, g_settings_schema_unref);
+  return schema;
 }
 
 static GMutex cached_schema_mutex;
@@ -822,7 +849,11 @@ find_settings_schema_locked (void)
         }
     }
 
-  return NULL;
+  /* Keep the other preferences available with an older installed schema
+   * when no newer schema can be found. */
+  schema = default_source != NULL ? g_settings_schema_source_lookup (default_source,
+    "com.github.NuvashaLauncher.NuvashaLauncher", TRUE) : NULL;
+  return schema != NULL ? cache_and_return_schema_locked (schema, env_dir) : NULL;
 }
 
 static GSettingsSchema *
@@ -848,6 +879,17 @@ nuvashalauncher_settings_open_gsettings (void)
   settings = g_settings_new_full (schema, NULL, NULL);
   g_settings_schema_unref (schema);
   return settings;
+}
+
+GSettings *
+nuvashalauncher_settings_open_modpack_downloads (void)
+{
+  g_autoptr (GSettingsSchema) schema = find_settings_schema ();
+
+  if (!schema_has_modpack_limits (schema))
+    return NULL;
+
+  return g_settings_new_full (schema, NULL, NULL);
 }
 
 static void

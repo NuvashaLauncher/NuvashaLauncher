@@ -170,7 +170,7 @@ Default Mojang skins are neither bundled nor fetched. Account heads are extracte
 
 ### Settings
 
-`NuvashaLauncherSettings` wraps the GSettings schema (`data/com.github.NuvashaLauncher.NuvashaLauncher.gschema.xml`), covering version/loader stability filters, log line limit, language, Modrinth API caching and expiration, export metadata prompt, dependency deletion/disabling policies, custom Java paths, and global launch defaults (memory, JVM arguments, window size, fullscreen, dedicated GPU offload, GameMode, and MangoHud).
+`NuvashaLauncherSettings` wraps the GSettings schema (`data/com.github.NuvashaLauncher.NuvashaLauncher.gschema.xml`), covering version/loader stability filters, log line limit, language, Modrinth API caching and expiration, export metadata prompt, dependency deletion/disabling policies, custom Java paths, and global launch defaults grouped under Java (memory and JVM arguments), Window (size and fullscreen), and Performance (dedicated GPU offload, GameMode, and MangoHud). The Java downloader is available from both Preferences and Instance Settings.
 
 Schema lookup checks the default system source, `GSETTINGS_SCHEMA_DIR`, local build directories, and `<exe_dir>/../share/glib-2.0/schemas`, falling back to compiling the bundled schema into `<user cache>/nuvashalauncher/schemas`. Window size and maximized state are saved separately by the main window.
 
@@ -275,14 +275,15 @@ Complete document writes use temporary files and atomic replacement.
 
 ## Security Properties
 
-- Downloads require `https://` (`http://` is allowed only for loopback tests), enforce TLS validation, verify published hashes, and write atomically via temp files.
+- Downloads require `https://` (`http://` is allowed only for loopback tests), enforce TLS validation, verify published hashes, and write atomically via temp files. The shared download service validates each redirect before sending it, including the modpack host allowlist when applicable.
 - Path checks reject `..`, absolute paths, backslashes, and overlapping instance directories. Recursive filesystem ops use `G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS`; archive extraction rejects symlinks and hardlinks and opens output files with `O_NOFOLLOW`.
-- Resource bounds are capped: remote JSON (64 MiB), native ZIP entries (64 MiB per entry, 256 MiB total), `modrinth.index.json` (8 MiB), `.mrpack` entries (65,536), and total unpacked `.mrpack` size (4 GiB).
-- Account tokens are redacted from logs and error messages before recording (Minecraft still receives the token via launch arguments). External/service strings rendered in GTK widgets disable Pango markup.
+- Resource bounds are capped: remote JSON (64 MiB), native ZIP entries (64 MiB per entry, 256 MiB total), `modrinth.index.json` (8 MiB), `.mrpack` entries (65,536), total unpacked `.mrpack` size (32 GiB by default, up to 256 GiB in Settings), and manifest downloads (4 GiB per file by default, configurable up to 32 GiB, and 64 GiB combined per install). The modpack reader accepts ZIP directly.
+- Account tokens are redacted from logs and error messages before recording. For Java 9 and newer the authenticated game arguments are passed via an anonymous argument file, keeping them out of the OS command line. Java 8 receives the game arguments directly. The file descriptor is inherited by the Java process, and code running as the same user may still be able to read it. External/service strings rendered in GTK widgets disable Pango markup.
 
 ## Build, Test and CI
 
 - `make -j$(nproc)` builds the release binary, resources, schemas, and locales.
+- The file-backed secret store is compiled only into test libraries and the test launcher. Packaged binaries use libsecret.
 - `make test` discovers `test-*.c` recursively under `tests/` and links the tests against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`weston`, `gtk4-broadwayd`, or `Xvfb`).
 - `make test-debug` (alias `test-lsan`) runs the suite under ASan, UBSan, and LSan.
 - `make test-display` runs the suite passing `--require-display` to require a private headless display backend (exits 77 if none is available).

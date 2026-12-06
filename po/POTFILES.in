@@ -133,6 +133,7 @@ src/ui/users/skin-view.c
 src/core/util/task-sequence.c
 src/core/util/task-watch.c
 src/core/util/task.c
+src/ui/widgets/settings-controls.c
 src/ui/widgets/ui-feedback.c
 src/ui/users/users-popover-skin-actions.c
 src/ui/users/users-popover-skin-assets.c

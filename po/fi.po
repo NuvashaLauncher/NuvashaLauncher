@@ -1502,19 +1502,6 @@ msgstr ""
 "projektit."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "AppStream-metatiedot"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"AppStream-metatiedot (kuvaukset, yhteenvedot ja julkaisutiedot) julkaistaan "
-"Creative Commons CC0 1.0 Universal Public Domain Dedication -omistuksella."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Tietoja Nuvasha Launcherista"
 
@@ -1618,10 +1605,6 @@ msgstr "Välimuistin vanheneminen"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "Tyhjennä Nuvasha Launchern välimuisti"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "Käynnistyksen oletukset"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2219,43 +2202,37 @@ msgstr "modipaketti"
 msgid "launcher"
 msgstr "käynnistin"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "Instanssien pääkirjasto (vaalea teema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "3D-skini- ja viittahallinta (vaalea teema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "Modipakettien selaus ja haku (vaalea teema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "Modien ja sisällön hallinta asennusoppaalla (vaalea teema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "Instanssien pääkirjasto (tumma teema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "3D-skini- ja viittahallinta (tumma teema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "Modipakettien selaus ja haku (tumma teema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "Modien ja sisällön hallinta asennusoppaalla (tumma teema)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "Modit ja modipaketit"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "Tiedostokohtainen raja (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "Purkuraja (GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "Modipaketin latausraja saavutettiin. Voit nostaa rajaa asetuksissa."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Lataus on liian suuri."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Modipaketin asennuksessa ladattavan yksittäisen tiedoston enimmäiskoko."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr ".mrpack-arkistosta purettujen tiedostojen yhteenlaskettu enimmäiskoko."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "Valitse"

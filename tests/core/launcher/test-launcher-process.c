@@ -12,7 +12,7 @@
  * goes through: the state machine, both output readers and the stop are
  * the ones that run a game. */
 
-#include "launcher.h"
+#include "launcher-private.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -657,6 +657,40 @@ test_line_limit_and_clear (void)
 }
 
 static void
+test_authenticated_game_arguments (void)
+{
+  g_autoptr (NuvashaLauncherInstance) instance = new_instance ("game-arguments");
+  g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
+  g_autoptr (GError) error = NULL;
+  Watch watch = { 0 };
+  g_autoptr (GPtrArray) argv = argv_of (write_script (
+    "game-arguments.sh",
+    "set -eu\n"
+    "test \"$#\" -eq 2\n"
+    "test \"$1\" = -Xmx1G\n"
+    "case \"$2\" in @/proc/self/fd/*) ;; *) exit 1 ;; esac\n"
+    "argfile=${2#@}\n"
+    "grep -Fxq '\"example.Main\"' \"$argfile\"\n"
+    "grep -Fxq '\"test-token\"' \"$argfile\"\n"
+    "printf '%s\\n' 'arguments received'"));
+
+  launcher->preparation.java_major_version = 9;
+  launcher->log_access_token = g_strdup ("test-token");
+  g_ptr_array_add (argv, g_strdup ("-Xmx1G"));
+  g_ptr_array_add (argv, g_strdup ("example.Main"));
+  g_ptr_array_add (argv, g_strdup ("--accessToken"));
+  g_ptr_array_add (argv, g_strdup ("test-token"));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 2, &error));
+  g_assert_no_error (error);
+
+  watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
+  assert_log_has (launcher, "[stdout] arguments received");
+  g_autofree char *log = nuvashalauncher_launcher_get_log_text (launcher);
+  g_assert_null (strstr (log, "test-token"));
+  watch_clear (&watch);
+}
+
+static void
 test_spawn_failure_is_a_failure (void)
 {
   g_autofree char *missing = g_build_filename (root, "not-a-java", NULL);
@@ -710,6 +744,9 @@ main (void)
 
   test_line_limit_and_clear ();
   g_print ("ok - the log keeps the newest lines and can be cleared\n");
+
+  test_authenticated_game_arguments ();
+  g_print ("ok - authenticated game arguments use an inherited file on Java 9+\n");
 
   test_spawn_failure_is_a_failure ();
   g_print ("ok - a java that cannot be run fails the launch\n");

@@ -37,7 +37,8 @@ typedef enum {
   NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD,   /* a file could not be downloaded */
   NUVASHALAUNCHER_MODPACK_ERROR_LOADER,     /* the Minecraft version or loader is unknown */
   NUVASHALAUNCHER_MODPACK_ERROR_IO,         /* the file system said no */
-  NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED   /* the caller cancelled the install */
+  NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED,  /* the caller cancelled the install */
+  NUVASHALAUNCHER_MODPACK_ERROR_SIZE_LIMIT /* a file exceeds the configured download budget */
 } NuvashaLauncherModpackError;
 
 GQuark nuvashalauncher_modpack_error_quark (void);
@@ -50,7 +51,7 @@ GQuark nuvashalauncher_modpack_error_quark (void);
  * the overrides are extracted, not what an entry announces, so a small
  * archive that claims to expand without end is still stopped. */
 #define NUVASHALAUNCHER_MODPACK_MAX_ENTRIES     (65536)
-#define NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE (4ULL * 1024 * 1024 * 1024)
+#define NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE (32ULL * 1024 * 1024 * 1024)
 
 /* Client-side availability of a file. */
 typedef enum {
@@ -155,9 +156,8 @@ gboolean nuvashalauncher_modpack_verify_file_finish (GAsyncResult *result, GErro
 /* The check every path the pack writes is run through. */
 gboolean nuvashalauncher_modpack_path_is_safe (const char *path);
 
-/* The cap on how much an archive may hold, in bytes. It defaults to
- * NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE; a test that cannot build a multi
- * gigabyte archive lowers it. The launcher never changes it. */
+/* The configured cap on unpacked bytes. Tests can override it, then reset
+ * the override by passing zero. */
 void nuvashalauncher_modpack_set_content_limit (guint64 bytes);
 guint64 nuvashalauncher_modpack_get_content_limit (void);
 

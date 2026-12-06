@@ -1531,19 +1531,6 @@ msgstr ""
 "Quilt, Forge și NeoForge."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "Metadate AppStream"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"Metadatele AppStream (descrieri, rezumate și note de lansare) sunt publicate "
-"sub Creative Commons CC0 1.0 Universal Public Domain Dedication."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Despre Nuvasha Launcher"
 
@@ -1646,10 +1633,6 @@ msgstr "Expirarea memoriei cache"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "Șterge cache-ul Nuvasha Launcher"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "Valori implicite de lansare"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2249,45 +2232,37 @@ msgstr "modpack"
 msgid "launcher"
 msgstr "lansator"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "Biblioteca principală de instanțe (temă luminoasă)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "Manager 3D de skin-uri și pelerine (temă luminoasă)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "Browser și căutare modpack-uri (temă luminoasă)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr ""
-"Gestionarea modurilor și conținutului cu ghid de instalare (temă luminoasă)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "Biblioteca principală de instanțe (temă întunecată)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "Manager 3D de skin-uri și pelerine (temă întunecată)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "Browser și căutare modpack-uri (temă întunecată)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr ""
-"Gestionarea modurilor și conținutului cu ghid de instalare (temă întunecată)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "Moduri și pachete de moduri"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "Limită per fișier (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "Limită de extragere (GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "Limita de descărcare a pachetului de moduri a fost atinsă. O poți mări în setări."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Descărcarea este prea mare."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Dimensiunea maximă a fiecărui fișier descărcat în timpul instalării unui pachet de moduri."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Dimensiunea totală maximă a fișierelor extrase din arhiva .mrpack."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "Alege"

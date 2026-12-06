@@ -4,16 +4,17 @@ This page collects failures Nuvasha Launcher actually reports, what causes them,
 
 ## Where errors appear
 
-Nuvasha shows failures in four ways:
+Nuvasha reports failures in the following places.
 
 | Surface | Behaviour |
 | --- | --- |
 | Toast | Short-lived message (about five seconds) over the page or dialog that started the action. |
-| Banner or inline label | Stays visible in the window or dialog. An inline error label keeps the original diagnostic as a tooltip. |
-| Alert dialog | A friendly summary with a **Close** button. |
-| Status page | Full-page error in dialogs such as the modpack downloader or Java downloader, usually with **Retry** and **Back**. |
+| Inline message | Appears in the affected form, setting, or list. Some messages show extra diagnostic information on hover. |
+| Alert dialog | A message over the current view. Dismiss it with **Close** or **OK**. |
+| Status page | Replaces the current content. The modpack installer offers **Back** and can offer **Retry**. The Java release list offers **Retry**. |
+| Launcher log | A direct modpack download from the version picker resets the button to **Download** and logs the error. Modpack failures after the installer closes are also logged. |
 
-Most messages are a friendly summary produced by the launcher. The raw diagnostic may contain an HTTP status, a file path, or a library message. If a summary mentions *Technical Details*, look for an inline label (hover it) or for the details area of the sign-in dialog.
+Most messages are a friendly summary produced by the launcher. The raw diagnostic may contain an HTTP status, a file path, or a library message. Some inline messages expose the original diagnostic on hover. Launch failures can also have more context in the instance’s **Logs** tab.
 
 ## Logs and diagnostic files
 
@@ -148,7 +149,7 @@ These messages come from the shared download layer and are reused by instance cr
 
 **Diagnose:** `nuvashalauncher --list-java` lists the detected runtimes. The instance settings show the selected Java path.
 
-**Fix:** install a Java runtime for the required version, download one from the launcher with `nuvashalauncher --download-java=21` (or `17`, `8`, …), or select one in the instance settings. A stale custom path is cleared automatically so detection can take over.
+**Fix:** install a Java runtime for the required version, open **Java downloader** under **Java** in Preferences or Instance Settings, or run `nuvashalauncher --download-java=21` (or `17`, `8`, …). Select the runtime in Instance Settings if needed. A stale custom path is cleared automatically so detection can take over.
 
 ### “Select a Java runtime with desktop support, not a headless installation.”
 
@@ -193,6 +194,14 @@ Java downloads can also fail with the archive, response, disk and permission mes
 **Diagnose:** try a simple name with no slashes. If it affects every instance at startup, the registry at `<user data>/nuvashalauncher/instances.json` may be corrupt; keep a copy before changing anything.
 
 ## Mod loaders and modpacks
+
+If an instance’s **Mods** tab says **No mod loader**, select **Choose** to open the **Loader** picker under **Minecraft** in Instance Settings.
+
+### “Modpack download limit reached. You can raise it in Settings.”
+
+The default per-file download limit is 4 GiB. **Settings → Mods & modpacks** lets you raise it to 32 GiB. The combined download limit is 64 GiB per installation.
+
+The separate **Extraction limit** applies to unpacked archive contents and defaults to 32 GiB. You can raise it to 256 GiB. If a trusted pack exceeds that limit, the installer may report that the archive is invalid or unsafe.
 
 ### “Could not install this mod loader. Choose another version or inspect Technical Details.”
 
@@ -278,7 +287,7 @@ The launcher refuses to start an instance while a process for it is still active
 
 **Cause:** a failure without a more specific mapping: an unrecognised error domain or an I/O failure.
 
-**Diagnose:** retry once, then look for an inline error label (hover for the original message), the sign-in details, the Logs tab, or the terminal output of the CLI command.
+**Diagnose:** retry once, then look for an inline error label (hover for the original message), the Logs tab, or the terminal output of the CLI command.
 
 ### “The requested file, project, or compatible version was not found.”
 

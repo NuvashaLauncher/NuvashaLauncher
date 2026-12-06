@@ -5,6 +5,7 @@
 /* Property mutators and session tracking for NuvashaLauncherInstanceManager. */
 #include "instance-manager-private.h"
 #include "i18n.h"
+#include "settings.h"
 
 gboolean
 nuvashalauncher_instance_manager_rename (NuvashaLauncherInstanceManager *self,
@@ -135,6 +136,14 @@ nuvashalauncher_instance_manager_set_memory_mib (NuvashaLauncherInstanceManager 
       g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                            NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
                            "the instance is not registered");
+      return FALSE;
+    }
+
+  if (memory_mib > nuvashalauncher_settings_get_max_memory_mib ())
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                           "the configured RAM exceeds the system limit");
       return FALSE;
     }
 

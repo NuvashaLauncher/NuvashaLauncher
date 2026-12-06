@@ -44,7 +44,7 @@ Use the helpers in `src/ui/widgets/ui-feedback.h` rather than showing raw `error
 | `nuvashalauncher_ui_error_label()` | Inline label; the raw diagnostic stays in its tooltip. |
 | `nuvashalauncher_ui_show_error()` | Alert dialog with Title + friendly summary. |
 
-Cancelled operations are silently ignored by all of them. Status-page flows (modpack downloader, Java downloader) show the friendly summary and offer Retry/Back.
+The toast, alert, and banner helpers ignore cancelled operations. Callers of the inline label helper handle cancellation themselves. The modpack dialog uses a status page with Back and a retry action when available. The Java release list uses a status page with Retry.
 
 ## Async operations
 

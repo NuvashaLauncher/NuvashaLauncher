@@ -35,7 +35,8 @@ typedef struct {
 /* instance-page-settings-handlers.c */
 void instance_settings_on_name_apply (AdwEntryRow *row, gpointer user_data);
 void instance_settings_on_jvm_args_apply (AdwEntryRow *row, gpointer user_data);
-void instance_settings_on_memory_changed (GObject *object, GParamSpec *pspec, gpointer user_data);
+void instance_settings_on_memory_changed (GtkAdjustment *adjustment,
+                                         gpointer user_data);
 void instance_settings_on_window_override_changed (GObject *object, GParamSpec *pspec, gpointer user_data);
 void instance_settings_on_performance_override_changed (GObject *object, GParamSpec *pspec, gpointer user_data);
 VersionWait *instance_settings_version_wait_new (NuvashaLauncherInstancePage *self, guint generation);

@@ -146,46 +146,105 @@ report_progress (DownloadRequest *request)
     request->progress (request->done, request->total, request->user_data);
 }
 
+static void send_ready (GObject *, GAsyncResult *, gpointer);
+
+static gboolean
+loopback_http (GUri *uri)
+{
+  const char *host = g_uri_get_host (uri);
+  if (host == NULL || g_strcmp0 (g_uri_get_scheme (uri), "http") != 0)
+    return FALSE;
+
+  g_autoptr (GInetAddress) address = g_inet_address_new_from_string (host);
+  return g_ascii_strcasecmp (host, "localhost") == 0 ||
+         (address != NULL && g_inet_address_get_is_loopback (address));
+}
+
+static void
+redirect_stream_closed (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  DownloadRequest *request = user_data;
+  g_autoptr (GError) error = NULL;
+
+  if (!g_input_stream_close_finish (G_INPUT_STREAM (source), result, &error))
+    {
+      end_attempt (request, g_steal_pointer (&error));
+      return;
+    }
+
+  g_clear_object (&request->source);
+  soup_message_set_uri (request->message, request->redirect_uri);
+  g_clear_pointer (&request->redirect_uri, g_uri_unref);
+
+  soup_session_send_async (get_session (request->service), request->message,
+                           G_PRIORITY_DEFAULT, g_task_get_cancellable (request->task),
+                           request->json ? nuvashalauncher_download_json_stream_ready : send_ready,
+                           request);
+}
+
+GInputStream *
+download_finish_response (DownloadRequest *request, SoupSession *session, GAsyncResult *result)
+{
+  g_autoptr (GError) error = NULL;
+  GInputStream *stream = soup_session_send_finish (session, result, &error);
+  if (stream == NULL)
+    {
+      end_attempt (request, g_steal_pointer (&error));
+      return NULL;
+    }
+
+  guint status = soup_message_get_status (request->message);
+  if (status != 301 && status != 302 && status != 303 && status != 307 && status != 308)
+    return stream;
+
+  request->source = stream;
+  const char *location = soup_message_headers_get_one (
+    soup_message_get_response_headers (request->message), "Location");
+  GUri *current = soup_message_get_uri (request->message);
+  g_autoptr (GUri) next = location != NULL && *location != '\0'
+    ? g_uri_parse_relative (current, location, SOUP_HTTP_URI_FLAGS, NULL) : NULL;
+  g_autofree char *next_url = next != NULL ? g_uri_to_string (next) : NULL;
+  gboolean post = g_strcmp0 (soup_message_get_method (request->message), SOUP_METHOD_POST) == 0;
+  if ((post && (status == 307 || status == 308)) || request->redirects >= 10 ||
+      next == NULL || g_uri_get_host (next) == NULL || g_uri_get_userinfo (next) != NULL ||
+      (g_strcmp0 (g_uri_get_scheme (next), "https") != 0 &&
+       !(loopback_http (current) && loopback_http (next))) ||
+      (request->service->redirect_validator != NULL &&
+       !request->service->redirect_validator (request->url, next_url)))
+    {
+      end_attempt (request,
+                   g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                                         NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
+                                         "a download tried to follow an invalid redirect"));
+      return NULL;
+    }
+
+  if (post)
+    {
+      soup_message_set_method (request->message, SOUP_METHOD_GET);
+      soup_message_set_request_body (request->message, NULL, NULL, 0);
+    }
+  request->redirects++;
+  request->redirect_uri = g_steal_pointer (&next);
+  g_input_stream_close_async (stream, G_PRIORITY_DEFAULT,
+                              g_task_get_cancellable (request->task),
+                              redirect_stream_closed, request);
+  return NULL;
+}
+
 static void
 send_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   DownloadRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-  GInputStream *stream =
-    soup_session_send_finish (SOUP_SESSION (source), result, &error);
+  GInputStream *stream = download_finish_response (request, SOUP_SESSION (source), result);
   GError *status_error = NULL;
   SoupMessageHeaders *headers = NULL;
   const char *length = NULL;
 
   if (stream == NULL)
-    {
-
-      end_attempt (request, g_steal_pointer (&error));
-      return;
-    }
+    return;
 
   request->source = stream;
-
-  /* Validate redirected destinations against the caller-supplied allowlist
-   * before accepting the response body. */
-  if (request->service != NULL &&
-      request->service->redirect_validator != NULL)
-    {
-      g_autofree char *final_url = NULL;
-      GUri *uri = soup_message_get_uri (request->message);
-
-      if (uri != NULL)
-        final_url = g_uri_to_string (uri);
-
-      if (!request->service->redirect_validator (request->url, final_url))
-        {
-          end_attempt (request,
-                       g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                                            NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                                            "a download redirected to an unapproved host"));
-          return;
-        }
-    }
 
   status_error = check_status (request);
 
@@ -208,7 +267,7 @@ send_ready (GObject *source, GAsyncResult *result, gpointer user_data)
     {
       end_attempt (request,
                    g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                                        NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
+                                        NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT,
                                         "the download is larger than the permitted size"));
       return;
     }
@@ -392,7 +451,7 @@ read_chunk_ready (GObject *source, GAsyncResult *result, gpointer user_data)
     {
       request->pending_error =
         g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                             NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
+                             NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT,
                              "the download is larger than the permitted size");
       g_clear_pointer (&request->queued_chunk, g_bytes_unref);
       maybe_finish_attempt (request);
@@ -655,6 +714,7 @@ attempt_failed (DownloadRequest *request, GError *error)
     }
 
   if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_IO) ||
+      g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT) ||
       g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID))
     retry = FALSE;
   else if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
@@ -802,12 +862,15 @@ start_attempt (DownloadRequest *request)
   request->total = -1;
   request->http_status = 0;
   request->attempts++;
+  request->redirects = 0;
 
   request->message = soup_message_new (
       request->body != NULL ? SOUP_METHOD_POST : SOUP_METHOD_GET,
       request->url);
 
-  if (request->message == NULL)
+  GUri *uri = request->message != NULL ? soup_message_get_uri (request->message) : NULL;
+  if (uri == NULL || g_uri_get_host (uri) == NULL || g_uri_get_userinfo (uri) != NULL ||
+      (g_strcmp0 (g_uri_get_scheme (uri), "https") != 0 && !loopback_http (uri)))
     {
       g_autofree char *url = url_for_message (request->url);
 
@@ -816,6 +879,8 @@ start_attempt (DownloadRequest *request)
                                  "\"%s\" is not a usable download url", url));
       return;
     }
+
+  soup_message_add_flags (request->message, SOUP_MESSAGE_NO_REDIRECT);
 
   if (request->body != NULL)
     {

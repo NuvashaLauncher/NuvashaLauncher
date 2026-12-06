@@ -9,6 +9,7 @@
 #include "fs.h"
 #include "loaders.h"
 #include "downloads.h"
+#include "settings.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>
@@ -428,7 +429,7 @@ modpack_install_next (InstallRun *run)
         run->progress (run->current, run->total, NULL, run->progress_data);
       nuvashalauncher_task_scope_release_when_done (
         extract_overrides_async (run->pack->archive_path, run->temp,
-                                 overrides_extracted, run),
+                                 run->max_extracted_size, overrides_extracted, run),
         run->cancellable);
       modpack_install_run_unref (run);
       return;
@@ -438,10 +439,17 @@ modpack_install_next (InstallRun *run)
          run->next_index < run->total &&
          run->in_flight < MODPACK_DOWNLOAD_CONCURRENCY)
     {
+      goffset available = MODPACK_DOWNLOAD_MAX_TOTAL_SIZE -
+                          run->download_bytes - run->reserved_download_bytes;
+      if (run->in_flight > 0 && available < run->max_file_size)
+        break;
+
       InstallFileOp *op = g_new0 (InstallFileOp, 1);
 
       op->run = modpack_install_run_ref (run);
       op->file_index = run->next_index++;
+      op->max_size = MIN (available, run->max_file_size);
+      run->reserved_download_bytes += op->max_size;
       run->in_flight++;
       modpack_install_dispatch_download (op);
     }
@@ -516,6 +524,13 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
 
   run = g_new0 (InstallRun, 1);
   g_atomic_ref_count_init (&run->refs);
+
+  g_autoptr (GSettings) settings = nuvashalauncher_settings_open_modpack_downloads ();
+  guint file_limit = settings != NULL
+    ? g_settings_get_uint (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY)
+    : NUVASHALAUNCHER_SETTINGS_DEFAULT_MODPACK_FILE_LIMIT_GIB;
+  run->max_file_size = (goffset) file_limit * 1024 * 1024 * 1024;
+  run->max_extracted_size = nuvashalauncher_modpack_get_content_limit ();
 
   run->pack = modpack;
   run->manager = g_object_ref (manager);

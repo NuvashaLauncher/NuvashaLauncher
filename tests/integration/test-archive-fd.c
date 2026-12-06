@@ -96,6 +96,8 @@ test_archive_readers_close_fds (void)
   g_assert_true (g_file_set_contents (truncated, archive_data, archive_size / 2, &error));
   g_assert_no_error (error);
 
+  /* GSettings lazily opens a process-wide descriptor on first use. */
+  g_assert_cmpuint (nuvashalauncher_modpack_get_content_limit (), >, 0);
   guint before = open_fd_count ();
   for (guint i = 0; i < 32; i++)
     {

@@ -1490,19 +1490,6 @@ msgstr ""
 "NeoForge."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "Metadata AppStream"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"Metadata AppStream (mô tả, tóm tắt và ghi chú phát hành) được phát hành theo "
-"Creative Commons CC0 1.0 Universal Public Domain Dedication."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Giới thiệu về Trình khởi chạy Nuvasha Launcher"
 
@@ -1605,10 +1592,6 @@ msgstr "Hết hạn bộ nhớ đệm"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "Xóa bộ nhớ cache Nuvasha Launcher"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "Mặc định khởi chạy"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2204,43 +2187,37 @@ msgstr "gói mod"
 msgid "launcher"
 msgstr "trình khởi chạy"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "Thư viện phiên bản chính (giao diện sáng)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "Trình quản lý skin và áo choàng 3D (giao diện sáng)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "Trình duyệt và tìm kiếm gói mod (giao diện sáng)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "Quản lý mod và nội dung kèm hướng dẫn cài đặt (giao diện sáng)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "Thư viện phiên bản chính (giao diện tối)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "Trình quản lý skin và áo choàng 3D (giao diện tối)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "Trình duyệt và tìm kiếm gói mod (giao diện tối)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "Quản lý mod và nội dung kèm hướng dẫn cài đặt (giao diện tối)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "Mod và gói mod"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "Giới hạn mỗi tệp (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "Giới hạn giải nén (GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "Đã đạt giới hạn tải xuống gói mod. Bạn có thể tăng giới hạn trong phần Cài đặt."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Nội dung tải xuống quá lớn."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Kích thước tối đa của từng tệp tải xuống khi cài đặt gói mod."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Tổng kích thước tối đa của các tệp giải nén từ kho lưu trữ .mrpack."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "Chọn"

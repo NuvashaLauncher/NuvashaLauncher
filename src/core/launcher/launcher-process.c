@@ -2,16 +2,24 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#define _GNU_SOURCE
+
 #include "launcher-private.h"
 #include "i18n.h"
 #include "line-reader.h"
 
+#include <errno.h>
+#include <gio/gunixoutputstream.h>
 #include <signal.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 /* Internal subprocess, output, and crash-report workflow. */
+
+#define GAME_ARGUMENTS_FD 3
 
 /* ---------------------------------------------------------- *
  * Connect process output to the launcher log
@@ -134,18 +142,76 @@ on_process_exited (GObject *source, GAsyncResult *result, gpointer user_data)
   g_object_unref (self);
 }
 
+/* Keep authenticated game arguments out of the Java 9+ process command line.
+ * Java expands the arguments from an anonymous file inherited by the child.
+ * JVM options stay on argv so user-provided @files keep their usual meaning. */
+static gboolean
+attach_game_arguments (GSubprocessLauncher *launcher, GPtrArray *argv,
+                       guint first, GError **error)
+{
+  g_autoptr (GString) contents = g_string_new (NULL);
+
+  for (guint i = first; i < argv->len; i++)
+    {
+      g_string_append_c (contents, '"');
+      for (const char *p = g_ptr_array_index (argv, i); *p != '\0'; p++)
+        switch (*p)
+          {
+          case '\\': g_string_append (contents, "\\\\"); break;
+          case '"':  g_string_append (contents, "\\\""); break;
+          case '\n': g_string_append (contents, "\\n"); break;
+          case '\r': g_string_append (contents, "\\r"); break;
+          case '\t': g_string_append (contents, "\\t"); break;
+          case '\f': g_string_append (contents, "\\f"); break;
+          default:   g_string_append_c (contents, *p); break;
+          }
+      g_string_append (contents, "\"\n");
+    }
+
+  int fd = memfd_create ("nuvasha-game-args", MFD_CLOEXEC);
+  if (fd < 0 || fchmod (fd, 0600) != 0)
+    {
+      int saved_errno = errno;
+      if (fd >= 0)
+        close (fd);
+      g_set_error (error, NUVASHALAUNCHER_LAUNCH_ERROR,
+                   NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS,
+                   "could not open the private Java argument file: %s",
+                   g_strerror (saved_errno));
+      return FALSE;
+    }
+
+  g_autoptr (GOutputStream) output = g_unix_output_stream_new (fd, FALSE);
+  if (!g_output_stream_write_all (output, contents->str, contents->len,
+                                  NULL, NULL, error))
+    {
+      close (fd);
+      return FALSE;
+    }
+
+  g_subprocess_launcher_take_fd (launcher, fd, GAME_ARGUMENTS_FD);
+  return TRUE;
+}
+
 gboolean
 nuvashalauncher_launcher_spawn (NuvashaLauncher *self, GPtrArray *argv, GError **error)
+{
+  return nuvashalauncher_launcher_spawn_game (self, argv, 0, error);
+}
+
+gboolean
+nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
+                                     guint main_class_index, GError **error)
 {
   g_autoptr (GSubprocessLauncher) launcher = NULL;
   g_autoptr (GError) spawn_error = NULL;
   g_autofree char *shown = NULL;
   g_autoptr (GDateTime) now = NULL;
-  char **vector = NULL;
+  g_autofree char **vector = NULL;
   const char *const *arguments = NULL;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), FALSE);
-  g_return_val_if_fail (argv != NULL && argv->len > 0, FALSE);
+  g_return_val_if_fail (argv != NULL && main_class_index < argv->len, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
   /* The one rule that keeps a game from being started twice: the pipeline
@@ -161,19 +227,25 @@ nuvashalauncher_launcher_spawn (NuvashaLauncher *self, GPtrArray *argv, GError *
       return FALSE;
     }
 
-  /* GSubprocessLauncher wants a NULL terminated vector, and nuvashalauncher never
-     builds a shell line: the arguments go to the process as they are.
-     The vector is only the array of pointers: the words themselves
-     belong to @argv and are not freed here. */
-  vector = g_new0 (char *, argv->len + 1);
-
-  for (guint i = 0; i < argv->len; i++)
-    vector[i] = g_ptr_array_index (argv, i);
-
-  arguments = (const char *const *) vector;
-
   launcher = g_subprocess_launcher_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE |
                                          G_SUBPROCESS_FLAGS_STDERR_PIPE);
+  gboolean use_argfile = main_class_index > 0 && self->preparation.java_major_version >= 9 &&
+                         self->log_access_token != NULL;
+  if (use_argfile && !attach_game_arguments (launcher, argv, main_class_index, &spawn_error))
+    {
+      launch_finished_with_error (self, g_error_copy (spawn_error));
+      g_propagate_error (error, g_steal_pointer (&spawn_error));
+      return FALSE;
+    }
+
+  guint prefix_length = use_argfile ? main_class_index : argv->len;
+  vector = g_new0 (char *, prefix_length + (use_argfile ? 2 : 1));
+  for (guint i = 0; i < prefix_length; i++)
+    vector[i] = g_ptr_array_index (argv, i);
+  if (use_argfile)
+    vector[prefix_length] = "@/proc/self/fd/" G_STRINGIFY (GAME_ARGUMENTS_FD);
+  arguments = (const char *const *) vector;
+
   g_subprocess_launcher_set_child_setup (launcher, child_setup, NULL, NULL);
 
   /* The game is not nuvashalauncher and must not inherit a GDK backend selection. Nothing
@@ -206,8 +278,6 @@ nuvashalauncher_launcher_spawn (NuvashaLauncher *self, GPtrArray *argv, GError *
 
   self->process.process =
     g_subprocess_launcher_spawnv (launcher, arguments, &spawn_error);
-
-  g_free (vector);
 
   if (self->process.process == NULL)
     {

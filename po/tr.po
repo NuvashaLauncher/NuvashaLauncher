@@ -1498,20 +1498,6 @@ msgstr ""
 "bağımsız olarak geliştirilir."
 
 #: src/ui/window/main-window-actions.c
-msgid "AppStream metadata"
-msgstr "AppStream Meta Verileri"
-
-#: src/ui/window/main-window-actions.c
-msgid ""
-"The AppStream metadata (descriptions, summaries, and release notes) is "
-"released under the Creative Commons CC0 1.0 Universal Public Domain "
-"Dedication."
-msgstr ""
-"AppStream meta verileri (açıklamalar, özetler ve sürüm notları) Creative "
-"Commons CC0 1.0 Universal Public Domain Dedication kapsamında "
-"yayınlanmaktadır."
-
-#: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcher hakkında"
 
@@ -1615,10 +1601,6 @@ msgstr "Önbellek sona erme süresi"
 #: src/ui/window/main-window-settings.c
 msgid "Clear cache"
 msgstr "Nuvasha Launcher Önbelleğini Temizle"
-
-#: src/ui/window/main-window-settings.c
-msgid "Launch defaults"
-msgstr "Varsayılan başlatma ayarları"
 
 #: src/ui/window/main-window-ui.c
 msgid "Accounts"
@@ -2226,43 +2208,37 @@ msgstr "mod paketi"
 msgid "launcher"
 msgstr "başlatıcı"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (light theme)"
-msgstr "Ana örnek kitaplığı (açık tema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (light theme)"
-msgstr "3B görünüm ve pelerin yöneticisi (açık tema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (light theme)"
-msgstr "Mod paketi tarayıcısı ve arama (açık tema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (light theme)"
-msgstr "Kurulum kılavuzlu mod ve içerik yönetimi (açık tema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Main instance library (dark theme)"
-msgstr "Ana örnek kitaplığı (koyu tema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "3D skin and cape manager (dark theme)"
-msgstr "3B görünüm ve pelerin yöneticisi (koyu tema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Modpack browser and search (dark theme)"
-msgstr "Mod paketi tarayıcısı ve arama (koyu tema)"
-
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
-msgid "Mod and content management with installation guide (dark theme)"
-msgstr "Kurulum kılavuzlu mod ve içerik yönetimi (koyu tema)"
-
-msgid "Uploaded skin"
-msgstr "Uploaded skin"
-
-msgid "Current skin"
-msgstr "Current skin"
-
 msgid "Error"
 msgstr "Error"
+
+#: src/ui/window/main-window-settings.c
+msgid "Mods & modpacks"
+msgstr "Modlar ve mod paketleri"
+
+#: src/ui/window/main-window-settings.c
+msgid "Per-file limit (GiB)"
+msgstr "Dosya başına sınır (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Extraction limit (GiB)"
+msgstr "Arşiv çıkarma sınırı (GiB)"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "Mod paketi indirme sınırına ulaşıldı. Ayarlar’dan bu sınırı artırabilirsiniz."
+
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "İndirme çok büyük."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Mod paketi kurulurken indirilen her dosyanın en büyük boyutu."
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr ".mrpack arşivinden çıkarılan dosyaların toplam boyut sınırı."
+
+#: src/ui/pages/content-page.c
+msgid "Choose"
+msgstr "Seç"

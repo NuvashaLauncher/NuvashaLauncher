@@ -93,8 +93,9 @@ DBGDEPS := $(DBGOBJS:.o=.d)
 # Tests link the src files they need; src/main.c is excluded because it
 # owns main().
 TESTLIBSRCS := $(filter-out src/main.c,$(SRCS))
-TESTLIBOBJS := $(patsubst %.c,build/%.o,$(notdir $(TESTLIBSRCS)))
-TESTLIBDBGOBJS := $(patsubst %.c,build-debug/%.o,$(notdir $(TESTLIBSRCS)))
+TESTLIBOBJS := $(filter-out build/secret-store.o,$(patsubst %.c,build/%.o,$(notdir $(TESTLIBSRCS)))) build/test-secret-store.o
+TESTLIBDBGOBJS := $(filter-out build-debug/secret-store.o,$(patsubst %.c,build-debug/%.o,$(notdir $(TESTLIBSRCS)))) build-debug/test-secret-store.o
+TESTBIN     := build/nuvashalauncher-test
 TESTLIBSO   := build/libnuvashalauncher.so
 TESTLIBDBGA := build-debug/libnuvashalauncher.a
 TESTSRCS    := $(shell find tests -path tests/fixtures -prune -o -type f -name 'test-*.c' -print)
@@ -146,6 +147,15 @@ debug: $(if $(SRCS),$(DBGBIN))
 $(BIN): $(RELOBJS) | build
 	$(CC) $(RELFLAGS) $(RELLDFLAGS) -o $@ $(RELOBJS) $(PKG_LIBS)
 
+$(TESTBIN): $(filter-out build/secret-store.o,$(RELOBJS)) build/test-secret-store.o | build
+	$(CC) $(RELFLAGS) $(RELLDFLAGS) -o $@ $^ $(PKG_LIBS)
+
+build/test-secret-store.o: src/core/accounts/secret-store.c | build
+	$(CC) $(CPPFLAGS) -DNUVASHALAUNCHER_TEST_BUILD $(CFLAGS) $(RELFLAGS) $(PKG_CFLAGS) -c -o $@ $<
+
+build-debug/test-secret-store.o: src/core/accounts/secret-store.c | build-debug
+	$(CC) $(CPPFLAGS) -DNUVASHALAUNCHER_TEST_BUILD $(CFLAGS) $(DBGFLAGS) $(PKG_CFLAGS) -c -o $@ $<
+
 $(DBGBIN): $(DBGOBJS) | build-debug
 	$(CC) $(DBGFLAGS) -o $@ $(DBGOBJS) $(PKG_LIBS)
 
@@ -169,7 +179,7 @@ $(TESTLIBSO): $(TESTLIBOBJS) $(RESOURCE_O) | build
 
 TEST_CPPFLAGS := -Itests -DNUVASHALAUNCHER_DATA_DIR=\"$(CURDIR)/data\" \
 	-DNUVASHALAUNCHER_BUILD_DIR=\"$(CURDIR)/build\" \
-	-DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(BIN)\" \
+	-DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(TESTBIN)\" \
 	-DNUVASHALAUNCHER_BUILD_SCHEMA_DIR=\"$(CURDIR)/build/schemas\" \
 	-DNUVASHALAUNCHER_TEST_FIXTURES=\"$(CURDIR)/tests/fixtures\" \
 	-DNUVASHALAUNCHER_SRC_DIR=\"$(CURDIR)/src\" \
@@ -192,7 +202,7 @@ define run_test_suite
 	@$(2) ./$(TESTRUNNER) --schema-dir "$(CURDIR)/build/schemas" $(3) $(RUNNER_FLAGS) $(1)
 endef
 
-NEEDED_BIN := $(if $(filter build/tests/test-cli build/tests/test-display-guard,$(SELECTED_TESTBINS)),$(BIN),)
+NEEDED_BIN := $(if $(filter build/tests/test-cli build/tests/test-display-guard,$(SELECTED_TESTBINS)),$(TESTBIN),)
 
 # Tests never write to the real data directory and never touch the network.
 # build/test-runner strips host display variables and starts a private headless
@@ -244,9 +254,8 @@ $(TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile $(TESTLIBDBGA)
 	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@.deps.d $(DBGFLAGS) -Wl,--as-needed $(SRC_INCLUDES) $(PKG_CFLAGS) \
 		$(TEST_CPPFLAGS) -o $@ $< $(RESOURCE_DBG_O) $(TESTLIBDBGA) $(PKG_LIBS)
 
-# The display guard test runs the release launcher, so test-debug builds both
-# binaries.
-test-debug: $(if $(SRCS),$(DBGBIN) $(BIN)) $(TESTRUNNER) $(SELECTED_TESTDBGBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)
+# Tests that spawn the launcher use the binary with the isolated secret store.
+test-debug: $(if $(SRCS),$(DBGBIN) $(TESTBIN)) $(TESTRUNNER) $(SELECTED_TESTDBGBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)
 	$(call run_test_suite,$(SELECTED_TESTDBGBINS),ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 LSAN_OPTIONS=detect_leaks=1:exitcode=1:suppressions="$(CURDIR)/tests/gtk-lsan.supp",--debug)
 
 # LeakSanitizer is included with the Linux AddressSanitizer runtime and is
@@ -465,5 +474,5 @@ build/locale/%/LC_MESSAGES/nuvashalauncher.mo: po/%.po
 	msgfmt -o $@ $<
 
 ifeq ($(NEEDS_BUILD),1)
--include $(RELDEPS) $(DBGDEPS) $(TESTDEPS) $(TESTDBGDEPS) $(ANALYZER_DEPS)
+-include $(RELDEPS) $(DBGDEPS) $(TESTDEPS) $(TESTDBGDEPS) build/test-secret-store.d build-debug/test-secret-store.d $(ANALYZER_DEPS)
 endif

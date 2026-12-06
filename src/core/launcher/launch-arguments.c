@@ -166,6 +166,7 @@ nuvashalauncher_launch_build_arguments_internal (
   guint                                 memory_mib,
   gboolean                              check_xrandr,
   gboolean                              has_xrandr,
+  guint                                *main_class_index,
   GError                              **error)
 {
   g_autoptr (GHashTable) placeholders = NULL;
@@ -306,6 +307,8 @@ nuvashalauncher_launch_build_arguments_internal (
                      nuvashalauncher_launch_substitute (resolved->logging_argument,
                                             placeholders));
 
+  if (main_class_index != NULL)
+    *main_class_index = argv->len;
   g_ptr_array_add (argv, g_strdup (resolved->main_class));
 
   if (resolved->game_arguments != NULL)
@@ -332,7 +335,7 @@ nuvashalauncher_launch_build_arguments_with_memory (
 {
   return nuvashalauncher_launch_build_arguments_internal (
     resolved, session, java_executable, game_directory, jvm_args, memory_mib,
-    TRUE, FALSE, error);
+    TRUE, FALSE, NULL, error);
 }
 
 /* g_shell_quote() quotes every word, which is what a terminal needs and

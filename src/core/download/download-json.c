@@ -273,17 +273,12 @@ void
 nuvashalauncher_download_json_stream_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   DownloadRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-  GInputStream *stream = soup_session_send_finish (SOUP_SESSION (source),
-                                                   result, &error);
+  GInputStream *stream = download_finish_response (request, SOUP_SESSION (source), result);
   SoupMessageHeaders *headers = NULL;
   goffset length = -1;
 
   if (stream == NULL)
-    {
-      end_attempt (request, g_steal_pointer (&error));
-      return;
-    }
+    return;
 
   request->source = stream;
 

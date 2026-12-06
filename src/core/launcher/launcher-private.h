@@ -132,7 +132,12 @@ GPtrArray *nuvashalauncher_launch_build_arguments_internal (
   guint                                 memory_mib,
   gboolean                              check_xrandr,
   gboolean                              has_xrandr,
+  guint                                *main_class_index,
   GError                              **error);
+gboolean nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self,
+                                               GPtrArray *argv,
+                                               guint main_class_index,
+                                               GError **error);
 void nuvashalauncher_launcher_signal_process_group (NuvashaLauncher *self,
                                                     int signal_number);
 

@@ -27,6 +27,15 @@ static void global_cache_files_ready (GObject *, GAsyncResult *, gpointer);
  * Checking the cache before downloading
  * ---------------------------------------------------------- */
 
+static gboolean
+cache_file_too_large (DownloadRequest *request, const char *path)
+{
+  struct stat info;
+
+  return request->max_size >= 0 && lstat (path, &info) == 0 &&
+         S_ISREG (info.st_mode) && info.st_size > request->max_size;
+}
+
 void
 nuvashalauncher_download_file_cache_start (DownloadRequest *request)
 {
@@ -366,6 +375,12 @@ global_cache_hash_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
+  if (matched && cache_file_too_large (request, request->global_cache_path))
+    {
+      start_attempt (request);
+      return;
+    }
+
   if (matched)
     {
       global_cache_restore (request);
@@ -594,7 +609,7 @@ cache_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  if (matched)
+  if (matched && !cache_file_too_large (request, request->dest_path))
     {
       /* The file on disk already holds exactly what was asked for. */
       request_succeed (request);
