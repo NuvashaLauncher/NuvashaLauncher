@@ -37,8 +37,8 @@ heading_level (const xmlNode *node)
   return 0;
 }
 
-static char *
-heading_slug (const char *text)
+char *
+website_heading_slug (const char *text)
 {
   g_autofree char *normalized = g_utf8_normalize (text, -1, G_NORMALIZE_NFKD);
   g_autoptr (GString) slug = g_string_new (NULL);
@@ -69,7 +69,7 @@ set_heading_id (Document *document, xmlNode *node)
   g_autoptr (xmlChar) label = xmlNodeGetContent (node);
   g_autoptr (xmlChar) explicit_id = xmlGetProp (node, BAD_CAST "id");
   g_autofree char *slug = explicit_id ? g_strdup ((const char *) explicit_id)
-                                      : heading_slug ((const char *) label);
+                                      : website_heading_slug ((const char *) label);
   g_autofree char *base = NULL;
   if (document->prefix != NULL)
     {

@@ -261,6 +261,8 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
 .panel { display: none; }
 .panel.show { display: block; }
+.install-description, .install-version { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.install-version { text-align: center; }
 .code { position: relative; margin: 12px 0 16px; }
 .code pre {
   margin: 0; padding: 16px 84px 16px 18px; background: var(--code-bg); border: 1px solid var(--border);
@@ -276,6 +278,7 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .prose { padding: 48px 0 72px; max-width: 820px; margin: 0 auto; }
 .prose h1 { font-size: clamp(1.9rem, 3vw, 2.2rem); line-height: 1.2; letter-spacing: -0.025em; margin-top: 0; }
 .prose h2 { font-size: 1.5rem; line-height: 1.3; margin-top: 2.2em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.prose h2[id] { scroll-margin-top: 76px; }
 .prose h3 { font-size: 1.2rem; line-height: 1.35; margin-top: 1.6em; }
 .prose h4 { font-size: 1rem; }
 .prose, .prose p, .prose li, .prose dd { overflow-wrap: break-word; }

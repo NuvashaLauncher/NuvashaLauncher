@@ -6,6 +6,7 @@
 
 #define WEBSITE_REPO_URL "https://github.com/NuvashaLauncher/NuvashaLauncher"
 
+char *website_heading_slug (const char *text);
 char *website_render_markdown (const char *root, const char *source,
                                GHashTable *doc_links, const char *prefix,
                                gboolean toc, GError **error);

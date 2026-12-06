@@ -169,7 +169,26 @@ expand_template (const char *source, GHashTable *values, const char *name, GErro
 }
 
 static char *
-render_home (const char *root, const Page *page, GError **error)
+release_notes_url (const char *root, const char *version, GError **error)
+{
+  g_autofree char *changelog = read_source (root, "CHANGELOG.md", error);
+  if (changelog == NULL)
+    return NULL;
+
+  g_autofree char *heading_prefix = g_strdup_printf ("## [%s]", version);
+  g_auto (GStrv) lines = g_strsplit (changelog, "\n", -1);
+  for (guint i = 0; lines[i] != NULL; i++)
+    if (g_str_has_prefix (lines[i], heading_prefix))
+      {
+        g_autofree char *slug = website_heading_slug (lines[i] + 3);
+        return g_strconcat ("changelog.html#", slug, NULL);
+      }
+
+  return g_strdup ("changelog.html");
+}
+
+static char *
+render_home (const char *root, const Page *page, const char *version, GError **error)
 {
   g_autofree char *readme = read_source (root, "README.md", error);
   if (readme == NULL)
@@ -214,6 +233,12 @@ render_home (const char *root, const Page *page, GError **error)
       g_hash_table_insert (values, g_steal_pointer (&key), g_markup_escape_text (code->str, -1));
     }
 
+  g_autofree char *notes = release_notes_url (root, version, error);
+  if (notes == NULL)
+    return NULL;
+
+  g_hash_table_insert (values, g_strdup ("VERSION"), g_markup_escape_text (version, -1));
+  g_hash_table_insert (values, g_strdup ("RELEASE_NOTES_URL"), g_steal_pointer (&notes));
   g_autofree char *html = read_source (root, page->source, error);
   return html != NULL ? expand_template (html, values, page->source, error) : NULL;
 }
@@ -283,10 +308,11 @@ render_packaging (const char *root, GHashTable *links, GError **error)
 }
 
 static char *
-render_body (const char *root, const Page *page, GHashTable *links, GError **error)
+render_body (const char *root, const Page *page, const char *version,
+             GHashTable *links, GError **error)
 {
   if (page->type == HOME)
-    return render_home (root, page, error);
+    return render_home (root, page, version, error);
   if (page->type == DOCS_HUB)
     return render_docs_hub ();
 
@@ -316,7 +342,7 @@ static gboolean
 write_page (const char *root, const char *out, const Page *page, const char *template,
             const char *version, GHashTable *links, GError **error)
 {
-  g_autofree char *body = render_body (root, page, links, error);
+  g_autofree char *body = render_body (root, page, version, links, error);
   if (body == NULL)
     return FALSE;
 
@@ -328,7 +354,8 @@ write_page (const char *root, const char *out, const Page *page, const char *tem
   g_autoptr (GHashTable) values = g_hash_table_new (g_str_hash, g_str_equal);
   g_hash_table_insert (values, "TITLE", full_title);
   g_hash_table_insert (values, "CONTENT", body);
-  g_hash_table_insert (values, "VERSION", (gpointer) version);
+  g_autofree char *escaped_version = g_markup_escape_text (version, -1);
+  g_hash_table_insert (values, "VERSION", escaped_version);
   g_hash_table_insert (values, "ACTIVE_index", (gpointer) (page->type == HOME ? active : ""));
   g_hash_table_insert (values, "ACTIVE_changelog", (gpointer) (page->type == CHANGELOG ? active : ""));
   g_hash_table_insert (values, "ACTIVE_docs", (gpointer) (page->type != HOME &&
@@ -346,19 +373,19 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
   g_autofree char *version = read_source (root, "VERSION", error);
   if (version == NULL)
     return FALSE;
-  g_autofree char *escaped_version = g_markup_escape_text (g_strstrip (version), -1);
+  g_strstrip (version);
   g_autoptr (GHashTable) links = document_links ();
 
   for (gsize i = 0; i < G_N_ELEMENTS (main_pages); i++)
     {
-      if (!write_page (root, out, &main_pages[i], template, escaped_version, links, error))
+      if (!write_page (root, out, &main_pages[i], template, version, links, error))
         return FALSE;
       (*count)++;
     }
   for (gsize i = 0; i < G_N_ELEMENTS (groups); i++)
     for (gsize j = 0; j < groups[i].count; j++)
       {
-        if (!write_page (root, out, &groups[i].pages[j], template, escaped_version, links, error))
+        if (!write_page (root, out, &groups[i].pages[j], template, version, links, error))
           return FALSE;
         (*count)++;
       }

@@ -71,7 +71,7 @@
     <section class="install-section" id="install">
       <div class="section-head">
         <h2>Install</h2>
-        <p>Choose your distribution.</p>
+        <p>Choose an installation method.</p>
       </div>
       <div class="tabs" role="tablist" aria-label="Installation methods">
         <button type="button" role="tab" id="tab-flatpak" aria-controls="flatpak" aria-selected="true">Flatpak</button>
@@ -80,15 +80,20 @@
         <button type="button" role="tab" id="tab-arch" aria-controls="arch" aria-selected="false" tabindex="-1">Arch</button>
       </div>
       <div class="panel show" id="flatpak" role="tabpanel" aria-labelledby="tab-flatpak" tabindex="0">
+        <p class="install-description">Works across Linux distributions with Flatpak installed.</p>
         <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_FLATPAK}}</pre></div>
       </div>
       <div class="panel" id="fedora" role="tabpanel" aria-labelledby="tab-fedora" tabindex="0">
+        <p class="install-description">Install and update Nuvasha with DNF.</p>
         <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_FEDORA}}</pre></div>
       </div>
       <div class="panel" id="debian" role="tabpanel" aria-labelledby="tab-debian" tabindex="0">
+        <p class="install-description">Install and update Nuvasha with APT.</p>
         <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_DEBIAN}}</pre></div>
       </div>
       <div class="panel" id="arch" role="tabpanel" aria-labelledby="tab-arch" tabindex="0">
+        <p class="install-description">Install and update Nuvasha with pacman.</p>
         <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_ARCH}}</pre></div>
       </div>
+      <p class="install-version">Version {{VERSION}} <span aria-hidden="true">·</span> <a href="{{RELEASE_NOTES_URL}}">Release notes</a></p>
     </section>
