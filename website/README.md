@@ -40,4 +40,7 @@ make website-serve  # build and serve at http://localhost:8000
 
 For a custom output, run `make build/nuvasha-website` and then `./build/nuvasha-website path/to/output`. Use an empty directory or a previously generated directory containing the `.nuvasha-website-build` marker.
 
-Both workflows in `.github/workflows/pages.yml` and `release.yml` call `make website`. The release workflow then adds the signed package repositories before deploying.
+The `Checks` and `Website` workflows use `website-build.yml` to run `make website`.
+`Website` deploys site updates with the existing signed package repositories.
+For pushes that change `VERSION`, `Release` builds the website, adds the newly
+signed package repositories and deploys them together.

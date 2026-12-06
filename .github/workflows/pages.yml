@@ -20,29 +20,9 @@ on:
       - 'packaging/*/README.md'
       - 'data/nuvashalauncher.1'
       - 'CHANGELOG.md'
-      - 'VERSION'
       - 'data/icons/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg'
       - '.github/workflows/pages.yml'
-  pull_request:
-    paths:
-      - 'website/**'
-      - 'Makefile'
-      - 'src/core/util/fs*.[ch]'
-      - 'src/core/util/task*.[ch]'
-      - 'README.md'
-      - 'CONTRIBUTING.md'
-      - 'SECURITY.md'
-      - 'CODE_OF_CONDUCT.md'
-      - 'docs/architecture.md'
-      - 'docs/troubleshooting.md'
-      - 'docs/development/**'
-      - 'docs/screenshots/**'
-      - 'packaging/*/README.md'
-      - 'data/nuvashalauncher.1'
-      - 'CHANGELOG.md'
-      - 'VERSION'
-      - 'data/icons/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg'
-      - '.github/workflows/pages.yml'
+      - '.github/workflows/website-build.yml'
   workflow_dispatch:
 
 permissions:
@@ -50,32 +30,13 @@ permissions:
 
 jobs:
   build:
-    name: Build site
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
-      - name: Install website build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev
-
-      - name: Build site
-        run: make website
-
-      - name: Upload site for deployment
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v7
-        with:
-          name: website
-          path: website/build
-          include-hidden-files: true
+    name: Build
+    uses: ./.github/workflows/website-build.yml
+    with:
+      upload-artifact: true
 
   deploy:
     name: Deploy to GitHub Pages
-    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-26.04
     permissions:
@@ -92,7 +53,24 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Let Release deploy version changes
+        id: version
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            git fetch --depth=1 origin "$BEFORE"
+            changed_files=$(git diff --name-only FETCH_HEAD HEAD -- VERSION)
+            if [ -n "$changed_files" ]; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
       - name: Download site
+        if: steps.version.outputs.changed != 'true'
         uses: actions/download-artifact@v8
         with:
           name: website
@@ -101,6 +79,7 @@ jobs:
       # Package repositories are produced by release.yml and kept on this
       # branch so a website-only deployment never deletes them from Pages.
       - name: Restore package repositories
+        if: steps.version.outputs.changed != 'true'
         id: packages
         run: |
           if git ls-remote --exit-code --heads origin pages-packages >/dev/null 2>&1; then

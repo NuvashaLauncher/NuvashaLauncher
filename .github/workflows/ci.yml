@@ -39,6 +39,10 @@ jobs:
     name: Flatpak build
     uses: ./.github/workflows/flatpak.yml
 
+  website:
+    name: Website build
+    uses: ./.github/workflows/website-build.yml
+
   passed:
     name: All checks passed
     if: always()
@@ -49,6 +53,7 @@ jobs:
       - metadata
       - i18n
       - flatpak
+      - website
     runs-on: ubuntu-26.04
     steps:
       - name: Require every check to pass or be skipped

@@ -1,0 +1,37 @@
+name: Website Build
+
+on:
+  workflow_call:
+    inputs:
+      upload-artifact:
+        type: boolean
+        default: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: x86_64
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install website build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev
+
+      - name: Build site
+        run: make website
+
+      - name: Upload site for deployment
+        if: inputs.upload-artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: website
+          path: website/build
+          include-hidden-files: true
