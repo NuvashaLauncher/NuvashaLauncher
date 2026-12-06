@@ -4,6 +4,10 @@
 
 #include "cli-private.h"
 #include "errors.h"
+#include "download.h"
+#include "java-download.h"
+#include "loaders.h"
+#include "minecraft-versions.h"
 #include "instance-manager.h"
 #include "java.h"
 #include "nbt.h"
@@ -11,8 +15,78 @@
 #include <json-glib/json-glib.h>
 #include <stdio.h>
 
+/* Bash reads NUL-delimited fields so names and paths can contain whitespace. */
+static void
+print_completion_field (const char *value)
+{
+  fputs (value != NULL ? value : "", stdout);
+  fputc ('\0', stdout);
+}
+
 int
-cli_list_instances (gboolean json_output)
+cli_complete_catalog (const char *catalog)
+{
+  if (g_str_has_prefix (catalog, "loader:"))
+    {
+      g_auto (GStrv) parts = g_strsplit (catalog + strlen ("loader:"), ":", 2);
+      NuvashaLauncherLoader loader;
+      if (g_strv_length (parts) != 2 || *parts[1] == '\0' ||
+          !nuvashalauncher_loader_from_string (parts[0], &loader))
+        return 2;
+
+      g_autoptr (GPtrArray) versions = nuvashalauncher_loaders_versions_cached (loader, parts[1]);
+      if (versions == NULL)
+        return 1;
+
+      for (guint i = 0; i < versions->len; i++)
+        {
+          const NuvashaLauncherLoaderVersion *version = g_ptr_array_index (versions, i);
+          print_completion_field (version->version);
+        }
+      return 0;
+    }
+
+  gboolean java = g_str_equal (catalog, "java");
+  if (!java && !g_str_equal (catalog, "minecraft"))
+    return 2;
+
+  const char *url = java ? NUVASHALAUNCHER_ADOPTIUM_API_BASE "/info/available_releases"
+                         : NUVASHALAUNCHER_VERSION_MANIFEST_URL;
+  g_autoptr (JsonParser) parser = nuvashalauncher_download_read_cached_json (url);
+  JsonNode *root = parser != NULL ? json_parser_get_root (parser) : NULL;
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    return 1;
+
+  JsonObject *object = json_node_get_object (root);
+  JsonNode *member = json_object_get_member (object, java ? "available_releases" : "versions");
+  if (member == NULL || !JSON_NODE_HOLDS_ARRAY (member))
+    return 1;
+
+  JsonArray *entries = json_node_get_array (member);
+  for (guint i = 0; i < json_array_get_length (entries); i++)
+    {
+      JsonNode *entry = json_array_get_element (entries, i);
+      if (java && JSON_NODE_HOLDS_VALUE (entry) && json_node_get_value_type (entry) == G_TYPE_INT64)
+        {
+          gint64 major = json_node_get_int (entry);
+          if (major >= 8 && major <= 1000)
+            {
+              fprintf (stdout, "%" G_GINT64_FORMAT, major);
+              fputc ('\0', stdout);
+            }
+        }
+      else if (!java && JSON_NODE_HOLDS_OBJECT (entry))
+        {
+          JsonNode *id = json_object_get_member (json_node_get_object (entry), "id");
+          if (id != NULL && JSON_NODE_HOLDS_VALUE (id) && json_node_get_value_type (id) == G_TYPE_STRING)
+            print_completion_field (json_node_get_string (id));
+        }
+    }
+  return 0;
+}
+
+int
+cli_list_instances (CliListFormat format)
 {
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (NULL);
@@ -28,7 +102,28 @@ cli_list_instances (gboolean json_output)
     G_LIST_MODEL (nuvashalauncher_instance_manager_get_instances (manager));
   guint count = g_list_model_get_n_items (instances);
 
-  if (json_output)
+  if (format == CLI_LIST_COMPLETION)
+    {
+      for (guint i = 0; i < count; i++)
+        {
+          g_autoptr (NuvashaLauncherInstance) instance = g_list_model_get_item (instances, i);
+          g_autofree char *name = NULL;
+          g_autofree char *version = NULL;
+          g_autofree char *loader_version = NULL;
+          NuvashaLauncherLoader loader;
+
+          g_object_get (instance, "name", &name, "minecraft-version", &version,
+                        "loader", &loader, "loader-version", &loader_version, NULL);
+          print_completion_field (nuvashalauncher_instance_get_id (instance));
+          print_completion_field (name);
+          print_completion_field (version);
+          print_completion_field (nuvashalauncher_loader_to_string (loader));
+          print_completion_field (loader_version);
+        }
+      return 0;
+    }
+
+  if (format == CLI_LIST_JSON)
     {
       g_autoptr (JsonBuilder) builder = json_builder_new ();
       json_builder_begin_array (builder);
@@ -126,7 +221,7 @@ find_instance_directory (const char *key)
 }
 
 int
-cli_list_worlds (const char *instance_key, gboolean json_output)
+cli_list_worlds (const char *instance_key, CliListFormat format)
 {
   g_autofree char *instance_dir = find_instance_directory (instance_key);
   if (instance_dir == NULL)
@@ -162,7 +257,14 @@ cli_list_worlds (const char *instance_key, gboolean json_output)
         }
     }
 
-  if (json_output)
+  if (format == CLI_LIST_COMPLETION)
+    {
+      for (guint i = 0; i < folders->len; i++)
+        print_completion_field (g_ptr_array_index (folders, i));
+      return 0;
+    }
+
+  if (format == CLI_LIST_JSON)
     {
       g_autoptr (JsonBuilder) builder = json_builder_new ();
       json_builder_begin_array (builder);
@@ -189,7 +291,7 @@ cli_list_worlds (const char *instance_key, gboolean json_output)
 }
 
 int
-cli_list_servers (const char *instance_key, gboolean json_output)
+cli_list_servers (const char *instance_key, CliListFormat format)
 {
   g_autofree char *instance_dir = find_instance_directory (instance_key);
   if (instance_dir == NULL)
@@ -222,7 +324,14 @@ cli_list_servers (const char *instance_key, gboolean json_output)
         }
     }
 
-  if (json_output)
+  if (format == CLI_LIST_COMPLETION)
+    {
+      for (guint i = 0; i < ips->len; i++)
+        print_completion_field (g_ptr_array_index (ips, i));
+      return 0;
+    }
+
+  if (format == CLI_LIST_JSON)
     {
       g_autoptr (JsonBuilder) builder = json_builder_new ();
       json_builder_begin_array (builder);
@@ -264,7 +373,7 @@ cli_find_account (NuvashaLauncherAccounts *accounts, const char *key)
 }
 
 int
-cli_list_accounts (gboolean json_output)
+cli_list_accounts (CliListFormat format)
 {
   g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
   g_autoptr (GError) load_error = NULL;
@@ -273,7 +382,20 @@ cli_list_accounts (gboolean json_output)
   const char *active_id = nuvashalauncher_accounts_get_active_id (accounts);
   guint count = nuvashalauncher_accounts_count (accounts);
 
-  if (json_output)
+  if (format == CLI_LIST_COMPLETION)
+    {
+      GPtrArray *records = nuvashalauncher_accounts_list (accounts);
+      for (guint i = 0; i < records->len; i++)
+        {
+          NuvashaLauncherAccount *account = g_ptr_array_index (records, i);
+          print_completion_field (account->name);
+          print_completion_field (account->uuid);
+          print_completion_field (account->id);
+        }
+      return 0;
+    }
+
+  if (format == CLI_LIST_JSON)
     {
       g_autoptr (JsonBuilder) builder = json_builder_new ();
       json_builder_begin_array (builder);

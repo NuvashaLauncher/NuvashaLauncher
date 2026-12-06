@@ -155,6 +155,35 @@ nuvashalauncher_download_cache_parser (const char *contents,
   return g_steal_pointer (&parser);
 }
 
+JsonParser *
+nuvashalauncher_download_read_cached_json (const char *url)
+{
+  DownloadRequest request = { .url = (char *) url };
+  g_autofree char *path = nuvashalauncher_download_api_cache_path (&request);
+  g_autoptr (GFile) file = g_file_new_for_path (path);
+  g_autoptr (GFileInputStream) input = g_file_read (file, NULL, NULL);
+  g_autoptr (GByteArray) bytes = g_byte_array_new ();
+  guint8 buffer[8192];
+  gssize count;
+
+  if (input == NULL)
+    return NULL;
+
+  while ((count = g_input_stream_read (G_INPUT_STREAM (input), buffer,
+                                       sizeof buffer, NULL, NULL)) > 0)
+    {
+      if (bytes->len + (gsize) count > MAX_JSON_RESPONSE_SIZE)
+        return NULL;
+      g_byte_array_append (bytes, buffer, (guint) count);
+    }
+
+  if (count < 0)
+    return NULL;
+
+  return nuvashalauncher_download_cache_parser ((const char *) bytes->data, bytes->len,
+                                                0, G_MAXINT64, NULL, NULL, NULL);
+}
+
 static void nuvashalauncher_download_cache_write_cache_done (GObject *source,
                                                              GAsyncResult *result,
                                                              gpointer user_data);

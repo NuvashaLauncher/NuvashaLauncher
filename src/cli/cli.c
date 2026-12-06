@@ -39,6 +39,8 @@ typedef struct {
   char *export_instance;
   char *output_path;
   char *download_java;
+  gboolean completion_values;
+  char *completion_catalog;
 } CliOptions;
 
 static void
@@ -63,6 +65,7 @@ cli_options_clear (CliOptions *opts)
   g_free (opts->export_instance);
   g_free (opts->output_path);
   g_free (opts->download_java);
+  g_free (opts->completion_catalog);
 }
 
 static const GOptionEntry cli_option_templates[] = {
@@ -95,6 +98,8 @@ static const GOptionEntry cli_option_templates[] = {
   { "export-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Export an instance to a .mrpack archive", "INSTANCE" },
   { "output", 'o', 0, G_OPTION_ARG_FILENAME, NULL, "Output .mrpack path for --export-instance", "FILE" },
   { "clear-cache", 0, 0, G_OPTION_ARG_NONE, NULL, "Clear the global download cache", NULL },
+  { "completion-catalog", 0, G_OPTION_FLAG_HIDDEN, G_OPTION_ARG_STRING, NULL, NULL, NULL },
+  { "completion-values", 0, G_OPTION_FLAG_HIDDEN, G_OPTION_ARG_NONE, NULL, NULL, NULL },
   { NULL, 0, 0, 0, NULL, NULL, NULL }
 };
 
@@ -132,6 +137,8 @@ build_option_context (CliOptions *opts)
     &opts->export_instance,
     &opts->output_path,
     &opts->clear_cache,
+    &opts->completion_catalog,
+    &opts->completion_values,
   };
   G_STATIC_ASSERT (G_N_ELEMENTS (bindings) + 1 == G_N_ELEMENTS (cli_option_templates));
 
@@ -222,6 +229,13 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
       return TRUE;
     }
 
+  if (opts.completion_catalog != NULL)
+    {
+      *exit_code = cli_complete_catalog (opts.completion_catalog);
+      cli_options_clear (&opts);
+      return TRUE;
+    }
+
   const char *positional_mrpack = NULL;
   for (int i = 1; i < argc_copy; i++)
     if (argv_copy[i][0] != '-' && g_str_has_suffix (argv_copy[i], ".mrpack"))
@@ -279,19 +293,22 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
       return TRUE;
     }
 
+  CliListFormat list_format = opts.completion_values ? CLI_LIST_COMPLETION :
+    opts.json_output ? CLI_LIST_JSON : CLI_LIST_TABLE;
+
   if (opts.show_version)
     {
       g_print ("Nuvasha Launcher %s\n", NUVASHALAUNCHER_VERSION);
       *exit_code = 0;
     }
   else if (opts.show_instances)
-    *exit_code = cli_list_instances (opts.json_output);
+    *exit_code = cli_list_instances (list_format);
   else if (opts.show_accounts)
-    *exit_code = cli_list_accounts (opts.json_output);
+    *exit_code = cli_list_accounts (list_format);
   else if (opts.list_worlds != NULL)
-    *exit_code = cli_list_worlds (opts.list_worlds, opts.json_output);
+    *exit_code = cli_list_worlds (opts.list_worlds, list_format);
   else if (opts.list_servers != NULL)
-    *exit_code = cli_list_servers (opts.list_servers, opts.json_output);
+    *exit_code = cli_list_servers (opts.list_servers, list_format);
   else if (opts.list_java)
     *exit_code = cli_list_java (opts.json_output);
   else if (opts.download_java != NULL)

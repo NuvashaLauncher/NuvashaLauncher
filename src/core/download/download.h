@@ -163,6 +163,9 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_json_cached_async (NuvashaLau
                                               GAsyncReadyCallback callback,
                                               gpointer user_data);
 
+/* Reads an existing metadata cache entry without issuing a request. */
+JsonParser *nuvashalauncher_download_read_cached_json (const char *url);
+
 /* Like nuvashalauncher_download_json_cached_async(), but always caches
  * regardless of the Modrinth API cache toggle. */
 NuvashaLauncherTaskScope *nuvashalauncher_download_json_metadata_cached_async (NuvashaLauncherDownloadService *service,

@@ -398,6 +398,35 @@ test_extended_cli_commands (void)
     g_assert_true (nuvashalauncher_nbt_write_file (servers_root, servers_dat, FALSE, &error));
     g_assert_no_error (error);
 
+    /* Run Bash completion against the real CLI and fixtures. */
+    g_autofree char *completion_path =
+      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "nuvashalauncher.bash", NULL);
+    char *completion_argv[] = {
+      "bash", "--noprofile", "--norc", "-ec",
+      "export XDG_DATA_HOME=$3; source \"$1\"; bin=$2; "
+      "check() { expected=$1; shift; COMP_WORDS=(\"$bin\" \"$@\"); "
+      "COMP_CWORD=$#; _nuvashalauncher; [[ ${COMPREPLY[0]-} == \"$expected\" ]]; }; "
+      "check CliPack --launch Cli; "
+      "check 1.20.4 --mc-version 1.20.4; "
+      "check MyWorld --launch = CliPack --world My; "
+      "check play.example.com -l CliPack -s play; "
+      "check play.example.com --launch=\"CliPack\" --server play; "
+      "check fabric --loader = fab; "
+      "check --loader=fabric --loader=fab; "
+      "check --loader-version --loader-v; "
+      "check '' --ram ''; "
+      "cd \"$3\"; touch 'My Pack.mrpack' 'My Pack.txt'; "
+      "check 'My Pack.mrpack' --import 'My\\ Pa'; "
+      "check 'My Pack.txt' -o 'My Pack.t'",
+      "test-completion", completion_path, NUVASHALAUNCHER_BIN, data_home, NULL
+    };
+    gint completion_status;
+    g_assert_true (g_spawn_sync (NULL, completion_argv, NULL, G_SPAWN_SEARCH_PATH,
+                                 NULL, NULL, NULL, NULL, &completion_status, &error));
+    g_assert_no_error (error);
+    g_assert_true (g_spawn_check_wait_status (completion_status, &error));
+    g_assert_no_error (error);
+
     const char *worlds_args[] = { "--list-worlds", "CliPack", "--json", NULL };
     const char *servers_args[] = { "--list-servers", "CliPack", "--json", NULL };
     CliBatchItem ro_batch[] = {

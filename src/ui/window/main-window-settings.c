@@ -549,7 +549,8 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
                                      _("Versions"));
   adw_preferences_group_set_title (general_group,
                                     _("General"));
-  adw_preferences_group_set_title (mods_group, _("Mods & modpacks"));
+  g_autofree char *mods_title = g_markup_escape_text (_("Mods & modpacks"), -1);
+  adw_preferences_group_set_title (mods_group, mods_title);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (export_metadata_row),
                                   _("Ask for export metadata"));
   adw_action_row_set_subtitle (ADW_ACTION_ROW (export_metadata_row),

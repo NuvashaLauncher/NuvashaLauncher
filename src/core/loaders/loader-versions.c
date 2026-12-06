@@ -625,6 +625,52 @@ nuvashalauncher_loaders_maven_versions_from_json (NuvashaLauncherLoader      loa
                               game_version, error);
 }
 
+static char *
+loader_versions_url (NuvashaLauncherLoader loader, const char *game_version)
+{
+  if (loader == NUVASHALAUNCHER_LOADER_FORGE)
+    return g_strdup (NUVASHALAUNCHER_FORGE_VERSIONS_URL);
+
+  const char *api = loader_maven_api (loader);
+  if (api != NULL)
+    {
+      const char *coordinate = NULL;
+      loader_maven (loader, &coordinate);
+      return g_strdup_printf ("%s/api/maven/versions/releases/%s", api, coordinate);
+    }
+
+  const char *meta = loader_meta (loader);
+  if (meta == NULL)
+    return NULL;
+
+  g_autofree char *quoted_game = g_uri_escape_string (game_version, NULL, FALSE);
+  return g_strdup_printf ("%s/versions/loader/%s", meta, quoted_game);
+}
+
+static GPtrArray *
+parse_loader_versions (JsonNode *root, NuvashaLauncherLoader loader,
+                       const char *game_version, GError **error)
+{
+  if (nuvashalauncher_loader_publishes_an_installer (loader))
+    return versions_from_maven (root, loader, game_version, error);
+  return versions_from_root (root, error);
+}
+
+GPtrArray *
+nuvashalauncher_loaders_versions_cached (NuvashaLauncherLoader loader,
+                                        const char *game_version)
+{
+  g_autofree char *url = loader_versions_url (loader, game_version);
+  if (url == NULL)
+    return NULL;
+
+  g_autoptr (JsonParser) parser = nuvashalauncher_download_read_cached_json (url);
+  if (parser == NULL)
+    return NULL;
+
+  return parse_loader_versions (json_parser_get_root (parser), loader, game_version, NULL);
+}
+
 static void
 versions_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                  gpointer user_data)
@@ -632,21 +678,13 @@ versions_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   VersionsRequest *request = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (JsonParser) parser = NULL;
-  JsonNode *root = NULL;
   GPtrArray *versions = NULL;
 
   parser = nuvashalauncher_download_json_finish (result, &error);
 
   if (error == NULL)
-    {
-      root = json_parser_get_root (parser);
-
-      if (nuvashalauncher_loader_publishes_an_installer (request->loader))
-        versions = versions_from_maven (root, request->loader,
-                                        request->game_version, &error);
-      else
-        versions = versions_from_root (root, &error);
-    }
+    versions = parse_loader_versions (json_parser_get_root (parser), request->loader,
+                                      request->game_version, &error);
 
   if (error != NULL)
     nuvashalauncher_task_scope_return_error (request->scope, g_steal_pointer (&error));
@@ -666,17 +704,10 @@ nuvashalauncher_loaders_versions_async (NuvashaLauncherLoader           loader,
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   VersionsRequest *request = NULL;
-  const char *meta = NULL;
-  const char *api = NULL;
-  const char *coordinate = NULL;
   g_autofree char *url = NULL;
-  g_autofree char *quoted_game = NULL;
 
   g_return_val_if_fail (game_version != NULL, NULL);
-
-  meta = loader_meta (loader);
-  api = loader_maven_api (loader);
-  quoted_game = g_uri_escape_string (game_version, NULL, FALSE);
+  url = loader_versions_url (loader, game_version);
 
   request = g_new0 (VersionsRequest, 1);
 
@@ -691,26 +722,7 @@ nuvashalauncher_loaders_versions_async (NuvashaLauncherLoader           loader,
 
   nuvashalauncher_task_scope_set_check_cancellable (request->scope, FALSE);
 
-  if (loader == NUVASHALAUNCHER_LOADER_FORGE)
-    {
-      url = g_strdup (NUVASHALAUNCHER_FORGE_VERSIONS_URL);
-    }
-  else if (api != NULL)
-    {
-      /* The maven of the loader holds every version it ever published,
-         for every Minecraft version; which of them runs the one that was
-         asked for is said by their names, and that is the compatibility
-         filter. The API hangs off the host, not off the repository path
-         the artifacts live under. */
-      loader_maven (loader, &coordinate);
-      url = g_strdup_printf ("%s/api/maven/versions/releases/%s", api,
-                             coordinate);
-    }
-  else if (meta != NULL)
-    {
-      url = g_strdup_printf ("%s/versions/loader/%s", meta, quoted_game);
-    }
-  else
+  if (url == NULL)
     {
       nuvashalauncher_task_scope_return_error_deferred (
         request->scope,

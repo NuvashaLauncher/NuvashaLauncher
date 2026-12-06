@@ -35,11 +35,18 @@ void cli_progress_update (CliProgressBar *bar, const char *label, double fractio
 void cli_progress_finish (CliProgressBar *bar);
 
 /* cli-queries.c */
-int cli_list_instances (gboolean json_output);
-int cli_list_worlds (const char *instance_key, gboolean json_output);
-int cli_list_servers (const char *instance_key, gboolean json_output);
+typedef enum {
+  CLI_LIST_TABLE,
+  CLI_LIST_JSON,
+  CLI_LIST_COMPLETION
+} CliListFormat;
+
+int cli_list_instances (CliListFormat format);
+int cli_complete_catalog (const char *catalog);
+int cli_list_worlds (const char *instance_key, CliListFormat format);
+int cli_list_servers (const char *instance_key, CliListFormat format);
 NuvashaLauncherAccount *cli_find_account (NuvashaLauncherAccounts *accounts, const char *key);
-int cli_list_accounts (gboolean json_output);
+int cli_list_accounts (CliListFormat format);
 int cli_list_java (gboolean json_output);
 
 /* cli-manage.c */

@@ -131,6 +131,10 @@ gboolean nuvashalauncher_loaders_version_runs_game (NuvashaLauncherLoader      l
                                         const char    *loader_version,
                                         const char    *game_version);
 
+/* Returns an owned array from cached metadata, or NULL if unavailable. */
+GPtrArray *nuvashalauncher_loaders_versions_cached (NuvashaLauncherLoader loader,
+                                                  const char *game_version);
+
 /* The versions of @loader that run @game_version, newest first, as the
  * loader publishes them. Nothing is filtered out here: what the user
  * asked to see is decided where the list is shown, so that a list that
