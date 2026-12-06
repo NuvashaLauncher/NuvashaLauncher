@@ -1,0 +1,26 @@
+Package: nuvashalauncher
+Version: 2.7-1
+Architecture: arm64
+Maintainer: aKpobzwviq <nuvashalauncher@gmail.com>
+Installed-Size: 2379
+Depends: hicolor-icon-theme, shared-mime-info, dconf-gsettings-backend | gsettings-backend, libadwaita-1-0 (>= 1.8), libarchive13t64 (>= 3.1.2), libc6 (>= 2.38), libepoxy0 (>= 1.0), libgdk-pixbuf-2.0-0 (>= 2.22.0), libglib2.0-0t64 (>= 2.80.0), libgraphene-1.0-0 (>= 1.5.4), libgtk-4-1 (>= 4.12.0), libjson-glib-1.0-0 (>= 1.5.2), libsecret-1-0 (>= 0.19.1), libsoup-3.0-0 (>= 3.0.3)
+Filename: pool/main/nuvashalauncher_2.7-1_arm64.deb
+Size: 511448
+MD5sum: d1846d42eddd02f786838393c136b7f7
+SHA1: d906df1e3fb2b2e3a156d5a424e3148c37ec93ff
+SHA256: d2758e4d76de58b127bffed360474017e26d65bc54924d2a71210d50c7e9e7a6
+Section: games
+Priority: optional
+Homepage: https://github.com/NuvashaLauncher/NuvashaLauncher
+Description: Minecraft launcher for Linux
+ Nuvasha Launcher keeps Minecraft installations separate, so each instance
+ can have its own version, loader, Java runtime, settings, mods, and worlds.
+ .
+ Browse Modrinth to install modpacks, mods, resource packs, and shaders.
+ Local .mrpack files can be imported and exported, with downloads checked
+ before they are installed.
+ .
+ The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and
+ NeoForge loaders. It can use Microsoft or offline accounts, and includes
+ account-specific skins and capes.
+

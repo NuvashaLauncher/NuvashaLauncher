@@ -1,0 +1,50 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Sun, 06 Dec 2026 01:51:00 +0000
+Label: Nuvasha Launcher
+Origin: Nuvasha Launcher
+Suite: stable
+MD5Sum:
+ 9ed1c7f93c2b1e3f4a6f2bace337ba44              162 Release
+ b7e7cd48083a5893c87e80f7dcb82709             1394 main/binary-amd64/Packages
+ 0a12f66141f6b019145dff02f7ad0bac              833 main/binary-amd64/Packages.gz
+ ada2206ee4eda4f35d6c1176a3852499             1394 main/binary-arm64/Packages
+ a27dfcfd111d45b5a9d437e841bec18a              832 main/binary-arm64/Packages.gz
+SHA1:
+ d823fcb13050a022d2ec53ff211afdb16817d665              162 Release
+ 45265a5659c47d9256028c8f3723082dd7e09da9             1394 main/binary-amd64/Packages
+ 5558f25d414700bbeae8788126823cd6ab676ffa              833 main/binary-amd64/Packages.gz
+ 61344beb99b47b9cf9d059537c95233716f84c08             1394 main/binary-arm64/Packages
+ 86bc84aa3ddbb35d7f3db8eea926dac57353da5f              832 main/binary-arm64/Packages.gz
+SHA256:
+ 3a2011887397e12a37aaf43056300b6b267f69c31df24e8fb865c8abe8ea1dfb              162 Release
+ 06f06e60d80409ff6d485a59ba8035f84d2369004a7cad90214f35b8a608e747             1394 main/binary-amd64/Packages
+ e37b6a504cd69370b26d562ecf248ce887def2e348aa8a9b056678c3ed5385c9              833 main/binary-amd64/Packages.gz
+ 589bbf105174a81f85f26ad4ef7b34002694973c5fac913280d77df9f89cf3ba             1394 main/binary-arm64/Packages
+ e63f796f134e1b9c6d61016066228e4d8ae7e75ac9409ceb0b79358e5bda92ed              832 main/binary-arm64/Packages.gz
+SHA512:
+ e80e874fa8c45ec3eac0f4c2b1341810119421aa1145f02faa2386411d8498341ca1ec6902ef7602d76b30ce00569217b17bee1b5fc12c2ecf3357ee896152c6              162 Release
+ 7616d54c9e5beb01568e24e752293d11dfe7703b8e6de5ff57b2fbd86d0a8ed49e90ad3524487eae30a00f287d91500e33c3557974a1bd1495f93c0f54da0dc8             1394 main/binary-amd64/Packages
+ 13ae112a666f29dccea6c59696eb9b7a70da80c559a344031251a20f60911849bb7120b04f0d95737c8d66b4bb03d5d4fa79b624e89ce6ae62bf5ca2d47c40ce              833 main/binary-amd64/Packages.gz
+ 59e13f1181211d2988d680f469d1299f12a14d421532ffa8e72e0977bff8bb4ef3997d84860c741e8963b7076931434c1a51397a9b663b78e78a9a4ce8735be9             1394 main/binary-arm64/Packages
+ 2c3ad0561540099ad8b33d92cc438712f7ac243ea3eab6fb6e73747a0bc0e6d2484c5c64589d2ffdeee590c7033322de5cc08b3d505211342ca295bd892582fc              832 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEWrcnTY+SlyW+2NaN4r5/A1WEFHoFAmsUv4QACgkQ4r5/A1WE
+FHruLhAAkQek2dNuiaHikxJcXPYcXEYudaAnirD462keZH1HUR2CIKJYR0730P+O
+OXivd9WYlpuWxajk5u345f1Cns5qFf8rrl7xs9CuLskfZyk4vCkJUZjW8BQqhk7X
+PruLb6plMiCVjXuFmACILTA9VkItowYvE5n+tN3MzT6XVRn9ESnv7XfCR6Oh5R9X
+FEOZqojWHdUpNJSwAWh3t5nQTR/quu6QGdx4OY2RWmiQ2Q7iX+YybnOAbTZx5Gsg
+vFj4cqhR/UwQwTuKTwUD3XlZ7h5BeBkUHAIPeK3XUS6unmekGUtvhP5HYoKqOgYH
+0dmDFn1Lk9iLvE8T3jEKmnIyRsmlc15ZWMtykSPT3us+iaIH6T8b5/NSxBDdhcBO
+FRzjsrk5zl3RB7IHLAMRGmHW4AVASmMBgRWnRBCF1kGpo8648D4HFdnqwpg3qzXd
+l0cDLyb/DtWzaWXlRe4PIwruU/Hn+73YWSWUtP+YohnMQhs1DYX/t3mPGB6gYFZ+
+tN4v4xPJKN05HAxN0jbR/Pvrf8GRSr3DZvFFkQZ/pdThy/Ke9D9VX8bRAW02Us6j
+2hbWFFMho+xd7A13KPixhR2BQ2v3UgP2LMKLCVJYcVM9EoQbYpm53Vk8H4puiItJ
+WMQuMoHnFeTBnoEQachA5zXeYj85ekHoyRq8OE/woRUqVTgDkN0=
+=Ea8b
+-----END PGP SIGNATURE-----
