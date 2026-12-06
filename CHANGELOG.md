@@ -2,6 +2,30 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.7] - 2026-12-05
+
+### Website & Documentation
+
+- Launched the GitHub Pages site with installation instructions for Flatpak, Fedora, Debian, and Arch. The home page includes copyable commands, the current version and release notes, and an interactive tour of the main menu, instance settings, Modrinth downloader, and skin menu.
+- Added light and dark themes and screenshots, keyboard navigation for the feature and installation tabs, and a screenshot lightbox. The installation tabs remember the selected package format.
+- Published the CLI manual, architecture, developer handbook, troubleshooting and packaging guides, and versioned changelog on the web. Documentation pages include tables of contents and rendered Mermaid diagrams. Updated the screenshots and captions shared with AppStream.
+- Shortened the GitHub README and moved the overview and installation commands to `docs/overview.md`. Documented package architectures, source build requirements, and what the launcher redacts from its logs. The Debian packaging guide now builds from a temporary source tree.
+- Replaced the earlier website generator with a C17 build using GLib/GIO, MD4C, and libxml2. Added a local preview with libsoup 3 and atomic replacement of the generated site. The generator shares the launcher's filesystem utilities.
+
+### Launcher & AppStream
+
+- Simplified About by moving the website link to the main page and removing the separate AppStream metadata notice. The About dialog and AppStream now link directly to the troubleshooting guide.
+- Generate the current AppStream release number from `VERSION` while retaining older entries. The metadata check builds and validates the same XML used in packages. The version-sync test now compares `VERSION` with the newest changelog entry.
+
+### CI, Packaging & Tests
+
+- Added the website build to `Checks / All checks passed` and reused it in the website deployment workflow. On version-changing pushes, `Release` publishes the site and new packages together.
+- Added signed Flatpak, Fedora RPM, Debian APT, and Arch pacman repositories to the Pages release workflow. Website-only deployments restore the package repositories from `pages-packages`.
+- Updated Fedora dependency setup and package caching, and aligned the Flatpak release job name with the other packaging jobs.
+- Organized tests under CLI, core, integration, and UI directories. The Makefile now discovers nested test sources while keeping test binary names and filters unchanged.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.6...v2.7
+
 ## [2.6] - 2026-12-03
 
 ### CI, Workflows & Releases

@@ -19,7 +19,7 @@ FLATPAK    ?= 0
 PKGS := gtk4 libadwaita-1 json-glib-1.0 libsoup-3.0 libarchive gio-unix-2.0 epoxy libsecret-1
 
 # Goals that do not need the launcher's GTK development packages.
-NO_LAUNCHER_GOALS := test-flatpak-runtime test-list check-potfiles pot po-update uninstall clean help \
+NO_LAUNCHER_GOALS := test-flatpak-runtime test-list check-potfiles pot po-update uninstall clean help metadata \
                      website website-serve build/nuvasha-website build/nuvasha-website-server
 ifneq ($(filter-out $(NO_LAUNCHER_GOALS),$(MAKECMDGOALS)),)
 NEEDS_BUILD := 1
@@ -135,9 +135,11 @@ RUNNER_FLAGS := $(if $(filter 1,$(V)),--verbose,) \
 	$(if $(filter 1,$(REQUIRE_DISPLAY)),--require-display,) \
 	$(if $(strip $(CASE)),--case "$(CASE)",)
 
-.PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan static-analysis pot po-update check-potfiles website website-serve clean install uninstall help
+.PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan static-analysis pot po-update check-potfiles website website-serve clean install uninstall help metadata
 
 all: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(METAINFO_OUT) $(DBUS_SERVICE_OUT)
+
+metadata: $(DESKTOP_OUT) $(METAINFO_OUT)
 
 debug: $(if $(SRCS),$(DBGBIN))
 
@@ -447,8 +449,10 @@ $(SCHEMA_COMPILED): $(SCHEMA_XML) | build/schemas
 $(DESKTOP_OUT): $(DESKTOP_IN) po/LINGUAS $(wildcard po/*.po) | build
 	msgfmt --desktop --template=$< -d po -o $@
 
-$(METAINFO_OUT): $(METAINFO_IN) po/LINGUAS $(wildcard po/*.po) | build
-	msgfmt --xml --template=$< -d po -o $@
+$(METAINFO_OUT): $(METAINFO_IN) VERSION po/LINGUAS $(wildcard po/*.po) | build
+	msgfmt --xml --template=$< -d po -o $@.tmp
+	sed -i 's|version="@VERSION@"|version="$(VERSION)"|' $@.tmp
+	mv $@.tmp $@
 
 $(DBUS_SERVICE_OUT): $(DBUS_SERVICE_IN) | build
 	sed 's|@BINDIR@|$(PREFIX)/bin|g' $< > $@

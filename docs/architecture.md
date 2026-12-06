@@ -22,12 +22,12 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
 | `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static site generator; builds into the ignored `website/build/` directory. |
-| `docs/` | Developer documentation and screenshots; `architecture.md` and `screenshots/` are also rendered into the website. |
+| `docs/` | Overview and installation commands, troubleshooting, developer documentation, and screenshots used by the website. |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
 File names are unique across the `src/` subdirectories and headers are included by bare name (`#include "fs.h"`); the Makefile passes every module directory with `-I`. Object files are flat (`build/fs.o`).
 
-The version number is written down only in the root `VERSION` file, and `tests/test-version-sync.c` checks that the newest `CHANGELOG.md` and AppStream metainfo entries match it. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for cutting a release.
+The root `VERSION` file supplies the version for the launcher and the website. The AppStream build merges translations and substitutes `VERSION` into the newest release entry. Older entries keep their own versions. Packaging installs the generated XML, and the metadata workflow validates it through the same Makefile target. `tests/test-version-sync.c` checks that the newest `CHANGELOG.md` entry matches `VERSION`. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for cutting a release.
 
 ## System Context
 
@@ -296,7 +296,7 @@ GitHub Actions lives in `.github/workflows/`. `ci.yml` (the `Checks` workflow) i
 | `build.yml` | Compile and test | `fedora:45` | `x86_64`, `aarch64` | strict `-Werror` build and `test-display` |
 | `sanitizers.yml` | Memory sanitizers | `fedora:45` | `x86_64`, `aarch64` | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
 | `static-analysis.yml` | Static analysis | `fedora:45` | `x86_64`, `aarch64` | `static-analysis` (`-fanalyzer`) |
-| `metadata.yml` | Desktop and AppStream metadata | `fedora:45` | `x86_64` | `desktop-file-validate` and `appstreamcli validate` |
+| `metadata.yml` | Desktop and AppStream metadata | `fedora:45` | `x86_64` | `make metadata`, `desktop-file-validate`, and `appstreamcli validate` |
 | `i18n.yml` | Translations | `fedora:45` | `x86_64` | `check-potfiles` |
 | `flatpak.yml` | Flatpak build | `fedora:45` (privileged) | `x86_64`, `aarch64` | bundle build and `test-flatpak-runtime` |
 | `website-build.yml` | Website build | runner | `x86_64` | `make website` |

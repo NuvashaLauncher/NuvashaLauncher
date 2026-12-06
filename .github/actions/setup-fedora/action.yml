@@ -26,7 +26,7 @@ runs:
           build) PKGS="gcc ccache make pkgconf-pkg-config gettext dbus-daemon adwaita-icon-theme java-latest-openjdk-headless glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
           sanitize) PKGS="gcc ccache make pkgconf-pkg-config gettext dbus-daemon adwaita-icon-theme java-latest-openjdk-headless glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel libasan libubsan" ;;
           lint) PKGS="gcc make pkgconf-pkg-config glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
-          metadata) PKGS="gettext desktop-file-utils appstream" ;;
+          metadata) PKGS="make gettext desktop-file-utils appstream" ;;
           i18n) PKGS="make" ;;
           *) echo "unknown profile" >&2; exit 1 ;;
         esac

@@ -88,6 +88,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="@VERSION@" date="2026-12-05">
+      <description translate="no">
+        <p>This release adds the Nuvasha website with installation instructions, troubleshooting, and the command-line reference. The About dialog links directly to the troubleshooting guide.</p>
+      </description>
+    </release>
     <release version="2.6" date="2026-12-03">
       <description>
         <p>Clearer CI check names, every check now runs on every push, and releases wait for passing checks before packaging.</p>

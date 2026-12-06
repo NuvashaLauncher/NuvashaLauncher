@@ -63,6 +63,9 @@ jobs:
     uses: ./.github/workflows/release-fedora.yml
     with:
       ref: ${{ needs.gate.outputs.sha }}
+      sign: ${{ inputs.test_tag == '' }}
+    secrets:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
 
   arch:
     needs: gate
@@ -222,7 +225,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            flatpak createrepo-c dpkg-dev apt-utils \
+            flatpak ostree createrepo-c dpkg-dev apt-utils \
             build-essential pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev
 
       - name: Import GPG key
@@ -243,16 +246,21 @@ jobs:
           GPG_B64=$(base64 -w0 website/build/nuvashalauncher.gpg)
 
           # Flatpak OSTree repo + .flatpakref
+          FLATPAK_APP_ID=com.github.NuvashaLauncher.NuvashaLauncher
+          FLATPAK_BRANCH=master
           mkdir -p website/build/flatpak/repo
           ostree init --mode=archive-z2 --repo=website/build/flatpak/repo
           for bundle in dist/*.flatpak; do
             flatpak build-import-bundle --gpg-sign="$KEY_ID" website/build/flatpak/repo "$bundle"
           done
+          for arch in x86_64 aarch64; do
+            ostree --repo=website/build/flatpak/repo rev-parse "app/$FLATPAK_APP_ID/$arch/$FLATPAK_BRANCH"
+          done
           flatpak build-update-repo --gpg-sign="$KEY_ID" --generate-static-deltas website/build/flatpak/repo
           cat > website/build/nuvashalauncher.flatpakref <<EOF
           [Flatpak Ref]
-          Name=com.github.NuvashaLauncher.NuvashaLauncher
-          Branch=stable
+          Name=$FLATPAK_APP_ID
+          Branch=$FLATPAK_BRANCH
           Title=Nuvasha Launcher
           IsRuntime=false
           Url=${BASE_URL}/flatpak/repo
@@ -277,11 +285,20 @@ jobs:
 
           # Debian APT repo
           mkdir -p website/build/apt/pool/main
-          cp dist/*.deb website/build/apt/pool/main/
+          for package in dist/*.deb; do
+            deb_arch=$(dpkg-deb --field "$package" Architecture)
+            deb_version=$(dpkg-deb --field "$package" Version)
+            cp "$package" "website/build/apt/pool/main/nuvashalauncher_${deb_version}_${deb_arch}.deb"
+          done
           for arch in amd64 arm64; do
-            mkdir -p "website/build/apt/dists/stable/main/binary-${arch}"
-            (cd website/build/apt && dpkg-scanpackages --arch "$arch" pool/main > "dists/stable/main/binary-${arch}/Packages")
-            gzip -9c "website/build/apt/dists/stable/main/binary-${arch}/Packages" > "website/build/apt/dists/stable/main/binary-${arch}/Packages.gz"
+            index="dists/stable/main/binary-${arch}/Packages"
+            mkdir -p "website/build/apt/$(dirname "$index")"
+            (cd website/build/apt && dpkg-scanpackages --arch "$arch" pool/main > "$index")
+            if ! grep -qx 'Package: nuvashalauncher' "website/build/apt/$index"; then
+              echo "::error::No Nuvasha Launcher package in the APT index for $arch."
+              exit 1
+            fi
+            gzip -9c "website/build/apt/$index" > "website/build/apt/$index.gz"
           done
           (
             cd website/build/apt/dists/stable

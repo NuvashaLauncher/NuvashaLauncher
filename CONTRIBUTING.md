@@ -16,7 +16,7 @@ make -j$(nproc) debug
 
 ## Releasing
 
-The version number lives only in the root `VERSION` file; the build and the DEB, RPM and Arch packaging read it from there. To cut a release, change `VERSION`, add a top entry to `CHANGELOG.md` (`## [<version>]`) and a matching first `<release>` in `data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in`. `make test` fails if those two disagree with `VERSION`.
+To cut a release, update `VERSION` and add a top entry to `CHANGELOG.md` (`## [<version>]`). The build, packaging, and newest AppStream entry read the current version from `VERSION`. In the AppStream template, replace the previous entry’s `@VERSION@` with its released version to preserve the history, then add a new first `<release version="@VERSION@">` entry with its release date and description. `make test TESTS=test-version-sync` checks that the newest changelog entry matches `VERSION`.
 
 ## Running Tests & Checks
 

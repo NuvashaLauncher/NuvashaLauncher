@@ -46,6 +46,8 @@ echo "deb [signed-by=/usr/share/keyrings/nuvashalauncher.gpg] https://nuvashalau
 sudo apt update && sudo apt install nuvashalauncher
 ```
 
+These packages are built for Debian 14 (Forky).
+
 ### Arch
 
 ```sh

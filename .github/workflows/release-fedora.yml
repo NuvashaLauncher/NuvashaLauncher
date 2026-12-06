@@ -8,6 +8,13 @@ on:
         required: false
         type: string
         default: ""
+      sign:
+        description: "Sign RPMs for publication"
+        type: boolean
+        default: false
+    secrets:
+      GPG_PRIVATE_KEY:
+        required: false
   workflow_dispatch:
     inputs:
       ref:
@@ -71,6 +78,20 @@ jobs:
           find ~/rpmbuild/RPMS -name "nuvashalauncher-${VERSION}-*.rpm" \
             ! -name "*-debuginfo-*" ! -name "*-debugsource-*" \
             -exec cp -v {} dist/nuvashalauncher-${{ matrix.arch }}.rpm \;
+
+      - name: Sign and verify RPM package
+        if: inputs.sign
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          dnf install -y --setopt=install_weak_deps=False rpm-sign gnupg2
+          export GNUPGHOME=$(mktemp -d)
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          key_id=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+          rpmsign --define "_openpgp_sign gpg" --key-id "$key_id" --addsign dist/*.rpm
+          gpg --batch --armor --export "$key_id" > "$GNUPGHOME/signing-key.asc"
+          rpmkeys --dbpath "$GNUPGHOME/rpmdb" --import "$GNUPGHOME/signing-key.asc"
+          rpmkeys --dbpath "$GNUPGHOME/rpmdb" --checksig dist/*.rpm
 
       - name: Upload RPM artifact
         uses: actions/upload-artifact@v7
