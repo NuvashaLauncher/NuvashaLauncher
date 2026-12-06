@@ -1,6 +1,6 @@
 # Writing and running tests
 
-Every `tests/test-*.c` is a separate binary, discovered automatically by the Makefile. Each test links against `build/libnuvashalauncher.so` or, for sanitizer builds, `build-debug/libnuvashalauncher.a`. Both libraries exclude `src/main.c`. The runner is `build/test-runner`.
+The Makefile discovers `test-*.c` recursively under `tests/`, excluding `tests/fixtures/`. Each source produces a binary with the same base name, so test file names must be unique across subdirectories. Each test links against `build/libnuvashalauncher.so` or, for sanitizer builds, `build-debug/libnuvashalauncher.a`. Both libraries exclude `src/main.c`. The runner is `build/test-runner`.
 
 ## Writing a test
 
@@ -30,7 +30,7 @@ main (int argc, char **argv)
 }
 ```
 
-`tests/test-line-reader.c` is the full example. Tests that use GTest call `g_test_init()`, register cases with `g_test_add_func()` and end with `g_test_run()`; the runner's `CASE=` flag filters those subtests.
+`tests/core/util/test-line-reader.c` is the full example. Tests that use GTest call `g_test_init()`, register cases with `g_test_add_func()` and end with `g_test_run()`; the runner's `CASE=` flag filters those subtests.
 
 Guidelines:
 
@@ -46,7 +46,7 @@ Guidelines:
 
 ## Async tests
 
-Run a main loop and quit it from the completion callback, as `tests/test-line-reader.c` does:
+Run a main loop and quit it from the completion callback, as `tests/core/util/test-line-reader.c` does:
 
 ```c
 result.loop = g_main_loop_new (NULL, FALSE);

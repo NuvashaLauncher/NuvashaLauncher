@@ -9,7 +9,7 @@ on:
       - 'Makefile'
       - 'src/core/util/fs*.[ch]'
       - 'src/core/util/task*.[ch]'
-      - 'README.md'
+      - 'docs/overview.md'
       - 'CONTRIBUTING.md'
       - 'SECURITY.md'
       - 'CODE_OF_CONDUCT.md'

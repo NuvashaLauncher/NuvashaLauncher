@@ -4,7 +4,7 @@ Bug fixes, features, UI improvements, and translations are welcome. Before makin
 
 ## Building from Source
 
-Nuvasha Launcher uses a hand-written `Makefile` and depends on GTK 4, libadwaita, GLib/GIO, `json-glib`, `libsoup-3.0`, `libarchive`, `libsecret-1`, and `libepoxy`.
+Building Nuvasha Launcher requires a C17 compiler, Make, pkg-config, and development packages for GTK 4, libadwaita 1.8 or newer, GLib/GIO, `json-glib`, `libsoup-3.0`, `libarchive`, `libsecret-1`, and `libepoxy`. Install gettext for `msgfmt` and the GLib build tools for `glib-compile-resources` and `glib-compile-schemas`.
 
 ```sh
 # Build the release binary, resources, schemas, and locales
@@ -20,7 +20,7 @@ The version number lives only in the root `VERSION` file; the build and the DEB,
 
 ## Running Tests & Checks
 
-The launcher needs libadwaita 1.8 or newer. CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` in `fedora:45` containers and runs the following checks (one workflow per check, see [docs/architecture.md](docs/architecture.md#build-test-and-ci)):
+CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` in `fedora:45` containers and runs the following checks (one workflow per check, see [docs/architecture.md](docs/architecture.md#build-test-and-ci)):
 
 ```sh
 # Build with strict warnings and run unit/integration tests
@@ -43,7 +43,7 @@ Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAS
 
 ## Website & GitHub Pages
 
-The website source lives in `website/`: `build.c` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet, JavaScript, and website-only images, and `template.html` is the shared layout. The installation commands on the home page are read from `README.md` at build time, so update the README snippets instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
+The website source lives in `website/`: `build.c` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet, JavaScript, and website-only images, and `template.html` is the shared layout. The installation commands on the home page are read from [docs/overview.md](docs/overview.md) at build time, so update the snippets there instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
 
 ### Optional website dependencies
 
@@ -57,9 +57,9 @@ make website
 make website-serve
 ```
 
-`website/build.c` renders repository Markdown/man-page sources into the website and validates that `README.md` contains installation code blocks used by the home page.
+`website/build.c` renders repository Markdown/man-page sources into the website and validates that `docs/overview.md` contains installation code blocks used by the home page.
 
-`.github/workflows/pages.yml` builds the site on pull requests and deploys it on pushes to `main` when website/source-document paths change (and on manual dispatch). GitHub Pages also serves the signed Flatpak, RPM, APT and Arch repositories, so never deploy a Pages artifact that contains only the website, or the package URLs in `README.md` will break; see [docs/architecture.md](docs/architecture.md) for the deployment details.
+`Checks` compiles the site on pushes and pull requests through `website-build.yml`. The `Website` workflow deploys site updates from `main` when website inputs change and also supports manual dispatch. For pushes that change `VERSION`, `Release` deploys the site together with the new signed package repositories. See [Architecture](docs/architecture.md#build-test-and-ci) for how website updates preserve the published package repositories.
 
 ## Coding Guidelines
 

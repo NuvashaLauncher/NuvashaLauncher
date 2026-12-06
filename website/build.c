@@ -43,7 +43,7 @@ static const Page main_pages[] = {
 };
 
 static const Page user_docs[] = {
-  { "docs-overview", "Overview & installation", "README.md", "Learn about Nuvasha, its features, system requirements and installation.", MARKDOWN },
+  { "docs-overview", "Overview & installation", "docs/overview.md", "Learn about Nuvasha, its features, system requirements and installation.", MARKDOWN },
   { "docs-cli", "Command-line interface", "data/nuvashalauncher.1", "Command-line usage, available options, examples and exit codes.", MAN_PAGE },
   { "docs-troubleshooting", "Troubleshooting", "docs/troubleshooting.md", "Diagnose real launcher errors, find logs, and recover from sign-in, download, Java, instance, modpack and launch failures.", MARKDOWN },
 };
@@ -190,17 +190,17 @@ release_notes_url (const char *root, const char *version, GError **error)
 static char *
 render_home (const char *root, const Page *page, const char *version, GError **error)
 {
-  g_autofree char *readme = read_source (root, "README.md", error);
-  if (readme == NULL)
+  g_autofree char *overview = read_source (root, "docs/overview.md", error);
+  if (overview == NULL)
     return NULL;
 
   g_autoptr (GRegex) section_pattern = g_regex_new (
     "^## Installation[ \\t]*\\R(.*?)(?=^## |\\z)", G_REGEX_MULTILINE | G_REGEX_DOTALL | G_REGEX_NEWLINE_ANYCRLF, 0, NULL);
   g_autoptr (GMatchInfo) section_match = NULL;
-  if (!g_regex_match (section_pattern, readme, 0, &section_match))
+  if (!g_regex_match (section_pattern, overview, 0, &section_match))
     {
       g_set_error_literal (error, G_MARKUP_ERROR, G_MARKUP_ERROR_INVALID_CONTENT,
-                           "README.md has no Installation section");
+                           "docs/overview.md has no Installation section");
       return NULL;
     }
 
@@ -227,7 +227,7 @@ render_home (const char *root, const Page *page, const char *version, GError **e
       if (g_hash_table_contains (values, key))
         {
           g_set_error (error, G_MARKUP_ERROR, G_MARKUP_ERROR_INVALID_CONTENT,
-                       "README.md contains duplicate installation instructions for %s", name);
+                       "docs/overview.md contains duplicate installation instructions for %s", name);
           return NULL;
         }
       g_hash_table_insert (values, g_steal_pointer (&key), g_markup_escape_text (code->str, -1));

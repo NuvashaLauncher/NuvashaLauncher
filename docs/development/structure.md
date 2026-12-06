@@ -31,9 +31,9 @@ The complete directory table lives in [Architecture](../architecture.md#reposito
 | A window action or menu entry | `src/ui/window/` | `src/ui/window/main-window-actions.c` |
 | A headless command or option | `src/cli/` | `src/cli/cli-manage.c` |
 | A `.ui` template | `resources/ui/` and `resources/nuvashalauncher.gresource.xml` | `resources/ui/offline-account.ui` |
-| A unit or integration test | `tests/` | `tests/test-line-reader.c` |
+| A test | The matching subsystem under `tests/` or `tests/integration/` | `tests/core/util/test-line-reader.c` |
 
-You do not edit the Makefile to add a source or test: it globs `src/**/*.c` and `tests/test-*.c`. You *do* edit `resources/nuvashalauncher.gresource.xml` for every new resource.
+You do not edit the Makefile to add a source or test: it discovers launcher sources and `test-*.c` recursively under `tests/`. You *do* edit `resources/nuvashalauncher.gresource.xml` for every new resource.
 
 ## Resources, data and translations
 
@@ -43,7 +43,7 @@ You do not edit the Makefile to add a source or test: it globs `src/**/*.c` and 
 
 ## Tests, packaging and docs
 
-- `tests/test-*.c` are discovered automatically and run by `build/test-runner`; `tests/fixtures/` holds JSON and other inputs.
+- Test sources mirror the `core`, `cli` and `ui` areas. Cross-subsystem tests live in `tests/integration/`. `tests/fixtures/` holds JSON and other inputs.
 - `packaging/` holds the Flatpak, Debian, RPM and Arch recipes.
 - `docs/` holds developer documentation, this handbook and the screenshots shared with AppStream.
 - `website/` is the project website source; `website/build/` is generated and ignored. See [Website](../../website/README.md) for what is source and what is generated.

@@ -33,7 +33,7 @@ On disk:
 
 In a Flatpak install, replace the paths above with `~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/data/nuvashalauncher` and `~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/cache/nuvashalauncher`.
 
-Launch arguments, UUIDs and access tokens are redacted from the log before they are shown or copied. Review a log before posting it anyway.
+The launcher log masks known credentials and the player UUID for the current launch. It still shows the launch command with non-sensitive arguments. Minecraft writes `latest.log` and crash reports directly. Review any log or report for credentials and personal information before sharing it.
 
 The command line is useful for a quick check without the window:
 
@@ -296,4 +296,4 @@ Include:
 4. The relevant lines from the Logs tab (**Copy**) or the game's `latest.log`/crash report.
 5. For packaging problems, which package and architecture.
 
-Open issues at <https://github.com/NuvashaLauncher/NuvashaLauncher/issues>. Do not paste access tokens; the launcher redacts them from its log, but other files may still contain secrets.
+Open issues at <https://github.com/NuvashaLauncher/NuvashaLauncher/issues>. Remove access tokens and other private information from any text or files you attach.

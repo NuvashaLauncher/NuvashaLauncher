@@ -137,14 +137,12 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
   adw_about_dialog_set_designers (ADW_ABOUT_DIALOG (dialog), authors);
   adw_about_dialog_set_artists (ADW_ABOUT_DIALOG (dialog), authors);
   adw_about_dialog_set_translator_credits (ADW_ABOUT_DIALOG (dialog), _("translator-credits"));
-  adw_about_dialog_set_comments (ADW_ABOUT_DIALOG (dialog),
-                                 _("Minecraft launcher for Linux"));
   adw_about_dialog_set_website (ADW_ABOUT_DIALOG (dialog),
                                 "https://nuvashalauncher.github.io/NuvashaLauncher/");
   adw_about_dialog_set_issue_url (ADW_ABOUT_DIALOG (dialog),
                                   "https://github.com/NuvashaLauncher/NuvashaLauncher/issues");
   adw_about_dialog_set_support_url (ADW_ABOUT_DIALOG (dialog),
-                                   "https://github.com/NuvashaLauncher/NuvashaLauncher#readme");
+                                   "https://nuvashalauncher.github.io/NuvashaLauncher/docs-troubleshooting.html");
   adw_about_dialog_set_copyright (ADW_ABOUT_DIALOG (dialog),
                                   "© 2026 aKpobzwviq");
   adw_about_dialog_set_license_type (ADW_ABOUT_DIALOG (dialog),
@@ -168,13 +166,6 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
     GTK_LICENSE_CUSTOM,
     _("Modpacks, mods, resource packs, and shaders are hosted by Modrinth and created by their respective authors.\n\n"
       "Mod loaders are developed independently by the Fabric, Quilt, Forge, and NeoForge projects."));
-
-  adw_about_dialog_add_legal_section (
-    ADW_ABOUT_DIALOG (dialog),
-    _("AppStream metadata"),
-    "© 2026 aKpobzwviq",
-    GTK_LICENSE_CUSTOM,
-    _("The AppStream metadata (descriptions, summaries, and release notes) is released under the Creative Commons CC0 1.0 Universal Public Domain Dedication."));
 
   adw_dialog_set_title (dialog, _("About Nuvasha Launcher"));
 

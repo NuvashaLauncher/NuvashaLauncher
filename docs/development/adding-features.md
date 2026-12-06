@@ -34,7 +34,7 @@ Mark strings with `_()`, `N_()` or `ngettext()`. New `.ui` files with `translata
 
 ## 7. Test it
 
-Add `tests/test-<area>.c` and run it with `make test TESTS=<area>`. Cover the failure path, not only the happy path. See [Writing tests](tests.md).
+Add `test-<area>.c` under the matching subsystem in `tests/` and run it with `make test TESTS=<area>`. Cover the failure path, not only the happy path. See [Writing tests](tests.md).
 
 ## 8. Document it
 
@@ -53,6 +53,6 @@ The Java downloader spans the whole tree:
 | Error summary | `src/core/util/errors.c` (`NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR`) |
 | Dialog | `src/ui/dialogs/java-downloader-dialog.c` |
 | Template | `resources/ui/java-downloader-dialog.ui` |
-| Tests | `tests/test-java-download.c` |
+| Tests | `tests/core/java/test-java-download.c` |
 
 Use `git log --follow` on one of those files to see how a feature grows through the layers.

@@ -18,7 +18,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `src/cli/` | Command-line handling (`cli*.c`). |
 | `resources/` | Files compiled into the binary as a GResource: UI templates, stylesheet, fallback icon. |
 | `data/` | Files installed on the system: desktop entry, MIME type, AppStream metainfo, GSettings schema, icons, bash completion, and the man page. |
-| `tests/` | One test binary per `tests/test-*.c`, plus JSON `fixtures/`. |
+| `tests/` | Test sources grouped by subsystem, cross-module integration tests, a shared runner and fixtures. |
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
 | `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static site generator; builds into the ignored `website/build/` directory. |
@@ -283,7 +283,7 @@ Complete document writes use temporary files and atomic replacement.
 ## Build, Test and CI
 
 - `make -j$(nproc)` builds the release binary, resources, schemas, and locales.
-- `make test` links `tests/test-*.c` against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`weston`, `gtk4-broadwayd`, or `Xvfb`).
+- `make test` discovers `test-*.c` recursively under `tests/` and links the tests against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`weston`, `gtk4-broadwayd`, or `Xvfb`).
 - `make test-debug` (alias `test-lsan`) runs the suite under ASan, UBSan, and LSan.
 - `make test-display` runs the suite passing `--require-display` to require a private headless display backend (exits 77 if none is available).
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.
@@ -299,6 +299,7 @@ GitHub Actions lives in `.github/workflows/`. `ci.yml` (the `Checks` workflow) i
 | `metadata.yml` | Desktop and AppStream metadata | `fedora:45` | `x86_64` | `desktop-file-validate` and `appstreamcli validate` |
 | `i18n.yml` | Translations | `fedora:45` | `x86_64` | `check-potfiles` |
 | `flatpak.yml` | Flatpak build | `fedora:45` (privileged) | `x86_64`, `aarch64` | bundle build and `test-flatpak-runtime` |
+| `website-build.yml` | Website build | runner | `x86_64` | `make website` |
 
 Releases are split into reusable workflows. `release.yml` is the entry point for releases: it runs when `VERSION` changes on `main` (or manually). Its first job, `Wait for checks`, waits for the `Checks` run on the same commit and fails if it did not pass (a manual run requires `Checks` to have already passed); it does not repeat the checks. The package workflows below then build the tested commit, passed in as `ref`. `publish` waits for all of them, so a failed check or package build never publishes a release. The `publish` job uses `contents: write` to create or update the GitHub Release. After packaging, `arch-repo` signs the Arch package and rebuilds the pacman database, and `publish-pages` rebuilds the signed package repositories and deploys them with the website (it uses `contents: write` to update `pages-packages` and `pages: write` and `id-token: write` to deploy). To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>`, which you then delete with `gh release delete <tag> --cleanup-tag`.
 
@@ -314,4 +315,4 @@ Releases are split into reusable workflows. `release.yml` is the entry point for
 
 The `release-*.yml` files also have `workflow_dispatch`, so a package build can be run on its own from the Actions tab without publishing. The launcher needs libadwaita 1.8 or newer, which the Debian, RPM and Arch packages declare.
 
-The website is deployed by `pages.yml`. It builds `website/` with `make website` on pull requests and on pushes to `main` that touch the website or its source documents (`website/**`, `Makefile`, the shared filesystem and task utilities, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/architecture.md`, `docs/troubleshooting.md`, `docs/development/**`, `docs/screenshots/**`, `packaging/*/README.md`, `data/nuvashalauncher.1`, `CHANGELOG.md`, `VERSION`, the app icon, or the workflow itself). It also supports `workflow_dispatch`. Because GitHub Pages also hosts the signed Flatpak, RPM, APT, and Arch repositories, the workflow restores the package repository tree from the `pages-packages` branch before uploading; if that branch does not exist yet, it skips deployment with a warning so a website-only deploy cannot delete published package URLs. `release.yml` keeps `pages-packages` up to date and deploys the website together with the signed package repositories. Both deployment workflows share the `pages` concurrency group.
+`Checks` compiles the website through `website-build.yml`. The `Website` workflow (`pages.yml`) uses the same build for deploys after changes to website inputs on `main` or on manual dispatch. It restores the signed Flatpak, RPM, APT, and Arch repositories from the `pages-packages` branch before uploading. If the branch is missing, the workflow skips deployment with a warning. For pushes that change `VERSION`, `Release` updates `pages-packages` and deploys the website and newly signed repositories together. Both deployment workflows share the `pages` concurrency group.

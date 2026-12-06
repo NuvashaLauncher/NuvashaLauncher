@@ -28,7 +28,7 @@
   <url type="homepage">https://nuvashalauncher.github.io/NuvashaLauncher/</url>
   <url type="bugtracker">https://github.com/NuvashaLauncher/NuvashaLauncher/issues</url>
   <url type="vcs-browser">https://github.com/NuvashaLauncher/NuvashaLauncher</url>
-  <url type="help">https://github.com/NuvashaLauncher/NuvashaLauncher#readme</url>
+  <url type="help">https://nuvashalauncher.github.io/NuvashaLauncher/docs-troubleshooting.html</url>
   <launchable type="desktop-id">com.github.NuvashaLauncher.NuvashaLauncher.desktop</launchable>
   <translation type="gettext">nuvashalauncher</translation>
   <provides>

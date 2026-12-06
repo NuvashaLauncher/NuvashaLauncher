@@ -97,11 +97,17 @@ TESTLIBOBJS := $(patsubst %.c,build/%.o,$(notdir $(TESTLIBSRCS)))
 TESTLIBDBGOBJS := $(patsubst %.c,build-debug/%.o,$(notdir $(TESTLIBSRCS)))
 TESTLIBSO   := build/libnuvashalauncher.so
 TESTLIBDBGA := build-debug/libnuvashalauncher.a
-TESTSRCS    := $(wildcard tests/test-*.c)
-TESTBINS    := $(patsubst tests/%.c,build/tests/%,$(TESTSRCS))
-TESTDEPS    := $(addsuffix .d,$(TESTBINS))
-TESTDBGBINS := $(patsubst tests/%.c,build-debug/tests/%,$(TESTSRCS))
-TESTDBGDEPS := $(addsuffix .d,$(TESTDBGBINS))
+TESTSRCS    := $(shell find tests -path tests/fixtures -prune -o -type f -name 'test-*.c' -print)
+TESTNAMES   := $(basename $(sort $(notdir $(TESTSRCS))))
+ifneq ($(words $(TESTSRCS)),$(words $(TESTNAMES)))
+$(error Test source basenames must be unique under tests/)
+endif
+$(foreach source,$(TESTSRCS),$(eval test_source_$(basename $(notdir $(source))) := $(source)))
+TESTBINS    := $(addprefix build/tests/,$(TESTNAMES))
+TESTDBGBINS := $(addprefix build-debug/tests/,$(TESTNAMES))
+# Ignore pre-move dependency files, which still name sources at the old paths.
+TESTDEPS    := $(addsuffix .deps.d,$(TESTBINS))
+TESTDBGDEPS := $(addsuffix .deps.d,$(TESTDBGBINS))
 
 TESTS ?=
 CASE ?=
@@ -159,7 +165,7 @@ $(RESOURCE_DBG_O): $(RESOURCE_C) | build-debug
 $(TESTLIBSO): $(TESTLIBOBJS) $(RESOURCE_O) | build
 	$(CC) $(RELFLAGS) -shared -o $@ $(TESTLIBOBJS) $(RESOURCE_O) $(PKG_LIBS)
 
-TEST_CPPFLAGS := -DNUVASHALAUNCHER_DATA_DIR=\"$(CURDIR)/data\" \
+TEST_CPPFLAGS := -Itests -DNUVASHALAUNCHER_DATA_DIR=\"$(CURDIR)/data\" \
 	-DNUVASHALAUNCHER_BUILD_DIR=\"$(CURDIR)/build\" \
 	-DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(BIN)\" \
 	-DNUVASHALAUNCHER_BUILD_SCHEMA_DIR=\"$(CURDIR)/build/schemas\" \
@@ -167,10 +173,12 @@ TEST_CPPFLAGS := -DNUVASHALAUNCHER_DATA_DIR=\"$(CURDIR)/data\" \
 	-DNUVASHALAUNCHER_SRC_DIR=\"$(CURDIR)/src\" \
 	-DNUVASHALAUNCHER_PO_DIR=\"$(CURDIR)/po\"
 
-# Link against libnuvashalauncher.so as an order-only prerequisite so editing
-# a source file only relinks the shared library, not all 54 tests.
-build/tests/%: tests/%.c | build/tests $(TESTLIBSO)
-	$(CC) $(CFLAGS) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
+# Resolve each flat output name to its source after the test stem is known.
+# The release test library remains order-only to avoid relinking all test
+# binaries when only the shared library changes.
+.SECONDEXPANSION:
+$(TESTBINS): build/tests/%: $$(test_source_$$*) Makefile | build/tests $(TESTLIBSO)
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@.deps.d $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
 		$(SRC_INCLUDES) $(PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(TESTLIBSO) $(PKG_LIBS)
 
 TESTRUNNER  := build/test-runner
@@ -230,8 +238,8 @@ $(TESTLIBDBGA): $(TESTLIBDBGOBJS) | build-debug
 	rm -f $@
 	$(AR) rcs $@ $(TESTLIBDBGOBJS)
 
-build-debug/tests/%: tests/%.c $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/tests
-	$(CC) $(CFLAGS) $(DBGFLAGS) -Wl,--as-needed $(SRC_INCLUDES) $(PKG_CFLAGS) \
+$(TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/tests
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@.deps.d $(DBGFLAGS) -Wl,--as-needed $(SRC_INCLUDES) $(PKG_CFLAGS) \
 		$(TEST_CPPFLAGS) -o $@ $< $(RESOURCE_DBG_O) $(TESTLIBDBGA) $(PKG_LIBS)
 
 # The display guard test runs the release launcher, so test-debug builds both

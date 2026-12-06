@@ -73,7 +73,7 @@ jobs:
 
   flatpak:
     needs: gate
-    name: Package Flatpak
+    name: Package (Flatpak)
     uses: ./.github/workflows/release-flatpak.yml
     with:
       ref: ${{ needs.gate.outputs.sha }}

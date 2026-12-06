@@ -15,7 +15,7 @@ Static site for Nuvasha Launcher. `build.c` renders the sources below into `webs
 
 Most documentation pages are not written in this directory. They are generated from repository documents and other sources:
 
-- `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`
+- `docs/overview.md` (overview and homepage installation commands), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`
 - `docs/architecture.md`, `docs/troubleshooting.md` and `docs/development/*.md`
 - `data/nuvashalauncher.1` (the CLI man page)
 - `packaging/*/README.md`
