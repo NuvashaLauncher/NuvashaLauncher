@@ -11,7 +11,9 @@ jobs:
   sanitizers:
     name: ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    container: fedora:45
+    container:
+      image: fedora:45
+      options: --cap-add=IPC_LOCK
     env:
       NUVASHALAUNCHER_REQUIRE_INTEGRATION_TOOLS: "1"
       CI_COMPILER_TIMINGS: /tmp/nuvasha-compiler-timings.tsv
