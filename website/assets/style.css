@@ -14,22 +14,20 @@
   --section-space: 64px;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #121216;
-    --surface: #1a1a20;
-    --surface-2: #22222a;
-    --text: #f3f3f7;
-    --muted: #a0a0ad;
-    --border: #2a2a34;
-    --accent: #9f9be8;
-    --accent-hover: #b4b0f2;
-    --accent-soft: rgba(159, 155, 232, 0.12);
-    --accent-text: #121216;
-    --code-bg: #1e1e25;
-    --shadow: 0 28px 72px rgba(0, 0, 0, 0.55), 0 4px 18px rgba(0, 0, 0, 0.35);
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121216;
+  --surface: #1a1a20;
+  --surface-2: #22222a;
+  --text: #f3f3f7;
+  --muted: #a0a0ad;
+  --border: #2a2a34;
+  --accent: #9f9be8;
+  --accent-hover: #b4b0f2;
+  --accent-soft: rgba(159, 155, 232, 0.12);
+  --accent-text: #121216;
+  --code-bg: #1e1e25;
+  --shadow: 0 28px 72px rgba(0, 0, 0, 0.55), 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
 * { box-sizing: border-box; }
@@ -71,6 +69,13 @@ header.top .wrap { display: flex; align-items: center; justify-content: space-be
 nav { display: flex; gap: 18px; }
 nav a { color: var(--muted); font-size: 0.93rem; font-weight: 500; padding: 6px 2px; }
 nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
+.theme-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  border-radius: 8px; width: 34px; height: 34px; padding: 0; cursor: pointer;
+}
+.theme-btn:hover { color: var(--text); border-color: var(--muted); }
+
 /* Centered Hero + Quick Install */
 .hero-center {
   position: relative;
@@ -133,30 +138,29 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   text-align: center;
 }
 .why-section .section-head { max-width: 62ch; margin: 0 auto; }
-.disclosure {
+.exp-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.exp-stage {
+  display: grid;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.disclosure + .disclosure { margin-top: 8px; }
-.disclosure > summary {
-  padding: 12px 18px;
-  border-radius: inherit;
-  cursor: pointer;
-  font-weight: 600;
-}
-.disclosure > summary:hover { background: var(--surface-2); }
-.disclosure > summary:focus-visible { outline-offset: -3px; }
-.disclosure > .code {
-  margin: 0 16px 16px;
-  scroll-margin-top: 76px;
+  border-radius: 16px;
+  padding: clamp(16px, 4vw, 32px);
 }
 .exp-panel {
+  grid-area: 1 / 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 36px;
   align-items: center;
-  padding: clamp(16px, 4vw, 32px);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.exp-panel.show {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
 }
 .exp-copy h3 { font-size: 1.45rem; letter-spacing: -0.015em; margin: 0 0 10px; }
 .exp-copy p { color: var(--muted); margin: 0 0 14px; }
@@ -182,19 +186,20 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   max-width: 780px;
   margin: 0 auto;
 }
-.btn {
+.install-section .tabs { justify-content: center; }
+:is(.btn, [role="tab"]) {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 38px; padding: 9px 20px; border-radius: 10px;
   font: inherit; font-size: 0.95rem; font-weight: 600; line-height: 1.2;
   background: var(--surface); color: var(--text); border: 1px solid var(--border);
   cursor: pointer;
 }
-.btn:hover { text-decoration: none; background: var(--surface-2); }
-.btn:focus-visible { border-radius: 10px; }
-.btn:not(.secondary) {
+:is(.btn, [role="tab"]):hover { text-decoration: none; background: var(--surface-2); }
+:is(.btn, [role="tab"]):focus-visible { border-radius: 10px; }
+:is(.btn:not(.secondary), [role="tab"][aria-selected="true"]) {
   background: var(--accent); color: var(--accent-text); border-color: var(--accent);
 }
-.btn:not(.secondary):hover {
+:is(.btn:not(.secondary), [role="tab"][aria-selected="true"]):hover {
   background: var(--accent-hover); border-color: var(--accent-hover);
 }
 
@@ -233,12 +238,19 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .toc-older-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
 /* Install */
-.install-version { margin: 16px 0 0; color: var(--muted); font-size: 0.92rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+.panel { display: none; }
+.panel.show { display: block; }
+.install-version { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .install-version { text-align: center; }
-.code { margin: 12px 0 16px; }
+.code { position: relative; margin: 12px 0 16px; }
 .code pre {
-  margin: 0; padding: 16px 18px; background: var(--code-bg); border: 1px solid var(--border);
+  margin: 0; padding: 16px 84px 16px 18px; background: var(--code-bg); border: 1px solid var(--border);
   border-radius: 10px; overflow-x: auto; font-size: 0.89rem; line-height: 1.55;
+}
+.code button.copy {
+  position: absolute; top: 10px; right: 10px; padding: 5px 11px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; font-size: 0.8rem;
 }
 .note { color: var(--muted); font-size: 0.92rem; }
 

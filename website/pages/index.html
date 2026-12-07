@@ -24,9 +24,14 @@
     </section>
 
     <section class="explorer" aria-label="Launcher features">
-      <details class="disclosure" id="exp-main" open>
-        <summary>Main menu</summary>
-        <div class="exp-panel">
+      <div class="exp-tabs" role="tablist" aria-label="Launcher features">
+        <button type="button" role="tab" id="tab-exp-main" aria-controls="exp-main" aria-selected="true">Main menu</button>
+        <button type="button" role="tab" id="tab-exp-instances" aria-controls="exp-instances" aria-selected="false" tabindex="-1">Instance settings</button>
+        <button type="button" role="tab" id="tab-exp-modrinth" aria-controls="exp-modrinth" aria-selected="false" tabindex="-1">Modpack downloader</button>
+        <button type="button" role="tab" id="tab-exp-accounts" aria-controls="exp-accounts" aria-selected="false" tabindex="-1">Skin menu</button>
+      </div>
+      <div class="exp-stage">
+        <div class="exp-panel show" id="exp-main" role="tabpanel" aria-labelledby="tab-exp-main" tabindex="0">
           <div class="exp-copy">
             <h3>Keep your instances organized</h3>
             <p>A simple interface makes it easy to manage multiple Minecraft instances and keep them organized.</p>
@@ -36,11 +41,8 @@
             <img class="shot-frame" src="assets/screenshots/main-menu-light.png" alt="Main menu" loading="lazy">
           </picture>
         </div>
-      </details>
 
-      <details class="disclosure" id="exp-instances">
-        <summary>Instance settings</summary>
-        <div class="exp-panel">
+        <div class="exp-panel" id="exp-instances" role="tabpanel" aria-labelledby="tab-exp-instances" tabindex="0">
           <div class="exp-copy">
             <h3>Manage everything in each instance</h3>
             <p>Use the built-in browser to find and download mods, resource packs, and shaders. Manage installed content, worlds, and servers from the same instance settings, where you can also check your playtime and other stats or review game logs.</p>
@@ -50,11 +52,8 @@
             <img class="shot-frame" src="assets/screenshots/instance-settings-light.png" alt="Instance settings" loading="lazy">
           </picture>
         </div>
-      </details>
 
-      <details class="disclosure" id="exp-modrinth">
-        <summary>Modpack downloader</summary>
-        <div class="exp-panel">
+        <div class="exp-panel" id="exp-modrinth" role="tabpanel" aria-labelledby="tab-exp-modrinth" tabindex="0">
           <div class="exp-copy">
             <h3>Find and install modpacks</h3>
             <p>Search Modrinth for modpacks and install any available release of the pack you choose. If you already have an <code>.mrpack</code> file, import it directly.</p>
@@ -64,11 +63,8 @@
             <img class="shot-frame" src="assets/screenshots/modpack-downloader-light.png" alt="Modpack downloader" loading="lazy">
           </picture>
         </div>
-      </details>
 
-      <details class="disclosure" id="exp-accounts">
-        <summary>Skin menu</summary>
-        <div class="exp-panel">
+        <div class="exp-panel" id="exp-accounts" role="tabpanel" aria-labelledby="tab-exp-accounts" tabindex="0">
           <div class="exp-copy">
             <h3>Make your Minecraft profile your own</h3>
             <p>Customize your Minecraft profile by switching skins or capes right from the launcher. Import a skin file to add it to your collection.</p>
@@ -78,7 +74,7 @@
             <img class="shot-frame" src="assets/screenshots/skin-menu-light.png" alt="Skin menu" loading="lazy">
           </picture>
         </div>
-      </details>
+      </div>
     </section>
 
     <section class="showcase" aria-labelledby="showcase-title">
@@ -97,21 +93,23 @@
         <h2>Install</h2>
         <p>Choose an installation method.</p>
       </div>
-      <details class="disclosure" open>
-        <summary>Flatpak</summary>
-        <div class="code" id="flatpak"><pre>{{INSTALL_FLATPAK}}</pre></div>
-      </details>
-      <details class="disclosure">
-        <summary>Fedora</summary>
-        <div class="code" id="fedora"><pre>{{INSTALL_FEDORA}}</pre></div>
-      </details>
-      <details class="disclosure">
-        <summary>Debian</summary>
-        <div class="code" id="debian"><pre>{{INSTALL_DEBIAN}}</pre></div>
-      </details>
-      <details class="disclosure">
-        <summary>Arch</summary>
-        <div class="code" id="arch"><pre>{{INSTALL_ARCH}}</pre></div>
-      </details>
+      <div class="tabs" role="tablist" aria-label="Installation methods">
+        <button type="button" role="tab" id="tab-flatpak" aria-controls="flatpak" aria-selected="true">Flatpak</button>
+        <button type="button" role="tab" id="tab-fedora" aria-controls="fedora" aria-selected="false" tabindex="-1">Fedora</button>
+        <button type="button" role="tab" id="tab-debian" aria-controls="debian" aria-selected="false" tabindex="-1">Debian</button>
+        <button type="button" role="tab" id="tab-arch" aria-controls="arch" aria-selected="false" tabindex="-1">Arch</button>
+      </div>
+      <div class="panel show" id="flatpak" role="tabpanel" aria-labelledby="tab-flatpak" tabindex="0">
+        <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_FLATPAK}}</pre></div>
+      </div>
+      <div class="panel" id="fedora" role="tabpanel" aria-labelledby="tab-fedora" tabindex="0">
+        <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_FEDORA}}</pre></div>
+      </div>
+      <div class="panel" id="debian" role="tabpanel" aria-labelledby="tab-debian" tabindex="0">
+        <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_DEBIAN}}</pre></div>
+      </div>
+      <div class="panel" id="arch" role="tabpanel" aria-labelledby="tab-arch" tabindex="0">
+        <div class="code"><button class="copy">Copy</button><pre>{{INSTALL_ARCH}}</pre></div>
+      </div>
       <p class="install-version">Version {{VERSION}} <span aria-hidden="true">·</span> <a href="{{RELEASE_NOTES_URL}}">Release notes</a></p>
     </section>

@@ -47,7 +47,7 @@ The website source lives in `website/`: `build.c` renders it, `pages/` holds the
 
 ### Optional website dependencies
 
-Building the website is optional and separate from the launcher build and tests. The static generator uses a C17 compiler, GLib/GIO, libxml2, MD4C and Mermaid CLI. The local preview uses libsoup 3. See the [website README](website/README.md) for the development packages.
+Building the website is optional and separate from the launcher build and tests. The static generator uses a C17 compiler, GLib/GIO, libxml2 and MD4C. The local preview uses libsoup 3. See the [website README](website/README.md) for the development packages.
 
 ```sh
 # Build into the ignored website/build/ directory

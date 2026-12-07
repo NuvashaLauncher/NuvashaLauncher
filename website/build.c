@@ -92,6 +92,7 @@ static const struct {
   const char *target;
 } assets[] = {
   { "website/assets/style.css", "style.css" },
+  { "website/assets/site.js", "site.js" },
   { "website/assets/hero-light.webp", "assets/hero-light.webp" },
   { "website/assets/hero-dark.webp", "assets/hero-dark.webp" },
   { "website/assets/showcase.mp4", "assets/showcase.mp4" },

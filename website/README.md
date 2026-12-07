@@ -10,7 +10,7 @@ Static site for Nuvasha Launcher. `build.c` renders the sources below into `webs
 | `serve.c` | source | Local HTTP preview using libsoup 3. |
 | `template.html` | source | Shared page shell: header, navigation and footer. |
 | `pages/` | source | Hand-written page bodies. Today only `index.html`; every other page is generated. |
-| `assets/` | source | Stylesheet and website-only images and video. |
+| `assets/` | source | Stylesheet, browser script, and website-only images and video. |
 | `build/` | **generated** | Output of `build.c`. Never edit or commit it. |
 
 Most documentation pages are not written in this directory. They are generated from repository documents and other sources:
@@ -25,7 +25,7 @@ Shared AppStream screenshots stay in `docs/screenshots/` and are copied into the
 
 ## Build
 
-The generator requires a C17 compiler, Make, pkg-config and development files for GLib/GIO, libxml2 and MD4C. It also uses Mermaid CLI (`mmdc` on `PATH`, installable with Node.js 24 and npm) to render the architecture diagrams as static images. The published site runs without JavaScript. The preview target also needs libsoup 3.
+The generator requires a C17 compiler, Make, pkg-config and development files for GLib/GIO, libxml2 and MD4C. The browser loads Mermaid on pages that contain diagrams. The preview target also needs libsoup 3.
 
 | Distribution | Generator | Local preview |
 | --- | --- | --- |
@@ -34,7 +34,6 @@ The generator requires a C17 compiler, Make, pkg-config and development files fo
 | Arch | `gcc make pkgconf glib2 libxml2 md4c` | `libsoup3` |
 
 ```sh
-npm install -g @mermaid-js/mermaid-cli@12.2.0
 make website        # build into website/build/
 make website-serve  # build and serve at http://localhost:8000
 ```

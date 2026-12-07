@@ -2,7 +2,6 @@
 #include "render.h"
 
 #include <gio/gio.h>
-#include <glib/gstdio.h>
 #include <libxml/HTMLparser.h>
 #include <libxml/HTMLtree.h>
 #include <md4c-html.h>
@@ -165,46 +164,8 @@ rewrite_url (Document *document, xmlNode *node, const char *attribute)
   xmlSetProp (node, BAD_CAST attribute, BAD_CAST rewritten);
 }
 
-static gboolean
-render_mermaid (xmlNode *node, GError **error)
-{
-  g_autofree char *directory = g_dir_make_tmp ("nuvasha-mermaid-XXXXXX", error);
-  if (directory == NULL)
-    return FALSE;
-
-  g_autofree char *path = g_build_filename (directory, "diagram.png", NULL);
-  g_autoptr (xmlChar) input = xmlNodeGetContent (node->children);
-  g_autoptr (GSubprocess) renderer = g_subprocess_new (
-    G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_SILENCE, error,
-    "mmdc", "--input", "-", "--output", path, "--scale", "2",
-    "--backgroundColor", "white", NULL);
-  g_autofree char *png = NULL;
-  gsize size = 0;
-  gboolean rendered = renderer != NULL &&
-    g_subprocess_communicate_utf8 (renderer, (const char *) input, NULL, NULL, NULL, error) &&
-    g_subprocess_wait_check (renderer, NULL, error) &&
-    g_file_get_contents (path, &png, &size, error);
-  g_remove (path);
-  g_rmdir (directory);
-  if (!rendered)
-    {
-      g_prefix_error (error, "Cannot render Mermaid diagram: ");
-      return FALSE;
-    }
-
-  g_autofree char *encoded = g_base64_encode ((const guchar *) png, size);
-  g_autofree char *uri = g_strconcat ("data:image/png;base64,", encoded, NULL);
-  xmlNode *image = xmlNewNode (NULL, BAD_CAST "img");
-  xmlSetProp (image, BAD_CAST "src", BAD_CAST uri);
-  xmlSetProp (image, BAD_CAST "alt", BAD_CAST "Architecture diagram");
-  xmlSetProp (image, BAD_CAST "loading", BAD_CAST "lazy");
-  xmlFreeNode (xmlReplaceNode (node->children, image));
-  xmlNodeSetName (node, BAD_CAST "figure");
-  return TRUE;
-}
-
-static gboolean
-process_nodes (Document *document, xmlNode *node, GError **error)
+static void
+process_nodes (Document *document, xmlNode *node)
 {
   for (; node != NULL; node = node->next)
     {
@@ -237,15 +198,17 @@ process_nodes (Document *document, xmlNode *node, GError **error)
           g_autoptr (xmlChar) language = xmlGetProp (node->children, BAD_CAST "class");
           if (xmlStrEqual (language, BAD_CAST "language-mermaid"))
             {
-              if (!render_mermaid (node, error))
-                return FALSE;
-              continue;
+              xmlNode *code = node->children;
+              g_autoptr (xmlChar) text = xmlNodeGetContent (code);
+              xmlUnlinkNode (code);
+              xmlFreeNode (code);
+              xmlNodeSetName (node, BAD_CAST "div");
+              xmlSetProp (node, BAD_CAST "class", BAD_CAST "mermaid");
+              xmlAddChild (node, xmlNewText (text));
             }
         }
-      if (!process_nodes (document, node->children, error))
-        return FALSE;
+      process_nodes (document, node->children);
     }
-  return TRUE;
 }
 
 static void
@@ -320,8 +283,7 @@ process_html (Document *document, const char *html, gboolean toc, GError **error
   document->used_ids = used_ids;
   document->headings = headings;
 
-  if (!process_nodes (document, body->children, error))
-    return NULL;
+  process_nodes (document, body->children);
   if (toc)
     insert_toc (document, body);
 
