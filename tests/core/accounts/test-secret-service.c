@@ -81,7 +81,7 @@ test_secret_service (void)
   g_test_dbus_up (bus);
 
   g_autoptr (GSubprocessLauncher) launch = g_subprocess_launcher_new (
-    G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_SILENCE);
+    G_SUBPROCESS_FLAGS_STDOUT_SILENCE);
   g_subprocess_launcher_setenv (launch, "HOME", root, TRUE);
   g_subprocess_launcher_setenv (launch, "XDG_DATA_HOME", data, TRUE);
   g_subprocess_launcher_setenv (launch, "XDG_CONFIG_HOME", config, TRUE);
@@ -92,8 +92,18 @@ test_secret_service (void)
   g_subprocess_launcher_unsetenv (launch, "DISPLAY");
   g_subprocess_launcher_unsetenv (launch, "WAYLAND_DISPLAY");
 
+  g_autoptr (GSubprocess) start = g_subprocess_launcher_spawn (
+    launch, &error, keyring, "--start", "--components=secrets", NULL);
+  g_assert_no_error (error);
+  g_assert_nonnull (start);
+  g_assert_true (g_subprocess_wait_check (start, NULL, &error));
+  g_assert_no_error (error);
+
+  g_subprocess_launcher_set_flags (launch,
+                                   G_SUBPROCESS_FLAGS_STDIN_PIPE |
+                                   G_SUBPROCESS_FLAGS_STDOUT_SILENCE);
   g_autoptr (GSubprocess) unlock = g_subprocess_launcher_spawn (
-    launch, &error, keyring, "--start", "--unlock", "--components=secrets", NULL);
+    launch, &error, keyring, "--unlock", "--components=secrets", NULL);
   g_assert_no_error (error);
   g_assert_nonnull (unlock);
   g_autofree char *password = g_uuid_string_random ();
