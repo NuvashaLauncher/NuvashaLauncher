@@ -32,8 +32,10 @@ jobs:
 
       - name: Install Mermaid CLI
         run: |
-          npm install --prefix "$RUNNER_TEMP/mermaid" @mermaid-js/mermaid-cli@12.2.0
+          test -x /opt/google/chrome/chrome
+          PUPPETEER_SKIP_DOWNLOAD=true npm install --prefix "$RUNNER_TEMP/mermaid" @mermaid-js/mermaid-cli@12.2.0
           echo "$RUNNER_TEMP/mermaid/node_modules/.bin" >> "$GITHUB_PATH"
+          echo "PUPPETEER_EXECUTABLE_PATH=/opt/google/chrome/chrome" >> "$GITHUB_ENV"
 
       - name: Build site
         run: make website
