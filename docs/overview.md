@@ -10,7 +10,7 @@
 
 ## Features
 
-- **Separate instances for everything.** Each instance keeps its own Minecraft version, mod loader, Java runtime, settings, mods, resource packs, shader packs, worlds, servers, datapacks, icon, and logs. Instances can be grouped, duplicated, renamed, moved, exported, or deleted independently.
+- **Separate instances for everything.** Each instance keeps its own Minecraft version, mod loader, Java runtime, settings, mods, resource packs, shader packs, worlds, servers, datapacks, icon, and logs. Instances can be duplicated, renamed, moved, exported, or deleted independently.
 - **Modrinth built in.** Browse and search mods, modpacks, resource packs, shader packs, and per-world datapacks; install in one click with dependency handling, batch installs, and update checks.
 - **Every major mod loader.** Vanilla, Fabric, Quilt, Forge, and NeoForge, with automatic profile merging or installer handling as each loader requires.
 - **Java handled for you.** Detects installed runtimes, recommends a compatible one for each instance, remembers custom paths, and downloads SHA-256-verified Eclipse Temurin builds when none is suitable.
@@ -18,7 +18,7 @@
 - **Accounts and skins.** Microsoft sign-in with the device-code flow, offline accounts once a Microsoft account is added, per-launch account switching, and skin/cape management with a 3D preview.
 - **Launch tuning.** Global and per-instance defaults for memory, JVM arguments, window size, fullscreen, dedicated GPU offload, GameMode, and MangoHud.
 - **Modpack files.** Import and export `.mrpack` archives with checksum verification, or install straight from the Modrinth browser.
-- **Command-line interface.** Create, list, export, or remove instances; import and export modpacks; manage accounts, worlds, and servers; list or download Java; clear the cache; and launch headlessly, optionally straight into a world or server, with JSON output for scripts (`nuvashalauncher --help`).
+- **Command-line interface.** Create, list, export, or remove instances, import and export modpacks, manage accounts, list worlds and servers, list or download Java, and clear the download cache. Launch headlessly, optionally straight into a world or server, and use JSON output for scripts (`nuvashalauncher --help`).
 - **Native, translated, and packaged.** GTK 4 and libadwaita, 28 languages, and Flatpak plus Fedora, Debian, and Arch packages.
 
 ## Installation

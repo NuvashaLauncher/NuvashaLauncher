@@ -29,7 +29,7 @@ On disk:
 | Crash reports | `<instance>/crash-reports` |
 | Instance registry | `<user data>/nuvashalauncher/instances.json` |
 | User data | `~/.local/share/nuvashalauncher` |
-| Cache | `~/.cache/nuvashalauncher` (versions, icons, skins, API and download cache) |
+| Cache | `~/.cache/nuvashalauncher` (versions, icons, capes, API and download cache) |
 | Accounts | `libsecret`: the desktop Secret Service, or the XDG Secret Portal in Flatpak |
 
 In a Flatpak install, replace the paths above with `~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/data/nuvashalauncher` and `~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/cache/nuvashalauncher`.

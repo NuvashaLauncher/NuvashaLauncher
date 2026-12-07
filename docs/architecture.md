@@ -150,7 +150,7 @@ UI templates (`resources/ui/*.ui`), `resources/nuvashalauncher.css`, `resources/
 
 ### Instances
 
-`NuvashaLauncherInstance` is a validated, serializable model holding an instance's ID, name, directory, group, custom icon, Minecraft version, loader, loader version, Java path, per-instance launch overrides (`memory-mib`, JVM arguments, window size, fullscreen, dedicated GPU, GameMode, MangoHud), play-time stats (`play-seconds`, `last-played-at`, `created-at`), and component metadata.
+`NuvashaLauncherInstance` is a validated, serializable model holding an instance's ID, name, directory, custom icon, Minecraft version, loader, loader version, Java path, per-instance launch overrides (`memory-mib`, JVM arguments, window size, fullscreen, dedicated GPU, GameMode, MangoHud), play-time stats (`play-seconds`, `last-played-at`, `created-at`), and component metadata.
 
 `NuvashaLauncherInstanceManager` owns the `GListStore` of instances, persists `instances.json`, and handles create, update, duplicate, move, delete, and folder-open operations:
 
@@ -166,7 +166,7 @@ Accounts are either **Microsoft** (profile, access token, expiry, refresh token,
 
 Microsoft sign-in follows an async chain: device code request → token polling → Xbox Live → XSTS → Minecraft token → Java entitlements check → profile fetch. No passwords pass through Nuvasha Launcher. Tokens are treated as expired slightly before their reported expiry; if refresh fails, the launcher enters `Needs sign-in`.
 
-Default Mojang skins are neither bundled nor fetched. Account heads are extracted from cached skin PNGs synchronously when present on disk (or fetched over `libsoup` and cached on disk), and skins and capes are cached separately so cape textures never appear in the saved-skin library. Local skins are scanned asynchronously, and `skin-view.c` falls back to a CPU software rasterizer when EGL/OpenGL is unavailable.
+Remote skins are fetched over `libsoup` and decoded in memory for account heads and the 3D preview. Cape textures have a separate disk cache. Imported skins are scanned asynchronously, and `skin-view.c` falls back to a CPU software rasterizer when EGL/OpenGL is unavailable.
 
 ### Settings
 
@@ -264,7 +264,7 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 | Shared game files & loaders | `<user data>/nuvashalauncher/` |
 | Launcher Java runtimes | `<user data>/nuvashalauncher/java/` |
 | Saved skins | `<user data>/nuvashalauncher/skins/` |
-| Cached remote skins & capes | `<user cache>/nuvashalauncher/skins/` (`capes/`) |
+| Cached capes | `<user cache>/nuvashalauncher/skins/capes/` |
 | Version metadata cache | `<user cache>/nuvashalauncher/versions/` |
 | Icon & fallback schema cache | `<user cache>/nuvashalauncher/icons/`, `<user cache>/nuvashalauncher/schemas/` |
 | API & hash cache | `<user cache>/nuvashalauncher/` |
