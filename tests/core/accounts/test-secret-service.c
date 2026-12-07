@@ -69,11 +69,11 @@ test_secret_service (void)
     }
 
   g_autoptr (GError) error = NULL;
-  g_autofree char *root = g_dir_make_tmp ("nuvasha-keyring-test-XXXXXX", &error);
+  g_autofree char *root = g_dir_make_tmp ("kr-XXXXXX", &error);
   g_assert_no_error (error);
-  g_autofree char *data = g_build_filename (root, "data", NULL);
-  g_autofree char *config = g_build_filename (root, "config", NULL);
-  g_autofree char *runtime = g_build_filename (root, "runtime", NULL);
+  g_autofree char *data = g_build_filename (root, "d", NULL);
+  g_autofree char *config = g_build_filename (root, "c", NULL);
+  g_autofree char *runtime = g_build_filename (root, "r", NULL);
   g_assert_cmpint (g_mkdir (runtime, 0700), ==, 0);
 
   /* Select the production libsecret path on a new bus with no desktop services. */
@@ -93,7 +93,7 @@ test_secret_service (void)
   g_subprocess_launcher_unsetenv (launch, "WAYLAND_DISPLAY");
 
   g_autoptr (GSubprocess) unlock = g_subprocess_launcher_spawn (
-    launch, &error, keyring, "--unlock", "--components=secrets", NULL);
+    launch, &error, keyring, "--start", "--unlock", "--components=secrets", NULL);
   g_assert_no_error (error);
   g_assert_nonnull (unlock);
   g_autofree char *password = g_uuid_string_random ();
