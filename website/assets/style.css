@@ -132,6 +132,14 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .section-head { text-align: center; margin-bottom: 24px; }
 .section-head h2 { font-size: 1.9rem; letter-spacing: -0.02em; margin: 0 0 6px; }
 .section-head p { color: var(--muted); margin: 0; }
+.why-section {
+  border-top: 1px solid var(--border);
+  padding: var(--section-space) 0;
+  text-align: center;
+}
+.why-section .section-head { max-width: 62ch; margin-inline: auto; }
+.benchmarks summary::-webkit-details-marker { display: none; }
+.benchmarks p { color: var(--muted); margin: 12px 0 0; }
 .exp-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
 .exp-stage {
   display: grid;
@@ -160,6 +168,18 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .exp-copy p { color: var(--muted); margin: 0 0 14px; }
 .exp-copy p:last-child { margin-bottom: 0; }
 .exp-copy code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
+
+.showcase { border-top: 1px solid var(--border); padding: var(--section-space) 0; }
+.showcase video {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
 
 /* Install section on home */
 .install-section {

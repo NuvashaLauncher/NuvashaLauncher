@@ -3,7 +3,7 @@
         <img class="hero-icon" src="assets/icon.svg" alt="Nuvasha Launcher">
         <h1>Nuvasha Launcher</h1>
       </div>
-      <p class="lead">A lightweight Minecraft Launcher built with GTK&nbsp;4 and libadwaita.</p>
+      <p class="lead">A lightweight launcher for Minecraft: Java Edition, built with GTK4 and libadwaita.</p>
       <div class="hero-actions">
         <a class="btn" href="#install">Install</a>
         <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source on GitHub</a>
@@ -12,6 +12,17 @@
         <img class="hero-image light" src="assets/hero-light.webp" alt="Nuvasha Launcher">
         <img class="hero-image dark" src="assets/hero-dark.webp" alt="Nuvasha Launcher">
       </div>
+    </section>
+
+    <section class="why-section" aria-labelledby="why-title">
+      <div class="section-head">
+        <h2 id="why-title">Why Nuvasha?</h2>
+        <p>Our goal is to make the lightest full-featured Minecraft launcher for Linux. Designed for GNOME, Nuvasha keeps the interface simple while giving you built-in Modrinth browsing, Java downloads, and separate settings for each instance.</p>
+      </div>
+      <details class="benchmarks">
+        <summary class="btn secondary">See benchmarks</summary>
+        <p>Startup time and idle memory benchmarks are coming soon.</p>
+      </details>
     </section>
 
     <section class="explorer">
@@ -24,8 +35,8 @@
       <div class="exp-stage">
         <div class="exp-panel show" id="exp-main" role="tabpanel" aria-labelledby="tab-exp-main" tabindex="0">
           <div class="exp-copy">
-            <h3>Main menu</h3>
-            <p>Search Modrinth for mods, modpacks, resource packs, shader packs, and data packs, download Java runtimes from Eclipse Temurin, and use offline accounts after signing in with a Microsoft account. Modpacks import and export cleanly with custom metadata, keeping the launcher light without dropping features.</p>
+            <h3>Keep your instances organized</h3>
+            <p>A simple interface makes it easy to manage multiple Minecraft instances and keep them organized.</p>
           </div>
           <button class="shot-frame" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot: Main menu">
             <img class="light" src="assets/screenshots/main-menu-light.png" alt="Main menu" loading="lazy">
@@ -35,8 +46,8 @@
 
         <div class="exp-panel" id="exp-instances" role="tabpanel" aria-labelledby="tab-exp-instances" tabindex="0">
           <div class="exp-copy">
-            <h3>Instance settings</h3>
-            <p>Tune every instance from one menu: mods, resource packs, shader packs, worlds, and servers all live together. Read game logs, track playtime and per-instance stats, and open deeper launch options whenever you need them without touching manual config files.</p>
+            <h3>Manage everything in each instance</h3>
+            <p>Use the built-in browser to find and download mods, resource packs, and shaders. Manage installed content, worlds, and servers from the same instance settings, where you can also check your playtime and other stats or review game logs.</p>
           </div>
           <button class="shot-frame" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot: Instance settings">
             <img class="light" src="assets/screenshots/instance-settings-light.png" alt="Instance settings" loading="lazy">
@@ -46,8 +57,8 @@
 
         <div class="exp-panel" id="exp-modrinth" role="tabpanel" aria-labelledby="tab-exp-modrinth" tabindex="0">
           <div class="exp-copy">
-            <h3>Modpack downloader</h3>
-            <p>Browse mods, modpacks, resource packs, and shader packs from Modrinth and install them in one click. Use filters to narrow results, run downloads in parallel with automatic dependencies, and import or export .mrpack files cleanly.</p>
+            <h3>Find and install modpacks</h3>
+            <p>Search Modrinth for modpacks and install any available release of the pack you choose. If you already have an <code>.mrpack</code> file, import it directly.</p>
           </div>
           <button class="shot-frame" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot: Modpack downloader">
             <img class="light" src="assets/screenshots/modpack-downloader-light.png" alt="Modpack downloader" loading="lazy">
@@ -57,8 +68,8 @@
 
         <div class="exp-panel" id="exp-accounts" role="tabpanel" aria-labelledby="tab-exp-accounts" tabindex="0">
           <div class="exp-copy">
-            <h3>Skin menu</h3>
-            <p>Change your skin and cape or import a 64×64 or 64×32 PNG skin. For Microsoft accounts, Nuvasha uploads the changes to Mojang so they appear in multiplayer.</p>
+            <h3>Make your Minecraft profile your own</h3>
+            <p>Customize your Minecraft profile by switching skins or capes right from the launcher. Import a skin file to add it to your collection.</p>
           </div>
           <button class="shot-frame" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot: Skin menu">
             <img class="light" src="assets/screenshots/skin-menu-light.png" alt="Skin menu" loading="lazy">
@@ -66,6 +77,18 @@
           </button>
         </div>
       </div>
+    </section>
+
+    <section class="showcase" aria-labelledby="showcase-title">
+      <div class="section-head">
+        <h2 id="showcase-title">Watch the launcher in action</h2>
+        <p>1:26 · No audio</p>
+      </div>
+      <video controls preload="none" playsinline poster="assets/showcase.webp"
+             width="1282" height="818" aria-labelledby="showcase-title">
+        <source src="assets/showcase.mp4" type="video/mp4">
+        <a href="assets/showcase.mp4">Download the showcase video</a>
+      </video>
     </section>
 
     <section class="install-section" id="install">
