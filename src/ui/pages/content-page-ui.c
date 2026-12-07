@@ -85,6 +85,14 @@ on_installed_search_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data
     self, !gtk_widget_get_visible (GTK_WIDGET (self->installed.search_entry)));
 }
 
+static void
+on_installed_refresh_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherContentPage *self = user_data;
+
+  if (!gtk_widget_get_visible (GTK_WIDGET (self->installed.loading)))
+    reload_installed (self);
+}
 
 /* ---------------------------------------------------------- *
  * Building the page
@@ -178,6 +186,12 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
   gtk_box_append (GTK_BOX (actions),
                   toolbar_button ("folder-symbolic", _("Open folder"),
                                   G_CALLBACK (nuvashalauncher_content_page_on_open_folder_clicked), self));
+  if (self->type == NUVASHALAUNCHER_CONTENT_MOD ||
+      self->type == NUVASHALAUNCHER_CONTENT_SHADER_PACK ||
+      self->type == NUVASHALAUNCHER_CONTENT_RESOURCE_PACK)
+    gtk_box_append (actions,
+                    toolbar_button ("view-refresh-symbolic", _("Refresh"),
+                                    G_CALLBACK (on_installed_refresh_clicked), self));
 
   /* The actions belong to the toolbar row above both lists, not to this
      one of them: they are the same row whichever list is shown, and

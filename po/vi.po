@@ -2221,3 +2221,15 @@ msgstr "Tổng kích thước tối đa của các tệp giải nén từ kho l�
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Chọn"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Kết quả trước"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Kết quả tiếp theo"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Nhấn Enter để đến kết quả tiếp theo hoặc Shift+Enter để quay lại kết quả trước."

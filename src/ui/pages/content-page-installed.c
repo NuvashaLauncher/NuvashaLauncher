@@ -550,28 +550,45 @@ installed_filter_match (gpointer item_ptr, gpointer user_data)
          strstr (item->file->search_key, self->installed.search_needle) != NULL;
 }
 
-void
-installed_filter_rows (NuvashaLauncherContentPage *self)
+static void
+update_installed_filter (NuvashaLauncherContentPage *self, gboolean query_only)
 {
   const char *query = self != NULL && self->installed.search_entry != NULL
                         ? gtk_editable_get_text (
                             GTK_EDITABLE (self->installed.search_entry))
                         : "";
 
-  g_clear_pointer (&self->installed.search_needle, g_free);
-  if (query != NULL && *query != '\0')
-    self->installed.search_needle = g_utf8_casefold (query, -1);
+  g_autofree char *needle = *query != '\0' ? g_utf8_casefold (query, -1) : NULL;
+  const char *old = self->installed.search_needle;
+  GtkFilterChange change = GTK_FILTER_CHANGE_DIFFERENT;
 
+  if (query_only)
+    {
+      if (g_strcmp0 (old, needle) == 0)
+        return;
+      if (old == NULL || (needle != NULL && strstr (needle, old) != NULL))
+        change = GTK_FILTER_CHANGE_MORE_STRICT;
+      else if (needle == NULL || strstr (old, needle) != NULL)
+        change = GTK_FILTER_CHANGE_LESS_STRICT;
+    }
+
+  g_free (self->installed.search_needle);
+  self->installed.search_needle = g_steal_pointer (&needle);
   if (self->installed.filter != NULL)
-    gtk_filter_changed (GTK_FILTER (self->installed.filter),
-                        GTK_FILTER_CHANGE_DIFFERENT);
+    gtk_filter_changed (GTK_FILTER (self->installed.filter), change);
+}
+
+void
+installed_filter_rows (NuvashaLauncherContentPage *self)
+{
+  update_installed_filter (self, FALSE);
 }
 
 void
 nuvashalauncher_content_page_on_installed_search_changed (GtkEditable *editable G_GNUC_UNUSED,
                              gpointer user_data)
 {
-  installed_filter_rows (user_data);
+  update_installed_filter (user_data, TRUE);
 }
 
 static void

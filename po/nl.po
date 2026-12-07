@@ -2252,3 +2252,15 @@ msgstr "Maximale totale grootte van de bestanden die uit het .mrpack-archief wor
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Kiezen"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Vorige treffer"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Volgende treffer"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Druk op Enter voor de volgende treffer en op Shift+Enter voor de vorige."

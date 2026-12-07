@@ -2250,3 +2250,15 @@ msgstr "Максимальний сумарний розмір файлів, р�
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Вибрати"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Попередній збіг"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Наступний збіг"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Натисніть Enter для переходу до наступного збігу або Shift+Enter для переходу до попереднього."

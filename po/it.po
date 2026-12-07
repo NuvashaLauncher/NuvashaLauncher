@@ -2255,3 +2255,15 @@ msgstr "Dimensione totale massima dei file estratti dall’archivio .mrpack."
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Scegli"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Risultato precedente"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Risultato successivo"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Premi Invio per il risultato successivo e Maiusc+Invio per quello precedente."

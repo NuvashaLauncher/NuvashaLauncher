@@ -202,6 +202,34 @@ set_page_search_visible (GtkWidget *page, gboolean visible)
       NUVASHALAUNCHER_SERVERS_PAGE (page), visible);
 }
 
+/* Search controls can move into the shared header. Handle shortcuts
+ * above both the header and the content stack. */
+static gboolean
+on_page_search_key (GtkEventControllerKey *controller G_GNUC_UNUSED,
+                    guint keyval,
+                    guint keycode G_GNUC_UNUSED,
+                    GdkModifierType state,
+                    gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = user_data;
+  GtkWidget *page = self->attached_header_page;
+  GtkToggleButton *button = self->sidebar_search_button;
+
+  if (page == NULL || !gtk_widget_get_mapped (page) || button == NULL ||
+      !gtk_widget_get_visible (GTK_WIDGET (button)))
+    return GDK_EVENT_PROPAGATE;
+
+  if (keyval == GDK_KEY_f &&
+      (state & gtk_accelerator_get_default_mod_mask ()) == GDK_CONTROL_MASK)
+    set_page_search_visible (page, TRUE);
+  else if (keyval == GDK_KEY_Escape && gtk_toggle_button_get_active (button))
+    set_page_search_visible (page, FALSE);
+  else
+    return GDK_EVENT_PROPAGATE;
+
+  return GDK_EVENT_STOP;
+}
+
 static void
 on_sidebar_search_toggled (GtkToggleButton *button, gpointer user_data)
 {
@@ -748,6 +776,11 @@ nuvashalauncher_instance_page_new (NuvashaLauncherInstanceManager *manager, Nuva
   adw_navigation_split_view_set_content (split_view, content_nav_page);
   gtk_widget_set_vexpand (GTK_WIDGET (split_view), TRUE);
   gtk_widget_set_hexpand (GTK_WIDGET (split_view), TRUE);
+  GtkEventController *keys = gtk_event_controller_key_new ();
+  gtk_event_controller_set_propagation_phase (keys, GTK_PHASE_CAPTURE);
+  g_signal_connect_object (keys, "key-pressed", G_CALLBACK (on_page_search_key), self, 0);
+  gtk_widget_add_controller (GTK_WIDGET (self), keys);
+
   gtk_box_append (GTK_BOX (self), GTK_WIDGET (split_view));
 
   sync_sidebar_to_page (self, "settings");

@@ -2248,3 +2248,15 @@ msgstr "Максимальный суммарный размер файлов, �
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Выбрать"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Предыдущее совпадение"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Следующее совпадение"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Нажмите Enter для перехода к следующему совпадению или Shift+Enter для перехода к предыдущему."

@@ -68,6 +68,7 @@ entry_deep_copy (const NuvashaLauncherContentIndexEntry *src)
   copy->project_id = g_strdup (src->project_id);
   copy->local_id = g_strdup (src->local_id);
   copy->project_name = g_strdup (src->project_name);
+  copy->description = g_strdup (src->description);
   copy->icon_url = g_strdup (src->icon_url);
   copy->metadata_checked = src->metadata_checked;
   copy->local_icon_member = g_strdup (src->local_icon_member);
@@ -97,6 +98,7 @@ nuvashalauncher_content_index_entry_free (NuvashaLauncherContentIndexEntry *entr
   g_free (entry->project_id);
   g_free (entry->local_id);
   g_free (entry->project_name);
+  g_free (entry->description);
   g_free (entry->icon_url);
   g_free (entry->local_icon_member);
   g_free (entry->local_icon_path);
@@ -186,8 +188,11 @@ entry_from_object (JsonObject *object, GError **error)
     object, "project_name", ""));
   entry->icon_url = g_strdup (json_object_get_string_member_with_default (
     object, "icon_url", ""));
-  entry->metadata_checked = json_object_get_boolean_member_with_default (
-    object, "metadata_checked", FALSE);
+  entry->description = g_strdup (json_object_get_string_member_with_default (
+    object, "description", NULL));
+  /* Older entries omitted descriptions even after reading local metadata. */
+  entry->metadata_checked = entry->description != NULL &&
+    json_object_get_boolean_member_with_default (object, "metadata_checked", FALSE);
   entry->local_icon_member = g_strdup (
     json_object_get_string_member_with_default (object, "local_icon_member", ""));
   entry->local_icon_path = g_strdup (
@@ -235,6 +240,8 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
   ADD_STRING ("project_id", entry->project_id);
   ADD_STRING ("local_id", entry->local_id);
   ADD_STRING ("project_name", entry->project_name);
+  if (entry->metadata_checked || entry->description != NULL)
+    ADD_STRING ("description", entry->description);
   ADD_STRING ("icon_url", entry->icon_url);
   json_builder_set_member_name (builder, "metadata_checked");
   json_builder_add_boolean_value (builder, entry->metadata_checked);

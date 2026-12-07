@@ -2249,3 +2249,15 @@ msgstr "Maksymalny łączny rozmiar plików wypakowanych z archiwum .mrpack."
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Wybierz"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Poprzednie dopasowanie"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Następne dopasowanie"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Naciśnij Enter, aby przejść do następnego dopasowania, lub Shift+Enter, aby przejść do poprzedniego."

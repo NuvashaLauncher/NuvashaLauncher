@@ -2184,3 +2184,15 @@ msgstr "从 .mrpack 归档中解压的文件总大小上限。"
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "选择"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "上一个匹配项"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "下一个匹配项"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "按 Enter 跳到下一个匹配项，按 Shift+Enter 跳到上一个。"

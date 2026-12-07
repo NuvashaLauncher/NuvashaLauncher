@@ -2236,3 +2236,15 @@ msgstr "Maximal sammanlagd storlek för filer som packas upp ur .mrpack-arkivet.
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Välj"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Föregående träff"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Nästa träff"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Tryck på Enter för nästa träff och Skift+Enter för föregående träff."

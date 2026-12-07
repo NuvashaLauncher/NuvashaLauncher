@@ -459,6 +459,8 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
     }
   if (entry->icon_url != NULL && *entry->icon_url != '\0')
     file->icon_url = g_strdup (entry->icon_url);
+  if (entry->description != NULL && *entry->description != '\0')
+    file->description = g_strdup (entry->description);
   file->metadata_checked = entry->metadata_checked;
   if (entry->local_icon_member != NULL && *entry->local_icon_member != '\0')
     file->local_icon_member = g_strdup (entry->local_icon_member);

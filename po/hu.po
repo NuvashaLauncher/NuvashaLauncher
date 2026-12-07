@@ -2244,3 +2244,15 @@ msgstr "Az .mrpack archívumból kibontott fájlok megengedett összmérete."
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Kiválasztás"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Előző találat"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Következő találat"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Az Enter a következő, a Shift+Enter az előző találatra lép."

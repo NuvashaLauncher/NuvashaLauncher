@@ -2266,3 +2266,15 @@ msgstr "Dimensiunea totală maximă a fișierelor extrase din arhiva .mrpack."
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Alege"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Potrivirea anterioară"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Potrivirea următoare"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Apasă Enter pentru potrivirea următoare și Shift+Enter pentru cea anterioară."

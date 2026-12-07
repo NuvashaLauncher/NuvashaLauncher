@@ -2213,3 +2213,15 @@ msgstr ".mrpack 아카이브에서 압축을 푼 파일의 최대 총 크기입�
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "선택"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "이전 검색 결과"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "다음 검색 결과"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Enter 키를 누르면 다음 검색 결과로, Shift+Enter 키를 누르면 이전 검색 결과로 이동합니다."

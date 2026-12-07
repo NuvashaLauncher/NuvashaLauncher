@@ -116,6 +116,7 @@ persist_identified_file (NuvashaLauncherContentPage *self, NuvashaLauncherConten
   entry.project_id = file->project_id;
   entry.local_id = file->local_id;
   entry.project_name = file->project_name;
+  entry.description = file->description;
   entry.icon_url = file->icon_url;
   entry.metadata_checked = file->metadata_checked;
   entry.local_icon_member = file->local_icon_member;

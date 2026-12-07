@@ -96,6 +96,8 @@ test_concurrent_updates_are_serialized (void)
     .env_server = "required",
     .project_id = "first",
     .project_name = "First",
+    .description = "First mod description",
+    .metadata_checked = TRUE,
     .version_id = "first-version",
     .version_name = "1.0",
   };
@@ -108,6 +110,7 @@ test_concurrent_updates_are_serialized (void)
     .env_server = "required",
     .project_id = "second",
     .project_name = "Second",
+    .metadata_checked = TRUE,
     .version_id = "second-version",
     .version_name = "1.0",
   };
@@ -166,9 +169,18 @@ test_concurrent_updates_are_serialized (void)
       {
         NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (load.entries, i);
         if (g_strcmp0 (e->filename, "first.jar.disabled") == 0)
-          found_disabled = TRUE;
+          {
+            g_assert_cmpstr (e->description, ==, first.description);
+            g_assert_true (e->metadata_checked);
+            found_disabled = TRUE;
+          }
         if (g_strcmp0 (e->filename, "first.jar") == 0)
           found_old = TRUE;
+        if (g_strcmp0 (e->filename, "second.jar") == 0)
+          {
+            g_assert_cmpstr (e->description, ==, "");
+            g_assert_true (e->metadata_checked);
+          }
       }
     g_assert_true (found_disabled);
     g_assert_false (found_old);

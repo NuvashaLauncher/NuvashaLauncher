@@ -2287,3 +2287,15 @@ msgstr "الحد الأقصى للحجم الإجمالي للملفات الم�
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "اختر"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "المطابقة السابقة"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "المطابقة التالية"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "اضغط Enter للمطابقة التالية وShift+Enter للمطابقة السابقة."

@@ -2229,3 +2229,15 @@ msgstr "Ukuran total maksimum berkas yang diekstrak dari arsip .mrpack."
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Pilih"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Hasil sebelumnya"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Hasil berikutnya"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Tekan Enter untuk hasil berikutnya dan Shift+Enter untuk hasil sebelumnya."

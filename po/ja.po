@@ -2239,3 +2239,15 @@ msgstr ".mrpack アーカイブから展開するファイルの合計サイズ�
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "選択"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "前の一致"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "次の一致"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Enter キーで次の一致、Shift+Enter キーで前の一致に移動します。"

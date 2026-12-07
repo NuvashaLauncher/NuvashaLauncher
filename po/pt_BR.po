@@ -2254,3 +2254,15 @@ msgstr "Tamanho total máximo dos arquivos extraídos do pacote .mrpack."
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Escolher"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Ocorrência anterior"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Próxima ocorrência"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Pressione Enter para ir à próxima ocorrência e Shift+Enter para ir à anterior."

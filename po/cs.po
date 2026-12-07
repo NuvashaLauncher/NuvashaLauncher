@@ -2246,3 +2246,15 @@ msgstr "Maximální celková velikost souborů rozbalených z archivu .mrpack."
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Vybrat"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Předchozí shoda"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Další shoda"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Enter přejde na další shodu, Shift+Enter na předchozí."

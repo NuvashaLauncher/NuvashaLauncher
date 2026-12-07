@@ -2236,3 +2236,15 @@ msgstr ".mrpack-arkistosta purettujen tiedostojen yhteenlaskettu enimmäiskoko."
 #: src/ui/pages/content-page.c
 msgid "Choose"
 msgstr "Valitse"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Edellinen osuma"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Seuraava osuma"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Siirry seuraavaan osumaan painamalla Enteriä ja edelliseen painamalla vaihto+Enteriä."

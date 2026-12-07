@@ -31,6 +31,7 @@ typedef struct {
   char *project_id;
   char *local_id;
   char *project_name;
+  char *description;
   char *icon_url;
   gboolean metadata_checked;
   char *local_icon_member;
