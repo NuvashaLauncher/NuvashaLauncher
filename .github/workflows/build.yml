@@ -13,6 +13,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     container: fedora:45
     env:
+      CI_COMPILER_TIMINGS: /tmp/nuvasha-compiler-timings.tsv
       CCACHE_DIR: ${{ github.workspace }}/.ccache
     strategy:
       fail-fast: false
@@ -43,7 +44,13 @@ jobs:
       - name: Build and run tests
         run: |
           set -o pipefail
+          ccache --zero-stats
+          : > "$CI_COMPILER_TIMINGS"
           {
-            make -j$(nproc) all CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
-            dbus-run-session -- make -j$(nproc) test-display CC="ccache gcc" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
+            make -j$(nproc) all CC="bash .github/scripts/ci-compiler.sh" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP" &&
+            dbus-run-session -- make -j$(nproc) test-display CC="bash .github/scripts/ci-compiler.sh" CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
           } 2>&1 | tee /tmp/out.log || { grep -v '^$' /tmp/out.log | tail -n 40 | sed 's/^/::error::/'; exit 1; }
+
+      - name: Report ccache and compiler timings
+        if: always()
+        run: bash .github/scripts/ci-compiler.sh --report

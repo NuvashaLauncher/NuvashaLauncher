@@ -51,42 +51,71 @@ jobs:
           fi
 
   debian:
-    needs: gate
     name: Package (Debian)
     uses: ./.github/workflows/release-debian.yml
     with:
-      ref: ${{ needs.gate.outputs.sha }}
+      ref: ${{ github.sha }}
 
   fedora:
-    needs: gate
     name: Package (Fedora)
     uses: ./.github/workflows/release-fedora.yml
     with:
-      ref: ${{ needs.gate.outputs.sha }}
-      sign: ${{ inputs.test_tag == '' }}
-    secrets:
-      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      ref: ${{ github.sha }}
 
   arch:
-    needs: gate
     name: Package (Arch)
     uses: ./.github/workflows/release-arch.yml
     with:
-      ref: ${{ needs.gate.outputs.sha }}
+      ref: ${{ github.sha }}
 
   flatpak:
-    needs: gate
     name: Package (Flatpak)
     uses: ./.github/workflows/release-flatpak.yml
     with:
-      ref: ${{ needs.gate.outputs.sha }}
+      ref: ${{ github.sha }}
+
+  prepare-rpms:
+    name: Prepare Fedora RPMs for publication
+    needs:
+      - gate
+      - fedora
+    runs-on: ubuntu-26.04
+    container: fedora:45
+    steps:
+      - name: Download unsigned RPMs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: rpm-unsigned-*
+          path: dist
+          merge-multiple: true
+
+      - name: Sign and verify RPMs
+        if: inputs.test_tag == ''
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          dnf install -y --setopt=install_weak_deps=False rpm-sign gnupg2
+          export GNUPGHOME=$(mktemp -d)
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          key_id=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+          rpmsign --define "_openpgp_sign gpg" --key-id "$key_id" --addsign dist/*.rpm
+          gpg --batch --armor --export "$key_id" > "$GNUPGHOME/signing-key.asc"
+          rpmkeys --dbpath "$GNUPGHOME/rpmdb" --import "$GNUPGHOME/signing-key.asc"
+          rpmkeys --dbpath "$GNUPGHOME/rpmdb" --checksig dist/*.rpm
+
+      - name: Upload publication RPMs
+        uses: actions/upload-artifact@v7
+        with:
+          name: rpm-ready
+          path: dist/*.rpm
+          if-no-files-found: error
 
   publish:
     name: Publish release on GitHub
     needs:
       - gate
       - debian
-      - fedora
+      - prepare-rpms
       - arch
       - flatpak
     runs-on: ubuntu-26.04
@@ -101,6 +130,7 @@ jobs:
       - name: Download package artifacts
         uses: actions/download-artifact@v8
         with:
+          pattern: '{deb-*,arch-x86_64,flatpak-*,rpm-ready}'
           path: dist
           merge-multiple: true
 
@@ -193,7 +223,7 @@ jobs:
     needs:
       - gate
       - debian
-      - fedora
+      - prepare-rpms
       - arch
       - arch-repo
       - flatpak
@@ -218,6 +248,7 @@ jobs:
       - name: Download package artifacts
         uses: actions/download-artifact@v8
         with:
+          pattern: '{deb-*,arch-repo,flatpak-*,rpm-ready}'
           path: dist
           merge-multiple: true
 
