@@ -76,6 +76,22 @@ test_secret_service (void)
   g_autofree char *runtime = g_build_filename (root, "r", NULL);
   g_assert_cmpint (g_mkdir (runtime, 0700), ==, 0);
 
+  g_autofree char *keyrings = g_build_filename (data, "keyrings", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (keyrings, 0700), ==, 0);
+  g_autofree char *default_file = g_build_filename (keyrings, "default", NULL);
+  g_assert_true (g_file_set_contents (default_file, "login", -1, &error));
+  g_assert_no_error (error);
+  g_autofree char *login_keyring = g_build_filename (keyrings, "login.keyring", NULL);
+  g_assert_true (g_file_set_contents (login_keyring,
+                                      "[keyring]\n"
+                                      "display-name=Login\n"
+                                      "ctime=0\n"
+                                      "mtime=0\n"
+                                      "lock-on-idle=false\n"
+                                      "lock-after=false\n",
+                                      -1, &error));
+  g_assert_no_error (error);
+
   /* Select the production libsecret path on a new bus with no desktop services. */
   g_autoptr (GTestDBus) bus = g_test_dbus_new (G_TEST_DBUS_NONE);
   g_test_dbus_up (bus);
@@ -98,18 +114,6 @@ test_secret_service (void)
   g_assert_nonnull (start);
   g_assert_true (g_subprocess_wait_check (start, NULL, &error));
   g_assert_no_error (error);
-
-  g_subprocess_launcher_set_flags (launch,
-                                   G_SUBPROCESS_FLAGS_STDIN_PIPE |
-                                   G_SUBPROCESS_FLAGS_STDOUT_SILENCE);
-  g_autoptr (GSubprocess) unlock = g_subprocess_launcher_spawn (
-    launch, &error, keyring, "--unlock", "--components=secrets", NULL);
-  g_assert_no_error (error);
-  g_assert_nonnull (unlock);
-  g_autofree char *password = g_uuid_string_random ();
-  g_assert_true (g_subprocess_communicate_utf8 (unlock, password, NULL, NULL, NULL, &error));
-  g_assert_no_error (error);
-  g_assert_true (g_subprocess_get_successful (unlock));
 
   g_autofree char *self = g_file_read_link ("/proc/self/exe", &error);
   g_assert_no_error (error);
