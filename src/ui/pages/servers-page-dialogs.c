@@ -130,6 +130,8 @@ servers_page_present_dialog (NuvashaLauncherServersPage *self,
 
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
   AdwHeaderBar *header = ADW_HEADER_BAR (adw_header_bar_new ());
+  adw_header_bar_set_show_start_title_buttons (header, FALSE);
+  adw_header_bar_set_show_end_title_buttons (header, FALSE);
 
   GtkWidget *cancel_btn = gtk_button_new_with_label (_("Cancel"));
   g_signal_connect_swapped (cancel_btn, "clicked", G_CALLBACK (adw_dialog_close), dialog);

@@ -4,10 +4,8 @@
 
 /* The sizes the dialogs that hold a list and a form are given.
  *
- * Create Instance uses the standard size. Download Modpack also uses the
- * shared height but has a wide variant for its two-pane browser. A dialog
- * that has to be a different size, such as the sign-in form that is one
- * column of a code, sets its own and does not use these. */
+ * Download Modpack uses the shared height and has a wide variant for its
+ * two-pane browser. Compact forms like sign-in set their own size. */
 
 #ifndef NUVASHALAUNCHER_DIALOGS_H
 #define NUVASHALAUNCHER_DIALOGS_H

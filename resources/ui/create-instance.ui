@@ -8,6 +8,8 @@
           <object class="AdwToolbarView">
             <child type="top">
               <object class="AdwHeaderBar">
+                <property name="show-start-title-buttons">False</property>
+                <property name="show-end-title-buttons">False</property>
                 <child type="start">
                   <object class="GtkButton" id="cancel_button"/>
                 </child>

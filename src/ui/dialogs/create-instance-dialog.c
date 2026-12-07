@@ -189,6 +189,7 @@ on_folder_selected (GObject *source, GAsyncResult *result, gpointer user_data)
 
   adw_action_row_set_subtitle (ADW_ACTION_ROW (self->directory_row),
                                self->directory);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (self->directory_row), self->directory);
   g_object_unref (self);
 }
 
@@ -218,9 +219,8 @@ nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog
   gtk_widget_set_size_request (GTK_WIDGET (self), 360, 200);
   nuvashalauncher_dialog_add_content_margin_breakpoint (ADW_DIALOG (self),
                                                 GTK_WIDGET (self->content),
-                                                600, 6);
-  adw_dialog_set_follows_content_size (ADW_DIALOG (self), TRUE);
-  adw_dialog_set_content_width (ADW_DIALOG (self), 560);
+                                                420, 6);
+  adw_dialog_set_content_width (ADW_DIALOG (self), 440);
   adw_entry_row_set_activates_default (self->name_row, TRUE);
   /* Keep the entry in sync with the model's 64-byte sanitized name limit.
    * The model remains authoritative because names can also come from imports
@@ -232,7 +232,9 @@ nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog
   self->directory_row = ADW_ACTION_ROW (adw_action_row_new ());
   adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (self->directory_row), FALSE);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->directory_row), _("Directory"));
+  adw_action_row_set_subtitle_lines (self->directory_row, 1);
   adw_action_row_set_subtitle (self->directory_row, default_directory);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (self->directory_row), default_directory);
   pick_button = GTK_BUTTON (gtk_button_new_from_icon_name ("folder-symbolic"));
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (pick_button), _("Choose a folder"));
   g_signal_connect_object (pick_button, "clicked", G_CALLBACK (on_pick_directory), self, 0);
