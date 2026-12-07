@@ -40,7 +40,6 @@ typedef struct _SkinMenu
   GPtrArray *cape_ids;
   GPtrArray *cape_urls;
   GHashTable *skin_urls;
-  NuvashaLauncherSkinItem *current_skin_item;
   GtkButton *remove_button;
   GtkLabel *operation_status;
   GtkCheckButton *default_model;
@@ -55,6 +54,7 @@ typedef struct _SkinMenu
   char *initial_skin_model;
   char *initial_cape_id;
   gboolean cape_dirty;
+  gboolean skin_dirty;
 } SkinMenu;
 
 /* users-popover-skin.c */

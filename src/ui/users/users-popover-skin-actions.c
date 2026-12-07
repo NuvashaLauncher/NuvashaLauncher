@@ -80,7 +80,6 @@ on_skin_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
         g_autofree char *display_name = skin_display_name (basename);
         skin_menu_add_item (menu, display_name, uri, 0);
         gtk_single_selection_set_selected (menu->skin_selection, 0);
-        load_view_texture (menu->view, uri, FALSE);
         g_free (uri);
       }
     }
@@ -138,11 +137,6 @@ remove_skin_item (SkinMenu *menu, NuvashaLauncherSkinItem *item)
       g_autoptr (GFile) file = g_file_new_for_uri (url);
       path = g_file_get_path (file);
     }
-  else if (url != NULL && (g_str_has_prefix (url, "http://") ||
-                           g_str_has_prefix (url, "https://")))
-    {
-      path = cached_skin_path (url);
-    }
   if (path != NULL)
     {
       g_autoptr (GError) error = NULL;
@@ -155,8 +149,7 @@ remove_skin_item (SkinMenu *menu, NuvashaLauncherSkinItem *item)
   if (url != NULL)
     g_hash_table_add (menu->deleted_skin_ids, skin_name_for_url (url));
 
-  if (menu->current_skin_item == item)
-    g_clear_object (&menu->current_skin_item);
+  menu->skin_dirty = TRUE;
 
   if (g_list_store_find (menu->skin_store, item, &pos))
     g_list_store_remove (menu->skin_store, pos);
@@ -248,8 +241,7 @@ skin_menu_on_open_skins_clicked (GtkButton *button G_GNUC_UNUSED,
                        gpointer user_data)
 {
   SkinMenu *menu = user_data;
-  g_autofree char *directory =
-    g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "skins", NULL);
+  g_autofree char *directory = skin_directory_path ();
   g_autofree char *uri = NULL;
   g_autoptr (GError) error = NULL;
 
@@ -283,7 +275,10 @@ skin_menu_on_selection_changed (GObject    *selection G_GNUC_UNUSED,
     gtk_widget_set_sensitive (GTK_WIDGET (menu->remove_button), url != NULL);
 
   if (url == NULL)
-    return;
+    {
+      load_view_texture (menu->view, NULL, FALSE);
+      return;
+    }
 
   skin_menu_load_avatar (menu, menu->image, url);
   load_view_texture (menu->view, url, FALSE);
@@ -293,6 +288,7 @@ skin_menu_on_selection_changed (GObject    *selection G_GNUC_UNUSED,
   if (!menu->applying_profile && menu->account != NULL)
     {
       g_autoptr (GError) error = NULL;
+      menu->skin_dirty = TRUE;
       g_free (menu->account->avatar_url);
       menu->account->avatar_url = g_strdup (url);
       g_free (menu->account->skin_model);

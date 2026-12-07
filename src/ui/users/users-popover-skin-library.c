@@ -15,12 +15,6 @@ skin_directory_path (void)
 }
 
 char *
-skin_cache_directory_path (void)
-{
-  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", "skins", NULL);
-}
-
-char *
 skin_name_for_url (const char *url)
 {
   if (url != NULL && (g_str_has_prefix (url, "http://") ||
@@ -87,44 +81,29 @@ unique_skin_filename (const char *directory, const char *filename)
 }
 
 char *
-cached_skin_path (const char *url)
-{
-  if (url == NULL || (!g_str_has_prefix (url, "http://") &&
-                      !g_str_has_prefix (url, "https://")))
-    return NULL;
-  {
-    g_autofree char *identity = skin_name_for_url (url);
-    g_autofree char *name = g_strconcat (identity, ".png", NULL);
-    g_autofree char *dir = skin_cache_directory_path ();
-    return g_build_filename (dir, name, NULL);
-  }
-}
-
-char *
 cached_cape_path (const char *url)
 {
   g_autofree char *identity = NULL;
   g_autofree char *name = NULL;
-  g_autofree char *dir = NULL;
 
   if (url == NULL || (!g_str_has_prefix (url, "http://") &&
                       !g_str_has_prefix (url, "https://")))
     return NULL;
   identity = skin_name_for_url (url);
   name = g_strconcat (identity, ".png", NULL);
-  dir = skin_cache_directory_path ();
-  return g_build_filename (dir, "capes", name, NULL);
+  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", "skins",
+                           "capes", name, NULL);
 }
 
 typedef struct {
   char *path;
   GBytes *bytes;
-} CacheSkinWriteData;
+} CacheCapeWriteData;
 
 static void
-cache_skin_write_data_free (gpointer ptr)
+cache_cape_write_data_free (gpointer ptr)
 {
-  CacheSkinWriteData *data = ptr;
+  CacheCapeWriteData *data = ptr;
 
   if (data == NULL)
     return;
@@ -134,12 +113,12 @@ cache_skin_write_data_free (gpointer ptr)
 }
 
 static void
-cache_skin_write_worker (GTask        *task,
+cache_cape_write_worker (GTask        *task,
                          gpointer      source_object G_GNUC_UNUSED,
                          gpointer      task_data,
                          GCancellable *cancellable G_GNUC_UNUSED)
 {
-  CacheSkinWriteData *data = task_data;
+  CacheCapeWriteData *data = task_data;
   g_autofree char *dir = g_path_get_dirname (data->path);
   gsize len = 0;
   gconstpointer raw = g_bytes_get_data (data->bytes, &len);
@@ -151,18 +130,18 @@ cache_skin_write_worker (GTask        *task,
 }
 
 void
-cache_skin_bytes_async (const char *path, GBytes *bytes)
+cache_cape_bytes_async (const char *path, GBytes *bytes)
 {
   if (path == NULL || *path == '\0' || bytes == NULL)
     return;
 
-  CacheSkinWriteData *data = g_new0 (CacheSkinWriteData, 1);
+  CacheCapeWriteData *data = g_new0 (CacheCapeWriteData, 1);
   data->path = g_strdup (path);
   data->bytes = g_bytes_ref (bytes);
 
   g_autoptr (GTask) task = g_task_new (NULL, NULL, NULL, NULL);
-  g_task_set_task_data (task, data, cache_skin_write_data_free);
-  g_task_run_in_thread (task, cache_skin_write_worker);
+  g_task_set_task_data (task, data, cache_cape_write_data_free);
+  g_task_run_in_thread (task, cache_cape_write_worker);
 }
 
 /* The Mojang default characters are never fetched or bundled. A profile
@@ -257,6 +236,8 @@ append_local_skins_thread (GTask        *task,
           g_ascii_strcasecmp (name + strlen (name) - 4, ".png") != 0)
         continue;
       path = g_build_filename (directory, name, NULL);
+      if (!g_file_test (path, G_FILE_TEST_IS_REGULAR))
+        continue;
       uri = g_filename_to_uri (path, NULL, NULL);
       if (uri == NULL)
         continue;

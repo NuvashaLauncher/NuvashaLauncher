@@ -152,8 +152,6 @@ nuvashalauncher_skin_item_set_url (NuvashaLauncherSkinItem *self,
   self->url = g_strdup (url);
 }
 
-static void select_saved_skin (SkinMenu *);
-static void append_profile_skins (SkinMenu *, const char *);
 static void apply_profile_json (SkinMenu *, const char *);
 static void load_profile_skins (SkinMenu *);
 
@@ -229,7 +227,6 @@ skin_menu_free (SkinMenu *menu)
   g_clear_pointer (&menu->skin_urls, g_hash_table_unref);
   g_clear_pointer (&menu->deleted_skin_ids, g_hash_table_unref);
   g_clear_pointer (&menu->account, nuvashalauncher_account_free);
-  g_clear_object (&menu->current_skin_item);
   g_clear_object (&menu->skin_selection);
   g_clear_object (&menu->skin_store);
   g_clear_object (&menu->cape_list);
@@ -429,17 +426,8 @@ skin_menu_load_avatar (SkinMenu *menu, GtkImage *image, const char *url)
       if (path == NULL || !nuvashalauncher_users_set_local_avatar (image, path))
         nuvashalauncher_users_set_avatar_icon (image);
     }
-  else
-    {
-      g_autofree char *cached = cached_skin_path (url);
-      if (cached == NULL || !nuvashalauncher_users_set_local_avatar (image, cached))
-        {
-          if (menu != NULL && !menu->closed && menu->owner != NULL)
-            nuvashalauncher_users_set_avatar (menu->owner, image, url);
-          else
-            nuvashalauncher_users_set_avatar_icon (image);
-        }
-    }
+  else if (menu != NULL && !menu->closed && menu->owner != NULL)
+    nuvashalauncher_users_set_avatar (menu->owner, image, url);
 }
 
 static void
@@ -590,74 +578,103 @@ on_local_skin_found (const char *title, const char *url, gpointer user_data)
 static void
 select_saved_skin (SkinMenu *menu)
 {
-  const char *saved_url = menu->account != NULL ? menu->account->avatar_url : NULL;
+  const char *url = menu->account != NULL ? menu->account->avatar_url : NULL;
   GListModel *model = G_LIST_MODEL (menu->skin_store);
-  guint n_items = g_list_model_get_n_items (model);
+  gboolean local;
+  guint position = 0;
 
-  if (saved_url == NULL)
+  if (menu->skin_dirty || url == NULL)
     return;
-
-  for (guint i = 0; i < n_items; i++)
+  local = g_str_has_prefix (url, "file://");
+  if (!local && !g_str_has_prefix (url, "http://") && !g_str_has_prefix (url, "https://"))
+    return;
+  if (local)
     {
-      g_autoptr (NuvashaLauncherSkinItem) item = g_list_model_get_item (model, i);
-      const char *url = nuvashalauncher_skin_item_get_url (item);
-
-      if (g_strcmp0 (saved_url, url) == 0)
-        {
-          gboolean prev_applying = menu->applying_profile;
-
-          g_set_object (&menu->current_skin_item, item);
-          menu->applying_profile = TRUE;
-          gtk_single_selection_set_selected (menu->skin_selection, i);
-          menu->applying_profile = prev_applying;
-          if (menu->remove_button != NULL)
-            gtk_widget_set_sensitive (GTK_WIDGET (menu->remove_button), url != NULL);
-          if (url != NULL)
-            load_view_texture (menu->view, url, FALSE);
-          break;
-        }
+      g_autoptr (GFile) file = g_file_new_for_uri (url);
+      g_autofree char *path = g_file_get_path (file);
+      if (path == NULL || !g_file_test (path, G_FILE_TEST_IS_REGULAR))
+        return;
     }
+
+  for (; position < g_list_model_get_n_items (model); position++)
+    {
+      g_autoptr (NuvashaLauncherSkinItem) item = g_list_model_get_item (model, position);
+      if (g_strcmp0 (url, nuvashalauncher_skin_item_get_url (item)) == 0)
+        break;
+    }
+  if (position == g_list_model_get_n_items (model))
+    {
+      g_autofree char *title = skin_name_for_url (url);
+      skin_menu_add_item (menu, title, url, (gint) position);
+    }
+
+  menu->applying_profile = TRUE;
+  gtk_single_selection_set_selected (menu->skin_selection, position);
+  menu->applying_profile = FALSE;
 }
 
 static void
-append_profile_skins (SkinMenu *menu, const char *json)
+apply_active_profile_skin (SkinMenu *menu, JsonObject *profile)
 {
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  JsonNode *root;
-  JsonArray *skins;
+  JsonNode *skins = json_object_get_member (profile, "skins");
+  JsonArray *array;
 
-  if (!json_parser_load_from_data (parser, json, -1, NULL))
+  if (menu->account == NULL || menu->skin_dirty || skins == NULL ||
+      !JSON_NODE_HOLDS_ARRAY (skins))
     return;
-  root = json_parser_get_root (parser);
-  if (!JSON_NODE_HOLDS_OBJECT (root))
+  if (menu->account->avatar_url != NULL &&
+      g_str_has_prefix (menu->account->avatar_url, "file://"))
     return;
-  root = json_object_get_member (json_node_get_object (root), "skins");
-  if (root == NULL || !JSON_NODE_HOLDS_ARRAY (root))
-    return;
-  skins = json_node_get_array (root);
-  for (guint i = 0; i < json_array_get_length (skins); i++)
+
+  array = json_node_get_array (skins);
+  for (guint i = 0; i < json_array_get_length (array); i++)
     {
-      JsonObject *skin = json_node_get_object (json_array_get_element (skins, i));
-      const char *url = json_object_get_string_member_with_default (skin, "url", NULL);
+      JsonNode *node = json_array_get_element (array, i);
+      if (!JSON_NODE_HOLDS_OBJECT (node))
+        continue;
+
+      JsonObject *skin = json_node_get_object (node);
+      const char *state = json_object_get_string_member_with_default (skin, "state", "ACTIVE");
       const char *alias = json_object_get_string_member_with_default (skin, "alias", NULL);
-      if (url != NULL)
+      const char *url = json_object_get_string_member_with_default (skin, "url", "");
+      const char *variant = json_object_get_string_member_with_default (skin, "variant", NULL);
+
+      if (!g_str_equal (state, "ACTIVE") ||
+          (!g_str_has_prefix (url, "https://") && !g_str_has_prefix (url, "http://")) ||
+          is_default_skin_alias (alias))
+        continue;
+
+      NuvashaLauncherSkinItem *previous = skin_menu_get_selected_item (menu);
+      const char *previous_url = previous != NULL
+        ? nuvashalauncher_skin_item_get_url (previous) : NULL;
+      guint position;
+      if (previous_url != NULL && g_strcmp0 (previous_url, url) != 0 &&
+          g_list_store_find (menu->skin_store, previous, &position))
         {
-          g_autofree char *fallback_name = NULL;
-          g_autofree char *identity = skin_name_for_url (url);
-          if (is_default_skin_alias (alias))
-            {
-              /* The bundled Steve/Alex entries are already in the local
-               * library. Never remove the currently selected local/imported
-               * row merely because the profile also advertises a default. */
-              continue;
-            }
-          if (g_hash_table_contains (menu->skin_urls, identity))
-            {
-              if (menu->current_skin_item != NULL && alias != NULL && *alias != '\0')
-                nuvashalauncher_skin_item_set_title (menu->current_skin_item, alias);
-              continue;
-            }
+          g_autofree char *identity = skin_name_for_url (previous_url);
+          g_hash_table_remove (menu->skin_urls, identity);
+          menu->applying_profile = TRUE;
+          g_list_store_remove (menu->skin_store, position);
+          menu->applying_profile = FALSE;
         }
+      g_free (menu->account->avatar_url);
+      menu->account->avatar_url = g_strdup (url);
+      g_free (menu->initial_skin_url);
+      menu->initial_skin_url = g_strdup (url);
+      if (variant != NULL)
+        {
+          gboolean slim = g_ascii_strcasecmp (variant, "SLIM") == 0;
+          g_free (menu->account->skin_model);
+          menu->account->skin_model = g_strdup (slim ? "SLIM" : "CLASSIC");
+          g_free (menu->initial_skin_model);
+          menu->initial_skin_model = g_strdup (menu->account->skin_model);
+          menu->applying_profile = TRUE;
+          gtk_check_button_set_active (slim ? menu->slim_model : menu->default_model, TRUE);
+          nuvashalauncher_skin_view_set_slim (menu->view, slim);
+          menu->applying_profile = FALSE;
+        }
+      select_saved_skin (menu);
+      break;
     }
 }
 
@@ -700,7 +717,7 @@ apply_profile_json (SkinMenu *menu, const char *json)
   menu->applying_profile = TRUE;
   clear_profile_capes (menu);
   menu->applying_profile = FALSE;
-  append_profile_skins (menu, json);
+  apply_active_profile_skin (menu, json_node_get_object (root));
 
   node = json_object_get_member (json_node_get_object (root), "capes");
   if (node != NULL && JSON_NODE_HOLDS_ARRAY (node))
@@ -763,7 +780,6 @@ apply_profile_json (SkinMenu *menu, const char *json)
         }
       menu->applying_profile = FALSE;
     }
-  select_saved_skin (menu);
   g_object_set_data (G_OBJECT (menu->dialog), "nuvashalauncher-capes-loaded",
                      GINT_TO_POINTER (1));
 }
@@ -812,7 +828,6 @@ on_capes_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
 done:
   menu->applying_profile = FALSE;
-  select_saved_skin (menu);
   g_object_set_data (G_OBJECT (menu->dialog), "nuvashalauncher-capes-loaded",
                      GINT_TO_POINTER (1));
   skin_menu_unref (menu);
@@ -856,6 +871,7 @@ on_model_toggled (GtkCheckButton *button, gpointer user_data)
       menu->account != NULL)
     {
       g_autoptr (GError) error = NULL;
+      menu->skin_dirty = TRUE;
       g_free (menu->account->skin_model);
       menu->account->skin_model = g_strdup (menu->slim_model == button ? "SLIM" : "CLASSIC");
       if (menu->owner != NULL &&
@@ -891,6 +907,14 @@ load_profile_skins (SkinMenu *menu)
   g_object_unref (message);
 }
 
+static void
+on_skin_items_changed (GListModel *model, guint position G_GNUC_UNUSED,
+                       guint removed G_GNUC_UNUSED, guint added G_GNUC_UNUSED,
+                       GtkWidget *empty)
+{
+  gtk_widget_set_visible (empty, g_list_model_get_n_items (model) == 0);
+}
+
 AdwDialog *
 nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner, GtkImage *image, NuvashaLauncherAccount *account)
 {
@@ -904,6 +928,8 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner, GtkImag
   GtkBox *left = GTK_BOX (gtk_builder_get_object (content_builder, "left"));
   GtkBox *right = GTK_BOX (gtk_builder_get_object (content_builder, "right"));
   GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_builder_get_object (content_builder, "scroller"));
+  GtkWidget *empty = GTK_WIDGET (gtk_builder_get_object (content_builder, "empty-skins"));
+  GtkButton *add = GTK_BUTTON (gtk_builder_get_object (content_builder, "add-skin"));
   GListStore *skin_store = g_list_store_new (NUVASHALAUNCHER_TYPE_SKIN_ITEM);
   GtkSingleSelection *skin_selection =
     gtk_single_selection_new (G_LIST_MODEL (g_object_ref (skin_store)));
@@ -938,6 +964,10 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner, GtkImag
   gtk_widget_set_vexpand (GTK_WIDGET (skins), TRUE);
   gtk_widget_add_css_class (GTK_WIDGET (skins), "nuvashalauncher-virtual-list");
   gtk_scrolled_window_set_child (scroller, GTK_WIDGET (skins));
+  g_object_bind_property (empty, "visible", scroller, "visible",
+                          G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
+  g_signal_connect_object (skin_store, "items-changed",
+                           G_CALLBACK (on_skin_items_changed), empty, 0);
 
   data->image = g_object_ref (image);
   g_ref_count_init (&data->refs);
@@ -1004,11 +1034,9 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner, GtkImag
   data->default_model = default_model;
   data->slim_model = slim_model;
   data->cancellable = g_cancellable_new ();
-  g_object_set_data_full (G_OBJECT (preview), "nuvashalauncher-deleted-skin-ids",
-                          g_hash_table_ref (data->deleted_skin_ids),
-                          (GDestroyNotify) g_hash_table_unref);
   g_object_set_data (G_OBJECT (slim_model), "nuvashalauncher-slim", GINT_TO_POINTER (1));
   g_signal_connect (import, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data);
+  g_signal_connect (add, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data);
   g_signal_connect (open_skins, "clicked", G_CALLBACK (skin_menu_on_open_skins_clicked), data);
   g_signal_connect (remove, "clicked", G_CALLBACK (skin_menu_on_remove_clicked), data);
   data->selection_handler =
@@ -1077,23 +1105,7 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner, GtkImag
                       data->skin_urls, data->deleted_skin_ids,
                       on_local_skin_found, skin_menu_ref (data),
                       (GDestroyNotify) skin_menu_unref);
-  if (account != NULL && account->avatar_url != NULL &&
-      g_str_has_prefix (account->avatar_url, "file://"))
-    {
-      g_autofree char *avatar_skin_name =
-        skin_name_for_url (account->avatar_url);
-
-      if (!g_hash_table_contains (data->skin_urls, avatar_skin_name) &&
-          !g_hash_table_contains (data->deleted_skin_ids, avatar_skin_name))
-        {
-          NuvashaLauncherSkinItem *item =
-            skin_menu_add_item (data, avatar_skin_name, account->avatar_url, 0);
-          g_set_object (&data->current_skin_item, item);
-        }
-    }
-  data->applying_profile = TRUE;
   select_saved_skin (data);
-  data->applying_profile = FALSE;
   g_signal_connect (capes, "notify::selected", G_CALLBACK (on_cape_selected), data);
   load_profile_skins (data);
   return dialog;

@@ -48,13 +48,11 @@ typedef void (*NuvashaLauncherSkinEntryCallback) (const char *title,
                                                   gpointer    user_data);
 
 char *skin_directory_path (void);
-char *skin_cache_directory_path (void);
 char *skin_name_for_url (const char *);
 char *skin_display_name (const char *);
 char *unique_skin_filename (const char *, const char *);
-char *cached_skin_path (const char *);
 char *cached_cape_path (const char *);
-void cache_skin_bytes_async (const char *path, GBytes *bytes);
+void cache_cape_bytes_async (const char *path, GBytes *bytes);
 gboolean is_default_skin_alias (const char *);
 void append_local_skins (GObject                         *owner,
                          GCancellable                    *cancellable,

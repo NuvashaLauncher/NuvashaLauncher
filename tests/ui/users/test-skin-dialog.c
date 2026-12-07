@@ -75,8 +75,23 @@ find_slim_button (GtkWidget *root)
   return NULL;
 }
 
+static GtkWidget *
+find_builder_widget (GtkWidget *widget, const char *id)
+{
+  if (g_strcmp0 (gtk_buildable_get_buildable_id (GTK_BUILDABLE (widget)), id) == 0)
+    return widget;
+  for (GtkWidget *child = gtk_widget_get_first_child (widget); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *found = find_builder_widget (child, id);
+      if (found != NULL)
+        return found;
+    }
+  return NULL;
+}
+
 static void
-test_skin_dialog_close (void)
+test_skin_dialog_close (gconstpointer remote_skin)
 {
   g_autoptr (NuvashaLauncherAccounts) accounts = NULL;
   g_autoptr (NuvashaLauncherAccount) account = NULL;
@@ -99,6 +114,15 @@ test_skin_dialog_close (void)
     }
   g_assert_no_error (error);
   owner = g_object_ref_sink (nuvashalauncher_users_popover_new (accounts));
+  if (remote_skin != NULL)
+    {
+      account->avatar_url = g_strdup (remote_skin);
+      account->access_token = g_strdup ("local-test-token");
+      account->expires_at = G_MAXINT64;
+      g_hash_table_replace (owner->profile_cache,
+                            g_strdup (account->uuid != NULL ? account->uuid : account->id),
+                            g_strdup ("{}"));
+    }
   button = GTK_BUTTON (gtk_button_new_with_label ("anchor"));
   image = GTK_IMAGE (g_object_ref_sink (gtk_image_new ()));
   window = GTK_WINDOW (gtk_window_new ());
@@ -111,6 +135,27 @@ test_skin_dialog_close (void)
   dialog = nuvashalauncher_users_skin_menu_new (owner, image, account);
   adw_dialog_present (dialog, GTK_WIDGET (button));
   drain ();
+  GtkWidget *content = adw_dialog_get_child (dialog);
+  GtkWidget *empty = find_builder_widget (content, "empty-skins");
+  GtkWidget *add = find_builder_widget (content, "add-skin");
+  GtkListView *list = find_skin_list_view (content);
+  g_assert_true (ADW_IS_STATUS_PAGE (empty));
+  g_assert_true (GTK_IS_BUTTON (add));
+  g_assert_nonnull (list);
+  g_assert_cmpint (gtk_widget_get_visible (empty), ==, remote_skin == NULL);
+  GtkSingleSelection *selection = GTK_SINGLE_SELECTION (gtk_list_view_get_model (list));
+  NuvashaLauncherSkinItem *selected = gtk_single_selection_get_selected_item (selection);
+  if (remote_skin != NULL)
+    {
+      g_autofree char *name = skin_name_for_url (remote_skin);
+      g_assert_nonnull (selected);
+      g_assert_cmpstr (nuvashalauncher_skin_item_get_url (selected), ==, remote_skin);
+      g_assert_cmpstr (nuvashalauncher_skin_item_get_title (selected), ==, name);
+      g_assert_cmpstr (g_object_get_data (G_OBJECT (image), "nuvashalauncher-avatar-url"),
+                       ==, remote_skin);
+    }
+  else
+    g_assert_null (selected);
   g_assert_true (adw_dialog_close (dialog));
   drain ();
   while (gtk_widget_get_first_child (GTK_WIDGET (owner->list_box)) != NULL)
@@ -263,7 +308,9 @@ main (int argc, char **argv)
   if (!gtk_init_check ())
     return 77;
   g_log_set_writer_func (count_criticals, NULL, NULL);
-  g_test_add_func ("/skin-dialog/close", test_skin_dialog_close);
+  g_test_add_data_func ("/skin-dialog/close", NULL, test_skin_dialog_close);
+  g_test_add_data_func ("/skin-dialog/active-skin", "https://textures.minecraft.net/texture/active",
+                        test_skin_dialog_close);
   g_test_add_func ("/skin-dialog/missing-local-upload",
                    test_missing_local_skin_cleans_upload_state);
   return g_test_run ();

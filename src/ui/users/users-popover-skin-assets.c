@@ -94,13 +94,6 @@ apply_avatar_bytes (AvatarLoad *load, GBytes *bytes)
   if (face == NULL)
     return;
 
-  if (g_str_has_prefix (load->url, "http://") ||
-      g_str_has_prefix (load->url, "https://"))
-    {
-      g_autofree char *cached = cached_skin_path (load->url);
-      if (cached != NULL)
-        cache_skin_bytes_async (cached, bytes);
-    }
   g_hash_table_replace (load->cache, g_strdup (load->url),
                         g_object_ref (face));
   {
@@ -164,14 +157,8 @@ nuvashalauncher_users_set_avatar (NuvashaLauncherUsersPopover *self,
     }
 
   is_http = g_str_has_prefix (url, "http://") || g_str_has_prefix (url, "https://");
-  if (is_http)
-    {
-      g_autofree char *disk_cached = cached_skin_path (url);
-      if (disk_cached != NULL && nuvashalauncher_users_set_local_avatar (image, disk_cached))
-        return;
-      if (nuvashalauncher_users_network_disabled ())
-        return;
-    }
+  if (is_http && nuvashalauncher_users_network_disabled ())
+    return;
 
   load = g_new0 (AvatarLoad, 1);
   load->image = g_object_ref (image);
@@ -393,15 +380,6 @@ nuvashalauncher_users_show_account_head (NuvashaLauncherUsersPopover  *owner,
       return;
     }
 
-  /* The skin of a profile is kept on disk the first time it is fetched, so
-   * every later head is read from there at once instead of waiting on the
-   * network. */
-  {
-    g_autofree char *cached = cached_skin_path (url);
-
-    if (cached != NULL && nuvashalauncher_users_set_local_avatar (image, cached))
-      return;
-  }
   if (owner != NULL)
     nuvashalauncher_users_set_avatar (owner, image, url);
 }
