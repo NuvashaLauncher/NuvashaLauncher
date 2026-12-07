@@ -14,16 +14,12 @@
 *.swo
 
 # Package artifacts
-/debian/
 /.flatpak-builder/
 packaging/arch/pkg/
 packaging/arch/src/
 *.deb
-*.ddeb
-*.buildinfo
-*.changes
 *.pkg.tar*
 *.rpm
 *.flatpak
 /*.tar.gz
-/packaging/*/*.tar.gz
+/packaging/arch/*.tar.gz

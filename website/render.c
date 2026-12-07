@@ -2,6 +2,7 @@
 #include "render.h"
 
 #include <gio/gio.h>
+#include <glib/gstdio.h>
 #include <libxml/HTMLparser.h>
 #include <libxml/HTMLtree.h>
 #include <md4c-html.h>
@@ -19,6 +20,8 @@ typedef struct {
   GPtrArray *headings;
   xmlNode *title;
   gboolean assign_ids;
+  gboolean toc_sections_only;
+  gboolean changelog_toc;
 } Document;
 
 static gboolean
@@ -162,8 +165,46 @@ rewrite_url (Document *document, xmlNode *node, const char *attribute)
   xmlSetProp (node, BAD_CAST attribute, BAD_CAST rewritten);
 }
 
-static void
-process_nodes (Document *document, xmlNode *node)
+static gboolean
+render_mermaid (xmlNode *node, GError **error)
+{
+  g_autofree char *directory = g_dir_make_tmp ("nuvasha-mermaid-XXXXXX", error);
+  if (directory == NULL)
+    return FALSE;
+
+  g_autofree char *path = g_build_filename (directory, "diagram.png", NULL);
+  g_autoptr (xmlChar) input = xmlNodeGetContent (node->children);
+  g_autoptr (GSubprocess) renderer = g_subprocess_new (
+    G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_SILENCE, error,
+    "mmdc", "--input", "-", "--output", path, "--scale", "2",
+    "--backgroundColor", "white", NULL);
+  g_autofree char *png = NULL;
+  gsize size = 0;
+  gboolean rendered = renderer != NULL &&
+    g_subprocess_communicate_utf8 (renderer, (const char *) input, NULL, NULL, NULL, error) &&
+    g_subprocess_wait_check (renderer, NULL, error) &&
+    g_file_get_contents (path, &png, &size, error);
+  g_remove (path);
+  g_rmdir (directory);
+  if (!rendered)
+    {
+      g_prefix_error (error, "Cannot render Mermaid diagram: ");
+      return FALSE;
+    }
+
+  g_autofree char *encoded = g_base64_encode ((const guchar *) png, size);
+  g_autofree char *uri = g_strconcat ("data:image/png;base64,", encoded, NULL);
+  xmlNode *image = xmlNewNode (NULL, BAD_CAST "img");
+  xmlSetProp (image, BAD_CAST "src", BAD_CAST uri);
+  xmlSetProp (image, BAD_CAST "alt", BAD_CAST "Architecture diagram");
+  xmlSetProp (image, BAD_CAST "loading", BAD_CAST "lazy");
+  xmlFreeNode (xmlReplaceNode (node->children, image));
+  xmlNodeSetName (node, BAD_CAST "figure");
+  return TRUE;
+}
+
+static gboolean
+process_nodes (Document *document, xmlNode *node, GError **error)
 {
   for (; node != NULL; node = node->next)
     {
@@ -196,17 +237,15 @@ process_nodes (Document *document, xmlNode *node)
           g_autoptr (xmlChar) language = xmlGetProp (node->children, BAD_CAST "class");
           if (xmlStrEqual (language, BAD_CAST "language-mermaid"))
             {
-              xmlNode *code = node->children;
-              g_autoptr (xmlChar) text = xmlNodeGetContent (code);
-              xmlUnlinkNode (code);
-              xmlFreeNode (code);
-              xmlNodeSetName (node, BAD_CAST "div");
-              xmlSetProp (node, BAD_CAST "class", BAD_CAST "mermaid");
-              xmlAddChild (node, xmlNewText (text));
+              if (!render_mermaid (node, error))
+                return FALSE;
+              continue;
             }
         }
-      process_nodes (document, node->children);
+      if (!process_nodes (document, node->children, error))
+        return FALSE;
     }
+  return TRUE;
 }
 
 static void
@@ -218,17 +257,33 @@ insert_toc (Document *document, xmlNode *body)
   xmlNode *nav = xmlNewNode (NULL, BAD_CAST "nav");
   xmlSetProp (nav, BAD_CAST "class", BAD_CAST "toc-bar");
   xmlSetProp (nav, BAD_CAST "aria-label", BAD_CAST "On this page");
+  xmlNode *older_links = NULL;
+  guint releases = 0;
   for (guint i = 0; i < document->headings->len; i++)
     {
       xmlNode *heading = g_ptr_array_index (document->headings, i);
       unsigned level = heading_level (heading);
       g_autoptr (xmlChar) id = xmlGetProp (heading, BAD_CAST "id");
-      if (id == NULL || (document->headings->len > 20 && level != 2))
+      if (id == NULL || (level != 2 &&
+                         (document->toc_sections_only || document->headings->len > 20)))
         continue;
 
       g_autoptr (xmlChar) text = xmlNodeGetContent (heading);
       g_autofree char *href = g_strconcat ("#", (const char *) id, NULL);
-      xmlNode *link = xmlNewTextChild (nav, NULL, BAD_CAST "a", text);
+      xmlNode *parent = nav;
+      if (document->changelog_toc && releases++ >= 3)
+        {
+          if (older_links == NULL)
+            {
+              xmlNode *older = xmlNewChild (nav, NULL, BAD_CAST "details", NULL);
+              xmlSetProp (older, BAD_CAST "class", BAD_CAST "toc-older");
+              xmlNewTextChild (older, NULL, BAD_CAST "summary", BAD_CAST "Older versions");
+              older_links = xmlNewChild (older, NULL, BAD_CAST "div", NULL);
+              xmlSetProp (older_links, BAD_CAST "class", BAD_CAST "toc-older-links");
+            }
+          parent = older_links;
+        }
+      xmlNode *link = xmlNewTextChild (parent, NULL, BAD_CAST "a", text);
       xmlSetProp (link, BAD_CAST "href", BAD_CAST href);
       if (level == 3)
         xmlSetProp (link, BAD_CAST "class", BAD_CAST "toc-sub");
@@ -265,7 +320,8 @@ process_html (Document *document, const char *html, gboolean toc, GError **error
   document->used_ids = used_ids;
   document->headings = headings;
 
-  process_nodes (document, body->children);
+  if (!process_nodes (document, body->children, error))
+    return NULL;
   if (toc)
     insert_toc (document, body);
 
@@ -293,7 +349,7 @@ append_markdown_output (const MD_CHAR *text, MD_SIZE length, void *output)
 
 char *
 website_render_markdown (const char *root, const char *source, GHashTable *doc_links,
-                         const char *prefix, gboolean toc, GError **error)
+                         const char *prefix, WebsiteToc toc, GError **error)
 {
   g_autofree char *markdown = NULL;
   gsize length;
@@ -310,14 +366,15 @@ website_render_markdown (const char *root, const char *source, GHashTable *doc_l
     }
 
   Document document = {
-    .root = root, .source = source, .prefix = prefix, .doc_links = doc_links, .assign_ids = TRUE
+    .root = root, .source = source, .prefix = prefix, .doc_links = doc_links, .assign_ids = TRUE,
+    .changelog_toc = toc == WEBSITE_TOC_CHANGELOG, .toc_sections_only = toc == WEBSITE_TOC_CHANGELOG
   };
-  return process_html (&document, html->str, toc, error);
+  return process_html (&document, html->str, toc != WEBSITE_TOC_NONE, error);
 }
 
 char *
-website_add_toc (const char *html, gboolean assign_ids, GError **error)
+website_add_toc (const char *html, gboolean assign_ids, gboolean sections_only, GError **error)
 {
-  Document document = { .assign_ids = assign_ids };
+  Document document = { .assign_ids = assign_ids, .toc_sections_only = sections_only };
   return process_html (&document, html, TRUE, error);
 }

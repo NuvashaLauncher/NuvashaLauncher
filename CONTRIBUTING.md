@@ -43,11 +43,11 @@ Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAS
 
 ## Website & GitHub Pages
 
-The website source lives in `website/`: `build.c` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet, JavaScript, and website-only images, and `template.html` is the shared layout. The installation commands on the home page are read from [docs/overview.md](docs/overview.md) at build time, so update the snippets there instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
+The website source lives in `website/`: `build.c` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet and website media, and `template.html` is the shared layout. The installation commands on the home page are read from [docs/overview.md](docs/overview.md) at build time, so update the snippets there instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
 
 ### Optional website dependencies
 
-Building the website is optional and separate from the launcher build and tests. The static generator uses a C17 compiler, GLib/GIO, libxml2 and MD4C. The local preview uses libsoup 3. See the [website README](website/README.md) for the development packages.
+Building the website is optional and separate from the launcher build and tests. The static generator uses a C17 compiler, GLib/GIO, libxml2, MD4C and Mermaid CLI. The local preview uses libsoup 3. See the [website README](website/README.md) for the development packages.
 
 ```sh
 # Build into the ignored website/build/ directory

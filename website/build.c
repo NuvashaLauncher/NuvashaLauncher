@@ -92,7 +92,6 @@ static const struct {
   const char *target;
 } assets[] = {
   { "website/assets/style.css", "style.css" },
-  { "website/assets/site.js", "site.js" },
   { "website/assets/hero-light.webp", "assets/hero-light.webp" },
   { "website/assets/hero-dark.webp", "assets/hero-dark.webp" },
   { "website/assets/showcase.mp4", "assets/showcase.mp4" },
@@ -300,13 +299,13 @@ render_packaging (const char *root, GHashTable *links, GError **error)
     {
       g_autofree char *path = g_build_filename (root, packaging[i].source, NULL);
       g_autofree char *guide = website_render_markdown (root, path, links,
-                                                        packaging[i].id, FALSE, error);
+                                                        packaging[i].id, WEBSITE_TOC_NONE, error);
       if (guide == NULL)
         return NULL;
       g_string_append_printf (html, "<section id=\"%s\">\n%s\n</section>\n",
                               packaging[i].id, guide);
     }
-  return website_add_toc (html->str, FALSE, error);
+  return website_add_toc (html->str, FALSE, FALSE, error);
 }
 
 static char *
@@ -325,7 +324,9 @@ render_body (const char *root, const Page *page, const char *version,
   else if (page->type == MAN_PAGE)
     content = website_render_man (path, error);
   else
-    content = website_render_markdown (root, path, links, NULL, page->type == MARKDOWN, error);
+    content = website_render_markdown (root, path, links, NULL,
+                                       page->type == CHANGELOG ? WEBSITE_TOC_CHANGELOG
+                                                               : WEBSITE_TOC_SECTIONS, error);
 
   if (content == NULL)
     return NULL;

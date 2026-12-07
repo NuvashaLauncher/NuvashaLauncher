@@ -104,6 +104,19 @@ flush_paragraph (GString *html, GString *paragraph)
     }
 }
 
+static const char *
+man_section_title (const char *heading)
+{
+  static const char *const titles[] = {
+    "Name", "Synopsis", "Description", "Options",
+    "Examples", "Exit status", "Files", "License"
+  };
+  for (gsize i = 0; i < G_N_ELEMENTS (titles); i++)
+    if (g_ascii_strcasecmp (heading, titles[i]) == 0)
+      return titles[i];
+  return heading;
+}
+
 char *
 website_render_man (const char *path, GError **error)
 {
@@ -161,8 +174,10 @@ website_render_man (const char *path, GError **error)
               title[length - 1] = '\0';
               heading = title + 1;
             }
-          g_autofree char *escaped = escape_roff_text (heading);
           int level = line[2] == 'H' ? 2 : 3;
+          if (level == 2)
+            heading = man_section_title (heading);
+          g_autofree char *escaped = escape_roff_text (heading);
           g_string_append_printf (html, "<h%d>%s</h%d>\n", level, escaped, level);
           continue;
         }
@@ -209,5 +224,5 @@ website_render_man (const char *path, GError **error)
       return NULL;
     }
   flush_paragraph (html, paragraph);
-  return website_add_toc (html->str, TRUE, error);
+  return website_add_toc (html->str, TRUE, TRUE, error);
 }
