@@ -60,10 +60,10 @@ jobs:
         run: |
           flatpak-builder --user --arch=${{ matrix.arch }} --force-clean --disable-rofiles-fuse \
             --install-deps-from=flathub --repo=flatpak-repo \
-            flatpak-build packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml
+            flatpak-build packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml
           flatpak build-bundle --arch=${{ matrix.arch }} flatpak-repo \
             "nuvashalauncher-${{ matrix.arch }}.flatpak" \
-            com.github.NuvashaLauncher.NuvashaLauncher
+            io.github.nuvashalauncher.nuvashalauncher
 
       - name: Install Flatpak bundle
         run: |

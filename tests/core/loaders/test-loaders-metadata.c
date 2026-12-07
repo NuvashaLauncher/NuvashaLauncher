@@ -41,7 +41,7 @@ test_fabric_version_list (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/fabric-loader-list.json",
+  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/fabric-loader-list.json",
                             &json, NULL, &error))
     g_error ("the fixture cannot be read: %s", error->message);
 
@@ -75,7 +75,7 @@ test_quilt_version_list (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/quilt-loader-list.json",
+  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/quilt-loader-list.json",
                             &json, NULL, &error))
     g_error ("the fixture cannot be read: %s", error->message);
 
@@ -205,7 +205,7 @@ test_neoforge_version_list (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/neoforge-versions.json", &json,
+  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/neoforge-versions.json", &json,
                             NULL, &error))
     g_error ("the fixture cannot be read: %s", error->message);
 
@@ -266,7 +266,7 @@ test_forge_version_list (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/forge-versions.json", &json,
+  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/forge-versions.json", &json,
                             NULL, &error))
     g_error ("the fixture cannot be read: %s", error->message);
 
@@ -337,7 +337,7 @@ test_versions_for_display (void)
   g_autoptr (GPtrArray) shown = NULL;
   guint selected = 0;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/fabric-loader-list.json",
+  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/fabric-loader-list.json",
                             &json, NULL, &error))
     g_error ("the fixture cannot be read: %s", error->message);
 

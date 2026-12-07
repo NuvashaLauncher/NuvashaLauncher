@@ -14,10 +14,10 @@ The complete directory table lives in [Architecture](../architecture.md#reposito
 
 ## File rules
 
-- **File names are unique across all of `src/`.** The Makefile compiles into a flat `build/` directory, so two `fs.c` files would collide.
+- Compiled objects mirror the source tree under `build/src/` and `build-debug/src/`.
 - **Headers are included by bare name** (`#include "fs.h"`). Every source directory is passed with `-I`; do not write `#include "../core/util/fs.h"`.
 - **One module is one header/source pair.** `java-download.h` is the public API, `java-download.c` the implementation, and `java-download-private.h` holds definitions shared with sibling files in the same subsystem.
-- **Subsystem folders own a topic**, not a layer: `src/core/instance/` contains the model, manager, JSON, validation and operations; `src/ui/pages/` contains the main window pages.
+- **Subsystem folders keep related files together.** The content and instance pages live in `src/ui/pages/content/` and `src/ui/pages/instance/`. The modpack download dialog lives in `src/ui/dialogs/modpack/`.
 - Split a file when it grows a second responsibility, following existing names: `instance-manager.c`, `instance-manager-operations.c`, `instance-manager-persistence.c`, `instance-manager-settings.c`.
 
 ## Where a new file goes
@@ -38,7 +38,7 @@ You do not edit the Makefile to add a source or test: it discovers launcher sour
 ## Resources, data and translations
 
 - `resources/` is compiled into the binary as a GResource (`resources/nuvashalauncher.gresource.xml`). UI templates, the app stylesheet and fallback icon live here.
-- `data/` is installed on the system: desktop entry, metainfo, GSettings schema, icons, completion, man page and D-Bus service.
+- `data/desktop/` holds the desktop entry, AppStream metadata, MIME definition, and D-Bus service. The CLI man page lives in `data/man/` and Bash completion lives in `data/completions/`.
 - `po/POTFILES.in` must list every translatable source and every `.ui` file with `translatable="yes"`. `make check-potfiles` enforces it.
 
 ## Tests, packaging and docs

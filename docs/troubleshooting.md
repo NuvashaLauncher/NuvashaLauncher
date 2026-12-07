@@ -32,7 +32,7 @@ On disk:
 | Cache | `~/.cache/nuvashalauncher` (versions, icons, capes, API and download cache) |
 | Accounts | `libsecret`: the desktop Secret Service, or the XDG Secret Portal in Flatpak |
 
-In a Flatpak install, replace the paths above with `~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/data/nuvashalauncher` and `~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/cache/nuvashalauncher`.
+In a Flatpak install, replace the paths above with `~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher` and `~/.var/app/io.github.nuvashalauncher.nuvashalauncher/cache/nuvashalauncher`.
 
 The launcher log masks known credentials and the player UUID for the current launch. It still shows the launch command with non-sensitive arguments. Minecraft writes `latest.log` and crash reports directly. Review any log or report for credentials and personal information before sharing it.
 

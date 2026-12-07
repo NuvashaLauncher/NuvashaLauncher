@@ -400,7 +400,7 @@ test_extended_cli_commands (void)
 
     /* Run Bash completion against the real CLI and fixtures. */
     g_autofree char *completion_path =
-      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "nuvashalauncher.bash", NULL);
+      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
     char *completion_argv[] = {
       "bash", "--noprofile", "--norc", "-ec",
       "export XDG_DATA_HOME=$3; source \"$1\"; bin=$2; "
@@ -484,18 +484,18 @@ test_extended_cli_commands (void)
     g_assert_true (extra[3].exited && extra[3].exit_status == 2);
     g_free (extra[3].stdout_buf);
 
-    /* Every --flag documented in --help must appear in data/nuvashalauncher.bash
-     * and in the man page data/nuvashalauncher.1. */
+    /* Every --flag documented in --help must appear in data/completions/nuvashalauncher.bash
+     * and in the man page data/man/nuvashalauncher.1. */
     g_assert_true (extra[4].exited && extra[4].exit_status == 0);
     g_autofree char *bash_path =
-      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "nuvashalauncher.bash", NULL);
+      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
     g_autofree char *bash_text = NULL;
     g_autoptr (GError) bash_err = NULL;
     g_assert_true (g_file_get_contents (bash_path, &bash_text, NULL, &bash_err));
     g_assert_no_error (bash_err);
 
     g_autofree char *man_path =
-      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "nuvashalauncher.1", NULL);
+      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "man", "nuvashalauncher.1", NULL);
     g_autofree char *man_text = NULL;
     g_autoptr (GError) man_err = NULL;
     g_assert_true (g_file_get_contents (man_path, &man_text, NULL, &man_err));
@@ -514,13 +514,13 @@ test_extended_cli_commands (void)
         if (g_strcmp0 (flag, "--list-") == 0)
           continue;
         if (strstr (bash_text, flag) == NULL)
-          g_error ("CLI flag \"%s\" is missing from data/nuvashalauncher.bash", flag);
+          g_error ("CLI flag \"%s\" is missing from data/completions/nuvashalauncher.bash", flag);
 
         /* In roff source every hyphen is written as \- */
         g_auto (GStrv) parts = g_strsplit (flag, "-", -1);
         g_autofree char *roff_flag = g_strjoinv ("\\-", parts);
         if (strstr (man_text, roff_flag) == NULL)
-          g_error ("CLI flag \"%s\" is missing from data/nuvashalauncher.1", flag);
+          g_error ("CLI flag \"%s\" is missing from data/man/nuvashalauncher.1", flag);
       }
     g_free (extra[4].stdout_buf);
   }

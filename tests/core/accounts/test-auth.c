@@ -191,7 +191,7 @@ run_auth_error_step (const char *target_url_prefix, gint status,
 static char *
 fixture (const char *name)
 {
-  g_autofree char *path = g_build_filename (NUVASHALAUNCHER_TEST_FIXTURES, name, NULL);
+  g_autofree char *path = g_build_filename (NUVASHALAUNCHER_TEST_FIXTURES, "accounts", name, NULL);
   g_autofree char *json = NULL;
   g_autoptr (GError) error = NULL;
 

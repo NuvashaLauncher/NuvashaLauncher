@@ -22,13 +22,16 @@ test_export_import_round_trip (void)
   g_autoptr (NuvashaLauncherInstance) imported = NULL;
   g_autofree char *imported_dir = NULL;
   g_autofree char *imported_icon = NULL;
+  g_autofree char *imported_name = NULL;
+  g_autofree char *imported_version = NULL;
+  g_autofree char *imported_summary = NULL;
   g_autofree char *icon_bytes = NULL;
   g_autofree char *override_bytes = NULL;
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
 
   source = nuvashalauncher_instance_manager_create (source_manager, "Round Trip",
-                                        source_dir, "1.20.1", NUVASHALAUNCHER_LOADER_FABRIC,
-                                        "0.15.11", &error);
+                                        source_dir, "1.20.1", NUVASHALAUNCHER_LOADER_VANILLA,
+                                        NULL, &error);
   g_assert_no_error (error);
   g_assert_nonnull (source);
   g_assert_true (g_file_set_contents (icon_source, "icon bytes", -1, &error));
@@ -54,7 +57,7 @@ test_export_import_round_trip (void)
   }
   g_assert_true (g_file_set_contents (index, "internal index", -1, &error));
   g_assert_no_error (error);
-  g_object_set (source, "icon", icon_source, NULL);
+  g_object_set (source, "icon", icon_source, "modpack-summary", "Round-trip metadata", NULL);
   g_assert_true (nuvashalauncher_instance_manager_save (source_manager, &error));
   g_assert_no_error (error);
 
@@ -83,20 +86,18 @@ test_export_import_round_trip (void)
   g_assert_nonnull (pack);
   g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
   g_assert_no_error (error);
-  g_assert_cmpint (pack->loader, ==, NUVASHALAUNCHER_LOADER_FABRIC);
+  g_assert_cmpint (pack->loader, ==, NUVASHALAUNCHER_LOADER_VANILLA);
 
-  /* The manifest loader is what this round trip verifies. Avoid asking the
-   * live Fabric service during tests; the actual files, icon and overrides
-   * are independent of the loader installer lookup. */
-  pack->loader = NUVASHALAUNCHER_LOADER_VANILLA;
-  g_clear_pointer (&pack->loader_version, g_free);
-
-  imported = install_now (pack, target_manager, "Round Trip", NULL, &error);
+  imported = install_now (pack, target_manager, pack->name, NULL, &error);
   g_assert_no_error (error);
   g_assert_nonnull (imported);
   g_object_get (imported, "loader", &loader, "directory", &imported_dir,
-                "icon", &imported_icon, NULL);
+                "icon", &imported_icon, "name", &imported_name,
+                "minecraft-version", &imported_version, "modpack-summary", &imported_summary, NULL);
   g_assert_cmpint (loader, ==, NUVASHALAUNCHER_LOADER_VANILLA);
+  g_assert_cmpstr (imported_name, ==, "Round Trip");
+  g_assert_cmpstr (imported_version, ==, "1.20.1");
+  g_assert_cmpstr (imported_summary, ==, "Round-trip metadata");
   g_assert_nonnull (imported_icon);
   icon_bytes = read_file (imported_icon);
   g_assert_cmpstr (icon_bytes, ==, "icon bytes");
@@ -119,6 +120,33 @@ test_export_import_round_trip (void)
 
   remove_recursive (root);
   g_print ("ok - export and import preserve loader, icon and overrides\n");
+}
+
+static void
+test_export_fabric_manifest (void)
+{
+  g_autofree char *root = make_tmp_dir ();
+  g_autofree char *data = g_build_filename (root, "data", NULL);
+  g_autofree char *directory = g_build_filename (root, "instance", NULL);
+  g_autofree char *archive = g_build_filename (root, "fabric.mrpack", NULL);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (data);
+  g_autoptr (NuvashaLauncherInstance) instance = nuvashalauncher_instance_manager_create (
+    manager, "Fabric Export", directory, "1.20.1", NUVASHALAUNCHER_LOADER_FABRIC,
+    "0.15.11", &error);
+
+  g_assert_no_error (error);
+  g_assert_nonnull (instance);
+  g_assert_true (export_now (instance, archive, &error));
+  g_assert_no_error (error);
+  g_autoptr (NuvashaLauncherModpack) pack = nuvashalauncher_modpack_new_from_zip (archive, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (pack);
+  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (pack->loader, ==, NUVASHALAUNCHER_LOADER_FABRIC);
+  g_assert_nonnull (strstr (pack->loader_version, "0.15.11"));
+  remove_recursive (root);
 }
 
 static void
@@ -267,6 +295,7 @@ main (int argc, char **argv)
   g_test_init (&argc, &argv, NULL);
   test_install_broadway_log_filter ();
   g_test_add_func ("/modpack/export-import-round-trip", test_export_import_round_trip);
+  g_test_add_func ("/modpack/export-fabric-manifest", test_export_fabric_manifest);
   g_test_add_func ("/modpack/export-exclusions-and-failure",
                    test_export_atomic_failure_and_exclusions);
   if (gtk_init_check ())

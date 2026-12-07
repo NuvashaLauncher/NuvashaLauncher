@@ -10,7 +10,7 @@
 #include "java-download.h"
 
 #define JAVA_DOWNLOADER_DIALOG_RESOURCE \
-  "/com/github/NuvashaLauncher/NuvashaLauncher/ui/java-downloader-dialog.ui"
+  "/io/github/nuvashalauncher/nuvashalauncher/ui/java-downloader-dialog.ui"
 
 struct _NuvashaLauncherJavaDownloaderDialog
 {

@@ -60,8 +60,8 @@ find %{buildroot}%{_datadir}/mime -mindepth 1 -maxdepth 1 ! -name packages -exec
 %find_lang %{name}
 
 %check
-desktop-file-validate %{buildroot}%{_datadir}/applications/com.github.NuvashaLauncher.NuvashaLauncher.desktop
-appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
+desktop-file-validate %{buildroot}%{_datadir}/applications/io.github.nuvashalauncher.nuvashalauncher.desktop
+appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
 %make_build test CC="%{__cc}" PREFIX="%{_prefix}" \
     RELFLAGS="%{build_cflags}" \
     PKG_LIBS="%{build_ldflags} %{pkg_libs}"
@@ -71,18 +71,18 @@ appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/com.github.Nuvas
 %doc README.md
 %{_bindir}/nuvashalauncher
 %{_datadir}/nuvashalauncher/
-%{_datadir}/applications/com.github.NuvashaLauncher.NuvashaLauncher.desktop
-%{_datadir}/dbus-1/services/com.github.NuvashaLauncher.NuvashaLauncher.service
+%{_datadir}/applications/io.github.nuvashalauncher.nuvashalauncher.desktop
+%{_datadir}/dbus-1/services/io.github.nuvashalauncher.nuvashalauncher.service
 %{_datadir}/bash-completion/completions/nuvashalauncher
 %{_mandir}/man1/nuvashalauncher.1*
-%{_datadir}/glib-2.0/schemas/com.github.NuvashaLauncher.NuvashaLauncher.gschema.xml
-%{_datadir}/icons/hicolor/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg
-%{_datadir}/icons/hicolor/symbolic/apps/com.github.NuvashaLauncher.NuvashaLauncher-symbolic.svg
+%{_datadir}/glib-2.0/schemas/io.github.nuvashalauncher.nuvashalauncher.gschema.xml
+%{_datadir}/icons/hicolor/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg
+%{_datadir}/icons/hicolor/symbolic/apps/io.github.nuvashalauncher.nuvashalauncher-symbolic.svg
 %{_datadir}/icons/hicolor/scalable/actions/export-symbolic.svg
 %{_datadir}/icons/hicolor/scalable/actions/external-link-symbolic.svg
 %{_datadir}/icons/hicolor/scalable/actions/import-symbolic.svg
-%{_datadir}/metainfo/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
-%{_datadir}/mime/packages/com.github.NuvashaLauncher.NuvashaLauncher.xml
+%{_datadir}/metainfo/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
+%{_datadir}/mime/packages/io.github.nuvashalauncher.nuvashalauncher.xml
 
 %changelog
 * Sat Nov 28 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}

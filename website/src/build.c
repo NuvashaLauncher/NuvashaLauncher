@@ -44,7 +44,7 @@ static const Page main_pages[] = {
 
 static const Page user_docs[] = {
   { "docs-overview", "Overview & installation", "docs/overview.md", "Learn about Nuvasha, its features, system requirements and installation.", MARKDOWN },
-  { "docs-cli", "Command-line interface", "data/nuvashalauncher.1", "Command-line usage, available options, examples and exit codes.", MAN_PAGE },
+  { "docs-cli", "Command-line interface", "data/man/nuvashalauncher.1", "Command-line usage, available options, examples and exit codes.", MAN_PAGE },
   { "docs-troubleshooting", "Troubleshooting", "docs/troubleshooting.md", "Diagnose real launcher errors, find logs, and recover from sign-in, download, Java, instance, modpack and launch failures.", MARKDOWN },
 };
 
@@ -91,14 +91,14 @@ static const struct {
   const char *source;
   const char *target;
 } assets[] = {
-  { "website/assets/style.css", "style.css" },
-  { "website/assets/site.js", "site.js" },
-  { "website/assets/hero-light.webp", "assets/hero-light.webp" },
-  { "website/assets/hero-dark.webp", "assets/hero-dark.webp" },
-  { "website/assets/showcase.mp4", "assets/showcase.mp4" },
-  { "website/assets/showcase.webp", "assets/showcase.webp" },
-  { "data/icons/scalable/apps/com.github.NuvashaLauncher.NuvashaLauncher.svg", "assets/icon.svg" },
-  { "docs/screenshots", "assets/screenshots" },
+  { "website/resources/style.css", "style.css" },
+  { "website/resources/site.js", "site.js" },
+  { "website/resources/hero-light.webp", "assets/hero-light.webp" },
+  { "website/resources/hero-dark.webp", "assets/hero-dark.webp" },
+  { "website/resources/showcase.mp4", "assets/showcase.mp4" },
+  { "website/resources/showcase.webp", "assets/showcase.webp" },
+  { "data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg", "assets/icon.svg" },
+  { "data/desktop/screenshots", "assets/screenshots" },
 };
 
 static char *
@@ -371,7 +371,7 @@ write_page (const char *root, const char *out, const Page *page, const char *tem
 static gboolean
 build_site (const char *root, const char *out, gsize *count, GError **error)
 {
-  g_autofree char *template = read_source (root, "website/template.html", error);
+  g_autofree char *template = read_source (root, "website/templates/template.html", error);
   if (template == NULL)
     return FALSE;
   g_autofree char *version = read_source (root, "VERSION", error);

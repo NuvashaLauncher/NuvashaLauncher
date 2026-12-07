@@ -1,4 +1,4 @@
-app-id: com.github.NuvashaLauncher.NuvashaLauncher
+app-id: io.github.nuvashalauncher.nuvashalauncher
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk

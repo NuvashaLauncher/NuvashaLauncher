@@ -86,7 +86,7 @@ msgstr "%s · de %s"
 msgid "by %s"
 msgstr "de %s"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
@@ -94,7 +94,7 @@ msgstr[0] "%u mod selectat"
 msgstr[1] "%u moduri selectate"
 msgstr[2] "%u de moduri selectate"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
@@ -102,7 +102,7 @@ msgstr[0] "%u pachet de resurse selectat"
 msgstr[1] "%u pachete de resurse selectate"
 msgstr[2] "%u de pachete de resurse selectate"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
@@ -110,7 +110,7 @@ msgstr[0] "%u shader selectat"
 msgstr[1] "%u shadere selectate"
 msgstr[2] "%u de shadere selectate"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
@@ -118,7 +118,7 @@ msgstr[0] "%u pachet de date selectat"
 msgstr[1] "%u pachete de date selectate"
 msgstr[2] "%u pachete de date selectate"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
@@ -126,82 +126,82 @@ msgstr[0] "%u element selectat"
 msgstr[1] "%u elemente selectate"
 msgstr[2] "%u de elemente selectate"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Select"
 msgstr "Selectare"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c src/ui/pages/content-page-ui.c
-#: src/ui/dialogs/download-modpack-browser.c
-#: src/ui/dialogs/download-modpack-details.c resources/ui/modpack-optional.ui
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Instala"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "pagina următoare nu a putut fi încărcată"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Could not search Modrinth"
 msgstr "Nu s-a putut efectua căutarea pentru Modrinth"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "Other"
 msgstr "Alte"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "Could not load categories"
 msgstr "Nu s-au putut încărca categoriile"
 
-#: src/ui/pages/content-page-browser.c src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
 #: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Reîncercați"
 
-#: src/ui/pages/content-page-details.c src/ui/pages/content-page-install-plan.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 msgid "Could not load versions. Try again."
 msgstr "Versiunile nu au putut fi încărcate. Încearcă din nou."
 
-#: src/ui/pages/content-page-details.c src/core/modrinth/modrinth.c
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Nu s-a găsit nicio versiune compatibilă pentru Minecraft %s."
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c src/core/download/downloads.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Descărcați"
 
-#: src/ui/pages/content-page-details.c src/ui/pages/content-page-ui.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
 msgstr "Instalat"
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Downloading…"
 msgstr "Se descarcă…"
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/window/main-window-settings.c
 msgid "Versions"
 msgstr "Versiuni"
 
-#: src/ui/pages/content-page-identify.c
+#: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
 msgstr "Dosarul nu poate fi citit"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
@@ -209,7 +209,7 @@ msgstr[0] "Se instalează %u mod"
 msgstr[1] "Se instalează %u moduri"
 msgstr[2] "Se instalează %u de moduri"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
@@ -217,7 +217,7 @@ msgstr[0] "Se instalează %u pachet de resurse"
 msgstr[1] "Se instalează %u pachete de resurse"
 msgstr[2] "Se instalează %u de pachete de resurse"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
@@ -225,7 +225,7 @@ msgstr[0] "Se instalează %u shader"
 msgstr[1] "Se instalează %u shadere"
 msgstr[2] "Se instalează %u de shadere"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
@@ -233,7 +233,7 @@ msgstr[0] "Se instalează %u pachet de date"
 msgstr[1] "Se instalează %u pachete de date"
 msgstr[2] "Se instalează %u pachete de date"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
@@ -241,52 +241,52 @@ msgstr[0] "Se instalează %u element"
 msgstr[1] "Se instalează %u elemente"
 msgstr[2] "Se instalează %u de elemente"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "Instalați următorul mod?"
 msgstr[1] "Instalați următoarele moduri?"
 msgstr[2] "Instalați următoarele moduri?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "Instalați următorul pachet de resurse?"
 msgstr[1] "Instalați următoarele pachete de resurse?"
 msgstr[2] "Instalați următoarele pachete de resurse?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "Instalați următorul shader?"
 msgstr[1] "Instalați următoarele shadere?"
 msgstr[2] "Instalați următoarele shadere?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "Instalezi următorul pachet de date?"
 msgstr[1] "Instalezi următoarele pachete de date?"
 msgstr[2] "Instalezi următoarele pachete de date?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "Instalați următorul element?"
 msgstr[1] "Instalați următoarele elemente?"
 msgstr[2] "Instalați următoarele elemente?"
 
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "Dependencies:"
 msgstr "Dependente:"
 
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c
-#: src/ui/pages/content-page-installed-delete.c src/ui/pages/content-page-ui.c
-#: src/ui/pages/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/download-modpack-details.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
 #: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
@@ -295,81 +295,81 @@ msgstr "Dependente:"
 msgid "Cancel"
 msgstr "Anula"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
 msgstr "Conflicte\n"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 #, c-format
 msgid "%s is being installed"
 msgstr "%s este în curs de instalare"
 
-#: src/ui/pages/content-page-install-plan.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s „%s”"
 
-#: src/ui/pages/content-page-install-plan.c src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "Fișierul nu a putut fi instalat"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
 msgstr ""
 "Acest proiect nu publică nimic care să se potrivească cu această instanță."
 
-#: src/ui/pages/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "The duplicate file “%s” could not be removed: %s"
 
-#: src/ui/pages/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
 msgstr "The replaced file “%s” could not be removed"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
 msgstr "Dosarul nu poate fi creat"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "Content"
 msgstr "Conținut"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "Installing"
 msgstr "Instalarea"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "The file cannot be deleted"
 msgstr "Fișierul nu poate fi șters"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Enable"
 msgstr "Activați"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Un mod dependent nu poate fi șters"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "Fișierul nu poate fi redenumit"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Șters"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Delete “%s”?"
 msgstr "Ștergeți „%s”?"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -378,9 +378,9 @@ msgstr ""
 "Următoarele moduri depind de %s:\n"
 "%s"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
 #: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
 #: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
@@ -388,70 +388,70 @@ msgstr ""
 msgid "Delete"
 msgstr "Şterge"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Activat"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Disabled"
 msgstr "Dezactivat"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Disable"
 msgstr "Dezactivare"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/instance-page-settings-search.c
-#: src/ui/pages/instance-page.c src/ui/pages/logs-page.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "Căutare"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Update all"
 msgstr "Actualizați toate"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Fetching updates"
 msgstr "Se preiau actualizările"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Progres"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/instance-page-settings.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
 #: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Deschideți folderul"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
 msgstr "Nimic instalat încă"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Browse"
 msgstr "Răsfoiește"
 
-#: src/ui/pages/content-page-ui.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
 #: resources/ui/modpack-browser-states.ui
 msgid "Loading more…"
 msgstr "Se încarcă mai multe…"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
 msgstr "Filtrați după categorie"
 
-#: src/ui/pages/content-page-ui.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
 #: resources/ui/modpack-browser-states.ui
 msgid "Nothing to show yet"
 msgstr "Nimic de arătat încă"
 
-#: src/ui/pages/content-page-ui.c src/ui/window/main-window-ui.c
+#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
 msgid "Dismiss"
 msgstr "Ignoră"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
@@ -459,30 +459,30 @@ msgstr[0] "S-a actualizat %u articol"
 msgstr[1] "Au fost actualizate %u articole"
 msgstr[2] "Au fost actualizate %u articole"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Totul este la zi"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Update the following %s"
 msgstr "Actualizați următoarele %s"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
 msgstr "Confirma"
 
-#: src/ui/pages/content-page.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
 msgstr "The folder could not be opened: %s"
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Nu se poate crea „%s”: %s"
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 msgid "No mod loader"
 msgstr "Fără încărcător de mod"
 
@@ -497,7 +497,7 @@ msgstr ""
 "încărcare."
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Directory"
 msgstr "Director"
 
@@ -509,7 +509,7 @@ msgstr "Alegeți un folder"
 msgid "Create"
 msgstr "Crea"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
@@ -517,83 +517,83 @@ msgstr[0] "%u modpack selectat"
 msgstr[1] "%u modpack-uri selectate"
 msgstr[2] "%u de modpack-uri selectate"
 
-#: src/ui/dialogs/download-modpack-browser.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "Serviciul a returnat un răspuns invalid. Încearcă mai târziu."
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
 msgstr "Toate versiunile"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Any modloader"
 msgstr "Orice modloader"
 
-#: src/ui/dialogs/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Descărcări"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Relevance"
 msgstr "Relevanță"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Newest"
 msgstr "Cele mai noi"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Recently updated"
 msgstr "Actualizate recent"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Followers"
 msgstr "Urmăritori"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Filter modpacks"
 msgstr "Filtrează pachetele de moduri"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Browse modpacks"
 msgstr "Răsfoiește pachetele de moduri"
 
-#: src/ui/dialogs/download-modpack-details.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr ""
 "Fișierul, proiectul sau versiunea compatibilă solicitată nu a fost găsită."
 
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Instalați următorul modpack?"
 msgstr[1] "Instalați următoarele modpack-uri?"
 msgstr[2] "Instalați următoarele modpack-uri?"
 
-#: src/ui/dialogs/download-modpack-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-dialog.c
 msgid "Reading modpack"
 msgstr "Citirea modpack"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Extracting files"
 msgstr "Extragerea fișierelor"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Could not install the modpack"
 msgstr "Nu s-a putut instala pachetul de moduri"
 
-#: src/ui/dialogs/download-modpack-install.c src/core/util/i18n.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
 msgstr "Descărcarea fișierelor"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Optional files"
 msgstr "Fișiere opționale"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -601,25 +601,25 @@ msgstr ""
 "Pachetul listează aceste fișiere, dar spune că nu sunt necesare. Nimic din "
 "ele nu este instalat decât dacă întrebați. Setarea implicită este dezactivată"
 
-#: src/ui/dialogs/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
 msgid "Pack could not be fetched"
 msgstr "Pachetul nu a putut fi preluat"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Pachet nevalid"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "This version has no pack file"
 msgstr "Această versiune nu conține niciun fișier de pachet"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "Acest proiect nu publică niciun fișier de pachet pe care Nuvasha Launcher să "
 "îl poată instala."
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Descărcarea Modpack"
 
@@ -783,7 +783,7 @@ msgstr "Încearcă din nou"
 msgid "Add offline account"
 msgstr "Adăugați un cont offline"
 
-#: src/core/util/i18n.c src/ui/pages/instance-page-settings.c
+#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
 #: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
 msgid "Name"
 msgstr "Nume"
@@ -1019,88 +1019,88 @@ msgstr "Instanțele nu pot conține %s în numele lor"
 msgid "the instance name cannot be used as a directory name"
 msgstr "numele instanței nu poate fi folosit ca nume de director"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack exported"
 msgstr "Modpack exportat"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "The export location is not a local file"
 msgstr "Locația de export nu este un fișier local"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Export Modpack"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Exporting modpack"
 msgstr "Se exportă modpack"
 
-#: src/ui/pages/instance-page-operations.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Export modpack"
 msgstr "Exportare Modpack"
 
-#: src/ui/pages/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack-uri (*.mrpack)"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Pack information"
 msgstr "Informații despre pachet"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Export"
 msgstr "Export"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Export modpack metadata"
 msgstr "Exportați metadatele modpack-ului"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Pack name"
 msgstr "Numele pachetului"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Summary"
 msgstr "Rezumat"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Version ID"
 msgstr "ID-ul versiunii"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
 msgstr "Includeți fișiere tranzitorii?"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Logs, crash reports, screenshots, caches and downloads are normally excluded."
 msgstr ""
 "Jurnalele, rapoartele de blocare, capturile de ecran, memoria cache și "
 "descărcările sunt în mod normal excluse."
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Clean export"
 msgstr "Export curat"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Include all files"
 msgstr "Includeți toate fișierele"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Jocul rulează; opriți-l înainte de a-și muta directorul"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose a Directory"
 msgstr "Alegeți un Director"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Duplicat la „%s”"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1108,12 +1108,12 @@ msgstr ""
 "Java configurat nu a fost detectat; asigurați-vă că este încă un executabil "
 "java utilizabil"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Acest joc necesită Java %d sau mai nou, Java selectat este %d"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/core/launcher/launcher-prepare.c
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
@@ -1121,201 +1121,201 @@ msgstr ""
 "Selectează un mediu Java cu suport grafic, nu o instalare fără interfață "
 "grafică."
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "The icon must be a file on this computer"
 msgstr "Pictograma trebuie să fie un fișier pe acest computer"
 
-#: src/ui/pages/instance-page-settings-handlers.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Choose an Icon"
 msgstr "Alegeți o pictogramă"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Images"
 msgstr "Imagini"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
 #: src/ui/window/main-window-settings.c
 msgid "General"
 msgstr "Generalități"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Icon"
 msgstr "Pictogramă"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Schimbați directorul"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Open"
 msgstr "Deschide"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Java"
 msgstr "Java"
 
-#: src/ui/pages/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
 msgid "Java downloader"
 msgstr "Descărcător Java"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "JVM Arguments"
 msgstr "Argumente JVM"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Window"
 msgstr "Fereastră"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Window width"
 msgstr "Lățime fereastră"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Window height"
 msgstr "Înălțime fereastră"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Start in fullscreen"
 msgstr "Pornește în ecran complet"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Performance"
 msgstr "Performanță"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use dedicated GPU"
 msgstr "Folosește GPU dedicat"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use GameMode"
 msgstr "Folosește GameMode"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Neinstalat"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use MangoHud"
 msgstr "Folosește MangoHud"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Actions"
 msgstr "Acțiuni"
 
-#: src/ui/pages/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplicat"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete instance"
 msgstr "Ștergeți instanța"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Less than a minute"
 msgstr "Mai puțin de un minut"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "%llu min"
 msgstr "%llu min"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "%llu h %llu min"
 msgstr "%llu h %llu min"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "Today, %s"
 msgstr "Astăzi, %s"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Not played yet"
 msgstr "Încă nejucat"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Never"
 msgstr "Niciodată"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Calculating…"
 msgstr "Se calculează…"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Activity"
 msgstr "Activitate"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Time played"
 msgstr "Timp jucat"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Last played"
 msgstr "Ultima dată jucat"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total launches"
 msgstr "Total lansări"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total crashes"
 msgstr "Total blocări"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Instance"
 msgstr "Instanță"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total size"
 msgstr "Dimensiune totală"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Created on"
 msgstr "Creată la"
 
-#: src/ui/pages/instance-page.c src/ui/pages/worlds-page-import.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
 msgid "Unknown"
 msgstr "Necunoscut"
 
-#: src/ui/pages/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
 msgid "Resource packs"
 msgstr "Pachete de resurse"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Shader packs"
 msgstr "Pachete Shader"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Mods"
 msgstr "Moduri"
 
-#: src/ui/pages/instance-page.c src/ui/pages/logs-page.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
 msgid "Logs"
 msgstr "Bușteni"
 
-#: src/ui/pages/instance-page.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
 msgid "Settings"
 msgstr "Setări"
 
-#: src/ui/pages/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
 msgid "Worlds"
 msgstr "Lumi"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Servers"
 msgstr "Servere"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Statistici"
 
@@ -1475,8 +1475,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/ui/window/main-window-actions.c
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
@@ -1485,8 +1485,8 @@ msgid "translator-credits"
 msgstr "aKpobzwviq"
 
 #: src/ui/window/main-window-actions.c
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Minecraft launcher for Linux"
 msgstr "Lansator Minecraft pentru Linux"
 
@@ -2168,11 +2168,11 @@ msgstr "Nu s-au putut încărca versiunile Java"
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
 msgstr "minecraft;modpack;modrinth;java;launcher;lansator;"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Nuvasha Launcher keeps Minecraft installations separate, so each instance "
 "can have its own version, loader, Java runtime, settings, mods, and worlds."
@@ -2181,7 +2181,7 @@ msgstr ""
 "fiecare instanță poate avea propria versiune, propriul loader, runtime Java, "
 "setări, moduri și lumi."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
 "world datapacks, or download verified Eclipse Temurin Java runtimes directly "
@@ -2194,7 +2194,7 @@ msgstr ""
 "<code>.mrpack</code> pot fi importate și exportate, iar descărcările sunt "
 "verificate înainte de instalare."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
 "NeoForge loaders. It supports Microsoft accounts (as well as offline "
@@ -2206,7 +2206,7 @@ msgstr ""
 "adăugarea unui cont Microsoft) și include skin-uri și pelerine specifice "
 "fiecărui cont."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Instances can be duplicated, moved, renamed, exported, and removed "
 "independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
@@ -2216,7 +2216,7 @@ msgstr ""
 "independent. Nuvasha Launcher este construit cu GTK 4 și libadwaita pentru "
 "Linux și este disponibil și ca Flatpak."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT."
@@ -2224,11 +2224,11 @@ msgstr ""
 "NU ESTE UN PRODUS OFICIAL MINECRAFT. NU ESTE APROBAT DE ȘI NU ESTE ASOCIAT "
 "CU MOJANG SAU MICROSOFT."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
 msgstr "modpack"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "launcher"
 msgstr "lansator"
 
@@ -2263,7 +2263,7 @@ msgstr "Dimensiunea maximă a fiecărui fișier descărcat în timpul instalări
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "Dimensiunea totală maximă a fișierelor extrase din arhiva .mrpack."
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 msgid "Choose"
 msgstr "Alege"
 

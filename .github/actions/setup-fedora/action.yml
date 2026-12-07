@@ -23,8 +23,8 @@ runs:
       shell: bash
       run: |
         case "${{ inputs.profile }}" in
-          build) PKGS="gcc ccache make pkgconf-pkg-config gettext dbus-daemon adwaita-icon-theme java-latest-openjdk-headless glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
-          sanitize) PKGS="gcc ccache make pkgconf-pkg-config gettext dbus-daemon adwaita-icon-theme java-latest-openjdk-headless glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel libasan libubsan" ;;
+          build) PKGS="gcc ccache make pkgconf-pkg-config gettext dbus-daemon gnome-keyring adwaita-icon-theme java-latest-openjdk-headless glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
+          sanitize) PKGS="gcc ccache make pkgconf-pkg-config gettext dbus-daemon gnome-keyring adwaita-icon-theme java-latest-openjdk-headless glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel libasan libubsan" ;;
           lint) PKGS="gcc make pkgconf-pkg-config glib2-devel gtk4-devel libadwaita-devel libepoxy-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
           metadata) PKGS="make gettext desktop-file-utils appstream" ;;
           i18n) PKGS="make" ;;

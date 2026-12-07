@@ -2,17 +2,16 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* Tests for the launch itself: the states a fake java goes through, the
+/* Tests for the launch itself: the states a child process goes through, the
  * lines it prints, the way it is stopped, the environment it inherits
  * and the log that keeps them.
  *
  * Nothing here touches the network and nothing needs a display. The
- * process is a shell script written into a temporary directory, driven
- * through nuvashalauncher_launcher_spawn(), which is the last step a real launch
- * goes through: the state machine, both output readers and the stop are
- * the ones that run a game. */
+ * process is usually a shell script. The JVM smoke test runs Java itself.
+ * Both go through nuvashalauncher_launcher_spawn(), the last step of a game launch. */
 
 #include "launcher-private.h"
+#include "java.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -292,6 +291,70 @@ test_output_and_clean_exit (void)
   }
 
   watch_clear (&watch);
+}
+
+static void
+on_real_java_probed (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                     gpointer user_data)
+{
+  GAsyncResult **completion = user_data;
+  *completion = g_object_ref (result);
+}
+
+static void
+test_real_java_launch (void)
+{
+  g_autofree char *java = g_find_program_in_path ("java");
+  gboolean required = g_strcmp0 (g_getenv ("NUVASHALAUNCHER_REQUIRE_INTEGRATION_TOOLS"), "1") == 0;
+  if (java == NULL)
+    {
+      if (required)
+        g_error ("The Java integration test requires java on PATH");
+      g_print ("# SKIP real Java launch: java is unavailable\n");
+      return;
+    }
+
+  g_autoptr (GAsyncResult) result = NULL;
+  g_autoptr (NuvashaLauncherTaskScope) probe =
+    nuvashalauncher_java_probe_async (java, on_real_java_probed, &result);
+  while (result == NULL)
+    g_main_context_iteration (NULL, TRUE);
+
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherJava) runtime = nuvashalauncher_java_probe_finish (result, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (runtime);
+  if (runtime->major_version < 11)
+    {
+      if (required)
+        g_error ("The Java integration test requires Java 11 or newer");
+      g_print ("# SKIP real Java launch: Java 11 or newer is unavailable\n");
+      return;
+    }
+
+  g_autoptr (NuvashaLauncherInstance) instance = new_instance ("real-java");
+  g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
+  g_autofree char *source_path = g_build_filename (root, "LaunchSmoke.java", NULL);
+  g_autofree char *expected = g_strdup_printf ("[stdout] Java feature %d",
+                                              runtime->major_version);
+  g_autoptr (GPtrArray) argv = argv_of (g_strdup (java));
+  Watch watch = { 0 };
+
+  g_assert_true (g_file_set_contents (source_path,
+    "class LaunchSmoke { public static void main(String[] args) {\n"
+    "System.out.println(\"Java feature \" + Runtime.version().feature());\n"
+    "System.err.println(\"JVM smoke test\");\n"
+    "} }\n", -1, &error));
+  g_assert_no_error (error);
+  g_ptr_array_add (argv, g_steal_pointer (&source_path));
+  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_no_error (error);
+  watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
+  g_assert_cmpint (watch.state, ==, NUVASHALAUNCHER_LAUNCH_STOPPED);
+  assert_log_has (launcher, expected);
+  assert_log_has (launcher, "[stderr] JVM smoke test");
+  watch_clear (&watch);
+  g_print ("ok - detected and launched a real Java runtime\n");
 }
 
 static void
@@ -717,6 +780,8 @@ main (void)
 
   test_output_and_clean_exit ();
   g_print ("ok - stdout and stderr arrive tagged and timestamped\n");
+
+  test_real_java_launch ();
 
   test_exit_code_makes_a_crash ();
   g_print ("ok - a non-zero exit is a crash\n");

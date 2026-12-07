@@ -85,192 +85,192 @@ msgstr "%s · af %s"
 msgid "by %s"
 msgstr "af %s"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "%u mod valgt"
 msgstr[1] "%u mods valgt"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "%u ressourcepakke valgt"
 msgstr[1] "%u ressourcepakker valgt"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "%u shader valgt"
 msgstr[1] "%u shaders valgt"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "%u datapakke valgt"
 msgstr[1] "%u datapakker valgt"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u element valgt"
 msgstr[1] "%u elementer valgt"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Select"
 msgstr "Vælg"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c src/ui/pages/content-page-ui.c
-#: src/ui/dialogs/download-modpack-browser.c
-#: src/ui/dialogs/download-modpack-details.c resources/ui/modpack-optional.ui
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Installere"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "den næste side kunne ikke indlæses"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Could not search Modrinth"
 msgstr "Det var ikke muligt at søge efter Modrinth"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "Other"
 msgstr "Andre"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "Could not load categories"
 msgstr "Det var ikke muligt at indlæse kategorierne"
 
-#: src/ui/pages/content-page-browser.c src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
 #: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Prøv igen"
 
-#: src/ui/pages/content-page-details.c src/ui/pages/content-page-install-plan.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 msgid "Could not load versions. Try again."
 msgstr "Versionerne kunne ikke indlæses. Prøv igen."
 
-#: src/ui/pages/content-page-details.c src/core/modrinth/modrinth.c
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Der blev ikke fundet nogen kompatibel version til Minecraft %s."
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c src/core/download/downloads.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Download"
 
-#: src/ui/pages/content-page-details.c src/ui/pages/content-page-ui.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
 msgstr "Installeret"
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Downloading…"
 msgstr "Downloader…"
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/window/main-window-settings.c
 msgid "Versions"
 msgstr "Versioner"
 
-#: src/ui/pages/content-page-identify.c
+#: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
 msgstr "Mappen kan ikke læses"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "%u mod installeres"
 msgstr[1] "%u mods installeres"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "%u ressourcepakke installeres"
 msgstr[1] "%u ressourcepakker installeres"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "%u shader installeres"
 msgstr[1] "%u shaders installeres"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "%u datapakke installeres"
 msgstr[1] "%u datapakker installeres"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "%u element installeres"
 msgstr[1] "%u elementer installeres"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "Installer følgende mod?"
 msgstr[1] "Installer følgende mods?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "Installer følgende ressourcepakke?"
 msgstr[1] "Installer følgende ressourcepakker?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "Installer følgende shader?"
 msgstr[1] "Installer følgende shaders?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "Installer følgende datapakke?"
 msgstr[1] "Installer følgende datapakker?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "Installer følgende element?"
 msgstr[1] "Installer følgende elementer?"
 
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "Dependencies:"
 msgstr "Afhængigheder:"
 
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c
-#: src/ui/pages/content-page-installed-delete.c src/ui/pages/content-page-ui.c
-#: src/ui/pages/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/download-modpack-details.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
 #: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
@@ -279,80 +279,80 @@ msgstr "Afhængigheder:"
 msgid "Cancel"
 msgstr "Ophæve"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
 msgstr "Konflikter\n"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 #, c-format
 msgid "%s is being installed"
 msgstr "%s er ved at blive installeret"
 
-#: src/ui/pages/content-page-install-plan.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s “%s”"
 
-#: src/ui/pages/content-page-install-plan.c src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "Filen kunne ikke installeres"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
 msgstr "Dette projekt udgiver intet, der passer til denne instans."
 
-#: src/ui/pages/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "The duplicate file “%s” could not be removed: %s"
 
-#: src/ui/pages/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
 msgstr "The replaced file “%s” could not be removed"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
 msgstr "Mappen kan ikke oprettes"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "Content"
 msgstr "Indhold"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "Installing"
 msgstr "Installation"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "The file cannot be deleted"
 msgstr "Filen kan ikke slettes"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Enable"
 msgstr "Aktivér"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "En afhængig mod kan ikke slettes"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "Filen kan ikke omdøbes"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Slettet"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Delete “%s”?"
 msgstr "Vil du slette “%s”?"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -361,9 +361,9 @@ msgstr ""
 "Følgende mods afhænger af %s:\n"
 "%s"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
 #: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
 #: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
@@ -371,100 +371,100 @@ msgstr ""
 msgid "Delete"
 msgstr "Slet"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Aktiveret"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Disabled"
 msgstr "Handicappet"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Disable"
 msgstr "Deaktiver"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/instance-page-settings-search.c
-#: src/ui/pages/instance-page.c src/ui/pages/logs-page.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "Søge"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Update all"
 msgstr "Opdater alle"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Fetching updates"
 msgstr "Henter opdateringer"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Fremskridt"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/instance-page-settings.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
 #: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Åbn mappe"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
 msgstr "Intet installeret endnu"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Browse"
 msgstr "Gennemse"
 
-#: src/ui/pages/content-page-ui.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
 #: resources/ui/modpack-browser-states.ui
 msgid "Loading more…"
 msgstr "Indlæser mere..."
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
 msgstr "Filtrer efter kategori"
 
-#: src/ui/pages/content-page-ui.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
 #: resources/ui/modpack-browser-states.ui
 msgid "Nothing to show yet"
 msgstr "Intet at vise endnu"
 
-#: src/ui/pages/content-page-ui.c src/ui/window/main-window-ui.c
+#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
 msgid "Dismiss"
 msgstr "Afvis"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "Opdateret %u element"
 msgstr[1] "Opdaterede %u elementer"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Alt er up to date"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Update the following %s"
 msgstr "Opdater følgende %s"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
 msgstr "Bekræfte"
 
-#: src/ui/pages/content-page.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
 msgstr "The folder could not be opened: %s"
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Kan ikke oprette “%s”: %s"
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 msgid "No mod loader"
 msgstr "Ingen mod-loader"
 
@@ -477,7 +477,7 @@ msgid "Pick a version of the loader, or pick another loader."
 msgstr "Vælg en version af loaderet, eller vælg et andet loader."
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Directory"
 msgstr "Vejviser"
 
@@ -489,89 +489,89 @@ msgstr "Vælg en mappe"
 msgid "Create"
 msgstr "Skabe"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u modpack valgt"
 msgstr[1] "%u modpacks valgt"
 
-#: src/ui/dialogs/download-modpack-browser.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "Tjenesten returnerede et ugyldigt svar. Prøv senere."
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
 msgstr "Alle versioner"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Any modloader"
 msgstr "Enhver modloader"
 
-#: src/ui/dialogs/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Downloads"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Relevance"
 msgstr "Relevans"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Newest"
 msgstr "Nyeste"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Recently updated"
 msgstr "Senest opdaterede"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Followers"
 msgstr "Følgere"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Filter modpacks"
 msgstr "Filtrer modpakker"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Browse modpacks"
 msgstr "Browse Modpacks"
 
-#: src/ui/dialogs/download-modpack-details.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr ""
 "Den ønskede fil, projektet eller en kompatibel version blev ikke fundet."
 
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Installer følgende modpack?"
 msgstr[1] "Installer følgende modpacks?"
 
-#: src/ui/dialogs/download-modpack-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-dialog.c
 msgid "Reading modpack"
 msgstr "Læse modpack"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Extracting files"
 msgstr "Udpakning af filer"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Could not install the modpack"
 msgstr "Det var ikke muligt at installere modpakken"
 
-#: src/ui/dialogs/download-modpack-install.c src/core/util/i18n.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
 msgstr "Downloader filer"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Optional files"
 msgstr "Valgfri filer"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -579,24 +579,24 @@ msgstr ""
 "Pakken viser disse filer, men siger, at de ikke er nødvendige. Intet af dem "
 "er installeret, medmindre du spørger. Standard er slået fra"
 
-#: src/ui/dialogs/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
 msgid "Pack could not be fetched"
 msgstr "Pakken kunne ikke hentes"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Ugyldig pakke"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "This version has no pack file"
 msgstr "Denne version indeholder ingen pakkefil"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "Dette projekt udgiver ingen pakkefiler, som Nuvasha Launcher kan installere."
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Downloader Modpack"
 
@@ -754,7 +754,7 @@ msgstr "Prøv igen"
 msgid "Add offline account"
 msgstr "Tilføj offlinekonto"
 
-#: src/core/util/i18n.c src/ui/pages/instance-page-settings.c
+#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
 #: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
 msgid "Name"
 msgstr "Navn"
@@ -990,88 +990,88 @@ msgstr "Instanser må ikke indeholde %s i deres navn"
 msgid "the instance name cannot be used as a directory name"
 msgstr "instansnavnet kan ikke bruges som mappenavn"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack exported"
 msgstr "Modpack eksporteret"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "The export location is not a local file"
 msgstr "Eksportplaceringen er ikke en lokal fil"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Modpack eksport"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Exporting modpack"
 msgstr "Eksporterer modpack"
 
-#: src/ui/pages/instance-page-operations.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Export modpack"
 msgstr "Eksporter Modpack"
 
-#: src/ui/pages/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpacks (*.mrpack)"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Pack information"
 msgstr "Pakkeoplysninger"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Export"
 msgstr "Eksportere"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Export modpack metadata"
 msgstr "Eksporter modpack-metadata"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Pack name"
 msgstr "Pakkenavn"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Summary"
 msgstr "Oversigt"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Version ID"
 msgstr "Versions-id"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
 msgstr "Inkluder forbigående filer?"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Logs, crash reports, screenshots, caches and downloads are normally excluded."
 msgstr ""
 "Logfiler, nedbrudsrapporter, skærmbilleder, caches og downloads er normalt "
 "udelukket."
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Clean export"
 msgstr "Ren eksport"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Include all files"
 msgstr "Inkluder alle filer"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Spillet kører; stoppe det, før du flytter dets bibliotek"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose a Directory"
 msgstr "Vælg en mappe"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Duplikeret til “%s”"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1079,12 +1079,12 @@ msgstr ""
 "Den konfigurerede Java blev ikke fundet; sørg for, at det stadig er en "
 "brugbar Java-eksekverbar"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Dette spil kræver Java %d eller nyere, den valgte Java er %d"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/core/launcher/launcher-prepare.c
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
@@ -1092,201 +1092,201 @@ msgstr ""
 "Vælg et Java-miljø med skrivebordsunderstøttelse, ikke en headless-"
 "installation."
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "The icon must be a file on this computer"
 msgstr "Ikonet skal være en fil på denne computer"
 
-#: src/ui/pages/instance-page-settings-handlers.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Choose an Icon"
 msgstr "Vælg et ikon"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Images"
 msgstr "Billeder"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
 #: src/ui/window/main-window-settings.c
 msgid "General"
 msgstr "Generel"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Icon"
 msgstr "Ikon"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Skift mappen"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Open"
 msgstr "Åbn"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Java"
 msgstr "Java"
 
-#: src/ui/pages/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
 msgid "Java downloader"
 msgstr "Java-downloader"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "JVM Arguments"
 msgstr "JVM-argumenter"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Window"
 msgstr "Vindue"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Window width"
 msgstr "Vinduesbredde"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Window height"
 msgstr "Vindueshøjde"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Start in fullscreen"
 msgstr "Start i fuld skærm"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Performance"
 msgstr "Ydeevne"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use dedicated GPU"
 msgstr "Brug dedikeret GPU"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use GameMode"
 msgstr "Brug GameMode"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Ikke installeret"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use MangoHud"
 msgstr "Brug MangoHud"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Actions"
 msgstr "Handlinger"
 
-#: src/ui/pages/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplikere"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete instance"
 msgstr "Slet forekomst"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Less than a minute"
 msgstr "Mindre end et minut"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "%llu min"
 msgstr "%llu min"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "%llu h %llu min"
 msgstr "%llu t %llu min"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "Today, %s"
 msgstr "I dag, %s"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Not played yet"
 msgstr "Ikke spillet endnu"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Never"
 msgstr "Aldrig"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Calculating…"
 msgstr "Beregner…"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Activity"
 msgstr "Aktivitet"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Time played"
 msgstr "Tid spillet"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Last played"
 msgstr "Sidst spillet"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total launches"
 msgstr "Antal starter"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total crashes"
 msgstr "Antal nedbrud"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Instance"
 msgstr "Instans"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total size"
 msgstr "Samlet størrelse"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Created on"
 msgstr "Oprettet"
 
-#: src/ui/pages/instance-page.c src/ui/pages/worlds-page-import.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
 msgid "Unknown"
 msgstr "Ukendt"
 
-#: src/ui/pages/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
 msgid "Resource packs"
 msgstr "Ressourcepakker"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Shader packs"
 msgstr "Shader-pakker"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Mods"
 msgstr "Mods"
 
-#: src/ui/pages/instance-page.c src/ui/pages/logs-page.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
 msgid "Logs"
 msgstr "Vindue"
 
-#: src/ui/pages/instance-page.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
 msgid "Settings"
 msgstr "Indstillinger"
 
-#: src/ui/pages/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
 msgid "Worlds"
 msgstr "Verdener"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Servers"
 msgstr "Servere"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Statistik"
 
@@ -1445,8 +1445,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/ui/window/main-window-actions.c
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
@@ -1455,8 +1455,8 @@ msgid "translator-credits"
 msgstr "aKpobzwviq"
 
 #: src/ui/window/main-window-actions.c
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Minecraft launcher for Linux"
 msgstr "Minecraft-starter til Linux"
 
@@ -2137,11 +2137,11 @@ msgstr "Kunne ikke indlæse Java-udgivelser"
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
 msgstr "minecraft;modpack;modrinth;java;launcher;starter;"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Nuvasha Launcher keeps Minecraft installations separate, so each instance "
 "can have its own version, loader, Java runtime, settings, mods, and worlds."
@@ -2150,7 +2150,7 @@ msgstr ""
 "kan have sin egen version, loader, Java-kørselstid, indstillinger, mods og "
 "verdener."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
 "world datapacks, or download verified Eclipse Temurin Java runtimes directly "
@@ -2162,7 +2162,7 @@ msgstr ""
 "kørselstider direkte i appen. Lokale <code>.mrpack</code>-filer kan "
 "importeres og eksporteres, og downloads kontrolleres før installation."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
 "NeoForge loaders. It supports Microsoft accounts (as well as offline "
@@ -2174,7 +2174,7 @@ msgstr ""
 "en Microsoft-konto er tilføjet) og inkluderer kontospecifikke skins og "
 "kapper."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Instances can be duplicated, moved, renamed, exported, and removed "
 "independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
@@ -2184,7 +2184,7 @@ msgstr ""
 "uafhængigt af hinanden. Nuvasha Launcher er bygget med GTK 4 og libadwaita "
 "til Linux og fås også som Flatpak."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT."
@@ -2192,11 +2192,11 @@ msgstr ""
 "IKKE ET OFFICIELT MINECRAFT-PRODUKT. IKKE GODKENDT AF ELLER TILKNYTTET "
 "MOJANG ELLER MICROSOFT."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
 msgstr "modpack"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "launcher"
 msgstr "launcher"
 
@@ -2231,7 +2231,7 @@ msgstr "Maksimal størrelse for hver fil, der downloades under installation af e
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "Maksimal samlet størrelse for filer udpakket fra .mrpack-arkivet."
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 msgid "Choose"
 msgstr "Vælg"
 

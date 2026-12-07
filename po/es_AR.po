@@ -90,192 +90,192 @@ msgstr "%s  ·  por %s"
 msgid "by %s"
 msgstr "por %s"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "%u mod seleccionado"
 msgstr[1] "%u mods seleccionados"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "%u paquete de recursos seleccionado"
 msgstr[1] "%u paquetes de recursos seleccionados"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "%u shader seleccionado"
 msgstr[1] "%u shaders seleccionados"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "%u paquete de datos seleccionado"
 msgstr[1] "%u paquetes de datos seleccionados"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u elemento seleccionado"
 msgstr[1] "%u elementos seleccionados"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Select"
 msgstr "Seleccionar"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c src/ui/pages/content-page-ui.c
-#: src/ui/dialogs/download-modpack-browser.c
-#: src/ui/dialogs/download-modpack-details.c resources/ui/modpack-optional.ui
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Instalar"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "No se pudo cargar la siguiente página"
 
-#: src/ui/pages/content-page-browser.c
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Could not search Modrinth"
 msgstr "No se ha podido realizar la búsqueda de «Modrinth»"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "Other"
 msgstr "Otros"
 
-#: src/ui/pages/content-page-browser.c
+#: src/ui/pages/content/content-page-browser.c
 msgid "Could not load categories"
 msgstr "No se han podido cargar las categorías"
 
-#: src/ui/pages/content-page-browser.c src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
 #: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Reintentar"
 
-#: src/ui/pages/content-page-details.c src/ui/pages/content-page-install-plan.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 msgid "Could not load versions. Try again."
 msgstr "No se pudieron cargar las versiones. Intentá de nuevo."
 
-#: src/ui/pages/content-page-details.c src/core/modrinth/modrinth.c
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
 #, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "No se encontró una versión compatible para Minecraft %s."
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c src/core/download/downloads.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Descargar"
 
-#: src/ui/pages/content-page-details.c src/ui/pages/content-page-ui.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
 msgstr "Instalado"
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Downloading…"
 msgstr "Descargando…"
 
-#: src/ui/pages/content-page-details.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/window/main-window-settings.c
 msgid "Versions"
 msgstr "Versiones"
 
-#: src/ui/pages/content-page-identify.c
+#: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
 msgstr "No se puede leer la carpeta"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "%u mod se está instalando"
 msgstr[1] "%u mods se están instalando"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "%u paquete de recursos se está instalando"
 msgstr[1] "%u paquetes de recursos se están instalando"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "%u shader se está instalando"
 msgstr[1] "%u shaders se están instalando"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "Se está instalando %u paquete de datos"
 msgstr[1] "Se están instalando %u paquetes de datos"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 #, c-format
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "%u elemento se está instalando"
 msgstr[1] "%u elementos se están instalando"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "¿Instalar el siguiente mod?"
 msgstr[1] "¿Instalar los siguientes mods?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "¿Instalar el siguiente paquete de recursos?"
 msgstr[1] "¿Instalar los siguientes paquetes de recursos?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "¿Instalar el siguiente shader?"
 msgstr[1] "¿Instalar los siguientes shaders?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "¿Instalar el siguiente paquete de datos?"
 msgstr[1] "¿Instalar los siguientes paquetes de datos?"
 
-#: src/ui/pages/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-batch.c
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "¿Instalar el siguiente elemento?"
 msgstr[1] "¿Instalar los siguientes elementos?"
 
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "Dependencies:"
 msgstr "Dependencias:"
 
-#: src/ui/pages/content-page-install-batch.c
-#: src/ui/pages/content-page-install-plan.c
-#: src/ui/pages/content-page-installed-delete.c src/ui/pages/content-page-ui.c
-#: src/ui/pages/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/download-modpack-details.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
 #: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
@@ -284,80 +284,80 @@ msgstr "Dependencias:"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
 msgstr "Conflictos\n"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 #, c-format
 msgid "%s is being installed"
 msgstr "Se está instalando %s"
 
-#: src/ui/pages/content-page-install-plan.c
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s «%s»"
 
-#: src/ui/pages/content-page-install-plan.c src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "No se pudo instalar el archivo"
 
-#: src/ui/pages/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
 msgstr "Este proyecto no publica nada compatible con esta instancia."
 
-#: src/ui/pages/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "The duplicate file “%s” could not be removed: %s"
 
-#: src/ui/pages/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
 msgstr "The replaced file “%s” could not be removed"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
 msgstr "No se pudo crear la carpeta"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "Content"
 msgstr "Contenido"
 
-#: src/ui/pages/content-page-install.c
+#: src/ui/pages/content/content-page-install.c
 msgid "Installing"
 msgstr "Instalación"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "The file cannot be deleted"
 msgstr "No se puede eliminar el archivo"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Enable"
 msgstr "Activar"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "No se puede eliminar un mod dependiente"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "No se puede cambiar el nombre del archivo"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Eliminado"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Delete “%s”?"
 msgstr "¿Eliminar “%s”?"
 
-#: src/ui/pages/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed-delete.c
 #, c-format
 msgid ""
 "The following mods depend on %s:\n"
@@ -366,9 +366,9 @@ msgstr ""
 "Los siguientes mods dependen de %s:\n"
 "%s"
 
-#: src/ui/pages/content-page-installed-delete.c
-#: src/ui/pages/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
 #: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
 #: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
@@ -376,100 +376,100 @@ msgstr ""
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Activado"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Disabled"
 msgstr "Desactivado"
 
-#: src/ui/pages/content-page-installed.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Disable"
 msgstr "Desactivar"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/instance-page-settings-search.c
-#: src/ui/pages/instance-page.c src/ui/pages/logs-page.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "Buscar"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Update all"
 msgstr "Actualizar todo"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Fetching updates"
 msgstr "Buscando actualizaciones"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Progreso"
 
-#: src/ui/pages/content-page-ui.c src/ui/pages/instance-page-settings.c
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
 #: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Abrir carpeta"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
 msgstr "Todavía no hay nada instalado"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Browse"
 msgstr "Explorar"
 
-#: src/ui/pages/content-page-ui.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
 #: resources/ui/modpack-browser-states.ui
 msgid "Loading more…"
 msgstr "Cargando más…"
 
-#: src/ui/pages/content-page-ui.c
+#: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
 msgstr "Filtrar por categoría"
 
-#: src/ui/pages/content-page-ui.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
 #: resources/ui/modpack-browser-states.ui
 msgid "Nothing to show yet"
 msgstr "Todavía no hay nada para mostrar"
 
-#: src/ui/pages/content-page-ui.c src/ui/window/main-window-ui.c
+#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
 msgid "Dismiss"
 msgstr "Descartar"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "%u elemento actualizado"
 msgstr[1] "%u elementos actualizados"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Todo está actualizado"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Update the following %s"
 msgstr "Actualizar los siguientes %s"
 
-#: src/ui/pages/content-page-updates.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
 msgstr "Confirmar"
 
-#: src/ui/pages/content-page.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
 msgstr "The folder could not be opened: %s"
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "No se puede crear «%s»: %s"
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 msgid "No mod loader"
 msgstr "No hay lanzador de mods"
 
@@ -482,7 +482,7 @@ msgid "Pick a version of the loader, or pick another loader."
 msgstr "Elige una versión del cargador o selecciona otro cargador."
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Directory"
 msgstr "Carpeta"
 
@@ -494,88 +494,88 @@ msgstr "Elegí una carpeta"
 msgid "Create"
 msgstr "Crear"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u modpack seleccionado"
 msgstr[1] "%u modpacks seleccionados"
 
-#: src/ui/dialogs/download-modpack-browser.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "El servicio devolvió una respuesta inválida. Reintentá más tarde."
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
 msgstr "Todas las versiones"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Any modloader"
 msgstr "Cualquier cargador de mods"
 
-#: src/ui/dialogs/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Descargas"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Relevance"
 msgstr "Relevancia"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Newest"
 msgstr "Más nuevos"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Recently updated"
 msgstr "Actualizados recientemente"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Followers"
 msgstr "Seguidores"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Filter modpacks"
 msgstr "Filtrar modpacks"
 
-#: src/ui/dialogs/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Browse modpacks"
 msgstr "Explorar paquetes de mods"
 
-#: src/ui/dialogs/download-modpack-details.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr "No se encontró el archivo, proyecto o versión compatible solicitado."
 
-#: src/ui/dialogs/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "¿Instalar el siguiente modpack?"
 msgstr[1] "¿Instalar los siguientes modpacks?"
 
-#: src/ui/dialogs/download-modpack-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-dialog.c
 msgid "Reading modpack"
 msgstr "Leyendo modpack"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Extracting files"
 msgstr "Extrayendo archivos"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Could not install the modpack"
 msgstr "No se ha podido instalar el modpack"
 
-#: src/ui/dialogs/download-modpack-install.c src/core/util/i18n.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
 msgstr "Could not copy the instance icon"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
 msgstr "Descargando archivos"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Optional files"
 msgstr "Archivos opcionales"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -584,25 +584,25 @@ msgstr ""
 "instalará ninguno a menos que lo pidas. La opción predeterminada está "
 "desactivada"
 
-#: src/ui/dialogs/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
 msgid "Pack could not be fetched"
 msgstr "No se pudo descargar el paquete"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Paquete inválido"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "This version has no pack file"
 msgstr "Esta versión no incluye ningún archivo de paquete"
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "Este proyecto no publica ningún archivo de paquete que Nuvasha Launcher "
 "pueda instalar."
 
-#: src/ui/dialogs/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Descargando modpack"
 
@@ -768,7 +768,7 @@ msgstr "Intentar de nuevo"
 msgid "Add offline account"
 msgstr "Agregar cuenta sin conexión"
 
-#: src/core/util/i18n.c src/ui/pages/instance-page-settings.c
+#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
 #: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
 msgid "Name"
 msgstr "Nombre"
@@ -1009,88 +1009,88 @@ msgid "the instance name cannot be used as a directory name"
 msgstr ""
 "El nombre de la instancia no se puede utilizar como nombre de directorio."
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack exported"
 msgstr "Modpack exportado"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "The export location is not a local file"
 msgstr "La ubicación de exportación no es un archivo local"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Exportar modpack"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Exporting modpack"
 msgstr "Exportando modpack"
 
-#: src/ui/pages/instance-page-operations.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Export modpack"
 msgstr "Exportar modpack"
 
-#: src/ui/pages/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpacks de Modrinth (*.mrpack)"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Pack information"
 msgstr "Información del paquete"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Export"
 msgstr "Exportar"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Export modpack metadata"
 msgstr "Metadatos de exportación"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Pack name"
 msgstr "Nombre del paquete"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Summary"
 msgstr "Resumen"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Version ID"
 msgstr "ID de versión"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
 msgstr "¿Incluir archivos temporales?"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Logs, crash reports, screenshots, caches and downloads are normally excluded."
 msgstr ""
 "Los registros, informes de errores, capturas de pantalla, cachés y descargas "
 "normalmente se excluyen."
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Clean export"
 msgstr "Exportación limpia"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Include all files"
 msgstr "Incluir todos los archivos"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "El juego está ejecutándose; detenelo antes de mover su carpeta"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose a Directory"
 msgstr "Elegí una carpeta"
 
-#: src/ui/pages/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Duplicado como “%s”"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1098,12 +1098,12 @@ msgstr ""
 "No se detectó el Java configurado; verificá que siga siendo un ejecutable de "
 "Java utilizable"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Este juego necesita Java %d o más nuevo, el Java elegido es %d"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/core/launcher/launcher-prepare.c
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
@@ -1111,201 +1111,201 @@ msgstr ""
 "Elegí un entorno Java con soporte gráfico, no una instalación sin interfaz "
 "gráfica."
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "The icon must be a file on this computer"
 msgstr "El ícono debe ser un archivo de esta computadora"
 
-#: src/ui/pages/instance-page-settings-handlers.c
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Choose an Icon"
 msgstr "Elegí un ícono"
 
-#: src/ui/pages/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Images"
 msgstr "Imágenes"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
 #: src/ui/window/main-window-settings.c
 msgid "General"
 msgstr "General"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Icon"
 msgstr "Ícono"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Cambiar la carpeta"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Minecraft"
 msgstr "Minecraft"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Open"
 msgstr "Abrir"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Java"
 msgstr "Java"
 
-#: src/ui/pages/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
 msgid "Java downloader"
 msgstr "Descargador de Java"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "JVM Arguments"
 msgstr "Argumentos de la JVM"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Window"
 msgstr "Ventana"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Window width"
 msgstr "Ancho de ventana"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Window height"
 msgstr "Alto de ventana"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Start in fullscreen"
 msgstr "Iniciar en pantalla completa"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Performance"
 msgstr "Rendimiento"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use dedicated GPU"
 msgstr "Usar GPU dedicada"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use GameMode"
 msgstr "Usar GameMode"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "No instalado"
 
-#: src/ui/pages/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
 msgid "Use MangoHud"
 msgstr "Usar MangoHud"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Actions"
 msgstr "Acciones"
 
-#: src/ui/pages/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/ui/pages/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete instance"
 msgstr "Eliminar instancia"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Less than a minute"
 msgstr "Menos de un minuto"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "%llu min"
 msgstr "%llu min"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "%llu h %llu min"
 msgstr "%llu h %llu min"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 #, c-format
 msgid "Today, %s"
 msgstr "Hoy, %s"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Not played yet"
 msgstr "Todavía no se jugó"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Never"
 msgstr "Nunca"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Calculating…"
 msgstr "Calculando…"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Activity"
 msgstr "Actividad"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Time played"
 msgstr "Tiempo jugado"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Last played"
 msgstr "Última vez"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total launches"
 msgstr "Inicios totales"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total crashes"
 msgstr "Cierres inesperados"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Instance"
 msgstr "Instancia"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Total size"
 msgstr "Tamaño total"
 
-#: src/ui/pages/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c
 msgid "Created on"
 msgstr "Creada el"
 
-#: src/ui/pages/instance-page.c src/ui/pages/worlds-page-import.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
 msgid "Unknown"
 msgstr "Desconocido"
 
-#: src/ui/pages/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
 msgid "Resource packs"
 msgstr "Packs de recursos"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Shader packs"
 msgstr "Packs de shaders"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Mods"
 msgstr "Mods"
 
-#: src/ui/pages/instance-page.c src/ui/pages/logs-page.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
 msgid "Logs"
 msgstr "Registros"
 
-#: src/ui/pages/instance-page.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
 msgid "Settings"
 msgstr "Configuración"
 
-#: src/ui/pages/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
 msgid "Worlds"
 msgstr "Mundos"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Servers"
 msgstr "Servidores"
 
-#: src/ui/pages/instance-page.c
+#: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Estadísticas"
 
@@ -1466,8 +1466,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/ui/window/main-window-actions.c
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
@@ -1476,8 +1476,8 @@ msgid "translator-credits"
 msgstr "aKpobzwviq"
 
 #: src/ui/window/main-window-actions.c
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Minecraft launcher for Linux"
 msgstr "Lanzador de Minecraft para Linux"
 
@@ -2167,11 +2167,11 @@ msgstr "No se pudieron cargar las versiones de Java"
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
 msgstr "minecraft;modpack;modrinth;java;launcher;lanzador;"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Nuvasha Launcher keeps Minecraft installations separate, so each instance "
 "can have its own version, loader, Java runtime, settings, mods, and worlds."
@@ -2180,7 +2180,7 @@ msgstr ""
 "cada instancia pueda tener su propia versión, cargador, entorno de ejecución "
 "de Java, ajustes, mods y mundos."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
 "world datapacks, or download verified Eclipse Temurin Java runtimes directly "
@@ -2193,7 +2193,7 @@ msgstr ""
 "<code>.mrpack</code> se pueden importar y exportar, verificando las "
 "descargas antes de instalarlas."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
 "NeoForge loaders. It supports Microsoft accounts (as well as offline "
@@ -2205,7 +2205,7 @@ msgstr ""
 "conexión una vez agregada una cuenta de Microsoft) e incluye skins y capas "
 "por cuenta."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Instances can be duplicated, moved, renamed, exported, and removed "
 "independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
@@ -2215,7 +2215,7 @@ msgstr ""
 "forma independiente. Nuvasha Launcher está desarrollado con GTK 4 y "
 "libadwaita para Linux y también está disponible como Flatpak."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT."
@@ -2223,11 +2223,11 @@ msgstr ""
 "NO ES UN PRODUCTO OFICIAL DE MINECRAFT. NO ESTÁ APROBADO POR MOJANG NI "
 "MICROSOFT NI ASOCIADO CON ELLOS."
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
 msgstr "modpack"
 
-#: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "launcher"
 msgstr "lanzador"
 
@@ -2262,7 +2262,7 @@ msgstr "Tamaño máximo de cada archivo descargado al instalar un modpack."
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "Tamaño total máximo de los archivos extraídos del archivo .mrpack."
 
-#: src/ui/pages/content-page.c
+#: src/ui/pages/content/content-page.c
 msgid "Choose"
 msgstr "Elegir"
 

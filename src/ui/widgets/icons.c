@@ -697,8 +697,8 @@ nuvashalauncher_icon_load_finish (GAsyncResult *result, GError **error)
 GtkWidget *
 nuvashalauncher_icon_widget_new_pack_placeholder (void)
 {
-  static const char *resource_path = "/com/github/NuvashaLauncher/NuvashaLauncher/fallback.png";
-  static const char *cache_key = "resource:/com/github/NuvashaLauncher/NuvashaLauncher/fallback.png";
+  static const char *resource_path = "/io/github/nuvashalauncher/nuvashalauncher/fallback.png";
+  static const char *cache_key = "resource:/io/github/nuvashalauncher/nuvashalauncher/fallback.png";
   GtkStack *stack = GTK_STACK (gtk_stack_new ());
   IconTextureLru *cache = icon_texture_cache ();
   g_autoptr (GdkTexture) texture = NULL;

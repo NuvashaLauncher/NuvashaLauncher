@@ -32,7 +32,7 @@ jobs:
         run: make metadata
 
       - name: Validate desktop file
-        run: desktop-file-validate build/com.github.NuvashaLauncher.NuvashaLauncher.desktop
+        run: desktop-file-validate build/io.github.nuvashalauncher.nuvashalauncher.desktop
 
       - name: Validate AppStream metainfo
-        run: appstreamcli validate --no-net build/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml
+        run: appstreamcli validate --no-net build/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml

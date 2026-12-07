@@ -1,27 +1,27 @@
 # Website
 
-Static site for Nuvasha Launcher. `build.c` renders the sources below into `website/build/`, which is generated and gitignored.
+Static site for Nuvasha Launcher. `src/build.c` renders the sources below into `website/build/`, which is generated and gitignored.
 
 | Path | Kind | Purpose |
 | --- | --- | --- |
-| `build.c` | source | Page registry, templates, asset copying and atomic publication. |
-| `render.c` | source | Markdown, links, headings, tables of contents and Mermaid blocks. |
-| `man.c` | source | HTML renderer for the roff macros used by the CLI man page. |
-| `serve.c` | source | Local HTTP preview using libsoup 3. |
-| `template.html` | source | Shared page shell: header, navigation and footer. |
+| `src/build.c` | source | Page registry, templates, asset copying and atomic publication. |
+| `src/render.c` | source | Markdown, links, headings, tables of contents and Mermaid blocks. |
+| `src/man.c` | source | HTML renderer for the roff macros used by the CLI man page. |
+| `src/serve.c` | source | Local HTTP preview using libsoup 3. |
+| `templates/template.html` | source | Shared page shell: header, navigation and footer. |
 | `pages/` | source | Hand-written page bodies. Today only `index.html`; every other page is generated. |
-| `assets/` | source | Stylesheet, browser script, and website-only images and video. |
-| `build/` | **generated** | Output of `build.c`. Never edit or commit it. |
+| `resources/` | source | Stylesheet, browser script, and website-only images and video. |
+| `build/` | **generated** | Output of `src/build.c`. Never edit or commit it. |
 
 Most documentation pages are not written in this directory. They are generated from repository documents and other sources:
 
 - `docs/overview.md` (overview and homepage installation commands), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`
 - `docs/architecture.md`, `docs/troubleshooting.md` and `docs/development/*.md`
-- `data/nuvashalauncher.1` (the CLI man page)
+- `data/man/nuvashalauncher.1` (the CLI man page)
 - `packaging/*/README.md`
 - `CHANGELOG.md`
 
-Shared AppStream screenshots stay in `docs/screenshots/` and are copied into the build. Change the source document, not `build/`.
+Shared AppStream screenshots live in `data/desktop/screenshots/` and are copied into the build. Change the source document, not `build/`.
 
 ## Build
 

@@ -12,6 +12,6 @@ flatpak remote-add --user --if-not-exists flathub \
 flatpak-builder --user --install --force-clean \
   --install-deps-from=flathub \
   build/flatpak \
-  packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml
-flatpak run com.github.NuvashaLauncher.NuvashaLauncher
+  packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml
+flatpak run io.github.nuvashalauncher.nuvashalauncher
 ```

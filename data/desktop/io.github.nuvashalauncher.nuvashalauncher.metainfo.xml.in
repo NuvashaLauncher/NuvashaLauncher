@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.github.NuvashaLauncher.NuvashaLauncher</id>
+  <id>io.github.nuvashalauncher.nuvashalauncher</id>
   <name>Nuvasha Launcher</name>
   <summary>Minecraft launcher for Linux</summary>
   <metadata_license>CC0-1.0</metadata_license>
@@ -29,7 +29,7 @@
   <url type="bugtracker">https://github.com/NuvashaLauncher/NuvashaLauncher/issues</url>
   <url type="vcs-browser">https://github.com/NuvashaLauncher/NuvashaLauncher</url>
   <url type="help">https://nuvashalauncher.github.io/NuvashaLauncher/docs-troubleshooting.html</url>
-  <launchable type="desktop-id">com.github.NuvashaLauncher.NuvashaLauncher.desktop</launchable>
+  <launchable type="desktop-id">io.github.nuvashalauncher.nuvashalauncher.desktop</launchable>
   <translation type="gettext">nuvashalauncher</translation>
   <provides>
     <binary>nuvashalauncher</binary>
@@ -56,35 +56,35 @@
   <screenshots>
     <screenshot type="default" environment="gnome">
       <caption>Main menu (light theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/main-menu-light.png</image>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/data/desktop/screenshots/main-menu-light.png</image>
     </screenshot>
     <screenshot environment="gnome">
       <caption>Skin and cape manager (light theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/skin-menu-light.png</image>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/data/desktop/screenshots/skin-menu-light.png</image>
     </screenshot>
     <screenshot environment="gnome">
       <caption>Instance settings (light theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/instance-settings-light.png</image>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/data/desktop/screenshots/instance-settings-light.png</image>
     </screenshot>
     <screenshot environment="gnome">
       <caption>Modpack browser and downloader (light theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/modpack-downloader-light.png</image>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/data/desktop/screenshots/modpack-downloader-light.png</image>
     </screenshot>
     <screenshot environment="gnome:dark">
       <caption>Main menu (dark theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/main-menu-dark.png</image>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/data/desktop/screenshots/main-menu-dark.png</image>
     </screenshot>
     <screenshot environment="gnome:dark">
       <caption>Skin and cape manager (dark theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/skin-menu-dark.png</image>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/data/desktop/screenshots/skin-menu-dark.png</image>
     </screenshot>
     <screenshot environment="gnome:dark">
       <caption>Instance settings (dark theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/instance-settings-dark.png</image>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/data/desktop/screenshots/instance-settings-dark.png</image>
     </screenshot>
     <screenshot environment="gnome:dark">
       <caption>Modpack browser and downloader (dark theme)</caption>
-      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/docs/screenshots/modpack-downloader-dark.png</image>
+      <image>https://raw.githubusercontent.com/NuvashaLauncher/NuvashaLauncher/main/data/desktop/screenshots/modpack-downloader-dark.png</image>
     </screenshot>
   </screenshots>
   <releases>

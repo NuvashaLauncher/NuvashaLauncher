@@ -27,7 +27,7 @@
 static inline char *
 read_fixture (const char *name)
 {
-  g_autofree char *path = g_build_filename (NUVASHALAUNCHER_TEST_FIXTURES, name, NULL);
+  g_autofree char *path = g_build_filename (NUVASHALAUNCHER_TEST_FIXTURES, "modrinth", name, NULL);
   g_autofree char *json = NULL;
   g_autoptr (GError) error = NULL;
 

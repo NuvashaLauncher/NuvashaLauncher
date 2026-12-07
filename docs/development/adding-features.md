@@ -7,7 +7,7 @@ Work from the core outwards: a feature that cannot be tested without a window is
 - Launcher logic that must work headless: `src/core/`.
 - A command or option: `src/cli/`.
 - Something the user sees or presses: `src/ui/`.
-- A new setting: `data/com.github.NuvashaLauncher.NuvashaLauncher.gschema.xml` plus `src/core/util/settings.c`.
+- A new setting: `data/schemas/io.github.nuvashalauncher.nuvashalauncher.gschema.xml` plus `src/core/util/settings.c`.
 
 ## 2. Model it in core
 
@@ -26,7 +26,7 @@ Add the page, dialog or row under `src/ui/`, with the `.ui` file in `resources/u
 
 ## 5. Add it to the CLI if it is useful headless
 
-`src/cli/cli.c` registers options, `cli-manage.c` and `cli-queries.c` implement instance/account/content operations, and `cli-headless.c` runs launches. Update `data/nuvashalauncher.1` and the completion file in `data/`.
+`src/cli/cli.c` registers options, `cli-manage.c` and `cli-queries.c` implement instance/account/content operations, and `cli-headless.c` runs launches. Update `data/man/nuvashalauncher.1` and `data/completions/nuvashalauncher.bash`.
 
 ## 6. Translate it
 

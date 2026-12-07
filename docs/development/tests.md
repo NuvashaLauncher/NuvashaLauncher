@@ -2,6 +2,8 @@
 
 The Makefile discovers `test-*.c` recursively under `tests/`, excluding `tests/fixtures/`. Each source produces a binary with the same base name, so test file names must be unique across subdirectories. Each test links against `build/libnuvashalauncher.so` or, for sanitizer builds, `build-debug/libnuvashalauncher.a`. Both libraries exclude `src/main.c`. The runner is `build/test-runner`.
 
+Subsystem tests follow the corresponding directories in `src/`. Repository-wide checks for translations, version metadata, and the desktop entry live in `tests/project/`. The runner, sanitizer suppressions, and shared headers live in `tests/support/`.
+
 ## Writing a test
 
 Tests are ordinary C programs with a `main()`. Most are plain assert-and-print, some use GLib's GTest framework.
@@ -42,7 +44,9 @@ Guidelines:
 
 ## Shared helpers and fixtures
 
-`tests/test-common.h` provides temporary directories, file reading, main-context draining and secret-store cleanup. `tests/fixtures/` holds JSON and other inputs; the Makefile passes its path as `NUVASHALAUNCHER_TEST_FIXTURES`.
+`tests/support/test-common.h` provides temporary directories, file reading, main-context draining and secret-store cleanup. Fixtures are grouped under `tests/fixtures/` by subsystem. The Makefile passes the root fixture path as `NUVASHALAUNCHER_TEST_FIXTURES`.
+
+CI also runs a JVM smoke test with Java 11 or newer, a modpack export/import round trip, and an account persistence test with GNOME Keyring on a private D-Bus session. The Java and keyring tests can skip on local systems without those tools.
 
 ## Async tests
 
@@ -59,7 +63,7 @@ Assert inside callbacks where possible; a failed assertion aborts the test binar
 
 ## The runner
 
-`tests/runner.c` runs binaries in parallel and isolates each one:
+`tests/support/runner.c` runs binaries in parallel and isolates each one:
 
 - temporary `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` and `XDG_RUNTIME_DIR`;
 - `GSETTINGS_BACKEND=memory` and an isolated test secret store;

@@ -23,7 +23,7 @@ test_fabric_profile (void)
     "   \"downloads\": {\"artifact\": {\"path\": \"org/lwjgl/lwjgl/3.3.3/lwjgl.jar\","
     "     \"sha1\": \"ef\", \"url\": \"https://example.invalid/lwjgl.jar\"}}}]}";
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/fabric-profile.json", &json,
+  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/fabric-profile.json", &json,
                             NULL, &error))
     g_error ("the fixture cannot be read: %s", error->message);
 
@@ -119,7 +119,7 @@ test_quilt_profile (void)
   g_autoptr (NuvashaLauncherVersionDescription) profile = NULL;
   const NuvashaLauncherLibrary *library = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/quilt-profile.json", &json,
+  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/quilt-profile.json", &json,
                             NULL, &error))
     g_error ("the fixture cannot be read: %s", error->message);
 
@@ -188,7 +188,7 @@ test_install_of_a_loader_that_publishes_none (void)
   g_autoptr (NuvashaLauncherVersionDescription) document = NULL;
   Wait wait = { 0 };
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/fabric-profile.json", &json,
+  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/fabric-profile.json", &json,
                             NULL, &error))
     g_error ("the fixture cannot be read: %s", error->message);
 

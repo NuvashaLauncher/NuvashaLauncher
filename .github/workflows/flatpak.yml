@@ -45,9 +45,9 @@ jobs:
         run: |
           flatpak-builder --user --force-clean --disable-rofiles-fuse \
             --install-deps-from=flathub --repo=flatpak-repo \
-            flatpak-build packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml
+            flatpak-build packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml
           flatpak build-bundle flatpak-repo nuvashalauncher.flatpak \
-            com.github.NuvashaLauncher.NuvashaLauncher
+            io.github.nuvashalauncher.nuvashalauncher
 
       - name: Install Flatpak bundle
         run: |

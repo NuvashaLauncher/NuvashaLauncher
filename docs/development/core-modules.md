@@ -93,5 +93,5 @@ Completion callbacks call `nuvashalauncher_task_scope_return_error()` or `nuvash
 2. Give the error domain a unique quark and enum in the header.
 3. Document ownership and failure in the header.
 4. Add the user-facing mapping in `src/core/util/errors.c` if the module introduces a new domain or code.
-5. Add a test under the matching subsystem in `tests/core/` using `tests/test-common.h` helpers.
+5. Add a test under the matching subsystem in `tests/core/` using `tests/support/test-common.h` helpers.
 6. Update [Architecture](../architecture.md) if the module layout changes.

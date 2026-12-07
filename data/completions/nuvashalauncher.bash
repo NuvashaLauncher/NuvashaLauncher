@@ -215,4 +215,4 @@ _nuvashalauncher()
     fi
 }
 
-complete -o fullquote -F _nuvashalauncher nuvashalauncher com.github.NuvashaLauncher.NuvashaLauncher
+complete -o fullquote -F _nuvashalauncher nuvashalauncher io.github.nuvashalauncher.nuvashalauncher

@@ -127,7 +127,7 @@ NuvashaLauncherTaskScope *nuvashalauncher_java_detect_list_async (char **roots,
 
 /* Returns the launcher-managed Java directory below g_get_user_data_dir(),
  * creating it if it does not yet exist. In Flatpak, this resolves to
- * ~/.var/app/com.github.NuvashaLauncher.NuvashaLauncher/data/nuvashalauncher/java;
+ * ~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher/java;
  * otherwise ~/.local/share/nuvashalauncher/java. */
 char *nuvashalauncher_java_get_dir (void);
 

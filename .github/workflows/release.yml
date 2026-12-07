@@ -277,7 +277,7 @@ jobs:
           GPG_B64=$(base64 -w0 website/build/nuvashalauncher.gpg)
 
           # Flatpak OSTree repo + .flatpakref
-          FLATPAK_APP_ID=com.github.NuvashaLauncher.NuvashaLauncher
+          FLATPAK_APP_ID=io.github.nuvashalauncher.nuvashalauncher
           FLATPAK_BRANCH=master
           mkdir -p website/build/flatpak/repo
           ostree init --mode=archive-z2 --repo=website/build/flatpak/repo

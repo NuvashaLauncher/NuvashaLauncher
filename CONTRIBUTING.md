@@ -43,7 +43,7 @@ Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAS
 
 ## Website & GitHub Pages
 
-The website source lives in `website/`: `build.c` renders it, `pages/` holds the page bodies, `assets/` holds the stylesheet and website media, and `template.html` is the shared layout. The installation commands on the home page are read from [docs/overview.md](docs/overview.md) at build time, so update the snippets there instead of editing the generated HTML. Screenshots shared with AppStream stay in `docs/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
+The website source lives in `website/`: `src/build.c` renders it, `pages/` holds the page bodies, `resources/` holds the stylesheet and website media, and `templates/template.html` is the shared layout. The installation commands on the home page are read from [docs/overview.md](docs/overview.md) at build time, so update the snippets there instead of editing the generated HTML. Screenshots shared with AppStream live in `data/desktop/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
 
 ### Optional website dependencies
 
@@ -57,7 +57,7 @@ make website
 make website-serve
 ```
 
-`website/build.c` renders repository Markdown/man-page sources into the website and validates that `docs/overview.md` contains installation code blocks used by the home page.
+`website/src/build.c` renders repository Markdown/man-page sources into the website and validates that `docs/overview.md` contains installation code blocks used by the home page.
 
 `Checks` compiles the site on pushes and pull requests through `website-build.yml`. The `Website` workflow deploys site updates from `main` when website inputs change and also supports manual dispatch. For pushes that change `VERSION`, `Release` deploys the site together with the new signed package repositories. See [Architecture](docs/architecture.md#build-test-and-ci) for how website updates preserve the published package repositories.
 

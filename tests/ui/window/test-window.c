@@ -502,7 +502,7 @@ main (int argc, char **argv)
   g_log_set_writer_func (count_criticals, NULL, NULL);
 
   application =
-    adw_application_new ("com.github.NuvashaLauncher.NuvashaLauncher.windowtest",
+    adw_application_new ("io.github.nuvashalauncher.nuvashalauncher.windowtest",
                          G_APPLICATION_NON_UNIQUE);
   run.application = G_APPLICATION (application);
 

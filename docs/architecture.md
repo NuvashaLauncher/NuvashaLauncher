@@ -25,9 +25,9 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `docs/` | Overview and installation commands, troubleshooting, developer documentation, and screenshots used by the website. |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
-File names are unique across the `src/` subdirectories and headers are included by bare name (`#include "fs.h"`); the Makefile passes every module directory with `-I`. Object files are flat (`build/fs.o`).
+Headers are included by bare name (`#include "fs.h"`) through the module directories the Makefile passes with `-I`. Object files follow the source tree (`build/src/core/util/fs.o`).
 
-The root `VERSION` file supplies the version for the launcher and the website. The AppStream build merges translations and substitutes `VERSION` into the newest release entry. Older entries keep their own versions. Packaging installs the generated XML, and the metadata workflow validates it through the same Makefile target. `tests/test-version-sync.c` checks that the newest `CHANGELOG.md` entry matches `VERSION`. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for cutting a release.
+The root `VERSION` file supplies the version for the launcher and the website. The AppStream build merges translations and substitutes `VERSION` into the newest release entry. Older entries keep their own versions. Packaging installs the generated XML, and the metadata workflow validates it through the same Makefile target. `tests/project/test-version-sync.c` checks that the newest `CHANGELOG.md` entry matches `VERSION`. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for cutting a release.
 
 ## System Context
 
@@ -170,7 +170,7 @@ Remote skins are fetched over `libsoup` and decoded in memory for account heads 
 
 ### Settings
 
-`NuvashaLauncherSettings` wraps the GSettings schema (`data/com.github.NuvashaLauncher.NuvashaLauncher.gschema.xml`), covering version/loader stability filters, log line limit, language, Modrinth API caching and expiration, export metadata prompt, dependency deletion/disabling policies, custom Java paths, and global launch defaults grouped under Java (memory and JVM arguments), Window (size and fullscreen), and Performance (dedicated GPU offload, GameMode, and MangoHud). The Java downloader is available from both Preferences and Instance Settings.
+`NuvashaLauncherSettings` wraps the GSettings schema (`data/schemas/io.github.nuvashalauncher.nuvashalauncher.gschema.xml`), covering version/loader stability filters, log line limit, language, Modrinth API caching and expiration, export metadata prompt, dependency deletion/disabling policies, custom Java paths, and global launch defaults grouped under Java (memory and JVM arguments), Window (size and fullscreen), and Performance (dedicated GPU offload, GameMode, and MangoHud). The Java downloader is available from both Preferences and Instance Settings.
 
 Schema lookup checks the default system source, `GSETTINGS_SCHEMA_DIR`, local build directories, and `<exe_dir>/../share/glib-2.0/schemas`, falling back to compiling the bundled schema into `<user cache>/nuvashalauncher/schemas`. Window size and maximized state are saved separately by the main window.
 
@@ -248,7 +248,7 @@ Stopping sends `SIGTERM` to the process group and escalates to `SIGKILL` after 5
 
 ## Packaging & Sandbox
 
-- Flatpak (`packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml`) builds with `FLATPAK=1` on the GNOME 51 runtime. It grants `--share=ipc`, `--share=network`, `--socket=x11`, `--socket=wayland`, `--socket=pulseaudio`, `--device=dri`, and `--env=PATH=/app/bin:/usr/bin:/usr/lib/extensions/vulkan/MangoHud/bin`. It does not grant host filesystem access or direct `org.freedesktop.secrets` D-Bus access (`libsecret` uses the XDG Secret Portal), and it does not bundle a JRE.
+- Flatpak (`packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml`) builds with `FLATPAK=1` on the GNOME 51 runtime. It grants `--share=ipc`, `--share=network`, `--socket=x11`, `--socket=wayland`, `--socket=pulseaudio`, `--device=dri`, and `--env=PATH=/app/bin:/usr/bin:/usr/lib/extensions/vulkan/MangoHud/bin`. It does not grant host filesystem access or direct `org.freedesktop.secrets` D-Bus access (`libsecret` uses the XDG Secret Portal), and it does not bundle a JRE.
 - Native packages are maintained for Fedora (`packaging/rpm/nuvashalauncher.spec`), Debian (`packaging/debian/`), and Arch (`packaging/arch/PKGBUILD`).
 
 ## Persistence Layout
@@ -269,7 +269,7 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 | Icon & fallback schema cache | `<user cache>/nuvashalauncher/icons/`, `<user cache>/nuvashalauncher/schemas/` |
 | API & hash cache | `<user cache>/nuvashalauncher/` |
 | Java probe cache | `<user cache>/nuvashalauncher/java-cache.json` |
-| Preferences | GSettings (`com.github.NuvashaLauncher.NuvashaLauncher`) |
+| Preferences | GSettings (`io.github.nuvashalauncher.nuvashalauncher`) |
 
 Complete document writes use temporary files and atomic replacement.
 
@@ -284,7 +284,7 @@ Complete document writes use temporary files and atomic replacement.
 
 - `make -j$(nproc)` builds the release binary, resources, schemas, and locales.
 - The file-backed secret store is compiled only into test libraries and the test launcher. Packaged binaries use libsecret.
-- `make test` discovers `test-*.c` recursively under `tests/` and links the tests against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`weston`, `gtk4-broadwayd`, or `Xvfb`).
+- `make test` discovers `test-*.c` recursively under `tests/` and links the tests against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/support/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`weston`, `gtk4-broadwayd`, or `Xvfb`).
 - `make test-debug` (alias `test-lsan`) runs the suite under ASan, UBSan, and LSan.
 - `make test-display` runs the suite passing `--require-display` to require a private headless display backend (exits 77 if none is available).
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.

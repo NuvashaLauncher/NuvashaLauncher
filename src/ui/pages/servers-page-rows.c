@@ -36,7 +36,7 @@ server_fallback_pack_texture (NuvashaLauncherServersPage *self)
     return self->fallback_texture;
 
   GdkTexture *texture = gdk_texture_new_from_resource (
-    "/com/github/NuvashaLauncher/NuvashaLauncher/fallback.png");
+    "/io/github/nuvashalauncher/nuvashalauncher/fallback.png");
   if (texture != NULL && self != NULL)
     self->fallback_texture = texture;
   return texture;

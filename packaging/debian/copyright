@@ -7,7 +7,7 @@ Files: *
 Copyright: 2026 aKpobzwviq
 License: GPL-3.0-only
 
-Files: data/com.github.NuvashaLauncher.NuvashaLauncher.metainfo.xml.in
+Files: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 Copyright: 2026 aKpobzwviq
 License: CC0-1.0
 

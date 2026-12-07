@@ -146,7 +146,7 @@ fixture_stop (void)
 static inline char *
 fixture_text (const char *name)
 {
-  g_autofree char *path = g_build_filename (NUVASHALAUNCHER_TEST_FIXTURES, name, NULL);
+  g_autofree char *path = g_build_filename (NUVASHALAUNCHER_TEST_FIXTURES, "minecraft", name, NULL);
   g_autoptr (GError) error = NULL;
   char *contents = NULL;
 

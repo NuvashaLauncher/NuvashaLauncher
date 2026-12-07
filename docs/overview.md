@@ -61,7 +61,7 @@ sudo pacman -Syu nuvashalauncher
 
 - [Website](https://nuvashalauncher.github.io/NuvashaLauncher/)
 - [Troubleshooting](troubleshooting.md)
-- [Command-line reference](../data/nuvashalauncher.1)
+- [Command-line reference](../data/man/nuvashalauncher.1)
 - [Building & contributing](../CONTRIBUTING.md)
 - [Architecture overview](architecture.md)
 - [Security policy](../SECURITY.md)

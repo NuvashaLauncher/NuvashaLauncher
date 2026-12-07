@@ -12,7 +12,7 @@
 static void
 test_templates_are_bundled (void)
 {
-  const char *directory = "/com/github/NuvashaLauncher/NuvashaLauncher/ui";
+  const char *directory = "/io/github/nuvashalauncher/nuvashalauncher/ui";
   g_autoptr (GError) error = NULL;
   g_auto (GStrv) names = g_resources_enumerate_children (
     directory, G_RESOURCE_LOOKUP_FLAGS_NONE, &error);
@@ -43,13 +43,13 @@ test_builder_templates_parse (void)
 {
   g_type_ensure (NUVASHALAUNCHER_TYPE_FILTER_ENTRY);
   static const char *paths[] = {
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-import.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/main-shell.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-browser-toolbar.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-browser-states.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-optional.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/modpack-error.ui",
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/download-row.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-import.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/main-shell.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-browser-toolbar.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-browser-states.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-optional.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-error.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/download-row.ui",
   };
 
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)
@@ -69,7 +69,7 @@ test_stylesheet_parses (void)
   GtkCssProvider *provider = gtk_css_provider_new ();
 
   gtk_css_provider_load_from_resource (
-    provider, "/com/github/NuvashaLauncher/NuvashaLauncher/nuvashalauncher.css");
+    provider, "/io/github/nuvashalauncher/nuvashalauncher/nuvashalauncher.css");
   g_assert_true (GTK_IS_CSS_PROVIDER (provider));
 
   g_object_unref (provider);

@@ -923,7 +923,7 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner, GtkImag
   AdwHeaderBar *header = ADW_HEADER_BAR (adw_header_bar_new ());
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
   g_autoptr (GtkBuilder) content_builder = gtk_builder_new_from_resource (
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/skin-content.ui");
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/skin-content.ui");
   GtkBox *root = GTK_BOX (gtk_builder_get_object (content_builder, "root"));
   GtkBox *left = GTK_BOX (gtk_builder_get_object (content_builder, "left"));
   GtkBox *right = GTK_BOX (gtk_builder_get_object (content_builder, "right"));

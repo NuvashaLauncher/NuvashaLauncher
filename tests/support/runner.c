@@ -1308,7 +1308,7 @@ main (int argc, char **argv)
                   "%s%s%s%s%s%s\n",
                   is_debug
                     ? "ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 "
-                      "LSAN_OPTIONS=detect_leaks=1:exitcode=1:suppressions=\"tests/gtk-lsan.supp\" "
+                      "LSAN_OPTIONS=detect_leaks=1:exitcode=1:suppressions=\"tests/support/gtk-lsan.supp\" "
                     : "",
                   schema_dir,
                   res->binary[0] == '/' ? "" : "./",

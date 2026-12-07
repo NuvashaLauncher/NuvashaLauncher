@@ -50,7 +50,7 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherOfflineAccountDialog,
 
 ```c
 gtk_widget_class_set_template_from_resource (widget_class,
-    "/com/github/NuvashaLauncher/NuvashaLauncher/ui/offline-account.ui");
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/offline-account.ui");
 gtk_widget_class_bind_template_child (widget_class,
     NuvashaLauncherOfflineAccountDialog, name_row);
 ```

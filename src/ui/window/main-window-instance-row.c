@@ -144,7 +144,7 @@ get_fallback_pack_texture (void)
     return g_object_ref (cached_fallback_pack_texture);
 
   GdkTexture *texture = gdk_texture_new_from_resource (
-    "/com/github/NuvashaLauncher/NuvashaLauncher/fallback.png");
+    "/io/github/nuvashalauncher/nuvashalauncher/fallback.png");
   if (texture != NULL && app != NULL)
     cached_fallback_pack_texture = g_object_ref (texture);
   return texture;

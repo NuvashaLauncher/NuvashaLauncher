@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/com/github/NuvashaLauncher/NuvashaLauncher">
+  <gresource prefix="/io/github/nuvashalauncher/nuvashalauncher">
     <file>nuvashalauncher.css</file>
     <file>fallback.png</file>
     <file>ui/sign-in.ui</file>
