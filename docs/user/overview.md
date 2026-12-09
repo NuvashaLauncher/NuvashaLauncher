@@ -1,8 +1,8 @@
 # Nuvasha Launcher
 
 <div class="doc-brand" align="center">
-  <img class="doc-brand-icon" alt="" src="../../data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg" width="40" height="40" align="absmiddle">
-  <span class="doc-brand-title"><strong>Nuvasha Launcher</strong></span>
+  <img class="doc-brand-icon" alt="" src="../../data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg" width="48" height="48" align="absmiddle">
+  <span class="doc-brand-title">Nuvasha Launcher</span>
 </div>
 
 <p align="center">

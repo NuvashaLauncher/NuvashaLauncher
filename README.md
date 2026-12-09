@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg" alt="" width="40" height="40" align="absmiddle">&nbsp;Nuvasha Launcher
+  <img src="data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg" alt="" width="48" height="48" align="absmiddle">&nbsp;Nuvasha Launcher
 </h1>
 
 Nuvasha Launcher is a Minecraft: Java Edition launcher for Linux. Each instance

@@ -62,8 +62,8 @@ header.top {
   border-bottom: 1px solid var(--border);
 }
 header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; color: var(--text); letter-spacing: -0.01em; }
-.brand img { width: 28px; height: 28px; }
+.brand { display: flex; align-items: center; gap: 0.45em; font-weight: 600; font-size: 1rem; color: var(--text); letter-spacing: -0.015em; }
+.brand img { width: 1.5em; height: 1.5em; }
 .brand:hover { text-decoration: none; }
 .nav-right { display: flex; align-items: center; gap: 18px; }
 nav { display: flex; gap: 18px; }
@@ -94,37 +94,40 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 0.35em;
+  font-size: clamp(2.1rem, 4.2vw, 3rem);
   margin-bottom: 16px;
 }
 .hero-icon {
-  width: 56px;
-  height: 56px;
+  width: 1.5em;
+  height: 1.5em;
   filter: drop-shadow(0 8px 20px rgba(91, 87, 168, 0.3));
 }
 .doc-brand {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 0.35em;
+  font-size: 2rem;
   margin: 24px 0 12px;
 }
 .doc-brand-icon {
-  width: 40px;
-  height: 40px;
-  filter: drop-shadow(0 6px 14px rgba(91, 87, 168, 0.28));
+  width: 1.5em;
+  height: 1.5em;
+  filter: drop-shadow(0 6px 16px rgba(91, 87, 168, 0.28));
 }
 .doc-brand-title {
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--text);
 }
 .hero-center h1 {
-  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+  font-size: 1em;
+  font-weight: 600;
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   margin: 0;
 }
 .hero-center p.lead {
