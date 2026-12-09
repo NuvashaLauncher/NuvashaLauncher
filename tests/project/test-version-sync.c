@@ -45,6 +45,9 @@ test_changelog_md (void)
     {
       if (g_str_has_prefix (lines[i], "## ["))
         {
+          /* Allow an unreleased draft section above the current VERSION entry. */
+          if (strstr (lines[i], "Unreleased") != NULL)
+            continue;
           if (!g_str_has_prefix (lines[i], expected))
             g_test_fail_printf ("CHANGELOG.md top release is \"%s\", expected prefix \"%s\"",
                                 lines[i], expected);

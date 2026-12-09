@@ -99,6 +99,7 @@ struct _NuvashaLauncherDownloadModpackDialog
   GtkLabel *selection_label;
   GtkButton *selection_button;
   GHashTable *selected_projects;
+  AdwDialog *version_picker;
 };
 
 

@@ -2,6 +2,33 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.8] - Unreleased
+
+### Application ID & Migration
+
+- Migrated the desktop, Flatpak, and AppStream application ID to `io.github.nuvashalauncher.nuvashalauncher`. Existing Flatpak users upgrading from 2.7 may need to install the new application ID (`flatpak install https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.flatpakref`) and remove the previous one; your launcher data and instances are preserved.
+
+### Launcher & UI
+
+- Improved launcher log search and installed content refresh behavior.
+- Added active skin preview when opening the skin menu and refined instance and server dialog headers.
+- Hardened downloads and refined launcher settings, including fixing Preferences markup and converting the preferences dialog to a declarative `.ui` template with property bindings.
+- Added Bash argument completions for the CLI.
+- Unified the brand lockup (app icon + wordmark) across the README and website.
+
+### Architecture, Security & Reliability
+
+- Reorganized the repository layout and enforced strict link-time isolation between `core` (`libnuvasha-core.a`), `cli`, and `ui` with path-qualified includes.
+- Consolidated networking behind a unified `http-client`, introduced `NuvashaLauncherContext` across GUI and CLI, and split oversized modules (`zip-reader`/`zip-writer`, `content-files`, `java-discovery`, `skin-view`, `logs-page`, `users-popover-skin`).
+- Promoted standalone `.ui` files to GTK 4 composite templates, deduplicated Modrinth browser list and version-picker UI, converted manual-refcounted types to `GObject`, and replaced remaining static UI globals and owned-widget `g_object_set_data()` state with typed fields.
+- Fixed security, memory safety, UI lifecycle, and dead code findings from a full codebase audit.
+
+### Website, CI & Release Pipeline
+
+- Updated the website homepage with a workflow showcase, browser-rendered diagrams, and versioned CSS/JS URLs (`?v=<VERSION>`) to avoid stale browser caches after releases.
+- Unified GitHub Pages deployment into the `Release` workflow so the website and signed package repositories deploy together only when `VERSION` changes and every check, package build, and GitHub Release succeeds.
+- Parallelized unsigned release package builds, added CI compiler timing reports, and enabled headless `gnome-keyring-daemon` testing for `test-secret-service`.
+
 ## [2.7] - 2026-12-05
 
 ### Website & Documentation

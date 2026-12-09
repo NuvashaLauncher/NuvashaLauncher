@@ -119,11 +119,11 @@ nuvashalauncher_content_page_on_update_cancel (GtkButton *button G_GNUC_UNUSED,
                                        gpointer user_data)
 {
   NuvashaLauncherContentPage *self = user_data;
-  UpdateRun *run = g_object_get_data (G_OBJECT (self), "nuvashalauncher-update-run");
+  UpdateRun *run = self->installed.update_run;
 
   if (run != NULL)
     {
-      g_object_set_data (G_OBJECT (self), "nuvashalauncher-update-run", NULL);
+      self->installed.update_run = NULL;
       update_run_free (run);
     }
   nuvashalauncher_content_browser_model_reset_cancellable (self->browse.model);
@@ -213,7 +213,7 @@ on_update_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
   if (g_strcmp0 (response, "update") != 0)
     {
-      g_object_set_data (G_OBJECT (self), "nuvashalauncher-update-run", NULL);
+      self->installed.update_run = NULL;
       update_run_free (run);
       g_object_unref (self);
       return;
@@ -222,7 +222,7 @@ on_update_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   /* The whole list was confirmed: install each one. */
   nuvashalauncher_content_install_model_start_updates (self->install_model,
                                                        g_steal_pointer (&run->items));
-  g_object_set_data (G_OBJECT (self), "nuvashalauncher-update-run", NULL);
+  self->installed.update_run = NULL;
   update_run_free (run);
   update_batch_next (self);
 
@@ -237,7 +237,7 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
   update_button_busy (self, FALSE);
   if (self->installed.update_popover != NULL)
     gtk_popover_popdown (self->installed.update_popover);
-  g_object_set_data (G_OBJECT (self), "nuvashalauncher-update-run", NULL);
+  self->installed.update_run = NULL;
 
   if (run->items->len == 0)
     {
@@ -304,7 +304,7 @@ on_updates_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  run = g_object_get_data (G_OBJECT (self), "nuvashalauncher-update-run");
+  run = self->installed.update_run;
 
   if (run == NULL)
     {
@@ -414,7 +414,7 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
 
   position_update_popover (self, button);
 
-  if (g_object_get_data (G_OBJECT (self), "nuvashalauncher-update-run") != NULL ||
+  if (self->installed.update_run != NULL ||
       self->install_model->updating)
     {
       if (self->installed.update_popover != NULL)
@@ -453,7 +453,7 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
         }
     }
 
-  g_object_set_data (G_OBJECT (self), "nuvashalauncher-update-run", run);
+  self->installed.update_run = run;
   if (self->installed.update_popover != NULL)
     gtk_popover_popup (self->installed.update_popover);
   update_check_next (run);

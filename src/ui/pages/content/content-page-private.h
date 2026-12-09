@@ -99,6 +99,7 @@ struct _NuvashaLauncherContentPage
     gboolean loaded;
     gboolean identifying;
     guint index_flush_source;
+    gpointer update_run;
   } installed;
   GtkBox *browse_actions;
 
@@ -123,6 +124,8 @@ struct _NuvashaLauncherContentPage
     GtkLabel *selection_label;
     GtkButton *selection_button;
     GHashTable *selected_projects;
+    gboolean filter_dirty;
+    AdwDialog *version_picker;
   } browse;
 };
 

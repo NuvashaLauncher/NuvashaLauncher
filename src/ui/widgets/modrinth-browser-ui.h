@@ -76,6 +76,42 @@ GPtrArray *nuvashalauncher_modrinth_selection_collect (
  * card subtitles. */
 char *nuvashalauncher_modrinth_format_one_line (const char *text);
 
+typedef void (*NuvashaLauncherModrinthVersionRowFunc) (
+  AdwPreferencesGroup            *group,
+  NuvashaLauncherModrinthVersion *version,
+  gpointer                        user_data);
+
+/* Opens a modal AdwDialog with a loading spinner for picking a Modrinth
+ * version. Returns NULL if @active_slot already points to an open picker.
+ * Closing the dialog cancels @cancellable and clears *@active_slot. */
+AdwDialog *nuvashalauncher_modrinth_version_picker_open (
+  GtkWidget    *parent,
+  const char   *title,
+  int           width,
+  int           height,
+  GCancellable *cancellable,
+  AdwDialog   **active_slot);
+
+/* Replaces the picker dialog's content with an empty-state AdwStatusPage. */
+void nuvashalauncher_modrinth_version_picker_show_empty (
+  AdwDialog  *dialog,
+  const char *icon_name,
+  const char *title);
+
+/* Populates @dialog with a scrolled AdwPreferencesGroup that lazily appends
+ * @versions in batches as the user scrolls. */
+void nuvashalauncher_modrinth_version_picker_populate (
+  AdwDialog                             *dialog,
+  GPtrArray                             *versions,
+  const char                            *group_css_class,
+  NuvashaLauncherModrinthVersionRowFunc  build_row,
+  gpointer                               user_data,
+  GDestroyNotify                         destroy_data);
+
+/* Returns the user_data attached via
+ * nuvashalauncher_modrinth_version_picker_populate(), or NULL. */
+gpointer nuvashalauncher_modrinth_version_picker_get_data (AdwDialog *dialog);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_MODRINTH_BROWSER_UI_H */

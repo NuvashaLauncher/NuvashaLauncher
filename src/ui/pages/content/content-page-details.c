@@ -6,9 +6,8 @@
 #include "download/downloads.h"
 #include "util/i18n.h"
 #include "util/task.h"
+#include "widgets/modrinth-browser-ui.h"
 #include "widgets/ui-feedback.h"
-
-#define VERSION_PICKER_BATCH_SIZE 25
 
 /* Return the best available display name for a version. */
 const char *
@@ -61,25 +60,26 @@ row_version_fetch_free (RowVersionFetch *fetch)
 }
 
 typedef struct {
-  GPtrArray *versions;
-  guint loaded;
-  AdwPreferencesGroup *group;
+  NuvashaLauncherContentPage *page; /* weak */
   AdwDialog *dialog;
   char *project_title;
   char *installed_version_id;
   GPtrArray *row_buttons; /* GtkButton* borrowed while dialog lives */
-} VersionPickerList;
+} ContentPickerState;
 
 static void
-version_picker_list_free (VersionPickerList *list)
+content_picker_state_free (gpointer data)
 {
-  if (list == NULL)
+  ContentPickerState *state = data;
+
+  if (state == NULL)
     return;
-  g_clear_pointer (&list->versions, g_ptr_array_unref);
-  g_clear_pointer (&list->row_buttons, g_ptr_array_unref);
-  g_free (list->project_title);
-  g_free (list->installed_version_id);
-  g_free (list);
+  if (state->page != NULL)
+    g_object_remove_weak_pointer (G_OBJECT (state->page), (gpointer *) &state->page);
+  g_clear_pointer (&state->row_buttons, g_ptr_array_unref);
+  g_free (state->project_title);
+  g_free (state->installed_version_id);
+  g_free (state);
 }
 
 typedef struct {
@@ -123,16 +123,16 @@ on_picker_download_finished (gboolean success, gpointer user_data)
     {
       if (dialog != NULL)
         {
-          VersionPickerList *list =
-            g_object_get_data (G_OBJECT (dialog), "nuvashalauncher-version-list");
-          if (list != NULL)
+          ContentPickerState *state =
+            nuvashalauncher_modrinth_version_picker_get_data (dialog);
+          if (state != NULL)
             {
-              g_free (list->installed_version_id);
-              list->installed_version_id = g_strdup (job->version_id);
+              g_free (state->installed_version_id);
+              state->installed_version_id = g_strdup (job->version_id);
 
-              for (guint i = 0; list->row_buttons != NULL && i < list->row_buttons->len; i++)
+              for (guint i = 0; state->row_buttons != NULL && i < state->row_buttons->len; i++)
                 {
-                  GtkButton *other = g_ptr_array_index (list->row_buttons, i);
+                  GtkButton *other = g_ptr_array_index (state->row_buttons, i);
                   const char *other_vid =
                     g_object_get_data (G_OBJECT (other), "nuvashalauncher-version-id");
                   if (other == button)
@@ -221,102 +221,69 @@ on_picker_download_clicked (GtkButton *button, gpointer user_data)
 }
 
 static void
-append_version_rows (VersionPickerList *list,
-                     NuvashaLauncherContentPage *self,
-                     guint batch_size)
+build_content_version_row (AdwPreferencesGroup            *group,
+                           NuvashaLauncherModrinthVersion *v,
+                           gpointer                        user_data)
 {
-  guint end = MIN (list->loaded + batch_size, list->versions->len);
+  ContentPickerState *state = user_data;
+  NuvashaLauncherContentPage *self = state->page;
 
-  for (; list->loaded < end; list->loaded++)
-    {
-      NuvashaLauncherModrinthVersion *v = g_ptr_array_index (list->versions, list->loaded);
-      g_autofree char *label = version_label (v);
-      AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
-      GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
-      GtkButton *button = GTK_BUTTON (gtk_button_new ());
-      gboolean downloading = nuvashalauncher_downloads_has_active_key ("content", v->version_id);
-      gboolean installed = list->installed_version_id != NULL &&
-                           g_strcmp0 (list->installed_version_id, v->version_id) == 0;
-      PickerRowAction *action;
-
-      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), label);
-      if (v->version_number != NULL && *v->version_number != '\0' &&
-          g_strcmp0 (label, v->version_number) != 0)
-        adw_action_row_set_subtitle (ADW_ACTION_ROW (row), v->version_number);
-
-      gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
-      gtk_widget_set_visible (spinner, downloading);
-      adw_action_row_add_suffix (row, spinner);
-
-      gtk_widget_set_valign (GTK_WIDGET (button), GTK_ALIGN_CENTER);
-      if (downloading)
-        {
-          gtk_button_set_label (button, _("Downloading…"));
-          gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
-        }
-      else if (installed)
-        {
-          gtk_button_set_label (button, _("Installed"));
-          gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
-        }
-      else
-        {
-          gtk_button_set_label (button, _("Download"));
-        }
-
-      g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-version-id",
-                              g_strdup (v->version_id), g_free);
-
-      action = g_new0 (PickerRowAction, 1);
-      action->page = self;
-      g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &action->page);
-      action->version = nuvashalauncher_modrinth_version_copy (v);
-      action->project_title = g_strdup (list->project_title);
-      action->dialog = list->dialog;
-      action->button = button;
-      action->spinner = spinner;
-      g_signal_connect_data (button, "clicked",
-                             G_CALLBACK (on_picker_download_clicked),
-                             action, picker_row_action_free, 0);
-
-      adw_action_row_add_suffix (row, GTK_WIDGET (button));
-      g_ptr_array_add (list->row_buttons, button);
-      adw_preferences_group_add (list->group, GTK_WIDGET (row));
-    }
-}
-
-static void
-on_picker_scroll_changed (GtkAdjustment *adjustment, gpointer user_data)
-{
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  VersionPickerList *list =
-    g_object_get_data (G_OBJECT (adjustment), "nuvashalauncher-version-list");
-  double value, page_size, upper;
-
-  if (list == NULL || list->versions == NULL || list->loaded >= list->versions->len)
+  if (self == NULL)
     return;
 
-  value = gtk_adjustment_get_value (adjustment);
-  page_size = gtk_adjustment_get_page_size (adjustment);
-  upper = gtk_adjustment_get_upper (adjustment);
+  g_autofree char *label = version_label (v);
+  AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
+  GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
+  GtkButton *button = GTK_BUTTON (gtk_button_new ());
+  gboolean downloading = nuvashalauncher_downloads_has_active_key ("content", v->version_id);
+  gboolean installed = state->installed_version_id != NULL &&
+                       g_strcmp0 (state->installed_version_id, v->version_id) == 0;
+  PickerRowAction *action;
 
-  if (value + page_size >= upper - 120.0)
-    append_version_rows (list, self, VERSION_PICKER_BATCH_SIZE);
-}
+  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), label);
+  if (v->version_number != NULL && *v->version_number != '\0' &&
+      g_strcmp0 (label, v->version_number) != 0)
+    adw_action_row_set_subtitle (ADW_ACTION_ROW (row), v->version_number);
 
-static void
-on_picker_dialog_closed (AdwDialog *dialog, gpointer user_data)
-{
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  GCancellable *cancellable =
-    g_object_get_data (G_OBJECT (dialog), "nuvashalauncher-cancellable");
+  gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
+  gtk_widget_set_visible (spinner, downloading);
+  adw_action_row_add_suffix (row, spinner);
 
-  if (cancellable != NULL)
-    g_cancellable_cancel (cancellable);
+  gtk_widget_set_valign (GTK_WIDGET (button), GTK_ALIGN_CENTER);
+  if (downloading)
+    {
+      gtk_button_set_label (button, _("Downloading…"));
+      gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
+    }
+  else if (installed)
+    {
+      gtk_button_set_label (button, _("Installed"));
+      gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
+    }
+  else
+    {
+      gtk_button_set_label (button, _("Download"));
+    }
 
-  if (g_object_get_data (G_OBJECT (self), "nuvashalauncher-version-picker") == dialog)
-    g_object_set_data (G_OBJECT (self), "nuvashalauncher-version-picker", NULL);
+  g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-version-id",
+                          g_strdup (v->version_id), g_free);
+
+  action = g_new0 (PickerRowAction, 1);
+  action->page = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &action->page);
+  action->version = nuvashalauncher_modrinth_version_copy (v);
+  action->project_title = g_strdup (state->project_title);
+  action->dialog = state->dialog;
+  action->button = button;
+  action->spinner = spinner;
+  g_signal_connect_data (button, "clicked",
+                         G_CALLBACK (on_picker_download_clicked),
+                         action, picker_row_action_free, 0);
+
+  adw_action_row_add_suffix (row, GTK_WIDGET (button));
+  g_ptr_array_add (state->row_buttons, button);
+  adw_preferences_group_add (group, GTK_WIDGET (row));
 }
 
 static void
@@ -351,62 +318,28 @@ on_choose_versions_ready (GObject *source G_GNUC_UNUSED,
     {
       g_autofree char *msg = g_strdup_printf (
         _("No compatible version found for Minecraft %s."), self->minecraft_version);
-      AdwStatusPage *status = ADW_STATUS_PAGE (adw_status_page_new ());
-      adw_status_page_set_icon_name (status, nuvashalauncher_content_type_icon (self->type));
-      adw_status_page_set_title (status, msg);
-      AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-      adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
-      adw_toolbar_view_set_content (toolbar, GTK_WIDGET (status));
-      adw_dialog_set_child (fetch->dialog, GTK_WIDGET (toolbar));
+      nuvashalauncher_modrinth_version_picker_show_empty (
+        fetch->dialog, nuvashalauncher_content_type_icon (self->type), msg);
       row_version_fetch_free (fetch);
       return;
     }
 
-  AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  gtk_widget_add_css_class (GTK_WIDGET (group), "nuvashalauncher-preferences-surface");
-  VersionPickerList *list = g_new0 (VersionPickerList, 1);
-  list->versions = g_ptr_array_ref (versions);
-  list->loaded = 0;
-  list->group = group;
-  list->dialog = fetch->dialog;
-  list->project_title = g_strdup (fetch->project_title);
-  list->row_buttons = g_ptr_array_new ();
+  ContentPickerState *state = g_new0 (ContentPickerState, 1);
+  state->page = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &state->page);
+  state->dialog = fetch->dialog;
+  state->project_title = g_strdup (fetch->project_title);
+  state->row_buttons = g_ptr_array_new ();
 
-  if (versions->len > 0)
-    {
-      NuvashaLauncherModrinthVersion *first = g_ptr_array_index (versions, 0);
-      NuvashaLauncherContentFile *installed =
-        installed_project_file (self, first->project_id);
-      if (installed != NULL && installed->version_id != NULL)
-        list->installed_version_id = g_strdup (installed->version_id);
-    }
+  NuvashaLauncherModrinthVersion *first = g_ptr_array_index (versions, 0);
+  NuvashaLauncherContentFile *installed =
+    installed_project_file (self, first->project_id);
+  if (installed != NULL && installed->version_id != NULL)
+    state->installed_version_id = g_strdup (installed->version_id);
 
-  g_object_set_data_full (G_OBJECT (fetch->dialog), "nuvashalauncher-version-list",
-                          list, (GDestroyNotify) version_picker_list_free);
-
-  append_version_rows (list, self, VERSION_PICKER_BATCH_SIZE);
-
-  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
-  gtk_widget_set_margin_top (GTK_WIDGET (clamp), 12);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (clamp), 12);
-  gtk_widget_set_margin_start (GTK_WIDGET (clamp), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (clamp), 12);
-  adw_clamp_set_child (clamp, GTK_WIDGET (group));
-
-  GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_policy (scroller, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (scroller, GTK_WIDGET (clamp));
-  gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
-
-  GtkAdjustment *adjustment = gtk_scrolled_window_get_vadjustment (scroller);
-  g_object_set_data (G_OBJECT (adjustment), "nuvashalauncher-version-list", list);
-  g_signal_connect_object (adjustment, "value-changed",
-                           G_CALLBACK (on_picker_scroll_changed), self, 0);
-
-  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
-  adw_toolbar_view_set_content (toolbar, GTK_WIDGET (scroller));
-  adw_dialog_set_child (fetch->dialog, GTK_WIDGET (toolbar));
+  nuvashalauncher_modrinth_version_picker_populate (
+    fetch->dialog, versions, "nuvashalauncher-preferences-surface",
+    build_content_version_row, state, content_picker_state_free);
   row_version_fetch_free (fetch);
 }
 
@@ -417,34 +350,19 @@ nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
   if (self == NULL || project == NULL || project->project_id == NULL)
     return;
 
-  if (g_object_get_data (G_OBJECT (self), "nuvashalauncher-version-picker") != NULL)
+  g_autoptr (GCancellable) cancellable = g_cancellable_new ();
+  AdwDialog *dialog = nuvashalauncher_modrinth_version_picker_open (
+    GTK_WIDGET (self), project->title, 520, 460,
+    cancellable, &self->browse.version_picker);
+  if (dialog == NULL)
     return;
-
-  AdwDialog *dialog = adw_dialog_new ();
-  adw_dialog_set_title (dialog, project->title != NULL ? project->title : _("Versions"));
-  adw_dialog_set_content_width (dialog, 520);
-  adw_dialog_set_content_height (dialog, 460);
-
-  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
-  adw_toolbar_view_set_content (toolbar, nuvashalauncher_ui_loading_child ());
-  adw_dialog_set_child (dialog, GTK_WIDGET (toolbar));
 
   RowVersionFetch *fetch = g_new0 (RowVersionFetch, 1);
   fetch->page = self;
   g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &fetch->page);
   fetch->project_title = g_strdup (project->title);
   fetch->dialog = g_object_ref (dialog);
-  fetch->cancellable = g_cancellable_new ();
-
-  g_object_set_data (G_OBJECT (self), "nuvashalauncher-version-picker", dialog);
-  g_object_set_data_full (G_OBJECT (dialog), "nuvashalauncher-cancellable",
-                          g_object_ref (fetch->cancellable), g_object_unref);
-  g_signal_connect_object (dialog, "closed",
-                           G_CALLBACK (on_picker_dialog_closed),
-                           self, 0);
-
-  adw_dialog_present (dialog, GTK_WIDGET (self));
+  fetch->cancellable = g_object_ref (cancellable);
 
   fetch->operation = nuvashalauncher_modrinth_versions_async (
     project->project_id, self->type, self->minecraft_version, self->loader,

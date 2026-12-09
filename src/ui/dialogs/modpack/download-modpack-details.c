@@ -10,11 +10,10 @@
 #include "widgets/ui-feedback.h"
 #include "util/i18n.h"
 #include "widgets/icons.h"
+#include "widgets/modrinth-browser-ui.h"
 #include "modrinth/modrinth.h"
 #include "util/task.h"
 #include <json-glib/json-glib.h>
-
-#define VERSION_PICKER_BATCH_SIZE 25
 
 static void
 version_row_label (NuvashaLauncherModrinthVersion *version, char *out, guint size)
@@ -208,21 +207,21 @@ modpack_version_fetch_free (ModpackVersionFetch *fetch)
 }
 
 typedef struct {
-  GPtrArray *versions;
-  guint loaded;
-  AdwPreferencesGroup *group;
-  AdwDialog *picker;
+  NuvashaLauncherDownloadModpackDialog *dialog; /* weak */
   NuvashaLauncherModrinthProject *project;
-} ModpackPickerList;
+} ModpackPickerState;
 
 static void
-modpack_picker_list_free (ModpackPickerList *list)
+modpack_picker_state_free (gpointer data)
 {
-  if (list == NULL)
+  ModpackPickerState *state = data;
+
+  if (state == NULL)
     return;
-  g_clear_pointer (&list->versions, g_ptr_array_unref);
-  g_clear_pointer (&list->project, nuvashalauncher_modrinth_project_free);
-  g_free (list);
+  if (state->dialog != NULL)
+    g_object_remove_weak_pointer (G_OBJECT (state->dialog), (gpointer *) &state->dialog);
+  g_clear_pointer (&state->project, nuvashalauncher_modrinth_project_free);
+  g_free (state);
 }
 
 typedef struct {
@@ -325,92 +324,57 @@ on_modpack_picker_download_clicked (GtkButton *button, gpointer user_data)
 }
 
 static void
-append_modpack_version_rows (ModpackPickerList *list,
-                             NuvashaLauncherDownloadModpackDialog *self,
-                             guint batch_size)
+build_modpack_version_row (AdwPreferencesGroup            *group,
+                           NuvashaLauncherModrinthVersion *v,
+                           gpointer                        user_data)
 {
-  guint end = MIN (list->loaded + batch_size, list->versions->len);
+  ModpackPickerState *state = user_data;
+  NuvashaLauncherDownloadModpackDialog *self = state->dialog;
 
-  for (; list->loaded < end; list->loaded++)
-    {
-      NuvashaLauncherModrinthVersion *v = g_ptr_array_index (list->versions, list->loaded);
-      char label[160];
-      AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
-      GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
-      GtkButton *button = GTK_BUTTON (gtk_button_new ());
-      gboolean downloading = nuvashalauncher_downloads_has_active_key ("modpack", v->version_id);
-      ModpackPickerRowAction *action;
-
-      version_row_label (v, label, sizeof label);
-      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), label);
-      if (v->name != NULL && *v->name != '\0' &&
-          v->version_number != NULL && g_strcmp0 (v->name, v->version_number) != 0)
-        adw_action_row_set_subtitle (ADW_ACTION_ROW (row), v->name);
-
-      gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
-      gtk_widget_set_visible (spinner, downloading);
-      adw_action_row_add_suffix (row, spinner);
-
-      gtk_widget_set_valign (GTK_WIDGET (button), GTK_ALIGN_CENTER);
-      if (downloading)
-        {
-          gtk_button_set_label (button, _("Downloading…"));
-          gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
-        }
-      else
-        {
-          gtk_button_set_label (button, _("Download"));
-        }
-
-      action = g_new0 (ModpackPickerRowAction, 1);
-      action->dialog = self;
-      action->project = nuvashalauncher_modrinth_project_copy (list->project);
-      action->version = nuvashalauncher_modrinth_version_copy (v);
-      action->button = button;
-      action->spinner = spinner;
-      g_signal_connect_data (button, "clicked",
-                             G_CALLBACK (on_modpack_picker_download_clicked),
-                             action, modpack_picker_row_action_free, 0);
-
-      adw_action_row_add_suffix (row, GTK_WIDGET (button));
-      adw_preferences_group_add (list->group, GTK_WIDGET (row));
-    }
-}
-
-static void
-on_modpack_picker_scroll_changed (GtkAdjustment *adjustment, gpointer user_data)
-{
-  NuvashaLauncherDownloadModpackDialog *self =
-    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-  ModpackPickerList *list =
-    g_object_get_data (G_OBJECT (adjustment), "nuvashalauncher-version-list");
-  double value, page_size, upper;
-
-  if (list == NULL || list->versions == NULL || list->loaded >= list->versions->len)
+  if (self == NULL)
     return;
 
-  value = gtk_adjustment_get_value (adjustment);
-  page_size = gtk_adjustment_get_page_size (adjustment);
-  upper = gtk_adjustment_get_upper (adjustment);
+  char label[160];
+  AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
+  GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
+  GtkButton *button = GTK_BUTTON (gtk_button_new ());
+  gboolean downloading = nuvashalauncher_downloads_has_active_key ("modpack", v->version_id);
+  ModpackPickerRowAction *action;
 
-  if (value + page_size >= upper - 120.0)
-    append_modpack_version_rows (list, self, VERSION_PICKER_BATCH_SIZE);
-}
+  version_row_label (v, label, sizeof label);
+  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), label);
+  if (v->name != NULL && *v->name != '\0' &&
+      v->version_number != NULL && g_strcmp0 (v->name, v->version_number) != 0)
+    adw_action_row_set_subtitle (ADW_ACTION_ROW (row), v->name);
 
-static void
-on_modpack_picker_closed (AdwDialog *dialog, gpointer user_data)
-{
-  NuvashaLauncherDownloadModpackDialog *self =
-    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-  GCancellable *cancellable =
-    g_object_get_data (G_OBJECT (dialog), "nuvashalauncher-cancellable");
+  gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
+  gtk_widget_set_visible (spinner, downloading);
+  adw_action_row_add_suffix (row, spinner);
 
-  if (cancellable != NULL)
-    g_cancellable_cancel (cancellable);
+  gtk_widget_set_valign (GTK_WIDGET (button), GTK_ALIGN_CENTER);
+  if (downloading)
+    {
+      gtk_button_set_label (button, _("Downloading…"));
+      gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
+    }
+  else
+    {
+      gtk_button_set_label (button, _("Download"));
+    }
 
-  if (g_object_get_data (G_OBJECT (self), "nuvashalauncher-version-picker") == dialog)
-    g_object_set_data (G_OBJECT (self), "nuvashalauncher-version-picker", NULL);
+  action = g_new0 (ModpackPickerRowAction, 1);
+  action->dialog = self;
+  action->project = nuvashalauncher_modrinth_project_copy (state->project);
+  action->version = nuvashalauncher_modrinth_version_copy (v);
+  action->button = button;
+  action->spinner = spinner;
+  g_signal_connect_data (button, "clicked",
+                         G_CALLBACK (on_modpack_picker_download_clicked),
+                         action, modpack_picker_row_action_free, 0);
+
+  adw_action_row_add_suffix (row, GTK_WIDGET (button));
+  adw_preferences_group_add (group, GTK_WIDGET (row));
 }
 
 static void
@@ -453,53 +417,21 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
 
   if (versions->len == 0)
     {
-      AdwStatusPage *status = ADW_STATUS_PAGE (adw_status_page_new ());
-      adw_status_page_set_icon_name (status, "package-x-generic-symbolic");
-      adw_status_page_set_title (
-        status,
+      nuvashalauncher_modrinth_version_picker_show_empty (
+        fetch->picker, "package-x-generic-symbolic",
         _("The requested file, project, or compatible version was not found."));
-      AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-      adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
-      adw_toolbar_view_set_content (toolbar, GTK_WIDGET (status));
-      adw_dialog_set_child (fetch->picker, GTK_WIDGET (toolbar));
       modpack_version_fetch_free (fetch);
       return;
     }
 
-  AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  ModpackPickerList *list = g_new0 (ModpackPickerList, 1);
-  list->versions = g_ptr_array_ref (versions);
-  list->loaded = 0;
-  list->group = group;
-  list->picker = fetch->picker;
-  list->project = nuvashalauncher_modrinth_project_copy (fetch->project);
+  ModpackPickerState *state = g_new0 (ModpackPickerState, 1);
+  state->dialog = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &state->dialog);
+  state->project = nuvashalauncher_modrinth_project_copy (fetch->project);
 
-  g_object_set_data_full (G_OBJECT (fetch->picker), "nuvashalauncher-version-list",
-                          list, (GDestroyNotify) modpack_picker_list_free);
-
-  append_modpack_version_rows (list, self, VERSION_PICKER_BATCH_SIZE);
-
-  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
-  gtk_widget_set_margin_top (GTK_WIDGET (clamp), 12);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (clamp), 12);
-  gtk_widget_set_margin_start (GTK_WIDGET (clamp), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (clamp), 12);
-  adw_clamp_set_child (clamp, GTK_WIDGET (group));
-
-  GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_policy (scroller, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (scroller, GTK_WIDGET (clamp));
-  gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
-
-  GtkAdjustment *adjustment = gtk_scrolled_window_get_vadjustment (scroller);
-  g_object_set_data (G_OBJECT (adjustment), "nuvashalauncher-version-list", list);
-  g_signal_connect_object (adjustment, "value-changed",
-                           G_CALLBACK (on_modpack_picker_scroll_changed), self, 0);
-
-  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
-  adw_toolbar_view_set_content (toolbar, GTK_WIDGET (scroller));
-  adw_dialog_set_child (fetch->picker, GTK_WIDGET (toolbar));
+  nuvashalauncher_modrinth_version_picker_populate (
+    fetch->picker, versions, NULL,
+    build_modpack_version_row, state, modpack_picker_state_free);
   modpack_version_fetch_free (fetch);
 }
 
@@ -510,33 +442,18 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
   if (self == NULL || project == NULL || project->project_id == NULL)
     return;
 
-  if (g_object_get_data (G_OBJECT (self), "nuvashalauncher-version-picker") != NULL)
+  g_autoptr (GCancellable) cancellable = g_cancellable_new ();
+  AdwDialog *picker = nuvashalauncher_modrinth_version_picker_open (
+    GTK_WIDGET (self), project->title, 420, 440,
+    cancellable, &self->version_picker);
+  if (picker == NULL)
     return;
-
-  AdwDialog *picker = adw_dialog_new ();
-  adw_dialog_set_title (picker, project->title != NULL ? project->title : _("Versions"));
-  adw_dialog_set_content_width (picker, 420);
-  adw_dialog_set_content_height (picker, 440);
-
-  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
-  adw_toolbar_view_set_content (toolbar, nuvashalauncher_ui_loading_child ());
-  adw_dialog_set_child (picker, GTK_WIDGET (toolbar));
 
   ModpackVersionFetch *fetch = g_new0 (ModpackVersionFetch, 1);
   fetch->dialog = g_object_ref (self);
   fetch->project = nuvashalauncher_modrinth_project_copy (project);
   fetch->picker = g_object_ref (picker);
-  fetch->cancellable = g_cancellable_new ();
-
-  g_object_set_data (G_OBJECT (self), "nuvashalauncher-version-picker", picker);
-  g_object_set_data_full (G_OBJECT (picker), "nuvashalauncher-cancellable",
-                          g_object_ref (fetch->cancellable), g_object_unref);
-  g_signal_connect_object (picker, "closed",
-                           G_CALLBACK (on_modpack_picker_closed),
-                           self, 0);
-
-  adw_dialog_present (picker, GTK_WIDGET (self));
+  fetch->cancellable = g_object_ref (cancellable);
 
   g_autofree char *escaped_id = g_uri_escape_string (project->project_id, NULL, FALSE);
   g_autofree char *url =

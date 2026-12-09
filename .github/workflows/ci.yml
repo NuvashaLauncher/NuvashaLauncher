@@ -15,38 +15,187 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-26.04
+    outputs:
+      build: ${{ steps.filter.outputs.build }}
+      sanitizers: ${{ steps.filter.outputs.sanitizers }}
+      static_analysis: ${{ steps.filter.outputs.static_analysis }}
+      metadata: ${{ steps.filter.outputs.metadata }}
+      i18n: ${{ steps.filter.outputs.i18n }}
+      flatpak: ${{ steps.filter.outputs.flatpak }}
+      flatpak_full: ${{ steps.filter.outputs.flatpak_full }}
+      website: ${{ steps.filter.outputs.website }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          all_true() {
+            for k in build sanitizers static_analysis metadata i18n flatpak flatpak_full website; do
+              echo "$k=true" >> "$GITHUB_OUTPUT"
+            done
+            exit 0
+          }
+
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+            RANGE="$BASE_SHA...$HEAD_SHA"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$BEFORE_SHA" ] && \
+               [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && \
+               git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            RANGE="$BEFORE_SHA..$HEAD_SHA"
+          else
+            all_true
+          fi
+
+          FILES=$(git diff --name-only "$RANGE") || all_true
+          if [ -z "$FILES" ]; then
+            all_true
+          fi
+
+          build=false
+          sanitizers=false
+          static_analysis=false
+          metadata=false
+          i18n=false
+          flatpak=false
+          flatpak_full=false
+          website=false
+
+          while IFS= read -r f; do
+            case "$f" in
+              VERSION|Makefile|mk/*|.github/workflows/ci.yml|.github/actions/*|.github/scripts/*)
+                all_true
+                ;;
+              src/core/util/fs*.[ch]|src/core/util/task*.[ch])
+                build=true; sanitizers=true; static_analysis=true; i18n=true; flatpak=true; website=true
+                ;;
+              src/*|resources/*)
+                build=true; sanitizers=true; static_analysis=true; i18n=true; flatpak=true
+                ;;
+              tests/*)
+                build=true; sanitizers=true
+                ;;
+              data/man/*|data/desktop/screenshots/*|data/icons/*)
+                build=true; metadata=true; i18n=true; flatpak=true; website=true
+                ;;
+              data/*)
+                build=true; sanitizers=true; metadata=true; i18n=true; flatpak=true
+                ;;
+              po/*)
+                build=true; metadata=true; i18n=true; flatpak=true
+                ;;
+              packaging/flatpak/*)
+                flatpak=true; flatpak_full=true
+                ;;
+              packaging/*/README.md)
+                website=true
+                ;;
+              packaging/*)
+                ;;
+              website/*|docs/*|README.md|CONTRIBUTING.md|SECURITY.md|CODE_OF_CONDUCT.md)
+                website=true
+                ;;
+              CHANGELOG.md)
+                build=true; website=true
+                ;;
+              .github/workflows/build.yml)
+                build=true
+                ;;
+              .github/workflows/sanitizers.yml)
+                sanitizers=true
+                ;;
+              .github/workflows/static-analysis.yml)
+                static_analysis=true
+                ;;
+              .github/workflows/metadata.yml)
+                metadata=true
+                ;;
+              .github/workflows/i18n.yml)
+                i18n=true
+                ;;
+              .github/workflows/flatpak.yml)
+                flatpak=true; flatpak_full=true
+                ;;
+              .github/workflows/website-build.yml)
+                website=true
+                ;;
+              .github/workflows/release*.yml|.editorconfig|.gitignore|LICENSE)
+                ;;
+              *)
+                all_true
+                ;;
+            esac
+          done <<< "$FILES"
+
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "sanitizers=$sanitizers" >> "$GITHUB_OUTPUT"
+          echo "static_analysis=$static_analysis" >> "$GITHUB_OUTPUT"
+          echo "metadata=$metadata" >> "$GITHUB_OUTPUT"
+          echo "i18n=$i18n" >> "$GITHUB_OUTPUT"
+          echo "flatpak=$flatpak" >> "$GITHUB_OUTPUT"
+          echo "flatpak_full=$flatpak_full" >> "$GITHUB_OUTPUT"
+          echo "website=$website" >> "$GITHUB_OUTPUT"
+
   build:
     name: Compile and test
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     uses: ./.github/workflows/build.yml
 
   sanitizers:
     name: Memory sanitizers
+    needs: changes
+    if: needs.changes.outputs.sanitizers == 'true'
     uses: ./.github/workflows/sanitizers.yml
 
   static-analysis:
     name: Static analysis
+    needs: changes
+    if: needs.changes.outputs.static_analysis == 'true'
     uses: ./.github/workflows/static-analysis.yml
 
   metadata:
     name: Desktop and AppStream metadata
+    needs: changes
+    if: needs.changes.outputs.metadata == 'true'
     uses: ./.github/workflows/metadata.yml
 
   i18n:
     name: Translations
+    needs: changes
+    if: needs.changes.outputs.i18n == 'true'
     uses: ./.github/workflows/i18n.yml
 
   flatpak:
     name: Flatpak build
+    needs: changes
+    if: needs.changes.outputs.flatpak == 'true'
     uses: ./.github/workflows/flatpak.yml
+    with:
+      all-arches: ${{ needs.changes.outputs.flatpak_full == 'true' }}
 
   website:
     name: Website build
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
     uses: ./.github/workflows/website-build.yml
 
   passed:
     name: All checks passed
     if: always()
     needs:
+      - changes
       - build
       - sanitizers
       - static-analysis

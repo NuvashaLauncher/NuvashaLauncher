@@ -2,7 +2,15 @@ name: Flatpak
 
 on:
   workflow_call:
+    inputs:
+      all-arches:
+        type: boolean
+        default: true
   workflow_dispatch:
+    inputs:
+      all-arches:
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,11 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x86_64
-            runner: ubuntu-26.04
-          - arch: aarch64
-            runner: ubuntu-26.04-arm
+        include: ${{ fromJSON(inputs.all-arches && '[{"arch":"x86_64","runner":"ubuntu-26.04"},{"arch":"aarch64","runner":"ubuntu-26.04-arm"}]' || '[{"arch":"x86_64","runner":"ubuntu-26.04"}]') }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -60,10 +64,3 @@ jobs:
 
       - name: Run Flatpak smoke test
         run: make test-flatpak-runtime
-
-      - name: Upload Flatpak artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: nuvashalauncher-${{ matrix.arch }}.flatpak
-          path: nuvashalauncher.flatpak
-          if-no-files-found: error
