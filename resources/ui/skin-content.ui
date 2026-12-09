@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-  <object class="GtkBox" id="root">
+  <template class="NuvashaLauncherSkinContent" parent="GtkBox">
     <property name="orientation">horizontal</property>
     <property name="spacing">18</property>
     <property name="margin-start">24</property>
@@ -61,5 +61,5 @@
         </child>
       </object>
     </child>
-  </object>
+  </template>
 </interface>

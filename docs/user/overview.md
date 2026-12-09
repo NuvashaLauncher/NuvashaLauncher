@@ -1,8 +1,9 @@
 # Nuvasha Launcher
 
-<p align="center">
-  <img alt="Nuvasha Launcher" src="nuvashalauncher-logo.svg" width="40%">
-</p>
+<div class="doc-brand" align="center">
+  <img class="doc-brand-icon" alt="" src="../../data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg" width="40" height="40" align="absmiddle">
+  <span class="doc-brand-title"><strong>Nuvasha Launcher</strong></span>
+</div>
 
 <p align="center">
   A lightweight, native Linux Minecraft launcher built with GTK 4 and libadwaita.

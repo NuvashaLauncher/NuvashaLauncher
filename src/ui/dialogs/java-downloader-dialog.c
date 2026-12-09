@@ -32,18 +32,6 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherJavaDownloaderDialog,
                      nuvashalauncher_java_downloader_dialog,
                      ADW_TYPE_DIALOG)
 
-/* Process-wide set of release install directory names currently downloading,
- * so reopening the dialog reflects active downloads and avoids duplicates. */
-static GHashTable *active_installs = NULL;
-
-static GHashTable *
-get_active_installs (void)
-{
-  if (active_installs == NULL)
-    active_installs = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  return active_installs;
-}
-
 static void
 show_toast (NuvashaLauncherJavaDownloaderDialog *self, const char *message)
 {
@@ -82,8 +70,7 @@ install_job_unref (InstallJob *job)
   if (job == NULL || !g_atomic_ref_count_dec (&job->refs))
     return;
 
-  if (job->dir_name != NULL && active_installs != NULL)
-    g_hash_table_remove (active_installs, job->dir_name);
+  nuvashalauncher_downloads_unmark_active_key ("java", job->dir_name);
 
   g_clear_pointer (&job->release, nuvashalauncher_java_release_free);
   g_free (job->dir_name);
@@ -213,10 +200,10 @@ on_download_clicked (GtkButton *button, gpointer user_data)
   InstallJob *job;
   NuvashaLauncherTaskScope *scope;
 
-  if (g_hash_table_contains (get_active_installs (), dir_name))
+  if (nuvashalauncher_downloads_has_active_key ("java", dir_name))
     return;
 
-  g_hash_table_add (get_active_installs (), g_strdup (dir_name));
+  nuvashalauncher_downloads_mark_active_key ("java", dir_name);
 
   gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
   gtk_button_set_label (button, _("Downloading…"));
@@ -273,7 +260,7 @@ build_release_row (NuvashaLauncherJavaDownloaderDialog *self,
   g_autofree char *subtitle = NULL;
   g_autofree char *dir_name = nuvashalauncher_java_download_install_dir_name (release);
   gboolean installed = nuvashalauncher_java_download_is_installed (release, NULL);
-  gboolean downloading = g_hash_table_contains (get_active_installs (), dir_name);
+  gboolean downloading = nuvashalauncher_downloads_has_active_key ("java", dir_name);
   GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
   GtkButton *button = GTK_BUTTON (gtk_button_new ());
   RowActionData *action;

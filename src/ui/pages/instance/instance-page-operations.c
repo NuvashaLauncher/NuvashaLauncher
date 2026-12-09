@@ -170,89 +170,94 @@ open_export_file_dialog (NuvashaLauncherInstancePage *self)
 
 static void show_export_policy (NuvashaLauncherInstancePage *self);
 
-typedef struct {
+#define NUVASHALAUNCHER_TYPE_EXPORT_MODPACK_DIALOG \
+  (nuvashalauncher_export_modpack_dialog_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherExportModpackDialog,
+                      nuvashalauncher_export_modpack_dialog,
+                      NUVASHALAUNCHER, EXPORT_MODPACK_DIALOG, AdwDialog)
+
+struct _NuvashaLauncherExportModpackDialog
+{
+  AdwDialog parent_instance;
+
+  AdwEntryRow *name_row;
+  AdwEntryRow *summary_row;
+  AdwEntryRow *version_row;
+  GtkButton *cancel_button;
+  GtkButton *export_button;
+
   NuvashaLauncherInstancePage *page;
-  AdwDialog *dialog;
-  AdwEntryRow *name;
-  AdwEntryRow *summary;
-  AdwEntryRow *version;
-} ExportMetadata;
+};
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherExportModpackDialog,
+                     nuvashalauncher_export_modpack_dialog,
+                     ADW_TYPE_DIALOG)
 
 static void
-export_metadata_free (ExportMetadata *data)
+nuvashalauncher_export_modpack_dialog_dispose (GObject *object)
 {
-  g_object_unref (data->page);
-  g_object_unref (data->dialog);
-  g_free (data);
-}
+  NuvashaLauncherExportModpackDialog *self = NUVASHALAUNCHER_EXPORT_MODPACK_DIALOG (object);
 
-static gboolean
-export_metadata_free_idle (gpointer user_data)
-{
-  ExportMetadata *data = user_data;
-  if (data->page->scope != NULL)
-    nuvashalauncher_task_scope_forget_source (data->page->scope, data->page->export_idle);
-  data->page->export_idle = 0;
-  return G_SOURCE_REMOVE;
+  g_clear_object (&self->page);
+  gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_EXPORT_MODPACK_DIALOG);
+  G_OBJECT_CLASS (nuvashalauncher_export_modpack_dialog_parent_class)->dispose (object);
 }
 
 static void
-on_export_metadata_closed (AdwDialog *dialog G_GNUC_UNUSED,
-                           gpointer user_data)
+nuvashalauncher_export_modpack_dialog_class_init (NuvashaLauncherExportModpackDialogClass *klass)
 {
-  /* Adwaita is still completing its close signal while this callback runs.
-   * Release the dialog after the close sequence has finished. */
-  ExportMetadata *data = user_data;
-  data->page->export_idle = g_idle_add_full (
-    G_PRIORITY_DEFAULT, export_metadata_free_idle, data,
-    (GDestroyNotify) export_metadata_free);
-  g_source_set_name_by_id (data->page->export_idle,
-                           "nuvashalauncher-instance-export-cleanup");
-  nuvashalauncher_task_scope_track_source (data->page->scope, data->page->export_idle);
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_export_modpack_dialog_dispose;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/export-modpack-dialog.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, name_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, summary_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, version_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, cancel_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, export_button);
+}
+
+static void
+nuvashalauncher_export_modpack_dialog_init (NuvashaLauncherExportModpackDialog *self)
+{
+  gtk_widget_init_template (GTK_WIDGET (self));
+  g_signal_connect_swapped (self->cancel_button, "clicked",
+                            G_CALLBACK (adw_dialog_close), self);
 }
 
 static void
 on_export_metadata_continue (GtkButton *button G_GNUC_UNUSED,
                              gpointer user_data)
 {
-  ExportMetadata *data = user_data;
-  NuvashaLauncherInstancePage *self = data->page;
+  NuvashaLauncherExportModpackDialog *dialog =
+    NUVASHALAUNCHER_EXPORT_MODPACK_DIALOG (user_data);
+  NuvashaLauncherInstancePage *self = dialog->page;
+
+  if (self == NULL)
+    {
+      adw_dialog_close (ADW_DIALOG (dialog));
+      return;
+    }
 
   g_free (self->export_name);
   g_free (self->export_summary);
   g_free (self->export_version);
-  self->export_name = g_strdup (gtk_editable_get_text (
-    GTK_EDITABLE (data->name)));
-  self->export_summary = g_strdup (gtk_editable_get_text (
-    GTK_EDITABLE (data->summary)));
-  self->export_version = g_strdup (gtk_editable_get_text (
-    GTK_EDITABLE (data->version)));
+  self->export_name = g_strdup (gtk_editable_get_text (GTK_EDITABLE (dialog->name_row)));
+  self->export_summary = g_strdup (gtk_editable_get_text (GTK_EDITABLE (dialog->summary_row)));
+  self->export_version = g_strdup (gtk_editable_get_text (GTK_EDITABLE (dialog->version_row)));
 
-  adw_dialog_close (data->dialog);
-
-  /* The transient-file choice remains a separate, deliberately simple
-   * safety decision immediately before choosing the destination. */
+  adw_dialog_close (ADW_DIALOG (dialog));
   show_export_policy (self);
-}
-
-static void
-on_export_metadata_cancel (GtkButton *button G_GNUC_UNUSED,
-                           gpointer user_data)
-{
-  ExportMetadata *data = user_data;
-
-  adw_dialog_close (data->dialog);
 }
 
 static void
 show_export_metadata (NuvashaLauncherInstancePage *self)
 {
-  ExportMetadata *data = g_new0 (ExportMetadata, 1);
-  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/export-modpack-dialog.ui");
-  AdwDialog *dialog = ADW_DIALOG (gtk_builder_get_object (builder, "dialog"));
-  GtkButton *cancel = GTK_BUTTON (gtk_builder_get_object (builder, "cancel_button"));
-  GtkButton *export_button = GTK_BUTTON (gtk_builder_get_object (builder, "export_button"));
+  NuvashaLauncherExportModpackDialog *dialog =
+    g_object_new (NUVASHALAUNCHER_TYPE_EXPORT_MODPACK_DIALOG, NULL);
   g_autofree char *name = instance_string (self->instance, "name");
   g_autofree char *stored_name = NULL;
   g_autofree char *stored_summary = NULL;
@@ -262,25 +267,17 @@ show_export_metadata (NuvashaLauncherInstancePage *self)
                 "modpack-summary", &stored_summary,
                 "modpack-version-id", &stored_version, NULL);
 
-  data->page = g_object_ref (self);
-  data->dialog = g_object_ref (dialog);
-  data->name = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "name_row"));
-  data->summary = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "summary_row"));
-  data->version = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "version_row"));
-  g_signal_connect (data->dialog, "closed",
-                    G_CALLBACK (on_export_metadata_closed), data);
-  gtk_editable_set_text (GTK_EDITABLE (data->name),
+  dialog->page = g_object_ref (self);
+  gtk_editable_set_text (GTK_EDITABLE (dialog->name_row),
                          stored_name != NULL ? stored_name
                          : name != NULL ? name : "");
-  gtk_editable_set_text (GTK_EDITABLE (data->summary),
+  gtk_editable_set_text (GTK_EDITABLE (dialog->summary_row),
                          stored_summary != NULL ? stored_summary : "");
-  gtk_editable_set_text (GTK_EDITABLE (data->version),
+  gtk_editable_set_text (GTK_EDITABLE (dialog->version_row),
                          stored_version != NULL ? stored_version : "");
-  g_signal_connect (cancel, "clicked",
-                    G_CALLBACK (on_export_metadata_cancel), data);
-  g_signal_connect (export_button, "clicked",
-                    G_CALLBACK (on_export_metadata_continue), data);
-  adw_dialog_present (data->dialog, instance_page_dialog_parent (self));
+  g_signal_connect (dialog->export_button, "clicked",
+                    G_CALLBACK (on_export_metadata_continue), dialog);
+  adw_dialog_present (ADW_DIALOG (dialog), instance_page_dialog_parent (self));
 }
 
 static void

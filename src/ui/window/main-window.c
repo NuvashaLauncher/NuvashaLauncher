@@ -276,6 +276,7 @@ window_launcher (NuvashaLauncherMainWindow *self, const char *instance_id)
 static void
 nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
 {
+  gtk_widget_init_template (GTK_WIDGET (self));
   self->model = nuvashalauncher_main_window_model_new ();
   nuvashalauncher_task_scope_unref_when_done (
     nuvashalauncher_cache_prune_async (
@@ -395,6 +396,7 @@ nuvashalauncher_main_window_dispose (GObject *object)
   self->ui.instances = NULL;
   g_clear_object (&self->window_settings);
   g_clear_pointer (&self->downloads.rows, g_hash_table_unref);
+  gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_MAIN_WINDOW);
 
   G_OBJECT_CLASS (nuvashalauncher_main_window_parent_class)->dispose (object);
 }
@@ -403,6 +405,18 @@ static void
 nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
 
   object_class->dispose = nuvashalauncher_main_window_dispose;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/main-shell.ui");
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "toolbar", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toolbar));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "header", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.header));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "toast_overlay", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toast_overlay));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.stack));
 }

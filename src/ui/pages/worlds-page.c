@@ -252,12 +252,10 @@ on_nav_view_popped (AdwNavigationView *nav_view G_GNUC_UNUSED,
 }
 
 void
-worlds_page_on_datapacks_clicked (GtkButton *button, gpointer user_data)
+worlds_page_open_datapacks (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
-  WorldEntry *w = g_object_get_data (G_OBJECT (button), "nuvashalauncher-world");
-
-  if (w == NULL || w->path == NULL || self->nav_view == NULL || self->datapacks_page != NULL)
+  if (self == NULL || w == NULL || w->path == NULL ||
+      self->nav_view == NULL || self->datapacks_page != NULL)
     return;
 
   NuvashaLauncherContentPage *dp =
@@ -287,10 +285,12 @@ worlds_page_on_datapacks_clicked (GtkButton *button, gpointer user_data)
 static void
 on_worlds_first_map (GtkWidget *widget, gpointer user_data G_GNUC_UNUSED)
 {
-  if (g_object_get_data (G_OBJECT (widget), "first-map-done") != NULL)
+  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (widget);
+
+  if (self->first_map_done)
     return;
-  g_object_set_data (G_OBJECT (widget), "first-map-done", GINT_TO_POINTER (1));
-  nuvashalauncher_worlds_page_reload (NUVASHALAUNCHER_WORLDS_PAGE (widget));
+  self->first_map_done = TRUE;
+  nuvashalauncher_worlds_page_reload (self);
 }
 
 NuvashaLauncherWorldsPage *

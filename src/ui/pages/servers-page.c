@@ -588,10 +588,12 @@ nuvashalauncher_servers_page_init (NuvashaLauncherServersPage *self)
 static void
 on_servers_first_map (GtkWidget *widget, gpointer user_data G_GNUC_UNUSED)
 {
-  if (g_object_get_data (G_OBJECT (widget), "first-map-done") != NULL)
+  NuvashaLauncherServersPage *self = NUVASHALAUNCHER_SERVERS_PAGE (widget);
+
+  if (self->first_map_done)
     return;
-  g_object_set_data (G_OBJECT (widget), "first-map-done", GINT_TO_POINTER (1));
-  nuvashalauncher_servers_page_reload (NUVASHALAUNCHER_SERVERS_PAGE (widget));
+  self->first_map_done = TRUE;
+  nuvashalauncher_servers_page_reload (self);
 }
 
 NuvashaLauncherServersPage *

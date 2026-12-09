@@ -58,6 +58,7 @@ struct _NuvashaLauncherServersPage {
   guint save_timer;
   gboolean save_in_flight;
   gboolean save_pending;
+  gboolean first_map_done;
   NuvashaLauncherNbtTag *dispose_save_root;
 };
 
@@ -69,11 +70,10 @@ void servers_page_schedule_save (NuvashaLauncherServersPage *self);
 void servers_page_persist_and_reload (NuvashaLauncherServersPage *self);
 
 /* servers-page-dialogs.c */
-void servers_page_on_join_clicked (GtkButton *button, gpointer user_data);
+void servers_page_join_server (NuvashaLauncherServersPage *self, guint index);
 void servers_page_present_dialog (NuvashaLauncherServersPage *self,
                                   gboolean is_edit, guint edit_index);
-void servers_page_on_edit_clicked (GtkButton *button, gpointer user_data);
-void servers_page_on_delete_clicked (GtkButton *button, gpointer user_data);
+void servers_page_delete_server (NuvashaLauncherServersPage *self, guint index);
 
 /* servers-page-rows.c */
 GtkListView *servers_page_create_list_view (NuvashaLauncherServersPage *self);

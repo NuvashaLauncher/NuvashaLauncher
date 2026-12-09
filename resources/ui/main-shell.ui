@@ -1,14 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-  <object class="AdwToolbarView" id="toolbar">
-    <property name="top-bar-style">raised</property>
-    <child type="top"><object class="AdwHeaderBar" id="header"/></child>
+  <template class="NuvashaLauncherMainWindow" parent="AdwApplicationWindow">
+    <property name="title">Nuvasha Launcher</property>
+    <property name="default-width">960</property>
+    <property name="default-height">640</property>
     <property name="content">
-      <object class="AdwToastOverlay" id="toast_overlay">
-        <property name="child">
-          <object class="AdwViewStack" id="stack"/>
+      <object class="AdwToolbarView" id="toolbar">
+        <property name="top-bar-style">raised</property>
+        <style>
+          <class name="nuvashalauncher-main-toolbar"/>
+        </style>
+        <child type="top">
+          <object class="AdwHeaderBar" id="header"/>
+        </child>
+        <property name="content">
+          <object class="AdwToastOverlay" id="toast_overlay">
+            <property name="child">
+              <object class="AdwViewStack" id="stack">
+                <property name="hexpand">true</property>
+                <property name="vexpand">true</property>
+                <style>
+                  <class name="nuvashalauncher-main-content"/>
+                </style>
+              </object>
+            </property>
+          </object>
         </property>
       </object>
     </property>
-  </object>
+  </template>
 </interface>

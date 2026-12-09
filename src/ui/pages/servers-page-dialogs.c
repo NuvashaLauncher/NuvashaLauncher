@@ -7,12 +7,9 @@
 #include "widgets/ui-feedback.h"
 
 void
-servers_page_on_join_clicked (GtkButton *button, gpointer user_data)
+servers_page_join_server (NuvashaLauncherServersPage *self, guint index)
 {
-  NuvashaLauncherServersPage *self = NUVASHALAUNCHER_SERVERS_PAGE (user_data);
-  guint index = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (button), "nuvashalauncher-idx"));
-
-  if (self->launcher == NULL || index >= self->servers->len)
+  if (self == NULL || self->launcher == NULL || index >= self->servers->len)
     return;
 
   ServerEntry *s = g_ptr_array_index (self->servers, index);
@@ -32,29 +29,66 @@ servers_page_on_join_clicked (GtkButton *button, gpointer user_data)
 }
 
 
-typedef struct {
-  NuvashaLauncherServersPage *page;
-  gboolean is_edit;
-  guint index;
+#define NUVASHALAUNCHER_TYPE_SERVER_DIALOG (nuvashalauncher_server_dialog_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherServerDialog, nuvashalauncher_server_dialog,
+                      NUVASHALAUNCHER, SERVER_DIALOG, AdwDialog)
+
+struct _NuvashaLauncherServerDialog
+{
+  AdwDialog parent_instance;
+
+  GtkButton *cancel_button;
+  GtkButton *save_button;
   AdwEntryRow *name_row;
   AdwEntryRow *ip_row;
   AdwComboRow *policy_row;
-  AdwDialog *dialog;
-} ServerDialogData;
+
+  NuvashaLauncherServersPage *page;
+  gboolean is_edit;
+  guint index;
+};
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherServerDialog, nuvashalauncher_server_dialog, ADW_TYPE_DIALOG)
 
 static void
-server_dialog_data_free (ServerDialogData *d)
+nuvashalauncher_server_dialog_dispose (GObject *object)
 {
-  if (d == NULL)
-    return;
-  g_clear_object (&d->page);
-  g_free (d);
+  NuvashaLauncherServerDialog *self = NUVASHALAUNCHER_SERVER_DIALOG (object);
+
+  g_clear_object (&self->page);
+  gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_SERVER_DIALOG);
+  G_OBJECT_CLASS (nuvashalauncher_server_dialog_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_server_dialog_class_init (NuvashaLauncherServerDialogClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_server_dialog_dispose;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/server-dialog.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServerDialog, cancel_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServerDialog, save_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServerDialog, name_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServerDialog, ip_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServerDialog, policy_row);
+}
+
+static void
+nuvashalauncher_server_dialog_init (NuvashaLauncherServerDialog *self)
+{
+  gtk_widget_init_template (GTK_WIDGET (self));
+  g_signal_connect_swapped (self->cancel_button, "clicked",
+                            G_CALLBACK (adw_dialog_close), self);
 }
 
 static void
 on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
-  ServerDialogData *d = user_data;
+  NuvashaLauncherServerDialog *d = NUVASHALAUNCHER_SERVER_DIALOG (user_data);
   const char *name = gtk_editable_get_text (GTK_EDITABLE (d->name_row));
   const char *ip = gtk_editable_get_text (GTK_EDITABLE (d->ip_row));
   guint policy_idx = adw_combo_row_get_selected (d->policy_row);
@@ -103,14 +137,7 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       servers_page_persist_and_reload (d->page);
     }
 
-  adw_dialog_close (d->dialog);
-}
-
-static void
-on_server_dialog_closed (AdwDialog *dialog G_GNUC_UNUSED, gpointer user_data)
-{
-  ServerDialogData *d = user_data;
-  server_dialog_data_free (d);
+  adw_dialog_close (ADW_DIALOG (d));
 }
 
 void
@@ -123,21 +150,16 @@ servers_page_present_dialog (NuvashaLauncherServersPage *self,
       ? g_ptr_array_index (self->servers, index)
       : NULL;
 
-  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/server-dialog.ui");
-  AdwDialog *dialog = ADW_DIALOG (gtk_builder_get_object (builder, "dialog"));
-  GtkWidget *cancel_btn = GTK_WIDGET (gtk_builder_get_object (builder, "cancel_button"));
-  GtkWidget *save_btn = GTK_WIDGET (gtk_builder_get_object (builder, "save_button"));
-  AdwEntryRow *name_row = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "name_row"));
-  AdwEntryRow *ip_row = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "ip_row"));
-  AdwComboRow *policy_row = ADW_COMBO_ROW (gtk_builder_get_object (builder, "policy_row"));
+  NuvashaLauncherServerDialog *d = g_object_new (NUVASHALAUNCHER_TYPE_SERVER_DIALOG, NULL);
 
-  adw_dialog_set_title (dialog, is_edit ? _("Edit server") : _("Add server"));
-  g_signal_connect_swapped (cancel_btn, "clicked", G_CALLBACK (adw_dialog_close), dialog);
+  d->page = g_object_ref (self);
+  d->is_edit = is_edit;
+  d->index = index;
 
-  gtk_editable_set_text (GTK_EDITABLE (name_row),
+  adw_dialog_set_title (ADW_DIALOG (d), is_edit ? _("Edit server") : _("Add server"));
+  gtk_editable_set_text (GTK_EDITABLE (d->name_row),
                          existing != NULL && existing->name != NULL ? existing->name : "");
-  gtk_editable_set_text (GTK_EDITABLE (ip_row),
+  gtk_editable_set_text (GTK_EDITABLE (d->ip_row),
                          existing != NULL && existing->ip != NULL ? existing->ip : "");
 
   const char *policies[] = {
@@ -147,38 +169,15 @@ servers_page_present_dialog (NuvashaLauncherServersPage *self,
     NULL
   };
   g_autoptr (GtkStringList) model = gtk_string_list_new (policies);
-  adw_combo_row_set_model (policy_row, G_LIST_MODEL (model));
+  adw_combo_row_set_model (d->policy_row, G_LIST_MODEL (model));
 
   guint sel = 0;
   if (existing != NULL && existing->has_accept_textures)
     sel = existing->accept_textures == 1 ? 1 : (existing->accept_textures == 2 ? 2 : 0);
-  adw_combo_row_set_selected (policy_row, sel);
+  adw_combo_row_set_selected (d->policy_row, sel);
 
-  ServerDialogData *d = g_new0 (ServerDialogData, 1);
-  d->page = g_object_ref (self);
-  d->is_edit = is_edit;
-  d->index = index;
-  d->name_row = name_row;
-  d->ip_row = ip_row;
-  d->policy_row = policy_row;
-  d->dialog = dialog;
-
-  g_signal_connect (save_btn, "clicked", G_CALLBACK (on_server_dialog_save), d);
-  g_signal_connect (dialog, "closed", G_CALLBACK (on_server_dialog_closed), d);
-
-  adw_dialog_present (dialog, GTK_WIDGET (self));
-}
-
-void
-servers_page_on_edit_clicked (GtkButton *button, gpointer user_data)
-{
-  NuvashaLauncherServersPage *self = NUVASHALAUNCHER_SERVERS_PAGE (user_data);
-  GtkWidget *popover = g_object_get_data (G_OBJECT (button), "nuvashalauncher-popover");
-  guint index = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (button), "nuvashalauncher-idx"));
-
-  if (popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (popover));
-  servers_page_present_dialog (self, TRUE, index);
+  g_signal_connect (d->save_button, "clicked", G_CALLBACK (on_server_dialog_save), d);
+  adw_dialog_present (ADW_DIALOG (d), GTK_WIDGET (self));
 }
 
 typedef struct {
@@ -215,15 +214,9 @@ on_delete_server_response (GObject      *source,
 }
 
 void
-servers_page_on_delete_clicked (GtkButton *button, gpointer user_data)
+servers_page_delete_server (NuvashaLauncherServersPage *self, guint index)
 {
-  NuvashaLauncherServersPage *self = NUVASHALAUNCHER_SERVERS_PAGE (user_data);
-  GtkWidget *popover = g_object_get_data (G_OBJECT (button), "nuvashalauncher-popover");
-  guint index = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (button), "nuvashalauncher-idx"));
-
-  if (popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (popover));
-  if (index >= self->servers->len)
+  if (self == NULL || index >= self->servers->len)
     return;
 
   ServerEntry *s = g_ptr_array_index (self->servers, index);

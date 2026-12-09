@@ -52,12 +52,13 @@ struct _NuvashaLauncherWorldsPage {
   AdwClamp *header_search_clamp;
   GPtrArray *worlds;
   GCancellable *reload_cancellable;
+  gboolean first_map_done;
 };
 
 /* worlds-page.c */
 void worlds_page_world_entry_free (WorldEntry *w);
 void worlds_page_show_toast (NuvashaLauncherWorldsPage *self, const char *msg);
-void worlds_page_on_datapacks_clicked (GtkButton *button, gpointer user_data);
+void worlds_page_open_datapacks (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 
 /* worlds-page-import.c */
 const char *worlds_page_game_type_label (gint32 game_type);
@@ -67,11 +68,11 @@ void worlds_page_on_add_world_clicked (GtkButton *button, gpointer user_data);
 
 /* worlds-page-actions.c */
 char *worlds_page_unique_folder_in (const char *parent, const char *base_name);
-void worlds_page_on_join_clicked (GtkButton *button, gpointer user_data);
-void worlds_page_on_rename_clicked (GtkButton *button, gpointer user_data);
-void worlds_page_on_duplicate_clicked (GtkButton *button, gpointer user_data);
-void worlds_page_on_copy_seed_clicked (GtkButton *button, gpointer user_data);
-void worlds_page_on_delete_clicked (GtkButton *button, gpointer user_data);
+void worlds_page_join_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
+void worlds_page_rename_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
+void worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
+void worlds_page_copy_seed (NuvashaLauncherWorldsPage *self, WorldEntry *w);
+void worlds_page_delete_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_on_open_folder_clicked (GtkButton *button, gpointer user_data);
 
 /* worlds-page-rows.c */

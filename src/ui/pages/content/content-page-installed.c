@@ -335,8 +335,6 @@ sync_installed_row (InstalledRowWidgets *rw)
                                    file->enabled ? _("Disable") : _("Enable"));
     }
 
-  g_object_set_data (G_OBJECT (rw->trash), "nuvashalauncher-file", file);
-
   const char *desired_source = NULL;
   if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
     desired_source = file->local_icon_path;
@@ -443,17 +441,11 @@ canonical_mod_key (const char *filename)
 static GHashTable *
 auto_disabled_map (NuvashaLauncherContentPage *self)
 {
-  GHashTable *map = g_object_get_data (G_OBJECT (self), "nuvashalauncher-auto-disabled");
+  if (self->installed.auto_disabled == NULL)
+    self->installed.auto_disabled = g_hash_table_new_full (
+      g_str_hash, g_str_equal, g_free, (GDestroyNotify) g_ptr_array_unref);
 
-  if (map == NULL)
-    {
-      map = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
-                                   (GDestroyNotify) g_ptr_array_unref);
-      g_object_set_data_full (G_OBJECT (self), "nuvashalauncher-auto-disabled",
-                              map, (GDestroyNotify) g_hash_table_unref);
-    }
-
-  return map;
+  return self->installed.auto_disabled;
 }
 
 static gboolean
@@ -501,7 +493,7 @@ on_mod_toggled (GtkSwitch *sw G_GNUC_UNUSED, gboolean state G_GNUC_UNUSED,
     }
   else if (file->filename != NULL)
     {
-      GHashTable *map = g_object_get_data (G_OBJECT (self), "nuvashalauncher-auto-disabled");
+      GHashTable *map = self->installed.auto_disabled;
       g_autofree char *provider_key = canonical_mod_key (file->filename);
       GPtrArray *disabled_names = map != NULL && provider_key != NULL
                                     ? g_hash_table_lookup (map, provider_key)
@@ -592,6 +584,14 @@ nuvashalauncher_content_page_on_installed_search_changed (GtkEditable *editable 
 }
 
 static void
+on_installed_row_trash_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  InstalledRowWidgets *rw = user_data;
+  if (rw->page != NULL && rw->item != NULL && rw->item->file != NULL)
+    nuvashalauncher_content_page_delete_file (rw->page, rw->item->file);
+}
+
+static void
 installed_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
                          GtkListItem *list_item,
                          gpointer user_data)
@@ -653,9 +653,8 @@ installed_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (rw->trash), _("Delete"));
   gtk_widget_set_focus_on_click (GTK_WIDGET (rw->trash), FALSE);
   gtk_widget_set_valign (GTK_WIDGET (rw->trash), GTK_ALIGN_CENTER);
-  g_signal_connect_object (rw->trash, "clicked",
-                           G_CALLBACK (nuvashalauncher_content_page_on_trash_clicked),
-                           self, 0);
+  g_signal_connect (rw->trash, "clicked",
+                    G_CALLBACK (on_installed_row_trash_clicked), rw);
   gtk_box_append (card, GTK_WIDGET (rw->trash));
 
   adw_clamp_set_child (clamp, GTK_WIDGET (card));
@@ -700,7 +699,6 @@ installed_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   g_clear_pointer (&rw->bound_icon_source, g_free);
   rw->icon_bound = FALSE;
   nuvashalauncher_icon_widget_clear (rw->icon);
-  g_object_set_data (G_OBJECT (rw->trash), "nuvashalauncher-file", NULL);
   g_clear_signal_handler (&rw->changed_handler, rw->item);
   g_clear_object (&rw->item);
 }

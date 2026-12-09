@@ -2,8 +2,9 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* Application preferences dialog loaded from ui/preferences-dialog.ui and
- * bound declaratively to NuvashaLauncherSettings via g_object_bind_property(). */
+/* Application preferences dialog implemented as an AdwPreferencesDialog
+ * composite template (ui/preferences-dialog.ui) bound declaratively to
+ * NuvashaLauncherSettings via g_object_bind_property(). */
 
 #include "main-window-private.h"
 #include "dialogs/java-downloader-dialog.h"
@@ -12,6 +13,91 @@
 #include "util/task.h"
 #include "widgets/settings-controls.h"
 #include "widgets/ui-feedback.h"
+
+#define NUVASHALAUNCHER_TYPE_PREFERENCES_DIALOG (nuvashalauncher_preferences_dialog_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherPreferencesDialog, nuvashalauncher_preferences_dialog,
+                      NUVASHALAUNCHER, PREFERENCES_DIALOG, AdwPreferencesDialog)
+
+struct _NuvashaLauncherPreferencesDialog
+{
+  AdwPreferencesDialog parent_instance;
+
+  GtkAdjustment *ram_adjustment;
+  GtkAdjustment *width_adjustment;
+  GtkAdjustment *height_adjustment;
+  AdwPreferencesGroup *mods_group;
+  AdwComboRow *language_row;
+  AdwComboRow *cache_expiration_row;
+  AdwEntryRow *jvm_row;
+  AdwSwitchRow *unstable_versions_row;
+  AdwSwitchRow *unstable_loaders_row;
+  AdwSwitchRow *export_metadata_row;
+  AdwSwitchRow *delete_dependents_row;
+  AdwSwitchRow *disable_dependents_row;
+  AdwSwitchRow *cache_api_row;
+  AdwSwitchRow *fullscreen_row;
+  AdwSwitchRow *gpu_row;
+  AdwSwitchRow *gamemode_row;
+  AdwSwitchRow *mangohud_row;
+  AdwSpinRow *limit_row;
+  AdwSpinRow *ram_row;
+  AdwSpinRow *width_row;
+  AdwSpinRow *height_row;
+  GtkButton *clear_cache_button;
+  GtkButton *java_downloader_button;
+};
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherPreferencesDialog,
+                     nuvashalauncher_preferences_dialog,
+                     ADW_TYPE_PREFERENCES_DIALOG)
+
+static void
+nuvashalauncher_preferences_dialog_dispose (GObject *object)
+{
+  gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_PREFERENCES_DIALOG);
+  G_OBJECT_CLASS (nuvashalauncher_preferences_dialog_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_preferences_dialog_dispose;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/preferences-dialog.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, ram_adjustment);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, width_adjustment);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, height_adjustment);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, mods_group);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, language_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, cache_expiration_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, jvm_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_versions_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_loaders_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, export_metadata_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, delete_dependents_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, disable_dependents_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, cache_api_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, fullscreen_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, gpu_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, gamemode_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, mangohud_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, limit_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, ram_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, width_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, height_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, clear_cache_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, java_downloader_button);
+}
+
+static void
+nuvashalauncher_preferences_dialog_init (NuvashaLauncherPreferencesDialog *self)
+{
+  gtk_widget_init_template (GTK_WIDGET (self));
+}
 
 static void
 on_language_selected (GObject *object,
@@ -202,37 +288,11 @@ on_java_downloader_open_clicked (GtkButton *button, gpointer user_data G_GNUC_UN
 }
 
 static void
-bind_switch_setting (NuvashaLauncherSettings *settings,
-                     const char              *property,
-                     GtkBuilder              *builder,
-                     const char              *widget_id)
-{
-  GObject *row = gtk_builder_get_object (builder, widget_id);
-
-  g_object_bind_property (settings, property, row, "active",
-                          G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
-}
-
-static void
-bind_spin_setting (NuvashaLauncherSettings *settings,
-                   const char              *property,
-                   GtkBuilder              *builder,
-                   const char              *widget_id)
-{
-  GObject *row = gtk_builder_get_object (builder, widget_id);
-
-  g_object_bind_property (settings, property, row, "value",
-                          G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
-}
-
-static void
-configure_optional_tool_row (GtkBuilder *builder,
-                             const char *widget_id,
-                             const char *binary_name,
-                             gboolean    active)
+configure_optional_tool_row (AdwSwitchRow *row,
+                             const char   *binary_name,
+                             gboolean      active)
 {
   g_autofree char *bin = g_find_program_in_path (binary_name);
-  AdwSwitchRow *row = ADW_SWITCH_ROW (gtk_builder_get_object (builder, widget_id));
 
   if (bin == NULL)
     {
@@ -245,65 +305,57 @@ configure_optional_tool_row (GtkBuilder *builder,
 AdwDialog *
 main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
 {
-  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/preferences-dialog.ui");
-  AdwDialog *dialog = g_object_ref (ADW_DIALOG (gtk_builder_get_object (builder, "dialog")));
+  NuvashaLauncherPreferencesDialog *prefs =
+    g_object_new (NUVASHALAUNCHER_TYPE_PREFERENCES_DIALOG, NULL);
   NuvashaLauncherSettings *settings = self->model->settings;
 
-  /* Dynamic title with escaped '&' for Pango markup. */
   {
-    AdwPreferencesGroup *mods_group =
-      ADW_PREFERENCES_GROUP (gtk_builder_get_object (builder, "mods_group"));
     g_autofree char *mods_title = g_markup_escape_text (_("Mods & modpacks"), -1);
-
-    adw_preferences_group_set_title (mods_group, mods_title);
-    add_modpack_download_limits (mods_group);
+    adw_preferences_group_set_title (prefs->mods_group, mods_title);
+    add_modpack_download_limits (prefs->mods_group);
   }
 
-  /* Dynamic hardware limits on adjustments before binding values. */
   {
-    GtkAdjustment *ram_adj =
-      GTK_ADJUSTMENT (gtk_builder_get_object (builder, "ram_adjustment"));
-    GtkAdjustment *width_adj =
-      GTK_ADJUSTMENT (gtk_builder_get_object (builder, "width_adjustment"));
-    GtkAdjustment *height_adj =
-      GTK_ADJUSTMENT (gtk_builder_get_object (builder, "height_adjustment"));
     guint max_width = 0, max_height = 0;
 
-    gtk_adjustment_set_upper (ram_adj, nuvashalauncher_settings_get_max_memory_mib ());
+    gtk_adjustment_set_upper (prefs->ram_adjustment, nuvashalauncher_settings_get_max_memory_mib ());
     nuvashalauncher_settings_window_limits (GTK_WIDGET (self), &max_width, &max_height);
-    gtk_adjustment_set_upper (width_adj, max_width);
-    gtk_adjustment_set_upper (height_adj, max_height);
+    gtk_adjustment_set_upper (prefs->width_adjustment, max_width);
+    gtk_adjustment_set_upper (prefs->height_adjustment, max_height);
   }
 
-  /* Declarative two-way bindings for all boolean and numeric settings. */
-  bind_switch_setting (settings, "show-unstable-versions", builder, "unstable_versions_row");
-  bind_switch_setting (settings, "show-unstable-loaders", builder, "unstable_loaders_row");
-  bind_switch_setting (settings, "export-metadata", builder, "export_metadata_row");
-  bind_switch_setting (settings, "delete-dependents", builder, "delete_dependents_row");
-  bind_switch_setting (settings, "disable-dependents", builder, "disable_dependents_row");
-  bind_switch_setting (settings, "cache-modrinth-api-responses", builder, "cache_api_row");
-  bind_switch_setting (settings, "default-game-fullscreen", builder, "fullscreen_row");
-  bind_switch_setting (settings, "default-use-dedicated-gpu", builder, "gpu_row");
-  bind_switch_setting (settings, "default-use-gamemode", builder, "gamemode_row");
-  bind_switch_setting (settings, "default-use-mangohud", builder, "mangohud_row");
-
-  bind_spin_setting (settings, "log-line-limit", builder, "limit_row");
-  bind_spin_setting (settings, "default-memory-mib", builder, "ram_row");
-  bind_spin_setting (settings, "default-game-width", builder, "width_row");
-  bind_spin_setting (settings, "default-game-height", builder, "height_row");
+  const struct {
+    const char *prop;
+    gpointer row;
+    const char *target_prop;
+  } bindings[] = {
+    { "show-unstable-versions", prefs->unstable_versions_row, "active" },
+    { "show-unstable-loaders", prefs->unstable_loaders_row, "active" },
+    { "export-metadata", prefs->export_metadata_row, "active" },
+    { "delete-dependents", prefs->delete_dependents_row, "active" },
+    { "disable-dependents", prefs->disable_dependents_row, "active" },
+    { "cache-modrinth-api-responses", prefs->cache_api_row, "active" },
+    { "default-game-fullscreen", prefs->fullscreen_row, "active" },
+    { "default-use-dedicated-gpu", prefs->gpu_row, "active" },
+    { "default-use-gamemode", prefs->gamemode_row, "active" },
+    { "default-use-mangohud", prefs->mangohud_row, "active" },
+    { "log-line-limit", prefs->limit_row, "value" },
+    { "default-memory-mib", prefs->ram_row, "value" },
+    { "default-game-width", prefs->width_row, "value" },
+    { "default-game-height", prefs->height_row, "value" },
+  };
+  for (gsize i = 0; i < G_N_ELEMENTS (bindings); i++)
+    g_object_bind_property (settings, bindings[i].prop, bindings[i].row, bindings[i].target_prop,
+                            G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
 
   configure_optional_tool_row (
-    builder, "gamemode_row", "gamemoderun",
+    prefs->gamemode_row, "gamemoderun",
     nuvashalauncher_settings_get_default_use_gamemode (settings));
   configure_optional_tool_row (
-    builder, "mangohud_row", "mangohud",
+    prefs->mangohud_row, "mangohud",
     nuvashalauncher_settings_get_default_use_mangohud (settings));
 
-  /* Language combo row */
   {
-    AdwComboRow *language_row =
-      ADW_COMBO_ROW (gtk_builder_get_object (builder, "language_row"));
     gsize length = 0;
     const NuvashaLauncherLanguage *languages = nuvashalauncher_i18n_languages (&length);
     g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);
@@ -317,16 +369,13 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
           selected = (guint) i;
       }
 
-    adw_combo_row_set_model (language_row, G_LIST_MODEL (model));
-    adw_combo_row_set_selected (language_row, selected);
-    g_signal_connect_object (language_row, "notify::selected",
+    adw_combo_row_set_model (prefs->language_row, G_LIST_MODEL (model));
+    adw_combo_row_set_selected (prefs->language_row, selected);
+    g_signal_connect_object (prefs->language_row, "notify::selected",
                              G_CALLBACK (on_language_selected), self, 0);
   }
 
-  /* Cache expiration combo row */
   {
-    AdwComboRow *cache_expiration_row =
-      ADW_COMBO_ROW (gtk_builder_get_object (builder, "cache_expiration_row"));
     g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);
     const char *labels[] = { _("1 hour"), _("6 hours"), _("1 day"), _("7 days") };
     const NuvashaLauncherSettingsCacheExpiration values[] = {
@@ -345,33 +394,23 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
         if (values[i] == current)
           selected = i;
       }
-    adw_combo_row_set_model (cache_expiration_row, G_LIST_MODEL (model));
-    adw_combo_row_set_selected (cache_expiration_row, selected);
-    g_signal_connect_object (cache_expiration_row, "notify::selected",
+    adw_combo_row_set_model (prefs->cache_expiration_row, G_LIST_MODEL (model));
+    adw_combo_row_set_selected (prefs->cache_expiration_row, selected);
+    g_signal_connect_object (prefs->cache_expiration_row, "notify::selected",
                              G_CALLBACK (on_cache_expiration_selected), self, 0);
   }
 
-  /* JVM arguments entry row */
-  {
-    AdwEntryRow *jvm_row = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "jvm_row"));
-    gtk_editable_set_text (
-      GTK_EDITABLE (jvm_row),
-      nuvashalauncher_settings_get_default_jvm_args (settings));
-    g_signal_connect_object (jvm_row, "apply",
-                             G_CALLBACK (on_default_jvm_args_apply), self, 0);
-  }
+  gtk_editable_set_text (
+    GTK_EDITABLE (prefs->jvm_row),
+    nuvashalauncher_settings_get_default_jvm_args (settings));
+  g_signal_connect_object (prefs->jvm_row, "apply",
+                           G_CALLBACK (on_default_jvm_args_apply), self, 0);
 
-  /* Action buttons */
-  {
-    GtkWidget *clear_button = GTK_WIDGET (gtk_builder_get_object (builder, "clear_cache_button"));
-    GtkWidget *java_button = GTK_WIDGET (gtk_builder_get_object (builder, "java_downloader_button"));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (prefs->clear_cache_button), _("Clear cache"));
+  g_signal_connect_object (prefs->clear_cache_button, "clicked",
+                           G_CALLBACK (on_clear_cache_clicked), self, 0);
+  g_signal_connect (prefs->java_downloader_button, "clicked",
+                    G_CALLBACK (on_java_downloader_open_clicked), NULL);
 
-    nuvashalauncher_ui_prepare_icon_button (clear_button, _("Clear cache"));
-    g_signal_connect_object (clear_button, "clicked",
-                             G_CALLBACK (on_clear_cache_clicked), self, 0);
-    g_signal_connect (java_button, "clicked",
-                      G_CALLBACK (on_java_downloader_open_clicked), NULL);
-  }
-
-  return dialog;
+  return ADW_DIALOG (prefs);
 }

@@ -37,6 +37,7 @@ struct _NuvashaLauncherDownloads
   GObject parent_instance;
 
   GPtrArray *jobs; /* NuvashaLauncherDownload*, owned */
+  GHashTable *active_keys; /* "<ns>:<key>" set */
   NuvashaLauncherDownloadService *service;
 
   /* How many files the user has picked for a later install, summed over
@@ -369,6 +370,39 @@ nuvashalauncher_downloads_get_all (void)
   return nuvashalauncher_downloads_get_default ()->jobs;
 }
 
+static char *
+format_active_key (const char *ns, const char *key)
+{
+  return g_strconcat (ns != NULL ? ns : "", ":", key, NULL);
+}
+
+gboolean
+nuvashalauncher_downloads_has_active_key (const char *ns, const char *key)
+{
+  if (key == NULL)
+    return FALSE;
+  g_autofree char *full = format_active_key (ns, key);
+  return g_hash_table_contains (nuvashalauncher_downloads_get_default ()->active_keys, full);
+}
+
+void
+nuvashalauncher_downloads_mark_active_key (const char *ns, const char *key)
+{
+  if (key == NULL)
+    return;
+  g_hash_table_add (nuvashalauncher_downloads_get_default ()->active_keys,
+                    format_active_key (ns, key));
+}
+
+void
+nuvashalauncher_downloads_unmark_active_key (const char *ns, const char *key)
+{
+  if (key == NULL || default_downloads == NULL)
+    return;
+  g_autofree char *full = format_active_key (ns, key);
+  g_hash_table_remove (default_downloads->active_keys, full);
+}
+
 static void
 nuvashalauncher_downloads_dispose (GObject *object)
 {
@@ -385,6 +419,7 @@ nuvashalauncher_downloads_dispose (GObject *object)
   if (default_downloads == self)
     default_downloads = NULL;
   g_clear_pointer (&self->jobs, g_ptr_array_unref);
+  g_clear_pointer (&self->active_keys, g_hash_table_unref);
 
   G_OBJECT_CLASS (nuvashalauncher_downloads_parent_class)->dispose (object);
 }
@@ -405,4 +440,5 @@ static void
 nuvashalauncher_downloads_init (NuvashaLauncherDownloads *self)
 {
   self->jobs = g_ptr_array_new_with_free_func (g_object_unref);
+  self->active_keys = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 }

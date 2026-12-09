@@ -4,6 +4,7 @@
 
 #include "cli-private.h"
 #include "download/cache.h"
+#include "util/context.h"
 #include "util/errors.h"
 #include "instance/instance-manager.h"
 #include "modpack/modpack.h"
@@ -12,7 +13,8 @@
 int
 cli_change_account (const char *key, gboolean remove)
 {
-  g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherAccounts *accounts = nuvashalauncher_context_get_accounts (ctx);
   g_autoptr (GError) error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &error))
     {
@@ -53,7 +55,8 @@ cli_add_offline_account (const char *name)
       return 1;
     }
 
-  g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherAccounts *accounts = nuvashalauncher_context_get_accounts (ctx);
   g_autoptr (GError) load_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &load_error))
     g_printerr ("warning: %s\n", nuvashalauncher_error_message (load_error));
@@ -91,8 +94,8 @@ cli_create_instance (const char *name, const char *mc_version,
       return 2;
     }
 
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (NULL);
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_instance_manager_load (manager, &error))
@@ -152,8 +155,8 @@ finish_delete (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer use
 int
 cli_remove_instance (const char *key, gboolean keep_files)
 {
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (NULL);
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_instance_manager_load (manager, &error))
@@ -207,8 +210,8 @@ finish_export (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer use
 int
 cli_export_instance (const char *key, const char *output_path)
 {
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (NULL);
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_instance_manager_load (manager, &error))

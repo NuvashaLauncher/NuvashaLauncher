@@ -15,12 +15,9 @@
 #include <glib/gstdio.h>
 
 void
-worlds_page_on_join_clicked (GtkButton *button, gpointer user_data)
+worlds_page_join_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
-  WorldEntry *w = g_object_get_data (G_OBJECT (button), "nuvashalauncher-world");
-
-  if (self->launcher == NULL || w == NULL)
+  if (self == NULL || self->launcher == NULL || w == NULL)
     return;
 
   if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
@@ -150,15 +147,9 @@ on_rename_world_response (GObject      *source,
 }
 
 void
-worlds_page_on_rename_clicked (GtkButton *button, gpointer user_data)
+worlds_page_rename_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
-  WorldEntry *w = g_object_get_data (G_OBJECT (button), "nuvashalauncher-world");
-  GtkWidget *popover = g_object_get_data (G_OBJECT (button), "nuvashalauncher-popover");
-
-  if (popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (popover));
-  if (w == NULL)
+  if (self == NULL || w == NULL)
     return;
 
   AdwAlertDialog *alert = ADW_ALERT_DIALOG (
@@ -309,15 +300,9 @@ on_duplicate_world_done (GObject *source, GAsyncResult *result,
 }
 
 void
-worlds_page_on_duplicate_clicked (GtkButton *button, gpointer user_data)
+worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
-  WorldEntry *w = g_object_get_data (G_OBJECT (button), "nuvashalauncher-world");
-  GtkWidget *popover = g_object_get_data (G_OBJECT (button), "nuvashalauncher-popover");
-
-  if (popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (popover));
-  if (w == NULL)
+  if (self == NULL || w == NULL)
     return;
 
   g_autofree char *copy_base = g_strdup_printf ("%s Copy", w->folder_name);
@@ -335,15 +320,9 @@ worlds_page_on_duplicate_clicked (GtkButton *button, gpointer user_data)
 }
 
 void
-worlds_page_on_copy_seed_clicked (GtkButton *button, gpointer user_data)
+worlds_page_copy_seed (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
-  WorldEntry *w = g_object_get_data (G_OBJECT (button), "nuvashalauncher-world");
-  GtkWidget *popover = g_object_get_data (G_OBJECT (button), "nuvashalauncher-popover");
-
-  if (popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (popover));
-  if (w == NULL || !w->has_seed)
+  if (self == NULL || w == NULL || !w->has_seed)
     return;
 
   g_autofree char *seed_str = g_strdup_printf ("%" G_GINT64_FORMAT, w->seed);
@@ -410,15 +389,9 @@ on_delete_world_response (GObject      *source,
 }
 
 void
-worlds_page_on_delete_clicked (GtkButton *button, gpointer user_data)
+worlds_page_delete_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
-  WorldEntry *w = g_object_get_data (G_OBJECT (button), "nuvashalauncher-world");
-  GtkWidget *popover = g_object_get_data (G_OBJECT (button), "nuvashalauncher-popover");
-
-  if (popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (popover));
-  if (w == NULL)
+  if (self == NULL || w == NULL)
     return;
 
   g_autofree char *body = g_strdup_printf (_("Delete world “%s”? This cannot be undone."), w->name);

@@ -56,12 +56,57 @@ show_error (NuvashaLauncherUsersPopover *self, const GError *error)
   nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Error"), error);
 }
 
-/* The account a widget in a row is about, which is the id of the account
-   the row was built from. */
-static const char *
-account_id_of (gpointer widget)
+#define NUVASHALAUNCHER_TYPE_ACCOUNT_ROW (nuvashalauncher_account_row_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherAccountRow, nuvashalauncher_account_row,
+                      NUVASHALAUNCHER, ACCOUNT_ROW, AdwActionRow)
+
+struct _NuvashaLauncherAccountRow
 {
-  return g_object_get_data (G_OBJECT (widget), "nuvashalauncher-account-id");
+  AdwActionRow parent_instance;
+
+  NuvashaLauncherUsersPopover *popover; /* borrowed while row is in popover */
+  GtkImage *image;
+  char *account_id;
+  char *account_name;
+};
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherAccountRow, nuvashalauncher_account_row, ADW_TYPE_ACTION_ROW)
+
+static void
+nuvashalauncher_account_row_finalize (GObject *object)
+{
+  NuvashaLauncherAccountRow *self = NUVASHALAUNCHER_ACCOUNT_ROW (object);
+
+  g_clear_pointer (&self->account_id, g_free);
+  g_clear_pointer (&self->account_name, g_free);
+  G_OBJECT_CLASS (nuvashalauncher_account_row_parent_class)->finalize (object);
+}
+
+static void
+nuvashalauncher_account_row_class_init (NuvashaLauncherAccountRowClass *klass)
+{
+  G_OBJECT_CLASS (klass)->finalize = nuvashalauncher_account_row_finalize;
+}
+
+static void
+nuvashalauncher_account_row_init (NuvashaLauncherAccountRow *self G_GNUC_UNUSED)
+{
+}
+
+typedef struct
+{
+  NuvashaLauncherUsersPopover *popover;
+  char *account_id;
+} RemoveAccountRequest;
+
+static void
+remove_account_request_free (RemoveAccountRequest *req)
+{
+  if (req == NULL)
+    return;
+  g_clear_object (&req->popover);
+  g_free (req->account_id);
+  g_free (req);
 }
 
 static void on_account_added (AdwDialog *dialog, NuvashaLauncherAccount *account,
@@ -103,23 +148,21 @@ open_skin_menu_for_account (NuvashaLauncherUsersPopover *self, const char *id,
 }
 
 static void
-on_skin_menu_clicked (GtkButton *button, gpointer user_data)
+on_skin_menu_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
-  NuvashaLauncherUsersPopover *self = NUVASHALAUNCHER_USERS_POPOVER (user_data);
-  const char *id = account_id_of (button);
-  GtkImage *image = g_object_get_data (G_OBJECT (button),
-                                       "nuvashalauncher-account-image");
+  NuvashaLauncherAccountRow *row = NUVASHALAUNCHER_ACCOUNT_ROW (user_data);
 
-  open_skin_menu_for_account (self, id, image);
+  if (row->popover != NULL)
+    open_skin_menu_for_account (row->popover, row->account_id, row->image);
 }
 
 static void
-on_row_activated (AdwActionRow *row, gpointer user_data G_GNUC_UNUSED)
+on_row_activated (AdwActionRow *action_row, gpointer user_data G_GNUC_UNUSED)
 {
-  NuvashaLauncherUsersPopover *self = NUVASHALAUNCHER_USERS_POPOVER (user_data);
-  const char *id = account_id_of (row);
+  NuvashaLauncherAccountRow *row = NUVASHALAUNCHER_ACCOUNT_ROW (action_row);
+  NuvashaLauncherUsersPopover *self = row->popover;
   g_autoptr (GError) error = NULL;
-  NuvashaLauncherAccount *account = nuvashalauncher_accounts_find (self->accounts, id);
+  NuvashaLauncherAccount *account = nuvashalauncher_accounts_find (self->accounts, row->account_id);
 
   if (account_needs_sign_in (account))
     {
@@ -127,7 +170,8 @@ on_row_activated (AdwActionRow *row, gpointer user_data G_GNUC_UNUSED)
       return;
     }
 
-  if (id != NULL && !nuvashalauncher_accounts_set_active (self->accounts, id, &error))
+  if (row->account_id != NULL &&
+      !nuvashalauncher_accounts_set_active (self->accounts, row->account_id, &error))
     show_error (self, error);
   else
     gtk_popover_popdown (GTK_POPOVER (self));
@@ -136,41 +180,45 @@ on_row_activated (AdwActionRow *row, gpointer user_data G_GNUC_UNUSED)
 static void
 on_remove_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  NuvashaLauncherUsersPopover *self = NUVASHALAUNCHER_USERS_POPOVER (user_data);
-  const char *id = g_object_get_data (G_OBJECT (source), "nuvashalauncher-account-id");
+  RemoveAccountRequest *req = user_data;
+  NuvashaLauncherUsersPopover *self = req->popover;
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (self->accounts != NULL && id != NULL && g_strcmp0 (response, "remove") == 0)
+  if (self != NULL && self->accounts != NULL && req->account_id != NULL &&
+      g_strcmp0 (response, "remove") == 0)
     {
       g_autoptr (GError) error = NULL;
 
-      if (!nuvashalauncher_accounts_remove (self->accounts, id, &error))
+      if (!nuvashalauncher_accounts_remove (self->accounts, req->account_id, &error))
         show_error (self, error);
     }
 
-  g_object_unref (self);
+  remove_account_request_free (req);
 }
 
 /* Removing an account throws away its saved sign-in for good, so it is
  * asked for first. */
 static void
-on_remove_clicked (GtkButton *button, gpointer user_data)
+on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
-  NuvashaLauncherUsersPopover *self = NUVASHALAUNCHER_USERS_POPOVER (user_data);
-  const char *id = account_id_of (button);
-  const char *name = g_object_get_data (G_OBJECT (button), "nuvashalauncher-account-name");
+  NuvashaLauncherAccountRow *row = NUVASHALAUNCHER_ACCOUNT_ROW (user_data);
+  NuvashaLauncherUsersPopover *self = row->popover;
   g_autofree char *heading = NULL;
   AdwAlertDialog *alert = NULL;
+  RemoveAccountRequest *req = NULL;
 
-  if (id == NULL)
+  if (self == NULL || row->account_id == NULL)
     return;
 
   /* Move focus away from the popover before showing the confirmation. */
   gtk_popover_popdown (GTK_POPOVER (self));
 
   heading = g_strdup_printf (
-    _("Remove %s?"), name != NULL && *name != '\0' ? name : _("this account"));
+    _("Remove %s?"),
+    row->account_name != NULL && *row->account_name != '\0'
+      ? row->account_name
+      : _("this account"));
 
   alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (
       heading, _("The account is removed from Nuvasha Launcher and its saved sign-in is "
@@ -183,10 +231,10 @@ on_remove_clicked (GtkButton *button, gpointer user_data)
                                             ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_default_response (alert, "cancel");
   adw_alert_dialog_set_close_response (alert, "cancel");
-  g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-account-id",
-                          g_strdup (id), g_free);
-  adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_remove_chosen,
-                           g_object_ref (self));
+  req = g_new0 (RemoveAccountRequest, 1);
+  req->popover = g_object_ref (self);
+  req->account_id = g_strdup (row->account_id);
+  adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_remove_chosen, req);
 }
 
 /* One account as a row of the list. The account that is active carries a
@@ -202,22 +250,22 @@ append_account_row (NuvashaLauncherUsersPopover *self, const NuvashaLauncherAcco
                  account->id);
   gboolean needs_sign_in = account_needs_sign_in (account);
 
-  AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
+  NuvashaLauncherAccountRow *row = g_object_new (NUVASHALAUNCHER_TYPE_ACCOUNT_ROW, NULL);
   GtkImage *image = GTK_IMAGE (gtk_image_new ());
   GtkButton *skin = NULL;
   GtkButton *remove = GTK_BUTTON (gtk_button_new_from_icon_name ("edit-delete-symbolic"));
   g_autofree char *tooltip = NULL;
+
+  row->popover = self;
+  row->image = image;
+  row->account_id = g_strdup (account->id);
+  row->account_name = g_strdup (account->name);
 
   /* The name and the kind are plain text: an account name may hold an
      "&". Owned by the row, which is itself the clickable target. */
   adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), account->name);
 
-  /* The kind of account is on every row: an offline session and a
-     Microsoft one are not the same thing to play with, and the user is
-     the one who has to know which one a launch will run as. An account
-     whose token has run out says so here, which is earlier than finding
-     it out from a launch that stops. */
   adw_action_row_set_subtitle (ADW_ACTION_ROW (row),
                                 needs_sign_in ? _("Microsoft · Needs sign-in")
                                              : nuvashalauncher_account_type_name (
@@ -229,7 +277,6 @@ append_account_row (NuvashaLauncherUsersPopover *self, const NuvashaLauncherAcco
   nuvashalauncher_users_show_account_head (self, GTK_IMAGE (image), account);
   gtk_image_set_pixel_size (GTK_IMAGE (image), AVATAR_SIZE);
   gtk_widget_set_valign (GTK_WIDGET (image), GTK_ALIGN_CENTER);
-  g_object_set_data (G_OBJECT (row), "nuvashalauncher-account-image", image);
   adw_action_row_add_prefix (ADW_ACTION_ROW (row), GTK_WIDGET (image));
 
   /* The mark of the one a launch plays as, at the far end of the row. */
@@ -249,30 +296,18 @@ append_account_row (NuvashaLauncherUsersPopover *self, const NuvashaLauncherAcco
         "preferences-desktop-appearance-symbolic"));
       nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (skin), skin_tooltip);
       gtk_widget_set_valign (GTK_WIDGET (skin), GTK_ALIGN_CENTER);
-      g_object_set_data_full (G_OBJECT (skin), "nuvashalauncher-account-id",
-                              g_strdup (account->id), g_free);
-      g_object_set_data (G_OBJECT (skin), "nuvashalauncher-account-image", image);
-      g_signal_connect_object (skin, "clicked", G_CALLBACK (on_skin_menu_clicked), self, 0);
+      g_signal_connect (skin, "clicked", G_CALLBACK (on_skin_menu_clicked), row);
       adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (skin));
     }
 
   tooltip = g_strdup (_("Delete"));
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (remove), tooltip);
   gtk_widget_set_valign (GTK_WIDGET (remove), GTK_ALIGN_CENTER);
-  g_object_set_data_full (G_OBJECT (remove), "nuvashalauncher-account-id",
-                          g_strdup (account->id), g_free);
-  g_object_set_data_full (G_OBJECT (remove), "nuvashalauncher-account-name",
-                          g_strdup (account->name), g_free);
-  g_signal_connect_object (remove, "clicked", G_CALLBACK (on_remove_clicked), self, 0);
+  g_signal_connect (remove, "clicked", G_CALLBACK (on_remove_clicked), row);
   adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (remove));
 
-  /* Which account a row opens travels with the row: the list is built again
-     whenever the store changes, and a row is never asked about anything
-     else. */
   gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (row), TRUE);
-  g_object_set_data_full (G_OBJECT (row), "nuvashalauncher-account-id",
-                          g_strdup (account->id), g_free);
-  g_signal_connect_object (row, "activated", G_CALLBACK (on_row_activated), self, 0);
+  g_signal_connect (row, "activated", G_CALLBACK (on_row_activated), NULL);
 
   gtk_list_box_append (GTK_LIST_BOX (self->list_box), GTK_WIDGET (row));
 }

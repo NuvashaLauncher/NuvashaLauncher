@@ -173,14 +173,12 @@ servers_page_bind_icon (NuvashaLauncherServersPage *self,
 }
 
 static GtkWidget *
-server_popover_menu_button (const char *label, GtkWidget *popover,
-                            GCallback cb, NuvashaLauncherServersPage *self)
+server_popover_menu_button (const char *label, GCallback cb, gpointer user_data)
 {
   GtkWidget *btn = gtk_button_new_with_label (label);
   gtk_widget_add_css_class (btn, "flat");
   gtk_widget_set_halign (btn, GTK_ALIGN_FILL);
-  g_object_set_data (G_OBJECT (btn), "nuvashalauncher-popover", popover);
-  g_signal_connect_object (btn, "clicked", cb, self, 0);
+  g_signal_connect (btn, "clicked", cb, user_data);
   return btn;
 }
 
@@ -441,6 +439,34 @@ on_server_drop (GtkDropTarget *target G_GNUC_UNUSED,
 }
 
 static void
+on_server_row_join_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  ServerRowWidgets *rw = user_data;
+  if (rw->page != NULL && rw->item != NULL)
+    servers_page_join_server (rw->page, rw->item->index);
+}
+
+static void
+on_server_row_edit_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  ServerRowWidgets *rw = user_data;
+  if (rw->popover != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->popover));
+  if (rw->page != NULL && rw->item != NULL)
+    servers_page_present_dialog (rw->page, TRUE, rw->item->index);
+}
+
+static void
+on_server_row_delete_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  ServerRowWidgets *rw = user_data;
+  if (rw->popover != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->popover));
+  if (rw->page != NULL && rw->item != NULL)
+    servers_page_delete_server (rw->page, rw->item->index);
+}
+
+static void
 server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
                       GtkListItem *list_item,
                       gpointer user_data)
@@ -501,8 +527,7 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_box_append (rw->card, GTK_WIDGET (vbox));
 
   rw->play_btn = nuvashalauncher_ui_play_button_new_for_target (NULL, NULL, NULL);
-  g_signal_connect_object (rw->play_btn, "clicked",
-                           G_CALLBACK (servers_page_on_join_clicked), self, 0);
+  g_signal_connect (rw->play_btn, "clicked", G_CALLBACK (on_server_row_join_clicked), rw);
   gtk_box_append (rw->card, rw->play_btn);
 
   GtkWidget *menu_btn = gtk_menu_button_new ();
@@ -512,10 +537,8 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
 
   rw->popover = gtk_popover_new ();
   GtkBox *menu_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
-  rw->edit_btn = server_popover_menu_button (_("Edit"), rw->popover,
-                                             G_CALLBACK (servers_page_on_edit_clicked), self);
-  rw->del_btn = server_popover_menu_button (_("Delete"), rw->popover,
-                                            G_CALLBACK (servers_page_on_delete_clicked), self);
+  rw->edit_btn = server_popover_menu_button (_("Edit"), G_CALLBACK (on_server_row_edit_clicked), rw);
+  rw->del_btn = server_popover_menu_button (_("Delete"), G_CALLBACK (on_server_row_delete_clicked), rw);
   gtk_widget_add_css_class (rw->del_btn, "destructive-action");
   gtk_box_append (menu_box, rw->edit_btn);
   gtk_box_append (menu_box, rw->del_btn);
@@ -558,13 +581,6 @@ server_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->item = g_object_ref (item);
   rw->changed_handler = g_signal_connect (item, "changed",
                                           G_CALLBACK (on_server_item_changed), rw);
-
-  g_object_set_data (G_OBJECT (rw->play_btn), "nuvashalauncher-idx",
-                     GUINT_TO_POINTER (item->index));
-  g_object_set_data (G_OBJECT (rw->edit_btn), "nuvashalauncher-idx",
-                     GUINT_TO_POINTER (item->index));
-  g_object_set_data (G_OBJECT (rw->del_btn), "nuvashalauncher-idx",
-                     GUINT_TO_POINTER (item->index));
 
   nuvashalauncher_ui_play_button_set_target (rw->play_btn, NULL, s->ip);
   nuvashalauncher_ui_play_button_set_launcher (

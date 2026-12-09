@@ -225,15 +225,6 @@ modpack_picker_list_free (ModpackPickerList *list)
   g_free (list);
 }
 
-static GHashTable *
-get_active_modpack_downloads (void)
-{
-  static GHashTable *active = NULL;
-  if (active == NULL)
-    active = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  return active;
-}
-
 typedef struct {
   char *version_id;
   GWeakRef button_ref;
@@ -259,8 +250,7 @@ on_modpack_picker_download_finished (gboolean success, gpointer user_data)
   GtkWidget *button = g_weak_ref_get (&job->button_ref);
   GtkWidget *spinner = g_weak_ref_get (&job->spinner_ref);
 
-  if (job->version_id != NULL)
-    g_hash_table_remove (get_active_modpack_downloads (), job->version_id);
+  nuvashalauncher_downloads_unmark_active_key ("modpack", job->version_id);
 
   if (spinner != NULL)
     {
@@ -315,11 +305,10 @@ on_modpack_picker_download_clicked (GtkButton *button, gpointer user_data)
     return;
 
   vid = action->version->version_id;
-  if (vid != NULL && g_hash_table_contains (get_active_modpack_downloads (), vid))
+  if (nuvashalauncher_downloads_has_active_key ("modpack", vid))
     return;
 
-  if (vid != NULL)
-    g_hash_table_add (get_active_modpack_downloads (), g_strdup (vid));
+  nuvashalauncher_downloads_mark_active_key ("modpack", vid);
 
   gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
   gtk_button_set_label (button, _("Downloading…"));
@@ -349,9 +338,7 @@ append_modpack_version_rows (ModpackPickerList *list,
       AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
       GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
       GtkButton *button = GTK_BUTTON (gtk_button_new ());
-      gboolean downloading = v->version_id != NULL &&
-                             g_hash_table_contains (get_active_modpack_downloads (),
-                                                    v->version_id);
+      gboolean downloading = nuvashalauncher_downloads_has_active_key ("modpack", v->version_id);
       ModpackPickerRowAction *action;
 
       version_row_label (v, label, sizeof label);

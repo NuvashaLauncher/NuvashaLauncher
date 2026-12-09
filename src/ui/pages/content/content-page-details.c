@@ -3,6 +3,7 @@
  */
 
 #include "content-page-private.h"
+#include "download/downloads.h"
 #include "util/i18n.h"
 #include "util/task.h"
 #include "widgets/ui-feedback.h"
@@ -69,16 +70,6 @@ typedef struct {
   GPtrArray *row_buttons; /* GtkButton* borrowed while dialog lives */
 } VersionPickerList;
 
-static GHashTable *active_version_downloads = NULL;
-
-static GHashTable *
-get_active_version_downloads (void)
-{
-  if (active_version_downloads == NULL)
-    active_version_downloads = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  return active_version_downloads;
-}
-
 static void
 version_picker_list_free (VersionPickerList *list)
 {
@@ -106,8 +97,7 @@ picker_download_job_free (gpointer data)
   if (job == NULL)
     return;
 
-  if (job->version_id != NULL && active_version_downloads != NULL)
-    g_hash_table_remove (active_version_downloads, job->version_id);
+  nuvashalauncher_downloads_unmark_active_key ("content", job->version_id);
 
   g_free (job->version_id);
   g_weak_ref_clear (&job->dialog_ref);
@@ -124,8 +114,7 @@ on_picker_download_finished (gboolean success, gpointer user_data)
   g_autoptr (GtkButton) button = g_weak_ref_get (&job->button_ref);
   g_autoptr (GtkWidget) spinner = g_weak_ref_get (&job->spinner_ref);
 
-  if (job->version_id != NULL && active_version_downloads != NULL)
-    g_hash_table_remove (active_version_downloads, job->version_id);
+  nuvashalauncher_downloads_unmark_active_key ("content", job->version_id);
 
   if (spinner != NULL)
     gtk_widget_set_visible (spinner, FALSE);
@@ -148,8 +137,7 @@ on_picker_download_finished (gboolean success, gpointer user_data)
                     g_object_get_data (G_OBJECT (other), "nuvashalauncher-version-id");
                   if (other == button)
                     continue;
-                  if (other_vid != NULL &&
-                      g_hash_table_contains (get_active_version_downloads (), other_vid))
+                  if (nuvashalauncher_downloads_has_active_key ("content", other_vid))
                     continue;
                   gtk_button_set_label (other, _("Download"));
                   gtk_widget_set_sensitive (GTK_WIDGET (other), TRUE);
@@ -208,11 +196,10 @@ on_picker_download_clicked (GtkButton *button, gpointer user_data)
     return;
 
   vid = action->version->version_id;
-  if (vid != NULL && g_hash_table_contains (get_active_version_downloads (), vid))
+  if (nuvashalauncher_downloads_has_active_key ("content", vid))
     return;
 
-  if (vid != NULL)
-    g_hash_table_add (get_active_version_downloads (), g_strdup (vid));
+  nuvashalauncher_downloads_mark_active_key ("content", vid);
 
   gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
   gtk_button_set_label (button, _("Downloading…"));
@@ -247,9 +234,7 @@ append_version_rows (VersionPickerList *list,
       AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
       GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
       GtkButton *button = GTK_BUTTON (gtk_button_new ());
-      gboolean downloading = v->version_id != NULL &&
-                             g_hash_table_contains (get_active_version_downloads (),
-                                                    v->version_id);
+      gboolean downloading = nuvashalauncher_downloads_has_active_key ("content", v->version_id);
       gboolean installed = list->installed_version_id != NULL &&
                            g_strcmp0 (list->installed_version_id, v->version_id) == 0;
       PickerRowAction *action;

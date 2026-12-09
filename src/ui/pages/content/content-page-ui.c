@@ -3,6 +3,7 @@
  */
 
 #include "content-page-private.h"
+#include "widgets/download-row.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
 #include "widgets/filter-entry.h"
@@ -119,14 +120,13 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
     GtkPopover *update_popover = GTK_POPOVER (gtk_popover_new ());
     GtkScrolledWindow *update_scroller = GTK_SCROLLED_WINDOW (
       gtk_scrolled_window_new ());
-    g_autoptr (GtkBuilder) update_builder = gtk_builder_new_from_resource (
-      "/io/github/nuvashalauncher/nuvashalauncher/ui/download-row.ui");
-    GtkBox *update_box = GTK_BOX (gtk_builder_get_object (update_builder, "box"));
-    GtkLabel *update_title = GTK_LABEL (gtk_builder_get_object (update_builder, "title"));
-    GtkLabel *update_phase = GTK_LABEL (gtk_builder_get_object (update_builder, "phase"));
-    GtkLabel *update_count = GTK_LABEL (gtk_builder_get_object (update_builder, "count"));
-    GtkProgressBar *update_bar = GTK_PROGRESS_BAR (gtk_builder_get_object (update_builder, "bar"));
-    GtkButton *update_cancel = GTK_BUTTON (gtk_builder_get_object (update_builder, "cancel"));
+    NuvashaLauncherDownloadRow *update_row = nuvashalauncher_download_row_new ();
+    GtkBox *update_box = GTK_BOX (update_row);
+    GtkLabel *update_title = nuvashalauncher_download_row_get_title (update_row);
+    GtkLabel *update_phase = nuvashalauncher_download_row_get_phase (update_row);
+    GtkLabel *update_count = nuvashalauncher_download_row_get_count (update_row);
+    GtkProgressBar *update_bar = nuvashalauncher_download_row_get_bar (update_row);
+    GtkButton *update_cancel = nuvashalauncher_download_row_get_cancel (update_row);
 
    gtk_widget_set_hexpand (GTK_WIDGET (actions), TRUE);
    self->installed.search_bar = GTK_SEARCH_ENTRY (g_object_ref (search_bar));

@@ -3,6 +3,7 @@
  */
 
 #include "cli-private.h"
+#include "util/context.h"
 #include "util/errors.h"
 #include "download/download.h"
 #include "java/java-download.h"
@@ -88,8 +89,8 @@ cli_complete_catalog (const char *catalog)
 int
 cli_list_instances (CliListFormat format)
 {
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (NULL);
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_instance_manager_load (manager, &error))
@@ -197,8 +198,8 @@ cli_list_instances (CliListFormat format)
 static char *
 find_instance_directory (const char *key)
 {
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (NULL);
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_instance_manager_load (manager, &error))
@@ -375,7 +376,8 @@ cli_find_account (NuvashaLauncherAccounts *accounts, const char *key)
 int
 cli_list_accounts (CliListFormat format)
 {
-  g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherAccounts *accounts = nuvashalauncher_context_get_accounts (ctx);
   g_autoptr (GError) load_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &load_error))
     g_printerr ("warning: %s\n", nuvashalauncher_error_message (load_error));

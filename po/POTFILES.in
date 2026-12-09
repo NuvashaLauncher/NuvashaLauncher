@@ -42,6 +42,7 @@ src/core/download/downloads.c
 src/core/download/http-client.c
 src/core/util/context.c
 src/core/util/errors.c
+src/ui/widgets/download-row.c
 src/ui/widgets/filter-entry.c
 src/core/util/fs-tree.c
 src/core/util/fs.c

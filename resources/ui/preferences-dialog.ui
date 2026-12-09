@@ -31,7 +31,7 @@
     <property name="page-increment">128</property>
   </object>
 
-  <object class="AdwPreferencesDialog" id="dialog">
+  <template class="NuvashaLauncherPreferencesDialog" parent="AdwPreferencesDialog">
     <property name="title" translatable="yes">Settings</property>
     <property name="content-width">640</property>
     <property name="content-height">580</property>
@@ -233,5 +233,5 @@
 
       </object>
     </child>
-  </object>
+  </template>
 </interface>

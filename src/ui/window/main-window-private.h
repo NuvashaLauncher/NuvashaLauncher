@@ -25,6 +25,7 @@ struct _NuvashaLauncherMainWindow
   struct {
     AdwViewStack *stack; /* loading, empty state, or instance list */
     AdwToolbarView *toolbar;
+    AdwHeaderBar *header;
     AdwToastOverlay *toast_overlay;
     GtkListView *instances;
   } ui;

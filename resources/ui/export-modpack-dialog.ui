@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-  <object class="AdwDialog" id="dialog">
+  <template class="NuvashaLauncherExportModpackDialog" parent="AdwDialog">
     <property name="title" translatable="yes">Export modpack metadata</property>
     <property name="follows-content-size">true</property>
     <property name="content-width">560</property>
@@ -64,5 +64,5 @@
         </child>
       </object>
     </property>
-  </object>
+  </template>
 </interface>

@@ -20,19 +20,13 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
 
   g_autoptr (GMenu) add_menu = create_add_menu ();
   g_autoptr (GMenu) app_menu = create_app_menu ();
-  g_autoptr (GtkBuilder) shell_builder = gtk_builder_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/main-shell.ui");
-  AdwHeaderBar *header = ADW_HEADER_BAR (gtk_builder_get_object (
-    shell_builder, "header"));
+  AdwHeaderBar *header = self->ui.header;
   GtkMenuButton *add_button = GTK_MENU_BUTTON (gtk_menu_button_new ());
   GtkMenuButton *users_button = GTK_MENU_BUTTON (gtk_menu_button_new ());
   GtkMenuButton *app_menu_button = GTK_MENU_BUTTON (gtk_menu_button_new ());
   GtkWidget *users_child = NULL;
   AdwStatusPage *empty_page = ADW_STATUS_PAGE (adw_status_page_new ());
-  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (gtk_builder_get_object (
-    shell_builder, "toolbar"));
-
-  self->ui.toolbar = toolbar;
+  AdwToolbarView *toolbar = self->ui.toolbar;
 
   AdwBreakpointCondition *narrow_condition =
     adw_breakpoint_condition_new_length (ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
@@ -115,8 +109,8 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
     adw_header_bar_pack_start (ADW_HEADER_BAR (header), GTK_WIDGET (packed));
   }
 
-  g_signal_connect_object (nuvashalauncher_downloads_get_default (), "changed",
-                           G_CALLBACK (on_downloads_changed), self, 0);
+  g_signal_connect_object (nuvashalauncher_context_get_downloads (self->model->context),
+                           "changed", G_CALLBACK (on_downloads_changed), self, 0);
 
   /* Add the account selector and application menu to the header. */
   NuvashaLauncherUsersPopover *users_popover =
@@ -148,23 +142,10 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
   gtk_widget_set_vexpand (GTK_WIDGET (empty_page), TRUE);
   gtk_widget_add_css_class (GTK_WIDGET (empty_page), "nuvashalauncher-empty-state");
 
-  self->ui.toast_overlay = ADW_TOAST_OVERLAY (gtk_builder_get_object (shell_builder, "toast_overlay"));
   nuvashalauncher_users_popover_set_toast_overlay (users_popover,
                                                    GTK_WIDGET (self->ui.toast_overlay));
-  self->ui.stack = ADW_VIEW_STACK (gtk_builder_get_object (shell_builder, "stack"));
   adw_view_stack_add_named (self->ui.stack, nuvashalauncher_ui_loading_child (), "loading");
   adw_view_stack_add_named (self->ui.stack, GTK_WIDGET (empty_page), "empty");
-  gtk_widget_set_hexpand (GTK_WIDGET (self->ui.stack), TRUE);
-  gtk_widget_set_vexpand (GTK_WIDGET (self->ui.stack), TRUE);
-  gtk_widget_add_css_class (GTK_WIDGET (self->ui.stack), "nuvashalauncher-main-content");
-
-  /* The list is the content of the window: an instance is a window of
-     its own and is never a page here. */
-  adw_application_window_set_content (ADW_APPLICATION_WINDOW (self),
-                                      GTK_WIDGET (toolbar));
-
-    gtk_window_set_title (GTK_WINDOW (self), "Nuvasha Launcher");
-  gtk_window_set_default_size (GTK_WINDOW (self), 960, 640);
 
   /* A download may already be running (a window opened while one does),
      so the header starts agreeing with the manager rather than assuming

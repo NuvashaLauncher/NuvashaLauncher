@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-  <object class="AdwDialog" id="dialog">
+  <template class="NuvashaLauncherServerDialog" parent="AdwDialog">
     <property name="content-width">440</property>
     <property name="follows-content-size">true</property>
     <property name="default-widget">save_button</property>
@@ -50,5 +50,5 @@
         </property>
       </object>
     </property>
-  </object>
+  </template>
 </interface>

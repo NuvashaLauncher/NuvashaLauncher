@@ -44,15 +44,10 @@ test_builder_templates_parse (void)
   g_type_ensure (NUVASHALAUNCHER_TYPE_FILTER_ENTRY);
   static const char *paths[] = {
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-import.ui",
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/main-shell.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-browser-toolbar.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-browser-states.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-optional.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-error.ui",
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/download-row.ui",
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/server-dialog.ui",
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/export-modpack-dialog.ui",
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/preferences-dialog.ui",
   };
 
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)

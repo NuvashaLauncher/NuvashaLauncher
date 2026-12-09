@@ -139,7 +139,13 @@ rewrite_url (Document *document, xmlNode *node, const char *attribute)
   const char *doc = is_link ? g_hash_table_lookup (document->doc_links, relative) : NULL;
   g_autofree char *rewritten = NULL;
 
-  if (doc == NULL)
+  if (!is_link &&
+      g_str_equal (relative,
+                   "data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg"))
+    {
+      rewritten = g_strconcat ("assets/icon.svg", suffix, NULL);
+    }
+  else if (doc == NULL)
     {
       g_autofree char *encoded = g_uri_escape_string (relative, "/", TRUE);
       const char *base = is_link ? WEBSITE_REPO_URL "/blob/main/"

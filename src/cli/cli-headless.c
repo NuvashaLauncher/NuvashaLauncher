@@ -42,7 +42,8 @@ on_cli_sign_in_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherAccounts *accounts = nuvashalauncher_context_get_accounts (ctx);
   g_autoptr (GError) load_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &load_error))
     g_printerr ("warning: %s\n", nuvashalauncher_error_message (load_error));

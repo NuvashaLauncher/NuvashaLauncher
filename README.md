@@ -1,6 +1,6 @@
-<p align="center">
-  <img src="docs/nuvashalauncher-logo.svg" alt="Nuvasha Launcher" width="40%">
-</p>
+<h1 align="center">
+  <img src="data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg" alt="" width="40" height="40" align="absmiddle">&nbsp;Nuvasha Launcher
+</h1>
 
 Nuvasha Launcher is a Minecraft: Java Edition launcher for Linux. Each instance
 has its own game version, mods, worlds, and settings. You can install mods and

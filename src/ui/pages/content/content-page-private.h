@@ -93,6 +93,7 @@ struct _NuvashaLauncherContentPage
     GtkButton *update_cancel;
     GPtrArray *files;     /* NuvashaLauncherContentFile* */
     GHashTable *items;    /* path -> ContentFileRowItem* (owned by store) */
+    GHashTable *auto_disabled; /* normalized name -> GPtrArray* of dependent names */
     char *search_needle;
     GCancellable *scan;
     gboolean loaded;
@@ -207,8 +208,8 @@ const char *version_name_of (NuvashaLauncherModrinthVersion *version);
 gboolean nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
                                                    NuvashaLauncherContentFile *file);
 const char *nuvashalauncher_content_page_file_display_name (NuvashaLauncherContentFile *file);
-void nuvashalauncher_content_page_on_trash_clicked (GtkButton *button,
-                                                    gpointer   user_data);
+void nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
+                                               NuvashaLauncherContentFile *file);
 GPtrArray *nuvashalauncher_content_page_find_dependents (NuvashaLauncherContentPage *self,
                                                          NuvashaLauncherContentFile *target);
 

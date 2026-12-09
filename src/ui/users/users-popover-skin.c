@@ -232,36 +232,102 @@ on_skin_items_changed (GListModel *model, guint position G_GNUC_UNUSED,
   gtk_widget_set_visible (empty, g_list_model_get_n_items (model) == 0);
 }
 
+#define NUVASHALAUNCHER_TYPE_SKIN_CONTENT (nuvashalauncher_skin_content_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinContent, nuvashalauncher_skin_content,
+                      NUVASHALAUNCHER, SKIN_CONTENT, GtkBox)
+
+struct _NuvashaLauncherSkinContent
+{
+  GtkBox parent_instance;
+
+  GtkBox *left;
+  GtkBox *right;
+  NuvashaLauncherSkinView *preview;
+  GtkDropDown *capes;
+  GtkCheckButton *classic_model;
+  GtkCheckButton *slim_model;
+  GtkWidget *empty_skins;
+  GtkButton *add_skin;
+  GtkScrolledWindow *scroller;
+  GtkButton *import;
+  GtkButton *open_skins;
+  GtkButton *remove;
+};
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinContent, nuvashalauncher_skin_content, GTK_TYPE_BOX)
+
+static void
+nuvashalauncher_skin_content_dispose (GObject *object)
+{
+  gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_SKIN_CONTENT);
+  G_OBJECT_CLASS (nuvashalauncher_skin_content_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_skin_content_class_init (NuvashaLauncherSkinContentClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
+  g_type_ensure (NUVASHALAUNCHER_TYPE_SKIN_VIEW);
+  object_class->dispose = nuvashalauncher_skin_content_dispose;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/skin-content.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, left);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, right);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, preview);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, capes);
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "classic-model", FALSE, G_STRUCT_OFFSET (NuvashaLauncherSkinContent, classic_model));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "slim-model", FALSE, G_STRUCT_OFFSET (NuvashaLauncherSkinContent, slim_model));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "empty-skins", FALSE, G_STRUCT_OFFSET (NuvashaLauncherSkinContent, empty_skins));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "add-skin", FALSE, G_STRUCT_OFFSET (NuvashaLauncherSkinContent, add_skin));
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, scroller);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, import);
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "open-skins", FALSE, G_STRUCT_OFFSET (NuvashaLauncherSkinContent, open_skins));
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, remove);
+}
+
+static void
+nuvashalauncher_skin_content_init (NuvashaLauncherSkinContent *self)
+{
+  gtk_widget_init_template (GTK_WIDGET (self));
+}
+
 AdwDialog *
 nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
                                      GtkImage                    *image,
                                      NuvashaLauncherAccount      *account)
 {
-  nuvashalauncher_skin_view_get_type ();
   AdwDialog *dialog = adw_dialog_new ();
   AdwHeaderBar *header = ADW_HEADER_BAR (adw_header_bar_new ());
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  g_autoptr (GtkBuilder) content_builder = gtk_builder_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/skin-content.ui");
-  GtkBox *root = GTK_BOX (gtk_builder_get_object (content_builder, "root"));
-  GtkBox *left = GTK_BOX (gtk_builder_get_object (content_builder, "left"));
-  GtkBox *right = GTK_BOX (gtk_builder_get_object (content_builder, "right"));
-  GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_builder_get_object (content_builder, "scroller"));
-  GtkWidget *empty = GTK_WIDGET (gtk_builder_get_object (content_builder, "empty-skins"));
-  GtkButton *add = GTK_BUTTON (gtk_builder_get_object (content_builder, "add-skin"));
+  NuvashaLauncherSkinContent *content =
+    g_object_new (NUVASHALAUNCHER_TYPE_SKIN_CONTENT, NULL);
+  GtkBox *root = GTK_BOX (content);
+  GtkBox *left = content->left;
+  GtkBox *right = content->right;
+  GtkScrolledWindow *scroller = content->scroller;
+  GtkWidget *empty = content->empty_skins;
+  GtkButton *add = content->add_skin;
   GListStore *skin_store = g_list_store_new (NUVASHALAUNCHER_TYPE_SKIN_ITEM);
   GtkSingleSelection *skin_selection =
     gtk_single_selection_new (G_LIST_MODEL (g_object_ref (skin_store)));
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
   GtkListView *skins = NULL;
-  NuvashaLauncherSkinView *preview = NUVASHALAUNCHER_SKIN_VIEW (gtk_builder_get_object (content_builder, "preview"));
-  GtkCheckButton *default_model = GTK_CHECK_BUTTON (gtk_builder_get_object (content_builder, "classic-model"));
-  GtkCheckButton *slim_model = GTK_CHECK_BUTTON (gtk_builder_get_object (content_builder, "slim-model"));
+  NuvashaLauncherSkinView *preview = content->preview;
+  GtkCheckButton *default_model = content->classic_model;
+  GtkCheckButton *slim_model = content->slim_model;
   GtkStringList *cape_list = gtk_string_list_new ((const char *[]) { _("No cape"), NULL });
-  GtkDropDown *capes = GTK_DROP_DOWN (gtk_builder_get_object (content_builder, "capes"));
-  GtkButton *import = GTK_BUTTON (gtk_builder_get_object (content_builder, "import"));
-  GtkButton *open_skins = GTK_BUTTON (gtk_builder_get_object (content_builder, "open-skins"));
-  GtkButton *remove = GTK_BUTTON (gtk_builder_get_object (content_builder, "remove"));
+  GtkDropDown *capes = content->capes;
+  GtkButton *import = content->import;
+  GtkButton *open_skins = content->open_skins;
+  GtkButton *remove = content->remove;
   gtk_drop_down_set_model (capes, G_LIST_MODEL (cape_list));
   AdwBreakpointCondition *narrow_condition =
     adw_breakpoint_condition_new_length (ADW_BREAKPOINT_CONDITION_MAX_WIDTH,

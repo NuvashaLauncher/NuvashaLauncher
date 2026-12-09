@@ -18,37 +18,6 @@
 
 /* Virtualized instance-list row rendering and actions. */
 
-static void
-on_play_clicked (GtkButton *button, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-  const char *id = g_object_get_data (G_OBJECT (button), "nuvashalauncher-instance-id");
-  NuvashaLauncher *launcher = window_launcher (self, id);
-
-  if (launcher == NULL)
-    return;
-
-  /* Stop busy instances; start idle ones. */
-  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)))
-    nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), launcher);
-  else
-    {
-      NuvashaLauncherInstance *instance = nuvashalauncher_launcher_get_instance (launcher);
-      g_autofree char *java_path = NULL;
-
-      if (instance != NULL)
-        g_object_get (instance, "java-path", &java_path, NULL);
-      if (java_path != NULL &&
-          !(g_file_test (java_path, G_FILE_TEST_IS_REGULAR) &&
-            g_file_test (java_path, G_FILE_TEST_IS_EXECUTABLE)))
-        nuvashalauncher_instance_manager_set_string (self->model->manager, instance,
-                                                     "java-path", NULL, NULL);
-
-      nuvashalauncher_launcher_set_quick_play (launcher, NULL, NULL);
-      nuvashalauncher_launcher_start (launcher);
-    }
-}
-
 typedef struct {
   char *key;
   GdkTexture *texture;
@@ -459,6 +428,42 @@ on_row_labels_changed (GObject *object G_GNUC_UNUSED,
 }
 
 static void
+on_play_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+  NuvashaLauncherMainWindow *self = rw->main_window;
+
+  if (self == NULL || rw->instance == NULL)
+    return;
+
+  const char *id = nuvashalauncher_instance_get_id (rw->instance);
+  NuvashaLauncher *launcher = window_launcher (self, id);
+
+  if (launcher == NULL)
+    return;
+
+  /* Stop busy instances; start idle ones. */
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)))
+    nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), launcher);
+  else
+    {
+      NuvashaLauncherInstance *instance = nuvashalauncher_launcher_get_instance (launcher);
+      g_autofree char *java_path = NULL;
+
+      if (instance != NULL)
+        g_object_get (instance, "java-path", &java_path, NULL);
+      if (java_path != NULL &&
+          !(g_file_test (java_path, G_FILE_TEST_IS_REGULAR) &&
+            g_file_test (java_path, G_FILE_TEST_IS_EXECUTABLE)))
+        nuvashalauncher_instance_manager_set_string (self->model->manager, instance,
+                                                     "java-path", NULL, NULL);
+
+      nuvashalauncher_launcher_set_quick_play (launcher, NULL, NULL);
+      nuvashalauncher_launcher_start (launcher);
+    }
+}
+
+static void
 instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
                     GtkListItem              *list_item,
                     gpointer                  user_data)
@@ -510,7 +515,7 @@ instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_box_append (text_box, GTK_WIDGET (rw->subtitle));
 
   rw->play = nuvashalauncher_ui_play_button_new (NULL);
-  g_signal_connect_object (rw->play, "clicked", G_CALLBACK (on_play_clicked), self, 0);
+  g_signal_connect (rw->play, "clicked", G_CALLBACK (on_play_clicked), rw);
 
   gtk_box_append (card, GTK_WIDGET (rw->image));
   gtk_box_append (card, GTK_WIDGET (text_box));
@@ -549,8 +554,6 @@ instance_row_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   const char *id = nuvashalauncher_instance_get_id (instance);
   NuvashaLauncher *launcher = window_launcher (rw->main_window, id);
 
-  g_object_set_data_full (G_OBJECT (rw->play), "nuvashalauncher-instance-id",
-                          g_strdup (id), g_free);
   nuvashalauncher_ui_play_button_set_launcher (rw->play, launcher);
   row_start_icon_load (rw, FALSE);
 }
@@ -582,7 +585,6 @@ instance_row_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
     }
 
   nuvashalauncher_ui_play_button_set_launcher (rw->play, NULL);
-  g_object_set_data (G_OBJECT (rw->play), "nuvashalauncher-instance-id", NULL);
 }
 
 static void

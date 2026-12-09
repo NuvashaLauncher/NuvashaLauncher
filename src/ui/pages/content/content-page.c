@@ -288,6 +288,7 @@ nuvashalauncher_content_page_finalize (GObject *object)
 
   g_clear_pointer (&self->installed.files, g_ptr_array_unref);
   g_clear_pointer (&self->installed.items, g_hash_table_unref);
+  g_clear_pointer (&self->installed.auto_disabled, g_hash_table_unref);
   g_clear_pointer (&self->installed.search_needle, g_free);
   g_clear_pointer (&self->browse.selected_projects, g_hash_table_unref);
   nuvashalauncher_content_browser_model_free (self->browse.model);

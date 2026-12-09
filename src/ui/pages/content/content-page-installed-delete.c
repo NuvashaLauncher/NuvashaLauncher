@@ -276,11 +276,9 @@ on_delete_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
 /* The trash button asks first, then deletes the file for good. */
 void
-nuvashalauncher_content_page_on_trash_clicked (GtkButton *button G_GNUC_UNUSED,
-                                               gpointer   user_data)
+nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
+                                          NuvashaLauncherContentFile *file)
 {
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  NuvashaLauncherContentFile *file = g_object_get_data (G_OBJECT (button), "nuvashalauncher-file");
   g_autofree char *heading = NULL;
   g_autofree char *body = NULL;
   g_autoptr (GString) dependents = g_string_new (NULL);
