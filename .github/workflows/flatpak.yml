@@ -2,15 +2,7 @@ name: Flatpak
 
 on:
   workflow_call:
-    inputs:
-      all-arches:
-        type: boolean
-        default: true
   workflow_dispatch:
-    inputs:
-      all-arches:
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -25,7 +17,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.all-arches && '[{"arch":"x86_64","runner":"ubuntu-26.04"},{"arch":"aarch64","runner":"ubuntu-26.04-arm"}]' || '[{"arch":"x86_64","runner":"ubuntu-26.04"}]') }}
+        include:
+          - arch: x86_64
+            runner: ubuntu-26.04
+          - arch: aarch64
+            runner: ubuntu-26.04-arm
     steps:
       - name: Check out source
         uses: actions/checkout@v7
