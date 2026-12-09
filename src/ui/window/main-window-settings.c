@@ -3,12 +3,12 @@
  */
 
 #include "main-window-private.h"
-#include "ui-feedback.h"
-#include "cache.h"
-#include "i18n.h"
-#include "java-downloader-dialog.h"
-#include "task.h"
-#include "settings-controls.h"
+#include "widgets/ui-feedback.h"
+#include "download/cache.h"
+#include "util/i18n.h"
+#include "dialogs/java-downloader-dialog.h"
+#include "util/task.h"
+#include "widgets/settings-controls.h"
 
 /* Written the moment it is switched. When the file cannot be written
  * the setting keeps the value it had, the switch goes back to it and

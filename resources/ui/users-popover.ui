@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="NuvashaLauncherUsersPopover" parent="GtkPopover">
+    <property name="child">
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <child>
+          <object class="GtkScrolledWindow" id="list_scroller">
+            <property name="width-request">420</property>
+            <property name="propagate-natural-width">true</property>
+            <property name="propagate-natural-height">true</property>
+            <property name="max-content-height">420</property>
+            <property name="halign">center</property>
+            <property name="hscrollbar-policy">never</property>
+            <property name="vscrollbar-policy">automatic</property>
+            <property name="child">
+              <object class="GtkListBox" id="list_box">
+                <property name="selection-mode">none</property>
+                <property name="width-request">396</property>
+                <style>
+                  <class name="boxed-list"/>
+                  <class name="nuvashalauncher-list-section"/>
+                </style>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="microsoft_button">
+            <property name="label" translatable="yes">Add Microsoft account</property>
+            <property name="halign">center</property>
+            <property name="hexpand">true</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-top">6</property>
+            <style>
+              <class name="flat"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="offline_button">
+            <property name="label" translatable="yes">Add offline account</property>
+            <property name="sensitive">false</property>
+            <property name="tooltip-text" translatable="yes">Add a Microsoft account first to create offline accounts.</property>
+            <property name="halign">center</property>
+            <property name="hexpand">true</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">12</property>
+            <style>
+              <class name="flat"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="error_label">
+            <property name="wrap">true</property>
+            <property name="justify">center</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">6</property>
+            <property name="visible">false</property>
+            <style>
+              <class name="error"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

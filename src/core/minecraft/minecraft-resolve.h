@@ -25,7 +25,7 @@
 #include <gio/gio.h>
 
 #include "minecraft-versions.h"
-#include "task.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

@@ -8,9 +8,9 @@
 
 #include "version-row.h"
 #include "ui-feedback.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
-#include "minecraft-versions.h"
+#include "minecraft/minecraft-versions.h"
 
 struct _NuvashaLauncherVersionRow
 {

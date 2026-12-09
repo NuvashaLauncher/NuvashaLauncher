@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "accounts.h"
-#include "fs.h"
-#include "instance-manager.h"
-#include "nbt.h"
-#include "secret-store.h"
+#include "accounts/accounts.h"
+#include "util/fs.h"
+#include "instance/instance-manager.h"
+#include "minecraft/nbt.h"
+#include "accounts/secret-store.h"
 #include "test-common.h"
 
 #include <gio/gio.h>

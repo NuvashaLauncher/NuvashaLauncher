@@ -4,12 +4,12 @@
 
 /* Settings page construction for NuvashaLauncherInstancePage. */
 #include "instance-page-settings-private.h"
-#include "i18n.h"
-#include "java.h"
-#include "launcher.h"
-#include "minecraft-versions.h"
-#include "version-row.h"
-#include "settings-controls.h"
+#include "util/i18n.h"
+#include "java/java.h"
+#include "launcher/launcher.h"
+#include "minecraft/minecraft-versions.h"
+#include "widgets/version-row.h"
+#include "widgets/settings-controls.h"
 
 /* ---------------------------------------------------------- *
  * The five pages

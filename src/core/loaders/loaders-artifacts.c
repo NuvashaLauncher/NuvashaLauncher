@@ -6,10 +6,10 @@
 #define _GNU_SOURCE
 
 #include "loaders-private.h"
-#include "download.h"
-#include "downloads.h"
-#include "fs.h"
-#include "minecraft-resolve.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/fs.h"
+#include "minecraft/minecraft-resolve.h"
 
 #include <json-glib/json-glib.h>
 #include <fcntl.h>

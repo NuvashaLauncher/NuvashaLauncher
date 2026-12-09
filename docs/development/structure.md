@@ -1,21 +1,21 @@
 # Project structure
 
-The complete directory table lives in [Architecture](../architecture.md#repository-layout). This page covers the rules that matter when adding files.
+The complete directory table lives in [Architecture](architecture.md#repository-layout). This page covers the rules that matter when adding files.
 
 ## The three source layers
 
 | Layer | Directory | Rules |
 | --- | --- | --- |
-| Core | `src/core/<subsystem>/` | No widgets and no GTK. Models, managers, downloaders, parsers and filesystem helpers. |
+| Core | `src/core/<subsystem>/` | No widgets and no GTK (enforced at compile time via `CORE_INCLUDES` / `CORE_PKGS`). Models, managers, downloaders, parsers and filesystem helpers. |
 | UI | `src/ui/<area>/` | GTK 4 / libadwaita only. Widgets, pages, dialogs, window actions and user popovers. |
-| CLI | `src/cli/` | Option parsing and headless commands. It calls core APIs, never widgets. |
+| CLI | `src/cli/` | Option parsing and headless commands (enforced at compile time via `CLI_INCLUDES` / `CORE_PKGS`). It calls core APIs, never widgets. |
 
 `src/main.c` is the launcher entry point. Tests link the remaining launcher sources against `build/libnuvashalauncher.so` in release builds and `build-debug/libnuvashalauncher.a` in sanitizer builds.
 
 ## File rules
 
 - Compiled objects mirror the source tree under `build/src/` and `build-debug/src/`.
-- **Headers are included by bare name** (`#include "fs.h"`). Every source directory is passed with `-I`; do not write `#include "../core/util/fs.h"`.
+- **Headers are path-qualified across subsystems** (`#include "util/fs.h"`, `#include "widgets/ui-feedback.h"`), and bare within the same directory (`#include "fs.h"`). Each layer receives only its allowed include roots (`-Isrc/core`, `-Isrc/cli`, `-Isrc/ui`); do not use `..` relative paths.
 - **One module is one header/source pair.** `java-download.h` is the public API, `java-download.c` the implementation, and `java-download-private.h` holds definitions shared with sibling files in the same subsystem.
 - **Subsystem folders keep related files together.** The content and instance pages live in `src/ui/pages/content/` and `src/ui/pages/instance/`. The modpack download dialog lives in `src/ui/dialogs/modpack/`.
 - Split a file when it grows a second responsibility, following existing names: `instance-manager.c`, `instance-manager-operations.c`, `instance-manager-persistence.c`, `instance-manager-settings.c`.
@@ -45,5 +45,5 @@ You do not edit the Makefile to add a source or test: it discovers launcher sour
 
 - Test sources mirror the `core`, `cli` and `ui` areas. Cross-subsystem tests live in `tests/integration/`. `tests/fixtures/` holds JSON and other inputs.
 - `packaging/` holds the Flatpak, Debian, RPM and Arch recipes.
-- `docs/` holds developer documentation and this handbook. Screenshots shared with AppStream and the website live in `data/desktop/screenshots/`.
+- `docs/user/` holds user-facing overview, installation, and troubleshooting guides; `docs/development/` holds architecture and this developer handbook. Screenshots shared with AppStream and the website live in `data/desktop/screenshots/`.
 - `website/` is the project website source; `website/build/` is generated and ignored. See [Website](../../website/README.md) for what is source and what is generated.

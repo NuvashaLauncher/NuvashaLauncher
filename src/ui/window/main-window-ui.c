@@ -3,16 +3,16 @@
  */
 
 #include "main-window-private.h"
-#include "cache.h"
-#include "create-instance-dialog.h"
-#include "download-modpack-dialog.h"
-#include "download.h"
-#include "downloads.h"
-#include "instance-page.h"
-#include "i18n.h"
-#include "settings.h"
-#include "users-popover.h"
-#include "ui-feedback.h"
+#include "download/cache.h"
+#include "dialogs/create-instance-dialog.h"
+#include "dialogs/modpack/download-modpack-dialog.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "pages/instance/instance-page.h"
+#include "util/i18n.h"
+#include "util/settings.h"
+#include "users/users-popover.h"
+#include "widgets/ui-feedback.h"
 
 void
 nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)

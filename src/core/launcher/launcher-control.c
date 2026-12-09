@@ -3,10 +3,10 @@
  */
 
 #include "launcher-private.h"
-#include "auth-microsoft.h"
-#include "instance-components.h"
-#include "i18n.h"
-#include "errors.h"
+#include "accounts/auth-microsoft.h"
+#include "instance/instance-components.h"
+#include "util/i18n.h"
+#include "util/errors.h"
 
 /* Internal launch start/stop control workflow. */
 

@@ -5,8 +5,8 @@
 #define _GNU_SOURCE
 
 #include "launcher-private.h"
-#include "i18n.h"
-#include "line-reader.h"
+#include "util/i18n.h"
+#include "util/line-reader.h"
 
 #include <errno.h>
 #include <gio/gunixoutputstream.h>

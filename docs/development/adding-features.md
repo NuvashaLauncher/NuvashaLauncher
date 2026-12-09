@@ -39,7 +39,7 @@ Add `test-<area>.c` under the matching subsystem in `tests/` and run it with `ma
 ## 8. Document it
 
 - User-visible behaviour: `README.md` and the relevant page under `docs/`.
-- New module or subsystem: [Architecture](../architecture.md).
+- New module or subsystem: [Architecture](architecture.md).
 - New CLI option: the man page.
 - Release notes: `CHANGELOG.md` at release time, following [CONTRIBUTING.md](../../CONTRIBUTING.md).
 

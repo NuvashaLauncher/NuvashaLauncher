@@ -1,7 +1,7 @@
 #define _GNU_SOURCE
 
 #include "test-download-common.h"
-#include "download-private.h"
+#include "download/download-private.h"
 
 #include <fcntl.h>
 #include <glib/gstdio.h>

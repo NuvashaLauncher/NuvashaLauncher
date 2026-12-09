@@ -15,6 +15,7 @@ struct _NuvashaLauncherUsersPopover
   NuvashaLauncherAccounts *accounts;
   GtkListBox *list_box;
   GtkScrolledWindow *list_scroller;
+  GtkButton *microsoft_button;
   GtkButton *offline_button;
   GtkLabel *error_label;
   GtkImage *avatar_image;

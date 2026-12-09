@@ -4,11 +4,11 @@
 
 #include "sign-in-dialog.h"
 #include "dialogs.h"
-#include "ui-feedback.h"
-#include "i18n.h"
+#include "widgets/ui-feedback.h"
+#include "util/i18n.h"
 
-#include "auth-microsoft.h"
-#include "task.h"
+#include "accounts/auth-microsoft.h"
+#include "util/task.h"
 
 /* Status messages shown while requesting and using the device code. */
 #define STEP_CODE _("Asking Microsoft for a code…")
@@ -109,7 +109,7 @@ is_safe_verification_uri (const char *address)
 }
 
 static void
-on_open_page_finished (GObject      *source G_GNUC_UNUSED,
+on_open_page_finished (GObject      *source,
                        GAsyncResult *result,
                        gpointer      user_data)
 {
@@ -117,9 +117,10 @@ on_open_page_finished (GObject      *source G_GNUC_UNUSED,
     NUVASHALAUNCHER_SIGN_IN_DIALOG (user_data);
   g_autoptr (GError) error = NULL;
 
-  if (!g_app_info_launch_default_for_uri_finish (result, &error))
+  if (!gtk_uri_launcher_launch_finish (GTK_URI_LAUNCHER (source), result, &error))
     {
-      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) ||
+          g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
         return;
       show_error (self, error,
         _("Could not open the browser. Open the displayed address manually."));
@@ -127,7 +128,7 @@ on_open_page_finished (GObject      *source G_GNUC_UNUSED,
     }
 }
 
-/* Open Microsoft's page through GIO, not through a command found on PATH.
+/* Open Microsoft's page through GtkUriLauncher (XDG OpenURI portal on Wayland/Flatpak).
    The dialog also displays the address for manual opening. */
 static gboolean
 open_the_page (NuvashaLauncherSignInDialog *self)
@@ -142,9 +143,13 @@ open_the_page (NuvashaLauncherSignInDialog *self)
       return FALSE;
     }
 
-  g_app_info_launch_default_for_uri_async (
-    self->code->verification_uri, NULL, self->cancellable,
-    on_open_page_finished, g_object_ref (self));
+  g_autoptr (GtkUriLauncher) launcher =
+    gtk_uri_launcher_new (self->code->verification_uri);
+  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
+  gtk_uri_launcher_launch (launcher,
+                           GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                           self->cancellable,
+                           on_open_page_finished, g_object_ref (self));
   return TRUE;
 }
 

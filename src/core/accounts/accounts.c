@@ -6,9 +6,9 @@
 
 #include "accounts.h"
 #include "accounts-private.h"
-#include "i18n.h"
+#include "util/i18n.h"
 #include "secret-store.h"
-#include "task-private.h"
+#include "util/task-private.h"
 
 #include <string.h>
 

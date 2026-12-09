@@ -3,9 +3,9 @@
  */
 
 #include "content-page-install-private.h"
-#include "i18n.h"
-#include "modrinth.h"
-#include "task.h"
+#include "util/i18n.h"
+#include "modrinth/modrinth.h"
+#include "util/task.h"
 
 /* ---------------------------------------------------------- *
  * The plan of an install

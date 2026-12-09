@@ -6,12 +6,12 @@
 
 #include "loaders.h"
 #include "loaders-private.h"
-#include "task-private.h"
-#include "fs.h"
+#include "util/task-private.h"
+#include "util/fs.h"
 
-#include "download.h"
-#include "downloads.h"
-#include "minecraft-resolve.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "minecraft/minecraft-resolve.h"
 
 #include <archive.h>
 #include <archive_entry.h>

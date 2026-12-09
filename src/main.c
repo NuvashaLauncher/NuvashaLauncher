@@ -9,13 +9,13 @@
 #include <gtk/gtk.h>
 
 #include "cli.h"
-#include "instance-manager.h"
-#include "i18n.h"
-#include "main-window.h"
-#include "settings.h"
-#include "errors.h"
-#include "ui-feedback.h"
-#include "java.h"
+#include "instance/instance-manager.h"
+#include "util/i18n.h"
+#include "window/main-window.h"
+#include "util/settings.h"
+#include "util/errors.h"
+#include "widgets/ui-feedback.h"
+#include "java/java.h"
 
 static void
 on_quit (GSimpleAction *action G_GNUC_UNUSED,

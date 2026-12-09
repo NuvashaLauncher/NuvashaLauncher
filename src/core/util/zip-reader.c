@@ -8,7 +8,6 @@
 
 #include "zip-reader.h"
 #include "fs.h"
-#include "modpack.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -573,10 +572,10 @@ zip_entry_path_is_safe (const ZipEntryRecord *entry)
       if (len == 1)
         return FALSE;
       g_autofree char *trimmed = g_strndup (entry->name, len - 1);
-      return nuvashalauncher_modpack_path_is_safe (trimmed);
+      return nuvashalauncher_fs_relative_path_is_safe (trimmed);
     }
 
-  return nuvashalauncher_modpack_path_is_safe (entry->name);
+  return nuvashalauncher_fs_relative_path_is_safe (entry->name);
 }
 
 GByteArray *
@@ -976,7 +975,7 @@ nuvashalauncher_zip_transform_entry (const char                     *path,
 {
   g_return_val_if_fail (path != NULL, FALSE);
   g_return_val_if_fail (entry_name != NULL, FALSE);
-  g_return_val_if_fail (nuvashalauncher_modpack_path_is_safe (entry_name), FALSE);
+  g_return_val_if_fail (nuvashalauncher_fs_relative_path_is_safe (entry_name), FALSE);
   g_return_val_if_fail (transform != NULL, FALSE);
 
   g_autoptr (NuvashaLauncherZipReader) reader =

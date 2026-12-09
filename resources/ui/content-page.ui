@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="NuvashaLauncherContentPage" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <property name="vexpand">true</property>
+    <child>
+      <object class="AdwStatusPage" id="no_loader_status">
+        <property name="hexpand">true</property>
+        <property name="vexpand">true</property>
+        <property name="visible">false</property>
+        <property name="title" translatable="yes">No mod loader</property>
+        <property name="child">
+          <object class="GtkButton">
+            <property name="label" translatable="yes">Choose</property>
+            <property name="halign">center</property>
+            <property name="action-name">instance.choose-loader</property>
+            <style>
+              <class name="suggested-action"/>
+              <class name="pill"/>
+            </style>
+          </object>
+        </property>
+      </object>
+    </child>
+    <child>
+      <object class="AdwToastOverlay" id="toasts">
+        <property name="child">
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="vexpand">true</property>
+            <child>
+              <object class="AdwBanner" id="banner">
+                <property name="button-label" translatable="yes">Dismiss</property>
+                <property name="revealed">false</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="bar">
+                <property name="orientation">horizontal</property>
+                <property name="spacing">6</property>
+                <property name="margin-start">0</property>
+                <property name="margin-end">0</property>
+                <style>
+                  <class name="nuvashalauncher-content-toolbar"/>
+                  <class name="nuvashalauncher-compact-toolbar"/>
+                  <class name="nuvashalauncher-page-actions"/>
+                </style>
+                <child>
+                  <object class="GtkBox" id="bar_spacer">
+                    <property name="orientation">horizontal</property>
+                    <property name="hexpand">true</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="switcher">
+                    <property name="orientation">horizontal</property>
+                    <property name="valign">center</property>
+                    <style>
+                      <class name="linked"/>
+                    </style>
+                    <child>
+                      <object class="GtkToggleButton" id="switcher_installed">
+                        <property name="icon-name">view-list-symbolic</property>
+                        <property name="valign">center</property>
+                        <property name="active">true</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkToggleButton" id="switcher_browse">
+                        <property name="icon-name">web-browser-symbolic</property>
+                        <property name="valign">center</property>
+                        <property name="group">switcher_installed</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwViewStack" id="stack">
+                <property name="vexpand">true</property>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>

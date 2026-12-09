@@ -58,6 +58,7 @@ src/ui/pages/instance/instance-page-stats.c
 src/ui/pages/instance/instance-page.c
 src/core/instance/instance-validation.c
 src/core/instance/instance.c
+src/core/java/java-cache.c
 src/core/java/java-discovery.c
 src/core/java/java-download-extract.c
 src/core/java/java-download.c
@@ -84,6 +85,7 @@ src/core/loaders/loaders-artifacts.c
 src/core/loaders/loaders-installer-archive.c
 src/core/loaders/loaders-processors.c
 src/core/loaders/loaders.c
+src/ui/pages/logs-page-search.c
 src/ui/pages/logs-page.c
 src/ui/window/main-window-actions.c
 src/ui/window/main-window-downloads.c
@@ -129,6 +131,8 @@ src/ui/pages/servers-page.c
 src/core/util/settings.c
 src/ui/dialogs/sign-in-dialog.c
 src/core/accounts/skin-service.c
+src/ui/users/skin-view-mesh.c
+src/ui/users/skin-view-software.c
 src/ui/users/skin-view.c
 src/core/util/task-sequence.c
 src/core/util/task-watch.c
@@ -138,6 +142,7 @@ src/ui/widgets/ui-feedback.c
 src/ui/users/users-popover-skin-actions.c
 src/ui/users/users-popover-skin-assets.c
 src/ui/users/users-popover-skin-library.c
+src/ui/users/users-popover-skin-profile.c
 src/ui/users/users-popover-skin-textures.c
 src/ui/users/users-popover-skin.c
 src/ui/users/users-popover.c
@@ -147,9 +152,12 @@ src/ui/pages/worlds-page-import.c
 src/ui/pages/worlds-page-rows.c
 src/ui/pages/worlds-page.c
 src/core/util/zip-reader.c
+resources/ui/content-page.ui
 resources/ui/create-instance.ui
 resources/ui/download-row.ui
+resources/ui/export-modpack-dialog.ui
 resources/ui/java-downloader-dialog.ui
+resources/ui/logs-page.ui
 resources/ui/modpack-browser-states.ui
 resources/ui/modpack-browser-toolbar.ui
 resources/ui/modpack-dialog.ui
@@ -157,7 +165,11 @@ resources/ui/modpack-error.ui
 resources/ui/modpack-import.ui
 resources/ui/modpack-optional.ui
 resources/ui/offline-account.ui
+resources/ui/server-dialog.ui
+resources/ui/servers-page.ui
 resources/ui/sign-in.ui
 resources/ui/skin-content.ui
+resources/ui/users-popover.ui
+resources/ui/worlds-page.ui
 data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in

@@ -10,9 +10,9 @@
 #define _GNU_SOURCE
 
 #include "instance-manager-private.h"
-#include "i18n.h"
-#include "fs.h"
-#include "task-private.h"
+#include "util/i18n.h"
+#include "util/fs.h"
+#include "util/task-private.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>

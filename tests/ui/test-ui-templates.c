@@ -1,13 +1,13 @@
 #include <gio/gio.h>
 #include <glib.h>
 #include <gtk/gtk.h>
-#include "create-instance-dialog.h"
-#include "instance-manager.h"
-#include "java-downloader-dialog.h"
-#include "offline-account-dialog.h"
-#include "settings.h"
-#include "sign-in-dialog.h"
-#include "filter-entry.h"
+#include "dialogs/create-instance-dialog.h"
+#include "instance/instance-manager.h"
+#include "dialogs/java-downloader-dialog.h"
+#include "dialogs/offline-account-dialog.h"
+#include "util/settings.h"
+#include "dialogs/sign-in-dialog.h"
+#include "widgets/filter-entry.h"
 
 static void
 test_templates_are_bundled (void)
@@ -50,6 +50,8 @@ test_builder_templates_parse (void)
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-optional.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-error.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/download-row.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/server-dialog.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/export-modpack-dialog.ui",
   };
 
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)

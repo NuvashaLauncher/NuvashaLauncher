@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _GNU_SOURCE
-#include "fs.h"
+#include "util/fs.h"
 #include "render.h"
 
 #include <errno.h>
@@ -43,13 +43,13 @@ static const Page main_pages[] = {
 };
 
 static const Page user_docs[] = {
-  { "docs-overview", "Overview & installation", "docs/overview.md", "Learn about Nuvasha, its features, system requirements and installation.", MARKDOWN },
+  { "docs-overview", "Overview & installation", "docs/user/overview.md", "Learn about Nuvasha, its features, system requirements and installation.", MARKDOWN },
   { "docs-cli", "Command-line interface", "data/man/nuvashalauncher.1", "Command-line usage, available options, examples and exit codes.", MAN_PAGE },
-  { "docs-troubleshooting", "Troubleshooting", "docs/troubleshooting.md", "Diagnose real launcher errors, find logs, and recover from sign-in, download, Java, instance, modpack and launch failures.", MARKDOWN },
+  { "docs-troubleshooting", "Troubleshooting", "docs/user/troubleshooting.md", "Diagnose real launcher errors, find logs, and recover from sign-in, download, Java, instance, modpack and launch failures.", MARKDOWN },
 };
 
 static const Page technical_docs[] = {
-  { "docs-architecture", "Architecture", "docs/architecture.md", "Explore the internal architecture, modules and application design.", MARKDOWN },
+  { "docs-architecture", "Architecture", "docs/development/architecture.md", "Explore the internal architecture, modules and application design.", MARKDOWN },
   { "docs-packaging", "Packaging", NULL, "Build and package Nuvasha for supported Linux distributions.", PACKAGING },
 };
 
@@ -192,7 +192,7 @@ release_notes_url (const char *root, const char *version, GError **error)
 static char *
 render_home (const char *root, const Page *page, const char *version, GError **error)
 {
-  g_autofree char *overview = read_source (root, "docs/overview.md", error);
+  g_autofree char *overview = read_source (root, "docs/user/overview.md", error);
   if (overview == NULL)
     return NULL;
 
@@ -202,7 +202,7 @@ render_home (const char *root, const Page *page, const char *version, GError **e
   if (!g_regex_match (section_pattern, overview, 0, &section_match))
     {
       g_set_error_literal (error, G_MARKUP_ERROR, G_MARKUP_ERROR_INVALID_CONTENT,
-                           "docs/overview.md has no Installation section");
+                           "docs/user/overview.md has no Installation section");
       return NULL;
     }
 
@@ -229,7 +229,7 @@ render_home (const char *root, const Page *page, const char *version, GError **e
       if (g_hash_table_contains (values, key))
         {
           g_set_error (error, G_MARKUP_ERROR, G_MARKUP_ERROR_INVALID_CONTENT,
-                       "docs/overview.md contains duplicate installation instructions for %s", name);
+                       "docs/user/overview.md contains duplicate installation instructions for %s", name);
           return NULL;
         }
       g_hash_table_insert (values, g_steal_pointer (&key), g_markup_escape_text (code->str, -1));

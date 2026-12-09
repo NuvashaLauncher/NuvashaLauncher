@@ -7,8 +7,8 @@
 
 #include <adwaita.h>
 
-#include "instance.h"
-#include "launcher.h"
+#include "instance/instance.h"
+#include "launcher/launcher.h"
 
 G_BEGIN_DECLS
 

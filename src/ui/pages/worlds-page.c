@@ -3,8 +3,8 @@
  */
 
 #include "worlds-page-private.h"
-#include "i18n.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 
 void
 worlds_page_world_entry_free (WorldEntry *w)
@@ -165,7 +165,6 @@ nuvashalauncher_worlds_page_dispose (GObject *object)
   if (self->header_bar != NULL)
     nuvashalauncher_worlds_page_detach_header (self, self->header_bar);
   self->datapacks_page = NULL;
-  self->nav_view = NULL;
   g_clear_object (&self->back_button);
   g_clear_object (&self->header_search_clamp);
   g_clear_object (&self->search_bar);
@@ -185,21 +184,38 @@ nuvashalauncher_worlds_page_dispose (GObject *object)
   g_clear_pointer (&self->search_needle, g_free);
   g_clear_pointer (&self->worlds, g_ptr_array_unref);
 
+  gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_WORLDS_PAGE);
   G_OBJECT_CLASS (nuvashalauncher_worlds_page_parent_class)->dispose (object);
 }
 
 static void
 nuvashalauncher_worlds_page_class_init (NuvashaLauncherWorldsPageClass *klass)
 {
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
   G_OBJECT_CLASS (klass)->dispose = nuvashalauncher_worlds_page_dispose;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/worlds-page.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, nav_view);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, toasts);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, bar);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, add_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, right_actions);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, folder_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, refresh_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, stack);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, scroller);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, empty_add_button);
 }
 
 static void
 nuvashalauncher_worlds_page_init (NuvashaLauncherWorldsPage *self)
 {
   self->worlds = g_ptr_array_new_with_free_func ((GDestroyNotify) worlds_page_world_entry_free);
-  gtk_orientable_set_orientation (GTK_ORIENTABLE (self), GTK_ORIENTATION_VERTICAL);
-  gtk_widget_set_vexpand (GTK_WIDGET (self), TRUE);
+  gtk_widget_init_template (GTK_WIDGET (self));
+  g_object_ref (self->add_button);
+  g_object_ref (self->right_actions);
 }
 
 static void worlds_attach_own_header (NuvashaLauncherWorldsPage *self, AdwHeaderBar *header);
@@ -292,86 +308,23 @@ nuvashalauncher_worlds_page_new (NuvashaLauncherInstance *instance,
   if (dir != NULL)
     self->saves_dir = g_build_filename (dir, "saves", NULL);
 
-  GtkBox *inner = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
-  gtk_widget_set_vexpand (GTK_WIDGET (inner), TRUE);
-
-  GtkBox *bar = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  gtk_widget_set_margin_top (GTK_WIDGET (bar), 8);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (bar), 8);
-  gtk_widget_set_margin_start (GTK_WIDGET (bar), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (bar), 12);
-
-  GtkWidget *add_btn = gtk_button_new_from_icon_name ("list-add-symbolic");
-  gtk_widget_set_valign (add_btn, GTK_ALIGN_CENTER);
-  nuvashalauncher_ui_prepare_icon_button (add_btn, _("Add world…"));
-  g_signal_connect_object (add_btn, "clicked", G_CALLBACK (worlds_page_on_add_world_clicked), self, 0);
-
-  GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (spacer, TRUE);
-
-  GtkBox *right_actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  gtk_widget_set_valign (GTK_WIDGET (right_actions), GTK_ALIGN_CENTER);
-
-  GtkWidget *folder_btn = gtk_button_new_from_icon_name ("folder-symbolic");
-  nuvashalauncher_ui_prepare_icon_button (folder_btn, _("Open folder"));
-  g_signal_connect_object (folder_btn, "clicked", G_CALLBACK (worlds_page_on_open_folder_clicked), self, 0);
-
-  GtkWidget *refresh_btn = gtk_button_new_from_icon_name ("view-refresh-symbolic");
-  nuvashalauncher_ui_prepare_icon_button (refresh_btn, _("Refresh"));
-  g_signal_connect_object (refresh_btn, "clicked", G_CALLBACK (on_refresh_clicked), self, 0);
-
-  gtk_box_append (right_actions, folder_btn);
-  gtk_box_append (right_actions, refresh_btn);
-
-  gtk_box_append (bar, add_btn);
-  gtk_box_append (bar, spacer);
-  gtk_box_append (bar, GTK_WIDGET (right_actions));
-  gtk_box_append (inner, GTK_WIDGET (bar));
-  self->bar = bar;
-  self->add_button = g_object_ref_sink (add_btn);
-  self->right_actions = g_object_ref_sink (GTK_WIDGET (right_actions));
-
-  self->stack = ADW_VIEW_STACK (adw_view_stack_new ());
-  gtk_widget_set_vexpand (GTK_WIDGET (self->stack), TRUE);
+  nuvashalauncher_ui_prepare_icon_button (self->add_button, _("Add world…"));
+  g_signal_connect_object (self->add_button, "clicked",
+                           G_CALLBACK (worlds_page_on_add_world_clicked), self, 0);
+  nuvashalauncher_ui_prepare_icon_button (self->folder_button, _("Open folder"));
+  g_signal_connect_object (self->folder_button, "clicked",
+                           G_CALLBACK (worlds_page_on_open_folder_clicked), self, 0);
+  nuvashalauncher_ui_prepare_icon_button (self->refresh_button, _("Refresh"));
+  g_signal_connect_object (self->refresh_button, "clicked",
+                           G_CALLBACK (on_refresh_clicked), self, 0);
+  g_signal_connect_object (self->empty_add_button, "clicked",
+                           G_CALLBACK (worlds_page_on_add_world_clicked), self, 0);
 
   self->list_view = worlds_page_create_list_view (self);
+  gtk_scrolled_window_set_child (self->scroller, GTK_WIDGET (self->list_view));
 
-  GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_policy (scroller, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (scroller, GTK_WIDGET (self->list_view));
-
-  AdwStatusPage *empty = ADW_STATUS_PAGE (adw_status_page_new ());
-  gtk_widget_set_hexpand (GTK_WIDGET (empty), TRUE);
-  gtk_widget_set_vexpand (GTK_WIDGET (empty), TRUE);
-  adw_status_page_set_icon_name (empty, "applications-games-symbolic");
-  adw_status_page_set_title (empty, _("No worlds"));
-
-  GtkWidget *empty_add_btn = gtk_button_new_with_label (_("Add world…"));
-  gtk_widget_add_css_class (empty_add_btn, "suggested-action");
-  gtk_widget_add_css_class (empty_add_btn, "pill");
-  gtk_widget_set_halign (empty_add_btn, GTK_ALIGN_CENTER);
-  g_signal_connect_object (empty_add_btn, "clicked", G_CALLBACK (worlds_page_on_add_world_clicked), self, 0);
-  adw_status_page_set_child (empty, empty_add_btn);
-
-  adw_view_stack_add_named (self->stack, GTK_WIDGET (scroller), "list");
-  adw_view_stack_add_named (self->stack, GTK_WIDGET (empty), "empty");
-  gtk_box_append (inner, GTK_WIDGET (self->stack));
-
-  self->toasts = ADW_TOAST_OVERLAY (adw_toast_overlay_new ());
-  adw_toast_overlay_set_child (self->toasts, GTK_WIDGET (inner));
-
-  self->nav_view = ADW_NAVIGATION_VIEW (adw_navigation_view_new ());
-  gtk_widget_set_vexpand (GTK_WIDGET (self->nav_view), TRUE);
-  gtk_widget_set_hexpand (GTK_WIDGET (self->nav_view), TRUE);
-  {
-    AdwNavigationPage *worlds_nav_page =
-      adw_navigation_page_new (GTK_WIDGET (self->toasts), _("Worlds"));
-    adw_navigation_page_set_tag (worlds_nav_page, "worlds");
-    adw_navigation_view_add (self->nav_view, worlds_nav_page);
-  }
   g_signal_connect_object (self->nav_view, "popped",
                            G_CALLBACK (on_nav_view_popped), self, 0);
-  gtk_box_append (GTK_BOX (self), GTK_WIDGET (self->nav_view));
 
   GtkWidget *back_btn = gtk_button_new_from_icon_name ("go-previous-symbolic");
   gtk_widget_set_valign (back_btn, GTK_ALIGN_CENTER);

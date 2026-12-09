@@ -17,8 +17,8 @@
 #include <gio/gio.h>
 #include <json-glib/json-glib.h>
 
-#include "settings.h"
-#include "task.h"
+#include "util/settings.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

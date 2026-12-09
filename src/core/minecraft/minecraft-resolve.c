@@ -17,11 +17,11 @@
  * a disk or for a jar in the main loop. */
 
 #include "minecraft-resolve-private.h"
-#include "task-private.h"
+#include "util/task-private.h"
 
-#include "download.h"
-#include "downloads.h"
-#include "fs.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/fs.h"
 
 #include <archive.h>
 #include <archive_entry.h>

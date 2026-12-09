@@ -7,17 +7,15 @@
 /* Local metadata extraction for installed content. Directory scanning and
  * hashing remain in nuvashalauncher-content-files.c. */
 
-#include "content-page.h"
+#include "content-files.h"
 #include "content-files-private.h"
-#include "task-private.h"
-#include "fs.h"
-#include "icons.h"
-#include "zip-reader.h"
+#include "util/task-private.h"
+#include "util/fs.h"
+#include "util/zip-reader.h"
 
 #include <archive.h>
 #include <archive_entry.h>
 #include <fcntl.h>
-#include <gdk-pixbuf/gdk-pixbuf.h>
 #include <glib/gstdio.h>
 #include <unistd.h>
 
@@ -446,18 +444,33 @@ local_icon_cache_path (const char *key, char **out_directory)
 }
 
 static gboolean
+looks_like_image_data (const guint8 *data, gsize len)
+{
+  if (data == NULL || len < 8)
+    return FALSE;
+
+  /* PNG */
+  if (memcmp (data, "\x89PNG\r\n\x1a\n", 8) == 0)
+    return TRUE;
+  /* JPEG */
+  if (data[0] == 0xff && data[1] == 0xd8 && data[2] == 0xff)
+    return TRUE;
+  /* GIF */
+  if (memcmp (data, "GIF87a", 6) == 0 || memcmp (data, "GIF89a", 6) == 0)
+    return TRUE;
+  /* WebP */
+  if (len >= 12 && memcmp (data, "RIFF", 4) == 0 && memcmp (data + 8, "WEBP", 4) == 0)
+    return TRUE;
+
+  return FALSE;
+}
+
+static gboolean
 write_cached_local_icon (const char *sha1, const guint8 *data, gsize len,
                          char **out_path, GError **error)
 {
   g_autofree char *directory = NULL;
   g_autofree char *path = local_icon_cache_path (sha1, &directory);
-  g_autoptr (GInputStream) stream = NULL;
-  g_autoptr (GdkPixbuf) pixbuf = NULL;
-  g_autoptr (GdkPixbuf) scaled = NULL;
-  g_autofree char *png_buf = NULL;
-  gsize png_len = 0;
-  int width = 0;
-  int height = 0;
 
   if (g_file_test (path, G_FILE_TEST_IS_REGULAR))
     {
@@ -465,38 +478,17 @@ write_cached_local_icon (const char *sha1, const guint8 *data, gsize len,
       return TRUE;
     }
 
-  stream = g_memory_input_stream_new_from_data (data, (gssize) len, NULL);
-  pixbuf = gdk_pixbuf_new_from_stream (stream, NULL, error);
-  if (pixbuf == NULL)
-    return FALSE;
-
-  width = gdk_pixbuf_get_width (pixbuf);
-  height = gdk_pixbuf_get_height (pixbuf);
-  if (width > NUVASHALAUNCHER_ICON_SIZE || height > NUVASHALAUNCHER_ICON_SIZE)
+  if (!looks_like_image_data (data, len))
     {
-      int target_w = NUVASHALAUNCHER_ICON_SIZE;
-      int target_h = NUVASHALAUNCHER_ICON_SIZE;
-      if (width > height)
-        target_h = MAX (1, (int) ((gint64) height * NUVASHALAUNCHER_ICON_SIZE / width));
-      else if (height > width)
-        target_w = MAX (1, (int) ((gint64) width * NUVASHALAUNCHER_ICON_SIZE / height));
-      scaled = gdk_pixbuf_scale_simple (pixbuf, target_w, target_h, GDK_INTERP_BILINEAR);
-      if (scaled == NULL)
-        {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                               "the local icon could not be scaled");
-          return FALSE;
-        }
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "the local icon is not a recognized image");
+      return FALSE;
     }
-
-  if (!gdk_pixbuf_save_to_buffer (scaled != NULL ? scaled : pixbuf,
-                                  &png_buf, &png_len, "png", error, NULL))
-    return FALSE;
 
   if (!nuvashalauncher_fs_make_directory (directory, 0755, error))
     return FALSE;
 
-  if (!g_file_set_contents_full (path, png_buf, (gssize) png_len,
+  if (!g_file_set_contents_full (path, (const char *) data, (gssize) len,
                                  G_FILE_SET_CONTENTS_NONE, 0644, error))
     return FALSE;
 

@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_MINECRAFT_SERVICES_H
 
 #include <libsoup/soup.h>
-#include "task.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

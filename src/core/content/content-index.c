@@ -3,9 +3,9 @@
  */
 
 #include "content-index.h"
-#include "task-private.h"
-#include "fs.h"
-#include "content-page.h"
+#include "util/task-private.h"
+#include "util/fs.h"
+#include "content-files.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>

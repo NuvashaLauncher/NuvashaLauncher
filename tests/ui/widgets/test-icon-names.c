@@ -13,7 +13,7 @@
  * so it never turns a headless run into a failure. */
 
 #include <gtk/gtk.h>
-#include "ui-feedback.h"
+#include "widgets/ui-feedback.h"
 #include "test-sources.h"
 
 #include <stdlib.h>

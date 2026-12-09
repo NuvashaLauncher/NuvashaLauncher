@@ -18,9 +18,9 @@
 
 #include <adwaita.h>
 
-#include "instance-manager.h"
-#include "launcher.h"
-#include "settings.h"
+#include "instance/instance-manager.h"
+#include "launcher/launcher.h"
+#include "util/settings.h"
 
 G_BEGIN_DECLS
 

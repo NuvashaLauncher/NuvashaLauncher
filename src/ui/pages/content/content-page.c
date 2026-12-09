@@ -10,22 +10,22 @@
  * destroy while a scan, search, or version lookup is still running. */
 
 #include "content-page.h"
-#include "instance-page-private.h"
-#include "content-index.h"
-#include "content-format.h"
-#include "ui-feedback.h"
-#include "download.h"
-#include "downloads.h"
-#include "i18n.h"
-#include "icons.h"
-#include "settings.h"
+#include "pages/instance/instance-page-private.h"
+#include "content/content-index.h"
+#include "content/content-format.h"
+#include "widgets/ui-feedback.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/i18n.h"
+#include "widgets/icons.h"
+#include "util/settings.h"
 
 #include <glib/gstdio.h>
 #include <string.h>
 
 #include "content-page-private.h"
-#include "content-files-private.h"
-#include "task.h"
+#include "content/content-files-private.h"
+#include "util/task.h"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherContentPage, nuvashalauncher_content_page, GTK_TYPE_BOX)
 
@@ -57,13 +57,14 @@ folder_open_request_free (gpointer data)
 }
 
 static void
-open_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+open_finished (GObject *source, GAsyncResult *result,
                gpointer user_data)
 {
   PageWatch *request = user_data;
   g_autoptr (GError) error = NULL;
 
-  if (!g_app_info_launch_default_for_uri_finish (result, &error))
+  if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
+      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
     {
       g_autofree char *message =
         g_strdup_printf (_("The folder could not be opened: %s"),
@@ -79,7 +80,6 @@ void
 nuvashalauncher_content_page_on_open_folder_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  g_autofree char *uri = NULL;
 
   /* The folder may not exist yet on a fresh instance: asking the desktop
      to open a path that is not there only confuses it. Create it first,
@@ -95,16 +95,15 @@ nuvashalauncher_content_page_on_open_folder_clicked (GtkButton *button G_GNUC_UN
       return;
     }
 
-  uri = g_filename_to_uri (self->folder, NULL, NULL);
-
-  if (uri == NULL)
-    return;
-
-  /* Open the folder through the desktop, without invoking a shell. */
+  /* Open the folder through GtkFileLauncher (XDG OpenURI portal). */
   {
+    g_autoptr (GFile) file = g_file_new_for_path (self->folder);
+    g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
+    GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
     PageWatch *request = page_watch_new (self);
-    g_app_info_launch_default_for_uri_async (uri, NULL, NULL, open_finished,
-                                             request);
+    gtk_file_launcher_launch (launcher,
+                              GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                              NULL, open_finished, request);
   }
 }
 
@@ -157,10 +156,6 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
         self->folder = nuvashalauncher_content_folder_path (directory, type);
     }
 
-  gtk_orientable_set_orientation (GTK_ORIENTABLE (self),
-                                  GTK_ORIENTATION_VERTICAL);
-  gtk_widget_set_vexpand (GTK_WIDGET (self), TRUE);
-
   /* Mods require a non-vanilla loader. */
   g_object_get (instance, "loader", &value, NULL);
 
@@ -168,23 +163,11 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
     {
       if (value == NUVASHALAUNCHER_LOADER_VANILLA)
         {
-          AdwStatusPage *status = ADW_STATUS_PAGE (adw_status_page_new ());
-
-          gtk_widget_set_hexpand (GTK_WIDGET (status), TRUE);
-          gtk_widget_set_vexpand (GTK_WIDGET (status), TRUE);
-          adw_status_page_set_icon_name (ADW_STATUS_PAGE (status),
+          adw_status_page_set_icon_name (self->no_loader_status,
                                          nuvashalauncher_content_type_icon (type));
-          adw_status_page_set_title (ADW_STATUS_PAGE (status),
-                                      _("No mod loader"));
-
-          GtkWidget *choose = gtk_button_new_with_label (_("Choose"));
-          gtk_widget_add_css_class (choose, "suggested-action");
-          gtk_widget_add_css_class (choose, "pill");
-          gtk_widget_set_halign (choose, GTK_ALIGN_CENTER);
-          gtk_actionable_set_action_name (GTK_ACTIONABLE (choose), "instance.choose-loader");
-          adw_status_page_set_child (status, choose);
-          gtk_box_append (GTK_BOX (self), GTK_WIDGET (status));
-
+          gtk_widget_set_visible (GTK_WIDGET (self->no_loader_status), TRUE);
+          gtk_widget_set_visible (GTK_WIDGET (self->toasts), FALSE);
+          self->stack = NULL;
           return self;
         }
     }
@@ -195,9 +178,6 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
   self->loader = loader != NULL ? g_strdup (loader) : NULL;
 
   self->installed.identifying = FALSE;
-
-  self->stack = ADW_VIEW_STACK (adw_view_stack_new ());
-  gtk_widget_set_vexpand (GTK_WIDGET (self->stack), TRUE);
 
   nuvashalauncher_content_page_build_installed (self);
   nuvashalauncher_content_page_build_browse (self);
@@ -227,7 +207,6 @@ nuvashalauncher_content_page_dispose (GObject *object)
   self->stack = NULL;
   self->bar = NULL;
   self->bar_spacer = NULL;
-  self->switcher = NULL;
   self->switcher_installed = NULL;
   self->switcher_browse = NULL;
   /* Release the action rows retained by the page. */
@@ -298,6 +277,7 @@ nuvashalauncher_content_page_dispose (GObject *object)
   g_clear_object (&self->installed.store);
   g_clear_object (&self->browse.store);
 
+  gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_CONTENT_PAGE);
   G_OBJECT_CLASS (nuvashalauncher_content_page_parent_class)->dispose (object);
 }
 
@@ -331,12 +311,26 @@ nuvashalauncher_content_page_class_init (NuvashaLauncherContentPageClass *klass)
   object_class->dispose = nuvashalauncher_content_page_dispose;
   object_class->finalize = nuvashalauncher_content_page_finalize;
   widget_class->size_allocate = nuvashalauncher_content_page_size_allocate;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/content-page.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, no_loader_status);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, toasts);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, banner);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, bar);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, bar_spacer);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, switcher);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, switcher_installed);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, switcher_browse);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, stack);
 }
 
 static void
 nuvashalauncher_content_page_init (NuvashaLauncherContentPage *self)
 {
   self->install_model = nuvashalauncher_content_install_model_new ();
+  gtk_widget_init_template (GTK_WIDGET (self));
+  g_object_ref (self->switcher);
 }
 
 PageWatch *

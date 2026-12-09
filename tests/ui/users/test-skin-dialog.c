@@ -1,6 +1,7 @@
-#include "users-popover-private.h"
-#include "users-popover-skin-private.h"
-#include "secret-store.h"
+#include "users/users-popover-private.h"
+#include "users/users-popover-skin-private.h"
+#include "accounts/skin-service.h"
+#include "accounts/secret-store.h"
 #include "test-common.h"
 
 #include <adwaita.h>
@@ -278,15 +279,15 @@ test_missing_local_skin_cleans_upload_state (void)
   nuvashalauncher_skin_item_set_url (target, uri);
   gtk_check_button_set_active (slim, TRUE);
 
-  g_assert_false (nuvashalauncher_users_skin_background_work_active ());
+  g_assert_false (nuvashalauncher_skin_service_background_work_active ());
   g_assert_true (adw_dialog_close (dialog));
-  while (nuvashalauncher_users_skin_background_work_active ())
+  while (nuvashalauncher_skin_service_background_work_active ())
     g_main_context_iteration (NULL, TRUE);
   drain ();
   g_assert_nonnull (find_error_label (
     GTK_WIDGET (toast_overlay),
     "The file or folder was not found. Check its location."));
-  g_assert_false (nuvashalauncher_users_skin_background_work_active ());
+  g_assert_false (nuvashalauncher_skin_service_background_work_active ());
   drain ();
   gtk_window_destroy (g_steal_pointer (&window));
   drain ();

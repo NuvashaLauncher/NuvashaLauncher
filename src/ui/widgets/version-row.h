@@ -11,7 +11,7 @@
 
 #include <adwaita.h>
 
-#include "settings.h"
+#include "util/settings.h"
 
 G_BEGIN_DECLS
 

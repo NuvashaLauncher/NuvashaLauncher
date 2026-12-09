@@ -61,15 +61,15 @@ sudo pacman -Syu nuvashalauncher
 
 - [Website](https://nuvashalauncher.github.io/NuvashaLauncher/)
 - [Troubleshooting](troubleshooting.md)
-- [Command-line reference](../data/man/nuvashalauncher.1)
-- [Building & contributing](../CONTRIBUTING.md)
-- [Architecture overview](architecture.md)
-- [Security policy](../SECURITY.md)
-- Packaging guides: [Flatpak](../packaging/flatpak/README.md), [Debian](../packaging/debian/README.md), [Fedora](../packaging/rpm/README.md), [Arch](../packaging/arch/README.md)
+- [Command-line reference](../../data/man/nuvashalauncher.1)
+- [Building & contributing](../../CONTRIBUTING.md)
+- [Architecture overview](../development/architecture.md)
+- [Security policy](../../SECURITY.md)
+- Packaging guides: [Flatpak](../../packaging/flatpak/README.md), [Debian](../../packaging/debian/README.md), [Fedora](../../packaging/rpm/README.md), [Arch](../../packaging/arch/README.md)
 
 ## License
 
-Nuvasha Launcher is licensed under the GNU General Public License v3.0 only. See [LICENSE](../LICENSE).
+Nuvasha Launcher is licensed under the GNU General Public License v3.0 only. See [LICENSE](../../LICENSE).
 
 ## Disclaimer
 

@@ -16,7 +16,7 @@
  * no network. Needs a display to build the row, and skips itself when
  * there is none. */
 
-#include "java-row.h"
+#include "widgets/java-row.h"
 
 #include <adwaita.h>
 #include <gtk/gtk.h>

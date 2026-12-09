@@ -9,9 +9,9 @@
 
 #include "modpack.h"
 #include "modpack-private.h"
-#include "download.h"
-#include "fs.h"
-#include "task-private.h"
+#include "download/download.h"
+#include "util/fs.h"
+#include "util/task-private.h"
 
 #include <archive.h>
 #include <fcntl.h>

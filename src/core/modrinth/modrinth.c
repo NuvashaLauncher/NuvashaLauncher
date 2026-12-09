@@ -26,12 +26,12 @@
 #include "modrinth.h"
 #include "modrinth-private.h"
 #include "modrinth-json-private.h"
-#include "task-private.h"
+#include "util/task-private.h"
 
-#include "download.h"
-#include "downloads.h"
-#include "i18n.h"
-#include "json.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/i18n.h"
+#include "util/json.h"
 
 #include <json-glib/json-glib.h>
 #include <string.h>

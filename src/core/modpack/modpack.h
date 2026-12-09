@@ -20,8 +20,8 @@
 #include <gio/gio.h>
 #include <json-glib/json-glib.h>
 
-#include "download.h"
-#include "instance-manager.h"
+#include "download/download.h"
+#include "instance/instance-manager.h"
 
 G_BEGIN_DECLS
 

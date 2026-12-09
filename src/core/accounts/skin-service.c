@@ -3,24 +3,240 @@
  */
 
 #include "skin-service.h"
-#include "errors.h"
+#include "util/errors.h"
 #include "minecraft-services.h"
-#include "skin-view.h"
-#include "task.h"
-#include "users-popover.h"
+#include "util/task.h"
 
 #include <json-glib/json-glib.h>
 #include <libsoup/soup.h>
 #include <string.h>
 
+typedef struct
+{
+  NuvashaLauncherSkinIdleWatch func;
+  gpointer user_data;
+} SkinIdleWatch;
+
+struct _NuvashaLauncherSkinActivityTracker
+{
+  GObject parent_instance;
+  guint operations;
+  GPtrArray *idle_watches;
+};
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinActivityTracker,
+                     nuvashalauncher_skin_activity_tracker,
+                     G_TYPE_OBJECT)
+
+enum
+{
+  TRACKER_PROP_0,
+  TRACKER_PROP_ACTIVE,
+  TRACKER_N_PROPS
+};
+
+enum
+{
+  TRACKER_SIGNAL_IDLE,
+  TRACKER_N_SIGNALS
+};
+
+static GParamSpec *tracker_props[TRACKER_N_PROPS];
+static guint tracker_signals[TRACKER_N_SIGNALS];
+
+static void
+nuvashalauncher_skin_activity_tracker_get_property (GObject    *object,
+                                                    guint       prop_id,
+                                                    GValue     *value,
+                                                    GParamSpec *pspec)
+{
+  NuvashaLauncherSkinActivityTracker *self =
+    NUVASHALAUNCHER_SKIN_ACTIVITY_TRACKER (object);
+
+  switch (prop_id)
+    {
+    case TRACKER_PROP_ACTIVE:
+      g_value_set_boolean (value, self->operations > 0);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+      break;
+    }
+}
+
+static void
+nuvashalauncher_skin_activity_tracker_finalize (GObject *object)
+{
+  NuvashaLauncherSkinActivityTracker *self =
+    NUVASHALAUNCHER_SKIN_ACTIVITY_TRACKER (object);
+
+  g_clear_pointer (&self->idle_watches, g_ptr_array_unref);
+  G_OBJECT_CLASS (nuvashalauncher_skin_activity_tracker_parent_class)->finalize (object);
+}
+
+static void
+nuvashalauncher_skin_activity_tracker_class_init (NuvashaLauncherSkinActivityTrackerClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+
+  object_class->get_property = nuvashalauncher_skin_activity_tracker_get_property;
+  object_class->finalize = nuvashalauncher_skin_activity_tracker_finalize;
+
+  tracker_props[TRACKER_PROP_ACTIVE] =
+    g_param_spec_boolean ("active", NULL, NULL, FALSE,
+                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
+  g_object_class_install_properties (object_class, TRACKER_N_PROPS, tracker_props);
+
+  tracker_signals[TRACKER_SIGNAL_IDLE] =
+    g_signal_new ("idle",
+                  G_TYPE_FROM_CLASS (klass),
+                  G_SIGNAL_RUN_LAST,
+                  0, NULL, NULL, NULL,
+                  G_TYPE_NONE, 0);
+}
+
+static void
+nuvashalauncher_skin_activity_tracker_init (NuvashaLauncherSkinActivityTracker *self G_GNUC_UNUSED)
+{
+}
+
+NuvashaLauncherSkinActivityTracker *
+nuvashalauncher_skin_activity_tracker_new (void)
+{
+  return g_object_new (NUVASHALAUNCHER_TYPE_SKIN_ACTIVITY_TRACKER, NULL);
+}
+
+NuvashaLauncherSkinActivityTracker *
+nuvashalauncher_skin_activity_tracker_get_default (void)
+{
+  static gsize init_once = 0;
+
+  if (g_once_init_enter (&init_once))
+    {
+      NuvashaLauncherSkinActivityTracker *tracker =
+        nuvashalauncher_skin_activity_tracker_new ();
+      g_once_init_leave (&init_once, (gsize) tracker);
+    }
+  return (NuvashaLauncherSkinActivityTracker *) init_once;
+}
+
+gboolean
+nuvashalauncher_skin_activity_tracker_get_active (NuvashaLauncherSkinActivityTracker *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SKIN_ACTIVITY_TRACKER (self), FALSE);
+  return self->operations > 0;
+}
+
+static void
+tracker_begin (NuvashaLauncherSkinActivityTracker *tracker)
+{
+  if (tracker == NULL)
+    return;
+  tracker->operations++;
+  if (tracker->operations == 1)
+    g_object_notify_by_pspec (G_OBJECT (tracker), tracker_props[TRACKER_PROP_ACTIVE]);
+}
+
+static void
+tracker_end (NuvashaLauncherSkinActivityTracker *tracker)
+{
+  if (tracker == NULL || tracker->operations == 0)
+    return;
+  tracker->operations--;
+  if (tracker->operations == 0)
+    g_object_notify_by_pspec (G_OBJECT (tracker), tracker_props[TRACKER_PROP_ACTIVE]);
+}
+
+static void
+tracker_notify_idle (NuvashaLauncherSkinActivityTracker *tracker)
+{
+  if (tracker == NULL || tracker->operations != 0)
+    return;
+
+  g_signal_emit (tracker, tracker_signals[TRACKER_SIGNAL_IDLE], 0);
+
+  if (tracker->idle_watches == NULL || tracker->idle_watches->len == 0)
+    return;
+
+  g_autoptr (GPtrArray) snapshot = g_ptr_array_new_with_free_func (g_free);
+  for (guint i = 0; i < tracker->idle_watches->len; i++)
+    {
+      SkinIdleWatch *watch = g_ptr_array_index (tracker->idle_watches, i);
+      SkinIdleWatch *copy = g_new (SkinIdleWatch, 1);
+      *copy = *watch;
+      g_ptr_array_add (snapshot, copy);
+    }
+
+  for (guint i = 0; i < snapshot->len; i++)
+    {
+      SkinIdleWatch *copy = g_ptr_array_index (snapshot, i);
+      copy->func (copy->user_data);
+    }
+}
+
+void
+nuvashalauncher_skin_service_add_idle_watch (NuvashaLauncherSkinIdleWatch func,
+                                             gpointer                     user_data)
+{
+  NuvashaLauncherSkinActivityTracker *tracker =
+    nuvashalauncher_skin_activity_tracker_get_default ();
+
+  g_return_if_fail (func != NULL);
+
+  if (tracker->idle_watches == NULL)
+    tracker->idle_watches = g_ptr_array_new_with_free_func (g_free);
+
+  for (guint i = 0; i < tracker->idle_watches->len; i++)
+    {
+      SkinIdleWatch *existing = g_ptr_array_index (tracker->idle_watches, i);
+      if (existing->func == func && existing->user_data == user_data)
+        return;
+    }
+
+  SkinIdleWatch *watch = g_new (SkinIdleWatch, 1);
+  watch->func = func;
+  watch->user_data = user_data;
+  g_ptr_array_add (tracker->idle_watches, watch);
+}
+
+void
+nuvashalauncher_skin_service_remove_idle_watch (NuvashaLauncherSkinIdleWatch func,
+                                                gpointer                     user_data)
+{
+  NuvashaLauncherSkinActivityTracker *tracker =
+    nuvashalauncher_skin_activity_tracker_get_default ();
+
+  if (tracker->idle_watches == NULL)
+    return;
+
+  for (guint i = 0; i < tracker->idle_watches->len; i++)
+    {
+      SkinIdleWatch *existing = g_ptr_array_index (tracker->idle_watches, i);
+      if (existing->func == func && existing->user_data == user_data)
+        {
+          g_ptr_array_remove_index (tracker->idle_watches, i);
+          if (tracker->idle_watches->len == 0)
+            g_clear_pointer (&tracker->idle_watches, g_ptr_array_unref);
+          return;
+        }
+    }
+}
+
+gboolean
+nuvashalauncher_skin_service_background_work_active (void)
+{
+  return nuvashalauncher_skin_activity_tracker_get_active (
+    nuvashalauncher_skin_activity_tracker_get_default ());
+}
+
 struct _NuvashaLauncherSkinService
 {
-  grefcount refs;
+  GObject parent_instance;
+  NuvashaLauncherSkinActivityTracker *tracker;
   NuvashaLauncherAccount *account;
-  NuvashaLauncherSkinServiceCallbacks callbacks;
-  gpointer user_data;
-  GDestroyNotify user_data_free;
+  NuvashaLauncherSkinClassicPreparer classic_preparer;
 
+  gboolean busy;
   gboolean upload_in_flight;
   gint64 upload_retry_after;
   guint upload_retry_source;
@@ -33,7 +249,28 @@ struct _NuvashaLauncherSkinService
   gint64 cape_retry_after;
   guint cape_retry_source;
   guint cape_retry_attempt;
+  guint delete_in_flight;
 };
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinService, nuvashalauncher_skin_service, G_TYPE_OBJECT)
+
+enum
+{
+  PROP_0,
+  PROP_BUSY,
+  N_PROPS
+};
+
+enum
+{
+  SIGNAL_UPLOAD_SUCCEEDED,
+  SIGNAL_DELETE_SUCCEEDED,
+  SIGNAL_ERROR,
+  N_SIGNALS
+};
+
+static GParamSpec *skin_service_props[N_PROPS];
+static guint skin_service_signals[N_SIGNALS];
 
 typedef struct
 {
@@ -52,103 +289,108 @@ typedef struct
   SoupMessage *message;
 } CapeChange;
 
-static guint skin_background_operations = 0;
-
-typedef struct
-{
-  NuvashaLauncherSkinIdleWatch func;
-  gpointer user_data;
-} SkinIdleWatch;
-
-static GPtrArray *skin_idle_watches = NULL;
-
 static void schedule_pending_skin_upload (NuvashaLauncherSkinService *self, guint delay);
 static void start_pending_skin_upload (NuvashaLauncherSkinService *self);
 static void send_pending_cape_change (NuvashaLauncherSkinService *self);
 
 static void
-notify_skin_background_idle (void)
+skin_service_update_busy (NuvashaLauncherSkinService *self)
 {
-  if (skin_background_operations != 0 || skin_idle_watches == NULL ||
-      skin_idle_watches->len == 0)
+  gboolean now_busy;
+
+  if (self == NULL)
     return;
 
-  g_autoptr (GPtrArray) snapshot = g_ptr_array_new_with_free_func (g_free);
-  for (guint i = 0; i < skin_idle_watches->len; i++)
+  now_busy = self->upload_in_flight || self->cape_in_flight ||
+             self->delete_in_flight > 0;
+  if (self->busy != now_busy)
     {
-      SkinIdleWatch *watch = g_ptr_array_index (skin_idle_watches, i);
-      SkinIdleWatch *copy = g_new (SkinIdleWatch, 1);
-      *copy = *watch;
-      g_ptr_array_add (snapshot, copy);
-    }
-
-  for (guint i = 0; i < snapshot->len; i++)
-    {
-      SkinIdleWatch *copy = g_ptr_array_index (snapshot, i);
-      copy->func (copy->user_data);
+      self->busy = now_busy;
+      g_object_notify_by_pspec (G_OBJECT (self), skin_service_props[PROP_BUSY]);
     }
 }
 
-void
-nuvashalauncher_skin_service_add_idle_watch (NuvashaLauncherSkinIdleWatch func,
-                                             gpointer                     user_data)
+static void
+nuvashalauncher_skin_service_get_property (GObject    *object,
+                                           guint       prop_id,
+                                           GValue     *value,
+                                           GParamSpec *pspec)
 {
-  g_return_if_fail (func != NULL);
+  NuvashaLauncherSkinService *self = NUVASHALAUNCHER_SKIN_SERVICE (object);
 
-  if (skin_idle_watches == NULL)
-    skin_idle_watches = g_ptr_array_new_with_free_func (g_free);
-
-  for (guint i = 0; i < skin_idle_watches->len; i++)
+  switch (prop_id)
     {
-      SkinIdleWatch *existing = g_ptr_array_index (skin_idle_watches, i);
-      if (existing->func == func && existing->user_data == user_data)
-        return;
-    }
-
-  SkinIdleWatch *watch = g_new (SkinIdleWatch, 1);
-  watch->func = func;
-  watch->user_data = user_data;
-  g_ptr_array_add (skin_idle_watches, watch);
-}
-
-void
-nuvashalauncher_skin_service_remove_idle_watch (NuvashaLauncherSkinIdleWatch func,
-                                                gpointer                     user_data)
-{
-  if (skin_idle_watches == NULL)
-    return;
-
-  for (guint i = 0; i < skin_idle_watches->len; i++)
-    {
-      SkinIdleWatch *existing = g_ptr_array_index (skin_idle_watches, i);
-      if (existing->func == func && existing->user_data == user_data)
-        {
-          g_ptr_array_remove_index (skin_idle_watches, i);
-          if (skin_idle_watches->len == 0)
-            g_clear_pointer (&skin_idle_watches, g_ptr_array_unref);
-          return;
-        }
+    case PROP_BUSY:
+      g_value_set_boolean (value, self->busy);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+      break;
     }
 }
 
-gboolean
-nuvashalauncher_skin_service_background_work_active (void)
+static void
+nuvashalauncher_skin_service_finalize (GObject *object)
 {
-  return skin_background_operations > 0;
+  NuvashaLauncherSkinService *self = NUVASHALAUNCHER_SKIN_SERVICE (object);
+
+  g_clear_handle_id (&self->upload_retry_source, g_source_remove);
+  g_clear_handle_id (&self->cape_retry_source, g_source_remove);
+  g_clear_object (&self->upload_cancellable);
+  g_clear_pointer (&self->pending_upload_url, g_free);
+  g_clear_pointer (&self->pending_upload_variant, g_free);
+  g_clear_pointer (&self->pending_cape_id, g_free);
+  g_clear_pointer (&self->account, nuvashalauncher_account_free);
+  g_clear_object (&self->tracker);
+
+  G_OBJECT_CLASS (nuvashalauncher_skin_service_parent_class)->finalize (object);
 }
 
-gboolean
-nuvashalauncher_users_skin_background_work_active (void)
+static void
+nuvashalauncher_skin_service_class_init (NuvashaLauncherSkinServiceClass *klass)
 {
-  return nuvashalauncher_skin_service_background_work_active ();
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+
+  object_class->get_property = nuvashalauncher_skin_service_get_property;
+  object_class->finalize = nuvashalauncher_skin_service_finalize;
+
+  skin_service_props[PROP_BUSY] =
+    g_param_spec_boolean ("busy", NULL, NULL, FALSE,
+                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
+  g_object_class_install_properties (object_class, N_PROPS, skin_service_props);
+
+  skin_service_signals[SIGNAL_UPLOAD_SUCCEEDED] =
+    g_signal_new ("upload-succeeded",
+                  G_TYPE_FROM_CLASS (klass),
+                  G_SIGNAL_RUN_LAST,
+                  0, NULL, NULL, NULL,
+                  G_TYPE_NONE, 0);
+
+  skin_service_signals[SIGNAL_DELETE_SUCCEEDED] =
+    g_signal_new ("delete-succeeded",
+                  G_TYPE_FROM_CLASS (klass),
+                  G_SIGNAL_RUN_LAST,
+                  0, NULL, NULL, NULL,
+                  G_TYPE_NONE, 0);
+
+  skin_service_signals[SIGNAL_ERROR] =
+    g_signal_new ("error",
+                  G_TYPE_FROM_CLASS (klass),
+                  G_SIGNAL_RUN_LAST,
+                  0, NULL, NULL, NULL,
+                  G_TYPE_NONE, 1, G_TYPE_ERROR);
+}
+
+static void
+nuvashalauncher_skin_service_init (NuvashaLauncherSkinService *self G_GNUC_UNUSED)
+{
 }
 
 static void
 notify_error (NuvashaLauncherSkinService *self, const GError *error)
 {
-  if (self != NULL && !nuvashalauncher_error_is_cancelled (error) &&
-      self->callbacks.on_error != NULL)
-    self->callbacks.on_error (error, self->user_data);
+  if (self != NULL && error != NULL && !nuvashalauncher_error_is_cancelled (error))
+    g_signal_emit (self, skin_service_signals[SIGNAL_ERROR], 0, error);
 }
 
 static void
@@ -161,7 +403,7 @@ skin_upload_free (SkinUpload *upload)
   g_clear_object (&upload->cancellable);
   g_clear_object (&upload->message);
   g_free (upload);
-  nuvashalauncher_skin_service_unref (service);
+  g_clear_object (&service);
 }
 
 static void
@@ -170,57 +412,44 @@ skin_upload_background_finish (SkinUpload *upload)
   if (upload != NULL && upload->background_counted)
     {
       upload->background_counted = FALSE;
-      if (skin_background_operations > 0)
-        skin_background_operations--;
+      if (upload->service != NULL)
+        tracker_end (upload->service->tracker);
     }
 }
 
 NuvashaLauncherSkinService *
-nuvashalauncher_skin_service_new (const NuvashaLauncherAccount              *account,
-                                  const NuvashaLauncherSkinServiceCallbacks *callbacks,
-                                  gpointer                                   user_data,
-                                  GDestroyNotify                             user_data_free)
+nuvashalauncher_skin_service_new_with_tracker (const NuvashaLauncherAccount       *account,
+                                               NuvashaLauncherSkinActivityTracker *tracker)
 {
-  NuvashaLauncherSkinService *self = g_new0 (NuvashaLauncherSkinService, 1);
+  NuvashaLauncherSkinService *self =
+    g_object_new (NUVASHALAUNCHER_TYPE_SKIN_SERVICE, NULL);
 
-  g_ref_count_init (&self->refs);
+  self->tracker = tracker != NULL
+    ? g_object_ref (tracker)
+    : g_object_ref (nuvashalauncher_skin_activity_tracker_get_default ());
   self->account = account != NULL ? nuvashalauncher_account_copy (account) : NULL;
-  if (callbacks != NULL)
-    self->callbacks = *callbacks;
-  self->user_data = user_data;
-  self->user_data_free = user_data_free;
-
   return self;
 }
 
 NuvashaLauncherSkinService *
-nuvashalauncher_skin_service_ref (NuvashaLauncherSkinService *self)
+nuvashalauncher_skin_service_new (const NuvashaLauncherAccount *account)
 {
-  if (self != NULL)
-    g_ref_count_inc (&self->refs);
-  return self;
+  return nuvashalauncher_skin_service_new_with_tracker (account, NULL);
 }
 
-static void
-skin_service_free (NuvashaLauncherSkinService *self)
+gboolean
+nuvashalauncher_skin_service_get_busy (NuvashaLauncherSkinService *self)
 {
-  g_clear_handle_id (&self->upload_retry_source, g_source_remove);
-  g_clear_handle_id (&self->cape_retry_source, g_source_remove);
-  g_clear_object (&self->upload_cancellable);
-  g_clear_pointer (&self->pending_upload_url, g_free);
-  g_clear_pointer (&self->pending_upload_variant, g_free);
-  g_clear_pointer (&self->pending_cape_id, g_free);
-  g_clear_pointer (&self->account, nuvashalauncher_account_free);
-  if (self->user_data_free != NULL)
-    self->user_data_free (self->user_data);
-  g_free (self);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SKIN_SERVICE (self), FALSE);
+  return self->busy;
 }
 
 void
-nuvashalauncher_skin_service_unref (NuvashaLauncherSkinService *self)
+nuvashalauncher_skin_service_set_classic_preparer (NuvashaLauncherSkinService         *self,
+                                                   NuvashaLauncherSkinClassicPreparer  preparer)
 {
-  if (self != NULL && g_ref_count_dec (&self->refs))
-    skin_service_free (self);
+  g_return_if_fail (NUVASHALAUNCHER_IS_SKIN_SERVICE (self));
+  self->classic_preparer = preparer;
 }
 
 static void
@@ -228,8 +457,8 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
 {
   SkinUpload *upload = user_data;
-  NuvashaLauncherSkinService *self =
-    upload != NULL ? nuvashalauncher_skin_service_ref (upload->service) : NULL;
+  g_autoptr (NuvashaLauncherSkinService) self =
+    upload != NULL ? g_object_ref (upload->service) : NULL;
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) response =
     g_task_propagate_pointer (G_TASK (result), &error);
@@ -280,8 +509,7 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         {
           self->upload_retry_after = 0;
           self->upload_retry_attempt = 0;
-          if (self->callbacks.on_upload_succeeded != NULL)
-            self->callbacks.on_upload_succeeded (self->user_data);
+          g_signal_emit (self, skin_service_signals[SIGNAL_UPLOAD_SUCCEEDED], 0);
         }
     }
   skin_upload_background_finish (upload);
@@ -291,11 +519,12 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       if (!self->upload_in_flight)
         send_pending_cape_change (self);
     }
-  notify_skin_background_idle ();
+  skin_service_update_busy (self);
+  if (self != NULL)
+    tracker_notify_idle (self->tracker);
 
   if (upload != NULL)
     skin_upload_free (upload);
-  nuvashalauncher_skin_service_unref (self);
 }
 
 static void
@@ -308,8 +537,9 @@ send_skin_upload (SkinUpload *upload, GBytes *bytes)
   g_autoptr (GBytes) prepared = NULL;
   g_autofree char *content_type = NULL;
 
-  prepared = g_ascii_strcasecmp (upload->variant, "CLASSIC") == 0
-    ? nuvashalauncher_skin_prepare_classic_upload (bytes) : g_bytes_ref (bytes);
+  prepared = (g_ascii_strcasecmp (upload->variant, "CLASSIC") == 0 &&
+              upload->service->classic_preparer != NULL)
+    ? upload->service->classic_preparer (bytes) : g_bytes_ref (bytes);
   body = nuvashalauncher_minecraft_services_skin_multipart (prepared, upload->variant,
                                                             &content_type);
   soup_message_set_request_body_from_bytes (message, content_type, body);
@@ -324,7 +554,7 @@ static void
 on_skin_download_done (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   SkinUpload *upload = user_data;
-  NuvashaLauncherSkinService *self = nuvashalauncher_skin_service_ref (upload->service);
+  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes = soup_session_send_and_read_finish (
     SOUP_SESSION (source), result, &error);
@@ -349,8 +579,8 @@ on_skin_download_done (GObject *source, GAsyncResult *result, gpointer user_data
       start_pending_skin_upload (self);
       if (!self->upload_in_flight)
         send_pending_cape_change (self);
-      notify_skin_background_idle ();
-      nuvashalauncher_skin_service_unref (self);
+      skin_service_update_busy (self);
+      tracker_notify_idle (self->tracker);
       return;
     }
   if (self->pending_upload_url != NULL)
@@ -360,19 +590,18 @@ on_skin_download_done (GObject *source, GAsyncResult *result, gpointer user_data
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
-      notify_skin_background_idle ();
-      nuvashalauncher_skin_service_unref (self);
+      skin_service_update_busy (self);
+      tracker_notify_idle (self->tracker);
       return;
     }
   send_skin_upload (upload, bytes);
-  nuvashalauncher_skin_service_unref (self);
 }
 
 static void
 on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   SkinUpload *upload = user_data;
-  NuvashaLauncherSkinService *self = nuvashalauncher_skin_service_ref (upload->service);
+  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
     g_file_load_bytes_finish (G_FILE (source), result, NULL, &error);
@@ -387,8 +616,8 @@ on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user
       start_pending_skin_upload (self);
       if (!self->upload_in_flight)
         send_pending_cape_change (self);
-      notify_skin_background_idle ();
-      nuvashalauncher_skin_service_unref (self);
+      skin_service_update_busy (self);
+      tracker_notify_idle (self->tracker);
       return;
     }
   if (self->pending_upload_url != NULL)
@@ -398,12 +627,11 @@ on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
-      notify_skin_background_idle ();
-      nuvashalauncher_skin_service_unref (self);
+      skin_service_update_busy (self);
+      tracker_notify_idle (self->tracker);
       return;
     }
   send_skin_upload (upload, bytes);
-  nuvashalauncher_skin_service_unref (self);
 }
 
 static void
@@ -454,13 +682,14 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
           return;
 
         self->upload_in_flight = TRUE;
+        skin_service_update_busy (self);
         upload = g_new0 (SkinUpload, 1);
-        upload->service = nuvashalauncher_skin_service_ref (self);
+        upload->service = g_object_ref (self);
         upload->url = g_steal_pointer (&url);
         upload->variant = g_steal_pointer (&variant);
         upload->cancellable = g_cancellable_new ();
         upload->background_counted = TRUE;
-        skin_background_operations++;
+        tracker_begin (self->tracker);
         self->upload_cancellable = g_object_ref (upload->cancellable);
         upload->message = g_steal_pointer (&message);
         soup_session_send_and_read_async (session, upload->message,
@@ -470,15 +699,16 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
       }
 
     self->upload_in_flight = TRUE;
+    skin_service_update_busy (self);
 
     file = g_file_new_for_uri (url);
     upload = g_new0 (SkinUpload, 1);
-    upload->service = nuvashalauncher_skin_service_ref (self);
+    upload->service = g_object_ref (self);
     upload->url = g_steal_pointer (&url);
     upload->variant = g_steal_pointer (&variant);
     upload->cancellable = g_cancellable_new ();
     upload->background_counted = TRUE;
-    skin_background_operations++;
+    tracker_begin (self->tracker);
     self->upload_cancellable = g_object_ref (upload->cancellable);
     g_file_load_bytes_async (file, upload->cancellable,
                              on_skin_upload_file_loaded, upload);
@@ -503,18 +733,18 @@ schedule_pending_skin_upload (NuvashaLauncherSkinService *self, guint delay)
     g_source_remove (self->upload_retry_source);
   self->upload_retry_source = g_timeout_add_seconds_full (
     G_PRIORITY_DEFAULT, MAX (1u, delay), retry_pending_skin_upload,
-    nuvashalauncher_skin_service_ref (self),
-    (GDestroyNotify) nuvashalauncher_skin_service_unref);
+    g_object_ref (self), g_object_unref);
 }
 
 void
 nuvashalauncher_skin_service_upload_skin (NuvashaLauncherSkinService *self,
-                                         const char                 *url,
-                                         const char                 *variant)
+                                          const char                 *url,
+                                          const char                 *variant)
 {
-  if (self == NULL || url == NULL ||
+  g_return_if_fail (NUVASHALAUNCHER_IS_SKIN_SERVICE (self));
+
+  if (url == NULL ||
       (!g_str_has_prefix (url, "file://") &&
-       !g_str_has_prefix (url, "http://") &&
        !g_str_has_prefix (url, "https://")))
     return;
 
@@ -535,18 +765,18 @@ static void
 on_active_skin_delete_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                             gpointer user_data)
 {
-  NuvashaLauncherSkinService *self = user_data;
+  g_autoptr (NuvashaLauncherSkinService) self = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
     g_task_propagate_pointer (G_TASK (result), &error);
 
-  if (skin_background_operations > 0)
-    skin_background_operations--;
+  if (self->delete_in_flight > 0)
+    self->delete_in_flight--;
+  tracker_end (self->tracker);
 
   if (bytes != NULL && error == NULL)
     {
-      if (self->callbacks.on_delete_succeeded != NULL)
-        self->callbacks.on_delete_succeeded (self->user_data);
+      g_signal_emit (self, skin_service_signals[SIGNAL_DELETE_SUCCEEDED], 0);
     }
   else
     {
@@ -554,8 +784,8 @@ on_active_skin_delete_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       notify_error (self, error);
     }
 
-  notify_skin_background_idle ();
-  nuvashalauncher_skin_service_unref (self);
+  skin_service_update_busy (self);
+  tracker_notify_idle (self->tracker);
 }
 
 static void
@@ -563,7 +793,7 @@ cape_change_free (CapeChange *change)
 {
   if (change == NULL)
     return;
-  g_clear_pointer (&change->service, nuvashalauncher_skin_service_unref);
+  g_clear_object (&change->service);
   g_free (change->cape_id);
   g_clear_object (&change->message);
   g_free (change);
@@ -586,8 +816,7 @@ schedule_pending_cape_change (NuvashaLauncherSkinService *self, guint delay)
   g_clear_handle_id (&self->cape_retry_source, g_source_remove);
   self->cape_retry_source = g_timeout_add_seconds_full (
     G_PRIORITY_DEFAULT, MAX (1u, delay), retry_pending_cape_change,
-    nuvashalauncher_skin_service_ref (self),
-    (GDestroyNotify) nuvashalauncher_skin_service_unref);
+    g_object_ref (self), g_object_unref);
 }
 
 static void
@@ -595,8 +824,7 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
 {
   CapeChange *change = user_data;
-  NuvashaLauncherSkinService *self =
-    nuvashalauncher_skin_service_ref (change->service);
+  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (change->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
     g_task_propagate_pointer (G_TASK (result), &error);
@@ -604,8 +832,7 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                           error->domain == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR &&
                           error->code == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED;
 
-  if (skin_background_operations > 0)
-    skin_background_operations--;
+  tracker_end (self->tracker);
 
   self->cape_in_flight = FALSE;
 
@@ -649,9 +876,9 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (!rate_limited && !self->upload_in_flight)
     send_pending_cape_change (self);
 
-  notify_skin_background_idle ();
+  skin_service_update_busy (self);
+  tracker_notify_idle (self->tracker);
   cape_change_free (change);
-  nuvashalauncher_skin_service_unref (self);
 }
 
 static void
@@ -703,12 +930,13 @@ send_pending_cape_change (NuvashaLauncherSkinService *self)
     }
 
   self->cape_in_flight = TRUE;
+  skin_service_update_busy (self);
   change = g_new0 (CapeChange, 1);
-  change->service = nuvashalauncher_skin_service_ref (self);
+  change->service = g_object_ref (self);
   change->cape_id = g_steal_pointer (&cape_id);
   change->message = g_object_ref (message);
 
-  skin_background_operations++;
+  tracker_begin (self->tracker);
   nuvashalauncher_task_scope_unref_when_done (
     nuvashalauncher_minecraft_services_send_async (message, NULL,
                                                    on_cape_change_done,
@@ -718,10 +946,9 @@ send_pending_cape_change (NuvashaLauncherSkinService *self)
 
 void
 nuvashalauncher_skin_service_set_cape (NuvashaLauncherSkinService *self,
-                                        const char                 *cape_id)
+                                       const char                 *cape_id)
 {
-  if (self == NULL)
-    return;
+  g_return_if_fail (NUVASHALAUNCHER_IS_SKIN_SERVICE (self));
 
   g_free (self->pending_cape_id);
   self->pending_cape_id = g_strdup (cape_id != NULL ? cape_id : "");
@@ -734,11 +961,13 @@ nuvashalauncher_skin_service_set_cape (NuvashaLauncherSkinService *self,
 
 void
 nuvashalauncher_skin_service_delete_active_skin (NuvashaLauncherSkinService *self,
-                                                  GCancellable               *cancellable)
+                                                 GCancellable               *cancellable)
 {
   SoupMessage *message;
 
-  if (self == NULL || self->account == NULL ||
+  g_return_if_fail (NUVASHALAUNCHER_IS_SKIN_SERVICE (self));
+
+  if (self->account == NULL ||
       self->account->type != NUVASHALAUNCHER_ACCOUNT_MICROSOFT ||
       self->account->access_token == NULL ||
       !nuvashalauncher_account_token_is_valid (self->account, g_get_real_time () / 1000000))
@@ -747,10 +976,12 @@ nuvashalauncher_skin_service_delete_active_skin (NuvashaLauncherSkinService *sel
   message = nuvashalauncher_minecraft_services_message (
     SOUP_METHOD_DELETE, "/minecraft/profile/skins/active",
     self->account->access_token);
-  skin_background_operations++;
+  self->delete_in_flight++;
+  skin_service_update_busy (self);
+  tracker_begin (self->tracker);
   nuvashalauncher_task_scope_unref_when_done (
     nuvashalauncher_minecraft_services_send_async (message, cancellable,
                                                    on_active_skin_delete_done,
-                                                   nuvashalauncher_skin_service_ref (self)));
+                                                   g_object_ref (self)));
   g_object_unref (message);
 }

@@ -10,7 +10,7 @@
  * network. Every fixture is a small program of its own: a traversal
  * here, a symlink there, a bomb of entries or of bytes. */
 
-#include "modpack.h"
+#include "modpack/modpack.h"
 
 #include <archive.h>
 #include <archive_entry.h>

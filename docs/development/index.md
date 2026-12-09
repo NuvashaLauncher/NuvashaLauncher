@@ -2,7 +2,7 @@
 
 Practical notes for working on Nuvasha Launcher: where code goes, how modules and UI components are shaped, and which conventions the existing source follows.
 
-This handbook does not repeat the build, release or test-command instructions in [CONTRIBUTING.md](../../CONTRIBUTING.md), nor the full design description in [Architecture](../architecture.md). Read those first, then use these guides while writing code.
+This handbook does not repeat the build, release or test-command instructions in [CONTRIBUTING.md](../../CONTRIBUTING.md), nor the full design description in [Architecture](architecture.md). Read those first, then use these guides while writing code.
 
 | Guide | Covers |
 | --- | --- |

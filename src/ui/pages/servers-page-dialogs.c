@@ -3,8 +3,8 @@
  */
 
 #include "servers-page-private.h"
-#include "i18n.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 
 void
 servers_page_on_join_clicked (GtkButton *button, gpointer user_data)
@@ -123,35 +123,20 @@ servers_page_present_dialog (NuvashaLauncherServersPage *self,
       ? g_ptr_array_index (self->servers, index)
       : NULL;
 
-  AdwDialog *dialog = adw_dialog_new ();
+  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/server-dialog.ui");
+  AdwDialog *dialog = ADW_DIALOG (gtk_builder_get_object (builder, "dialog"));
+  GtkWidget *cancel_btn = GTK_WIDGET (gtk_builder_get_object (builder, "cancel_button"));
+  GtkWidget *save_btn = GTK_WIDGET (gtk_builder_get_object (builder, "save_button"));
+  AdwEntryRow *name_row = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "name_row"));
+  AdwEntryRow *ip_row = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "ip_row"));
+  AdwComboRow *policy_row = ADW_COMBO_ROW (gtk_builder_get_object (builder, "policy_row"));
+
   adw_dialog_set_title (dialog, is_edit ? _("Edit server") : _("Add server"));
-  adw_dialog_set_content_width (dialog, 440);
-  adw_dialog_set_follows_content_size (dialog, TRUE);
-
-  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  AdwHeaderBar *header = ADW_HEADER_BAR (adw_header_bar_new ());
-  adw_header_bar_set_show_start_title_buttons (header, FALSE);
-  adw_header_bar_set_show_end_title_buttons (header, FALSE);
-
-  GtkWidget *cancel_btn = gtk_button_new_with_label (_("Cancel"));
   g_signal_connect_swapped (cancel_btn, "clicked", G_CALLBACK (adw_dialog_close), dialog);
-  adw_header_bar_pack_start (header, cancel_btn);
 
-  GtkWidget *save_btn = gtk_button_new_with_label (_("Save"));
-  gtk_widget_add_css_class (save_btn, "suggested-action");
-  adw_header_bar_pack_end (header, save_btn);
-
-  adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (header));
-
-  AdwPreferencesPage *page = ADW_PREFERENCES_PAGE (adw_preferences_page_new ());
-  AdwPreferencesGroup *form = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  AdwEntryRow *name_row = ADW_ENTRY_ROW (adw_entry_row_new ());
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (name_row), _("Name"));
   gtk_editable_set_text (GTK_EDITABLE (name_row),
                          existing != NULL && existing->name != NULL ? existing->name : "");
-
-  AdwEntryRow *ip_row = ADW_ENTRY_ROW (adw_entry_row_new ());
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (ip_row), _("Address"));
   gtk_editable_set_text (GTK_EDITABLE (ip_row),
                          existing != NULL && existing->ip != NULL ? existing->ip : "");
 
@@ -161,25 +146,13 @@ servers_page_present_dialog (NuvashaLauncherServersPage *self,
     _("Never download"),
     NULL
   };
-  GtkStringList *model = gtk_string_list_new (policies);
-  AdwComboRow *policy_row = ADW_COMBO_ROW (adw_combo_row_new ());
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (policy_row), _("Resource packs"));
+  g_autoptr (GtkStringList) model = gtk_string_list_new (policies);
   adw_combo_row_set_model (policy_row, G_LIST_MODEL (model));
-  g_object_unref (model);
 
   guint sel = 0;
   if (existing != NULL && existing->has_accept_textures)
     sel = existing->accept_textures == 1 ? 1 : (existing->accept_textures == 2 ? 2 : 0);
   adw_combo_row_set_selected (policy_row, sel);
-
-  adw_preferences_group_add (form, GTK_WIDGET (name_row));
-  adw_preferences_group_add (form, GTK_WIDGET (ip_row));
-  adw_preferences_group_add (form, GTK_WIDGET (policy_row));
-  adw_preferences_page_add (page, form);
-
-  adw_toolbar_view_set_content (toolbar, GTK_WIDGET (page));
-  adw_dialog_set_child (dialog, GTK_WIDGET (toolbar));
-  adw_dialog_set_default_widget (dialog, save_btn);
 
   ServerDialogData *d = g_new0 (ServerDialogData, 1);
   d->page = g_object_ref (self);

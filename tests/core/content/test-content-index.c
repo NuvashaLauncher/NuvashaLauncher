@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "content-index.h"
+#include "content/content-index.h"
 #include "test-common.h"
 
 #include <glib.h>

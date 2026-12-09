@@ -6,9 +6,9 @@
  * in nuvashalauncher-instance-manager.c. */
 
 #include "instance-manager-private.h"
-#include "fs.h"
-#include "i18n.h"
-#include "task-private.h"
+#include "util/fs.h"
+#include "util/i18n.h"
+#include "util/task-private.h"
 
 #include <errno.h>
 #include <gio/gio.h>

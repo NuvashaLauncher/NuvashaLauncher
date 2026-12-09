@@ -7,7 +7,7 @@
 
 #include "auth-microsoft.h"
 #include "accounts-private.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 #include <string.h>
 

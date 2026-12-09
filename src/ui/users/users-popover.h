@@ -20,7 +20,7 @@
 
 #include <adwaita.h>
 
-#include "accounts.h"
+#include "accounts/accounts.h"
 
 G_BEGIN_DECLS
 
@@ -40,7 +40,6 @@ void nuvashalauncher_users_popover_set_toast_overlay (NuvashaLauncherUsersPopove
                                                       GtkWidget                   *overlay);
 
 /* TRUE while a skin or cape request is active or waiting to retry. */
-gboolean nuvashalauncher_users_skin_background_work_active (void);
 
 G_END_DECLS
 

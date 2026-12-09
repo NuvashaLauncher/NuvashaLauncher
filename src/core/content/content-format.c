@@ -3,7 +3,7 @@
  */
 
 #include "content-format.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 char *
 nuvashalauncher_content_format_downloads (guint64 downloads)

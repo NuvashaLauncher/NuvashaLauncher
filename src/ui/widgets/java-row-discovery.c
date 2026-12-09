@@ -7,7 +7,7 @@
 
 #include "java-row-private.h"
 #include "ui-feedback.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 void
 nuvashalauncher_java_row_detect_finished (GObject      *source G_GNUC_UNUSED,

@@ -7,7 +7,7 @@
  * from several callers without involving a network request. */
 
 #include "download-private.h"
-#include "task-private.h"
+#include "util/task-private.h"
 
 #include <gio/gio.h>
 

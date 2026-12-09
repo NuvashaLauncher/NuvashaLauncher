@@ -3,9 +3,9 @@
  */
 
 #include "servers-page-private.h"
-#include "i18n.h"
-#include "icons.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "widgets/icons.h"
+#include "widgets/ui-feedback.h"
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 

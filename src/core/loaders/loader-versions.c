@@ -3,13 +3,13 @@
  */
 
 #include "loaders.h"
-#include "task-private.h"
+#include "util/task-private.h"
 #include "loaders-private.h"
 
-#include "download.h"
-#include "downloads.h"
-#include "minecraft-resolve.h"
-#include "i18n.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "minecraft/minecraft-resolve.h"
+#include "util/i18n.h"
 
 #include <json-glib/json-glib.h>
 #include <string.h>

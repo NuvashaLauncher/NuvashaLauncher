@@ -38,10 +38,10 @@
 
 #include <gio/gio.h>
 
-#include "accounts.h"
-#include "instance.h"
-#include "minecraft-resolve.h"
-#include "settings.h"
+#include "accounts/accounts.h"
+#include "instance/instance.h"
+#include "minecraft/minecraft-resolve.h"
+#include "util/settings.h"
 
 G_BEGIN_DECLS
 

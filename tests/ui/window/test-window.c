@@ -15,11 +15,11 @@
  * Everything lives under a temporary XDG root, so the real settings and
  * accounts are never touched. No display means the test skips itself. */
 
-#include "main-window-private.h"
-#include "main-window-model.h"
-#include "instance-manager.h"
-#include "modpack.h"
-#include "settings-controls.h"
+#include "window/main-window-private.h"
+#include "window/main-window-model.h"
+#include "instance/instance-manager.h"
+#include "modpack/modpack.h"
+#include "widgets/settings-controls.h"
 #include "test-common.h"
 
 #include <adwaita.h>

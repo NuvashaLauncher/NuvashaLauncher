@@ -6,7 +6,7 @@
 
 #include "download-private.h"
 #include "cache.h"
-#include "fs.h"
+#include "util/fs.h"
 
 #include <json-glib/json-glib.h>
 

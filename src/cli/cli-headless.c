@@ -3,14 +3,14 @@
  */
 
 #include "cli-private.h"
-#include "auth-microsoft.h"
-#include "download.h"
-#include "errors.h"
-#include "instance-manager.h"
-#include "java-download.h"
-#include "launcher.h"
-#include "modpack.h"
-#include "settings.h"
+#include "accounts/auth-microsoft.h"
+#include "download/download.h"
+#include "util/errors.h"
+#include "instance/instance-manager.h"
+#include "java/java-download.h"
+#include "launcher/launcher.h"
+#include "modpack/modpack.h"
+#include "util/settings.h"
 
 #include <glib-unix.h>
 #include <signal.h>

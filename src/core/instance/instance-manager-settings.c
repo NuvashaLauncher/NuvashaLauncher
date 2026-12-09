@@ -4,8 +4,8 @@
 
 /* Property mutators and session tracking for NuvashaLauncherInstanceManager. */
 #include "instance-manager-private.h"
-#include "i18n.h"
-#include "settings.h"
+#include "util/i18n.h"
+#include "util/settings.h"
 
 gboolean
 nuvashalauncher_instance_manager_rename (NuvashaLauncherInstanceManager *self,

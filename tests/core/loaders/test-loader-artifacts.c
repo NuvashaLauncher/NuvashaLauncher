@@ -1,7 +1,7 @@
 #define _GNU_SOURCE
 
-#include "loaders-private.h"
-#include "fs.h"
+#include "loaders/loaders-private.h"
+#include "util/fs.h"
 
 #include <glib/gstdio.h>
 #include <sys/stat.h>

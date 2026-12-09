@@ -7,7 +7,7 @@
 
 #include "minecraft-resolve-private.h"
 
-#include "fs.h"
+#include "util/fs.h"
 
 #include <string.h>
 

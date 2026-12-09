@@ -9,8 +9,8 @@
  * store is written into a temporary file, so what a test checks is what
  * a user would find after a restart. */
 
-#include "accounts.h"
-#include "secret-store.h"
+#include "accounts/accounts.h"
+#include "accounts/secret-store.h"
 #include "test-common.h"
 
 #include <glib.h>

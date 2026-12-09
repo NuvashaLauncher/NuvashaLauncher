@@ -6,9 +6,9 @@
 #define NUVASHALAUNCHER_LAUNCHER_PRIVATE_H
 
 #include "launcher.h"
-#include "downloads.h"
-#include "java.h"
-#include "task.h"
+#include "download/downloads.h"
+#include "java/java.h"
+#include "util/task.h"
 
 #define TAG_STATE "state"
 #define TAG_STDOUT "stdout"

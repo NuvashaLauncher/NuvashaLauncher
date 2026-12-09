@@ -6,8 +6,8 @@
 #define NUVASHALAUNCHER_CLI_PRIVATE_H
 
 #include "cli.h"
-#include "accounts.h"
-#include "task.h"
+#include "accounts/accounts.h"
+#include "util/task.h"
 
 #include <json-glib/json-glib.h>
 

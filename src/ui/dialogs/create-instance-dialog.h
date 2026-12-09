@@ -10,8 +10,8 @@
 
 #include <adwaita.h>
 
-#include "instance-manager.h"
-#include "settings.h"
+#include "instance/instance-manager.h"
+#include "util/settings.h"
 
 G_BEGIN_DECLS
 

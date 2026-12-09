@@ -14,7 +14,7 @@
  * services document, so nothing here needs the network and nothing waits
  * for a browser. */
 
-#include "auth-microsoft.h"
+#include "accounts/auth-microsoft.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

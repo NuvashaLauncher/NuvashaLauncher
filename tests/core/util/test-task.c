@@ -5,9 +5,9 @@
 #include <gio/gio.h>
 #include <glib.h>
 
-#include "content-index.h"
-#include "fs.h"
-#include "task.h"
+#include "content/content-index.h"
+#include "util/fs.h"
+#include "util/task.h"
 
 typedef struct {
   NuvashaLauncherTaskSequence *sequence;

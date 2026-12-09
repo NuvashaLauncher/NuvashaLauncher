@@ -3,12 +3,12 @@
  */
 
 #include "main-window-private.h"
-#include "ui-feedback.h"
-#include "cache.h"
-#include "create-instance-dialog.h"
-#include "download-modpack-dialog.h"
-#include "i18n.h"
-#include "task.h"
+#include "widgets/ui-feedback.h"
+#include "download/cache.h"
+#include "dialogs/create-instance-dialog.h"
+#include "dialogs/modpack/download-modpack-dialog.h"
+#include "util/i18n.h"
+#include "util/task.h"
 
 static void
 on_create_instance (GSimpleAction *action G_GNUC_UNUSED,

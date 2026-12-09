@@ -5,9 +5,9 @@
 #define _GNU_SOURCE
 
 #include "minecraft-resolve-private.h"
-#include "download.h"
-#include "downloads.h"
-#include "fs.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/fs.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <glib/gstdio.h>

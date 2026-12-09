@@ -4,8 +4,8 @@
 
 #include "downloads.h"
 #include "download.h"
-#include "modpack.h"
-#include "i18n.h"
+#include "modpack/modpack.h"
+#include "util/i18n.h"
 
 struct _NuvashaLauncherDownload
 {

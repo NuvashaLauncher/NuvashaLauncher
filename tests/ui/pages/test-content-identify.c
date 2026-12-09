@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "content-page-private.h"
-#include "instance-manager.h"
+#include "pages/content/content-page-private.h"
+#include "instance/instance-manager.h"
 
 #include <gtk/gtk.h>
 #include <glib/gstdio.h>

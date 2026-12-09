@@ -8,12 +8,12 @@
 
 #include "create-instance-dialog.h"
 #include "dialogs.h"
-#include "i18n.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 
-#include "loader-row.h"
-#include "loaders.h"
-#include "version-row.h"
+#include "widgets/loader-row.h"
+#include "loaders/loaders.h"
+#include "widgets/version-row.h"
 
 struct _NuvashaLauncherCreateInstanceDialog
 {

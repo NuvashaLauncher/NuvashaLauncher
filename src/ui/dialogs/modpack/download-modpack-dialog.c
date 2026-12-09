@@ -10,17 +10,17 @@
  * Minecraft and loader versions come from the pack metadata. */
 
 #include "download-modpack-dialog-private.h"
-#include "content-format.h"
+#include "content/content-format.h"
 
-#include "dialogs.h"
-#include "downloads.h"
-#include "download.h"
-#include "ui-feedback.h"
-#include "i18n.h"
-#include "icons.h"
-#include "modpack.h"
-#include "modrinth.h"
-#include "task.h"
+#include "dialogs/dialogs.h"
+#include "download/downloads.h"
+#include "download/download.h"
+#include "widgets/ui-feedback.h"
+#include "util/i18n.h"
+#include "widgets/icons.h"
+#include "modpack/modpack.h"
+#include "modrinth/modrinth.h"
+#include "util/task.h"
 
 #include <glib/gstdio.h>
 #include <errno.h>

@@ -4,14 +4,14 @@
 
 /* Content-folder scanning and Modrinth identification. */
 #include "content-page-private.h"
-#include "content-files-private.h"
-#include "content-format.h"
-#include "content-index.h"
-#include "download.h"
-#include "task.h"
-#include "settings.h"
-#include "modrinth.h"
-#include "i18n.h"
+#include "content/content-files-private.h"
+#include "content/content-format.h"
+#include "content/content-index.h"
+#include "download/download.h"
+#include "util/task.h"
+#include "util/settings.h"
+#include "modrinth/modrinth.h"
+#include "util/i18n.h"
 #include <glib/gstdio.h>
 #include <string.h>
 

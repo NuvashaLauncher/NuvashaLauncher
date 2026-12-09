@@ -11,7 +11,7 @@
 
 #include <adwaita.h>
 
-#include "java-row.h"
+#include "widgets/java-row.h"
 
 G_BEGIN_DECLS
 

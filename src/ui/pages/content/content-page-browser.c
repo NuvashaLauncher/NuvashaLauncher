@@ -3,11 +3,11 @@
  */
 
 #include "content-page-private.h"
-#include "content-index.h"
-#include "icons.h"
-#include "i18n.h"
-#include "modrinth.h"
-#include "task.h"
+#include "content/content-index.h"
+#include "widgets/icons.h"
+#include "util/i18n.h"
+#include "modrinth/modrinth.h"
+#include "util/task.h"
 
 #define RESULTS_PER_PAGE 20
 #define SEARCH_DELAY_MS 300

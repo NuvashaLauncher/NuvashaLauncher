@@ -11,8 +11,8 @@
 /* symlink(), like realpath(), only exists under glibc's defaults. */
 #define _GNU_SOURCE
 
-#include "java.h"
-#include "java-private.h"
+#include "java/java.h"
+#include "java/java-private.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

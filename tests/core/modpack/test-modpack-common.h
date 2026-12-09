@@ -18,9 +18,9 @@
  * no files and no loader installs from its overrides alone, which is
  * the whole pipeline minus the network. */
 
-#include "download-modpack-dialog.h"
-#include "content-index.h"
-#include "modpack.h"
+#include "dialogs/modpack/download-modpack-dialog.h"
+#include "content/content-index.h"
+#include "modpack/modpack.h"
 
 #include <gtk/gtk.h>
 

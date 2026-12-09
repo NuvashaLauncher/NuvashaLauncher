@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="NuvashaLauncherLogsPage" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <property name="vexpand">true</property>
+    <child>
+      <object class="AdwNavigationSplitView">
+        <property name="vexpand">true</property>
+        <property name="collapsed">true</property>
+        <property name="sidebar-width-fraction">0.5</property>
+        <property name="min-sidebar-width">360</property>
+        <property name="max-sidebar-width">700</property>
+        <property name="sidebar">
+          <object class="AdwNavigationPage">
+            <property name="title" translatable="yes">Logs</property>
+            <property name="child">
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <child>
+                  <object class="GtkBox" id="bar">
+                    <property name="orientation">horizontal</property>
+                    <property name="spacing">6</property>
+                    <property name="hexpand">true</property>
+                    <property name="margin-start">0</property>
+                    <property name="margin-end">0</property>
+                    <style>
+                      <class name="nuvashalauncher-content-toolbar"/>
+                      <class name="nuvashalauncher-compact-toolbar"/>
+                      <class name="nuvashalauncher-page-actions"/>
+                    </style>
+                    <child>
+                      <object class="GtkButton" id="open">
+                        <property name="icon-name">folder-symbolic</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="copy">
+                        <property name="icon-name">edit-copy-symbolic</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="search_button">
+                        <property name="icon-name">system-search-symbolic</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwClamp" id="search_bar">
+                        <property name="maximum-size">460</property>
+                        <property name="hexpand">true</property>
+                        <property name="visible">false</property>
+                        <property name="child">
+                          <object class="GtkBox">
+                            <property name="orientation">horizontal</property>
+                            <property name="spacing">6</property>
+                            <property name="valign">center</property>
+                            <child>
+                              <object class="LogSearchField">
+                                <property name="hexpand">true</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">system-search-symbolic</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkText" id="search_entry">
+                                    <property name="placeholder-text" translatable="yes">Search the log</property>
+                                    <property name="width-chars">12</property>
+                                    <property name="hexpand">true</property>
+                                    <property name="valign">center</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="orientation">horizontal</property>
+                                    <property name="spacing">2</property>
+                                    <child>
+                                      <object class="GtkButton" id="search_clear">
+                                        <property name="icon-name">edit-clear-symbolic</property>
+                                        <property name="valign">center</property>
+                                        <property name="visible">false</property>
+                                        <style>
+                                          <class name="flat"/>
+                                          <class name="nuvashalauncher-log-query-clear"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="match_count">
+                                        <property name="visible">false</property>
+                                        <style>
+                                          <class name="dim-label"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkBox" id="match_arrows">
+                                <property name="orientation">horizontal</property>
+                                <child>
+                                  <object class="GtkButton" id="prev_match_button">
+                                    <property name="icon-name">go-up-symbolic</property>
+                                    <property name="valign">center</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="next_match_button">
+                                    <property name="icon-name">go-down-symbolic</property>
+                                    <property name="valign">center</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="search_spacer">
+                        <property name="orientation">horizontal</property>
+                        <property name="hexpand">true</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="actions_box">
+                        <property name="orientation">horizontal</property>
+                        <property name="spacing">6</property>
+                        <property name="valign">center</property>
+                        <child>
+                          <object class="GtkButton" id="clear">
+                            <property name="icon-name">edit-clear-symbolic</property>
+                            <property name="valign">center</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwViewStack">
+                    <property name="vexpand">true</property>
+                    <child>
+                      <object class="AdwViewStackPage">
+                        <property name="name">logs</property>
+                        <property name="child">
+                          <object class="GtkBox">
+                            <property name="orientation">vertical</property>
+                            <property name="overflow">hidden</property>
+                            <property name="margin-start">12</property>
+                            <property name="margin-end">12</property>
+                            <property name="margin-bottom">12</property>
+                            <property name="vexpand">true</property>
+                            <style>
+                              <class name="card"/>
+                            </style>
+                            <child>
+                              <object class="GtkScrolledWindow" id="scroller">
+                                <property name="hscrollbar-policy">automatic</property>
+                                <property name="vscrollbar-policy">automatic</property>
+                                <property name="vexpand">true</property>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>

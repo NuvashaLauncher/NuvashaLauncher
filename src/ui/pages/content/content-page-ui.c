@@ -3,9 +3,9 @@
  */
 
 #include "content-page-private.h"
-#include "i18n.h"
-#include "ui-feedback.h"
-#include "filter-entry.h"
+#include "util/i18n.h"
+#include "widgets/ui-feedback.h"
+#include "widgets/filter-entry.h"
 
 
 
@@ -497,28 +497,9 @@ on_switcher_toggled (GtkToggleButton *button, gpointer user_data)
                                                         : "installed");
 }
 
-static GtkWidget *
-switcher_button (const char *icon_name, const char *label)
-{
-  GtkToggleButton *button = GTK_TOGGLE_BUTTON (gtk_toggle_button_new ());
-
-  gtk_button_set_icon_name (GTK_BUTTON (button), icon_name);
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (button), label);
-  gtk_widget_set_valign (GTK_WIDGET (button), GTK_ALIGN_CENTER);
-
-  return GTK_WIDGET (button);
-}
-
 void
 nuvashalauncher_content_page_build_bar (NuvashaLauncherContentPage *self)
 {
-  GtkBox *inner = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
-
-   self->bar = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  gtk_widget_add_css_class (GTK_WIDGET (self->bar), "nuvashalauncher-content-toolbar");
-  gtk_widget_add_css_class (GTK_WIDGET (self->bar), "nuvashalauncher-compact-toolbar");
-  gtk_widget_add_css_class (GTK_WIDGET (self->bar), "nuvashalauncher-page-actions");
-
   {
     GtkEventController *keys = gtk_event_controller_key_new ();
 
@@ -528,56 +509,16 @@ nuvashalauncher_content_page_build_bar (NuvashaLauncherContentPage *self)
                              G_CALLBACK (nuvashalauncher_content_page_on_content_search_key), self, 0);
   }
 
-  /* Expand the spacer so the switcher stays at the right edge. */
-  self->bar_spacer = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0));
-  gtk_widget_set_hexpand (GTK_WIDGET (self->bar_spacer), TRUE);
-
-  /* Use linked toggle buttons to keep this compact toolbar to one line. */
-  self->switcher = g_object_ref_sink (GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0)));
-  gtk_widget_add_css_class (GTK_WIDGET (self->switcher), "linked");
-
-  self->switcher_installed = GTK_TOGGLE_BUTTON (
-    switcher_button ("view-list-symbolic", _("Installed")));
-  self->switcher_browse = GTK_TOGGLE_BUTTON (
-    switcher_button ("web-browser-symbolic", _("Browse")));
-
-  gtk_toggle_button_set_group (GTK_TOGGLE_BUTTON (self->switcher_browse),
-                               GTK_TOGGLE_BUTTON (self->switcher_installed));
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->switcher_installed),
-                                TRUE);
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->switcher_installed), _("Installed"));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->switcher_browse), _("Browse"));
 
   g_signal_connect_object (self->switcher_installed, "toggled",
                            G_CALLBACK (on_switcher_toggled), self, 0);
   g_signal_connect_object (self->switcher_browse, "toggled",
                            G_CALLBACK (on_switcher_toggled), self, 0);
 
-  gtk_box_append (GTK_BOX (self->switcher), GTK_WIDGET (self->switcher_installed));
-  gtk_box_append (GTK_BOX (self->switcher), GTK_WIDGET (self->switcher_browse));
-
-  gtk_widget_set_valign (GTK_WIDGET (self->switcher), GTK_ALIGN_CENTER);
-
-  gtk_box_append (GTK_BOX (self->bar), GTK_WIDGET (self->bar_spacer));
-  gtk_box_append (GTK_BOX (self->bar), GTK_WIDGET (self->switcher));
-
-   gtk_widget_set_margin_start (GTK_WIDGET (self->bar), 0);
-   gtk_widget_set_margin_end (GTK_WIDGET (self->bar), 0);
-
-  /* Keep failures in a banner; use toasts for transient success messages. */
-  self->banner = ADW_BANNER (adw_banner_new (""));
-  adw_banner_set_button_label (ADW_BANNER (self->banner), _("Dismiss"));
-  adw_banner_set_revealed (ADW_BANNER (self->banner), FALSE);
   g_signal_connect_object (self->banner, "button-clicked",
                            G_CALLBACK (on_banner_dismiss), self, 0);
-
-  gtk_box_append (GTK_BOX (inner), GTK_WIDGET (self->banner));
-  gtk_box_append (GTK_BOX (inner), GTK_WIDGET (self->bar));
-  gtk_box_append (GTK_BOX (inner), GTK_WIDGET (self->stack));
-  gtk_widget_set_vexpand (GTK_WIDGET (inner), TRUE);
-
-  self->toasts = ADW_TOAST_OVERLAY (adw_toast_overlay_new ());
-  adw_toast_overlay_set_child (ADW_TOAST_OVERLAY (self->toasts),
-                               GTK_WIDGET (inner));
-  gtk_box_append (GTK_BOX (self), GTK_WIDGET (self->toasts));
 }
 
 /* The actions of the list being shown go into the row, at its left, and

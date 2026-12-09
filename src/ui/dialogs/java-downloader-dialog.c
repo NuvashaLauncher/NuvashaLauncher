@@ -4,10 +4,10 @@
 
 /* Dialog for browsing and downloading Eclipse Temurin JDKs for the host OS. */
 #include "java-downloader-dialog.h"
-#include "downloads.h"
-#include "errors.h"
-#include "i18n.h"
-#include "java-download.h"
+#include "download/downloads.h"
+#include "util/errors.h"
+#include "util/i18n.h"
+#include "java/java-download.h"
 
 #define JAVA_DOWNLOADER_DIALOG_RESOURCE \
   "/io/github/nuvashalauncher/nuvashalauncher/ui/java-downloader-dialog.ui"

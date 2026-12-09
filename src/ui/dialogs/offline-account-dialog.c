@@ -4,8 +4,8 @@
 
 #include "offline-account-dialog.h"
 #include "dialogs.h"
-#include "i18n.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 
 struct _NuvashaLauncherOfflineAccountDialog
 {

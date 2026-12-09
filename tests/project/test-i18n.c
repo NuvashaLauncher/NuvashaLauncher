@@ -15,7 +15,7 @@
  *
  * Reads the tree and nothing else, and opens no display. */
 
-#include "i18n.h"
+#include "util/i18n.h"
 #include "test-sources.h"
 #include <glib.h>
 

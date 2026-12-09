@@ -16,10 +16,10 @@
  * logging file. Nothing needs the internet and nothing needs a display.
  * Every test writes below its own temporary directory. */
 
-#include "minecraft-resolve.h"
+#include "minecraft/minecraft-resolve.h"
 
-#include "minecraft-versions.h"
-#include "cache.h"
+#include "minecraft/minecraft-versions.h"
+#include "download/cache.h"
 
 #include <archive.h>
 #include <archive_entry.h>

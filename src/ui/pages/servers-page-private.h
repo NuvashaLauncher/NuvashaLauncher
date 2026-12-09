@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_SERVERS_PAGE_PRIVATE_H
 
 #include "servers-page.h"
-#include "nbt.h"
+#include "minecraft/nbt.h"
 
 G_BEGIN_DECLS
 
@@ -38,6 +38,8 @@ struct _NuvashaLauncherServersPage {
   GtkBox *bar;
   GtkWidget *add_button;
   GtkWidget *refresh_button;
+  GtkWidget *empty_add_button;
+  GtkScrolledWindow *scroller;
   AdwViewStack *stack;
   GtkListView *list_view;
   GListStore *store;

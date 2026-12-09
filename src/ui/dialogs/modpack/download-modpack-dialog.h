@@ -16,7 +16,7 @@
 
 #include <adwaita.h>
 
-#include "instance-manager.h"
+#include "instance/instance-manager.h"
 
 G_BEGIN_DECLS
 

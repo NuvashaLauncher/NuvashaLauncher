@@ -7,10 +7,10 @@
  * headless: they need neither the internet nor a display. Every test
  * uses its own temporary directory. */
 
-#include "download.h"
+#include "download/download.h"
 
-#include "downloads.h"
-#include "cache.h"
+#include "download/downloads.h"
+#include "download/cache.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

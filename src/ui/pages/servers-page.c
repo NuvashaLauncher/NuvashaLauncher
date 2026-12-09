@@ -3,10 +3,10 @@
  */
 
 #include "servers-page-private.h"
-#include "i18n.h"
-#include "nbt.h"
-#include "server-ping.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "minecraft/nbt.h"
+#include "minecraft/server-ping.h"
+#include "widgets/ui-feedback.h"
 
 #define SERVER_PING_CONCURRENCY 6
 #define SERVER_SAVE_DEBOUNCE_MS 250
@@ -519,8 +519,6 @@ nuvashalauncher_servers_page_dispose (GObject *object)
       }
   }
 
-  self->toasts = NULL;
-
   if (self->header_bar != NULL)
     nuvashalauncher_servers_page_detach_header (self, self->header_bar);
   g_clear_object (&self->header_search_clamp);
@@ -542,6 +540,7 @@ nuvashalauncher_servers_page_dispose (GObject *object)
   g_clear_pointer (&self->servers, g_ptr_array_unref);
   g_clear_pointer (&self->icon_cache, g_hash_table_unref);
 
+  gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_SERVERS_PAGE);
   G_OBJECT_CLASS (nuvashalauncher_servers_page_parent_class)->dispose (object);
 }
 
@@ -560,9 +559,20 @@ static void
 nuvashalauncher_servers_page_class_init (NuvashaLauncherServersPageClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
 
   object_class->dispose = nuvashalauncher_servers_page_dispose;
   object_class->finalize = nuvashalauncher_servers_page_finalize;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/servers-page.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, toasts);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, bar);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, add_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, refresh_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, stack);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, scroller);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, empty_add_button);
 }
 
 static void
@@ -570,8 +580,9 @@ nuvashalauncher_servers_page_init (NuvashaLauncherServersPage *self)
 {
   self->servers = g_ptr_array_new_with_free_func ((GDestroyNotify) servers_page_entry_free);
   self->icon_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
-  gtk_orientable_set_orientation (GTK_ORIENTABLE (self), GTK_ORIENTATION_VERTICAL);
-  gtk_widget_set_vexpand (GTK_WIDGET (self), TRUE);
+  gtk_widget_init_template (GTK_WIDGET (self));
+  g_object_ref (self->add_button);
+  g_object_ref (self->refresh_button);
 }
 
 static void
@@ -598,66 +609,17 @@ nuvashalauncher_servers_page_new (NuvashaLauncherInstance *instance,
   if (dir != NULL)
     self->servers_dat_path = g_build_filename (dir, "servers.dat", NULL);
 
-  GtkBox *inner = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
-  gtk_widget_set_vexpand (GTK_WIDGET (inner), TRUE);
-
-  GtkBox *bar = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  gtk_widget_set_margin_top (GTK_WIDGET (bar), 8);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (bar), 8);
-  gtk_widget_set_margin_start (GTK_WIDGET (bar), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (bar), 12);
-
-  GtkWidget *add_btn = gtk_button_new_from_icon_name ("list-add-symbolic");
-  gtk_widget_set_valign (add_btn, GTK_ALIGN_CENTER);
-  nuvashalauncher_ui_prepare_icon_button (add_btn, _("Add server"));
-  g_signal_connect_object (add_btn, "clicked", G_CALLBACK (on_add_server_clicked), self, 0);
-
-  GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (spacer, TRUE);
-
-  GtkWidget *refresh_btn = gtk_button_new_from_icon_name ("view-refresh-symbolic");
-  gtk_widget_set_valign (refresh_btn, GTK_ALIGN_CENTER);
-  nuvashalauncher_ui_prepare_icon_button (refresh_btn, _("Refresh"));
-  g_signal_connect_object (refresh_btn, "clicked",
+  nuvashalauncher_ui_prepare_icon_button (self->add_button, _("Add server"));
+  g_signal_connect_object (self->add_button, "clicked",
+                           G_CALLBACK (on_add_server_clicked), self, 0);
+  nuvashalauncher_ui_prepare_icon_button (self->refresh_button, _("Refresh"));
+  g_signal_connect_object (self->refresh_button, "clicked",
                            G_CALLBACK (on_refresh_servers_clicked), self, 0);
-
-  gtk_box_append (bar, add_btn);
-  gtk_box_append (bar, spacer);
-  gtk_box_append (bar, refresh_btn);
-  gtk_box_append (inner, GTK_WIDGET (bar));
-  self->bar = bar;
-  self->add_button = g_object_ref_sink (add_btn);
-  self->refresh_button = g_object_ref_sink (refresh_btn);
-
-  self->stack = ADW_VIEW_STACK (adw_view_stack_new ());
-  gtk_widget_set_vexpand (GTK_WIDGET (self->stack), TRUE);
+  g_signal_connect_object (self->empty_add_button, "clicked",
+                           G_CALLBACK (on_add_server_clicked), self, 0);
 
   self->list_view = servers_page_create_list_view (self);
-
-  GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_policy (scroller, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (scroller, GTK_WIDGET (self->list_view));
-
-  AdwStatusPage *empty = ADW_STATUS_PAGE (adw_status_page_new ());
-  gtk_widget_set_hexpand (GTK_WIDGET (empty), TRUE);
-  gtk_widget_set_vexpand (GTK_WIDGET (empty), TRUE);
-  adw_status_page_set_icon_name (empty, "network-server-symbolic");
-  adw_status_page_set_title (empty, _("No servers"));
-
-  GtkWidget *empty_add = gtk_button_new_with_label (_("Add server"));
-  gtk_widget_add_css_class (empty_add, "suggested-action");
-  gtk_widget_add_css_class (empty_add, "pill");
-  gtk_widget_set_halign (empty_add, GTK_ALIGN_CENTER);
-  g_signal_connect_object (empty_add, "clicked", G_CALLBACK (on_add_server_clicked), self, 0);
-  adw_status_page_set_child (empty, empty_add);
-
-  adw_view_stack_add_named (self->stack, GTK_WIDGET (scroller), "list");
-  adw_view_stack_add_named (self->stack, GTK_WIDGET (empty), "empty");
-  gtk_box_append (inner, GTK_WIDGET (self->stack));
-
-  self->toasts = ADW_TOAST_OVERLAY (adw_toast_overlay_new ());
-  adw_toast_overlay_set_child (self->toasts, GTK_WIDGET (inner));
-  gtk_box_append (GTK_BOX (self), GTK_WIDGET (self->toasts));
+  gtk_scrolled_window_set_child (self->scroller, GTK_WIDGET (self->list_view));
 
   self->search_bar = GTK_SEARCH_ENTRY (g_object_ref_sink (gtk_search_entry_new ()));
   gtk_search_entry_set_placeholder_text (self->search_bar, _("Search"));

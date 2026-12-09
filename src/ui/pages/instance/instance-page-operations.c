@@ -5,12 +5,12 @@
 /* Directory, duplicate, delete and export operations for an instance page. */
 
 #include "instance-page-private.h"
-#include "i18n.h"
-#include "download.h"
-#include "downloads.h"
-#include "modpack.h"
-#include "task.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "modpack/modpack.h"
+#include "util/task.h"
+#include "widgets/ui-feedback.h"
 
 #include <gio/gio.h>
 #include <glib/gstdio.h>
@@ -19,39 +19,37 @@
  * Open folder, duplicate, delete
  * ---------------------------------------------------------- */
 
-typedef struct
-{
-  NuvashaLauncherInstancePage *page;
-  NuvashaLauncherTaskScope *operation;
-} OpenFolderWait;
-
 static void
 on_open_folder_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  OpenFolderWait *wait = user_data;
-  NuvashaLauncherInstancePage *self = wait->page;
-  NuvashaLauncherTaskScope *operation = wait->operation;
+  g_autoptr (NuvashaLauncherInstancePage) self =
+    NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   g_autoptr (GError) error = NULL;
 
-  if (!nuvashalauncher_instance_manager_open_folder_finish (NUVASHALAUNCHER_INSTANCE_MANAGER (source),
-                                                result, &error))
+  if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
+      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
     instance_page_show_error (self, error);
-
-  g_object_unref (self);
-  nuvashalauncher_task_scope_unref (operation);
-  g_free (wait);
 }
 
 void
 on_open_folder_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autofree char *directory = NULL;
 
-  OpenFolderWait *wait = g_new0 (OpenFolderWait, 1);
-  wait->page = g_object_ref (self);
-  wait->operation =
-    nuvashalauncher_instance_manager_open_folder_async (self->manager, self->instance,
-                                            on_open_folder_ready, wait);
+  if (self->instance == NULL)
+    return;
+
+  g_object_get (self->instance, "directory", &directory, NULL);
+  if (directory == NULL || *directory == '\0')
+    return;
+
+  g_autoptr (GFile) file = g_file_new_for_path (directory);
+  g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
+  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
+  gtk_file_launcher_launch (launcher,
+                            GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                            NULL, on_open_folder_ready, g_object_ref (self));
 }
 
 static void
@@ -250,12 +248,11 @@ static void
 show_export_metadata (NuvashaLauncherInstancePage *self)
 {
   ExportMetadata *data = g_new0 (ExportMetadata, 1);
-  GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 12));
-  GtkBox *buttons = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  GtkLabel *heading = GTK_LABEL (gtk_label_new (_("Pack information")));
-  AdwPreferencesGroup *fields = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  GtkButton *cancel = GTK_BUTTON (gtk_button_new_with_label (_("Cancel")));
-  GtkButton *export_button = GTK_BUTTON (gtk_button_new_with_label (_("Export")));
+  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/export-modpack-dialog.ui");
+  AdwDialog *dialog = ADW_DIALOG (gtk_builder_get_object (builder, "dialog"));
+  GtkButton *cancel = GTK_BUTTON (gtk_builder_get_object (builder, "cancel_button"));
+  GtkButton *export_button = GTK_BUTTON (gtk_builder_get_object (builder, "export_button"));
   g_autofree char *name = instance_string (self->instance, "name");
   g_autofree char *stored_name = NULL;
   g_autofree char *stored_summary = NULL;
@@ -266,25 +263,12 @@ show_export_metadata (NuvashaLauncherInstancePage *self)
                 "modpack-version-id", &stored_version, NULL);
 
   data->page = g_object_ref (self);
-  data->dialog = ADW_DIALOG (g_object_ref_sink (adw_dialog_new ()));
-  data->name = ADW_ENTRY_ROW (adw_entry_row_new ());
-  data->summary = ADW_ENTRY_ROW (adw_entry_row_new ());
-  data->version = ADW_ENTRY_ROW (adw_entry_row_new ());
-  adw_dialog_set_title (data->dialog, _("Export modpack metadata"));
-  adw_dialog_set_follows_content_size (data->dialog, TRUE);
-  adw_dialog_set_content_width (data->dialog, 560);
+  data->dialog = g_object_ref (dialog);
+  data->name = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "name_row"));
+  data->summary = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "summary_row"));
+  data->version = ADW_ENTRY_ROW (gtk_builder_get_object (builder, "version_row"));
   g_signal_connect (data->dialog, "closed",
                     G_CALLBACK (on_export_metadata_closed), data);
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (data->name),
-                                  _("Pack name"));
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (data->summary),
-                                  _("Summary"));
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (data->version),
-                                  _("Version ID"));
-  gtk_widget_add_css_class (GTK_WIDGET (heading), "title-2");
-  gtk_label_set_justify (GTK_LABEL (heading), GTK_JUSTIFY_CENTER);
-  gtk_label_set_xalign (GTK_LABEL (heading), 0.5f);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (heading), 12);
   gtk_editable_set_text (GTK_EDITABLE (data->name),
                          stored_name != NULL ? stored_name
                          : name != NULL ? name : "");
@@ -292,28 +276,10 @@ show_export_metadata (NuvashaLauncherInstancePage *self)
                          stored_summary != NULL ? stored_summary : "");
   gtk_editable_set_text (GTK_EDITABLE (data->version),
                          stored_version != NULL ? stored_version : "");
-  adw_preferences_group_add (fields,
-                             GTK_WIDGET (data->name));
-  adw_preferences_group_add (fields,
-                             GTK_WIDGET (data->summary));
-  adw_preferences_group_add (fields,
-                             GTK_WIDGET (data->version));
-  gtk_box_append (GTK_BOX (box), GTK_WIDGET (heading));
-  gtk_box_append (GTK_BOX (box), GTK_WIDGET (fields));
-  gtk_widget_set_margin_start (GTK_WIDGET (box), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (box), 12);
-  gtk_widget_set_margin_top (GTK_WIDGET (box), 12);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (box), 12);
-  gtk_box_append (GTK_BOX (box), GTK_WIDGET (buttons));
-  gtk_box_append (GTK_BOX (buttons), GTK_WIDGET (cancel));
-  gtk_box_append (GTK_BOX (buttons), GTK_WIDGET (export_button));
-  gtk_widget_set_halign (GTK_WIDGET (buttons), GTK_ALIGN_CENTER);
-  gtk_widget_add_css_class (GTK_WIDGET (export_button), "suggested-action");
   g_signal_connect (cancel, "clicked",
                     G_CALLBACK (on_export_metadata_cancel), data);
   g_signal_connect (export_button, "clicked",
                     G_CALLBACK (on_export_metadata_continue), data);
-  adw_dialog_set_child (data->dialog, GTK_WIDGET (box));
   adw_dialog_present (data->dialog, instance_page_dialog_parent (self));
 }
 

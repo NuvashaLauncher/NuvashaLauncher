@@ -14,10 +14,10 @@
  * what the loaders themselves published, so nothing here needs the
  * network. */
 
-#include "loaders.h"
+#include "loaders/loaders.h"
 
-#include "download.h"
-#include "minecraft-resolve.h"
+#include "download/download.h"
+#include "minecraft/minecraft-resolve.h"
 
 #include <glib.h>
 #include <stdlib.h>

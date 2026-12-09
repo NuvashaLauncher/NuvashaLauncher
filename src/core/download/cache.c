@@ -5,8 +5,8 @@
 #define _GNU_SOURCE
 
 #include "cache.h"
-#include "fs.h"
-#include "task-private.h"
+#include "util/fs.h"
+#include "util/task-private.h"
 
 #include <glib/gstdio.h>
 #include <sys/stat.h>

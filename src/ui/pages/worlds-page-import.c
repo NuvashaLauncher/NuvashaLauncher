@@ -5,10 +5,10 @@
 #define _GNU_SOURCE
 
 #include "worlds-page-private.h"
-#include "fs.h"
-#include "i18n.h"
-#include "nbt.h"
-#include "ui-feedback.h"
+#include "util/fs.h"
+#include "util/i18n.h"
+#include "minecraft/nbt.h"
+#include "widgets/ui-feedback.h"
 
 #include <archive.h>
 #include <archive_entry.h>

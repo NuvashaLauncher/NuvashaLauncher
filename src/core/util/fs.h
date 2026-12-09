@@ -22,6 +22,7 @@ G_BEGIN_DECLS
 #define NUVASHALAUNCHER_FS_MAX_ASSET_INDEX_SIZE NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE
 #define NUVASHALAUNCHER_FS_MAX_JSON_DOCUMENT_SIZE NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE
 
+gboolean nuvashalauncher_fs_relative_path_is_safe (const char *path);
 gboolean nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
                                   gssize length, int mode, GError **error);
 gboolean nuvashalauncher_fs_make_directory (const char *path, int mode, GError **error);

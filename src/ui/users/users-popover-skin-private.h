@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_USERS_POPOVER_SKIN_PRIVATE_H
 
 #include "users-popover-private.h"
-#include "skin-service.h"
+#include "accounts/skin-service.h"
 
 G_BEGIN_DECLS
 
@@ -23,9 +23,13 @@ const char *nuvashalauncher_skin_item_get_url (NuvashaLauncherSkinItem *self);
 void nuvashalauncher_skin_item_set_url (NuvashaLauncherSkinItem *self,
                                         const char              *url);
 
-typedef struct _SkinMenu
+#define NUVASHALAUNCHER_TYPE_SKIN_MENU (nuvashalauncher_skin_menu_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinMenu, nuvashalauncher_skin_menu,
+                      NUVASHALAUNCHER, SKIN_MENU, GObject)
+
+struct _NuvashaLauncherSkinMenu
 {
-  grefcount refs;
+  GObject parent_instance;
   NuvashaLauncherUsersPopover *owner;
   NuvashaLauncherSkinService *service;
   GtkImage *image;
@@ -55,28 +59,50 @@ typedef struct _SkinMenu
   char *initial_cape_id;
   gboolean cape_dirty;
   gboolean skin_dirty;
-} SkinMenu;
+};
 
 /* users-popover-skin.c */
-SkinMenu *skin_menu_ref (SkinMenu *menu);
-void skin_menu_unref (SkinMenu *menu);
-void skin_menu_show_error (SkinMenu *menu, const GError *error);
-void skin_menu_load_avatar (SkinMenu   *menu,
-                            GtkImage   *image,
-                            const char *url);
-NuvashaLauncherSkinItem *skin_menu_add_item (SkinMenu   *menu,
-                                              const char *name,
-                                              const char *url,
-                                              gint        insert_index);
-NuvashaLauncherSkinItem *skin_menu_get_selected_item (SkinMenu *menu);
+void skin_menu_show_error (NuvashaLauncherSkinMenu *menu, const GError *error);
+
+/* users-popover-skin-profile.c */
+void skin_menu_load_avatar (NuvashaLauncherSkinMenu *menu,
+                            GtkImage                *image,
+                            const char              *url);
+void skin_menu_row_factory_setup    (GtkSignalListItemFactory *factory,
+                                     GtkListItem              *list_item,
+                                     gpointer                  user_data);
+void skin_menu_row_factory_bind     (GtkSignalListItemFactory *factory,
+                                     GtkListItem              *list_item,
+                                     gpointer                  user_data);
+void skin_menu_row_factory_unbind   (GtkSignalListItemFactory *factory,
+                                     GtkListItem              *list_item,
+                                     gpointer                  user_data);
+void skin_menu_row_factory_teardown (GtkSignalListItemFactory *factory,
+                                     GtkListItem              *list_item,
+                                     gpointer                  user_data);
+NuvashaLauncherSkinItem *skin_menu_add_item (NuvashaLauncherSkinMenu *menu,
+                                             const char              *name,
+                                             const char              *url,
+                                             gint                     insert_index);
+NuvashaLauncherSkinItem *skin_menu_get_selected_item (NuvashaLauncherSkinMenu *menu);
+void skin_menu_on_local_skin_found (const char *title,
+                                    const char *url,
+                                    gpointer    user_data);
+void skin_menu_select_saved_skin   (NuvashaLauncherSkinMenu *menu);
+void skin_menu_load_profile_skins  (NuvashaLauncherSkinMenu *menu);
+void skin_menu_on_cape_selected    (GObject                 *object,
+                                    GParamSpec              *pspec,
+                                    gpointer                 user_data);
+void skin_menu_on_model_toggled    (GtkCheckButton          *button,
+                                    gpointer                 user_data);
 
 /* users-popover-skin-actions.c */
-void skin_menu_on_import_clicked (GtkButton *button, gpointer user_data);
-void skin_menu_on_remove_clicked (GtkButton *button, gpointer user_data);
-void skin_menu_on_open_skins_clicked (GtkButton *button, gpointer user_data);
-void skin_menu_on_selection_changed (GObject    *selection,
-                                     GParamSpec *pspec,
-                                     gpointer    user_data);
+void skin_menu_on_import_clicked     (GtkButton  *button, gpointer user_data);
+void skin_menu_on_remove_clicked     (GtkButton  *button, gpointer user_data);
+void skin_menu_on_open_skins_clicked (GtkButton  *button, gpointer user_data);
+void skin_menu_on_selection_changed  (GObject    *selection,
+                                      GParamSpec *pspec,
+                                      gpointer    user_data);
 
 G_END_DECLS
 

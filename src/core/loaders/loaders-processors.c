@@ -4,11 +4,11 @@
 
 /* Loader processor variables, classpaths, and execution. */
 #include "loaders-private.h"
-#include "download.h"
-#include "downloads.h"
-#include "fs.h"
-#include "minecraft-resolve.h"
-#include "task-private.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/fs.h"
+#include "minecraft/minecraft-resolve.h"
+#include "util/task-private.h"
 #include <json-glib/json-glib.h>
 #include <string.h>
 #include <unistd.h>

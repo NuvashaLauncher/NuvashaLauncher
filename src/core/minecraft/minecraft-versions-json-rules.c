@@ -5,7 +5,7 @@
 /* Minecraft rule parsing and evaluation. */
 
 #include "minecraft-versions-json-private.h"
-#include "json.h"
+#include "util/json.h"
 
 #include <sys/utsname.h>
 

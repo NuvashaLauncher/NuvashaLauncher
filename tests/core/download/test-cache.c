@@ -1,0 +1,99 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#include "download/cache.h"
+#include "util/fs.h"
+
+#include <glib/gstdio.h>
+#include <utime.h>
+
+typedef struct
+{
+  GMainLoop *loop;
+  gboolean ok;
+  GError *error;
+} CacheWait;
+
+static void
+on_cache_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  CacheWait *wait = user_data;
+
+  wait->ok = g_task_propagate_boolean (G_TASK (result), &wait->error);
+  g_main_loop_quit (wait->loop);
+}
+
+static void
+test_cache_directories_and_clear_and_prune (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree char *tmp = g_dir_make_tmp ("nuvasha-cache-XXXXXX", &error);
+  g_assert_no_error (error);
+
+  g_setenv ("XDG_CACHE_HOME", tmp, TRUE);
+
+  g_autofree char *api_dir = nuvashalauncher_cache_get_api_directory ();
+  g_autofree char *files_dir = nuvashalauncher_cache_get_files_directory ();
+  g_assert_true (g_str_has_prefix (api_dir, tmp));
+  g_assert_true (g_str_has_prefix (files_dir, tmp));
+  g_assert_true (g_str_has_suffix (api_dir, "/nuvashalauncher/api"));
+  g_assert_true (g_str_has_suffix (files_dir, "/nuvashalauncher/files"));
+
+  g_assert_cmpint (g_mkdir_with_parents (api_dir, 0755), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (files_dir, 0755), ==, 0);
+
+  g_autofree char *old_api = g_build_filename (api_dir, "old.json", NULL);
+  g_autofree char *fresh_api = g_build_filename (api_dir, "fresh.json", NULL);
+  g_autofree char *cached_file = g_build_filename (files_dir, "artifact.jar", NULL);
+
+  g_assert_true (g_file_set_contents (old_api, "{}", -1, &error));
+  g_assert_no_error (error);
+  g_assert_true (g_file_set_contents (fresh_api, "{}", -1, &error));
+  g_assert_no_error (error);
+  g_assert_true (g_file_set_contents (cached_file, "jar", -1, &error));
+  g_assert_no_error (error);
+
+  /* Age old.json by 2 hours so prune with 60s max age removes only old.json. */
+  struct utimbuf old_times = {
+    .actime = (time_t) (g_get_real_time () / 1000000 - 7200),
+    .modtime = (time_t) (g_get_real_time () / 1000000 - 7200)
+  };
+  g_assert_cmpint (utime (old_api, &old_times), ==, 0);
+
+  CacheWait prune_wait = { .loop = g_main_loop_new (NULL, FALSE) };
+  NuvashaLauncherTaskScope *prune_scope =
+    nuvashalauncher_cache_prune_async (60, on_cache_done, &prune_wait);
+  g_main_loop_run (prune_wait.loop);
+  nuvashalauncher_task_scope_unref (prune_scope);
+  g_main_loop_unref (prune_wait.loop);
+  g_assert_no_error (prune_wait.error);
+  g_assert_true (prune_wait.ok);
+
+  g_assert_false (g_file_test (old_api, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (fresh_api, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (cached_file, G_FILE_TEST_EXISTS));
+
+  /* Now clear all caches and verify everything under nuvashalauncher cache is gone. */
+  CacheWait clear_wait = { .loop = g_main_loop_new (NULL, FALSE) };
+  NuvashaLauncherTaskScope *clear_scope =
+    nuvashalauncher_cache_clear_all_async (on_cache_done, &clear_wait);
+  g_main_loop_run (clear_wait.loop);
+  nuvashalauncher_task_scope_unref (clear_scope);
+  g_main_loop_unref (clear_wait.loop);
+  g_assert_no_error (clear_wait.error);
+  g_assert_true (clear_wait.ok);
+
+  g_assert_false (g_file_test (fresh_api, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (cached_file, G_FILE_TEST_EXISTS));
+
+  nuvashalauncher_fs_remove_tree (tmp);
+}
+
+int
+main (int argc, char **argv)
+{
+  g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/core/cache/dirs-prune-clear", test_cache_directories_and_clear_and_prune);
+  return g_test_run ();
+}

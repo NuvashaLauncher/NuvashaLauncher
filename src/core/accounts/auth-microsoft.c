@@ -4,7 +4,7 @@
 
 #include "auth-microsoft-private.h"
 #include "accounts-private.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 #include <libsoup/soup.h>
 #include <string.h>

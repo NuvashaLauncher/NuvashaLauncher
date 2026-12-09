@@ -6,7 +6,7 @@
 
 #include "modpack.h"
 #include "modpack-private.h"
-#include "json.h"
+#include "util/json.h"
 
 #include <string.h>
 

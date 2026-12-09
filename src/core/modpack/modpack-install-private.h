@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_MODPACK_INSTALL_PRIVATE_H
 
 #include "modpack-private.h"
-#include "task-private.h"
+#include "util/task-private.h"
 
 G_BEGIN_DECLS
 

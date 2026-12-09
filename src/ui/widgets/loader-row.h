@@ -26,8 +26,8 @@
 
 #include <adwaita.h>
 
-#include "loaders.h"
-#include "settings.h"
+#include "loaders/loaders.h"
+#include "util/settings.h"
 
 G_BEGIN_DECLS
 

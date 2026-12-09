@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "accounts.h"
+#include "accounts/accounts.h"
 #include "test-common.h"
 
 #include <glib/gstdio.h>

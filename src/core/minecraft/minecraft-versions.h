@@ -20,7 +20,7 @@
 #include <gio/gio.h>
 #include <json-glib/json-glib.h>
 
-#include "task.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

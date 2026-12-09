@@ -5,11 +5,11 @@
 #define _GNU_SOURCE
 
 #include "modpack-install-private.h"
-#include "i18n.h"
-#include "fs.h"
-#include "loaders.h"
-#include "downloads.h"
-#include "settings.h"
+#include "util/i18n.h"
+#include "util/fs.h"
+#include "loaders/loaders.h"
+#include "download/downloads.h"
+#include "util/settings.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>

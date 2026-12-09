@@ -3,10 +3,10 @@
  */
 
 #include "worlds-page-private.h"
-#include "i18n.h"
-#include "icons.h"
-#include "nbt.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "widgets/icons.h"
+#include "minecraft/nbt.h"
+#include "widgets/ui-feedback.h"
 
 /* Virtualized world rows, native GTK4 drag-to-reorder, and async icon loading. */
 

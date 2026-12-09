@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_CACHE_H
 
 #include <gio/gio.h>
-#include "task.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

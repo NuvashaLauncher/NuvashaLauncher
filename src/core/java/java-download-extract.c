@@ -6,7 +6,7 @@
 #define _GNU_SOURCE
 
 #include "java-download-private.h"
-#include "fs.h"
+#include "util/fs.h"
 #include "java.h"
 #include "java-private.h"
 

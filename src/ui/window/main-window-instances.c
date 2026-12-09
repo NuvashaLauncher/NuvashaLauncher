@@ -3,9 +3,9 @@
  */
 
 #include "main-window-private.h"
-#include "instance-page.h"
-#include "i18n.h"
-#include "ui-feedback.h"
+#include "pages/instance/instance-page.h"
+#include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 
 /* ---------------------------------------------------------- *
  * The dialogs of the instances

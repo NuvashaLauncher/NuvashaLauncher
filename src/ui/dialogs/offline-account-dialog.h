@@ -19,7 +19,7 @@
 
 #include <adwaita.h>
 
-#include "accounts.h"
+#include "accounts/accounts.h"
 
 G_BEGIN_DECLS
 

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "fs.h"
+#include "util/fs.h"
 
 #include <fcntl.h>
 #include <glib.h>

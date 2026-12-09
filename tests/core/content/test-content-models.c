@@ -4,8 +4,8 @@
 
 #include <glib.h>
 
-#include "content-browser-model.h"
-#include "content-install-model.h"
+#include "content/content-browser-model.h"
+#include "content/content-install-model.h"
 
 static guint freed;
 

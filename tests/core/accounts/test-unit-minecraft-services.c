@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "minecraft-services.h"
+#include "accounts/minecraft-services.h"
 
 #include <glib.h>
 

@@ -16,6 +16,14 @@
     <file>ui/download-row.ui</file>
     <file>ui/main-shell.ui</file>
     <file>ui/skin-content.ui</file>
+    <file>ui/worlds-page.ui</file>
+    <file>ui/servers-page.ui</file>
+    <file>ui/logs-page.ui</file>
+    <file>ui/instance-page.ui</file>
+    <file>ui/content-page.ui</file>
+    <file>ui/users-popover.ui</file>
+    <file>ui/server-dialog.ui</file>
+    <file>ui/export-modpack-dialog.ui</file>
     <file alias="icons/scalable/actions/export-symbolic.svg">icons/scalable/actions/export-symbolic.svg</file>
     <file alias="icons/scalable/actions/import-symbolic.svg">icons/scalable/actions/import-symbolic.svg</file>
     <file alias="icons/scalable/actions/external-link-symbolic.svg">icons/scalable/actions/external-link-symbolic.svg</file>

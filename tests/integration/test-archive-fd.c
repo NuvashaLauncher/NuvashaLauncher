@@ -1,5 +1,5 @@
 #include "test-modpack-common.h"
-#include "loaders-private.h"
+#include "loaders/loaders-private.h"
 
 static guint
 open_fd_count (void)

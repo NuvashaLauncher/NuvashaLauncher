@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "cache.h"
-#include "settings.h"
+#include "download/cache.h"
+#include "util/settings.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

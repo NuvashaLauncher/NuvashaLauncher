@@ -3,15 +3,15 @@
  */
 
 #include "content-page-private.h"
-#include "content-index.h"
-#include "content-format.h"
-#include "content-files-private.h"
-#include "task.h"
-#include "icons.h"
-#include "settings.h"
-#include "ui-feedback.h"
-#include "fs.h"
-#include "i18n.h"
+#include "content/content-index.h"
+#include "content/content-format.h"
+#include "content/content-files-private.h"
+#include "util/task.h"
+#include "widgets/icons.h"
+#include "util/settings.h"
+#include "widgets/ui-feedback.h"
+#include "util/fs.h"
+#include "util/i18n.h"
 
 /* Virtualized installed-content rows, selection, deletion, and icon loading. */
 

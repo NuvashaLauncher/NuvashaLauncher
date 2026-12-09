@@ -43,7 +43,7 @@
 #include <libsoup/soup.h>
 
 #include "accounts.h"
-#include "task.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

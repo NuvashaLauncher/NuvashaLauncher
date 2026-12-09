@@ -5,14 +5,14 @@
 #define _GNU_SOURCE
 
 #include "modpack.h"
-#include "fs.h"
+#include "util/fs.h"
 #include "modpack-private.h"
-#include "settings.h"
+#include "util/settings.h"
 
-#include "json.h"
-#include "i18n.h"
-#include "loaders.h"
-#include "task-private.h"
+#include "util/json.h"
+#include "util/i18n.h"
+#include "loaders/loaders.h"
+#include "util/task-private.h"
 
 #include <errno.h>
 #include <fcntl.h>

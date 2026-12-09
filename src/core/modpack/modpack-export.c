@@ -9,10 +9,10 @@
 
 #include "modpack.h"
 #include "modpack-private.h"
-#include "content-index.h"
-#include "fs.h"
-#include "i18n.h"
-#include "task-private.h"
+#include "content/content-index.h"
+#include "util/fs.h"
+#include "util/i18n.h"
+#include "util/task-private.h"
 
 #include <archive.h>
 #include <archive_entry.h>

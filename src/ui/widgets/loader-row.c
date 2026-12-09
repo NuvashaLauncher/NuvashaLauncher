@@ -4,8 +4,8 @@
 
 #include "loader-row.h"
 #include "ui-feedback.h"
-#include "i18n.h"
-#include "download.h"
+#include "util/i18n.h"
+#include "download/download.h"
 
 /* Said when a load fails without anything to say: the versions are gone
    and the row has to tell the user that in words. */

@@ -4,14 +4,14 @@
 
 /* Editable-row save callbacks for NuvashaLauncherInstancePage settings. */
 #include "instance-page-settings-private.h"
-#include "i18n.h"
-#include "java.h"
-#include "java-downloader-dialog.h"
-#include "minecraft-versions.h"
-#include "modpack.h"
-#include "task.h"
-#include "ui-feedback.h"
-#include "version-row.h"
+#include "util/i18n.h"
+#include "java/java.h"
+#include "dialogs/java-downloader-dialog.h"
+#include "minecraft/minecraft-versions.h"
+#include "modpack/modpack.h"
+#include "util/task.h"
+#include "widgets/ui-feedback.h"
+#include "widgets/version-row.h"
 
 /* ---------------------------------------------------------- *
  * Saving the editable rows

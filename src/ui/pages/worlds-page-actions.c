@@ -5,11 +5,11 @@
 #define _GNU_SOURCE
 
 #include "worlds-page-private.h"
-#include "dialogs.h"
-#include "fs.h"
-#include "i18n.h"
-#include "nbt.h"
-#include "ui-feedback.h"
+#include "dialogs/dialogs.h"
+#include "util/fs.h"
+#include "util/i18n.h"
+#include "minecraft/nbt.h"
+#include "widgets/ui-feedback.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>
@@ -443,14 +443,15 @@ worlds_page_on_delete_clicked (GtkButton *button, gpointer user_data)
 
 
 static void
-on_open_folder_finished (GObject      *source G_GNUC_UNUSED,
+on_open_folder_finished (GObject      *source,
                          GAsyncResult *result,
                          gpointer      user_data)
 {
   g_autoptr (NuvashaLauncherWorldsPage) self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
   g_autoptr (GError) error = NULL;
 
-  if (!g_app_info_launch_default_for_uri_finish (result, &error))
+  if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
+      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
     nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
                                     GTK_WIDGET (self->toasts), error);
 }
@@ -460,7 +461,6 @@ worlds_page_on_open_folder_clicked (GtkButton *button G_GNUC_UNUSED, gpointer us
 {
   NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
   g_autoptr (GError) error = NULL;
-  g_autofree char *uri = NULL;
 
   if (self->saves_dir == NULL)
     return;
@@ -472,10 +472,12 @@ worlds_page_on_open_folder_clicked (GtkButton *button G_GNUC_UNUSED, gpointer us
       return;
     }
 
-  uri = g_filename_to_uri (self->saves_dir, NULL, NULL);
-  if (uri != NULL)
-    g_app_info_launch_default_for_uri_async (uri, NULL, NULL,
-                                             on_open_folder_finished,
-                                             g_object_ref (self));
+  g_autoptr (GFile) file = g_file_new_for_path (self->saves_dir);
+  g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
+  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
+  gtk_file_launcher_launch (launcher,
+                            GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                            NULL, on_open_folder_finished,
+                            g_object_ref (self));
 }
 

@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_CONTENT_PAGE_INSTALL_PRIVATE_H
 
 #include "content-page-private.h"
-#include "modrinth.h"
+#include "modrinth/modrinth.h"
 
 G_BEGIN_DECLS
 

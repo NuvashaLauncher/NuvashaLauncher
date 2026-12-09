@@ -12,7 +12,7 @@
 #define NUVASHALAUNCHER_INSTANCE_MANAGER_H
 
 #include "instance.h"
-#include "task.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

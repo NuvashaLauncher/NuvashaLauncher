@@ -4,9 +4,9 @@
 
 #include "main-window-model.h"
 
-#include "download.h"
-#include "downloads.h"
-#include "launcher.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "launcher/launcher.h"
 
 NuvashaLauncherMainWindowModel *
 nuvashalauncher_main_window_model_new (void)

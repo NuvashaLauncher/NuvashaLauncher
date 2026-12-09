@@ -6,8 +6,8 @@
 #define NUVASHALAUNCHER_UI_FEEDBACK_H
 
 #include <adwaita.h>
-#include "errors.h"
-#include "launcher.h"
+#include "util/errors.h"
+#include "launcher/launcher.h"
 
 G_BEGIN_DECLS
 

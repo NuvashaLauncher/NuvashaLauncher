@@ -4,14 +4,14 @@
 
 /* Modrinth modpack quick-install and version selection. */
 #include "download-modpack-dialog-private.h"
-#include "icon-load-private.h"
-#include "downloads.h"
-#include "download.h"
-#include "ui-feedback.h"
-#include "i18n.h"
-#include "icons.h"
-#include "modrinth.h"
-#include "task.h"
+#include "widgets/icon-load-private.h"
+#include "download/downloads.h"
+#include "download/download.h"
+#include "widgets/ui-feedback.h"
+#include "util/i18n.h"
+#include "widgets/icons.h"
+#include "modrinth/modrinth.h"
+#include "util/task.h"
 #include <json-glib/json-glib.h>
 
 #define VERSION_PICKER_BATCH_SIZE 25

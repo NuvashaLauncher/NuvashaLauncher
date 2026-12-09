@@ -4,13 +4,13 @@
 
 #ifndef NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG_PRIVATE_H
 #define NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG_PRIVATE_H
-#include "ui-feedback.h"
+#include "widgets/ui-feedback.h"
 
 #include "download-modpack-dialog.h"
-#include "download.h"
-#include "downloads.h"
-#include "modpack.h"
-#include "modrinth.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "modpack/modpack.h"
+#include "modrinth/modrinth.h"
 
 struct _NuvashaLauncherDownloadModpackDialog
 {

@@ -6,7 +6,7 @@
 
 #include "modrinth-private.h"
 #include "modrinth-json-private.h"
-#include "json.h"
+#include "util/json.h"
 
 #include <json-glib/json-glib.h>
 #include <string.h>

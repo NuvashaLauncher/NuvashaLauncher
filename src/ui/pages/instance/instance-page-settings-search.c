@@ -4,7 +4,7 @@
 
 /* Preferences-page search bar and row filtering. */
 #include "instance-page-private.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 /* ---------------------------------------------------------- *
  * Settings search

@@ -13,11 +13,11 @@
  * g_get_user_cache_dir()/nuvashalauncher/. */
 
 #include "minecraft-versions.h"
-#include "task-private.h"
+#include "util/task-private.h"
 
-#include "download.h"
-#include "downloads.h"
-#include "fs.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/fs.h"
 
 #include <errno.h>
 #include <string.h>

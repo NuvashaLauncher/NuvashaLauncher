@@ -7,11 +7,11 @@
 #include "icons.h"
 #include "icon-load-private.h"
 
-#include "download.h"
-#include "downloads.h"
-#include "task-private.h"
-#include "fs.h"
-#include "errors.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/task-private.h"
+#include "util/fs.h"
+#include "util/errors.h"
 
 #include <errno.h>
 #include <fcntl.h>

@@ -4,14 +4,14 @@
 
 /* Skin import, export, removal, and selection handlers. */
 #include "users-popover-skin-private.h"
-#include "fs.h"
-#include "i18n.h"
-#include "ui-feedback.h"
+#include "util/fs.h"
+#include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 
 static void
 on_skin_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  SkinMenu *menu = user_data;
+  NuvashaLauncherSkinMenu *menu = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (GFile) file = NULL;
   g_autoptr (GdkTexture) skin = NULL;
@@ -104,13 +104,13 @@ done:
   /* The dialog owns the skin list and may still be open after the file
    * chooser returns.  Its small controller is kept for the lifetime of the
    * dialog. */
-  skin_menu_unref (menu);
+  g_object_unref (menu);
 }
 
 void
 skin_menu_on_import_clicked (GtkButton *button, gpointer user_data)
 {
-  SkinMenu *source = user_data;
+  NuvashaLauncherSkinMenu *source = user_data;
   GtkFileDialog *dialog = gtk_file_dialog_new ();
   GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (button));
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
@@ -121,12 +121,12 @@ skin_menu_on_import_clicked (GtkButton *button, gpointer user_data)
   gtk_file_filter_add_mime_type (filter, "image/png");
   gtk_file_dialog_set_default_filter (dialog, filter);
   gtk_file_dialog_open (dialog, GTK_WINDOW (root), NULL,
-                        on_skin_file_chosen, skin_menu_ref (source));
+                        on_skin_file_chosen, g_object_ref (source));
   g_object_unref (dialog);
 }
 
 static void
-remove_skin_item (SkinMenu *menu, NuvashaLauncherSkinItem *item)
+remove_skin_item (NuvashaLauncherSkinMenu *menu, NuvashaLauncherSkinItem *item)
 {
   const char *url = nuvashalauncher_skin_item_get_url (item);
   g_autofree char *path = NULL;
@@ -176,7 +176,7 @@ remove_skin_item (SkinMenu *menu, NuvashaLauncherSkinItem *item)
 static void
 on_remove_skin_confirmed (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  SkinMenu *menu = user_data;
+  NuvashaLauncherSkinMenu *menu = user_data;
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
   NuvashaLauncherSkinItem *item =
@@ -190,13 +190,13 @@ on_remove_skin_confirmed (GObject *source, GAsyncResult *result, gpointer user_d
         nuvashalauncher_skin_service_delete_active_skin (menu->service, menu->cancellable);
       remove_skin_item (menu, item);
     }
-  skin_menu_unref (menu);
+  g_object_unref (menu);
 }
 
 void
 skin_menu_on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
-  SkinMenu *menu = user_data;
+  NuvashaLauncherSkinMenu *menu = user_data;
   NuvashaLauncherSkinItem *item = skin_menu_get_selected_item (menu);
 
   if (item == NULL || nuvashalauncher_skin_item_get_url (item) == NULL)
@@ -217,32 +217,34 @@ skin_menu_on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data
     g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-skin-item",
                             g_object_ref (item), g_object_unref);
     adw_alert_dialog_choose (alert, GTK_WIDGET (menu->dialog), NULL,
-                             on_remove_skin_confirmed, skin_menu_ref (menu));
+                             on_remove_skin_confirmed, g_object_ref (menu));
   }
 }
 
 static void
-on_open_skins_finished (GObject      *source G_GNUC_UNUSED,
+on_open_skins_finished (GObject      *source,
                         GAsyncResult *result,
                         gpointer      user_data)
 {
-  SkinMenu *menu = user_data;
+  NuvashaLauncherSkinMenu *menu = user_data;
   g_autoptr (GError) error = NULL;
 
-  if (!g_app_info_launch_default_for_uri_finish (result, &error) &&
+  if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
+      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) &&
       !menu->closed)
     skin_menu_show_error (menu, error);
 
-  skin_menu_unref (menu);
+  g_object_unref (menu);
 }
 
 void
-skin_menu_on_open_skins_clicked (GtkButton *button G_GNUC_UNUSED,
+skin_menu_on_open_skins_clicked (GtkButton *button,
                        gpointer user_data)
 {
-  SkinMenu *menu = user_data;
+  NuvashaLauncherSkinMenu *menu = user_data;
   g_autofree char *directory = skin_directory_path ();
-  g_autofree char *uri = NULL;
+  g_autoptr (GFile) file = NULL;
+  g_autoptr (GtkFileLauncher) launcher = NULL;
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_fs_make_directory (directory, 0755, &error))
@@ -250,11 +252,13 @@ skin_menu_on_open_skins_clicked (GtkButton *button G_GNUC_UNUSED,
       skin_menu_show_error (menu, error);
       return;
     }
-  uri = g_filename_to_uri (directory, NULL, NULL);
-  if (uri != NULL)
-    g_app_info_launch_default_for_uri_async (uri, NULL, NULL,
-                                             on_open_skins_finished,
-                                             skin_menu_ref (menu));
+  file = g_file_new_for_path (directory);
+  launcher = gtk_file_launcher_new (file);
+  GtkRoot *root = button != NULL ? gtk_widget_get_root (GTK_WIDGET (button)) : NULL;
+  gtk_file_launcher_launch (launcher,
+                            GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                            NULL, on_open_skins_finished,
+                            g_object_ref (menu));
 }
 
 void
@@ -262,7 +266,7 @@ skin_menu_on_selection_changed (GObject    *selection G_GNUC_UNUSED,
                                 GParamSpec *pspec G_GNUC_UNUSED,
                                 gpointer    user_data)
 {
-  SkinMenu *menu = user_data;
+  NuvashaLauncherSkinMenu *menu = user_data;
   NuvashaLauncherSkinItem *item;
   const char *url;
 

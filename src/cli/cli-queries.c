@@ -3,14 +3,14 @@
  */
 
 #include "cli-private.h"
-#include "errors.h"
-#include "download.h"
-#include "java-download.h"
-#include "loaders.h"
-#include "minecraft-versions.h"
-#include "instance-manager.h"
-#include "java.h"
-#include "nbt.h"
+#include "util/errors.h"
+#include "download/download.h"
+#include "java/java-download.h"
+#include "loaders/loaders.h"
+#include "minecraft/minecraft-versions.h"
+#include "instance/instance-manager.h"
+#include "java/java.h"
+#include "minecraft/nbt.h"
 
 #include <json-glib/json-glib.h>
 #include <stdio.h>

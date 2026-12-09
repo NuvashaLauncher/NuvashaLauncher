@@ -7,9 +7,9 @@
 /* File and API response cache flow for downloads. */
 #include "download-private.h"
 #include "cache.h"
-#include "fs.h"
-#include "settings.h"
-#include "task-private.h"
+#include "util/fs.h"
+#include "util/settings.h"
+#include "util/task-private.h"
 #include <fcntl.h>
 #include <string.h>
 #include <sys/stat.h>

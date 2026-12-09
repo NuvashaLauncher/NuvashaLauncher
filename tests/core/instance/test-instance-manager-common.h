@@ -7,9 +7,9 @@
  * (never the real data directory) and everything runs headless: no
  * application is ever launched. */
 
-#include "instance-manager.h"
+#include "instance/instance-manager.h"
 
-#include "fs.h"
+#include "util/fs.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

@@ -10,8 +10,8 @@
  * process is usually a shell script. The JVM smoke test runs Java itself.
  * Both go through nuvashalauncher_launcher_spawn(), the last step of a game launch. */
 
-#include "launcher-private.h"
-#include "java.h"
+#include "launcher/launcher-private.h"
+#include "java/java.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

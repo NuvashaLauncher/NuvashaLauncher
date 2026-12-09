@@ -5,7 +5,7 @@
 #ifndef NUVASHALAUNCHER_CONTENT_FILES_PRIVATE_H
 #define NUVASHALAUNCHER_CONTENT_FILES_PRIVATE_H
 
-#include "content-page.h"
+#include "content-files.h"
 
 void nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file,
                                        NuvashaLauncherContentType type);

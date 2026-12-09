@@ -7,11 +7,11 @@
 
 #include "main-window.h"
 #include "main-window-model.h"
-#include "launcher.h"
-#include "accounts.h"
-#include "downloads.h"
-#include "settings.h"
-#include "users-popover.h"
+#include "launcher/launcher.h"
+#include "accounts/accounts.h"
+#include "download/downloads.h"
+#include "util/settings.h"
+#include "users/users-popover.h"
 
 struct _NuvashaLauncherMainWindow
 {

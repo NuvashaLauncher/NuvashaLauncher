@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "launcher-private.h"
-#include "task-private.h"
+#include "launcher/launcher-private.h"
+#include "util/task-private.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

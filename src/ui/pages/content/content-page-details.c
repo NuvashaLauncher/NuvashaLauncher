@@ -3,9 +3,9 @@
  */
 
 #include "content-page-private.h"
-#include "i18n.h"
-#include "task.h"
-#include "ui-feedback.h"
+#include "util/i18n.h"
+#include "util/task.h"
+#include "widgets/ui-feedback.h"
 
 #define VERSION_PICKER_BATCH_SIZE 25
 

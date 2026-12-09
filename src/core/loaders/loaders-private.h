@@ -7,7 +7,7 @@
 
 #include "loaders.h"
 #include <json-glib/json-glib.h>
-#include "task-private.h"
+#include "util/task-private.h"
 
 G_BEGIN_DECLS
 

@@ -49,9 +49,9 @@
 
 #include <gio/gio.h>
 
-#include "instance.h"
-#include "minecraft-versions.h"
-#include "task.h"
+#include "instance/instance.h"
+#include "minecraft/minecraft-versions.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

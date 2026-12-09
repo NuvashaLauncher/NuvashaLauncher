@@ -3,7 +3,7 @@
  */
 
 #include "auth-microsoft-private.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 #include <json-glib/json-glib.h>
 #include <string.h>

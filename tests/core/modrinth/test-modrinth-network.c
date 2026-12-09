@@ -1,7 +1,7 @@
-#include "modrinth-private.h"
-#include "download.h"
-#include "downloads.h"
-#include "settings.h"
+#include "modrinth/modrinth-private.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/settings.h"
 
 #include <libsoup/soup.h>
 #include <json-glib/json-glib.h>

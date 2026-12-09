@@ -3,14 +3,14 @@
  */
 
 #include "launcher-private.h"
-#include "auth-microsoft.h"
-#include "instance-components.h"
-#include "i18n.h"
-#include "java.h"
-#include "loaders.h"
-#include "minecraft-resolve.h"
-#include "minecraft-versions.h"
-#include "settings.h"
+#include "accounts/auth-microsoft.h"
+#include "instance/instance-components.h"
+#include "util/i18n.h"
+#include "java/java.h"
+#include "loaders/loaders.h"
+#include "minecraft/minecraft-resolve.h"
+#include "minecraft/minecraft-versions.h"
+#include "util/settings.h"
 
 #include <string.h>
 

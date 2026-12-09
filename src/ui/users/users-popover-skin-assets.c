@@ -4,9 +4,9 @@
 
 /* Avatar and skin texture loading. */
 #include "users-popover-private.h"
-#include "fs.h"
-#include "i18n.h"
-#include "minecraft-services.h"
+#include "util/fs.h"
+#include "util/i18n.h"
+#include "accounts/minecraft-services.h"
 #include <libsoup/soup.h>
 
 #define AVATAR_SIZE 40

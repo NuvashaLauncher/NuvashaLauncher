@@ -9,7 +9,7 @@
 
 #include "java.h"
 #include "java-private.h"
-#include "task.h"
+#include "util/task.h"
 
 #include <gio/gio.h>
 #include <stdio.h>

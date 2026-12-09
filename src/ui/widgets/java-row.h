@@ -12,7 +12,7 @@
 
 #include <adwaita.h>
 
-#include "java.h"
+#include "java/java.h"
 
 G_BEGIN_DECLS
 

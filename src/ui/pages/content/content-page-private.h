@@ -6,9 +6,9 @@
 #define NUVASHALAUNCHER_CONTENT_PAGE_PRIVATE_H
 
 #include "content-page.h"
-#include "ui-feedback.h"
-#include "content-browser-model.h"
-#include "content-install-model.h"
+#include "widgets/ui-feedback.h"
+#include "content/content-browser-model.h"
+#include "content/content-install-model.h"
 
 G_BEGIN_DECLS
 
@@ -57,6 +57,7 @@ struct _NuvashaLauncherContentPage
 
   /* Borrowed widget-tree references; cleared in dispose() before async
    * callbacks can use them. */
+  AdwStatusPage *no_loader_status;
   AdwToastOverlay *toasts;
   AdwBanner *banner; /* failure message */
   AdwViewStack *stack;

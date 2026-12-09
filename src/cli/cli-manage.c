@@ -3,10 +3,10 @@
  */
 
 #include "cli-private.h"
-#include "cache.h"
-#include "errors.h"
-#include "instance-manager.h"
-#include "modpack.h"
+#include "download/cache.h"
+#include "util/errors.h"
+#include "instance/instance-manager.h"
+#include "modpack/modpack.h"
 
 
 int

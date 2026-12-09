@@ -11,15 +11,15 @@
  * variables are left unchanged. */
 
 #include "launcher.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
-#include "auth-microsoft.h"
-#include "instance-components.h"
-#include "java.h"
-#include "line-reader.h"
-#include "loaders.h"
-#include "minecraft-resolve.h"
-#include "minecraft-versions.h"
+#include "accounts/auth-microsoft.h"
+#include "instance/instance-components.h"
+#include "java/java.h"
+#include "util/line-reader.h"
+#include "loaders/loaders.h"
+#include "minecraft/minecraft-resolve.h"
+#include "minecraft/minecraft-versions.h"
 
 #include <signal.h>
 #include <string.h>
@@ -36,7 +36,7 @@ nuvashalauncher_launch_error_quark (void)
  * ---------------------------------------------------------- */
 
 #include "launcher-private.h"
-#include "errors.h"
+#include "util/errors.h"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncher, nuvashalauncher_launcher, G_TYPE_OBJECT)
 

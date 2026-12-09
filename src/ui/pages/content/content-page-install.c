@@ -3,12 +3,12 @@
  */
 
 #include "content-page-install-private.h"
-#include "content-index.h"
-#include "download.h"
-#include "downloads.h"
-#include "i18n.h"
-#include "modrinth.h"
-#include "task.h"
+#include "content/content-index.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/i18n.h"
+#include "modrinth/modrinth.h"
+#include "util/task.h"
 
 /* Internal install/download workflow for NuvashaLauncherContentPage. */
 

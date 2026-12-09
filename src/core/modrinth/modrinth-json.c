@@ -9,8 +9,8 @@
 #include "modrinth-private.h"
 #include "modrinth-json-private.h"
 
-#include "i18n.h"
-#include "json.h"
+#include "util/i18n.h"
+#include "util/json.h"
 
 #include <json-glib/json-glib.h>
 #include <string.h>

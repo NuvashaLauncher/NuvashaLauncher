@@ -1,6 +1,6 @@
 # Contributing to Nuvasha Launcher
 
-Bug fixes, features, UI improvements, and translations are welcome. Before making larger changes, read [docs/architecture.md](docs/architecture.md) for module boundaries, async ownership rules, and security invariants.
+Bug fixes, features, UI improvements, and translations are welcome. Before making larger changes, read [docs/development/architecture.md](docs/development/architecture.md) for module boundaries, async ownership rules, and security invariants.
 
 ## Building from Source
 
@@ -20,7 +20,7 @@ To cut a release, update `VERSION` and add a top entry to `CHANGELOG.md` (`## [<
 
 ## Running Tests & Checks
 
-CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` in `fedora:45` containers and runs the following checks (one workflow per check, see [docs/architecture.md](docs/architecture.md#build-test-and-ci)):
+CI builds with `-std=c17 -Wall -Wextra -Wpedantic -Werror` in `fedora:45` containers and runs the following checks (one workflow per check, see [docs/development/architecture.md](docs/development/architecture.md#build-test-and-ci)):
 
 ```sh
 # Build with strict warnings and run unit/integration tests
@@ -43,7 +43,7 @@ Run `make help` to see test filtering flags (`TESTS=`, `CASE=`, `V=1`, `FAIL_FAS
 
 ## Website & GitHub Pages
 
-The website source lives in `website/`: `src/build.c` renders it, `pages/` holds the page bodies, `resources/` holds the stylesheet and website media, and `templates/template.html` is the shared layout. The installation commands on the home page are read from [docs/overview.md](docs/overview.md) at build time, so update the snippets there instead of editing the generated HTML. Screenshots shared with AppStream live in `data/desktop/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
+The website source lives in `website/`: `src/build.c` renders it, `pages/` holds the page bodies, `resources/` holds the stylesheet and website media, and `templates/template.html` is the shared layout. The installation commands on the home page are read from [docs/user/overview.md](docs/user/overview.md) at build time, so update the snippets there instead of editing the generated HTML. Screenshots shared with AppStream live in `data/desktop/screenshots/` and are named `<page>-<theme>.png` (for example `main-menu-dark.png`).
 
 ### Optional website dependencies
 
@@ -57,9 +57,9 @@ make website
 make website-serve
 ```
 
-`website/src/build.c` renders repository Markdown/man-page sources into the website and validates that `docs/overview.md` contains installation code blocks used by the home page.
+`website/src/build.c` renders repository Markdown/man-page sources into the website and validates that `docs/user/overview.md` contains installation code blocks used by the home page.
 
-`Checks` compiles the site on pushes and pull requests through `website-build.yml`. The `Website` workflow deploys site updates from `main` when website inputs change and also supports manual dispatch. For pushes that change `VERSION`, `Release` deploys the site together with the new signed package repositories. See [Architecture](docs/architecture.md#build-test-and-ci) for how website updates preserve the published package repositories.
+`Checks` compiles the site on pushes and pull requests through `website-build.yml`. The `Website` workflow deploys site updates from `main` when website inputs change and also supports manual dispatch. For pushes that change `VERSION`, `Release` deploys the site together with the new signed package repositories. See [Architecture](docs/development/architecture.md#build-test-and-ci) for how website updates preserve the published package repositories.
 
 ## Coding Guidelines
 

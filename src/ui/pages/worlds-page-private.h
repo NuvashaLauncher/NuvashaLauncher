@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_WORLDS_PAGE_PRIVATE_H
 
 #include "worlds-page.h"
-#include "content-page.h"
+#include "pages/content/content-page.h"
 
 G_BEGIN_DECLS
 
@@ -37,6 +37,10 @@ struct _NuvashaLauncherWorldsPage {
   GtkBox *bar;
   GtkWidget *add_button;
   GtkWidget *right_actions;
+  GtkWidget *folder_button;
+  GtkWidget *refresh_button;
+  GtkWidget *empty_add_button;
+  GtkScrolledWindow *scroller;
   AdwViewStack *stack;
   GtkListView *list_view;
   GListStore *store;

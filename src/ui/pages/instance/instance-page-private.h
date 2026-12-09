@@ -6,12 +6,12 @@
 #define NUVASHALAUNCHER_INSTANCE_PAGE_PRIVATE_H
 
 #include "instance-page.h"
-#include "java-row.h"
-#include "loader-row.h"
-#include "logs-page.h"
-#include "download.h"
-#include "downloads.h"
-#include "ui-feedback.h"
+#include "widgets/java-row.h"
+#include "widgets/loader-row.h"
+#include "pages/logs-page.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "widgets/ui-feedback.h"
 
 void instance_page_show_error (NuvashaLauncherInstancePage *self, const GError *error);
 
@@ -35,6 +35,7 @@ struct _NuvashaLauncherInstancePage
   GtkLabel *icon_path_label; /* the icon path inside the chooser button */
   AdwViewStack *stack; /* the view stack holding the pages of the instance */
   AdwNavigationSplitView *split_view;
+  AdwNavigationPage *sidebar_nav_page;
   AdwNavigationPage *content_nav_page;
   AdwHeaderBar *content_header;
   GtkToggleButton *sidebar_search_button;

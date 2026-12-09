@@ -8,9 +8,9 @@
 
 #include "loaders.h"
 #include "loaders-private.h"
-#include "fs.h"
-#include "modpack.h"
-#include "zip-reader.h"
+#include "util/fs.h"
+#include "modpack/modpack.h"
+#include "util/zip-reader.h"
 
 #include <archive.h>
 #include <fcntl.h>

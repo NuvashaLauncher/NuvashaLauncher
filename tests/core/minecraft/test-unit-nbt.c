@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "nbt.h"
+#include "minecraft/nbt.h"
 
 #include <glib.h>
 

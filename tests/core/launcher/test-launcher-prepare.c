@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "launcher-private.h"
-#include "launcher.h"
-#include "task-private.h"
-#include "java.h"
-#include "instance.h"
-#include "minecraft-resolve.h"
-#include "minecraft-versions.h"
+#include "launcher/launcher-private.h"
+#include "launcher/launcher.h"
+#include "util/task-private.h"
+#include "java/java.h"
+#include "instance/instance.h"
+#include "minecraft/minecraft-resolve.h"
+#include "minecraft/minecraft-versions.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

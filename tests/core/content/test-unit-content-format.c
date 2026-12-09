@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "content-format.h"
+#include "content/content-format.h"
 
 #include <glib.h>
 

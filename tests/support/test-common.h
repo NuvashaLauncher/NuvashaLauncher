@@ -1,8 +1,8 @@
 /* Shared helpers for NuvashaLauncher unit and integration tests. */
 #pragma once
 
-#include "fs.h"
-#include "secret-store.h"
+#include "util/fs.h"
+#include "accounts/secret-store.h"
 
 #include <glib.h>
 #include <string.h>

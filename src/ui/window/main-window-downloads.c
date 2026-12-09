@@ -3,10 +3,10 @@
  */
 
 #include "main-window-private.h"
-#include "download.h"
-#include "downloads.h"
-#include "i18n.h"
-#include "ui-feedback.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 
 /* One dropdown entry: the box GTK owns plus the widgets that change as
  * the download does. The box is a child of the downloads list, so it is

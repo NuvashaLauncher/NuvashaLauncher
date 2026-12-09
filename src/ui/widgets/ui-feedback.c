@@ -4,7 +4,7 @@
 
 #include "ui-feedback.h"
 #include "icons.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 void
 nuvashalauncher_ui_ensure_icons (void)

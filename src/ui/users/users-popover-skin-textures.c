@@ -5,10 +5,10 @@
 /* Skin texture loading and cache management. */
 
 #include "users-popover-private.h"
-#include "fs.h"
-#include "minecraft-services.h"
-#include "ui-feedback.h"
-#include "i18n.h"
+#include "util/fs.h"
+#include "accounts/minecraft-services.h"
+#include "widgets/ui-feedback.h"
+#include "util/i18n.h"
 #include <libsoup/soup.h>
 
 #define MAX_SKIN_TEXTURE_RETRIES 2

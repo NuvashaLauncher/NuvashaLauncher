@@ -5,13 +5,12 @@
 /* File discovery, hashing, and enabled/disabled filename handling for an
  * instance's content folder. This is independent of the page widgets. */
 
-#include "content-page.h"
+#include "content-files.h"
 #include "content-files-private.h"
 #include "content-index.h"
-#include "download.h"
-#include "icons.h"
-#include "task-private.h"
-#include "fs.h"
+#include "download/download.h"
+#include "util/task-private.h"
+#include "util/fs.h"
 
 #include <archive.h>
 #include <archive_entry.h>

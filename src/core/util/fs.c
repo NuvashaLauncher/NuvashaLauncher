@@ -49,6 +49,42 @@ write_all_fd (int fd, const guint8 *data, gsize length, const char *path, GError
 }
 
 gboolean
+nuvashalauncher_fs_relative_path_is_safe (const char *path)
+{
+  g_auto (GStrv) parts = NULL;
+
+  if (path == NULL || *path == '\0')
+    return FALSE;
+
+  if (path[0] == '/' || path[0] == '~')
+    return FALSE;
+
+  for (const char *c = path; *c != '\0'; c++)
+    if ((guchar) *c < 0x20 || (guchar) *c == 0x7f)
+      return FALSE;
+
+  if (strchr (path, '\\') != NULL)
+    return FALSE;
+
+  if (g_path_is_absolute (path))
+    return FALSE;
+
+  if (g_ascii_isalpha (path[0]) && path[1] == ':')
+    return FALSE;
+
+  parts = g_strsplit (path, "/", -1);
+  for (gsize i = 0; parts[i] != NULL; i++)
+    {
+      if (parts[i][0] == '\0' ||
+          g_strcmp0 (parts[i], ".") == 0 ||
+          g_strcmp0 (parts[i], "..") == 0)
+        return FALSE;
+    }
+
+  return TRUE;
+}
+
+gboolean
 nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
                          gssize length, int mode, GError **error)
 {

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "launcher.h"
+#include "launcher/launcher.h"
 
 #include <glib.h>
 

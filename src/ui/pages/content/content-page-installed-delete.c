@@ -3,11 +3,11 @@
  */
 
 #include "content-page-private.h"
-#include "content-index.h"
-#include "content-files-private.h"
-#include "task.h"
-#include "settings.h"
-#include "i18n.h"
+#include "content/content-index.h"
+#include "content/content-files-private.h"
+#include "util/task.h"
+#include "util/settings.h"
+#include "util/i18n.h"
 
 /* Single and bulk deletion of installed content, including dependent cleanup. */
 

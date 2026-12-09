@@ -10,7 +10,7 @@
 
 #include "java-row-private.h"
 #include "ui-feedback.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 #include <stdlib.h>
 #include <unistd.h>

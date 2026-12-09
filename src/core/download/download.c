@@ -24,8 +24,8 @@
 #include "download-private.h"
 
 #include "cache.h"
-#include "fs.h"
-#include "task-private.h"
+#include "util/fs.h"
+#include "util/task-private.h"
 
 #include <errno.h>
 #include <fcntl.h>

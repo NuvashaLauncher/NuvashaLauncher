@@ -6,7 +6,7 @@
 #include "java-download-private.h"
 #include "java.h"
 #include "java-private.h"
-#include "json.h"
+#include "util/json.h"
 
 #include <string.h>
 #include <sys/utsname.h>

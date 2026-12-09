@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 aKpobzwviq
  * SPDX-License-Identifier: GPL-3.0-only
  */
-#include "filter-entry.h"
+#include "widgets/filter-entry.h"
 #include "test-common.h"
 #include <adwaita.h>
 

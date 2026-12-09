@@ -4,10 +4,10 @@
 
 /* Update discovery and batch installation for the content page. */
 #include "content-page-private.h"
-#include "content-install-model.h"
-#include "modrinth.h"
-#include "i18n.h"
-#include "task.h"
+#include "content/content-install-model.h"
+#include "modrinth/modrinth.h"
+#include "util/i18n.h"
+#include "util/task.h"
 
 #define UPDATE_CHECK_BATCH_SIZE 200
 

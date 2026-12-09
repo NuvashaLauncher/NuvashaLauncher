@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "content-files-private.h"
+#include "content/content-files-private.h"
 
 #include <archive.h>
 #include <archive_entry.h>

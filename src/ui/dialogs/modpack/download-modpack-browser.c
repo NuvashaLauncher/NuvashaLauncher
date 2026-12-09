@@ -4,17 +4,17 @@
 
 /* Modrinth modpack browsing and search. */
 #include "download-modpack-dialog-private.h"
-#include "content-format.h"
-#include "downloads.h"
-#include "download.h"
-#include "ui-feedback.h"
-#include "filter-entry.h"
-#include "i18n.h"
-#include "icons.h"
-#include "modpack.h"
-#include "modrinth.h"
-#include "minecraft-versions.h"
-#include "task.h"
+#include "content/content-format.h"
+#include "download/downloads.h"
+#include "download/download.h"
+#include "widgets/ui-feedback.h"
+#include "widgets/filter-entry.h"
+#include "util/i18n.h"
+#include "widgets/icons.h"
+#include "modpack/modpack.h"
+#include "modrinth/modrinth.h"
+#include "minecraft/minecraft-versions.h"
+#include "util/task.h"
 #include <json-glib/json-glib.h>
 #include <string.h>
 

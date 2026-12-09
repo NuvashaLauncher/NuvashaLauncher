@@ -3,7 +3,7 @@
  */
 
 #include "launcher.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 #include <string.h>
 

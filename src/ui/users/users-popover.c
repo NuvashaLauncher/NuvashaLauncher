@@ -3,21 +3,16 @@
  */
 
 #include "users-popover.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
-#include "offline-account-dialog.h"
-#include "sign-in-dialog.h"
+#include "dialogs/offline-account-dialog.h"
+#include "dialogs/sign-in-dialog.h"
 #include "skin-view.h"
-#include "fs.h"
-#include "ui-feedback.h"
+#include "util/fs.h"
+#include "widgets/ui-feedback.h"
 #include "users-popover-private.h"
 
 #include <libsoup/soup.h>
-
-/* How wide the list is: enough for a name and its kind to be read, and no
- * wider than the header the button of it sits in. */
-#define USERS_WIDTH 420
-#define USERS_ROWS_WIDTH 396
 
 /* A skin is a picture of 64 by 64 and the face is 8 by 8 of it, in the
  * middle row. What is shown here is that face, at the size a row is
@@ -393,73 +388,12 @@ on_accounts_changed (NuvashaLauncherAccounts *accounts G_GNUC_UNUSED,
 static void
 nuvashalauncher_users_popover_init (NuvashaLauncherUsersPopover *self)
 {
-  GtkScrolledWindow *scrolled = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  GtkListBox *rows = GTK_LIST_BOX (gtk_list_box_new ());
-  GtkButton *microsoft = GTK_BUTTON (gtk_button_new_with_label (_("Add Microsoft account")));
-  GtkButton *offline = GTK_BUTTON (gtk_button_new_with_label (_("Add offline account")));
+  gtk_widget_init_template (GTK_WIDGET (self));
 
-  /* A row is chosen by clicking it, not by a selection the list keeps:
-     the active account is the store's business. The list scrolls instead
-     of the popover growing without end when there are many accounts. */
-  gtk_list_box_set_selection_mode (GTK_LIST_BOX (rows), GTK_SELECTION_NONE);
-  gtk_widget_add_css_class (GTK_WIDGET (rows), "boxed-list");
-  gtk_widget_add_css_class (GTK_WIDGET (rows), "nuvashalauncher-list-section");
-  gtk_widget_set_size_request (GTK_WIDGET (scrolled), USERS_WIDTH, -1);
-  gtk_scrolled_window_set_propagate_natural_width (
-      GTK_SCROLLED_WINDOW (scrolled), TRUE);
-  gtk_widget_set_halign (GTK_WIDGET (scrolled), GTK_ALIGN_CENTER);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrolled),
-                                  GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scrolled), GTK_WIDGET (rows));
-  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (scrolled),
-                                              420);
-  gtk_scrolled_window_set_propagate_natural_height (
-      GTK_SCROLLED_WINDOW (scrolled), TRUE);
-  gtk_widget_set_size_request (GTK_WIDGET (rows), USERS_ROWS_WIDTH, -1);
-
-  self->list_box = GTK_LIST_BOX (rows);
-  self->list_scroller = GTK_SCROLLED_WINDOW (scrolled);
-  self->offline_button = offline;
-  gtk_widget_set_sensitive (GTK_WIDGET (self->offline_button), FALSE);
-  gtk_widget_set_tooltip_text (
-    GTK_WIDGET (self->offline_button),
-    _("Add a Microsoft account first to create offline accounts."));
-
-  self->error_label = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_wrap (GTK_LABEL (self->error_label), TRUE);
-  gtk_label_set_justify (GTK_LABEL (self->error_label), GTK_JUSTIFY_CENTER);
-  gtk_widget_add_css_class (GTK_WIDGET (self->error_label), "error");
-  gtk_widget_set_margin_start (GTK_WIDGET (self->error_label), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (self->error_label), 12);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (self->error_label), 6);
-  gtk_widget_set_visible (GTK_WIDGET (self->error_label), FALSE);
-
-  /* The two ways of having an account. The first one signs in without a
-     password: the user types a code into a page of Microsoft's own. */
-  gtk_widget_add_css_class (GTK_WIDGET (microsoft), "flat");
-  gtk_widget_add_css_class (GTK_WIDGET (offline), "flat");
-  gtk_widget_set_halign (GTK_WIDGET (microsoft), GTK_ALIGN_CENTER);
-  gtk_widget_set_halign (GTK_WIDGET (offline), GTK_ALIGN_CENTER);
-  gtk_widget_set_hexpand (GTK_WIDGET (microsoft), TRUE);
-  gtk_widget_set_hexpand (GTK_WIDGET (offline), TRUE);
-  gtk_widget_set_margin_start (GTK_WIDGET (microsoft), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (microsoft), 12);
-  gtk_widget_set_margin_start (GTK_WIDGET (offline), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (offline), 12);
-  gtk_widget_set_margin_top (GTK_WIDGET (microsoft), 6);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (offline), 12);
-  g_signal_connect_object (microsoft, "clicked",
+  g_signal_connect_object (self->microsoft_button, "clicked",
                            G_CALLBACK (on_add_microsoft_clicked), self, 0);
-  g_signal_connect_object (offline, "clicked", G_CALLBACK (on_add_offline_clicked),
-                           self, 0);
-
-  GtkBox *content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (scrolled));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (microsoft));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (offline));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (self->error_label));
-
-  gtk_popover_set_child (GTK_POPOVER (self), GTK_WIDGET (content));
+  g_signal_connect_object (self->offline_button, "clicked",
+                           G_CALLBACK (on_add_offline_clicked), self, 0);
 
   /* What the header says about who is playing: the avatar of the active
      account, or the default one when there is none. It is filled from the
@@ -511,6 +445,7 @@ nuvashalauncher_users_popover_dispose (GObject *object)
   g_clear_pointer (&self->profile_cache, g_hash_table_unref);
   g_weak_ref_clear (&self->toast_overlay);
 
+  gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_USERS_POPOVER);
   G_OBJECT_CLASS (nuvashalauncher_users_popover_parent_class)->dispose (object);
 }
 
@@ -576,12 +511,21 @@ static void
 nuvashalauncher_users_popover_class_init (NuvashaLauncherUsersPopoverClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
 
   object_class->constructed = nuvashalauncher_users_popover_constructed;
   object_class->dispose = nuvashalauncher_users_popover_dispose;
   object_class->finalize = nuvashalauncher_users_popover_finalize;
   object_class->get_property = nuvashalauncher_users_popover_get_property;
   object_class->set_property = nuvashalauncher_users_popover_set_property;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/users-popover.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherUsersPopover, list_scroller);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherUsersPopover, list_box);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherUsersPopover, microsoft_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherUsersPopover, offline_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherUsersPopover, error_label);
 
   /* The store has to be there before the popover is built, because what
      is built is what the store holds. */

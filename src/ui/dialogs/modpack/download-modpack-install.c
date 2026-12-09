@@ -4,13 +4,13 @@
 
 #include "download-modpack-dialog-private.h"
 
-#include "download.h"
-#include "downloads.h"
-#include "i18n.h"
-#include "task.h"
-#include "modpack.h"
-#include "fs.h"
-#include "icons.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "util/i18n.h"
+#include "util/task.h"
+#include "modpack/modpack.h"
+#include "util/fs.h"
+#include "widgets/icons.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>

@@ -18,7 +18,7 @@
 
 #include <adwaita.h>
 
-#include "launcher.h"
+#include "launcher/launcher.h"
 
 G_BEGIN_DECLS
 

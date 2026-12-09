@@ -5,7 +5,7 @@
 /* Modrinth category parsing and labels. */
 
 #include "modrinth.h"
-#include "json.h"
+#include "util/json.h"
 #include <glib/gi18n.h>
 
 #include <string.h>

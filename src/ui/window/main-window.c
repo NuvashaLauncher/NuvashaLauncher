@@ -9,19 +9,19 @@
 
 #include "main-window.h"
 #include "main-window-private.h"
-#include "cache.h"
-#include "create-instance-dialog.h"
-#include "download-modpack-dialog.h"
-#include "download.h"
-#include "downloads.h"
-#include "instance-page.h"
-#include "i18n.h"
-#include "launcher.h"
-#include "settings.h"
-#include "skin-service.h"
-#include "task-private.h"
-#include "users-popover.h"
-#include "ui-feedback.h"
+#include "download/cache.h"
+#include "dialogs/create-instance-dialog.h"
+#include "dialogs/modpack/download-modpack-dialog.h"
+#include "download/download.h"
+#include "download/downloads.h"
+#include "pages/instance/instance-page.h"
+#include "util/i18n.h"
+#include "launcher/launcher.h"
+#include "util/settings.h"
+#include "accounts/skin-service.h"
+#include "util/task-private.h"
+#include "users/users-popover.h"
+#include "widgets/ui-feedback.h"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherMainWindow, nuvashalauncher_main_window, ADW_TYPE_APPLICATION_WINDOW)
 
@@ -186,7 +186,7 @@ window_has_background_work (NuvashaLauncherMainWindow *self)
   if (nuvashalauncher_downloads_count () > 0)
     return TRUE;
 
-  if (nuvashalauncher_users_skin_background_work_active ())
+  if (nuvashalauncher_skin_service_background_work_active ())
     return TRUE;
 
   if (self->model != NULL && self->model->accounts != NULL &&

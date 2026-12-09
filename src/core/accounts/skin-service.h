@@ -10,26 +10,35 @@
 
 G_BEGIN_DECLS
 
-typedef struct _NuvashaLauncherSkinService NuvashaLauncherSkinService;
+#define NUVASHALAUNCHER_TYPE_SKIN_ACTIVITY_TRACKER \
+  (nuvashalauncher_skin_activity_tracker_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinActivityTracker,
+                      nuvashalauncher_skin_activity_tracker,
+                      NUVASHALAUNCHER, SKIN_ACTIVITY_TRACKER, GObject)
 
-typedef struct
-{
-  void (*on_upload_succeeded) (gpointer user_data);
-  void (*on_delete_succeeded) (gpointer user_data);
-  void (*on_error)            (const GError *error, gpointer user_data);
-} NuvashaLauncherSkinServiceCallbacks;
+NuvashaLauncherSkinActivityTracker *nuvashalauncher_skin_activity_tracker_new (void);
+NuvashaLauncherSkinActivityTracker *nuvashalauncher_skin_activity_tracker_get_default (void);
+gboolean nuvashalauncher_skin_activity_tracker_get_active (
+  NuvashaLauncherSkinActivityTracker *self);
+
+#define NUVASHALAUNCHER_TYPE_SKIN_SERVICE (nuvashalauncher_skin_service_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinService, nuvashalauncher_skin_service,
+                      NUVASHALAUNCHER, SKIN_SERVICE, GObject)
+
+typedef GBytes *(*NuvashaLauncherSkinClassicPreparer) (GBytes *skin);
 
 NuvashaLauncherSkinService *nuvashalauncher_skin_service_new (
-  const NuvashaLauncherAccount              *account,
-  const NuvashaLauncherSkinServiceCallbacks *callbacks,
-  gpointer                                   user_data,
-  GDestroyNotify                             user_data_free);
+  const NuvashaLauncherAccount *account);
 
-NuvashaLauncherSkinService *nuvashalauncher_skin_service_ref   (NuvashaLauncherSkinService *self);
-void                        nuvashalauncher_skin_service_unref (NuvashaLauncherSkinService *self);
+NuvashaLauncherSkinService *nuvashalauncher_skin_service_new_with_tracker (
+  const NuvashaLauncherAccount       *account,
+  NuvashaLauncherSkinActivityTracker *tracker);
 
-/* Clears UI callbacks so in-flight background uploads/retries can finish
- * safely after the owning dialog closes. */
+gboolean nuvashalauncher_skin_service_get_busy (NuvashaLauncherSkinService *self);
+
+void nuvashalauncher_skin_service_set_classic_preparer (
+  NuvashaLauncherSkinService         *self,
+  NuvashaLauncherSkinClassicPreparer  preparer);
 
 void nuvashalauncher_skin_service_upload_skin (NuvashaLauncherSkinService *self,
                                                const char                 *url,

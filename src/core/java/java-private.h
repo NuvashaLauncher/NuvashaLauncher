@@ -7,10 +7,39 @@
 
 #include "java.h"
 
+typedef struct _NuvashaLauncherJavaProbeCache NuvashaLauncherJavaProbeCache;
+
 gboolean java_has_xawt (const char *executable);
 char *real_path (const char *path);
 gboolean nuvashalauncher_java_parse_major (const char *version, int *major);
 char *nuvashalauncher_java_default_dir_path (void);
 void nuvashalauncher_java_cache_reset_for_tests (void);
+
+NuvashaLauncherJavaProbeCache *nuvashalauncher_java_probe_cache_new (void);
+void nuvashalauncher_java_probe_cache_free (NuvashaLauncherJavaProbeCache *cache);
+void nuvashalauncher_java_probe_cache_reset (NuvashaLauncherJavaProbeCache *cache);
+NuvashaLauncherJavaProbeCache *nuvashalauncher_java_probe_cache_get_default (void);
+
+char *nuvashalauncher_java_probe_cache_file_path (void);
+void nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
+                                               const char                    *cache_path);
+NuvashaLauncherJava *nuvashalauncher_java_probe_cache_lookup_in (
+  NuvashaLauncherJavaProbeCache *cache,
+  const char                    *executable,
+  const char                    *cache_path);
+void nuvashalauncher_java_probe_cache_store_in (
+  NuvashaLauncherJavaProbeCache *cache,
+  const char                    *executable,
+  const NuvashaLauncherJava     *java,
+  const char                    *cache_path,
+  gboolean                       save_now);
+
+void nuvashalauncher_java_probe_cache_save_to_disk (const char *cache_path);
+NuvashaLauncherJava *nuvashalauncher_java_probe_cache_lookup (const char *executable,
+                                                              const char *cache_path);
+void nuvashalauncher_java_probe_cache_store (const char                *executable,
+                                             const NuvashaLauncherJava *java,
+                                             const char                *cache_path,
+                                             gboolean                   save_now);
 
 #endif

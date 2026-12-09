@@ -22,12 +22,13 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
 | `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static site generator; builds into the ignored `website/build/` directory. |
-| `docs/` | Overview and installation commands, troubleshooting, and developer documentation. |
+| `mk/` | Modular Makefile fragments (`tests.mk`, `i18n.mk`, `install.mk`, `website.mk`) included by the root `Makefile`. |
+| `docs/` | User documentation (`docs/user/`), architecture and developer handbook (`docs/development/`), and logo. |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
-Headers are included by bare name (`#include "fs.h"`) through the module directories the Makefile passes with `-I`. Object files follow the source tree (`build/src/core/util/fs.o`).
+Cross-subsystem headers are path-qualified relative to their layer root (for example `#include "util/fs.h"` or `#include "widgets/ui-feedback.h"`), while same-directory headers are included by bare name (`#include "fs.h"`). The Makefile scopes include roots per layer: `src/core/` compiles with `-Isrc/core` and `CORE_PKGS` (`-DG_LOG_DOMAIN="nuvashalauncher-core"`), `src/cli/` compiles with `-Isrc/core -Isrc/cli` and `CORE_PKGS` (`-DG_LOG_DOMAIN="nuvashalauncher-cli"`), and `src/ui/` + `src/main.c` compile with `-Isrc -Isrc/core -Isrc/cli -Isrc/ui` and `UI_PKGS` (`-DG_LOG_DOMAIN="nuvashalauncher-ui"`). This enforces compile-time isolation so core and CLI code cannot include GTK, libadwaita, or UI headers. Object files follow the source tree (`build/src/core/util/fs.o`).
 
-The root `VERSION` file supplies the version for the launcher and the website. The AppStream build merges translations and substitutes `VERSION` into the newest release entry. Older entries keep their own versions. Packaging installs the generated XML, and the metadata workflow validates it through the same Makefile target. `tests/project/test-version-sync.c` checks that the newest `CHANGELOG.md` entry matches `VERSION`. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for cutting a release.
+The root `VERSION` file supplies the version for the launcher and the website. The AppStream build merges translations and substitutes `VERSION` into the newest release entry. Older entries keep their own versions. Packaging installs the generated XML, and the metadata workflow validates it through the same Makefile target. `tests/project/test-version-sync.c` checks that the newest `CHANGELOG.md` entry matches `VERSION`. See [`CONTRIBUTING.md`](../../CONTRIBUTING.md) for cutting a release.
 
 ## System Context
 
@@ -67,7 +68,7 @@ External integrations live in dedicated modules:
 - `modrinth.c` and `modrinth-requests.c` handle Modrinth search, projects, versions, and hash lookups.
 - `auth-microsoft.c` implements Microsoft device-code login, Xbox Live / XSTS exchange, Minecraft auth, entitlements, and profile loading.
 - `secret-store.c` persists account records and active-account selection via `libsecret` (the XDG Secret Portal in Flatpak builds, or the desktop Secret Service natively).
-- External links and instance/content folders open asynchronously via `g_app_info_launch_default_for_uri_async()`.
+- External links and instance/content/log folders open asynchronously via GTK 4's portal-native `GtkUriLauncher` and `GtkFileLauncher` (XDG OpenURI portal).
 
 ## Module Layout
 

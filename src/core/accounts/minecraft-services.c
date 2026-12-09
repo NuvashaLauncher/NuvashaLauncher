@@ -4,7 +4,7 @@
 
 /* Minecraft Services HTTP policy shared by profile, skin and cape requests. */
 #include "minecraft-services.h"
-#include "i18n.h"
+#include "util/i18n.h"
 
 #include <errno.h>
 #include <stdlib.h>

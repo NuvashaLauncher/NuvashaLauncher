@@ -9,7 +9,7 @@
  * manager is asked about the entries themselves. A test binary is a
  * process of its own, so the singleton starts empty. */
 
-#include "downloads.h"
+#include "download/downloads.h"
 
 #include <glib.h>
 #include <stdlib.h>

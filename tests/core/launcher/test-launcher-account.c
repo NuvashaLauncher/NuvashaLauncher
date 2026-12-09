@@ -12,11 +12,11 @@
  * that gets past its gate is stopped again at once. The one request that
  * does go out is the manifest of such a launch. */
 
-#include "launcher.h"
-#include "launcher-private.h"
-#include "auth-microsoft.h"
-#include "fs.h"
-#include "secret-store.h"
+#include "launcher/launcher.h"
+#include "launcher/launcher-private.h"
+#include "accounts/auth-microsoft.h"
+#include "util/fs.h"
+#include "accounts/secret-store.h"
 #include "test-common.h"
 
 #include <glib.h>

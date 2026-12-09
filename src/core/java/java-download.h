@@ -10,8 +10,8 @@
 
 #include <gio/gio.h>
 
-#include "download.h"
-#include "task.h"
+#include "download/download.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 

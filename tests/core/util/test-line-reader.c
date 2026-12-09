@@ -6,7 +6,7 @@
 #include <glib.h>
 #include <string.h>
 
-#include "line-reader.h"
+#include "util/line-reader.h"
 
 typedef struct {
   GMainLoop *loop;
