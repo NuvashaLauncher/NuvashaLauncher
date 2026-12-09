@@ -22,6 +22,7 @@
 
 #include "download.h"
 #include "download-private.h"
+#include "http-client.h"
 
 #include "cache.h"
 #include "util/fs.h"
@@ -126,14 +127,9 @@ SoupSession *
 get_session (NuvashaLauncherDownloadService *service)
 {
   if (service->session == NULL)
-     /* Set connection limits when constructing the session so they match
-        the transfer scheduler. */
-    service->session = soup_session_new_with_options (
-      "user-agent", "nuvashalauncher (nuvashalauncher)",
-      "timeout", (guint) 60,
-      "max-conns", (gint) MAX_CONCURRENT,
-      "max-conns-per-host", (gint) MAX_CONCURRENT,
-      NULL);
+    /* Set connection limits when constructing the session so they match
+       the transfer scheduler. */
+    service->session = nuvashalauncher_http_session_new (60, MAX_CONCURRENT, MAX_CONCURRENT);
 
   return service->session;
 }

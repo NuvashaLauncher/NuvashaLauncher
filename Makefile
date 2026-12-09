@@ -30,6 +30,7 @@ endif
 ifeq ($(NEEDS_BUILD),1)
 CORE_PKG_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(CORE_PKGS) | \
 	sed -e 's/ -I/ -isystem /g' -e 's/^-I/-isystem /')
+CORE_PKG_LIBS := $(shell $(PKG_CONFIG) --libs $(CORE_PKGS)) -lm
 PKG_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(PKGS) | \
 	sed -e 's/ -I/ -isystem /g' -e 's/^-I/-isystem /')
 PKG_LIBS := $(shell $(PKG_CONFIG) --libs $(PKGS)) -lm
@@ -38,6 +39,7 @@ $(error pkg-config could not find the required development packages: $(PKGS))
 endif
 else
 CORE_PKG_CFLAGS :=
+CORE_PKG_LIBS   :=
 PKG_CFLAGS :=
 PKG_LIBS   :=
 endif

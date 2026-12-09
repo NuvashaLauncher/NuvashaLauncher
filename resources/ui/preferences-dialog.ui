@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.5"/>
+
+  <object class="GtkAdjustment" id="log_limit_adjustment">
+    <property name="lower">100</property>
+    <property name="upper">100000</property>
+    <property name="step-increment">500</property>
+    <property name="page-increment">5000</property>
+  </object>
+
+  <object class="GtkAdjustment" id="ram_adjustment">
+    <property name="lower">512</property>
+    <property name="upper">16384</property>
+    <property name="step-increment">128</property>
+    <property name="page-increment">1024</property>
+  </object>
+
+  <object class="GtkAdjustment" id="width_adjustment">
+    <property name="lower">320</property>
+    <property name="upper">3840</property>
+    <property name="step-increment">32</property>
+    <property name="page-increment">128</property>
+  </object>
+
+  <object class="GtkAdjustment" id="height_adjustment">
+    <property name="lower">240</property>
+    <property name="upper">2160</property>
+    <property name="step-increment">32</property>
+    <property name="page-increment">128</property>
+  </object>
+
+  <object class="AdwPreferencesDialog" id="dialog">
+    <property name="title" translatable="yes">Settings</property>
+    <property name="content-width">640</property>
+    <property name="content-height">580</property>
+    <property name="search-enabled">false</property>
+
+    <child>
+      <object class="AdwPreferencesPage" id="page">
+
+        <child>
+          <object class="AdwPreferencesGroup" id="general_group">
+            <property name="title" translatable="yes">General</property>
+            <child>
+              <object class="AdwComboRow" id="language_row">
+                <property name="title" translatable="yes">Interface language</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="java_group">
+            <property name="title" translatable="yes">Java</property>
+            <child>
+              <object class="AdwActionRow" id="downloader_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Java downloader</property>
+                <property name="activatable-widget">java_downloader_button</property>
+                <child type="suffix">
+                  <object class="GtkButton" id="java_downloader_button">
+                    <property name="label" translatable="yes">Open</property>
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="ram_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">RAM (MiB)</property>
+                <property name="adjustment">ram_adjustment</property>
+                <property name="digits">0</property>
+                <property name="numeric">true</property>
+                <property name="update-policy">if-valid</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwEntryRow" id="jvm_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">JVM Arguments</property>
+                <property name="show-apply-button">true</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="window_group">
+            <property name="title" translatable="yes">Window</property>
+            <child>
+              <object class="AdwSpinRow" id="width_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Window width</property>
+                <property name="adjustment">width_adjustment</property>
+                <property name="digits">0</property>
+                <property name="numeric">true</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="height_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Window height</property>
+                <property name="adjustment">height_adjustment</property>
+                <property name="digits">0</property>
+                <property name="numeric">true</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="fullscreen_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Start in fullscreen</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="performance_group">
+            <property name="title" translatable="yes">Performance</property>
+            <child>
+              <object class="AdwSwitchRow" id="gpu_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Use dedicated GPU</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="gamemode_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Use GameMode</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="mangohud_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Use MangoHud</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="versions_group">
+            <property name="title" translatable="yes">Versions</property>
+            <child>
+              <object class="AdwSwitchRow" id="unstable_versions_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Show unstable Minecraft versions</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="unstable_loaders_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Show unstable mod loader versions</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="mods_group">
+            <child>
+              <object class="AdwSwitchRow" id="export_metadata_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Ask for export metadata</property>
+                <property name="subtitle" translatable="yes">Show name, summary and version fields before exporting.</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="delete_dependents_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Deleting a dependency deletes the mod that depended on it</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="disable_dependents_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Disabling a dependency disables the mod that depended on it</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="logs_group">
+            <property name="title" translatable="yes">Logs</property>
+            <child>
+              <object class="AdwSpinRow" id="limit_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Line limit</property>
+                <property name="adjustment">log_limit_adjustment</property>
+                <property name="digits">0</property>
+                <property name="numeric">true</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="cache_group">
+            <property name="title" translatable="yes">Cache</property>
+            <child>
+              <object class="AdwSwitchRow" id="cache_api_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Cache Modrinth API responses</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cache_expiration_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Cache expiration</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="clear_cache_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Clear cache</property>
+                <child type="suffix">
+                  <object class="GtkButton" id="clear_cache_button">
+                    <property name="icon-name">user-trash-symbolic</property>
+                    <property name="valign">center</property>
+                    <style>
+                      <class name="destructive-action"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+
+      </object>
+    </child>
+  </object>
+</interface>

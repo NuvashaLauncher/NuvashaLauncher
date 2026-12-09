@@ -13,10 +13,12 @@ nuvashalauncher_main_window_model_new (void)
 {
   NuvashaLauncherMainWindowModel *model = g_new0 (NuvashaLauncherMainWindowModel, 1);
 
-  model->settings = nuvashalauncher_settings_new ();
-  model->download_service = nuvashalauncher_downloads_get_service ();
-  nuvashalauncher_download_set_cache_settings (model->download_service, model->settings);
-  model->accounts = nuvashalauncher_accounts_new ();
+  model->context = nuvashalauncher_context_new ();
+  nuvashalauncher_context_set_instances (model->context, NULL);
+  model->settings = nuvashalauncher_context_get_settings (model->context);
+  model->download_service = nuvashalauncher_context_get_download_service (model->context);
+  model->accounts = nuvashalauncher_context_get_accounts (model->context);
+  model->manager = NULL;
   nuvashalauncher_accounts_load_async (model->accounts, NULL, NULL, NULL);
   model->launchers = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                             g_object_unref);
@@ -27,6 +29,16 @@ nuvashalauncher_main_window_model_new (void)
 }
 
 void
+nuvashalauncher_main_window_model_set_manager (NuvashaLauncherMainWindowModel *model,
+                                               NuvashaLauncherInstanceManager *manager)
+{
+  g_return_if_fail (model != NULL);
+
+  nuvashalauncher_context_set_instances (model->context, manager);
+  model->manager = nuvashalauncher_context_get_instances (model->context);
+}
+
+void
 nuvashalauncher_main_window_model_free (NuvashaLauncherMainWindowModel *model)
 {
   if (model == NULL)
@@ -34,11 +46,12 @@ nuvashalauncher_main_window_model_free (NuvashaLauncherMainWindowModel *model)
 
   g_clear_pointer (&model->launchers, g_hash_table_unref);
   g_clear_pointer (&model->instance_dialogs, g_hash_table_unref);
-  g_clear_object (&model->manager);
   nuvashalauncher_download_service_cancel_queued (model->download_service);
   model->download_service = NULL;
-  g_clear_object (&model->settings);
-  g_clear_object (&model->accounts);
+  model->manager = NULL;
+  model->settings = NULL;
+  model->accounts = NULL;
+  g_clear_object (&model->context);
   g_free (model);
 }
 

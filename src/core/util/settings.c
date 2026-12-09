@@ -683,6 +683,143 @@ nuvashalauncher_settings_set_default_use_mangohud (NuvashaLauncherSettings *self
   return FALSE;
 }
 
+enum {
+  PROP_0,
+  PROP_SHOW_UNSTABLE_VERSIONS,
+  PROP_LOG_LINE_LIMIT,
+  PROP_SHOW_UNSTABLE_LOADERS,
+  PROP_CACHE_MODRINTH_API_RESPONSES,
+  PROP_EXPORT_METADATA,
+  PROP_DELETE_DEPENDENTS,
+  PROP_DISABLE_DEPENDENTS,
+  PROP_DEFAULT_MEMORY_MIB,
+  PROP_DEFAULT_GAME_WIDTH,
+  PROP_DEFAULT_GAME_HEIGHT,
+  PROP_DEFAULT_GAME_FULLSCREEN,
+  PROP_DEFAULT_USE_DEDICATED_GPU,
+  PROP_DEFAULT_USE_GAMEMODE,
+  PROP_DEFAULT_USE_MANGOHUD,
+  N_PROPS
+};
+
+static GParamSpec *settings_props[N_PROPS];
+
+static void
+nuvashalauncher_settings_get_property (GObject    *object,
+                                       guint       prop_id,
+                                       GValue     *value,
+                                       GParamSpec *pspec)
+{
+  NuvashaLauncherSettings *self = NUVASHALAUNCHER_SETTINGS (object);
+
+  switch (prop_id)
+    {
+    case PROP_SHOW_UNSTABLE_VERSIONS:
+      g_value_set_boolean (value, self->show_unstable_versions);
+      break;
+    case PROP_LOG_LINE_LIMIT:
+      g_value_set_uint (value, self->log_line_limit);
+      break;
+    case PROP_SHOW_UNSTABLE_LOADERS:
+      g_value_set_boolean (value, self->show_unstable_loaders);
+      break;
+    case PROP_CACHE_MODRINTH_API_RESPONSES:
+      g_value_set_boolean (value, self->cache_modrinth_api_responses);
+      break;
+    case PROP_EXPORT_METADATA:
+      g_value_set_boolean (value, self->export_metadata);
+      break;
+    case PROP_DELETE_DEPENDENTS:
+      g_value_set_boolean (value, self->delete_dependents);
+      break;
+    case PROP_DISABLE_DEPENDENTS:
+      g_value_set_boolean (value, self->disable_dependents);
+      break;
+    case PROP_DEFAULT_MEMORY_MIB:
+      g_value_set_uint (value, self->default_memory_mib);
+      break;
+    case PROP_DEFAULT_GAME_WIDTH:
+      g_value_set_uint (value, self->default_game_width);
+      break;
+    case PROP_DEFAULT_GAME_HEIGHT:
+      g_value_set_uint (value, self->default_game_height);
+      break;
+    case PROP_DEFAULT_GAME_FULLSCREEN:
+      g_value_set_boolean (value, self->default_game_fullscreen);
+      break;
+    case PROP_DEFAULT_USE_DEDICATED_GPU:
+      g_value_set_boolean (value, self->default_use_dedicated_gpu);
+      break;
+    case PROP_DEFAULT_USE_GAMEMODE:
+      g_value_set_boolean (value, self->default_use_gamemode);
+      break;
+    case PROP_DEFAULT_USE_MANGOHUD:
+      g_value_set_boolean (value, self->default_use_mangohud);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+      break;
+    }
+}
+
+static void
+nuvashalauncher_settings_set_property (GObject      *object,
+                                       guint         prop_id,
+                                       const GValue *value,
+                                       GParamSpec   *pspec)
+{
+  NuvashaLauncherSettings *self = NUVASHALAUNCHER_SETTINGS (object);
+
+  switch (prop_id)
+    {
+    case PROP_SHOW_UNSTABLE_VERSIONS:
+      nuvashalauncher_settings_set_show_unstable_versions (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_LOG_LINE_LIMIT:
+      nuvashalauncher_settings_set_log_line_limit (self, g_value_get_uint (value), NULL);
+      break;
+    case PROP_SHOW_UNSTABLE_LOADERS:
+      nuvashalauncher_settings_set_show_unstable_loaders (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_CACHE_MODRINTH_API_RESPONSES:
+      nuvashalauncher_settings_set_cache_modrinth_api_responses (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_EXPORT_METADATA:
+      nuvashalauncher_settings_set_export_metadata (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_DELETE_DEPENDENTS:
+      nuvashalauncher_settings_set_delete_dependents (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_DISABLE_DEPENDENTS:
+      nuvashalauncher_settings_set_disable_dependents (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_DEFAULT_MEMORY_MIB:
+      nuvashalauncher_settings_set_default_memory_mib (self, g_value_get_uint (value), NULL);
+      break;
+    case PROP_DEFAULT_GAME_WIDTH:
+      nuvashalauncher_settings_set_default_game_width (self, g_value_get_uint (value), NULL);
+      break;
+    case PROP_DEFAULT_GAME_HEIGHT:
+      nuvashalauncher_settings_set_default_game_height (self, g_value_get_uint (value), NULL);
+      break;
+    case PROP_DEFAULT_GAME_FULLSCREEN:
+      nuvashalauncher_settings_set_default_game_fullscreen (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_DEFAULT_USE_DEDICATED_GPU:
+      nuvashalauncher_settings_set_default_use_dedicated_gpu (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_DEFAULT_USE_GAMEMODE:
+      nuvashalauncher_settings_set_default_use_gamemode (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_DEFAULT_USE_MANGOHUD:
+      nuvashalauncher_settings_set_default_use_mangohud (self, g_value_get_boolean (value), NULL);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+      break;
+    }
+}
+
 static void
 nuvashalauncher_settings_dispose (GObject *object)
 {
@@ -709,198 +846,45 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
+  object_class->get_property = nuvashalauncher_settings_get_property;
+  object_class->set_property = nuvashalauncher_settings_set_property;
   object_class->dispose = nuvashalauncher_settings_dispose;
   object_class->finalize = nuvashalauncher_settings_finalize;
-}
 
-static gboolean
-schema_has_modpack_limits (GSettingsSchema *schema)
-{
-  return schema != NULL &&
-         g_settings_schema_has_key (schema, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY) &&
-         g_settings_schema_has_key (schema, NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY);
-}
+  settings_props[PROP_SHOW_UNSTABLE_VERSIONS] = g_param_spec_boolean (
+    SHOW_UNSTABLE_VERSIONS_KEY, NULL, NULL, FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_LOG_LINE_LIMIT] = g_param_spec_uint (
+    LOG_LINE_LIMIT_KEY, NULL, NULL, LOG_LINE_LIMIT_FLOOR, G_MAXUINT,
+    NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_SHOW_UNSTABLE_LOADERS] = g_param_spec_boolean (
+    SHOW_UNSTABLE_LOADERS_KEY, NULL, NULL, FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_CACHE_MODRINTH_API_RESPONSES] = g_param_spec_boolean (
+    CACHE_MODRINTH_API_RESPONSES_KEY, NULL, NULL, TRUE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_EXPORT_METADATA] = g_param_spec_boolean (
+    EXPORT_METADATA_KEY, NULL, NULL, FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DELETE_DEPENDENTS] = g_param_spec_boolean (
+    DELETE_DEPENDENTS_KEY, NULL, NULL, TRUE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DISABLE_DEPENDENTS] = g_param_spec_boolean (
+    DISABLE_DEPENDENTS_KEY, NULL, NULL, FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_MEMORY_MIB] = g_param_spec_uint (
+    DEFAULT_MEMORY_MIB_KEY, NULL, NULL, 512, G_MAXUINT,
+    NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_GAME_WIDTH] = g_param_spec_uint (
+    DEFAULT_GAME_WIDTH_KEY, NULL, NULL, 320, G_MAXUINT,
+    NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_GAME_HEIGHT] = g_param_spec_uint (
+    DEFAULT_GAME_HEIGHT_KEY, NULL, NULL, 240, G_MAXUINT,
+    NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_GAME_FULLSCREEN] = g_param_spec_boolean (
+    DEFAULT_GAME_FULLSCREEN_KEY, NULL, NULL, FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_USE_DEDICATED_GPU] = g_param_spec_boolean (
+    DEFAULT_USE_DEDICATED_GPU_KEY, NULL, NULL, FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_USE_GAMEMODE] = g_param_spec_boolean (
+    DEFAULT_USE_GAMEMODE_KEY, NULL, NULL, FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_USE_MANGOHUD] = g_param_spec_boolean (
+    DEFAULT_USE_MANGOHUD_KEY, NULL, NULL, FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
-static GSettingsSchema *
-lookup_nuvashalauncher_schema (GSettingsSchemaSource *source)
-{
-  if (source == NULL)
-    return NULL;
-  GSettingsSchema *schema = g_settings_schema_source_lookup (
-    source, "io.github.nuvashalauncher.nuvashalauncher", TRUE);
-  if (schema != NULL && !schema_has_modpack_limits (schema))
-    g_clear_pointer (&schema, g_settings_schema_unref);
-  return schema;
-}
-
-static GMutex cached_schema_mutex;
-static GSettingsSchema *cached_settings_schema = NULL;
-static char *cached_schema_env_dir = NULL;
-static gboolean cached_schema_initialized = FALSE;
-
-__attribute__ ((destructor)) static void
-clear_cached_settings_schema (void)
-{
-  g_mutex_lock (&cached_schema_mutex);
-  g_clear_pointer (&cached_settings_schema, g_settings_schema_unref);
-  g_clear_pointer (&cached_schema_env_dir, g_free);
-  cached_schema_initialized = FALSE;
-  g_mutex_unlock (&cached_schema_mutex);
-}
-
-static GSettingsSchema *
-cache_and_return_schema_locked (GSettingsSchema *schema, const char *env_dir)
-{
-  g_clear_pointer (&cached_settings_schema, g_settings_schema_unref);
-  g_free (cached_schema_env_dir);
-  cached_schema_env_dir = g_strdup (env_dir);
-  cached_settings_schema = g_settings_schema_ref (schema);
-  cached_schema_initialized = TRUE;
-  return schema;
-}
-
-static GSettingsSchema *
-find_settings_schema_locked (void)
-{
-  const char *env_dir = g_getenv ("GSETTINGS_SCHEMA_DIR");
-
-  if (cached_schema_initialized && cached_settings_schema != NULL &&
-      g_strcmp0 (env_dir, cached_schema_env_dir) == 0)
-    return g_settings_schema_ref (cached_settings_schema);
-
-  GSettingsSchemaSource *default_source = g_settings_schema_source_get_default ();
-  GSettingsSchema *schema = lookup_nuvashalauncher_schema (default_source);
-  if (schema != NULL)
-    return cache_and_return_schema_locked (schema, env_dir);
-
-  if (env_dir != NULL && g_file_test (env_dir, G_FILE_TEST_IS_DIR))
-    {
-      GSettingsSchemaSource *src = g_settings_schema_source_new_from_directory (env_dir, default_source, FALSE, NULL);
-      if (src != NULL)
-        {
-          schema = lookup_nuvashalauncher_schema (src);
-          g_settings_schema_source_unref (src);
-          if (schema != NULL)
-            return cache_and_return_schema_locked (schema, env_dir);
-        }
-    }
-
-  const char *candidate_dirs[] = {
-    NUVASHALAUNCHER_BUILD_SCHEMA_DIR,
-  };
-  for (gsize i = 0; i < G_N_ELEMENTS (candidate_dirs); i++)
-    {
-      if (candidate_dirs[i] != NULL && g_file_test (candidate_dirs[i], G_FILE_TEST_IS_DIR))
-        {
-          GSettingsSchemaSource *src = g_settings_schema_source_new_from_directory (candidate_dirs[i], default_source, FALSE, NULL);
-          if (src != NULL)
-            {
-              schema = lookup_nuvashalauncher_schema (src);
-              g_settings_schema_source_unref (src);
-              if (schema != NULL)
-                return cache_and_return_schema_locked (schema, env_dir);
-            }
-        }
-    }
-
-  g_autofree char *exe = g_file_read_link ("/proc/self/exe", NULL);
-  if (exe != NULL)
-    {
-      g_autofree char *bin_dir = g_path_get_dirname (exe);
-      g_autofree char *prefix_dir = g_path_get_dirname (bin_dir);
-      g_autofree char *share_dir = g_build_filename (prefix_dir, "share", "glib-2.0", "schemas", NULL);
-      if (g_file_test (share_dir, G_FILE_TEST_IS_DIR))
-        {
-          GSettingsSchemaSource *src = g_settings_schema_source_new_from_directory (share_dir, default_source, FALSE, NULL);
-          if (src != NULL)
-            {
-              schema = lookup_nuvashalauncher_schema (src);
-              g_settings_schema_source_unref (src);
-              if (schema != NULL)
-                return cache_and_return_schema_locked (schema, env_dir);
-            }
-        }
-    }
-
-  const char *xml_dirs[] = {
-    NUVASHALAUNCHER_SOURCE_DATA_DIR "/schemas",
-  };
-  for (gsize i = 0; i < G_N_ELEMENTS (xml_dirs); i++)
-    {
-      if (xml_dirs[i] == NULL)
-        continue;
-      g_autofree char *xml_file = g_build_filename (xml_dirs[i], "io.github.nuvashalauncher.nuvashalauncher.gschema.xml", NULL);
-      if (g_file_test (xml_file, G_FILE_TEST_EXISTS))
-        {
-          g_autofree char *cache_dir = g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", "schemas", NULL);
-          g_mkdir_with_parents (cache_dir, 0700);
-          g_autofree char *cached_xml = g_build_filename (cache_dir, "io.github.nuvashalauncher.nuvashalauncher.gschema.xml", NULL);
-          g_autofree char *contents = NULL;
-          gsize len = 0;
-          if (g_file_get_contents (xml_file, &contents, &len, NULL) &&
-              g_file_set_contents (cached_xml, contents, len, NULL))
-            {
-              const char *argv[] = { "glib-compile-schemas", cache_dir, NULL };
-              int wait_status = 0;
-              if (g_spawn_sync (NULL, (char **) argv, NULL,
-                                G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
-                                NULL, NULL, NULL, NULL, &wait_status, NULL) &&
-                  g_spawn_check_wait_status (wait_status, NULL))
-                {
-                  GSettingsSchemaSource *src = g_settings_schema_source_new_from_directory (cache_dir, default_source, FALSE, NULL);
-                  if (src != NULL)
-                    {
-                      schema = lookup_nuvashalauncher_schema (src);
-                      g_settings_schema_source_unref (src);
-                      if (schema != NULL)
-                        return cache_and_return_schema_locked (schema, env_dir);
-                    }
-                }
-            }
-        }
-    }
-
-  /* Keep the other preferences available with an older installed schema
-   * when no newer schema can be found. */
-  schema = default_source != NULL ? g_settings_schema_source_lookup (default_source,
-    "io.github.nuvashalauncher.nuvashalauncher", TRUE) : NULL;
-  return schema != NULL ? cache_and_return_schema_locked (schema, env_dir) : NULL;
-}
-
-static GSettingsSchema *
-find_settings_schema (void)
-{
-  GSettingsSchema *schema;
-
-  g_mutex_lock (&cached_schema_mutex);
-  schema = find_settings_schema_locked ();
-  g_mutex_unlock (&cached_schema_mutex);
-  return schema;
-}
-
-GSettings *
-nuvashalauncher_settings_open_gsettings (void)
-{
-  GSettingsSchema *schema = find_settings_schema ();
-  GSettings *settings = NULL;
-
-  if (schema == NULL)
-    return NULL;
-
-  settings = g_settings_new_full (schema, NULL, NULL);
-  g_settings_schema_unref (schema);
-  return settings;
-}
-
-GSettings *
-nuvashalauncher_settings_open_modpack_downloads (void)
-{
-  g_autoptr (GSettingsSchema) schema = find_settings_schema ();
-
-  if (!schema_has_modpack_limits (schema))
-    return NULL;
-
-  return g_settings_new_full (schema, NULL, NULL);
+  g_object_class_install_properties (object_class, N_PROPS, settings_props);
 }
 
 static void

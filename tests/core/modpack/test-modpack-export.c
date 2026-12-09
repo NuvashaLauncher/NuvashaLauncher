@@ -1,4 +1,6 @@
 #include "test-modpack-common.h"
+#include "dialogs/modpack/download-modpack-dialog.h"
+#include <gtk/gtk.h>
 #include "test-common.h"
 
 static void

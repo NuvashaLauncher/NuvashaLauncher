@@ -317,7 +317,7 @@ nuvashalauncher_main_window_new (AdwApplication *application, NuvashaLauncherIns
   GtkListView *list = NULL;
   GtkScrolledWindow *scroll = NULL;
 
-  self->model->manager = g_object_ref (manager);
+  nuvashalauncher_main_window_model_set_manager (self->model, manager);
   g_signal_connect_object (manager, "saves-idle",
                            G_CALLBACK (on_background_idle_signal), self, 0);
 

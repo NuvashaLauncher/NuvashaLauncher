@@ -6,11 +6,16 @@
 # Tests link the src files they need; src/main.c is excluded because it
 # owns main().
 TESTLIBSRCS := $(filter-out src/main.c,$(SRCS))
+CORESRCS    := $(filter src/core/%,$(SRCS))
 SECRET_STORE_OBJ := src/core/accounts/secret-store.o
+CORELIBOBJS := $(filter-out build/$(SECRET_STORE_OBJ),$(patsubst %.c,build/%.o,$(CORESRCS))) build/test-secret-store.o
+CORELIBDBGOBJS := $(filter-out build-debug/$(SECRET_STORE_OBJ),$(patsubst %.c,build-debug/%.o,$(CORESRCS))) build-debug/test-secret-store.o
 TESTLIBOBJS := $(filter-out build/$(SECRET_STORE_OBJ),$(patsubst %.c,build/%.o,$(TESTLIBSRCS))) build/test-secret-store.o
 TESTLIBDBGOBJS := $(filter-out build-debug/$(SECRET_STORE_OBJ),$(patsubst %.c,build-debug/%.o,$(TESTLIBSRCS))) build-debug/test-secret-store.o
 TESTBIN     := build/nuvashalauncher-test
 TESTDBGBIN  := build-debug/nuvashalauncher-test
+CORELIB     := build/libnuvasha-core.a
+CORELIBDBG  := build-debug/libnuvasha-core.a
 TESTLIBSO   := build/libnuvashalauncher.so
 TESTLIBDBGA := build-debug/libnuvashalauncher.a
 TESTSRCS    := $(shell find tests -path tests/fixtures -prune -o -type f -name 'test-*.c' -print)
@@ -19,7 +24,17 @@ ifneq ($(words $(TESTSRCS)),$(words $(TESTNAMES)))
 $(error Test source basenames must be unique under tests/)
 endif
 $(foreach source,$(TESTSRCS),$(eval test_source_$(basename $(notdir $(source))) := $(source)))
+# Pure core/project tests link ONLY against libnuvasha-core.a + CORE_PKG_LIBS
+# (no GTK, libadwaita, or epoxy), enforcing link-time core isolation.
+UI_CORE_TEST_EXCEPTIONS := test-errors test-modpack-export
+CORE_TESTSRCS := $(filter tests/core/% tests/project/%,$(TESTSRCS))
+CORE_TESTNAMES := $(filter-out $(UI_CORE_TEST_EXCEPTIONS),$(basename $(sort $(notdir $(CORE_TESTSRCS)))))
+UI_TESTNAMES := $(filter-out $(CORE_TESTNAMES),$(TESTNAMES))
+CORE_TESTBINS := $(addprefix build/tests/,$(CORE_TESTNAMES))
+UI_TESTBINS := $(addprefix build/tests/,$(UI_TESTNAMES))
 TESTBINS    := $(addprefix build/tests/,$(TESTNAMES))
+CORE_TESTDBGBINS := $(addprefix build-debug/tests/,$(CORE_TESTNAMES))
+UI_TESTDBGBINS := $(addprefix build-debug/tests/,$(UI_TESTNAMES))
 TESTDBGBINS := $(addprefix build-debug/tests/,$(TESTNAMES))
 # Include the source path in dependency filenames so moving a test retires its old dependencies.
 test_dep_suffix = .$(subst /,-,$(test_source_$(1))).deps.d
@@ -64,6 +79,10 @@ build/test-secret-store.o: src/core/accounts/secret-store.c | build
 build-debug/test-secret-store.o: src/core/accounts/secret-store.c | build-debug
 	$(CC) $(CPPFLAGS) $(CORE_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-core\" -DNUVASHALAUNCHER_TEST_BUILD $(CFLAGS) $(DBGFLAGS) $(CORE_PKG_CFLAGS) -c -o $@ $<
 
+$(CORELIB): $(CORELIBOBJS) | build
+	rm -f $@
+	$(AR) rcs $@ $(CORELIBOBJS)
+
 $(TESTLIBSO): $(TESTLIBOBJS) $(RESOURCE_O) | build
 	$(CC) $(RELFLAGS) -shared -o $@ $(TESTLIBOBJS) $(RESOURCE_O) $(PKG_LIBS)
 
@@ -78,7 +97,11 @@ TEST_CPPFLAGS := $(TEST_CPPFLAGS_BASE) -DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(TESTB
 TEST_DBG_CPPFLAGS := $(TEST_CPPFLAGS_BASE) -DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(TESTDBGBIN)\"
 
 .SECONDEXPANSION:
-$(TESTBINS): build/tests/%: $$(test_source_$$*) Makefile | build/tests $(TESTLIBSO)
+$(CORE_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile $(CORELIB) | build/tests
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed \
+		$(CORE_INCLUDES) $(CORE_PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(CORELIB) $(CORE_PKG_LIBS)
+
+$(UI_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile | build/tests $(TESTLIBSO)
 	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
 		$(SRC_INCLUDES) $(PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(TESTLIBSO) $(PKG_LIBS)
 
@@ -125,11 +148,19 @@ test-flatpak-runtime:
 		! test -e "$$HOME/.local/share/nuvashalauncher/accounts.json"'; \
 	echo "PASS Flatpak runtime smoke test"
 
+$(CORELIBDBG): $(CORELIBDBGOBJS) | build-debug
+	rm -f $@
+	$(AR) rcs $@ $(CORELIBDBGOBJS)
+
 $(TESTLIBDBGA): $(TESTLIBDBGOBJS) | build-debug
 	rm -f $@
 	$(AR) rcs $@ $(TESTLIBDBGOBJS)
 
-$(TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/tests
+$(CORE_TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile $(CORELIBDBG) | build-debug/tests
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(DBGFLAGS) -Wl,--as-needed $(CORE_INCLUDES) $(CORE_PKG_CFLAGS) \
+		$(TEST_DBG_CPPFLAGS) -o $@ $< $(CORELIBDBG) $(CORE_PKG_LIBS)
+
+$(UI_TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/tests
 	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(DBGFLAGS) -Wl,--as-needed $(SRC_INCLUDES) $(PKG_CFLAGS) \
 		$(TEST_DBG_CPPFLAGS) -o $@ $< $(RESOURCE_DBG_O) $(TESTLIBDBGA) $(PKG_LIBS)
 

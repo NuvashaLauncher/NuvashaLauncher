@@ -52,6 +52,7 @@ test_builder_templates_parse (void)
     "/io/github/nuvashalauncher/nuvashalauncher/ui/download-row.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/server-dialog.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/export-modpack-dialog.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/preferences-dialog.ui",
   };
 
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)

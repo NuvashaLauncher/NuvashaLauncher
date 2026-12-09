@@ -24,6 +24,7 @@
     <file>ui/users-popover.ui</file>
     <file>ui/server-dialog.ui</file>
     <file>ui/export-modpack-dialog.ui</file>
+    <file>ui/preferences-dialog.ui</file>
     <file alias="icons/scalable/actions/export-symbolic.svg">icons/scalable/actions/export-symbolic.svg</file>
     <file alias="icons/scalable/actions/import-symbolic.svg">icons/scalable/actions/import-symbolic.svg</file>
     <file alias="icons/scalable/actions/external-link-symbolic.svg">icons/scalable/actions/external-link-symbolic.svg</file>

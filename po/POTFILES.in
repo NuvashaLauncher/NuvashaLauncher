@@ -10,6 +10,7 @@ src/cli/cli-manage.c
 src/cli/cli-queries.c
 src/cli/cli.c
 src/core/content/content-browser-model.c
+src/core/content/content-files-icons.c
 src/core/content/content-files-metadata.c
 src/core/content/content-files.c
 src/core/content/content-format.c
@@ -38,6 +39,8 @@ src/ui/dialogs/modpack/download-modpack-install.c
 src/core/download/download-transfer.c
 src/core/download/download.c
 src/core/download/downloads.c
+src/core/download/http-client.c
+src/core/util/context.c
 src/core/util/errors.c
 src/ui/widgets/filter-entry.c
 src/core/util/fs-tree.c
@@ -80,6 +83,7 @@ src/core/launcher/launcher.c
 src/core/util/line-reader.c
 src/core/loaders/loader-profiles.c
 src/ui/widgets/loader-row.c
+src/ui/widgets/modrinth-browser-ui.c
 src/core/loaders/loader-versions.c
 src/core/loaders/loaders-artifacts.c
 src/core/loaders/loaders-installer-archive.c
@@ -128,6 +132,7 @@ src/core/minecraft/server-ping.c
 src/ui/pages/servers-page-dialogs.c
 src/ui/pages/servers-page-rows.c
 src/ui/pages/servers-page.c
+src/core/util/settings-schema.c
 src/core/util/settings.c
 src/ui/dialogs/sign-in-dialog.c
 src/core/accounts/skin-service.c
@@ -152,6 +157,7 @@ src/ui/pages/worlds-page-import.c
 src/ui/pages/worlds-page-rows.c
 src/ui/pages/worlds-page.c
 src/core/util/zip-reader.c
+src/core/util/zip-writer.c
 resources/ui/content-page.ui
 resources/ui/create-instance.ui
 resources/ui/download-row.ui
@@ -165,6 +171,7 @@ resources/ui/modpack-error.ui
 resources/ui/modpack-import.ui
 resources/ui/modpack-optional.ui
 resources/ui/offline-account.ui
+resources/ui/preferences-dialog.ui
 resources/ui/server-dialog.ui
 resources/ui/servers-page.ui
 resources/ui/sign-in.ui

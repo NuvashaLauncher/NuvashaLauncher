@@ -9,6 +9,7 @@
 #include "download/download.h"
 #include "instance/instance-manager.h"
 #include "launcher/launcher.h"
+#include "util/context.h"
 #include "util/settings.h"
 
 G_BEGIN_DECLS
@@ -16,6 +17,9 @@ G_BEGIN_DECLS
 typedef struct _NuvashaLauncherMainWindowModel NuvashaLauncherMainWindowModel;
 
 NuvashaLauncherMainWindowModel *nuvashalauncher_main_window_model_new (void);
+void nuvashalauncher_main_window_model_set_manager (
+  NuvashaLauncherMainWindowModel *model,
+  NuvashaLauncherInstanceManager *manager);
 void nuvashalauncher_main_window_model_free (NuvashaLauncherMainWindowModel *model);
 gboolean nuvashalauncher_main_window_model_has_active_launch (NuvashaLauncherMainWindowModel *model);
 NuvashaLauncher *nuvashalauncher_main_window_model_get_or_create_launcher (
@@ -28,6 +32,7 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherMainWindowModel,
 
 struct _NuvashaLauncherMainWindowModel
 {
+  NuvashaLauncherContext *context;
   NuvashaLauncherInstanceManager *manager;
   NuvashaLauncherDownloadService *download_service;
   NuvashaLauncherSettings *settings;

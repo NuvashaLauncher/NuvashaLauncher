@@ -15,7 +15,7 @@
  * version and one for another loader) are shaped after real ones, and
  * the fixture that carries all four dependency kinds says so inside. */
 
-#include "pages/content/content-page.h"
+#include "content/content-files.h"
 #include "modrinth/modrinth.h"
 
 #include <glib.h>

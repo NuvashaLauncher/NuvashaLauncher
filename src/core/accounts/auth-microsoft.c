@@ -3,6 +3,7 @@
  */
 
 #include "auth-microsoft-private.h"
+#include "download/http-client.h"
 #include "accounts-private.h"
 #include "util/i18n.h"
 
@@ -63,9 +64,8 @@ auth_session (void)
   static SoupSession *session = NULL;
 
   if (session == NULL)
-    session = soup_session_new_with_options (
-        "timeout", (guint) NUVASHALAUNCHER_AUTH_TIMEOUT_SECONDS, "user-agent",
-        NUVASHALAUNCHER_AUTH_USER_AGENT, NULL);
+    session = nuvashalauncher_http_session_new (
+      NUVASHALAUNCHER_AUTH_TIMEOUT_SECONDS, 0, 0);
 
   return session;
 }

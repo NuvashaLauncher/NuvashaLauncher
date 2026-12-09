@@ -67,8 +67,6 @@ G_BEGIN_DECLS
 #define NUVASHALAUNCHER_XBOX_XSTS_URL "https://xsts.auth.xboxlive.com/xsts/authorize"
 #define NUVASHALAUNCHER_MINECRAFT_SERVICES_URL "https://api.minecraftservices.com"
 
-#define NUVASHALAUNCHER_AUTH_USER_AGENT "nuvashalauncher"
-
 /* The contract version the Xbox services answer the version they are
  * asked for with. */
 #define NUVASHALAUNCHER_XBOX_CONTRACT_VERSION "1"

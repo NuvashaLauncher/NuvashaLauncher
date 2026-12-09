@@ -4,12 +4,11 @@
 
 /* Minecraft Services HTTP policy shared by profile, skin and cape requests. */
 #include "minecraft-services.h"
+#include "download/http-client.h"
 #include "util/i18n.h"
 
 #include <errno.h>
 #include <stdlib.h>
-
-#define MINECRAFT_SERVICES_USER_AGENT "nuvashalauncher/" NUVASHALAUNCHER_VERSION
 
 GQuark
 nuvashalauncher_minecraft_services_error_quark (void)
@@ -23,10 +22,7 @@ nuvashalauncher_minecraft_services_session (void)
   static SoupSession *session;
 
   if (session == NULL)
-    session = soup_session_new_with_options ("user-agent",
-                                             MINECRAFT_SERVICES_USER_AGENT,
-                                             "timeout", 30u,
-                                             NULL);
+    session = nuvashalauncher_http_session_new (30, 0, 0);
   return g_object_ref (session);
 }
 

@@ -10,6 +10,7 @@
 #include "java/java-download.h"
 #include "launcher/launcher.h"
 #include "modpack/modpack.h"
+#include "util/context.h"
 #include "util/settings.h"
 
 #include <glib-unix.h>
@@ -433,8 +434,10 @@ cli_launch_headless (const char *key,
                  const char *jvm_args,
                  gboolean quiet)
 {
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (NULL);
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
+  NuvashaLauncherSettings *settings = nuvashalauncher_context_get_settings (ctx);
+  NuvashaLauncherAccounts *accounts = nuvashalauncher_context_get_accounts (ctx);
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_instance_manager_load (manager, &error))
@@ -451,8 +454,6 @@ cli_launch_headless (const char *key,
       return 1;
     }
 
-  g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
-  g_autoptr (NuvashaLauncherAccounts) accounts = nuvashalauncher_accounts_new ();
   g_autoptr (GError) accounts_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &accounts_error))
     {
