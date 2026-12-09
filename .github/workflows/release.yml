@@ -74,6 +74,13 @@ jobs:
     with:
       ref: ${{ github.sha }}
 
+  website:
+    name: Build website
+    uses: ./.github/workflows/website-build.yml
+    with:
+      ref: ${{ github.sha }}
+      upload-artifact: true
+
   prepare-rpms:
     name: Prepare Fedora RPMs for publication
     needs:
@@ -118,6 +125,7 @@ jobs:
       - prepare-rpms
       - arch
       - flatpak
+      - website
     runs-on: ubuntu-26.04
     permissions:
       contents: write
@@ -220,7 +228,7 @@ jobs:
           path: arch-repo
 
   publish-pages:
-    name: Publish package repos to Pages
+    name: Publish website and package repos to Pages
     needs:
       - gate
       - debian
@@ -228,10 +236,13 @@ jobs:
       - arch
       - arch-repo
       - flatpak
+      - website
+      - publish
     if: inputs.test_tag == ''
     runs-on: ubuntu-26.04
     permissions:
-      contents: write
+      actions: read
+      contents: read
       pages: write
       id-token: write
     concurrency:
@@ -241,10 +252,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out source
-        uses: actions/checkout@v7
+      - name: Download website
+        uses: actions/download-artifact@v8
         with:
-          ref: ${{ needs.gate.outputs.sha }}
+          name: website
+          path: website/build
 
       - name: Download package artifacts
         uses: actions/download-artifact@v8
@@ -257,8 +269,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            flatpak ostree createrepo-c dpkg-dev apt-utils \
-            build-essential pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev
+            flatpak ostree createrepo-c dpkg-dev apt-utils
 
       - name: Import GPG key
         env:
@@ -268,10 +279,8 @@ jobs:
           KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
           echo "KEY_ID=$KEY_ID" >> "$GITHUB_ENV"
 
-      - name: Build website and signed package repos
+      - name: Build signed package repos
         run: |
-          make website
-
           BASE_URL="https://nuvashalauncher.github.io/NuvashaLauncher"
           gpg --export "$KEY_ID" > website/build/nuvashalauncher.gpg
           gpg --armor --export "$KEY_ID" > website/build/nuvashalauncher.asc
@@ -353,38 +362,32 @@ jobs:
             cp dist/nuvashalauncher.db* dist/nuvashalauncher.files* dist/*.pkg.tar.zst* website/build/arch/x86_64/
           fi
 
-      # Keep the package repositories on their own branch so later website
-      # deployments can merge them back into the Pages artifact.
-      - name: Save package repositories
+      - name: Upload Pages artifact
+        id: upload
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: website/build
+
+      - name: Wait for Pages artifact metadata
         env:
           GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
         run: |
-          repo_dir=$(mktemp -d)
-          git -C "$repo_dir" init -q -b pages-packages
-          git -C "$repo_dir" config user.name "github-actions[bot]"
-          git -C "$repo_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for entry in flatpak rpm apt arch \
-            nuvashalauncher.gpg nuvashalauncher.asc \
-            nuvashalauncher.repo nuvashalauncher.flatpakref; do
-            if [ -e "website/build/$entry" ]; then
-              cp -a "website/build/$entry" "$repo_dir/"
+          for attempt in {1..12}; do
+            if ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              -f name="$ARTIFACT_NAME" --jq '.artifacts[] | select(.expired == false) | .id') &&
+              [[ -n "$ARTIFACT_ID" && "$ids" == "$ARTIFACT_ID" ]]; then
+              exit 0
             fi
+            sleep 5
           done
-          git -C "$repo_dir" add -A
-          if git -C "$repo_dir" diff --cached --quiet; then
-            echo "Package repositories unchanged; keeping pages-packages as is."
-          else
-            git -C "$repo_dir" commit -q -m "Package repositories for ${GITHUB_SHA}"
-            gh auth setup-git
-            git -C "$repo_dir" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-            git -C "$repo_dir" push --force origin pages-packages
-          fi
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: website/build
+          echo "::error::The uploaded Pages artifact did not become visible to GitHub Actions."
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

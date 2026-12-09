@@ -8,7 +8,7 @@ modpacks from Modrinth and download a compatible Java runtime from the launcher.
 
 ## Get Nuvasha
 
-Visit the [Nuvasha website](https://nuvashalauncher.github.io/NuvashaLauncher/)
+Visit [Nuvasha Launcher's website](https://nuvashalauncher.github.io/NuvashaLauncher/)
 for installation instructions, documentation, and troubleshooting.
 
 ## Contributing

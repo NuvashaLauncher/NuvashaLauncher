@@ -59,7 +59,7 @@ make website-serve
 
 `website/src/build.c` renders repository Markdown/man-page sources into the website and validates that `docs/user/overview.md` contains installation code blocks used by the home page.
 
-`Checks` compiles the site on pushes and pull requests through `website-build.yml`. The `Website` workflow deploys site updates from `main` when website inputs change and also supports manual dispatch. For pushes that change `VERSION`, `Release` deploys the site together with the new signed package repositories. See [Architecture](docs/development/architecture.md#build-test-and-ci) for how website updates preserve the published package repositories.
+`Checks` compiles the site on pushes and pull requests through `website-build.yml`. The site is deployed only by the `Release` workflow (when `VERSION` changes on `main` or on manual dispatch), together with the new signed package repositories and only after all checks, package builds, website build, and GitHub Release publication succeed. See [Architecture](docs/development/architecture.md#build-test-and-ci) for the release pipeline details.
 
 ## Coding Guidelines
 

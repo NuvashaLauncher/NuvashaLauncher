@@ -3,10 +3,21 @@ name: Website Build
 on:
   workflow_call:
     inputs:
+      ref:
+        description: "Commit to build (defaults to the triggering commit)"
+        required: false
+        type: string
+        default: ""
       upload-artifact:
         type: boolean
         default: false
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit to build (defaults to the triggering commit)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -18,6 +29,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install website build dependencies
         run: |
