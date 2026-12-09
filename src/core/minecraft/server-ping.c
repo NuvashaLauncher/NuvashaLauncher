@@ -49,16 +49,24 @@ parse_server_address (const char *address,
       const char *close = strchr (trimmed, ']');
       if (close == NULL || close == trimmed + 1)
         return FALSE;
-      *out_host = g_strndup (trimmed + 1, (gsize) (close - (trimmed + 1)));
-      if (close[1] == ':' && close[2] != '\0')
+      if (close[1] == ':')
         {
           char *end = NULL;
-          unsigned long p = strtoul (close + 2, &end, 10);
+          unsigned long p;
+
+          if (close[2] == '\0')
+            return FALSE;
+          p = strtoul (close + 2, &end, 10);
           if (end == close + 2 || *end != '\0' || p == 0 || p > 65535)
             return FALSE;
           *out_port = (guint16) p;
           *out_explicit_port = TRUE;
         }
+      else if (close[1] != '\0')
+        {
+          return FALSE;
+        }
+      *out_host = g_strndup (trimmed + 1, (gsize) (close - (trimmed + 1)));
       return TRUE;
     }
 
@@ -312,8 +320,8 @@ ping_worker (GTask *task,
   connect_host = g_strdup (host);
   connect_port = port;
 
-  /* Resolve Minecraft SRV record when no explicit port was supplied. */
-  if (!explicit_port)
+  /* Resolve Minecraft SRV record when no explicit port was supplied and host is not an IP literal. */
+  if (!explicit_port && !g_hostname_is_ip_address (host))
     {
       g_autoptr (GResolver) resolver = g_resolver_get_default ();
       GList *targets = g_resolver_lookup_service (resolver, "minecraft", "tcp",

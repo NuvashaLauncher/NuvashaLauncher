@@ -55,11 +55,25 @@ home_has_xawt (const char *base)
 gboolean
 java_has_xawt (const char *executable)
 {
-  g_autofree char *real = realpath (executable, NULL);
+  g_autofree char *located = NULL;
+  const char *target = executable;
+  g_autofree char *real = NULL;
   g_autofree char *dir = NULL;
   g_autofree char *home = NULL;
   g_autofree char *jre = NULL;
 
+  if (executable == NULL || *executable == '\0')
+    return FALSE;
+
+  if (strchr (executable, G_DIR_SEPARATOR) == NULL)
+    {
+      located = g_find_program_in_path (executable);
+      if (located == NULL)
+        return FALSE;
+      target = located;
+    }
+
+  real = realpath (target, NULL);
   if (real == NULL)
     return FALSE;
 

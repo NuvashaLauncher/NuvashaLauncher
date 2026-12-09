@@ -349,7 +349,7 @@ on_updates_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
            !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
       run->had_error = TRUE;
-      show_toast (self, error->message);
+      show_toast (self, nuvashalauncher_error_message (error));
     }
 
   run->index = run->batch_end;

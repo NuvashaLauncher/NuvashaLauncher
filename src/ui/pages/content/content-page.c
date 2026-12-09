@@ -247,28 +247,23 @@ nuvashalauncher_content_page_dispose (GObject *object)
   self->installed.update_count = NULL;
   self->installed.update_bar = NULL;
   self->installed.update_cancel = NULL;
-   self->installed.search_bar = NULL;
-   self->installed.search_entry = NULL;
-   self->installed.search_button = NULL;
-   self->installed.search_spacer = NULL;
+  self->installed.search_entry = NULL;
+  self->installed.search_spacer = NULL;
   self->installed.update_all = NULL;
   self->browse.list_view = NULL;
   self->browse.results_scroller = NULL;
   self->browse.results_status = NULL;
   self->browse.results_loading = NULL;
   self->browse.search_entry = NULL;
-  self->browse.search_bar = NULL;
-   self->browse.filter_box = NULL;
-   self->browse.filter_popover = NULL;
+  self->browse.filter_box = NULL;
+  self->browse.filter_popover = NULL;
   self->browse.loading_more = NULL;
   self->browse.retry_row = NULL;
   self->browse.retry_label = NULL;
   g_clear_object (&self->header_search_clamp);
   g_clear_object (&self->installed.search_bar);
-  self->installed.search_entry = NULL;
   g_clear_object (&self->installed.search_button);
   g_clear_object (&self->browse.search_bar);
-  self->browse.search_entry = NULL;
 
   if (self->browse.model->debounce_source != 0)
     {
@@ -391,19 +386,6 @@ void
 show_toast (NuvashaLauncherContentPage *self, const char *message)
 {
   nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), message);
-}
-
-GtkWidget *
-plain_label (const char *text)
-{
-  GtkLabel *label = GTK_LABEL (gtk_label_new (text != NULL ? text : ""));
-
-  gtk_label_set_wrap (GTK_LABEL (label), TRUE);
-  gtk_label_set_wrap_mode (GTK_LABEL (label), PANGO_WRAP_WORD_CHAR);
-  gtk_label_set_xalign (GTK_LABEL (label), 0);
-  gtk_label_set_selectable (GTK_LABEL (label), TRUE);
-
-  return GTK_WIDGET (label);
 }
 
 void

@@ -58,9 +58,14 @@ jobs:
 
       - name: Build Flatpak bundle
         run: |
+          sed -e 's|type: git|type: dir|' \
+              -e 's|url: https://github.com/NuvashaLauncher/NuvashaLauncher.git|path: .|' \
+              -e '/branch: main/d' \
+              packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml \
+              > io.github.nuvashalauncher.nuvashalauncher.ci.yml
           flatpak-builder --user --arch=${{ matrix.arch }} --force-clean --disable-rofiles-fuse \
             --install-deps-from=flathub --repo=flatpak-repo \
-            flatpak-build packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml
+            flatpak-build io.github.nuvashalauncher.nuvashalauncher.ci.yml
           flatpak build-bundle --arch=${{ matrix.arch }} flatpak-repo \
             "nuvashalauncher-${{ matrix.arch }}.flatpak" \
             io.github.nuvashalauncher.nuvashalauncher

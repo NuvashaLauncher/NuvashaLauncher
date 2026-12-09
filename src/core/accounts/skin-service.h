@@ -30,7 +30,6 @@ void                        nuvashalauncher_skin_service_unref (NuvashaLauncherS
 
 /* Clears UI callbacks so in-flight background uploads/retries can finish
  * safely after the owning dialog closes. */
-void nuvashalauncher_skin_service_detach_ui (NuvashaLauncherSkinService *self);
 
 void nuvashalauncher_skin_service_upload_skin (NuvashaLauncherSkinService *self,
                                                const char                 *url,

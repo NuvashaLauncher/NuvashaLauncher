@@ -22,7 +22,6 @@
 
 #include "download.h"
 #include "download-private.h"
-#include "downloads.h"
 
 #include "cache.h"
 #include "fs.h"
@@ -30,10 +29,8 @@
 
 #include <errno.h>
 #include <fcntl.h>
-#include <gio/gunixoutputstream.h>
 #include <glib/gstdio.h>
 #include <libsoup/soup.h>
-#include <stdarg.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -121,7 +118,6 @@ nuvashalauncher_download_service_free (NuvashaLauncherDownloadService *owned_ser
 {
   if (owned_service == NULL)
     return;
-  owned_service->destroy_requested = TRUE;
   nuvashalauncher_download_service_cancel_queued (owned_service);
   nuvashalauncher_download_service_unref (owned_service);
 }
@@ -587,7 +583,6 @@ nuvashalauncher_download_file_dual_hash_async (NuvashaLauncherDownloadService *s
 
   DownloadRequest *request = g_new0 (DownloadRequest, 1);
   request->parent_fd = -1;
-  request->global_cache_parent_fd = -1;
   request->global_cache_parent_fd = -1;
 
   /* Held: the request holds a reference until freed. */

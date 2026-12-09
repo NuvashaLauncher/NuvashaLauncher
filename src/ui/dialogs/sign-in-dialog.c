@@ -28,7 +28,6 @@ struct _NuvashaLauncherSignInDialog
   GtkLabel *uri_label;
   GtkButton *open_button;
   GtkLabel *error_label;
-  GtkWidget *error_details;
   GtkButton *retry_button;
   GtkBox *body;
 
@@ -58,16 +57,6 @@ show_error (NuvashaLauncherSignInDialog *self, const GError *error,
       gtk_label_set_text (self->error_label, explanation);
       gtk_widget_set_visible (GTK_WIDGET (self->error_label), TRUE);
     }
-  if (self->error_details != NULL)
-    {
-      gtk_box_remove (self->body, self->error_details);
-      self->error_details = NULL;
-    }
-  if (error != NULL)
-    {
-      self->error_details = NULL;
-      gtk_box_insert_child_after (self->body, self->error_details, GTK_WIDGET (self->error_label));
-    }
   gtk_widget_set_visible (GTK_WIDGET (self->retry_button), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (self->waiting), FALSE);
 }
@@ -78,8 +67,6 @@ clear_error (NuvashaLauncherSignInDialog *self)
   gtk_label_set_text (GTK_LABEL (self->error_label), NULL);
   gtk_widget_set_tooltip_text (GTK_WIDGET (self->error_label), NULL);
   gtk_widget_set_visible (GTK_WIDGET (self->error_label), FALSE);
-  if (self->error_details != NULL)
-    gtk_widget_set_visible (self->error_details, FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->retry_button), FALSE);
 }
 
@@ -347,7 +334,6 @@ nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
   gtk_box_append (GTK_BOX (open_box), open_icon);
   gtk_button_set_child (self->open_button, open_box);
   gtk_button_set_label (self->retry_button, _("Try again"));
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->retry_button), _("Try again"));
   g_signal_connect_object (self->open_button, "clicked", G_CALLBACK (on_open_clicked), self, 0);
   g_signal_connect_object (self->retry_button, "clicked", G_CALLBACK (on_retry_clicked), self, 0);
 }

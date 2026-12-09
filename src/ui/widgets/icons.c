@@ -219,19 +219,6 @@ nuvashalauncher_icon_load_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *re
 
 static char *cache_path_for (const char *url);
 
-gboolean
-nuvashalauncher_icon_widget_set_cached_url (GtkWidget *widget, const char *url)
-{
-  if (widget == NULL || url == NULL || *url == '\0')
-    return FALSE;
-
-  g_autofree char *path = cache_path_for (url);
-  if (path == NULL || !g_file_test (path, G_FILE_TEST_IS_REGULAR))
-    return FALSE;
-
-  return nuvashalauncher_icon_widget_set_file (widget, path);
-}
-
 NuvashaLauncherIconLoad *
 nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url)
 {
@@ -835,12 +822,6 @@ icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
 
   close (parent_fd);
   return saved;
-}
-
-gboolean
-nuvashalauncher_icon_scale_file (const char *path)
-{
-  return icon_scale_file_internal (path, NULL);
 }
 
 gboolean

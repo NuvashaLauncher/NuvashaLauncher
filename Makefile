@@ -95,6 +95,7 @@ SECRET_STORE_OBJ := src/core/accounts/secret-store.o
 TESTLIBOBJS := $(filter-out build/$(SECRET_STORE_OBJ),$(patsubst %.c,build/%.o,$(TESTLIBSRCS))) build/test-secret-store.o
 TESTLIBDBGOBJS := $(filter-out build-debug/$(SECRET_STORE_OBJ),$(patsubst %.c,build-debug/%.o,$(TESTLIBSRCS))) build-debug/test-secret-store.o
 TESTBIN     := build/nuvashalauncher-test
+TESTDBGBIN  := build-debug/nuvashalauncher-test
 TESTLIBSO   := build/libnuvashalauncher.so
 TESTLIBDBGA := build-debug/libnuvashalauncher.a
 TESTSRCS    := $(shell find tests -path tests/fixtures -prune -o -type f -name 'test-*.c' -print)
@@ -150,6 +151,9 @@ $(BIN): $(RELOBJS) | build
 $(TESTBIN): $(filter-out build/$(SECRET_STORE_OBJ),$(RELOBJS)) build/test-secret-store.o | build
 	$(CC) $(RELFLAGS) $(RELLDFLAGS) -o $@ $^ $(PKG_LIBS)
 
+$(TESTDBGBIN): $(filter-out build-debug/$(SECRET_STORE_OBJ),$(DBGOBJS)) build-debug/test-secret-store.o | build-debug
+	$(CC) $(DBGFLAGS) -o $@ $^ $(PKG_LIBS)
+
 build/test-secret-store.o: src/core/accounts/secret-store.c | build
 	$(CC) $(CPPFLAGS) -DNUVASHALAUNCHER_TEST_BUILD $(CFLAGS) $(RELFLAGS) $(PKG_CFLAGS) -c -o $@ $<
 
@@ -179,14 +183,15 @@ $(RESOURCE_DBG_O): $(RESOURCE_C) | build-debug
 $(TESTLIBSO): $(TESTLIBOBJS) $(RESOURCE_O) | build
 	$(CC) $(RELFLAGS) -shared -o $@ $(TESTLIBOBJS) $(RESOURCE_O) $(PKG_LIBS)
 
-TEST_CPPFLAGS := -Itests/support -Itests/core/minecraft -Itests/core/modpack \
+TEST_CPPFLAGS_BASE := -Itests/support -Itests/core/minecraft -Itests/core/modpack \
 	-DNUVASHALAUNCHER_DATA_DIR=\"$(CURDIR)/data\" \
 	-DNUVASHALAUNCHER_BUILD_DIR=\"$(CURDIR)/build\" \
-	-DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(TESTBIN)\" \
 	-DNUVASHALAUNCHER_BUILD_SCHEMA_DIR=\"$(CURDIR)/build/schemas\" \
 	-DNUVASHALAUNCHER_TEST_FIXTURES=\"$(CURDIR)/tests/fixtures\" \
 	-DNUVASHALAUNCHER_SRC_DIR=\"$(CURDIR)/src\" \
 	-DNUVASHALAUNCHER_PO_DIR=\"$(CURDIR)/po\"
+TEST_CPPFLAGS := $(TEST_CPPFLAGS_BASE) -DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(TESTBIN)\"
+TEST_DBG_CPPFLAGS := $(TEST_CPPFLAGS_BASE) -DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(TESTDBGBIN)\"
 
 # Resolve each flat output name to its source after the test stem is known.
 # The release test library remains order-only to avoid relinking all test
@@ -255,10 +260,10 @@ $(TESTLIBDBGA): $(TESTLIBDBGOBJS) | build-debug
 
 $(TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/tests
 	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(DBGFLAGS) -Wl,--as-needed $(SRC_INCLUDES) $(PKG_CFLAGS) \
-		$(TEST_CPPFLAGS) -o $@ $< $(RESOURCE_DBG_O) $(TESTLIBDBGA) $(PKG_LIBS)
+		$(TEST_DBG_CPPFLAGS) -o $@ $< $(RESOURCE_DBG_O) $(TESTLIBDBGA) $(PKG_LIBS)
 
-# Tests that spawn the launcher use the binary with the isolated secret store.
-test-debug: $(if $(SRCS),$(DBGBIN) $(TESTBIN)) $(TESTRUNNER) $(SELECTED_TESTDBGBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)
+# Tests that spawn the launcher use the sanitized binary with the isolated secret store.
+test-debug: $(if $(SRCS),$(TESTDBGBIN)) $(TESTRUNNER) $(SELECTED_TESTDBGBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)
 	$(call run_test_suite,$(SELECTED_TESTDBGBINS),ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 LSAN_OPTIONS=detect_leaks=1:exitcode=1:suppressions="$(CURDIR)/tests/support/gtk-lsan.supp",--debug)
 
 # LeakSanitizer is included with the Linux AddressSanitizer runtime and is
@@ -274,7 +279,7 @@ build/.analyzer:
 
 build/.analyzer/%.stamp: %.c $(SCHEMA_COMPILED) | build/.analyzer
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) -std=c17 -Wall -Wextra -Wpedantic -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
+	$(CC) $(CPPFLAGS) -std=c17 -Wall -Wextra -Wpedantic -Werror -Wno-overlength-strings -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
 		$(PKG_CFLAGS) $(SRC_INCLUDES) $<
 	@touch $@
 
@@ -318,7 +323,6 @@ check-potfiles:
 install: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(METAINFO_OUT) $(DBUS_SERVICE_OUT)
 	install -Dm755 $(BIN) "$(DESTDIR)$(PREFIX)/bin/nuvashalauncher"
 	install -Dm644 resources/fallback.png "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/fallback.png"
-	install -Dm644 resources/nuvashalauncher.css "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/nuvashalauncher.css"
 	install -Dm644 $(DESKTOP_OUT) \
 		"$(DESTDIR)$(PREFIX)/share/applications/io.github.nuvashalauncher.nuvashalauncher.desktop"
 	install -Dm644 $(DBUS_SERVICE_OUT) \
@@ -346,21 +350,23 @@ install: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(
 		install -Dm644 build/locale/$$lang/LC_MESSAGES/nuvashalauncher.mo \
 			"$(DESTDIR)$(PREFIX)/share/locale/$$lang/LC_MESSAGES/nuvashalauncher.mo"; \
 	done
-	@schema_dir="$(DESTDIR)$(PREFIX)/share/glib-2.0/schemas"; \
-	if command -v glib-compile-schemas >/dev/null 2>&1; then \
-		glib-compile-schemas "$$schema_dir"; \
-	fi
-	@desktop_dir="$(DESTDIR)$(PREFIX)/share/applications"; \
-	if command -v update-desktop-database >/dev/null 2>&1; then \
-		update-desktop-database "$$desktop_dir"; \
-	fi
-	@mime_dir="$(DESTDIR)$(PREFIX)/share/mime"; \
-	if command -v update-mime-database >/dev/null 2>&1; then \
-		update-mime-database "$$mime_dir"; \
-	fi
-	@icon_dir="$(DESTDIR)$(PREFIX)/share/icons/hicolor"; \
-	if command -v gtk-update-icon-cache >/dev/null 2>&1 && test -f "$$icon_dir/index.theme"; then \
-		gtk-update-icon-cache -f -t "$$icon_dir"; \
+	@if test -z "$(DESTDIR)"; then \
+		schema_dir="$(PREFIX)/share/glib-2.0/schemas"; \
+		if command -v glib-compile-schemas >/dev/null 2>&1; then \
+			glib-compile-schemas "$$schema_dir"; \
+		fi; \
+		desktop_dir="$(PREFIX)/share/applications"; \
+		if command -v update-desktop-database >/dev/null 2>&1; then \
+			update-desktop-database "$$desktop_dir"; \
+		fi; \
+		mime_dir="$(PREFIX)/share/mime"; \
+		if command -v update-mime-database >/dev/null 2>&1; then \
+			update-mime-database "$$mime_dir"; \
+		fi; \
+		icon_dir="$(PREFIX)/share/icons/hicolor"; \
+		if command -v gtk-update-icon-cache >/dev/null 2>&1 && test -f "$$icon_dir/index.theme"; then \
+			gtk-update-icon-cache -f -t "$$icon_dir"; \
+		fi; \
 	fi
 
 # The same list the install loop uses, so the catalogs go back out with
@@ -368,8 +374,7 @@ install: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(
 uninstall:
 	rm -f "$(DESTDIR)$(PREFIX)/bin/nuvashalauncher"
 	rm -f "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/fallback.png"
-	rm -f "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/nuvashalauncher.css"
-	rm -rf "$(DESTDIR)$(PREFIX)/share/nuvashalauncher/skins/defaults"
+	rmdir --ignore-fail-on-non-empty "$(DESTDIR)$(PREFIX)/share/nuvashalauncher" 2>/dev/null || true
 	rm -f "$(DESTDIR)$(PREFIX)/share/applications/io.github.nuvashalauncher.nuvashalauncher.desktop"
 	rm -f "$(DESTDIR)$(PREFIX)/share/dbus-1/services/io.github.nuvashalauncher.nuvashalauncher.service"
 	rm -f "$(DESTDIR)$(PREFIX)/share/man/man1/nuvashalauncher.1"
@@ -385,21 +390,23 @@ uninstall:
 	@for lang in $(LOCALES); do \
 		rm -f "$(DESTDIR)$(PREFIX)/share/locale/$$lang/LC_MESSAGES/nuvashalauncher.mo"; \
 	done
-	@schema_dir="$(DESTDIR)$(PREFIX)/share/glib-2.0/schemas"; \
-	if test -d "$$schema_dir" && command -v glib-compile-schemas >/dev/null 2>&1; then \
-		glib-compile-schemas "$$schema_dir"; \
-	fi
-	@desktop_dir="$(DESTDIR)$(PREFIX)/share/applications"; \
-	if test -d "$$desktop_dir" && command -v update-desktop-database >/dev/null 2>&1; then \
-		update-desktop-database "$$desktop_dir"; \
-	fi
-	@mime_dir="$(DESTDIR)$(PREFIX)/share/mime"; \
-	if test -d "$$mime_dir" && command -v update-mime-database >/dev/null 2>&1; then \
-		update-mime-database "$$mime_dir"; \
-	fi
-	@icon_dir="$(DESTDIR)$(PREFIX)/share/icons/hicolor"; \
-	if test -f "$$icon_dir/index.theme" && command -v gtk-update-icon-cache >/dev/null 2>&1; then \
-		gtk-update-icon-cache -f -t "$$icon_dir"; \
+	@if test -z "$(DESTDIR)"; then \
+		schema_dir="$(PREFIX)/share/glib-2.0/schemas"; \
+		if test -d "$$schema_dir" && command -v glib-compile-schemas >/dev/null 2>&1; then \
+			glib-compile-schemas "$$schema_dir"; \
+		fi; \
+		desktop_dir="$(PREFIX)/share/applications"; \
+		if test -d "$$desktop_dir" && command -v update-desktop-database >/dev/null 2>&1; then \
+			update-desktop-database "$$desktop_dir"; \
+		fi; \
+		mime_dir="$(PREFIX)/share/mime"; \
+		if test -d "$$mime_dir" && command -v update-mime-database >/dev/null 2>&1; then \
+			update-mime-database "$$mime_dir"; \
+		fi; \
+		icon_dir="$(PREFIX)/share/icons/hicolor"; \
+		if test -f "$$icon_dir/index.theme" && command -v gtk-update-icon-cache >/dev/null 2>&1; then \
+			gtk-update-icon-cache -f -t "$$icon_dir"; \
+		fi; \
 	fi
 
 WEBSITE_UTIL_DIR := src/core/util
@@ -467,7 +474,7 @@ $(METAINFO_OUT): $(METAINFO_IN) VERSION po/LINGUAS $(wildcard po/*.po) | build
 	sed -i 's|version="@VERSION@"|version="$(VERSION)"|' $@.tmp
 	mv $@.tmp $@
 
-$(DBUS_SERVICE_OUT): $(DBUS_SERVICE_IN) | build
+$(DBUS_SERVICE_OUT): $(DBUS_SERVICE_IN) Makefile | build
 	sed 's|@BINDIR@|$(PREFIX)/bin|g' $< > $@
 
 build/schemas:

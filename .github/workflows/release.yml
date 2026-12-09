@@ -137,16 +137,17 @@ jobs:
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TEST_TAG: ${{ inputs.test_tag }}
         run: |
           VERSION=$(tr -d '[:space:]' < VERSION)
           TAG="v${VERSION}"
           EXTRA_ARGS=""
-          if [ -n "${{ inputs.test_tag }}" ]; then
-            case "${{ inputs.test_tag }}" in
+          if [ -n "$TEST_TAG" ]; then
+            case "$TEST_TAG" in
               ci-test-*) ;;
               *) echo "test_tag must start with ci-test-" >&2; exit 1 ;;
             esac
-            TAG="${{ inputs.test_tag }}"
+            TAG="$TEST_TAG"
             EXTRA_ARGS="--prerelease"
           fi
           ls -la dist/

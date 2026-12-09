@@ -108,8 +108,6 @@ void build_browse_page (NuvashaLauncherDownloadModpackDialog *, gboolean start_s
 void modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
                                   GPtrArray *projects);
 void modpack_dialog_clear_selection (NuvashaLauncherDownloadModpackDialog *self);
-void modpack_quick_install_project (NuvashaLauncherDownloadModpackDialog *,
-                                    NuvashaLauncherModrinthProject *);
 void modpack_choose_version (NuvashaLauncherDownloadModpackDialog *,
                              NuvashaLauncherModrinthProject *);
 GtkWidget *build_error_page (NuvashaLauncherDownloadModpackDialog *, const char *,

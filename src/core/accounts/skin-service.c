@@ -223,24 +223,6 @@ nuvashalauncher_skin_service_unref (NuvashaLauncherSkinService *self)
     skin_service_free (self);
 }
 
-void
-nuvashalauncher_skin_service_detach_ui (NuvashaLauncherSkinService *self)
-{
-  gpointer user_data;
-  GDestroyNotify user_data_free;
-
-  if (self == NULL)
-    return;
-
-  user_data = self->user_data;
-  user_data_free = self->user_data_free;
-  memset (&self->callbacks, 0, sizeof (self->callbacks));
-  self->user_data = NULL;
-  self->user_data_free = NULL;
-  if (user_data_free != NULL)
-    user_data_free (user_data);
-}
-
 static void
 on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
@@ -460,15 +442,18 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
       variant = g_strdup ("CLASSIC");
 
     if (!g_str_has_prefix (url, "file://") &&
-        !g_str_has_prefix (url, "http://") &&
         !g_str_has_prefix (url, "https://"))
       return;
 
-    self->upload_in_flight = TRUE;
     if (!g_str_has_prefix (url, "file://"))
       {
         g_autoptr (SoupSession) session = nuvashalauncher_minecraft_services_session ();
+        g_autoptr (SoupMessage) message = soup_message_new (SOUP_METHOD_GET, url);
 
+        if (message == NULL)
+          return;
+
+        self->upload_in_flight = TRUE;
         upload = g_new0 (SkinUpload, 1);
         upload->service = nuvashalauncher_skin_service_ref (self);
         upload->url = g_steal_pointer (&url);
@@ -477,12 +462,14 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
         upload->background_counted = TRUE;
         skin_background_operations++;
         self->upload_cancellable = g_object_ref (upload->cancellable);
-        upload->message = soup_message_new (SOUP_METHOD_GET, upload->url);
+        upload->message = g_steal_pointer (&message);
         soup_session_send_and_read_async (session, upload->message,
                                           G_PRIORITY_DEFAULT, upload->cancellable,
                                           on_skin_download_done, upload);
         return;
       }
+
+    self->upload_in_flight = TRUE;
 
     file = g_file_new_for_uri (url);
     upload = g_new0 (SkinUpload, 1);

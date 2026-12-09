@@ -146,7 +146,7 @@ on_remove_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (id != NULL && g_strcmp0 (response, "remove") == 0)
+  if (self->accounts != NULL && id != NULL && g_strcmp0 (response, "remove") == 0)
     {
       g_autoptr (GError) error = NULL;
 

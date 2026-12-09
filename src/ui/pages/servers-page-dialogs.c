@@ -60,7 +60,7 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   guint policy_idx = adw_combo_row_get_selected (d->policy_row);
   gint8 policy = policy_idx == 1 ? 1 : (policy_idx == 2 ? 2 : 0);
 
-  if (ip != NULL && *ip != '\0')
+  if (d->page != NULL && d->page->servers != NULL && ip != NULL && *ip != '\0')
     {
       if (d->is_edit)
         {
@@ -231,7 +231,8 @@ on_delete_server_response (GObject      *source,
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (g_strcmp0 (response, "delete") == 0 && d->index < d->page->servers->len)
+  if (g_strcmp0 (response, "delete") == 0 && d->page != NULL &&
+      d->page->servers != NULL && d->index < d->page->servers->len)
     {
       servers_page_clear_items (d->page);
       g_ptr_array_remove_index (d->page->servers, d->index);

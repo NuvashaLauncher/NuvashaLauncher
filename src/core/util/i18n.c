@@ -83,8 +83,6 @@ nuvashalauncher_i18n_languages (gsize *length)
 void
 nuvashalauncher_i18n_init (const char *override_code)
 {
-  g_autofree char *cwd = NULL;
-  g_autofree char *local_locale_dir = NULL;
   g_autofree char *executable = NULL;
   g_autofree char *executable_dir = NULL;
   g_autofree char *executable_locale_dir = NULL;
@@ -126,11 +124,6 @@ nuvashalauncher_i18n_init (const char *override_code)
           g_setenv ("LANGUAGE", lang_list, TRUE);
         }
     }
-
-  cwd = g_get_current_dir ();
-  local_locale_dir = g_build_filename (cwd, "build", "locale", NULL);
-  if (g_file_test (local_locale_dir, G_FILE_TEST_IS_DIR))
-    locale_dir = local_locale_dir;
 
   executable = g_file_read_link ("/proc/self/exe", NULL);
   if (executable != NULL)

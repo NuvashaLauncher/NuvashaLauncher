@@ -279,11 +279,16 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "--mc-version, --loader, and --loader-version require --create-instance";
   else if (opts.create_instance != NULL && (opts.mc_version == NULL || *opts.mc_version == '\0'))
     err_msg = "--create-instance requires --mc-version";
+  else if ((opts.ram_mib != 0 || opts.jvm_args != NULL || opts.quiet) && opts.launch_key == NULL)
+    err_msg = "--ram, --jvm-args, and --quiet can only be used with --launch";
+  else if (opts.ram_mib < 0)
+    err_msg = "--ram must be a positive number of MiB";
   else if (opts.output_path != NULL && opts.export_instance == NULL)
     err_msg = "--output can only be used with --export-instance";
   else if (opts.json_output && !opts.show_instances && !opts.show_accounts &&
-           opts.list_worlds == NULL && opts.list_servers == NULL && !opts.list_java)
-    err_msg = "--json can only be used with --list-* commands";
+           opts.list_worlds == NULL && opts.list_servers == NULL && !opts.list_java &&
+           opts.create_instance == NULL)
+    err_msg = "--json can only be used with --list-* or --create-instance";
 
   if (err_msg != NULL)
     {

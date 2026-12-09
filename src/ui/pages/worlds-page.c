@@ -127,6 +127,9 @@ nuvashalauncher_worlds_page_reload (NuvashaLauncherWorldsPage *self)
       g_clear_object (&self->reload_cancellable);
     }
 
+  if (self->worlds == NULL)
+    return;
+
   if (self->saves_dir == NULL || !g_file_test (self->saves_dir, G_FILE_TEST_IS_DIR))
     {
       worlds_page_clear_items (self);

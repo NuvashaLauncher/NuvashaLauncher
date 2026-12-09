@@ -120,8 +120,9 @@ nuvashalauncher_download_cache_parser (const char *contents,
   g_autofree char *header = g_strndup (contents + NLC_HEADER_PREFIX_LEN,
                                        header_len - NLC_HEADER_PREFIX_LEN);
   char *endptr = NULL;
+  errno = 0;
   gint64 created = g_ascii_strtoll (header, &endptr, 10);
-  if (endptr == header || (*endptr != '\0' && *endptr != ' '))
+  if (errno == ERANGE || endptr == header || (*endptr != '\0' && *endptr != ' ') || created < 0)
     return NULL;
 
   const char *parsed_etag = NULL;
@@ -132,7 +133,8 @@ nuvashalauncher_download_cache_parser (const char *contents,
   const char *body = contents + body_offset;
   gsize body_len = length - body_offset;
   gint64 timestamp = (file_mtime_seconds > 0) ? file_mtime_seconds : created;
-  gboolean fresh = (g_get_real_time () / G_USEC_PER_SEC - timestamp) <= max_age_seconds;
+  gint64 now = g_get_real_time () / G_USEC_PER_SEC;
+  gboolean fresh = (now <= timestamp) || ((now - timestamp) <= max_age_seconds);
   g_autoptr (JsonParser) parser = NULL;
 
   if (fresh)

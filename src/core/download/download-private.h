@@ -22,7 +22,6 @@ struct _NuvashaLauncherDownloadService {
   GQueue interactive_waiting;
   GQueue bulk_waiting;
   gboolean prefer_interactive;
-  gboolean destroy_requested;
   NuvashaLauncherSettings *cache_settings;
   NuvashaLauncherDownloadRedirectFunc redirect_validator;
 };

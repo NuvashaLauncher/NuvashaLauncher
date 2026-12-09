@@ -24,7 +24,7 @@ argument is the same as
 .SH OPTIONS
 .SS General
 .TP
-.B \-\-help
+.B \-h, \-?, \-\-help
 Show the list of options.
 .TP
 .B \-v, \-\-version
@@ -33,6 +33,8 @@ Print the version and exit.
 .B \-j, \-\-json
 Format the output of the
 .B \-\-list\-*
+and
+.B \-\-create\-instance
 options as JSON.
 .SS Launching
 .TP
@@ -50,6 +52,8 @@ Join a server directly when using
 .BI \-\-world= WORLD
 Join a singleplayer world directly when using
 .BR \-\-launch .
+Cannot be combined with
+.BR \-\-server .
 .TP
 .BI \-\-ram= MIB
 Maximum RAM in MiB for
@@ -62,8 +66,6 @@ Custom JVM arguments for
 .B \-q, \-\-quiet
 Suppress game log output when using
 .BR \-\-launch .
-Cannot be combined with
-.BR \-\-server .
 .SS Instances
 .TP
 .BR \-i ", " \-\-import =\fIFILE\fR
@@ -101,8 +103,6 @@ Keep the instance files on disk when using
 .TP
 .BI \-\-export\-instance= INSTANCE
 Export an instance to a .mrpack archive.
-Requires
-.BR \-\-output .
 .TP
 .BR \-o ", " \-\-output =\fIFILE\fR
 Output .mrpack path for

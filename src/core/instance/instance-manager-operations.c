@@ -172,11 +172,14 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
   if (icon != NULL && source_directory != NULL && g_str_has_prefix (icon, source_directory))
     {
       const char *rel = icon + strlen (source_directory);
-      while (*rel == G_DIR_SEPARATOR)
-        rel++;
-      g_autofree char *new_icon = g_build_filename (directory, rel, NULL);
-      g_free (icon);
-      icon = g_steal_pointer (&new_icon);
+      if (*rel == G_DIR_SEPARATOR)
+        {
+          while (*rel == G_DIR_SEPARATOR)
+            rel++;
+          g_autofree char *new_icon = g_build_filename (directory, rel, NULL);
+          g_free (icon);
+          icon = g_steal_pointer (&new_icon);
+        }
     }
 
   g_object_set (copy,
@@ -221,6 +224,8 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
 
   data->copy_scope = copy_tree_async (source_file, copy_file,
                                       duplicate_copy_ready, data);
+  nuvashalauncher_task_scope_follow_cancellable (
+    data->copy_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));
   return nuvashalauncher_task_scope_ref (task_scope);
 }
 
@@ -361,7 +366,9 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
     data->scope = nuvashalauncher_task_scope_ref (task_scope);
   data->instance = g_object_ref (instance);
 
-  data->tree_scope = delete_tree_async (file, NULL, delete_directory_ready,
+  data->tree_scope = delete_tree_async (file,
+                                        nuvashalauncher_task_scope_get_cancellable (task_scope),
+                                        delete_directory_ready,
                                         data);
   return nuvashalauncher_task_scope_ref (task_scope);
 }
@@ -698,8 +705,10 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
   {
     g_autoptr (GFile) source = g_file_new_for_path (data->old_directory);
 
-     data->copy_scope = copy_tree_async (source, data->destination,
-                                         move_copy_ready, data);
+    data->copy_scope = copy_tree_async (source, data->destination,
+                                        move_copy_ready, data);
+    nuvashalauncher_task_scope_follow_cancellable (
+      data->copy_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));
   }
   return nuvashalauncher_task_scope_ref (task_scope);
 }

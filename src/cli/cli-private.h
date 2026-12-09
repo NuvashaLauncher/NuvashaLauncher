@@ -61,7 +61,6 @@ int cli_clear_cache (void);
 
 /* cli-headless.c */
 int cli_sign_in_microsoft (void);
-int cli_import_modpack_headless (const char *zip_path, gboolean json_output);
 int cli_download_java_headless (const char *major_str);
 int cli_launch_headless (const char *key,
                          const char *account_key,

@@ -49,72 +49,14 @@ row_version_fetch_free (RowVersionFetch *fetch)
 {
   if (fetch == NULL)
     return;
+  if (fetch->page != NULL)
+    g_object_remove_weak_pointer (G_OBJECT (fetch->page), (gpointer *) &fetch->page);
   if (fetch->operation != NULL)
     nuvashalauncher_task_scope_unref (fetch->operation);
   g_clear_object (&fetch->cancellable);
   g_clear_object (&fetch->dialog);
   g_free (fetch->project_title);
   g_free (fetch);
-}
-
-static void
-on_quick_install_versions_ready (GObject *source G_GNUC_UNUSED,
-                                 GAsyncResult *result,
-                                 gpointer user_data)
-{
-  RowVersionFetch *fetch = user_data;
-  NuvashaLauncherContentPage *self = fetch->page;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions =
-    nuvashalauncher_modrinth_versions_finish (result, &error);
-
-  if (self == NULL || self->browse.model == NULL ||
-      g_cancellable_is_cancelled (self->browse.model->cancellable))
-    {
-      row_version_fetch_free (fetch);
-      return;
-    }
-
-  if (error != NULL)
-    {
-      if (!nuvashalauncher_error_is_cancelled (error))
-        show_error (self, _("Could not load versions. Try again."), error);
-      row_version_fetch_free (fetch);
-      return;
-    }
-
-  if (versions == NULL || versions->len == 0)
-    {
-      g_autofree char *msg = g_strdup_printf (
-        _("No compatible version found for Minecraft %s."), self->minecraft_version);
-      show_toast (self, msg);
-      row_version_fetch_free (fetch);
-      return;
-    }
-
-  NuvashaLauncherModrinthVersion *latest = g_ptr_array_index (versions, 0);
-  start_plan (self, nuvashalauncher_modrinth_version_copy (latest),
-              fetch->project_title != NULL ? fetch->project_title
-                                           : version_name_of (latest),
-              NULL, FALSE);
-  row_version_fetch_free (fetch);
-}
-
-void
-nuvashalauncher_content_page_quick_install_project (NuvashaLauncherContentPage *self,
-                                                    NuvashaLauncherModrinthProject *project)
-{
-  if (self == NULL || project == NULL || project->project_id == NULL)
-    return;
-
-  RowVersionFetch *fetch = g_new0 (RowVersionFetch, 1);
-  fetch->page = self;
-  fetch->project_title = g_strdup (project->title);
-  fetch->operation = nuvashalauncher_modrinth_versions_async (
-    project->project_id, self->type, self->minecraft_version, self->loader,
-    on_quick_install_versions_ready, fetch);
-  nuvashalauncher_task_scope_follow_cancellable (fetch->operation,
-                                     self->browse.model->cancellable);
 }
 
 typedef struct {
@@ -247,6 +189,8 @@ picker_row_action_free (gpointer data, GClosure *closure G_GNUC_UNUSED)
 
   if (action == NULL)
     return;
+  if (action->page != NULL)
+    g_object_remove_weak_pointer (G_OBJECT (action->page), (gpointer *) &action->page);
   g_clear_pointer (&action->version, nuvashalauncher_modrinth_version_free);
   g_free (action->project_title);
   g_free (action);
@@ -341,6 +285,7 @@ append_version_rows (VersionPickerList *list,
 
       action = g_new0 (PickerRowAction, 1);
       action->page = self;
+      g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &action->page);
       action->version = nuvashalauncher_modrinth_version_copy (v);
       action->project_title = g_strdup (list->project_title);
       action->dialog = list->dialog;
@@ -502,6 +447,7 @@ nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
 
   RowVersionFetch *fetch = g_new0 (RowVersionFetch, 1);
   fetch->page = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &fetch->page);
   fetch->project_title = g_strdup (project->title);
   fetch->dialog = g_object_ref (dialog);
   fetch->cancellable = g_cancellable_new ();

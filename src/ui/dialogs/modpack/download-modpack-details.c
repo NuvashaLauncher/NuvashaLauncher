@@ -153,21 +153,6 @@ project_icon_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_free (load);
 }
 
-typedef struct {
-  NuvashaLauncherModrinthProject *project;
-  NuvashaLauncherModrinthVersion *version;
-} ModpackInstallConfirm;
-
-static void
-modpack_install_confirm_free (ModpackInstallConfirm *confirm)
-{
-  if (confirm == NULL)
-    return;
-  g_clear_pointer (&confirm->project, nuvashalauncher_modrinth_project_free);
-  g_clear_pointer (&confirm->version, nuvashalauncher_modrinth_version_free);
-  g_free (confirm);
-}
-
 static void
 do_start_modpack_install (NuvashaLauncherDownloadModpackDialog *self,
                           NuvashaLauncherModrinthProject *project,
@@ -203,68 +188,6 @@ do_start_modpack_install (NuvashaLauncherDownloadModpackDialog *self,
     }
 }
 
-static void
-on_modpack_install_confirmed (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  NuvashaLauncherDownloadModpackDialog *self =
-    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-  ModpackInstallConfirm *confirm =
-    g_object_get_data (G_OBJECT (source), "nuvashalauncher-modpack-confirm");
-  const char *response =
-    adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
-
-  if (confirm == NULL)
-    {
-      g_object_unref (self);
-      return;
-    }
-
-  if (g_strcmp0 (response, "install") == 0 && !self->closed)
-    {
-      do_start_modpack_install (self, confirm->project, confirm->version);
-    }
-
-  modpack_install_confirm_free (confirm);
-  g_object_unref (self);
-}
-
-static void
-start_modpack_install (NuvashaLauncherDownloadModpackDialog *self,
-                       NuvashaLauncherModrinthProject *project,
-                       NuvashaLauncherModrinthVersion *version)
-{
-  if (self == NULL || self->closed || project == NULL)
-    return;
-
-  const char *title = (project->title != NULL && *project->title != '\0')
-                        ? project->title
-                        : "";
-  g_autofree char *heading =
-    g_strdup_printf (_("%s “%s”"), _("Install"), title);
-
-  AdwAlertDialog *alert =
-    ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, NULL));
-
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
-  adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "install", _("Install"));
-  adw_alert_dialog_set_response_appearance (alert, "install",
-                                            ADW_RESPONSE_SUGGESTED);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
-
-  ModpackInstallConfirm *confirm = g_new0 (ModpackInstallConfirm, 1);
-  confirm->project = nuvashalauncher_modrinth_project_copy (project);
-  confirm->version = version != NULL
-                       ? nuvashalauncher_modrinth_version_copy (version)
-                       : NULL;
-
-  g_object_set_data (G_OBJECT (alert), "nuvashalauncher-modpack-confirm", confirm);
-  adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL,
-                           on_modpack_install_confirmed, g_object_ref (self));
-}
-
 typedef struct {
   NuvashaLauncherDownloadModpackDialog *dialog;
   NuvashaLauncherModrinthProject *project;
@@ -282,83 +205,6 @@ modpack_version_fetch_free (ModpackVersionFetch *fetch)
   g_clear_object (&fetch->picker);
   g_clear_object (&fetch->cancellable);
   g_free (fetch);
-}
-
-static void
-on_modpack_quick_versions_ready (GObject *source G_GNUC_UNUSED,
-                                 GAsyncResult *result,
-                                 gpointer user_data)
-{
-  ModpackVersionFetch *fetch = user_data;
-  NuvashaLauncherDownloadModpackDialog *self = fetch->dialog;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (JsonParser) parser =
-    nuvashalauncher_download_json_finish (result, &error);
-
-  if (self == NULL || self->closed || g_cancellable_is_cancelled (fetch->cancellable))
-    {
-      modpack_version_fetch_free (fetch);
-      return;
-    }
-
-  if (error != NULL)
-    {
-      if (!nuvashalauncher_error_is_cancelled (error))
-        push_failure (self, _("Could not load versions. Try again."), error, NULL);
-      modpack_version_fetch_free (fetch);
-      return;
-    }
-
-  g_autoptr (GPtrArray) versions =
-    versions_of_answer (json_parser_get_root (parser),
-                        self->filter_loaders, self->filter_versions, &error);
-  if (versions == NULL)
-    {
-      push_failure (self, _("Could not load versions. Try again."), error, NULL);
-      modpack_version_fetch_free (fetch);
-      return;
-    }
-
-  if (versions->len == 0)
-    {
-      push_error (self, _("Could not load versions. Try again."),
-                  _("The requested file, project, or compatible version was not found."),
-                  NULL);
-      modpack_version_fetch_free (fetch);
-      return;
-    }
-
-  NuvashaLauncherModrinthVersion *latest = g_ptr_array_index (versions, 0);
-  start_modpack_install (self, fetch->project, latest);
-  modpack_version_fetch_free (fetch);
-}
-
-void
-modpack_quick_install_project (NuvashaLauncherDownloadModpackDialog *self,
-                               NuvashaLauncherModrinthProject *project)
-{
-  if (self == NULL || project == NULL || project->project_id == NULL)
-    return;
-
-  if (self->fetch != NULL)
-    g_cancellable_cancel (self->fetch);
-  g_clear_object (&self->fetch);
-  self->fetch = g_cancellable_new ();
-
-  g_autofree char *escaped_id = g_uri_escape_string (project->project_id, NULL, FALSE);
-  g_autofree char *url =
-    g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version", escaped_id);
-
-  ModpackVersionFetch *fetch = g_new0 (ModpackVersionFetch, 1);
-  fetch->dialog = g_object_ref (self);
-  fetch->project = nuvashalauncher_modrinth_project_copy (project);
-  fetch->cancellable = g_object_ref (self->fetch);
-
-  nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_json_cached_async (
-      nuvashalauncher_downloads_get_service (), url,
-      on_modpack_quick_versions_ready, fetch),
-    self->fetch);
 }
 
 typedef struct {

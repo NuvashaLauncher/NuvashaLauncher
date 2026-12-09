@@ -22,7 +22,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
 | `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static site generator; builds into the ignored `website/build/` directory. |
-| `docs/` | Overview and installation commands, troubleshooting, developer documentation, and screenshots used by the website. |
+| `docs/` | Overview and installation commands, troubleshooting, and developer documentation. |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
 Headers are included by bare name (`#include "fs.h"`) through the module directories the Makefile passes with `-I`. Object files follow the source tree (`build/src/core/util/fs.o`).

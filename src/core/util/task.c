@@ -20,6 +20,7 @@ struct _NuvashaLauncherTaskScope
   gint returned;
   GTask *task;
   GMainContext *context;
+  GMutex sources_lock;
   GArray *sources;
   GArray *completions;
   GArray *followed;
@@ -35,6 +36,7 @@ nuvashalauncher_task_scope_alloc (void)
   NuvashaLauncherTaskScope *scope = g_new0 (NuvashaLauncherTaskScope, 1);
 
   g_atomic_ref_count_init (&scope->refs);
+  g_mutex_init (&scope->sources_lock);
   scope->id = (guint64) g_atomic_int_add (&next_task_id, 1) + 1;
   scope->state = NUVASHALAUNCHER_TASK_STATE_QUEUED;
   scope->sources = g_array_new (FALSE, FALSE, sizeof (guint));
@@ -208,6 +210,7 @@ nuvashalauncher_task_scope_unref (NuvashaLauncherTaskScope *scope)
   g_array_unref (scope->sources);
   g_array_unref (scope->completions);
   g_array_unref (scope->followed);
+  g_mutex_clear (&scope->sources_lock);
   g_main_context_unref (scope->context);
   g_free (scope);
 }
@@ -459,13 +462,8 @@ deferred_completion_free (gpointer user_data)
 
   /* A completion that was removed before it ran never handed its value to
      the task, so the value is released here. */
-  if (deferred->kind == DEFERRED_POINTER)
-    {
-      if (deferred->value_free != NULL)
-        deferred->value_free (deferred->value);
-      else
-        g_free (deferred->value);
-    }
+  if (deferred->kind == DEFERRED_POINTER && deferred->value_free != NULL)
+    deferred->value_free (deferred->value);
 
   g_clear_error (&deferred->error);
   g_clear_object (&deferred->task);
@@ -477,6 +475,22 @@ static gboolean
 deferred_completion_return (gpointer user_data)
 {
   DeferredCompletion *deferred = user_data;
+  GSource *current = g_main_current_source ();
+
+  if (current != NULL && deferred->scope != NULL)
+    {
+      guint current_id = g_source_get_id (current);
+      g_mutex_lock (&deferred->scope->sources_lock);
+      for (guint i = 0; i < deferred->scope->completions->len; i++)
+        {
+          if (g_array_index (deferred->scope->completions, guint, i) == current_id)
+            {
+              g_array_remove_index_fast (deferred->scope->completions, i);
+              break;
+            }
+        }
+      g_mutex_unlock (&deferred->scope->sources_lock);
+    }
 
   /* Cancelling does not drop an answer that is already on its way: the
      operation reports the cancellation instead, so whoever started it is
@@ -528,8 +542,10 @@ defer_completion (NuvashaLauncherTaskScope *scope, DeferredCompletion *deferred)
                          deferred_completion_free);
   source_id = g_source_attach (source, scope->context);
   g_source_unref (source);
+  g_mutex_lock (&scope->sources_lock);
   if (source_id != 0)
     g_array_append_val (scope->completions, source_id);
+  g_mutex_unlock (&scope->sources_lock);
 }
 
 void
@@ -579,40 +595,56 @@ nuvashalauncher_task_scope_track_source (NuvashaLauncherTaskScope *scope, guint 
   if (source_id == 0)
     return;
 
+  g_mutex_lock (&scope->sources_lock);
   /* Registered once. The same source twice would be removed twice, and the
      second removal would find whatever has been given that id since. */
   for (guint i = 0; i < scope->sources->len; i++)
     if (g_array_index (scope->sources, guint, i) == source_id)
-      return;
+      {
+        g_mutex_unlock (&scope->sources_lock);
+        return;
+      }
 
   g_array_append_val (scope->sources, source_id);
+  g_mutex_unlock (&scope->sources_lock);
 }
 
 void
 nuvashalauncher_task_scope_remove_source (NuvashaLauncherTaskScope *scope, guint source_id)
 {
+  gboolean found = FALSE;
+
   g_return_if_fail (scope != NULL);
+  g_mutex_lock (&scope->sources_lock);
   for (guint i = 0; i < scope->sources->len; i++)
     if (g_array_index (scope->sources, guint, i) == source_id)
       {
-        GSource *source = g_main_context_find_source_by_id (scope->context, source_id);
-        if (source != NULL)
-          g_source_destroy (source);
         g_array_remove_index_fast (scope->sources, i);
-        return;
+        found = TRUE;
+        break;
       }
+  g_mutex_unlock (&scope->sources_lock);
+
+  if (found)
+    {
+      GSource *source = g_main_context_find_source_by_id (scope->context, source_id);
+      if (source != NULL)
+        g_source_destroy (source);
+    }
 }
 
 void
 nuvashalauncher_task_scope_forget_source (NuvashaLauncherTaskScope *scope, guint source_id)
 {
   g_return_if_fail (scope != NULL);
+  g_mutex_lock (&scope->sources_lock);
   for (guint i = 0; i < scope->sources->len; i++)
     if (g_array_index (scope->sources, guint, i) == source_id)
       {
         g_array_remove_index_fast (scope->sources, i);
-        return;
+        break;
       }
+  g_mutex_unlock (&scope->sources_lock);
 }
 
 void
@@ -627,8 +659,11 @@ nuvashalauncher_task_scope_cancel (NuvashaLauncherTaskScope *scope)
   if (cancellable != NULL)
     g_cancellable_cancel (cancellable);
 
+  g_mutex_lock (&scope->sources_lock);
   sources = g_steal_pointer (&scope->sources);
   scope->sources = g_array_new (FALSE, FALSE, sizeof (guint));
+  g_mutex_unlock (&scope->sources_lock);
+
   for (guint i = 0; i < sources->len; i++)
     {
       guint source_id = g_array_index (sources, guint, i);

@@ -247,6 +247,24 @@ nuvashalauncher_modrinth_version_has_hash (const NuvashaLauncherModrinthVersion 
   return FALSE;
 }
 
+static gboolean
+filename_is_safe (const char *filename)
+{
+  if (filename == NULL || *filename == '\0')
+    return FALSE;
+
+  if (strcmp (filename, ".") == 0 || strcmp (filename, "..") == 0)
+    return FALSE;
+
+  for (const unsigned char *p = (const unsigned char *) filename; *p != '\0'; p++)
+    {
+      if (*p == '/' || *p == '\\' || *p < 0x20 || *p == 0x7f)
+        return FALSE;
+    }
+
+  return TRUE;
+}
+
 /* One file of a version answer, or NULL when it names no file and no
  * url, which is nothing to download. */
 static NuvashaLauncherModrinthFile *
@@ -258,7 +276,7 @@ file_from_node (JsonNode *node)
   g_autofree char *sha512 = NULL;
   NuvashaLauncherModrinthFile *file = NULL;
 
-  if (filename == NULL || url == NULL)
+  if (!filename_is_safe (filename) || url == NULL)
     return NULL;
 
   {

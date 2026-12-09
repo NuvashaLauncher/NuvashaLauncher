@@ -13,6 +13,7 @@
  * metadata. Read-only, searchable via the shared header search bar. */
 
 typedef struct {
+  gatomicrefcount refs;
   NuvashaLauncherInstance *instance;
   GtkLabel *time_played;
   GtkLabel *last_played;
@@ -23,6 +24,23 @@ typedef struct {
   GCancellable *size_cancel;
   gboolean alive;
 } StatsState;
+
+static StatsState *
+stats_state_ref (StatsState *state)
+{
+  g_atomic_ref_count_inc (&state->refs);
+  return state;
+}
+
+static void
+stats_state_unref (StatsState *state)
+{
+  if (state == NULL || !g_atomic_ref_count_dec (&state->refs))
+    return;
+  g_clear_object (&state->size_cancel);
+  g_clear_object (&state->instance);
+  g_free (state);
+}
 
 static char *
 format_duration (guint64 seconds, const char *zero_text)
@@ -184,11 +202,13 @@ on_size_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer use
   StatsState *state = user_data;
   g_autofree guint64 *size = g_task_propagate_pointer (G_TASK (result), NULL);
 
-  if (!state->alive || size == NULL)
-    return;
+  if (state->alive && size != NULL)
+    {
+      g_autofree char *formatted = g_format_size (*size);
+      gtk_label_set_label (state->total_size, formatted);
+    }
 
-  g_autofree char *formatted = g_format_size (*size);
-  gtk_label_set_label (state->total_size, formatted);
+  stats_state_unref (state);
 }
 
 static void
@@ -212,7 +232,7 @@ start_size_scan (StatsState *state)
   gtk_label_set_label (state->total_size, _("Calculating…"));
   state->size_cancel = g_cancellable_new ();
 
-  g_autoptr (GTask) task = g_task_new (NULL, state->size_cancel, on_size_ready, state);
+  g_autoptr (GTask) task = g_task_new (NULL, state->size_cancel, on_size_ready, stats_state_ref (state));
   g_task_set_task_data (task, g_strdup (directory), g_free);
   g_task_run_in_thread (task, size_worker);
 }
@@ -259,8 +279,7 @@ stats_state_free (StatsState *state)
       g_clear_object (&state->size_cancel);
     }
   g_signal_handlers_disconnect_by_data (state->instance, state);
-  g_object_unref (state->instance);
-  g_free (state);
+  stats_state_unref (state);
 }
 
 /* A row with its value on the right. The label is returned so the value
@@ -293,6 +312,7 @@ create_stats_page (NuvashaLauncherInstancePage *self)
   gpointer activity_search = nuvashalauncher_preferences_search_add_group (search, activity);
   gpointer instance_search = nuvashalauncher_preferences_search_add_group (search, instance_group);
   StatsState *state = g_new0 (StatsState, 1);
+  g_atomic_ref_count_init (&state->refs);
 
   gtk_widget_add_css_class (GTK_WIDGET (page), "nuvashalauncher-settings-page");
   gtk_widget_set_vexpand (GTK_WIDGET (page), TRUE);

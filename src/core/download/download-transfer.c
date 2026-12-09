@@ -7,7 +7,6 @@
 #include "cache.h"
 #include "fs.h"
 #include "task-private.h"
-#include "downloads.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <libsoup/soup.h>
@@ -972,11 +971,17 @@ nuvashalauncher_download_open_temporary (DownloadRequest *request, GError **erro
    * caller selected. The instance installer creates real private temporary
    * directories, and rejecting symlink parents is the safe default for all
    * other callers too. */
+  g_autoptr (GError) fs_error = NULL;
   request->fd = nuvashalauncher_fs_open_temporary_file_nofollow (
     directory, &request->tmp_name, &request->tmp_path, &request->parent_fd,
-    error);
+    &fs_error);
   if (request->fd < 0)
-    return FALSE;
+    {
+      g_set_error (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
+                   "cannot create temporary file in \"%s\": %s",
+                   directory, fs_error != NULL ? fs_error->message : "I/O error");
+      return FALSE;
+    }
 
   return TRUE;
 }

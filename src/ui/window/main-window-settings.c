@@ -265,8 +265,9 @@ on_cache_cleared (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (success)
     {
       if (self->ui.toast_overlay != NULL)
-        adw_toast_overlay_add_toast (self->ui.toast_overlay,
-                                     adw_toast_new (_("Cache cleared")));
+        nuvashalauncher_ui_show_toast (GTK_WIDGET (self),
+                                       GTK_WIDGET (self->ui.toast_overlay),
+                                       _("Cache cleared"));
     }
   else
     nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Cache cleanup failed"), error);

@@ -184,6 +184,12 @@ on_folder_selected (GObject *source, GAsyncResult *result, gpointer user_data)
       return;
     }
 
+  if (self->directory_row == NULL)
+    {
+      g_object_unref (self);
+      return;
+    }
+
   g_free (self->directory);
   self->directory = g_file_get_path (file);
 
@@ -246,6 +252,7 @@ nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog
   adw_preferences_group_add (self->group, GTK_WIDGET (nuvashalauncher_loader_row_get_version_row (self->loader_row)));
   adw_preferences_group_add (self->group, GTK_WIDGET (self->directory_row));
 
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->name_row), _("Name"));
   gtk_button_set_label (self->cancel_button, _("Cancel"));
   gtk_button_set_label (self->create_button, _("Create"));
   gtk_widget_add_css_class (GTK_WIDGET (self->create_button), "suggested-action");

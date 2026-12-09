@@ -258,7 +258,7 @@ find_central_directory (int fd, guint64 file_size, guint64 max_entries,
           guint32 total_disks = read_u32_le (loc + 16);
 
           if (loc_disk == 0 && total_disks <= 1 &&
-              z64_offset + 56 <= eocd_abs - 20)
+              eocd_abs >= 76 && z64_offset <= eocd_abs - 76)
             {
               guint8 z64[56];
               if (!pread_all (fd, z64_offset, z64, sizeof (z64), error))
@@ -418,6 +418,16 @@ nuvashalauncher_zip_reader_open (const char *path, guint64 max_entries, GError *
         {
           g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
                                "truncated zip central directory record");
+          g_hash_table_unref (by_name);
+          g_ptr_array_unref (entries);
+          close (fd);
+          return NULL;
+        }
+
+      if (name_len > 0 && memchr (rec + 46, '\0', name_len) != NULL)
+        {
+          g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
+                               "zip entry name contains a NUL byte");
           g_hash_table_unref (by_name);
           g_ptr_array_unref (entries);
           close (fd);
@@ -611,6 +621,9 @@ nuvashalauncher_zip_reader_read_entry (NuvashaLauncherZipReader *reader,
   if (!locate_entry_data (reader, entry, &data_offset, error))
     return NULL;
 
+  if (max_size > G_MAXUINT32)
+    max_size = G_MAXUINT32;
+
   if (entry->method == ZIP_METHOD_STORE)
     {
       if (entry->comp_size != entry->uncomp_size || entry->comp_size > max_size)
@@ -625,6 +638,13 @@ nuvashalauncher_zip_reader_read_entry (NuvashaLauncherZipReader *reader,
           !pread_all (reader->fd, data_offset, out->data, (gsize) entry->comp_size, error))
         {
           g_byte_array_unref (out);
+          return NULL;
+        }
+      if (crc32_ieee (out->data, out->len) != entry->crc32)
+        {
+          g_byte_array_unref (out);
+          g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
+                               "stored zip entry CRC-32 mismatch");
           return NULL;
         }
       return out;
@@ -713,6 +733,13 @@ nuvashalauncher_zip_reader_read_entry (NuvashaLauncherZipReader *reader,
     {
       g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
                            "decompressed size mismatch in zip entry");
+      return NULL;
+    }
+
+  if (crc32_ieee (out->data, out->len) != entry->crc32)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
+                           "decompressed zip entry CRC-32 mismatch");
       return NULL;
     }
 

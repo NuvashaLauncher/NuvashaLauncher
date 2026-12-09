@@ -288,14 +288,23 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
       return FALSE;
     }
 
+  int fd = open (jar->path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0)
+    {
+      g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
+                   "cannot open \"%s\": %s", jar->path, g_strerror (errno));
+      return FALSE;
+    }
+
   archive = archive_read_new ();
   if (archive_read_support_format_zip (archive) != ARCHIVE_OK ||
-      archive_read_open_filename (archive, jar->path, 64 * 1024) != ARCHIVE_OK)
+      archive_read_open_fd (archive, fd, 64 * 1024) != ARCHIVE_OK)
     {
       g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
                    "\"%s\" is not a jar nuvashalauncher can read: %s",
                    jar->path, archive_error_string (archive));
       archive_read_free (archive);
+      close (fd);
       return FALSE;
     }
 
@@ -311,6 +320,7 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
           g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED,
                                "native extraction was cancelled");
           archive_read_free (archive);
+          close (fd);
           return FALSE;
         }
 
@@ -335,6 +345,7 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
                        "outside the natives directory: \"%s\"",
                        jar->path, name);
           archive_read_free (archive);
+          close (fd);
           return FALSE;
         }
 
@@ -344,6 +355,7 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
                 request->directory, relative, 0755, error))
             {
               archive_read_free (archive);
+              close (fd);
               return FALSE;
             }
           continue;
@@ -363,6 +375,7 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
           !extract_single_entry (request, archive, relative, error))
         {
           archive_read_free (archive);
+          close (fd);
           return FALSE;
         }
       if (extracted_files != NULL && seen_files != NULL &&
@@ -376,10 +389,12 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
                    "cannot read native archive \"%s\": %s",
                    jar->path, archive_error_string (archive));
       archive_read_free (archive);
+      close (fd);
       return FALSE;
     }
 
   archive_read_free (archive);
+  close (fd);
   return TRUE;
 }
 

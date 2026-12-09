@@ -3,14 +3,19 @@
  */
 
 #include "nbt.h"
+#include <glib/gstdio.h>
 #include <string.h>
 
 #define NBT_MAX_DEPTH 512
+#define NBT_MAX_FILE_BYTES (32 * 1024 * 1024)
+#define NBT_MAX_DECOMPRESSED_BYTES (32 * 1024 * 1024)
+#define NBT_MAX_TAGS 262144
 
 typedef struct {
   const guint8 *data;
   gsize len;
   gsize pos;
+  guint tag_count;
 } NbtReader;
 
 static gboolean
@@ -260,6 +265,13 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
       return FALSE;
     }
 
+  if (++r->tag_count > NBT_MAX_TAGS)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "NBT tag count exceeds limit");
+      return FALSE;
+    }
+
   switch (tag->type)
     {
     case NUVASHALAUNCHER_NBT_BYTE:
@@ -454,26 +466,65 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
 }
 
 static GBytes *
+convert_bytes_bounded (const guint8 *data, gsize len, GConverter *conv,
+                       gsize max_output, GError **error)
+{
+  g_autoptr (GByteArray) out = g_byte_array_new ();
+  guint8 buf[16384];
+  gsize pos = 0;
+
+  while (TRUE)
+    {
+      gsize bytes_read = 0;
+      gsize bytes_written = 0;
+      GConverterFlags flags = (pos >= len) ? G_CONVERTER_INPUT_AT_END : G_CONVERTER_NO_FLAGS;
+      GConverterResult res = g_converter_convert (conv,
+                                                  data + pos, len - pos,
+                                                  buf, sizeof (buf),
+                                                  flags,
+                                                  &bytes_read, &bytes_written,
+                                                  error);
+      if (res == G_CONVERTER_ERROR)
+        return NULL;
+
+      if (bytes_written > 0)
+        {
+          if (max_output > 0 && bytes_written > max_output - out->len)
+            {
+              g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                                   "Decompressed NBT exceeds size limit");
+              return NULL;
+            }
+          g_byte_array_append (out, buf, (guint) bytes_written);
+        }
+
+      pos += bytes_read;
+
+      if (res == G_CONVERTER_FINISHED)
+        break;
+
+      if (bytes_read == 0 && bytes_written == 0)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                               "Truncated or corrupt compressed NBT stream");
+          return NULL;
+        }
+    }
+
+  return g_byte_array_free_to_bytes (g_steal_pointer (&out));
+}
+
+static GBytes *
 convert_bytes (const guint8 *data, gsize len, GConverter *conv, GError **error)
 {
-  g_autoptr (GMemoryOutputStream) mem =
-    G_MEMORY_OUTPUT_STREAM (g_memory_output_stream_new_resizable ());
-  g_autoptr (GOutputStream) out =
-    g_converter_output_stream_new (G_OUTPUT_STREAM (mem), conv);
-  gsize written = 0;
-
-  if (!g_output_stream_write_all (out, data, len, &written, NULL, error) ||
-      !g_output_stream_close (out, NULL, error))
-    return NULL;
-
-  return g_memory_output_stream_steal_as_bytes (mem);
+  return convert_bytes_bounded (data, len, conv, 0, error);
 }
 
 NuvashaLauncherNbtTag *
 nuvashalauncher_nbt_parse (const guint8 *data, gsize len, GError **error)
 {
   g_autoptr (GBytes) decompressed = NULL;
-  NbtReader r;
+  NbtReader r = { 0 };
   guint8 root_type = 0;
 
   if (data == NULL || len == 0)
@@ -487,7 +538,8 @@ nuvashalauncher_nbt_parse (const guint8 *data, gsize len, GError **error)
     {
       g_autoptr (GZlibDecompressor) decomp =
         g_zlib_decompressor_new (G_ZLIB_COMPRESSOR_FORMAT_GZIP);
-      decompressed = convert_bytes (data, len, G_CONVERTER (decomp), error);
+      decompressed = convert_bytes_bounded (data, len, G_CONVERTER (decomp),
+                                            NBT_MAX_DECOMPRESSED_BYTES, error);
       if (decompressed == NULL)
         return NULL;
       r.data = g_bytes_get_data (decompressed, &r.len);
@@ -525,6 +577,14 @@ nuvashalauncher_nbt_parse_file (const char *path, GError **error)
 {
   g_autofree char *contents = NULL;
   gsize len = 0;
+  GStatBuf st;
+
+  if (g_stat (path, &st) == 0 && st.st_size > NBT_MAX_FILE_BYTES)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "NBT file exceeds size limit");
+      return NULL;
+    }
 
   if (!g_file_get_contents (path, &contents, &len, error))
     return NULL;

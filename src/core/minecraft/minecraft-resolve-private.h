@@ -68,7 +68,6 @@ NuvashaLauncherResolveFile *nuvashalauncher_resolve_file_new (const char *path, 
                                        GPtrArray *exclude);
 NuvashaLauncherResolvedVersion *build_result (ResolveRequest *request, GError **error);
 void request_fail (ResolveRequest *, GError *);
-void request_fail_and_wait (ResolveRequest *, GError *);
 void report (ResolveRequest *);
 void operation_started (ResolveRequest *);
 void operation_finished (ResolveRequest *, ResolveStep, GError *);

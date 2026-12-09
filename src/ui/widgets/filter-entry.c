@@ -56,7 +56,12 @@ on_key_pressed (GtkEventControllerKey *controller G_GNUC_UNUSED,
       (keyval == GDK_KEY_Down && (state & GDK_ALT_MASK) != 0))
     show_filters (self);
   else if (keyval == GDK_KEY_Escape)
-    gtk_editable_set_text (GTK_EDITABLE (self), "");
+    {
+      const char *text = gtk_editable_get_text (GTK_EDITABLE (self));
+      if (text == NULL || *text == '\0')
+        return GDK_EVENT_PROPAGATE;
+      gtk_editable_set_text (GTK_EDITABLE (self), "");
+    }
   else
     return GDK_EVENT_PROPAGATE;
 

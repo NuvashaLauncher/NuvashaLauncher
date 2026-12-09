@@ -61,19 +61,6 @@ request_fail (ResolveRequest *request, GError *error)
     g_error_free (error);
 }
 
-/* A stage may discover a bad entry after it has already started other
- * operations.  Those callbacks still own a borrowed pointer to @request,
- * so cancellation alone is not enough: final cleanup waits for them. */
-void
-request_fail_and_wait (ResolveRequest *request, GError *error)
-{
-  request_fail (request, error);
-  g_cancellable_cancel (request->cancellable);
-
-  if (request->pending == 0)
-    resolve_finish (request);
-}
-
 void
 report (ResolveRequest *request)
 {
@@ -130,6 +117,7 @@ static void
 request_free (ResolveRequest *request)
 {
   g_clear_object (&request->task);
+  g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_clear_object (&request->manifest);
   g_clear_object (&request->description);
   g_clear_pointer (&request->context, nuvashalauncher_rule_context_free);
@@ -505,10 +493,8 @@ request_new (const char         *version_id,
   g_autofree char *name = nuvashalauncher_resolve_safe_name (version_id);
   g_autofree char *jar = g_strconcat (name, ".jar", NULL);
 
-  /* Borrowed: the caller's handle keeps the operation alive, and the
-     request is answered before it goes away. */
   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->scope = scope;
+  request->scope = nuvashalauncher_task_scope_ref (scope);
   g_task_set_check_cancellable (request->task, FALSE);
   request->version_id = g_strdup (version_id);
   request->data_dir = data_dir != NULL
@@ -581,12 +567,12 @@ nuvashalauncher_resolve_version_async (NuvashaLauncherVersionManifest *manifest,
                            GAsyncReadyCallback   callback,
                            gpointer              user_data)
 {
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_MANIFEST (manifest), NULL);
+  g_return_val_if_fail (version_id != NULL, NULL);
+
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   ResolveRequest *request;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_MANIFEST (manifest), NULL);
-  g_return_val_if_fail (version_id != NULL, NULL);
 
   request = request_new (version_id, data_dir, natives_dir, asset_base_url,
                          scope, progress, progress_data);
@@ -621,15 +607,15 @@ nuvashalauncher_resolve_description_async (NuvashaLauncherVersionDescription *de
                                GAsyncReadyCallback     callback,
                                gpointer                user_data)
 {
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  ResolveRequest *request;
-
   g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_DESCRIPTION (description), NULL);
   g_return_val_if_fail (version_id != NULL, NULL);
   g_return_val_if_fail (client_jar == NULL || g_file_test (client_jar,
                                                            G_FILE_TEST_IS_REGULAR),
                         NULL);
+
+  g_autoptr (NuvashaLauncherTaskScope) scope =
+    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+  ResolveRequest *request;
 
   request = request_new (version_id, data_dir, natives_dir, asset_base_url,
                          scope, progress, progress_data);

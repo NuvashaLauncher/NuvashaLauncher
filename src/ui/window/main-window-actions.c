@@ -69,6 +69,12 @@ on_import_modpack_chosen (GObject *source, GAsyncResult *result,
         return;
       }
 
+    if (self->model == NULL)
+      {
+        g_object_unref (self);
+        return;
+      }
+
     nuvashalauncher_main_window_import_file (self, path);
   }
 

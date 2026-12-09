@@ -45,10 +45,12 @@ serve_file (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *message,
       return;
     }
 
-  g_autofree char *type = g_content_type_guess (file, NULL, 0, NULL);
-  g_autofree char *mime = g_content_type_get_mime_type (type);
+  g_autofree char *type = g_content_type_guess (resolved, NULL, 0, NULL);
+  g_autofree char *mime = type != NULL ? g_content_type_get_mime_type (type) : NULL;
   SoupMessageHeaders *headers = soup_server_message_get_response_headers (message);
-  soup_message_headers_set_content_type (headers, mime, NULL);
+  soup_message_headers_set_content_type (headers,
+                                         mime != NULL ? mime : "application/octet-stream",
+                                         NULL);
   g_autoptr (GBytes) bytes = g_mapped_file_get_bytes (contents);
   soup_message_body_append_bytes (soup_server_message_get_response_body (message), bytes);
   soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);

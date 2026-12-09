@@ -25,10 +25,14 @@ char *
 nuvashalauncher_json_string (JsonNode *node, const char *name)
 {
   JsonObject *object = nuvashalauncher_json_object_of (node);
-  if (object == NULL)
+  JsonNode *member = object != NULL ? json_object_get_member (object, name)
+                                    : NULL;
+
+  if (member == NULL || !JSON_NODE_HOLDS_VALUE (member) ||
+      json_node_get_value_type (member) != G_TYPE_STRING)
     return NULL;
 
-  const char *str = json_object_get_string_member_with_default (object, name, NULL);
+  const char *str = json_node_get_string (member);
   return str != NULL ? g_strdup (str) : NULL;
 }
 
@@ -36,10 +40,14 @@ gboolean
 nuvashalauncher_json_boolean (JsonNode *node, const char *name, gboolean fallback)
 {
   JsonObject *object = nuvashalauncher_json_object_of (node);
-  if (object == NULL)
+  JsonNode *member = object != NULL ? json_object_get_member (object, name)
+                                    : NULL;
+
+  if (member == NULL || !JSON_NODE_HOLDS_VALUE (member) ||
+      json_node_get_value_type (member) != G_TYPE_BOOLEAN)
     return fallback;
 
-  return json_object_get_boolean_member_with_default (object, name, fallback);
+  return json_node_get_boolean (member);
 }
 
 gint64

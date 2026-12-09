@@ -51,6 +51,7 @@ show_toast (NuvashaLauncherJavaDownloaderDialog *self, const char *message)
     return;
 
   AdwToast *toast = adw_toast_new (message);
+  adw_toast_set_use_markup (toast, FALSE);
   adw_toast_overlay_add_toast (self->toast_overlay, toast);
 }
 
@@ -357,7 +358,8 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
       if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
         {
           const char *msg = nuvashalauncher_error_message (error);
-          adw_status_page_set_description (self->error_page, msg);
+          g_autofree char *escaped = g_markup_escape_text (msg, -1);
+          adw_status_page_set_description (self->error_page, escaped);
           gtk_stack_set_visible_child_name (self->stack, "error");
         }
       g_object_unref (self);

@@ -35,7 +35,6 @@ GtkWidget *nuvashalauncher_icon_widget_new_pack_placeholder (void);
  * could not, in which case @widget keeps the placeholder it already
  * has: an image the toolkit cannot read must not become a blank hole. */
 gboolean nuvashalauncher_icon_widget_set_file (GtkWidget *widget, const char *path);
-gboolean nuvashalauncher_icon_widget_set_cached_url (GtkWidget *widget, const char *url);
 
 /* Puts @texture in @widget, sized to fit the square. */
 gboolean nuvashalauncher_icon_widget_set_texture (GtkWidget *widget, GdkTexture *texture);
@@ -54,7 +53,6 @@ void nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
                                             GCancellable *cancellable);
 
 /* Replaces @path with a 64x64-or-smaller PNG suitable for the icon cache. */
-gboolean nuvashalauncher_icon_scale_file (const char *path);
 
 /* Fetches @url into the icon cache and calls @callback when it is there.
  * The answer is the path of the cached file, or NULL when there is no

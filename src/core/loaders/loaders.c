@@ -49,6 +49,7 @@ install_request_free (gpointer data)
   InstallRequest *request = data;
 
   g_clear_object (&request->task);
+  g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_clear_object (&request->profile);
   g_clear_object (&request->description);
   g_clear_pointer (&request->processors, g_ptr_array_unref);
@@ -718,10 +719,8 @@ nuvashalauncher_loaders_install_async (NuvashaLauncherLoader              loader
 
   request = g_new0 (InstallRequest, 1);
 
-  /* Borrowed: the caller's handle keeps the operation alive, and the
-     request is answered before it goes away. */
   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->scope = scope;
+  request->scope = nuvashalauncher_task_scope_ref (scope);
   request->loader = loader;
   request->game_version = g_strdup (game_version);
   /* Modpack manifests (such as .mrpack) record Forge versions without the

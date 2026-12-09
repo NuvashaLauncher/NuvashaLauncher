@@ -182,10 +182,24 @@ attach_game_arguments (GSubprocessLauncher *launcher, GPtrArray *argv,
     }
 
   g_autoptr (GOutputStream) output = g_unix_output_stream_new (fd, FALSE);
-  if (!g_output_stream_write_all (output, contents->str, contents->len,
-                                  NULL, NULL, error))
+  gboolean wrote = g_output_stream_write_all (output, contents->str, contents->len,
+                                              NULL, NULL, error);
+  if (contents->len > 0)
+    explicit_bzero (contents->str, contents->len);
+  if (!wrote)
     {
       close (fd);
+      return FALSE;
+    }
+
+  if (lseek (fd, 0, SEEK_SET) != 0)
+    {
+      int saved_errno = errno;
+      close (fd);
+      g_set_error (error, NUVASHALAUNCHER_LAUNCH_ERROR,
+                   NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS,
+                   "could not rewind the private Java argument file: %s",
+                   g_strerror (saved_errno));
       return FALSE;
     }
 

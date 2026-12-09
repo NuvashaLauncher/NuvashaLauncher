@@ -273,8 +273,8 @@ check_instance_directory (NuvashaLauncherInstanceManager  *self,
     }
 
   /* The data directory holds instances.json: an instance may not be the
-     data directory itself, or its files would sit beside the metadata. */
-  if (self->data_dir != NULL && g_strcmp0 (path, self->data_dir) == 0)
+     data directory itself or an ancestor of it, or deleting it would wipe metadata. */
+  if (self->data_dir != NULL && path_contains (path, self->data_dir))
     {
       g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                    NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,

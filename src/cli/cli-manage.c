@@ -8,7 +8,6 @@
 #include "instance-manager.h"
 #include "modpack.h"
 
-#include <stdio.h>
 
 int
 cli_change_account (const char *key, gboolean remove)

@@ -318,6 +318,9 @@ on_add_world_extracted (GObject *source, GAsyncResult *result,
   NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
   g_autoptr (GError) error = NULL;
 
+  if (self->saves_dir == NULL || self->worlds == NULL)
+    return;
+
   if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
       nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), error);
@@ -330,12 +333,12 @@ on_add_world_extracted (GObject *source, GAsyncResult *result,
 static void
 on_add_world_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
+  g_autoptr (NuvashaLauncherWorldsPage) self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
   g_autoptr (GError) error = NULL;
   g_autoptr (GFile) file =
     gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
 
-  if (file == NULL)
+  if (file == NULL || self->saves_dir == NULL)
     return;
 
   char *path = g_file_get_path (file);
@@ -370,6 +373,6 @@ worlds_page_on_add_world_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user
 
   GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
   gtk_file_dialog_open (dialog, GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
-                        NULL, on_add_world_file_chosen, self);
+                        NULL, on_add_world_file_chosen, g_object_ref (self));
 }
 

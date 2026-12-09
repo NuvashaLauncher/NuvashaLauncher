@@ -249,7 +249,8 @@ nuvashalauncher_version_row_load (NuvashaLauncherVersionRow *self,
   g_return_if_fail (NUVASHALAUNCHER_IS_SETTINGS (settings));
 
   if (self->cancellable != NULL)
-    g_cancellable_cancel (self->cancellable);
+    self->operation = NULL;
+  g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
   self->cancellable = g_cancellable_new ();
 
@@ -321,6 +322,7 @@ nuvashalauncher_version_row_dispose (GObject *object)
   /* A load still in flight only holds a reference on this row;
    * cancelling it and dropping the settings stops it from writing
    * into a row that is on its way out. */
+  self->operation = NULL;
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
   g_clear_object (&self->settings);

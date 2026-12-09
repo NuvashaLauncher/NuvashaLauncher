@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#define _POSIX_C_SOURCE 200809L
+
 /* Local metadata extraction for installed content. Directory scanning and
  * hashing remain in nuvashalauncher-content-files.c. */
 
@@ -14,7 +16,10 @@
 
 #include <archive.h>
 #include <archive_entry.h>
+#include <fcntl.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
+#include <glib/gstdio.h>
+#include <unistd.h>
 
 #define MAX_LOCAL_ARCHIVE_MEMBER_SIZE (1024 * 1024)
 #define MAX_LOCAL_ARCHIVE_ENTRIES 10000
@@ -317,20 +322,27 @@ read_archive_members_libarchive (const char *path, const char * const *members,
                                  gsize count, gboolean stop_on_first,
                                  GByteArray **out_results)
 {
-  struct archive *archive = archive_read_new ();
+  struct archive *archive = NULL;
   struct archive_entry *header = NULL;
   guint entries = 0;
   gsize remaining = count;
   int status = ARCHIVE_EOF;
+  int fd = -1;
 
   for (gsize i = 0; i < count; i++)
     out_results[i] = NULL;
 
+  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0)
+    return;
+
+  archive = archive_read_new ();
   archive_read_support_filter_all (archive);
   archive_read_support_format_zip (archive);
-  if (archive_read_open_filename (archive, path, 64 * 1024) != ARCHIVE_OK)
+  if (archive_read_open_fd (archive, fd, 64 * 1024) != ARCHIVE_OK)
     {
       archive_read_free (archive);
+      close (fd);
       return;
     }
 
@@ -376,6 +388,7 @@ read_archive_members_libarchive (const char *path, const char * const *members,
 
   archive_read_close (archive);
   archive_read_free (archive);
+  close (fd);
 }
 
 static void
@@ -648,16 +661,22 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
   root = json_parser_get_root (parser);
   if (JSON_NODE_HOLDS_ARRAY (root) &&
       json_array_get_length (json_node_get_array (root)) > 0)
-    object = json_node_get_object (json_array_get_element (
-      json_node_get_array (root), 0));
+    {
+      JsonNode *first = json_array_get_element (json_node_get_array (root), 0);
+      if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
+        object = json_node_get_object (first);
+    }
   else if (JSON_NODE_HOLDS_OBJECT (root))
     {
       JsonObject *root_object = json_node_get_object (root);
       JsonNode *mods = json_object_get_member (root_object, "modList");
       if (mods != NULL && JSON_NODE_HOLDS_ARRAY (mods) &&
           json_array_get_length (json_node_get_array (mods)) > 0)
-        object = json_node_get_object (json_array_get_element (
-          json_node_get_array (mods), 0));
+        {
+          JsonNode *first = json_array_get_element (json_node_get_array (mods), 0);
+          if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
+            object = json_node_get_object (first);
+        }
       else
         object = root_object;
     }
@@ -742,7 +761,10 @@ apply_resource_metadata (NuvashaLauncherContentFile *file)
       g_autofree char *contents = NULL;
       gsize length = 0;
 
-      if (g_file_get_contents (mcmeta_path, &contents, &length, NULL) && contents != NULL)
+      GStatBuf st;
+      if (g_lstat (mcmeta_path, &st) == 0 && S_ISREG (st.st_mode) &&
+          st.st_size >= 0 && st.st_size <= 1024 * 1024 &&
+          g_file_get_contents (mcmeta_path, &contents, &length, NULL) && contents != NULL)
         {
           g_autoptr (JsonParser) parser = json_parser_new ();
           if (json_parser_load_from_data (parser, contents, (gssize) length, NULL))

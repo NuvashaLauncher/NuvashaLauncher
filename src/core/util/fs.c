@@ -353,8 +353,7 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
 {
   int src_fd = -1;
   int dst_fd = -1;
-  int dst_flags = O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW |
-                  (exclusive ? O_EXCL : O_TRUNC);
+  g_autofree char *tmp_path = NULL;
   gboolean cloned = FALSE;
 
   struct stat st;
@@ -370,11 +369,25 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
   if (fstat (src_fd, &st) == 0 && (st.st_mode & 0777) != 0)
     dst_mode = st.st_mode & 0777;
 
-  dst_fd = open (target_path, dst_flags, dst_mode);
-  if (dst_fd < 0)
+  if (exclusive)
     {
-      close (src_fd);
-      return FALSE;
+      dst_fd = open (target_path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, dst_mode);
+      if (dst_fd < 0)
+        {
+          close (src_fd);
+          return FALSE;
+        }
+    }
+  else
+    {
+      g_autofree char *parent = g_path_get_dirname (target_path);
+      tmp_path = g_build_filename (parent, ".nuvasha-clone-XXXXXX", NULL);
+      dst_fd = g_mkstemp_full (tmp_path, O_WRONLY | O_CLOEXEC, (int) dst_mode);
+      if (dst_fd < 0)
+        {
+          close (src_fd);
+          return FALSE;
+        }
     }
 
   cloned = nuvashalauncher_fs_try_clone_fd (src_fd, dst_fd);
@@ -382,8 +395,17 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
     cloned = FALSE;
   close (src_fd);
 
-  if (!cloned)
-    g_unlink (target_path);
+  if (tmp_path != NULL)
+    {
+      if (cloned && rename (tmp_path, target_path) != 0)
+        cloned = FALSE;
+      if (!cloned)
+        g_unlink (tmp_path);
+    }
+  else if (!cloned)
+    {
+      g_unlink (target_path);
+    }
 
   return cloned;
 }

@@ -296,7 +296,8 @@ nuvashalauncher_launch_build_arguments_internal (
                              ? resolved->natives_directory
                              : ""));
 
-  if (!argv_has (argv, "-cp", "-classpath"))
+  if (!argv_has (argv, "-cp", "-classpath") &&
+      !argv_has (argv, "--class-path", "--class-path="))
     {
       g_ptr_array_add (argv, g_strdup ("-cp"));
       g_ptr_array_add (argv, g_strdup (resolved->classpath));

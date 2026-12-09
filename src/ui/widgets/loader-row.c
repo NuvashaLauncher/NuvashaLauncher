@@ -426,6 +426,7 @@ start_versions (NuvashaLauncherLoaderRow *self, NuvashaLauncherLoader loader, co
 
   update_visibility (self);
 
+  self->operation = NULL;
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
   self->cancellable = g_cancellable_new ();
@@ -614,6 +615,7 @@ nuvashalauncher_loader_row_dispose (GObject *object)
   /* A load still in flight only holds a reference on this object;
      cancelling it and dropping the settings stops it from writing into a
      row that is on its way out. */
+  self->operation = NULL;
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
   g_clear_object (&self->settings);

@@ -262,7 +262,8 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
 
       if (g_str_equal (path, "icon.png"))
         has_root_icon = TRUE;
-      else if (g_str_equal (path, "overrides/icon.png"))
+      else if (g_str_equal (path, "overrides/icon.png") ||
+               g_str_equal (path, "client-overrides/icon.png"))
         has_override_icon = TRUE;
 
       if (entry_size > 0)

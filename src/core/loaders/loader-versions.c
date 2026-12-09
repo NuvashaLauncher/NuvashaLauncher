@@ -335,7 +335,6 @@ typedef struct {
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherLoader loader;
   char *game_version;
-  GPtrArray *versions; /* NuvashaLauncherLoaderVersion*, element free nuvashalauncher_loader_version_free */
 } VersionsRequest;
 
 static void
@@ -344,7 +343,7 @@ versions_request_free (gpointer data)
   VersionsRequest *request = data;
 
   g_clear_object (&request->task);
-  g_clear_pointer (&request->versions, g_ptr_array_unref);
+  g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_free (request->game_version);
   g_free (request);
 }
@@ -701,24 +700,21 @@ nuvashalauncher_loaders_versions_async (NuvashaLauncherLoader           loader,
                             GAsyncReadyCallback callback,
                             gpointer            user_data)
 {
+  g_return_val_if_fail (game_version != NULL, NULL);
+
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   VersionsRequest *request = NULL;
   g_autofree char *url = NULL;
 
-  g_return_val_if_fail (game_version != NULL, NULL);
   url = loader_versions_url (loader, game_version);
 
   request = g_new0 (VersionsRequest, 1);
 
-  /* Borrowed: the caller's handle keeps the operation alive, and the
-     request is answered before it goes away. */
   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->scope = scope;
+  request->scope = nuvashalauncher_task_scope_ref (scope);
   request->loader = loader;
   request->game_version = g_strdup (game_version);
-  request->versions = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_loader_version_free);
 
   nuvashalauncher_task_scope_set_check_cancellable (request->scope, FALSE);
 

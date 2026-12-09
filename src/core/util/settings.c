@@ -119,27 +119,42 @@ load (NuvashaLauncherSettings *self)
 }
 
 static gboolean
-save_boolean (NuvashaLauncherSettings *self, const char *key, gboolean value)
+save_boolean (NuvashaLauncherSettings *self, const char *key, gboolean value, GError **error)
 {
-  if (self->desktop_settings != NULL)
-    return g_settings_set_boolean (self->desktop_settings, key, value);
+  if (self->desktop_settings != NULL &&
+      !g_settings_set_boolean (self->desktop_settings, key, value))
+    {
+      g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
+                   "cannot save setting \"%s\"", key);
+      return FALSE;
+    }
   return TRUE;
 }
 
 static gboolean
-save_uint (NuvashaLauncherSettings *self, const char *key, guint value)
+save_uint (NuvashaLauncherSettings *self, const char *key, guint value, GError **error)
 {
-  if (self->desktop_settings != NULL)
-    return g_settings_set_uint (self->desktop_settings, key, value);
+  if (self->desktop_settings != NULL &&
+      !g_settings_set_uint (self->desktop_settings, key, value))
+    {
+      g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
+                   "cannot save setting \"%s\"", key);
+      return FALSE;
+    }
   return TRUE;
 }
 
 static gboolean
-save_string (NuvashaLauncherSettings *self, const char *key, const char *value)
+save_string (NuvashaLauncherSettings *self, const char *key, const char *value, GError **error)
 {
-  if (self->desktop_settings != NULL)
-    return g_settings_set_string (self->desktop_settings, key,
-                                  value != NULL ? value : "");
+  if (self->desktop_settings != NULL &&
+      !g_settings_set_string (self->desktop_settings, key,
+                              value != NULL ? value : ""))
+    {
+      g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
+                   "cannot save setting \"%s\"", key);
+      return FALSE;
+    }
   return TRUE;
 }
 
@@ -168,7 +183,7 @@ nuvashalauncher_settings_set_export_metadata (NuvashaLauncherSettings *self, gbo
 
   previous = self->export_metadata;
   self->export_metadata = value;
-  if (save_boolean (self, EXPORT_METADATA_KEY, value))
+  if (save_boolean (self, EXPORT_METADATA_KEY, value, error))
     return TRUE;
 
   self->export_metadata = previous;
@@ -193,7 +208,7 @@ nuvashalauncher_settings_set_delete_dependents (NuvashaLauncherSettings *self, g
 
   previous = self->delete_dependents;
   self->delete_dependents = value;
-  if (save_boolean (self, DELETE_DEPENDENTS_KEY, value))
+  if (save_boolean (self, DELETE_DEPENDENTS_KEY, value, error))
     return TRUE;
 
   self->delete_dependents = previous;
@@ -218,7 +233,7 @@ nuvashalauncher_settings_set_disable_dependents (NuvashaLauncherSettings *self, 
 
   previous = self->disable_dependents;
   self->disable_dependents = value;
-  if (save_boolean (self, DISABLE_DEPENDENTS_KEY, value))
+  if (save_boolean (self, DISABLE_DEPENDENTS_KEY, value, error))
     return TRUE;
 
   self->disable_dependents = previous;
@@ -246,7 +261,7 @@ nuvashalauncher_settings_set_show_unstable_versions (NuvashaLauncherSettings *se
   previous = self->show_unstable_versions;
   self->show_unstable_versions = value;
 
-  if (save_boolean (self, SHOW_UNSTABLE_VERSIONS_KEY, value))
+  if (save_boolean (self, SHOW_UNSTABLE_VERSIONS_KEY, value, error))
     return TRUE;
 
   /* The file did not change, so neither does the answer. */
@@ -283,7 +298,7 @@ nuvashalauncher_settings_set_log_line_limit (NuvashaLauncherSettings *self,
   previous = self->log_line_limit;
   self->log_line_limit = limit;
 
-  if (save_uint (self, LOG_LINE_LIMIT_KEY, limit))
+  if (save_uint (self, LOG_LINE_LIMIT_KEY, limit, error))
     return TRUE;
 
   /* The file did not change, so neither does the answer. */
@@ -312,7 +327,7 @@ nuvashalauncher_settings_set_show_unstable_loaders (NuvashaLauncherSettings *sel
   previous = self->show_unstable_loaders;
   self->show_unstable_loaders = value;
 
-  if (save_boolean (self, SHOW_UNSTABLE_LOADERS_KEY, value))
+  if (save_boolean (self, SHOW_UNSTABLE_LOADERS_KEY, value, error))
     return TRUE;
 
   /* The file did not change, so neither does the answer. */
@@ -342,7 +357,7 @@ nuvashalauncher_settings_set_language (NuvashaLauncherSettings *self,
   previous = self->language;
   self->language = g_strdup (language);
 
-  if (save_string (self, LANGUAGE_KEY, self->language))
+  if (save_string (self, LANGUAGE_KEY, self->language, error))
     {
       g_free (previous);
       return TRUE;
@@ -373,7 +388,7 @@ nuvashalauncher_settings_set_cache_modrinth_api_responses (NuvashaLauncherSettin
 
   previous = self->cache_modrinth_api_responses;
   self->cache_modrinth_api_responses = value;
-  if (save_boolean (self, CACHE_MODRINTH_API_RESPONSES_KEY, value))
+  if (save_boolean (self, CACHE_MODRINTH_API_RESPONSES_KEY, value, error))
     return TRUE;
 
   self->cache_modrinth_api_responses = previous;
@@ -411,7 +426,7 @@ nuvashalauncher_settings_set_cache_expiration (NuvashaLauncherSettings *self,
 
   previous = self->cache_expiration;
   self->cache_expiration = value;
-  if (save_uint (self, CACHE_EXPIRATION_KEY, value))
+  if (save_uint (self, CACHE_EXPIRATION_KEY, value, error))
     return TRUE;
 
   self->cache_expiration = previous;
@@ -458,7 +473,7 @@ nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
 
   previous = self->default_memory_mib;
   self->default_memory_mib = value;
-  if (save_uint (self, DEFAULT_MEMORY_MIB_KEY, value))
+  if (save_uint (self, DEFAULT_MEMORY_MIB_KEY, value, error))
     return TRUE;
 
   self->default_memory_mib = previous;
@@ -485,7 +500,7 @@ nuvashalauncher_settings_set_default_jvm_args (NuvashaLauncherSettings *self,
 
   previous = self->default_jvm_args;
   self->default_jvm_args = g_strdup (next);
-  if (save_string (self, DEFAULT_JVM_ARGS_KEY, next))
+  if (save_string (self, DEFAULT_JVM_ARGS_KEY, next, error))
     {
       g_free (previous);
       return TRUE;
@@ -523,7 +538,7 @@ nuvashalauncher_settings_set_default_game_width (NuvashaLauncherSettings *self,
 
   previous = self->default_game_width;
   self->default_game_width = value;
-  if (save_uint (self, DEFAULT_GAME_WIDTH_KEY, value))
+  if (save_uint (self, DEFAULT_GAME_WIDTH_KEY, value, error))
     return TRUE;
 
   self->default_game_width = previous;
@@ -557,7 +572,7 @@ nuvashalauncher_settings_set_default_game_height (NuvashaLauncherSettings *self,
 
   previous = self->default_game_height;
   self->default_game_height = value;
-  if (save_uint (self, DEFAULT_GAME_HEIGHT_KEY, value))
+  if (save_uint (self, DEFAULT_GAME_HEIGHT_KEY, value, error))
     return TRUE;
 
   self->default_game_height = previous;
@@ -583,7 +598,7 @@ nuvashalauncher_settings_set_default_game_fullscreen (NuvashaLauncherSettings *s
 
   previous = self->default_game_fullscreen;
   self->default_game_fullscreen = value;
-  if (save_boolean (self, DEFAULT_GAME_FULLSCREEN_KEY, value))
+  if (save_boolean (self, DEFAULT_GAME_FULLSCREEN_KEY, value, error))
     return TRUE;
 
   self->default_game_fullscreen = previous;
@@ -609,7 +624,7 @@ nuvashalauncher_settings_set_default_use_dedicated_gpu (NuvashaLauncherSettings 
 
   previous = self->default_use_dedicated_gpu;
   self->default_use_dedicated_gpu = value;
-  if (save_boolean (self, DEFAULT_USE_DEDICATED_GPU_KEY, value))
+  if (save_boolean (self, DEFAULT_USE_DEDICATED_GPU_KEY, value, error))
     return TRUE;
 
   self->default_use_dedicated_gpu = previous;
@@ -635,7 +650,7 @@ nuvashalauncher_settings_set_default_use_gamemode (NuvashaLauncherSettings *self
 
   previous = self->default_use_gamemode;
   self->default_use_gamemode = value;
-  if (save_boolean (self, DEFAULT_USE_GAMEMODE_KEY, value))
+  if (save_boolean (self, DEFAULT_USE_GAMEMODE_KEY, value, error))
     return TRUE;
 
   self->default_use_gamemode = previous;
@@ -661,7 +676,7 @@ nuvashalauncher_settings_set_default_use_mangohud (NuvashaLauncherSettings *self
 
   previous = self->default_use_mangohud;
   self->default_use_mangohud = value;
-  if (save_boolean (self, DEFAULT_USE_MANGOHUD_KEY, value))
+  if (save_boolean (self, DEFAULT_USE_MANGOHUD_KEY, value, error))
     return TRUE;
 
   self->default_use_mangohud = previous;
@@ -772,8 +787,6 @@ find_settings_schema_locked (void)
 
   const char *candidate_dirs[] = {
     NUVASHALAUNCHER_BUILD_SCHEMA_DIR,
-    "build/schemas",
-    "../build/schemas",
   };
   for (gsize i = 0; i < G_N_ELEMENTS (candidate_dirs); i++)
     {
@@ -811,8 +824,6 @@ find_settings_schema_locked (void)
 
   const char *xml_dirs[] = {
     NUVASHALAUNCHER_SOURCE_DATA_DIR "/schemas",
-    "data/schemas",
-    "../data/schemas",
   };
   for (gsize i = 0; i < G_N_ELEMENTS (xml_dirs); i++)
     {

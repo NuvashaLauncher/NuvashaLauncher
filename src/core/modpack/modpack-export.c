@@ -40,6 +40,8 @@ typedef struct {
 
   /* Owned until export_thread takes it. */
   NuvashaLauncherTaskScope *scope;
+  /* Borrowed by export_thread while running; never unref'd in export_run_free. */
+  NuvashaLauncherTaskScope *active_scope;
 } ExportRun;
 
 static void
@@ -57,6 +59,7 @@ export_run_free (ExportRun *run)
 }
 
 typedef struct {
+  NuvashaLauncherTaskScope *scope;
   NuvashaLauncherModpackExportProgressFunc callback;
   gpointer data;
   guint64 done;
@@ -69,8 +72,11 @@ export_progress_dispatch (gpointer user_data)
 {
   ExportProgress *progress = user_data;
 
-  progress->callback (progress->done, progress->total, progress->detail,
-                      progress->data);
+  if (progress->scope != NULL &&
+      nuvashalauncher_task_scope_get_state (progress->scope) == NUVASHALAUNCHER_TASK_STATE_RUNNING)
+    progress->callback (progress->done, progress->total, progress->detail,
+                        progress->data);
+  g_clear_pointer (&progress->scope, nuvashalauncher_task_scope_unref);
   g_free (progress->detail);
   g_free (progress);
   return G_SOURCE_REMOVE;
@@ -82,10 +88,12 @@ export_progress (ExportRun *run, guint64 done, guint64 total,
 {
   ExportProgress *progress;
 
-  if (run->progress == NULL)
+  if (run->progress == NULL || run->active_scope == NULL ||
+      nuvashalauncher_task_scope_get_state (run->active_scope) != NUVASHALAUNCHER_TASK_STATE_RUNNING)
     return;
 
   progress = g_new0 (ExportProgress, 1);
+  progress->scope = nuvashalauncher_task_scope_ref (run->active_scope);
   progress->callback = run->progress;
   progress->data = run->progress_data;
   progress->done = done;
@@ -472,7 +480,8 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
     while (saves != NULL && (world = g_dir_read_name (saves)) != NULL)
       {
         g_autofree char *world_dir = g_build_filename (saves_dir, world, NULL);
-        if (!g_file_test (world_dir, G_FILE_TEST_IS_DIR))
+        GStatBuf wst;
+        if (g_lstat (world_dir, &wst) != 0 || !S_ISDIR (wst.st_mode))
           continue;
 
         g_autofree char *rel_datapacks =
@@ -551,12 +560,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
   g_autofree char *root_prefix =
     g_strconcat (canonical_root, G_DIR_SEPARATOR_S, NULL);
 
-  if (run->icon_path != NULL)
-    {
-      char *canonical_icon = g_canonicalize_filename (run->icon_path, NULL);
-      g_free (run->icon_path);
-      run->icon_path = canonical_icon;
-    }
+  run->active_scope = scope; /* borrowed while export_thread runs */
 
   if (g_cancellable_is_cancelled (cancellable))
     {
@@ -590,15 +594,15 @@ export_thread (GTask *task G_GNUC_UNUSED,
       return;
     }
 
+  int archive_fd = -1;
   {
     g_autofree char *parent = g_path_get_dirname (run->archive_path);
-    int fd = -1;
 
     g_autoptr (GError) temporary_error = NULL;
-    fd = nuvashalauncher_fs_open_temporary_file (parent, ".nuvashalauncher-modpack-XXXXXX",
-                                     &run->temporary_archive,
-                                     &temporary_error);
-    if (fd < 0)
+    archive_fd = nuvashalauncher_fs_open_temporary_file (parent, ".nuvashalauncher-modpack-XXXXXX",
+                                             &run->temporary_archive,
+                                             &temporary_error);
+    if (archive_fd < 0)
       {
         nuvashalauncher_task_scope_return_error (
           scope,
@@ -607,19 +611,19 @@ export_thread (GTask *task G_GNUC_UNUSED,
                        temporary_error->message));
         return;
       }
-    close (fd);
   }
 
   archive = archive_write_new ();
   archive_write_set_format_zip (archive);
   archive_write_set_bytes_per_block (archive, 64 * 1024);
 
-  if (archive_write_open_filename (archive, run->temporary_archive) != ARCHIVE_OK)
+  if (archive_write_open_fd (archive, archive_fd) != ARCHIVE_OK)
     {
       g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "cannot create \"%s\": %s", run->archive_path,
                    archive_error_string (archive));
       archive_write_free (archive);
+      close (archive_fd);
       nuvashalauncher_fs_unlink (run->temporary_archive, NULL);
       nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
       return;
@@ -668,6 +672,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
       archive_entry_free (manifest_entry);
       archive_write_fail (archive);
       archive_write_free (archive);
+      close (archive_fd);
       nuvashalauncher_fs_unlink (run->temporary_archive, NULL);
       nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
       return;
@@ -675,6 +680,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
 
   archive_entry_free (manifest_entry);
   archive_write_free (archive);
+  close (archive_fd);
 
   if (!nuvashalauncher_fs_rename (run->temporary_archive, run->archive_path, &error))
     {

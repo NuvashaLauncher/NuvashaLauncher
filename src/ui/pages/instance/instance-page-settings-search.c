@@ -106,10 +106,32 @@ apply_settings_filter (SettingsSearchState *state)
       for (guint r = 0; r < group->rows->len; r++)
         {
           GtkWidget *row = g_ptr_array_index (group->rows, r);
-          gboolean visible = empty || row_matches_query (row, folded);
-          gtk_widget_set_visible (row, visible);
-          if (visible)
-            any_visible = TRUE;
+          gboolean hidden_by_search =
+            GPOINTER_TO_INT (g_object_get_data (G_OBJECT (row), "nuvashalauncher-search-hidden"));
+
+          if (empty)
+            {
+              if (hidden_by_search)
+                {
+                  g_object_set_data (G_OBJECT (row), "nuvashalauncher-search-hidden", NULL);
+                  gtk_widget_set_visible (row, TRUE);
+                }
+              if (gtk_widget_get_visible (row))
+                any_visible = TRUE;
+            }
+          else
+            {
+              gboolean currently_visible = gtk_widget_get_visible (row);
+              if (!currently_visible && !hidden_by_search)
+                continue;
+
+              gboolean matches = row_matches_query (row, folded);
+              g_object_set_data (G_OBJECT (row), "nuvashalauncher-search-hidden",
+                                 GINT_TO_POINTER (!matches));
+              gtk_widget_set_visible (row, matches);
+              if (matches)
+                any_visible = TRUE;
+            }
         }
 
       gtk_widget_set_visible (GTK_WIDGET (group->group), empty || any_visible);

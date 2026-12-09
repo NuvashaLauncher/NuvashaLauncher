@@ -45,5 +45,5 @@ You do not edit the Makefile to add a source or test: it discovers launcher sour
 
 - Test sources mirror the `core`, `cli` and `ui` areas. Cross-subsystem tests live in `tests/integration/`. `tests/fixtures/` holds JSON and other inputs.
 - `packaging/` holds the Flatpak, Debian, RPM and Arch recipes.
-- `docs/` holds developer documentation, this handbook and the screenshots shared with AppStream.
+- `docs/` holds developer documentation and this handbook. Screenshots shared with AppStream and the website live in `data/desktop/screenshots/`.
 - `website/` is the project website source; `website/build/` is generated and ignored. See [Website](../../website/README.md) for what is source and what is generated.

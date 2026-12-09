@@ -459,7 +459,9 @@ on_retrieve_secret_ready (GObject      *source,
 {
   SecretLoadState *state = user_data;
   SecretRetrievable *retrievable = SECRET_RETRIEVABLE (source);
-  SecretValue *value = secret_retrievable_retrieve_secret_finish (retrievable, result, NULL);
+  g_autoptr (GError) retrieve_error = NULL;
+  SecretValue *value =
+    secret_retrievable_retrieve_secret_finish (retrievable, result, &retrieve_error);
 
   if (value != NULL)
     {
@@ -472,7 +474,16 @@ on_retrieve_secret_ready (GObject      *source,
 
   state->pending_retrieves--;
   if (state->pending_retrieves == 0)
-    start_active_lookup (state);
+    {
+      if (g_cancellable_is_cancelled (g_task_get_cancellable (state->task)))
+        {
+          g_task_return_new_error (state->task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                                   "account loading was cancelled");
+          secret_load_state_free (state);
+          return;
+        }
+      start_active_lookup (state);
+    }
 }
 
 static void
@@ -650,11 +661,12 @@ nuvashalauncher_secret_store_save_account_async (const NuvashaLauncherAccount *a
     }
 
 #endif
-  g_autofree char *payload = account_payload (account);
+  char *payload = account_payload (account);
   secret_password_store (account_schema_for_store (), SECRET_COLLECTION_DEFAULT,
                          "Nuvasha Launcher account", payload, cancellable,
                          on_store_ready, task,
                          "account-id", account->id, NULL);
+  nuvashalauncher_secure_clear_string (&payload);
 }
 
 gboolean

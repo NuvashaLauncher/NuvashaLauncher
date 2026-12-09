@@ -353,7 +353,7 @@ sent (SoupSession  *session,
                                                     &transport_error);
 
   /* A request that never came back is not a service that said no. */
-  if (transport_error != NULL)
+  if (self->response_stream == NULL)
     {
       if (g_error_matches (transport_error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&
           answer_if_cancelled (self))
@@ -362,7 +362,7 @@ sent (SoupSession  *session,
       auth_request_fail (self,
             g_error_new (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NETWORK,
                          "the sign-in service could not be reached: %s",
-                         transport_error->message));
+                         transport_error != NULL ? transport_error->message : "no response stream"));
       return;
     }
 
@@ -396,7 +396,14 @@ auth_read_ready (GObject *source, GAsyncResult *result, gpointer user_data)
           answer_if_cancelled (self))
         return;
 
-      auth_request_fail (self, g_steal_pointer (&error));
+      if (error != NULL && error->domain == NUVASHALAUNCHER_AUTH_ERROR)
+        auth_request_fail (self, g_steal_pointer (&error));
+      else
+        auth_request_fail (
+          self,
+          g_error_new (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NETWORK,
+                       "could not read sign-in response: %s",
+                       error != NULL ? error->message : "I/O error"));
       return;
     }
 
@@ -586,7 +593,14 @@ token_answered (AuthRequest *self)
                                      "the service refused the sign-in without "
                                      "saying why");
 
-      auth_request_fail (self, g_steal_pointer (&error));
+      if (error != NULL && error->domain == NUVASHALAUNCHER_AUTH_ERROR)
+        auth_request_fail (self, g_steal_pointer (&error));
+      else
+        auth_request_fail (
+          self,
+          g_error_new (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NETWORK,
+                       "could not read sign-in response: %s",
+                       error != NULL ? error->message : "I/O error"));
       return;
     }
 
@@ -631,14 +645,14 @@ nuvashalauncher_auth_sign_in_async_with_options (const NuvashaLauncherDeviceCode
                                                  GAsyncReadyCallback               callback,
                                                  gpointer                          user_data)
 {
+  g_return_val_if_fail (code != NULL, NULL);
+  g_return_val_if_fail (code->device_code != NULL, NULL);
+
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   AuthRequest *self = NULL;
 
   nuvashalauncher_task_scope_set_source_tag (scope, "nuvashalauncher_auth_sign_in_async");
-
-  g_return_val_if_fail (code != NULL, NULL);
-  g_return_val_if_fail (code->device_code != NULL, NULL);
 
   self = request_new (scope, options);
 
@@ -681,13 +695,13 @@ nuvashalauncher_auth_refresh_async_with_options (const NuvashaLauncherAccount   
                                                  GAsyncReadyCallback               callback,
                                                  gpointer                          user_data)
 {
+  g_return_val_if_fail (account != NULL, NULL);
+
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   AuthRequest *self = NULL;
 
   nuvashalauncher_task_scope_set_source_tag (scope, "nuvashalauncher_auth_refresh_async");
-
-  g_return_val_if_fail (account != NULL, NULL);
 
   self = request_new (scope, options);
 

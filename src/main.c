@@ -12,7 +12,6 @@
 #include "instance-manager.h"
 #include "i18n.h"
 #include "main-window.h"
-#include "download.h"
 #include "settings.h"
 #include "errors.h"
 #include "ui-feedback.h"
@@ -41,9 +40,7 @@ use_development_schema (void)
 
   const char *candidates[] = {
     NUVASHALAUNCHER_BUILD_SCHEMA_DIR,
-    "build/schemas",
-    "../build/schemas",
-    NUVASHALAUNCHER_DATA_DIR "/glib-2.0/schemas",
+    NUVASHALAUNCHER_DATA_DIR "/../glib-2.0/schemas",
   };
 
   for (gsize i = 0; i < G_N_ELEMENTS (candidates); i++)

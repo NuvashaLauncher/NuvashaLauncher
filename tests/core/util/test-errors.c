@@ -230,8 +230,11 @@ test_error_domains_exhaustive (void)
   g_autoptr (GError) inst_err = g_error_new_literal (NUVASHALAUNCHER_INSTANCE_ERROR, 1, "inst");
   g_assert_cmpstr (nuvashalauncher_error_message (inst_err), ==, "Choose another instance name or directory.");
 
-  g_autoptr (GError) sett_err = g_error_new_literal (NUVASHALAUNCHER_SETTINGS_ERROR, 1, "sett");
-  g_assert_cmpstr (nuvashalauncher_error_message (sett_err), ==, "Could not read or write files. Check the location, permissions, and free disk space.");
+  g_autoptr (GError) sett_io = g_error_new_literal (NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO, "sett");
+  g_assert_cmpstr (nuvashalauncher_error_message (sett_io), ==, "Could not read or write files. Check the location, permissions, and free disk space.");
+
+  g_autoptr (GError) sett_inv = g_error_new_literal (NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID, "sett");
+  g_assert_cmpstr (nuvashalauncher_error_message (sett_inv), ==, "Your instance settings are invalid. Check the selected version and JVM arguments.");
 
   g_autoptr (GError) acc_io = g_error_new_literal (NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_IO, "accio");
   g_assert_cmpstr (nuvashalauncher_error_message (acc_io), ==, "Could not save the account. Check your system keyring and file permissions.");

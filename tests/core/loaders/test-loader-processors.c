@@ -89,7 +89,7 @@ run_processor_fixture (gboolean succeed)
   wait.scope = nuvashalauncher_task_scope_new (NULL, NULL,
                                                processor_finished, &wait);
   request->task = g_object_ref (nuvashalauncher_task_scope_task (wait.scope));
-  request->scope = wait.scope;
+  request->scope = nuvashalauncher_task_scope_ref (wait.scope);
   request->loader = NUVASHALAUNCHER_LOADER_FORGE;
   request->stage = STAGE_RUN;
   request->index = 0;
@@ -173,7 +173,7 @@ run_profile_fixture (const char *profile, gboolean valid_profile)
   wait.scope = nuvashalauncher_task_scope_new (NULL, NULL,
                                                processor_finished, &wait);
   request->task = g_object_ref (nuvashalauncher_task_scope_task (wait.scope));
-  request->scope = wait.scope;
+  request->scope = nuvashalauncher_task_scope_ref (wait.scope);
   request->loader = NUVASHALAUNCHER_LOADER_FORGE;
   request->stage = STAGE_INSTALLER;
   request->loader_version = g_strdup ("47.2.0");
@@ -308,7 +308,7 @@ test_processor_bracket_coordinate_argument (void)
   wait.scope = nuvashalauncher_task_scope_new (NULL, NULL,
                                                processor_finished, &wait);
   request->task = g_object_ref (nuvashalauncher_task_scope_task (wait.scope));
-  request->scope = wait.scope;
+  request->scope = nuvashalauncher_task_scope_ref (wait.scope);
   request->loader = NUVASHALAUNCHER_LOADER_FORGE;
   request->stage = STAGE_RUN;
   request->index = 0;

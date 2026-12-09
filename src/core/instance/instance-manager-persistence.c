@@ -424,6 +424,25 @@ parse_instances_json (const char  *instances_dir,
 
           if (dir_val != NULL && !g_path_is_absolute (dir_val))
             {
+              g_auto (GStrv) parts = g_strsplit (dir_val, "/", -1);
+              gboolean safe_rel = (*dir_val != '\0' && strchr (dir_val, '\\') == NULL);
+
+              for (guint p = 0; safe_rel && parts[p] != NULL; p++)
+                {
+                  if (g_strcmp0 (parts[p], "..") == 0)
+                    safe_rel = FALSE;
+                }
+
+              if (!safe_rel)
+                {
+                  g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                               NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,
+                               "instances.json contains an unsafe relative directory \"%s\"",
+                               dir_val);
+                  g_list_free_full (list, g_object_unref);
+                  return NULL;
+                }
+
               g_autofree char *abs_path = g_build_filename (instances_dir, dir_val, NULL);
               json_object_set_string_member (elem_obj, "directory", abs_path);
             }

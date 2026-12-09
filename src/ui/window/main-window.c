@@ -26,16 +26,6 @@
 G_DEFINE_FINAL_TYPE (NuvashaLauncherMainWindow, nuvashalauncher_main_window, ADW_TYPE_APPLICATION_WINDOW)
 
 gboolean
-nuvashalauncher_main_window_launch_instance_as (NuvashaLauncherMainWindow *self,
-                                        const char *instance_id,
-                                        const char *account_id,
-                                        GError **error)
-{
-  return nuvashalauncher_main_window_launch_instance_with_options (
-    self, instance_id, account_id, NULL, NULL, error);
-}
-
-gboolean
 nuvashalauncher_main_window_launch_instance_with_options (NuvashaLauncherMainWindow *self,
                                                   const char *instance_id,
                                                   const char *account_id,

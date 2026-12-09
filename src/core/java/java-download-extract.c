@@ -192,6 +192,7 @@ extract_temurin_tar_gz (const char *archive_path,
   struct archive *archive = NULL;
   struct archive_entry *header = NULL;
   g_autofree char *top_prefix = NULL;
+  g_autoptr (GPtrArray) created_symlinks = g_ptr_array_new_with_free_func (g_free);
   guint entries = 0;
   guint64 total_bytes = 0;
   int fd = -1;
@@ -376,6 +377,7 @@ extract_temurin_tar_gz (const char *archive_path,
               goto out;
             }
           close (dir_fd);
+          g_ptr_array_add (created_symlinks, g_build_filename (parent_abs, base_name, NULL));
         }
       else
         {
@@ -392,6 +394,33 @@ extract_temurin_tar_gz (const char *archive_path,
                    NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
                    "archive read error: %s", archive_error_string (archive));
       goto out;
+    }
+
+  if (created_symlinks->len > 0)
+    {
+      g_autofree char *real_root = realpath (dest_dir, NULL);
+      gsize root_len = real_root != NULL ? strlen (real_root) : 0;
+
+      for (guint i = 0; i < created_symlinks->len; i++)
+        {
+          const char *link_path = g_ptr_array_index (created_symlinks, i);
+          g_autofree char *resolved = realpath (link_path, NULL);
+
+          if (resolved != NULL && real_root != NULL)
+            {
+              gboolean inside = g_strcmp0 (resolved, real_root) == 0 ||
+                                (g_str_has_prefix (resolved, real_root) &&
+                                 resolved[root_len] == G_DIR_SEPARATOR);
+              if (!inside)
+                {
+                  g_unlink (link_path);
+                  g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                                       NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
+                                       "Java archive contains a symbolic link escaping the target directory");
+                  goto out;
+                }
+            }
+        }
     }
 
   ok = TRUE;

@@ -123,6 +123,7 @@ install_run_free (InstallRun *run)
     g_cancellable_disconnect (run->cancellable, run->cancel_handler);
   run->cancel_handler = 0;
   g_clear_object (&run->children_cancellable);
+  g_clear_error (&run->index_error);
   g_clear_object (&run->manager);
   g_clear_object (&run->cancellable);
   g_clear_object (&run->task);
@@ -386,6 +387,10 @@ modpack_install_finish_registration (InstallRun *run)
                 NULL);
   if (!nuvashalauncher_instance_manager_save (run->manager, &error))
     {
+      GListStore *store = nuvashalauncher_instance_manager_get_instances (run->manager);
+      guint pos = 0;
+      if (g_list_store_find (store, instance, &pos))
+        g_list_store_remove (store, pos);
       modpack_install_fail (run, g_steal_pointer (&error));
       return;
     }
@@ -399,6 +404,10 @@ modpack_install_finish_registration (InstallRun *run)
           if (!nuvashalauncher_instance_set_string (instance, "icon", icon, &error) ||
               !nuvashalauncher_instance_manager_save (run->manager, &error))
             {
+              GListStore *store = nuvashalauncher_instance_manager_get_instances (run->manager);
+              guint pos = 0;
+              if (g_list_store_find (store, instance, &pos))
+                g_list_store_remove (store, pos);
               modpack_install_fail (run, g_steal_pointer (&error));
               return;
             }

@@ -6,7 +6,6 @@
 #define NUVASHALAUNCHER_INSTANCE_PRIVATE_H
 #include "instance.h"
 
-#define NUVASHALAUNCHER_INSTANCE_DEFAULT_MEMORY_MIB 2048U
 
 struct _NuvashaLauncherInstance
 {

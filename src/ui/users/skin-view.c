@@ -292,7 +292,22 @@ prepare_texture_pixels (NuvashaLauncherSkinView *self, GdkTexture *texture,
       {
         guchar *from = source + (gsize) y * stride + (gsize) x * 4;
         guchar *to = pixels + (gsize) y * stride + (gsize) x * 4;
-        to[0] = from[2]; to[1] = from[1]; to[2] = from[0]; to[3] = from[3];
+        guchar a = from[3];
+        if (a == 0)
+          {
+            to[0] = 0; to[1] = 0; to[2] = 0; to[3] = 0;
+          }
+        else if (a == 255)
+          {
+            to[0] = from[2]; to[1] = from[1]; to[2] = from[0]; to[3] = 255;
+          }
+        else
+          {
+            to[0] = (guchar) MIN (255, ((guint) from[2] * 255 + a / 2) / a);
+            to[1] = (guchar) MIN (255, ((guint) from[1] * 255 + a / 2) / a);
+            to[2] = (guchar) MIN (255, ((guint) from[0] * 255 + a / 2) / a);
+            to[3] = a;
+          }
       }
 
   if (out_width != NULL) *out_width = width;
@@ -745,6 +760,8 @@ on_unrealize (GtkGLArea *area)
   if (gtk_gl_area_get_context (area) == NULL)
     return;
   gtk_gl_area_make_current (area);
+  if (gtk_gl_area_get_error (area) != NULL)
+    return;
   if (self->skin_texture) glDeleteTextures (1, &self->skin_texture);
   if (self->cape_texture) glDeleteTextures (1, &self->cape_texture);
   if (self->vertex_buffer) glDeleteBuffers (1, &self->vertex_buffer);
@@ -961,8 +978,19 @@ nuvashalauncher_skin_view_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
       return;
     }
 
+  if (!self->software_fallback)
+    {
+      self->software_fallback = TRUE;
+      if (self->skin != NULL && self->sw_skin_pixels == NULL)
+        update_software_texture (self, self->skin, TRUE);
+      if (self->cape != NULL && self->sw_cape_pixels == NULL)
+        update_software_texture (self, self->cape, FALSE);
+    }
+
   int w = gtk_widget_get_width (widget);
   int h = gtk_widget_get_height (widget);
+  if (w <= 0 || h <= 0)
+    return;
   int scale = gtk_widget_get_scale_factor (widget);
   int rw = self->dragging ? MAX (1, (w * scale) / 2) : w * scale;
   int rh = self->dragging ? MAX (1, (h * scale) / 2) : h * scale;
@@ -1030,12 +1058,6 @@ nuvashalauncher_skin_view_init (NuvashaLauncherSkinView *self)
   self->geometry_dirty = TRUE;
 }
 
-NuvashaLauncherSkinView *
-nuvashalauncher_skin_view_new (void)
-{
-  return g_object_new (NUVASHALAUNCHER_TYPE_SKIN_VIEW, NULL);
-}
-
 void
 nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *texture)
 {
@@ -1044,7 +1066,11 @@ nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *t
   if (self->software_fallback)
     update_software_texture (self, texture, TRUE);
   else if (self->ready)
-    { gtk_gl_area_make_current (GTK_GL_AREA (self)); upload_texture (self, texture, &self->skin_texture, TRUE); }
+    {
+      gtk_gl_area_make_current (GTK_GL_AREA (self));
+      if (gtk_gl_area_get_error (GTK_GL_AREA (self)) == NULL)
+        upload_texture (self, texture, &self->skin_texture, TRUE);
+    }
   gtk_widget_queue_draw (GTK_WIDGET (self));
 }
 
@@ -1056,7 +1082,11 @@ nuvashalauncher_skin_view_set_cape (NuvashaLauncherSkinView *self, GdkTexture *t
   if (self->software_fallback)
     update_software_texture (self, texture, FALSE);
   else if (self->ready)
-    { gtk_gl_area_make_current (GTK_GL_AREA (self)); upload_texture (self, texture, &self->cape_texture, FALSE); }
+    {
+      gtk_gl_area_make_current (GTK_GL_AREA (self));
+      if (gtk_gl_area_get_error (GTK_GL_AREA (self)) == NULL)
+        upload_texture (self, texture, &self->cape_texture, FALSE);
+    }
   gtk_widget_queue_draw (GTK_WIDGET (self));
 }
 
@@ -1070,7 +1100,8 @@ nuvashalauncher_skin_view_set_slim (NuvashaLauncherSkinView *self, gboolean slim
   else if (self->ready)
     {
       gtk_gl_area_make_current (GTK_GL_AREA (self));
-      upload_texture (self, self->skin, &self->skin_texture, TRUE);
+      if (gtk_gl_area_get_error (GTK_GL_AREA (self)) == NULL)
+        upload_texture (self, self->skin, &self->skin_texture, TRUE);
     }
   gtk_widget_queue_draw (GTK_WIDGET (self));
 }

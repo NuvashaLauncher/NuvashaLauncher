@@ -1292,7 +1292,6 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   AdwViewStack *stack;
   AdwNavigationSplitView *split;
   AdwNavigationPage *page;
-  AdwBanner *banner;
   GtkAdjustment *adjustment;
   g_autoptr (GtkListItemFactory) factory = NULL;
 
@@ -1439,9 +1438,6 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   gtk_widget_set_margin_end (card, 12);
   gtk_widget_set_margin_bottom (card, 12);
   gtk_widget_set_vexpand (card, TRUE);
-  banner = ADW_BANNER (adw_banner_new (""));
-  adw_banner_set_revealed (banner, FALSE);
-  gtk_box_insert_child_after (GTK_BOX (inner), GTK_WIDGET (banner), NULL);
 
   stack = ADW_VIEW_STACK (adw_view_stack_new ());
   gtk_widget_set_vexpand (GTK_WIDGET (stack), TRUE);

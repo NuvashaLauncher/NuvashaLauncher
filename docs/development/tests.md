@@ -85,4 +85,4 @@ make test-display               # require a headless display backend
 make static-analysis            # GCC -fanalyzer
 ```
 
-`make test-list` prints the available binaries. `CONTRIBUTING.md` lists every runner flag and the CI matrix.
+`make test-list` prints the available binaries. `CONTRIBUTING.md` lists every runner flag, and [Architecture](../architecture.md#build-test-and-ci) documents the CI matrix.

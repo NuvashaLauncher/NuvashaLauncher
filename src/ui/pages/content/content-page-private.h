@@ -182,7 +182,6 @@ void nuvashalauncher_content_page_on_stack_switched (GObject *stack, GParamSpec 
                                          gpointer user_data);
 void on_banner_dismiss (AdwBanner *banner, gpointer user_data);
 void show_toast (NuvashaLauncherContentPage *self, const char *message);
-GtkWidget *plain_label (const char *text);
 void watch_widget (gpointer field, GtkWidget *widget);
 typedef void (*ContentInstallFinishedFunc) (gboolean success, gpointer user_data);
 
@@ -201,8 +200,6 @@ void remove_duplicate_project_files (NuvashaLauncherContentPage *self,
                                      const char *keep_path);
 void show_error (NuvashaLauncherContentPage *self, const char *what, GError *error);
 char *content_page_base_directory (NuvashaLauncherContentPage *self);
-void nuvashalauncher_content_page_quick_install_project (NuvashaLauncherContentPage *self,
-                                                         NuvashaLauncherModrinthProject *project);
 void nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
                                                   NuvashaLauncherModrinthProject *project);
 const char *version_name_of (NuvashaLauncherModrinthVersion *version);

@@ -123,6 +123,7 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
     nuvashalauncher_users_popover_new (self->model->accounts);
   users_child = nuvashalauncher_users_popover_get_button_content (users_popover);
   gtk_menu_button_set_child (GTK_MENU_BUTTON (users_button), users_child);
+  g_object_unref (users_child);
   gtk_menu_button_set_popover (GTK_MENU_BUTTON (users_button),
                                GTK_WIDGET (users_popover));
   /* The child is a box around the avatar, so the menu button does not

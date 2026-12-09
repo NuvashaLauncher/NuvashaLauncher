@@ -447,9 +447,21 @@ write_jar_manifest_attribute_libarchive (const char *path, const char *name,
       la_int64_t offset = 0;
       int copy_status;
       const char *entry_name = archive_entry_pathname (header);
+      g_autofree char *check_name = NULL;
+      const char *name_to_check = entry_name;
 
-      if (entry_name == NULL ||
-          !nuvashalauncher_modpack_path_is_safe (entry_name) ||
+      if (entry_name != NULL && archive_entry_filetype (header) == AE_IFDIR)
+        {
+          gsize len = strlen (entry_name);
+          if (len > 1 && entry_name[len - 1] == '/')
+            {
+              check_name = g_strndup (entry_name, len - 1);
+              name_to_check = check_name;
+            }
+        }
+
+      if (name_to_check == NULL ||
+          !nuvashalauncher_modpack_path_is_safe (name_to_check) ||
           archive_entry_filetype (header) == AE_IFLNK ||
           archive_entry_symlink (header) != NULL ||
           archive_entry_hardlink (header) != NULL)

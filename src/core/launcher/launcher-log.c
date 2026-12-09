@@ -18,7 +18,7 @@
 static char *
 censor_private_text (NuvashaLauncher *self, const char *text)
 {
-  const char *secrets[] = { self->log_access_token, self->log_session,
+  const char *secrets[] = { self->log_session, self->log_access_token,
                             self->log_uuid };
   g_autofree char *result = NULL;
   gboolean has_secret = FALSE;

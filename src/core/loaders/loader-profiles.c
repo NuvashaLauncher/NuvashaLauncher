@@ -135,6 +135,7 @@ profile_request_free (gpointer data)
   ProfileRequest *request = data;
 
   g_clear_object (&request->task);
+  g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_free (request);
 }
 
@@ -202,6 +203,9 @@ nuvashalauncher_loaders_profile_async (NuvashaLauncherLoader           loader,
                            GAsyncReadyCallback callback,
                            gpointer            user_data)
 {
+  g_return_val_if_fail (game_version != NULL, NULL);
+  g_return_val_if_fail (loader_version != NULL, NULL);
+
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   ProfileRequest *request = NULL;
@@ -210,19 +214,14 @@ nuvashalauncher_loaders_profile_async (NuvashaLauncherLoader           loader,
   g_autofree char *quoted_game = NULL;
   g_autofree char *quoted_loader = NULL;
 
-  g_return_val_if_fail (game_version != NULL, NULL);
-  g_return_val_if_fail (loader_version != NULL, NULL);
-
   base = loader_meta (loader);
   quoted_game = g_uri_escape_string (game_version, NULL, FALSE);
   quoted_loader = g_uri_escape_string (loader_version, NULL, FALSE);
 
   request = g_new0 (ProfileRequest, 1);
 
-  /* Borrowed: the caller's handle keeps the operation alive, and the
-     request is answered before it goes away. */
   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->scope = scope;
+  request->scope = nuvashalauncher_task_scope_ref (scope);
 
   nuvashalauncher_task_scope_set_check_cancellable (request->scope, FALSE);
 
