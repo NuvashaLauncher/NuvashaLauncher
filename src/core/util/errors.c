@@ -19,7 +19,6 @@
 #include "instance/instance.h"
 #include "content/content-index.h"
 #include "json.h"
-#include "zip-reader.h"
 #include <json-glib/json-glib.h>
 
 gboolean
@@ -215,12 +214,6 @@ nuvashalauncher_error_message (const GError *error)
     return _("Your instance settings are invalid. Check the selected version and JVM arguments.");
   if (error->domain == NUVASHALAUNCHER_INSTANCE_ERROR)
     return _("Choose another instance name or directory.");
-  if (error->domain == NUVASHALAUNCHER_ZIP_ERROR)
-    {
-      if (error->code == NUVASHALAUNCHER_ZIP_ERROR_IO)
-        return io;
-      return archive;
-    }
   if (error->domain == NUVASHALAUNCHER_JSON_ERROR)
     return response;
   if (error->domain == NUVASHALAUNCHER_CONTENT_INDEX_ERROR)

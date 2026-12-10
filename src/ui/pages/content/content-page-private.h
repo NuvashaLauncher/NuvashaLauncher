@@ -73,6 +73,7 @@ struct _NuvashaLauncherContentPage
   GtkBox *switcher;
   AdwHeaderBar *header_bar;
   AdwClamp *header_search_clamp;
+  GtkStack *search_stack;
   GtkToggleButton *switcher_installed; /* the Installed button of the pair */
   GtkToggleButton *switcher_browse;    /* the Browse button of the pair */
   struct {
@@ -80,7 +81,6 @@ struct _NuvashaLauncherContentPage
     GtkSearchEntry *search_bar;
     GtkSearchEntry *search_entry;
     GtkButton *search_button;
-    GtkBox *search_spacer;
     GtkListView *list_view;
     GListStore *store;
     GtkCustomFilter *filter;
@@ -107,7 +107,6 @@ struct _NuvashaLauncherContentPage
     gpointer update_run;
     GCancellable *update_cancellable;
   } installed;
-  GtkBox *browse_actions;
 
   NuvashaLauncherContentInstallModel *install_model;
 
@@ -156,8 +155,7 @@ void nuvashalauncher_content_page_set_installed_search_visible (
   NuvashaLauncherContentPage *self, gboolean visible);
 void nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_build_bar (NuvashaLauncherContentPage *self);
-void nuvashalauncher_content_page_move_actions_into_bar (NuvashaLauncherContentPage *self,
-                                             gboolean browsing);
+void nuvashalauncher_content_page_sync_toolbar (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_on_batch_install_clicked (GtkButton *button,
                                                             gpointer user_data);
 void nuvashalauncher_content_page_clear_selection (NuvashaLauncherContentPage *self);

@@ -13,7 +13,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | Path | Contents |
 | --- | --- |
 | `src/main.c` | Process entry point. |
-| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/` (including `http-client`), `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (context, errors, fs, fs-tree, i18n, json, line-reader, settings, task, task-sequence, task-watch, zip-reader, zip-writer). |
+| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/` (including `http-client`), `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (context, errors, fs, fs-tree, i18n, json, line-reader, settings, task, task-sequence, task-watch). |
 | `src/ui/` | GTK 4 / libadwaita widgets, grouped into `window/`, `pages/`, `dialogs/`, `users/`, and `widgets/`. |
 | `src/cli/` | Command-line handling (`cli*.c`). |
 | `resources/` | Files compiled into the binary as a GResource: UI templates, stylesheet, fallback icon. |

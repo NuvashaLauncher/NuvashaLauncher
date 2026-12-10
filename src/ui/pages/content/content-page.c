@@ -187,7 +187,7 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
                            self, 0);
 
   nuvashalauncher_content_page_build_bar (self);
-  nuvashalauncher_content_page_move_actions_into_bar (self, FALSE);
+  nuvashalauncher_content_page_sync_toolbar (self);
 
   return self;
 }
@@ -210,9 +210,11 @@ nuvashalauncher_content_page_dispose (GObject *object)
   self->bar_spacer = NULL;
   self->switcher_installed = NULL;
   self->switcher_browse = NULL;
-  /* Release the action rows retained by the page. */
+  /* Release the toolbar widgets retained by the page. */
   g_clear_object (&self->installed.actions);
-  g_clear_object (&self->browse_actions);
+  g_clear_object (&self->search_stack);
+  g_clear_object (&self->header_search_clamp);
+  g_clear_object (&self->switcher);
   if (self->installed.update_popover != NULL &&
       gtk_widget_get_parent (GTK_WIDGET (self->installed.update_popover)) != NULL)
     gtk_widget_unparent (GTK_WIDGET (self->installed.update_popover));
@@ -227,23 +229,21 @@ nuvashalauncher_content_page_dispose (GObject *object)
   self->installed.update_count = NULL;
   self->installed.update_bar = NULL;
   self->installed.update_cancel = NULL;
+  self->installed.search_bar = NULL;
   self->installed.search_entry = NULL;
-  self->installed.search_spacer = NULL;
+  self->installed.search_button = NULL;
   self->installed.update_all = NULL;
   self->browse.list_view = NULL;
   self->browse.results_scroller = NULL;
   self->browse.results_status = NULL;
   self->browse.results_loading = NULL;
+  self->browse.search_bar = NULL;
   self->browse.search_entry = NULL;
   self->browse.filter_box = NULL;
   self->browse.filter_popover = NULL;
   self->browse.loading_more = NULL;
   self->browse.retry_row = NULL;
   self->browse.retry_label = NULL;
-  g_clear_object (&self->header_search_clamp);
-  g_clear_object (&self->installed.search_bar);
-  g_clear_object (&self->installed.search_button);
-  g_clear_object (&self->browse.search_bar);
 
   if (self->browse.model->debounce_source != 0)
     {
@@ -264,13 +264,6 @@ nuvashalauncher_content_page_dispose (GObject *object)
   /* A batch of updates that was still being applied is not applied any
      more: the plans and fetches hold the page weakly and stop. */
   self->install_model->updating = FALSE;
-
-  if (self->header_bar != NULL)
-    nuvashalauncher_content_page_detach_header (self, self->header_bar);
-  watch_widget (&self->header_bar, NULL);
-  g_clear_object (&self->header_search_clamp);
-  g_clear_object (&self->switcher);
-  g_clear_object (&self->installed.actions);
 
   g_clear_object (&self->instance);
   if (self->installed.filter != NULL)

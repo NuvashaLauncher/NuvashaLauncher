@@ -162,28 +162,9 @@
   border-radius: 10px;
 }
 
-.nuvashalauncher-log-list {
+.nuvashalauncher-log-view,
+.nuvashalauncher-log-view text {
   background: transparent;
-  padding: 6px 12px;
-}
-
-.nuvashalauncher-log-list > row {
-  background: transparent;
-  padding: 0;
-  min-height: 0;
-}
-
-.nuvashalauncher-log-list > row:hover,
-.nuvashalauncher-log-list > row:selected {
-  background: transparent;
-}
-
-.nuvashalauncher-log-line {
-  padding: 1px 0;
-}
-
-.nuvashalauncher-log-line.error {
-  color: var(--error-color);
 }
 
 button.nuvashalauncher-log-query-clear {
