@@ -7,7 +7,7 @@ pkgver=${_pkgver:-$(tr -d '[:space:]' < "${startdir}/../../VERSION")}
 pkgrel=1
 pkgdesc='Minecraft launcher for Linux'
 arch=('x86_64' 'aarch64')
-url='https://github.com/NuvashaLauncher/NuvashaLauncher'
+url='https://nuvashalauncher.github.io/NuvashaLauncher/'
 license=('GPL-3.0-only' 'CC0-1.0')
 depends=(
   'glib2'

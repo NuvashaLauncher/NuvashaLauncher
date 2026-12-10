@@ -18,7 +18,7 @@ Build-Depends:
  libsoup-3.0-dev,
  pkgconf | pkg-config,
 Standards-Version: 4.7.0
-Homepage: https://github.com/NuvashaLauncher/NuvashaLauncher
+Homepage: https://nuvashalauncher.github.io/NuvashaLauncher/
 Vcs-Browser: https://github.com/NuvashaLauncher/NuvashaLauncher
 Vcs-Git: https://github.com/NuvashaLauncher/NuvashaLauncher.git
 

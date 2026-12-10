@@ -7,8 +7,8 @@ Summary:        Minecraft launcher for Linux
 
 # Source code is GPL-3.0-only; AppStream metainfo XML is CC0-1.0
 License:        GPL-3.0-only AND CC0-1.0
-URL:            https://github.com/NuvashaLauncher/NuvashaLauncher
-Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+URL:            https://nuvashalauncher.github.io/NuvashaLauncher/
+Source0:        https://github.com/NuvashaLauncher/NuvashaLauncher/archive/v%{version}/%{name}-%{version}.tar.gz
 
 BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
