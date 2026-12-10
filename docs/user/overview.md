@@ -43,7 +43,7 @@ sudo dnf install nuvashalauncher
 
 ```sh
 curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.gpg | sudo tee /usr/share/keyrings/nuvashalauncher.gpg >/dev/null
-echo "deb [signed-by=/usr/share/keyrings/nuvashalauncher.gpg] https://nuvashalauncher.github.io/NuvashaLauncher/apt stable main" | sudo tee /etc/apt/sources.list.d/nuvashalauncher.list >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/nuvashalauncher.gpg] https://nuvashalauncher.github.io/NuvashaLauncher/apt forky main" | sudo tee /etc/apt/sources.list.d/nuvashalauncher.list >/dev/null
 sudo apt update && sudo apt install nuvashalauncher
 ```
 

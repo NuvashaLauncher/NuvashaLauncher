@@ -45,10 +45,9 @@ account-specific skins and capes.
 %autosetup -p1
 
 %build
-%global pkg_libs %(pkg-config --libs gtk4 libadwaita-1 json-glib-1.0 libsoup-3.0 libarchive gio-unix-2.0 epoxy libsecret-1) -lm
 %make_build CC="%{__cc}" PREFIX="%{_prefix}" \
-    RELFLAGS="%{build_cflags}" \
-    PKG_LIBS="%{build_ldflags} %{pkg_libs}"
+    CFLAGS="%{build_cflags}" \
+    LDFLAGS="%{build_ldflags}"
 
 %install
 %make_install PREFIX="%{_prefix}"
@@ -65,8 +64,8 @@ find %{buildroot}%{_datadir}/mime -mindepth 1 -maxdepth 1 ! -name packages -exec
 desktop-file-validate %{buildroot}%{_datadir}/applications/io.github.nuvashalauncher.nuvashalauncher.desktop
 appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
 %make_build test CC="%{__cc}" PREFIX="%{_prefix}" \
-    RELFLAGS="%{build_cflags}" \
-    PKG_LIBS="%{build_ldflags} %{pkg_libs}"
+    CFLAGS="%{build_cflags}" \
+    LDFLAGS="%{build_ldflags}"
 
 %files -f %{name}.lang
 %license LICENSE

@@ -410,6 +410,25 @@ main (void)
   paths = catalog_paths ();
   g_assert_cmpuint (paths->len, >, 0);
 
+  /* Verify po/LINGUAS matches the set of .po catalogs in po/ exactly. */
+  {
+    g_autofree char *linguas_path = g_build_filename (NUVASHALAUNCHER_PO_DIR, "LINGUAS", NULL);
+    g_autofree char *linguas_text = NULL;
+    g_autoptr (GHashTable) linguas_set = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+    g_assert_true (g_file_get_contents (linguas_path, &linguas_text, NULL, NULL));
+    g_auto (GStrv) lines = g_strsplit (linguas_text, "\n", -1);
+    for (guint i = 0; lines[i] != NULL; i++)
+      {
+        char *trimmed = g_strstrip (lines[i]);
+        if (*trimmed == '\0' || *trimmed == '#')
+          continue;
+        g_hash_table_add (linguas_set, g_strconcat (trimmed, ".po", NULL));
+      }
+    g_assert_cmpuint (g_hash_table_size (linguas_set), ==, paths->len);
+    for (guint i = 0; i < paths->len; i++)
+      g_assert_true (g_hash_table_contains (linguas_set, g_ptr_array_index (paths, i)));
+  }
+
   catalogs = g_ptr_array_new_with_free_func (catalog_free);
 
   for (guint i = 0; i < paths->len; i++)

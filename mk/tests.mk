@@ -195,4 +195,14 @@ build/.analyzer/%.stamp: %.c $(SCHEMA_COMPILED) | build/.analyzer
 		$(PKG_CFLAGS) $<
 	@touch $@
 
-static-analysis: $(ANALYZER_STAMPS)
+build/.analyzer/website/src/%.stamp: website/src/%.c | build/.analyzer
+	@mkdir -p $(@D)
+	@if $(PKG_CONFIG) --exists gio-2.0 libxml-2.0 md4c-html; then \
+		$(CC) -Isrc/core -DWEBSITE_SOURCE_ROOT='"$(CURDIR)"' -std=c17 -Wall -Wextra -Wpedantic -Werror -Wno-overlength-strings -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
+			$$($(PKG_CONFIG) --cflags gio-2.0 libxml-2.0 md4c-html) $<; \
+	fi
+	@touch $@
+
+WEBSITE_ANALYZER_STAMPS := $(patsubst %.c,build/.analyzer/%.stamp,website/src/build.c website/src/render.c website/src/man.c)
+
+static-analysis: $(ANALYZER_STAMPS) $(WEBSITE_ANALYZER_STAMPS)

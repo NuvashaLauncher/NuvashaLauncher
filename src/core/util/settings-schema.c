@@ -79,25 +79,6 @@ find_settings_schema_locked (void)
         }
     }
 
-  const char *candidate_dirs[] = {
-    NUVASHALAUNCHER_BUILD_SCHEMA_DIR,
-  };
-  for (gsize i = 0; i < G_N_ELEMENTS (candidate_dirs); i++)
-    {
-      if (candidate_dirs[i] != NULL && g_file_test (candidate_dirs[i], G_FILE_TEST_IS_DIR))
-        {
-          GSettingsSchemaSource *src = g_settings_schema_source_new_from_directory (
-            candidate_dirs[i], default_source, FALSE, NULL);
-          if (src != NULL)
-            {
-              schema = lookup_nuvashalauncher_schema (src);
-              g_settings_schema_source_unref (src);
-              if (schema != NULL)
-                return cache_and_return_schema_locked (schema, env_dir);
-            }
-        }
-    }
-
   g_autofree char *exe = g_file_read_link ("/proc/self/exe", NULL);
   if (exe != NULL)
     {
@@ -108,6 +89,25 @@ find_settings_schema_locked (void)
         {
           GSettingsSchemaSource *src = g_settings_schema_source_new_from_directory (
             share_dir, default_source, FALSE, NULL);
+          if (src != NULL)
+            {
+              schema = lookup_nuvashalauncher_schema (src);
+              g_settings_schema_source_unref (src);
+              if (schema != NULL)
+                return cache_and_return_schema_locked (schema, env_dir);
+            }
+        }
+    }
+
+  const char *candidate_dirs[] = {
+    NUVASHALAUNCHER_BUILD_SCHEMA_DIR,
+  };
+  for (gsize i = 0; i < G_N_ELEMENTS (candidate_dirs); i++)
+    {
+      if (candidate_dirs[i] != NULL && g_file_test (candidate_dirs[i], G_FILE_TEST_IS_DIR))
+        {
+          GSettingsSchemaSource *src = g_settings_schema_source_new_from_directory (
+            candidate_dirs[i], default_source, FALSE, NULL);
           if (src != NULL)
             {
               schema = lookup_nuvashalauncher_schema (src);

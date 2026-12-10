@@ -33,6 +33,7 @@ makedepends=(
   'pkgconf'
 )
 checkdepends=(
+  'appstream'
   'desktop-file-utils'
 )
 source=("${pkgname}-${pkgver}.tar.gz")
@@ -40,21 +41,20 @@ sha256sums=('SKIP')
 
 build() {
   cd "${pkgname}-${pkgver}"
-  local pkg_libs
-  pkg_libs="$(pkg-config --libs gtk4 libadwaita-1 json-glib-1.0 libsoup-3.0 libarchive gio-unix-2.0 epoxy libsecret-1) -lm"
   make -j"$(nproc)" PREFIX=/usr \
-    RELFLAGS="${CFLAGS} ${CPPFLAGS}" \
-    PKG_LIBS="${LDFLAGS} ${pkg_libs}"
+    CFLAGS="${CFLAGS}" \
+    CPPFLAGS="${CPPFLAGS}" \
+    LDFLAGS="${LDFLAGS}"
 }
 
 check() {
   cd "${pkgname}-${pkgver}"
-  local pkg_libs
-  pkg_libs="$(pkg-config --libs gtk4 libadwaita-1 json-glib-1.0 libsoup-3.0 libarchive gio-unix-2.0 epoxy libsecret-1) -lm"
   desktop-file-validate build/io.github.nuvashalauncher.nuvashalauncher.desktop
+  appstreamcli validate --no-net build/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
   make -j"$(nproc)" test PREFIX=/usr \
-    RELFLAGS="${CFLAGS} ${CPPFLAGS}" \
-    PKG_LIBS="${LDFLAGS} ${pkg_libs}"
+    CFLAGS="${CFLAGS}" \
+    CPPFLAGS="${CPPFLAGS}" \
+    LDFLAGS="${LDFLAGS}"
 }
 
 package() {

@@ -338,7 +338,7 @@ jobs:
             cp "$package" "website/build/apt/pool/main/nuvashalauncher_${deb_version}_${deb_arch}.deb"
           done
           for arch in amd64 arm64; do
-            index="dists/stable/main/binary-${arch}/Packages"
+            index="dists/forky/main/binary-${arch}/Packages"
             mkdir -p "website/build/apt/$(dirname "$index")"
             (cd website/build/apt && dpkg-scanpackages --arch "$arch" pool/main > "$index")
             if ! grep -qx 'Package: nuvashalauncher' "website/build/apt/$index"; then
@@ -348,18 +348,18 @@ jobs:
             gzip -9c "website/build/apt/$index" > "website/build/apt/$index.gz"
           done
           (
-            cd website/build/apt/dists/stable
+            cd website/build/apt/dists/forky
             apt-ftparchive \
               -o APT::FTPArchive::Release::Origin="Nuvasha Launcher" \
               -o APT::FTPArchive::Release::Label="Nuvasha Launcher" \
-              -o APT::FTPArchive::Release::Suite="stable" \
-              -o APT::FTPArchive::Release::Codename="stable" \
+              -o APT::FTPArchive::Release::Suite="forky" \
+              -o APT::FTPArchive::Release::Codename="forky" \
               -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
               -o APT::FTPArchive::Release::Components="main" \
               release . > Release
           )
-          gpg --batch --yes --detach-sign --armor -u "$KEY_ID" -o website/build/apt/dists/stable/Release.gpg website/build/apt/dists/stable/Release
-          gpg --batch --yes --clearsign -u "$KEY_ID" -o website/build/apt/dists/stable/InRelease website/build/apt/dists/stable/Release
+          gpg --batch --yes --detach-sign --armor -u "$KEY_ID" -o website/build/apt/dists/forky/Release.gpg website/build/apt/dists/forky/Release
+          gpg --batch --yes --clearsign -u "$KEY_ID" -o website/build/apt/dists/forky/InRelease website/build/apt/dists/forky/Release
 
           # Arch pacman repo (x86_64)
           mkdir -p website/build/arch/x86_64
