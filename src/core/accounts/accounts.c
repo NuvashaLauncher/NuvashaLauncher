@@ -47,6 +47,8 @@ nuvashalauncher_account_free (NuvashaLauncherAccount *account)
   g_free (account->avatar_url);
   g_free (account->skin_model);
   g_free (account->cape_id);
+  g_free (account->cape_alias);
+  g_free (account->cape_url);
   g_free (account);
 }
 
@@ -67,6 +69,8 @@ nuvashalauncher_account_copy (const NuvashaLauncherAccount *account)
   copy->avatar_url = g_strdup (account->avatar_url);
   copy->skin_model = g_strdup (account->skin_model);
   copy->cape_id = g_strdup (account->cape_id);
+  copy->cape_alias = g_strdup (account->cape_alias);
+  copy->cape_url = g_strdup (account->cape_url);
 
   return copy;
 }
@@ -830,6 +834,10 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
         replacement->skin_model = g_strdup (known->skin_model);
       if (replacement->cape_id == NULL)
         replacement->cape_id = g_strdup (known->cape_id);
+      if (replacement->cape_alias == NULL)
+        replacement->cape_alias = g_strdup (known->cape_alias);
+      if (replacement->cape_url == NULL)
+        replacement->cape_url = g_strdup (known->cape_url);
 
       g_free (known->id);
       g_free (known->name);
@@ -839,6 +847,8 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
       g_clear_pointer (&known->avatar_url, g_free);
       g_clear_pointer (&known->skin_model, g_free);
       g_clear_pointer (&known->cape_id, g_free);
+      g_clear_pointer (&known->cape_alias, g_free);
+      g_clear_pointer (&known->cape_url, g_free);
       known->type = replacement->type;
       known->id = g_steal_pointer (&replacement->id);
       known->name = g_steal_pointer (&replacement->name);
@@ -849,6 +859,8 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
       known->avatar_url = g_steal_pointer (&replacement->avatar_url);
       known->skin_model = g_steal_pointer (&replacement->skin_model);
       known->cape_id = g_steal_pointer (&replacement->cape_id);
+      known->cape_alias = g_steal_pointer (&replacement->cape_alias);
+      known->cape_url = g_steal_pointer (&replacement->cape_url);
       nuvashalauncher_account_free (replacement);
     }
   else

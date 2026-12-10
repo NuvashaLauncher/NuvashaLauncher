@@ -44,6 +44,12 @@ account_to_json (JsonBuilder *builder, const NuvashaLauncherAccount *account)
   json_builder_set_member_name (builder, "cape-id");
   account->cape_id != NULL ? json_builder_add_string_value (builder, account->cape_id)
                            : json_builder_add_null_value (builder);
+  json_builder_set_member_name (builder, "cape-alias");
+  account->cape_alias != NULL ? json_builder_add_string_value (builder, account->cape_alias)
+                              : json_builder_add_null_value (builder);
+  json_builder_set_member_name (builder, "cape-url");
+  account->cape_url != NULL ? json_builder_add_string_value (builder, account->cape_url)
+                            : json_builder_add_null_value (builder);
   json_builder_end_object (builder);
 }
 
@@ -86,6 +92,8 @@ account_from_json (JsonObject *object)
   account->avatar_url = string_member (object, "avatar");
   account->skin_model = string_member (object, "skin-model");
   account->cape_id = string_member (object, "cape-id");
+  account->cape_alias = string_member (object, "cape-alias");
+  account->cape_url = string_member (object, "cape-url");
   {
     JsonNode *node = json_object_get_member (object, "expires-at");
     if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&

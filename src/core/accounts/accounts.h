@@ -74,6 +74,8 @@ typedef struct {
   char *avatar_url;   /* when the profile published one */
   char *skin_model;   /* CLASSIC or SLIM */
   char *cape_id;      /* currently selected cape, or NULL */
+  char *cape_alias;   /* display name of currently selected cape, or NULL */
+  char *cape_url;     /* texture URL of currently selected cape, or NULL */
 } NuvashaLauncherAccount;
 
 void nuvashalauncher_account_free (NuvashaLauncherAccount *account);
