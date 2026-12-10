@@ -136,7 +136,9 @@ test-flatpak-runtime:
 	version=$$(flatpak run io.github.nuvashalauncher.nuvashalauncher --version); \
 	test "$$version" = "Nuvasha Launcher $(VERSION)"; \
 	flatpak run io.github.nuvashalauncher.nuvashalauncher --list-instances >/dev/null; \
-	flatpak run io.github.nuvashalauncher.nuvashalauncher --list-accounts >/dev/null; \
+	if [ -n "$${DBUS_SESSION_BUS_ADDRESS:-}" ]; then \
+		flatpak run io.github.nuvashalauncher.nuvashalauncher --list-accounts >/dev/null; \
+	fi; \
 	flatpak run --command=sh io.github.nuvashalauncher.nuvashalauncher -c '\
 		set -eu; \
 		test -f /app/share/locale/es_AR/LC_MESSAGES/nuvashalauncher.mo; \

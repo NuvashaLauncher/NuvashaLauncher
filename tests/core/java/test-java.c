@@ -797,13 +797,18 @@ test_probe_release_file_fast_path (void)
   g_assert_cmpint (g_mkdir_with_parents (bin_dir, 0755), ==, 0);
   g_assert_true (g_file_set_contents (java_exec, "#!/bin/sh\nexit 1\n", -1, NULL));
   g_assert_cmpint (g_chmod (java_exec, 0755), ==, 0);
-  g_assert_true (g_file_set_contents (
-    release_path,
+#if defined(__aarch64__) || defined(_M_ARM64)
+  const char *host_arch = "aarch64";
+#else
+  const char *host_arch = "amd64";
+#endif
+  g_autofree char *release_contents = g_strdup_printf (
     "JAVA_VERSION=\"21.0.5\"\n"
-    "OS_ARCH=\"amd64\"\n"
+    "OS_ARCH=\"%s\"\n"
     "IMPLEMENTOR=\"Eclipse Adoptium\"\n"
     "IMPLEMENTOR_VERSION=\"Temurin-21.0.5+11\"\n",
-    -1, NULL));
+    host_arch);
+  g_assert_true (g_file_set_contents (release_path, release_contents, -1, NULL));
 
   call.operation = nuvashalauncher_java_probe_async (java_exec, single_finished, &call);
   run_one (&call.run);
@@ -811,7 +816,7 @@ test_probe_release_file_fast_path (void)
   g_assert_no_error (call.error);
   g_assert_nonnull (call.single);
   g_assert_cmpint (call.single->major_version, ==, 21);
-  g_assert_cmpstr (call.single->arch, ==, "amd64");
+  g_assert_cmpstr (call.single->arch, ==, host_arch);
   g_assert_cmpstr (call.single->vendor, ==, "Temurin");
   nuvashalauncher_java_free (call.single);
 }

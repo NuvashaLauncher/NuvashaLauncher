@@ -83,7 +83,7 @@ on_instance_renamed (NuvashaLauncherInstance *instance, GParamSpec *pspec G_GNUC
   AdwDialog *dialog = NULL;
   char *name = NULL;
 
-  if (id == NULL)
+  if (id == NULL || self->model == NULL)
     return;
 
   dialog = dialog_of_instance (self, id);
@@ -108,7 +108,7 @@ open_instance_dialog (NuvashaLauncherMainWindow *self, NuvashaLauncherInstance *
   NuvashaLauncherInstancePage *page = NULL;
   char *name = NULL;
 
-  if (id == NULL)
+  if (id == NULL || self->model == NULL)
     return;
 
   dialog = dialog_of_instance (self, id);
