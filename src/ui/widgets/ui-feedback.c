@@ -97,7 +97,6 @@ nuvashalauncher_ui_error_banner (AdwBanner *banner, const GError *error)
     return;
   adw_banner_set_use_markup (banner, FALSE);
   adw_banner_set_title (banner, nuvashalauncher_error_message (error));
-  adw_banner_set_button_label (banner, NULL);
   adw_banner_set_revealed (banner, TRUE);
 }
 
@@ -132,7 +131,7 @@ nuvashalauncher_ui_show_toast (GtkWidget  *page,
 {
   AdwToast *toast = NULL;
 
-  if (page == NULL || overlay == NULL ||
+  if (page == NULL || overlay == NULL || message == NULL ||
       gtk_widget_get_root (page) == NULL)
     return;
 

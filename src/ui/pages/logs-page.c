@@ -171,6 +171,13 @@ create_log_line_item (const char *raw_line)
       return NULL;
     }
 
+  if (!g_utf8_validate (text, -1, NULL))
+    {
+      char *valid = g_utf8_make_valid (text, -1);
+      g_free (text);
+      text = valid;
+    }
+
   return log_line_item_new (text, is_error);
 }
 

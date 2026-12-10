@@ -285,7 +285,7 @@ Complete document writes use temporary files and atomic replacement.
 
 - `make -j$(nproc)` builds the release binary, resources, schemas, and locales.
 - The file-backed secret store is compiled only into test libraries and the test launcher. Packaged binaries use libsecret.
-- `make test` discovers `test-*.c` recursively under `tests/` and links the tests against `build/libnuvashalauncher.so` and runs them in parallel via `build/test-runner` (`tests/support/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`weston`, `gtk4-broadwayd`, or `Xvfb`).
+- `make test` discovers `test-*.c` recursively under `tests/`, links core/project tests against `build/libnuvasha-core.a` (enforcing link-time core isolation) and UI/CLI tests against `build/libnuvashalauncher.so`, and runs them in parallel via `build/test-runner` (`tests/support/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`gtk4-broadwayd`, `weston`, or `Xvfb`).
 - `make test-debug` (alias `test-lsan`) runs the suite under ASan, UBSan, and LSan.
 - `make test-display` runs the suite passing `--require-display` to require a private headless display backend (exits 77 if none is available).
 - `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.

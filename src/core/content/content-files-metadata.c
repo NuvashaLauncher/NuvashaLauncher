@@ -167,6 +167,18 @@ json_icon_member (JsonObject *object)
   return NULL;
 }
 
+static gboolean
+is_builtin_mod_dependency (const char *name)
+{
+  return name == NULL || *name == '\0' ||
+         g_strcmp0 (name, "minecraft") == 0 ||
+         g_strcmp0 (name, "fabricloader") == 0 ||
+         g_strcmp0 (name, "quilt_loader") == 0 ||
+         g_strcmp0 (name, "quilt_base") == 0 ||
+         g_strcmp0 (name, "quilted_fabric_api") == 0 ||
+         g_strcmp0 (name, "java") == 0;
+}
+
 static void
 local_dependency_keys (JsonObject *object, GPtrArray *dependencies)
 {
@@ -177,9 +189,7 @@ local_dependency_keys (JsonObject *object, GPtrArray *dependencies)
   for (GList *item = members; item != NULL; item = item->next)
     {
       const char *name = item->data;
-      if (g_strcmp0 (name, "minecraft") != 0 &&
-          g_strcmp0 (name, "fabricloader") != 0 &&
-          g_strcmp0 (name, "java") != 0)
+      if (!is_builtin_mod_dependency (name))
         g_ptr_array_add (dependencies, g_strdup (name));
     }
   g_list_free (members);
@@ -207,9 +217,13 @@ local_dependency_node (JsonObject *object, const char *name,
             json_node_get_value_type (item) == G_TYPE_STRING)
           value = json_node_get_string (item);
         else if (JSON_NODE_HOLDS_OBJECT (item))
-          value = json_object_get_string_member_with_default (
-            json_node_get_object (item), "id", NULL);
-        if (value != NULL && *value != '\0')
+          {
+            JsonObject *dep_obj = json_node_get_object (item);
+            if (json_object_get_boolean_member_with_default (dep_obj, "optional", FALSE))
+              continue;
+            value = json_object_get_string_member_with_default (dep_obj, "id", NULL);
+          }
+        if (!is_builtin_mod_dependency (value))
           g_ptr_array_add (dependencies, g_strdup (value));
       }
 }
@@ -241,40 +255,75 @@ nuvashalauncher_content_merge_dependencies (GPtrArray **destination, GPtrArray *
 static char *
 toml_string (const char *contents, const char *key)
 {
-  const char *cursor = contents;
+  const char *p = contents;
   gsize key_length = strlen (key);
 
-  while ((cursor = g_strstr_len (cursor, -1, key)) != NULL)
+  while (*p != '\0')
     {
-      const char *start = cursor + key_length;
-      const char *end = NULL;
-      char quote = '\0';
+      /* Advance to the start of the current line's content, skipping leading whitespace. */
+      while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+        p++;
+      if (*p == '\0')
+        break;
+      /* Skip full-line comments. */
+      if (*p == '#')
+        {
+          const char *nl = strchr (p, '\n');
+          if (nl == NULL)
+            break;
+          p = nl + 1;
+          continue;
+        }
 
-      if ((cursor != contents &&
-           (g_ascii_isalnum (cursor[-1]) || cursor[-1] == '_')) ||
-          (g_ascii_isalnum (*start) || *start == '_'))
+      if (strncmp (p, key, key_length) == 0 &&
+          !g_ascii_isalnum (p[key_length]) && p[key_length] != '_')
         {
-          cursor = start;
-          continue;
+          const char *start = p + key_length;
+          while (*start == ' ' || *start == '\t')
+            start++;
+          if (*start == '=')
+            {
+              start++;
+              while (*start == ' ' || *start == '\t')
+                start++;
+              if ((start[0] == '\'' && start[1] == '\'' && start[2] == '\'') ||
+                  (start[0] == '"' && start[1] == '"' && start[2] == '"'))
+                {
+                  char q = start[0];
+                  char delim[4] = { q, q, q, '\0' };
+                  start += 3;
+                  if (*start == '\r')
+                    start++;
+                  if (*start == '\n')
+                    start++;
+                  const char *end = strstr (start, delim);
+                  return end != NULL ? g_strndup (start, (gsize) (end - start)) : NULL;
+                }
+              if (*start == '"' || *start == '\'')
+                {
+                  char quote = *start++;
+                  const char *end = start;
+                  while (*end != '\0' && *end != '\n')
+                    {
+                      if (quote == '"' && *end == '\\' && end[1] != '\0')
+                        {
+                          end += 2;
+                          continue;
+                        }
+                      if (*end == quote)
+                        return g_strndup (start, (gsize) (end - start));
+                      end++;
+                    }
+                  return NULL;
+                }
+            }
         }
-      while (g_ascii_isspace (*start))
-        start++;
-      if (*start != '=')
-        {
-          cursor += key_length;
-          continue;
-        }
-      start++;
-      while (g_ascii_isspace (*start))
-        start++;
-      if (*start != '\"' && *start != '\'')
-        {
-          cursor += key_length;
-          continue;
-        }
-      quote = *start++;
-      end = strchr (start, quote);
-      return end != NULL ? g_strndup (start, end - start) : NULL;
+
+      /* Skip to the next line. */
+      const char *nl = strchr (p, '\n');
+      if (nl == NULL)
+        break;
+      p = nl + 1;
     }
   return NULL;
 }
@@ -621,6 +670,35 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
   file->local_metadata = TRUE;
 }
 
+static char *
+manifest_implementation_version (const char *jar_path)
+{
+  static const char * const manifest_member[] = { "META-INF/MANIFEST.MF" };
+  GByteArray *results[1] = { NULL };
+  g_autoptr (GByteArray) data = NULL;
+  g_autofree char *text = NULL;
+  g_auto (GStrv) lines = NULL;
+
+  nuvashalauncher_content_read_archive_members (jar_path, manifest_member, 1, TRUE, results);
+  data = results[0];
+  if (data == NULL || data->len == 0)
+    return NULL;
+
+  text = g_strndup ((const char *) data->data, data->len);
+  lines = g_strsplit (text, "\n", -1);
+  for (guint i = 0; lines != NULL && lines[i] != NULL; i++)
+    {
+      if (g_ascii_strncasecmp (lines[i], "Implementation-Version:", 23) == 0)
+        {
+          char *val = g_strdup (g_strstrip (lines[i] + 23));
+          if (*val != '\0')
+            return val;
+          g_free (val);
+        }
+    }
+  return NULL;
+}
+
 static void
 apply_local_toml (NuvashaLauncherContentFile *file, const guint8 *data, gsize length,
                   char **icon_member)
@@ -646,6 +724,16 @@ apply_local_toml (NuvashaLauncherContentFile *file, const guint8 *data, gsize le
   name = toml_string (lookup, "displayName");
   id = toml_string (lookup, "modId");
   version = toml_string (lookup, "version");
+  if (version != NULL && g_strcmp0 (version, "${file.jarVersion}") == 0 &&
+      file->path != NULL)
+    {
+      g_autofree char *manifest_ver = manifest_implementation_version (file->path);
+      if (manifest_ver != NULL)
+        {
+          g_free (version);
+          version = g_steal_pointer (&manifest_ver);
+        }
+    }
   description = toml_string (lookup, "description");
   /* Forge often puts logoFile before the [[mods]] table, while the name
    * fields live inside it. */
@@ -678,6 +766,72 @@ apply_local_toml (NuvashaLauncherContentFile *file, const guint8 *data, gsize le
 }
 
 static void
+append_mc_text_component (JsonNode *node, GString *out, guint depth)
+{
+  if (node == NULL || depth > 8)
+    return;
+
+  if (JSON_NODE_HOLDS_VALUE (node) &&
+      json_node_get_value_type (node) == G_TYPE_STRING)
+    {
+      g_string_append (out, json_node_get_string (node));
+      return;
+    }
+
+  if (JSON_NODE_HOLDS_OBJECT (node))
+    {
+      JsonObject *obj = json_node_get_object (node);
+      const char *text = json_object_get_string_member_with_default (obj, "text", NULL);
+      JsonNode *extra = json_object_get_member (obj, "extra");
+
+      if (text != NULL)
+        g_string_append (out, text);
+      if (extra != NULL && JSON_NODE_HOLDS_ARRAY (extra))
+        {
+          JsonArray *arr = json_node_get_array (extra);
+          for (guint i = 0; i < json_array_get_length (arr); i++)
+            append_mc_text_component (json_array_get_element (arr, i), out, depth + 1);
+        }
+      return;
+    }
+
+  if (JSON_NODE_HOLDS_ARRAY (node))
+    {
+      JsonArray *arr = json_node_get_array (node);
+      for (guint i = 0; i < json_array_get_length (arr); i++)
+        append_mc_text_component (json_array_get_element (arr, i), out, depth + 1);
+    }
+}
+
+static char *
+extract_pack_description (JsonNode *description)
+{
+  g_autoptr (GString) raw = g_string_new (NULL);
+  g_autoptr (GString) clean = g_string_new (NULL);
+
+  append_mc_text_component (description, raw, 0);
+  if (raw->len == 0)
+    return NULL;
+
+  /* Strip Minecraft section-sign (§, UTF-8 0xC2 0xA7) formatting codes. */
+  for (const char *p = raw->str; *p != '\0'; )
+    {
+      if ((guchar) p[0] == 0xc2 && (guchar) p[1] == 0xa7 && p[2] != '\0')
+        {
+          p += 2;
+          p = g_utf8_next_char (p);
+          continue;
+        }
+      const char *next = g_utf8_next_char (p);
+      g_string_append_len (clean, p, next - p);
+      p = next;
+    }
+
+  g_strstrip (clean->str);
+  return clean->str[0] != '\0' ? g_strdup (clean->str) : NULL;
+}
+
+static void
 apply_resource_metadata (NuvashaLauncherContentFile *file)
 {
   if (file->path != NULL && g_file_test (file->path, G_FILE_TEST_IS_DIR))
@@ -703,11 +857,14 @@ apply_resource_metadata (NuvashaLauncherContentFile *file)
                                         ? json_object_get_member (
                                             json_node_get_object (pack), "description")
                                         : NULL;
-              if (description != NULL && JSON_NODE_HOLDS_VALUE (description) &&
-                  json_node_get_value_type (description) == G_TYPE_STRING)
+              if (description != NULL)
                 {
-                  g_free (file->description);
-                  file->description = json_node_dup_string (description);
+                  char *parsed = extract_pack_description (description);
+                  if (parsed != NULL)
+                    {
+                      g_free (file->description);
+                      file->description = parsed;
+                    }
                 }
             }
         }
@@ -758,11 +915,14 @@ apply_resource_metadata (NuvashaLauncherContentFile *file)
                                     ? json_object_get_member (
                                         json_node_get_object (pack), "description")
                                     : NULL;
-          if (description != NULL && JSON_NODE_HOLDS_VALUE (description) &&
-              json_node_get_value_type (description) == G_TYPE_STRING)
+          if (description != NULL)
             {
-              g_free (file->description);
-              file->description = json_node_dup_string (description);
+              char *parsed = extract_pack_description (description);
+              if (parsed != NULL)
+                {
+                  g_free (file->description);
+                  file->description = parsed;
+                }
             }
         }
     }
@@ -830,6 +990,19 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
 
   for (gsize i = 0; i < G_N_ELEMENTS (results); i++)
     g_clear_pointer (&results[i], g_byte_array_unref);
+
+  if (icon_member != NULL)
+    {
+      const char *trimmed = icon_member;
+      while (*trimmed == '/')
+        trimmed++;
+      if (trimmed != icon_member)
+        {
+          char *normalized = *trimmed != '\0' ? g_strdup (trimmed) : NULL;
+          g_free (icon_member);
+          icon_member = normalized;
+        }
+    }
 
   g_free (file->local_icon_member);
   file->local_icon_member = icon_member;

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:12-0300\n"
+"POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: ro\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && "
@@ -27,7 +27,7 @@ msgstr "un nume trebuie să aibă între 3 și 16 caractere."
 msgid "A name can only hold letters, digits and underscores."
 msgstr "un nume poate conține doar litere, cifre și litere de subliniere."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -35,7 +35,7 @@ msgstr ""
 "Acest cont Microsoft nu are încă un profil Xbox asociat: conectează-te o "
 "dată la xbox.com folosind acest cont, apoi conectează-te din nou aici"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -43,13 +43,13 @@ msgstr ""
 "Acesta este un cont de copil: trebuie adăugat la o familie Microsoft de "
 "către un adult înainte ca acesta să poată juca"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Xbox Live nu este disponibil în țara în care este înregistrat acest cont"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -127,19 +127,6 @@ msgstr[1] "%u elemente selectate"
 msgstr[2] "%u de elemente selectate"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Select"
-msgstr "Selectare"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
-msgid "Install"
-msgstr "Instala"
-
-#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "pagina următoare nu a putut fi încărcată"
 
@@ -156,30 +143,23 @@ msgstr "Alte"
 msgid "Could not load categories"
 msgstr "Nu s-au putut încărca categoriile"
 
-#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
-#: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Reîncercați"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-msgid "Could not load versions. Try again."
-msgstr "Versiunile nu au putut fi încărcate. Încearcă din nou."
-
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
-msgid "No compatible version found for Minecraft %s."
-msgstr "Nu s-a găsit nicio versiune compatibilă pentru Minecraft %s."
-
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
-#: src/ui/dialogs/java-downloader-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Descărcați"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
@@ -192,10 +172,15 @@ msgid "Downloading…"
 msgstr "Se descarcă…"
 
 #: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/window/main-window-settings.c
-msgid "Versions"
-msgstr "Versiuni"
+msgid "Could not load versions. Try again."
+msgstr "Versiunile nu au putut fi încărcate. Încearcă din nou."
+
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
+#, c-format
+msgid "No compatible version found for Minecraft %s."
+msgstr "Nu s-a găsit nicio versiune compatibilă pentru Minecraft %s."
 
 #: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
@@ -283,17 +268,35 @@ msgstr "Dependente:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/modpack-optional.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
 msgid "Cancel"
 msgstr "Anula"
+
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+msgid "Install"
+msgstr "Instala"
+
+#: src/ui/pages/content/content-page-install-plan.c
+#, c-format
+msgid "It does not run with %s, which this instance already has.\n"
+msgstr "Nu funcționează cu %s, pe care această instanță îl are deja.\n"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
@@ -305,12 +308,12 @@ msgid "%s is being installed"
 msgstr "%s este în curs de instalare"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s „%s”"
 
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "Fișierul nu a putut fi instalat"
 
@@ -346,11 +349,6 @@ msgid "The file cannot be deleted"
 msgstr "Fișierul nu poate fi șters"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "Activați"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Un mod dependent nu poate fi șters"
 
@@ -380,13 +378,21 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#: resources/ui/skin-content.ui
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
 msgid "Delete"
 msgstr "Şterge"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disable"
+msgstr "Dezactivare"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable"
+msgstr "Activați"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
@@ -396,11 +402,8 @@ msgstr "Activat"
 msgid "Disabled"
 msgstr "Dezactivat"
 
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "Dezactivare"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings-search.c
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
@@ -415,15 +418,22 @@ msgstr "Actualizați toate"
 msgid "Fetching updates"
 msgstr "Se preiau actualizările"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Progres"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
-#: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Deschideți folderul"
+
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Reîmprospătează"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
@@ -447,10 +457,6 @@ msgstr "Filtrați după categorie"
 msgid "Nothing to show yet"
 msgstr "Nimic de arătat încă"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
-msgid "Dismiss"
-msgstr "Ignoră"
-
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
@@ -464,9 +470,39 @@ msgid "Everything is up to date"
 msgstr "Totul este la zi"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
-msgid "Update the following %s"
-msgstr "Actualizați următoarele %s"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "Actualizați următorul mod?"
+msgstr[1] "Actualizați următoarele moduri?"
+msgstr[2] "Actualizați următoarele moduri?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "Actualizați următorul pachet de resurse?"
+msgstr[1] "Actualizați următoarele pachete de resurse?"
+msgstr[2] "Actualizați următoarele pachete de resurse?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "Actualizați următorul pachet de date?"
+msgstr[1] "Actualizați următoarele pachete de date?"
+msgstr[2] "Actualizați următoarele pachete de date?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "Actualizați următorul pachet de shadere?"
+msgstr[1] "Actualizați următoarele pachete de shadere?"
+msgstr[2] "Actualizați următoarele pachete de shadere?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "Actualizați următorul element?"
+msgstr[1] "Actualizați următoarele elemente?"
+msgstr[2] "Actualizați următoarele elemente?"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
@@ -481,10 +517,6 @@ msgstr "The folder could not be opened: %s"
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Nu se poate crea „%s”: %s"
-
-#: src/ui/pages/content/content-page.c
-msgid "No mod loader"
-msgstr "Fără încărcător de mod"
 
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
@@ -504,6 +536,12 @@ msgstr "Director"
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Choose a folder"
 msgstr "Alegeți un folder"
+
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+msgid "Name"
+msgstr "Nume"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Create"
@@ -529,7 +567,8 @@ msgstr "Toate versiunile"
 msgid "Any modloader"
 msgstr "Orice modloader"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Descărcări"
 
@@ -601,7 +640,7 @@ msgstr ""
 "Pachetul listează aceste fișiere, dar spune că nu sunt necesare. Nimic din "
 "ele nu este instalat decât dacă întrebați. Setarea implicită este dezactivată"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Pack could not be fetched"
 msgstr "Pachetul nu a putut fi preluat"
 
@@ -659,9 +698,17 @@ msgstr ""
 "încredere."
 
 #: src/core/util/errors.c
-msgid "The operation failed. See Technical Details for more information."
-msgstr ""
-"Operația a eșuat. Consultă detaliile tehnice pentru mai multe informații."
+msgid "The operation failed. Check the logs for more information."
+msgstr "Operațiunea a eșuat. Verificați jurnalele pentru mai multe informații."
+
+#: src/core/util/errors.c
+msgid "The operation was cancelled."
+msgstr "Operațiunea a fost anulată."
+
+#: src/core/util/errors.c
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr "Conexiunea securizată a eșuat. Verificați ceasul sistemului și conexiunea la rețea."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -714,16 +761,48 @@ msgstr ""
 "lansatorul."
 
 #: src/core/util/errors.c
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr "Acest cont Microsoft nu are încă un profil Xbox. Conectați-vă o dată pe xbox.com cu el, apoi conectați-vă din nou aici."
+
+#: src/core/util/errors.c
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr "Acesta este un cont pentru copii. Un adult trebuie să îl adauge într-o familie Microsoft înainte de a putea juca."
+
+#: src/core/util/errors.c
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "Xbox Live nu este disponibil în țara în care este înregistrat acest cont."
+
+#: src/core/util/errors.c
+msgid "This account needs an adult to verify it before it can play."
+msgstr "Acest cont trebuie verificat de un adult înainte de a putea juca."
+
+#: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Descărcarea este prea mare."
+
+#: src/core/util/errors.c
+msgid "Pack could not be fetched."
+msgstr "Pachetul nu a putut fi descărcat."
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr ""
+"Limita de descărcare a pachetului de moduri a fost atinsă. O poți mări în "
+"setări."
+
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
-"Could not install this mod loader. Choose another version or inspect "
-"Technical Details."
-msgstr ""
-"Acest încărcător de moduri nu a putut fi instalat. Alege altă versiune sau "
-"consultă detaliile tehnice."
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr "Nu s-a putut instala acest încărcător de moduri. Alegeți altă versiune sau verificați jurnalele."
 
 #: src/core/util/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
@@ -755,11 +834,22 @@ msgstr ""
 "argumentele JVM."
 
 #: src/core/util/errors.c
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr "Una sau mai multe setări sunt nevalide. Verificați preferințele și încercați din nou."
+
+#: src/core/util/errors.c
 msgid ""
-"Could not save the account. Check your system keyring and file permissions."
-msgstr ""
-"Contul nu a putut fi salvat. Verifică portcheiul sistemului și permisiunile "
-"fișierelor."
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr "Nu s-a putut accesa stocarea conturilor. Verificați brelocul de chei al sistemului și permisiunile fișierelor."
+
+#: src/core/util/errors.c src/core/launcher/launcher-control.c
+msgid "The selected account was not found."
+msgstr "Contul selectat nu a fost găsit."
+
+#: src/core/util/errors.c
+msgid "The account details are invalid."
+msgstr "Detaliile contului sunt nevalide."
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
@@ -778,15 +868,10 @@ msgstr "Deschide în browser"
 msgid "Try again"
 msgstr "Încearcă din nou"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#: resources/ui/offline-account.ui
+#: src/core/util/i18n.c resources/ui/offline-account.ui
+#: resources/ui/users-popover.ui
 msgid "Add offline account"
 msgstr "Adăugați un cont offline"
-
-#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-msgid "Name"
-msgstr "Nume"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
@@ -839,7 +924,7 @@ msgstr "Nu s-a putut instala"
 msgid "Back"
 msgstr "Spate"
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c
+#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
 msgid "Search the log"
 msgstr "Căutați în jurnal"
 
@@ -860,8 +945,7 @@ msgstr "Personalizare"
 msgid "Import skin…"
 msgstr "Importați pielea..."
 
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
+#: src/core/util/i18n.c
 msgid "Export skin…"
 msgstr "Exportați pielea..."
 
@@ -1040,33 +1124,10 @@ msgstr "Se exportă modpack"
 msgid "Export modpack"
 msgstr "Exportare Modpack"
 
-#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack-uri (*.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack information"
-msgstr "Informații despre pachet"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export"
-msgstr "Export"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export modpack metadata"
-msgstr "Exportați metadatele modpack-ului"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack name"
-msgstr "Numele pachetului"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Summary"
-msgstr "Rezumat"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Version ID"
-msgstr "ID-ul versiunii"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
@@ -1134,8 +1195,8 @@ msgstr "Alegeți o pictogramă"
 msgid "Images"
 msgstr "Imagini"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "General"
 msgstr "Generalități"
 
@@ -1152,58 +1213,72 @@ msgid "Minecraft"
 msgstr "Minecraft"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Open"
 msgstr "Deschide"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Java"
 msgstr "Java"
 
-#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
 msgid "Java downloader"
 msgstr "Descărcător Java"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
 msgstr "Argumente JVM"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "Fereastră"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window width"
 msgstr "Lățime fereastră"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window height"
 msgstr "Înălțime fereastră"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Start in fullscreen"
 msgstr "Pornește în ecran complet"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Performance"
 msgstr "Performanță"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use dedicated GPU"
 msgstr "Folosește GPU dedicat"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use GameMode"
 msgstr "Folosește GameMode"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Neinstalat"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "Folosește MangoHud"
 
@@ -1211,7 +1286,8 @@ msgstr "Folosește MangoHud"
 msgid "Actions"
 msgstr "Acțiuni"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplicat"
 
@@ -1286,7 +1362,7 @@ msgstr "Creată la"
 msgid "Unknown"
 msgstr "Necunoscut"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Pachete de resurse"
 
@@ -1298,16 +1374,7 @@ msgstr "Pachete Shader"
 msgid "Mods"
 msgstr "Moduri"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-msgid "Logs"
-msgstr "Bușteni"
-
-#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
-msgid "Settings"
-msgstr "Setări"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
 msgstr "Lumi"
 
@@ -1315,9 +1382,18 @@ msgstr "Lumi"
 msgid "Servers"
 msgstr "Servere"
 
+#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Logs"
+msgstr "Bușteni"
+
 #: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Statistici"
+
+#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+msgid "Settings"
+msgstr "Setări"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Extracting…"
@@ -1413,6 +1489,11 @@ msgid "Preparing files…"
 msgstr "Se pregătesc fișierele…"
 
 #: src/core/launcher/launcher-prepare.c
+#, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "Nu s-a găsit niciun mediu de execuție Java %d compatibil."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Nu s-a găsit niciun mediu de execuție Java compatibil."
 
@@ -1454,6 +1535,14 @@ msgstr "Încărcător"
 msgid "Loader version"
 msgstr "Versiune de încărcare"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Select"
+msgstr "Selectare"
+
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+msgid "Versions"
+msgstr "Versiuni"
+
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
@@ -1474,6 +1563,28 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
+#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+msgid "Error"
+msgstr "Error"
+
+#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+msgid "Copy"
+msgstr "Copiază"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Potrivirea anterioară"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Potrivirea următoare"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr ""
+"Apasă Enter pentru potrivirea următoare și Shift+Enter pentru cea anterioară."
+
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
@@ -1483,12 +1594,6 @@ msgstr "Nuvasha Launcher"
 #: src/ui/window/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
-
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Lansator Minecraft pentru Linux"
 
 #: src/ui/window/main-window-actions.c
 msgid "Services & ecosystem"
@@ -1535,12 +1640,16 @@ msgid "About Nuvasha Launcher"
 msgstr "Despre Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
-msgstr "Comenzi rapide de la tastatură"
+msgid "Lists & Search"
+msgstr "Liste și căutare"
 
 #: src/ui/window/main-window-actions.c
 msgid "Preferences"
 msgstr "Setări"
+
+#: src/ui/window/main-window-actions.c
+msgid "Keyboard shortcuts"
+msgstr "Comenzi rapide de la tastatură"
 
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
@@ -1555,10 +1664,6 @@ msgid "Import modpack…"
 msgstr "Import Modpack…"
 
 #: src/ui/window/main-window-settings.c
-msgid "Clear cache?"
-msgstr "Să ștergi memoria cache a Nuvasha Launcher?"
-
-#: src/ui/window/main-window-settings.c
 msgid "Cache cleared"
 msgstr "Cache golit"
 
@@ -1567,48 +1672,30 @@ msgid "Cache cleanup failed"
 msgstr "Curățarea cache a eșuat"
 
 #: src/ui/window/main-window-settings.c
-msgid "Ask for export metadata"
-msgstr "Solicitați metadate de export"
+msgid "Clear cache?"
+msgstr "Să ștergi memoria cache a Nuvasha Launcher?"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show name, summary and version fields before exporting."
-msgstr "Afișați câmpurile de nume, rezumat și versiune înainte de export."
+msgid "Per-file limit (GiB)"
+msgstr "Limită per fișier (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Ștergerea unei dependențe șterge modul care depindea de ea"
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr ""
+"Dimensiunea maximă a fiecărui fișier descărcat în timpul instalării unui "
+"pachet de moduri."
 
 #: src/ui/window/main-window-settings.c
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Dezactivarea unei dependențe dezactivează modul care depindea de ea"
+msgid "Extraction limit (GiB)"
+msgstr "Limită de extragere (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable Minecraft versions"
-msgstr "Afișează versiuni instabile de Minecraft"
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Dimensiunea totală maximă a fișierelor extrase din arhiva .mrpack."
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable mod loader versions"
-msgstr "Afișați versiunile instabile ale modului de încărcare"
-
-#: src/ui/window/main-window-settings.c src/core/modrinth/modrinth-categories.c
-msgid "Language"
-msgstr "Limbă"
-
-#: src/ui/window/main-window-settings.c
-msgid "Interface language"
-msgstr "Limbajul interfeței"
-
-#: src/ui/window/main-window-settings.c
-msgid "Line limit"
-msgstr "Limită de linie"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache"
-msgstr "Cache"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache Modrinth API responses"
-msgstr "Memorați în cache răspunsurile API Modrinth"
+msgid "Mods & modpacks"
+msgstr "Moduri și pachete de moduri"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -1626,11 +1713,7 @@ msgstr "1 zi"
 msgid "7 days"
 msgstr "7 zile"
 
-#: src/ui/window/main-window-settings.c
-msgid "Cache expiration"
-msgstr "Expirarea memoriei cache"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
 msgid "Clear cache"
 msgstr "Șterge cache-ul Nuvasha Launcher"
 
@@ -1647,8 +1730,12 @@ msgid "No instances yet"
 msgstr "Nicio instanță încă"
 
 #: src/ui/window/main-window-ui.c
-msgid "Press the + to create an instance."
-msgstr "Apasă pe + pentru a crea o instanță."
+msgid "Create a new instance or import a modpack to get started."
+msgstr "Creați o instanță nouă sau importați un modpack pentru a începe."
+
+#: src/ui/window/main-window-ui.c
+msgid "Create Instance"
+msgstr "Creează instanță"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -1782,6 +1869,10 @@ msgid "Library"
 msgstr "Bibliotecă"
 
 #: src/core/modrinth/modrinth-categories.c
+msgid "Language"
+msgstr "Limbă"
+
+#: src/core/modrinth/modrinth-categories.c
 msgid "Low"
 msgstr "Scăzut"
 
@@ -1909,6 +2000,7 @@ msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Nu s-a găsit nicio versiune compatibilă pentru Minecraft %s și %s."
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
+#: resources/ui/users-popover.ui
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Adaugă mai întâi un cont Microsoft pentru a crea conturi offline."
 
@@ -1921,16 +2013,9 @@ msgid "Edit server"
 msgstr "Editează serverul"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
+#: resources/ui/servers-page.ui
 msgid "Add server"
 msgstr "Adaugă server"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Save"
-msgstr "Salvează"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Address"
-msgstr "Adresă"
 
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Ask to download"
@@ -1969,14 +2054,6 @@ msgstr "Online"
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"
 msgstr "Editează"
-
-#: src/ui/pages/servers-page.c src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Reîmprospătează"
-
-#: src/ui/pages/servers-page.c
-msgid "No servers"
-msgstr "Niciun server"
 
 #: src/ui/dialogs/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
@@ -2054,7 +2131,8 @@ msgstr "Ștergeți pielea?"
 msgid "This skin will be removed from the skin library."
 msgstr "Acest skin va fi eliminat din biblioteca de skin."
 
-#: src/ui/users/users-popover-skin-library.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover-skin-library.c
+#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
 msgstr "Pielea"
 
@@ -2087,10 +2165,6 @@ msgstr "Elimina"
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Este necesară autentificarea"
 
-#: src/ui/users/users-popover.c
-msgid "Add Microsoft account"
-msgstr "Adăugați un cont Microsoft"
-
 #: src/ui/widgets/version-row.c
 msgid "Minecraft version"
 msgstr "Versiunea Minecraft"
@@ -2102,10 +2176,6 @@ msgstr "Redenumește lumea"
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
 msgid "Rename"
 msgstr "Redenumește"
-
-#: src/ui/pages/worlds-page-actions.c
-msgid "Copy"
-msgstr "Copiază"
 
 #: src/ui/pages/worlds-page-actions.c
 msgid "Seed copied to clipboard"
@@ -2133,6 +2203,10 @@ msgid "Spectator"
 msgstr "Spectator"
 
 #: src/ui/pages/worlds-page-import.c
+msgid "World archives (*.zip)"
+msgstr "Arhive de lumi (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c
 msgid "Add world"
 msgstr "Adaugă lume"
 
@@ -2144,13 +2218,45 @@ msgstr "Pachete de date"
 msgid "Copy seed"
 msgstr "Copiază seed-ul"
 
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add world…"
 msgstr "Adaugă lume…"
 
-#: src/ui/pages/worlds-page.c
-msgid "No worlds"
-msgstr "Nicio lume"
+#: resources/ui/content-page.ui
+msgid "No mod loader"
+msgstr "Fără încărcător de mod"
+
+#: resources/ui/content-page.ui
+msgid "Choose"
+msgstr "Alege"
+
+#: resources/ui/content-page.ui
+msgid "Dismiss"
+msgstr "Ignoră"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export modpack metadata"
+msgstr "Exportați metadatele modpack-ului"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export"
+msgstr "Export"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack information"
+msgstr "Informații despre pachet"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack name"
+msgstr "Numele pachetului"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Summary"
+msgstr "Rezumat"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Version ID"
+msgstr "ID-ul versiunii"
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
@@ -2167,6 +2273,84 @@ msgstr "Nu s-au putut încărca versiunile Java"
 #: resources/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Interface language"
+msgstr "Limbajul interfeței"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable Minecraft versions"
+msgstr "Afișează versiuni instabile de Minecraft"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable mod loader versions"
+msgstr "Afișați versiunile instabile ale modului de încărcare"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Ask for export metadata"
+msgstr "Solicitați metadate de export"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show name, summary and version fields before exporting."
+msgstr "Afișați câmpurile de nume, rezumat și versiune înainte de export."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Ștergerea unei dependențe șterge modul care depindea de ea"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "Dezactivarea unei dependențe dezactivează modul care depindea de ea"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Line limit"
+msgstr "Limită de linie"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache"
+msgstr "Cache"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache Modrinth API responses"
+msgstr "Memorați în cache răspunsurile API Modrinth"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache expiration"
+msgstr "Expirarea memoriei cache"
+
+#: resources/ui/server-dialog.ui
+msgid "Save"
+msgstr "Salvează"
+
+#: resources/ui/server-dialog.ui
+msgid "Address"
+msgstr "Adresă"
+
+#: resources/ui/servers-page.ui
+msgid "No servers"
+msgstr "Niciun server"
+
+#: resources/ui/skin-content.ui
+msgid "No skins"
+msgstr ""
+
+#: resources/ui/skin-content.ui
+#, fuzzy
+msgid "Add Skin"
+msgstr "Pielea"
+
+#: resources/ui/users-popover.ui
+msgid "Add Microsoft account"
+msgstr "Adăugați un cont Microsoft"
+
+#: resources/ui/worlds-page.ui
+msgid "No worlds"
+msgstr "Nicio lume"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Minecraft launcher for Linux"
+msgstr "Lansator Minecraft pentru Linux"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
@@ -2232,49 +2416,38 @@ msgstr "modpack"
 msgid "launcher"
 msgstr "lansator"
 
-msgid "Error"
-msgstr "Error"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Mods & modpacks"
-msgstr "Moduri și pachete de moduri"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Per-file limit (GiB)"
-msgstr "Limită per fișier (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "Instanțele nu pot conține %s în numele lor"
 
-#: src/ui/window/main-window-settings.c
-msgid "Extraction limit (GiB)"
-msgstr "Limită de extragere (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (light theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
-msgstr "Limita de descărcare a pachetului de moduri a fost atinsă. O poți mări în setări."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (dark theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "The download is too large."
-msgstr "Descărcarea este prea mare."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum size of each file downloaded during a modpack installation."
-msgstr "Dimensiunea maximă a fiecărui fișier descărcat în timpul instalării unui pachet de moduri."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Instance settings (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "Dimensiunea totală maximă a fișierelor extrase din arhiva .mrpack."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (dark theme)"
+msgstr ""
 
-#: src/ui/pages/content/content-page.c
-msgid "Choose"
-msgstr "Alege"
-
-#: src/ui/pages/logs-page.c
-msgid "Previous match"
-msgstr "Potrivirea anterioară"
-
-#: src/ui/pages/logs-page.c
-msgid "Next match"
-msgstr "Potrivirea următoare"
-
-#: src/ui/pages/logs-page.c
-msgid "Enter for the next match. Shift+Enter for the previous one."
-msgstr "Apasă Enter pentru potrivirea următoare și Shift+Enter pentru cea anterioară."
+#~ msgid "Press the + to create an instance."
+#~ msgstr "Apasă pe + pentru a crea o instanță."

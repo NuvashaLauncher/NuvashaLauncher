@@ -231,8 +231,8 @@ test_best_compatible_prefers_windowed (void)
   NuvashaLauncherJava *windowed = g_new0 (NuvashaLauncherJava, 1);
   NuvashaLauncherJava *best = NULL;
 
-  head->executable = g_strdup ("/headless/8/bin/java");
-  head->major_version = 8;
+  head->executable = g_strdup ("/headless/17/bin/java");
+  head->major_version = 17;
   head->headless = TRUE;
 
   windowed->executable = g_strdup ("/windowed/21/bin/java");
@@ -242,14 +242,14 @@ test_best_compatible_prefers_windowed (void)
   g_ptr_array_add (list, head);
   g_ptr_array_add (list, windowed);
 
-  best = nuvashalauncher_java_best_compatible (list, 8);
+  best = nuvashalauncher_java_best_compatible (list, 17);
   g_assert_nonnull (best);
   g_assert_cmpint (best->major_version, ==, 21);
   g_assert_false (best->headless);
 
   g_ptr_array_remove_index (list, 1);
 
-  best = nuvashalauncher_java_best_compatible (list, 8);
+  best = nuvashalauncher_java_best_compatible (list, 17);
   g_assert_nonnull (best);
   g_assert_true (best->headless);
 
@@ -273,10 +273,17 @@ test_select_instance_then_closest (void)
   g_autoptr (GPtrArray) list = fake_java_list ();
   const NuvashaLauncherJava *picked;
 
-  /* An explicitly selected newer compatible runtime is allowed. */
-  picked = nuvashalauncher_java_select (list, "/fake/jdk/25/bin/java", 8);
+  /* An explicitly selected newer compatible runtime is allowed for Java 17+,
+   * while Java 8 requires Java 8 specifically. */
+  picked = nuvashalauncher_java_select (list, "/fake/jdk/25/bin/java", 17);
   g_assert_nonnull (picked);
   g_assert_cmpint (picked->major_version, ==, 25);
+  g_assert_null (nuvashalauncher_java_select (list, "/fake/jdk/25/bin/java", 8));
+
+  /* Java 16 (Minecraft 1.17) falls back to Java 17 when 16 is not installed. */
+  picked = nuvashalauncher_java_select (list, NULL, 16);
+  g_assert_nonnull (picked);
+  g_assert_cmpint (picked->major_version, ==, 17);
 
   /* An instance setting cannot force Java 8 onto Java 17. */
   g_assert_null (nuvashalauncher_java_select (list, "/fake/jdk/8/bin/java", 17));

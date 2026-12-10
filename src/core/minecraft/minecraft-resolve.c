@@ -336,6 +336,12 @@ resolve_dependencies (ResolveRequest *request)
     {
       const NuvashaLauncherResolveFile *file = g_ptr_array_index (files, i);
 
+      if (file->url == NULL || file->url[0] == '\0')
+        {
+          request->done++;
+          continue;
+        }
+
       download_file (request, resolve_natives, file->url, file->path,
                      file->sha1);
     }
@@ -358,6 +364,9 @@ resolve_dependencies (ResolveRequest *request)
                    request->logging_path, description->logging->file->sha1);
 
   report (request);
+
+  if (request->pending == 0)
+    resolve_natives (request);
 }
 
 static void

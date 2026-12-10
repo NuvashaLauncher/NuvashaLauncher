@@ -5,9 +5,12 @@
   <summary>Minecraft launcher for Linux</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
-  <developer id="com.github.nuvashalauncher">
+  <developer id="io.github.nuvashalauncher">
     <name translate="no">aKpobzwviq</name>
   </developer>
+  <replaces>
+    <id>com.github.nuvashalauncher.nuvashalauncher</id>
+  </replaces>
   <project_group>NuvashaLauncher</project_group>
   <update_contact>nuvashalauncher@gmail.com</update_contact>
   <description>
@@ -88,18 +91,23 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="@VERSION@" date="2026-12-05">
+    <release version="@VERSION@" date="2026-12-09">
+      <description translate="no">
+        <p>This release migrates the application ID to io.github.nuvashalauncher.nuvashalauncher, adds Bash CLI completions, improves log search and skin previews, enforces core/CLI/UI layer isolation, and fixes security, reliability, and UI lifecycle issues across the launcher.</p>
+      </description>
+    </release>
+    <release version="2.7" date="2026-12-05">
       <description translate="no">
         <p>This release adds the Nuvasha website with installation instructions, troubleshooting, and the command-line reference. The About dialog links directly to the troubleshooting guide.</p>
       </description>
     </release>
     <release version="2.6" date="2026-12-03">
-      <description>
+      <description translate="no">
         <p>Clearer CI check names, every check now runs on every push, and releases wait for passing checks before packaging.</p>
       </description>
     </release>
     <release version="2.5" date="2026-12-03">
-      <description>
+      <description translate="no">
         <p>Skin/cape upload error handling, friendly skin selector labels, logs scroll shadow clipping, and removal of technical details sections.</p>
       </description>
     </release>

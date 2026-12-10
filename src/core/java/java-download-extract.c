@@ -118,7 +118,13 @@ strip_top_directory (const char *raw_name, char **top_prefix, gboolean *is_root_
   while (p[0] == '.' && p[1] == '/')
     p += 2;
 
-  if (*p == '\0' || *p == '/')
+  if (*p == '\0' || g_str_equal (p, "."))
+    {
+      *is_root_dir = TRUE;
+      return NULL;
+    }
+
+  if (*p == '/')
     return NULL;
 
   slash = strchr (p, '/');
@@ -298,7 +304,8 @@ extract_temurin_tar_gz (const char *archive_path,
             goto out;
 
           while ((data_status = archive_read_data_block (archive, &block,
-                                                         &block_size, &offset)) == ARCHIVE_OK)
+                                                         &block_size, &offset)) == ARCHIVE_OK ||
+                 data_status == ARCHIVE_WARN)
             {
               if (g_cancellable_is_cancelled (cancellable))
                 {
@@ -326,7 +333,13 @@ extract_temurin_tar_gz (const char *archive_path,
                 }
             }
 
-          close (out_fd);
+          if (close (out_fd) != 0)
+            {
+              g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                           NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
+                           "cannot close extracted file: %s", g_strerror (errno));
+              goto out;
+            }
           if (data_status != ARCHIVE_EOF)
             {
               g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
@@ -401,12 +414,20 @@ extract_temurin_tar_gz (const char *archive_path,
       g_autofree char *real_root = realpath (dest_dir, NULL);
       gsize root_len = real_root != NULL ? strlen (real_root) : 0;
 
+      if (real_root == NULL)
+        {
+          g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
+                               "cannot resolve extraction directory");
+          goto out;
+        }
+
       for (guint i = 0; i < created_symlinks->len; i++)
         {
           const char *link_path = g_ptr_array_index (created_symlinks, i);
           g_autofree char *resolved = realpath (link_path, NULL);
 
-          if (resolved != NULL && real_root != NULL)
+          if (resolved != NULL)
             {
               gboolean inside = g_strcmp0 (resolved, real_root) == 0 ||
                                 (g_str_has_prefix (resolved, real_root) &&
@@ -419,6 +440,25 @@ extract_temurin_tar_gz (const char *archive_path,
                                        "Java archive contains a symbolic link escaping the target directory");
                   goto out;
                 }
+            }
+          else if (errno != ENOENT)
+            {
+              g_unlink (link_path);
+              g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                           NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
+                           "Java archive contains an invalid symbolic link: %s",
+                           g_strerror (errno));
+              goto out;
+            }
+          else
+            {
+              /* Dangling symlink: reject it so chained relative links cannot
+               * point outside the extraction root to a non-existent path. */
+              g_unlink (link_path);
+              g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                                   NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
+                                   "Java archive contains a dangling symbolic link");
+              goto out;
             }
         }
     }
@@ -559,17 +599,21 @@ extract_worker (GTask *task,
 
   final_dir = g_build_filename (job->target_dir, job->dir_name, NULL);
 
-  if (g_file_test (final_dir, G_FILE_TEST_EXISTS))
-    {
-      backup_dir = g_strdup_printf ("%s.old-%" G_GINT64_FORMAT,
-                                    final_dir, g_get_monotonic_time ());
-      if (!nuvashalauncher_fs_rename (final_dir, backup_dir, &error))
-        {
-          nuvashalauncher_fs_remove_tree (temp_dir);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
-    }
+  {
+    GStatBuf final_st;
+
+    if (g_lstat (final_dir, &final_st) == 0)
+      {
+        backup_dir = g_strdup_printf ("%s.old-%" G_GINT64_FORMAT,
+                                      final_dir, g_get_monotonic_time ());
+        if (!nuvashalauncher_fs_rename (final_dir, backup_dir, &error))
+          {
+            nuvashalauncher_fs_remove_tree (temp_dir);
+            g_task_return_error (task, g_steal_pointer (&error));
+            return;
+          }
+      }
+  }
 
   if (!nuvashalauncher_fs_rename (temp_dir, final_dir, &error))
     {

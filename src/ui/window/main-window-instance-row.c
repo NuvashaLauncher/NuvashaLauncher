@@ -244,6 +244,7 @@ typedef struct {
   char *primary_path;
   char *default_path;
   char *cache_key;
+  int pixel_size;
   GdkPixbuf *pixbuf;
 } InstanceIconRequest;
 
@@ -285,9 +286,10 @@ instance_icon_worker_thread (GTask        *task,
     chosen = req->default_path;
 
   if (chosen != NULL)
-    req->pixbuf = gdk_pixbuf_new_from_file_at_scale (
-      chosen, INSTANCE_ROW_ICON_PIXEL_SIZE, INSTANCE_ROW_ICON_PIXEL_SIZE,
-      TRUE, NULL);
+    {
+      int size = req->pixel_size > 0 ? req->pixel_size : INSTANCE_ROW_ICON_PIXEL_SIZE;
+      req->pixbuf = gdk_pixbuf_new_from_file_at_scale (chosen, size, size, TRUE, NULL);
+    }
 
   g_task_return_boolean (task, req->pixbuf != NULL);
 }
@@ -346,10 +348,15 @@ row_start_icon_load (InstanceRowWidgets *rw, gboolean force_reload)
 
   const char *lookup_key = (path != NULL && *path != '\0') ? path : default_path;
 
-  if (!force_reload && lookup_key != NULL)
+  int scale = MAX (1, gtk_widget_get_scale_factor (GTK_WIDGET (rw->image)));
+  int pixel_size = INSTANCE_ROW_ICON_PIXEL_SIZE * scale;
+  g_autofree char *scaled_key =
+    lookup_key != NULL ? g_strdup_printf ("%s@%dx", lookup_key, scale) : NULL;
+
+  if (!force_reload && scaled_key != NULL)
     {
       GdkTexture *cached =
-        instance_icon_cache_lookup (instance_icon_cache (), lookup_key);
+        instance_icon_cache_lookup (instance_icon_cache (), scaled_key);
       if (cached != NULL)
         {
           gtk_image_set_from_paintable (rw->image, GDK_PAINTABLE (cached));
@@ -359,13 +366,14 @@ row_start_icon_load (InstanceRowWidgets *rw, gboolean force_reload)
 
   set_placeholder_icon (rw->image);
 
-  if (lookup_key == NULL)
+  if (scaled_key == NULL)
     return;
 
   InstanceIconRequest *req = g_new0 (InstanceIconRequest, 1);
   req->primary_path = g_steal_pointer (&path);
   req->default_path = g_steal_pointer (&default_path);
-  req->cache_key = g_strdup (lookup_key);
+  req->cache_key = g_steal_pointer (&scaled_key);
+  req->pixel_size = pixel_size;
 
   rw->icon_cancellable = g_cancellable_new ();
   g_autoptr (GTask) task = g_task_new (NULL, rw->icon_cancellable,

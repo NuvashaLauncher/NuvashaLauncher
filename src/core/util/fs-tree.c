@@ -21,11 +21,24 @@
  * cannot turn cleanup into a walk through a symlink. Errors are
  * best-effort here: callers use this helper for cleanup and do not expect a
  * missing path to make the original operation fail. */
+#define REMOVE_TREE_MAX_DEPTH 128
+
 static gboolean
-remove_tree_at (int parent_fd, const char *name, GError **error)
+remove_tree_at (int parent_fd, const char *name, guint depth,
+                GCancellable *cancellable, GError **error)
 {
   struct stat info;
   int fd = -1;
+
+  if (cancellable != NULL && g_cancellable_set_error_if_cancelled (cancellable, error))
+    return FALSE;
+
+  if (depth > REMOVE_TREE_MAX_DEPTH)
+    {
+      g_set_error_literal (error, G_FILE_ERROR, G_FILE_ERROR_LOOP,
+                           "directory tree exceeds maximum removal depth");
+      return FALSE;
+    }
 
   if (fstatat (parent_fd, name, &info, AT_SYMLINK_NOFOLLOW) != 0)
     {
@@ -53,6 +66,8 @@ remove_tree_at (int parent_fd, const char *name, GError **error)
                O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
   if (fd < 0)
     {
+      if (errno == ENOENT)
+        return TRUE;
       int saved_errno = errno;
       g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
                    "cannot open \"%s\": %s", name, g_strerror (saved_errno));
@@ -84,7 +99,7 @@ remove_tree_at (int parent_fd, const char *name, GError **error)
             g_str_equal (entry->d_name, ".."))
           continue;
 
-        if (!remove_tree_at (dirfd (directory), entry->d_name, error))
+        if (!remove_tree_at (dirfd (directory), entry->d_name, depth + 1, cancellable, error))
           {
             success = FALSE;
             break;
@@ -120,7 +135,17 @@ remove_tree_at (int parent_fd, const char *name, GError **error)
 }
 
 static gboolean
-remove_tree_strict (const char *path, GError **error)
+remove_name_is_safe (const char *name)
+{
+  return name != NULL && *name != '\0' &&
+         !g_str_equal (name, "/") &&
+         !g_str_equal (name, ".") &&
+         !g_str_equal (name, "..") &&
+         strchr (name, '/') == NULL;
+}
+
+static gboolean
+remove_tree_strict (const char *path, GCancellable *cancellable, GError **error)
 {
   g_autofree char *parent = NULL;
   g_autofree char *name = NULL;
@@ -136,11 +161,17 @@ remove_tree_strict (const char *path, GError **error)
 
   parent = g_path_get_dirname (path);
   name = g_path_get_basename (path);
+  if (!remove_name_is_safe (name))
+    {
+      g_set_error_literal (error, G_FILE_ERROR, G_FILE_ERROR_INVAL,
+                           "cannot remove root or invalid directory path");
+      return FALSE;
+    }
   parent_fd = nuvashalauncher_fs_open_directory_nofollow (parent, error);
   if (parent_fd < 0)
     return FALSE;
 
-  result = remove_tree_at (parent_fd, name, error);
+  result = remove_tree_at (parent_fd, name, 0, cancellable, error);
   close (parent_fd);
   return result;
 }
@@ -157,10 +188,12 @@ nuvashalauncher_fs_remove_tree (const char *path)
 
   parent = g_path_get_dirname (path);
   name = g_path_get_basename (path);
+  if (!remove_name_is_safe (name))
+    return;
   parent_fd = nuvashalauncher_fs_open_directory_nofollow (parent, NULL);
   if (parent_fd >= 0)
     {
-      (void) remove_tree_at (parent_fd, name, NULL);
+      (void) remove_tree_at (parent_fd, name, 0, NULL, NULL);
       close (parent_fd);
     }
 }
@@ -182,7 +215,7 @@ remove_tree_data_free (RemoveTreeData *data)
 static void
 remove_tree_thread (GTask *task G_GNUC_UNUSED,
                     gpointer source_object G_GNUC_UNUSED,
-                    gpointer task_data, GCancellable *cancellable G_GNUC_UNUSED)
+                    gpointer task_data, GCancellable *cancellable)
 {
   RemoveTreeData *data = task_data;
   g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&data->scope);
@@ -192,7 +225,7 @@ remove_tree_thread (GTask *task G_GNUC_UNUSED,
 
   g_autoptr (GError) error = NULL;
 
-  if (!remove_tree_strict (data->path, &error))
+  if (!remove_tree_strict (data->path, cancellable, &error))
     {
       nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
       return;
@@ -358,6 +391,13 @@ nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination, GCancellable *c
           return FALSE;
         }
       return TRUE;
+    }
+
+  if (type != G_FILE_TYPE_REGULAR)
+    {
+      g_set_error_literal (error, G_FILE_ERROR, G_FILE_ERROR_INVAL,
+                           "cannot copy special file");
+      return FALSE;
     }
 
   const char *src_path = g_file_peek_path (source);

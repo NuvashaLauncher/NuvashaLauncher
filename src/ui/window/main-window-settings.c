@@ -111,7 +111,7 @@ on_language_selected (GObject *object,
   guint selected = adw_combo_row_get_selected (row);
   g_autoptr (GError) error = NULL;
 
-  if (selected >= length)
+  if (self->model == NULL || self->model->settings == NULL || selected >= length)
     return;
 
   if (!nuvashalauncher_settings_set_language (self->model->settings, languages[selected].code, &error))
@@ -134,7 +134,8 @@ on_cache_expiration_selected (GObject *object,
   guint selected = adw_combo_row_get_selected (row);
   g_autoptr (GError) error = NULL;
 
-  if (selected >= G_N_ELEMENTS (values) ||
+  if (self->model == NULL || self->model->settings == NULL ||
+      selected >= G_N_ELEMENTS (values) ||
       values[selected] == nuvashalauncher_settings_get_cache_expiration (self->model->settings))
     return;
 

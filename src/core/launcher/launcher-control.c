@@ -42,10 +42,13 @@ start_preparing (NuvashaLauncher *self)
  * take care of. A token that cannot be traded for a new one is dropped
  * from the store, so that the account says it needs a sign-in wherever it
  * is shown instead of pretending to be ready. */
-void
-launcher_needs_sign_in (NuvashaLauncher *self, const char *reason)
+static void
+launcher_needs_sign_in_for (NuvashaLauncher *self, const char *account_id, const char *reason)
 {
-  NuvashaLauncherAccount *account = active_account (self);
+  NuvashaLauncherAccount *account =
+    (account_id != NULL && self->accounts != NULL)
+      ? nuvashalauncher_accounts_find (self->accounts, account_id)
+      : active_account (self);
   g_autofree char *detail = NULL;
 
   if (account != NULL)
@@ -70,9 +73,15 @@ launcher_needs_sign_in (NuvashaLauncher *self, const char *reason)
   set_state (self, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN, detail);
 }
 
-/* A new token for an account whose old one has run out. */
 void
-launcher_auth_failed (NuvashaLauncher *self, const GError *error)
+launcher_needs_sign_in (NuvashaLauncher *self, const char *reason)
+{
+  launcher_needs_sign_in_for (self, NULL, reason);
+}
+
+/* A new token for an account whose old one has run out. */
+static void
+launcher_auth_failed_for (NuvashaLauncher *self, const char *account_id, const GError *error)
 {
   /* A connection or service failure does not invalidate saved credentials. */
   if (g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_REAUTH) ||
@@ -80,10 +89,16 @@ launcher_auth_failed (NuvashaLauncher *self, const GError *error)
     {
       g_clear_error (&self->launch_error);
       self->launch_error = g_error_copy (error);
-      launcher_needs_sign_in (self, nuvashalauncher_error_message (error));
+      launcher_needs_sign_in_for (self, account_id, nuvashalauncher_error_message (error));
     }
   else
     launch_finished_with_error (self, error != NULL ? g_error_copy (error) : NULL);
+}
+
+void
+launcher_auth_failed (NuvashaLauncher *self, const GError *error)
+{
+  launcher_auth_failed_for (self, NULL, error);
 }
 
 static void
@@ -94,6 +109,7 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
   LauncherGenCall *call = user_data;
   NuvashaLauncher *self = call->launcher;
   guint64 generation = call->generation;
+  g_autofree char *account_id = g_steal_pointer (&call->account_id);
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherAccount) account = NULL;
 
@@ -118,7 +134,7 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
           return;
         }
 
-      launcher_auth_failed (self, error);
+      launcher_auth_failed_for (self, account_id, error);
       return;
     }
 
@@ -153,7 +169,14 @@ account_for_launch (NuvashaLauncher *self)
     }
 
   if (account == NULL)
-    return TRUE;
+    {
+      if (self->account_id_override != NULL)
+        {
+          launcher_failed (self, _("The selected account was not found."));
+          return FALSE;
+        }
+      return TRUE;
+    }
 
   if (account->type == NUVASHALAUNCHER_ACCOUNT_OFFLINE)
     return TRUE;
@@ -164,10 +187,13 @@ account_for_launch (NuvashaLauncher *self)
   log_line (self, TAG_STATE, "signing \"%s\" in again before launching",
             account->name != NULL ? account->name : "the account");
 
-  nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_auth_refresh_async (account, on_account_refreshed,
-                                        launcher_gen_call_new (self)),
-    self->preparation.cancellable);
+  {
+    LauncherGenCall *call = launcher_gen_call_new (self);
+    call->account_id = g_strdup (account->id);
+    nuvashalauncher_task_scope_release_when_done (
+      nuvashalauncher_auth_refresh_async (account, on_account_refreshed, call),
+      self->preparation.cancellable);
+  }
 
   return FALSE;
 }
@@ -272,15 +298,17 @@ nuvashalauncher_launcher_stop (NuvashaLauncher *self)
   if (!nuvashalauncher_launch_state_is_busy (self->state))
     return;
 
+  /* Do not flip stop_requested after the process has already exited (e.g.
+   * during post-exit natives cleanup), or crashes get misreported as clean stops. */
+  if (self->process.process == NULL && self->process.exited)
+    return;
+
   self->process.stop_requested = TRUE;
 
   /* Nothing is running yet: what has to stop is the resolve and the
      Java search behind it. */
   if (self->process.process == NULL)
     {
-      if (self->process.exited)
-        return;
-
       self->launch_generation++;
       g_clear_pointer (&self->active_quick_play_world, g_free);
       g_clear_pointer (&self->active_quick_play_server, g_free);

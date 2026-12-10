@@ -177,6 +177,7 @@ cli_on_scope_signal (gpointer user_data)
   if (watch != NULL)
     {
       watch->source_id = 0;
+      watch->received_signal = watch->signal_num;
       if (watch->scope != NULL && *watch->scope != NULL)
         nuvashalauncher_task_scope_cancel (*watch->scope);
     }
@@ -199,10 +200,19 @@ has_help_flag (int argc, char **argv)
   return FALSE;
 }
 
+static gboolean
+has_mrpack_suffix (const char *path)
+{
+  if (path == NULL)
+    return FALSE;
+  gsize len = strlen (path);
+  return len >= 7 && g_ascii_strcasecmp (path + len - 7, ".mrpack") == 0;
+}
+
 gboolean
 nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
 {
-  CliOptions opts = { 0 };
+  CliOptions opts = { .ram_mib = -1 };
   g_autoptr (GOptionContext) ctx = build_option_context (&opts);
   g_autoptr (GError) error = NULL;
 
@@ -237,12 +247,15 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     }
 
   const char *positional_mrpack = NULL;
+  gboolean extra_positional = FALSE;
   for (int i = 1; i < argc_copy; i++)
-    if (argv_copy[i][0] != '-' && g_str_has_suffix (argv_copy[i], ".mrpack"))
-      {
+    {
+      if (argv_copy[i][0] != '-' && has_mrpack_suffix (argv_copy[i]) &&
+          positional_mrpack == NULL)
         positional_mrpack = argv_copy[i];
-        break;
-      }
+      else
+        extra_positional = TRUE;
+    }
 
   const char *import_target = opts.import_path != NULL ? opts.import_path : positional_mrpack;
   guint actions = (opts.show_version ? 1u : 0u) +
@@ -261,10 +274,13 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
                   (opts.export_instance != NULL ? 1u : 0u) +
                   (opts.clear_cache ? 1u : 0u) +
                   (opts.launch_key != NULL ? 1u : 0u) +
-                  (import_target != NULL ? 1u : 0u);
+                  (opts.import_path != NULL ? 1u : 0u) +
+                  (positional_mrpack != NULL ? 1u : 0u);
 
   const char *err_msg = NULL;
-  if (actions > 1)
+  if (extra_positional)
+    err_msg = "unexpected positional argument";
+  else if (actions > 1)
     err_msg = "multiple conflicting actions specified";
   else if (opts.account_key != NULL && opts.launch_key == NULL)
     err_msg = "--account can only be used with --launch";
@@ -279,9 +295,13 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "--mc-version, --loader, and --loader-version require --create-instance";
   else if (opts.create_instance != NULL && (opts.mc_version == NULL || *opts.mc_version == '\0'))
     err_msg = "--create-instance requires --mc-version";
-  else if ((opts.ram_mib != 0 || opts.jvm_args != NULL || opts.quiet) && opts.launch_key == NULL)
+  else if (opts.loader_version != NULL &&
+           (opts.loader_name == NULL ||
+            g_ascii_strcasecmp (opts.loader_name, "vanilla") == 0))
+    err_msg = "--loader-version cannot be used with vanilla loader";
+  else if ((opts.ram_mib != -1 || opts.jvm_args != NULL || opts.quiet) && opts.launch_key == NULL)
     err_msg = "--ram, --jvm-args, and --quiet can only be used with --launch";
-  else if (opts.ram_mib < 0)
+  else if (opts.ram_mib != -1 && opts.ram_mib <= 0)
     err_msg = "--ram must be a positive number of MiB";
   else if (opts.output_path != NULL && opts.export_instance == NULL)
     err_msg = "--output can only be used with --export-instance";

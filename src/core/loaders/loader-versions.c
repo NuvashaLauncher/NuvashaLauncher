@@ -141,7 +141,7 @@ compare_versions (const char *left, const char *right)
         }
 
       if (*left != *right)
-        return (*left > *right) ? 1 : -1;
+        return ((guchar) *left > (guchar) *right) ? 1 : -1;
 
       left++;
       right++;
@@ -150,7 +150,10 @@ compare_versions (const char *left, const char *right)
   if (*left == *right)
     return 0;
 
-  return (*left == '\0') ? -1 : 1;
+  /* Semver pre-release precedence: "21.1.0-beta" is older than "21.1.0". */
+  if (*left == '\0')
+    return (*right == '-') ? 1 : -1;
+  return (*left == '-') ? -1 : 1;
 }
 
 /* TRUE when @version is a final release. A pre-release carries something
@@ -159,18 +162,57 @@ compare_versions (const char *left, const char *right)
 static gboolean
 version_is_final (const char *version)
 {
-  const char *numbers = version;
+  if (version == NULL || *version == '\0')
+    return FALSE;
 
-  while (*numbers != '\0' && g_ascii_isdigit (*numbers))
-    numbers++;
+  gboolean has_digit = FALSE;
+  gboolean prev_dot = TRUE;
 
-  for (const char *p = numbers; *p != '\0'; p++)
+  for (const char *p = version; *p != '\0'; p++)
     {
-      if (!g_ascii_isdigit (*p) && *p != '.')
+      if (g_ascii_isdigit (*p))
+        {
+          has_digit = TRUE;
+          prev_dot = FALSE;
+        }
+      else if (*p == '.')
+        {
+          if (prev_dot)
+            return FALSE;
+          prev_dot = TRUE;
+        }
+      else if (*p == '-' && has_digit && !prev_dot)
+        {
+          /* Legacy Forge appends "-1.7.10" / "-1.8.9" (a numeric MC version)
+             after the build number; treat a purely numeric dotted suffix as
+             part of a final release, while "-beta"/"-rc" remains unstable. */
+          const char *q = p + 1;
+          gboolean suffix_digit = FALSE;
+          gboolean suffix_prev_dot = TRUE;
+          while (*q != '\0')
+            {
+              if (g_ascii_isdigit (*q))
+                {
+                  suffix_digit = TRUE;
+                  suffix_prev_dot = FALSE;
+                }
+              else if (*q == '.')
+                {
+                  if (suffix_prev_dot)
+                    return FALSE;
+                  suffix_prev_dot = TRUE;
+                }
+              else
+                return FALSE;
+              q++;
+            }
+          return suffix_digit && !suffix_prev_dot;
+        }
+      else
         return FALSE;
     }
 
-  return TRUE;
+  return has_digit && !prev_dot;
 }
 
 /* How @loader is reached. NULL for a loader this module does not know,
@@ -258,6 +300,10 @@ static char *
 neoforge_game_prefix (const char *game_version)
 {
   const char *own = game_version;
+
+  /* NeoForge for Minecraft 1.20.1 uses Forge-style "1.20.1-47.1.x" versions. */
+  if (g_strcmp0 (game_version, "1.20.1") == 0)
+    return g_strdup ("1.20.1-");
 
   if (g_str_has_prefix (own, "1."))
     own += 2;
@@ -635,6 +681,9 @@ loader_versions_url (NuvashaLauncherLoader loader, const char *game_version)
     {
       const char *coordinate = NULL;
       loader_maven (loader, &coordinate);
+      if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+          g_strcmp0 (game_version, "1.20.1") == 0)
+        coordinate = "net/neoforged/forge";
       return g_strdup_printf ("%s/api/maven/versions/releases/%s", api, coordinate);
     }
 

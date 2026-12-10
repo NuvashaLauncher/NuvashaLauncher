@@ -5,10 +5,13 @@
 #define _GNU_SOURCE
 
 #include "worlds-page-private.h"
+#include "instance/instance.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "minecraft/nbt.h"
 #include "widgets/ui-feedback.h"
+
+#define MAX_WORLD_UNPACKED_BYTES (G_GUINT64_CONSTANT (4) * 1024 * 1024 * 1024)
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -112,7 +115,34 @@ worlds_page_read_world_entry (const char *saves_dir, const char *folder_name)
 }
 
 static gboolean
-write_archive_entry_to_path (struct archive *a, const char *target, GError **error)
+world_entry_path_is_safe (const char *path)
+{
+  const char *p = path;
+
+  if (path == NULL || *path == '\0' || path[0] == '/' || strchr (path, '\\') != NULL)
+    return FALSE;
+
+  while (*p != '\0')
+    {
+      const char *slash = strchr (p, '/');
+      gsize len = slash != NULL ? (gsize) (slash - p) : strlen (p);
+
+      if (len == 0 ||
+          (len == 1 && p[0] == '.') ||
+          (len == 2 && p[0] == '.' && p[1] == '.'))
+        return FALSE;
+
+      if (slash == NULL)
+        break;
+      p = slash + 1;
+    }
+
+  return TRUE;
+}
+
+static gboolean
+write_archive_entry_to_path (struct archive *a, const char *target,
+                             guint64 *total_bytes, GError **error)
 {
   int fd = open (target, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0644);
   if (fd < 0)
@@ -128,6 +158,16 @@ write_archive_entry_to_path (struct archive *a, const char *target, GError **err
   la_ssize_t n = 0;
   while ((n = archive_read_data (a, chunk, sizeof chunk)) > 0)
     {
+      if ((guint64) n > MAX_WORLD_UNPACKED_BYTES - *total_bytes)
+        {
+          close (fd);
+          g_unlink (target);
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                               "World archive exceeds maximum unpacked size");
+          return FALSE;
+        }
+      *total_bytes += (guint64) n;
+
       gsize off = 0;
       while (off < (gsize) n)
         {
@@ -220,7 +260,8 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
   g_autofree char *raw_name = prefix != NULL
     ? g_strndup (prefix, strlen (prefix) - 1)
     : g_strdup (base);
-  g_autofree char *dest_folder = worlds_page_unique_folder_in (saves_dir, raw_name);
+  g_autofree char *safe_name = nuvashalauncher_instance_sanitize_name (raw_name);
+  g_autofree char *dest_folder = worlds_page_unique_folder_in (saves_dir, safe_name);
   g_autofree char *dest_dir = g_build_filename (saves_dir, dest_folder, NULL);
 
   if (g_mkdir_with_parents (dest_dir, 0755) != 0)
@@ -238,10 +279,12 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
                            archive_error_string (a));
       archive_read_free (a);
+      nuvashalauncher_fs_remove_tree (dest_dir);
       return FALSE;
     }
 
   gboolean ok = TRUE;
+  guint64 total_bytes = 0;
   while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
     {
       const char *p = archive_entry_pathname (entry);
@@ -255,10 +298,20 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
         }
       while (*p == '/')
         p++;
-      if (*p == '\0' || strstr (p, "..") != NULL)
+      if (*p == '\0')
         continue;
 
-      g_autofree char *target = g_build_filename (dest_dir, p, NULL);
+      /* Trim trailing slash on directory entries before path validation. */
+      gsize plen = strlen (p);
+      while (plen > 0 && p[plen - 1] == '/')
+        plen--;
+      if (plen == 0)
+        continue;
+      g_autofree char *rel = g_strndup (p, plen);
+      if (!world_entry_path_is_safe (rel))
+        continue;
+
+      g_autofree char *target = g_build_filename (dest_dir, rel, NULL);
       if (archive_entry_filetype (entry) == AE_IFDIR)
         {
           g_mkdir_with_parents (target, 0755);
@@ -270,7 +323,7 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
       g_autofree char *parent = g_path_get_dirname (target);
       g_mkdir_with_parents (parent, 0755);
 
-      if (!write_archive_entry_to_path (a, target, error))
+      if (!write_archive_entry_to_path (a, target, &total_bytes, error))
         {
           ok = FALSE;
           break;
@@ -278,6 +331,8 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
     }
 
   archive_read_free (a);
+  if (!ok)
+    nuvashalauncher_fs_remove_tree (dest_dir);
   return ok;
 }
 
@@ -338,7 +393,15 @@ on_add_world_file_chosen (GObject *source, GAsyncResult *result, gpointer user_d
   g_autoptr (GFile) file =
     gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
 
-  if (file == NULL || self->saves_dir == NULL)
+  if (file == NULL)
+    {
+      if (error != NULL && self->toasts != NULL &&
+          !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_CANCELLED) &&
+          !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
+        nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), error);
+      return;
+    }
+  if (self->saves_dir == NULL)
     return;
 
   char *path = g_file_get_path (file);
@@ -364,7 +427,7 @@ worlds_page_on_add_world_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
 
-  gtk_file_filter_set_name (filter, "World Archives (*.zip)");
+  gtk_file_filter_set_name (filter, _("World archives (*.zip)"));
   gtk_file_filter_add_suffix (filter, "zip");
   g_list_store_append (filters, filter);
 

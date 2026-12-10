@@ -19,12 +19,6 @@ install: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(
 		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg"
 	install -Dm644 data/icons/symbolic/apps/io.github.nuvashalauncher.nuvashalauncher-symbolic.svg \
 		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/symbolic/apps/io.github.nuvashalauncher.nuvashalauncher-symbolic.svg"
-	install -Dm644 data/icons/scalable/actions/export-symbolic.svg \
-		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/export-symbolic.svg"
-	install -Dm644 data/icons/scalable/actions/import-symbolic.svg \
-		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/import-symbolic.svg"
-	install -Dm644 data/icons/scalable/actions/external-link-symbolic.svg \
-		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/external-link-symbolic.svg"
 	install -Dm644 $(METAINFO_OUT) \
 		"$(DESTDIR)$(PREFIX)/share/metainfo/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml"
 	install -Dm644 $(SCHEMA_XML) \
@@ -63,9 +57,6 @@ uninstall:
 	rm -f "$(DESTDIR)$(PREFIX)/share/mime/packages/io.github.nuvashalauncher.nuvashalauncher.xml"
 	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg"
 	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/symbolic/apps/io.github.nuvashalauncher.nuvashalauncher-symbolic.svg"
-	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/export-symbolic.svg"
-	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/import-symbolic.svg"
-	rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/actions/external-link-symbolic.svg"
 	rm -f "$(DESTDIR)$(PREFIX)/share/metainfo/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml"
 	rm -f "$(DESTDIR)$(PREFIX)/share/glib-2.0/schemas/io.github.nuvashalauncher.nuvashalauncher.gschema.xml"
 	@for lang in $(LOCALES); do \

@@ -77,6 +77,9 @@ wrap_secret_error (GError *cause)
 
   if (cause != NULL)
     {
+      if (g_error_matches (cause, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        return cause;
+
       /* Keep the diagnostic, but identify keyring failures as account errors
        * rather than mistaking D-Bus failures for network or file errors. */
       wrapped = g_error_new_literal (NUVASHALAUNCHER_ACCOUNTS_ERROR,
@@ -470,6 +473,13 @@ on_retrieve_secret_ready (GObject      *source,
       secret_value_unref (value);
       if (account != NULL)
         g_ptr_array_add (state->loaded, g_steal_pointer (&account));
+      else
+        g_warning ("Ignoring unreadable account payload in Secret Service");
+    }
+  else if (retrieve_error != NULL &&
+           !g_error_matches (retrieve_error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    {
+      g_warning ("Failed to retrieve account secret: %s", retrieve_error->message);
     }
 
   state->pending_retrieves--;

@@ -11,11 +11,26 @@
 
 #include <gio/gio.h>
 #include <glib.h>
+#include <json-glib/json-glib.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
 
 static char *data_home;
+
+static void
+assert_exit_code (int status, int expected)
+{
+  g_assert_true (WIFEXITED (status));
+  g_assert_cmpint (WEXITSTATUS (status), ==, expected);
+}
+
+static void
+assert_exit_nonzero (int status)
+{
+  g_assert_true (WIFEXITED (status));
+  g_assert_cmpint (WEXITSTATUS (status), !=, 0);
+}
 
 static char *
 run_cli_v (const char * const *args, int *status)
@@ -237,6 +252,9 @@ test_extended_cli_commands (void)
     const char *missing_worlds[] = { "--list-worlds", "DoesNotExist", "--json", NULL };
     const char *missing_servers[] = { "--list-servers", "DoesNotExist", "--json", NULL };
     const char *missing_acct[] = { "--switch-account", "NoSuchPlayer", NULL };
+    const char *zero_ram[] = { "--launch", "Inst", "--ram", "0", NULL };
+    const char *vanilla_loader_ver[] = { "--create-instance", "V", "--mc-version", "1.20.4",
+                                         "--loader", "vanilla", "--loader-version", "1.0", NULL };
 
     CliBatchItem batch[] = {
       { .args = help_args },
@@ -247,6 +265,8 @@ test_extended_cli_commands (void)
       { .args = missing_worlds },
       { .args = missing_servers },
       { .args = missing_acct },
+      { .args = zero_ram },
+      { .args = vanilla_loader_ver },
     };
     run_cli_batch (batch, G_N_ELEMENTS (batch));
 
@@ -264,6 +284,8 @@ test_extended_cli_commands (void)
     g_assert_true (batch[5].exited && batch[5].exit_status != 0);
     g_assert_true (batch[6].exited && batch[6].exit_status != 0);
     g_assert_true (batch[7].exited && batch[7].exit_status != 0);
+    g_assert_true (batch[8].exited && batch[8].exit_status == 2);
+    g_assert_true (batch[9].exited && batch[9].exit_status == 2);
 
     for (size_t i = 0; i < G_N_ELEMENTS (batch); i++)
       g_free (batch[i].stdout_buf);
@@ -340,10 +362,29 @@ test_extended_cli_commands (void)
 
   {
     const char *args[] = { "--list-instances", "--json", NULL };
+    g_autoptr (JsonParser) parser = json_parser_new ();
+    g_autoptr (GError) parse_err = NULL;
+
     output = run_cli_v (args, &status);
-    g_assert_cmpint (status, ==, 0);
-    g_assert_nonnull (strstr (output, "\"name\" : \"CliPack\""));
-    g_assert_nonnull (strstr (output, "\"loader\" : \"fabric\""));
+    assert_exit_code (status, 0);
+    g_assert_true (json_parser_load_from_data (parser, output, -1, &parse_err));
+    g_assert_no_error (parse_err);
+    JsonNode *root = json_parser_get_root (parser);
+    g_assert_true (JSON_NODE_HOLDS_ARRAY (root));
+    JsonArray *arr = json_node_get_array (root);
+    g_assert_cmpuint (json_array_get_length (arr), ==, 1);
+    JsonObject *obj = json_array_get_object_element (arr, 0);
+    g_assert_cmpstr (json_object_get_string_member (obj, "name"), ==, "CliPack");
+    g_assert_cmpstr (json_object_get_string_member (obj, "loader"), ==, "fabric");
+    g_clear_pointer (&output, g_free);
+  }
+
+  /* Launching an existing instance without any Microsoft account must exit
+   * promptly with code 1 rather than hanging in the GLib main loop. */
+  {
+    const char *args[] = { "--launch", "CliPack", NULL };
+    output = run_cli_v (args, &status);
+    assert_exit_nonzero (status);
     g_clear_pointer (&output, g_free);
   }
 

@@ -18,6 +18,7 @@ typedef struct {
   /* The operation this watch was made for, when the caller started one.
      Released with the watch, so the answer never outlives its handle. */
   NuvashaLauncherTaskScope *operation;
+  guint64 generation;
 } PageWatch;
 
 typedef struct {
@@ -31,6 +32,10 @@ void update_batch_next (NuvashaLauncherContentPage *self);
 void plan_stopped (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *self,
                                                       GPtrArray *items);
+void nuvashalauncher_content_page_update_progress (NuvashaLauncherContentPage *self,
+                                                   guint done, guint total);
+void nuvashalauncher_content_page_update_failed (NuvashaLauncherContentPage *self,
+                                                 gboolean reload);
 
 PageWatch *page_watch_new (NuvashaLauncherContentPage *self);
 void page_watch_free (PageWatch *watch);
@@ -100,6 +105,7 @@ struct _NuvashaLauncherContentPage
     gboolean identifying;
     guint index_flush_source;
     gpointer update_run;
+    GCancellable *update_cancellable;
   } installed;
   GtkBox *browse_actions;
 
@@ -125,6 +131,7 @@ struct _NuvashaLauncherContentPage
     GtkButton *selection_button;
     GHashTable *selected_projects;
     gboolean filter_dirty;
+    guint64 search_generation;
     AdwDialog *version_picker;
   } browse;
 };

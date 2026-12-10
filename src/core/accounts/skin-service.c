@@ -479,7 +479,7 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           self->pending_upload_url = g_strdup (upload->url);
           self->pending_upload_variant = g_strdup (upload->variant);
         }
-      self->upload_retry_after = g_get_real_time () / 1000000 + delay;
+      self->upload_retry_after = g_get_monotonic_time () / G_USEC_PER_SEC + delay;
       schedule_pending_skin_upload (self, delay);
       notify_error (self, error);
     }
@@ -527,19 +527,68 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     skin_upload_free (upload);
 }
 
+static gboolean
+bytes_look_like_png (GBytes *bytes)
+{
+  static const guint8 png_magic[8] = { 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n' };
+  gsize len = 0;
+  const guint8 *data = bytes != NULL ? g_bytes_get_data (bytes, &len) : NULL;
+  return data != NULL && len >= sizeof (png_magic) && len <= (1024 * 1024) &&
+         memcmp (data, png_magic, sizeof (png_magic)) == 0;
+}
+
 static void
 send_skin_upload (SkinUpload *upload, GBytes *bytes)
 {
-  SoupMessage *message = nuvashalauncher_minecraft_services_message (
-    SOUP_METHOD_POST, "/minecraft/profile/skins",
-    upload->service->account->access_token);
+  NuvashaLauncherSkinService *self = upload->service;
   g_autoptr (GBytes) body = NULL;
   g_autoptr (GBytes) prepared = NULL;
   g_autofree char *content_type = NULL;
 
+  if (!bytes_look_like_png (bytes))
+    {
+      g_autoptr (GError) invalid = g_error_new_literal (
+        G_IO_ERROR,
+        G_IO_ERROR_INVALID_DATA,
+        "skin file is not a valid PNG within size limits");
+      notify_error (self, invalid);
+      self->upload_in_flight = FALSE;
+      g_clear_object (&self->upload_cancellable);
+      skin_upload_background_finish (upload);
+      skin_upload_free (upload);
+      start_pending_skin_upload (self);
+      if (!self->upload_in_flight)
+        send_pending_cape_change (self);
+      skin_service_update_busy (self);
+      tracker_notify_idle (self->tracker);
+      return;
+    }
+
+  SoupMessage *message = nuvashalauncher_minecraft_services_message (
+    SOUP_METHOD_POST, "/minecraft/profile/skins",
+    self->account->access_token);
   prepared = (g_ascii_strcasecmp (upload->variant, "CLASSIC") == 0 &&
-              upload->service->classic_preparer != NULL)
-    ? upload->service->classic_preparer (bytes) : g_bytes_ref (bytes);
+              self->classic_preparer != NULL)
+    ? self->classic_preparer (bytes) : g_bytes_ref (bytes);
+  if (message == NULL || prepared == NULL)
+    {
+      g_clear_object (&message);
+      g_autoptr (GError) invalid = g_error_new_literal (
+        G_IO_ERROR,
+        G_IO_ERROR_INVALID_DATA,
+        "could not prepare skin upload");
+      notify_error (self, invalid);
+      self->upload_in_flight = FALSE;
+      g_clear_object (&self->upload_cancellable);
+      skin_upload_background_finish (upload);
+      skin_upload_free (upload);
+      start_pending_skin_upload (self);
+      if (!self->upload_in_flight)
+        send_pending_cape_change (self);
+      skin_service_update_busy (self);
+      tracker_notify_idle (self->tracker);
+      return;
+    }
   body = nuvashalauncher_minecraft_services_skin_multipart (prepared, upload->variant,
                                                             &content_type);
   soup_message_set_request_body_from_bytes (message, content_type, body);
@@ -590,6 +639,8 @@ on_skin_download_done (GObject *source, GAsyncResult *result, gpointer user_data
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
+      if (!self->upload_in_flight)
+        send_pending_cape_change (self);
       skin_service_update_busy (self);
       tracker_notify_idle (self->tracker);
       return;
@@ -627,6 +678,8 @@ on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user
       skin_upload_background_finish (upload);
       skin_upload_free (upload);
       start_pending_skin_upload (self);
+      if (!self->upload_in_flight)
+        send_pending_cape_change (self);
       skin_service_update_busy (self);
       tracker_notify_idle (self->tracker);
       return;
@@ -640,6 +693,7 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
   g_autoptr (GFile) file = NULL;
   SkinUpload *upload;
   gint64 now = g_get_real_time () / 1000000;
+  gint64 mono_now = g_get_monotonic_time () / G_USEC_PER_SEC;
 
   if (self == NULL || self->pending_upload_url == NULL ||
       self->account == NULL || self->account->access_token == NULL ||
@@ -647,9 +701,9 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
       self->upload_in_flight)
     return;
 
-  if (self->upload_retry_after > now)
+  if (self->upload_retry_after > mono_now)
     {
-      guint delay = (guint) (self->upload_retry_after - now);
+      guint delay = (guint) (self->upload_retry_after - mono_now);
 
       if (self->upload_retry_source == 0)
         schedule_pending_skin_upload (self, delay);
@@ -680,6 +734,8 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
 
         if (message == NULL)
           return;
+
+        soup_message_add_flags (message, SOUP_MESSAGE_NO_REDIRECT);
 
         self->upload_in_flight = TRUE;
         skin_service_update_busy (self);
@@ -844,7 +900,7 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
       if (self->pending_cape_id == NULL && change->cape_id != NULL)
         self->pending_cape_id = g_strdup (change->cape_id);
-      self->cape_retry_after = g_get_real_time () / 1000000 + delay;
+      self->cape_retry_after = g_get_monotonic_time () / G_USEC_PER_SEC + delay;
       schedule_pending_cape_change (self, delay);
       g_warning ("%s", nuvashalauncher_error_message (error));
       notify_error (self, error);
@@ -888,15 +944,16 @@ send_pending_cape_change (NuvashaLauncherSkinService *self)
   CapeChange *change;
   g_autofree char *cape_id = NULL;
   gint64 now = g_get_real_time () / 1000000;
+  gint64 mono_now = g_get_monotonic_time () / G_USEC_PER_SEC;
 
   if (self == NULL || self->pending_cape_id == NULL || self->cape_in_flight)
     return;
   if (self->account == NULL || self->account->access_token == NULL ||
       !nuvashalauncher_account_token_is_valid (self->account, now))
     return;
-  if (self->cape_retry_after > now)
+  if (self->cape_retry_after > mono_now)
     {
-      guint delay = (guint) (self->cape_retry_after - now);
+      guint delay = (guint) (self->cape_retry_after - mono_now);
 
       if (self->cape_retry_source == 0)
         schedule_pending_cape_change (self, delay);

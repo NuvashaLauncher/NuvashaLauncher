@@ -28,19 +28,6 @@ nuvashalauncher_content_browser_model_new (void)
 }
 
 static void
-bounded_string_cache_clear (GHashTable *values,
-                            GQueue     *order,
-                            GHashTable *nodes)
-{
-  if (nodes != NULL)
-    g_hash_table_remove_all (nodes);
-  if (order != NULL)
-    g_queue_clear_full (order, g_free);
-  if (values != NULL)
-    g_hash_table_remove_all (values);
-}
-
-static void
 bounded_string_cache_put (GHashTable *values,
                           GQueue     *order,
                           GHashTable *nodes,
@@ -153,12 +140,10 @@ nuvashalauncher_content_browser_model_finish_page (
         (GDestroyNotify) nuvashalauncher_modrinth_project_free);
       model->total_hits = total_hits;
       g_hash_table_remove_all (model->seen_ids);
-      bounded_string_cache_clear (model->project_icons,
-                                  model->project_icon_order,
-                                  model->project_icon_nodes);
-      bounded_string_cache_clear (model->project_titles,
-                                  model->project_title_order,
-                                  model->project_title_nodes);
+    }
+  else if (total_hits > 0)
+    {
+      model->total_hits = total_hits;
     }
 
   return append;
@@ -268,8 +253,15 @@ nuvashalauncher_content_browser_model_reset_cancellable (
 {
   g_return_val_if_fail (model != NULL, NULL);
 
+  if (model->debounce_source != 0 && model->scope != NULL)
+    {
+      nuvashalauncher_task_scope_remove_source (model->scope, model->debounce_source);
+      model->debounce_source = 0;
+    }
+  g_clear_pointer (&model->scope, nuvashalauncher_task_scope_unref);
   g_cancellable_cancel (model->cancellable);
   g_clear_object (&model->cancellable);
   model->cancellable = g_cancellable_new ();
+  model->scope = nuvashalauncher_task_scope_new (NULL, model->cancellable, NULL, NULL);
   return model->cancellable;
 }

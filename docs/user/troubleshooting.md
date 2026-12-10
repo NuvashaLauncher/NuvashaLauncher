@@ -203,7 +203,7 @@ The default per-file download limit is 4 GiB. **Settings → Mods & modpacks** l
 
 The separate **Extraction limit** applies to unpacked archive contents and defaults to 32 GiB. You can raise it to 256 GiB. If a trusted pack exceeds that limit, the installer may report that the archive is invalid or unsafe.
 
-### “Could not install this mod loader. Choose another version or inspect Technical Details.”
+### “Could not install this mod loader. Choose another version or try again.”
 
 **Cause:** the loader has no version for that Minecraft version, its installer or processors failed, a library address was unusable, or a download failed.
 
@@ -283,7 +283,7 @@ The launcher refuses to start an instance while a process for it is still active
 
 ## General errors
 
-### “The operation failed. See Technical Details for more information.”
+### “The operation failed.”
 
 **Cause:** a failure without a more specific mapping: an unrecognised error domain or an I/O failure.
 

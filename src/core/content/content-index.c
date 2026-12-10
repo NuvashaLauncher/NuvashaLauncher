@@ -176,8 +176,18 @@ entry_from_object (JsonObject *object, GError **error)
     object, "download_url", ""));
   entry->env_client = g_strdup (json_object_get_string_member_with_default (
     object, "env_client", "required"));
+  if (*entry->env_client == '\0')
+    {
+      g_free (entry->env_client);
+      entry->env_client = g_strdup ("required");
+    }
   entry->env_server = g_strdup (json_object_get_string_member_with_default (
     object, "env_server", "required"));
+  if (*entry->env_server == '\0')
+    {
+      g_free (entry->env_server);
+      entry->env_server = g_strdup ("required");
+    }
   entry->provider = g_strdup (json_object_get_string_member_with_default (
     object, "provider", INDEX_PROVIDER));
   entry->project_id = g_strdup (json_object_get_string_member_with_default (
@@ -234,8 +244,10 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
   ADD_STRING ("hash", entry->hash);
   ADD_STRING ("hash512", entry->hash512);
   ADD_STRING ("download_url", entry->download_url);
-  ADD_STRING ("env_client", entry->env_client);
-  ADD_STRING ("env_server", entry->env_server);
+  ADD_STRING ("env_client", (entry->env_client != NULL && *entry->env_client != '\0')
+                              ? entry->env_client : "required");
+  ADD_STRING ("env_server", (entry->env_server != NULL && *entry->env_server != '\0')
+                              ? entry->env_server : "required");
   ADD_STRING ("provider", entry->provider != NULL ? entry->provider : INDEX_PROVIDER);
   ADD_STRING ("project_id", entry->project_id);
   ADD_STRING ("local_id", entry->local_id);
@@ -598,20 +610,26 @@ folder_batch_write_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   g_autoptr (GError) error = NULL;
 
   g_mutex_lock (&index_io_mutex);
-  if (load_folder_map_locked (run->folder, &map, &error))
+  if (!load_folder_map_locked (run->folder, &map, &error))
     {
-      for (guint i = 0; i < run->batch->len; i++)
-        {
-          IndexWriteOp *op = g_ptr_array_index (run->batch, i);
-          if (op->is_remove)
-            g_hash_table_remove (map, op->filename);
-          else if (op->entry != NULL && op->entry->filename != NULL)
-            g_hash_table_replace (map, g_strdup (op->entry->filename),
-                                  entry_deep_copy (op->entry));
-        }
-
-      write_map_sync (run->folder, map, &error);
+      /* Recover from a corrupted .index.json by rebuilding from a fresh map. */
+      g_clear_error (&error);
+      map = g_hash_table_new_full (
+        g_str_hash, g_str_equal, g_free,
+        (GDestroyNotify) nuvashalauncher_content_index_entry_free);
     }
+
+  for (guint i = 0; i < run->batch->len; i++)
+    {
+      IndexWriteOp *op = g_ptr_array_index (run->batch, i);
+      if (op->is_remove)
+        g_hash_table_remove (map, op->filename);
+      else if (op->entry != NULL && op->entry->filename != NULL)
+        g_hash_table_replace (map, g_strdup (op->entry->filename),
+                              entry_deep_copy (op->entry));
+    }
+
+  write_map_sync (run->folder, map, &error);
   g_mutex_unlock (&index_io_mutex);
 
   if (error != NULL)

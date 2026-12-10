@@ -102,23 +102,33 @@ write_stored_entry (int out_fd, ZipEntryRecord *meta,
                     const guint8 *data, gsize length, GError **error)
 {
   gsize name_len = strlen (meta->name);
-  if (name_len > G_MAXUINT16 || length > G_MAXUINT32)
+  if (name_len > G_MAXUINT16 || length >= 0xffffffffu)
     {
       g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
                            "replacement zip entry too large");
       return FALSE;
     }
 
+  gboolean has_non_ascii = FALSE;
+  for (gsize i = 0; i < name_len; i++)
+    {
+      if ((guchar) meta->name[i] >= 0x80u)
+        {
+          has_non_ascii = TRUE;
+          break;
+        }
+    }
+
   meta->crc32 = nuvashalauncher_zip_crc32_ieee (data, length);
   meta->comp_size = (guint64) length;
   meta->uncomp_size = (guint64) length;
   meta->method = ZIP_METHOD_STORE;
-  meta->flags = 0;
+  meta->flags = has_non_ascii ? 0x0800u : 0u;
 
   guint8 lfh[30];
   write_u32_le (lfh, ZIP_SIG_LFH);
   write_u16_le (lfh + 4, 20u);
-  write_u16_le (lfh + 6, 0u);
+  write_u16_le (lfh + 6, meta->flags);
   write_u16_le (lfh + 8, ZIP_METHOD_STORE);
   write_u16_le (lfh + 10, meta->mod_time);
   write_u16_le (lfh + 12, meta->mod_date);
@@ -291,10 +301,18 @@ nuvashalauncher_zip_transform_entry (const char                     *path,
         }
     }
 
+  struct stat orig_st;
+  mode_t orig_mode = 0644;
+  if (fstat (reader->fd, &orig_st) == 0)
+    orig_mode = orig_st.st_mode & 0777;
+
   g_autofree char *directory = g_path_get_dirname (path);
+  g_autofree char *base_name = g_path_get_basename (path);
+  g_autofree char *tmp_name = NULL;
   g_autofree char *temporary = NULL;
-  int tmp_fd = nuvashalauncher_fs_open_temporary_file (
-    directory, ".nuvashalauncher-new-XXXXXX", &temporary, error);
+  int parent_fd = -1;
+  int tmp_fd = nuvashalauncher_fs_open_temporary_file_nofollow (
+    directory, &tmp_name, &temporary, &parent_fd, error);
   if (tmp_fd < 0)
     return FALSE;
 
@@ -337,7 +355,7 @@ nuvashalauncher_zip_transform_entry (const char                     *path,
     {
       appended = g_new0 (ZipEntryRecord, 1);
       appended->name = g_strdup (entry_name);
-      appended->version_made_by = 20u;
+      appended->version_made_by = (3u << 8) | 20u;
       appended->version_needed = 20u;
       appended->ext_attr = ((guint32) (S_IFREG | 0644)) << 16;
       appended->out_offset = out_pos;
@@ -350,23 +368,37 @@ nuvashalauncher_zip_transform_entry (const char                     *path,
   if (!write_central_directory_and_eocd (tmp_fd, reader->entries, out_pos, error))
     goto fail_tmp;
 
+  (void) fchmod (tmp_fd, orig_mode);
+  if (fsync (tmp_fd) != 0)
+    {
+      int saved_errno = errno;
+      g_set_error (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_IO,
+                   "cannot sync \"%s\": %s", temporary, g_strerror (saved_errno));
+      goto fail_tmp;
+    }
+
   if (close (tmp_fd) != 0)
     {
+      int saved_errno = errno;
       tmp_fd = -1;
       g_set_error (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_IO,
-                   "cannot finish writing \"%s\": %s", temporary, g_strerror (errno));
-      nuvashalauncher_fs_unlink (temporary, NULL);
+                   "cannot finish writing \"%s\": %s", temporary, g_strerror (saved_errno));
+      nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+      close (parent_fd);
       return FALSE;
     }
   tmp_fd = -1;
 
   g_clear_pointer (&reader, nuvashalauncher_zip_reader_free);
-  if (!nuvashalauncher_fs_rename (temporary, path, error))
+  if (!nuvashalauncher_fs_rename_at (parent_fd, tmp_name, base_name, error))
     {
-      nuvashalauncher_fs_unlink (temporary, NULL);
+      nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+      close (parent_fd);
       return FALSE;
     }
 
+  (void) fsync (parent_fd);
+  close (parent_fd);
   return TRUE;
 
 fail_tmp:
@@ -374,7 +406,11 @@ fail_tmp:
     nuvashalauncher_zip_entry_record_free (appended);
   if (tmp_fd >= 0)
     close (tmp_fd);
-  if (temporary != NULL)
-    nuvashalauncher_fs_unlink (temporary, NULL);
+  if (parent_fd >= 0)
+    {
+      if (tmp_name != NULL)
+        nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+      close (parent_fd);
+    }
   return FALSE;
 }

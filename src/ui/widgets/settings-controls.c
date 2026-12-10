@@ -37,8 +37,9 @@ nuvashalauncher_settings_window_limits (GtkWidget *widget, guint *width, guint *
   if (monitor != NULL)
     {
       GdkRectangle geometry;
+      int scale = MAX (1, gdk_monitor_get_scale_factor (monitor));
       gdk_monitor_get_geometry (monitor, &geometry);
-      *width = CLAMP (geometry.width, 320, 7680);
-      *height = CLAMP (geometry.height, 240, 4320);
+      *width = CLAMP (geometry.width * scale, 320, 7680);
+      *height = CLAMP (geometry.height * scale, 240, 4320);
     }
 }

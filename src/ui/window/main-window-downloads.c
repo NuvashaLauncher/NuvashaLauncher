@@ -143,8 +143,9 @@ refresh_downloads (NuvashaLauncherMainWindow *self)
       gtk_label_set_text (nuvashalauncher_download_row_get_count (row), count);
 
       if (total > 0)
-        gtk_progress_bar_set_fraction (nuvashalauncher_download_row_get_bar (row),
-                                       (double) done / (double) total);
+        gtk_progress_bar_set_fraction (
+          nuvashalauncher_download_row_get_bar (row),
+          CLAMP ((double) done / (double) total, 0.0, 1.0));
       else
         gtk_progress_bar_pulse (nuvashalauncher_download_row_get_bar (row));
     }

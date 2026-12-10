@@ -211,10 +211,10 @@ test_resolve_legacy_assets (void)
   g_assert_cmpstr (g_ptr_array_index (call.resolved->game_arguments, 5), ==,
                    "legacy");
 
-  /* Every object the index gives a path to was copied under it, with the
-     prefix the game looks under. */
+  /* Every object the index gives a path to was copied directly under the
+     virtual/resources directory (without an erroneous "minecraft/" prefix). */
   copy = g_build_filename (data_dir, "assets", "virtual", "legacy",
-                           "minecraft", "sounds", "step.ogg", NULL);
+                           "sounds", "step.ogg", NULL);
   g_free (text);
   text = read_text_file (copy);
   g_assert_cmpstr (text, ==, served.objects[0]->str);

@@ -114,7 +114,7 @@ fill (NuvashaLauncherVersionRow *self, NuvashaLauncherVersionManifest *manifest)
     {
       NuvashaLauncherVersionEntry *entry = g_ptr_array_index (manifest->entries, i);
 
-      if (self->wanted != NULL && g_str_equal (entry->id, self->wanted))
+      if (self->wanted != NULL && g_strcmp0 (entry->id, self->wanted) == 0)
         {
           /* The version an instance already uses stays in the list,
            * even when the filter would hide its type. */
@@ -140,7 +140,7 @@ fill (NuvashaLauncherVersionRow *self, NuvashaLauncherVersionManifest *manifest)
     {
       for (guint i = 0; i < ids->len; i++)
         {
-          if (g_str_equal (g_ptr_array_index (ids, i), manifest->latest_release))
+          if (g_strcmp0 (g_ptr_array_index (ids, i), manifest->latest_release) == 0)
             {
               position = i;
               break;
@@ -302,7 +302,7 @@ nuvashalauncher_version_row_select (NuvashaLauncherVersionRow *self, const char 
 
   for (guint i = 0; i < self->ids->len; i++)
     {
-      if (g_str_equal (g_ptr_array_index (self->ids, i), version))
+      if (g_strcmp0 (g_ptr_array_index (self->ids, i), version) == 0)
         {
           adw_combo_row_set_selected (ADW_COMBO_ROW (self), i);
           return;
@@ -360,6 +360,7 @@ nuvashalauncher_version_row_init (NuvashaLauncherVersionRow *self)
   adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (self), FALSE);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self),
                                   _("Minecraft version"));
+  adw_combo_row_set_enable_search (ADW_COMBO_ROW (self), TRUE);
 
   /* Nothing to choose until a load fills the list. */
   self->ready = FALSE;

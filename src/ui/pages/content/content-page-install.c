@@ -162,8 +162,10 @@ typedef struct {
   gboolean cancelled;
   GError *first_error;
   GCancellable *outer_cancellable;
+  GCancellable *update_cancellable;
   GCancellable *children_cancellable;
   gulong cancel_handler;
+  gulong update_cancel_handler;
   NuvashaLauncherDownload *download;  /* the manager's entry, held while the run lives */
   ContentInstallFinishedFunc on_finished;
   gpointer on_finished_data;
@@ -213,6 +215,10 @@ fetch_free (FetchRun *run)
     g_cancellable_disconnect (run->outer_cancellable, run->cancel_handler);
   run->cancel_handler = 0;
 
+  if (run->update_cancellable != NULL && run->update_cancel_handler != 0)
+    g_cancellable_disconnect (run->update_cancellable, run->update_cancel_handler);
+  run->update_cancel_handler = 0;
+
   if (run->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (run->page), (gpointer *) &run->page);
 
@@ -220,6 +226,7 @@ fetch_free (FetchRun *run)
     nuvashalauncher_download_finish (run->download);
 
   g_clear_object (&run->outer_cancellable);
+  g_clear_object (&run->update_cancellable);
   g_clear_object (&run->children_cancellable);
   g_clear_error (&run->first_error);
   g_clear_object (&run->download);
@@ -238,11 +245,7 @@ fetch_finish_all (FetchRun *run)
       if (self != NULL)
         {
           if (self->install_model->updating)
-            {
-              g_clear_pointer (&self->install_model->updates, g_ptr_array_unref);
-              self->install_model->update_index = 0;
-              self->install_model->updating = FALSE;
-            }
+            nuvashalauncher_content_page_update_failed (self, run->completed > 0);
 
           if (!run->cancelled && run->first_error != NULL)
             show_error (self, _("The file could not be installed"), run->first_error);
@@ -310,6 +313,8 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   /* Update the header progress after each file completes. */
   if (run->download != NULL)
     nuvashalauncher_download_set_progress (run->download, run->completed, run->files->len);
+  if (run->page != NULL && run->page->install_model->updating)
+    nuvashalauncher_content_page_update_progress (run->page, run->completed, run->files->len);
 
   /* The new version is in place, so the file it replaces can go. */
   if (file != NULL && file->replaces != NULL)
@@ -392,6 +397,14 @@ fetch_start_all (FetchRun *run)
   run->cancel_handler = g_cancellable_connect (
     run->outer_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
     run->children_cancellable, NULL);
+  if (self != NULL && self->install_model->updating &&
+      self->installed.update_cancellable != NULL)
+    {
+      run->update_cancellable = g_object_ref (self->installed.update_cancellable);
+      run->update_cancel_handler = g_cancellable_connect (
+        run->update_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
+        run->children_cancellable, NULL);
+    }
 
   for (guint i = 0; i < run->files->len; i++)
     {

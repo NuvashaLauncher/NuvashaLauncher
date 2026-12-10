@@ -25,6 +25,7 @@ typedef struct
   GCancellable *children_cancellable;
   gulong cancel_handler;
   GPtrArray *files; /* merged required + chosen optional, borrowed */
+  GPtrArray *used_urls; /* char *, parallel to files: actual URL that succeeded */
   guint total;
   guint current;
   guint next_index;
@@ -34,6 +35,8 @@ typedef struct
   goffset download_bytes;
   goffset reserved_download_bytes;
   gboolean failed;
+  gboolean fail_dispatched;
+  GError *fail_error;
   guint pending_index_writes;
   GError *index_error;
   gboolean moved;
@@ -62,6 +65,7 @@ InstallRun *modpack_install_run_ref (InstallRun *run);
 void modpack_install_run_unref (InstallRun *run);
 void modpack_install_next (InstallRun *run);
 void modpack_install_fail (InstallRun *run, GError *error);
+void modpack_install_maybe_finish_fail (InstallRun *run);
 void modpack_install_finish_registration (InstallRun *run);
 
 /* modpack-install-files.c */

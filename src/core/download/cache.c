@@ -112,6 +112,11 @@ prune_directory (const char   *directory,
       if (g_lstat (path, &st) != 0 || !S_ISREG (st.st_mode))
         continue;
 
+      /* Skip active temporary files unless they are stale orphans (> 1 hour). */
+      if (g_str_has_prefix (name, ".nuvashalauncher-") &&
+          now - (gint64) st.st_mtime < 3600)
+        continue;
+
       if (max_age_seconds > 0 && now - (gint64) st.st_mtime > max_age_seconds)
         {
           g_unlink (path);

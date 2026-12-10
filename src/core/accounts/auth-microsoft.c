@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#define _DEFAULT_SOURCE
+
 #include "auth-microsoft-private.h"
 #include "download/http-client.h"
 #include "accounts-private.h"
@@ -83,7 +85,12 @@ auth_request_free (gpointer data)
   g_clear_object (&self->session);
   g_clear_object (&self->message);
   g_clear_object (&self->response_stream);
-  g_clear_pointer (&self->response_bytes, g_byte_array_unref);
+  if (self->response_bytes != NULL)
+    {
+      if (self->response_bytes->data != NULL && self->response_bytes->len > 0)
+        explicit_bzero (self->response_bytes->data, self->response_bytes->len);
+      g_clear_pointer (&self->response_bytes, g_byte_array_unref);
+    }
   nuvashalauncher_secure_clear_string (&self->body);
   nuvashalauncher_secure_clear_string (&self->device_code);
   nuvashalauncher_secure_clear_string (&self->refresh_token);
@@ -301,7 +308,7 @@ auth_request_send (AuthRequest  *self,
         }
 
       self->status = status;
-      g_free (self->body);
+      nuvashalauncher_secure_clear_string (&self->body);
       self->body = response_body != NULL ? response_body : g_strdup ("");
       dispatch_step (self);
       return;
@@ -317,6 +324,8 @@ auth_request_send (AuthRequest  *self,
                                "Invalid request URL \"%s\"", url));
       return;
     }
+
+  soup_message_add_flags (self->message, SOUP_MESSAGE_NO_REDIRECT);
 
   if (body != NULL)
     {
@@ -431,7 +440,12 @@ auth_read_ready (GObject *source, GAsyncResult *result, gpointer user_data)
                  ? g_strndup ((const char *) self->response_bytes->data,
                               self->response_bytes->len)
                  : g_strdup ("");
-  g_clear_pointer (&self->response_bytes, g_byte_array_unref);
+  if (self->response_bytes != NULL)
+    {
+      if (self->response_bytes->data != NULL && self->response_bytes->len > 0)
+        explicit_bzero (self->response_bytes->data, self->response_bytes->len);
+      g_clear_pointer (&self->response_bytes, g_byte_array_unref);
+    }
   g_clear_object (&self->response_stream);
   g_clear_object (&self->message);
 
@@ -531,10 +545,11 @@ token_form (AuthRequest *self)
 static void
 ask_for_token (AuthRequest *self)
 {
-  g_autofree char *form = token_form (self);
+  char *form = token_form (self);
 
   auth_request_send (self, NUVASHALAUNCHER_MICROSOFT_TOKEN_URL, SOUP_METHOD_POST, form,
              "application/x-www-form-urlencoded", NULL, STEP_TOKEN);
+  nuvashalauncher_secure_clear_string (&form);
 }
 
 /* The next poll, once the interval the service asked for has passed. */
@@ -576,7 +591,7 @@ token_answered (AuthRequest *self)
          outlives the token it starts with. */
       if (token->refresh_token != NULL)
         {
-          g_free (self->microsoft_refresh_token);
+          nuvashalauncher_secure_clear_string (&self->microsoft_refresh_token);
           self->microsoft_refresh_token = g_strdup (token->refresh_token);
         }
 
@@ -620,7 +635,7 @@ token_answered (AuthRequest *self)
   /* The code is good for a quarter of an hour and no longer, so a user
      who walked away is told rather than left waiting. */
   if (self->deadline > 0 &&
-      g_get_real_time () / 1000000 >= self->deadline)
+      g_get_monotonic_time () / G_USEC_PER_SEC >= self->deadline)
     {
       auth_request_fail (self,
             g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_EXPIRED,
@@ -664,7 +679,7 @@ nuvashalauncher_auth_sign_in_async_with_options (const NuvashaLauncherDeviceCode
 
   self->device_code = g_strdup (code->device_code);
   self->interval = code->interval > 0 ? code->interval : 5;
-  self->deadline = self->now + code->expires_in;
+  self->deadline = g_get_monotonic_time () / G_USEC_PER_SEC + code->expires_in;
 
   ask_for_token (self);
 

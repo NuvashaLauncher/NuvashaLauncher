@@ -48,6 +48,8 @@ nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
           !nuvashalauncher_mc_get_string (os, "arch", FALSE, &rule->os_arch, error) ||
           !nuvashalauncher_mc_get_string (os, "version", FALSE, &rule->os_version, error))
         goto fail;
+      if (json_object_has_member (os, "versionRange"))
+        rule->has_version_range = TRUE;
     }
 
   if (!nuvashalauncher_mc_get_object (object, "features", FALSE, &features, error))
@@ -227,6 +229,9 @@ nuvashalauncher_rule_matches (const NuvashaLauncherRule *rule, const NuvashaLaun
 {
   g_return_val_if_fail (rule != NULL, FALSE);
   g_return_val_if_fail (context != NULL, FALSE);
+
+  if (rule->has_version_range)
+    return FALSE;
 
   if (rule->os_name != NULL)
     {

@@ -22,6 +22,7 @@ struct _NuvashaLauncherInstanceManager
   guint save_debounce_source;
   gboolean save_in_flight;
   gboolean save_dirty;
+  guint64 save_generation;
   GPtrArray *flush_tasks;
   GMutex save_io_mutex;
 
@@ -46,6 +47,9 @@ gboolean check_instance_directory (NuvashaLauncherInstanceManager *self,
                                    const char *directory,
                                    NuvashaLauncherInstance *moved,
                                    char **canonical, GError **error);
+gboolean instance_directory_is_used (NuvashaLauncherInstanceManager *self,
+                                     NuvashaLauncherInstance *except,
+                                     const char *directory);
 gboolean remove_instance_and_save (NuvashaLauncherInstanceManager *self,
                                    NuvashaLauncherInstance *instance, GError **error);
 NuvashaLauncherTaskScope *copy_tree_async (GFile *source, GFile *destination,
@@ -54,6 +58,8 @@ NuvashaLauncherTaskScope *copy_tree_async (GFile *source, GFile *destination,
 gboolean copy_tree_finish (GAsyncResult *result, GError **error);
 gboolean check_instance_directories (gpointer user_data);
 void check_instance_directories_async (NuvashaLauncherInstanceManager *self);
+gboolean instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
+                                      GError **error);
 void instance_manager_dispose_saves (NuvashaLauncherInstanceManager *self);
 
 #endif

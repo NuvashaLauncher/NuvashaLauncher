@@ -150,7 +150,8 @@ global_cache_copy (DownloadRequest *request)
     g_autoptr (GFile) destination =
       g_file_new_for_path (request->global_cache_tmp_path);
 
-    nuvashalauncher_fs_copy_async (source, destination, G_FILE_COPY_OVERWRITE,
+    nuvashalauncher_fs_copy_async (source, destination,
+                                   G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
                                    G_PRIORITY_DEFAULT,
                                    g_task_get_cancellable (request->task),
                                    NULL, NULL, global_cache_copy_ready, request);
@@ -208,7 +209,8 @@ global_cache_restore (DownloadRequest *request)
 
   destination = g_file_new_for_path (request->tmp_path);
   nuvashalauncher_download_close_sink (request);
-  nuvashalauncher_fs_copy_async (source, destination, G_FILE_COPY_OVERWRITE,
+  nuvashalauncher_fs_copy_async (source, destination,
+                                 G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
                                  G_PRIORITY_DEFAULT,
                                  g_task_get_cancellable (request->task),
                                  NULL, NULL, global_cache_restore_ready,

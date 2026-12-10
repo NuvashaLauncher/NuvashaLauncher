@@ -28,6 +28,9 @@ Depends:
  shared-mime-info,
  ${misc:Depends},
  ${shlibs:Depends}
+Suggests:
+ gamemode,
+ mangohud
 Description: Minecraft launcher for Linux
  Nuvasha Launcher keeps Minecraft installations separate, so each instance
  can have its own version, loader, Java runtime, settings, mods, and worlds.

@@ -54,9 +54,72 @@ artifact_path (InstallRequest *request, const char *coordinate)
   return g_build_filename (request->libraries_dir, relative, NULL);
 }
 
-/* Queue the artifact named by @coordinate from the loader's Maven
- * repository. Existing files are reused; the repository is the source of
- * truth because loader metadata does not provide hashes.
+static gboolean
+find_profile_library_artifact (InstallRequest *request,
+                               const char     *coordinate,
+                               const char    **out_url,
+                               const char    **out_sha1,
+                               gboolean       *out_found)
+{
+  JsonObject *profile = install_profile (request);
+  JsonNode *libs_node = NULL;
+  JsonArray *libs = NULL;
+
+  *out_url = NULL;
+  *out_sha1 = NULL;
+  *out_found = FALSE;
+
+  if (profile == NULL || !json_object_has_member (profile, "libraries"))
+    return FALSE;
+
+  libs_node = json_object_get_member (profile, "libraries");
+  if (libs_node == NULL || !JSON_NODE_HOLDS_ARRAY (libs_node))
+    return FALSE;
+
+  libs = json_node_get_array (libs_node);
+  for (guint i = 0; i < json_array_get_length (libs); i++)
+    {
+      JsonNode *item = json_array_get_element (libs, i);
+      if (item == NULL || !JSON_NODE_HOLDS_OBJECT (item))
+        continue;
+      JsonObject *obj = json_node_get_object (item);
+      if (!json_object_has_member (obj, "name"))
+        continue;
+      JsonNode *name_node = json_object_get_member (obj, "name");
+      if (name_node == NULL || !JSON_NODE_HOLDS_VALUE (name_node) ||
+          json_node_get_value_type (name_node) != G_TYPE_STRING)
+        continue;
+      if (g_strcmp0 (json_node_get_string (name_node), coordinate) != 0)
+        continue;
+
+      *out_found = TRUE;
+      JsonNode *dl_node = json_object_get_member (obj, "downloads");
+      if (dl_node != NULL && JSON_NODE_HOLDS_OBJECT (dl_node))
+        {
+          JsonObject *dl = json_node_get_object (dl_node);
+          JsonNode *art_node = json_object_get_member (dl, "artifact");
+          if (art_node != NULL && JSON_NODE_HOLDS_OBJECT (art_node))
+            {
+              JsonObject *art = json_node_get_object (art_node);
+              JsonNode *url_node = json_object_get_member (art, "url");
+              JsonNode *sha1_node = json_object_get_member (art, "sha1");
+              if (url_node != NULL && JSON_NODE_HOLDS_VALUE (url_node) &&
+                  json_node_get_value_type (url_node) == G_TYPE_STRING)
+                *out_url = json_node_get_string (url_node);
+              if (sha1_node != NULL && JSON_NODE_HOLDS_VALUE (sha1_node) &&
+                  json_node_get_value_type (sha1_node) == G_TYPE_STRING)
+                *out_sha1 = json_node_get_string (sha1_node);
+            }
+        }
+      return TRUE;
+    }
+
+  return FALSE;
+}
+
+/* Queue the artifact named by @coordinate from install_profile.json's
+ * libraries metadata (with SHA-1 verification or bundled maven/ unpack),
+ * falling back to the loader's Maven repository.
  *
  * @optional marks processor outputs that may not exist in Maven. */
 void
@@ -65,6 +128,9 @@ queue_artifact (InstallRequest *request, const char *coordinate,
 {
   const char *maven = NULL;
   const char *name = NULL;
+  const char *profile_url = NULL;
+  const char *profile_sha1 = NULL;
+  gboolean in_profile = FALSE;
   g_autofree char *relative = NULL;
   g_autofree char *path = NULL;
   g_autofree char *url = NULL;
@@ -81,24 +147,40 @@ queue_artifact (InstallRequest *request, const char *coordinate,
 
   path = g_build_filename (request->libraries_dir, relative, NULL);
 
-  {
-    GStatBuf info;
+  find_profile_library_artifact (request, coordinate, &profile_url, &profile_sha1, &in_profile);
 
-    /* This pathname becomes a Java classpath entry. Do not treat a planted
-     * symlink as an already fetched artifact. */
-    if (g_lstat (path, &info) == 0 && S_ISREG (info.st_mode))
-      {
-        int fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-        if (fd >= 0)
-          {
-            close (fd);
-            return;
-          }
-      }
-  }
+  if (profile_sha1 == NULL || *profile_sha1 == '\0')
+    {
+      GStatBuf info;
 
-  url = g_strconcat (maven, "/", relative, NULL);
-  queue_file (request, FILE_FETCH, url, NULL, path, NULL, optional);
+      /* This pathname becomes a Java classpath entry. Do not treat a planted
+       * symlink as an already fetched artifact. */
+      if (g_lstat (path, &info) == 0 && S_ISREG (info.st_mode))
+        {
+          int fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+          if (fd >= 0)
+            {
+              close (fd);
+              return;
+            }
+        }
+    }
+
+  if (in_profile && profile_url != NULL && *profile_url == '\0')
+    {
+      g_autofree char *maven_entry = g_strconcat ("maven/", relative, NULL);
+      queue_file (request, FILE_UNPACK, NULL, maven_entry, path, profile_sha1, optional);
+      return;
+    }
+
+  if (in_profile && profile_url != NULL && *profile_url != '\0')
+    url = g_strdup (profile_url);
+  else
+    url = g_strconcat (maven, "/", relative, NULL);
+
+  queue_file (request, FILE_FETCH, url, NULL, path,
+              (profile_sha1 != NULL && *profile_sha1 != '\0') ? profile_sha1 : NULL,
+              optional);
 }
 
 /* The file @entry of the installer jar, such as the patch the processors

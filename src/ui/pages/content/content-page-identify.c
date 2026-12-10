@@ -40,9 +40,11 @@ typedef struct {
 struct _IdentifyRun {
   NuvashaLauncherContentPage *page; /* weakly held */
   GCancellable *cancellable;
+  GHashTable *batch_hashes; /* hashes already queried in bulk */
   guint next_index;
   guint in_flight;
   gboolean batch_done;
+  gboolean batch_succeeded;
   gboolean finished;
 };
 
@@ -59,6 +61,7 @@ identify_run_maybe_free (IdentifyRun *run)
     g_object_remove_weak_pointer (G_OBJECT (run->page),
                                   (gpointer *) &run->page);
 
+  g_clear_pointer (&run->batch_hashes, g_hash_table_unref);
   g_clear_object (&run->cancellable);
   g_free (run);
 }
@@ -505,6 +508,7 @@ identify_batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (self != NULL && versions_map != NULL)
     {
+      run->batch_succeeded = TRUE;
       g_autoptr (GPtrArray) missing_projects =
         g_ptr_array_new_with_free_func (g_free);
 
@@ -665,6 +669,12 @@ identify_start (IdentifyRun *run)
         {
           IdentifyRequest *request = g_new0 (IdentifyRequest, 1);
 
+          run->batch_hashes = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                                     g_free, NULL);
+          for (guint i = 0; i < batch_hashes->len; i++)
+            g_hash_table_add (run->batch_hashes,
+                              g_strdup (g_ptr_array_index (batch_hashes, i)));
+
           request->run = run;
           run->in_flight++;
           request->operation = nuvashalauncher_modrinth_versions_by_hashes_async (
@@ -690,10 +700,15 @@ identify_start (IdentifyRun *run)
           file->sha1 == NULL)
         continue;
 
-      /* Already identified by the bulk hash request above. */
+      /* Already identified by the bulk hash request above, or confirmed
+       * unknown to Modrinth by a successful bulk hash response. */
       if (file->version_id == NULL && file->project_id != NULL)
         continue;
       if (file->version_id != NULL && file->project_id != NULL)
+        continue;
+      if (file->version_id == NULL && run->batch_succeeded &&
+          run->batch_hashes != NULL &&
+          g_hash_table_contains (run->batch_hashes, file->sha1))
         continue;
 
       IdentifyRequest *request = g_new0 (IdentifyRequest, 1);
@@ -798,6 +813,12 @@ metadata_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
   g_autoptr (GError) error = NULL;
+
+  if (self->installed.scan == NULL || self->installed.list_view == NULL)
+    {
+      g_object_unref (self);
+      return;
+    }
 
   if (nuvashalauncher_content_metadata_finish (result, &error))
     {

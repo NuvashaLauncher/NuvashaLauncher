@@ -74,6 +74,8 @@ nuvashalauncher_task_result_is_valid (GAsyncResult *result, const char *expected
   const char *tag;
   if (!G_IS_TASK (result))
     return FALSE;
+  if (g_object_get_data (G_OBJECT (result), "nuvashalauncher-task-scope-marker") == NULL)
+    return FALSE;
   tag = g_task_get_source_tag (G_TASK (result));
   if (tag == NULL)
     return FALSE;
@@ -85,11 +87,7 @@ nuvashalauncher_task_result_is_valid (GAsyncResult *result, const char *expected
       g_str_equal (tag, "nuvashalauncher-task-sequence"))
     return TRUE;
 
-  /* A generic scope result must actually have been created by this helper;
-   * a caller-supplied GTask with an arbitrary diagnostic tag is not enough. */
-  return g_str_equal (expected_tag, "nuvashalauncher-task-scope") &&
-         g_object_get_data (G_OBJECT (result),
-                            "nuvashalauncher-task-scope-marker") != NULL;
+  return g_str_equal (expected_tag, "nuvashalauncher-task-scope");
 }
 
 void
@@ -113,16 +111,22 @@ nuvashalauncher_task_scope_set_state (NuvashaLauncherTaskScope *scope, NuvashaLa
 static void
 nuvashalauncher_task_scope_unfollow (NuvashaLauncherTaskScope *scope)
 {
-  for (guint i = 0; i < scope->followed->len; i++)
+  g_autoptr (GArray) followed_list = NULL;
+
+  g_mutex_lock (&scope->sources_lock);
+  followed_list = g_steal_pointer (&scope->followed);
+  scope->followed = g_array_new (FALSE, FALSE, sizeof (FollowedCancellable));
+  g_mutex_unlock (&scope->sources_lock);
+
+  for (guint i = 0; i < followed_list->len; i++)
     {
       FollowedCancellable *followed =
-        &g_array_index (scope->followed, FollowedCancellable, i);
+        &g_array_index (followed_list, FollowedCancellable, i);
 
       if (followed->handler != 0)
         g_cancellable_disconnect (followed->cancellable, followed->handler);
       g_clear_object (&followed->cancellable);
     }
-  g_array_set_size (scope->followed, 0);
 }
 
 NuvashaLauncherTaskScope *
@@ -540,9 +544,9 @@ defer_completion (NuvashaLauncherTaskScope *scope, DeferredCompletion *deferred)
   g_source_set_priority (source, G_PRIORITY_DEFAULT);
   g_source_set_callback (source, deferred_completion_return, deferred,
                          deferred_completion_free);
+  g_mutex_lock (&scope->sources_lock);
   source_id = g_source_attach (source, scope->context);
   g_source_unref (source);
-  g_mutex_lock (&scope->sources_lock);
   if (source_id != 0)
     g_array_append_val (scope->completions, source_id);
   g_mutex_unlock (&scope->sources_lock);
@@ -698,13 +702,22 @@ nuvashalauncher_task_scope_follow_cancellable (NuvashaLauncherTaskScope *scope, 
   if (scope->task != NULL && cancellable == g_task_get_cancellable (scope->task))
     return;
 
+  if (g_cancellable_is_cancelled (cancellable))
+    {
+      nuvashalauncher_task_scope_cancel (scope);
+      return;
+    }
+
+  g_autoptr (NuvashaLauncherTaskScope) keep = nuvashalauncher_task_scope_ref (scope);
   followed.cancellable = g_object_ref (cancellable);
   followed.handler =
     g_cancellable_connect (cancellable,
                            G_CALLBACK ((void (*) (void))
                                         on_followed_cancellable_cancelled),
                            scope, NULL);
+  g_mutex_lock (&scope->sources_lock);
   g_array_append_val (scope->followed, followed);
+  g_mutex_unlock (&scope->sources_lock);
 }
 
 

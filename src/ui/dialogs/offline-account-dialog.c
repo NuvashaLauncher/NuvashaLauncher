@@ -45,7 +45,8 @@ offline_name_exists (NuvashaLauncherOfflineAccountDialog *self, const char *name
       NuvashaLauncherAccount *existing = g_ptr_array_index (accounts, i);
 
       if (existing->type == NUVASHALAUNCHER_ACCOUNT_OFFLINE &&
-          g_strcmp0 (existing->name, name) == 0)
+          existing->name != NULL &&
+          g_ascii_strcasecmp (existing->name, name) == 0)
         return TRUE;
     }
 

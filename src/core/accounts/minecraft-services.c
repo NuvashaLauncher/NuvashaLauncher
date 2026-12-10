@@ -4,11 +4,14 @@
 
 /* Minecraft Services HTTP policy shared by profile, skin and cape requests. */
 #include "minecraft-services.h"
+#include "accounts-private.h"
 #include "download/http-client.h"
 #include "util/i18n.h"
 
 #include <errno.h>
 #include <stdlib.h>
+
+#define MINECRAFT_SERVICES_MAX_ERROR_DETAIL 512
 
 GQuark
 nuvashalauncher_minecraft_services_error_quark (void)
@@ -43,6 +46,7 @@ nuvashalauncher_minecraft_services_message (const char *method,
   if (message == NULL)
     return NULL;
 
+  soup_message_add_flags (message, SOUP_MESSAGE_NO_REDIRECT);
   soup_message_headers_replace (soup_message_get_request_headers (message),
                                 "Accept", "application/json");
   if (access_token != NULL && *access_token != '\0')
@@ -50,6 +54,7 @@ nuvashalauncher_minecraft_services_message (const char *method,
       authorization = g_strconcat ("Bearer ", access_token, NULL);
       soup_message_headers_replace (soup_message_get_request_headers (message),
                                     "Authorization", authorization);
+      nuvashalauncher_secure_clear_string (&authorization);
     }
   return message;
 }
@@ -72,6 +77,16 @@ nuvashalauncher_minecraft_services_retry_delay (SoupMessage *message, guint atte
       seconds = g_ascii_strtoull (retry_after, &end, 10);
       if (errno == 0 && end != retry_after && *end == '\0')
         return (guint) MIN (seconds, 300);
+
+      g_autoptr (GDateTime) retry_date = soup_date_time_new_from_http_string (retry_after);
+      if (retry_date != NULL)
+        {
+          g_autoptr (GDateTime) now = g_date_time_new_now_utc ();
+          GTimeSpan diff = g_date_time_difference (retry_date, now);
+          if (diff > 0)
+            return (guint) MIN ((guint64) (diff / G_USEC_PER_SEC), 300);
+          return 1;
+        }
     }
 
   return (guint) MIN (1u << MIN (attempt, 7), 120u);
@@ -83,7 +98,8 @@ nuvashalauncher_minecraft_services_response_error (SoupMessage *message, GBytes 
   guint status = message != NULL ? soup_message_get_status (message) : 0;
   gsize length = 0;
   const char *data = body != NULL ? g_bytes_get_data (body, &length) : NULL;
-  g_autofree char *detail = data != NULL ? g_strndup (data, length) : NULL;
+  gsize capped_length = MIN (length, (gsize) MINECRAFT_SERVICES_MAX_ERROR_DETAIL);
+  g_autofree char *detail = data != NULL ? g_strndup (data, capped_length) : NULL;
 
   /* Edge proxies often return an HTML block page. Do not put that markup in
    * a localized GTK error dialog; retain only API-style text responses. */

@@ -4,6 +4,11 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 PKGS := gtk4 libadwaita-1 json-glib-1.0 libsoup-3.0 libarchive gio-unix-2.0 epoxy libsecret-1
 PKG_LIBS := $(shell pkg-config --libs $(PKGS)) -lm
+ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+NUMJOBS := $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+else
+NUMJOBS := $(shell nproc)
+endif
 
 %:
 	dh $@
@@ -16,7 +21,7 @@ override_dh_auto_build:
 override_dh_auto_test:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	desktop-file-validate build/io.github.nuvashalauncher.nuvashalauncher.desktop
-	$(MAKE) -j$(shell nproc) test PREFIX=/usr \
+	$(MAKE) -j$(NUMJOBS) test PREFIX=/usr \
 		RELFLAGS="$(CFLAGS) $(CPPFLAGS)" \
 		PKG_LIBS="$(LDFLAGS) $(PKG_LIBS)"
 endif

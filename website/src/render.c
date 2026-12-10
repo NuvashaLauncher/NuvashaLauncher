@@ -306,7 +306,8 @@ process_html (Document *document, const char *html, gboolean toc, GError **error
         g_set_error_literal (error, G_MARKUP_ERROR, G_MARKUP_ERROR_PARSE, "Cannot serialize page HTML");
         return NULL;
       }
-  return g_strdup ((const char *) xmlBufferContent (output));
+  const xmlChar *content = xmlBufferContent (output);
+  return g_strdup (content != NULL ? (const char *) content : "");
 }
 
 static void

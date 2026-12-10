@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:12-0300\n"
+"POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: hu\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -26,7 +26,7 @@ msgstr "a névnek 3-16 karakter hosszúságúnak kell lennie."
 msgid "A name can only hold letters, digits and underscores."
 msgstr "egy név csak betűket, számokat és aláhúzásjelet tartalmazhat."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -34,7 +34,7 @@ msgstr ""
 "Ehhez a Microsoft-fiókhoz még nincs társítva Xbox-profil: jelentkezz be vele "
 "egyszer az xbox.com oldalon, majd jelentkezz be újra ide"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -42,14 +42,14 @@ msgstr ""
 "Ez egy gyermekfiók: ahhoz, hogy a gyermek játszani tudjon, egy felnőttnek "
 "hozzá kell adnia egy Microsoft-családhoz."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Az Xbox Live nem érhető el abban az országban, ahol ezt a fiókot "
 "regisztrálták"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -122,19 +122,6 @@ msgstr[0] "%u elem kijelölve"
 msgstr[1] "%u elem kijelölve"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Select"
-msgstr "Kijelölés"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
-msgid "Install"
-msgstr "Telepítés"
-
-#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "a következő oldalt nem sikerült betölteni"
 
@@ -151,30 +138,23 @@ msgstr "Más"
 msgid "Could not load categories"
 msgstr "A kategóriák betöltése nem sikerült"
 
-#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
-#: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Próbálja újra"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-msgid "Could not load versions. Try again."
-msgstr "A verziók nem tölthetők be. Próbálja újra."
-
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
-msgid "No compatible version found for Minecraft %s."
-msgstr "Nem található a Minecraft %s kompatibilis verziója."
-
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
-#: src/ui/dialogs/java-downloader-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Letöltés"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
@@ -187,10 +167,15 @@ msgid "Downloading…"
 msgstr "Letöltés…"
 
 #: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/window/main-window-settings.c
-msgid "Versions"
-msgstr "Verziók"
+msgid "Could not load versions. Try again."
+msgstr "A verziók nem tölthetők be. Próbálja újra."
+
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
+#, c-format
+msgid "No compatible version found for Minecraft %s."
+msgstr "Nem található a Minecraft %s kompatibilis verziója."
 
 #: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
@@ -268,17 +253,35 @@ msgstr "Függőségek:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/modpack-optional.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
 msgid "Cancel"
 msgstr "Mégsem"
+
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+msgid "Install"
+msgstr "Telepítés"
+
+#: src/ui/pages/content/content-page-install-plan.c
+#, c-format
+msgid "It does not run with %s, which this instance already has.\n"
+msgstr "Nem működik együtt a(z) %s csomaggal, amely már telepítve van ebben a példányban.\n"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
@@ -290,12 +293,12 @@ msgid "%s is being installed"
 msgstr "%s telepítése folyamatban van"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s „%s”"
 
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "A fájl nem telepíthető"
 
@@ -330,11 +333,6 @@ msgid "The file cannot be deleted"
 msgstr "A fájl nem törölhető"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "Engedélyezés"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Egy függő mod nem törölhető"
 
@@ -364,13 +362,21 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#: resources/ui/skin-content.ui
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
 msgid "Delete"
 msgstr "Töröl"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disable"
+msgstr "Letiltás"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable"
+msgstr "Engedélyezés"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
@@ -380,11 +386,8 @@ msgstr "Engedélyezve"
 msgid "Disabled"
 msgstr "Letiltva"
 
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "Letiltás"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings-search.c
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
@@ -399,15 +402,22 @@ msgstr "Összes frissítése"
 msgid "Fetching updates"
 msgstr "Frissítések lekérése"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Folyamat"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
-#: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Nyissa meg a mappát"
+
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Frissítés"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
@@ -431,10 +441,6 @@ msgstr "Szűrés kategória szerint"
 msgid "Nothing to show yet"
 msgstr "Még nincs mit mutatni"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
-msgid "Dismiss"
-msgstr "Elutasítás"
-
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
@@ -447,9 +453,34 @@ msgid "Everything is up to date"
 msgstr "Minden naprakész"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
-msgid "Update the following %s"
-msgstr "Frissítse a következőt: %s"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "Frissíti a következő modot?"
+msgstr[1] "Frissíti a következő modokat?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "Frissíti a következő erőforráscsomagot?"
+msgstr[1] "Frissíti a következő erőforráscsomagokat?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "Frissíti a következő adatcsomagot?"
+msgstr[1] "Frissíti a következő adatcsomagokat?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "Frissíti a következő shader csomagot?"
+msgstr[1] "Frissíti a következő shader csomagokat?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "Frissíti a következő elemet?"
+msgstr[1] "Frissíti a következő elemeket?"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
@@ -464,10 +495,6 @@ msgstr "The folder could not be opened: %s"
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "„%s” nem hozható létre: %s"
-
-#: src/ui/pages/content/content-page.c
-msgid "No mod loader"
-msgstr "Nincs mod betöltő"
 
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
@@ -485,6 +512,12 @@ msgstr "Címtár"
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Choose a folder"
 msgstr "Válasszon egy mappát"
+
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+msgid "Name"
+msgstr "Név"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Create"
@@ -509,7 +542,8 @@ msgstr "Összes verzió"
 msgid "Any modloader"
 msgstr "Bármely modbetöltő"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Letöltések"
 
@@ -580,7 +614,7 @@ msgstr ""
 "szükség. Ezek közül semmi nincs telepítve, hacsak nem kéred. Az "
 "alapértelmezett ki van kapcsolva"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Pack could not be fetched"
 msgstr "A csomagot nem sikerült letölteni"
 
@@ -640,8 +674,17 @@ msgstr ""
 "forrásból."
 
 #: src/core/util/errors.c
-msgid "The operation failed. See Technical Details for more information."
-msgstr "A művelet sikertelen. További információ a technikai részleteknél."
+msgid "The operation failed. Check the logs for more information."
+msgstr "A művelet sikertelen. További információért nézze meg a naplókat."
+
+#: src/core/util/errors.c
+msgid "The operation was cancelled."
+msgstr "A művelet megszakítva."
+
+#: src/core/util/errors.c
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr "A biztonságos kapcsolat sikertelen. Ellenőrizze a rendszerórát és a hálózati kapcsolatot."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -695,16 +738,46 @@ msgstr ""
 "indítót."
 
 #: src/core/util/errors.c
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr "Ennek a Microsoft-fióknak még nincs Xbox-profilja. Jelentkezzen be egyszer az xbox.com oldalon, majd jelentkezzen be itt újra."
+
+#: src/core/util/errors.c
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr "Ez egy gyermekfiók. Egy felnőttnek hozzá kell adnia egy Microsoft-családhoz a játék előtt."
+
+#: src/core/util/errors.c
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "Az Xbox Live nem érhető el abban az országban, ahol ezt a fiókot regisztrálták."
+
+#: src/core/util/errors.c
+msgid "This account needs an adult to verify it before it can play."
+msgstr "Ezt a fiókot egy felnőttnek kell ellenőriznie a játék előtt."
+
+#: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "A letöltés túl nagy."
+
+#: src/core/util/errors.c
+msgid "Pack could not be fetched."
+msgstr "A csomag letöltése sikertelen."
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "Elérted a modcsomag letöltési korlátját. A beállításokban növelheted."
+
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
-"Could not install this mod loader. Choose another version or inspect "
-"Technical Details."
-msgstr ""
-"A modbetöltő telepítése sikertelen. Válasszon másik verziót, vagy tekintse "
-"meg a technikai részleteket."
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr "Nem sikerült telepíteni ezt a modbetöltőt. Válasszon másik verziót, vagy ellenőrizze a naplókat."
 
 #: src/core/util/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
@@ -735,11 +808,22 @@ msgstr ""
 "JVM-argumentumokat."
 
 #: src/core/util/errors.c
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr "Egy vagy több beállítás érvénytelen. Ellenőrizze a beállításokat és próbálja újra."
+
+#: src/core/util/errors.c
 msgid ""
-"Could not save the account. Check your system keyring and file permissions."
-msgstr ""
-"A fiók nem menthető. Ellenőrizze a rendszer kulcstartóját és a "
-"fájljogosultságokat."
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr "Nem sikerült elérni a fióktárolót. Ellenőrizze a rendszer kulcstartóját és a fájlengedélyeket."
+
+#: src/core/util/errors.c src/core/launcher/launcher-control.c
+msgid "The selected account was not found."
+msgstr "A kiválasztott fiók nem található."
+
+#: src/core/util/errors.c
+msgid "The account details are invalid."
+msgstr "A fiók adatai érvénytelenek."
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
@@ -758,15 +842,10 @@ msgstr "Megnyitás böngészőben"
 msgid "Try again"
 msgstr "Próbáld újra"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#: resources/ui/offline-account.ui
+#: src/core/util/i18n.c resources/ui/offline-account.ui
+#: resources/ui/users-popover.ui
 msgid "Add offline account"
 msgstr "Offline fiók hozzáadása"
-
-#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-msgid "Name"
-msgstr "Név"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
@@ -819,7 +898,7 @@ msgstr "A telepítés nem sikerült"
 msgid "Back"
 msgstr "Vissza"
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c
+#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
 msgid "Search the log"
 msgstr "Keresse meg a naplót"
 
@@ -840,8 +919,7 @@ msgstr "Testreszabás"
 msgid "Import skin…"
 msgstr "Import bőr…"
 
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
+#: src/core/util/i18n.c
 msgid "Export skin…"
 msgstr "Bőr exportálása…"
 
@@ -1020,33 +1098,10 @@ msgstr "Modpack exportálása"
 msgid "Export modpack"
 msgstr "Modpack exportálása"
 
-#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack (*.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack information"
-msgstr "Csomag információ"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export"
-msgstr "Exportálás"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export modpack metadata"
-msgstr "Exportálja a modpack metaadatokat"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack name"
-msgstr "Csomag neve"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Summary"
-msgstr "Összegzés"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Version ID"
-msgstr "Verzióazonosító"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
@@ -1113,8 +1168,8 @@ msgstr "Válasszon egy ikont"
 msgid "Images"
 msgstr "Képek"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "General"
 msgstr "Általános"
 
@@ -1131,58 +1186,72 @@ msgid "Minecraft"
 msgstr "Minecraft"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Open"
 msgstr "Megnyitás"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Java"
 msgstr "Jáva"
 
-#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
 msgid "Java downloader"
 msgstr "Java-letöltő"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
 msgstr "JVM érvek"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "Ablak"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window width"
 msgstr "Ablakszélesség"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window height"
 msgstr "Ablakmagasság"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Start in fullscreen"
 msgstr "Indítás teljes képernyőn"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Performance"
 msgstr "Teljesítmény"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use dedicated GPU"
 msgstr "Dedikált GPU használata"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use GameMode"
 msgstr "GameMode használata"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Nincs telepítve"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "MangoHud használata"
 
@@ -1190,7 +1259,8 @@ msgstr "MangoHud használata"
 msgid "Actions"
 msgstr "Akciók"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Másolat"
 
@@ -1265,7 +1335,7 @@ msgstr "Létrehozva"
 msgid "Unknown"
 msgstr "Ismeretlen"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Erőforrás csomagok"
 
@@ -1277,16 +1347,7 @@ msgstr "Shader-csomagok"
 msgid "Mods"
 msgstr "Modok"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-msgid "Logs"
-msgstr "Naplók"
-
-#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
-msgid "Settings"
-msgstr "Beállítások elemre"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
 msgstr "Világok"
 
@@ -1294,9 +1355,18 @@ msgstr "Világok"
 msgid "Servers"
 msgstr "Szerverek"
 
+#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Logs"
+msgstr "Naplók"
+
 #: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Statisztikák"
+
+#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+msgid "Settings"
+msgstr "Beállítások elemre"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Extracting…"
@@ -1391,6 +1461,11 @@ msgid "Preparing files…"
 msgstr "Fájlok előkészítése…"
 
 #: src/core/launcher/launcher-prepare.c
+#, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "Nem található kompatibilis Java %d futtatókörnyezet."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Nem találtunk kompatibilis Java futtatókörnyezetet."
 
@@ -1432,6 +1507,14 @@ msgstr "Rakodó"
 msgid "Loader version"
 msgstr "Betöltő verzió"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Select"
+msgstr "Kijelölés"
+
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+msgid "Versions"
+msgstr "Verziók"
+
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
@@ -1452,6 +1535,27 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
+#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+msgid "Error"
+msgstr "Error"
+
+#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+msgid "Copy"
+msgstr "Másolás"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Előző találat"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Következő találat"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Az Enter a következő, a Shift+Enter az előző találatra lép."
+
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
@@ -1461,12 +1565,6 @@ msgstr "Nuvasha Launcher"
 #: src/ui/window/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
-
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Minecraft indító Linuxra"
 
 #: src/ui/window/main-window-actions.c
 msgid "Services & ecosystem"
@@ -1513,12 +1611,16 @@ msgid "About Nuvasha Launcher"
 msgstr "A Nuvasha Launcherről"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
-msgstr "Billentyűparancsok"
+msgid "Lists & Search"
+msgstr "Listák és keresés"
 
 #: src/ui/window/main-window-actions.c
 msgid "Preferences"
 msgstr "Beállítások elemre"
+
+#: src/ui/window/main-window-actions.c
+msgid "Keyboard shortcuts"
+msgstr "Billentyűparancsok"
 
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
@@ -1533,10 +1635,6 @@ msgid "Import modpack…"
 msgstr "Modpack importálása…"
 
 #: src/ui/window/main-window-settings.c
-msgid "Clear cache?"
-msgstr "Törölni kell a Nuvasha Launcher gyorsítótárat?"
-
-#: src/ui/window/main-window-settings.c
 msgid "Cache cleared"
 msgstr "Gyorsítótár törölve"
 
@@ -1545,49 +1643,30 @@ msgid "Cache cleanup failed"
 msgstr "A gyorsítótár tisztítása nem sikerült"
 
 #: src/ui/window/main-window-settings.c
-msgid "Ask for export metadata"
-msgstr "Kérjen metaadatok exportálását"
+msgid "Clear cache?"
+msgstr "Törölni kell a Nuvasha Launcher gyorsítótárat?"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show name, summary and version fields before exporting."
+msgid "Per-file limit (GiB)"
+msgstr "Fájlonkénti korlát (GiB)"
+
+#: src/ui/window/main-window-settings.c
+msgid "Maximum size of each file downloaded during a modpack installation."
 msgstr ""
-"Exportálás előtt jelenítse meg a név, az összefoglaló és a verzió mezőket."
+"A modcsomag telepítésekor letöltött fájlok megengedett legnagyobb mérete "
+"fájlonként."
 
 #: src/ui/window/main-window-settings.c
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Egy függőség törlése törli a tőle függő modot"
+msgid "Extraction limit (GiB)"
+msgstr "Kibontási korlát (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Egy függőség letiltása letiltja a tőle függő modot is"
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Az .mrpack archívumból kibontott fájlok megengedett összmérete."
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable Minecraft versions"
-msgstr "Instabil Minecraft verziók megjelenítése"
-
-#: src/ui/window/main-window-settings.c
-msgid "Show unstable mod loader versions"
-msgstr "Instabil Mod Loader verziók megjelenítése"
-
-#: src/ui/window/main-window-settings.c src/core/modrinth/modrinth-categories.c
-msgid "Language"
-msgstr "Nyelv"
-
-#: src/ui/window/main-window-settings.c
-msgid "Interface language"
-msgstr "Interfész nyelve"
-
-#: src/ui/window/main-window-settings.c
-msgid "Line limit"
-msgstr "Vonalkorlát"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache"
-msgstr "Gyorsítótár"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache Modrinth API responses"
-msgstr "Gyorsítótárazza a Modrinth API válaszait"
+msgid "Mods & modpacks"
+msgstr "Modok és modcsomagok"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -1605,11 +1684,7 @@ msgstr "1 nap"
 msgid "7 days"
 msgstr "7 nap"
 
-#: src/ui/window/main-window-settings.c
-msgid "Cache expiration"
-msgstr "A gyorsítótár lejárata"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
 msgid "Clear cache"
 msgstr "A Nuvasha Launcher gyorsítótárának törlése"
 
@@ -1626,8 +1701,12 @@ msgid "No instances yet"
 msgstr "Még nincsenek példányok"
 
 #: src/ui/window/main-window-ui.c
-msgid "Press the + to create an instance."
-msgstr "Nyomja meg a + gombot egy példány létrehozásához."
+msgid "Create a new instance or import a modpack to get started."
+msgstr "Kezdéshez hozzon létre egy új példányt, vagy importáljon egy modcsomagot."
+
+#: src/ui/window/main-window-ui.c
+msgid "Create Instance"
+msgstr "Példány létrehozása"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -1761,6 +1840,10 @@ msgid "Library"
 msgstr "Könyvtár"
 
 #: src/core/modrinth/modrinth-categories.c
+msgid "Language"
+msgstr "Nyelv"
+
+#: src/core/modrinth/modrinth-categories.c
 msgid "Low"
 msgstr "Alacsony"
 
@@ -1886,6 +1969,7 @@ msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Nem található kompatibilis verzió a Minecraft %s és %s számára."
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
+#: resources/ui/users-popover.ui
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr ""
 "Offline fiókok létrehozásához először adjon hozzá egy Microsoft-fiókot."
@@ -1899,16 +1983,9 @@ msgid "Edit server"
 msgstr "Szerver szerkesztése"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
+#: resources/ui/servers-page.ui
 msgid "Add server"
 msgstr "Szerver hozzáadása"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Save"
-msgstr "Mentés"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Address"
-msgstr "Cím"
 
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Ask to download"
@@ -1947,14 +2024,6 @@ msgstr "Online"
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"
 msgstr "Szerkesztés"
-
-#: src/ui/pages/servers-page.c src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Frissítés"
-
-#: src/ui/pages/servers-page.c
-msgid "No servers"
-msgstr "Nincsenek szerverek"
 
 #: src/ui/dialogs/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
@@ -2032,7 +2101,8 @@ msgstr "Törli a bőrt?"
 msgid "This skin will be removed from the skin library."
 msgstr "Ezt a bőrt eltávolítjuk a bőrkönyvtárból."
 
-#: src/ui/users/users-popover-skin-library.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover-skin-library.c
+#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
 msgstr "Bőr"
 
@@ -2065,10 +2135,6 @@ msgstr "Távolítsa el"
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Bejelentkezés szükséges"
 
-#: src/ui/users/users-popover.c
-msgid "Add Microsoft account"
-msgstr "Microsoft-fiók hozzáadása"
-
 #: src/ui/widgets/version-row.c
 msgid "Minecraft version"
 msgstr "Minecraft verzió"
@@ -2080,10 +2146,6 @@ msgstr "Világ átnevezése"
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
 msgid "Rename"
 msgstr "Átnevezés"
-
-#: src/ui/pages/worlds-page-actions.c
-msgid "Copy"
-msgstr "Másolás"
 
 #: src/ui/pages/worlds-page-actions.c
 msgid "Seed copied to clipboard"
@@ -2111,6 +2173,10 @@ msgid "Spectator"
 msgstr "Szemlélő"
 
 #: src/ui/pages/worlds-page-import.c
+msgid "World archives (*.zip)"
+msgstr "Világarchívumok (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c
 msgid "Add world"
 msgstr "Világ hozzáadása"
 
@@ -2122,13 +2188,45 @@ msgstr "Adatcsomagok"
 msgid "Copy seed"
 msgstr "Mag másolása"
 
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add world…"
 msgstr "Világ hozzáadása…"
 
-#: src/ui/pages/worlds-page.c
-msgid "No worlds"
-msgstr "Nincsenek világok"
+#: resources/ui/content-page.ui
+msgid "No mod loader"
+msgstr "Nincs mod betöltő"
+
+#: resources/ui/content-page.ui
+msgid "Choose"
+msgstr "Kiválasztás"
+
+#: resources/ui/content-page.ui
+msgid "Dismiss"
+msgstr "Elutasítás"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export modpack metadata"
+msgstr "Exportálja a modpack metaadatokat"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export"
+msgstr "Exportálás"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack information"
+msgstr "Csomag információ"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack name"
+msgstr "Csomag neve"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Summary"
+msgstr "Összegzés"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Version ID"
+msgstr "Verzióazonosító"
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
@@ -2145,6 +2243,85 @@ msgstr "Nem sikerült betölteni a Java-kiadásokat"
 #: resources/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Interface language"
+msgstr "Interfész nyelve"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable Minecraft versions"
+msgstr "Instabil Minecraft verziók megjelenítése"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable mod loader versions"
+msgstr "Instabil Mod Loader verziók megjelenítése"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Ask for export metadata"
+msgstr "Kérjen metaadatok exportálását"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show name, summary and version fields before exporting."
+msgstr ""
+"Exportálás előtt jelenítse meg a név, az összefoglaló és a verzió mezőket."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Egy függőség törlése törli a tőle függő modot"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "Egy függőség letiltása letiltja a tőle függő modot is"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Line limit"
+msgstr "Vonalkorlát"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache"
+msgstr "Gyorsítótár"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache Modrinth API responses"
+msgstr "Gyorsítótárazza a Modrinth API válaszait"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache expiration"
+msgstr "A gyorsítótár lejárata"
+
+#: resources/ui/server-dialog.ui
+msgid "Save"
+msgstr "Mentés"
+
+#: resources/ui/server-dialog.ui
+msgid "Address"
+msgstr "Cím"
+
+#: resources/ui/servers-page.ui
+msgid "No servers"
+msgstr "Nincsenek szerverek"
+
+#: resources/ui/skin-content.ui
+msgid "No skins"
+msgstr ""
+
+#: resources/ui/skin-content.ui
+#, fuzzy
+msgid "Add Skin"
+msgstr "Bőr"
+
+#: resources/ui/users-popover.ui
+msgid "Add Microsoft account"
+msgstr "Microsoft-fiók hozzáadása"
+
+#: resources/ui/worlds-page.ui
+msgid "No worlds"
+msgstr "Nincsenek világok"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Minecraft launcher for Linux"
+msgstr "Minecraft indító Linuxra"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
@@ -2210,49 +2387,38 @@ msgstr "modcsomag"
 msgid "launcher"
 msgstr "indító"
 
-msgid "Error"
-msgstr "Error"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Mods & modpacks"
-msgstr "Modok és modcsomagok"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Per-file limit (GiB)"
-msgstr "Fájlonkénti korlát (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "Az példányok neve nem tartalmazhatja %s"
 
-#: src/ui/window/main-window-settings.c
-msgid "Extraction limit (GiB)"
-msgstr "Kibontási korlát (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (light theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
-msgstr "Elérted a modcsomag letöltési korlátját. A beállításokban növelheted."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (dark theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "The download is too large."
-msgstr "A letöltés túl nagy."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum size of each file downloaded during a modpack installation."
-msgstr "A modcsomag telepítésekor letöltött fájlok megengedett legnagyobb mérete fájlonként."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Instance settings (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "Az .mrpack archívumból kibontott fájlok megengedett összmérete."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (dark theme)"
+msgstr ""
 
-#: src/ui/pages/content/content-page.c
-msgid "Choose"
-msgstr "Kiválasztás"
-
-#: src/ui/pages/logs-page.c
-msgid "Previous match"
-msgstr "Előző találat"
-
-#: src/ui/pages/logs-page.c
-msgid "Next match"
-msgstr "Következő találat"
-
-#: src/ui/pages/logs-page.c
-msgid "Enter for the next match. Shift+Enter for the previous one."
-msgstr "Az Enter a következő, a Shift+Enter az előző találatra lép."
+#~ msgid "Press the + to create an instance."
+#~ msgstr "Nyomja meg a + gombot egy példány létrehozásához."

@@ -61,9 +61,7 @@ give_libraries_their_downloads (JsonNode *root, GError **error)
         address = json_object_get_member (library, "url");
 
         if (name == NULL || !JSON_NODE_HOLDS_VALUE (name) ||
-            json_node_get_value_type (name) != G_TYPE_STRING ||
-            address == NULL || !JSON_NODE_HOLDS_VALUE (address) ||
-            json_node_get_value_type (address) != G_TYPE_STRING)
+            json_node_get_value_type (name) != G_TYPE_STRING)
           {
             g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_MAVEN,
                          "a library of the loader profile names no jar to "
@@ -72,7 +70,22 @@ give_libraries_their_downloads (JsonNode *root, GError **error)
           }
 
         coordinate = json_node_get_string (name);
-        repository = json_node_get_string (address);
+        if (address == NULL || JSON_NODE_HOLDS_NULL (address))
+          {
+            repository = "https://libraries.minecraft.net/";
+          }
+        else if (JSON_NODE_HOLDS_VALUE (address) &&
+                 json_node_get_value_type (address) == G_TYPE_STRING)
+          {
+            repository = json_node_get_string (address);
+          }
+        else
+          {
+            g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_MAVEN,
+                         "a library of the loader profile names no jar to "
+                         "download");
+            return FALSE;
+          }
 
         if (!g_str_has_prefix (repository, "https://"))
           {

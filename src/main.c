@@ -22,7 +22,22 @@ on_quit (GSimpleAction *action G_GNUC_UNUSED,
          GVariant      *parameter G_GNUC_UNUSED,
          gpointer       user_data)
 {
-  g_application_quit (G_APPLICATION (user_data));
+  GtkApplication *app = GTK_APPLICATION (user_data);
+  GList *windows = gtk_application_get_windows (app);
+
+  if (windows == NULL)
+    {
+      g_application_quit (G_APPLICATION (app));
+      return;
+    }
+
+  /* Route Ctrl+Q through gtk_window_close() so close-request flushes pending
+   * saves and keeps background launches/uploads alive. */
+  g_autoptr (GPtrArray) to_close = g_ptr_array_new_with_free_func (g_object_unref);
+  for (GList *l = windows; l != NULL; l = l->next)
+    g_ptr_array_add (to_close, g_object_ref (l->data));
+  for (guint i = 0; i < to_close->len; i++)
+    gtk_window_close (GTK_WINDOW (g_ptr_array_index (to_close, i)));
 }
 
 static const GActionEntry app_entries[] = {
@@ -155,6 +170,38 @@ ensure_main_window (GApplication *app, gboolean present)
   return create_main_window (app, present);
 }
 
+static gboolean
+has_mrpack_suffix (const char *path)
+{
+  gsize len;
+
+  if (path == NULL)
+    return FALSE;
+  len = strlen (path);
+  return len >= 7 && g_ascii_strcasecmp (path + len - 7, ".mrpack") == 0;
+}
+
+static void
+on_open (GApplication *app,
+         GFile       **files,
+         gint          n_files,
+         const char   *hint G_GNUC_UNUSED,
+         gpointer      user_data G_GNUC_UNUSED)
+{
+  for (gint i = 0; i < n_files; i++)
+    {
+      g_autofree char *path = g_file_get_path (files[i]);
+      if (has_mrpack_suffix (path))
+        {
+          NuvashaLauncherMainWindow *window = ensure_main_window (app, TRUE);
+          nuvashalauncher_main_window_import_file (window, path);
+          return;
+        }
+    }
+
+  g_application_activate (app);
+}
+
 static int
 on_command_line (GApplication *app, GApplicationCommandLine *command_line,
                  gpointer user_data G_GNUC_UNUSED)
@@ -180,7 +227,7 @@ on_command_line (GApplication *app, GApplicationCommandLine *command_line,
   arguments = g_application_command_line_get_arguments (command_line,
                                                         &argument_count);
   for (int i = 1; i < argument_count; i++)
-    if (arguments[i][0] != '-' && g_str_has_suffix (arguments[i], ".mrpack"))
+    if (arguments[i][0] != '-' && has_mrpack_suffix (arguments[i]))
       {
         file_path = arguments[i];
         break;
@@ -272,11 +319,13 @@ main (int argc, char **argv)
   load_application_css ();
 
   app = adw_application_new ("io.github.nuvashalauncher.nuvashalauncher",
-                             G_APPLICATION_HANDLES_COMMAND_LINE);
+                             G_APPLICATION_HANDLES_COMMAND_LINE |
+                             G_APPLICATION_HANDLES_OPEN);
   g_action_map_add_action_entries (G_ACTION_MAP (app), app_entries,
                                    G_N_ELEMENTS (app_entries), app);
   nuvashalauncher_cli_add_options (G_APPLICATION (app));
   g_signal_connect (app, "activate", G_CALLBACK (on_activate), NULL);
+  g_signal_connect (app, "open", G_CALLBACK (on_open), NULL);
   g_signal_connect (app, "command-line", G_CALLBACK (on_command_line), NULL);
 
   int status = g_application_run (G_APPLICATION (app), argc, argv);

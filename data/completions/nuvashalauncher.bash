@@ -215,4 +215,8 @@ _nuvashalauncher()
     fi
 }
 
-complete -o fullquote -F _nuvashalauncher nuvashalauncher io.github.nuvashalauncher.nuvashalauncher
+if (( BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >= 3) )); then
+    complete -o fullquote -F _nuvashalauncher nuvashalauncher io.github.nuvashalauncher.nuvashalauncher
+else
+    complete -F _nuvashalauncher nuvashalauncher io.github.nuvashalauncher.nuvashalauncher
+fi

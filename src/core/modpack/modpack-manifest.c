@@ -260,6 +260,8 @@ nuvashalauncher_modpack_new_from_json (const char *json, gssize length, GError *
       }
 
     JsonArray *files = json_node_get_array (files_node);
+    g_autoptr (GHashTable) seen_paths =
+      g_hash_table_new (g_str_hash, g_str_equal);
 
     for (guint i = 0; i < json_array_get_length (files); i++)
       {
@@ -268,6 +270,15 @@ nuvashalauncher_modpack_new_from_json (const char *json, gssize length, GError *
 
         if (file == NULL)
           return NULL;
+
+        if (!g_hash_table_add (seen_paths, file->path))
+          {
+            g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                         NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
+                         "the index lists \"%s\" more than once", file->path);
+            nuvashalauncher_modpack_file_free (file);
+            return NULL;
+          }
 
         g_ptr_array_add (pack->files, file);
       }

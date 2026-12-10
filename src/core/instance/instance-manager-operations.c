@@ -53,11 +53,33 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
 {
   DuplicateData *data = user_data;
   g_autoptr (GError) error = NULL;
+  g_autofree char *copy_dir = instance_directory (data->copy);
+  g_autofree char *copy_name = instance_name (data->copy);
 
   if (!copy_tree_finish (result, &error))
     {
-      /* Nothing was registered: the copy stays a plain directory. */
+      if (copy_dir != NULL)
+        nuvashalauncher_fs_remove_tree (copy_dir);
       duplicate_data_return_error (data, g_steal_pointer (&error));
+      return;
+    }
+
+  /* Re-check uniqueness in case another instance claimed the name/path during the copy. */
+  if (instance_name_is_taken (data->self, NULL, copy_name))
+    {
+      g_autofree char *fresh_name = unique_instance_name (data->self, copy_name);
+      nuvashalauncher_instance_set_name (data->copy, fresh_name, NULL);
+    }
+
+  if (instance_directory_is_used (data->self, NULL, copy_dir))
+    {
+      nuvashalauncher_fs_remove_tree (copy_dir);
+      duplicate_data_return_error (
+        data,
+        g_error_new (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                     NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
+                     "the directory \"%s\" is already used by another instance",
+                     copy_dir));
       return;
     }
 
@@ -70,6 +92,9 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
       /* The file on disk never knew about the copy. */
       if (g_list_store_find (data->self->instances, data->copy, &position))
         g_list_store_remove (data->self->instances, position);
+
+      if (copy_dir != NULL)
+        nuvashalauncher_fs_remove_tree (copy_dir);
 
       duplicate_data_return_error (data, g_steal_pointer (&error));
       return;
@@ -244,9 +269,12 @@ delete_tree_async (GFile *file, GCancellable *cancellable,
                    GAsyncReadyCallback callback, gpointer user_data)
 {
   g_autofree char *path = g_file_get_path (file);
+  NuvashaLauncherTaskScope *scope =
+    nuvashalauncher_fs_remove_tree_async (path, callback, user_data);
 
-  (void) cancellable;
-  return nuvashalauncher_fs_remove_tree_async (path, callback, user_data);
+  if (cancellable != NULL)
+    nuvashalauncher_task_scope_follow_cancellable (scope, cancellable);
+  return scope;
 }
 
 static gboolean
@@ -578,7 +606,8 @@ move_copy_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (data->new_icon != NULL)
     nuvashalauncher_instance_set_string (data->instance, "icon", data->new_icon, NULL);
 
-  if (!nuvashalauncher_instance_manager_save (data->self, &error))
+  if (!nuvashalauncher_instance_manager_save (data->self, &error) ||
+      !instance_manager_flush_sync (data->self, &error))
     {
       move_undo (data, TRUE, g_steal_pointer (&error));
       return;
@@ -641,16 +670,23 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
        data->new_icon = g_build_filename (data->new_directory, relative, NULL);
      }
 
-  /* An instance whose directory is gone has nothing to move: the path is
-     changed and saved, which is all that is left to do. */
+  /* An instance whose directory is gone has nothing to move: create the new
+     directory so the monitor sees it, then update and save the path. */
    if (!g_file_test (data->old_directory, G_FILE_TEST_IS_DIR))
      {
+       if (!nuvashalauncher_fs_make_directory (data->new_directory, 0755, &local_error))
+         {
+           move_return_error (data, g_steal_pointer (&local_error));
+           return nuvashalauncher_task_scope_ref (task_scope);
+         }
+
        nuvashalauncher_instance_set_directory (instance, data->new_directory, NULL);
        if (data->new_icon != NULL)
          nuvashalauncher_instance_set_string (instance, "icon", data->new_icon, NULL);
 
        if (!nuvashalauncher_instance_manager_save (self, &local_error))
          {
+           nuvashalauncher_fs_remove_tree (data->new_directory);
            nuvashalauncher_instance_set_directory (instance, data->old_directory, NULL);
            if (data->old_icon != NULL)
              nuvashalauncher_instance_set_string (instance, "icon", data->old_icon, NULL);

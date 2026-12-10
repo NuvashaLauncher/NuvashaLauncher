@@ -87,14 +87,18 @@ retry_after_ms (DownloadRequest *request)
   g_autoptr (GDateTime) now = NULL;
 
   if (value == NULL)
+    value = soup_message_headers_get_one (headers, "X-Ratelimit-Reset");
+
+  if (value == NULL)
     return -1;
 
+  errno = 0;
   seconds = g_ascii_strtoll (value, &end, 10);
 
-  if (end != value && *end == '\0' && seconds >= 0)
+  if (errno == 0 && end != value && *end == '\0' && seconds >= 0)
     {
       seconds = CLAMP (seconds, 0, MAX_RETRY_AFTER_MS / 1000);
-      return seconds * 1000;
+      return MAX (seconds * 1000, (gint64) RETRY_DELAY_MS);
     }
 
   deadline = soup_date_time_new_from_http_string (value);
@@ -104,7 +108,7 @@ retry_after_ms (DownloadRequest *request)
 
   now = g_date_time_new_now_utc ();
 
-  return CLAMP (g_date_time_difference (deadline, now) / 1000, (gint64) 0,
+  return CLAMP (g_date_time_difference (deadline, now) / 1000, (gint64) RETRY_DELAY_MS,
                 (gint64) MAX_RETRY_AFTER_MS);
 }
 
@@ -218,10 +222,28 @@ download_finish_response (DownloadRequest *request, SoupSession *session, GAsync
       return NULL;
     }
 
+  SoupMessageHeaders *req_headers =
+    soup_message_get_request_headers (request->message);
+  gboolean cross_origin =
+    g_strcmp0 (g_uri_get_scheme (current), g_uri_get_scheme (next)) != 0 ||
+    g_ascii_strcasecmp (g_uri_get_host (current) != NULL ? g_uri_get_host (current) : "",
+                        g_uri_get_host (next) != NULL ? g_uri_get_host (next) : "") != 0 ||
+    g_uri_get_port (current) != g_uri_get_port (next);
+
+  if (cross_origin)
+    {
+      soup_message_headers_remove (req_headers, "Authorization");
+      soup_message_headers_remove (req_headers, "Cookie");
+      soup_message_headers_remove (req_headers, "If-None-Match");
+    }
+
   if (post)
     {
       soup_message_set_method (request->message, SOUP_METHOD_GET);
       soup_message_set_request_body (request->message, NULL, NULL, 0);
+      soup_message_headers_remove (req_headers, "Content-Type");
+      soup_message_headers_remove (req_headers, "Content-Length");
+      soup_message_headers_remove (req_headers, "Transfer-Encoding");
     }
   request->redirects++;
   request->redirect_uri = g_steal_pointer (&next);
@@ -666,6 +688,48 @@ attempt_next (DownloadRequest *request)
   verify_and_install (request);
 }
 
+typedef struct {
+  DownloadRequest *request;
+  char *json;
+  GError *fallback_error;
+} StaleJsonParse;
+
+static void
+stale_json_parse_free (gpointer ptr)
+{
+  StaleJsonParse *data = ptr;
+  g_free (data->json);
+  g_clear_error (&data->fallback_error);
+  g_free (data);
+}
+
+static void
+stale_json_parse_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
+                         gpointer task_data, GCancellable *cancellable G_GNUC_UNUSED)
+{
+  StaleJsonParse *data = task_data;
+  g_autoptr (JsonParser) parser = json_parser_new ();
+
+  if (json_parser_load_from_data (parser, data->json, -1, NULL) &&
+      json_parser_get_root (parser) != NULL)
+    g_task_return_pointer (task, g_steal_pointer (&parser), g_object_unref);
+  else
+    g_task_return_pointer (task, NULL, NULL);
+}
+
+static void
+stale_json_parse_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  StaleJsonParse *data = user_data;
+  DownloadRequest *request = data->request;
+  g_autoptr (JsonParser) parser = g_task_propagate_pointer (G_TASK (result), NULL);
+
+  if (parser != NULL)
+    nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&parser));
+  else
+    nuvashalauncher_download_request_fail (request, g_steal_pointer (&data->fallback_error));
+}
+
 /* ---------------------------------------------------------- *
  * Retrying an attempt
  * ---------------------------------------------------------- */
@@ -697,21 +761,6 @@ attempt_failed (DownloadRequest *request, GError *error)
       error = wrapped;
     }
 
-  if (request->stale_json != NULL &&
-      g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                       NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK))
-    {
-      g_autoptr (JsonParser) parser = json_parser_new ();
-
-      if (json_parser_load_from_data (parser, request->stale_json, -1, NULL) &&
-          json_parser_get_root (parser) != NULL)
-        {
-          g_clear_error (&error);
-          nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&parser));
-          return;
-        }
-    }
-
   if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_IO) ||
       g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT) ||
       g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID))
@@ -724,7 +773,15 @@ attempt_failed (DownloadRequest *request, GError *error)
       request->hash_retried = retry;
     }
   else if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP))
-    retry = request->http_status >= 500 && request->attempts < MAX_ATTEMPTS;
+    {
+      retry = request->http_status >= 500 && request->attempts < MAX_ATTEMPTS;
+      if (retry && request->http_status == 503)
+        {
+          gint64 asked = retry_after_ms (request);
+          if (asked >= 0)
+            delay_ms = (guint) asked;
+        }
+    }
   else if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
                             NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED))
     {
@@ -743,8 +800,9 @@ attempt_failed (DownloadRequest *request, GError *error)
 
   if (retry)
     {
-      if (!g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                            NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED) ||
+      if ((!g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                             NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED) &&
+           request->http_status != 503) ||
           delay_ms == RETRY_DELAY_MS)
         {
           guint shift = request->attempts > 0 ? MIN (request->attempts - 1, 6u) : 0u;
@@ -766,6 +824,28 @@ attempt_failed (DownloadRequest *request, GError *error)
       request->retry_cancel_source =
         nuvashalauncher_cancellable_watch (g_task_get_cancellable (request->task),
                                retry_cancelled, request, NULL);
+      return;
+    }
+
+  if (request->stale_json != NULL &&
+      (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                        NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK) ||
+       g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                        NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED) ||
+       (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                         NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP) &&
+        request->http_status >= 500)))
+    {
+      StaleJsonParse *parse = g_new0 (StaleJsonParse, 1);
+      g_autoptr (GTask) worker = NULL;
+
+      parse->request = request;
+      parse->json = g_steal_pointer (&request->stale_json);
+      parse->fallback_error = error;
+      worker = g_task_new (NULL, g_task_get_cancellable (request->task),
+                           stale_json_parse_ready, parse);
+      g_task_set_task_data (worker, parse, stale_json_parse_free);
+      g_task_run_in_thread (worker, stale_json_parse_thread);
       return;
     }
 

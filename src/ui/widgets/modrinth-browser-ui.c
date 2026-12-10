@@ -12,7 +12,7 @@
 struct _NuvashaLauncherModrinthRowItem
 {
   GObject parent_instance;
-  NuvashaLauncherModrinthProject *project; /* borrowed from results array */
+  NuvashaLauncherModrinthProject *project; /* owned copy */
   gboolean selected;
 };
 
@@ -28,8 +28,19 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherModrinthRowItem,
                      G_TYPE_OBJECT)
 
 static void
+nuvashalauncher_modrinth_row_item_finalize (GObject *object)
+{
+  NuvashaLauncherModrinthRowItem *self = NUVASHALAUNCHER_MODRINTH_ROW_ITEM (object);
+
+  g_clear_pointer (&self->project, nuvashalauncher_modrinth_project_free);
+  G_OBJECT_CLASS (nuvashalauncher_modrinth_row_item_parent_class)->finalize (object);
+}
+
+static void
 nuvashalauncher_modrinth_row_item_class_init (NuvashaLauncherModrinthRowItemClass *klass)
 {
+  G_OBJECT_CLASS (klass)->finalize = nuvashalauncher_modrinth_row_item_finalize;
+
   row_item_signals[ROW_ITEM_SIGNAL_CHANGED] =
     g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
                   NULL, NULL, NULL, G_TYPE_NONE, 0);
@@ -47,7 +58,7 @@ nuvashalauncher_modrinth_row_item_new (NuvashaLauncherModrinthProject *project,
   NuvashaLauncherModrinthRowItem *item =
     g_object_new (NUVASHALAUNCHER_TYPE_MODRINTH_ROW_ITEM, NULL);
 
-  item->project = project;
+  item->project = nuvashalauncher_modrinth_project_copy (project);
   item->selected = selected;
   return item;
 }

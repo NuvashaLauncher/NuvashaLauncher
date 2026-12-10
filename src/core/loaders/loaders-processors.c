@@ -3,14 +3,18 @@
  */
 
 /* Loader processor variables, classpaths, and execution. */
+#define _POSIX_C_SOURCE 200809L
+
 #include "loaders-private.h"
 #include "download/download.h"
 #include "download/downloads.h"
 #include "util/fs.h"
 #include "minecraft/minecraft-resolve.h"
 #include "util/task-private.h"
+#include <fcntl.h>
 #include <json-glib/json-glib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 /* Return the final lines of processor output for error reporting. */
@@ -90,11 +94,24 @@ processor_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   /* Processor output provides details not present in the exit status. */
   said = what_a_processor_said (output, 12);
 
-  g_set_error (&error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-               "the processor that patches the game for %s %s failed with "
-               "status %d%s%s", nuvashalauncher_loader_display_name (request->loader),
-               request->loader_version, g_subprocess_get_exit_status (process),
-               said != NULL ? ": " : "", said != NULL ? said : "");
+  if (g_subprocess_get_if_exited (process))
+    g_set_error (&error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                 "the processor that patches the game for %s %s failed with "
+                 "status %d%s%s", nuvashalauncher_loader_display_name (request->loader),
+                 request->loader_version, g_subprocess_get_exit_status (process),
+                 said != NULL ? ": " : "", said != NULL ? said : "");
+  else if (g_subprocess_get_if_signaled (process))
+    g_set_error (&error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                 "the processor that patches the game for %s %s was terminated by "
+                 "signal %d%s%s", nuvashalauncher_loader_display_name (request->loader),
+                 request->loader_version, g_subprocess_get_term_sig (process),
+                 said != NULL ? ": " : "", said != NULL ? said : "");
+  else
+    g_set_error (&error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                 "the processor that patches the game for %s %s failed%s%s",
+                 nuvashalauncher_loader_display_name (request->loader),
+                 request->loader_version,
+                 said != NULL ? ": " : "", said != NULL ? said : "");
 
   install_failed (request, g_steal_pointer (&error));
 }
@@ -165,6 +182,12 @@ installer_data (InstallRequest *request, const char *name)
      documents of the loaders say to find them. */
   if (g_str_equal (name, "ROOT"))
     return request->data_dir;
+
+  if (g_str_equal (name, "LIBRARY_DIR"))
+    return request->libraries_dir;
+
+  if (g_str_equal (name, "MINECRAFT_VERSION"))
+    return request->game_version;
 
   if (g_str_equal (name, "INSTALLER"))
     return request->installer;
@@ -284,6 +307,14 @@ resolve_variable (InstallRequest *request, const char *name, GError **error)
 
       g_hash_table_insert (request->variables, g_strdup (name),
                            g_steal_pointer (&path));
+      return TRUE;
+    }
+
+  /* Single-quoted literal string in install_profile.json "data" (e.g. "'1.20.1'"). */
+  if (length >= 2 && value[0] == '\'' && value[length - 1] == '\'')
+    {
+      g_hash_table_insert (request->variables, g_strdup (name),
+                           g_strndup (value + 1, length - 2));
       return TRUE;
     }
 
@@ -443,9 +474,29 @@ stage_processor (InstallRequest *request)
 
 typedef struct
 {
+  char *path;
+  char *sha1;
+} ProcessorOutput;
+
+static void
+processor_output_free (gpointer data)
+{
+  ProcessorOutput *output = data;
+
+  if (output == NULL)
+    return;
+  g_free (output->path);
+  g_free (output->sha1);
+  g_free (output);
+}
+
+typedef struct
+{
   InstallRequest *request;
   char *jar;
   char *tool;
+  GPtrArray *outputs; /* ProcessorOutput * */
+  gboolean up_to_date;
 } ProcessorRunPrep;
 
 static void
@@ -455,18 +506,90 @@ processor_run_prep_free (ProcessorRunPrep *prep)
     return;
   g_free (prep->jar);
   g_free (prep->tool);
+  g_clear_pointer (&prep->outputs, g_ptr_array_unref);
   g_free (prep);
+}
+
+static gboolean
+file_matches_sha1 (const char *path, const char *expected_sha1)
+{
+  g_autoptr (GChecksum) checksum = NULL;
+  struct stat st;
+  guint8 buf[16384];
+  int fd;
+
+  if (path == NULL || expected_sha1 == NULL || *expected_sha1 == '\0')
+    return FALSE;
+
+  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0)
+    return FALSE;
+
+  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
+    {
+      close (fd);
+      return FALSE;
+    }
+
+  checksum = g_checksum_new (G_CHECKSUM_SHA1);
+  for (;;)
+    {
+      ssize_t n = read (fd, buf, sizeof (buf));
+      if (n < 0)
+        {
+          close (fd);
+          return FALSE;
+        }
+      if (n == 0)
+        break;
+      g_checksum_update (checksum, buf, (gsize) n);
+    }
+  close (fd);
+
+  return g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_sha1) == 0;
 }
 
 static void
 processor_main_class_thread (GTask        *task,
                              gpointer      source_object G_GNUC_UNUSED,
                              gpointer      task_data,
-                             GCancellable *cancellable G_GNUC_UNUSED)
+                             GCancellable *cancellable)
 {
   ProcessorRunPrep *prep = task_data;
   g_autoptr (GError) error = NULL;
-  char *main_class = nuvashalauncher_loader_jar_main_class (prep->jar, &error);
+  char *main_class = NULL;
+
+  if (prep->outputs != NULL && prep->outputs->len > 0)
+    {
+      gboolean all_match = TRUE;
+
+      for (guint i = 0; i < prep->outputs->len; i++)
+        {
+          ProcessorOutput *out = g_ptr_array_index (prep->outputs, i);
+
+          if (g_cancellable_is_cancelled (cancellable))
+            {
+              g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                                       "cancelled");
+              return;
+            }
+
+          if (!file_matches_sha1 (out->path, out->sha1))
+            {
+              all_match = FALSE;
+              break;
+            }
+        }
+
+      if (all_match)
+        {
+          prep->up_to_date = TRUE;
+          g_task_return_pointer (task, g_strdup (""), g_free);
+          return;
+        }
+    }
+
+  main_class = nuvashalauncher_loader_jar_main_class (prep->jar, &error);
 
   if (main_class == NULL)
     g_task_return_error (task, g_steal_pointer (&error));
@@ -494,6 +617,16 @@ processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
     {
       processor_run_prep_free (prep);
       install_failed (request, g_steal_pointer (&error));
+      return;
+    }
+
+  if (prep->up_to_date)
+    {
+      g_clear_pointer (&request->main_class, g_free);
+      g_clear_pointer (&request->processor_args, g_ptr_array_unref);
+      processor_run_prep_free (prep);
+      report_progress (request);
+      install_step_done (request);
       return;
     }
 
@@ -617,6 +750,68 @@ stage_run (InstallRequest *request)
   prep->request = request;
   prep->jar = g_steal_pointer (&jar);
   prep->tool = g_strdup (tool);
+
+  /* Resolve optional "outputs" map so up-to-date processors can be skipped. */
+  node = json_object_get_member (processor, "outputs");
+  if (node != NULL && JSON_NODE_HOLDS_OBJECT (node))
+    {
+      JsonObject *outputs_obj = json_node_get_object (node);
+      g_autoptr (GList) keys = json_object_get_members (outputs_obj);
+      g_autoptr (GPtrArray) outputs =
+        g_ptr_array_new_with_free_func (processor_output_free);
+      gboolean outputs_ok = TRUE;
+
+      for (GList *l = keys; l != NULL; l = l->next)
+        {
+          const char *key = l->data;
+          JsonNode *val_node = json_object_get_member (outputs_obj, key);
+          g_autofree char *out_path = NULL;
+          g_autofree char *out_sha1 = NULL;
+          g_autoptr (GError) out_err = NULL;
+          ProcessorOutput *out = NULL;
+
+          if (val_node == NULL || !JSON_NODE_HOLDS_VALUE (val_node) ||
+              json_node_get_value_type (val_node) != G_TYPE_STRING)
+            {
+              outputs_ok = FALSE;
+              break;
+            }
+
+          out_path = substitute_argument (request, key, &out_err);
+          if (out_path == NULL)
+            {
+              outputs_ok = FALSE;
+              break;
+            }
+
+          out_sha1 = substitute_argument (
+            request, json_node_get_string (val_node), &out_err);
+          if (out_sha1 == NULL)
+            {
+              outputs_ok = FALSE;
+              break;
+            }
+
+          {
+            gsize sha_len = strlen (out_sha1);
+            if (sha_len >= 2 && out_sha1[0] == '\'' &&
+                out_sha1[sha_len - 1] == '\'')
+              {
+                char *unquoted = g_strndup (out_sha1 + 1, sha_len - 2);
+                g_free (out_sha1);
+                out_sha1 = unquoted;
+              }
+          }
+
+          out = g_new0 (ProcessorOutput, 1);
+          out->path = g_steal_pointer (&out_path);
+          out->sha1 = g_steal_pointer (&out_sha1);
+          g_ptr_array_add (outputs, out);
+        }
+
+      if (outputs_ok && outputs->len > 0)
+        prep->outputs = g_steal_pointer (&outputs);
+    }
 
   worker = g_task_new (NULL, g_task_get_cancellable (request->task),
                        processor_main_class_ready, prep);

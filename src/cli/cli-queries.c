@@ -380,7 +380,10 @@ cli_list_accounts (CliListFormat format)
   NuvashaLauncherAccounts *accounts = nuvashalauncher_context_get_accounts (ctx);
   g_autoptr (GError) load_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &load_error))
-    g_printerr ("warning: %s\n", nuvashalauncher_error_message (load_error));
+    {
+      g_printerr ("%s\n", nuvashalauncher_error_message (load_error));
+      return 1;
+    }
   const char *active_id = nuvashalauncher_accounts_get_active_id (accounts);
   guint count = nuvashalauncher_accounts_count (accounts);
 

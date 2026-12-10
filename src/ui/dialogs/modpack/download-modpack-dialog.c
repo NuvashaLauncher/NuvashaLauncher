@@ -313,8 +313,14 @@ build_error_page (NuvashaLauncherDownloadModpackDialog *self,
   }
 
   gtk_widget_add_css_class (GTK_WIDGET (retry_btn), "suggested-action");
-  g_signal_connect_object (retry_btn, "clicked", retry, self, 0);
-  g_signal_connect_object (back_btn, "clicked", cancel, self, 0);
+  if (retry != NULL)
+    g_signal_connect_object (retry_btn, "clicked", retry, self, 0);
+  else
+    gtk_widget_set_visible (GTK_WIDGET (retry_btn), FALSE);
+  if (cancel != NULL)
+    g_signal_connect_object (back_btn, "clicked", cancel, self, 0);
+  else
+    gtk_widget_set_visible (GTK_WIDGET (back_btn), FALSE);
   return page;
 }
 

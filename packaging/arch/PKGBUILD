@@ -22,6 +22,10 @@ depends=(
   'libsoup3'
   'shared-mime-info'
 )
+optdepends=(
+  'gamemode: Feral GameMode performance optimization'
+  'mangohud: MangoHud performance overlay'
+)
 makedepends=(
   'gcc'
   'gettext'

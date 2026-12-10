@@ -24,7 +24,7 @@
 static AdwDialog *
 dialog_of_instance (NuvashaLauncherMainWindow *self, const char *id)
 {
-  if (id == NULL)
+  if (id == NULL || self->model == NULL)
     return NULL;
 
   return g_hash_table_lookup (self->model->instance_dialogs, id);
@@ -60,7 +60,7 @@ on_instance_dialog_closed (AdwDialog *dialog, gpointer user_data)
    * rather than by the former settings entry. */
   g_idle_add (restore_instance_list_focus, g_object_ref (self));
 
-  if (id != NULL)
+  if (id != NULL && self->model != NULL)
     {
       NuvashaLauncherInstance *instance =
         nuvashalauncher_instance_manager_get_by_id (self->model->manager, id);
@@ -180,7 +180,6 @@ nuvashalauncher_main_window_show_crash_logs (NuvashaLauncherMainWindow *self,
   child = adw_dialog_get_child (dialog);
   if (child != NULL && NUVASHALAUNCHER_IS_INSTANCE_PAGE (child))
     nuvashalauncher_instance_page_show_logs (NUVASHALAUNCHER_INSTANCE_PAGE (child));
-  adw_dialog_present (dialog, GTK_WIDGET (self));
 }
 
 /* Close dialogs for removed instances. Running launchers remain owned by the
@@ -231,6 +230,9 @@ on_instance_list_activate (GtkListView *list G_GNUC_UNUSED,
 void
 update_visible_page (NuvashaLauncherMainWindow *self)
 {
+  if (self->ui.stack == NULL || self->model == NULL || self->model->manager == NULL)
+    return;
+
   if (self->loading)
     {
       adw_view_stack_set_visible_child_name (self->ui.stack, "loading");

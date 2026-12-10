@@ -755,11 +755,18 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
 
   objects = json_object_get_object_member (root, "objects");
   request->asset_stamp_dirty = load->stamp_dirty;
-  request->asset_virtual = json_object_has_member (root, "virtual") &&
-                           json_object_get_boolean_member (root, "virtual");
-  request->asset_map_to_resources =
-    json_object_has_member (root, "map_to_resources") &&
-    json_object_get_boolean_member (root, "map_to_resources");
+  {
+    JsonNode *virtual_node = json_object_get_member (root, "virtual");
+    request->asset_virtual = virtual_node != NULL &&
+                             JSON_NODE_HOLDS_VALUE (virtual_node) &&
+                             json_node_get_value_type (virtual_node) == G_TYPE_BOOLEAN &&
+                             json_node_get_boolean (virtual_node);
+    JsonNode *map_node = json_object_get_member (root, "map_to_resources");
+    request->asset_map_to_resources = map_node != NULL &&
+                                      JSON_NODE_HOLDS_VALUE (map_node) &&
+                                      json_node_get_value_type (map_node) == G_TYPE_BOOLEAN &&
+                                      json_node_get_boolean (map_node);
+  }
 
   g_autoptr (GHashTable) seen_hashes =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
@@ -846,17 +853,7 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
 
       if (asset_path != NULL)
         {
-          /* A map_to_resources index already carries the prefix the
-             game looks under; one that does not is read as a resource
-             of the game. */
-          g_autofree char *target_rel = NULL;
-          if (request->asset_map_to_resources &&
-              !g_str_has_prefix (asset_path, ASSET_RESOURCE_PREFIX))
-            target_rel = g_strconcat (ASSET_RESOURCE_PREFIX, asset_path, NULL);
-          else
-            target_rel = g_strdup (asset_path);
-
-          g_hash_table_insert (request->asset_paths, g_steal_pointer (&target_rel),
+          g_hash_table_insert (request->asset_paths, g_strdup (asset_path),
                                g_strdup (hash));
         }
 

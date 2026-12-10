@@ -271,11 +271,33 @@ on_modpack_batch_install_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user
 }
 
 static void
+on_retry_initial_search (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherDownloadModpackDialog *self =
+    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
+
+  if (self->loading_page)
+    return;
+
+  run_search (self, FALSE);
+}
+
+static GtkWidget *
+make_search_retry_button (NuvashaLauncherDownloadModpackDialog *self)
+{
+  GtkWidget *btn = gtk_button_new_with_label (_("Retry"));
+  gtk_widget_add_css_class (btn, "pill");
+  gtk_widget_add_css_class (btn, "suggested-action");
+  gtk_widget_set_halign (btn, GTK_ALIGN_CENTER);
+  g_signal_connect_object (btn, "clicked", G_CALLBACK (on_retry_initial_search),
+                           self, 0);
+  return btn;
+}
+
+static void
 results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModrinthResults *results,
                  gboolean append)
 {
-  guint shown = 0;
-
   if (!append)
     {
       g_list_store_remove_all (self->results_store);
@@ -324,7 +346,6 @@ results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModr
                               g_hash_table_contains (self->selected_projects,
                                                      stored->project_id);
           g_ptr_array_add (batch, nuvashalauncher_modrinth_row_item_new (stored, selected));
-          shown++;
         }
 
       if (batch->len > 0)
@@ -333,7 +354,7 @@ results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModr
                              0, batch->pdata, batch->len);
     }
 
-  self->offset += shown;
+  self->offset += results != NULL ? results->projects->len : 0;
 
   /* One state at a time: the list, the empty words, or the error. */
   if (self->results_list_view != NULL)
@@ -470,7 +491,8 @@ on_search_done (GObject *source G_GNUC_UNUSED,
             {
               g_autofree char *escaped =
                 g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-              adw_status_page_set_child (self->error_status, NULL);
+              adw_status_page_set_child (self->error_status,
+                                         make_search_retry_button (self));
 
               adw_status_page_set_title (
                 ADW_STATUS_PAGE (self->error_status),
@@ -503,7 +525,8 @@ on_search_done (GObject *source G_GNUC_UNUSED,
       else
         {
           g_autofree char *escaped = g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-          adw_status_page_set_child (self->error_status, NULL);
+          adw_status_page_set_child (self->error_status,
+                                     make_search_retry_button (self));
 
           adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
                                       _("The service returned an invalid response. Try again later."));

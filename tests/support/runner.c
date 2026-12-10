@@ -481,6 +481,17 @@ try_start_xvfb (HeadlessDisplay *disp)
   return false;
 }
 
+static atomic_bool *g_runner_stop = NULL;
+static volatile sig_atomic_t g_runner_signal = 0;
+
+static void
+on_runner_signal (int sig)
+{
+  g_runner_signal = sig;
+  if (g_runner_stop != NULL)
+    atomic_store (g_runner_stop, true);
+}
+
 static void
 start_headless_display (HeadlessDisplay *disp, const char *root_tmp)
 {
@@ -489,9 +500,9 @@ start_headless_display (HeadlessDisplay *disp, const char *root_tmp)
   disp->runtime_dir = xasprintf ("%s/display", root_tmp, "");
   mkdir_p (disp->runtime_dir, 0700);
 
-  if (try_start_weston (disp))
-    return;
   if (try_start_broadway (disp))
+    return;
+  if (try_start_weston (disp))
     return;
   try_start_xvfb (disp);
 }
@@ -1178,6 +1189,14 @@ main (int argc, char **argv)
     abort ();
   pthread_mutex_init (&ctx.print_lock, NULL);
 
+  g_runner_stop = &ctx.stop_requested;
+  struct sigaction sa;
+  memset (&sa, 0, sizeof (sa));
+  sa.sa_handler = on_runner_signal;
+  sigemptyset (&sa.sa_mask);
+  sigaction (SIGINT, &sa, NULL);
+  sigaction (SIGTERM, &sa, NULL);
+
   start_headless_display (&ctx.display, root_tmp);
   if (require_display && ctx.display.kind == DISPLAY_NONE)
     {
@@ -1347,6 +1366,9 @@ main (int argc, char **argv)
     printf ("%sFAIL %d binary(ies)%s, %d passed, %d skipped %s(%.2fs)%s\n",
             ctx.c_red, failed, ctx.c_reset, passed, skipped,
             ctx.c_dim, total_sec, ctx.c_reset);
+
+  if (g_runner_signal != 0)
+    exit_code = 128 + (int) g_runner_signal;
 
   for (int j = 0; j < count; j++)
     {

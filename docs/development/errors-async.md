@@ -31,7 +31,7 @@ Rules:
 
 Raw errors are diagnostics. The friendly sentence shown to users comes from `nuvashalauncher_error_message()` in `src/core/util/errors.c`, which maps domains and codes (network, invalid response, HTTP failure, rate limit, checksum, permissions, disk space, Java, loader, instance, launch, …).
 
-When you add a domain or a code users can hit, add its mapping there too. Otherwise it falls through to “The operation failed. See Technical Details for more information.”
+When you add a domain or a code users can hit, add its mapping there too. Otherwise it falls through to “The operation failed.”
 
 ### Presentation
 

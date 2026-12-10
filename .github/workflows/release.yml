@@ -214,6 +214,8 @@ jobs:
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
         run: |
+          export GNUPGHOME=$(mktemp -d)
+          chmod 700 "$GNUPGHOME"
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
           for pkg in arch-repo/*.pkg.tar.zst; do
@@ -275,8 +277,12 @@ jobs:
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
         run: |
+          GNUPGHOME=$(mktemp -d)
+          chmod 700 "$GNUPGHOME"
+          export GNUPGHOME
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
           echo "KEY_ID=$KEY_ID" >> "$GITHUB_ENV"
 
       - name: Build signed package repos
@@ -357,10 +363,11 @@ jobs:
 
           # Arch pacman repo (x86_64)
           mkdir -p website/build/arch/x86_64
-          cp -r dist/arch-repo/* website/build/arch/x86_64/ 2>/dev/null || true
-          if [ -f dist/nuvashalauncher.db.tar.gz ]; then
-            cp dist/nuvashalauncher.db* dist/nuvashalauncher.files* dist/*.pkg.tar.zst* website/build/arch/x86_64/
+          if [ ! -f dist/nuvashalauncher.db.tar.gz ]; then
+            echo "::error::Arch pacman repository database dist/nuvashalauncher.db.tar.gz is missing."
+            exit 1
           fi
+          cp dist/nuvashalauncher.db* dist/nuvashalauncher.files* dist/*.pkg.tar.zst* website/build/arch/x86_64/
 
       - name: Upload Pages artifact
         id: upload

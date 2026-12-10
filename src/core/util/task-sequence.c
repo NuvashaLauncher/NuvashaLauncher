@@ -69,16 +69,23 @@ nuvashalauncher_task_sequence_new (GCancellable *cancellable,
                        gpointer user_data,
                        GDestroyNotify user_data_free)
 {
+  g_autoptr (GCancellable) owned = NULL;
   NuvashaLauncherTaskSequence *sequence = g_new0 (NuvashaLauncherTaskSequence, 1);
+
+  if (cancellable == NULL)
+    owned = g_cancellable_new ();
 
   g_atomic_ref_count_init (&sequence->refs);
   /* Hold one reference for the active sequence until sequence_finish() and one
    * on the GTask so late async callbacks stay safe until task finalization. */
   g_atomic_ref_count_inc (&sequence->refs);
-  sequence->task = g_task_new (NULL, cancellable, callback, callback_data);
+  sequence->task = g_task_new (NULL, cancellable != NULL ? cancellable : owned,
+                               callback, callback_data);
   g_task_set_task_data (sequence->task, nuvashalauncher_task_sequence_ref (sequence),
                         sequence_finalize);
   g_task_set_source_tag (sequence->task, "nuvashalauncher-task-sequence");
+  g_object_set_data (G_OBJECT (sequence->task), "nuvashalauncher-task-scope-marker",
+                     GINT_TO_POINTER (1));
   nuvashalauncher_task_scope_attach_task (sequence->task);
   sequence->step = step;
   sequence->user_data = user_data;
@@ -90,6 +97,8 @@ GCancellable *
 nuvashalauncher_task_sequence_get_cancellable (const NuvashaLauncherTaskSequence *sequence)
 {
   g_return_val_if_fail (sequence != NULL, NULL);
+  if (sequence->task == NULL)
+    return NULL;
   return g_task_get_cancellable (sequence->task);
 }
 

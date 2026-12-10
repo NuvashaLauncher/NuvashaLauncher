@@ -648,7 +648,7 @@ on_manifest_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
            that has no loader version, is a broken instance rather than a
            game to run: saying so is better than running the wrong thing. */
         if (!nuvashalauncher_loader_is_supported (loader))
-          launcher_failed (self, _("Could not install this mod loader. Choose another version or inspect Technical Details."));
+          launcher_failed (self, _("Could not install this mod loader. Choose another version or check the logs."));
         else if (loader_version == NULL || *loader_version == '\0')
           launcher_failed (self, _("Your instance settings are invalid. Check the selected version and JVM arguments."));
         else

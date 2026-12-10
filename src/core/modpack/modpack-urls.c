@@ -8,6 +8,7 @@
 
 static const char *allowed_hosts[] = {
   "cdn.modrinth.com",
+  "cdn-raw.modrinth.com",
   "github.com",
   "raw.githubusercontent.com",
   "gitlab.com",

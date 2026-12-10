@@ -458,7 +458,15 @@ on_mod_toggled (GtkSwitch *sw G_GNUC_UNUSED, gboolean state G_GNUC_UNUSED,
 
   if (self == NULL || file == NULL ||
       !nuvashalauncher_content_page_toggle_file (self, file))
-    return TRUE;
+    {
+      if (rw->mod_switch != NULL && file != NULL)
+        {
+          g_signal_handler_block (rw->mod_switch, rw->switch_handler);
+          gtk_switch_set_active (rw->mod_switch, file->enabled);
+          g_signal_handler_unblock (rw->mod_switch, rw->switch_handler);
+        }
+      return TRUE;
+    }
 
   if (!file->enabled)
     {

@@ -65,8 +65,8 @@ METAINFO_OUT := build/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
 DBUS_SERVICE_IN := data/desktop/io.github.nuvashalauncher.nuvashalauncher.service.in
 DBUS_SERVICE_OUT := build/io.github.nuvashalauncher.nuvashalauncher.service
 
-CFLAGS     ?= -std=c17 -Wall -Wextra -Wpedantic -Wno-overlength-strings -MMD -MP -pipe
-override CFLAGS += -Wno-overlength-strings
+CFLAGS     ?= -Wall -Wextra -Wpedantic -pipe
+override CFLAGS += -std=c17 -Wno-overlength-strings -MMD -MP
 FORTIFY_FLAG := $(if $(findstring _FORTIFY_SOURCE,$(CFLAGS) $(CPPFLAGS)),,-D_FORTIFY_SOURCE=2)
 RELFLAGS   := -O2 -flto=auto $(FORTIFY_FLAG) -fstack-protector-strong -ffunction-sections -fdata-sections -fPIC
 RELLDFLAGS := -pie -flto=auto -Wl,-z,relro,-z,now -Wl,--gc-sections -Wl,--as-needed -Wl,-Bsymbolic-functions
@@ -95,7 +95,8 @@ RELDEPS := $(RELOBJS:.o=.d)
 DBGDEPS := $(DBGOBJS:.o=.d)
 
 .PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan \
-        static-analysis pot po-update check-potfiles website website-serve clean install uninstall help metadata
+        static-analysis pot po-update check-potfiles website website-serve \
+        screenshots showcase website-media clean install uninstall help metadata
 
 all: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(METAINFO_OUT) $(DBUS_SERVICE_OUT)
 
@@ -104,10 +105,10 @@ metadata: $(DESKTOP_OUT) $(METAINFO_OUT)
 debug: $(if $(SRCS),$(DBGBIN))
 
 $(BIN): $(RELOBJS) | build
-	$(CC) $(RELFLAGS) $(RELLDFLAGS) -o $@ $(RELOBJS) $(PKG_LIBS)
+	$(CC) $(RELFLAGS) $(LDFLAGS) $(RELLDFLAGS) -o $@ $(RELOBJS) $(PKG_LIBS)
 
 $(DBGBIN): $(DBGOBJS) | build-debug
-	$(CC) $(DBGFLAGS) -o $@ $(DBGOBJS) $(PKG_LIBS)
+	$(CC) $(DBGFLAGS) $(LDFLAGS) -o $@ $(DBGOBJS) $(PKG_LIBS)
 
 # Per-layer release compilation rules (compile-time core/cli isolation + G_LOG_DOMAIN).
 build/src/core/%.o: src/core/%.c | build

@@ -46,7 +46,12 @@ on_cli_sign_in_ready (GObject *source G_GNUC_UNUSED,
   NuvashaLauncherAccounts *accounts = nuvashalauncher_context_get_accounts (ctx);
   g_autoptr (GError) load_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &load_error))
-    g_printerr ("warning: %s\n", nuvashalauncher_error_message (load_error));
+    {
+      g_printerr ("%s\n", nuvashalauncher_error_message (load_error));
+      data->exit_code = 1;
+      g_main_loop_quit (data->loop);
+      return;
+    }
   if (!nuvashalauncher_accounts_add (accounts, account, &error))
     {
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
@@ -104,20 +109,23 @@ cli_sign_in_microsoft (void)
 {
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   SignInData data = { loop, NULL, NULL, 1 };
-  CliSignalWatch sigint_watch = { &data.scope, 0 };
-  CliSignalWatch sigterm_watch = { &data.scope, 0 };
+  CliSignalWatch sigint_watch = { &data.scope, 0, SIGINT, 0 };
+  CliSignalWatch sigterm_watch = { &data.scope, 0, SIGTERM, 0 };
   sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
   sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
 
   data.scope = nuvashalauncher_auth_device_code_async (on_cli_device_code_ready, &data);
   g_main_loop_run (loop);
 
+  int sig = sigint_watch.received_signal != 0
+              ? sigint_watch.received_signal
+              : sigterm_watch.received_signal;
   g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
   g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
   g_clear_pointer (&data.code, nuvashalauncher_device_code_free);
   g_main_loop_unref (loop);
-  return data.exit_code;
+  return sig != 0 ? 128 + sig : data.exit_code;
 }
 
 typedef struct {
@@ -220,11 +228,10 @@ on_cli_java_download_list_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  g_print ("Downloading Eclipse Temurin %s...\n",
-           data->release->version_display != NULL
-             ? data->release->version_display
-             : data->release->release_name);
-  fflush (stdout);
+  g_printerr ("Downloading Eclipse Temurin %s...\n",
+              data->release->version_display != NULL
+                ? data->release->version_display
+                : data->release->release_name);
 
   g_clear_pointer (&data->scope, nuvashalauncher_task_scope_unref);
   data->scope = nuvashalauncher_java_download_install_async (
@@ -252,8 +259,8 @@ cli_download_java_headless (const char *major_str)
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   DownloadJavaData data = { loop, service, NULL, NULL, { 0 }, (int) parsed, 1 };
   cli_progress_init (&data.progress);
-  CliSignalWatch sigint_watch = { &data.scope, 0 };
-  CliSignalWatch sigterm_watch = { &data.scope, 0 };
+  CliSignalWatch sigint_watch = { &data.scope, 0, SIGINT, 0 };
+  CliSignalWatch sigterm_watch = { &data.scope, 0, SIGTERM, 0 };
   sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
   sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
 
@@ -261,25 +268,31 @@ cli_download_java_headless (const char *major_str)
     service, NULL, on_cli_java_download_list_ready, &data);
   g_main_loop_run (loop);
 
+  int sig = sigint_watch.received_signal != 0
+              ? sigint_watch.received_signal
+              : sigterm_watch.received_signal;
   g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
   g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
   g_clear_pointer (&data.release, nuvashalauncher_java_release_free);
   g_main_loop_unref (loop);
   nuvashalauncher_download_service_free (service);
-  return data.exit_code;
+  return sig != 0 ? 128 + sig : data.exit_code;
 }
 
 typedef struct {
   GMainLoop *loop;
   NuvashaLauncher *launcher;
   CliProgressBar progress;
+  gboolean finished;
   int exit_code;
 } HeadlessLaunchData;
 
 typedef struct {
   NuvashaLauncher *launcher;
   guint source_id;
+  int signal_num;
+  int received_signal;
 } LaunchSignalWatch;
 
 static gboolean
@@ -289,12 +302,12 @@ on_launch_signal (gpointer user_data)
 
   if (watch != NULL)
     {
-      watch->source_id = 0;
+      watch->received_signal = watch->signal_num;
       if (watch->launcher != NULL)
         nuvashalauncher_launcher_stop (watch->launcher);
     }
 
-  return G_SOURCE_REMOVE;
+  return G_SOURCE_CONTINUE;
 }
 
 static char *
@@ -302,7 +315,8 @@ format_cli_log_line (const char *line, gboolean *out_is_error)
 {
   g_autofree char *formatted = NULL;
   const char *body = NULL;
-  gboolean is_error = FALSE;
+  gboolean is_error = out_is_error != NULL ? *out_is_error : FALSE;
+  gboolean has_timestamp = FALSE;
 
   if (line == NULL)
     return NULL;
@@ -335,7 +349,9 @@ format_cli_log_line (const char *line, gboolean *out_is_error)
     }
 
   body = formatted;
-  if (strlen (formatted) >= 10 && formatted[8] == ' ')
+  has_timestamp = strlen (formatted) >= 9 && formatted[2] == ':' &&
+                  formatted[5] == ':' && formatted[8] == ' ';
+  if (has_timestamp)
     body = formatted + 9;
   while (*body == ' ' || *body == '\t')
     body++;
@@ -351,8 +367,10 @@ format_cli_log_line (const char *line, gboolean *out_is_error)
   const char *suffix = strstr (body, "]]></log4j:Message>");
   if (suffix != NULL)
     {
-      char *xml_line = g_strdup_printf ("%.8s %.*s", formatted,
-                                        (int) (suffix - body), body);
+      char *xml_line = has_timestamp
+                         ? g_strdup_printf ("%.8s %.*s", formatted,
+                                            (int) (suffix - body), body)
+                         : g_strndup (body, (gsize) (suffix - body));
       if (!is_error &&
           (strstr (xml_line, "[error]") != NULL ||
            strstr (xml_line, "/ERROR]") != NULL ||
@@ -372,13 +390,17 @@ static void
 on_launch_output (NuvashaLauncher *launcher G_GNUC_UNUSED,
                   const char *line,
                   gboolean is_error,
-                  gpointer user_data G_GNUC_UNUSED)
+                  gpointer user_data)
 {
+  HeadlessLaunchData *data = user_data;
   gboolean formatted_error = is_error;
   g_autofree char *clean = format_cli_log_line (line, &formatted_error);
 
   if (clean == NULL)
     return;
+
+  if (data != NULL)
+    cli_progress_finish (&data->progress);
 
   if (formatted_error)
     g_printerr ("%s\n", clean);
@@ -402,6 +424,7 @@ on_launch_state (NuvashaLauncher *launcher,
     case NUVASHALAUNCHER_LAUNCH_STOPPED:
       cli_progress_finish (&data->progress);
       data->exit_code = 0;
+      data->finished = TRUE;
       g_main_loop_quit (data->loop);
       break;
     case NUVASHALAUNCHER_LAUNCH_CRASHED:
@@ -413,6 +436,7 @@ on_launch_state (NuvashaLauncher *launcher,
       else
         g_printerr ("%s\n", nuvashalauncher_launch_state_to_string (state));
       data->exit_code = 1;
+      data->finished = TRUE;
       g_main_loop_quit (data->loop);
       break;
     default:
@@ -458,8 +482,8 @@ cli_launch_headless (const char *key,
   g_autoptr (GError) accounts_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &accounts_error))
     {
-      g_printerr ("warning: %s\n", nuvashalauncher_error_message (accounts_error));
-      g_clear_error (&accounts_error);
+      g_printerr ("%s\n", nuvashalauncher_error_message (accounts_error));
+      return 1;
     }
   if (ram_mib > 0)
     g_object_set (instance, "memory-mib", (guint) ram_mib, NULL);
@@ -480,22 +504,26 @@ cli_launch_headless (const char *key,
     nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  HeadlessLaunchData data = { loop, launcher, { 0 }, 1 };
+  HeadlessLaunchData data = { loop, launcher, { 0 }, FALSE, 1 };
   cli_progress_init (&data.progress);
-  LaunchSignalWatch sigint_watch = { launcher, 0 };
-  LaunchSignalWatch sigterm_watch = { launcher, 0 };
+  LaunchSignalWatch sigint_watch = { launcher, 0, SIGINT, 0 };
+  LaunchSignalWatch sigterm_watch = { launcher, 0, SIGTERM, 0 };
   sigint_watch.source_id = g_unix_signal_add (SIGINT, on_launch_signal, &sigint_watch);
   sigterm_watch.source_id = g_unix_signal_add (SIGTERM, on_launch_signal, &sigterm_watch);
   g_signal_connect (launcher, "state", G_CALLBACK (on_launch_state), &data);
   if (!quiet)
-    g_signal_connect (launcher, "output", G_CALLBACK (on_launch_output), NULL);
+    g_signal_connect (launcher, "output", G_CALLBACK (on_launch_output), &data);
 
   nuvashalauncher_launcher_start (launcher);
-  g_main_loop_run (loop);
+  if (!data.finished)
+    g_main_loop_run (loop);
   if (!nuvashalauncher_accounts_flush_sync (accounts, &accounts_error))
     g_printerr ("warning: %s\n", nuvashalauncher_error_message (accounts_error));
+  int sig = sigint_watch.received_signal != 0
+              ? sigint_watch.received_signal
+              : sigterm_watch.received_signal;
   g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
   g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_main_loop_unref (loop);
-  return data.exit_code;
+  return sig != 0 ? 128 + sig : data.exit_code;
 }

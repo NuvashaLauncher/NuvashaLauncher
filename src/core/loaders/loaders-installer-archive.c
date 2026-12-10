@@ -346,6 +346,9 @@ format_updated_manifest (GBytes *existing, const char *name, const char *value)
   while (head_len > 0 && (text[head_len - 1] == '\r' || text[head_len - 1] == '\n'))
     head_len--;
 
+  if (head_len == 0)
+    return g_strdup_printf ("Manifest-Version: 1.0\r\n%s: %s\r\n", name, value);
+
   g_autofree char *head = g_strndup (text, head_len);
   if (rest != NULL && *rest != '\0')
     return g_strconcat (head, "\r\n", attribute, "\r\n", rest, NULL);

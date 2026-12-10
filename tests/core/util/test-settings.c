@@ -136,7 +136,7 @@ test_missing_schema_fallback (void)
   g_assert_nonnull (settings);
   g_assert_false (nuvashalauncher_settings_get_show_unstable_versions (settings));
   g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 5000);
-  g_assert_cmpstr (nuvashalauncher_settings_get_language (settings), ==, "");
+  g_assert_cmpstr (nuvashalauncher_settings_get_language (settings), ==, "system");
 
   /* Setters and in-memory persistence should succeed without errors */
   g_autoptr (GError) error = NULL;

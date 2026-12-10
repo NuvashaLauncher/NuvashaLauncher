@@ -109,12 +109,12 @@ test_error_domains_exhaustive (void)
 {
   /* NULL error */
   g_assert_cmpstr (nuvashalauncher_error_message (NULL), ==,
-                   "The operation failed. See Technical Details for more information.");
+                   "The operation failed. Check the logs for more information.");
 
   /* TLS Error */
   g_autoptr (GError) tls_err = g_error_new_literal (G_TLS_ERROR, G_TLS_ERROR_BAD_CERTIFICATE, "cert failed");
   g_assert_cmpstr (nuvashalauncher_error_message (tls_err), ==,
-                   "The connection failed. Check your internet connection and try again.");
+                   "Secure connection failed. Check your system clock and network connection.");
 
   /* JSON Parser Error */
   g_autoptr (GError) json_err = g_error_new_literal (JSON_PARSER_ERROR, JSON_PARSER_ERROR_PARSE, "parse error");
@@ -137,7 +137,7 @@ test_error_domains_exhaustive (void)
   g_assert_cmpstr (nuvashalauncher_error_message (io_exists), ==, "The destination already exists. Choose another location.");
 
   g_autoptr (GError) io_fail = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_FAILED, "failed");
-  g_assert_cmpstr (nuvashalauncher_error_message (io_fail), ==, "The operation failed. See Technical Details for more information.");
+  g_assert_cmpstr (nuvashalauncher_error_message (io_fail), ==, "The operation failed. Check the logs for more information.");
 
   g_autoptr (GError) io_closed = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CONNECTION_CLOSED, "closed");
   g_assert_cmpstr (nuvashalauncher_error_message (io_closed), ==, "The connection failed. Check your internet connection and try again.");
@@ -169,16 +169,16 @@ test_error_domains_exhaustive (void)
   g_assert_cmpstr (nuvashalauncher_error_message (auth_nocli), ==, "Microsoft sign-in is not configured in this build. Update the launcher.");
 
   g_autoptr (GError) auth_xprof = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_PROFILE, "xprof");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_xprof), ==, "this Microsoft account has no Xbox profile behind it yet: sign in to xbox.com once with it, then sign in here again");
+  g_assert_cmpstr (nuvashalauncher_error_message (auth_xprof), ==, "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once with it, then sign in here again.");
 
   g_autoptr (GError) auth_xfam = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_FAMILY, "xfam");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_xfam), ==, "this is a child account: it has to be added to a Microsoft family by an adult before it can play");
+  g_assert_cmpstr (nuvashalauncher_error_message (auth_xfam), ==, "This is a child account. It must be added to a Microsoft family by an adult before it can play.");
 
   g_autoptr (GError) auth_xctry = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_COUNTRY, "xctry");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_xctry), ==, "Xbox Live is not available for the country this account is registered in");
+  g_assert_cmpstr (nuvashalauncher_error_message (auth_xctry), ==, "Xbox Live is not available for the country this account is registered in.");
 
   g_autoptr (GError) auth_xage = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_AGE, "xage");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_xage), ==, "this account needs an adult to verify it before it can play, which is what South Korean accounts have to do");
+  g_assert_cmpstr (nuvashalauncher_error_message (auth_xage), ==, "This account needs an adult to verify it before it can play.");
 
   /* NUVASHALAUNCHER_DOWNLOAD_ERROR codes */
   g_autoptr (GError) dl_http = g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP, "http");
@@ -197,14 +197,14 @@ test_error_domains_exhaustive (void)
 
   /* NUVASHALAUNCHER_MODPACK_ERROR */
   g_autoptr (GError) mp_dl = g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD, "dl");
-  g_assert_cmpstr (nuvashalauncher_error_message (mp_dl), ==, "Pack could not be fetched");
+  g_assert_cmpstr (nuvashalauncher_error_message (mp_dl), ==, "Pack could not be fetched.");
 
   g_autoptr (GError) mp_load = g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_LOADER, "ldr");
-  g_assert_cmpstr (nuvashalauncher_error_message (mp_load), ==, "Could not install this mod loader. Choose another version or inspect Technical Details.");
+  g_assert_cmpstr (nuvashalauncher_error_message (mp_load), ==, "Could not install this mod loader. Choose another version or check the logs.");
 
   /* Other subsystems */
   g_autoptr (GError) loaders_err = g_error_new_literal (NUVASHALAUNCHER_LOADERS_ERROR, 1, "ldr");
-  g_assert_cmpstr (nuvashalauncher_error_message (loaders_err), ==, "Could not install this mod loader. Choose another version or inspect Technical Details.");
+  g_assert_cmpstr (nuvashalauncher_error_message (loaders_err), ==, "Could not install this mod loader. Choose another version or check the logs.");
 
   g_autoptr (GError) java_err = g_error_new_literal (NUVASHALAUNCHER_JAVA_ERROR, 1, "java");
   g_assert_cmpstr (nuvashalauncher_error_message (java_err), ==, "The Java executable could not be used. Select a working Java runtime.");
@@ -234,10 +234,10 @@ test_error_domains_exhaustive (void)
   g_assert_cmpstr (nuvashalauncher_error_message (sett_io), ==, "Could not read or write files. Check the location, permissions, and free disk space.");
 
   g_autoptr (GError) sett_inv = g_error_new_literal (NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID, "sett");
-  g_assert_cmpstr (nuvashalauncher_error_message (sett_inv), ==, "Your instance settings are invalid. Check the selected version and JVM arguments.");
+  g_assert_cmpstr (nuvashalauncher_error_message (sett_inv), ==, "One or more settings are invalid. Check your preferences and try again.");
 
   g_autoptr (GError) acc_io = g_error_new_literal (NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_IO, "accio");
-  g_assert_cmpstr (nuvashalauncher_error_message (acc_io), ==, "Could not save the account. Check your system keyring and file permissions.");
+  g_assert_cmpstr (nuvashalauncher_error_message (acc_io), ==, "Could not access the account store. Check your system keyring and file permissions.");
 
   g_autoptr (GError) acc_inv = g_error_new_literal (NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_INVALID, "custom invalid msg");
   g_assert_cmpstr (nuvashalauncher_error_message (acc_inv), ==, "custom invalid msg");

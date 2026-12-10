@@ -197,6 +197,34 @@ arch_spellings (const char *arch)
   return none;
 }
 
+static char *
+expand_native_arch (const char *value, const char *os_arch)
+{
+  if (value == NULL)
+    return NULL;
+  if (strstr (value, "${arch}") == NULL)
+    return g_strdup (value);
+
+  const char *bits = "64";
+  if (os_arch != NULL &&
+      (g_ascii_strcasecmp (os_arch, "x86") == 0 ||
+       g_ascii_strcasecmp (os_arch, "i386") == 0 ||
+       g_ascii_strcasecmp (os_arch, "i686") == 0))
+    bits = "32";
+
+  g_autoptr (GString) out = g_string_new (NULL);
+  const char *p = value;
+  const char *hit;
+  while ((hit = strstr (p, "${arch}")) != NULL)
+    {
+      g_string_append_len (out, p, (gssize) (hit - p));
+      g_string_append (out, bits);
+      p = hit + strlen ("${arch}");
+    }
+  g_string_append (out, p);
+  return g_string_free (g_steal_pointer (&out), FALSE);
+}
+
 const char *
 nuvashalauncher_resolve_native_classifier (const NuvashaLauncherLibrary       *library,
                                const NuvashaLauncherRuleContext *context)
@@ -214,31 +242,36 @@ nuvashalauncher_resolve_native_classifier (const NuvashaLauncherLibrary       *l
   if (library->classifiers == NULL)
     return NULL;
 
+  /* Prefer architecture-specific classifiers (e.g. natives-linux-arm64 on
+     aarch64) before falling back to a generic OS classifier such as
+     natives-linux, which is typically x86_64-only. */
+  spellings = arch_spellings (context->os_arch);
+  if (spellings[0] != NULL)
+    {
+      g_hash_table_iter_init (&iter, library->classifiers);
+      while (g_hash_table_iter_next (&iter, &key, NULL))
+        {
+          for (guint i = 0; spellings[i] != NULL; i++)
+            {
+              g_autofree char *name =
+                g_strdup_printf ("natives-%s-%s", context->os_name, spellings[i]);
+
+              if (g_strcmp0 (key, name) == 0)
+                return key;
+            }
+        }
+    }
+
   if (library->natives != NULL)
     value = g_hash_table_lookup (library->natives, context->os_name);
 
-  if (value != NULL && g_hash_table_contains (library->classifiers, value))
-    return value;
-
-  /* One jar per machine: the architecture is part of the name. The key
-     of the table is returned, which belongs to the library. */
-  spellings = arch_spellings (context->os_arch);
-
-  if (spellings[0] == NULL)
-    return NULL;
-
-  g_hash_table_iter_init (&iter, library->classifiers);
-
-  while (g_hash_table_iter_next (&iter, &key, NULL))
+  if (value != NULL)
     {
-      for (guint i = 0; spellings[i] != NULL; i++)
-        {
-          g_autofree char *name =
-            g_strdup_printf ("natives-%s-%s", context->os_name, spellings[i]);
-
-          if (g_strcmp0 (key, name) == 0)
-            return key;
-        }
+      g_autofree char *expanded = expand_native_arch (value, context->os_arch);
+      gpointer orig_key = NULL;
+      if (expanded != NULL &&
+          g_hash_table_lookup_extended (library->classifiers, expanded, &orig_key, NULL))
+        return orig_key;
     }
 
   return NULL;
@@ -321,21 +354,49 @@ library_file_path (const NuvashaLauncherLibrary *library, const char *classifier
   return g_build_filename (libraries_dir, from_coordinates, NULL);
 }
 
-/* Adds @info to @files when there is something to fetch and it is not
-   there yet. A library that names no jar is skipped: the document does
-   not say where it comes from, and that is not worth failing a whole
-   version over. */
+/* Build a versionless Maven identity key (group:artifact[:classifier][@ext])
+ * so child/loader libraries override parent/vanilla versions instead of
+ * placing duplicate JAR versions on the classpath. */
+static char *
+library_identity_key (const NuvashaLauncherLibrary *library,
+                      const char                   *classifier,
+                      gboolean                      natives)
+{
+  if (library == NULL || library->name == NULL)
+    return NULL;
+
+  g_autofree char *coord = g_strdup (library->name);
+  const char *ext = "jar";
+  char *at = strchr (coord, '@');
+  if (at != NULL)
+    {
+      *at = '\0';
+      if (at[1] != '\0')
+        ext = at + 1;
+    }
+
+  g_auto (GStrv) parts = g_strsplit (coord, ":", -1);
+  guint n = g_strv_length (parts);
+  if (n < 3)
+    return NULL;
+
+  const char *eff_classifier = classifier != NULL ? classifier : (n >= 4 ? parts[3] : "");
+  return g_strdup_printf ("%s:%s:%s@%s#%d",
+                          parts[0], parts[1], eff_classifier, ext, natives ? 1 : 0);
+}
+
+/* Adds @info to @files when there is something to fetch or an existing local
+   artifact (e.g. Forge/NeoForge locally patched JARs with url == ""). When a
+   later library has the same Maven identity, it replaces the earlier one. */
 static void
-add_file (GPtrArray *files, GHashTable *seen_paths,
+add_file (GPtrArray *files, GHashTable *seen_paths, GHashTable *by_identity,
           const NuvashaLauncherLibrary *library,
           const NuvashaLauncherDownloadInfo *info, const char *classifier,
           const char *libraries_dir, gboolean natives)
 {
   g_autofree char *path = NULL;
   const char *published = info->path;
-
-  if (info->url == NULL || info->url[0] == '\0')
-    return;
+  gboolean has_url = (info->url != NULL && info->url[0] != '\0');
 
   /* What the document published is where the jar belongs; the maven
      path of the coordinate is the same thing written out again. */
@@ -344,14 +405,38 @@ add_file (GPtrArray *files, GHashTable *seen_paths,
   else
     path = library_file_path (library, classifier, libraries_dir);
 
-  if (path == NULL || g_hash_table_contains (seen_paths, path))
+  if (path == NULL)
     return;
 
+  if (!has_url && !g_file_test (path, G_FILE_TEST_IS_REGULAR))
+    return;
+
+  if (g_hash_table_contains (seen_paths, path))
+    return;
+
+  g_autofree char *identity = library_identity_key (library, classifier, natives);
   NuvashaLauncherResolveFile *entry =
-    nuvashalauncher_resolve_file_new (path, info->url, info->sha1,
-                                      natives, library->exclude);
+    nuvashalauncher_resolve_file_new (path, has_url ? info->url : NULL,
+                                      info->sha1, natives, library->exclude);
+
+  gpointer existing_idx_ptr = NULL;
+  if (identity != NULL &&
+      g_hash_table_lookup_extended (by_identity, identity, NULL, &existing_idx_ptr))
+    {
+      guint existing_idx = GPOINTER_TO_UINT (existing_idx_ptr);
+      NuvashaLauncherResolveFile *old = g_ptr_array_index (files, existing_idx);
+      g_hash_table_remove (seen_paths, old->path);
+      nuvashalauncher_resolve_file_free (old);
+      files->pdata[existing_idx] = entry;
+      g_hash_table_add (seen_paths, entry->path);
+      return;
+    }
+
+  guint idx = files->len;
   g_hash_table_add (seen_paths, entry->path);
   g_ptr_array_add (files, entry);
+  if (identity != NULL)
+    g_hash_table_insert (by_identity, g_steal_pointer (&identity), GUINT_TO_POINTER (idx));
 }
 
 GPtrArray *
@@ -362,6 +447,7 @@ nuvashalauncher_resolve_library_files (NuvashaLauncherVersionDescription *descri
   g_autoptr (GPtrArray) files =
     g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_resolve_file_free);
   g_autoptr (GHashTable) seen_paths = g_hash_table_new (g_str_hash, g_str_equal);
+  g_autoptr (GHashTable) by_identity = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
   g_return_val_if_fail (description != NULL, NULL);
   g_return_val_if_fail (context != NULL, NULL);
@@ -382,7 +468,7 @@ nuvashalauncher_resolve_library_files (NuvashaLauncherVersionDescription *descri
          LWJGL, JNA and netty at the directories where they unpack
          themselves out of the jars they find there. */
       if (library->artifact != NULL)
-        add_file (files, seen_paths, library, library->artifact, NULL, libraries_dir,
+        add_file (files, seen_paths, by_identity, library, library->artifact, NULL, libraries_dir,
                   FALSE);
 
       /* The older spelling: the library keeps its own jar in
@@ -392,7 +478,7 @@ nuvashalauncher_resolve_library_files (NuvashaLauncherVersionDescription *descri
       classifier = nuvashalauncher_resolve_native_classifier (library, context);
 
       if (classifier != NULL)
-        add_file (files, seen_paths, library,
+        add_file (files, seen_paths, by_identity, library,
                   g_hash_table_lookup (library->classifiers, classifier),
                   classifier, libraries_dir, TRUE);
     }

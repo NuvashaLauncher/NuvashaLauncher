@@ -10,6 +10,7 @@
 struct _NuvashaLauncherLineReader
 {
   GInputStream *stream;
+  GCancellable *cancellable;
   gboolean stderr_line;
   NuvashaLauncherLineReaderLineFunc line;
   NuvashaLauncherLineReaderDoneFunc done;
@@ -23,6 +24,7 @@ static void
 nuvashalauncher_line_reader_free (NuvashaLauncherLineReader *reader)
 {
   g_clear_object (&reader->stream);
+  g_clear_object (&reader->cancellable);
   g_clear_pointer (&reader->line_buffer, g_byte_array_unref);
 
   if (reader->user_data_free != NULL)
@@ -44,7 +46,9 @@ emit_line (NuvashaLauncherLineReader *reader)
 
   /* Game output is not guaranteed to be UTF-8, and a truncated line can end
      in the middle of a character. */
-  line = g_utf8_make_valid ((const char *) reader->line_buffer->data,
+  line = g_utf8_make_valid (reader->line_buffer->data != NULL
+                              ? (const char *) reader->line_buffer->data
+                              : "",
                             (gssize) reader->line_buffer->len);
   if (reader->truncated)
     {
@@ -134,7 +138,8 @@ static void
 nuvashalauncher_line_reader_read (NuvashaLauncherLineReader *reader)
 {
   g_input_stream_read_bytes_async (reader->stream, READ_SIZE, G_PRIORITY_DEFAULT,
-                                   NULL, nuvashalauncher_line_reader_read_ready,
+                                   reader->cancellable,
+                                   nuvashalauncher_line_reader_read_ready,
                                    reader);
 }
 
@@ -157,6 +162,14 @@ nuvashalauncher_line_reader_new (GInputStream *stream,
   reader->line_buffer = g_byte_array_new ();
 
   return reader;
+}
+
+void
+nuvashalauncher_line_reader_set_cancellable (NuvashaLauncherLineReader *reader,
+                                             GCancellable              *cancellable)
+{
+  g_return_if_fail (reader != NULL);
+  g_set_object (&reader->cancellable, cancellable);
 }
 
 void

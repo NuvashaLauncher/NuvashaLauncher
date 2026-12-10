@@ -16,6 +16,8 @@ on_create_instance (GSimpleAction *action G_GNUC_UNUSED,
                     gpointer       user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+  if (self->model == NULL)
+    return;
   NuvashaLauncherCreateInstanceDialog *dialog =
     nuvashalauncher_create_instance_dialog_new (self->model->manager, self->model->settings);
 
@@ -28,6 +30,8 @@ on_download_modpack (GSimpleAction *action G_GNUC_UNUSED,
                      gpointer       user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+  if (self->model == NULL)
+    return;
   NuvashaLauncherDownloadModpackDialog *dialog =
     nuvashalauncher_download_modpack_dialog_new (self->model->manager);
 
@@ -188,21 +192,24 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
   AdwDialog *dialog = adw_shortcuts_dialog_new ();
   AdwShortcutsSection *general = adw_shortcuts_section_new (_("General"));
+  AdwShortcutsSection *navigation = adw_shortcuts_section_new (_("Lists & Search"));
 
-  adw_shortcuts_section_add (
-    general, adw_shortcuts_item_new (_("Keyboard shortcuts"), "<primary>question"));
   adw_shortcuts_section_add (
     general, adw_shortcuts_item_new (_("Create instance"), "<primary>n"));
   adw_shortcuts_section_add (
     general, adw_shortcuts_item_new (_("Preferences"), "<primary>comma"));
   adw_shortcuts_section_add (
+    general, adw_shortcuts_item_new (_("Keyboard shortcuts"), "<primary>question"));
+  adw_shortcuts_section_add (
     general, adw_shortcuts_item_new (_("Quit"), "<primary>q"));
+
   adw_shortcuts_section_add (
-    general, adw_shortcuts_item_new (_("Delete selected"), "Delete"));
+    navigation, adw_shortcuts_item_new (_("Search"), "<primary>f"));
   adw_shortcuts_section_add (
-    general, adw_shortcuts_item_new (_("Search"), "<primary>f"));
+    navigation, adw_shortcuts_item_new (_("Delete selected"), "Delete"));
 
   adw_shortcuts_dialog_add (ADW_SHORTCUTS_DIALOG (dialog), general);
+  adw_shortcuts_dialog_add (ADW_SHORTCUTS_DIALOG (dialog), navigation);
   adw_dialog_present (dialog, GTK_WIDGET (self));
 }
 

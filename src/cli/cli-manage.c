@@ -9,6 +9,9 @@
 #include "instance/instance-manager.h"
 #include "modpack/modpack.h"
 
+#include <glib-unix.h>
+#include <signal.h>
+
 
 int
 cli_change_account (const char *key, gboolean remove)
@@ -18,8 +21,8 @@ cli_change_account (const char *key, gboolean remove)
   g_autoptr (GError) error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &error))
     {
-      g_printerr ("warning: %s\n", nuvashalauncher_error_message (error));
-      g_clear_error (&error);
+      g_printerr ("%s\n", nuvashalauncher_error_message (error));
+      return 1;
     }
   NuvashaLauncherAccount *account = cli_find_account (accounts, key);
 
@@ -59,7 +62,10 @@ cli_add_offline_account (const char *name)
   NuvashaLauncherAccounts *accounts = nuvashalauncher_context_get_accounts (ctx);
   g_autoptr (GError) load_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &load_error))
-    g_printerr ("warning: %s\n", nuvashalauncher_error_message (load_error));
+    {
+      g_printerr ("%s\n", nuvashalauncher_error_message (load_error));
+      return 1;
+    }
   if (!nuvashalauncher_accounts_has_microsoft (accounts))
     {
       g_printerr ("Add a Microsoft account first to create offline accounts.\n");
@@ -259,14 +265,23 @@ cli_export_instance (const char *key, const char *output_path)
     nuvashalauncher_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
                                           FALSE, on_export_progress, &progress,
                                           finish_export, &data);
+  CliSignalWatch sigint_watch = { &scope, 0, SIGINT, 0 };
+  CliSignalWatch sigterm_watch = { &scope, 0, SIGTERM, 0 };
   if (scope != NULL)
     {
+      sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
+      sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
       g_main_loop_run (loop);
+      g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
+      g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
       nuvashalauncher_task_scope_unref (scope);
     }
   cli_progress_finish (&progress);
   g_main_loop_unref (loop);
-  return data.success ? 0 : 1;
+  int sig = sigint_watch.received_signal != 0
+              ? sigint_watch.received_signal
+              : sigterm_watch.received_signal;
+  return sig != 0 ? 128 + sig : (data.success ? 0 : 1);
 }
 
 static void

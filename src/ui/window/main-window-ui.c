@@ -137,7 +137,15 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
   /* Empty state conforming to GNOME HIG */
   adw_status_page_set_title (ADW_STATUS_PAGE (empty_page), _("No instances yet"));
   adw_status_page_set_description (ADW_STATUS_PAGE (empty_page),
-                                   _("Press the + to create an instance."));
+                                   _("Create a new instance or import a modpack to get started."));
+  {
+    GtkWidget *cta = gtk_button_new_with_label (_("Create Instance"));
+    gtk_widget_add_css_class (cta, "pill");
+    gtk_widget_add_css_class (cta, "suggested-action");
+    gtk_widget_set_halign (cta, GTK_ALIGN_CENTER);
+    gtk_actionable_set_action_name (GTK_ACTIONABLE (cta), "win.create-instance");
+    adw_status_page_set_child (ADW_STATUS_PAGE (empty_page), cta);
+  }
   gtk_widget_set_hexpand (GTK_WIDGET (empty_page), TRUE);
   gtk_widget_set_vexpand (GTK_WIDGET (empty_page), TRUE);
   gtk_widget_add_css_class (GTK_WIDGET (empty_page), "nuvashalauncher-empty-state");

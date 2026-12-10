@@ -52,9 +52,39 @@ struct _NuvashaLauncherSettings
   gboolean default_use_gamemode;
   gboolean default_use_mangohud;
   GSettings *desktop_settings;
+  GSettingsSchema *desktop_schema;
 };
 
+enum {
+  PROP_0,
+  PROP_SHOW_UNSTABLE_VERSIONS,
+  PROP_LOG_LINE_LIMIT,
+  PROP_SHOW_UNSTABLE_LOADERS,
+  PROP_CACHE_MODRINTH_API_RESPONSES,
+  PROP_EXPORT_METADATA,
+  PROP_DELETE_DEPENDENTS,
+  PROP_DISABLE_DEPENDENTS,
+  PROP_DEFAULT_MEMORY_MIB,
+  PROP_DEFAULT_GAME_WIDTH,
+  PROP_DEFAULT_GAME_HEIGHT,
+  PROP_DEFAULT_GAME_FULLSCREEN,
+  PROP_DEFAULT_USE_DEDICATED_GPU,
+  PROP_DEFAULT_USE_GAMEMODE,
+  PROP_DEFAULT_USE_MANGOHUD,
+  N_PROPS
+};
+
+static GParamSpec *settings_props[N_PROPS];
+
 G_DEFINE_FINAL_TYPE (NuvashaLauncherSettings, nuvashalauncher_settings, G_TYPE_OBJECT)
+
+static gboolean
+has_schema_key (NuvashaLauncherSettings *self, const char *key)
+{
+  return self->desktop_settings != NULL &&
+         self->desktop_schema != NULL &&
+         g_settings_schema_has_key (self->desktop_schema, key);
+}
 
 GQuark
 nuvashalauncher_settings_error_quark (void)
@@ -66,62 +96,89 @@ nuvashalauncher_settings_error_quark (void)
 static void
 load (NuvashaLauncherSettings *self)
 {
-  if (self->desktop_settings == NULL)
+  if (self->desktop_settings == NULL || self->desktop_schema == NULL)
     return;
 
-  self->show_unstable_versions = g_settings_get_boolean (
-    self->desktop_settings, SHOW_UNSTABLE_VERSIONS_KEY);
-  self->log_line_limit = MAX (LOG_LINE_LIMIT_FLOOR,
-                               g_settings_get_uint (self->desktop_settings,
-                                                    LOG_LINE_LIMIT_KEY));
-  self->show_unstable_loaders = g_settings_get_boolean (
-    self->desktop_settings, SHOW_UNSTABLE_LOADERS_KEY);
-  g_free (self->language);
-  self->language = g_settings_get_string (self->desktop_settings, LANGUAGE_KEY);
-  self->cache_modrinth_api_responses = g_settings_get_boolean (
-    self->desktop_settings, CACHE_MODRINTH_API_RESPONSES_KEY);
-  {
-    guint exp = g_settings_get_uint (self->desktop_settings, CACHE_EXPIRATION_KEY);
-    if (exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR ||
-        exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS ||
-        exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY ||
-        exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS)
-      self->cache_expiration = (NuvashaLauncherSettingsCacheExpiration) exp;
-    else
-      self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
-  }
-  self->export_metadata = g_settings_get_boolean (
-    self->desktop_settings, EXPORT_METADATA_KEY);
-  self->delete_dependents = g_settings_get_boolean (
-    self->desktop_settings, DELETE_DEPENDENTS_KEY);
-  self->disable_dependents = g_settings_get_boolean (
-    self->desktop_settings, DISABLE_DEPENDENTS_KEY);
-  {
-    guint mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MEMORY_MIB_KEY);
-    self->default_memory_mib = mem >= 512 ? mem : NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB;
-  }
-  g_free (self->default_jvm_args);
-  self->default_jvm_args = g_settings_get_string (self->desktop_settings, DEFAULT_JVM_ARGS_KEY);
-  {
-    guint w = g_settings_get_uint (self->desktop_settings, DEFAULT_GAME_WIDTH_KEY);
-    guint h = g_settings_get_uint (self->desktop_settings, DEFAULT_GAME_HEIGHT_KEY);
-    self->default_game_width = w >= 320 ? w : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH;
-    self->default_game_height = h >= 240 ? h : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT;
-  }
-  self->default_game_fullscreen = g_settings_get_boolean (
-    self->desktop_settings, DEFAULT_GAME_FULLSCREEN_KEY);
-  self->default_use_dedicated_gpu = g_settings_get_boolean (
-    self->desktop_settings, DEFAULT_USE_DEDICATED_GPU_KEY);
-  self->default_use_gamemode = g_settings_get_boolean (
-    self->desktop_settings, DEFAULT_USE_GAMEMODE_KEY);
-  self->default_use_mangohud = g_settings_get_boolean (
-    self->desktop_settings, DEFAULT_USE_MANGOHUD_KEY);
+  if (has_schema_key (self, SHOW_UNSTABLE_VERSIONS_KEY))
+    self->show_unstable_versions = g_settings_get_boolean (
+      self->desktop_settings, SHOW_UNSTABLE_VERSIONS_KEY);
+  if (has_schema_key (self, LOG_LINE_LIMIT_KEY))
+    self->log_line_limit = MAX (LOG_LINE_LIMIT_FLOOR,
+                                g_settings_get_uint (self->desktop_settings,
+                                                     LOG_LINE_LIMIT_KEY));
+  if (has_schema_key (self, SHOW_UNSTABLE_LOADERS_KEY))
+    self->show_unstable_loaders = g_settings_get_boolean (
+      self->desktop_settings, SHOW_UNSTABLE_LOADERS_KEY);
+  if (has_schema_key (self, LANGUAGE_KEY))
+    {
+      g_free (self->language);
+      self->language = g_settings_get_string (self->desktop_settings, LANGUAGE_KEY);
+    }
+  if (has_schema_key (self, CACHE_MODRINTH_API_RESPONSES_KEY))
+    self->cache_modrinth_api_responses = g_settings_get_boolean (
+      self->desktop_settings, CACHE_MODRINTH_API_RESPONSES_KEY);
+  if (has_schema_key (self, CACHE_EXPIRATION_KEY))
+    {
+      guint exp = g_settings_get_uint (self->desktop_settings, CACHE_EXPIRATION_KEY);
+      if (exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR ||
+          exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS ||
+          exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY ||
+          exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS)
+        self->cache_expiration = (NuvashaLauncherSettingsCacheExpiration) exp;
+      else
+        self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
+    }
+  if (has_schema_key (self, EXPORT_METADATA_KEY))
+    self->export_metadata = g_settings_get_boolean (
+      self->desktop_settings, EXPORT_METADATA_KEY);
+  if (has_schema_key (self, DELETE_DEPENDENTS_KEY))
+    self->delete_dependents = g_settings_get_boolean (
+      self->desktop_settings, DELETE_DEPENDENTS_KEY);
+  if (has_schema_key (self, DISABLE_DEPENDENTS_KEY))
+    self->disable_dependents = g_settings_get_boolean (
+      self->desktop_settings, DISABLE_DEPENDENTS_KEY);
+  if (has_schema_key (self, DEFAULT_MEMORY_MIB_KEY))
+    {
+      guint mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MEMORY_MIB_KEY);
+      guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
+      self->default_memory_mib = (mem >= 512 && mem <= max_mem)
+        ? mem : MIN (NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB, max_mem);
+    }
+  if (has_schema_key (self, DEFAULT_JVM_ARGS_KEY))
+    {
+      g_free (self->default_jvm_args);
+      self->default_jvm_args = g_settings_get_string (self->desktop_settings, DEFAULT_JVM_ARGS_KEY);
+    }
+  if (has_schema_key (self, DEFAULT_GAME_WIDTH_KEY))
+    {
+      guint w = g_settings_get_uint (self->desktop_settings, DEFAULT_GAME_WIDTH_KEY);
+      self->default_game_width = (w >= 320 && w <= 7680)
+        ? w : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH;
+    }
+  if (has_schema_key (self, DEFAULT_GAME_HEIGHT_KEY))
+    {
+      guint h = g_settings_get_uint (self->desktop_settings, DEFAULT_GAME_HEIGHT_KEY);
+      self->default_game_height = (h >= 240 && h <= 4320)
+        ? h : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT;
+    }
+  if (has_schema_key (self, DEFAULT_GAME_FULLSCREEN_KEY))
+    self->default_game_fullscreen = g_settings_get_boolean (
+      self->desktop_settings, DEFAULT_GAME_FULLSCREEN_KEY);
+  if (has_schema_key (self, DEFAULT_USE_DEDICATED_GPU_KEY))
+    self->default_use_dedicated_gpu = g_settings_get_boolean (
+      self->desktop_settings, DEFAULT_USE_DEDICATED_GPU_KEY);
+  if (has_schema_key (self, DEFAULT_USE_GAMEMODE_KEY))
+    self->default_use_gamemode = g_settings_get_boolean (
+      self->desktop_settings, DEFAULT_USE_GAMEMODE_KEY);
+  if (has_schema_key (self, DEFAULT_USE_MANGOHUD_KEY))
+    self->default_use_mangohud = g_settings_get_boolean (
+      self->desktop_settings, DEFAULT_USE_MANGOHUD_KEY);
 }
 
 static gboolean
 save_boolean (NuvashaLauncherSettings *self, const char *key, gboolean value, GError **error)
 {
-  if (self->desktop_settings != NULL &&
+  if (has_schema_key (self, key) &&
       !g_settings_set_boolean (self->desktop_settings, key, value))
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
@@ -134,7 +191,7 @@ save_boolean (NuvashaLauncherSettings *self, const char *key, gboolean value, GE
 static gboolean
 save_uint (NuvashaLauncherSettings *self, const char *key, guint value, GError **error)
 {
-  if (self->desktop_settings != NULL &&
+  if (has_schema_key (self, key) &&
       !g_settings_set_uint (self->desktop_settings, key, value))
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
@@ -147,7 +204,7 @@ save_uint (NuvashaLauncherSettings *self, const char *key, guint value, GError *
 static gboolean
 save_string (NuvashaLauncherSettings *self, const char *key, const char *value, GError **error)
 {
-  if (self->desktop_settings != NULL &&
+  if (has_schema_key (self, key) &&
       !g_settings_set_string (self->desktop_settings, key,
                               value != NULL ? value : ""))
     {
@@ -184,7 +241,11 @@ nuvashalauncher_settings_set_export_metadata (NuvashaLauncherSettings *self, gbo
   previous = self->export_metadata;
   self->export_metadata = value;
   if (save_boolean (self, EXPORT_METADATA_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_EXPORT_METADATA]);
+      return TRUE;
+    }
 
   self->export_metadata = previous;
   return FALSE;
@@ -209,7 +270,11 @@ nuvashalauncher_settings_set_delete_dependents (NuvashaLauncherSettings *self, g
   previous = self->delete_dependents;
   self->delete_dependents = value;
   if (save_boolean (self, DELETE_DEPENDENTS_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DELETE_DEPENDENTS]);
+      return TRUE;
+    }
 
   self->delete_dependents = previous;
   return FALSE;
@@ -234,7 +299,11 @@ nuvashalauncher_settings_set_disable_dependents (NuvashaLauncherSettings *self, 
   previous = self->disable_dependents;
   self->disable_dependents = value;
   if (save_boolean (self, DISABLE_DEPENDENTS_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DISABLE_DEPENDENTS]);
+      return TRUE;
+    }
 
   self->disable_dependents = previous;
   return FALSE;
@@ -262,7 +331,11 @@ nuvashalauncher_settings_set_show_unstable_versions (NuvashaLauncherSettings *se
   self->show_unstable_versions = value;
 
   if (save_boolean (self, SHOW_UNSTABLE_VERSIONS_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_SHOW_UNSTABLE_VERSIONS]);
+      return TRUE;
+    }
 
   /* The file did not change, so neither does the answer. */
   self->show_unstable_versions = previous;
@@ -299,7 +372,11 @@ nuvashalauncher_settings_set_log_line_limit (NuvashaLauncherSettings *self,
   self->log_line_limit = limit;
 
   if (save_uint (self, LOG_LINE_LIMIT_KEY, limit, error))
-    return TRUE;
+    {
+      if (previous != limit)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_LOG_LINE_LIMIT]);
+      return TRUE;
+    }
 
   /* The file did not change, so neither does the answer. */
   self->log_line_limit = previous;
@@ -328,7 +405,11 @@ nuvashalauncher_settings_set_show_unstable_loaders (NuvashaLauncherSettings *sel
   self->show_unstable_loaders = value;
 
   if (save_boolean (self, SHOW_UNSTABLE_LOADERS_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_SHOW_UNSTABLE_LOADERS]);
+      return TRUE;
+    }
 
   /* The file did not change, so neither does the answer. */
   self->show_unstable_loaders = previous;
@@ -340,7 +421,7 @@ nuvashalauncher_settings_get_language (NuvashaLauncherSettings *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), "system");
 
-  return self->language != NULL ? self->language : "system";
+  return (self->language != NULL && *self->language != '\0') ? self->language : "system";
 }
 
 gboolean
@@ -389,7 +470,11 @@ nuvashalauncher_settings_set_cache_modrinth_api_responses (NuvashaLauncherSettin
   previous = self->cache_modrinth_api_responses;
   self->cache_modrinth_api_responses = value;
   if (save_boolean (self, CACHE_MODRINTH_API_RESPONSES_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_CACHE_MODRINTH_API_RESPONSES]);
+      return TRUE;
+    }
 
   self->cache_modrinth_api_responses = previous;
   return FALSE;
@@ -474,7 +559,11 @@ nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
   previous = self->default_memory_mib;
   self->default_memory_mib = value;
   if (save_uint (self, DEFAULT_MEMORY_MIB_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_MEMORY_MIB]);
+      return TRUE;
+    }
 
   self->default_memory_mib = previous;
   return FALSE;
@@ -539,7 +628,11 @@ nuvashalauncher_settings_set_default_game_width (NuvashaLauncherSettings *self,
   previous = self->default_game_width;
   self->default_game_width = value;
   if (save_uint (self, DEFAULT_GAME_WIDTH_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_GAME_WIDTH]);
+      return TRUE;
+    }
 
   self->default_game_width = previous;
   return FALSE;
@@ -573,7 +666,11 @@ nuvashalauncher_settings_set_default_game_height (NuvashaLauncherSettings *self,
   previous = self->default_game_height;
   self->default_game_height = value;
   if (save_uint (self, DEFAULT_GAME_HEIGHT_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_GAME_HEIGHT]);
+      return TRUE;
+    }
 
   self->default_game_height = previous;
   return FALSE;
@@ -599,7 +696,11 @@ nuvashalauncher_settings_set_default_game_fullscreen (NuvashaLauncherSettings *s
   previous = self->default_game_fullscreen;
   self->default_game_fullscreen = value;
   if (save_boolean (self, DEFAULT_GAME_FULLSCREEN_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_GAME_FULLSCREEN]);
+      return TRUE;
+    }
 
   self->default_game_fullscreen = previous;
   return FALSE;
@@ -625,7 +726,11 @@ nuvashalauncher_settings_set_default_use_dedicated_gpu (NuvashaLauncherSettings 
   previous = self->default_use_dedicated_gpu;
   self->default_use_dedicated_gpu = value;
   if (save_boolean (self, DEFAULT_USE_DEDICATED_GPU_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_USE_DEDICATED_GPU]);
+      return TRUE;
+    }
 
   self->default_use_dedicated_gpu = previous;
   return FALSE;
@@ -651,7 +756,11 @@ nuvashalauncher_settings_set_default_use_gamemode (NuvashaLauncherSettings *self
   previous = self->default_use_gamemode;
   self->default_use_gamemode = value;
   if (save_boolean (self, DEFAULT_USE_GAMEMODE_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_USE_GAMEMODE]);
+      return TRUE;
+    }
 
   self->default_use_gamemode = previous;
   return FALSE;
@@ -677,32 +786,15 @@ nuvashalauncher_settings_set_default_use_mangohud (NuvashaLauncherSettings *self
   previous = self->default_use_mangohud;
   self->default_use_mangohud = value;
   if (save_boolean (self, DEFAULT_USE_MANGOHUD_KEY, value, error))
-    return TRUE;
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_USE_MANGOHUD]);
+      return TRUE;
+    }
 
   self->default_use_mangohud = previous;
   return FALSE;
 }
-
-enum {
-  PROP_0,
-  PROP_SHOW_UNSTABLE_VERSIONS,
-  PROP_LOG_LINE_LIMIT,
-  PROP_SHOW_UNSTABLE_LOADERS,
-  PROP_CACHE_MODRINTH_API_RESPONSES,
-  PROP_EXPORT_METADATA,
-  PROP_DELETE_DEPENDENTS,
-  PROP_DISABLE_DEPENDENTS,
-  PROP_DEFAULT_MEMORY_MIB,
-  PROP_DEFAULT_GAME_WIDTH,
-  PROP_DEFAULT_GAME_HEIGHT,
-  PROP_DEFAULT_GAME_FULLSCREEN,
-  PROP_DEFAULT_USE_DEDICATED_GPU,
-  PROP_DEFAULT_USE_GAMEMODE,
-  PROP_DEFAULT_USE_MANGOHUD,
-  N_PROPS
-};
-
-static GParamSpec *settings_props[N_PROPS];
 
 static void
 nuvashalauncher_settings_get_property (GObject    *object,
@@ -825,6 +917,7 @@ nuvashalauncher_settings_dispose (GObject *object)
 {
   NuvashaLauncherSettings *self = NUVASHALAUNCHER_SETTINGS (object);
 
+  g_clear_pointer (&self->desktop_schema, g_settings_schema_unref);
   g_clear_object (&self->desktop_settings);
 
   G_OBJECT_CLASS (nuvashalauncher_settings_parent_class)->dispose (object);
@@ -891,6 +984,8 @@ static void
 nuvashalauncher_settings_init (NuvashaLauncherSettings *self)
 {
   self->desktop_settings = nuvashalauncher_settings_open_gsettings ();
+  if (self->desktop_settings != NULL)
+    g_object_get (self->desktop_settings, "settings-schema", &self->desktop_schema, NULL);
 
   self->show_unstable_versions = FALSE;
   self->log_line_limit = NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT;

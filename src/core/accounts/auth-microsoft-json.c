@@ -668,7 +668,16 @@ nuvashalauncher_auth_profile_uuid (const char *id)
      given it dashed, which is the form every other account carries. */
   if (strlen (id) == 36 && id[8] == '-' && id[13] == '-' && id[18] == '-' &&
       id[23] == '-')
-    return g_ascii_strdown (id, -1);
+    {
+      for (guint i = 0; i < 36; i++)
+        {
+          if (i == 8 || i == 13 || i == 18 || i == 23)
+            continue;
+          if (!g_ascii_isxdigit (id[i]))
+            return NULL;
+        }
+      return g_ascii_strdown (id, -1);
+    }
 
   if (strlen (id) != 32)
     return NULL;

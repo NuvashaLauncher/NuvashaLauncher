@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/utsname.h>
 #include <unistd.h>
 
 typedef struct
@@ -22,6 +23,7 @@ typedef struct
   NuvashaLauncherTaskScope *scope;
   char *executable;
   char *cache_path;
+  char *java_home;
   GSubprocess *process;
   NuvashaLauncherJava *resolved_java;
   gboolean defer_cache_save;
@@ -34,6 +36,7 @@ probe_destroyed (gpointer data)
 
   g_clear_pointer (&probe->executable, g_free);
   g_clear_pointer (&probe->cache_path, g_free);
+  g_clear_pointer (&probe->java_home, g_free);
   g_clear_pointer (&probe->resolved_java, nuvashalauncher_java_free);
   g_clear_object (&probe->process);
   g_clear_pointer (&probe->scope, nuvashalauncher_task_scope_unref);
@@ -48,8 +51,11 @@ probe_save_worker_thread (GTask        *task,
 {
   Probe *probe = task_data;
   NuvashaLauncherJava *java = probe->resolved_java;
+  gboolean has_xawt = (probe->java_home != NULL &&
+                       java_home_has_xawt (probe->java_home)) ||
+                      java_has_xawt (java->executable);
 
-  java->headless = !java_has_xawt (java->executable);
+  java->headless = !has_xawt;
   nuvashalauncher_java_probe_cache_store (java->executable, java, probe->cache_path,
                                           !probe->defer_cache_save);
   g_task_return_boolean (task, TRUE);
@@ -104,7 +110,8 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
 
   if (!g_subprocess_get_if_exited (G_SUBPROCESS (source)) ||
       g_subprocess_get_exit_status (G_SUBPROCESS (source)) != 0 ||
-      !nuvashalauncher_java_parse_version (output, -1, &major, &arch, &vendor_out))
+      !nuvashalauncher_java_parse_version_full (output, -1, &major, &arch,
+                                                &vendor_out, &probe->java_home))
     {
       nuvashalauncher_task_scope_return_error (
         probe->scope,
@@ -239,6 +246,29 @@ try_probe_from_release (const char *executable)
   if (java_version == NULL ||
       !nuvashalauncher_java_parse_major (java_version, &major) || major <= 0)
     return NULL;
+
+  /* Verify OS_ARCH matches the host machine so a foreign-arch JDK release
+   * file is not accepted without actually probing the binary. */
+  if (os_arch != NULL && *os_arch != '\0')
+    {
+      struct utsname uts;
+
+      if (uname (&uts) == 0)
+        {
+          gboolean host_x64 = g_strcmp0 (uts.machine, "x86_64") == 0 ||
+                              g_strcmp0 (uts.machine, "amd64") == 0;
+          gboolean host_arm64 = g_strcmp0 (uts.machine, "aarch64") == 0 ||
+                                g_strcmp0 (uts.machine, "arm64") == 0;
+          gboolean release_x64 = g_strcmp0 (os_arch, "amd64") == 0 ||
+                                 g_strcmp0 (os_arch, "x86_64") == 0 ||
+                                 g_strcmp0 (os_arch, "x64") == 0;
+          gboolean release_arm64 = g_strcmp0 (os_arch, "aarch64") == 0 ||
+                                   g_strcmp0 (os_arch, "arm64") == 0;
+
+          if ((host_x64 && !release_x64) || (host_arm64 && !release_arm64))
+            return NULL;
+        }
+    }
 
   char *vendor = NULL;
   if (impl_version != NULL && g_str_has_prefix (impl_version, "Temurin-"))
@@ -629,33 +659,49 @@ default_roots (void)
   static const char *system[] = {
     "/usr/lib/jvm",
     "/usr/lib64/jvm",
+    "/usr/local/lib/jvm",
     "/usr/java",
     "/usr/local/java",
+    "/run/current-system/sw/lib/jvm",
+    "/nix/var/nix/profiles/default/lib/jvm",
     "/opt",
     NULL
   };
-  g_autofree char *jdks = g_build_filename (home, ".jdks", NULL);
-  g_autofree char *sdkman = g_build_filename (home, ".sdkman",
-                                              "candidates", "java", NULL);
-  g_autofree char *asdf = g_build_filename (home, ".asdf", "installs",
-                                            "java", NULL);
-  g_autofree char *mise = g_build_filename (home, ".local", "share", "mise",
-                                            "installs", "java", NULL);
-  g_autofree char *launcher_java = nuvashalauncher_java_default_dir_path ();
-  char **out = g_new0 (char *, G_N_ELEMENTS (system) + 6);
-  guint n = 0;
+  g_autoptr (GPtrArray) out = g_ptr_array_new_with_free_func (g_free);
 
   for (guint i = 0; system[i] != NULL; i++)
-    out[n++] = g_strdup (system[i]);
+    g_ptr_array_add (out, g_strdup (system[i]));
 
-  out[n++] = g_steal_pointer (&jdks);
-  out[n++] = g_steal_pointer (&sdkman);
-  out[n++] = g_steal_pointer (&asdf);
-  out[n++] = g_steal_pointer (&mise);
-  out[n++] = g_steal_pointer (&launcher_java);
-  out[n++] = NULL;
+  /* Flatpak OpenJDK SDK extensions (/usr/lib/sdk/openjdk<N>/jvm). */
+  {
+    g_autoptr (GDir) sdk_dir = g_dir_open ("/usr/lib/sdk", 0, NULL);
+    const char *name;
 
-  return out;
+    if (sdk_dir != NULL)
+      {
+        while ((name = g_dir_read_name (sdk_dir)) != NULL)
+          {
+            if (g_str_has_prefix (name, "openjdk"))
+              {
+                g_autofree char *jvm_dir =
+                  g_build_filename ("/usr/lib/sdk", name, "jvm", NULL);
+                if (g_file_test (jvm_dir, G_FILE_TEST_IS_DIR))
+                  g_ptr_array_add (out, g_steal_pointer (&jvm_dir));
+              }
+          }
+      }
+  }
+
+  g_ptr_array_add (out, g_build_filename (home, ".jdks", NULL));
+  g_ptr_array_add (out, g_build_filename (home, ".sdkman", "candidates", "java", NULL));
+  g_ptr_array_add (out, g_build_filename (home, ".asdf", "installs", "java", NULL));
+  g_ptr_array_add (out, g_build_filename (home, ".local", "share", "mise", "installs", "java", NULL));
+  g_ptr_array_add (out, g_build_filename (home, ".gradle", "jdks", NULL));
+  g_ptr_array_add (out, g_build_filename (home, ".jenv", "versions", NULL));
+  g_ptr_array_add (out, nuvashalauncher_java_default_dir_path ());
+  g_ptr_array_add (out, NULL);
+
+  return (char **) g_ptr_array_free (g_steal_pointer (&out), FALSE);
 }
 
 static gboolean
@@ -721,13 +767,10 @@ collect_candidates_from_inputs (char * const *roots,
   for (guint i = 0; roots != NULL && roots[i] != NULL; i++)
     add_root_scandir (candidates, roots[i]);
 
+  /* Direct JVM homes such as Flatpak's /app/jdk and $JAVA_HOME. */
+  add_jvm_home (candidates, "/app/jdk");
   if (java_home != NULL && *java_home != '\0')
-    {
-      g_autofree char *candidate =
-        g_build_filename (java_home, "bin", "java", NULL);
-
-      add_candidate (candidates, candidate);
-    }
+    add_jvm_home (candidates, java_home);
 
   for (guint i = 0; custom != NULL && custom[i] != NULL; i++)
     {

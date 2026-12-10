@@ -296,7 +296,7 @@ fill (NuvashaLauncherLoaderRow *self, GPtrArray *published)
   set_versions (self, g_steal_pointer (&shown), position);
 
   self->ready = TRUE;
-  self->interactive = TRUE;
+  self->interactive = self->versions->len > 0;
   gtk_widget_set_visible (GTK_WIDGET (self->retry), FALSE);
 
   /* Nothing to pick is not the same as something to pick: the row says
@@ -500,6 +500,7 @@ nuvashalauncher_loader_row_new (void)
                                       FALSE);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->version_row),
                                   _("Loader version"));
+  adw_combo_row_set_enable_search (ADW_COMBO_ROW (self->version_row), TRUE);
   self->retry = GTK_BUTTON (
     g_object_ref_sink (gtk_button_new_with_label (_("Retry"))));
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->retry), _("Retry"));

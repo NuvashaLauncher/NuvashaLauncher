@@ -21,6 +21,7 @@
 #include <sys/stat.h>
 
 #define ICON_TEXTURE_LRU_MAX 1024
+#define ICON_DECODE_PIXEL_SIZE (NUVASHALAUNCHER_ICON_SIZE * 2)
 
 typedef struct {
   char *key;
@@ -247,8 +248,14 @@ nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url)
 void
 nuvashalauncher_icon_widget_clear (GtkWidget *widget)
 {
+  GtkWidget *icon = NULL;
+
   if (widget == NULL || !GTK_IS_STACK (widget))
     return;
+
+  icon = gtk_stack_get_child_by_name (GTK_STACK (widget), "icon");
+  if (icon != NULL && GTK_IS_IMAGE (icon))
+    gtk_image_clear (GTK_IMAGE (icon));
 
   if (gtk_stack_get_child_by_name (GTK_STACK (widget), "placeholder") != NULL)
     gtk_stack_set_visible_child_name (GTK_STACK (widget), "placeholder");
@@ -282,8 +289,8 @@ icon_file_decode_thread (GTask        *task,
       return;
     }
 
-  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, NUVASHALAUNCHER_ICON_SIZE,
-                                              NUVASHALAUNCHER_ICON_SIZE, TRUE, NULL);
+  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
+                                              ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
   if (pixbuf != NULL)
     g_task_return_pointer (task, pixbuf, g_object_unref);
   else
@@ -778,22 +785,22 @@ icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
 
       if (g_strcmp0 (format_name, "png") == 0 &&
           info_width > 0 && info_height > 0 &&
-          info_width <= NUVASHALAUNCHER_ICON_SIZE &&
-          info_height <= NUVASHALAUNCHER_ICON_SIZE)
+          info_width <= ICON_DECODE_PIXEL_SIZE &&
+          info_height <= ICON_DECODE_PIXEL_SIZE)
         {
           if (out_pixbuf != NULL)
             {
               *out_pixbuf = gdk_pixbuf_new_from_file_at_scale (
-                path, NUVASHALAUNCHER_ICON_SIZE,
-                NUVASHALAUNCHER_ICON_SIZE, TRUE, NULL);
+                path, ICON_DECODE_PIXEL_SIZE,
+                ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
               return *out_pixbuf != NULL;
             }
           return TRUE;
         }
     }
 
-  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, NUVASHALAUNCHER_ICON_SIZE,
-                                              NUVASHALAUNCHER_ICON_SIZE, TRUE, NULL);
+  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
+                                              ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
   if (pixbuf == NULL)
     return FALSE;
 
@@ -879,8 +886,8 @@ nuvashalauncher_icon_widget_set_file (GtkWidget *widget, const char *path)
   /* Decode at display size rather than retaining a full-size source texture
      for a 64-pixel row. Large modpack icons can otherwise consume megabytes
      each even though the UI never displays those extra pixels. */
-  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, NUVASHALAUNCHER_ICON_SIZE,
-                                              NUVASHALAUNCHER_ICON_SIZE, TRUE, NULL);
+  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
+                                              ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
   if (pixbuf != NULL)
     {
       G_GNUC_BEGIN_IGNORE_DEPRECATIONS

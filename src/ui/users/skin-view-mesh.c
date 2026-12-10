@@ -112,7 +112,11 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
   height = gdk_texture_get_height (texture);
   stride = (gsize) width * 4;
   source = g_malloc (stride * height);
-  gdk_texture_download (texture, source, stride);
+  {
+    g_autoptr (GdkTextureDownloader) downloader = gdk_texture_downloader_new (texture);
+    gdk_texture_downloader_set_format (downloader, GDK_MEMORY_R8G8B8A8);
+    gdk_texture_downloader_download_into (downloader, source, stride);
+  }
 
   /* Slim atlases reserve transparent columns between the three-pixel arm
    * faces. If the user asks to display that atlas with classic four-pixel
@@ -175,8 +179,6 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
       stride = 64 * 4;
     }
 
-  pixels = g_malloc (stride * height);
-
   /* Normalize the alpha channel of skin files before giving them to OpenGL.
    * A number of otherwise valid Minecraft skins have
    * transparent pixels in the base-layer atlas regions (often caused by
@@ -200,28 +202,7 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
             source[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
     }
 
-  for (int y = 0; y < height; y++)
-    for (int x = 0; x < width; x++)
-      {
-        guchar *from = source + (gsize) y * stride + (gsize) x * 4;
-        guchar *to = pixels + (gsize) y * stride + (gsize) x * 4;
-        guchar a = from[3];
-        if (a == 0)
-          {
-            to[0] = 0; to[1] = 0; to[2] = 0; to[3] = 0;
-          }
-        else if (a == 255)
-          {
-            to[0] = from[2]; to[1] = from[1]; to[2] = from[0]; to[3] = 255;
-          }
-        else
-          {
-            to[0] = (guchar) MIN (255, ((guint) from[2] * 255 + a / 2) / a);
-            to[1] = (guchar) MIN (255, ((guint) from[1] * 255 + a / 2) / a);
-            to[2] = (guchar) MIN (255, ((guint) from[0] * 255 + a / 2) / a);
-            to[3] = a;
-          }
-      }
+  pixels = g_steal_pointer (&source);
 
   if (out_width != NULL) *out_width = width;
   if (out_height != NULL) *out_height = height;
@@ -404,9 +385,9 @@ build_model_vertices (NuvashaLauncherSkinView *self, GArray *v, GArray *cape_v,
   add_box (v, -4.25f, -12.25f, -2.25f, 8.5f, 12.5f, 4.5f, 16, 32, 8, 12, 4, 64);
   add_box (v, -4.15f, -24.25f, -2.25f, 4.5f, 12.5f, 4.5f, 0, 32, 4, 12, 4, 64);
   add_box (v, -.35f, -24.25f, -2.25f, 4.5f, 12.5f, 4.5f, 0, 48, 4, 12, 4, 64);
-  add_box (v, -6 - (arm_width + .5f) / 2.f, -12.25f, -2.25f,
+  add_box (v, -4.f - arm_width - .25f, -12.25f, -2.25f,
            arm_width + .5f, 12.5f, 4.5f, 40, 32, arm_width, 12, 4, 64);
-  add_box (v, 6 - (arm_width + .5f) / 2.f, -12.25f, -2.25f,
+  add_box (v, 4.f - .25f, -12.25f, -2.25f,
            arm_width + .5f, 12.5f, 4.5f, 48, 48, arm_width, 12, 4, 64);
 
   if (include_cape)

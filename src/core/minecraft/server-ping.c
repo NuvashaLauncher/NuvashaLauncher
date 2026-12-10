@@ -128,6 +128,9 @@ read_varint_stream (GInputStream *in,
           n_read != 1)
         return FALSE;
 
+      if (i == 4 && (byte & 0xF0U) != 0)
+        return FALSE;
+
       count++;
       result |= (guint32) (byte & 0x7FU) << shift;
       if ((byte & 0x80U) == 0)
@@ -154,6 +157,8 @@ read_varint_buf (const guint8 *data, gsize len, gsize *pos, guint32 *out_value)
       if (*pos >= len)
         return FALSE;
       guint8 byte = data[(*pos)++];
+      if (i == 4 && (byte & 0xF0U) != 0)
+        return FALSE;
       result |= (guint32) (byte & 0x7FU) << shift;
       if ((byte & 0x80U) == 0)
         {
@@ -183,16 +188,24 @@ static char *
 extract_favicon_b64 (const char *favicon)
 {
   static const char prefix[] = "data:image/png;base64,";
+  const gsize prefix_len = sizeof (prefix) - 1;
   GString *clean;
 
-  if (favicon == NULL || !g_str_has_prefix (favicon, prefix))
+  if (favicon == NULL || g_ascii_strncasecmp (favicon, prefix, prefix_len) != 0)
     return NULL;
 
   clean = g_string_new (NULL);
-  for (const char *p = favicon + sizeof (prefix) - 1; *p != '\0'; p++)
+  for (const char *p = favicon + prefix_len; *p != '\0'; p++)
     {
       if (*p != '\r' && *p != '\n' && *p != ' ' && *p != '\t')
-        g_string_append_c (clean, *p);
+        {
+          if (clean->len >= 256 * 1024)
+            {
+              g_string_free (clean, TRUE);
+              return NULL;
+            }
+          g_string_append_c (clean, *p);
+        }
     }
 
   if (clean->len == 0)
@@ -204,7 +217,7 @@ extract_favicon_b64 (const char *favicon)
   return g_string_free (clean, FALSE);
 }
 
-static void
+static gboolean
 parse_status_json (const char *json,
                    gsize json_len,
                    NuvashaLauncherServerStatus *status)
@@ -214,11 +227,11 @@ parse_status_json (const char *json,
   JsonObject *obj;
 
   if (!json_parser_load_from_data (parser, json, (gssize) json_len, NULL))
-    return;
+    return FALSE;
 
   root = json_parser_get_root (parser);
   if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    return;
+    return FALSE;
 
   obj = json_node_get_object (root);
 
@@ -254,6 +267,8 @@ parse_status_json (const char *json,
           status->icon_b64 = extract_favicon_b64 (json_node_get_string (fav_node));
         }
     }
+
+  return TRUE;
 }
 
 static void
@@ -328,6 +343,7 @@ ping_worker (GTask *task,
                                                   host, cancellable, NULL);
       if (targets != NULL)
         {
+          targets = g_srv_target_list_sort (targets);
           GSrvTarget *srv = targets->data;
           const char *srv_host = g_srv_target_get_hostname (srv);
           guint16 srv_port = g_srv_target_get_port (srv);
@@ -412,9 +428,14 @@ ping_worker (GTask *task,
       return;
     }
 
+  if (!parse_status_json ((const char *) (packet_buf + pos), json_len, status))
+    {
+      ping_worker_finish (task, conn, cancellable, g_steal_pointer (&status));
+      return;
+    }
+
   status->online = TRUE;
   status->ping_ms = MAX (0, (t_status_end - t_status_start) / 1000);
-  parse_status_json ((const char *) (packet_buf + pos), json_len, status);
 
   /* Ping Request (0x01) + 8-byte payload for accurate RTT measurement. */
   {

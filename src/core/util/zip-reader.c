@@ -17,14 +17,12 @@
 
 G_DEFINE_QUARK (nuvashalauncher-zip-error-quark, nuvashalauncher_zip_error)
 
-guint32
-nuvashalauncher_zip_crc32_ieee (const guint8 *data, gsize len)
+static void
+init_crc32_table (guint32 table[256])
 {
-  guint32 crc = 0xffffffffu;
-
-  for (gsize i = 0; i < len; i++)
+  for (guint32 i = 0; i < 256; i++)
     {
-      crc ^= data[i];
+      guint32 crc = i;
       for (int bit = 0; bit < 8; bit++)
         {
           if ((crc & 1u) != 0)
@@ -32,7 +30,25 @@ nuvashalauncher_zip_crc32_ieee (const guint8 *data, gsize len)
           else
             crc >>= 1;
         }
+      table[i] = crc;
     }
+}
+
+guint32
+nuvashalauncher_zip_crc32_ieee (const guint8 *data, gsize len)
+{
+  static guint32 table[256];
+  static gsize initialized = 0;
+
+  if (g_once_init_enter (&initialized))
+    {
+      init_crc32_table (table);
+      g_once_init_leave (&initialized, 1);
+    }
+
+  guint32 crc = 0xffffffffu;
+  for (gsize i = 0; i < len; i++)
+    crc = table[(crc ^ data[i]) & 0xffu] ^ (crc >> 8);
   return crc ^ 0xffffffffu;
 }
 
@@ -148,23 +164,30 @@ find_central_directory (int fd, guint64 file_size, guint64 max_entries,
           guint64 z64_offset = read_u64_le (loc + 8);
           guint32 total_disks = read_u32_le (loc + 16);
 
-          if (loc_disk == 0 && total_disks <= 1 &&
-              eocd_abs >= 76 && z64_offset <= eocd_abs - 76)
+          if (loc_disk != 0 || total_disks > 1 ||
+              eocd_abs < 76 || z64_offset > eocd_abs - 76)
             {
-              guint8 z64[56];
-              if (!nuvashalauncher_zip_pread_all (fd, z64_offset, z64, sizeof (z64), error))
-                return FALSE;
-              if (read_u32_le (z64) != ZIP_SIG_ZIP64_EOCD)
-                {
-                  g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
-                                       "invalid zip64 end-of-central-directory");
-                  return FALSE;
-                }
-              entries_total = read_u64_le (z64 + 32);
-              cd_size = read_u64_le (z64 + 40);
-              cd_offset = read_u64_le (z64 + 48);
-              dir_limit = z64_offset;
+              g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
+                                   "invalid zip64 locator");
+              return FALSE;
             }
+
+          guint8 z64[56];
+          if (!nuvashalauncher_zip_pread_all (fd, z64_offset, z64, sizeof (z64), error))
+            return FALSE;
+          if (read_u32_le (z64) != ZIP_SIG_ZIP64_EOCD ||
+              read_u32_le (z64 + 16) != 0 ||
+              read_u32_le (z64 + 20) != 0 ||
+              read_u64_le (z64 + 24) != read_u64_le (z64 + 32))
+            {
+              g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
+                                   "invalid zip64 end-of-central-directory");
+              return FALSE;
+            }
+          entries_total = read_u64_le (z64 + 32);
+          cd_size = read_u64_le (z64 + 40);
+          cd_offset = read_u64_le (z64 + 48);
+          dir_limit = z64_offset;
         }
       else if (error != NULL && *error != NULL)
         return FALSE;
@@ -192,12 +215,15 @@ find_central_directory (int fd, guint64 file_size, guint64 max_entries,
   return TRUE;
 }
 
-static void
+static gboolean
 parse_zip64_extra (const guint8 *extra, guint16 extra_len,
                    guint64 *uncomp_size, guint64 *comp_size,
                    guint64 *local_offset)
 {
   gsize off = 0;
+  gboolean need_uncomp = (*uncomp_size == 0xffffffffu);
+  gboolean need_comp = (*comp_size == 0xffffffffu);
+  gboolean need_off = (*local_offset == 0xffffffffu);
 
   while (off + 4 <= extra_len)
     {
@@ -205,28 +231,36 @@ parse_zip64_extra (const guint8 *extra, guint16 extra_len,
       guint16 data_size = read_u16_le (extra + off + 2);
       off += 4;
       if (data_size > extra_len - off)
-        break;
+        return FALSE;
       if (header_id == 0x0001u)
         {
           gsize zoff = 0;
-          if (*uncomp_size == 0xffffffffu && zoff + 8 <= data_size)
+          if (need_uncomp)
             {
+              if (zoff + 8 > data_size)
+                return FALSE;
               *uncomp_size = read_u64_le (extra + off + zoff);
               zoff += 8;
             }
-          if (*comp_size == 0xffffffffu && zoff + 8 <= data_size)
+          if (need_comp)
             {
+              if (zoff + 8 > data_size)
+                return FALSE;
               *comp_size = read_u64_le (extra + off + zoff);
               zoff += 8;
             }
-          if (*local_offset == 0xffffffffu && zoff + 8 <= data_size)
+          if (need_off)
             {
+              if (zoff + 8 > data_size)
+                return FALSE;
               *local_offset = read_u64_le (extra + off + zoff);
             }
-          break;
+          return TRUE;
         }
       off += data_size;
     }
+
+  return FALSE;
 }
 
 NuvashaLauncherZipReader *
@@ -237,7 +271,7 @@ nuvashalauncher_zip_reader_open (const char *path, guint64 max_entries, GError *
 
   g_return_val_if_fail (path != NULL, NULL);
 
-  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
   if (fd < 0)
     {
       int saved_errno = errno;
@@ -341,13 +375,24 @@ nuvashalauncher_zip_reader_open (const char *path, guint64 max_entries, GError *
       entry->ext_attr = read_u32_le (rec + 38);
       entry->local_header_offset = read_u32_le (rec + 42);
 
-      if (extra_len > 0 &&
-          (entry->uncomp_size == 0xffffffffu ||
-           entry->comp_size == 0xffffffffu ||
-           entry->local_header_offset == 0xffffffffu))
-        parse_zip64_extra (rec + 46 + name_len, extra_len,
-                           &entry->uncomp_size, &entry->comp_size,
-                           &entry->local_header_offset);
+      if (entry->uncomp_size == 0xffffffffu ||
+          entry->comp_size == 0xffffffffu ||
+          entry->local_header_offset == 0xffffffffu)
+        {
+          if (extra_len == 0 ||
+              !parse_zip64_extra (rec + 46 + name_len, extra_len,
+                                  &entry->uncomp_size, &entry->comp_size,
+                                  &entry->local_header_offset))
+            {
+              nuvashalauncher_zip_entry_record_free (entry);
+              g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
+                                   "missing or truncated zip64 extra field");
+              g_hash_table_unref (by_name);
+              g_ptr_array_unref (entries);
+              close (fd);
+              return NULL;
+            }
+        }
 
       g_ptr_array_add (entries, entry);
       if (!g_hash_table_contains (by_name, entry->name))
@@ -423,8 +468,18 @@ nuvashalauncher_zip_locate_entry_data (NuvashaLauncherZipReader *reader,
       return FALSE;
     }
 
+  guint16 lfh_method = read_u16_le (lfh + 8);
   guint16 lfh_name_len = read_u16_le (lfh + 26);
   guint16 lfh_extra_len = read_u16_le (lfh + 28);
+  gsize expected_name_len = entry->name != NULL ? strlen (entry->name) : 0;
+
+  if (lfh_method != entry->method || lfh_name_len != expected_name_len)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
+                           "zip local file header does not match central directory");
+      return FALSE;
+    }
+
   guint64 data_offset = entry->local_header_offset + 30ULL + lfh_name_len + lfh_extra_len;
 
   if (data_offset > reader->file_size ||
@@ -433,6 +488,20 @@ nuvashalauncher_zip_locate_entry_data (NuvashaLauncherZipReader *reader,
       g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
                            "truncated zip entry data");
       return FALSE;
+    }
+
+  if (lfh_name_len > 0)
+    {
+      g_autofree char *lfh_name = g_malloc (lfh_name_len);
+      if (!nuvashalauncher_zip_pread_all (reader->fd, entry->local_header_offset + 30ULL,
+                                          lfh_name, lfh_name_len, error))
+        return FALSE;
+      if (memcmp (lfh_name, entry->name, lfh_name_len) != 0)
+        {
+          g_set_error_literal (error, NUVASHALAUNCHER_ZIP_ERROR, NUVASHALAUNCHER_ZIP_ERROR_INVALID,
+                               "zip local file header name does not match central directory");
+          return FALSE;
+        }
     }
 
   *out_data_offset = data_offset;
@@ -565,18 +634,19 @@ nuvashalauncher_zip_reader_read_entry (NuvashaLauncherZipReader *reader,
 
   while (!finished)
     {
-      if (in_buffered == 0 && remaining > 0)
+      if (remaining > 0 && in_buffered < sizeof (in_buf))
         {
-          gsize chunk = (gsize) MIN (remaining, (guint64) sizeof (in_buf));
-          if (!nuvashalauncher_zip_pread_all (reader->fd, read_pos, in_buf, chunk, error))
+          gsize room = sizeof (in_buf) - in_buffered;
+          gsize chunk = (gsize) MIN (remaining, (guint64) room);
+          if (!nuvashalauncher_zip_pread_all (reader->fd, read_pos, in_buf + in_buffered, chunk, error))
             return NULL;
           read_pos += chunk;
           remaining -= chunk;
-          in_buffered = chunk;
+          in_buffered += chunk;
         }
 
       GConverterFlags conv_flags =
-        (remaining == 0 && in_buffered == 0) ? G_CONVERTER_INPUT_AT_END : G_CONVERTER_NO_FLAGS;
+        (remaining == 0) ? G_CONVERTER_INPUT_AT_END : G_CONVERTER_NO_FLAGS;
       gsize bytes_read = 0;
       gsize bytes_written = 0;
       g_autoptr (GError) conv_error = NULL;

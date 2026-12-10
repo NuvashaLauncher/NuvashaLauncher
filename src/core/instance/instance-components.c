@@ -30,6 +30,8 @@ nuvashalauncher_instance_component_get_version (NuvashaLauncherInstance *instanc
   g_return_val_if_fail (component_id != NULL, NULL);
 
   components = nuvashalauncher_instance_get_components (instance);
+  if (components == NULL)
+    return NULL;
   version = g_hash_table_lookup (components, component_id);
   if (version != NULL)
     return g_strdup (version);
@@ -47,6 +49,7 @@ nuvashalauncher_instance_component_set_version (NuvashaLauncherInstance *instanc
   const char *loader_id = NULL;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
+  g_return_val_if_fail (component_id != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
   if (version == NULL || *version == '\0')

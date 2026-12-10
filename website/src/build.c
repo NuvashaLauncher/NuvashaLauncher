@@ -132,6 +132,7 @@ document_links (void)
   for (gsize i = 0; i < G_N_ELEMENTS (packaging); i++)
     g_hash_table_insert (links, (gpointer) packaging[i].source,
                          g_strconcat ("docs-packaging.html#", packaging[i].id, NULL));
+  g_hash_table_insert (links, (gpointer) "CHANGELOG.md", g_strdup ("changelog.html"));
   return links;
 }
 

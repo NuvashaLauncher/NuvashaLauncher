@@ -269,6 +269,7 @@ rule_copy (const NuvashaLauncherRule *source)
   copy->os_name = g_strdup (source->os_name);
   copy->os_arch = g_strdup (source->os_arch);
   copy->os_version = g_strdup (source->os_version);
+  copy->has_version_range = source->has_version_range;
 
   if (source->features != NULL)
     {

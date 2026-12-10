@@ -52,8 +52,10 @@ fold_log_line_step (LogLineItem *item)
 
   const char *start = item->text + item->fold_offset;
   const char *end = item->text + MIN (item->fold_offset + chunk_size, item->text_len);
-  while (((guchar) *end & 0xc0) == 0x80)
+  while (end > start && ((guchar) *end & 0xc0) == 0x80)
     end--;
+  if (end == start)
+    end = g_utf8_next_char (start);
 
   const char *p = start;
   while (p < end && (guchar) *p < 0x80)

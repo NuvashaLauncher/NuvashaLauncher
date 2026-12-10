@@ -3,6 +3,7 @@
  */
 
 #include "launcher-private.h"
+#include <stdio.h>
 #include "accounts/auth-microsoft.h"
 #include "instance/instance-components.h"
 #include "util/i18n.h"
@@ -28,7 +29,7 @@ set_log_private_values (NuvashaLauncher *self, const NuvashaLauncherLaunchSessio
   if (session == NULL)
     return;
 
-  if (session->access_token != NULL &&
+  if (session->access_token != NULL && *session->access_token != '\0' &&
       g_strcmp0 (session->access_token, NUVASHALAUNCHER_LAUNCH_OFFLINE_TOKEN) != 0)
     {
       self->log_access_token = g_strdup (session->access_token);
@@ -64,7 +65,9 @@ choose_java (NuvashaLauncher *self, GPtrArray *javas, int required,
 
   if (java == NULL)
     {
-      g_autofree char *reason = g_strdup (_("No compatible Java runtime was found."));
+      g_autofree char *reason = required > 0
+        ? g_strdup_printf (_("No compatible Java %d runtime was found."), required)
+        : g_strdup (_("No compatible Java runtime was found."));
       launcher_failed (self, reason);
       return NULL;
     }
@@ -208,16 +211,69 @@ finish_run_the_game (NuvashaLauncher *self,
   {
     const char *qp_world = self->active_quick_play_world;
     const char *qp_server = self->active_quick_play_server;
+    gboolean supports_quick_play = FALSE;
+    const char *ver = self->preparation.resolved->version_id;
+
+    /* QuickPlay CLI flags were introduced in Minecraft 1.20. Detect 1.20+
+       by checking major.minor >= 1.20 (or modern >= 26.x versioning). */
+    if (ver != NULL)
+      {
+        int major = 0;
+        int minor = 0;
+        if (sscanf (ver, "%d.%d", &major, &minor) >= 2)
+          supports_quick_play = (major > 1) || (major == 1 && minor >= 20);
+      }
 
     if (qp_world != NULL && *qp_world != '\0')
       {
-        g_ptr_array_add (argv, g_strdup ("--quickPlaySingleplayer"));
-        g_ptr_array_add (argv, g_strdup (qp_world));
+        if (supports_quick_play)
+          {
+            g_ptr_array_add (argv, g_strdup ("--quickPlaySingleplayer"));
+            g_ptr_array_add (argv, g_strdup (qp_world));
+          }
+        else
+          {
+            log_line (self, TAG_STATE,
+                      "quick play for singleplayer worlds requires Minecraft 1.20 or newer");
+          }
       }
     else if (qp_server != NULL && *qp_server != '\0')
       {
-        g_ptr_array_add (argv, g_strdup ("--quickPlayMultiplayer"));
-        g_ptr_array_add (argv, g_strdup (qp_server));
+        if (supports_quick_play)
+          {
+            g_ptr_array_add (argv, g_strdup ("--quickPlayMultiplayer"));
+            g_ptr_array_add (argv, g_strdup (qp_server));
+          }
+        else
+          {
+            g_autofree char *host = NULL;
+            g_autofree char *port = NULL;
+            if (qp_server[0] == '[')
+              {
+                const char *close_bracket = strchr (qp_server + 1, ']');
+                if (close_bracket != NULL)
+                  {
+                    host = g_strndup (qp_server + 1, (gsize) (close_bracket - (qp_server + 1)));
+                    if (close_bracket[1] == ':' && close_bracket[2] != '\0')
+                      port = g_strdup (close_bracket + 2);
+                  }
+              }
+            else
+              {
+                const char *colon = strrchr (qp_server, ':');
+                if (colon != NULL && strchr (qp_server, ':') == colon && colon[1] != '\0')
+                  {
+                    host = g_strndup (qp_server, (gsize) (colon - qp_server));
+                    port = g_strdup (colon + 1);
+                  }
+              }
+            if (host == NULL)
+              host = g_strdup (qp_server);
+            g_ptr_array_add (argv, g_strdup ("--server"));
+            g_ptr_array_add (argv, g_steal_pointer (&host));
+            g_ptr_array_add (argv, g_strdup ("--port"));
+            g_ptr_array_add (argv, port != NULL ? g_steal_pointer (&port) : g_strdup ("25565"));
+          }
       }
 
     g_clear_pointer (&self->active_quick_play_world, g_free);
@@ -288,6 +344,8 @@ on_launch_tools_ready (GObject      *source G_GNUC_UNUSED,
       (self->preparation.cancellable != NULL &&
        g_cancellable_is_cancelled (self->preparation.cancellable)))
     return;
+
+  self->preparation.use_gamemode = plan->find_gamemode && plan->gamemode_bin == NULL;
 
   finish_run_the_game (self, plan->jvm_args, plan->memory_mib,
                        plan->effective_width, plan->effective_height,

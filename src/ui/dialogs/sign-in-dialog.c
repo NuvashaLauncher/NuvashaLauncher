@@ -122,8 +122,10 @@ on_open_page_finished (GObject      *source,
       if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) ||
           g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
         return;
-      show_error (self, error,
+      gtk_label_set_text (
+        self->error_label,
         _("Could not open the browser. Open the displayed address manually."));
+      gtk_widget_set_visible (GTK_WIDGET (self->error_label), TRUE);
       gtk_widget_set_visible (GTK_WIDGET (self->uri_label), TRUE);
     }
 }
@@ -263,7 +265,16 @@ on_retry_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 static void
 on_open_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
-  open_the_page (user_data);
+  NuvashaLauncherSignInDialog *self = NUVASHALAUNCHER_SIGN_IN_DIALOG (user_data);
+
+  if (self->code != NULL && self->code->user_code != NULL)
+    {
+      GdkClipboard *clipboard = gtk_widget_get_clipboard (GTK_WIDGET (self));
+      if (clipboard != NULL)
+        gdk_clipboard_set_text (clipboard, self->code->user_code);
+    }
+
+  open_the_page (self);
 }
 
 /* Closing the dialog stops the waiting: the token endpoint is not polled

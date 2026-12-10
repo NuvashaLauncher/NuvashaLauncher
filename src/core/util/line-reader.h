@@ -26,6 +26,9 @@ NuvashaLauncherLineReader *nuvashalauncher_line_reader_new (GInputStream        
                                     gpointer               user_data,
                                     GDestroyNotify         user_data_free);
 
+void nuvashalauncher_line_reader_set_cancellable (NuvashaLauncherLineReader *reader,
+                                                  GCancellable              *cancellable);
+
 void nuvashalauncher_line_reader_start (NuvashaLauncherLineReader *reader);
 
 G_END_DECLS

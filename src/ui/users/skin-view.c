@@ -8,15 +8,15 @@
 G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinView, nuvashalauncher_skin_view, GTK_TYPE_GL_AREA)
 
 static const char *vertex_shader =
-  "#version 330 core\n"
+  "#version 150 core\n"
   "in vec3 position; in vec2 texcoord; out vec2 uv;\n"
   "uniform mat4 mvp;\n"
   "void main() { uv = texcoord; gl_Position = mvp * vec4(position, 1.0); }\n";
 
 static const char *fragment_shader =
-  "#version 330 core\n"
+  "#version 150 core\n"
   "in vec2 uv; uniform sampler2D texture0; out vec4 color;\n"
-  "void main() { color = texture(texture0, uv); if (color.a < 0.1) discard; }\n";
+  "void main() { vec4 c = texture(texture0, uv); if (c.a < 0.1) discard; color = vec4(c.rgb * c.a, c.a); }\n";
 
 static const char *vertex_shader_legacy =
   "#version 120\n"
@@ -27,7 +27,7 @@ static const char *vertex_shader_legacy =
 static const char *fragment_shader_legacy =
   "#version 120\n"
   "varying vec2 uv; uniform sampler2D texture0;\n"
-  "void main() { gl_FragColor = texture2D(texture0, uv); if (gl_FragColor.a < 0.1) discard; }\n";
+  "void main() { vec4 c = texture2D(texture0, uv); if (c.a < 0.1) discard; gl_FragColor = vec4(c.rgb * c.a, c.a); }\n";
 
 static const char *vertex_shader_es =
   "precision mediump float; attribute vec3 position; attribute vec2 texcoord; varying vec2 uv;\n"
@@ -36,7 +36,7 @@ static const char *vertex_shader_es =
 
 static const char *fragment_shader_es =
   "precision mediump float; varying vec2 uv; uniform sampler2D texture0;\n"
-  "void main() { gl_FragColor = texture2D(texture0, uv); if (gl_FragColor.a < 0.1) discard; }\n";
+  "void main() { vec4 c = texture2D(texture0, uv); if (c.a < 0.1) discard; gl_FragColor = vec4(c.rgb * c.a, c.a); }\n";
 
 static GLuint
 compile_shader (GLenum type, const char *source)
@@ -194,7 +194,7 @@ on_realize (GtkGLArea *area)
       vs_source = vertex_shader_es;
       fs_source = fragment_shader_es;
     }
-  else if (major > 3 || (major == 3 && minor >= 3))
+  else if (major > 3 || (major == 3 && minor >= 2))
     {
       vs_source = vertex_shader;
       fs_source = fragment_shader;
@@ -280,13 +280,26 @@ on_unrealize (GtkGLArea *area)
   gdk_gl_context_clear_current ();
 }
 
+static void
+on_resize (GtkGLArea *area, int width, int height)
+{
+  NuvashaLauncherSkinView *self = NUVASHALAUNCHER_SKIN_VIEW (area);
+
+  self->viewport_width = width;
+  self->viewport_height = height;
+}
+
 static gboolean
 on_render (GtkGLArea *area, GdkGLContext *context G_GNUC_UNUSED)
 {
   NuvashaLauncherSkinView *self = NUVASHALAUNCHER_SKIN_VIEW (area);
   int scale = gtk_widget_get_scale_factor (GTK_WIDGET (area));
-  int width = gtk_widget_get_width (GTK_WIDGET (area)) * scale;
-  int height = gtk_widget_get_height (GTK_WIDGET (area)) * scale;
+  int width = self->viewport_width > 0
+                ? self->viewport_width
+                : gtk_widget_get_width (GTK_WIDGET (area)) * scale;
+  int height = self->viewport_height > 0
+                 ? self->viewport_height
+                 : gtk_widget_get_height (GTK_WIDGET (area)) * scale;
 
   if (width <= 0 || height <= 0)
     return TRUE;
@@ -296,7 +309,8 @@ on_render (GtkGLArea *area, GdkGLContext *context G_GNUC_UNUSED)
   glClear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glEnable (GL_DEPTH_TEST);
   glEnable (GL_BLEND);
-  glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  /* Fragment shaders output premultiplied RGBA for GtkGLArea's compositor. */
+  glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
   if (self->ready && self->program != 0)
     draw_model (self);
   return TRUE;
@@ -425,6 +439,7 @@ nuvashalauncher_skin_view_class_init (NuvashaLauncherSkinViewClass *klass)
   widget_class->unrealize = nuvashalauncher_skin_view_unrealize;
   widget_class->snapshot = nuvashalauncher_skin_view_snapshot;
   gl_class->render = on_render;
+  gl_class->resize = on_resize;
 }
 
 static void

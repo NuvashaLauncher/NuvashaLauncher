@@ -184,15 +184,15 @@ test_arguments_carry_the_account (void)
      Nuvasha Launcher adds both before the main class: java, the library path, "-cp",
      the classpath, the main class and then the six words of the game
      arguments. */
-  g_assert_cmpstr (at (argv, 4), ==, "net.minecraft.client.main.Main");
-  g_assert_cmpstr (at (argv, 5), ==, "--username");
-  g_assert_cmpstr (at (argv, 6), ==, "Notch");
-  g_assert_cmpstr (at (argv, 7), ==, "--uuid");
-  g_assert_cmpstr (at (argv, 8), ==, "069a79f4-44e9-4726-a5be-fca90e38aaf5");
-  g_assert_cmpstr (at (argv, 9), ==, "--accessToken");
-  g_assert_cmpstr (at (argv, 10), ==, "the-token-of-the-session");
-  g_assert_cmpstr (at (argv, 11), ==, "--userType");
-  g_assert_cmpstr (at (argv, 12), ==, "msa");
+  g_assert_cmpstr (at (argv, 5), ==, "net.minecraft.client.main.Main");
+  g_assert_cmpstr (at (argv, 6), ==, "--username");
+  g_assert_cmpstr (at (argv, 7), ==, "Notch");
+  g_assert_cmpstr (at (argv, 8), ==, "--uuid");
+  g_assert_cmpstr (at (argv, 9), ==, "069a79f444e94726a5befca90e38aaf5");
+  g_assert_cmpstr (at (argv, 10), ==, "--accessToken");
+  g_assert_cmpstr (at (argv, 11), ==, "the-token-of-the-session");
+  g_assert_cmpstr (at (argv, 12), ==, "--userType");
+  g_assert_cmpstr (at (argv, 13), ==, "msa");
 
   /* The token is in the command line and never in what is shown of it: the
      only form of a command line Nuvasha Launcher prints is the redacted one. */
@@ -308,20 +308,21 @@ test_build_arguments_modern (void)
   /* The command line is java, the three document arguments, the two
      instance arguments, the logging argument, the main class and the
      sixteen words of the document. */
-  g_assert_cmpuint (argv->len, ==, 8 + 16);
+  g_assert_cmpuint (argv->len, ==, 9 + 16);
 
-  /* The logging argument, the main class and then the game arguments. */
-  g_assert_cmpstr (at (argv, 6), ==, resolved->logging_argument);
-  g_assert_cmpstr (at (argv, 7), ==, "net.minecraft.client.main.Main");
-  g_assert_cmpstr (at (argv, 8), ==, "--username");
-  g_assert_cmpstr (at (argv, 9), ==, "TestUser");
-  g_assert_cmpstr (at (argv, 11), ==, "1.20.1");
-  g_assert_cmpstr (at (argv, 13), ==, "/home/u/games/one");
-  g_assert_cmpstr (at (argv, 15), ==, "/home/u/.local/share/nuvashalauncher/assets");
-  g_assert_cmpstr (at (argv, 17), ==, "12");
-  g_assert_cmpstr (at (argv, 19), ==, account->uuid);
-  g_assert_cmpstr (at (argv, 21), ==, NUVASHALAUNCHER_LAUNCH_OFFLINE_USER_TYPE);
-  g_assert_cmpstr (at (argv, 23), ==, "release");
+  /* The Log4Shell flag, logging argument, the main class and then the game arguments. */
+  g_assert_cmpstr (at (argv, 6), ==, "-Dlog4j2.formatMsgNoLookups=true");
+  g_assert_cmpstr (at (argv, 7), ==, resolved->logging_argument);
+  g_assert_cmpstr (at (argv, 8), ==, "net.minecraft.client.main.Main");
+  g_assert_cmpstr (at (argv, 9), ==, "--username");
+  g_assert_cmpstr (at (argv, 10), ==, "TestUser");
+  g_assert_cmpstr (at (argv, 12), ==, "1.20.1");
+  g_assert_cmpstr (at (argv, 14), ==, "/home/u/games/one");
+  g_assert_cmpstr (at (argv, 16), ==, "/home/u/.local/share/nuvashalauncher/assets");
+  g_assert_cmpstr (at (argv, 18), ==, "12");
+  g_assert_cmpstr (at (argv, 20), ==, "097d3392865a3f3c8b4ada1c3473466c");
+  g_assert_cmpstr (at (argv, 22), ==, NUVASHALAUNCHER_LAUNCH_OFFLINE_USER_TYPE);
+  g_assert_cmpstr (at (argv, 24), ==, "release");
 }
 
 /* ---------------------------------------------------------- *
@@ -370,7 +371,7 @@ test_build_arguments_without_jvm_args (void)
   g_assert_nonnull (with_none);
 
   g_assert_cmpuint (with_empty->len, ==, with_none->len);
-  g_assert_cmpuint (with_empty->len, ==, 6 + 16);
+  g_assert_cmpuint (with_empty->len, ==, 7 + 16);
 
   for (guint i = 0; i < with_empty->len; i++)
     g_assert_cmpstr (at (with_empty, i), ==, at (with_none, i));
@@ -444,7 +445,8 @@ test_build_arguments_legacy (void)
 
   /* The main class comes after the JVM, with the game arguments behind
      it. */
-  g_assert_cmpstr (at (argv, 4), ==, "net.minecraft.client.main.Main");
+  g_assert_cmpstr (at (argv, 4), ==, "-Dlog4j2.formatMsgNoLookups=true");
+  g_assert_cmpstr (at (argv, 5), ==, "net.minecraft.client.main.Main");
 
   for (guint i = 0; i < argv->len; i++)
     {
@@ -494,7 +496,7 @@ test_build_arguments_legacy_session (void)
       main_class = i;
 
   g_assert_cmpstr (at (argv, main_class + 4), ==,
-                   "token:the-access-token:069a79f4-44e9-4726-a5be-fca90e38aaf5");
+                   "token:the-access-token:069a79f444e94726a5befca90e38aaf5");
 
   {
     g_autofree char *shown = nuvashalauncher_launch_redact (argv);

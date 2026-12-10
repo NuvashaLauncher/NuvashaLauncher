@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:12-0300\n"
+"POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: ru\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -26,7 +26,7 @@ msgstr "имя должно содержать от 3 до 16 символов."
 msgid "A name can only hold letters, digits and underscores."
 msgstr "имя может содержать только буквы, цифры и символы подчёркивания."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -34,7 +34,7 @@ msgstr ""
 "К этой учетной записи Microsoft пока не привязан профиль Xbox: войдите с ней "
 "один раз на сайте xbox.com, а затем войдите здесь снова"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -42,14 +42,14 @@ msgstr ""
 "Это детский аккаунт: чтобы ребенок мог играть, взрослый должен добавить его "
 "в семью Microsoft"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Служба Xbox Live недоступна в стране, в которой зарегистрирована эта учетная "
 "запись"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -123,19 +123,6 @@ msgstr[0] "%u элемент выбран"
 msgstr[1] "%u элемента выбрано"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Select"
-msgstr "Выбрать"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
-msgid "Install"
-msgstr "Установка"
-
-#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "Не удалось загрузить следующую страницу"
 
@@ -152,30 +139,23 @@ msgstr "Другое"
 msgid "Could not load categories"
 msgstr "Не удалось загрузить категории"
 
-#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
-#: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Повторить попытку"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-msgid "Could not load versions. Try again."
-msgstr "Не удалось загрузить версии. Повторите попытку."
-
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
-msgid "No compatible version found for Minecraft %s."
-msgstr "Совместимая версия для Minecraft %s не найдена."
-
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
-#: src/ui/dialogs/java-downloader-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Загрузить"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
@@ -188,10 +168,15 @@ msgid "Downloading…"
 msgstr "Загрузка…"
 
 #: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/window/main-window-settings.c
-msgid "Versions"
-msgstr "Версии"
+msgid "Could not load versions. Try again."
+msgstr "Не удалось загрузить версии. Повторите попытку."
+
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
+#, c-format
+msgid "No compatible version found for Minecraft %s."
+msgstr "Совместимая версия для Minecraft %s не найдена."
 
 #: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
@@ -269,17 +254,35 @@ msgstr "Зависимости:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/modpack-optional.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
 msgid "Cancel"
 msgstr "Отмена"
+
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+msgid "Install"
+msgstr "Установка"
+
+#: src/ui/pages/content/content-page-install-plan.c
+#, c-format
+msgid "It does not run with %s, which this instance already has.\n"
+msgstr "Несовместимо с %s, который уже установлен в этом экземпляре.\n"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
@@ -291,12 +294,12 @@ msgid "%s is being installed"
 msgstr "Устанавливается %s"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s «%s»"
 
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "Не удалось установить файл"
 
@@ -331,11 +334,6 @@ msgid "The file cannot be deleted"
 msgstr "Не удалось удалить файл"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "Включить"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Невозможно удалить зависимый мод"
 
@@ -365,13 +363,21 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#: resources/ui/skin-content.ui
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
 msgid "Delete"
 msgstr "Удалить"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disable"
+msgstr "Отключить"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable"
+msgstr "Включить"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
@@ -381,11 +387,8 @@ msgstr "Включено"
 msgid "Disabled"
 msgstr "Отключено"
 
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "Отключить"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings-search.c
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
@@ -400,15 +403,22 @@ msgstr "Обновить всё"
 msgid "Fetching updates"
 msgstr "Получение обновлений"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Прогресс"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
-#: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Открыть папку"
+
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Обновить"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
@@ -432,10 +442,6 @@ msgstr "Фильтр по категории"
 msgid "Nothing to show yet"
 msgstr "Здесь пока пусто"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
-msgid "Dismiss"
-msgstr "Отклонить"
-
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
@@ -448,9 +454,34 @@ msgid "Everything is up to date"
 msgstr "Всё обновлено"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
-msgid "Update the following %s"
-msgstr "Обновить следующие %s"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "Обновить следующий мод?"
+msgstr[1] "Обновить следующие моды?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "Обновить следующий пакет ресурсов?"
+msgstr[1] "Обновить следующие пакеты ресурсов?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "Обновить следующий датапак?"
+msgstr[1] "Обновить следующие датапаки?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "Обновить следующий набор шейдеров?"
+msgstr[1] "Обновить следующие наборы шейдеров?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "Обновить следующий элемент?"
+msgstr[1] "Обновить следующие элементы?"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
@@ -465,10 +496,6 @@ msgstr "The folder could not be opened: %s"
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Не удалось создать «%s»: %s"
-
-#: src/ui/pages/content/content-page.c
-msgid "No mod loader"
-msgstr "Нет мод-загрузчика"
 
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
@@ -486,6 +513,12 @@ msgstr "Папка"
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Choose a folder"
 msgstr "Выберите папку"
+
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+msgid "Name"
+msgstr "Название"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Create"
@@ -510,7 +543,8 @@ msgstr "Все версии"
 msgid "Any modloader"
 msgstr "Любой загрузчик модов"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Загрузки"
 
@@ -580,7 +614,7 @@ msgstr ""
 "В пакете перечислены эти файлы, но они не являются обязательными. Они не "
 "устанавливаются без вашего запроса. По умолчанию отключены"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Pack could not be fetched"
 msgstr "Не удалось получить пакет"
 
@@ -637,8 +671,17 @@ msgstr ""
 "Архив повреждён или небезопасен. Скачайте его заново из надёжного источника."
 
 #: src/core/util/errors.c
-msgid "The operation failed. See Technical Details for more information."
-msgstr "Операция не выполнена. Подробности в технических сведениях."
+msgid "The operation failed. Check the logs for more information."
+msgstr "Операция не выполнена. Подробности см. в журнале."
+
+#: src/core/util/errors.c
+msgid "The operation was cancelled."
+msgstr "Операция отменена."
+
+#: src/core/util/errors.c
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr "Не удалось установить защищённое соединение. Проверьте системные часы и подключение к сети."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -689,16 +732,47 @@ msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr "В этой сборке не настроен вход через Microsoft. Обновите лаунчер."
 
 #: src/core/util/errors.c
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr "У этой учётной записи Microsoft ещё нет профиля Xbox. Войдите с ней один раз на xbox.com, затем войдите здесь снова."
+
+#: src/core/util/errors.c
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr "Это детская учётная запись. Взрослый должен добавить её в семью Microsoft, прежде чем можно будет играть."
+
+#: src/core/util/errors.c
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "Xbox Live недоступен в стране, в которой зарегистрирована эта учётная запись."
+
+#: src/core/util/errors.c
+msgid "This account needs an adult to verify it before it can play."
+msgstr "Эту учётную запись должен подтвердить взрослый, прежде чем можно будет играть."
+
+#: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Слишком большой объём загрузки."
+
+#: src/core/util/errors.c
+msgid "Pack could not be fetched."
+msgstr "Не удалось загрузить пакет."
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr ""
+"Достигнут лимит загрузки сборки модов. Его можно увеличить в настройках."
+
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
-"Could not install this mod loader. Choose another version or inspect "
-"Technical Details."
-msgstr ""
-"Не удалось установить загрузчик модов. Выберите другую версию или откройте "
-"технические сведения."
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr "Не удалось установить этот загрузчик модов. Выберите другую версию или проверьте журналы."
 
 #: src/core/util/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
@@ -729,11 +803,22 @@ msgstr ""
 "JVM."
 
 #: src/core/util/errors.c
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr "Один или несколько параметров недействительны. Проверьте настройки и повторите попытку."
+
+#: src/core/util/errors.c
 msgid ""
-"Could not save the account. Check your system keyring and file permissions."
-msgstr ""
-"Не удалось сохранить учётную запись. Проверьте системную связку ключей и "
-"права на файлы."
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr "Не удалось получить доступ к хранилищу учётных записей. Проверьте системную связку ключей и права доступа к файлам."
+
+#: src/core/util/errors.c src/core/launcher/launcher-control.c
+msgid "The selected account was not found."
+msgstr "Выбранная учётная запись не найдена."
+
+#: src/core/util/errors.c
+msgid "The account details are invalid."
+msgstr "Данные учётной записи недействительны."
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
@@ -752,15 +837,10 @@ msgstr "Открыть в браузере"
 msgid "Try again"
 msgstr "Повторите попытку"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#: resources/ui/offline-account.ui
+#: src/core/util/i18n.c resources/ui/offline-account.ui
+#: resources/ui/users-popover.ui
 msgid "Add offline account"
 msgstr "Добавить офлайн-учётную запись"
-
-#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-msgid "Name"
-msgstr "Название"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
@@ -812,7 +892,7 @@ msgstr "Не удалось установить"
 msgid "Back"
 msgstr "Назад"
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c
+#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
 msgid "Search the log"
 msgstr "Поиск в журнале"
 
@@ -837,8 +917,7 @@ msgid "Import skin…"
 msgstr "Импортировать скин…"
 
 # UI string
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
+#: src/core/util/i18n.c
 msgid "Export skin…"
 msgstr "Экспортировать скин…"
 
@@ -1017,33 +1096,10 @@ msgstr "Экспорт модпака"
 msgid "Export modpack"
 msgstr "Экспортировать модпак"
 
-#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Модпаки Modrinth (*.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack information"
-msgstr "Информация о пакете"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export"
-msgstr "Экспортировать"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export modpack metadata"
-msgstr "Метаданные экспорта"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack name"
-msgstr "Название пакета"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Summary"
-msgstr "Описание"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Version ID"
-msgstr "ID версии"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
@@ -1110,8 +1166,8 @@ msgstr "Выберите иконку"
 msgid "Images"
 msgstr "Изображения"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "General"
 msgstr "Общие"
 
@@ -1128,58 +1184,72 @@ msgid "Minecraft"
 msgstr "Minecraft"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Open"
 msgstr "Открыть"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Java"
 msgstr "Java"
 
-#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
 msgid "Java downloader"
 msgstr "Загрузчик Java"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "RAM (MiB)"
 msgstr "ОЗУ (МиБ)"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
 msgstr "Аргументы JVM"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "Окно"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window width"
 msgstr "Ширина окна"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window height"
 msgstr "Высота окна"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Start in fullscreen"
 msgstr "Запускать в полноэкранном режиме"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Performance"
 msgstr "Производительность"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use dedicated GPU"
 msgstr "Использовать дискретную видеокарту"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use GameMode"
 msgstr "Использовать GameMode"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Не установлено"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "Использовать MangoHud"
 
@@ -1187,7 +1257,8 @@ msgstr "Использовать MangoHud"
 msgid "Actions"
 msgstr "Действия"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Дублировать"
 
@@ -1262,7 +1333,7 @@ msgstr "Создана"
 msgid "Unknown"
 msgstr "Неизвестно"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Пакеты ресурсов"
 
@@ -1274,16 +1345,7 @@ msgstr "Наборы шейдеров"
 msgid "Mods"
 msgstr "Моды"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-msgid "Logs"
-msgstr "Журналы"
-
-#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
-msgid "Settings"
-msgstr "Настройки"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
 msgstr "Миры"
 
@@ -1291,9 +1353,18 @@ msgstr "Миры"
 msgid "Servers"
 msgstr "Серверы"
 
+#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Logs"
+msgstr "Журналы"
+
 #: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Статистика"
+
+#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+msgid "Settings"
+msgstr "Настройки"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Extracting…"
@@ -1388,6 +1459,11 @@ msgid "Preparing files…"
 msgstr "Подготовка файлов…"
 
 #: src/core/launcher/launcher-prepare.c
+#, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "Совместимая среда выполнения Java %d не найдена."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Совместимая среда выполнения Java не найдена."
 
@@ -1429,6 +1505,14 @@ msgstr "Мод-загрузчик"
 msgid "Loader version"
 msgstr "Версия мод-загрузчика"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Select"
+msgstr "Выбрать"
+
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+msgid "Versions"
+msgstr "Версии"
+
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
@@ -1449,6 +1533,29 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
+#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+msgid "Error"
+msgstr "Error"
+
+#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+msgid "Copy"
+msgstr "Копировать"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Предыдущее совпадение"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Следующее совпадение"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr ""
+"Нажмите Enter для перехода к следующему совпадению или Shift+Enter для "
+"перехода к предыдущему."
+
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
@@ -1458,12 +1565,6 @@ msgstr "Nuvasha Launcher"
 #: src/ui/window/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
-
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Лаунчер Minecraft для Linux"
 
 #: src/ui/window/main-window-actions.c
 msgid "Services & ecosystem"
@@ -1510,12 +1611,16 @@ msgid "About Nuvasha Launcher"
 msgstr "О Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
-msgstr "Горячі клавіши"
+msgid "Lists & Search"
+msgstr "Списки и поиск"
 
 #: src/ui/window/main-window-actions.c
 msgid "Preferences"
 msgstr "Настройки"
+
+#: src/ui/window/main-window-actions.c
+msgid "Keyboard shortcuts"
+msgstr "Горячі клавіши"
 
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
@@ -1530,10 +1635,6 @@ msgid "Import modpack…"
 msgstr "Импортировать модпак…"
 
 #: src/ui/window/main-window-settings.c
-msgid "Clear cache?"
-msgstr "Очистить кэш Nuvasha Launcher?"
-
-#: src/ui/window/main-window-settings.c
 msgid "Cache cleared"
 msgstr "Кэш очищен"
 
@@ -1542,48 +1643,28 @@ msgid "Cache cleanup failed"
 msgstr "Не удалось очистить кэш"
 
 #: src/ui/window/main-window-settings.c
-msgid "Ask for export metadata"
-msgstr "Запрашивать метаданные при экспорте"
+msgid "Clear cache?"
+msgstr "Очистить кэш Nuvasha Launcher?"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show name, summary and version fields before exporting."
-msgstr "Показывать поля имени, описания и версии перед экспортом."
+msgid "Per-file limit (GiB)"
+msgstr "Лимит на файл (ГиБ)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Удаление зависимости удаляет мод, который от неё зависел"
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Максимальный размер каждого файла, загружаемого при установке сборки."
 
 #: src/ui/window/main-window-settings.c
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Отключение зависимости отключает мод, который от неё зависел"
+msgid "Extraction limit (GiB)"
+msgstr "Лимит распаковки (ГиБ)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable Minecraft versions"
-msgstr "Показывать нестабильные версии Minecraft"
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Максимальный суммарный размер файлов, распакованных из архива .mrpack."
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable mod loader versions"
-msgstr "Показывать нестабильные версии мод-загрузчиков"
-
-#: src/ui/window/main-window-settings.c src/core/modrinth/modrinth-categories.c
-msgid "Language"
-msgstr "Язык"
-
-#: src/ui/window/main-window-settings.c
-msgid "Interface language"
-msgstr "Язык интерфейса"
-
-#: src/ui/window/main-window-settings.c
-msgid "Line limit"
-msgstr "Ограничение строк"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache"
-msgstr "Кэш"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache Modrinth API responses"
-msgstr "Кэшировать ответы API Modrinth"
+msgid "Mods & modpacks"
+msgstr "Моды и сборки"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -1601,11 +1682,7 @@ msgstr "1 день"
 msgid "7 days"
 msgstr "7 дней"
 
-#: src/ui/window/main-window-settings.c
-msgid "Cache expiration"
-msgstr "Срок действия кэша"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
 msgid "Clear cache"
 msgstr "Очистить кэш Nuvasha Launcher"
 
@@ -1622,8 +1699,12 @@ msgid "No instances yet"
 msgstr "Экземпляров пока нет"
 
 #: src/ui/window/main-window-ui.c
-msgid "Press the + to create an instance."
-msgstr "Нажмите +, чтобы создать сборку."
+msgid "Create a new instance or import a modpack to get started."
+msgstr "Создайте новый экземпляр или импортируйте сборку модов, чтобы начать."
+
+#: src/ui/window/main-window-ui.c
+msgid "Create Instance"
+msgstr "Создать экземпляр"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -1757,6 +1838,10 @@ msgid "Library"
 msgstr "Библиотека"
 
 #: src/core/modrinth/modrinth-categories.c
+msgid "Language"
+msgstr "Язык"
+
+#: src/core/modrinth/modrinth-categories.c
 msgid "Low"
 msgstr "Низкое"
 
@@ -1882,6 +1967,7 @@ msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Совместимые версии для Minecraft %s и %s не найдены."
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
+#: resources/ui/users-popover.ui
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr ""
 "Сначала добавьте учётную запись Microsoft, чтобы создавать автономные "
@@ -1896,16 +1982,9 @@ msgid "Edit server"
 msgstr "Изменить сервер"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
+#: resources/ui/servers-page.ui
 msgid "Add server"
 msgstr "Добавить сервер"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Save"
-msgstr "Сохранить"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Address"
-msgstr "Адрес"
 
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Ask to download"
@@ -1944,14 +2023,6 @@ msgstr "В сети"
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"
 msgstr "Изменить"
-
-#: src/ui/pages/servers-page.c src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Обновить"
-
-#: src/ui/pages/servers-page.c
-msgid "No servers"
-msgstr "Нет серверов"
 
 #: src/ui/dialogs/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
@@ -2035,7 +2106,8 @@ msgid "This skin will be removed from the skin library."
 msgstr "Этот скин будет удалён из библиотеки."
 
 # UI string
-#: src/ui/users/users-popover-skin-library.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover-skin-library.c
+#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
 msgstr "Skin"
 
@@ -2069,10 +2141,6 @@ msgstr "Снимите"
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Требуется вход в систему"
 
-#: src/ui/users/users-popover.c
-msgid "Add Microsoft account"
-msgstr "Добавить учётную запись Microsoft"
-
 #: src/ui/widgets/version-row.c
 msgid "Minecraft version"
 msgstr "Версия Minecraft"
@@ -2084,10 +2152,6 @@ msgstr "Переименовать мир"
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
 msgid "Rename"
 msgstr "Переименовать"
-
-#: src/ui/pages/worlds-page-actions.c
-msgid "Copy"
-msgstr "Копировать"
 
 #: src/ui/pages/worlds-page-actions.c
 msgid "Seed copied to clipboard"
@@ -2115,6 +2179,10 @@ msgid "Spectator"
 msgstr "Наблюдатель"
 
 #: src/ui/pages/worlds-page-import.c
+msgid "World archives (*.zip)"
+msgstr "Архивы миров (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c
 msgid "Add world"
 msgstr "Добавить мир"
 
@@ -2126,13 +2194,45 @@ msgstr "Наборы данных"
 msgid "Copy seed"
 msgstr "Копировать сид"
 
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add world…"
 msgstr "Добавить мир…"
 
-#: src/ui/pages/worlds-page.c
-msgid "No worlds"
-msgstr "Нет миров"
+#: resources/ui/content-page.ui
+msgid "No mod loader"
+msgstr "Нет мод-загрузчика"
+
+#: resources/ui/content-page.ui
+msgid "Choose"
+msgstr "Выбрать"
+
+#: resources/ui/content-page.ui
+msgid "Dismiss"
+msgstr "Отклонить"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export modpack metadata"
+msgstr "Метаданные экспорта"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export"
+msgstr "Экспортировать"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack information"
+msgstr "Информация о пакете"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack name"
+msgstr "Название пакета"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Summary"
+msgstr "Описание"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Version ID"
+msgstr "ID версии"
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
@@ -2149,6 +2249,85 @@ msgstr "Не удалось загрузить версии Java"
 #: resources/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable Minecraft versions"
+msgstr "Показывать нестабильные версии Minecraft"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable mod loader versions"
+msgstr "Показывать нестабильные версии мод-загрузчиков"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Ask for export metadata"
+msgstr "Запрашивать метаданные при экспорте"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show name, summary and version fields before exporting."
+msgstr "Показывать поля имени, описания и версии перед экспортом."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Удаление зависимости удаляет мод, который от неё зависел"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "Отключение зависимости отключает мод, который от неё зависел"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Line limit"
+msgstr "Ограничение строк"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache"
+msgstr "Кэш"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache Modrinth API responses"
+msgstr "Кэшировать ответы API Modrinth"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache expiration"
+msgstr "Срок действия кэша"
+
+#: resources/ui/server-dialog.ui
+msgid "Save"
+msgstr "Сохранить"
+
+#: resources/ui/server-dialog.ui
+msgid "Address"
+msgstr "Адрес"
+
+#: resources/ui/servers-page.ui
+msgid "No servers"
+msgstr "Нет серверов"
+
+#: resources/ui/skin-content.ui
+msgid "No skins"
+msgstr ""
+
+# UI string
+#: resources/ui/skin-content.ui
+#, fuzzy
+msgid "Add Skin"
+msgstr "Skin"
+
+#: resources/ui/users-popover.ui
+msgid "Add Microsoft account"
+msgstr "Добавить учётную запись Microsoft"
+
+#: resources/ui/worlds-page.ui
+msgid "No worlds"
+msgstr "Нет миров"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Minecraft launcher for Linux"
+msgstr "Лаунчер Minecraft для Linux"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
@@ -2214,49 +2393,38 @@ msgstr "сборка модов"
 msgid "launcher"
 msgstr "лаунчер"
 
-msgid "Error"
-msgstr "Error"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Mods & modpacks"
-msgstr "Моды и сборки"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Per-file limit (GiB)"
-msgstr "Лимит на файл (ГиБ)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "Имена экземпляров не могут содержать %s"
 
-#: src/ui/window/main-window-settings.c
-msgid "Extraction limit (GiB)"
-msgstr "Лимит распаковки (ГиБ)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (light theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
-msgstr "Достигнут лимит загрузки сборки модов. Его можно увеличить в настройках."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (dark theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "The download is too large."
-msgstr "Слишком большой объём загрузки."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum size of each file downloaded during a modpack installation."
-msgstr "Максимальный размер каждого файла, загружаемого при установке сборки."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Instance settings (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "Максимальный суммарный размер файлов, распакованных из архива .mrpack."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (dark theme)"
+msgstr ""
 
-#: src/ui/pages/content/content-page.c
-msgid "Choose"
-msgstr "Выбрать"
-
-#: src/ui/pages/logs-page.c
-msgid "Previous match"
-msgstr "Предыдущее совпадение"
-
-#: src/ui/pages/logs-page.c
-msgid "Next match"
-msgstr "Следующее совпадение"
-
-#: src/ui/pages/logs-page.c
-msgid "Enter for the next match. Shift+Enter for the previous one."
-msgstr "Нажмите Enter для перехода к следующему совпадению или Shift+Enter для перехода к предыдущему."
+#~ msgid "Press the + to create an instance."
+#~ msgstr "Нажмите +, чтобы создать сборку."

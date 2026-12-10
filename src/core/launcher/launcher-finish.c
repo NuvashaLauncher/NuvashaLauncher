@@ -142,6 +142,18 @@ report_how_it_ended (NuvashaLauncher *self)
 void
 finish_launch (NuvashaLauncher *self)
 {
+  if (self->process.stop_timeout != 0)
+    {
+      nuvashalauncher_task_scope_remove_source (self->scope, self->process.stop_timeout);
+      self->process.stop_timeout = 0;
+    }
+  if (self->process.reader_drain_timeout != 0)
+    {
+      nuvashalauncher_task_scope_remove_source (self->scope, self->process.reader_drain_timeout);
+      self->process.reader_drain_timeout = 0;
+    }
+  g_clear_object (&self->process.reader_cancellable);
+  self->process.pgid = 0;
   g_clear_object (&self->process.process);
 
   /* Natives are launch artifacts, not instance data. They are extracted from

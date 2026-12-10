@@ -215,6 +215,70 @@ unique_instance_name (NuvashaLauncherInstanceManager *self, const char *name)
  * @moved is the instance whose directory is being changed, or NULL when
  * a new one is being made: an instance never overlaps itself, so the one
  * being moved is not counted against it. */
+/* Resolve the nearest existing ancestor via realpath() so symlinked OS roots
+ * such as /home -> /var/home on immutable distros canonicalize cleanly even
+ * before the leaf instance directory is created. */
+static char *
+canonicalize_with_existing_ancestor (const char *path)
+{
+  g_autofree char *cur = g_canonicalize_filename (path, NULL);
+  g_autoptr (GPtrArray) tail = g_ptr_array_new_with_free_func (g_free);
+
+  while (cur != NULL && *cur != '\0')
+    {
+      char *resolved = realpath (cur, NULL);
+      if (resolved != NULL)
+        {
+          g_autofree char *result = resolved;
+
+          for (gsize i = tail->len; i > 0; i--)
+            {
+              const char *part = g_ptr_array_index (tail, i - 1);
+              char *joined = g_build_filename (result, part, NULL);
+              g_free (result);
+              result = joined;
+            }
+          return g_steal_pointer (&result);
+        }
+
+      if (g_strcmp0 (cur, G_DIR_SEPARATOR_S) == 0)
+        break;
+
+      g_ptr_array_add (tail, g_path_get_basename (cur));
+      {
+        char *parent = g_path_get_dirname (cur);
+        g_free (cur);
+        cur = parent;
+      }
+    }
+
+  return g_canonicalize_filename (path, NULL);
+}
+
+gboolean
+instance_directory_is_used (NuvashaLauncherInstanceManager *self,
+                            NuvashaLauncherInstance *except,
+                            const char *directory)
+{
+  guint n_items = g_list_model_get_n_items (G_LIST_MODEL (self->instances));
+
+  for (guint i = 0; i < n_items; i++)
+    {
+      g_autoptr (NuvashaLauncherInstance) other =
+        g_list_model_get_item (G_LIST_MODEL (self->instances), i);
+      g_autofree char *other_directory = instance_directory (other);
+
+      if (other == except)
+        continue;
+
+      if (path_contains (directory, other_directory) ||
+          path_contains (other_directory, directory))
+        return TRUE;
+    }
+
+  return FALSE;
+}
+
 gboolean
 check_instance_directory (NuvashaLauncherInstanceManager  *self,
                           const char          *directory,
@@ -238,21 +302,7 @@ check_instance_directory (NuvashaLauncherInstanceManager  *self,
       return FALSE;
     }
 
-  g_autofree char *path = g_canonicalize_filename (directory, NULL);
-
-  /* canonicalize is lexical: it keeps a symlink as it is written. When
-     the directory exists, resolve it too, so a link cannot hide the real
-     directory from the overlap checks below. */
-  if (g_file_test (path, G_FILE_TEST_EXISTS))
-    {
-      char *resolved = realpath (path, NULL);
-
-      if (resolved != NULL)
-        {
-          g_free (path);
-          path = resolved;
-        }
-    }
+  g_autofree char *path = canonicalize_with_existing_ancestor (directory);
 
   g_autofree char *parent = g_path_get_dirname (path);
   if (!nuvashalauncher_fs_directory_is_real (parent))
@@ -614,6 +664,21 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
       g_autofree char *derived =
         default_instance_directory (self, normalized_name);
 
+      /* Do not silently adopt an untracked orphan directory under instances_dir. */
+      if (g_file_test (derived, G_FILE_TEST_EXISTS))
+        {
+          for (guint suffix = 1; suffix < 10000; suffix++)
+            {
+              g_autofree char *numbered = g_strdup_printf ("%s-%u", derived, suffix);
+              if (!g_file_test (numbered, G_FILE_TEST_EXISTS))
+                {
+                  g_free (derived);
+                  derived = g_steal_pointer (&numbered);
+                  break;
+                }
+            }
+        }
+
       if (!check_instance_directory (self, derived, NULL, &path, error))
         return NULL;
     }
@@ -714,10 +779,12 @@ check_instance_directories (gpointer user_data)
         continue;
 
       /* If the instance was moved with user data (e.g. username change or backup restore),
-       * check if it exists in the current instances directory before removing it. */
+       * check if it exists in the current instances directory before removing it,
+       * provided no other registered instance already owns that directory. */
       g_autofree char *basename = g_path_get_basename (directory);
       g_autofree char *migrated = g_build_filename (self->instances_dir, basename, NULL);
-      if (g_file_test (migrated, G_FILE_TEST_IS_DIR))
+      if (g_file_test (migrated, G_FILE_TEST_IS_DIR) &&
+          !instance_directory_is_used (self, instance, migrated))
         {
           g_autoptr (GError) error = NULL;
           if (nuvashalauncher_instance_set_directory (instance, migrated, &error))
@@ -727,6 +794,11 @@ check_instance_directories (gpointer user_data)
               continue;
             }
         }
+
+      /* Only auto-remove instances managed under self->instances_dir. Instances
+       * stored on external or removable media must not be wiped when unmounted. */
+      if (!path_contains (self->instances_dir, directory))
+        continue;
 
       g_list_store_remove (self->instances, position);
       changed = TRUE;
@@ -812,9 +884,13 @@ dir_check_worker_thread (GTask        *task,
           entry->action = DIR_ACTION_MIGRATE;
           entry->new_directory = g_steal_pointer (&candidate);
         }
-      else
+      else if (path_contains (work->instances_dir, entry->orig_directory))
         {
           entry->action = DIR_ACTION_REMOVE;
+        }
+      else
+        {
+          entry->action = DIR_ACTION_KEEP;
         }
     }
 
@@ -854,7 +930,8 @@ on_dir_check_done (GObject      *source,
           if (entry->action == DIR_ACTION_MIGRATE)
             {
               g_autoptr (GError) error = NULL;
-              if (nuvashalauncher_instance_set_directory (instance, entry->new_directory, &error))
+              if (!instance_directory_is_used (self, instance, entry->new_directory) &&
+                  nuvashalauncher_instance_set_directory (instance, entry->new_directory, &error))
                 {
                   changed = TRUE;
                   g_debug ("migrated instance directory to: %s", entry->new_directory);

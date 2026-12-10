@@ -6,12 +6,53 @@
  * HTTP transfer scheduler because cache validation uses the same operation
  * from several callers without involving a network request. */
 
+#define _POSIX_C_SOURCE 200809L
+
 #include "download-private.h"
 #include "util/task-private.h"
 
+#include <errno.h>
+#include <fcntl.h>
 #include <gio/gio.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #define HASH_CHUNK_SIZE (256 * 1024)
+
+static int
+open_regular_nofollow (GFile *file, GCancellable *cancellable, GError **error)
+{
+  if (g_cancellable_set_error_if_cancelled (cancellable, error))
+    return -1;
+
+  g_autofree char *path = g_file_get_path (file);
+  if (path == NULL)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                           "cannot hash non-local file");
+      return -1;
+    }
+
+  int fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+  if (fd < 0)
+    {
+      int saved_errno = errno;
+      g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved_errno),
+                   "cannot open \"%s\": %s", path, g_strerror (saved_errno));
+      return -1;
+    }
+
+  struct stat st;
+  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
+    {
+      close (fd);
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_REGULAR_FILE,
+                   "\"%s\" is not a regular file", path);
+      return -1;
+    }
+
+  return fd;
+}
 
 /* ---------------------------------------------------------- *
  * Hashing a file already on disk
@@ -43,12 +84,11 @@ hash_file_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
 {
   HashFile *hash = task_data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GFileInputStream) stream = NULL;
   g_autoptr (GChecksum) checksum = NULL;
   g_autofree guchar *buffer = NULL;
 
-  stream = g_file_read (hash->file, cancellable, &error);
-  if (stream == NULL)
+  int fd = open_regular_nofollow (hash->file, cancellable, &error);
+  if (fd < 0)
     {
       g_task_return_error (task, g_steal_pointer (&error));
       return;
@@ -59,14 +99,22 @@ hash_file_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
 
   for (;;)
     {
-      gssize read_bytes = g_input_stream_read (G_INPUT_STREAM (stream), buffer,
-                                               HASH_CHUNK_SIZE, cancellable,
-                                               &error);
+      if (g_cancellable_set_error_if_cancelled (cancellable, &error))
+        {
+          close (fd);
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
 
+      ssize_t read_bytes = read (fd, buffer, HASH_CHUNK_SIZE);
       if (read_bytes < 0)
         {
-          g_input_stream_close (G_INPUT_STREAM (stream), NULL, NULL);
-          g_task_return_error (task, g_steal_pointer (&error));
+          if (errno == EINTR)
+            continue;
+          int saved_errno = errno;
+          close (fd);
+          g_task_return_new_error (task, G_IO_ERROR, g_io_error_from_errno (saved_errno),
+                                   "cannot read file: %s", g_strerror (saved_errno));
           return;
         }
 
@@ -76,7 +124,7 @@ hash_file_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
       g_checksum_update (checksum, buffer, (gsize) read_bytes);
     }
 
-  g_input_stream_close (G_INPUT_STREAM (stream), NULL, NULL);
+  close (fd);
   g_task_return_pointer (task, g_strdup (g_checksum_get_string (checksum)),
                          g_free);
 }
@@ -154,13 +202,12 @@ verify_hashes_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
 {
   VerifyHashes *verify = task_data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GFileInputStream) stream = NULL;
   g_autoptr (GChecksum) checksum1 = NULL;
   g_autoptr (GChecksum) checksum2 = NULL;
   g_autofree guchar *buffer = NULL;
 
-  stream = g_file_read (verify->file, cancellable, &error);
-  if (stream == NULL)
+  int fd = open_regular_nofollow (verify->file, cancellable, &error);
+  if (fd < 0)
     {
       g_task_return_error (task, g_steal_pointer (&error));
       return;
@@ -173,14 +220,22 @@ verify_hashes_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
 
   for (;;)
     {
-      gssize read_bytes = g_input_stream_read (G_INPUT_STREAM (stream), buffer,
-                                               HASH_CHUNK_SIZE, cancellable,
-                                               &error);
+      if (g_cancellable_set_error_if_cancelled (cancellable, &error))
+        {
+          close (fd);
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
 
+      ssize_t read_bytes = read (fd, buffer, HASH_CHUNK_SIZE);
       if (read_bytes < 0)
         {
-          g_input_stream_close (G_INPUT_STREAM (stream), NULL, NULL);
-          g_task_return_error (task, g_steal_pointer (&error));
+          if (errno == EINTR)
+            continue;
+          int saved_errno = errno;
+          close (fd);
+          g_task_return_new_error (task, G_IO_ERROR, g_io_error_from_errno (saved_errno),
+                                   "cannot read file: %s", g_strerror (saved_errno));
           return;
         }
 
@@ -192,7 +247,7 @@ verify_hashes_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
         g_checksum_update (checksum2, buffer, (gsize) read_bytes);
     }
 
-  g_input_stream_close (G_INPUT_STREAM (stream), NULL, NULL);
+  close (fd);
 
   gboolean matched =
     verify->expected1 != NULL &&

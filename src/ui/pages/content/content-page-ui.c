@@ -201,8 +201,7 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
      The row of the other list is taken out of the bar when the lists are
      switched, so this one is held here: without it, taking it out would
      be the last reference to it and would destroy the box. */
-   self->installed.actions = g_object_ref_sink (GTK_BOX (actions));
-  g_object_ref_sink (actions);
+  self->installed.actions = g_object_ref_sink (GTK_BOX (actions));
 
    self->installed.status = ADW_STATUS_PAGE (adw_status_page_new ());
    gtk_widget_set_vexpand (GTK_WIDGET (self->installed.status), TRUE);
@@ -674,7 +673,7 @@ nuvashalauncher_content_page_attach_header (NuvashaLauncherContentPage *self,
   if (self->header_bar != NULL)
     nuvashalauncher_content_page_detach_header (self, self->header_bar);
 
-  self->header_bar = header;
+  watch_widget (&self->header_bar, GTK_WIDGET (header));
   if (self->header_search_clamp == NULL)
     {
       self->header_search_clamp = ADW_CLAMP (g_object_ref_sink (adw_clamp_new ()));
@@ -697,7 +696,7 @@ nuvashalauncher_content_page_detach_header (NuvashaLauncherContentPage *self,
   if (self->header_bar != header || header == NULL)
     return;
 
-  self->header_bar = NULL;
+  watch_widget (&self->header_bar, NULL);
   adw_header_bar_set_title_widget (header, NULL);
   if (self->stack == NULL)
     return;

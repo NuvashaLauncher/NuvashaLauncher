@@ -73,7 +73,12 @@ on_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_modpack_export_finish (result, &error))
-    instance_page_show_error (self, error);
+    {
+      if (!g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                            NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED) &&
+          !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        instance_page_show_error (self, error);
+    }
   else
     instance_page_show_toast (self, _("Modpack exported"));
 
@@ -116,6 +121,12 @@ on_export_file_chosen (GObject *source, GAsyncResult *result,
 
   {
     g_autofree char *path = g_file_get_path (file);
+
+    if (self->instance == NULL)
+      {
+        g_object_unref (self);
+        return;
+      }
 
     if (path == NULL)
       instance_page_show_toast (self, _("The export location is not a local file"));

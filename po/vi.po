@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:12-0300\n"
+"POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: vi\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -26,7 +26,7 @@ msgstr "tên phải dài từ 3 đến 16 ký tự."
 msgid "A name can only hold letters, digits and underscores."
 msgstr "tên chỉ có thể chứa các chữ cái, chữ số và dấu gạch dưới."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -34,7 +34,7 @@ msgstr ""
 "tài khoản Microsoft này chưa có hồ sơ Xbox: hãy đăng nhập một lần tại "
 "xbox.com rồi đăng nhập lại tại đây"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -42,12 +42,12 @@ msgstr ""
 "đây là tài khoản trẻ em: người lớn phải thêm tài khoản này vào gia đình "
 "Microsoft trước khi có thể chơi"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr "Xbox Live không khả dụng tại quốc gia đăng ký tài khoản này"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -120,19 +120,6 @@ msgstr[0] "Đã chọn %u mục"
 msgstr[1] "Đã chọn %u mục"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Select"
-msgstr "Chọn"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
-msgid "Install"
-msgstr "Cài đặt"
-
-#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "trang tiếp theo không thể tải được"
 
@@ -149,30 +136,23 @@ msgstr "Khác"
 msgid "Could not load categories"
 msgstr "Không thể tải danh mục"
 
-#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
-#: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Thử lại"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-msgid "Could not load versions. Try again."
-msgstr "Không thể tải các phiên bản. Hãy thử lại."
-
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
-msgid "No compatible version found for Minecraft %s."
-msgstr "Không tìm thấy phiên bản tương thích cho Minecraft %s."
-
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
-#: src/ui/dialogs/java-downloader-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Tải xuống"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
@@ -185,10 +165,15 @@ msgid "Downloading…"
 msgstr "Đang tải xuống…"
 
 #: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/window/main-window-settings.c
-msgid "Versions"
-msgstr "Phiên bản"
+msgid "Could not load versions. Try again."
+msgstr "Không thể tải các phiên bản. Hãy thử lại."
+
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
+#, c-format
+msgid "No compatible version found for Minecraft %s."
+msgstr "Không tìm thấy phiên bản tương thích cho Minecraft %s."
 
 #: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
@@ -266,17 +251,35 @@ msgstr "Phụ thuộc:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/modpack-optional.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
 msgid "Cancel"
 msgstr "Hủy bỏ"
+
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+msgid "Install"
+msgstr "Cài đặt"
+
+#: src/ui/pages/content/content-page-install-plan.c
+#, c-format
+msgid "It does not run with %s, which this instance already has.\n"
+msgstr "Không chạy được cùng %s vốn đã có trong phiên bản này.\n"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
@@ -288,12 +291,12 @@ msgid "%s is being installed"
 msgstr "%s đang được cài đặt"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s “%s”"
 
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "Không thể cài đặt tập tin"
 
@@ -328,11 +331,6 @@ msgid "The file cannot be deleted"
 msgstr "Không thể xóa tập tin"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "Bật"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Không thể xóa một mod phụ thuộc"
 
@@ -362,13 +360,21 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#: resources/ui/skin-content.ui
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
 msgid "Delete"
 msgstr "Xóa bỏ"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disable"
+msgstr "Tắt"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable"
+msgstr "Bật"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
@@ -378,11 +384,8 @@ msgstr "Đã bật"
 msgid "Disabled"
 msgstr "Tàn tật"
 
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "Tắt"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings-search.c
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
@@ -397,15 +400,22 @@ msgstr "Cập nhật tất cả"
 msgid "Fetching updates"
 msgstr "Đang tải bản cập nhật"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Tiến trình"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
-#: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Mở thư mục"
+
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Làm mới"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
@@ -429,10 +439,6 @@ msgstr "Lọc theo danh mục"
 msgid "Nothing to show yet"
 msgstr "Chưa có gì để hiển thị"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
-msgid "Dismiss"
-msgstr "Bỏ qua"
-
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
@@ -445,9 +451,34 @@ msgid "Everything is up to date"
 msgstr "Mọi thứ đều được cập nhật"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
-msgid "Update the following %s"
-msgstr "Cập nhật %s sau"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "Cập nhật mod sau?"
+msgstr[1] "Cập nhật các mod sau?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "Cập nhật gói tài nguyên sau?"
+msgstr[1] "Cập nhật các gói tài nguyên sau?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "Cập nhật gói dữ liệu sau?"
+msgstr[1] "Cập nhật các gói dữ liệu sau?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "Cập nhật gói shader sau?"
+msgstr[1] "Cập nhật các gói shader sau?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "Cập nhật mục sau?"
+msgstr[1] "Cập nhật các mục sau?"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
@@ -462,10 +493,6 @@ msgstr "The folder could not be opened: %s"
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Không thể tạo “%s”: %s"
-
-#: src/ui/pages/content/content-page.c
-msgid "No mod loader"
-msgstr "Không có trình tải mod"
 
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
@@ -483,6 +510,12 @@ msgstr "Thư mục"
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Choose a folder"
 msgstr "Chọn một thư mục"
+
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+msgid "Name"
+msgstr "Tên"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Create"
@@ -507,7 +540,8 @@ msgstr "Tất cả phiên bản"
 msgid "Any modloader"
 msgstr "Bất kỳ trình nạp mod nào"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Tải xuống"
 
@@ -577,7 +611,7 @@ msgstr ""
 "Gói liệt kê các tệp này nhưng cho biết chúng không cần thiết. Không có gì "
 "trong số chúng được cài đặt trừ khi bạn yêu cầu. Mặc định là tắt"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Pack could not be fetched"
 msgstr "Không thể tìm nạp gói"
 
@@ -630,8 +664,17 @@ msgstr ""
 "Tệp nén không hợp lệ hoặc không an toàn. Tải lại từ nguồn đáng tin cậy."
 
 #: src/core/util/errors.c
-msgid "The operation failed. See Technical Details for more information."
-msgstr "Thao tác thất bại. Xem chi tiết kỹ thuật để biết thêm."
+msgid "The operation failed. Check the logs for more information."
+msgstr "Thao tác thất bại. Kiểm tra nhật ký để biết thêm thông tin."
+
+#: src/core/util/errors.c
+msgid "The operation was cancelled."
+msgstr "Thao tác đã bị hủy."
+
+#: src/core/util/errors.c
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr "Kết nối bảo mật thất bại. Kiểm tra đồng hồ hệ thống và kết nối mạng."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -680,15 +723,48 @@ msgstr ""
 "Bản dựng này chưa cấu hình đăng nhập Microsoft. Hãy cập nhật trình khởi chạy."
 
 #: src/core/util/errors.c
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr "Tài khoản Microsoft này chưa có hồ sơ Xbox. Hãy đăng nhập một lần vào xbox.com rồi đăng nhập lại tại đây."
+
+#: src/core/util/errors.c
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr "Đây là tài khoản trẻ em. Người lớn cần thêm tài khoản vào gia đình Microsoft trước khi có thể chơi."
+
+#: src/core/util/errors.c
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "Xbox Live không khả dụng tại quốc gia mà tài khoản này đăng ký."
+
+#: src/core/util/errors.c
+msgid "This account needs an adult to verify it before it can play."
+msgstr "Tài khoản này cần người lớn xác minh trước khi có thể chơi."
+
+#: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Nội dung tải xuống quá lớn."
+
+#: src/core/util/errors.c
+msgid "Pack could not be fetched."
+msgstr "Không thể tải gói."
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr ""
+"Đã đạt giới hạn tải xuống gói mod. Bạn có thể tăng giới hạn trong phần Cài "
+"đặt."
+
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
-"Could not install this mod loader. Choose another version or inspect "
-"Technical Details."
-msgstr ""
-"Không thể cài bộ nạp mod này. Chọn phiên bản khác hoặc xem chi tiết kỹ thuật."
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr "Không thể cài đặt trình nạp mod này. Chọn phiên bản khác hoặc kiểm tra nhật ký."
 
 #: src/core/util/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
@@ -719,10 +795,22 @@ msgid ""
 msgstr "Cài đặt không hợp lệ. Kiểm tra phiên bản đã chọn và đối số JVM."
 
 #: src/core/util/errors.c
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr "Một hoặc nhiều cài đặt không hợp lệ. Kiểm tra tùy chọn và thử lại."
+
+#: src/core/util/errors.c
 msgid ""
-"Could not save the account. Check your system keyring and file permissions."
-msgstr ""
-"Không thể lưu tài khoản. Kiểm tra kho khóa hệ thống và quyền truy cập tệp."
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr "Không thể truy cập kho lưu trữ tài khoản. Kiểm tra chuỗi khóa hệ thống và quyền tệp."
+
+#: src/core/util/errors.c src/core/launcher/launcher-control.c
+msgid "The selected account was not found."
+msgstr "Không tìm thấy tài khoản đã chọn."
+
+#: src/core/util/errors.c
+msgid "The account details are invalid."
+msgstr "Thông tin tài khoản không hợp lệ."
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
@@ -741,15 +829,10 @@ msgstr "Mở trong trình duyệt"
 msgid "Try again"
 msgstr "Thử lại"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#: resources/ui/offline-account.ui
+#: src/core/util/i18n.c resources/ui/offline-account.ui
+#: resources/ui/users-popover.ui
 msgid "Add offline account"
 msgstr "Thêm tài khoản ngoại tuyến"
-
-#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-msgid "Name"
-msgstr "Tên"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
@@ -800,7 +883,7 @@ msgstr "Không thể cài đặt"
 msgid "Back"
 msgstr "Mặt sau"
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c
+#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
 msgid "Search the log"
 msgstr "Tìm kiếm nhật ký"
 
@@ -821,8 +904,7 @@ msgstr "Tùy chỉnh"
 msgid "Import skin…"
 msgstr "Da nhập khẩu…"
 
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
+#: src/core/util/i18n.c
 msgid "Export skin…"
 msgstr "Xuất khẩu da…"
 
@@ -1001,33 +1083,10 @@ msgstr "Xuất modpack"
 msgid "Export modpack"
 msgstr "Xuất Modpack"
 
-#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Gói Modrinth (*.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack information"
-msgstr "Thông tin gói"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export"
-msgstr "Xuất khẩu"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export modpack metadata"
-msgstr "Xuất siêu dữ liệu modpack"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack name"
-msgstr "Tên gói"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Summary"
-msgstr "Bản tóm tắt"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Version ID"
-msgstr "Mã phiên bản"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
@@ -1094,8 +1153,8 @@ msgstr "Chọn một biểu tượng"
 msgid "Images"
 msgstr "Hình ảnh"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "General"
 msgstr "Tổng quan"
 
@@ -1112,58 +1171,72 @@ msgid "Minecraft"
 msgstr "Minecraft"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Open"
 msgstr "Mở"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Java"
 msgstr "Java"
 
-#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
 msgid "Java downloader"
 msgstr "Trình tải Java"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
 msgstr "Đối số JVM"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "Cửa sổ"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window width"
 msgstr "Chiều rộng cửa sổ"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window height"
 msgstr "Chiều cao cửa sổ"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Start in fullscreen"
 msgstr "Khởi chạy toàn màn hình"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Performance"
 msgstr "Hiệu năng"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use dedicated GPU"
 msgstr "Dùng GPU rời"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use GameMode"
 msgstr "Dùng GameMode"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Chưa cài đặt"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "Dùng MangoHud"
 
@@ -1171,7 +1244,8 @@ msgstr "Dùng MangoHud"
 msgid "Actions"
 msgstr "hành động"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Nhân bản"
 
@@ -1246,7 +1320,7 @@ msgstr "Ngày tạo"
 msgid "Unknown"
 msgstr "Không xác định"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Gói tài nguyên"
 
@@ -1258,16 +1332,7 @@ msgstr "Gói đổ bóng"
 msgid "Mods"
 msgstr "mod"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-msgid "Logs"
-msgstr "Nhật ký"
-
-#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
-msgid "Settings"
-msgstr "Cài đặt"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
 msgstr "Thế giới"
 
@@ -1275,9 +1340,18 @@ msgstr "Thế giới"
 msgid "Servers"
 msgstr "Máy chủ"
 
+#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Logs"
+msgstr "Nhật ký"
+
 #: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Thống kê"
+
+#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+msgid "Settings"
+msgstr "Cài đặt"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Extracting…"
@@ -1372,6 +1446,11 @@ msgid "Preparing files…"
 msgstr "Đang chuẩn bị tệp…"
 
 #: src/core/launcher/launcher-prepare.c
+#, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "Không tìm thấy môi trường chạy Java %d tương thích."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Không tìm thấy môi trường chạy Java tương thích."
 
@@ -1413,6 +1492,14 @@ msgstr "Trình tải"
 msgid "Loader version"
 msgstr "Phiên bản tải"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Select"
+msgstr "Chọn"
+
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+msgid "Versions"
+msgstr "Phiên bản"
+
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
@@ -1433,6 +1520,29 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
+#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+msgid "Error"
+msgstr "Error"
+
+#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+msgid "Copy"
+msgstr "Sao chép"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Kết quả trước"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Kết quả tiếp theo"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr ""
+"Nhấn Enter để đến kết quả tiếp theo hoặc Shift+Enter để quay lại kết quả "
+"trước."
+
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
@@ -1442,12 +1552,6 @@ msgstr "Nuvasha Launcher"
 #: src/ui/window/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
-
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Trình khởi chạy Minecraft cho Linux"
 
 #: src/ui/window/main-window-actions.c
 msgid "Services & ecosystem"
@@ -1494,12 +1598,16 @@ msgid "About Nuvasha Launcher"
 msgstr "Giới thiệu về Trình khởi chạy Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
-msgstr "Phím tắt"
+msgid "Lists & Search"
+msgstr "Danh sách & Tìm kiếm"
 
 #: src/ui/window/main-window-actions.c
 msgid "Preferences"
 msgstr "Cài đặt"
+
+#: src/ui/window/main-window-actions.c
+msgid "Keyboard shortcuts"
+msgstr "Phím tắt"
 
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
@@ -1514,10 +1622,6 @@ msgid "Import modpack…"
 msgstr "Nhập khẩu Modpack…"
 
 #: src/ui/window/main-window-settings.c
-msgid "Clear cache?"
-msgstr "Xóa Nuvasha Launcher Cache?"
-
-#: src/ui/window/main-window-settings.c
 msgid "Cache cleared"
 msgstr "Đã xóa bộ nhớ đệm"
 
@@ -1526,48 +1630,28 @@ msgid "Cache cleanup failed"
 msgstr "Dọn dẹp bộ đệm không thành công"
 
 #: src/ui/window/main-window-settings.c
-msgid "Ask for export metadata"
-msgstr "Yêu cầu xuất siêu dữ liệu"
+msgid "Clear cache?"
+msgstr "Xóa Nuvasha Launcher Cache?"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show name, summary and version fields before exporting."
-msgstr "Hiển thị các trường tên, tóm tắt và phiên bản trước khi xuất."
+msgid "Per-file limit (GiB)"
+msgstr "Giới hạn mỗi tệp (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Xóa một phần phụ thuộc sẽ xóa mod phụ thuộc vào nó"
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Kích thước tối đa của từng tệp tải xuống khi cài đặt gói mod."
 
 #: src/ui/window/main-window-settings.c
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Tắt phần phụ thuộc sẽ tắt mod phụ thuộc vào nó"
+msgid "Extraction limit (GiB)"
+msgstr "Giới hạn giải nén (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable Minecraft versions"
-msgstr "Hiển thị các phiên bản Minecraft không ổn định"
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Tổng kích thước tối đa của các tệp giải nén từ kho lưu trữ .mrpack."
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable mod loader versions"
-msgstr "Hiển thị các phiên bản Mod Loader không ổn định"
-
-#: src/ui/window/main-window-settings.c src/core/modrinth/modrinth-categories.c
-msgid "Language"
-msgstr "Ngôn ngữ"
-
-#: src/ui/window/main-window-settings.c
-msgid "Interface language"
-msgstr "Ngôn ngữ giao diện"
-
-#: src/ui/window/main-window-settings.c
-msgid "Line limit"
-msgstr "Giới hạn dòng"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache"
-msgstr "Bộ nhớ đệm"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache Modrinth API responses"
-msgstr "Phản hồi API Modrinth của bộ đệm"
+msgid "Mods & modpacks"
+msgstr "Mod và gói mod"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -1585,11 +1669,7 @@ msgstr "1 ngày"
 msgid "7 days"
 msgstr "7 ngày"
 
-#: src/ui/window/main-window-settings.c
-msgid "Cache expiration"
-msgstr "Hết hạn bộ nhớ đệm"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
 msgid "Clear cache"
 msgstr "Xóa bộ nhớ cache Nuvasha Launcher"
 
@@ -1606,8 +1686,12 @@ msgid "No instances yet"
 msgstr "Chưa có trường hợp nào"
 
 #: src/ui/window/main-window-ui.c
-msgid "Press the + to create an instance."
-msgstr "Nhấn + để tạo phiên bản."
+msgid "Create a new instance or import a modpack to get started."
+msgstr "Tạo phiên bản mới hoặc nhập modpack để bắt đầu."
+
+#: src/ui/window/main-window-ui.c
+msgid "Create Instance"
+msgstr "Tạo phiên bản"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -1741,6 +1825,10 @@ msgid "Library"
 msgstr "Thư viện"
 
 #: src/core/modrinth/modrinth-categories.c
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+#: src/core/modrinth/modrinth-categories.c
 msgid "Low"
 msgstr "Thấp"
 
@@ -1866,6 +1954,7 @@ msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Không tìm thấy phiên bản tương thích cho Minecraft %s và %s."
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
+#: resources/ui/users-popover.ui
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Hãy thêm tài khoản Microsoft trước để tạo tài khoản ngoại tuyến."
 
@@ -1878,16 +1967,9 @@ msgid "Edit server"
 msgstr "Chỉnh sửa máy chủ"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
+#: resources/ui/servers-page.ui
 msgid "Add server"
 msgstr "Thêm máy chủ"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Save"
-msgstr "Lưu"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Address"
-msgstr "Địa chỉ"
 
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Ask to download"
@@ -1926,14 +2008,6 @@ msgstr "Trực tuyến"
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"
 msgstr "Chỉnh sửa"
-
-#: src/ui/pages/servers-page.c src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Làm mới"
-
-#: src/ui/pages/servers-page.c
-msgid "No servers"
-msgstr "Không có máy chủ nào"
 
 #: src/ui/dialogs/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
@@ -2010,7 +2084,8 @@ msgstr "Xóa da?"
 msgid "This skin will be removed from the skin library."
 msgstr "Da này sẽ bị xóa khỏi thư viện da."
 
-#: src/ui/users/users-popover-skin-library.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover-skin-library.c
+#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
 msgstr "Giao diện"
 
@@ -2043,10 +2118,6 @@ msgstr "Di dời"
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Cần đăng nhập"
 
-#: src/ui/users/users-popover.c
-msgid "Add Microsoft account"
-msgstr "Thêm tài khoản Microsoft"
-
 #: src/ui/widgets/version-row.c
 msgid "Minecraft version"
 msgstr "Phiên bản Minecraft"
@@ -2058,10 +2129,6 @@ msgstr "Đổi tên thế giới"
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
 msgid "Rename"
 msgstr "Đổi tên"
-
-#: src/ui/pages/worlds-page-actions.c
-msgid "Copy"
-msgstr "Sao chép"
 
 #: src/ui/pages/worlds-page-actions.c
 msgid "Seed copied to clipboard"
@@ -2089,6 +2156,10 @@ msgid "Spectator"
 msgstr "Khán giả"
 
 #: src/ui/pages/worlds-page-import.c
+msgid "World archives (*.zip)"
+msgstr "Tệp lưu trữ thế giới (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c
 msgid "Add world"
 msgstr "Thêm thế giới"
 
@@ -2100,13 +2171,45 @@ msgstr "Gói dữ liệu"
 msgid "Copy seed"
 msgstr "Sao chép seed"
 
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add world…"
 msgstr "Thêm thế giới…"
 
-#: src/ui/pages/worlds-page.c
-msgid "No worlds"
-msgstr "Không có thế giới nào"
+#: resources/ui/content-page.ui
+msgid "No mod loader"
+msgstr "Không có trình tải mod"
+
+#: resources/ui/content-page.ui
+msgid "Choose"
+msgstr "Chọn"
+
+#: resources/ui/content-page.ui
+msgid "Dismiss"
+msgstr "Bỏ qua"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export modpack metadata"
+msgstr "Xuất siêu dữ liệu modpack"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export"
+msgstr "Xuất khẩu"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack information"
+msgstr "Thông tin gói"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack name"
+msgstr "Tên gói"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Summary"
+msgstr "Bản tóm tắt"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Version ID"
+msgstr "Mã phiên bản"
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
@@ -2123,6 +2226,84 @@ msgstr "Không thể tải danh sách phiên bản Java"
 #: resources/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Interface language"
+msgstr "Ngôn ngữ giao diện"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable Minecraft versions"
+msgstr "Hiển thị các phiên bản Minecraft không ổn định"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable mod loader versions"
+msgstr "Hiển thị các phiên bản Mod Loader không ổn định"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Ask for export metadata"
+msgstr "Yêu cầu xuất siêu dữ liệu"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show name, summary and version fields before exporting."
+msgstr "Hiển thị các trường tên, tóm tắt và phiên bản trước khi xuất."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Xóa một phần phụ thuộc sẽ xóa mod phụ thuộc vào nó"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "Tắt phần phụ thuộc sẽ tắt mod phụ thuộc vào nó"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Line limit"
+msgstr "Giới hạn dòng"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache"
+msgstr "Bộ nhớ đệm"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache Modrinth API responses"
+msgstr "Phản hồi API Modrinth của bộ đệm"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache expiration"
+msgstr "Hết hạn bộ nhớ đệm"
+
+#: resources/ui/server-dialog.ui
+msgid "Save"
+msgstr "Lưu"
+
+#: resources/ui/server-dialog.ui
+msgid "Address"
+msgstr "Địa chỉ"
+
+#: resources/ui/servers-page.ui
+msgid "No servers"
+msgstr "Không có máy chủ nào"
+
+#: resources/ui/skin-content.ui
+msgid "No skins"
+msgstr ""
+
+#: resources/ui/skin-content.ui
+#, fuzzy
+msgid "Add Skin"
+msgstr "Giao diện"
+
+#: resources/ui/users-popover.ui
+msgid "Add Microsoft account"
+msgstr "Thêm tài khoản Microsoft"
+
+#: resources/ui/worlds-page.ui
+msgid "No worlds"
+msgstr "Không có thế giới nào"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Minecraft launcher for Linux"
+msgstr "Trình khởi chạy Minecraft cho Linux"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
@@ -2187,49 +2368,38 @@ msgstr "gói mod"
 msgid "launcher"
 msgstr "trình khởi chạy"
 
-msgid "Error"
-msgstr "Error"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Mods & modpacks"
-msgstr "Mod và gói mod"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Per-file limit (GiB)"
-msgstr "Giới hạn mỗi tệp (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "Các phiên bản không thể chứa %s trong tên của chúng"
 
-#: src/ui/window/main-window-settings.c
-msgid "Extraction limit (GiB)"
-msgstr "Giới hạn giải nén (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (light theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
-msgstr "Đã đạt giới hạn tải xuống gói mod. Bạn có thể tăng giới hạn trong phần Cài đặt."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (dark theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "The download is too large."
-msgstr "Nội dung tải xuống quá lớn."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum size of each file downloaded during a modpack installation."
-msgstr "Kích thước tối đa của từng tệp tải xuống khi cài đặt gói mod."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Instance settings (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "Tổng kích thước tối đa của các tệp giải nén từ kho lưu trữ .mrpack."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (dark theme)"
+msgstr ""
 
-#: src/ui/pages/content/content-page.c
-msgid "Choose"
-msgstr "Chọn"
-
-#: src/ui/pages/logs-page.c
-msgid "Previous match"
-msgstr "Kết quả trước"
-
-#: src/ui/pages/logs-page.c
-msgid "Next match"
-msgstr "Kết quả tiếp theo"
-
-#: src/ui/pages/logs-page.c
-msgid "Enter for the next match. Shift+Enter for the previous one."
-msgstr "Nhấn Enter để đến kết quả tiếp theo hoặc Shift+Enter để quay lại kết quả trước."
+#~ msgid "Press the + to create an instance."
+#~ msgstr "Nhấn + để tạo phiên bản."

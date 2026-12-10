@@ -16,6 +16,8 @@ G_BEGIN_DECLS
 typedef struct {
   NuvashaLauncherTaskScope **scope;
   guint source_id;
+  int signal_num;
+  int received_signal;
 } CliSignalWatch;
 
 typedef struct {

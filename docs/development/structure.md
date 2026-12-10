@@ -10,7 +10,7 @@ The complete directory table lives in [Architecture](architecture.md#repository-
 | UI | `src/ui/<area>/` | GTK 4 / libadwaita only. Widgets, pages, dialogs, window actions and user popovers. |
 | CLI | `src/cli/` | Option parsing and headless commands (enforced at compile time via `CLI_INCLUDES` / `CORE_PKGS`). It calls core APIs, never widgets. |
 
-`src/main.c` is the launcher entry point. Tests link the remaining launcher sources against `build/libnuvashalauncher.so` in release builds and `build-debug/libnuvashalauncher.a` in sanitizer builds.
+`src/main.c` is the launcher entry point. Core and project tests link against `build/libnuvasha-core.a` (`build-debug/libnuvasha-core.a` in sanitizer builds), while UI and CLI tests link against `build/libnuvashalauncher.so` (`build-debug/libnuvashalauncher.a` in sanitizer builds).
 
 ## File rules
 

@@ -191,7 +191,7 @@ nuvashalauncher_account_token_is_valid (const NuvashaLauncherAccount *account, g
   if (account->access_token == NULL || *account->access_token == '\0')
     return FALSE;
 
-  if (account->expires_at == 0)
+  if (account->expires_at <= NUVASHALAUNCHER_ACCOUNTS_TOKEN_MARGIN)
     return FALSE;
 
   return now < account->expires_at - NUVASHALAUNCHER_ACCOUNTS_TOKEN_MARGIN;
@@ -331,11 +331,10 @@ on_flush_cancelled (gpointer user_data)
 static void
 complete_flush_tasks (NuvashaLauncherAccounts *self)
 {
-  g_autoptr (GError) write_error = g_steal_pointer (&self->write_error);
-
   if (self->flush_tasks == NULL || self->flush_tasks->len == 0)
     return;
 
+  g_autoptr (GError) write_error = g_steal_pointer (&self->write_error);
   g_autoptr (GPtrArray) tasks = g_steal_pointer (&self->flush_tasks);
   for (guint i = 0; i < tasks->len; i++)
     {
@@ -798,6 +797,7 @@ static gboolean
 accounts_add_internal (NuvashaLauncherAccounts       *self,
                        const NuvashaLauncherAccount *account,
                        gboolean                      make_active,
+                       gboolean                      require_existing,
                        GError                      **error)
 {
   NuvashaLauncherAccount *known = NULL;
@@ -818,6 +818,13 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
     }
 
   known = nuvashalauncher_accounts_find (self, account->id);
+  if (require_existing && known == NULL)
+    {
+      g_set_error (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN,
+                   "there is no account \"%s\" to update", account->id);
+      return FALSE;
+    }
+
   previous_active_id = g_strdup (self->active_id);
 
   if (known != NULL)
@@ -826,18 +833,24 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
          refreshed token and a changed profile are stored. */
       NuvashaLauncherAccount *replacement = nuvashalauncher_account_copy (account);
 
-      /* A sign-in that did not say anything about the avatar, skin or cape
-         keeps what is already known about them. */
-      if (replacement->avatar_url == NULL)
-        replacement->avatar_url = g_strdup (known->avatar_url);
-      if (replacement->skin_model == NULL)
-        replacement->skin_model = g_strdup (known->skin_model);
-      if (replacement->cape_id == NULL)
-        replacement->cape_id = g_strdup (known->cape_id);
-      if (replacement->cape_alias == NULL)
-        replacement->cape_alias = g_strdup (known->cape_alias);
-      if (replacement->cape_url == NULL)
-        replacement->cape_url = g_strdup (known->cape_url);
+      if (!require_existing)
+        {
+          /* A sign-in that did not say anything about the avatar or skin
+             keeps what is already known about them. Cape metadata is kept
+             only if the active cape_id itself did not change. */
+          if (replacement->avatar_url == NULL)
+            replacement->avatar_url = g_strdup (known->avatar_url);
+          if (replacement->skin_model == NULL)
+            replacement->skin_model = g_strdup (known->skin_model);
+          if (replacement->cape_id != NULL &&
+              g_strcmp0 (replacement->cape_id, known->cape_id) == 0)
+            {
+              if (replacement->cape_alias == NULL)
+                replacement->cape_alias = g_strdup (known->cape_alias);
+              if (replacement->cape_url == NULL)
+                replacement->cape_url = g_strdup (known->cape_url);
+            }
+        }
 
       g_free (known->id);
       g_free (known->name);
@@ -892,14 +905,14 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
 gboolean
 nuvashalauncher_accounts_add (NuvashaLauncherAccounts *self, const NuvashaLauncherAccount *account, GError **error)
 {
-  return accounts_add_internal (self, account, TRUE, error);
+  return accounts_add_internal (self, account, TRUE, FALSE, error);
 }
 
 gboolean
 nuvashalauncher_accounts_update (NuvashaLauncherAccounts *self, const NuvashaLauncherAccount *account,
                      GError **error)
 {
-  return accounts_add_internal (self, account, FALSE, error);
+  return accounts_add_internal (self, account, FALSE, TRUE, error);
 }
 
 gboolean
@@ -915,11 +928,15 @@ nuvashalauncher_accounts_remove (NuvashaLauncherAccounts *self, const char *id, 
       return FALSE;
     }
 
+  /* Copy @id up front because callers may pass nuvashalauncher_accounts_get_active_id(),
+   * which aliases self->active_id and is freed below when removing the active account. */
+  g_autofree char *target_id = g_strdup (id);
+
   for (guint i = 0; i < self->accounts->len; i++)
     {
       NuvashaLauncherAccount *account = g_ptr_array_index (self->accounts, i);
       g_autofree char *old_active_id = NULL;
-      if (!g_str_equal (account->id, id))
+      if (!g_str_equal (account->id, target_id))
         continue;
 
       old_active_id = g_strdup (self->active_id);
@@ -927,7 +944,7 @@ nuvashalauncher_accounts_remove (NuvashaLauncherAccounts *self, const char *id, 
 
       /* The account that was active is gone: what is left takes its
          place, and a store with nothing left has no active account. */
-      if (active_is (self, id))
+      if (active_is (self, target_id))
         {
           g_clear_pointer (&self->active_id, g_free);
 
@@ -937,8 +954,8 @@ nuvashalauncher_accounts_remove (NuvashaLauncherAccounts *self, const char *id, 
                           ->id);
         }
 
-      enqueue_remove_account (self, id);
-      if (old_active_id != NULL && g_str_equal (old_active_id, id))
+      enqueue_remove_account (self, target_id);
+      if (old_active_id != NULL && g_str_equal (old_active_id, target_id))
         {
           if (self->active_id != NULL)
             enqueue_save_active (self, self->active_id);
@@ -953,7 +970,7 @@ nuvashalauncher_accounts_remove (NuvashaLauncherAccounts *self, const char *id, 
     }
 
   g_set_error (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN,
-               "there is no account \"%s\" to remove", id != NULL ? id : "");
+               "there is no account \"%s\" to remove", target_id);
 
   return FALSE;
 }

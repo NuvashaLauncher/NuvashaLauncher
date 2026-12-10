@@ -197,7 +197,10 @@ static gboolean
 export_path_is_transient (const char *relative)
 {
   static const char *names[] = {
-    "logs", "crash-reports", "screenshots", "cache", "downloads", "debug"
+    "logs", "crash-reports", "screenshots", "cache", "downloads", "debug",
+    "saves", "servers.dat", "servers.dat_old", "usercache.json",
+    "usernamecache.json", "command_history.txt", "realms_persistence.json",
+    ".fabric", ".quilt", ".mixin.out", ".connector"
   };
   const char *end = strchr (relative, G_DIR_SEPARATOR);
   gsize length = end != NULL ? (gsize) (end - relative) : strlen (relative);
@@ -306,9 +309,7 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
         }
       else if (S_ISLNK (stat_buf.st_mode))
         {
-          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
-                       "cannot export symlink \"%s\"", source);
-          return FALSE;
+          g_debug ("skipping symlink during modpack export: %s", source);
         }
     }
 
@@ -386,23 +387,28 @@ export_indexed_folder (ExportRun                 *run,
 
       gboolean have_reg =
         g_lstat (source, &stat_buf) == 0 && S_ISREG (stat_buf.st_mode);
+      /* Disabled files (.disabled) are not indexed into files[] as enabled
+       * downloads; let export_directory() pack them losslessly under overrides/. */
+      (void) disabled_source;
+      (void) disabled;
+
       if (!have_reg)
-        {
-          disabled_source = g_strconcat (source, ".disabled", NULL);
-          if (g_lstat (disabled_source, &stat_buf) == 0 &&
-              S_ISREG (stat_buf.st_mode))
-            {
-              g_free (source);
-              source = g_steal_pointer (&disabled_source);
-              disabled = TRUE;
-              have_reg = TRUE;
-            }
-        }
+        continue;
+
+      /* Verify on-disk size and mtime still match the content index before
+       * trusting its cached SHA-1/SHA-512/URL. */
+      {
+        gint64 disk_mtime_usec =
+          (gint64) stat_buf.st_mtime * G_USEC_PER_SEC +
+          stat_buf.st_mtim.tv_nsec / 1000;
+        if (entry->size != (guint64) stat_buf.st_size ||
+            (entry->mtime_usec > 0 && entry->mtime_usec != disk_mtime_usec))
+          continue;
+      }
 
       if (sha1 == NULL || *sha1 == '\0' || sha512 == NULL || *sha512 == '\0' ||
           url == NULL || *url == '\0' ||
-          !nuvashalauncher_modpack_download_url_allowed (url) ||
-          !have_reg)
+          !nuvashalauncher_modpack_download_url_allowed (url))
         continue;
 
       file = json_object_new ();
@@ -553,10 +559,15 @@ export_thread (GTask *task G_GNUC_UNUSED,
   struct archive *archive = NULL;
   struct archive_entry *manifest_entry = NULL;
   gsize manifest_length = 0;
-  g_autofree char *canonical_root =
-    g_canonicalize_filename (run->instance_directory, NULL);
+  g_autofree char *canonical_root = realpath (run->instance_directory, NULL);
+  if (canonical_root == NULL)
+    canonical_root = g_canonicalize_filename (run->instance_directory, NULL);
+  g_autofree char *archive_parent = g_path_get_dirname (run->archive_path);
+  g_autofree char *archive_base = g_path_get_basename (run->archive_path);
+  g_autofree char *real_parent = realpath (archive_parent, NULL);
   g_autofree char *canonical_archive =
-    g_canonicalize_filename (run->archive_path, NULL);
+    real_parent != NULL ? g_build_filename (real_parent, archive_base, NULL)
+                        : g_canonicalize_filename (run->archive_path, NULL);
   g_autofree char *root_prefix =
     g_strconcat (canonical_root, G_DIR_SEPARATOR_S, NULL);
 
@@ -645,6 +656,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
       archive_entry_free (manifest_entry);
       archive_write_fail (archive);
       archive_write_free (archive);
+      close (archive_fd);
       nuvashalauncher_fs_unlink (run->temporary_archive, NULL);
       nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
       return;
@@ -749,11 +761,11 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
       json_builder_set_member_name (builder, "summary");
       json_builder_add_string_value (builder, effective_summary);
     }
-  if (effective_version_id != NULL && *effective_version_id != '\0')
-    {
-      json_builder_set_member_name (builder, "versionId");
-      json_builder_add_string_value (builder, effective_version_id);
-    }
+  json_builder_set_member_name (builder, "versionId");
+  json_builder_add_string_value (
+    builder,
+    (effective_version_id != NULL && *effective_version_id != '\0')
+      ? effective_version_id : "1.0.0");
   json_builder_set_member_name (builder, "dependencies");
   json_builder_begin_object (builder);
   json_builder_set_member_name (builder, "minecraft");
@@ -761,14 +773,19 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
   if (loader != NUVASHALAUNCHER_LOADER_VANILLA && loader_version != NULL)
     {
       const char *loader_name = nuvashalauncher_loader_to_string (loader);
+      const char *dep_version = loader_version;
+      g_autofree char *mc_prefix = g_strconcat (version, "-", NULL);
 
       if (loader == NUVASHALAUNCHER_LOADER_FABRIC)
         loader_name = "fabric-loader";
       else if (loader == NUVASHALAUNCHER_LOADER_QUILT)
         loader_name = "quilt-loader";
+      else if (loader == NUVASHALAUNCHER_LOADER_FORGE &&
+               g_str_has_prefix (loader_version, mc_prefix))
+        dep_version = loader_version + strlen (mc_prefix);
 
       json_builder_set_member_name (builder, loader_name);
-      json_builder_add_string_value (builder, loader_version);
+      json_builder_add_string_value (builder, dep_version);
     }
   json_builder_end_object (builder);
   json_builder_set_member_name (builder, "files");

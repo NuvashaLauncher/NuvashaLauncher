@@ -17,6 +17,67 @@
 #include <string.h>
 #include <unistd.h>
 
+static char *
+create_private_pack_temp_path (GError **error)
+{
+  g_autofree char *tmp_dir = g_build_filename (
+    g_get_user_cache_dir (), "nuvashalauncher", "tmp", NULL);
+
+  if (!nuvashalauncher_fs_make_directory (tmp_dir, 0700, error))
+    return NULL;
+
+  g_autofree char *template = g_build_filename (
+    tmp_dir, "pack-XXXXXX.mrpack", NULL);
+  int fd = g_mkstemp_full (template, 0, 0600);
+  if (fd < 0)
+    {
+      int saved = errno;
+      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved),
+                   "cannot create a temporary modpack file: %s",
+                   g_strerror (saved));
+      return NULL;
+    }
+
+  close (fd);
+  nuvashalauncher_fs_unlink (template, NULL);
+  return g_steal_pointer (&template);
+}
+
+static char *
+unique_instance_name (NuvashaLauncherInstanceManager *manager,
+                      const char                     *base_name)
+{
+  if (manager == NULL || base_name == NULL || *base_name == '\0')
+    return g_strdup (base_name != NULL && *base_name != '\0' ? base_name : "modpack");
+
+  GListStore *store = nuvashalauncher_instance_manager_get_instances (manager);
+  guint n = store != NULL ? g_list_model_get_n_items (G_LIST_MODEL (store)) : 0;
+  g_autoptr (GHashTable) existing =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+
+  for (guint i = 0; i < n; i++)
+    {
+      g_autoptr (NuvashaLauncherInstance) inst =
+        g_list_model_get_item (G_LIST_MODEL (store), i);
+      g_autofree char *inst_name = NULL;
+      g_object_get (inst, "name", &inst_name, NULL);
+      if (inst_name != NULL)
+        g_hash_table_add (existing, g_steal_pointer (&inst_name));
+    }
+
+  if (!g_hash_table_contains (existing, base_name))
+    return g_strdup (base_name);
+
+  for (guint suffix = 2; suffix < 10000; suffix++)
+    {
+      g_autofree char *candidate = g_strdup_printf ("%s (%u)", base_name, suffix);
+      if (!g_hash_table_contains (existing, candidate))
+        return g_steal_pointer (&candidate);
+    }
+
+  return g_strdup (base_name);
+}
+
 static void on_pack_downloaded (GObject *, GAsyncResult *, gpointer);
 static GtkWidget *build_optional_page (NuvashaLauncherDownloadModpackDialog *, GPtrArray *);
 static void on_optional_cancel (GtkButton *, gpointer);
@@ -135,7 +196,10 @@ on_install_done (GObject *source G_GNUC_UNUSED,
       else if (!g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR,
                                  NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED) &&
                !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-         g_warning ("%s", nuvashalauncher_error_message (error));
+        {
+          g_warning ("%s", nuvashalauncher_error_message (error));
+          nuvashalauncher_ui_show_error (NULL, _("Could not install the modpack"), error);
+        }
 
       install_job_free (job);
       return;
@@ -188,6 +252,9 @@ start_install (NuvashaLauncherDownloadModpackDialog *self)
     name = self->project != NULL && self->project->title != NULL
            ? self->project->title
            : "modpack";
+
+  g_autofree char *final_name = unique_instance_name (self->manager, name);
+  name = final_name;
 
   directory = self->directory; /* NULL means: the manager's default */
 
@@ -542,14 +609,11 @@ dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
                              (gpointer *) &self->pack_download);
 
   {
-    g_autofree char *template = g_build_filename (
-      g_get_tmp_dir (), ".nuvashalauncher-pack-XXXXXX", NULL);
-    int fd = g_mkstemp (template);
+    g_autoptr (GError) error = NULL;
+    g_autofree char *template = create_private_pack_temp_path (&error);
 
-    if (fd < 0)
+    if (template == NULL)
       {
-        g_autoptr (GError) error = NULL;
-
         if (self->pack_download != NULL)
           {
             g_object_remove_weak_pointer (G_OBJECT (self->pack_download),
@@ -558,16 +622,11 @@ dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
             self->pack_download = NULL;
           }
 
-        g_set_error (&error, G_FILE_ERROR, g_file_error_from_errno (errno),
-                     "cannot create a temporary modpack file: %s",
-                     g_strerror (errno));
         push_failure (self, _("Pack could not be fetched"),
                     error, G_CALLBACK (on_error_retry_fetch));
         return FALSE;
       }
 
-    close (fd);
-    nuvashalauncher_fs_unlink (template, NULL);
     g_free (self->pack_path);
     self->pack_path = g_steal_pointer (&template);
 
@@ -715,6 +774,9 @@ on_direct_pack_parsed (GObject *source G_GNUC_UNUSED,
   if (name == NULL || *name == '\0')
     name = "modpack";
 
+  g_autofree char *final_name = unique_instance_name (job->manager, name);
+  name = final_name;
+
   nuvashalauncher_download_set_detail (
     job->download, job->modpack->files->len > 0 ? _("Downloading files")
                                                 : _("Extracting files"));
@@ -800,11 +862,9 @@ start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
            ? project->title
            : "modpack";
 
-  g_autofree char *template = g_build_filename (
-    g_get_tmp_dir (), ".nuvashalauncher-pack-XXXXXX", NULL);
-  int fd = g_mkstemp (template);
+  g_autofree char *template = create_private_pack_temp_path (NULL);
 
-  if (fd < 0)
+  if (template == NULL)
     {
       if (on_finished != NULL)
         on_finished (FALSE, user_data);
@@ -812,9 +872,6 @@ start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
         destroy_data (user_data);
       return;
     }
-
-  close (fd);
-  nuvashalauncher_fs_unlink (template, NULL);
 
   job = g_new0 (DirectModpackJob, 1);
   job->manager = self->manager != NULL ? g_object_ref (self->manager) : NULL;

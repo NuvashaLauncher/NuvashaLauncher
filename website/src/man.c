@@ -67,29 +67,108 @@ roff_arguments (const char *text)
   return args;
 }
 
+static void
+append_roff_styled (GString *html, const char *text, char base_style)
+{
+  char style = base_style;
+  gboolean open_strong = FALSE;
+  gboolean open_em = FALSE;
+
+  if (style == 'B')
+    {
+      g_string_append (html, "<strong>");
+      open_strong = TRUE;
+    }
+  else if (style == 'I')
+    {
+      g_string_append (html, "<em>");
+      open_em = TRUE;
+    }
+
+  for (const char *p = text; *p != '\0'; p++)
+    {
+      if (*p == '\\' && p[1] != '\0')
+        {
+          if (p[1] == '&')
+            {
+              p++;
+              continue;
+            }
+          if (p[1] == 'f' && p[2] != '\0')
+            {
+              char next = p[2];
+              if (open_strong)
+                {
+                  g_string_append (html, "</strong>");
+                  open_strong = FALSE;
+                }
+              if (open_em)
+                {
+                  g_string_append (html, "</em>");
+                  open_em = FALSE;
+                }
+              if (next == 'B')
+                {
+                  g_string_append (html, "<strong>");
+                  open_strong = TRUE;
+                }
+              else if (next == 'I')
+                {
+                  g_string_append (html, "<em>");
+                  open_em = TRUE;
+                }
+              p += 2;
+              continue;
+            }
+          if (p[1] == 'e' || p[1] == '\\')
+            {
+              g_string_append_c (html, '\\');
+              p++;
+              continue;
+            }
+          if (p[1] == ' ' || p[1] == '~')
+            {
+              g_string_append_c (html, ' ');
+              p++;
+              continue;
+            }
+          if (p[1] == '-')
+            {
+              g_string_append_c (html, '-');
+              p++;
+              continue;
+            }
+        }
+      g_autofree char *escaped = g_markup_escape_text (p, 1);
+      g_string_append (html, escaped);
+    }
+
+  if (open_strong)
+    g_string_append (html, "</strong>");
+  if (open_em)
+    g_string_append (html, "</em>");
+}
+
 static char *
 render_inline (const char *macro, const char *text)
 {
   g_autoptr (GPtrArray) args = roff_arguments (text);
   g_autoptr (GString) html = g_string_new (NULL);
-  gboolean follows_equals = FALSE;
+  gboolean no_space_after = FALSE;
   for (guint i = 0; i < args->len; i++)
     {
-      g_autofree char *plain = roff_text (g_ptr_array_index (args, i));
+      const char *raw = g_ptr_array_index (args, i);
+      g_autofree char *plain = roff_text (raw);
       g_strstrip (plain);
       if (*plain == '\0')
         continue;
-      g_autofree char *escaped = g_markup_escape_text (plain, -1);
       char style = macro[i % strlen (macro)];
-      if (html->len > 0 && !follows_equals && strchr (",.:=", *plain) == NULL)
+      if (html->len > 0 && !no_space_after && strchr (",.:=])", *plain) == NULL)
         g_string_append_c (html, ' ');
-      if (style == 'B')
-        g_string_append_printf (html, "<strong>%s</strong>", escaped);
-      else if (style == 'I')
-        g_string_append_printf (html, "<em>%s</em>", escaped);
-      else
-        g_string_append (html, escaped);
-      follows_equals = g_str_has_suffix (plain, "=");
+      append_roff_styled (html, raw, style);
+      no_space_after = g_str_has_suffix (plain, "=") ||
+                       g_str_has_suffix (plain, "[") ||
+                       g_str_has_suffix (plain, "(");
     }
   return g_string_free (g_steal_pointer (&html), FALSE);
 }

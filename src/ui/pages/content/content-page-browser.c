@@ -166,8 +166,6 @@ static void
 results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResults *results,
                  gboolean append)
 {
-  guint shown = 0;
-
   if (!append)
     {
       g_list_store_remove_all (self->browse.store);
@@ -198,7 +196,6 @@ results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResult
                           g_hash_table_contains (self->browse.selected_projects,
                                                  stored->project_id);
       g_ptr_array_add (batch, nuvashalauncher_modrinth_row_item_new (stored, selected));
-      shown++;
     }
 
   if (batch->len > 0)
@@ -206,7 +203,8 @@ results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResult
                          g_list_model_get_n_items (G_LIST_MODEL (self->browse.store)),
                          0, batch->pdata, batch->len);
 
-  nuvashalauncher_content_browser_model_advance_offset (self->browse.model, shown);
+  nuvashalauncher_content_browser_model_advance_offset (self->browse.model,
+                                                      results->projects->len);
 
   {
     gboolean empty = self->browse.model->results->len == 0;
@@ -239,15 +237,21 @@ search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   results = nuvashalauncher_modrinth_search_finish (result, &error);
 
+  if (watch->generation != self->browse.search_generation)
+    {
+      page_watch_free (watch);
+      return;
+    }
+
   if (results == NULL)
     {
-      append = nuvashalauncher_content_browser_model_fail_page (self->browse.model);
-
       if (nuvashalauncher_error_is_cancelled (error))
         {
           page_watch_free (watch);
           return;
         }
+
+      append = nuvashalauncher_content_browser_model_fail_page (self->browse.model);
 
       gtk_widget_set_visible (GTK_WIDGET (self->browse.loading_more), FALSE);
 
@@ -330,6 +334,7 @@ nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gbool
   {
     PageWatch *watch = page_watch_new (self);
 
+    watch->generation = ++self->browse.search_generation;
     watch->operation = nuvashalauncher_modrinth_search_async (search, search_ready, watch);
     nuvashalauncher_task_scope_follow_cancellable (watch->operation, cancellable);
   }

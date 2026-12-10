@@ -307,22 +307,25 @@ auth_xbox_profile_answered (AuthRequest *self)
   g_autofree char *uuid = NULL;
   NuvashaLauncherAccount *account = NULL;
 
+  if (!SOUP_STATUS_IS_SUCCESSFUL (self->status))
+    {
+      if (self->status == SOUP_STATUS_NOT_FOUND)
+        auth_request_fail (self, auth_request_refusal (self->body, self->status, NUVASHALAUNCHER_AUTH_ERROR_NO_PROFILE,
+                             "this account has never played Minecraft: Java Edition"));
+      else if (self->status == SOUP_STATUS_UNAUTHORIZED)
+        auth_request_fail (self, auth_request_refusal (self->body, self->status, NUVASHALAUNCHER_AUTH_ERROR_REAUTH,
+                             "the Minecraft profile service rejected the session"));
+      else
+        auth_request_fail (self, auth_request_refusal (self->body, self->status, NUVASHALAUNCHER_AUTH_ERROR_SERVICE,
+                             "the Minecraft profile service refused the request"));
+      return;
+    }
+
   profile = nuvashalauncher_auth_profile_from_json (self->body, -1, &error);
 
   if (profile == NULL)
     {
-      /* The services answer 404 for an account that owns the game and has
-         never played it, which the parser says in its own words rather
-         than as a service that could not be reached. */
-      if (error != NULL)
-        auth_request_fail (self, g_steal_pointer (&error));
-      else if (self->status == SOUP_STATUS_NOT_FOUND)
-        auth_request_fail (self, auth_request_refusal (self->body, self->status, NUVASHALAUNCHER_AUTH_ERROR_NO_PROFILE,
-                             "the Minecraft services have no profile for this "
-                             "account"));
-      else
-        auth_request_fail (self, auth_request_refusal (self->body, self->status, NUVASHALAUNCHER_AUTH_ERROR_SERVICE,
-                             "the Minecraft profile service refused the request"));
+      auth_request_fail (self, g_steal_pointer (&error));
       return;
     }
 

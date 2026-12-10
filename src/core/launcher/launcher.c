@@ -36,6 +36,7 @@ nuvashalauncher_launch_error_quark (void)
  * ---------------------------------------------------------- */
 
 #include "launcher-private.h"
+#include "accounts/accounts-private.h"
 #include "util/errors.h"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncher, nuvashalauncher_launcher, G_TYPE_OBJECT)
@@ -287,6 +288,7 @@ nuvashalauncher_launcher_finalize (GObject *object)
     }
   nuvashalauncher_task_scope_unref (self->scope);
   self->scope = NULL;
+  g_clear_object (&self->process.reader_cancellable);
   g_clear_object (&self->process.process);
   g_clear_pointer (&self->preparation.resolved, nuvashalauncher_resolved_version_free);
   g_clear_object (&self->instance);
@@ -305,8 +307,8 @@ nuvashalauncher_launcher_finalize (GObject *object)
   g_free (self->active_quick_play_world);
   g_free (self->active_quick_play_server);
   g_free (self->detail);
-  g_free (self->log_access_token);
-  g_free (self->log_session);
+  nuvashalauncher_secure_clear_string (&self->log_access_token);
+  nuvashalauncher_secure_clear_string (&self->log_session);
   g_free (self->log_uuid);
   g_free (self->version);
   g_free (self->game_directory);

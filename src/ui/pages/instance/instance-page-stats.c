@@ -144,9 +144,6 @@ refresh_stats (StatsState *state)
   set_uint_label (state->total_launches, launches);
   set_uint_label (state->total_crashes, crashes);
 
-  if (directory != NULL && created_at <= 0)
-    created_at = directory_created_timestamp (directory);
-
   created_text = format_timestamp (created_at, FALSE, "—");
   gtk_label_set_label (state->created_on, created_text);
 }
@@ -185,27 +182,49 @@ directory_size_recursive (const char *path, GCancellable *cancellable)
   return total;
 }
 
+typedef struct {
+  guint64 size;
+  gint64 created_at;
+} SizeScanResult;
+
 static void
 size_worker (GTask *task, gpointer source_object G_GNUC_UNUSED,
              gpointer task_data, GCancellable *cancellable)
 {
   const char *directory = task_data;
-  guint64 *size = g_new (guint64, 1);
+  guint64 total = directory_size_recursive (directory, cancellable);
 
-  *size = directory_size_recursive (directory, cancellable);
-  g_task_return_pointer (task, size, g_free);
+  if (g_cancellable_is_cancelled (cancellable))
+    {
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                               "cancelled");
+      return;
+    }
+
+  SizeScanResult *res = g_new0 (SizeScanResult, 1);
+  res->size = total;
+  res->created_at = directory_created_timestamp (directory);
+  g_task_return_pointer (task, res, g_free);
 }
 
 static void
 on_size_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
   StatsState *state = user_data;
-  g_autofree guint64 *size = g_task_propagate_pointer (G_TASK (result), NULL);
+  g_autofree SizeScanResult *res = g_task_propagate_pointer (G_TASK (result), NULL);
 
-  if (state->alive && size != NULL)
+  if (state->alive && res != NULL)
     {
-      g_autofree char *formatted = g_format_size (*size);
+      g_autofree char *formatted = g_format_size (res->size);
       gtk_label_set_label (state->total_size, formatted);
+
+      gint64 created_at = 0;
+      g_object_get (state->instance, "created-at", &created_at, NULL);
+      if (created_at <= 0 && res->created_at > 0)
+        {
+          g_autofree char *created_text = format_timestamp (res->created_at, FALSE, "—");
+          gtk_label_set_label (state->created_on, created_text);
+        }
     }
 
   stats_state_unref (state);

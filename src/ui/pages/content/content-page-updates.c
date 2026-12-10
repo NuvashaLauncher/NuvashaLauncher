@@ -126,6 +126,8 @@ nuvashalauncher_content_page_on_update_cancel (GtkButton *button G_GNUC_UNUSED,
       self->installed.update_run = NULL;
       update_run_free (run);
     }
+  g_cancellable_cancel (self->installed.update_cancellable);
+  g_clear_object (&self->installed.update_cancellable);
   nuvashalauncher_content_browser_model_reset_cancellable (self->browse.model);
   nuvashalauncher_content_install_model_finish_updates (self->install_model);
   update_button_busy (self, FALSE);
@@ -133,18 +135,43 @@ nuvashalauncher_content_page_on_update_cancel (GtkButton *button G_GNUC_UNUSED,
     gtk_popover_popdown (self->installed.update_popover);
 }
 
-static void
-update_progress (NuvashaLauncherContentPage *self, guint done, guint total)
+void
+nuvashalauncher_content_page_update_progress (NuvashaLauncherContentPage *self,
+                                              guint done, guint total)
 {
   g_autofree char *count = g_strdup_printf ("%u/%u", done, total);
 
+  if (self == NULL)
+    return;
   if (self->installed.update_phase != NULL)
     gtk_label_set_text (self->installed.update_phase, _("Progress"));
   if (self->installed.update_count != NULL)
     gtk_label_set_text (self->installed.update_count, count);
   if (self->installed.update_bar != NULL)
     gtk_progress_bar_set_fraction (self->installed.update_bar,
-                                   total > 0 ? (double) done / total : 0.0);
+                                   total > 0 ? CLAMP ((double) done / total, 0.0, 1.0) : 0.0);
+}
+
+void
+nuvashalauncher_content_page_update_failed (NuvashaLauncherContentPage *self,
+                                            gboolean reload)
+{
+  if (self == NULL)
+    return;
+
+  nuvashalauncher_content_install_model_finish_updates (self->install_model);
+  g_clear_object (&self->installed.update_cancellable);
+  update_button_busy (self, FALSE);
+  if (self->installed.update_popover != NULL)
+    gtk_popover_popdown (self->installed.update_popover);
+  if (reload)
+    reload_installed (self);
+}
+
+static void
+update_progress (NuvashaLauncherContentPage *self, guint done, guint total)
+{
+  nuvashalauncher_content_page_update_progress (self, done, total);
 }
 
 /* Starts the confirmed update batch in parallel, or finishes when all items
@@ -220,6 +247,9 @@ on_update_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
     }
 
   /* The whole list was confirmed: install each one. */
+  g_cancellable_cancel (self->installed.update_cancellable);
+  g_clear_object (&self->installed.update_cancellable);
+  self->installed.update_cancellable = g_cancellable_new ();
   nuvashalauncher_content_install_model_start_updates (self->install_model,
                                                        g_steal_pointer (&run->items));
   self->installed.update_run = NULL;
@@ -248,15 +278,27 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
     }
 
   {
-    const char *what = self->type == NUVASHALAUNCHER_CONTENT_MOD
-                         ? "mods"
-                         : self->type == NUVASHALAUNCHER_CONTENT_RESOURCE_PACK
-                             ? "resource packs"
-                             : self->type == NUVASHALAUNCHER_CONTENT_DATAPACK
-                                 ? "datapacks"
-                                 : "shader packs";
-    g_autofree char *heading =
-      g_strdup_printf (_("Update the following %s"), what);
+    guint count = run->items->len;
+    const char *heading_str = NULL;
+    switch (self->type)
+      {
+      case NUVASHALAUNCHER_CONTENT_MOD:
+        heading_str = ngettext ("Update the following mod?", "Update the following mods?", count);
+        break;
+      case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
+        heading_str = ngettext ("Update the following resource pack?", "Update the following resource packs?", count);
+        break;
+      case NUVASHALAUNCHER_CONTENT_DATAPACK:
+        heading_str = ngettext ("Update the following datapack?", "Update the following datapacks?", count);
+        break;
+      case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
+        heading_str = ngettext ("Update the following shader pack?", "Update the following shader packs?", count);
+        break;
+      default:
+        heading_str = ngettext ("Update the following item?", "Update the following items?", count);
+        break;
+      }
+    g_autofree char *heading = g_strdup (heading_str);
     g_autoptr (GString) body = g_string_new (NULL);
     AdwAlertDialog *alert = NULL;
 
@@ -437,7 +479,7 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
           NuvashaLauncherContentFile *file =
             g_ptr_array_index (self->installed.files, i);
 
-          if (file->sha1 == NULL || file->project_id == NULL)
+          if (file->sha1 == NULL || *file->sha1 == '\0')
             continue;
 
           {

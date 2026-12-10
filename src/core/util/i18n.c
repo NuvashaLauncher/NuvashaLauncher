@@ -80,6 +80,17 @@ nuvashalauncher_i18n_languages (gsize *length)
   return languages;
 }
 
+static gboolean
+language_code_is_known (const char *code)
+{
+  if (code == NULL || *code == '\0')
+    return FALSE;
+  for (gsize i = 0; i < G_N_ELEMENTS (languages); i++)
+    if (g_strcmp0 (languages[i].code, code) == 0)
+      return TRUE;
+  return FALSE;
+}
+
 void
 nuvashalauncher_i18n_init (const char *override_code)
 {
@@ -93,7 +104,8 @@ nuvashalauncher_i18n_init (const char *override_code)
 
   if (override_code != NULL &&
       *override_code != '\0' &&
-      g_strcmp0 (override_code, "system") != 0)
+      g_strcmp0 (override_code, "system") != 0 &&
+      language_code_is_known (override_code))
     {
       /* Use GNU gettext's LANGUAGE list (terminated with ":C" so English
        * never falls back to the system locale) without mutating LC_MESSAGES,

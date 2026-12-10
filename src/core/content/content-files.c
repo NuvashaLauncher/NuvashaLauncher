@@ -258,7 +258,8 @@ scan_finish (ScanRun *run)
 typedef struct
 {
   NuvashaLauncherTaskScope *scope;
-  GPtrArray *files;
+  GPtrArray *files;   /* NuvashaLauncherContentFile * (main thread only) */
+  GPtrArray *results; /* NuvashaLauncherContentFile * scratch copies */
   NuvashaLauncherContentType type;
   gint pending;
 } MetadataRun;
@@ -266,11 +267,104 @@ typedef struct
 typedef struct
 {
   MetadataRun *run;
-  NuvashaLauncherContentFile *file;
+  NuvashaLauncherContentFile *scratch;
+  gboolean needs_metadata;
 } MetadataWork;
 
 static GThreadPool *metadata_pool;
 static void metadata_run_free (MetadataRun *run);
+
+static void
+merge_local_metadata_on_main (NuvashaLauncherContentFile *dest,
+                              NuvashaLauncherContentFile *src)
+{
+  if (dest == NULL || src == NULL)
+    return;
+
+  if (src->local_id != NULL && *src->local_id != '\0')
+    {
+      g_free (dest->local_id);
+      dest->local_id = g_steal_pointer (&src->local_id);
+    }
+
+  /* Do not clobber richer Modrinth metadata if already populated. */
+  if ((dest->project_name == NULL || *dest->project_name == '\0') &&
+      src->project_name != NULL && *src->project_name != '\0')
+    {
+      g_free (dest->project_name);
+      dest->project_name = g_steal_pointer (&src->project_name);
+    }
+
+  if ((dest->description == NULL || *dest->description == '\0') &&
+      src->description != NULL && *src->description != '\0')
+    {
+      g_free (dest->description);
+      dest->description = g_steal_pointer (&src->description);
+    }
+
+  if ((dest->version_name == NULL || *dest->version_name == '\0') &&
+      src->version_name != NULL && *src->version_name != '\0')
+    {
+      g_free (dest->version_name);
+      dest->version_name = g_steal_pointer (&src->version_name);
+    }
+
+  if (src->local_icon_member != NULL && *src->local_icon_member != '\0')
+    {
+      g_free (dest->local_icon_member);
+      dest->local_icon_member = g_steal_pointer (&src->local_icon_member);
+    }
+
+  if (src->local_icon_path != NULL && *src->local_icon_path != '\0')
+    {
+      g_free (dest->local_icon_path);
+      dest->local_icon_path = g_steal_pointer (&src->local_icon_path);
+    }
+
+  nuvashalauncher_content_merge_dependencies (&dest->provided_ids, src->provided_ids);
+  nuvashalauncher_content_merge_dependencies (&dest->required_dependencies,
+                                              src->required_dependencies);
+  nuvashalauncher_content_merge_dependencies (&dest->optional_dependencies,
+                                              src->optional_dependencies);
+  nuvashalauncher_content_merge_dependencies (&dest->incompatible_dependencies,
+                                              src->incompatible_dependencies);
+  if (src->local_metadata)
+    dest->local_metadata = TRUE;
+}
+
+static gboolean
+metadata_run_finish_on_main (gpointer user_data)
+{
+  MetadataRun *run = user_data;
+
+  if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (run->scope)))
+    {
+      nuvashalauncher_task_scope_return_error (
+        run->scope,
+        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled"));
+    }
+  else
+    {
+      for (guint i = 0; i < run->files->len && i < run->results->len; i++)
+        {
+          NuvashaLauncherContentFile *file = g_ptr_array_index (run->files, i);
+          NuvashaLauncherContentFile *scratch = g_ptr_array_index (run->results, i);
+
+          if (scratch != NULL && scratch->metadata_dirty)
+            {
+              merge_local_metadata_on_main (file, scratch);
+              file->metadata_dirty = TRUE;
+            }
+          file->metadata_checked = TRUE;
+          nuvashalauncher_content_file_refresh_search_key (file);
+        }
+
+      nuvashalauncher_task_scope_return_boolean (run->scope, TRUE);
+    }
+
+  metadata_run_free (run);
+  return G_SOURCE_REMOVE;
+}
 
 static void
 metadata_run_complete (MetadataRun *run)
@@ -278,14 +372,7 @@ metadata_run_complete (MetadataRun *run)
   if (!g_atomic_int_dec_and_test (&run->pending))
     return;
 
-  if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (run->scope)))
-    nuvashalauncher_task_scope_return_error (
-      run->scope,
-      g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled"));
-  else
-    nuvashalauncher_task_scope_return_boolean (run->scope, TRUE);
-
-  metadata_run_free (run);
+  g_idle_add (metadata_run_finish_on_main, run);
 }
 
 static void
@@ -296,17 +383,11 @@ metadata_work (gpointer data, gpointer user_data G_GNUC_UNUSED)
 
   if (!g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (run->scope)))
     {
-      NuvashaLauncherContentFile *file = work->file;
-      gboolean needs_metadata =
-        !file->metadata_checked ||
-        (run->type == NUVASHALAUNCHER_CONTENT_MOD &&
-         (file->local_id == NULL || *file->local_id == '\0'));
-
-      if (needs_metadata)
-        nuvashalauncher_content_apply_local_metadata (file, run->type);
-      file->metadata_checked = TRUE;
-      file->metadata_dirty = needs_metadata;
-      nuvashalauncher_content_file_refresh_search_key (file);
+      if (work->needs_metadata && work->scratch != NULL)
+        {
+          nuvashalauncher_content_apply_local_metadata (work->scratch, run->type);
+          work->scratch->metadata_dirty = TRUE;
+        }
     }
 
   metadata_run_complete (run);
@@ -316,6 +397,7 @@ metadata_work (gpointer data, gpointer user_data G_GNUC_UNUSED)
 static void
 metadata_run_free (MetadataRun *run)
 {
+  g_clear_pointer (&run->results, g_ptr_array_unref);
   g_ptr_array_unref (run->files);
   nuvashalauncher_task_scope_unref (run->scope);
   g_free (run);
@@ -347,6 +429,8 @@ nuvashalauncher_content_metadata_async (GPtrArray *files, NuvashaLauncherContent
 
   run->scope = nuvashalauncher_task_scope_ref (scope);
   run->files = g_ptr_array_ref (files);
+  run->results = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_content_file_free);
   run->type = type;
 
   if (metadata_pool == NULL)
@@ -365,11 +449,18 @@ nuvashalauncher_content_metadata_async (GPtrArray *files, NuvashaLauncherContent
   g_atomic_int_set (&run->pending, files->len);
   for (guint i = 0; i < files->len; i++)
     {
-      MetadataWork *work = g_new (MetadataWork, 1);
+      NuvashaLauncherContentFile *file = g_ptr_array_index (files, i);
+      NuvashaLauncherContentFile *scratch = g_new0 (NuvashaLauncherContentFile, 1);
+      MetadataWork *work = g_new0 (MetadataWork, 1);
       g_autoptr (GError) push_error = NULL;
 
+      scratch->path = g_strdup (file->path);
+      scratch->sha1 = g_strdup (file->sha1);
+      g_ptr_array_add (run->results, scratch);
+
       work->run = run;
-      work->file = g_ptr_array_index (files, i);
+      work->scratch = scratch;
+      work->needs_metadata = !file->metadata_checked;
 
       if (!g_thread_pool_push (metadata_pool, work, &push_error))
         {
@@ -420,9 +511,10 @@ scan_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
   entry = g_hash_table_lookup (run->index_by_name, name);
   subsec_usec = file->mtime_usec >= 0 ? file->mtime_usec % G_USEC_PER_SEC : -1;
   if (entry != NULL &&
+      file->mtime_usec > 0 &&
       entry->size == file->size &&
       (entry->mtime_usec == file->mtime_usec ||
-       (entry->mtime_usec >= 0 &&
+       (entry->mtime_usec > 0 &&
         entry->mtime_usec < G_USEC_PER_SEC &&
         entry->mtime_usec == subsec_usec)) &&
       entry->hash != NULL && *entry->hash != '\0')
@@ -569,6 +661,7 @@ batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                              (gint64) mtime_subsec
                            : 0;
       file->enabled = is_dir_pack || g_strcmp0 (name, file->filename) == 0;
+      file->is_directory = is_dir_pack;
       apply_index_entry (run, file);
       g_ptr_array_add (run->files, file);
     }
@@ -718,7 +811,7 @@ scan_hash_start_more (ScanRun *run)
       NuvashaLauncherContentFile *file =
         g_ptr_array_index (run->files, run->hash_next_index++);
 
-      if (file->sha1 != NULL || g_file_test (file->path, G_FILE_TEST_IS_DIR))
+      if (file->sha1 != NULL || file->is_directory)
         continue;
 
       g_autoptr (GFile) handle = g_file_new_for_path (file->path);

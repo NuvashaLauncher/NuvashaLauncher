@@ -43,8 +43,12 @@ nuvashalauncher_error_message (const GError *error)
   const char *archive = _("The archive is invalid or unsafe. Download it again from a trusted source.");
 
   if (error == NULL)
-    return _("The operation failed. See Technical Details for more information.");
-  if (error->domain == G_RESOLVER_ERROR || error->domain == G_TLS_ERROR)
+    return _("The operation failed. Check the logs for more information.");
+  if (nuvashalauncher_error_is_cancelled (error))
+    return _("The operation was cancelled.");
+  if (error->domain == G_TLS_ERROR)
+    return _("Secure connection failed. Check your system clock and network connection.");
+  if (error->domain == G_RESOLVER_ERROR)
     return network;
   if (error->domain == JSON_PARSER_ERROR)
     return response;
@@ -72,7 +76,7 @@ nuvashalauncher_error_message (const GError *error)
           return _("The destination already exists. Choose another location.");
         case G_IO_ERROR_FAILED:
         case G_IO_ERROR_INVALID_DATA:
-          return _("The operation failed. See Technical Details for more information.");
+          return _("The operation failed. Check the logs for more information.");
         default: return io;
         }
     }
@@ -82,6 +86,10 @@ nuvashalauncher_error_message (const GError *error)
         return _("Access was denied. Check the folder permissions.");
       if (error->code == G_FILE_ERROR_NOSPC)
         return _("There is not enough free disk space.");
+      if (error->code == G_FILE_ERROR_NOENT)
+        return _("The file or folder was not found. Check its location.");
+      if (error->code == G_FILE_ERROR_EXIST)
+        return _("The destination already exists. Choose another location.");
       return io;
     }
   if (error->domain == NUVASHALAUNCHER_AUTH_ERROR)
@@ -103,13 +111,13 @@ nuvashalauncher_error_message (const GError *error)
         case NUVASHALAUNCHER_AUTH_ERROR_NO_CLIENT_ID:
           return _("Microsoft sign-in is not configured in this build. Update the launcher.");
         case NUVASHALAUNCHER_AUTH_ERROR_XBOX_PROFILE:
-          return _("this Microsoft account has no Xbox profile behind it yet: sign in to xbox.com once with it, then sign in here again");
+          return _("This Microsoft account has no Xbox profile yet. Sign in to xbox.com once with it, then sign in here again.");
         case NUVASHALAUNCHER_AUTH_ERROR_XBOX_FAMILY:
-          return _("this is a child account: it has to be added to a Microsoft family by an adult before it can play");
+          return _("This is a child account. It must be added to a Microsoft family by an adult before it can play.");
         case NUVASHALAUNCHER_AUTH_ERROR_XBOX_COUNTRY:
-          return _("Xbox Live is not available for the country this account is registered in");
+          return _("Xbox Live is not available for the country this account is registered in.");
         case NUVASHALAUNCHER_AUTH_ERROR_XBOX_AGE:
-          return _("this account needs an adult to verify it before it can play, which is what South Korean accounts have to do");
+          return _("This account needs an adult to verify it before it can play.");
         default: return _("Microsoft sign-in failed. Try again.");
         }
     }
@@ -154,18 +162,16 @@ nuvashalauncher_error_message (const GError *error)
         {
         case NUVASHALAUNCHER_MODPACK_ERROR_HASH: return hash;
         case NUVASHALAUNCHER_MODPACK_ERROR_IO: return io;
-        case NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD: return _("Pack could not be fetched");
+        case NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD: return _("Pack could not be fetched.");
         case NUVASHALAUNCHER_MODPACK_ERROR_SIZE_LIMIT:
           return _("Modpack download limit reached. You can raise it in Settings.");
         case NUVASHALAUNCHER_MODPACK_ERROR_LOADER:
-          return _("Could not install this mod loader. Choose another version or inspect Technical Details.");
-        case NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED:
-          return _("The operation failed. See Technical Details for more information.");
+          return _("Could not install this mod loader. Choose another version or check the logs.");
         default: return archive;
         }
     }
   if (error->domain == NUVASHALAUNCHER_LOADERS_ERROR)
-    return _("Could not install this mod loader. Choose another version or inspect Technical Details.");
+    return _("Could not install this mod loader. Choose another version or check the logs.");
   if (error->domain == NUVASHALAUNCHER_JAVA_ERROR)
     return _("The Java executable could not be used. Select a working Java runtime.");
   if (error->domain == NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR)
@@ -181,7 +187,7 @@ nuvashalauncher_error_message (const GError *error)
         case NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO:
           return io;
         default:
-          return _("The operation failed. See Technical Details for more information.");
+          return _("The operation failed. Check the logs for more information.");
         }
     }
   if (error->domain == NUVASHALAUNCHER_MC_ERROR)
@@ -222,13 +228,17 @@ nuvashalauncher_error_message (const GError *error)
   if (error->domain == NUVASHALAUNCHER_SETTINGS_ERROR)
     {
       if (error->code == NUVASHALAUNCHER_SETTINGS_ERROR_INVALID)
-        return _("Your instance settings are invalid. Check the selected version and JVM arguments.");
+        return _("One or more settings are invalid. Check your preferences and try again.");
       return io;
     }
   if (g_error_matches (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_IO))
-    return _("Could not save the account. Check your system keyring and file permissions.");
+    return _("Could not access the account store. Check your system keyring and file permissions.");
+  if (g_error_matches (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN))
+    return _("The selected account was not found.");
   if (g_error_matches (error, NUVASHALAUNCHER_ACCOUNTS_ERROR,
                        NUVASHALAUNCHER_ACCOUNTS_ERROR_INVALID))
-    return error->message;
-  return _("The operation failed. See Technical Details for more information.");
+    return (error->message != NULL && *error->message != '\0')
+      ? error->message
+      : _("The account details are invalid.");
+  return _("The operation failed. Check the logs for more information.");
 }

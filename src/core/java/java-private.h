@@ -10,8 +10,15 @@
 typedef struct _NuvashaLauncherJavaProbeCache NuvashaLauncherJavaProbeCache;
 
 gboolean java_has_xawt (const char *executable);
+gboolean java_home_has_xawt (const char *java_home);
 char *real_path (const char *path);
 gboolean nuvashalauncher_java_parse_major (const char *version, int *major);
+gboolean nuvashalauncher_java_parse_version_full (const char  *output,
+                                                  gssize       length,
+                                                  int         *major_version,
+                                                  char       **architecture,
+                                                  char       **vendor,
+                                                  char       **java_home);
 char *nuvashalauncher_java_default_dir_path (void);
 void nuvashalauncher_java_cache_reset_for_tests (void);
 

@@ -211,11 +211,17 @@ plan_text (NuvashaLauncherContentPage *self, PlanRun *plan)
           if (dependency->type != NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE)
             continue;
 
+          NuvashaLauncherContentFile *conflict =
+            installed_project_file (self, dependency->project_id);
+          if (conflict == NULL)
+            continue;
+
+          const char *conflict_name =
+            nuvashalauncher_content_page_file_display_name (conflict);
           g_string_append_printf (
               notes,
-              "It does not run with %s, which this instance already has.\n",
-              dependency->project_id != NULL ? dependency->project_id
-                                              : "another file");
+              _("It does not run with %s, which this instance already has.\n"),
+              conflict_name != NULL ? conflict_name : dependency->project_id);
         }
 
       if (notes->len > 0)
@@ -347,9 +353,11 @@ plan_take (PlanRun *plan, NuvashaLauncherModrinthVersion *version)
     {
       NuvashaLauncherModrinthDependency *dependency = g_ptr_array_index (pending, i);
 
-      /* One copy of a project is one file: the second time round it is
-       * already in the plan. */
-      if (g_hash_table_contains (plan->seen, dependency->project_id))
+      /* One copy of a project is one file: skip dependencies that are
+       * already in the plan or already installed in the instance. */
+      if (dependency->project_id == NULL ||
+          g_hash_table_contains (plan->seen, dependency->project_id) ||
+          installed_project_file (self, dependency->project_id) != NULL)
         continue;
 
       g_hash_table_add (plan->seen, g_strdup (dependency->project_id));

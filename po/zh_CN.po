@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:12-0300\n"
+"POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -26,7 +26,7 @@ msgstr "名称长度必须为 3 到 16 个字符."
 msgid "A name can only hold letters, digits and underscores."
 msgstr "名称只能包含字母、数字和下划线."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -34,19 +34,19 @@ msgstr ""
 "该 Microsoft 帐户尚未关联任何 Xbox 个人资料：请先使用该帐户登录一次 "
 "xbox.com，然后在此处重新登录"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
 msgstr ""
 "这是一个儿童账户：必须由成年人将其添加到 Microsoft 家庭中，该账户才能进行游戏"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr "该账户注册所在的国家/地区无法使用 Xbox Live"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -112,19 +112,6 @@ msgid_plural "%u items selected"
 msgstr[0] "已选择 %u 项"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Select"
-msgstr "选择"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
-msgid "Install"
-msgstr "安装"
-
-#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "无法加载下一页"
 
@@ -141,30 +128,23 @@ msgstr "其他"
 msgid "Could not load categories"
 msgstr "无法加载分类"
 
-#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
-#: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "再次挑战"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-msgid "Could not load versions. Try again."
-msgstr "无法加载版本。请重试。"
-
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
-msgid "No compatible version found for Minecraft %s."
-msgstr "未找到与Minecraft %s兼容的版本。"
-
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
-#: src/ui/dialogs/java-downloader-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "下载"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
@@ -177,10 +157,15 @@ msgid "Downloading…"
 msgstr "正在下载…"
 
 #: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/window/main-window-settings.c
-msgid "Versions"
-msgstr "版本"
+msgid "Could not load versions. Try again."
+msgstr "无法加载版本。请重试。"
+
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
+#, c-format
+msgid "No compatible version found for Minecraft %s."
+msgstr "未找到与Minecraft %s兼容的版本。"
 
 #: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
@@ -248,17 +233,35 @@ msgstr "依赖项："
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/modpack-optional.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
 msgid "Cancel"
 msgstr "取消"
+
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+msgid "Install"
+msgstr "安装"
+
+#: src/ui/pages/content/content-page-install-plan.c
+#, c-format
+msgid "It does not run with %s, which this instance already has.\n"
+msgstr "它与该实例中已有的 %s 不兼容。\n"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
@@ -270,12 +273,12 @@ msgid "%s is being installed"
 msgstr "正在安装 %s"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s“%s”"
 
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "无法安装文件"
 
@@ -310,11 +313,6 @@ msgid "The file cannot be deleted"
 msgstr "无法删除文件"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "启用"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "无法删除依赖的模组"
 
@@ -344,13 +342,21 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#: resources/ui/skin-content.ui
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
 msgid "Delete"
 msgstr "删除"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disable"
+msgstr "禁用"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable"
+msgstr "启用"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
@@ -360,11 +366,8 @@ msgstr "已启用"
 msgid "Disabled"
 msgstr "已禁用"
 
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "禁用"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings-search.c
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
@@ -379,15 +382,22 @@ msgstr "全部更新"
 msgid "Fetching updates"
 msgstr "正在获取更新"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "进度"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
-#: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "打开文件夹"
+
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "刷新"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
@@ -411,10 +421,6 @@ msgstr "按类别筛选"
 msgid "Nothing to show yet"
 msgstr "没有可显示内容"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
-msgid "Dismiss"
-msgstr "关闭"
-
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
@@ -426,9 +432,29 @@ msgid "Everything is up to date"
 msgstr "一切都是最新的"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
-msgid "Update the following %s"
-msgstr "更新以下%s"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "更新以下模组？"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "更新以下资源包？"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "更新以下数据包？"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "更新以下光影包？"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "更新以下项目？"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
@@ -443,10 +469,6 @@ msgstr "The folder could not be opened: %s"
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "无法创建“%s”：%s"
-
-#: src/ui/pages/content/content-page.c
-msgid "No mod loader"
-msgstr "没有模组加载器"
 
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
@@ -464,6 +486,12 @@ msgstr "文件夹"
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Choose a folder"
 msgstr "选择文件夹"
+
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+msgid "Name"
+msgstr "名称"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Create"
@@ -487,7 +515,8 @@ msgstr "所有版本"
 msgid "Any modloader"
 msgstr "任意模组加载器"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "下载"
 
@@ -556,7 +585,7 @@ msgstr ""
 "整合包列出了这些文件，但表示它们不是必需的。除非你主动选择，否则不会安装。默"
 "认关闭"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Pack could not be fetched"
 msgstr "无法获取整合包"
 
@@ -606,8 +635,17 @@ msgid ""
 msgstr "压缩包无效或不安全。请从可信来源重新下载。"
 
 #: src/core/util/errors.c
-msgid "The operation failed. See Technical Details for more information."
-msgstr "操作失败。请查看技术详情以获取更多信息。"
+msgid "The operation failed. Check the logs for more information."
+msgstr "操作失败。请查看日志了解详情。"
+
+#: src/core/util/errors.c
+msgid "The operation was cancelled."
+msgstr "操作已取消。"
+
+#: src/core/util/errors.c
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr "安全连接失败。请检查系统时钟和网络连接。"
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -655,14 +693,46 @@ msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr "此构建未配置 Microsoft 登录。请更新启动器。"
 
 #: src/core/util/errors.c
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr "此 Microsoft 账户尚未创建 Xbox 档案。请先使用它登录一次 xbox.com，然后再在此处重新登录。"
+
+#: src/core/util/errors.c
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr "这是一个儿童账户。必须由成人将其添加到 Microsoft 家庭组后才能游玩。"
+
+#: src/core/util/errors.c
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "此账户注册的国家/地区不支持 Xbox Live。"
+
+#: src/core/util/errors.c
+msgid "This account needs an adult to verify it before it can play."
+msgstr "此账户需要成人验证后才能游玩。"
+
+#: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "下载内容过大。"
+
+#: src/core/util/errors.c
+msgid "Pack could not be fetched."
+msgstr "无法获取整合包。"
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "已达到整合包下载上限。你可以在设置中提高上限。"
+
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
-"Could not install this mod loader. Choose another version or inspect "
-"Technical Details."
-msgstr "无法安装此模组加载器。请选择其他版本或查看技术详情。"
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr "无法安装此模组加载器。请选择其他版本或查看日志。"
 
 #: src/core/util/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
@@ -689,9 +759,22 @@ msgid ""
 msgstr "实例设置无效。请检查所选版本和 JVM 参数。"
 
 #: src/core/util/errors.c
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr "一项或多项设置无效。请检查首选项后重试。"
+
+#: src/core/util/errors.c
 msgid ""
-"Could not save the account. Check your system keyring and file permissions."
-msgstr "无法保存账户。请检查系统密钥环和文件权限。"
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr "无法访问账户存储。请检查系统密钥环和文件权限。"
+
+#: src/core/util/errors.c src/core/launcher/launcher-control.c
+msgid "The selected account was not found."
+msgstr "未找到所选账户。"
+
+#: src/core/util/errors.c
+msgid "The account details are invalid."
+msgstr "账户信息无效。"
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
@@ -710,15 +793,10 @@ msgstr "在浏览器中打开"
 msgid "Try again"
 msgstr "再试一次"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#: resources/ui/offline-account.ui
+#: src/core/util/i18n.c resources/ui/offline-account.ui
+#: resources/ui/users-popover.ui
 msgid "Add offline account"
 msgstr "添加离线账户"
-
-#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-msgid "Name"
-msgstr "名称"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
@@ -769,7 +847,7 @@ msgstr "无法安装"
 msgid "Back"
 msgstr "回到"
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c
+#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
 msgid "Search the log"
 msgstr "搜索日志"
 
@@ -794,8 +872,7 @@ msgid "Import skin…"
 msgstr "导入皮肤…"
 
 # UI string
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
+#: src/core/util/i18n.c
 msgid "Export skin…"
 msgstr "导出皮肤…"
 
@@ -974,33 +1051,10 @@ msgstr "正在导出模组包"
 msgid "Export modpack"
 msgstr "导出整合包"
 
-#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth 模组包 (*.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack information"
-msgstr "整合包信息"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export"
-msgstr "导出"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export modpack metadata"
-msgstr "导出元数据"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack name"
-msgstr "整合包名称"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Summary"
-msgstr "摘要"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Version ID"
-msgstr "版本 ID"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
@@ -1062,8 +1116,8 @@ msgstr "选择一个图标"
 msgid "Images"
 msgstr "图片"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "General"
 msgstr "常规"
 
@@ -1080,58 +1134,72 @@ msgid "Minecraft"
 msgstr "我的世界"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Open"
 msgstr "打开"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Java"
 msgstr "Java"
 
-#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
 msgid "Java downloader"
 msgstr "Java 下载器"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "RAM (MiB)"
 msgstr "内存 (MiB)"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
 msgstr "JVM 参数"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "窗口"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window width"
 msgstr "窗口宽度"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window height"
 msgstr "窗口高度"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Start in fullscreen"
 msgstr "以全屏启动"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Performance"
 msgstr "性能"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use dedicated GPU"
 msgstr "使用独立显卡"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use GameMode"
 msgstr "使用 GameMode"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "未安装"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "使用 MangoHud"
 
@@ -1139,7 +1207,8 @@ msgstr "使用 MangoHud"
 msgid "Actions"
 msgstr "操作"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "复制"
 
@@ -1214,7 +1283,7 @@ msgstr "创建于"
 msgid "Unknown"
 msgstr "未知"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "资源包"
 
@@ -1226,16 +1295,7 @@ msgstr "着色器包"
 msgid "Mods"
 msgstr "模组"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-msgid "Logs"
-msgstr "日志"
-
-#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
-msgid "Settings"
-msgstr "设置"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
 msgstr "世界"
 
@@ -1243,9 +1303,18 @@ msgstr "世界"
 msgid "Servers"
 msgstr "服务器"
 
+#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Logs"
+msgstr "日志"
+
 #: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "统计"
+
+#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+msgid "Settings"
+msgstr "设置"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Extracting…"
@@ -1340,6 +1409,11 @@ msgid "Preparing files…"
 msgstr "正在准备文件…"
 
 #: src/core/launcher/launcher-prepare.c
+#, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "未找到兼容的 Java %d 运行时。"
+
+#: src/core/launcher/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "未找到兼容的 Java 运行时。"
 
@@ -1381,6 +1455,14 @@ msgstr "模组加载器"
 msgid "Loader version"
 msgstr "模组加载器版本"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Select"
+msgstr "选择"
+
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+msgid "Versions"
+msgstr "版本"
+
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
@@ -1401,6 +1483,27 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
+#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+msgid "Error"
+msgstr "Error"
+
+#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+msgid "Copy"
+msgstr "复制"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "上一个匹配项"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "下一个匹配项"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "按 Enter 跳到下一个匹配项，按 Shift+Enter 跳到上一个。"
+
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
@@ -1410,12 +1513,6 @@ msgstr "Nuvasha Launcher"
 #: src/ui/window/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
-
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Linux 平台 Minecraft 启动器"
 
 #: src/ui/window/main-window-actions.c
 msgid "Services & ecosystem"
@@ -1459,12 +1556,16 @@ msgid "About Nuvasha Launcher"
 msgstr "关于Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
-msgstr "热键"
+msgid "Lists & Search"
+msgstr "列表与搜索"
 
 #: src/ui/window/main-window-actions.c
 msgid "Preferences"
 msgstr "设置"
+
+#: src/ui/window/main-window-actions.c
+msgid "Keyboard shortcuts"
+msgstr "热键"
 
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
@@ -1479,10 +1580,6 @@ msgid "Import modpack…"
 msgstr "导入整合包…"
 
 #: src/ui/window/main-window-settings.c
-msgid "Clear cache?"
-msgstr "清除 Nuvasha Launcher 缓存？"
-
-#: src/ui/window/main-window-settings.c
 msgid "Cache cleared"
 msgstr "缓存已清除"
 
@@ -1491,48 +1588,28 @@ msgid "Cache cleanup failed"
 msgstr "缓存清理失败"
 
 #: src/ui/window/main-window-settings.c
-msgid "Ask for export metadata"
-msgstr "导出时询问元数据"
+msgid "Clear cache?"
+msgstr "清除 Nuvasha Launcher 缓存？"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show name, summary and version fields before exporting."
-msgstr "导出前显示名称、摘要和版本字段。"
+msgid "Per-file limit (GiB)"
+msgstr "单个文件上限（GiB）"
 
 #: src/ui/window/main-window-settings.c
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "删除依赖项会删除依赖它的模组"
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "安装整合包时下载的单个文件的大小上限。"
 
 #: src/ui/window/main-window-settings.c
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "禁用依赖项会同时禁用依赖它的模组"
+msgid "Extraction limit (GiB)"
+msgstr "解压大小上限（GiB）"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable Minecraft versions"
-msgstr "显示不稳定的 Minecraft 版本"
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "从 .mrpack 归档中解压的文件总大小上限。"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable mod loader versions"
-msgstr "显示不稳定的模组加载器版本"
-
-#: src/ui/window/main-window-settings.c src/core/modrinth/modrinth-categories.c
-msgid "Language"
-msgstr "语言"
-
-#: src/ui/window/main-window-settings.c
-msgid "Interface language"
-msgstr "界面语言"
-
-#: src/ui/window/main-window-settings.c
-msgid "Line limit"
-msgstr "行数上限"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache"
-msgstr "缓存"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache Modrinth API responses"
-msgstr "缓存 Modrinth API 响应"
+msgid "Mods & modpacks"
+msgstr "模组和整合包"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -1550,11 +1627,7 @@ msgstr "1 天"
 msgid "7 days"
 msgstr "7 天"
 
-#: src/ui/window/main-window-settings.c
-msgid "Cache expiration"
-msgstr "缓存过期时间"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
 msgid "Clear cache"
 msgstr "清除 Nuvasha Launcher 缓存"
 
@@ -1571,8 +1644,12 @@ msgid "No instances yet"
 msgstr "还没有实例"
 
 #: src/ui/window/main-window-ui.c
-msgid "Press the + to create an instance."
-msgstr "按 + 创建实例。"
+msgid "Create a new instance or import a modpack to get started."
+msgstr "创建新实例或导入整合包以开始使用。"
+
+#: src/ui/window/main-window-ui.c
+msgid "Create Instance"
+msgstr "创建实例"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -1706,6 +1783,10 @@ msgid "Library"
 msgstr "程序库"
 
 #: src/core/modrinth/modrinth-categories.c
+msgid "Language"
+msgstr "语言"
+
+#: src/core/modrinth/modrinth-categories.c
 msgid "Low"
 msgstr "低"
 
@@ -1831,6 +1912,7 @@ msgid "No compatible version found for Minecraft %s and %s."
 msgstr "未找到与Minecraft %s和%s兼容的版本。"
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
+#: resources/ui/users-popover.ui
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "请先添加 Microsoft 账户，然后再创建离线账户。"
 
@@ -1843,16 +1925,9 @@ msgid "Edit server"
 msgstr "编辑服务器"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
+#: resources/ui/servers-page.ui
 msgid "Add server"
 msgstr "添加服务器"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Save"
-msgstr "保存"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Address"
-msgstr "地址"
 
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Ask to download"
@@ -1891,14 +1966,6 @@ msgstr "在线"
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"
 msgstr "编辑"
-
-#: src/ui/pages/servers-page.c src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "刷新"
-
-#: src/ui/pages/servers-page.c
-msgid "No servers"
-msgstr "无服务器"
 
 #: src/ui/dialogs/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
@@ -1978,7 +2045,8 @@ msgid "This skin will be removed from the skin library."
 msgstr "此皮肤将从皮肤库中移除。"
 
 # UI string
-#: src/ui/users/users-popover-skin-library.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover-skin-library.c
+#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
 msgstr "Skin"
 
@@ -2012,10 +2080,6 @@ msgstr "移除"
 msgid "Microsoft · Needs sign-in"
 msgstr "微软 · 需要登录"
 
-#: src/ui/users/users-popover.c
-msgid "Add Microsoft account"
-msgstr "添加 Microsoft 账户"
-
 #: src/ui/widgets/version-row.c
 msgid "Minecraft version"
 msgstr "Minecraft版本"
@@ -2027,10 +2091,6 @@ msgstr "重命名世界"
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
 msgid "Rename"
 msgstr "重命名"
-
-#: src/ui/pages/worlds-page-actions.c
-msgid "Copy"
-msgstr "复制"
 
 #: src/ui/pages/worlds-page-actions.c
 msgid "Seed copied to clipboard"
@@ -2058,6 +2118,10 @@ msgid "Spectator"
 msgstr "旁观"
 
 #: src/ui/pages/worlds-page-import.c
+msgid "World archives (*.zip)"
+msgstr "世界压缩包 (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c
 msgid "Add world"
 msgstr "添加世界"
 
@@ -2069,13 +2133,45 @@ msgstr "数据包"
 msgid "Copy seed"
 msgstr "复制种子"
 
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add world…"
 msgstr "添加世界…"
 
-#: src/ui/pages/worlds-page.c
-msgid "No worlds"
-msgstr "无世界"
+#: resources/ui/content-page.ui
+msgid "No mod loader"
+msgstr "没有模组加载器"
+
+#: resources/ui/content-page.ui
+msgid "Choose"
+msgstr "选择"
+
+#: resources/ui/content-page.ui
+msgid "Dismiss"
+msgstr "关闭"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export modpack metadata"
+msgstr "导出元数据"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export"
+msgstr "导出"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack information"
+msgstr "整合包信息"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack name"
+msgstr "整合包名称"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Summary"
+msgstr "摘要"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Version ID"
+msgstr "版本 ID"
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
@@ -2092,6 +2188,85 @@ msgstr "无法加载 Java 版本"
 #: resources/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Interface language"
+msgstr "界面语言"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable Minecraft versions"
+msgstr "显示不稳定的 Minecraft 版本"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable mod loader versions"
+msgstr "显示不稳定的模组加载器版本"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Ask for export metadata"
+msgstr "导出时询问元数据"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show name, summary and version fields before exporting."
+msgstr "导出前显示名称、摘要和版本字段。"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "删除依赖项会删除依赖它的模组"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "禁用依赖项会同时禁用依赖它的模组"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Line limit"
+msgstr "行数上限"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache"
+msgstr "缓存"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache Modrinth API responses"
+msgstr "缓存 Modrinth API 响应"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache expiration"
+msgstr "缓存过期时间"
+
+#: resources/ui/server-dialog.ui
+msgid "Save"
+msgstr "保存"
+
+#: resources/ui/server-dialog.ui
+msgid "Address"
+msgstr "地址"
+
+#: resources/ui/servers-page.ui
+msgid "No servers"
+msgstr "无服务器"
+
+#: resources/ui/skin-content.ui
+msgid "No skins"
+msgstr ""
+
+# UI string
+#: resources/ui/skin-content.ui
+#, fuzzy
+msgid "Add Skin"
+msgstr "Skin"
+
+#: resources/ui/users-popover.ui
+msgid "Add Microsoft account"
+msgstr "添加 Microsoft 账户"
+
+#: resources/ui/worlds-page.ui
+msgid "No worlds"
+msgstr "无世界"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Minecraft launcher for Linux"
+msgstr "Linux 平台 Minecraft 启动器"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
@@ -2150,49 +2325,38 @@ msgstr "整合包"
 msgid "launcher"
 msgstr "启动器"
 
-msgid "Error"
-msgstr "Error"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Mods & modpacks"
-msgstr "模组和整合包"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Per-file limit (GiB)"
-msgstr "单个文件上限（GiB）"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "实例的名称%s中不能包含"
 
-#: src/ui/window/main-window-settings.c
-msgid "Extraction limit (GiB)"
-msgstr "解压大小上限（GiB）"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (light theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
-msgstr "已达到整合包下载上限。你可以在设置中提高上限。"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (dark theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "The download is too large."
-msgstr "下载内容过大。"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum size of each file downloaded during a modpack installation."
-msgstr "安装整合包时下载的单个文件的大小上限。"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Instance settings (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "从 .mrpack 归档中解压的文件总大小上限。"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (dark theme)"
+msgstr ""
 
-#: src/ui/pages/content/content-page.c
-msgid "Choose"
-msgstr "选择"
-
-#: src/ui/pages/logs-page.c
-msgid "Previous match"
-msgstr "上一个匹配项"
-
-#: src/ui/pages/logs-page.c
-msgid "Next match"
-msgstr "下一个匹配项"
-
-#: src/ui/pages/logs-page.c
-msgid "Enter for the next match. Shift+Enter for the previous one."
-msgstr "按 Enter 跳到下一个匹配项，按 Shift+Enter 跳到上一个。"
+#~ msgid "Press the + to create an instance."
+#~ msgstr "按 + 创建实例。"

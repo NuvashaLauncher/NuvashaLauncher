@@ -12,7 +12,8 @@
 const char *
 nuvashalauncher_http_user_agent (void)
 {
-  return "NuvashaLauncher/" NUVASHALAUNCHER_VERSION;
+  return "NuvashaLauncher/" NUVASHALAUNCHER_VERSION
+         " (https://github.com/nuvashalauncher/nuvashalauncher)";
 }
 
 SoupSession *

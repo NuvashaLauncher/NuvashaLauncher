@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:12-0300\n"
+"POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: es_AR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -29,7 +29,7 @@ msgstr "el nombre debe tener entre 3 y 16 caracteres."
 msgid "A name can only hold letters, digits and underscores."
 msgstr "un nombre solo puede contener letras, números y guiones bajos."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -38,7 +38,7 @@ msgstr ""
 "sesión en xbox.com una vez con ella y, a continuación, vuelve a iniciar "
 "sesión aquí."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -46,14 +46,14 @@ msgstr ""
 "Esta es una cuenta infantil: un adulto debe añadirla a una familia de "
 "Microsoft para que pueda jugar."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Xbox Live no está disponible en el país en el que está registrada esta "
 "cuenta."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -126,19 +126,6 @@ msgstr[0] "%u elemento seleccionado"
 msgstr[1] "%u elementos seleccionados"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Select"
-msgstr "Seleccionar"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
-msgid "Install"
-msgstr "Instalar"
-
-#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "No se pudo cargar la siguiente página"
 
@@ -155,30 +142,23 @@ msgstr "Otros"
 msgid "Could not load categories"
 msgstr "No se han podido cargar las categorías"
 
-#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
-#: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Reintentar"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-msgid "Could not load versions. Try again."
-msgstr "No se pudieron cargar las versiones. Intentá de nuevo."
-
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
-msgid "No compatible version found for Minecraft %s."
-msgstr "No se encontró una versión compatible para Minecraft %s."
-
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
-#: src/ui/dialogs/java-downloader-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Descargar"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
@@ -191,10 +171,15 @@ msgid "Downloading…"
 msgstr "Descargando…"
 
 #: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/window/main-window-settings.c
-msgid "Versions"
-msgstr "Versiones"
+msgid "Could not load versions. Try again."
+msgstr "No se pudieron cargar las versiones. Intentá de nuevo."
+
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
+#, c-format
+msgid "No compatible version found for Minecraft %s."
+msgstr "No se encontró una versión compatible para Minecraft %s."
 
 #: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
@@ -272,17 +257,35 @@ msgstr "Dependencias:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/modpack-optional.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
 msgid "Cancel"
 msgstr "Cancelar"
+
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+msgid "Install"
+msgstr "Instalar"
+
+#: src/ui/pages/content/content-page-install-plan.c
+#, c-format
+msgid "It does not run with %s, which this instance already has.\n"
+msgstr "No funciona con %s, que ya está en esta instancia.\n"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
@@ -294,12 +297,12 @@ msgid "%s is being installed"
 msgstr "Se está instalando %s"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s «%s»"
 
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "No se pudo instalar el archivo"
 
@@ -334,11 +337,6 @@ msgid "The file cannot be deleted"
 msgstr "No se puede eliminar el archivo"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "Activar"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "No se puede eliminar un mod dependiente"
 
@@ -368,13 +366,21 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#: resources/ui/skin-content.ui
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
 msgid "Delete"
 msgstr "Eliminar"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disable"
+msgstr "Desactivar"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable"
+msgstr "Activar"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
@@ -384,11 +390,8 @@ msgstr "Activado"
 msgid "Disabled"
 msgstr "Desactivado"
 
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "Desactivar"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings-search.c
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
@@ -403,15 +406,22 @@ msgstr "Actualizar todo"
 msgid "Fetching updates"
 msgstr "Buscando actualizaciones"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Progreso"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
-#: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Abrir carpeta"
+
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Actualizar"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
@@ -435,10 +445,6 @@ msgstr "Filtrar por categoría"
 msgid "Nothing to show yet"
 msgstr "Todavía no hay nada para mostrar"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
-msgid "Dismiss"
-msgstr "Descartar"
-
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
@@ -451,9 +457,34 @@ msgid "Everything is up to date"
 msgstr "Todo está actualizado"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
-msgid "Update the following %s"
-msgstr "Actualizar los siguientes %s"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "¿Actualizar el siguiente mod?"
+msgstr[1] "¿Actualizar los siguientes mods?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "¿Actualizar el siguiente paquete de recursos?"
+msgstr[1] "¿Actualizar los siguientes paquetes de recursos?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "¿Actualizar el siguiente paquete de datos?"
+msgstr[1] "¿Actualizar los siguientes paquetes de datos?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "¿Actualizar el siguiente paquete de shaders?"
+msgstr[1] "¿Actualizar los siguientes paquetes de shaders?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "¿Actualizar el siguiente elemento?"
+msgstr[1] "¿Actualizar los siguientes elementos?"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
@@ -468,10 +499,6 @@ msgstr "The folder could not be opened: %s"
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "No se puede crear «%s»: %s"
-
-#: src/ui/pages/content/content-page.c
-msgid "No mod loader"
-msgstr "No hay lanzador de mods"
 
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
@@ -489,6 +516,12 @@ msgstr "Carpeta"
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Choose a folder"
 msgstr "Elegí una carpeta"
+
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+msgid "Name"
+msgstr "Nombre"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Create"
@@ -513,7 +546,8 @@ msgstr "Todas las versiones"
 msgid "Any modloader"
 msgstr "Cualquier cargador de mods"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Descargas"
 
@@ -584,7 +618,7 @@ msgstr ""
 "instalará ninguno a menos que lo pidas. La opción predeterminada está "
 "desactivada"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Pack could not be fetched"
 msgstr "No se pudo descargar el paquete"
 
@@ -642,10 +676,17 @@ msgstr ""
 "fuente confiable."
 
 #: src/core/util/errors.c
-msgid "The operation failed. See Technical Details for more information."
-msgstr ""
-"Falló la operación. Consultá los detalles técnicos para obtener más "
-"información."
+msgid "The operation failed. Check the logs for more information."
+msgstr "Falló la operación. Revisá los registros para obtener más información."
+
+#: src/core/util/errors.c
+msgid "The operation was cancelled."
+msgstr "La operación fue cancelada."
+
+#: src/core/util/errors.c
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr "Falló la conexión segura. Revisá el reloj del sistema y la conexión de red."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -699,16 +740,48 @@ msgstr ""
 "el lanzador."
 
 #: src/core/util/errors.c
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr "Esta cuenta de Microsoft todavía no tiene un perfil de Xbox. Iniciá sesión una vez en xbox.com con ella y volvé a iniciar sesión acá."
+
+#: src/core/util/errors.c
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr "Esta es una cuenta infantil. Un adulto tiene que agregarla a una familia de Microsoft antes de que pueda jugar."
+
+#: src/core/util/errors.c
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "Xbox Live no está disponible en el país donde está registrada esta cuenta."
+
+#: src/core/util/errors.c
+msgid "This account needs an adult to verify it before it can play."
+msgstr "Esta cuenta necesita que un adulto la verifique antes de poder jugar."
+
+#: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Falló el inicio de sesión de Microsoft. Intentá de nuevo."
 
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "La descarga es demasiado grande."
+
+#: src/core/util/errors.c
+msgid "Pack could not be fetched."
+msgstr "No se pudo descargar el paquete."
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr ""
+"Se alcanzó el límite de descarga del modpack. Podés aumentarlo en la "
+"configuración."
+
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
-"Could not install this mod loader. Choose another version or inspect "
-"Technical Details."
-msgstr ""
-"No se pudo instalar este cargador de mods. Elegí otra versión o consultá los "
-"detalles técnicos."
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr "No se pudo instalar este cargador de mods. Elegí otra versión o revisá los registros."
 
 #: src/core/util/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
@@ -740,11 +813,22 @@ msgstr ""
 "los argumentos JVM."
 
 #: src/core/util/errors.c
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr "Uno o más ajustes no son válidos. Revisá tus preferencias y volvé a intentar."
+
+#: src/core/util/errors.c
 msgid ""
-"Could not save the account. Check your system keyring and file permissions."
-msgstr ""
-"No se pudo guardar la cuenta. Revisá el llavero del sistema y los permisos "
-"de los archivos."
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr "No se pudo acceder al almacén de cuentas. Revisá el depósito de claves del sistema y los permisos de archivo."
+
+#: src/core/util/errors.c src/core/launcher/launcher-control.c
+msgid "The selected account was not found."
+msgstr "No se encontró la cuenta seleccionada."
+
+#: src/core/util/errors.c
+msgid "The account details are invalid."
+msgstr "Los datos de la cuenta no son válidos."
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
@@ -763,15 +847,10 @@ msgstr "Abrir en el navegador"
 msgid "Try again"
 msgstr "Intentar de nuevo"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#: resources/ui/offline-account.ui
+#: src/core/util/i18n.c resources/ui/offline-account.ui
+#: resources/ui/users-popover.ui
 msgid "Add offline account"
 msgstr "Agregar cuenta sin conexión"
-
-#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-msgid "Name"
-msgstr "Nombre"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
@@ -824,7 +903,7 @@ msgstr "No se ha podido instalar"
 msgid "Back"
 msgstr "Atrás"
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c
+#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
 msgid "Search the log"
 msgstr "Buscar en el registro"
 
@@ -849,8 +928,7 @@ msgid "Import skin…"
 msgstr "Importar skin…"
 
 # UI string
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
+#: src/core/util/i18n.c
 msgid "Export skin…"
 msgstr "Exportar skin…"
 
@@ -1030,33 +1108,10 @@ msgstr "Exportando modpack"
 msgid "Export modpack"
 msgstr "Exportar modpack"
 
-#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpacks de Modrinth (*.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack information"
-msgstr "Información del paquete"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export"
-msgstr "Exportar"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export modpack metadata"
-msgstr "Metadatos de exportación"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack name"
-msgstr "Nombre del paquete"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Summary"
-msgstr "Resumen"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Version ID"
-msgstr "ID de versión"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
@@ -1124,8 +1179,8 @@ msgstr "Elegí un ícono"
 msgid "Images"
 msgstr "Imágenes"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "General"
 msgstr "General"
 
@@ -1142,58 +1197,72 @@ msgid "Minecraft"
 msgstr "Minecraft"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Open"
 msgstr "Abrir"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Java"
 msgstr "Java"
 
-#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
 msgid "Java downloader"
 msgstr "Descargador de Java"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
 msgstr "Argumentos de la JVM"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "Ventana"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window width"
 msgstr "Ancho de ventana"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window height"
 msgstr "Alto de ventana"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Start in fullscreen"
 msgstr "Iniciar en pantalla completa"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Performance"
 msgstr "Rendimiento"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use dedicated GPU"
 msgstr "Usar GPU dedicada"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use GameMode"
 msgstr "Usar GameMode"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "No instalado"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "Usar MangoHud"
 
@@ -1201,7 +1270,8 @@ msgstr "Usar MangoHud"
 msgid "Actions"
 msgstr "Acciones"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplicar"
 
@@ -1276,7 +1346,7 @@ msgstr "Creada el"
 msgid "Unknown"
 msgstr "Desconocido"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Packs de recursos"
 
@@ -1288,16 +1358,7 @@ msgstr "Packs de shaders"
 msgid "Mods"
 msgstr "Mods"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-msgid "Logs"
-msgstr "Registros"
-
-#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
-msgid "Settings"
-msgstr "Configuración"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
 msgstr "Mundos"
 
@@ -1305,9 +1366,18 @@ msgstr "Mundos"
 msgid "Servers"
 msgstr "Servidores"
 
+#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Logs"
+msgstr "Registros"
+
 #: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Estadísticas"
+
+#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+msgid "Settings"
+msgstr "Configuración"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Extracting…"
@@ -1404,6 +1474,11 @@ msgid "Preparing files…"
 msgstr "Preparando archivos…"
 
 #: src/core/launcher/launcher-prepare.c
+#, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "No se encontró un entorno de ejecución de Java %d compatible."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "No se encontró un entorno de ejecución de Java compatible."
 
@@ -1445,6 +1520,14 @@ msgstr "Lanzador de mods"
 msgid "Loader version"
 msgstr "Versión del lanzador de mods"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Select"
+msgstr "Seleccionar"
+
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+msgid "Versions"
+msgstr "Versiones"
+
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
@@ -1465,6 +1548,29 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
+#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+msgid "Error"
+msgstr "Error"
+
+#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+msgid "Copy"
+msgstr "Copiar"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Coincidencia anterior"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Coincidencia siguiente"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr ""
+"Presioná Enter para ir a la siguiente coincidencia. Presioná Mayús+Enter "
+"para ir a la anterior."
+
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
@@ -1474,12 +1580,6 @@ msgstr "Nuvasha Launcher"
 #: src/ui/window/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
-
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Lanzador de Minecraft para Linux"
 
 #: src/ui/window/main-window-actions.c
 msgid "Services & ecosystem"
@@ -1526,12 +1626,16 @@ msgid "About Nuvasha Launcher"
 msgstr "Acerca de Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
-msgstr "Atajos de teclado"
+msgid "Lists & Search"
+msgstr "Listas y búsqueda"
 
 #: src/ui/window/main-window-actions.c
 msgid "Preferences"
 msgstr "Configuración"
+
+#: src/ui/window/main-window-actions.c
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
 
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
@@ -1546,10 +1650,6 @@ msgid "Import modpack…"
 msgstr "Importar modpack…"
 
 #: src/ui/window/main-window-settings.c
-msgid "Clear cache?"
-msgstr "¿Borrar la caché de Nuvasha Launcher?"
-
-#: src/ui/window/main-window-settings.c
 msgid "Cache cleared"
 msgstr "Caché limpiada"
 
@@ -1558,48 +1658,28 @@ msgid "Cache cleanup failed"
 msgstr "Falló la limpieza de la caché"
 
 #: src/ui/window/main-window-settings.c
-msgid "Ask for export metadata"
-msgstr "Pedir metadatos al exportar"
+msgid "Clear cache?"
+msgstr "¿Borrar la caché de Nuvasha Launcher?"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show name, summary and version fields before exporting."
-msgstr "Mostrar los campos de nombre, resumen y versión antes de exportar."
+msgid "Per-file limit (GiB)"
+msgstr "Límite por archivo (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Eliminar una dependencia elimina el mod que dependía de ella"
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr "Tamaño máximo de cada archivo descargado al instalar un modpack."
 
 #: src/ui/window/main-window-settings.c
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Desactivar una dependencia desactiva el mod que dependía de ella"
+msgid "Extraction limit (GiB)"
+msgstr "Límite de descompresión (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable Minecraft versions"
-msgstr "Mostrar versiones inestables de Minecraft"
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Tamaño total máximo de los archivos extraídos del archivo .mrpack."
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable mod loader versions"
-msgstr "Mostrar versiones inestables del lanzador de mods"
-
-#: src/ui/window/main-window-settings.c src/core/modrinth/modrinth-categories.c
-msgid "Language"
-msgstr "Idioma"
-
-#: src/ui/window/main-window-settings.c
-msgid "Interface language"
-msgstr "Idioma de la interfaz"
-
-#: src/ui/window/main-window-settings.c
-msgid "Line limit"
-msgstr "Límite de líneas"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache"
-msgstr "Caché"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache Modrinth API responses"
-msgstr "Guardar respuestas de la API de Modrinth"
+msgid "Mods & modpacks"
+msgstr "Mods y modpacks"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -1617,11 +1697,7 @@ msgstr "1 día"
 msgid "7 days"
 msgstr "7 días"
 
-#: src/ui/window/main-window-settings.c
-msgid "Cache expiration"
-msgstr "Caducidad de la caché"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
 msgid "Clear cache"
 msgstr "Borrar la caché de Nuvasha Launcher"
 
@@ -1638,8 +1714,12 @@ msgid "No instances yet"
 msgstr "Todavía no hay instancias"
 
 #: src/ui/window/main-window-ui.c
-msgid "Press the + to create an instance."
-msgstr "Pulsá + para crear una instancia."
+msgid "Create a new instance or import a modpack to get started."
+msgstr "Creá una nueva instancia o importá un modpack para empezar."
+
+#: src/ui/window/main-window-ui.c
+msgid "Create Instance"
+msgstr "Crear instancia"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -1773,6 +1853,10 @@ msgid "Library"
 msgstr "Biblioteca"
 
 #: src/core/modrinth/modrinth-categories.c
+msgid "Language"
+msgstr "Idioma"
+
+#: src/core/modrinth/modrinth-categories.c
 msgid "Low"
 msgstr "Bajo"
 
@@ -1900,6 +1984,7 @@ msgid "No compatible version found for Minecraft %s and %s."
 msgstr "No se encontró una versión compatible para Minecraft %s y %s."
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
+#: resources/ui/users-popover.ui
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr ""
 "Agregá primero una cuenta de Microsoft para crear cuentas sin conexión."
@@ -1913,16 +1998,9 @@ msgid "Edit server"
 msgstr "Editar servidor"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
+#: resources/ui/servers-page.ui
 msgid "Add server"
 msgstr "Agregar servidor"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Save"
-msgstr "Guardar"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Address"
-msgstr "Dirección"
 
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Ask to download"
@@ -1961,14 +2039,6 @@ msgstr "En línea"
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"
 msgstr "Editar"
-
-#: src/ui/pages/servers-page.c src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Actualizar"
-
-#: src/ui/pages/servers-page.c
-msgid "No servers"
-msgstr "Sin servidores"
 
 #: src/ui/dialogs/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
@@ -2052,7 +2122,8 @@ msgid "This skin will be removed from the skin library."
 msgstr "Este skin se eliminará de la biblioteca de skins."
 
 # UI string
-#: src/ui/users/users-popover-skin-library.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover-skin-library.c
+#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
 msgstr "Skin"
 
@@ -2086,10 +2157,6 @@ msgstr "Eliminar"
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Es necesario iniciar sesión"
 
-#: src/ui/users/users-popover.c
-msgid "Add Microsoft account"
-msgstr "Agregar cuenta de Microsoft"
-
 #: src/ui/widgets/version-row.c
 msgid "Minecraft version"
 msgstr "Versión de Minecraft"
@@ -2101,10 +2168,6 @@ msgstr "Renombrar mundo"
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
 msgid "Rename"
 msgstr "Renombrar"
-
-#: src/ui/pages/worlds-page-actions.c
-msgid "Copy"
-msgstr "Copiar"
 
 #: src/ui/pages/worlds-page-actions.c
 msgid "Seed copied to clipboard"
@@ -2132,6 +2195,10 @@ msgid "Spectator"
 msgstr "Espectador"
 
 #: src/ui/pages/worlds-page-import.c
+msgid "World archives (*.zip)"
+msgstr "Archivos de mundos (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c
 msgid "Add world"
 msgstr "Agregar mundo"
 
@@ -2143,13 +2210,45 @@ msgstr "Paquetes de datos"
 msgid "Copy seed"
 msgstr "Copiar semilla"
 
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add world…"
 msgstr "Agregar mundo…"
 
-#: src/ui/pages/worlds-page.c
-msgid "No worlds"
-msgstr "Sin mundos"
+#: resources/ui/content-page.ui
+msgid "No mod loader"
+msgstr "No hay lanzador de mods"
+
+#: resources/ui/content-page.ui
+msgid "Choose"
+msgstr "Elegir"
+
+#: resources/ui/content-page.ui
+msgid "Dismiss"
+msgstr "Descartar"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export modpack metadata"
+msgstr "Metadatos de exportación"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export"
+msgstr "Exportar"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack information"
+msgstr "Información del paquete"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack name"
+msgstr "Nombre del paquete"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Summary"
+msgstr "Resumen"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Version ID"
+msgstr "ID de versión"
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
@@ -2166,6 +2265,85 @@ msgstr "No se pudieron cargar las versiones de Java"
 #: resources/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Interface language"
+msgstr "Idioma de la interfaz"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable Minecraft versions"
+msgstr "Mostrar versiones inestables de Minecraft"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable mod loader versions"
+msgstr "Mostrar versiones inestables del lanzador de mods"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Ask for export metadata"
+msgstr "Pedir metadatos al exportar"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show name, summary and version fields before exporting."
+msgstr "Mostrar los campos de nombre, resumen y versión antes de exportar."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Eliminar una dependencia elimina el mod que dependía de ella"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "Desactivar una dependencia desactiva el mod que dependía de ella"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Line limit"
+msgstr "Límite de líneas"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache"
+msgstr "Caché"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache Modrinth API responses"
+msgstr "Guardar respuestas de la API de Modrinth"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache expiration"
+msgstr "Caducidad de la caché"
+
+#: resources/ui/server-dialog.ui
+msgid "Save"
+msgstr "Guardar"
+
+#: resources/ui/server-dialog.ui
+msgid "Address"
+msgstr "Dirección"
+
+#: resources/ui/servers-page.ui
+msgid "No servers"
+msgstr "Sin servidores"
+
+#: resources/ui/skin-content.ui
+msgid "No skins"
+msgstr ""
+
+# UI string
+#: resources/ui/skin-content.ui
+#, fuzzy
+msgid "Add Skin"
+msgstr "Skin"
+
+#: resources/ui/users-popover.ui
+msgid "Add Microsoft account"
+msgstr "Agregar cuenta de Microsoft"
+
+#: resources/ui/worlds-page.ui
+msgid "No worlds"
+msgstr "Sin mundos"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Minecraft launcher for Linux"
+msgstr "Lanzador de Minecraft para Linux"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
@@ -2231,49 +2409,38 @@ msgstr "modpack"
 msgid "launcher"
 msgstr "lanzador"
 
-msgid "Error"
-msgstr "Error"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Mods & modpacks"
-msgstr "Mods y modpacks"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Per-file limit (GiB)"
-msgstr "Límite por archivo (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "Las instancias no pueden contener %s en su nombre"
 
-#: src/ui/window/main-window-settings.c
-msgid "Extraction limit (GiB)"
-msgstr "Límite de descompresión (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (light theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
-msgstr "Se alcanzó el límite de descarga del modpack. Podés aumentarlo en la configuración."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (dark theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "The download is too large."
-msgstr "La descarga es demasiado grande."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum size of each file downloaded during a modpack installation."
-msgstr "Tamaño máximo de cada archivo descargado al instalar un modpack."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Instance settings (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "Tamaño total máximo de los archivos extraídos del archivo .mrpack."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (dark theme)"
+msgstr ""
 
-#: src/ui/pages/content/content-page.c
-msgid "Choose"
-msgstr "Elegir"
-
-#: src/ui/pages/logs-page.c
-msgid "Previous match"
-msgstr "Coincidencia anterior"
-
-#: src/ui/pages/logs-page.c
-msgid "Next match"
-msgstr "Coincidencia siguiente"
-
-#: src/ui/pages/logs-page.c
-msgid "Enter for the next match. Shift+Enter for the previous one."
-msgstr "Presioná Enter para ir a la siguiente coincidencia. Presioná Mayús+Enter para ir a la anterior."
+#~ msgid "Press the + to create an instance."
+#~ msgstr "Pulsá + para crear una instancia."

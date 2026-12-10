@@ -230,13 +230,18 @@ on_window_close_request (GtkWindow *window, gpointer user_data)
 
   if (self->window_settings != NULL)
     {
-      gtk_window_get_default_size (window, &width, &height);
-      if (width > 0)
-        g_settings_set_int (self->window_settings, "window-width", width);
-      if (height > 0)
-        g_settings_set_int (self->window_settings, "window-height", height);
+      gboolean maximized = gtk_window_is_maximized (window);
+
+      if (!maximized)
+        {
+          gtk_window_get_default_size (window, &width, &height);
+          if (width > 0)
+            g_settings_set_int (self->window_settings, "window-width", width);
+          if (height > 0)
+            g_settings_set_int (self->window_settings, "window-height", height);
+        }
       g_settings_set_boolean (self->window_settings, "window-maximized",
-                              gtk_window_is_maximized (window));
+                              maximized);
     }
 
   if (self->model != NULL && self->model->manager != NULL &&
@@ -387,16 +392,16 @@ nuvashalauncher_main_window_dispose (GObject *object)
 
   nuvashalauncher_skin_service_remove_idle_watch (on_skin_background_idle, self);
 
-  /* A running game keeps its own launcher alive through the process
-     readers, so dropping the table here never kills a game in front of
-     the user; it only lets go of the ones that are not running. */
-  nuvashalauncher_main_window_model_free (self->model);
-  self->model = NULL;
   self->downloads.popover = NULL;
   self->ui.instances = NULL;
   g_clear_object (&self->window_settings);
   g_clear_pointer (&self->downloads.rows, g_hash_table_unref);
   gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_MAIN_WINDOW);
+
+  /* Free the model after template teardown so child signal handlers that fire
+   * during disposal do not dereference a NULL model. */
+  nuvashalauncher_main_window_model_free (self->model);
+  self->model = NULL;
 
   G_OBJECT_CLASS (nuvashalauncher_main_window_parent_class)->dispose (object);
 }

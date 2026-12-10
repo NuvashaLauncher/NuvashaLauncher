@@ -57,8 +57,8 @@ nuvashalauncher_download_global_cache_path (GChecksumType hash_type,
                                             const char   *hash)
 {
   g_autofree char *directory = nuvashalauncher_cache_get_files_directory ();
-  g_autofree char *name = g_strconcat (global_cache_hash_prefix (hash_type),
-                                       hash != NULL ? hash : "", NULL);
+  g_autofree char *lower = hash != NULL ? g_ascii_strdown (hash, -1) : g_strdup ("");
+  g_autofree char *name = g_strconcat (global_cache_hash_prefix (hash_type), lower, NULL);
 
   return g_build_filename (directory, name, NULL);
 }
@@ -160,29 +160,18 @@ nuvashalauncher_download_cache_parser (const char *contents,
 JsonParser *
 nuvashalauncher_download_read_cached_json (const char *url)
 {
+  g_return_val_if_fail (url != NULL, NULL);
+
   DownloadRequest request = { .url = (char *) url };
   g_autofree char *path = nuvashalauncher_download_api_cache_path (&request);
-  g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GFileInputStream) input = g_file_read (file, NULL, NULL);
-  g_autoptr (GByteArray) bytes = g_byte_array_new ();
-  guint8 buffer[8192];
-  gssize count;
+  g_autofree char *contents = NULL;
+  gsize length = 0;
 
-  if (input == NULL)
+  if (!nuvashalauncher_fs_get_contents_within (path, MAX_JSON_RESPONSE_SIZE,
+                                               &contents, &length, NULL))
     return NULL;
 
-  while ((count = g_input_stream_read (G_INPUT_STREAM (input), buffer,
-                                       sizeof buffer, NULL, NULL)) > 0)
-    {
-      if (bytes->len + (gsize) count > MAX_JSON_RESPONSE_SIZE)
-        return NULL;
-      g_byte_array_append (bytes, buffer, (guint) count);
-    }
-
-  if (count < 0)
-    return NULL;
-
-  return nuvashalauncher_download_cache_parser ((const char *) bytes->data, bytes->len,
+  return nuvashalauncher_download_cache_parser (contents, length,
                                                 0, G_MAXINT64, NULL, NULL, NULL);
 }
 
@@ -213,13 +202,16 @@ nuvashalauncher_download_cache_write_done (GObject *source,
       g_autoptr (GFile) parent = g_file_get_parent (directory);
       g_autoptr (GFile) cache_root = g_file_get_parent (parent);
 
-      request->api_cache_mkdir_tried = TRUE;
-      g_object_set_data (G_OBJECT (file), "nuvashalauncher-cache-request", request);
-      nuvashalauncher_fs_make_directory_async (cache_root, G_PRIORITY_DEFAULT,
-                                   g_task_get_cancellable (request->task),
-                                   nuvashalauncher_download_cache_write_cache_done,
-                                   g_object_ref (file));
-      return;
+      if (cache_root != NULL)
+        {
+          request->api_cache_mkdir_tried = TRUE;
+          g_object_set_data (G_OBJECT (file), "nuvashalauncher-cache-request", request);
+          nuvashalauncher_fs_make_directory_async (cache_root, G_PRIORITY_DEFAULT,
+                                       g_task_get_cancellable (request->task),
+                                       nuvashalauncher_download_cache_write_cache_done,
+                                       g_object_ref (file));
+          return;
+        }
     }
 
   if (error != NULL)

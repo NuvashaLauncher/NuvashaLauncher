@@ -70,6 +70,8 @@ nuvashalauncher_content_type_needs_loader (NuvashaLauncherContentType type)
 const char *
 nuvashalauncher_content_type_extension (NuvashaLauncherContentType type)
 {
+  if (type == NUVASHALAUNCHER_CONTENT_MODPACK)
+    return ".mrpack";
   return nuvashalauncher_content_type_needs_loader (type) ? ".jar" : ".zip";
 }
 
@@ -510,18 +512,20 @@ nuvashalauncher_modrinth_search_url (const NuvashaLauncherModrinthSearch *search
                               NULL, FALSE);
   escaped = g_uri_escape_string (facets != NULL ? facets : "[]", NULL, FALSE);
 
+  guint limit = search->limit > 0 ? MIN (search->limit, 100u) : 20u;
+
   if (search->sort != NULL && *search->sort != '\0')
     {
       g_autofree char *sort_escaped =
         g_uri_escape_string (search->sort, NULL, TRUE);
       return g_strdup_printf (
           NUVASHALAUNCHER_MODRINTH_URL "/search?query=%s&facets=%s&index=%s&offset=%u&limit=%u", query,
-          escaped, sort_escaped, search->offset, search->limit > 0 ? search->limit : 20);
+          escaped, sort_escaped, search->offset, limit);
     }
 
   return g_strdup_printf (
       NUVASHALAUNCHER_MODRINTH_URL "/search?query=%s&facets=%s&offset=%u&limit=%u", query,
-      escaped, search->offset, search->limit > 0 ? search->limit : 20);
+      escaped, search->offset, limit);
 }
 
 NuvashaLauncherModrinthResults *

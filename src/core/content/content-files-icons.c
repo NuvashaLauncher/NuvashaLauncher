@@ -74,8 +74,8 @@ nuvashalauncher_content_write_cached_local_icon (const char   *sha1,
   if (!nuvashalauncher_fs_make_directory (directory, 0755, error))
     return FALSE;
 
-  if (!g_file_set_contents_full (path, (const char *) data, (gssize) len,
-                                 G_FILE_SET_CONTENTS_NONE, 0644, error))
+  if (!nuvashalauncher_fs_replace_contents (path, (const char *) data,
+                                            (gssize) len, 0644, error))
     return FALSE;
 
   *out_path = g_steal_pointer (&path);

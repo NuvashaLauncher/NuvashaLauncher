@@ -101,7 +101,7 @@ $(CORE_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile $(CORELIB) | build
 	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed \
 		$(CORE_INCLUDES) $(CORE_PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(CORELIB) $(CORE_PKG_LIBS)
 
-$(UI_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile | build/tests $(TESTLIBSO)
+$(UI_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile $(TESTLIBSO) | build/tests
 	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
 		$(SRC_INCLUDES) $(PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(TESTLIBSO) $(PKG_LIBS)
 

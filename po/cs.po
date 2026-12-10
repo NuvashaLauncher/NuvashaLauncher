@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:12-0300\n"
+"POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: cs\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
@@ -26,7 +26,7 @@ msgstr "název musí mít 3 až 16 znaků."
 msgid "A name can only hold letters, digits and underscores."
 msgstr "jméno může obsahovat pouze písmena, číslice a podtržítka."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -34,7 +34,7 @@ msgstr ""
 "Tento účet Microsoft zatím nemá přiřazený žádný profil Xbox: přihlaste se s "
 "ním jednou na webu xbox.com a poté se zde přihlaste znovu"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -42,13 +42,13 @@ msgstr ""
 "Toto je dětský účet: než bude moci hrát, musí jej dospělá osoba přidat do "
 "rodiny Microsoft."
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Služba Xbox Live není dostupná v zemi, ve které je tento účet registrován"
 
-#: src/core/accounts/auth-microsoft-json.c src/core/util/errors.c
+#: src/core/accounts/auth-microsoft-json.c
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -126,19 +126,6 @@ msgstr[1] "Vybrány %u položky"
 msgstr[2] "Vybráno %u položek"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Select"
-msgstr "Vybrat"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c resources/ui/modpack-optional.ui
-msgid "Install"
-msgstr "Instalovat"
-
-#: src/ui/pages/content/content-page-browser.c
 msgid "the next page could not be loaded"
 msgstr "další stránku nelze načíst"
 
@@ -155,30 +142,23 @@ msgstr "Ostatní"
 msgid "Could not load categories"
 msgstr "Nelze načíst kategorie"
 
-#: src/ui/pages/content/content-page-browser.c src/ui/pages/content/content-page-ui.c
-#: src/core/util/i18n.c src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Zkuste to znovu"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-msgid "Could not load versions. Try again."
-msgstr "Verze se nepodařilo načíst. Zkuste to znovu."
-
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
-msgid "No compatible version found for Minecraft %s."
-msgstr "Pro Minecraft %s nebyla nalezena žádná kompatibilní verze."
-
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/download/downloads.c
-#: src/ui/dialogs/java-downloader-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
 msgid "Download"
 msgstr "Stáhnout"
 
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Installed"
@@ -191,10 +171,15 @@ msgid "Downloading…"
 msgstr "Stahování…"
 
 #: src/ui/pages/content/content-page-details.c
+#: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/window/main-window-settings.c
-msgid "Versions"
-msgstr "Verze"
+msgid "Could not load versions. Try again."
+msgstr "Verze se nepodařilo načíst. Zkuste to znovu."
+
+#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
+#, c-format
+msgid "No compatible version found for Minecraft %s."
+msgstr "Pro Minecraft %s nebyla nalezena žádná kompatibilní verze."
 
 #: src/ui/pages/content/content-page-identify.c
 msgid "The folder cannot be read"
@@ -282,17 +267,35 @@ msgstr "Závislosti:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-downloads.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/servers-page-dialogs.c
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/modpack-optional.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
 msgid "Cancel"
 msgstr "Zrušit"
+
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+msgid "Install"
+msgstr "Instalovat"
+
+#: src/ui/pages/content/content-page-install-plan.c
+#, c-format
+msgid "It does not run with %s, which this instance already has.\n"
+msgstr "Nefunguje s %s, který tato instance již má.\n"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
@@ -304,12 +307,12 @@ msgid "%s is being installed"
 msgstr "%s se instaluje"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
 #, c-format
 msgid "%s “%s”"
 msgstr "%s „%s“"
 
-#: src/ui/pages/content/content-page-install-plan.c src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
 msgid "The file could not be installed"
 msgstr "Soubor nelze nainstalovat"
 
@@ -344,11 +347,6 @@ msgid "The file cannot be deleted"
 msgstr "Soubor nelze smazat"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "Povolit"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "A dependent mod cannot be deleted"
 msgstr "Závislý mod nelze smazat"
 
@@ -378,13 +376,21 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/pages/servers-page-rows.c src/ui/users/users-popover-skin-actions.c
-#: src/ui/users/users-popover-skin.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#: resources/ui/skin-content.ui
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
 msgid "Delete"
 msgstr "Vymazat"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disable"
+msgstr "Zakázat"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable"
+msgstr "Povolit"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
@@ -394,11 +400,8 @@ msgstr "Povoleno"
 msgid "Disabled"
 msgstr "Zakázáno"
 
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "Zakázat"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings-search.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings-search.c
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
@@ -413,15 +416,22 @@ msgstr "Aktualizovat vše"
 msgid "Fetching updates"
 msgstr "Načítání aktualizací"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/content/content-page-updates.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Progress"
 msgstr "Průběh"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/logs-page.c src/ui/users/users-popover-skin.c
-#: src/ui/pages/worlds-page.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
 msgid "Open folder"
 msgstr "Otevřete složku"
+
+#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Obnovit"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Nothing installed yet"
@@ -445,10 +455,6 @@ msgstr "Filtrujte podle kategorie"
 msgid "Nothing to show yet"
 msgstr "Zatím není co ukázat"
 
-#: src/ui/pages/content/content-page-ui.c src/ui/window/main-window-ui.c
-msgid "Dismiss"
-msgstr "Zavřít"
-
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
 msgid "Updated %u item"
@@ -462,9 +468,39 @@ msgid "Everything is up to date"
 msgstr "Vše je aktuální"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
-msgid "Update the following %s"
-msgstr "Aktualizujte následující %s"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "Aktualizovat následující mod?"
+msgstr[1] "Aktualizovat následující mody?"
+msgstr[2] "Aktualizovat následující mody?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "Aktualizovat následující balíček zdrojů?"
+msgstr[1] "Aktualizovat následující balíčky zdrojů?"
+msgstr[2] "Aktualizovat následující balíčky zdrojů?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "Aktualizovat následující datapack?"
+msgstr[1] "Aktualizovat následující datapacky?"
+msgstr[2] "Aktualizovat následující datapacky?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "Aktualizovat následující balíček shaderů?"
+msgstr[1] "Aktualizovat následující balíčky shaderů?"
+msgstr[2] "Aktualizovat následující balíčky shaderů?"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "Aktualizovat následující položku?"
+msgstr[1] "Aktualizovat následující položky?"
+msgstr[2] "Aktualizovat následující položky?"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Confirm"
@@ -479,10 +515,6 @@ msgstr "The folder could not be opened: %s"
 #, c-format
 msgid "Cannot create “%s”: %s"
 msgstr "Nelze vytvořit “%s”: %s"
-
-#: src/ui/pages/content/content-page.c
-msgid "No mod loader"
-msgstr "Žádný zavaděč modů"
 
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
@@ -500,6 +532,12 @@ msgstr "Adresář"
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Choose a folder"
 msgstr "Vyberte složku"
+
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+msgid "Name"
+msgstr "Jméno"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 msgid "Create"
@@ -525,7 +563,8 @@ msgstr "Všechny verze"
 msgid "Any modloader"
 msgstr "Jakýkoli zavaděč"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/ui/window/main-window-ui.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
 msgid "Downloads"
 msgstr "Stahování"
 
@@ -596,7 +635,7 @@ msgstr ""
 "Balíček uvádí tyto soubory, ale říká, že nejsou potřeba. Nic z nich není "
 "nainstalováno, pokud o to nepožádáte. Výchozí nastavení je vypnuto"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Pack could not be fetched"
 msgstr "Balíček se nepodařilo načíst"
 
@@ -653,8 +692,17 @@ msgstr ""
 "zdroje."
 
 #: src/core/util/errors.c
-msgid "The operation failed. See Technical Details for more information."
-msgstr "Operace selhala. Více informací najdete v technických podrobnostech."
+msgid "The operation failed. Check the logs for more information."
+msgstr "Operace selhala. Další informace najdete v protokolech."
+
+#: src/core/util/errors.c
+msgid "The operation was cancelled."
+msgstr "Operace byla zrušena."
+
+#: src/core/util/errors.c
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr "Zabezpečené připojení selhalo. Zkontrolujte systémové hodiny a připojení k síti."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -704,16 +752,46 @@ msgstr ""
 "Přihlášení Microsoft není v tomto sestavení nastaveno. Aktualizujte launcher."
 
 #: src/core/util/errors.c
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr "Tento účet Microsoft zatím nemá profil Xbox. Přihlaste se s ním jednou na xbox.com a poté se zde přihlaste znovu."
+
+#: src/core/util/errors.c
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr "Toto je dětský účet. Dospělý jej musí přidat do rodiny Microsoft, než bude možné hrát."
+
+#: src/core/util/errors.c
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "Služba Xbox Live není dostupná v zemi, ve které je tento účet registrován."
+
+#: src/core/util/errors.c
+msgid "This account needs an adult to verify it before it can play."
+msgstr "Tento účet musí před hraním ověřit dospělá osoba."
+
+#: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft sign-in failed. Try again."
 
+#: src/core/util/errors.c
+msgid "The download is too large."
+msgstr "Stahovaný soubor je příliš velký."
+
+#: src/core/util/errors.c
+msgid "Pack could not be fetched."
+msgstr "Balíček se nepodařilo stáhnout."
+
+#: src/core/util/errors.c
+msgid "Modpack download limit reached. You can raise it in Settings."
+msgstr "Byl dosažen limit stahování modpacku. Můžete jej zvýšit v nastavení."
+
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
-"Could not install this mod loader. Choose another version or inspect "
-"Technical Details."
-msgstr ""
-"Tento zavaděč modů se nepodařilo nainstalovat. Zvolte jinou verzi nebo "
-"zobrazte technické podrobnosti."
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr "Tento zavaděč modů se nepodařilo nainstalovat. Zvolte jinou verzi nebo zkontrolujte protokoly."
 
 #: src/core/util/errors.c
 msgid "This system architecture is not supported by Eclipse Temurin."
@@ -743,11 +821,22 @@ msgstr ""
 "Nastavení instance je neplatné. Zkontrolujte zvolenou verzi a argumenty JVM."
 
 #: src/core/util/errors.c
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr "Jedno nebo více nastavení je neplatných. Zkontrolujte předvolby a zkuste to znovu."
+
+#: src/core/util/errors.c
 msgid ""
-"Could not save the account. Check your system keyring and file permissions."
-msgstr ""
-"Účet se nepodařilo uložit. Zkontrolujte systémovou klíčenku a oprávnění "
-"souborů."
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr "Nelze získat přístup k úložišti účtů. Zkontrolujte systémovou klíčenku a oprávnění souborů."
+
+#: src/core/util/errors.c src/core/launcher/launcher-control.c
+msgid "The selected account was not found."
+msgstr "Vybraný účet nebyl nalezen."
+
+#: src/core/util/errors.c
+msgid "The account details are invalid."
+msgstr "Údaje účtu jsou neplatné."
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
@@ -766,15 +855,10 @@ msgstr "Otevřít v prohlížeči"
 msgid "Try again"
 msgstr "Zkuste to znovu"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#: resources/ui/offline-account.ui
+#: src/core/util/i18n.c resources/ui/offline-account.ui
+#: resources/ui/users-popover.ui
 msgid "Add offline account"
 msgstr "Přidat účet offline"
-
-#: src/core/util/i18n.c src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-msgid "Name"
-msgstr "Jméno"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
@@ -825,7 +909,7 @@ msgstr "Instalace se nezdařila"
 msgid "Back"
 msgstr "Zadní"
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c
+#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
 msgid "Search the log"
 msgstr "Prohledejte protokol"
 
@@ -846,8 +930,7 @@ msgstr "Přizpůsobit"
 msgid "Import skin…"
 msgstr "Importovat vzhled…"
 
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
+#: src/core/util/i18n.c
 msgid "Export skin…"
 msgstr "Export skinu…"
 
@@ -1026,33 +1109,10 @@ msgstr "Export modpacku"
 msgid "Export modpack"
 msgstr "Exportujte Modpack"
 
-#: src/ui/pages/instance/instance-page-operations.c src/ui/window/main-window-actions.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpacks (*.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack information"
-msgstr "Informace o balení"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export"
-msgstr "Vývozní"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Export modpack metadata"
-msgstr "Exportujte metadata modpacku"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Pack name"
-msgstr "Název balíčku"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Summary"
-msgstr "Shrnutí"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Version ID"
-msgstr "ID verze"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include transient files?"
@@ -1119,8 +1179,8 @@ msgstr "Vyberte ikonu"
 msgid "Images"
 msgstr "Obrázky"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "General"
 msgstr "Generál"
 
@@ -1137,58 +1197,72 @@ msgid "Minecraft"
 msgstr "Minecraft"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Open"
 msgstr "Otevřít"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Java"
 msgstr "Jáva"
 
-#: src/ui/pages/instance/instance-page-settings.c resources/ui/java-downloader-dialog.ui
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
 msgid "Java downloader"
 msgstr "Stahování Javy"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "RAM (MiB)"
 msgstr "RAM (MiB)"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
 msgstr "Argumenty JVM"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "Okno"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window width"
 msgstr "Šířka okna"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Window height"
 msgstr "Výška okna"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Start in fullscreen"
 msgstr "Spustit na celou obrazovku"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Performance"
 msgstr "Výkon"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use dedicated GPU"
 msgstr "Použít dedikovanou GPU"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use GameMode"
 msgstr "Použít GameMode"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Není nainstalováno"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "Použít MangoHud"
 
@@ -1196,7 +1270,8 @@ msgstr "Použít MangoHud"
 msgid "Actions"
 msgstr "Akce"
 
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplikát"
 
@@ -1271,7 +1346,7 @@ msgstr "Vytvořeno"
 msgid "Unknown"
 msgstr "Neznámý"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Balíčky zdrojů"
 
@@ -1283,16 +1358,7 @@ msgstr "Balíčky shaderů"
 msgid "Mods"
 msgstr "Modifikace"
 
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-msgid "Logs"
-msgstr "Protokoly"
-
-#: src/ui/pages/instance/instance-page.c src/ui/window/main-window-settings.c
-msgid "Settings"
-msgstr "Nastavení"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page.c
+#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
 msgstr "Světy"
 
@@ -1300,9 +1366,18 @@ msgstr "Světy"
 msgid "Servers"
 msgstr "Servery"
 
+#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Logs"
+msgstr "Protokoly"
+
 #: src/ui/pages/instance/instance-page.c
 msgid "Stats"
 msgstr "Statistiky"
+
+#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+msgid "Settings"
+msgstr "Nastavení"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Extracting…"
@@ -1397,6 +1472,11 @@ msgid "Preparing files…"
 msgstr "Příprava souborů…"
 
 #: src/core/launcher/launcher-prepare.c
+#, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "Nebylo nalezeno žádné kompatibilní prostředí Java %d."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "No compatible Java runtime was found."
 msgstr "Nebylo nalezeno žádné kompatibilní prostředí Java Runtime."
 
@@ -1438,6 +1518,14 @@ msgstr "Nakladač"
 msgid "Loader version"
 msgstr "Verze nakladače"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Select"
+msgstr "Vybrat"
+
+#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+msgid "Versions"
+msgstr "Verze"
+
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
 msgstr "Vanilla"
@@ -1458,6 +1546,27 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
+#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+msgid "Error"
+msgstr "Error"
+
+#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+msgid "Copy"
+msgstr "Kopírovat"
+
+#: src/ui/pages/logs-page.c
+msgid "Previous match"
+msgstr "Předchozí shoda"
+
+#: src/ui/pages/logs-page.c
+msgid "Next match"
+msgstr "Další shoda"
+
+#: src/ui/pages/logs-page.c
+msgid "Enter for the next match. Shift+Enter for the previous one."
+msgstr "Enter přejde na další shodu, Shift+Enter na předchozí."
+
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
@@ -1467,12 +1576,6 @@ msgstr "Nuvasha Launcher"
 #: src/ui/window/main-window-actions.c
 msgid "translator-credits"
 msgstr "aKpobzwviq"
-
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Spouštěč Minecraftu pro Linux"
 
 #: src/ui/window/main-window-actions.c
 msgid "Services & ecosystem"
@@ -1520,12 +1623,16 @@ msgid "About Nuvasha Launcher"
 msgstr "O Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
-msgstr "Klávesové zkratky"
+msgid "Lists & Search"
+msgstr "Seznamy a hledání"
 
 #: src/ui/window/main-window-actions.c
 msgid "Preferences"
 msgstr "Nastavení"
+
+#: src/ui/window/main-window-actions.c
+msgid "Keyboard shortcuts"
+msgstr "Klávesové zkratky"
 
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
@@ -1540,10 +1647,6 @@ msgid "Import modpack…"
 msgstr "Importujte Modpack…"
 
 #: src/ui/window/main-window-settings.c
-msgid "Clear cache?"
-msgstr "Vymazat mezipaměť Nuvasha Launcher?"
-
-#: src/ui/window/main-window-settings.c
 msgid "Cache cleared"
 msgstr "Cache vymazána"
 
@@ -1552,48 +1655,29 @@ msgid "Cache cleanup failed"
 msgstr "Vyčištění mezipaměti se nezdařilo"
 
 #: src/ui/window/main-window-settings.c
-msgid "Ask for export metadata"
-msgstr "Požádejte o export metadat"
+msgid "Clear cache?"
+msgstr "Vymazat mezipaměť Nuvasha Launcher?"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show name, summary and version fields before exporting."
-msgstr "Před exportem zobrazit pole pro název, souhrn a verzi."
+msgid "Per-file limit (GiB)"
+msgstr "Limit na soubor (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Smazáním závislosti se smaže mod, který na ní závisel"
+msgid "Maximum size of each file downloaded during a modpack installation."
+msgstr ""
+"Maximální velikost jednotlivých souborů stahovaných při instalaci modpacku."
 
 #: src/ui/window/main-window-settings.c
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "Zakázání závislosti zakáže mod, který na ní závisel"
+msgid "Extraction limit (GiB)"
+msgstr "Limit rozbalení (GiB)"
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable Minecraft versions"
-msgstr "Zobrazit nestabilní verze Minecraftu"
+msgid "Maximum combined size of files unpacked from the .mrpack archive."
+msgstr "Maximální celková velikost souborů rozbalených z archivu .mrpack."
 
 #: src/ui/window/main-window-settings.c
-msgid "Show unstable mod loader versions"
-msgstr "Zobrazit nestabilní verze Mod Loader"
-
-#: src/ui/window/main-window-settings.c src/core/modrinth/modrinth-categories.c
-msgid "Language"
-msgstr "Jazyk"
-
-#: src/ui/window/main-window-settings.c
-msgid "Interface language"
-msgstr "Jazyk rozhraní"
-
-#: src/ui/window/main-window-settings.c
-msgid "Line limit"
-msgstr "Limit linky"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache"
-msgstr "Cache"
-
-#: src/ui/window/main-window-settings.c
-msgid "Cache Modrinth API responses"
-msgstr "Uložte odpovědi Modrinth API do mezipaměti"
+msgid "Mods & modpacks"
+msgstr "Mody a modpacky"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -1611,11 +1695,7 @@ msgstr "1 den"
 msgid "7 days"
 msgstr "7 dní"
 
-#: src/ui/window/main-window-settings.c
-msgid "Cache expiration"
-msgstr "Vypršení platnosti mezipaměti"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
 msgid "Clear cache"
 msgstr "Vymazat mezipaměť Nuvasha Launcher"
 
@@ -1632,8 +1712,12 @@ msgid "No instances yet"
 msgstr "Zatím žádné instance"
 
 #: src/ui/window/main-window-ui.c
-msgid "Press the + to create an instance."
-msgstr "Stisknutím + vytvoříte instanci."
+msgid "Create a new instance or import a modpack to get started."
+msgstr "Začněte vytvořením nové instance nebo importem modpacku."
+
+#: src/ui/window/main-window-ui.c
+msgid "Create Instance"
+msgstr "Vytvořit instanci"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -1767,6 +1851,10 @@ msgid "Library"
 msgstr "Knihovna"
 
 #: src/core/modrinth/modrinth-categories.c
+msgid "Language"
+msgstr "Jazyk"
+
+#: src/core/modrinth/modrinth-categories.c
 msgid "Low"
 msgstr "Nízký"
 
@@ -1892,6 +1980,7 @@ msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Pro Minecraft %s a %s nebyla nalezena žádná kompatibilní verze."
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
+#: resources/ui/users-popover.ui
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Pro vytvoření offline účtů nejprve přidejte účet Microsoft."
 
@@ -1904,16 +1993,9 @@ msgid "Edit server"
 msgstr "Upravit server"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
+#: resources/ui/servers-page.ui
 msgid "Add server"
 msgstr "Přidat server"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Save"
-msgstr "Uložit"
-
-#: src/ui/pages/servers-page-dialogs.c
-msgid "Address"
-msgstr "Adresa"
 
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Ask to download"
@@ -1952,14 +2034,6 @@ msgstr "Online"
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"
 msgstr "Upravit"
-
-#: src/ui/pages/servers-page.c src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Obnovit"
-
-#: src/ui/pages/servers-page.c
-msgid "No servers"
-msgstr "Žádné servery"
 
 #: src/ui/dialogs/sign-in-dialog.c
 msgid "Asking Microsoft for a code…"
@@ -2036,7 +2110,8 @@ msgstr "Smazat skin?"
 msgid "This skin will be removed from the skin library."
 msgstr "Tento vzhled bude odstraněn z knihovny vzhledů."
 
-#: src/ui/users/users-popover-skin-library.c src/ui/users/users-popover-skin.c
+#: src/ui/users/users-popover-skin-library.c
+#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
 msgstr "Kůže"
 
@@ -2069,10 +2144,6 @@ msgstr "Odstranit"
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Je nutné se přihlásit"
 
-#: src/ui/users/users-popover.c
-msgid "Add Microsoft account"
-msgstr "Přidat účet Microsoft"
-
 #: src/ui/widgets/version-row.c
 msgid "Minecraft version"
 msgstr "Verze Minecraft"
@@ -2084,10 +2155,6 @@ msgstr "Přejmenovat svět"
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
 msgid "Rename"
 msgstr "Přejmenovat"
-
-#: src/ui/pages/worlds-page-actions.c
-msgid "Copy"
-msgstr "Kopírovat"
 
 #: src/ui/pages/worlds-page-actions.c
 msgid "Seed copied to clipboard"
@@ -2115,6 +2182,10 @@ msgid "Spectator"
 msgstr "Pozorovatel"
 
 #: src/ui/pages/worlds-page-import.c
+msgid "World archives (*.zip)"
+msgstr "Archivy světů (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c
 msgid "Add world"
 msgstr "Přidat svět"
 
@@ -2126,13 +2197,45 @@ msgstr "Datapacky"
 msgid "Copy seed"
 msgstr "Kopírovat seed"
 
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add world…"
 msgstr "Přidat svět…"
 
-#: src/ui/pages/worlds-page.c
-msgid "No worlds"
-msgstr "Žádné světy"
+#: resources/ui/content-page.ui
+msgid "No mod loader"
+msgstr "Žádný zavaděč modů"
+
+#: resources/ui/content-page.ui
+msgid "Choose"
+msgstr "Vybrat"
+
+#: resources/ui/content-page.ui
+msgid "Dismiss"
+msgstr "Zavřít"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export modpack metadata"
+msgstr "Exportujte metadata modpacku"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Export"
+msgstr "Vývozní"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack information"
+msgstr "Informace o balení"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Pack name"
+msgstr "Název balíčku"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Summary"
+msgstr "Shrnutí"
+
+#: resources/ui/export-modpack-dialog.ui
+msgid "Version ID"
+msgstr "ID verze"
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "No Java releases found"
@@ -2149,6 +2252,84 @@ msgstr "Nepodařilo se načíst verze Javy"
 #: resources/ui/java-downloader-dialog.ui
 msgid "Eclipse Temurin"
 msgstr "Eclipse Temurin"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Interface language"
+msgstr "Jazyk rozhraní"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable Minecraft versions"
+msgstr "Zobrazit nestabilní verze Minecraftu"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show unstable mod loader versions"
+msgstr "Zobrazit nestabilní verze Mod Loader"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Ask for export metadata"
+msgstr "Požádejte o export metadat"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Show name, summary and version fields before exporting."
+msgstr "Před exportem zobrazit pole pro název, souhrn a verzi."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Deleting a dependency deletes the mod that depended on it"
+msgstr "Smazáním závislosti se smaže mod, který na ní závisel"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Disabling a dependency disables the mod that depended on it"
+msgstr "Zakázání závislosti zakáže mod, který na ní závisel"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Line limit"
+msgstr "Limit linky"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache"
+msgstr "Cache"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache Modrinth API responses"
+msgstr "Uložte odpovědi Modrinth API do mezipaměti"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Cache expiration"
+msgstr "Vypršení platnosti mezipaměti"
+
+#: resources/ui/server-dialog.ui
+msgid "Save"
+msgstr "Uložit"
+
+#: resources/ui/server-dialog.ui
+msgid "Address"
+msgstr "Adresa"
+
+#: resources/ui/servers-page.ui
+msgid "No servers"
+msgstr "Žádné servery"
+
+#: resources/ui/skin-content.ui
+msgid "No skins"
+msgstr ""
+
+#: resources/ui/skin-content.ui
+#, fuzzy
+msgid "Add Skin"
+msgstr "Kůže"
+
+#: resources/ui/users-popover.ui
+msgid "Add Microsoft account"
+msgstr "Přidat účet Microsoft"
+
+#: resources/ui/worlds-page.ui
+msgid "No worlds"
+msgstr "Žádné světy"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Minecraft launcher for Linux"
+msgstr "Spouštěč Minecraftu pro Linux"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 msgid "minecraft;modpack;modrinth;java;launcher;"
@@ -2212,49 +2393,38 @@ msgstr "modpack"
 msgid "launcher"
 msgstr "spouštěč"
 
-msgid "Error"
-msgstr "Error"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Mods & modpacks"
-msgstr "Mody a modpacky"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (light theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Per-file limit (GiB)"
-msgstr "Limit na soubor (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "Instance nesmí obsahovat %s ve svém názvu"
 
-#: src/ui/window/main-window-settings.c
-msgid "Extraction limit (GiB)"
-msgstr "Limit rozbalení (GiB)"
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (light theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
-msgstr "Byl dosažen limit stahování modpacku. Můžete jej zvýšit v nastavení."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Main menu (dark theme)"
+msgstr ""
 
-#: src/core/util/errors.c
-msgid "The download is too large."
-msgstr "Stahovaný soubor je příliš velký."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Skin and cape manager (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum size of each file downloaded during a modpack installation."
-msgstr "Maximální velikost jednotlivých souborů stahovaných při instalaci modpacku."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Instance settings (dark theme)"
+msgstr ""
 
-#: src/ui/window/main-window-settings.c
-msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "Maximální celková velikost souborů rozbalených z archivu .mrpack."
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid "Modpack browser and downloader (dark theme)"
+msgstr ""
 
-#: src/ui/pages/content/content-page.c
-msgid "Choose"
-msgstr "Vybrat"
-
-#: src/ui/pages/logs-page.c
-msgid "Previous match"
-msgstr "Předchozí shoda"
-
-#: src/ui/pages/logs-page.c
-msgid "Next match"
-msgstr "Další shoda"
-
-#: src/ui/pages/logs-page.c
-msgid "Enter for the next match. Shift+Enter for the previous one."
-msgstr "Enter přejde na další shodu, Shift+Enter na předchozí."
+#~ msgid "Press the + to create an instance."
+#~ msgstr "Stisknutím + vytvoříte instanci."

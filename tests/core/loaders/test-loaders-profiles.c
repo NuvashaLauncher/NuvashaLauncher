@@ -159,13 +159,28 @@ test_quilt_profile (void)
 static void
 test_profile_without_a_maven_address (void)
 {
+  g_autoptr (NuvashaLauncherVersionDescription) profile = NULL;
   g_autoptr (GError) error = NULL;
+  const NuvashaLauncherLibrary *library = NULL;
 
-  /* A library that names no jar at all is refused: a document that
-     silently loses a library would start a game that cannot work. */
+  /* A library that omits "url" defaults to Mojang's Maven repository. */
+  profile = nuvashalauncher_loaders_profile_from_json (
+    "{\"id\": \"x\", \"type\": \"release\","
+    " \"libraries\": [{\"name\": \"no:where:1.0\"}]}", -1, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (profile);
+  library = find_library (profile, "no:where:1.0");
+  g_assert_nonnull (library);
+  g_assert_nonnull (library->artifact);
+  g_assert_cmpstr (library->artifact->url, ==,
+                   "https://libraries.minecraft.net/no/where/1.0/where-1.0.jar");
+  g_clear_object (&profile);
+
+  /* A non-HTTPS repository URL is refused. */
   g_assert_null (nuvashalauncher_loaders_profile_from_json (
     "{\"id\": \"x\", \"type\": \"release\","
-    " \"libraries\": [{\"name\": \"no:where:1.0\"}]}", -1, &error));
+    " \"libraries\": [{\"name\": \"no:where:1.0\","
+    "                 \"url\": \"http://example.invalid/\"}]}", -1, &error));
   g_assert_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_MAVEN);
   g_clear_error (&error);
 

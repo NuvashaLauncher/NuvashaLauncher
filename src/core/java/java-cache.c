@@ -128,6 +128,43 @@ nuvashalauncher_java_probe_cache_file_path (void)
                            "java-cache.json", NULL);
 }
 
+static gboolean
+json_object_get_int_checked (JsonObject *obj, const char *name, gint64 *out)
+{
+  JsonNode *node = json_object_get_member (obj, name);
+
+  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
+      json_node_get_value_type (node) != G_TYPE_INT64)
+    return FALSE;
+
+  *out = json_node_get_int (node);
+  return TRUE;
+}
+
+static const char *
+json_object_get_string_checked (JsonObject *obj, const char *name)
+{
+  JsonNode *node = json_object_get_member (obj, name);
+
+  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
+      json_node_get_value_type (node) != G_TYPE_STRING)
+    return NULL;
+
+  return json_node_get_string (node);
+}
+
+static gboolean
+json_object_get_bool_checked (JsonObject *obj, const char *name, gboolean fallback)
+{
+  JsonNode *node = json_object_get_member (obj, name);
+
+  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
+      json_node_get_value_type (node) != G_TYPE_BOOLEAN)
+    return fallback;
+
+  return json_node_get_boolean (node);
+}
+
 static void
 probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
                                   const char                    *cache_path)
@@ -159,8 +196,9 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
     return;
 
   JsonObject *root_obj = json_node_get_object (root);
-  if (!json_object_has_member (root_obj, "version") ||
-      json_object_get_int_member (root_obj, "version") != JAVA_PROBE_CACHE_VERSION ||
+  gint64 version = 0;
+  if (!json_object_get_int_checked (root_obj, "version", &version) ||
+      version != JAVA_PROBE_CACHE_VERSION ||
       !json_object_has_member (root_obj, "entries"))
     return;
 
@@ -176,38 +214,41 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
   json_object_iter_init (&iter, entries);
   while (json_object_iter_next (&iter, &exec_key, &val_node))
     {
+      gint64 dev = 0, ino = 0, size = 0, mtime_sec = 0, mtime_nsec = 0, major = 0;
+      const char *arch = NULL;
+      const char *vendor = NULL;
+
       if (exec_key == NULL || *exec_key == '\0' ||
           val_node == NULL || !JSON_NODE_HOLDS_OBJECT (val_node))
         continue;
 
       JsonObject *obj = json_node_get_object (val_node);
-      if (!json_object_has_member (obj, "dev") ||
-          !json_object_has_member (obj, "ino") ||
-          !json_object_has_member (obj, "size") ||
-          !json_object_has_member (obj, "mtime_sec") ||
-          !json_object_has_member (obj, "mtime_nsec") ||
-          !json_object_has_member (obj, "major_version"))
+      if (!json_object_get_int_checked (obj, "dev", &dev) ||
+          !json_object_get_int_checked (obj, "ino", &ino) ||
+          !json_object_get_int_checked (obj, "size", &size) ||
+          !json_object_get_int_checked (obj, "mtime_sec", &mtime_sec) ||
+          !json_object_get_int_checked (obj, "mtime_nsec", &mtime_nsec) ||
+          !json_object_get_int_checked (obj, "major_version", &major))
         continue;
 
       NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
       java->executable = g_strdup (exec_key);
-      java->major_version = (int) json_object_get_int_member (obj, "major_version");
-      if (json_object_has_member (obj, "arch") &&
-          !json_object_get_null_member (obj, "arch"))
-        java->arch = g_strdup (json_object_get_string_member (obj, "arch"));
-      if (json_object_has_member (obj, "vendor") &&
-          !json_object_get_null_member (obj, "vendor"))
-        java->vendor = g_strdup (json_object_get_string_member (obj, "vendor"));
-      if (json_object_has_member (obj, "headless"))
-        java->headless = json_object_get_boolean_member (obj, "headless");
+      java->major_version = (int) major;
+      arch = json_object_get_string_checked (obj, "arch");
+      if (arch != NULL)
+        java->arch = g_strdup (arch);
+      vendor = json_object_get_string_checked (obj, "vendor");
+      if (vendor != NULL)
+        java->vendor = g_strdup (vendor);
+      java->headless = json_object_get_bool_checked (obj, "headless", FALSE);
 
       ProbeCacheEntry *entry = g_new0 (ProbeCacheEntry, 1);
       entry->java = java;
-      entry->dev = (dev_t) json_object_get_int_member (obj, "dev");
-      entry->ino = (ino_t) json_object_get_int_member (obj, "ino");
-      entry->size = (off_t) json_object_get_int_member (obj, "size");
-      entry->mtime_sec = (time_t) json_object_get_int_member (obj, "mtime_sec");
-      entry->mtime_nsec = (long) json_object_get_int_member (obj, "mtime_nsec");
+      entry->dev = (dev_t) dev;
+      entry->ino = (ino_t) ino;
+      entry->size = (off_t) size;
+      entry->mtime_sec = (time_t) mtime_sec;
+      entry->mtime_nsec = (long) mtime_nsec;
 
       g_hash_table_replace (cache->entries, g_strdup (exec_key), entry);
     }

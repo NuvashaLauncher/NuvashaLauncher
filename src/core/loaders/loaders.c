@@ -144,6 +144,9 @@ stage_installer (InstallRequest *request)
   }
 
   maven = loader_maven (request->loader, &coordinate);
+  if (request->loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+      g_strcmp0 (request->game_version, "1.20.1") == 0)
+    coordinate = "net/neoforged/forge";
 
   if (maven == NULL || coordinate == NULL)
     {
@@ -374,6 +377,9 @@ stage_profile_thread (GTask        *task,
     work->installer, "install_profile.json", &error);
   if (profile_bytes == NULL)
     {
+      /* Remove a corrupt or truncated cached installer so a retry re-downloads it. */
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        g_unlink (work->installer);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
@@ -384,6 +390,7 @@ stage_profile_thread (GTask        *task,
                                    (gssize) g_bytes_get_size (profile_bytes),
                                    &error))
     {
+      g_unlink (work->installer);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
@@ -464,6 +471,8 @@ stage_profile_thread (GTask        *task,
     work->installer, json_entry, &error);
   if (document_bytes == NULL)
     {
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        g_unlink (work->installer);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }

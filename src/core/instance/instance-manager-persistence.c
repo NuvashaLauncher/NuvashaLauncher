@@ -57,12 +57,20 @@ write_metadata_disk (NuvashaLauncherInstanceManager *self,
                      const char                     *data_dir,
                      const char                     *metadata_path,
                      const char                     *json,
+                     guint64                         generation,
                      GError                        **error)
 {
   g_autoptr (GError) directory_error = NULL;
   g_autoptr (GError) local_error = NULL;
 
   g_mutex_lock (&self->save_io_mutex);
+
+  /* Skip stale deferred writes superseded by a newer save. */
+  if (generation != 0 && generation < self->save_generation)
+    {
+      g_mutex_unlock (&self->save_io_mutex);
+      return TRUE;
+    }
 
   if (!nuvashalauncher_fs_make_directory (data_dir, 0700, &directory_error))
     {
@@ -94,6 +102,7 @@ typedef struct {
   char *data_dir;
   char *metadata_path;
   char *json;
+  guint64 generation;
 } DeferredSaveData;
 
 static void
@@ -151,7 +160,8 @@ deferred_save_worker (GTask        *task,
   DeferredSaveData *data = task_data;
   GError *error = NULL;
 
-  if (!write_metadata_disk (self, data->data_dir, data->metadata_path, data->json, &error))
+  if (!write_metadata_disk (self, data->data_dir, data->metadata_path,
+                            data->json, data->generation, &error))
     {
       g_task_return_error (task, error);
       return;
@@ -217,6 +227,9 @@ start_deferred_save_write (NuvashaLauncherInstanceManager *self)
   data->data_dir = g_strdup (self->data_dir);
   data->metadata_path = g_strdup (self->metadata_path);
   data->json = g_steal_pointer (&json);
+  g_mutex_lock (&self->save_io_mutex);
+  data->generation = ++self->save_generation;
+  g_mutex_unlock (&self->save_io_mutex);
 
   g_autoptr (GTask) task = g_task_new (self, NULL, on_deferred_write_done, NULL);
   g_task_set_task_data (task, data, deferred_save_data_free);
@@ -292,24 +305,42 @@ nuvashalauncher_instance_manager_flush_finish (NuvashaLauncherInstanceManager  *
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
+gboolean
+instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
+                             GError **error)
+{
+  g_clear_handle_id (&self->save_debounce_source, g_source_remove);
+
+  if (!self->save_dirty || self->instances == NULL)
+    return TRUE;
+
+  g_autofree char *json = build_metadata_json (self, error);
+  self->save_dirty = FALSE;
+  if (json == NULL)
+    return FALSE;
+
+  g_mutex_lock (&self->save_io_mutex);
+  guint64 gen = ++self->save_generation;
+  g_mutex_unlock (&self->save_io_mutex);
+
+  return write_metadata_disk (self, self->data_dir, self->metadata_path,
+                              json, gen, error);
+}
+
 void
 instance_manager_dispose_saves (NuvashaLauncherInstanceManager *self)
 {
+  g_autoptr (GError) error = NULL;
+
   g_clear_handle_id (&self->save_debounce_source, g_source_remove);
 
   if (self->save_dirty && self->instances != NULL)
     {
-      g_autoptr (GError) error = NULL;
-      g_autofree char *json = build_metadata_json (self, &error);
-
-      self->save_dirty = FALSE;
-      if (json != NULL)
-        write_metadata_disk (self, self->data_dir, self->metadata_path, json, &error);
-      if (error != NULL)
+      if (!instance_manager_flush_sync (self, &error) && error != NULL)
         g_warning ("cannot flush pending instance saves on exit: %s", error->message);
     }
 
-  complete_save_flush_tasks (self, NULL);
+  complete_save_flush_tasks (self, error);
   g_clear_pointer (&self->flush_tasks, g_ptr_array_unref);
 }
 
@@ -333,7 +364,11 @@ nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self, GEr
       return TRUE;
     }
 
-  return write_metadata_disk (self, self->data_dir, self->metadata_path, json, error);
+  g_mutex_lock (&self->save_io_mutex);
+  guint64 gen = ++self->save_generation;
+  g_mutex_unlock (&self->save_io_mutex);
+
+  return write_metadata_disk (self, self->data_dir, self->metadata_path, json, gen, error);
 }
 
 static gboolean
@@ -429,7 +464,9 @@ parse_instances_json (const char  *instances_dir,
 
               for (guint p = 0; safe_rel && parts[p] != NULL; p++)
                 {
-                  if (g_strcmp0 (parts[p], "..") == 0)
+                  if (parts[p][0] == '\0' ||
+                      g_strcmp0 (parts[p], ".") == 0 ||
+                      g_strcmp0 (parts[p], "..") == 0)
                     safe_rel = FALSE;
                 }
 
@@ -572,6 +609,10 @@ perform_load_from_disk (LoadWorkResult *res, GError **error)
       return FALSE;
     }
 
+  g_autoptr (GPtrArray) used_dirs = g_ptr_array_new_with_free_func (g_free);
+  for (GList *l = list; l != NULL; l = l->next)
+    g_ptr_array_add (used_dirs, instance_directory (l->data));
+
   res->instances = g_ptr_array_new_with_free_func (g_object_unref);
   for (GList *l = list; l != NULL; l = l->next)
     {
@@ -583,18 +624,39 @@ perform_load_from_disk (LoadWorkResult *res, GError **error)
         {
           g_autofree char *base = g_path_get_basename (dir);
           g_autofree char *candidate = g_build_filename (res->instances_dir, base, NULL);
-          if (g_file_test (candidate, G_FILE_TEST_IS_DIR))
+          gboolean candidate_taken = FALSE;
+
+          for (guint k = 0; k < used_dirs->len; k++)
+            {
+              const char *other_dir = g_ptr_array_index (used_dirs, k);
+              if (g_strcmp0 (other_dir, dir) != 0 &&
+                  g_strcmp0 (other_dir, candidate) == 0)
+                {
+                  candidate_taken = TRUE;
+                  break;
+                }
+            }
+
+          if (!candidate_taken && g_file_test (candidate, G_FILE_TEST_IS_DIR))
             {
               nuvashalauncher_instance_set_directory (instance, candidate, NULL);
+              g_ptr_array_add (used_dirs, g_strdup (candidate));
               res->needs_resave = TRUE;
             }
           else
             {
-              /* A directory removed while nuvashalauncher was not running means
-               * the instance was removed outside nuvashalauncher. */
-              res->needs_resave = TRUE;
-              g_debug ("removed instance whose directory disappeared: %s", dir);
-              continue;
+              gsize root_len = strlen (res->instances_dir);
+              gboolean managed = g_strcmp0 (dir, res->instances_dir) == 0 ||
+                                 (g_str_has_prefix (dir, res->instances_dir) &&
+                                  dir[root_len] == '/');
+              if (managed)
+                {
+                  /* A managed directory removed while nuvashalauncher was not running
+                   * means the instance was removed outside nuvashalauncher. */
+                  res->needs_resave = TRUE;
+                  g_debug ("removed instance whose directory disappeared: %s", dir);
+                  continue;
+                }
             }
         }
 

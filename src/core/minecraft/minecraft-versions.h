@@ -85,6 +85,7 @@ typedef struct {
   char *os_name;     /* "linux", "windows", "osx" */
   char *os_arch;
   char *os_version;  /* regular expression, matched over the whole value */
+  gboolean has_version_range; /* os.versionRange is Windows-only and never matches here */
   GHashTable *features; /* feature name -> value the rule asks for,
                          * NULL when it mentions no feature */
 } NuvashaLauncherRule;

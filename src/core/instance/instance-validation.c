@@ -334,6 +334,14 @@ nuvashalauncher_instance_set_string (NuvashaLauncherInstance *self, const char *
       return FALSE;
     }
 
+  if (g_str_equal (property, "jvm-args") && value != NULL)
+    {
+      g_autofree char *trimmed = g_strdup (value);
+      g_strstrip (trimmed);
+      if (trimmed[0] == '\0')
+        value = NULL;
+    }
+
   g_object_get (self, property, &old, NULL);
   g_object_set (self, property, value, NULL);
   if (!nuvashalauncher_instance_validate (self, error))

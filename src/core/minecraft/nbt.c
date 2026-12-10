@@ -3,6 +3,7 @@
  */
 
 #include "nbt.h"
+#include "util/fs.h"
 #include <glib/gstdio.h>
 #include <string.h>
 
@@ -73,6 +74,45 @@ read_u64_be (NbtReader *r, guint64 *out, GError **error)
   return TRUE;
 }
 
+/* Convert Java Modified UTF-8 (MUTF-8) to standard UTF-8.
+ * MUTF-8 encodes NUL as C0 80 and supplementary codepoints (U+10000..U+10FFFF)
+ * as 6-byte CESU-8 surrogate pairs (ED A0..AF xx ED B0..BF xx). */
+static char *
+mutf8_to_utf8 (const guint8 *data, gsize len)
+{
+  GString *out = g_string_sized_new (len);
+  gsize i = 0;
+
+  while (i < len)
+    {
+      guint8 b0 = data[i];
+      if (b0 == 0xC0 && i + 1 < len && data[i + 1] == 0x80)
+        {
+          /* Avoid embedded NUL in C strings by emitting replacement or stopping;
+             standard C strings cannot hold NUL so preserve as U+FFFD if non-terminal. */
+          g_string_append (out, "\xEF\xBF\xBD");
+          i += 2;
+          continue;
+        }
+      if (b0 == 0xED && i + 5 < len &&
+          (data[i + 1] & 0xF0) == 0xA0 && (data[i + 2] & 0xC0) == 0x80 &&
+          data[i + 3] == 0xED &&
+          (data[i + 4] & 0xF0) == 0xB0 && (data[i + 5] & 0xC0) == 0x80)
+        {
+          gunichar hi = 0xD800u | (((gunichar) (data[i + 1] & 0x0Fu)) << 6) | (data[i + 2] & 0x3Fu);
+          gunichar lo = 0xDC00u | (((gunichar) (data[i + 4] & 0x0Fu)) << 6) | (data[i + 5] & 0x3Fu);
+          gunichar cp = 0x10000u + (((hi - 0xD800u) << 10) | (lo - 0xDC00u));
+          g_string_append_unichar (out, cp);
+          i += 6;
+          continue;
+        }
+      g_string_append_c (out, (char) b0);
+      i++;
+    }
+
+  return g_string_free (out, FALSE);
+}
+
 static char *
 read_string (NbtReader *r, GError **error)
 {
@@ -87,10 +127,7 @@ read_string (NbtReader *r, GError **error)
                            "NBT string exceeds remaining data");
       return NULL;
     }
-  s = g_malloc ((gsize) len + 1);
-  if (len > 0)
-    memcpy (s, r->data + r->pos, len);
-  s[len] = '\0';
+  s = mutf8_to_utf8 (r->data + r->pos, len);
   r->pos += len;
   return s;
 }
@@ -577,16 +614,9 @@ nuvashalauncher_nbt_parse_file (const char *path, GError **error)
 {
   g_autofree char *contents = NULL;
   gsize len = 0;
-  GStatBuf st;
 
-  if (g_stat (path, &st) == 0 && st.st_size > NBT_MAX_FILE_BYTES)
-    {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                           "NBT file exceeds size limit");
-      return NULL;
-    }
-
-  if (!g_file_get_contents (path, &contents, &len, error))
+  if (!nuvashalauncher_fs_get_contents_within (path, NBT_MAX_FILE_BYTES,
+                                               &contents, &len, error))
     return NULL;
 
   return nuvashalauncher_nbt_parse ((const guint8 *) contents, len, error);
@@ -687,10 +717,52 @@ static void
 write_string (GByteArray *out, const char *s)
 {
   const char *str = s != NULL ? s : "";
-  gsize len = MIN (strlen (str), G_MAXUINT16);
-  write_u16_be (out, (guint16) len);
-  if (len > 0)
-    g_byte_array_append (out, (const guint8 *) str, (guint) len);
+  g_autoptr (GByteArray) mutf8 = g_byte_array_new ();
+  const char *p = str;
+
+  while (*p != '\0')
+    {
+      gunichar cp = g_utf8_get_char_validated (p, -1);
+      if (cp == (gunichar) -1 || cp == (gunichar) -2)
+        {
+          guint8 b = (guint8) *p++;
+          if (mutf8->len + 1 > G_MAXUINT16)
+            break;
+          g_byte_array_append (mutf8, &b, 1);
+          continue;
+        }
+      if (cp > 0xFFFFu)
+        {
+          /* Encode supplementary codepoint as 6-byte CESU-8 surrogate pair. */
+          gunichar v = cp - 0x10000u;
+          gunichar hi = 0xD800u | (v >> 10);
+          gunichar lo = 0xDC00u | (v & 0x3FFu);
+          guint8 seq[6] = {
+            (guint8) (0xE0u | ((hi >> 12) & 0x0Fu)),
+            (guint8) (0x80u | ((hi >> 6) & 0x3Fu)),
+            (guint8) (0x80u | (hi & 0x3Fu)),
+            (guint8) (0xE0u | ((lo >> 12) & 0x0Fu)),
+            (guint8) (0x80u | ((lo >> 6) & 0x3Fu)),
+            (guint8) (0x80u | (lo & 0x3Fu)),
+          };
+          if (mutf8->len + 6 > G_MAXUINT16)
+            break;
+          g_byte_array_append (mutf8, seq, 6);
+        }
+      else
+        {
+          const char *next = g_utf8_next_char (p);
+          gsize clen = (gsize) (next - p);
+          if (mutf8->len + clen > G_MAXUINT16)
+            break;
+          g_byte_array_append (mutf8, (const guint8 *) p, (guint) clen);
+        }
+      p = g_utf8_next_char (p);
+    }
+
+  write_u16_be (out, (guint16) mutf8->len);
+  if (mutf8->len > 0)
+    g_byte_array_append (out, mutf8->data, mutf8->len);
 }
 
 static void
@@ -725,10 +797,13 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
         break;
       }
     case NUVASHALAUNCHER_NBT_BYTE_ARRAY:
-      write_u32_be (out, (guint32) tag->v_byte_array.len);
-      if (tag->v_byte_array.len > 0)
-        g_byte_array_append (out, tag->v_byte_array.data, (guint) tag->v_byte_array.len);
-      break;
+      {
+        gsize count = tag->v_byte_array.data != NULL ? tag->v_byte_array.len : 0;
+        write_u32_be (out, (guint32) count);
+        if (count > 0)
+          g_byte_array_append (out, tag->v_byte_array.data, (guint) count);
+        break;
+      }
     case NUVASHALAUNCHER_NBT_STRING:
       write_string (out, tag->v_string);
       break;
@@ -762,6 +837,8 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
           {
             gsize old_len = out->len;
             gsize add_bytes = count * sizeof (guint32);
+            if (count > (G_MAXUINT - old_len) / sizeof (guint32))
+              break;
             g_byte_array_set_size (out, (guint) (old_len + add_bytes));
 #if G_BYTE_ORDER == G_BIG_ENDIAN
             memcpy (out->data + old_len, tag->v_int_array.data, add_bytes);
@@ -786,6 +863,8 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
           {
             gsize old_len = out->len;
             gsize add_bytes = count * sizeof (guint64);
+            if (count > (G_MAXUINT - old_len) / sizeof (guint64))
+              break;
             g_byte_array_set_size (out, (guint) (old_len + add_bytes));
 #if G_BYTE_ORDER == G_BIG_ENDIAN
             memcpy (out->data + old_len, tag->v_long_array.data, add_bytes);

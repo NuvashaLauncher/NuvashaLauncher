@@ -1,6 +1,6 @@
 # Writing and running tests
 
-The Makefile discovers `test-*.c` recursively under `tests/`, excluding `tests/fixtures/`. Each source produces a binary with the same base name, so test file names must be unique across subdirectories. Each test links against `build/libnuvashalauncher.so` or, for sanitizer builds, `build-debug/libnuvashalauncher.a`. Both libraries exclude `src/main.c`. The runner is `build/test-runner`.
+The Makefile discovers `test-*.c` recursively under `tests/`, excluding `tests/fixtures/`. Each source produces a binary with the same base name, so test file names must be unique across subdirectories. Core and project tests link against `build/libnuvasha-core.a` (or `build-debug/libnuvasha-core.a` for sanitizer builds), enforcing link-time isolation from GTK/Adwaita, while UI and CLI tests link against `build/libnuvashalauncher.so` (or `build-debug/libnuvashalauncher.a`). All test libraries exclude `src/main.c`. The runner is `build/test-runner`.
 
 Subsystem tests follow the corresponding directories in `src/`. Repository-wide checks for translations, version metadata, and the desktop entry live in `tests/project/`. The runner, sanitizer suppressions, and shared headers live in `tests/support/`.
 
@@ -9,7 +9,7 @@ Subsystem tests follow the corresponding directories in `src/`. Repository-wide 
 Tests are ordinary C programs with a `main()`. Most are plain assert-and-print, some use GLib's GTest framework.
 
 ```c
-#include "line-reader.h"
+#include "util/line-reader.h"
 
 static void
 test_reads_lines_until_eof (void)

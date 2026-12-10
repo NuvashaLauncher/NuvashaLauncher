@@ -33,11 +33,12 @@ nuvashalauncher_java_parse_major (const char *version, int *major)
 }
 
 gboolean
-nuvashalauncher_java_parse_version (const char  *output,
-                        gssize       length,
-                        int         *major_version,
-                        char       **architecture,
-                        char       **vendor)
+nuvashalauncher_java_parse_version_full (const char  *output,
+                                         gssize       length,
+                                         int         *major_version,
+                                         char       **architecture,
+                                         char       **vendor,
+                                         char       **java_home)
 {
   g_autofree char *bounded = output == NULL ? NULL
                              : length < 0 ? g_strdup (output)
@@ -49,6 +50,7 @@ nuvashalauncher_java_parse_version (const char  *output,
   char *vendor_out = NULL;
   char *vendor_property = NULL;
   char *vendor_version = NULL;
+  char *home_out = NULL;
 
   g_return_val_if_fail (output != NULL, FALSE);
 
@@ -90,6 +92,20 @@ nuvashalauncher_java_parse_version (const char  *output,
         {
           char *equals = strchr (lines[i], '=');
           vendor_property = g_strdup (g_strstrip (equals + 1));
+        }
+
+      if (home_out == NULL &&
+          g_strstr_len (lines[i], -1, "java.home =") != NULL)
+        {
+          char *equals = strchr (lines[i], '=');
+          if (equals != NULL)
+            {
+              char *val = g_strdup (g_strstrip (equals + 1));
+              if (*val != '\0')
+                home_out = val;
+              else
+                g_free (val);
+            }
         }
 
       if (vendor_version == NULL &&
@@ -147,6 +163,7 @@ nuvashalauncher_java_parse_version (const char  *output,
     {
       g_free (arch);
       g_free (vendor_out);
+      g_free (home_out);
       return FALSE;
     }
 
@@ -163,5 +180,21 @@ nuvashalauncher_java_parse_version (const char  *output,
   else
     g_free (vendor_out);
 
+  if (java_home != NULL)
+    *java_home = g_steal_pointer (&home_out);
+  else
+    g_free (home_out);
+
   return TRUE;
+}
+
+gboolean
+nuvashalauncher_java_parse_version (const char  *output,
+                                    gssize       length,
+                                    int         *major_version,
+                                    char       **architecture,
+                                    char       **vendor)
+{
+  return nuvashalauncher_java_parse_version_full (
+    output, length, major_version, architecture, vendor, NULL);
 }

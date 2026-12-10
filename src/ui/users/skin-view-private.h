@@ -31,6 +31,8 @@ struct _NuvashaLauncherSkinView
   gboolean slim_texture;
   gboolean ready;
   gboolean software_fallback;
+  int viewport_width;
+  int viewport_height;
   guchar *sw_skin_pixels;
   int sw_skin_w;
   int sw_skin_h;

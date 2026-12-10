@@ -29,7 +29,10 @@
         <child>
           <object class="GtkLabel" id="count">
             <property name="xalign">1</property>
-            <property name="css-classes">dim-label</property>
+            <style>
+              <class name="dim-label"/>
+              <class name="numeric"/>
+            </style>
           </object>
         </child>
       </object>

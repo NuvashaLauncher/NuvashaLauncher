@@ -782,6 +782,7 @@ nuvashalauncher_instance_page_dispose (GObject *object)
     }
 
   /* The Java warning's manifest read is this page's: it stops with it. */
+  self->versions_generation++;
   if (self->versions_operation != NULL)
     {
       nuvashalauncher_task_scope_cancel (self->versions_operation);
@@ -793,6 +794,7 @@ nuvashalauncher_instance_page_dispose (GObject *object)
     {
       g_object_remove_weak_pointer (G_OBJECT (self->export_download),
                                     (gpointer *) &self->export_download);
+      nuvashalauncher_download_finish (self->export_download);
       self->export_download = NULL;
     }
 
@@ -802,6 +804,8 @@ nuvashalauncher_instance_page_dispose (GObject *object)
       nuvashalauncher_task_scope_unref (self->export_operation);
       self->export_operation = NULL;
     }
+
+  gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_INSTANCE_PAGE);
 
   /* The loader rows are the page's. Their handlers go with them, so the
    * rows the widget tree may still hold cannot call back into a page
@@ -813,7 +817,6 @@ nuvashalauncher_instance_page_dispose (GObject *object)
   g_clear_object (&self->settings);
   g_clear_object (&self->launcher);
 
-  gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_INSTANCE_PAGE);
   G_OBJECT_CLASS (nuvashalauncher_instance_page_parent_class)->dispose (object);
 }
 

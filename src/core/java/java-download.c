@@ -294,7 +294,8 @@ parse_latest_asset_response (JsonParser *parser,
       if (json_object_has_member (pkg, "size"))
         {
           JsonNode *size_node = json_object_get_member (pkg, "size");
-          if (size_node != NULL && JSON_NODE_HOLDS_VALUE (size_node))
+          if (size_node != NULL && JSON_NODE_HOLDS_VALUE (size_node) &&
+              json_node_get_value_type (size_node) == G_TYPE_INT64)
             size = json_node_get_int (size_node);
         }
 
@@ -482,7 +483,8 @@ on_available_releases_loaded (GObject *source G_GNUC_UNUSED,
       for (guint i = 0; i < n_lts; i++)
         {
           JsonNode *n = json_array_get_element (lts_array, i);
-          if (n != NULL && JSON_NODE_HOLDS_VALUE (n))
+          if (n != NULL && JSON_NODE_HOLDS_VALUE (n) &&
+              json_node_get_value_type (n) == G_TYPE_INT64)
             {
               gint64 v = json_node_get_int (n);
               if (v >= 8 && v <= 1000)
@@ -497,7 +499,8 @@ on_available_releases_loaded (GObject *source G_GNUC_UNUSED,
     for (guint i = 0; i < n_avail; i++)
       {
         JsonNode *n = json_array_get_element (available, i);
-        if (n != NULL && JSON_NODE_HOLDS_VALUE (n))
+        if (n != NULL && JSON_NODE_HOLDS_VALUE (n) &&
+            json_node_get_value_type (n) == G_TYPE_INT64)
           {
             gint64 v = json_node_get_int (n);
             if (v >= 8 && v <= 1000)

@@ -139,6 +139,25 @@ get_session (NuvashaLauncherDownloadService *service)
 char *
 url_for_message (const char *url)
 {
+  if (url == NULL)
+    return g_strdup ("");
+
+  g_autoptr (GUri) uri = g_uri_parse (url, SOUP_HTTP_URI_FLAGS, NULL);
+  if (uri != NULL && g_uri_get_scheme (uri) != NULL && g_uri_get_host (uri) != NULL)
+    {
+      g_autoptr (GUri) clean = g_uri_build (
+        G_URI_FLAGS_NONE,
+        g_uri_get_scheme (uri),
+        NULL,
+        g_uri_get_host (uri),
+        g_uri_get_port (uri),
+        g_uri_get_path (uri) != NULL ? g_uri_get_path (uri) : "",
+        NULL,
+        NULL);
+      if (clean != NULL)
+        return g_uri_to_string (clean);
+    }
+
   const char *end = strpbrk (url, "?#");
 
   return end == NULL ? g_strdup (url) : g_strndup (url, end - url);
@@ -171,8 +190,25 @@ usable_url (const char *url)
     return FALSE;
 
   g_autoptr (GUri) uri = g_uri_parse (url, SOUP_HTTP_URI_FLAGS, NULL);
+  if (uri == NULL)
+    return FALSE;
 
-  return uri != NULL;
+  const char *scheme = g_uri_get_scheme (uri);
+  const char *host = g_uri_get_host (uri);
+  if (scheme == NULL || host == NULL || *host == '\0' || g_uri_get_userinfo (uri) != NULL)
+    return FALSE;
+
+  if (g_ascii_strcasecmp (scheme, "https") == 0)
+    return TRUE;
+
+  if (g_ascii_strcasecmp (scheme, "http") == 0)
+    {
+      g_autoptr (GInetAddress) address = g_inet_address_new_from_string (host);
+      return g_ascii_strcasecmp (host, "localhost") == 0 ||
+             (address != NULL && g_inet_address_get_is_loopback (address));
+    }
+
+  return FALSE;
 }
 
 static gboolean

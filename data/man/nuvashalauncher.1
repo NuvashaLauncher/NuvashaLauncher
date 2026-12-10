@@ -41,7 +41,7 @@ options as JSON.
 .BR \-l ", " \-\-launch =\fIINSTANCE\fR
 Launch an instance headlessly, given by its UUID or name.
 .TP
-.BI \-a\  ACCOUNT ", " \-\-account= ACCOUNT
+.BR \-a ", " \-\-account =\fIACCOUNT\fR
 Use this account for
 .BR \-\-launch .
 .TP
@@ -107,6 +107,11 @@ Export an instance to a .mrpack archive.
 .BR \-o ", " \-\-output =\fIFILE\fR
 Output .mrpack path for
 .BR \-\-export\-instance .
+Defaults to
+.I <instance\-name>.mrpack
+in the current directory, or inside
+.I FILE
+when it is an existing directory.
 .SS Listing
 .TP
 .B \-\-list\-instances
@@ -170,9 +175,18 @@ $ nuvashalauncher \-\-export\-instance Survival \-o survival.mrpack
 .B 0
 Success.
 .TP
-.B non-zero
-An option was misused or the requested action failed.
+.B 1
+The requested action failed (for example, an unknown instance, a network error,
+or a game crash).
 The reason is printed to standard error.
+.TP
+.B 2
+Invalid or conflicting command-line options.
+.TP
+.B 128+N
+Interrupted by signal
+.IR N
+(for example, 130 on SIGINT or 143 on SIGTERM).
 .SH FILES
 .TP
 .I ~/.local/share/nuvashalauncher

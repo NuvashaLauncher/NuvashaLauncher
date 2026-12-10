@@ -51,10 +51,12 @@ struct _NuvashaLauncher
     char *java_executable;
     int java_major_version;
     gboolean use_dedicated_gpu;
+    gboolean use_gamemode;
     gboolean ignore_custom_java;
   } preparation;
   struct {
     GSubprocess *process;
+    pid_t pgid;
     gboolean exited;
     gboolean exited_normally;
     gboolean terminated_by_signal;
@@ -62,6 +64,8 @@ struct _NuvashaLauncher
     int term_signal;
     gint64 started_at; /* unix microseconds, for crash reports */
     guint readers;
+    GCancellable *reader_cancellable;
+    guint reader_drain_timeout;
     guint stop_timeout;
     guint last_percent;
     char *last_stage;
@@ -81,6 +85,7 @@ extern guint nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_N_SIGNALS
 typedef struct {
   NuvashaLauncher *launcher;
   guint64          generation;
+  char            *account_id;
 } LauncherGenCall;
 
 static inline LauncherGenCall *
@@ -98,6 +103,7 @@ launcher_gen_call_free (LauncherGenCall *call)
   if (call == NULL)
     return;
   g_clear_object (&call->launcher);
+  g_free (call->account_id);
   g_free (call);
 }
 

@@ -78,7 +78,10 @@ loader_version_matches (NuvashaLauncherLoader loader,
 
   if (game_version != NULL && nuvashalauncher_loader_publishes_an_installer (loader))
     {
-      const char separator = loader == NUVASHALAUNCHER_LOADER_FORGE ? '-' : '.';
+      gboolean use_dash = loader == NUVASHALAUNCHER_LOADER_FORGE ||
+                          (loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+                           g_strcmp0 (game_version, "1.20.1") == 0);
+      const char separator = use_dash ? '-' : '.';
       g_autofree char *prefix =
         g_strdup_printf ("%s%c", game_version, separator);
 
@@ -119,6 +122,8 @@ install_run_free (InstallRun *run)
     nuvashalauncher_fs_remove_tree (run->temp);
 
   g_ptr_array_unref (run->files); /* elements stay with the pack */
+  g_clear_pointer (&run->used_urls, g_ptr_array_unref);
+  g_clear_error (&run->fail_error);
   if (run->cancel_handler != 0 && run->cancellable != NULL)
     g_cancellable_disconnect (run->cancellable, run->cancel_handler);
   run->cancel_handler = 0;
@@ -190,22 +195,21 @@ install_fail_cleanup_done (GObject *source G_GNUC_UNUSED,
                                            g_steal_pointer (&cleanup->error));
 }
 
-/* Everything of ours goes away; anything that was on disk before the
- * install is never touched. */
 void
-modpack_install_fail (InstallRun *run, GError *error)
+modpack_install_maybe_finish_fail (InstallRun *run)
 {
   char *temp = NULL;
   char *target = NULL;
+  GError *error = NULL;
 
-  if (run->failed)
-    {
-      g_error_free (error);
-      return;
-    }
+  if (!run->failed || run->fail_dispatched || run->in_flight > 0)
+    return;
 
-  run->failed = TRUE;
-  g_cancellable_cancel (run->children_cancellable);
+  run->fail_dispatched = TRUE;
+  error = g_steal_pointer (&run->fail_error);
+  if (error == NULL)
+    error = g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
+                                 NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED, "cancelled");
 
   temp = g_steal_pointer (&run->temp);
   if (run->moved)
@@ -236,6 +240,26 @@ modpack_install_fail (InstallRun *run, GError *error)
   modpack_install_run_unref (run);
 }
 
+/* Everything of ours goes away; anything that was on disk before the
+ * install is never touched. Wait for any in-flight downloads to unwind
+ * before deleting the temp tree or returning the error to the caller. */
+void
+modpack_install_fail (InstallRun *run, GError *error)
+{
+  if (run->failed)
+    {
+      g_error_free (error);
+      modpack_install_maybe_finish_fail (run);
+      return;
+    }
+
+  run->failed = TRUE;
+  run->fail_error = error;
+  g_cancellable_cancel (run->children_cancellable);
+
+  modpack_install_maybe_finish_fail (run);
+}
+
 /* One of our temp validation went wrong, in front of any transfer: the
  * only message is a mistake of the caller, and nothing of a tree is
  * touched because none of it is made. */
@@ -247,13 +271,13 @@ install_refuse (InstallRun *run, GError *error)
 }
 
 static void
-install_after_overrides (InstallRun *run)
+install_validate_loader (InstallRun *run)
 {
   NuvashaLauncherModpack *pack = run->pack;
 
   if (pack->loader == NUVASHALAUNCHER_LOADER_VANILLA)
     {
-      install_register (run);
+      modpack_install_next (run);
       return;
     }
 
@@ -329,7 +353,7 @@ install_loader_versions (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  install_register (run);
+  modpack_install_next (run);
 }
 
 static void
@@ -479,7 +503,7 @@ overrides_extracted (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  install_after_overrides (run);
+  install_register (run);
 }
 
 
@@ -552,6 +576,7 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
   run->progress = progress;
   run->progress_data = user_data;
   run->files = g_ptr_array_new ();
+  run->used_urls = g_ptr_array_new_with_free_func (g_free);
   run->task = g_object_ref (task);
   run->scope = nuvashalauncher_task_scope_ref (task_scope);
 
@@ -600,6 +625,7 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
 
   run->total = run->files->len;
   run->current = 0;
+  g_ptr_array_set_size (run->used_urls, run->files->len);
 
   /* Room for the tree the install is built in, next to where it ends
    * up: the final move is one rename on one filesystem. The parent is
@@ -633,10 +659,9 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
       return nuvashalauncher_task_scope_ref (task_scope);
     }
 
-  /* install_next and not dispatch_download: a pack may name no files
-   * at all to download, and then the first thing it wants is its
-   * overrides, not a file that is not there. */
-  modpack_install_next (run);
+  /* Validate the pack's loader before downloading files so an unknown or
+   * unsupported loader fails fast. */
+  install_validate_loader (run);
   return nuvashalauncher_task_scope_ref (task_scope);
 }
 

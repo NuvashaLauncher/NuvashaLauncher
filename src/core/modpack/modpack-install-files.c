@@ -41,8 +41,12 @@ modpack_install_seed_manifest_indexes (InstallRun *run)
     {
       NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
       NuvashaLauncherContentType type;
-      const char *url = file->downloads != NULL && file->downloads->len > 0
-                          ? g_ptr_array_index (file->downloads, 0) : NULL;
+      const char *url = (run->used_urls != NULL && i < run->used_urls->len &&
+                         g_ptr_array_index (run->used_urls, i) != NULL)
+                          ? g_ptr_array_index (run->used_urls, i)
+                          : (file->downloads != NULL && file->downloads->len > 0
+                               ? g_ptr_array_index (file->downloads, 0) : NULL);
+      const char *after_folder = NULL;
       g_autofree char *filename = NULL;
       g_autofree char *project_id = NULL;
       g_autofree char *version_id = NULL;
@@ -51,34 +55,56 @@ modpack_install_seed_manifest_indexes (InstallRun *run)
       if (g_str_has_prefix (file->path, "mods/"))
         {
           type = NUVASHALAUNCHER_CONTENT_MOD;
+          after_folder = file->path + strlen ("mods/");
         }
       else if (g_str_has_prefix (file->path, "resourcepacks/"))
         {
           type = NUVASHALAUNCHER_CONTENT_RESOURCE_PACK;
+          after_folder = file->path + strlen ("resourcepacks/");
         }
       else if (g_str_has_prefix (file->path, "shaderpacks/"))
         {
           type = NUVASHALAUNCHER_CONTENT_SHADER_PACK;
+          after_folder = file->path + strlen ("shaderpacks/");
+        }
+      else if (g_str_has_prefix (file->path, "datapacks/"))
+        {
+          type = NUVASHALAUNCHER_CONTENT_DATAPACK;
+          after_folder = file->path + strlen ("datapacks/");
         }
       else
         continue;
 
-      filename = g_path_get_basename (file->path);
+      /* .index.json only tracks top-level entries inside its content folder. */
+      if (after_folder == NULL || *after_folder == '\0' ||
+          strchr (after_folder, '/') != NULL)
+        continue;
+
+      filename = g_strdup (after_folder);
       if (url != NULL)
         {
           g_autoptr (GUri) uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
-          const char *uri_path = uri != NULL ? g_uri_get_path (uri) : NULL;
-          g_auto (GStrv) parts = uri_path != NULL
-                                   ? g_strsplit (uri_path, "/", -1) : NULL;
+          const char *host = uri != NULL ? g_uri_get_host (uri) : NULL;
+          gboolean is_modrinth_cdn =
+            host != NULL &&
+            (g_ascii_strcasecmp (host, "cdn.modrinth.com") == 0 ||
+             g_ascii_strcasecmp (host, "cdn-raw.modrinth.com") == 0);
 
-          for (guint part = 0; parts != NULL && parts[part] != NULL; part++)
+          if (is_modrinth_cdn)
             {
-              if (g_strcmp0 (parts[part], "data") == 0 &&
-                  parts[part + 1] != NULL)
-                g_set_str (&project_id, parts[part + 1]);
-              if (g_strcmp0 (parts[part], "versions") == 0 &&
-                  parts[part + 1] != NULL)
-                g_set_str (&version_id, parts[part + 1]);
+              const char *uri_path = g_uri_get_path (uri);
+              g_auto (GStrv) parts = uri_path != NULL
+                                       ? g_strsplit (uri_path, "/", -1) : NULL;
+
+              for (guint part = 0; parts != NULL && parts[part] != NULL; part++)
+                {
+                  if (g_strcmp0 (parts[part], "data") == 0 &&
+                      parts[part + 1] != NULL)
+                    g_set_str (&project_id, parts[part + 1]);
+                  if (g_strcmp0 (parts[part], "versions") == 0 &&
+                      parts[part + 1] != NULL)
+                    g_set_str (&version_id, parts[part + 1]);
+                }
             }
         }
       entry.filename = filename;
@@ -158,6 +184,7 @@ modpack_install_dispatch_download (InstallFileOp *op)
   if (run->failed)
     {
       run->in_flight--;
+      modpack_install_maybe_finish_fail (run);
       install_file_op_free (op);
       return;
     }
@@ -285,16 +312,25 @@ install_file_done (GObject *source G_GNUC_UNUSED,
   InstallFileOp *op = user_data;
   InstallRun *run = op->run;
   g_autoptr (GError) error = NULL;
+  gboolean ok = nuvashalauncher_download_file_finish (result, &error);
+
+  if (run->failed)
+    {
+      run->in_flight--;
+      modpack_install_maybe_finish_fail (run);
+      install_file_op_free (op);
+      return;
+    }
+
   NuvashaLauncherModpackFile *file =
     g_ptr_array_index (run->files, op->file_index);
-  const char *failed_url = file->downloads != NULL && op->attempt < file->downloads->len
-                             ? g_ptr_array_index (file->downloads, op->attempt)
-                             : NULL;
+  const char *attempted_url = file->downloads != NULL && op->attempt < file->downloads->len
+                                ? g_ptr_array_index (file->downloads, op->attempt)
+                                : NULL;
 
-  if (!nuvashalauncher_download_file_finish (result, &error))
+  if (!ok)
     {
-      if (run->failed ||
-          g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+      if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
                            NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED) ||
           g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         {
@@ -321,7 +357,7 @@ install_file_done (GObject *source G_GNUC_UNUSED,
         {
           op->saw_download_error = TRUE;
           g_free (op->last_download_url);
-          op->last_download_url = g_strdup (failed_url);
+          op->last_download_url = g_strdup (attempted_url);
           g_free (op->last_download_error);
           op->last_download_error = g_strdup (error->message);
         }
@@ -334,10 +370,11 @@ install_file_done (GObject *source G_GNUC_UNUSED,
 
   run->in_flight--;
 
-  if (run->failed)
+  if (run->used_urls != NULL && op->file_index < run->used_urls->len &&
+      attempted_url != NULL)
     {
-      install_file_op_free (op);
-      return;
+      g_free (g_ptr_array_index (run->used_urls, op->file_index));
+      g_ptr_array_index (run->used_urls, op->file_index) = g_strdup (attempted_url);
     }
 
   g_autofree char *dest = g_build_filename (run->temp, file->path, NULL);

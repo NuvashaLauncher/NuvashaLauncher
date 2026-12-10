@@ -199,6 +199,7 @@ nuvashalauncher_content_page_dispose (GObject *object)
 
   if (self->header_bar != NULL)
     nuvashalauncher_content_page_detach_header (self, self->header_bar);
+  watch_widget (&self->header_bar, NULL);
 
   /* The widget tree may be freed while the page is still answering a
    * request of its own: nothing of it is touched afterwards. */
@@ -257,6 +258,8 @@ nuvashalauncher_content_page_dispose (GObject *object)
   g_clear_handle_id (&self->installed.index_flush_source, g_source_remove);
   g_cancellable_cancel (self->installed.scan);
   g_clear_object (&self->installed.scan);
+  g_cancellable_cancel (self->installed.update_cancellable);
+  g_clear_object (&self->installed.update_cancellable);
 
   /* A batch of updates that was still being applied is not applied any
      more: the plans and fetches hold the page weakly and stop. */
@@ -264,6 +267,7 @@ nuvashalauncher_content_page_dispose (GObject *object)
 
   if (self->header_bar != NULL)
     nuvashalauncher_content_page_detach_header (self, self->header_bar);
+  watch_widget (&self->header_bar, NULL);
   g_clear_object (&self->header_search_clamp);
   g_clear_object (&self->switcher);
   g_clear_object (&self->installed.actions);

@@ -213,7 +213,11 @@ nuvashalauncher_modrinth_versions_async (const char *project_id, NuvashaLauncher
   else if (nuvashalauncher_content_type_needs_loader (type) && loader != NULL &&
            *loader != '\0')
     {
-      loaders = nuvashalauncher_modrinth_loaders_json (loader);
+      if (g_strcmp0 (minecraft_version, "1.20.1") == 0 &&
+          g_strcmp0 (loader, "neoforge") == 0)
+        loaders = g_strdup ("[\"neoforge\",\"forge\"]");
+      else
+        loaders = nuvashalauncher_modrinth_loaders_json (loader);
       escaped_loaders = g_uri_escape_string (loaders, NULL, FALSE);
     }
 
@@ -449,12 +453,35 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
       for (gsize i = 0; i < G_N_ELEMENTS (shader_loaders); i++)
         json_builder_add_string_value (builder, shader_loaders[i]);
     }
+  else if (type == NUVASHALAUNCHER_CONTENT_MODPACK)
+    {
+      if (loader != NULL && *loader != '\0')
+        {
+          json_builder_add_string_value (builder, loader);
+          if (g_strcmp0 (loader, "quilt") == 0)
+            json_builder_add_string_value (builder, "fabric");
+          else if (g_strcmp0 (minecraft_version, "1.20.1") == 0 &&
+                   g_strcmp0 (loader, "neoforge") == 0)
+            json_builder_add_string_value (builder, "forge");
+        }
+      else
+        {
+          static const char *const pack_loaders[] = {
+            "fabric", "forge", "neoforge", "quilt", "minecraft"
+          };
+          for (gsize i = 0; i < G_N_ELEMENTS (pack_loaders); i++)
+            json_builder_add_string_value (builder, pack_loaders[i]);
+        }
+    }
   else if (nuvashalauncher_content_type_needs_loader (type) &&
            loader != NULL && *loader != '\0')
     {
       json_builder_add_string_value (builder, loader);
       if (g_strcmp0 (loader, "quilt") == 0)
         json_builder_add_string_value (builder, "fabric");
+      else if (g_strcmp0 (minecraft_version, "1.20.1") == 0 &&
+               g_strcmp0 (loader, "neoforge") == 0)
+        json_builder_add_string_value (builder, "forge");
     }
   else
     {
@@ -473,6 +500,80 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
   return json_to_string (root, FALSE);
 }
 
+#define MODRINTH_HASH_BATCH_MAX 200u
+#define MODRINTH_PROJECT_BATCH_MAX 100u
+
+typedef struct {
+  NuvashaLauncherTaskScope *scope;
+  GHashTable *merged;
+  GError *first_error;
+  guint pending;
+  gboolean is_projects;
+} BatchMerge;
+
+static void
+batch_merge_free (BatchMerge *merge)
+{
+  g_clear_pointer (&merge->scope, nuvashalauncher_task_scope_unref);
+  g_clear_pointer (&merge->merged, g_hash_table_unref);
+  g_clear_error (&merge->first_error);
+  g_free (merge);
+}
+
+static void
+on_batch_chunk_done (GObject *source G_GNUC_UNUSED,
+                     GAsyncResult *result,
+                     gpointer user_data)
+{
+  BatchMerge *merge = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GHashTable) part = NULL;
+
+  part = merge->is_projects
+           ? nuvashalauncher_modrinth_projects_by_ids_finish (result, &error)
+           : nuvashalauncher_modrinth_versions_by_hashes_finish (result, &error);
+
+  if (part != NULL)
+    {
+      GHashTableIter iter;
+      gpointer k = NULL, v = NULL;
+      g_hash_table_iter_init (&iter, part);
+      while (g_hash_table_iter_next (&iter, &k, &v))
+        {
+          g_hash_table_iter_steal (&iter);
+          g_hash_table_replace (merge->merged, k, v);
+        }
+    }
+  else if (error != NULL && merge->first_error == NULL)
+    {
+      merge->first_error = g_steal_pointer (&error);
+    }
+
+  merge->pending--;
+  if (merge->pending > 0)
+    return;
+
+  if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (merge->scope)))
+    {
+      nuvashalauncher_task_scope_return_error (
+        merge->scope,
+        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled"));
+    }
+  else if (g_hash_table_size (merge->merged) == 0 && merge->first_error != NULL)
+    {
+      nuvashalauncher_task_scope_return_error (
+        merge->scope, g_steal_pointer (&merge->first_error));
+    }
+  else
+    {
+      nuvashalauncher_task_scope_return_pointer (
+        merge->scope, g_steal_pointer (&merge->merged),
+        (GDestroyNotify) g_hash_table_unref);
+    }
+
+  batch_merge_free (merge);
+}
+
 NuvashaLauncherTaskScope *
 nuvashalauncher_modrinth_updates_by_hashes_url_async (
   const char                 *url,
@@ -488,6 +589,33 @@ nuvashalauncher_modrinth_updates_by_hashes_url_async (
 
   g_return_val_if_fail (url != NULL, NULL);
   g_return_val_if_fail (minecraft_version != NULL, NULL);
+
+  if (hashes != NULL && hashes->len > MODRINTH_HASH_BATCH_MAX)
+    {
+      NuvashaLauncherTaskScope *outer =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (outer);
+      BatchMerge *merge = g_new0 (BatchMerge, 1);
+      merge->scope = nuvashalauncher_task_scope_ref (outer);
+      merge->merged = g_hash_table_new_full (
+        g_str_hash, g_str_equal, g_free,
+        (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+      merge->pending = (hashes->len + MODRINTH_HASH_BATCH_MAX - 1) / MODRINTH_HASH_BATCH_MAX;
+
+      for (guint off = 0; off < hashes->len; off += MODRINTH_HASH_BATCH_MAX)
+        {
+          g_autoptr (GPtrArray) slice = g_ptr_array_new ();
+          guint end = MIN (off + MODRINTH_HASH_BATCH_MAX, hashes->len);
+          for (guint i = off; i < end; i++)
+            g_ptr_array_add (slice, g_ptr_array_index (hashes, i));
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_modrinth_updates_by_hashes_url_async (
+              url, type, slice, minecraft_version, loader,
+              on_batch_chunk_done, merge),
+            cancellable);
+        }
+      return outer;
+    }
 
   scope = nuvashalauncher_modrinth_request_new (callback, user_data, updates_answer,
                                                 NUVASHALAUNCHER_NOT_FOUND_IS_ABSENT,
@@ -587,6 +715,32 @@ nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
                                                    GAsyncReadyCallback callback,
                                                    gpointer            user_data)
 {
+  if (hashes != NULL && hashes->len > MODRINTH_HASH_BATCH_MAX)
+    {
+      NuvashaLauncherTaskScope *outer =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (outer);
+      BatchMerge *merge = g_new0 (BatchMerge, 1);
+      merge->scope = nuvashalauncher_task_scope_ref (outer);
+      merge->merged = g_hash_table_new_full (
+        g_str_hash, g_str_equal, g_free,
+        (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+      merge->pending = (hashes->len + MODRINTH_HASH_BATCH_MAX - 1) / MODRINTH_HASH_BATCH_MAX;
+
+      for (guint off = 0; off < hashes->len; off += MODRINTH_HASH_BATCH_MAX)
+        {
+          g_autoptr (GPtrArray) slice = g_ptr_array_new ();
+          guint end = MIN (off + MODRINTH_HASH_BATCH_MAX, hashes->len);
+          for (guint i = off; i < end; i++)
+            g_ptr_array_add (slice, g_ptr_array_index (hashes, i));
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_modrinth_versions_by_hashes_async (
+              slice, on_batch_chunk_done, merge),
+            cancellable);
+        }
+      return outer;
+    }
+
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_modrinth_request_new (callback, user_data,
                                           versions_by_hashes_answer,
@@ -675,6 +829,33 @@ nuvashalauncher_modrinth_projects_by_ids_async (GPtrArray          *project_ids,
   g_autofree char *escaped = NULL;
   g_autofree char *url = NULL;
   g_autoptr (JsonNode) root = NULL;
+
+  if (project_ids != NULL && project_ids->len > MODRINTH_PROJECT_BATCH_MAX)
+    {
+      NuvashaLauncherTaskScope *outer =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (outer);
+      BatchMerge *merge = g_new0 (BatchMerge, 1);
+      merge->scope = nuvashalauncher_task_scope_ref (outer);
+      merge->merged = g_hash_table_new_full (
+        g_str_hash, g_str_equal, g_free,
+        (GDestroyNotify) nuvashalauncher_modrinth_details_free);
+      merge->pending = (project_ids->len + MODRINTH_PROJECT_BATCH_MAX - 1) / MODRINTH_PROJECT_BATCH_MAX;
+      merge->is_projects = TRUE;
+
+      for (guint off = 0; off < project_ids->len; off += MODRINTH_PROJECT_BATCH_MAX)
+        {
+          g_autoptr (GPtrArray) slice = g_ptr_array_new ();
+          guint end = MIN (off + MODRINTH_PROJECT_BATCH_MAX, project_ids->len);
+          for (guint i = off; i < end; i++)
+            g_ptr_array_add (slice, g_ptr_array_index (project_ids, i));
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_modrinth_projects_by_ids_async (
+              slice, on_batch_chunk_done, merge),
+            cancellable);
+        }
+      return outer;
+    }
 
   if (project_ids == NULL || project_ids->len == 0)
     {
@@ -792,9 +973,8 @@ nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *versio
       if (dependency->type != NUVASHALAUNCHER_DEPENDENCY_REQUIRED)
         continue;
 
-      /* A dependency that names no project names nothing that could be
-       * fetched, so the install cannot go on as if it did not exist. */
-      if (dependency->project_id == NULL)
+      /* A dependency that names neither a project nor a version cannot be fetched. */
+      if (dependency->project_id == NULL && dependency->version_id == NULL)
         {
           g_set_error_literal (error, NUVASHALAUNCHER_MODRINTH_ERROR,
                                NUVASHALAUNCHER_MODRINTH_ERROR_PARSE,
@@ -806,17 +986,26 @@ nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *versio
           return NULL;
         }
 
-      if (installed != NULL &&
+      /* Ignore self-dependencies. */
+      if (dependency->project_id != NULL && version->project_id != NULL &&
+          *version->project_id != '\0' &&
+          g_strcmp0 (dependency->project_id, version->project_id) == 0)
+        continue;
+
+      if (dependency->project_id != NULL && installed != NULL &&
           g_hash_table_contains (installed, dependency->project_id))
         continue;
 
-      /* The same project twice is one file: installing it twice would
-       * leave two copies of it in the folder. */
+      /* The same project (or pinned version) twice is one file: installing it
+       * twice would leave two copies of it in the folder. */
       for (guint j = 0; j < pending->len && !already; j++)
         {
           NuvashaLauncherModrinthDependency *one = g_ptr_array_index (pending, j);
 
-          already = g_strcmp0 (one->project_id, dependency->project_id) == 0;
+          if (dependency->project_id != NULL && one->project_id != NULL)
+            already = g_strcmp0 (one->project_id, dependency->project_id) == 0;
+          else if (dependency->version_id != NULL && one->version_id != NULL)
+            already = g_strcmp0 (one->version_id, dependency->version_id) == 0;
         }
 
       if (already)

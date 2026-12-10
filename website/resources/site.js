@@ -13,6 +13,10 @@
   var root = document.documentElement;
   var systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   var themeOverride;
+  try {
+    var saved = localStorage.getItem('nuvasha-theme');
+    if (saved === 'light' || saved === 'dark') themeOverride = saved;
+  } catch (e) {}
 
   function syncTheme() {
     var theme = themeOverride || (systemTheme.matches ? 'dark' : 'light');
@@ -52,12 +56,14 @@
       }
     });
     sync();
+    document.dispatchEvent(new CustomEvent('nuvasha-theme-change', { detail: { theme: theme } }));
   }
 
   syncTheme();
   systemTheme.addEventListener('change', syncTheme);
   btn.addEventListener('click', function () {
     themeOverride = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('nuvasha-theme', themeOverride); } catch (e) {}
     syncTheme();
   });
 })();
@@ -135,10 +141,25 @@ document.querySelectorAll('.code button.copy').forEach(function (btn) {
 });
 
 // Mermaid diagrams on Docs page
-if (document.querySelector('.mermaid')) {
-  import('https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs').then(function (m) {
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    m.default.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
-    m.default.run();
+var mermaidNodes = Array.from(document.querySelectorAll('.mermaid'));
+if (mermaidNodes.length > 0) {
+  mermaidNodes.forEach(function (el) {
+    el.dataset.mermaidSource = el.textContent;
   });
+  var mermaidMod = null;
+  function renderMermaid() {
+    if (!mermaidMod) return;
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    mermaidNodes.forEach(function (el) {
+      el.removeAttribute('data-processed');
+      el.textContent = el.dataset.mermaidSource;
+    });
+    mermaidMod.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+    mermaidMod.run({ nodes: mermaidNodes });
+  }
+  import('https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs').then(function (m) {
+    mermaidMod = m.default;
+    renderMermaid();
+  });
+  document.addEventListener('nuvasha-theme-change', renderMermaid);
 }

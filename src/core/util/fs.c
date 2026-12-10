@@ -89,8 +89,11 @@ nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
                          gssize length, int mode, GError **error)
 {
   g_autofree char *directory = NULL;
+  g_autofree char *base_name = NULL;
+  g_autofree char *tmp_name = NULL;
   g_autofree char *tmp_path = NULL;
   gsize byte_len = 0;
+  int parent_fd = -1;
   int fd = -1;
 
   if (path == NULL || (contents == NULL && length != 0))
@@ -104,15 +107,17 @@ nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
 
   byte_len = length < 0 ? strlen ((const char *) contents) : (gsize) length;
   directory = g_path_get_dirname (path);
-  fd = nuvashalauncher_fs_open_temporary_file (
-    directory, ".nuvashalauncher-replace-XXXXXX", &tmp_path, error);
+  base_name = g_path_get_basename (path);
+  fd = nuvashalauncher_fs_open_temporary_file_nofollow (
+    directory, &tmp_name, &tmp_path, &parent_fd, error);
   if (fd < 0)
     return FALSE;
 
   if ((byte_len > 0 && !write_all_fd (fd, (const guint8 *) contents, byte_len, path, error)))
     {
       close (fd);
-      g_unlink (tmp_path);
+      nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+      close (parent_fd);
       return FALSE;
     }
 
@@ -122,7 +127,8 @@ nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
     {
       int saved_errno = errno;
       close (fd);
-      g_unlink (tmp_path);
+      nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+      close (parent_fd);
       g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
                    "cannot set permissions on \"%s\": %s", path,
                    g_strerror (saved_errno));
@@ -138,7 +144,8 @@ nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
       {
         int saved_errno = errno;
         close (fd);
-        g_unlink (tmp_path);
+        nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+        close (parent_fd);
         g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
                      "cannot flush \"%s\": %s", path, g_strerror (saved_errno));
         return FALSE;
@@ -148,22 +155,22 @@ nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
   if (close (fd) != 0)
     {
       int saved_errno = errno;
-      g_unlink (tmp_path);
+      nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+      close (parent_fd);
       g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
                    "cannot close \"%s\": %s", path, g_strerror (saved_errno));
       return FALSE;
     }
 
-  if (g_rename (tmp_path, path) != 0)
+  if (!nuvashalauncher_fs_rename_at (parent_fd, tmp_name, base_name, error))
     {
-      int saved_errno = errno;
-      g_unlink (tmp_path);
-      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
-                   "cannot rename \"%s\" to \"%s\": %s", tmp_path, path,
-                   g_strerror (saved_errno));
+      nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+      close (parent_fd);
       return FALSE;
     }
 
+  (void) fsync (parent_fd);
+  close (parent_fd);
   return TRUE;
 }
 
@@ -204,7 +211,7 @@ nuvashalauncher_fs_get_contents_within (const char *path, goffset maximum,
       return FALSE;
     }
 
-  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
   if (fd < 0 || fstat (fd, &info) != 0)
     {
       int saved_errno = errno;
@@ -313,7 +320,7 @@ nuvashalauncher_fs_open_temporary_file (const char *directory, const char *prefi
   g_autofree char *template =
     g_build_filename (directory, prefix != NULL ? prefix : ".nuvashalauncher-XXXXXX",
                       NULL);
-  int fd = g_mkstemp (template);
+  int fd = g_mkstemp_full (template, O_RDWR | O_CLOEXEC, 0600);
 
   if (fd < 0)
     {
@@ -398,11 +405,17 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
   if (source_path == NULL || target_path == NULL)
     return FALSE;
 
-  src_fd = open (source_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  src_fd = open (source_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
   if (src_fd < 0)
     return FALSE;
 
-  if (fstat (src_fd, &st) == 0 && (st.st_mode & 0777) != 0)
+  if (fstat (src_fd, &st) != 0 || !S_ISREG (st.st_mode))
+    {
+      close (src_fd);
+      return FALSE;
+    }
+
+  if ((st.st_mode & 0777) != 0)
     dst_mode = st.st_mode & 0777;
 
   if (exclusive)
@@ -939,7 +952,8 @@ nuvashalauncher_fs_open_file_nofollow (const char *directory, const char *relati
   for (guint i = 0; i < last; i++)
     {
       int next;
-      if (mkdirat (current, parts[i], directory_mode) != 0 && errno != EEXIST)
+      if ((flags & O_CREAT) != 0 &&
+          mkdirat (current, parts[i], directory_mode) != 0 && errno != EEXIST)
         goto failed;
       next = openat (current, parts[i],
                      O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);

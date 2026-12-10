@@ -45,20 +45,25 @@ void
 nuvashalauncher_launcher_signal_process_group (NuvashaLauncher *self,
                                                int signal_number)
 {
-  const char *identifier = NULL;
-  char *end = NULL;
-  gint64 pid = 0;
+  pid_t pid = 0;
 
   g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self));
 
-  if (self->process.process != NULL)
-    identifier = g_subprocess_get_identifier (self->process.process);
+  if (self->process.pgid > 1)
+    pid = self->process.pgid;
+  else if (self->process.process != NULL)
+    {
+      const char *identifier = g_subprocess_get_identifier (self->process.process);
+      if (identifier != NULL)
+        {
+          char *end = NULL;
+          gint64 parsed = g_ascii_strtoll (identifier, &end, 10);
+          if (parsed > 1 && end != identifier && *end == '\0')
+            pid = (pid_t) parsed;
+        }
+    }
 
-  if (identifier != NULL)
-    pid = g_ascii_strtoll (identifier, &end, 10);
-
-  if (pid > 1 && end != identifier && *end == '\0' && kill ((pid_t) -pid,
-                                                               signal_number) == 0)
+  if (pid > 1 && kill (-pid, signal_number) == 0)
     return;
 
   if (self->process.process != NULL)
@@ -70,7 +75,7 @@ on_output_done (GError *error, gpointer user_data)
 {
   NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
 
-  if (error != NULL)
+  if (error != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     log_line (self, TAG_STDOUT, "the output of the game cannot be read: %s",
               error->message);
 
@@ -86,8 +91,25 @@ watch_output (NuvashaLauncher *self, GInputStream *stream, gboolean stderr_line)
     stream, stderr_line, on_output_line, on_output_done, g_object_ref (self),
     g_object_unref);
 
+  if (self->process.reader_cancellable != NULL)
+    nuvashalauncher_line_reader_set_cancellable (reader, self->process.reader_cancellable);
   self->process.readers++;
   nuvashalauncher_line_reader_start (reader);
+}
+
+static gboolean
+on_reader_drain_timeout (gpointer user_data)
+{
+  NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
+  guint source_id = self->process.reader_drain_timeout;
+
+  self->process.reader_drain_timeout = 0;
+  nuvashalauncher_task_scope_forget_source (self->scope, source_id);
+
+  if (self->process.reader_cancellable != NULL)
+    g_cancellable_cancel (self->process.reader_cancellable);
+
+  return G_SOURCE_REMOVE;
 }
 
 /* ---------------------------------------------------------- *
@@ -132,12 +154,29 @@ on_process_exited (GObject *source, GAsyncResult *result, gpointer user_data)
   if (self->process.terminated_by_signal)
     self->process.term_signal = g_subprocess_get_term_sig (self->process.process);
 
+  if (self->process.stop_timeout != 0)
+    {
+      nuvashalauncher_task_scope_remove_source (self->scope, self->process.stop_timeout);
+      self->process.stop_timeout = 0;
+    }
+
   /* The pipes can still hold the last lines of the game, so the launch
-     is over once they have been read. Keep self->process.process until
-     finish_launch() so process group signals can still be sent if
-     readers hang. */
+     is over once they have been read. If a descendant process (e.g. a
+     browser launched via xdg-open) inherited stdout/stderr, cancel the
+     readers after a short drain timeout so the instance does not stay
+     stuck in RUNNING forever. */
   if (self->process.readers == 0)
     finish_launch (self);
+  else if (self->process.reader_drain_timeout == 0)
+    {
+      guint drain_ms = g_getenv ("NUVASHALAUNCHER_TEST_FAST_TIMERS") != NULL ? 200 : 2000;
+      self->process.reader_drain_timeout =
+        g_timeout_add (drain_ms, on_reader_drain_timeout, self);
+      g_source_set_name_by_id (self->process.reader_drain_timeout,
+                               "nuvashalauncher-launch-reader-drain");
+      nuvashalauncher_task_scope_track_source (self->scope,
+                                               self->process.reader_drain_timeout);
+    }
 
   g_object_unref (self);
 }
@@ -213,6 +252,57 @@ nuvashalauncher_launcher_spawn (NuvashaLauncher *self, GPtrArray *argv, GError *
   return nuvashalauncher_launcher_spawn_game (self, argv, 0, error);
 }
 
+static gboolean
+has_nvidia_gpu (void)
+{
+  if (g_file_test ("/dev/nvidiactl", G_FILE_TEST_EXISTS))
+    return TRUE;
+
+  static const char *const vendor_dirs[] = {
+    "/usr/share/glvnd/egl_vendor.d",
+    "/etc/glvnd/egl_vendor.d",
+  };
+  for (gsize i = 0; i < G_N_ELEMENTS (vendor_dirs); i++)
+    {
+      GDir *dir = g_dir_open (vendor_dirs[i], 0, NULL);
+      if (dir == NULL)
+        continue;
+      const char *name;
+      while ((name = g_dir_read_name (dir)) != NULL)
+        {
+          if (strstr (name, "nvidia") != NULL && g_str_has_suffix (name, ".json"))
+            {
+              g_dir_close (dir);
+              return TRUE;
+            }
+        }
+      g_dir_close (dir);
+    }
+  return FALSE;
+}
+
+static void
+register_gamemode_portal_for_pid (pid_t pid)
+{
+  if (pid <= 1)
+    return;
+
+  g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
+  if (bus == NULL)
+    return;
+
+  g_dbus_connection_call (bus,
+                          "org.freedesktop.portal.Desktop",
+                          "/org/freedesktop/portal/desktop",
+                          "org.freedesktop.portal.GameMode",
+                          "RegisterGame",
+                          g_variant_new ("(i)", (gint32) pid),
+                          G_VARIANT_TYPE ("(i)"),
+                          G_DBUS_CALL_FLAGS_NONE,
+                          2000,
+                          NULL, NULL, NULL);
+}
+
 gboolean
 nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
                                      guint main_class_index, GError **error)
@@ -223,6 +313,7 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
   g_autoptr (GDateTime) now = NULL;
   g_autofree char **vector = NULL;
   const char *const *arguments = NULL;
+  gboolean disable_atfiles = FALSE;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), FALSE);
   g_return_val_if_fail (argv != NULL && main_class_index < argv->len, FALSE);
@@ -241,10 +332,22 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
       return FALSE;
     }
 
+  for (guint i = 0; i < main_class_index && i < argv->len; i++)
+    {
+      if (g_strcmp0 (g_ptr_array_index (argv, i), "--disable-@files") == 0)
+        {
+          disable_atfiles = TRUE;
+          break;
+        }
+    }
+
   launcher = g_subprocess_launcher_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE |
                                          G_SUBPROCESS_FLAGS_STDERR_PIPE);
-  gboolean use_argfile = main_class_index > 0 && self->preparation.java_major_version >= 9 &&
-                         self->log_access_token != NULL;
+  gboolean use_argfile = !disable_atfiles &&
+                         main_class_index > 0 &&
+                         self->preparation.java_major_version >= 9 &&
+                         self->log_access_token != NULL &&
+                         *self->log_access_token != '\0';
   if (use_argfile && !attach_game_arguments (launcher, argv, main_class_index, &spawn_error))
     {
       launch_finished_with_error (self, g_error_copy (spawn_error));
@@ -269,9 +372,12 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
   if (self->preparation.use_dedicated_gpu)
     {
       g_subprocess_launcher_setenv (launcher, "DRI_PRIME", "1", TRUE);
-      g_subprocess_launcher_setenv (launcher, "__NV_PRIME_RENDER_OFFLOAD", "1", TRUE);
-      g_subprocess_launcher_setenv (launcher, "__GLX_VENDOR_LIBRARY_NAME", "nvidia", TRUE);
-      g_subprocess_launcher_setenv (launcher, "__VK_LAYER_NV_optimus", "NVIDIA_only", TRUE);
+      if (has_nvidia_gpu ())
+        {
+          g_subprocess_launcher_setenv (launcher, "__NV_PRIME_RENDER_OFFLOAD", "1", TRUE);
+          g_subprocess_launcher_setenv (launcher, "__GLX_VENDOR_LIBRARY_NAME", "nvidia", TRUE);
+          g_subprocess_launcher_setenv (launcher, "__VK_LAYER_NV_optimus", "NVIDIA_only", TRUE);
+        }
     }
 
   /* The game writes its own files next to the instance: its worlds, its
@@ -300,13 +406,29 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
       return FALSE;
     }
 
-   self->process.stop_requested = FALSE;
-   self->process.exited = FALSE;
+  self->process.stop_requested = FALSE;
+  self->process.exited = FALSE;
   self->process.exited_normally = FALSE;
   self->process.terminated_by_signal = FALSE;
   self->process.exit_status = 0;
   self->process.term_signal = 0;
   self->process.readers = 0;
+  g_clear_object (&self->process.reader_cancellable);
+  self->process.reader_cancellable = g_cancellable_new ();
+  self->process.pgid = 0;
+  {
+    const char *ident = g_subprocess_get_identifier (self->process.process);
+    if (ident != NULL)
+      {
+        char *end = NULL;
+        gint64 parsed = g_ascii_strtoll (ident, &end, 10);
+        if (parsed > 1 && end != ident && *end == '\0')
+          self->process.pgid = (pid_t) parsed;
+      }
+  }
+
+  if (self->preparation.use_gamemode && self->process.pgid > 1)
+    register_gamemode_portal_for_pid (self->process.pgid);
 
   log_line (self, TAG_STATE, "the game runs as process %s",
             g_subprocess_get_identifier (self->process.process));

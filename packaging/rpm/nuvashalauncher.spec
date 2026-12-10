@@ -26,6 +26,8 @@ BuildRequires:  pkgconfig(libsoup-3.0)
 
 Requires:       hicolor-icon-theme
 Requires:       shared-mime-info
+Recommends:     gamemode
+Recommends:     mangohud
 
 %description
 Nuvasha Launcher keeps Minecraft installations separate, so each instance
@@ -78,12 +80,9 @@ appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/io.github.nuvash
 %{_datadir}/glib-2.0/schemas/io.github.nuvashalauncher.nuvashalauncher.gschema.xml
 %{_datadir}/icons/hicolor/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg
 %{_datadir}/icons/hicolor/symbolic/apps/io.github.nuvashalauncher.nuvashalauncher-symbolic.svg
-%{_datadir}/icons/hicolor/scalable/actions/export-symbolic.svg
-%{_datadir}/icons/hicolor/scalable/actions/external-link-symbolic.svg
-%{_datadir}/icons/hicolor/scalable/actions/import-symbolic.svg
 %{_datadir}/metainfo/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
 %{_datadir}/mime/packages/io.github.nuvashalauncher.nuvashalauncher.xml
 
 %changelog
-* Sat Nov 28 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}
+* Wed Dec 09 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}
 - Release notes for every version are in CHANGELOG.md

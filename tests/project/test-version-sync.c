@@ -58,12 +58,37 @@ test_changelog_md (void)
   g_test_fail_printf ("CHANGELOG.md has no release heading matching \"%s\"", expected);
 }
 
+static void
+test_metainfo_xml (void)
+{
+  g_autofree char *version = read_version ();
+  g_autofree char *changelog = read_repo_file ("CHANGELOG.md");
+  g_autofree char *metainfo = read_repo_file (
+    "data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in");
+  g_autofree char *heading = g_strdup_printf ("## [%s] - ", version);
+  const char *pos = strstr (changelog, heading);
+
+  g_assert_nonnull (pos);
+  pos += strlen (heading);
+  g_assert_cmpuint (strlen (pos), >=, 10);
+  g_autofree char *date = g_strndup (pos, 10);
+
+  g_autofree char *expected_release =
+    g_strdup_printf ("<release version=\"@VERSION@\" date=\"%s\">", date);
+  if (strstr (metainfo, expected_release) == NULL)
+    g_test_fail_printf ("metainfo.xml.in is missing %s", expected_release);
+
+  if (strstr (metainfo, "<developer id=\"io.github.nuvashalauncher\">") == NULL)
+    g_test_fail_printf ("metainfo.xml.in developer id does not match io.github.nuvashalauncher");
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
 
   g_test_add_func ("/version-sync/changelog-md", test_changelog_md);
+  g_test_add_func ("/version-sync/metainfo-xml", test_metainfo_xml);
 
   return g_test_run ();
 }

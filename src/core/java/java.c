@@ -49,6 +49,31 @@ home_has_xawt (const char *base)
   return FALSE;
 }
 
+gboolean
+java_home_has_xawt (const char *base)
+{
+  if (base == NULL || *base == '\0')
+    return FALSE;
+
+  if (home_has_xawt (base))
+    return TRUE;
+
+  {
+    g_autofree char *jre = g_build_filename (base, "jre", NULL);
+    if (home_has_xawt (jre))
+      return TRUE;
+  }
+
+  /* NixOS and some distro wrappers place the real JDK under <home>/lib/openjdk. */
+  {
+    g_autofree char *openjdk = g_build_filename (base, "lib", "openjdk", NULL);
+    if (home_has_xawt (openjdk))
+      return TRUE;
+  }
+
+  return FALSE;
+}
+
 /* True when this JVM can open a window: its home, or the JRE a JDK keeps
  * under jre/, holds AWT's X11 bridge. The executable is resolved first,
  * because a /usr/bin/java or a jvm/default link points somewhere else. */
@@ -60,7 +85,6 @@ java_has_xawt (const char *executable)
   g_autofree char *real = NULL;
   g_autofree char *dir = NULL;
   g_autofree char *home = NULL;
-  g_autofree char *jre = NULL;
 
   if (executable == NULL || *executable == '\0')
     return FALSE;
@@ -80,9 +104,8 @@ java_has_xawt (const char *executable)
   /* <home>/bin/java -> <home>; a JDK's own JRE is <home>/jre. */
   dir = g_path_get_dirname (real);
   home = g_path_get_dirname (dir);
-  jre = g_build_filename (home, "jre", NULL);
 
-  return home_has_xawt (jre) || home_has_xawt (home);
+  return java_home_has_xawt (home);
 }
 
 GQuark
@@ -108,8 +131,18 @@ nuvashalauncher_java_is_compatible (const NuvashaLauncherJava *java, int require
 {
   g_return_val_if_fail (java != NULL, FALSE);
 
-  /* The instance asked for the javaVersion.majorVersion in its version
-   * document; a newer JVM is fine, an older one is not. */
+  if (required_major <= 0)
+    return java->major_version > 0;
+
+  /* Minecraft versions requiring Java 8 (<= 1.16.5) use LWJGL 2 and
+   * URLClassLoader assumptions that break on Java 9+. */
+  if (required_major <= 8)
+    return java->major_version == 8;
+
+  /* Minecraft 1.17 declared Java 16 (EOL); Java 17 LTS is drop-in compatible. */
+  if (required_major == 16)
+    return java->major_version == 16 || java->major_version == 17;
+
   return java->major_version >= required_major;
 }
 
@@ -211,10 +244,8 @@ nuvashalauncher_java_select (GPtrArray  *javas,
   if (required_major == 0)
     return nuvashalauncher_java_best_compatible (javas, 0);
 
-  /* Automatic selection must not choose a different major. A
-   * newer JVM may be technically compatible, but it is not the runtime the
-   * required major version and can behave differently with loaders and launchers.
-   * Leave the automatic choice unset until the required major is present. */
+  /* Automatic selection prefers the exact requested major version. For
+   * Java 16 (Minecraft 1.17, now EOL), fall back to Java 17 LTS if 16 is absent. */
   NuvashaLauncherJava *best_headless = NULL;
   for (guint i = 0; i < javas->len; i++)
     {
@@ -226,6 +257,25 @@ nuvashalauncher_java_select (GPtrArray  *javas,
             return java;
           if (best_headless == NULL)
             best_headless = java;
+        }
+    }
+
+  if (best_headless != NULL)
+    return best_headless;
+
+  if (required_major == 16)
+    {
+      for (guint i = 0; i < javas->len; i++)
+        {
+          NuvashaLauncherJava *java = g_ptr_array_index (javas, i);
+
+          if (java->major_version == 17)
+            {
+              if (!java->headless)
+                return java;
+              if (best_headless == NULL)
+                best_headless = java;
+            }
         }
     }
 

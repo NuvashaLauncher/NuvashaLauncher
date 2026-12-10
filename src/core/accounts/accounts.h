@@ -154,7 +154,7 @@ gboolean nuvashalauncher_accounts_load_sync  (NuvashaLauncherAccounts  *self,
 gboolean nuvashalauncher_accounts_flush_sync (NuvashaLauncherAccounts  *self,
                                               GError                  **error);
 
-/* (transfer container) The accounts in the order they were added, as
+/* (transfer none) The accounts in the order they were added, as
    NuvashaLauncherAccount* this store keeps. */
 GPtrArray *nuvashalauncher_accounts_list (NuvashaLauncherAccounts *self);
 

@@ -37,6 +37,8 @@ nuvashalauncher_modrinth_dependency_to_string (NuvashaLauncherModrinthDependency
 static NuvashaLauncherModrinthDependencyType
 dependency_type_from_string (const char *value)
 {
+  if (value == NULL || *value == '\0' || g_strcmp0 (value, "required") == 0)
+    return NUVASHALAUNCHER_DEPENDENCY_REQUIRED;
   if (g_strcmp0 (value, "optional") == 0)
     return NUVASHALAUNCHER_DEPENDENCY_OPTIONAL;
   if (g_strcmp0 (value, "embedded") == 0)
@@ -44,7 +46,9 @@ dependency_type_from_string (const char *value)
   if (g_strcmp0 (value, "incompatible") == 0)
     return NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE;
 
-  return NUVASHALAUNCHER_DEPENDENCY_REQUIRED;
+  /* Default unrecognized future dependency types to optional rather than
+   * auto-installing them as required. */
+  return NUVASHALAUNCHER_DEPENDENCY_OPTIONAL;
 }
 
 void
@@ -505,34 +509,51 @@ nuvashalauncher_modrinth_version_fits (NuvashaLauncherModrinthVersion *version, 
   if (type == NUVASHALAUNCHER_CONTENT_DATAPACK)
     return nuvashalauncher_modrinth_string_array_has (version->loaders, "datapack");
 
-  if (!nuvashalauncher_content_type_needs_loader (type) || loader == NULL ||
-      *loader == '\0')
+  if (!nuvashalauncher_content_type_needs_loader (type))
     return TRUE;
+
+  if (loader == NULL || *loader == '\0')
+    return FALSE;
 
   /* A mod that names no loader is one the loader runs itself, so it is
    * nothing to offer for an instance that has one. */
   if (version->loaders == NULL || version->loaders->len == 0)
     return FALSE;
 
+  gboolean neoforge_1201 = g_strcmp0 (minecraft_version, "1.20.1") == 0 &&
+                           g_strcmp0 (loader, "neoforge") == 0;
+
   for (guint i = 0; i < version->loaders->len; i++)
     {
-      if (nuvashalauncher_modrinth_loader_runs (loader, g_ptr_array_index (version->loaders, i)))
+      const char *vloader = g_ptr_array_index (version->loaders, i);
+
+      if (nuvashalauncher_modrinth_loader_runs (loader, vloader) ||
+          (neoforge_1201 && g_strcmp0 (vloader, "forge") == 0))
         return TRUE;
     }
 
   return FALSE;
 }
 
-/* Newest first, which is the order a list of versions is read in. The
- * dates are ISO 8601 in UTC, so the order of the strings is the order
- * of the moments they name. */
+/* Newest first, which is the order a list of versions is read in. Parse ISO
+ * 8601 timestamps so differing offsets or fractional seconds compare properly. */
 static int
 compare_by_date (gconstpointer a, gconstpointer b)
 {
   const NuvashaLauncherModrinthVersion *left = *(const NuvashaLauncherModrinthVersion *const *) a;
   const NuvashaLauncherModrinthVersion *right = *(const NuvashaLauncherModrinthVersion *const *) b;
+  g_autoptr (GDateTime) dt_left = NULL;
+  g_autoptr (GDateTime) dt_right = NULL;
 
-  return strcmp (right->date_published, left->date_published);
+  if (left->date_published != NULL && *left->date_published != '\0')
+    dt_left = g_date_time_new_from_iso8601 (left->date_published, NULL);
+  if (right->date_published != NULL && *right->date_published != '\0')
+    dt_right = g_date_time_new_from_iso8601 (right->date_published, NULL);
+
+  if (dt_left != NULL && dt_right != NULL)
+    return g_date_time_compare (dt_right, dt_left);
+
+  return g_strcmp0 (right->date_published, left->date_published);
 }
 
 GPtrArray *

@@ -56,7 +56,7 @@ build_servers_nbt (NuvashaLauncherServersPage *self)
       nuvashalauncher_nbt_compound_set (
         c, nuvashalauncher_nbt_new_string ("ip", s->ip));
 
-      if (s->has_accept_textures || s->accept_textures != 0)
+      if (s->has_accept_textures)
         nuvashalauncher_nbt_compound_set (
           c, nuvashalauncher_nbt_new_byte ("acceptTextures", s->accept_textures));
       if (s->icon_b64 != NULL && *s->icon_b64 != '\0')
@@ -271,7 +271,10 @@ on_server_ping_ready (GObject *source G_GNUC_UNUSED,
                 {
                   g_free (req->entry->icon_b64);
                   req->entry->icon_b64 = g_strdup (status->icon_b64);
-                  servers_page_schedule_save (self);
+                  if (self->launcher == NULL ||
+                      !nuvashalauncher_launch_state_is_busy (
+                        nuvashalauncher_launcher_get_state (self->launcher)))
+                    servers_page_schedule_save (self);
                 }
             }
           else

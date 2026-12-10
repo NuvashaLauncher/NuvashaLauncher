@@ -189,6 +189,16 @@ nuvashalauncher_launch_build_arguments_internal (
 
   placeholders = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
 
+  g_autofree char *undashed_uuid = NULL;
+  if (session->uuid != NULL)
+    {
+      GString *stripped = g_string_sized_new (32);
+      for (const char *p = session->uuid; *p != '\0'; p++)
+        if (*p != '-')
+          g_string_append_c (stripped, *p);
+      undashed_uuid = g_string_free (stripped, FALSE);
+    }
+
   /* Minecraft versions through 1.6 use one legacy session argument rather
      than the separate UUID and access-token arguments used by newer
      versions. The old launcher format is token:<access-token>:<uuid>. */
@@ -197,14 +207,14 @@ nuvashalauncher_launch_build_arguments_internal (
       g_strcmp0 (session->access_token, NUVASHALAUNCHER_LAUNCH_OFFLINE_TOKEN) != 0)
     {
       legacy_session = g_strdup_printf ("token:%s:%s", session->access_token,
-                                        session->uuid != NULL ? session->uuid
-                                                               : "");
+                                        undashed_uuid != NULL ? undashed_uuid
+                                                              : "");
       auth_session = legacy_session;
     }
 
   /* Who the player is: the account, not a name nuvashalauncher made up. */
   put_placeholder (placeholders, "auth_player_name", session->name);
-  put_placeholder (placeholders, "auth_uuid", session->uuid);
+  put_placeholder (placeholders, "auth_uuid", undashed_uuid);
   put_placeholder (placeholders, "auth_access_token", session->access_token);
   put_placeholder (placeholders, "auth_session", auth_session);
   put_placeholder (placeholders, "auth_xuid", "");
@@ -296,12 +306,16 @@ nuvashalauncher_launch_build_arguments_internal (
                              ? resolved->natives_directory
                              : ""));
 
-  if (!argv_has (argv, "-cp", "-classpath") &&
+  if (!argv_has (argv, "-cp", NULL) &&
+      !argv_has (argv, "-classpath", NULL) &&
       !argv_has (argv, "--class-path", "--class-path="))
     {
       g_ptr_array_add (argv, g_strdup ("-cp"));
-      g_ptr_array_add (argv, g_strdup (resolved->classpath));
+      g_ptr_array_add (argv, g_strdup (resolved->classpath != NULL ? resolved->classpath : ""));
     }
+
+  if (!argv_has (argv, NULL, "-Dlog4j2.formatMsgNoLookups="))
+    g_ptr_array_add (argv, g_strdup ("-Dlog4j2.formatMsgNoLookups=true"));
 
   if (resolved->logging_argument != NULL)
     g_ptr_array_add (argv,
