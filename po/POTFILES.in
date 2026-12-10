@@ -157,8 +157,6 @@ src/ui/pages/worlds-page-actions.c
 src/ui/pages/worlds-page-import.c
 src/ui/pages/worlds-page-rows.c
 src/ui/pages/worlds-page.c
-src/core/util/zip-reader.c
-src/core/util/zip-writer.c
 resources/ui/content-page.ui
 resources/ui/create-instance.ui
 resources/ui/download-row.ui
