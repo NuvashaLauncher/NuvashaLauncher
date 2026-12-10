@@ -53,7 +53,7 @@ jobs:
           echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
           apt-get update -o Acquire::Languages=none
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential debhelper desktop-file-utils \
+            build-essential debhelper desktop-file-utils appstream \
             pkg-config gettext \
             libglib2.0-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
             libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
