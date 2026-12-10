@@ -9,7 +9,7 @@ Install `flatpak` and `flatpak-builder`, make sure Flathub is configured, and ru
 ```sh
 flatpak remote-add --user --if-not-exists flathub \
   https://flathub.org/repo/flathub.flatpakrepo
-flatpak-builder --user --install --force-clean \
+flatpak-builder --user --install --default-branch=stable --force-clean \
   --install-deps-from=flathub \
   build/flatpak \
   packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml

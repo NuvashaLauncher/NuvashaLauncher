@@ -23,6 +23,7 @@ depends=(
   'shared-mime-info'
 )
 optdepends=(
+  'flite: Minecraft Narrator text-to-speech support'
   'gamemode: Feral GameMode performance optimization'
   'mangohud: MangoHud performance overlay'
 )

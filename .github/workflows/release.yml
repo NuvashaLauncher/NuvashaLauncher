@@ -294,7 +294,7 @@ jobs:
 
           # Flatpak OSTree repo + .flatpakref
           FLATPAK_APP_ID=io.github.nuvashalauncher.nuvashalauncher
-          FLATPAK_BRANCH=master
+          FLATPAK_BRANCH=stable
           mkdir -p website/build/flatpak/repo
           ostree init --mode=archive-z2 --repo=website/build/flatpak/repo
           for bundle in dist/*.flatpak; do
@@ -302,6 +302,13 @@ jobs:
           done
           for arch in x86_64 aarch64; do
             ostree --repo=website/build/flatpak/repo rev-parse "app/$FLATPAK_APP_ID/$arch/$FLATPAK_BRANCH"
+            flatpak build-commit-from \
+              --gpg-sign="$KEY_ID" \
+              --no-update-summary \
+              --src-repo=website/build/flatpak/repo \
+              --src-ref="app/$FLATPAK_APP_ID/$arch/$FLATPAK_BRANCH" \
+              --end-of-life="The master branch has moved to stable. Reinstall from ${BASE_URL}/nuvashalauncher.flatpakref." \
+              website/build/flatpak/repo "app/$FLATPAK_APP_ID/$arch/master"
           done
           flatpak build-update-repo --gpg-sign="$KEY_ID" --generate-static-deltas website/build/flatpak/repo
           cat > website/build/nuvashalauncher.flatpakref <<EOF

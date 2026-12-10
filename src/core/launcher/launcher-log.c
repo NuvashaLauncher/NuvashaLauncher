@@ -245,3 +245,142 @@ nuvashalauncher_launcher_clear_log (NuvashaLauncher *self)
     g_ptr_array_set_size (self->pending_batch, 0);
   g_queue_clear_full (self->lines, g_free);
 }
+
+static gboolean
+strip_log4j_suffix (const char *body,
+                    gsize      *len_inout,
+                    gboolean   *had_xml_inout,
+                    gboolean   *is_error_inout)
+{
+  static const struct {
+    const char *tag;
+    gboolean    is_throwable;
+  } suffixes[] = {
+    { "]]></log4j:Message>", FALSE },
+    { "]]></log4j:Throwable>", TRUE },
+  };
+  gsize len = *len_inout;
+
+  while (len > 0 && (body[len - 1] == ' ' || body[len - 1] == '\t' || body[len - 1] == '\r'))
+    len--;
+
+  for (guint i = 0; i < G_N_ELEMENTS (suffixes); i++)
+    {
+      gsize tag_len = strlen (suffixes[i].tag);
+      if (len >= tag_len &&
+          memcmp (body + len - tag_len, suffixes[i].tag, tag_len) == 0)
+        {
+          *len_inout = len - tag_len;
+          *had_xml_inout = TRUE;
+          if (suffixes[i].is_throwable)
+            *is_error_inout = TRUE;
+          return TRUE;
+        }
+    }
+
+  return FALSE;
+}
+
+char *
+nuvashalauncher_launcher_format_log_line (const char *line,
+                                          gboolean   *out_is_error)
+{
+  gboolean is_error = out_is_error != NULL ? *out_is_error : FALSE;
+  gboolean has_timestamp = FALSE;
+  gboolean had_xml = FALSE;
+  const char *body = line;
+  const char *trimmed = NULL;
+  const char *content = NULL;
+  gsize content_len = 0;
+  char *result = NULL;
+
+  if (line == NULL)
+    return NULL;
+
+  has_timestamp = strlen (line) >= 9 && line[2] == ':' &&
+                  line[5] == ':' && line[8] == ' ';
+  if (has_timestamp)
+    body = line + 9;
+
+  if (has_timestamp && body[0] == '[')
+    {
+      const char *tag_end = strchr (body, ']');
+      if (tag_end != NULL && tag_end[1] == ' ')
+        {
+          if (g_str_has_prefix (body, "[stdout]") ||
+              g_str_has_prefix (body, "[state]"))
+            {
+              body = tag_end + 2;
+            }
+          else if (g_str_has_prefix (body, "[stderr]"))
+            {
+              body = tag_end + 2;
+              is_error = TRUE;
+            }
+        }
+    }
+
+  trimmed = body;
+  while (*trimmed == ' ' || *trimmed == '\t')
+    trimmed++;
+
+  if (g_str_has_prefix (trimmed, "<log4j:Event ") ||
+      g_str_equal (trimmed, "</log4j:Event>") ||
+      g_str_equal (trimmed, "</log4j:Message>") ||
+      g_str_equal (trimmed, "</log4j:Throwable>") ||
+      g_str_equal (trimmed, "]]></log4j:Message>") ||
+      g_str_equal (trimmed, "]]></log4j:Throwable>"))
+    return NULL;
+
+  if (g_str_has_prefix (trimmed, "<log4j:Message><![CDATA["))
+    {
+      content = trimmed + strlen ("<log4j:Message><![CDATA[");
+      had_xml = TRUE;
+    }
+  else if (g_str_has_prefix (trimmed, "<log4j:Throwable><![CDATA["))
+    {
+      content = trimmed + strlen ("<log4j:Throwable><![CDATA[");
+      had_xml = TRUE;
+      is_error = TRUE;
+    }
+  else
+    {
+      content = body;
+    }
+
+  content_len = strlen (content);
+  strip_log4j_suffix (content, &content_len, &had_xml, &is_error);
+
+  if (had_xml)
+    {
+      gsize non_ws = content_len;
+      while (non_ws > 0 && (content[non_ws - 1] == ' ' || content[non_ws - 1] == '\t' ||
+                            content[non_ws - 1] == '\r'))
+        non_ws--;
+      if (non_ws == 0)
+        return NULL;
+    }
+
+  if (has_timestamp)
+    {
+      if (is_error && g_str_has_prefix (line + 9, "[stderr] "))
+        result = g_strdup_printf ("%.8s [error] %.*s", line, (int) content_len, content);
+      else
+        result = g_strdup_printf ("%.8s %.*s", line, (int) content_len, content);
+    }
+  else
+    {
+      result = g_strndup (content, content_len);
+    }
+
+  if (!is_error &&
+      (strstr (result, "[error]") != NULL ||
+       strstr (result, "/ERROR]") != NULL ||
+       strstr (result, "[STDERR]") != NULL))
+    is_error = TRUE;
+
+  if (out_is_error != NULL)
+    *out_is_error = is_error;
+
+  return result;
+}

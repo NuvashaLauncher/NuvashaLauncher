@@ -280,6 +280,12 @@ guint nuvashalauncher_launcher_get_line_limit (NuvashaLauncher *self);
 /* The number of lines the log holds right now. */
 guint nuvashalauncher_launcher_get_line_count (NuvashaLauncher *self);
 
+/* Format a raw launcher log line for display (CLI or UI), stripping internal
+ * stream tags and single-line or multiline Log4j XML wrappers. Returns NULL
+ * for pure wrapper lines that should be hidden. */
+char *nuvashalauncher_launcher_format_log_line (const char *line,
+                                                gboolean   *out_is_error);
+
 char *nuvashalauncher_launcher_get_log_text (NuvashaLauncher *self);
 
 void nuvashalauncher_launcher_foreach_log_line (NuvashaLauncher *self,

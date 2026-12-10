@@ -68,87 +68,10 @@ logs_page_schedule_scroll_to_end (NuvashaLauncherLogsPage *self)
 static char *
 display_line (const char *line, gboolean *out_is_error)
 {
-  const char *body = NULL;
-  const char *tag_start = NULL;
-  const char *tag_end = NULL;
-  g_autofree char *formatted = NULL;
-  gboolean is_error = FALSE;
-
   if (out_is_error != NULL)
     *out_is_error = FALSE;
 
-  if (line == NULL)
-    return NULL;
-
-  formatted = g_strdup (line);
-
-  if (strlen (line) >= 10 && line[2] == ':' && line[5] == ':' &&
-      line[8] == ' ' && line[9] == '[')
-    {
-      tag_start = line + 9;
-      tag_end = strchr (tag_start, ']');
-
-      if (tag_end != NULL && tag_end[1] == ' ')
-        {
-          body = tag_end + 2;
-
-          if (g_str_has_prefix (tag_start, "[stdout]") ||
-              g_str_has_prefix (tag_start, "[state]"))
-            {
-              g_free (g_steal_pointer (&formatted));
-              formatted = g_strdup_printf ("%.8s %s", line, body);
-            }
-          else if (g_str_has_prefix (tag_start, "[stderr]"))
-            {
-              g_free (g_steal_pointer (&formatted));
-              formatted = g_strdup_printf ("%.8s [error] %s", line, body);
-              is_error = TRUE;
-            }
-        }
-    }
-
-  body = formatted;
-  if (strlen (formatted) >= 10 && formatted[8] == ' ')
-    body = formatted + 9;
-  while (*body == ' ' || *body == '\t')
-    body++;
-
-  if (g_str_has_prefix (body, "<log4j:Event ") ||
-      g_str_equal (body, "</log4j:Event>") ||
-      g_str_equal (body, "</log4j:Message>"))
-    return NULL;
-
-  if (g_str_has_prefix (body, "<log4j:Message><![CDATA["))
-    body += strlen ("<log4j:Message><![CDATA[");
-
-  {
-    const char *suffix = strstr (body, "]]></log4j:Message>");
-
-    if (suffix != NULL)
-      {
-        char *xml_line = g_strdup_printf ("%.8s %.*s", formatted,
-                                          (int) (suffix - body), body);
-        if (!is_error &&
-            (strstr (xml_line, "[error]") != NULL ||
-             strstr (xml_line, "/ERROR]") != NULL ||
-             strstr (xml_line, "[STDERR]") != NULL))
-          is_error = TRUE;
-        if (out_is_error != NULL)
-          *out_is_error = is_error;
-        return xml_line;
-      }
-  }
-
-  if (!is_error &&
-      (strstr (formatted, "[error]") != NULL ||
-       strstr (formatted, "/ERROR]") != NULL ||
-       strstr (formatted, "[STDERR]") != NULL))
-    is_error = TRUE;
-
-  if (out_is_error != NULL)
-    *out_is_error = is_error;
-
-  return g_steal_pointer (&formatted);
+  return nuvashalauncher_launcher_format_log_line (line, out_is_error);
 }
 
 static void

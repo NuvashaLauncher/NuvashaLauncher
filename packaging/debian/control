@@ -30,6 +30,7 @@ Depends:
  ${misc:Depends},
  ${shlibs:Depends}
 Suggests:
+ flite,
  gamemode,
  mangohud
 Description: Minecraft launcher for Linux

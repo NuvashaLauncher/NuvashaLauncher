@@ -284,6 +284,7 @@ typedef struct {
   GMainLoop *loop;
   NuvashaLauncher *launcher;
   CliProgressBar progress;
+  gboolean quiet;
   gboolean finished;
   int exit_code;
 } HeadlessLaunchData;
@@ -310,82 +311,6 @@ on_launch_signal (gpointer user_data)
   return G_SOURCE_CONTINUE;
 }
 
-static char *
-format_cli_log_line (const char *line, gboolean *out_is_error)
-{
-  g_autofree char *formatted = NULL;
-  const char *body = NULL;
-  gboolean is_error = out_is_error != NULL ? *out_is_error : FALSE;
-  gboolean has_timestamp = FALSE;
-
-  if (line == NULL)
-    return NULL;
-
-  formatted = g_strdup (line);
-
-  if (strlen (line) >= 10 && line[2] == ':' && line[5] == ':' &&
-      line[8] == ' ' && line[9] == '[')
-    {
-      const char *tag_start = line + 9;
-      const char *tag_end = strchr (tag_start, ']');
-
-      if (tag_end != NULL && tag_end[1] == ' ')
-        {
-          body = tag_end + 2;
-
-          if (g_str_has_prefix (tag_start, "[stdout]") ||
-              g_str_has_prefix (tag_start, "[state]"))
-            {
-              g_free (g_steal_pointer (&formatted));
-              formatted = g_strdup_printf ("%.8s %s", line, body);
-            }
-          else if (g_str_has_prefix (tag_start, "[stderr]"))
-            {
-              g_free (g_steal_pointer (&formatted));
-              formatted = g_strdup_printf ("%.8s [error] %s", line, body);
-              is_error = TRUE;
-            }
-        }
-    }
-
-  body = formatted;
-  has_timestamp = strlen (formatted) >= 9 && formatted[2] == ':' &&
-                  formatted[5] == ':' && formatted[8] == ' ';
-  if (has_timestamp)
-    body = formatted + 9;
-  while (*body == ' ' || *body == '\t')
-    body++;
-
-  if (g_str_has_prefix (body, "<log4j:Event ") ||
-      g_str_equal (body, "</log4j:Event>") ||
-      g_str_equal (body, "</log4j:Message>"))
-    return NULL;
-
-  if (g_str_has_prefix (body, "<log4j:Message><![CDATA["))
-    body += strlen ("<log4j:Message><![CDATA[");
-
-  const char *suffix = strstr (body, "]]></log4j:Message>");
-  if (suffix != NULL)
-    {
-      char *xml_line = has_timestamp
-                         ? g_strdup_printf ("%.8s %.*s", formatted,
-                                            (int) (suffix - body), body)
-                         : g_strndup (body, (gsize) (suffix - body));
-      if (!is_error &&
-          (strstr (xml_line, "[error]") != NULL ||
-           strstr (xml_line, "/ERROR]") != NULL ||
-           strstr (xml_line, "[STDERR]") != NULL))
-        is_error = TRUE;
-      if (out_is_error != NULL)
-        *out_is_error = is_error;
-      return xml_line;
-    }
-
-  if (out_is_error != NULL)
-    *out_is_error = is_error;
-  return g_steal_pointer (&formatted);
-}
-
 static void
 on_launch_output (NuvashaLauncher *launcher G_GNUC_UNUSED,
                   const char *line,
@@ -394,7 +319,8 @@ on_launch_output (NuvashaLauncher *launcher G_GNUC_UNUSED,
 {
   HeadlessLaunchData *data = user_data;
   gboolean formatted_error = is_error;
-  g_autofree char *clean = format_cli_log_line (line, &formatted_error);
+  g_autofree char *clean =
+    nuvashalauncher_launcher_format_log_line (line, &formatted_error);
 
   if (clean == NULL)
     return;
@@ -441,11 +367,10 @@ on_launch_state (NuvashaLauncher *launcher,
       break;
     default:
       (void) launcher;
-      cli_progress_update (&data->progress,
-                           (detail != NULL && *detail != '\0')
-                             ? detail
-                             : nuvashalauncher_launch_state_to_string (state),
-                           -1.0);
+      if (data->quiet)
+        cli_progress_update (&data->progress,
+                             nuvashalauncher_launch_state_to_string (state),
+                             -1.0);
       break;
     }
 }
@@ -504,7 +429,7 @@ cli_launch_headless (const char *key,
     nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  HeadlessLaunchData data = { loop, launcher, { 0 }, FALSE, 1 };
+  HeadlessLaunchData data = { loop, launcher, { 0 }, quiet, FALSE, 1 };
   cli_progress_init (&data.progress);
   LaunchSignalWatch sigint_watch = { launcher, 0, SIGINT, 0 };
   LaunchSignalWatch sigterm_watch = { launcher, 0, SIGTERM, 0 };

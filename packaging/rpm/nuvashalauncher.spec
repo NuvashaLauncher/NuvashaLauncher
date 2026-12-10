@@ -28,6 +28,7 @@ Requires:       hicolor-icon-theme
 Requires:       shared-mime-info
 Recommends:     gamemode
 Recommends:     mangohud
+Suggests:       flite
 
 %description
 Nuvasha Launcher keeps Minecraft installations separate, so each instance

@@ -386,10 +386,31 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
 
   set_state (self, NUVASHALAUNCHER_LAUNCH_LAUNCHING, "starting the game");
 
-  /* What is about to run, with the token of the session taken out: the
-     command line is worth having in the log, the token is not. */
-  shown = nuvashalauncher_launch_redact (argv);
-  log_line (self, TAG_STATE, "%s", shown);
+  /* What is about to run, with the token of the session taken out and long
+     classpaths summarized so the log stays readable. */
+  {
+    g_autoptr (GPtrArray) log_argv = g_ptr_array_new_with_free_func (g_free);
+    for (guint i = 0; i < argv->len; i++)
+      {
+        const char *arg = g_ptr_array_index (argv, i);
+        g_ptr_array_add (log_argv, g_strdup (arg));
+        if ((g_strcmp0 (arg, "-cp") == 0 || g_strcmp0 (arg, "-classpath") == 0) &&
+            i + 1 < argv->len)
+          {
+            const char *cp = g_ptr_array_index (argv, ++i);
+            guint entries = 1;
+            for (const char *p = cp; p != NULL && *p != '\0'; p++)
+              if (*p == ':')
+                entries++;
+            if (entries > 3)
+              g_ptr_array_add (log_argv, g_strdup_printf ("<%u entries>", entries));
+            else
+              g_ptr_array_add (log_argv, g_strdup (cp));
+          }
+      }
+    shown = nuvashalauncher_launch_redact (log_argv);
+    log_line (self, TAG_STATE, "%s", shown);
+  }
 
   /* Capture the start boundary before spawning: a very short-lived process
    * can create its crash report before spawnv() returns to this thread. */
