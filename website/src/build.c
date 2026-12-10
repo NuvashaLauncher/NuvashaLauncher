@@ -95,8 +95,10 @@ static const struct {
   { "website/resources/site.js", "site.js" },
   { "website/resources/hero-light.webp", "assets/hero-light.webp" },
   { "website/resources/hero-dark.webp", "assets/hero-dark.webp" },
-  { "website/resources/showcase.mp4", "assets/showcase.mp4" },
-  { "website/resources/showcase.webp", "assets/showcase.webp" },
+  { "website/resources/showcase-light.mp4", "assets/showcase-light.mp4" },
+  { "website/resources/showcase-dark.mp4", "assets/showcase-dark.mp4" },
+  { "website/resources/showcase-light.webp", "assets/showcase-light.webp" },
+  { "website/resources/showcase-dark.webp", "assets/showcase-dark.webp" },
   { "data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg", "assets/icon.svg" },
   { "data/desktop/screenshots", "assets/screenshots" },
 };

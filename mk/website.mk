@@ -26,3 +26,16 @@ website: build/nuvasha-website
 
 website-serve: website build/nuvasha-website-server
 	./build/nuvasha-website-server website/build
+
+build/nuvasha-capture-media: website/tools/capture-media.c $(TESTLIBSO) Makefile mk/website.mk | build
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
+		$(SRC_INCLUDES) $(PKG_CFLAGS) -o $@ $< $(TESTLIBSO) $(PKG_LIBS)
+
+screenshots: build/nuvasha-capture-media
+	bash website/tools/capture-media.sh screenshots
+
+showcase: build/nuvasha-capture-media
+	bash website/tools/capture-media.sh showcase
+
+website-media: build/nuvasha-capture-media
+	bash website/tools/capture-media.sh all
