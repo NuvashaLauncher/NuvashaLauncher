@@ -91,7 +91,12 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="@VERSION@" date="2026-12-09">
+    <release version="@VERSION@" date="2026-12-10">
+      <description translate="no">
+        <p>This release cleans up game launch logs (stripping multiline Log4j XML wrappers, summarizing long classpaths, and fixing CLI progress bar output), switches the Flatpak release branch from master to stable, bundles flite in the Flatpak for Minecraft's Narrator, and adds flite as an optional dependency for native packages.</p>
+      </description>
+    </release>
+    <release version="2.8" date="2026-12-09">
       <description translate="no">
         <p>This release migrates the application ID to io.github.nuvashalauncher.nuvashalauncher, adds Bash CLI completions, improves log search and skin previews, enforces core/CLI/UI layer isolation, and fixes security, reliability, and UI lifecycle issues across the launcher.</p>
       </description>

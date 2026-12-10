@@ -2,6 +2,17 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [2.9] - 2026-12-10
+
+### Launcher & CLI
+
+- Cleaned up game launch logs by stripping multiline Log4j XML wrappers (`<log4j:Message>` / `<log4j:Throwable>`) across both the CLI and UI log viewer, summarizing long `-cp` classpaths in the logged command line, and preventing the CLI progress bar from colliding with streamed log lines.
+
+### Packaging & Flatpak
+
+- Switched the Flatpak release branch from `master` to `stable` (with an end-of-life notice on `master`) so software centers no longer label the Flatpak as Beta/Development.
+- Bundled `flite` in the Flatpak manifest for Minecraft's in-game Narrator and added `flite` as an optional dependency in the Arch (`optdepends`), Debian (`Suggests`), and Fedora RPM (`Suggests`) packages.
+
 ## [2.8] - 2026-12-09
 
 ### Application ID & Migration
