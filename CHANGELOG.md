@@ -2,7 +2,7 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
-## [2.8] - Unreleased
+## [2.8] - 2026-12-09
 
 ### Application ID & Migration
 
@@ -25,7 +25,7 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 ### Website, CI & Release Pipeline
 
-- Updated the website homepage with a workflow showcase, browser-rendered diagrams, and versioned CSS/JS URLs (`?v=<VERSION>`) to avoid stale browser caches after releases.
+- Updated the website homepage with a workflow showcase, browser-rendered diagrams, light/dark-mode-sensitive showcase videos (`showcase-light.mp4` / `showcase-dark.mp4`), automated light/dark screenshot & video capture (`make website-media`), and versioned CSS/JS URLs (`?v=<VERSION>`) to avoid stale browser caches after releases.
 - Unified GitHub Pages deployment into the `Release` workflow so the website and signed package repositories deploy together only when `VERSION` changes and every check, package build, and GitHub Release succeeds.
 - Parallelized unsigned release package builds, added CI compiler timing reports, and enabled headless `gnome-keyring-daemon` testing for `test-secret-service`.
 
