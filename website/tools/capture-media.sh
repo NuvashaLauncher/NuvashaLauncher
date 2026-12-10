@@ -62,14 +62,14 @@ encode_mp4() {
   if command -v ffmpeg >/dev/null 2>&1; then
     ffmpeg -y -loglevel error \
       -framerate "$FPS" -i "$frames_dir/frame-%06d.png" \
-      -c:v libx264 -pix_fmt yuv420p -crf 22 -preset medium -movflags +faststart \
+      -c:v libx264 -profile:v main -level:v 4.1 -pix_fmt yuv420p -crf 22 -preset faster -movflags +faststart \
       "$dst"
   elif command -v gst-launch-1.0 >/dev/null 2>&1; then
     gst-launch-1.0 -q \
       multifilesrc location="$frames_dir/frame-%06d.png" index=1 \
         caps="image/png,framerate=${FPS}/1" \
       ! pngdec ! videoconvert ! "video/x-raw,format=I420,colorimetry=bt709" \
-      ! openh264enc bitrate=3500000 complexity=high \
+      ! openh264enc bitrate=3500000 complexity=low gop-size=30 \
       ! h264parse ! mp4mux faststart=true \
       ! filesink location="$dst"
   else

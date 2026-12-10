@@ -51,6 +51,10 @@ typedef struct {
   NuvashaLauncherInstance *survival;
   NuvashaLauncherUsersPopover *users_popover;
   GtkImage *skin_avatar;
+  cairo_surface_t *wallpaper;
+  int wallpaper_w;
+  int wallpaper_h;
+  gboolean wallpaper_dark;
   NuvashaLauncherAccount *account;
   char *steve_skin_path;
   char *builders_cape_path;
@@ -848,6 +852,130 @@ seed_instances_and_account (CaptureApp *cap)
   drain_events ();
 }
 
+static cairo_surface_t *
+create_wallpaper_surface (int w, int h, gboolean dark)
+{
+  cairo_surface_t *surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, w, h);
+  cairo_t *cr = cairo_create (surface);
+
+  cairo_pattern_t *bg = cairo_pattern_create_linear (0, 0, w, h);
+  if (dark)
+    {
+      cairo_pattern_add_color_stop_rgb (bg, 0.0, 0.08, 0.09, 0.14);
+      cairo_pattern_add_color_stop_rgb (bg, 0.5, 0.12, 0.13, 0.21);
+      cairo_pattern_add_color_stop_rgb (bg, 1.0, 0.07, 0.10, 0.16);
+    }
+  else
+    {
+      cairo_pattern_add_color_stop_rgb (bg, 0.0, 0.84, 0.87, 0.95);
+      cairo_pattern_add_color_stop_rgb (bg, 0.5, 0.90, 0.91, 0.96);
+      cairo_pattern_add_color_stop_rgb (bg, 1.0, 0.80, 0.85, 0.94);
+    }
+  cairo_set_source (cr, bg);
+  cairo_paint (cr);
+  cairo_pattern_destroy (bg);
+
+  /* Soft ambient glow circles */
+  cairo_pattern_t *glow1 = cairo_pattern_create_radial (w * 0.22, h * 0.25, 10,
+                                                        w * 0.22, h * 0.25, w * 0.45);
+  if (dark)
+    {
+      cairo_pattern_add_color_stop_rgba (glow1, 0.0, 0.38, 0.34, 0.68, 0.28);
+      cairo_pattern_add_color_stop_rgba (glow1, 1.0, 0.38, 0.34, 0.68, 0.0);
+    }
+  else
+    {
+      cairo_pattern_add_color_stop_rgba (glow1, 0.0, 0.58, 0.62, 0.92, 0.35);
+      cairo_pattern_add_color_stop_rgba (glow1, 1.0, 0.58, 0.62, 0.92, 0.0);
+    }
+  cairo_set_source (cr, glow1);
+  cairo_paint (cr);
+  cairo_pattern_destroy (glow1);
+
+  cairo_pattern_t *glow2 = cairo_pattern_create_radial (w * 0.80, h * 0.78, 10,
+                                                        w * 0.80, h * 0.78, w * 0.42);
+  if (dark)
+    {
+      cairo_pattern_add_color_stop_rgba (glow2, 0.0, 0.20, 0.45, 0.58, 0.24);
+      cairo_pattern_add_color_stop_rgba (glow2, 1.0, 0.20, 0.45, 0.58, 0.0);
+    }
+  else
+    {
+      cairo_pattern_add_color_stop_rgba (glow2, 0.0, 0.48, 0.72, 0.88, 0.30);
+      cairo_pattern_add_color_stop_rgba (glow2, 1.0, 0.48, 0.72, 0.88, 0.0);
+    }
+  cairo_set_source (cr, glow2);
+  cairo_paint (cr);
+  cairo_pattern_destroy (glow2);
+
+  /* Layered curved wave ribbons */
+  for (int layer = 0; layer < 3; layer++)
+    {
+      double y_base = h * (0.42 + layer * 0.17);
+      cairo_move_to (cr, 0, h);
+      cairo_line_to (cr, 0, y_base);
+      cairo_curve_to (cr,
+                      w * 0.30, y_base - h * (0.12 - layer * 0.02),
+                      w * 0.65, y_base + h * (0.14 - layer * 0.02),
+                      w, y_base - h * 0.04);
+      cairo_line_to (cr, w, h);
+      cairo_close_path (cr);
+
+      cairo_pattern_t *wave = cairo_pattern_create_linear (0, y_base - h * 0.1, w, h);
+      if (dark)
+        {
+          double a = 0.14 + layer * 0.05;
+          cairo_pattern_add_color_stop_rgba (wave, 0.0, 0.24, 0.22, 0.44, a);
+          cairo_pattern_add_color_stop_rgba (wave, 1.0, 0.10, 0.22, 0.34, a);
+        }
+      else
+        {
+          double a = 0.22 + layer * 0.06;
+          cairo_pattern_add_color_stop_rgba (wave, 0.0, 0.62, 0.66, 0.90, a);
+          cairo_pattern_add_color_stop_rgba (wave, 1.0, 0.54, 0.76, 0.90, a);
+        }
+      cairo_set_source (cr, wave);
+      cairo_fill_preserve (cr);
+      cairo_pattern_destroy (wave);
+
+      /* Subtle highlight edge along each wave */
+      cairo_set_source_rgba (cr, dark ? 0.65 : 1.0, dark ? 0.72 : 1.0, dark ? 0.98 : 1.0,
+                             dark ? 0.08 : 0.22);
+      cairo_set_line_width (cr, 1.5);
+      cairo_stroke (cr);
+    }
+
+  /* Subtle diagonal geometric accent */
+  cairo_set_source_rgba (cr, dark ? 1.0 : 0.2, dark ? 1.0 : 0.25, dark ? 1.0 : 0.45,
+                         dark ? 0.035 : 0.045);
+  for (int i = -h; i < w + h; i += 64)
+    {
+      cairo_move_to (cr, i, 0);
+      cairo_line_to (cr, i + h * 0.4, h);
+    }
+  cairo_set_line_width (cr, 1.0);
+  cairo_stroke (cr);
+
+  /* Soft bokeh accents */
+  static const double dots[][3] = {
+    { 0.12, 0.18, 28 }, { 0.88, 0.15, 36 }, { 0.08, 0.72, 22 },
+    { 0.92, 0.64, 30 }, { 0.48, 0.10, 20 }, { 0.74, 0.88, 26 },
+  };
+  for (size_t i = 0; i < G_N_ELEMENTS (dots); i++)
+    {
+      double cx = w * dots[i][0];
+      double cy = h * dots[i][1];
+      double r = dots[i][2];
+      cairo_arc (cr, cx, cy, r, 0, G_PI * 2.0);
+      cairo_set_source_rgba (cr, dark ? 0.65 : 1.0, dark ? 0.75 : 1.0, 1.0,
+                             dark ? 0.045 : 0.14);
+      cairo_fill (cr);
+    }
+
+  cairo_destroy (cr);
+  return surface;
+}
+
 static gboolean
 capture_window_png (CaptureApp *cap, const char *path)
 {
@@ -889,7 +1017,62 @@ capture_window_png (CaptureApp *cap, const char *path)
       return FALSE;
     }
 
-  return gdk_texture_save_to_png (texture, path);
+  const int pad = 80;
+  const int out_w = width + pad * 2;
+  const int out_h = height + pad * 2;
+
+  cairo_surface_t *win_surf = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, width, height);
+  unsigned char *win_data = cairo_image_surface_get_data (win_surf);
+  int win_stride = cairo_image_surface_get_stride (win_surf);
+  gdk_texture_download (texture, win_data, (gsize) win_stride);
+  cairo_surface_mark_dirty (win_surf);
+
+  gboolean dark = adw_style_manager_get_dark (adw_style_manager_get_default ());
+  if (cap->wallpaper == NULL || cap->wallpaper_w != out_w ||
+      cap->wallpaper_h != out_h || cap->wallpaper_dark != dark)
+    {
+      g_clear_pointer (&cap->wallpaper, cairo_surface_destroy);
+      cap->wallpaper = create_wallpaper_surface (out_w, out_h, dark);
+      cap->wallpaper_w = out_w;
+      cap->wallpaper_h = out_h;
+      cap->wallpaper_dark = dark;
+    }
+
+  cairo_surface_t *bg = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, out_w, out_h);
+  cairo_t *cr = cairo_create (bg);
+  cairo_set_source_surface (cr, cap->wallpaper, 0, 0);
+  cairo_paint (cr);
+
+  /* Soft drop shadow behind the window */
+  for (int i = 18; i >= 1; i -= 3)
+    {
+      double alpha = 0.025 * (19 - i) / 18.0;
+      cairo_set_source_rgba (cr, 0.0, 0.0, 0.0, alpha);
+      cairo_rectangle (cr, pad - i * 0.5, pad - i * 0.2 + 6, width + i, height + i);
+      cairo_fill (cr);
+    }
+
+  /* Clip to Adwaita's 12px rounded window corners so corner pixels show the wallpaper */
+  const double r = 12.0;
+  cairo_save (cr);
+  cairo_new_sub_path (cr);
+  cairo_arc (cr, pad + width - r, pad + r, r, -G_PI_2, 0);
+  cairo_arc (cr, pad + width - r, pad + height - r, r, 0, G_PI_2);
+  cairo_arc (cr, pad + r, pad + height - r, r, G_PI_2, G_PI);
+  cairo_arc (cr, pad + r, pad + r, r, G_PI, 3 * G_PI_2);
+  cairo_close_path (cr);
+  cairo_clip (cr);
+
+  cairo_set_source_surface (cr, win_surf, pad, pad);
+  cairo_paint (cr);
+  cairo_restore (cr);
+
+  cairo_destroy (cr);
+  cairo_surface_destroy (win_surf);
+
+  cairo_status_t st = cairo_surface_write_to_png (bg, path);
+  cairo_surface_destroy (bg);
+  return st == CAIRO_STATUS_SUCCESS;
 }
 
 static void
@@ -1072,7 +1255,7 @@ run_screenshots (CaptureApp *cap)
   const char *suffix = cap->dark ? "dark" : "light";
 
   /* 1. Hero (1562x874) */
-  resize_window (cap, 1562, 874);
+  resize_window (cap, 880, 560);
   {
     g_autofree char *path = g_strdup_printf ("%s/hero-%s.png", cap->out_dir, suffix);
     if (!capture_window_png (cap, path))
@@ -1191,7 +1374,7 @@ record_smooth_scroll (CaptureApp *cap, GtkWidget *container, double duration_s)
 static void
 run_showcase (CaptureApp *cap)
 {
-  resize_window (cap, 1282, 818);
+  resize_window (cap, 880, 560);
 
   /* Scene 1: Main menu (2.2s) */
   record_hold (cap, 2.2);
@@ -1219,19 +1402,7 @@ run_showcase (CaptureApp *cap)
   record_hold (cap, 1.1);
   close_visible_dialog (cap);
 
-  /* Scene 3: Global Preferences with smooth scroll (3.8s) */
-  {
-    AdwDialog *prefs = main_window_create_settings_dialog (cap->win);
-    adw_dialog_set_presentation_mode (prefs, ADW_DIALOG_FLOATING);
-    adw_dialog_present (prefs, GTK_WIDGET (cap->win));
-    wait_for_dialog_ready (cap, prefs);
-    record_hold (cap, 1.0);
-    record_smooth_scroll (cap, GTK_WIDGET (prefs), 1.8);
-    record_hold (cap, 1.0);
-    close_visible_dialog (cap);
-  }
-
-  /* Scene 4: Instance Settings - General with smooth scroll (4.0s) */
+  /* Scene 3: Instance Settings - General with smooth scroll (4.0s) */
   if (cap->survival != NULL)
     {
       open_instance_dialog (cap->win, cap->survival);
@@ -1312,6 +1483,18 @@ run_showcase (CaptureApp *cap)
       record_hold (cap, 2.2);
       close_visible_dialog (cap);
     }
+
+  /* Scene 11: Global Preferences with smooth scroll (3.8s) -> Main Menu (1.0s) */
+  {
+    AdwDialog *prefs = main_window_create_settings_dialog (cap->win);
+    adw_dialog_set_presentation_mode (prefs, ADW_DIALOG_FLOATING);
+    adw_dialog_present (prefs, GTK_WIDGET (cap->win));
+    wait_for_dialog_ready (cap, prefs);
+    record_hold (cap, 1.0);
+    record_smooth_scroll (cap, GTK_WIDGET (prefs), 1.8);
+    record_hold (cap, 1.0);
+    close_visible_dialog (cap);
+  }
 
   record_hold (cap, 1.0);
 }
