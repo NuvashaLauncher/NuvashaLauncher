@@ -230,8 +230,6 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1010 / 674;
-  object-fit: contain;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;

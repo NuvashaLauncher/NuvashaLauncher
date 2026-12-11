@@ -60,10 +60,17 @@ png_to_webp() {
 encode_mp4() {
   local frames_dir="$1" dst="$2"
   if command -v ffmpeg >/dev/null 2>&1; then
-    ffmpeg -y -loglevel error \
-      -framerate "$FPS" -i "$frames_dir/frame-%06d.png" \
-      -c:v libx264 -profile:v main -level:v 4.1 -pix_fmt yuv420p -crf 22 -preset faster -movflags +faststart \
-      "$dst"
+    if ffmpeg -encoders 2>/dev/null | grep -q libx264; then
+      ffmpeg -y -loglevel error \
+        -framerate "$FPS" -i "$frames_dir/frame-%06d.ppm" \
+        -c:v libx264 -profile:v main -level:v 4.1 -pix_fmt yuv420p -crf 20 -tune stillimage -preset faster -movflags +faststart \
+        "$dst"
+    else
+      ffmpeg -y -loglevel error \
+        -framerate "$FPS" -i "$frames_dir/frame-%06d.ppm" \
+        -c:v libopenh264 -b:v 3500k -pix_fmt yuv420p -movflags +faststart \
+        "$dst"
+    fi
   elif command -v gst-launch-1.0 >/dev/null 2>&1; then
     gst-launch-1.0 -q \
       multifilesrc location="$frames_dir/frame-%06d.png" index=1 \
@@ -146,27 +153,41 @@ fetch_demo_skins
 
 if [ "$MODE" = "screenshots" ] || [ "$MODE" = "all" ]; then
   mkdir -p "$ROOT/data/desktop/screenshots" "$ROOT/website/resources"
+  pids=()
   for theme in light dark; do
-    echo "Capturing $theme screenshots..."
-    out="$WORK/screenshots-$theme"
-    "$BIN" --mode=screenshots --theme="$theme" --out="$out" "${SKIN_ARGS[@]}"
-    for name in main-menu instance-settings modpack-downloader skin-menu; do
-      cp "$out/${name}-${theme}.png" "$ROOT/data/desktop/screenshots/${name}-${theme}.png"
-    done
-    png_to_webp "$out/hero-${theme}.png" "$ROOT/website/resources/hero-${theme}.webp"
+    (
+      echo "Capturing $theme screenshots..."
+      out="$WORK/screenshots-$theme"
+      "$BIN" --mode=screenshots --theme="$theme" --out="$out" "${SKIN_ARGS[@]}"
+      for name in main-menu instance-settings modpack-downloader skin-menu; do
+        cp "$out/${name}-${theme}.png" "$ROOT/data/desktop/screenshots/${name}-${theme}.png"
+      done
+      png_to_webp "$out/hero-${theme}.png" "$ROOT/website/resources/hero-${theme}.webp"
+    ) &
+    pids+=("$!")
+  done
+  for pid in "${pids[@]}"; do
+    wait "$pid"
   done
   echo "Screenshots updated in data/desktop/screenshots/ and website/resources/hero-{light,dark}.webp"
 fi
 
 if [ "$MODE" = "showcase" ] || [ "$MODE" = "all" ]; then
   mkdir -p "$ROOT/website/resources"
+  pids=()
   for theme in light dark; do
-    echo "Capturing $theme showcase frames (${FPS} fps)..."
-    out="$WORK/showcase-$theme"
-    "$BIN" --mode=showcase --theme="$theme" --out="$out" --fps="$FPS" "${SKIN_ARGS[@]}"
-    png_to_webp "$out/poster.png" "$ROOT/website/resources/showcase-${theme}.webp"
-    echo "Encoding website/resources/showcase-${theme}.mp4..."
-    encode_mp4 "$out" "$ROOT/website/resources/showcase-${theme}.mp4"
+    (
+      echo "Capturing $theme showcase frames (${FPS} fps)..."
+      out="$WORK/showcase-$theme"
+      "$BIN" --mode=showcase --theme="$theme" --out="$out" --fps="$FPS" "${SKIN_ARGS[@]}"
+      png_to_webp "$out/poster.png" "$ROOT/website/resources/showcase-${theme}.webp"
+      echo "Encoding website/resources/showcase-${theme}.mp4..."
+      encode_mp4 "$out" "$ROOT/website/resources/showcase-${theme}.mp4"
+    ) &
+    pids+=("$!")
+  done
+  for pid in "${pids[@]}"; do
+    wait "$pid"
   done
   echo "Showcase videos updated in website/resources/showcase-{light,dark}.{mp4,webp}"
 fi

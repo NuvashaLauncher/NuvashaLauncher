@@ -977,7 +977,40 @@ create_wallpaper_surface (int w, int h, gboolean dark)
 }
 
 static gboolean
-capture_window_png (CaptureApp *cap, const char *path)
+write_surface_ppm (cairo_surface_t *surface, const char *path)
+{
+  FILE *f = fopen (path, "wb");
+  if (f == NULL)
+    return FALSE;
+
+  int w = cairo_image_surface_get_width (surface);
+  int h = cairo_image_surface_get_height (surface);
+  int stride = cairo_image_surface_get_stride (surface);
+  const unsigned char *data = cairo_image_surface_get_data (surface);
+  g_autofree unsigned char *row = g_malloc ((gsize) w * 3);
+
+  fprintf (f, "P6\n%d %d\n255\n", w, h);
+  for (int y = 0; y < h; y++)
+    {
+      const unsigned char *src = data + (gsize) y * (gsize) stride;
+      unsigned char *dst = row;
+      for (int x = 0; x < w; x++)
+        {
+          /* CAIRO_FORMAT_ARGB32 is little-endian BGRA */
+          dst[0] = src[2];
+          dst[1] = src[1];
+          dst[2] = src[0];
+          src += 4;
+          dst += 3;
+        }
+      fwrite (row, 3, (size_t) w, f);
+    }
+
+  return fclose (f) == 0;
+}
+
+static gboolean
+capture_window_png (CaptureApp *cap, const char *path, gboolean with_wallpaper)
 {
   GtkWidget *widget = GTK_WIDGET (cap->win);
   g_autoptr (GdkPaintable) paintable = gtk_widget_paintable_new (widget);
@@ -1016,6 +1049,9 @@ capture_window_png (CaptureApp *cap, const char *path)
       g_printerr ("capture-media: failed to render texture for %s\n", path);
       return FALSE;
     }
+
+  if (!with_wallpaper)
+    return gdk_texture_save_to_png (texture, path);
 
   const int pad = 80;
   const int out_w = width + pad * 2;
@@ -1070,9 +1106,11 @@ capture_window_png (CaptureApp *cap, const char *path)
   cairo_destroy (cr);
   cairo_surface_destroy (win_surf);
 
-  cairo_status_t st = cairo_surface_write_to_png (bg, path);
+  gboolean ok = g_str_has_suffix (path, ".ppm")
+                  ? write_surface_ppm (bg, path)
+                  : (cairo_surface_write_to_png (bg, path) == CAIRO_STATUS_SUCCESS);
   cairo_surface_destroy (bg);
-  return st == CAIRO_STATUS_SUCCESS;
+  return ok;
 }
 
 static void
@@ -1131,8 +1169,8 @@ record_hold (CaptureApp *cap, double seconds)
     count = 1;
 
   cap->frame_index++;
-  g_autofree char *first = g_strdup_printf ("%s/frame-%06u.png", cap->out_dir, cap->frame_index);
-  if (!capture_window_png (cap, first))
+  g_autofree char *first = g_strdup_printf ("%s/frame-%06u.ppm", cap->out_dir, cap->frame_index);
+  if (!capture_window_png (cap, first, TRUE))
     cap->exit_code = 1;
 
   if (cap->frame_index == 1)
@@ -1140,16 +1178,16 @@ record_hold (CaptureApp *cap, double seconds)
       g_autofree char *poster = g_build_filename (cap->out_dir, "poster.png", NULL);
       g_unlink (poster);
       if (link (first, poster) != 0)
-        capture_window_png (cap, poster);
+        capture_window_png (cap, poster, TRUE);
     }
 
   for (int i = 1; i < count; i++)
     {
       cap->frame_index++;
-      g_autofree char *dup = g_strdup_printf ("%s/frame-%06u.png", cap->out_dir, cap->frame_index);
+      g_autofree char *dup = g_strdup_printf ("%s/frame-%06u.ppm", cap->out_dir, cap->frame_index);
       g_unlink (dup);
       if (link (first, dup) != 0)
-        capture_window_png (cap, dup);
+        capture_window_png (cap, dup, TRUE);
     }
 }
 
@@ -1162,8 +1200,8 @@ record_live (CaptureApp *cap, double seconds)
   for (int i = 0; i < count; i++)
     {
       cap->frame_index++;
-      g_autofree char *path = g_strdup_printf ("%s/frame-%06u.png", cap->out_dir, cap->frame_index);
-      if (!capture_window_png (cap, path))
+      g_autofree char *path = g_strdup_printf ("%s/frame-%06u.ppm", cap->out_dir, cap->frame_index);
+      if (!capture_window_png (cap, path, TRUE))
         cap->exit_code = 1;
       wait_ms (step_ms);
     }
@@ -1258,7 +1296,7 @@ run_screenshots (CaptureApp *cap)
   resize_window (cap, 880, 560);
   {
     g_autofree char *path = g_strdup_printf ("%s/hero-%s.png", cap->out_dir, suffix);
-    if (!capture_window_png (cap, path))
+    if (!capture_window_png (cap, path, TRUE))
       cap->exit_code = 1;
   }
 
@@ -1266,7 +1304,7 @@ run_screenshots (CaptureApp *cap)
   resize_window (cap, 1010, 674);
   {
     g_autofree char *path = g_strdup_printf ("%s/main-menu-%s.png", cap->out_dir, suffix);
-    if (!capture_window_png (cap, path))
+    if (!capture_window_png (cap, path, FALSE))
       cap->exit_code = 1;
   }
 
@@ -1278,7 +1316,7 @@ run_screenshots (CaptureApp *cap)
         ADW_APPLICATION_WINDOW (cap->win));
       wait_for_dialog_ready (cap, dlg);
       g_autofree char *path = g_strdup_printf ("%s/instance-settings-%s.png", cap->out_dir, suffix);
-      if (!capture_window_png (cap, path))
+      if (!capture_window_png (cap, path, FALSE))
         cap->exit_code = 1;
       close_visible_dialog (cap);
     }
@@ -1290,7 +1328,7 @@ run_screenshots (CaptureApp *cap)
   wait_ms (1500);
   {
     g_autofree char *path = g_strdup_printf ("%s/modpack-downloader-%s.png", cap->out_dir, suffix);
-    if (!capture_window_png (cap, path))
+    if (!capture_window_png (cap, path, FALSE))
       cap->exit_code = 1;
   }
   close_visible_dialog (cap);
@@ -1305,7 +1343,7 @@ run_screenshots (CaptureApp *cap)
       wait_for_dialog_ready (cap, skin_dlg);
       configure_skin_dialog (cap, skin_dlg);
       g_autofree char *path = g_strdup_printf ("%s/skin-menu-%s.png", cap->out_dir, suffix);
-      if (!capture_window_png (cap, path))
+      if (!capture_window_png (cap, path, FALSE))
         cap->exit_code = 1;
       close_visible_dialog (cap);
     }
@@ -1365,8 +1403,8 @@ record_smooth_scroll (CaptureApp *cap, GtkWidget *container, double duration_s)
       drain_events ();
 
       cap->frame_index++;
-      g_autofree char *path = g_strdup_printf ("%s/frame-%06u.png", cap->out_dir, cap->frame_index);
-      if (!capture_window_png (cap, path))
+      g_autofree char *path = g_strdup_printf ("%s/frame-%06u.ppm", cap->out_dir, cap->frame_index);
+      if (!capture_window_png (cap, path, TRUE))
         cap->exit_code = 1;
     }
 }
