@@ -141,7 +141,7 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .hero-window { max-width: 960px; margin: 0 auto; }
 .hero-image {
   width: 100%;
-  aspect-ratio: 1562 / 874;
+  height: auto;
   display: block;
   border-radius: 16px;
   border: 1px solid var(--border);
