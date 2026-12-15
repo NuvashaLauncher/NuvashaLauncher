@@ -126,7 +126,7 @@ build/%.o: %.c | build
 # Per-layer sanitizer compilation rules.
 build-debug/src/core/%.o: src/core/%.c | build-debug
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CORE_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-core\" $(CFLAGS) $(DBGFLAGS) $(CORE_PKG_CFLAGS) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(DEV_CPPFLAGS) $(CORE_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-core\" $(CFLAGS) $(DBGFLAGS) $(CORE_PKG_CFLAGS) -c -o $@ $<
 
 build-debug/src/cli/%.o: src/cli/%.c | build-debug
 	@mkdir -p $(@D)
@@ -150,6 +150,7 @@ include mk/i18n.mk
 include mk/install.mk
 include mk/website.mk
 include mk/tests.mk
+build/nuvasha-capture-media: $(TESTLIBSO)
 
 # Read the last recorded configuration without writing during make -n or -q.
 # A changed configuration updates a normal prerequisite, including when switching back.
