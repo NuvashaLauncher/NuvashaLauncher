@@ -84,10 +84,12 @@ $(CORELIB): $(CORELIBOBJS) | build
 	$(AR) rcs $@ $(CORELIBOBJS)
 
 $(TESTLIBSO): $(TESTLIBOBJS) $(RESOURCE_O) | build
-	$(CC) $(RELFLAGS) -shared -o $@ $(TESTLIBOBJS) $(RESOURCE_O) $(PKG_LIBS)
+	$(CC) $(RELFLAGS) $(LDFLAGS) -shared -o $@ $(TESTLIBOBJS) $(RESOURCE_O) $(PKG_LIBS)
 
 TEST_CPPFLAGS_BASE := -Itests/support -Itests/core/minecraft -Itests/core/modpack \
 	-DNUVASHALAUNCHER_DATA_DIR=\"$(CURDIR)/data\" \
+	-DNUVASHALAUNCHER_SOURCE_DATA_DIR=\"$(CURDIR)/data\" \
+	-DNUVASHALAUNCHER_SOURCE_RESOURCE_DIR=\"$(CURDIR)/resources\" \
 	-DNUVASHALAUNCHER_BUILD_DIR=\"$(CURDIR)/build\" \
 	-DNUVASHALAUNCHER_BUILD_SCHEMA_DIR=\"$(CURDIR)/build/schemas\" \
 	-DNUVASHALAUNCHER_TEST_FIXTURES=\"$(CURDIR)/tests/fixtures\" \
@@ -97,12 +99,12 @@ TEST_CPPFLAGS := $(TEST_CPPFLAGS_BASE) -DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(TESTB
 TEST_DBG_CPPFLAGS := $(TEST_CPPFLAGS_BASE) -DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(TESTDBGBIN)\"
 
 .SECONDEXPANSION:
-$(CORE_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile $(CORELIB) | build/tests
-	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed \
+$(CORE_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile mk/tests.mk $(CORELIB) | build/tests
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(LDFLAGS) $(RELLDFLAGS) -Wl,--as-needed \
 		$(CORE_INCLUDES) $(CORE_PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(CORELIB) $(CORE_PKG_LIBS)
 
-$(UI_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile $(TESTLIBSO) | build/tests
-	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
+$(UI_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile mk/tests.mk $(TESTLIBSO) | build/tests
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(LDFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
 		$(SRC_INCLUDES) $(PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(TESTLIBSO) $(PKG_LIBS)
 
 TESTRUNNER  := build/test-runner
@@ -127,10 +129,10 @@ test-display: $(if $(SRCS),$(NEEDED_BIN) $(TESTLIBSO)) $(TESTRUNNER) $(SELECTED_
 
 test-flatpak-runtime:
 	@if ! command -v flatpak >/dev/null 2>&1; then \
-		echo "SKIP test-flatpak-runtime: flatpak is unavailable"; exit 77; \
+		echo "SKIP test-flatpak-runtime: flatpak is unavailable"; exit 0; \
 	fi
 	@if ! flatpak info io.github.nuvashalauncher.nuvashalauncher >/dev/null 2>&1; then \
-		echo "SKIP test-flatpak-runtime: application is not installed"; exit 77; \
+		echo "SKIP test-flatpak-runtime: application is not installed"; exit 0; \
 	fi
 	@set -eu; \
 	version=$$(flatpak run io.github.nuvashalauncher.nuvashalauncher --version); \
@@ -158,12 +160,12 @@ $(TESTLIBDBGA): $(TESTLIBDBGOBJS) | build-debug
 	rm -f $@
 	$(AR) rcs $@ $(TESTLIBDBGOBJS)
 
-$(CORE_TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile $(CORELIBDBG) | build-debug/tests
-	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(DBGFLAGS) -Wl,--as-needed $(CORE_INCLUDES) $(CORE_PKG_CFLAGS) \
+$(CORE_TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile mk/tests.mk $(CORELIBDBG) | build-debug/tests
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(DBGFLAGS) $(LDFLAGS) -Wl,--as-needed $(CORE_INCLUDES) $(CORE_PKG_CFLAGS) \
 		$(TEST_DBG_CPPFLAGS) -o $@ $< $(CORELIBDBG) $(CORE_PKG_LIBS)
 
-$(UI_TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/tests
-	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(DBGFLAGS) -Wl,--as-needed $(SRC_INCLUDES) $(PKG_CFLAGS) \
+$(UI_TESTDBGBINS): build-debug/tests/%: $$(test_source_$$*) Makefile mk/tests.mk $(TESTLIBDBGA) $(RESOURCE_DBG_O) | build-debug/tests
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(DBGFLAGS) $(LDFLAGS) -Wl,--as-needed $(SRC_INCLUDES) $(PKG_CFLAGS) \
 		$(TEST_DBG_CPPFLAGS) -o $@ $< $(RESOURCE_DBG_O) $(TESTLIBDBGA) $(PKG_LIBS)
 
 test-debug: $(if $(SRCS),$(TESTDBGBIN)) $(TESTRUNNER) $(SELECTED_TESTDBGBINS) $(SCHEMA_COMPILED) $(DESKTOP_OUT)

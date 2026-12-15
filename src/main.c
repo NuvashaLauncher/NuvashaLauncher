@@ -68,7 +68,9 @@ use_development_schema (void)
     return;
 
   const char *candidates[] = {
+#ifdef NUVASHALAUNCHER_BUILD_SCHEMA_DIR
     NUVASHALAUNCHER_BUILD_SCHEMA_DIR,
+#endif
     NUVASHALAUNCHER_DATA_DIR "/../glib-2.0/schemas",
   };
 

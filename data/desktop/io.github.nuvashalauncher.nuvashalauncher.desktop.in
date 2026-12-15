@@ -4,7 +4,7 @@
 [Desktop Entry]
 Type=Application
 Name=Nuvasha Launcher
-Comment=Simple Minecraft launcher for GNOME
+Comment=Simple, powerful Minecraft launcher
 Keywords=game;minecraft;mc;
 Exec=nuvashalauncher %f
 Icon=io.github.nuvashalauncher.nuvashalauncher

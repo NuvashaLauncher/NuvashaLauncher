@@ -30,7 +30,7 @@ test_desktop_entry (void)
   g_assert_cmpstr (name, ==, "Nuvasha Launcher");
 
   comment = g_key_file_get_string (keys, "Desktop Entry", "Comment", NULL);
-  g_assert_cmpstr (comment, ==, "Simple Minecraft launcher for GNOME");
+  g_assert_cmpstr (comment, ==, "Simple, powerful Minecraft launcher");
 
   exec = g_key_file_get_string (keys, "Desktop Entry", "Exec", NULL);
   g_assert_cmpstr (exec, ==, "nuvashalauncher %f");

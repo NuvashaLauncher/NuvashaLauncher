@@ -24,10 +24,12 @@ nuvashalauncher_instance_default_icon_path (void)
   if (g_file_test (installed, G_FILE_TEST_IS_REGULAR))
     return g_steal_pointer (&installed);
 
+#ifdef NUVASHALAUNCHER_SOURCE_RESOURCE_DIR
   g_autofree char *source =
     g_build_filename (NUVASHALAUNCHER_SOURCE_RESOURCE_DIR, "fallback.png", NULL);
   if (g_file_test (source, G_FILE_TEST_IS_REGULAR))
     return g_steal_pointer (&source);
+#endif
 
   return NULL;
 }

@@ -99,6 +99,7 @@ find_settings_schema_locked (void)
         }
     }
 
+#ifdef NUVASHALAUNCHER_BUILD_SCHEMA_DIR
   const char *candidate_dirs[] = {
     NUVASHALAUNCHER_BUILD_SCHEMA_DIR,
   };
@@ -117,7 +118,9 @@ find_settings_schema_locked (void)
             }
         }
     }
+#endif
 
+#ifdef NUVASHALAUNCHER_SOURCE_DATA_DIR
   const char *xml_dirs[] = {
     NUVASHALAUNCHER_SOURCE_DATA_DIR "/schemas",
   };
@@ -160,6 +163,7 @@ find_settings_schema_locked (void)
             }
         }
     }
+#endif
 
   /* Keep the other preferences available with an older installed schema
    * when no newer schema can be found. */

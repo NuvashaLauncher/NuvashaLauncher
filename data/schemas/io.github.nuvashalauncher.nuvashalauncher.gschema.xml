@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="io.github.nuvashalauncher.nuvashalauncher" path="/com/github/NuvashaLauncher/NuvashaLauncher/">
+  <schema id="io.github.nuvashalauncher.nuvashalauncher" path="/io/github/nuvashalauncher/nuvashalauncher/">
     <key name="show-unstable-versions" type="b">
       <default>false</default>
       <summary>Show snapshot and pre-release Minecraft versions</summary>

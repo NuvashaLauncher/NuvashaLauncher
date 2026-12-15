@@ -15,7 +15,7 @@ FLATPAK    ?= 0
 # - src/core/ and src/cli/ compile ONLY against CORE_PKGS (no GTK/Adwaita/epoxy).
 # - src/ui/ and src/main.c compile against CORE_PKGS + UI_PKGS.
 CORE_PKGS := gio-2.0 gio-unix-2.0 json-glib-1.0 libsoup-3.0 libarchive libsecret-1
-UI_PKGS   := gtk4 libadwaita-1 epoxy
+UI_PKGS   := gtk4 "libadwaita-1 >= 1.8" epoxy
 PKGS      := $(UI_PKGS) $(CORE_PKGS)
 
 # Goals that do not need the launcher's GTK development packages.
@@ -47,9 +47,9 @@ endif
 override CPPFLAGS += -DNUVASHALAUNCHER_LOCALE_DIR=\"$(PREFIX)/share/locale\"
 override CPPFLAGS += -DNUVASHALAUNCHER_VERSION=\"$(VERSION)\"
 override CPPFLAGS += -DNUVASHALAUNCHER_DATA_DIR=\"$(PREFIX)/share/nuvashalauncher\"
-override CPPFLAGS += -DNUVASHALAUNCHER_SOURCE_DATA_DIR=\"$(CURDIR)/data\"
-override CPPFLAGS += -DNUVASHALAUNCHER_SOURCE_RESOURCE_DIR=\"$(CURDIR)/resources\"
-override CPPFLAGS += -DNUVASHALAUNCHER_BUILD_SCHEMA_DIR=\"$(CURDIR)/build/schemas\"
+DEV_CPPFLAGS := -DNUVASHALAUNCHER_SOURCE_DATA_DIR=\"$(CURDIR)/data\" \
+                -DNUVASHALAUNCHER_SOURCE_RESOURCE_DIR=\"$(CURDIR)/resources\" \
+                -DNUVASHALAUNCHER_BUILD_SCHEMA_DIR=\"$(CURDIR)/build/schemas\"
 ifeq ($(FLATPAK),1)
 override CPPFLAGS += -DNUVASHALAUNCHER_FLATPAK
 endif
@@ -130,13 +130,14 @@ build-debug/src/core/%.o: src/core/%.c | build-debug
 
 build-debug/src/cli/%.o: src/cli/%.c | build-debug
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CLI_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-cli\" $(CFLAGS) $(DBGFLAGS) $(CORE_PKG_CFLAGS) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(DEV_CPPFLAGS) $(CLI_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-cli\" $(CFLAGS) $(DBGFLAGS) $(CORE_PKG_CFLAGS) -c -o $@ $<
 
 build-debug/%.o: %.c | build-debug
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(SRC_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-ui\" $(CFLAGS) $(DBGFLAGS) $(PKG_CFLAGS) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(DEV_CPPFLAGS) $(SRC_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-ui\" $(CFLAGS) $(DBGFLAGS) $(PKG_CFLAGS) -c -o $@ $<
 
-$(RESOURCE_C): resources/nuvashalauncher.gresource.xml resources/nuvashalauncher.css resources/fallback.png $(wildcard resources/ui/*.ui) $(wildcard data/icons/scalable/actions/*.svg) | build
+RESOURCE_DEPS := $(shell glib-compile-resources --generate-dependencies --sourcedir=resources --sourcedir=data resources/nuvashalauncher.gresource.xml)
+$(RESOURCE_C): resources/nuvashalauncher.gresource.xml $(RESOURCE_DEPS) | build
 	glib-compile-resources --generate-source --target=$@ --sourcedir=resources --sourcedir=data $<
 
 $(RESOURCE_O): $(RESOURCE_C) | build
@@ -145,10 +146,10 @@ $(RESOURCE_O): $(RESOURCE_C) | build
 $(RESOURCE_DBG_O): $(RESOURCE_C) | build-debug
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(DBGFLAGS) $(PKG_CFLAGS) -Wno-overlength-strings -c -o $@ $(RESOURCE_C)
 
-include mk/tests.mk
 include mk/i18n.mk
 include mk/install.mk
 include mk/website.mk
+include mk/tests.mk
 
 # Read the last recorded configuration without writing during make -n or -q.
 # A changed configuration updates a normal prerequisite, including when switching back.
