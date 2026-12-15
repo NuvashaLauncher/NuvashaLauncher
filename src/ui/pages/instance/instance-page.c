@@ -239,6 +239,9 @@ on_sidebar_search_toggled (GtkToggleButton *button, gpointer user_data)
   if (self->syncing_search_button || page == NULL)
     return;
 
+  if (gtk_toggle_button_get_active (button) &&
+      adw_overlay_split_view_get_collapsed (self->split_view))
+    adw_overlay_split_view_set_show_sidebar (self->split_view, FALSE);
   set_page_search_visible (page, gtk_toggle_button_get_active (button));
 }
 
@@ -583,8 +586,18 @@ on_sidebar_row_selected (GtkListBox    *box G_GNUC_UNUSED,
 
   ensure_tab_created (self, name);
   adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack), name);
-  if (self->split_view != NULL)
-    adw_navigation_split_view_set_show_content (self->split_view, TRUE);
+  if (adw_overlay_split_view_get_collapsed (self->split_view))
+    adw_overlay_split_view_set_show_sidebar (self->split_view, FALSE);
+}
+
+static void
+on_sidebar_row_activated (GtkListBox *box G_GNUC_UNUSED,
+                          GtkListBoxRow *row G_GNUC_UNUSED,
+                          gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = user_data;
+  if (adw_overlay_split_view_get_collapsed (self->split_view))
+    adw_overlay_split_view_set_show_sidebar (self->split_view, FALSE);
 }
 
 static GtkWidget *
@@ -632,16 +645,30 @@ on_content_tab_switched (GObject *stack, GParamSpec *pspec G_GNUC_UNUSED,
 }
 
 static void
-on_instance_page_width_changed (GObject *object,
-                                GParamSpec *pspec G_GNUC_UNUSED,
-                                gpointer user_data G_GNUC_UNUSED)
+toggle_sidebar (GtkWidget *widget, const char *action_name G_GNUC_UNUSED,
+                GVariant *parameter G_GNUC_UNUSED)
 {
-  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (object);
-  int width = gtk_widget_get_width (GTK_WIDGET (self));
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (widget);
+  if (adw_overlay_split_view_get_collapsed (self->split_view))
+    adw_overlay_split_view_set_show_sidebar (
+      self->split_view, !adw_overlay_split_view_get_show_sidebar (self->split_view));
+}
 
-  if (self->split_view == NULL || width <= 0)
-    return;
-  adw_navigation_split_view_set_collapsed (self->split_view, width < 600);
+void
+nuvashalauncher_instance_page_add_breakpoint (NuvashaLauncherInstancePage *self,
+                                             AdwDialog *dialog)
+{
+  AdwBreakpoint *compact = adw_breakpoint_new (
+    adw_breakpoint_condition_new_length (ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
+                                         599, ADW_LENGTH_UNIT_PX));
+
+  adw_breakpoint_add_setters (compact,
+                              G_OBJECT (self->split_view), "collapsed", TRUE,
+                              self->show_sidebar_button, "visible", TRUE,
+                              self->hide_sidebar_button, "visible", TRUE,
+                              NULL);
+  gtk_widget_set_size_request (GTK_WIDGET (dialog), 320, 120);
+  adw_dialog_add_breakpoint (dialog, compact);
 }
 
 /* Settings-page implementation lives in nuvashalauncher-instance-page-settings.c. */
@@ -683,8 +710,6 @@ nuvashalauncher_instance_page_new (NuvashaLauncherInstanceManager *manager, Nuva
   self->instance = g_object_ref (instance);
   self->settings = g_object_ref (settings);
   self->launcher = g_object_ref (launcher);
-  g_signal_connect_object (self, "notify::width",
-                           G_CALLBACK (on_instance_page_width_changed), self, 0);
   settings_navigation = ADW_NAVIGATION_VIEW (adw_navigation_view_new ());
   settings_page = adw_navigation_page_new (create_settings_page (self),
                                            _("Settings"));
@@ -708,17 +733,19 @@ nuvashalauncher_instance_page_new (NuvashaLauncherInstanceManager *manager, Nuva
     gtk_list_box_append (self->sidebar_list, create_sidebar_row (&instance_sections[i]));
   g_signal_connect_object (self->sidebar_list, "row-selected",
                            G_CALLBACK (on_sidebar_row_selected), self, 0);
+  g_signal_connect_object (self->sidebar_list, "row-activated",
+                           G_CALLBACK (on_sidebar_row_activated), self, 0);
   gtk_list_box_set_header_func (self->sidebar_list, sidebar_header_func, NULL, NULL);
 
   gtk_list_box_append (self->stats_list, create_sidebar_row (&stats_section));
   g_signal_connect_object (self->stats_list, "row-selected",
                            G_CALLBACK (on_sidebar_row_selected), self, 0);
+  g_signal_connect_object (self->stats_list, "row-activated",
+                           G_CALLBACK (on_sidebar_row_activated), self, 0);
 
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->sidebar_search_button), _("Search"));
   g_signal_connect_object (self->sidebar_search_button, "toggled",
                            G_CALLBACK (on_sidebar_search_toggled), self, 0);
-  adw_navigation_page_set_title (self->sidebar_nav_page,
-                                 name != NULL && *name != '\0' ? name : " ");
 
   g_signal_connect_object (self->content_header, "notify::title-widget",
                            G_CALLBACK (on_content_header_title_widget_changed), self, 0);
@@ -763,7 +790,8 @@ nuvashalauncher_instance_page_dispose (GObject *object)
   self->icon_path_label = NULL;
   self->stack = NULL;
   self->split_view = NULL;
-  self->content_nav_page = NULL;
+  self->show_sidebar_button = NULL;
+  self->hide_sidebar_button = NULL;
   self->content_header = NULL;
   self->sidebar_search_button = NULL;
   self->sidebar_list = NULL;
@@ -843,7 +871,8 @@ choose_loader (GtkWidget *widget,
 
   nuvashalauncher_settings_page_set_search_visible (settings_page_widget (settings), FALSE);
   adw_view_stack_set_visible_child (self->stack, settings);
-  adw_navigation_split_view_set_show_content (self->split_view, TRUE);
+  if (adw_overlay_split_view_get_collapsed (self->split_view))
+    adw_overlay_split_view_set_show_sidebar (self->split_view, FALSE);
   gtk_widget_grab_focus (GTK_WIDGET (nuvashalauncher_loader_row_get_loader_row (self->loader_row)));
 }
 
@@ -859,15 +888,17 @@ nuvashalauncher_instance_page_class_init (NuvashaLauncherInstancePageClass *klas
   gtk_widget_class_set_template_from_resource (
     widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, split_view);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, sidebar_nav_page);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, show_sidebar_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, hide_sidebar_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, sidebar_search_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, sidebar_list);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, stats_list);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, content_nav_page);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, content_header);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, toast_overlay);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, stack);
 
+  gtk_widget_class_install_action (widget_class, "instance.toggle-sidebar",
+                                   NULL, toggle_sidebar);
   gtk_widget_class_install_action (widget_class, "instance.choose-loader",
                                    NULL, choose_loader);
 }

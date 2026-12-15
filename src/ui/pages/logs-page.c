@@ -615,6 +615,7 @@ nuvashalauncher_logs_page_attach_header (NuvashaLauncherLogsPage *self,
   adw_header_bar_pack_end (header, GTK_WIDGET (self->actions_box));
   gtk_box_remove (self->bar, GTK_WIDGET (self->open));
   adw_header_bar_pack_start (header, GTK_WIDGET (self->open));
+  nuvashalauncher_ui_hide_in_compact_sidebar (header, GTK_WIDGET (self->open));
   gtk_box_remove (self->bar, GTK_WIDGET (self->copy));
   adw_header_bar_pack_start (header, GTK_WIDGET (self->copy));
   gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);

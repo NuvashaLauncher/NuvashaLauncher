@@ -253,6 +253,7 @@ test_extended_cli_commands (void)
     const char *missing_servers[] = { "--list-servers", "DoesNotExist", "--json", NULL };
     const char *missing_acct[] = { "--switch-account", "NoSuchPlayer", NULL };
     const char *zero_ram[] = { "--launch", "Inst", "--ram", "0", NULL };
+    const char *negative_ram[] = { "--ram=-1", "--version", NULL };
     const char *vanilla_loader_ver[] = { "--create-instance", "V", "--mc-version", "1.20.4",
                                          "--loader", "vanilla", "--loader-version", "1.0", NULL };
 
@@ -267,10 +268,14 @@ test_extended_cli_commands (void)
       { .args = missing_acct },
       { .args = zero_ram },
       { .args = vanilla_loader_ver },
+      { .args = negative_ram },
     };
     run_cli_batch (batch, G_N_ELEMENTS (batch));
 
     g_assert_true (batch[0].exited && batch[0].exit_status == 0);
+    g_autofree char *program = g_path_get_basename (NUVASHALAUNCHER_BIN);
+    g_autofree char *usage = g_strdup_printf ("  %s [", program);
+    g_assert_nonnull (strstr (batch[0].stdout_buf, usage));
     g_assert_nonnull (strstr (batch[0].stdout_buf, "--create-instance"));
     g_assert_nonnull (strstr (batch[0].stdout_buf, "--server"));
     g_assert_nonnull (strstr (batch[0].stdout_buf, "--world"));
@@ -286,6 +291,7 @@ test_extended_cli_commands (void)
     g_assert_true (batch[7].exited && batch[7].exit_status != 0);
     g_assert_true (batch[8].exited && batch[8].exit_status == 2);
     g_assert_true (batch[9].exited && batch[9].exit_status == 2);
+    g_assert_true (batch[10].exited && batch[10].exit_status == 2);
 
     for (size_t i = 0; i < G_N_ELEMENTS (batch); i++)
       g_free (batch[i].stdout_buf);

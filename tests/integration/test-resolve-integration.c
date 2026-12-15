@@ -21,7 +21,7 @@ test_resolve_modern (void)
   Served served;
 
   g_autofree char *manifest_url = server_url ("/manifest.json");
-  fill_served (&served, "test-version", "test");
+  fill_served (&served, "24w14a", "test");
   serve_version (&served, dir);
 
   async_run_init (&run);
@@ -32,16 +32,20 @@ test_resolve_modern (void)
   g_assert_nonnull (call.manifest);
   g_assert_cmpuint (fixture.hits, ==, 1);
 
-  start_resolve (&run, &call, call.manifest, "test-version", data_dir,
+  start_resolve (&run, &call, call.manifest, "24w14a", data_dir,
                  natives_dir, assets_url);
   async_run_wait (&run);
 
   g_assert_no_error (call.error);
   g_assert_nonnull (call.resolved);
+  g_assert_true (call.resolved->quick_play_singleplayer);
+  g_assert_false (call.resolved->quick_play_multiplayer);
+  g_assert_false (g_ptr_array_find_with_equal_func (
+    call.resolved->game_arguments, "--quickPlaySingleplayer", g_str_equal, NULL));
 
   /* Everything the document named is on the disk where it belongs. */
-  client_jar = g_build_filename (data_dir, "versions", "test-version",
-                                 "test-version.jar", NULL);
+  client_jar = g_build_filename (data_dir, "versions", "24w14a",
+                                 "24w14a.jar", NULL);
   library_jar = g_build_filename (data_dir, "libraries", "org", "lwjgl",
                                   "lwjgl", "3.3.3", "lwjgl-3.3.3.jar", NULL);
   natives_jar = g_build_filename (data_dir, "libraries", "org", "lwjgl",
@@ -93,7 +97,7 @@ test_resolve_modern (void)
     }
 
   /* And the answer says so. */
-  g_assert_cmpstr (call.resolved->version_id, ==, "test-version");
+  g_assert_cmpstr (call.resolved->version_id, ==, "24w14a");
   g_assert_cmpstr (call.resolved->version_type, ==, "release");
   g_assert_cmpstr (call.resolved->main_class, ==,
                    "net.minecraft.client.main.Main");
@@ -144,7 +148,7 @@ test_resolve_modern (void)
   g_clear_error (&call.error);
   fixture.hits = 0;
 
-  start_resolve (&run, &call, call.manifest, "test-version", data_dir,
+  start_resolve (&run, &call, call.manifest, "24w14a", data_dir,
                  natives_dir, assets_url);
   async_run_wait (&run);
 

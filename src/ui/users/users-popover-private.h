@@ -25,6 +25,7 @@ struct _NuvashaLauncherUsersPopover
   GHashTable *profile_cache; /* account UUID -> last fetched profile JSON */
   GWeakRef toast_overlay;    /* main window AdwToastOverlay */
   char *active_name;
+  guint account_selection;
 };
 
 void nuvashalauncher_users_set_avatar (NuvashaLauncherUsersPopover *, GtkImage *, const char *);

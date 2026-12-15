@@ -25,7 +25,8 @@ typedef struct
   GTask *task;
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherTaskScope *copy_scope;
-  NuvashaLauncherInstance *copy; /* built, not registered yet */
+  NuvashaLauncherInstance *copy;
+  char *stage;
 } DuplicateData;
 
 static void
@@ -37,6 +38,9 @@ duplicate_data_free (DuplicateData *data)
     nuvashalauncher_task_scope_unref (data->copy_scope);
   g_clear_object (&data->self);
   g_clear_object (&data->copy);
+  if (data->stage != NULL)
+    nuvashalauncher_fs_remove_tree (data->stage);
+  g_free (data->stage);
   g_free (data);
 }
 
@@ -58,8 +62,6 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
 
   if (!copy_tree_finish (result, &error))
     {
-      if (copy_dir != NULL)
-        nuvashalauncher_fs_remove_tree (copy_dir);
       duplicate_data_return_error (data, g_steal_pointer (&error));
       return;
     }
@@ -73,13 +75,22 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
 
   if (instance_directory_is_used (data->self, NULL, copy_dir))
     {
-      nuvashalauncher_fs_remove_tree (copy_dir);
       duplicate_data_return_error (
         data,
         g_error_new (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                      NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
                      "the directory \"%s\" is already used by another instance",
                      copy_dir));
+      return;
+    }
+
+  g_autofree char *staged = g_build_filename (data->stage, "instance", NULL);
+  GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (data->scope);
+
+  if (g_cancellable_set_error_if_cancelled (cancellable, &error) ||
+      !nuvashalauncher_fs_rename_new (staged, copy_dir, &error))
+    {
+      duplicate_data_return_error (data, g_steal_pointer (&error));
       return;
     }
 
@@ -171,7 +182,7 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
   g_autofree char *raw_name = g_strdup_printf (_("Copy of %s"), source_name);
   g_autofree char *name = nuvashalauncher_instance_sanitize_name (raw_name);
   g_autofree char *unique_name = unique_instance_name (self, name);
-  g_autofree char *directory = default_instance_directory (self, unique_name);
+  g_autofree char *directory = unused_instance_directory (self, unique_name);
   g_autofree char *canonical = NULL;
   g_autoptr (GError) local_error = NULL;
 
@@ -238,14 +249,23 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
         return nuvashalauncher_task_scope_ref (task_scope);
     }
 
+  char *stage = nuvashalauncher_fs_make_temporary_directory (
+    self->instances_dir, ".nuvashalauncher-copy-XXXXXX", &local_error);
+  if (stage == NULL)
+    {
+      nuvashalauncher_task_scope_return_error (task_scope, g_steal_pointer (&local_error));
+      return nuvashalauncher_task_scope_ref (task_scope);
+    }
+
   DuplicateData *data = g_new0 (DuplicateData, 1);
   data->self = g_object_ref (self);
   data->task = g_object_ref (task);
   data->scope = nuvashalauncher_task_scope_ref (task_scope);
   data->copy = g_steal_pointer (&copy);
+  data->stage = stage;
 
   g_autoptr (GFile) source_file = g_file_new_for_path (source_directory);
-  g_autoptr (GFile) copy_file = g_file_new_for_path (directory);
+  g_autoptr (GFile) copy_file = g_file_new_build_filename (stage, "instance", NULL);
 
   data->copy_scope = copy_tree_async (source_file, copy_file,
                                       duplicate_copy_ready, data);

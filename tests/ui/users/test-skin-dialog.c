@@ -91,8 +91,23 @@ find_builder_widget (GtkWidget *widget, const char *id)
   return NULL;
 }
 
+static GtkWidget *
+find_header_bar (GtkWidget *widget)
+{
+  if (ADW_IS_HEADER_BAR (widget))
+    return widget;
+  for (GtkWidget *child = gtk_widget_get_first_child (widget); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *header = find_header_bar (child);
+      if (header != NULL)
+        return header;
+    }
+  return NULL;
+}
+
 static void
-test_skin_dialog_close (gconstpointer remote_skin)
+check_skin_dialog (const char *remote_skin, int width, int height)
 {
   g_autoptr (NuvashaLauncherAccounts) accounts = NULL;
   g_autoptr (NuvashaLauncherAccount) account = NULL;
@@ -126,8 +141,9 @@ test_skin_dialog_close (gconstpointer remote_skin)
     }
   button = GTK_BUTTON (gtk_button_new_with_label ("anchor"));
   image = GTK_IMAGE (g_object_ref_sink (gtk_image_new ()));
-  window = GTK_WINDOW (gtk_window_new ());
-  gtk_window_set_child (window, GTK_WIDGET (button));
+  window = GTK_WINDOW (adw_window_new ());
+  adw_window_set_content (ADW_WINDOW (window), GTK_WIDGET (button));
+  gtk_window_set_default_size (window, width, height);
   gtk_widget_set_opacity (GTK_WIDGET (window), 0.0);
   gtk_widget_set_focusable (GTK_WIDGET (window), FALSE);
   gtk_window_present (window);
@@ -137,6 +153,35 @@ test_skin_dialog_close (gconstpointer remote_skin)
   adw_dialog_present (dialog, GTK_WIDGET (button));
   drain ();
   GtkWidget *content = adw_dialog_get_child (dialog);
+  GtkWidget *header = find_header_bar (content);
+  graphene_rect_t bounds;
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  gboolean header_inside = FALSE;
+  g_assert_nonnull (header);
+
+  do
+    {
+      drain ();
+      header_inside = gtk_widget_get_mapped (header) &&
+        gtk_widget_get_height (header) > 0 &&
+        gtk_widget_compute_bounds (header, GTK_WIDGET (window), &bounds) &&
+        bounds.origin.y >= 0 &&
+        bounds.origin.y + bounds.size.height <= gtk_widget_get_height (GTK_WIDGET (window));
+      if (!header_inside)
+        g_usleep (1000);
+    }
+  while (!header_inside && g_get_monotonic_time () < deadline);
+
+  g_assert_true (header_inside);
+  GtkWidget *body = adw_toolbar_view_get_content (ADW_TOOLBAR_VIEW (content));
+  GtkWidget *viewport = gtk_scrolled_window_get_child (GTK_SCROLLED_WINDOW (body));
+  GtkWidget *skin_layout = gtk_viewport_get_child (GTK_VIEWPORT (viewport));
+  g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (skin_layout)), ==,
+                   width <= 450 ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL);
+  int minimum_width = 0;
+  gtk_widget_measure (skin_layout, GTK_ORIENTATION_HORIZONTAL, -1, &minimum_width,
+                      NULL, NULL, NULL);
+  g_assert_cmpint (minimum_width, <=, width);
   GtkWidget *empty = find_builder_widget (content, "empty-skins");
   GtkWidget *add = find_builder_widget (content, "add-skin");
   GtkListView *list = find_skin_list_view (content);
@@ -170,6 +215,18 @@ test_skin_dialog_close (gconstpointer remote_skin)
   test_secret_store_remove_account ("SkinTest");
   test_secret_store_clear_active ();
   g_assert_cmpuint (criticals, ==, 0);
+}
+
+static void
+test_skin_dialog_close (gconstpointer remote_skin)
+{
+  check_skin_dialog (remote_skin, 350, 200);
+}
+
+static void
+test_skin_dialog_side_by_side (void)
+{
+  check_skin_dialog ("https://textures.minecraft.net/texture/active", 460, 570);
 }
 
 static GtkWidget *
@@ -308,10 +365,17 @@ main (int argc, char **argv)
   g_test_log_set_fatal_handler (test_broadway_fatal_handler, NULL);
   if (!gtk_init_check ())
     return 77;
+  g_autoptr (GtkCssProvider) stylesheet = gtk_css_provider_new ();
+  gtk_css_provider_load_from_resource (
+    stylesheet, "/io/github/nuvashalauncher/nuvashalauncher/nuvashalauncher.css");
+  gtk_style_context_add_provider_for_display (
+    gdk_display_get_default (), GTK_STYLE_PROVIDER (stylesheet),
+    GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
   g_log_set_writer_func (count_criticals, NULL, NULL);
   g_test_add_data_func ("/skin-dialog/close", NULL, test_skin_dialog_close);
   g_test_add_data_func ("/skin-dialog/active-skin", "https://textures.minecraft.net/texture/active",
                         test_skin_dialog_close);
+  g_test_add_func ("/skin-dialog/side-by-side", test_skin_dialog_side_by_side);
   g_test_add_func ("/skin-dialog/missing-local-upload",
                    test_missing_local_skin_cleans_upload_state);
   return g_test_run ();

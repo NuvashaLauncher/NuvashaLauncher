@@ -34,7 +34,8 @@ InstallFile *content_install_file_of (NuvashaLauncherModrinthVersion *version,
                                       const char *project_name);
 void content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
                                                 GPtrArray *files,
-                                                ContentInstallFinishedFunc on_finished,
+                                                GCancellable *cancellable,
+                           ContentInstallFinishedFunc on_finished,
                                                 gpointer user_data,
                                                 GDestroyNotify destroy_data);
 void content_install_start_fetch (NuvashaLauncherContentPage *self, GPtrArray *files);

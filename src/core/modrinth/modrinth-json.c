@@ -260,6 +260,7 @@ nuvashalauncher_modrinth_details_free (NuvashaLauncherModrinthDetails *details)
   g_free (details->author);
   g_free (details->icon_url);
   g_free (details->body);
+  g_free (details->project_type);
   g_free (details->license);
   g_free (details->source_url);
   g_free (details->issues_url);
@@ -290,6 +291,7 @@ nuvashalauncher_modrinth_details_from_node (JsonNode *root,
   details->slug = nuvashalauncher_json_string (root, "slug");
   details->title = nuvashalauncher_json_string (root, "title");
   details->description = nuvashalauncher_json_string (root, "description");
+  details->project_type = nuvashalauncher_json_string (root, "project_type");
   details->body = nuvashalauncher_json_string (root, "body");
   details->icon_url = nuvashalauncher_json_string (root, "icon_url");
   details->source_url = nuvashalauncher_json_string (root, "source_url");

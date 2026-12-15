@@ -16,6 +16,8 @@
 
 G_BEGIN_DECLS
 
+void nuvashalauncher_modrinth_add_version_badge (AdwActionRow *row, const char *type);
+
 #define NUVASHALAUNCHER_TYPE_MODRINTH_ROW_ITEM \
   (nuvashalauncher_modrinth_row_item_get_type ())
 G_DECLARE_FINAL_TYPE (NuvashaLauncherModrinthRowItem,
@@ -25,12 +27,6 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherModrinthRowItem,
 NuvashaLauncherModrinthRowItem *nuvashalauncher_modrinth_row_item_new (
   NuvashaLauncherModrinthProject *project,
   gboolean                        selected);
-
-NuvashaLauncherModrinthProject *nuvashalauncher_modrinth_row_item_get_project (
-  NuvashaLauncherModrinthRowItem *self);
-
-gboolean nuvashalauncher_modrinth_row_item_get_selected (
-  NuvashaLauncherModrinthRowItem *self);
 
 void nuvashalauncher_modrinth_row_item_set_selected (
   NuvashaLauncherModrinthRowItem *self,

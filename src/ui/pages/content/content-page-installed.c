@@ -372,6 +372,9 @@ nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
   g_autofree char *renamed = NULL;
   g_autofree char *old_path = g_strdup (file->path);
 
+  if (!content_page_can_edit (self))
+    return FALSE;
+
   renamed = nuvashalauncher_content_set_disabled (file->path, file->enabled, &error);
 
   if (renamed == NULL)

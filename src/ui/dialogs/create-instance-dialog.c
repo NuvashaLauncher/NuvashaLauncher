@@ -215,6 +215,14 @@ on_pick_directory (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+sync_create_dialog_height (AdwDialog *dialog, GParamSpec *pspec G_GNUC_UNUSED,
+                           gpointer user_data G_GNUC_UNUSED)
+{
+  gboolean narrow = gtk_widget_has_css_class (GTK_WIDGET (dialog), "narrow");
+  adw_dialog_set_content_height (dialog, narrow ? 420 : -1);
+}
+
+static void
 nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog *self)
 {
   g_autofree char *default_directory =
@@ -222,11 +230,13 @@ nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog
   GtkButton *pick_button;
 
   gtk_widget_init_template (GTK_WIDGET (self));
-  gtk_widget_set_size_request (GTK_WIDGET (self), 360, 200);
+  gtk_widget_set_size_request (GTK_WIDGET (self), 320, 120);
   nuvashalauncher_dialog_add_content_margin_breakpoint (ADW_DIALOG (self),
                                                 GTK_WIDGET (self->content),
                                                 420, 6);
   adw_dialog_set_content_width (ADW_DIALOG (self), 440);
+  g_signal_connect (self, "notify::css-classes",
+                    G_CALLBACK (sync_create_dialog_height), NULL);
   adw_entry_row_set_activates_default (self->name_row, TRUE);
   /* Keep the entry in sync with the model's 64-byte sanitized name limit.
    * The model remains authoritative because names can also come from imports

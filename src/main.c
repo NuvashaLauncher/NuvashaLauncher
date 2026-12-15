@@ -15,7 +15,6 @@
 #include "util/settings.h"
 #include "util/errors.h"
 #include "widgets/ui-feedback.h"
-#include "java/java.h"
 
 static void
 on_quit (GSimpleAction *action G_GNUC_UNUSED,
@@ -297,8 +296,9 @@ main (int argc, char **argv)
 {
   g_autoptr (AdwApplication) app = NULL;
 
+  g_autofree char *program_name = g_path_get_basename (argv[0]);
+  g_set_prgname (program_name);
   use_development_schema ();
-  g_free (nuvashalauncher_java_get_dir ());
   {
     g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
     nuvashalauncher_i18n_init (nuvashalauncher_settings_get_language (settings));

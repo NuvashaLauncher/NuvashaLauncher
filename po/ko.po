@@ -5,6 +5,12 @@ msgstr ""
 "Language: ko\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -736,7 +742,7 @@ msgid "Pack could not be fetched."
 msgstr "팩을 가져올 수 없습니다."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "모드팩 다운로드 한도에 도달했습니다. 설정에서 한도를 높일 수 있습니다."
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
@@ -1070,21 +1076,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth 모드팩 (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "임시 파일을 포함할까요?"
+msgid "Include extra files?"
+msgstr "추가 파일을 포함할까요?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr "로그, 충돌 보고서, 스크린샷, 캐시 및 다운로드는 일반적으로 제외됩니다."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "월드, 서버 목록, 로그, 스크린샷과 기타 로컬 파일을 포함합니다."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "깔끔하게 내보내기"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "모든 파일 포함"
+msgid "Include extra files"
+msgstr "추가 파일 포함"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1544,14 +1546,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"공식 MINECRAFT 제품이 아닙니다. MOJANG 또는 MICROSOFT의 승인을 받지 않았으며 "
-"이들과 관련이 없습니다.\n"
+"공식 MINECRAFT 제품이 아닙니다. MOJANG 또는 MICROSOFT의 승인을 받지 않았으며 이들과 관련이 없습니다.\n"
 "\n"
-"Minecraft는 Mojang AB의 상표입니다. 이 런처는 독립적으로 개발되었으며 Mojang "
-"Studios 또는 Microsoft와 제휴하지 않았습니다."
+"Minecraft는 Mojang AB의 상표입니다."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1580,6 +1579,7 @@ msgid "Lists & Search"
 msgstr "목록 및 검색"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "설정"
 
@@ -1590,10 +1590,6 @@ msgstr "키보드 단축키"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "종료"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "선택 항목 삭제"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2272,13 +2268,11 @@ msgstr "서버 없음"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "스킨 없음"
 
-# UI string
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Skin"
+msgid "Add skin"
+msgstr "스킨 추가"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2289,62 +2283,22 @@ msgid "No worlds"
 msgstr "월드 없음"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "GNOME용 간편한 Minecraft 런처"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Linux용 Minecraft 런처"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "간편하고 강력한 Minecraft 런처"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha는 Linux에서 Minecraft: Java Edition을 실행하는 자유 오픈 소스 런처입니다."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;런처;마인크래프트;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher는 Minecraft 설치를 분리하여 관리하므로 각 인스턴스가 고유한 "
-"버전, 로더, Java 런타임, 설정, 모드, 월드를 가질 수 있습니다."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Modrinth를 탐색해 모드팩, 모드, 리소스 팩, 셰이더, 월드별 데이터팩을 설치하거"
-"나 검증된 Eclipse Temurin Java 런타임을 앱에서 바로 다운로드할 수 있습니다. "
-"로컬 <code>.mrpack</code> 파일을 가져오고 내보낼 수 있으며 설치 전 다운로드"
-"가 검증됩니다."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"바닐라 Minecraft와 Fabric, Quilt, Forge, NeoForge 로더를 지원합니다. "
-"Microsoft 계정(및 Microsoft 계정 추가 후 오프라인 계정)을 지원하며 계정별 스"
-"킨과 망토를 포함합니다."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"인스턴스를 개별적으로 복제, 이동, 이름 변경, 내보내기, 삭제할 수 있습니다. "
-"Nuvasha Launcher는 Linux용 GTK 4 및 libadwaita로 제작되었으며 Flatpak으로도 "
-"제공됩니다."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"공식 MINECRAFT 제품이 아닙니다. MOJANG 또는 MICROSOFT의 승인을 받거나 관련이 "
-"없습니다."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2387,5 +2341,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "서버 주소가 올바르지 않습니다."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "대상 드라이브에 모드팩을 다운로드할 공간이 부족합니다."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "+를 눌러 인스턴스를 만드세요."
+
+msgid "Cape"
+msgstr "망토"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "“%s”을(를) 복제하시겠습니까?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "이 월드를 변경하기 전에 Minecraft를 종료하세요."
+
+msgid "Release"
+msgstr "정식"
+
+msgid "Beta"
+msgstr "베타"
+
+msgid "Alpha"
+msgstr "알파"
+
+msgid "Keep downloading"
+msgstr "다운로드 계속"
+
+msgid "Cancel download?"
+msgstr "다운로드를 취소하시겠습니까?"
+
+msgid "Cancel download"
+msgstr "다운로드 취소"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Java를 제거하기 전에 Minecraft를 종료하세요."
+
+msgid "Show sidebar"
+msgstr "사이드바 표시"
+
+msgid "Allow update all to use unstable releases"
+msgstr "모두 업데이트할 때 불안정 버전 허용"

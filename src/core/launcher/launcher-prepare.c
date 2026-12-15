@@ -3,7 +3,6 @@
  */
 
 #include "launcher-private.h"
-#include <stdio.h>
 #include "accounts/auth-microsoft.h"
 #include "instance/instance-components.h"
 #include "util/i18n.h"
@@ -11,6 +10,7 @@
 #include "loaders/loaders.h"
 #include "minecraft/minecraft-resolve.h"
 #include "minecraft/minecraft-versions.h"
+#include "minecraft/server-ping.h"
 #include "util/settings.h"
 
 #include <string.h>
@@ -90,6 +90,8 @@ remember_java (NuvashaLauncher *self, const NuvashaLauncherJava *java)
   g_free (self->preparation.java_executable);
   self->preparation.java_executable = g_strdup (java->executable);
   self->preparation.java_major_version = java->major_version;
+  g_free (self->preparation.java_arch);
+  self->preparation.java_arch = g_strdup (java->arch);
 }
 
 typedef struct {
@@ -105,6 +107,9 @@ typedef struct {
   gboolean find_xrandr;
   char *mangohud_bin;
   char *gamemode_bin;
+  char *legacy_server;
+  char *server_host;
+  guint16 server_port;
   gboolean has_xrandr;
 } LaunchGamePlan;
 
@@ -118,6 +123,8 @@ launch_game_plan_free (gpointer data)
   g_free (plan->jvm_args);
   g_free (plan->mangohud_bin);
   g_free (plan->gamemode_bin);
+  g_free (plan->legacy_server);
+  g_free (plan->server_host);
   g_free (plan);
 }
 
@@ -130,7 +137,9 @@ finish_run_the_game (NuvashaLauncher *self,
                      gboolean         effective_fullscreen,
                      gboolean         has_xrandr,
                      const char      *mangohud_bin,
-                     const char      *gamemode_bin)
+                     const char      *gamemode_bin,
+                     const char      *server_host,
+                     guint16          server_port)
 {
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) argv = NULL;
@@ -211,22 +220,9 @@ finish_run_the_game (NuvashaLauncher *self,
   {
     const char *qp_world = self->active_quick_play_world;
     const char *qp_server = self->active_quick_play_server;
-    gboolean supports_quick_play = FALSE;
-    const char *ver = self->preparation.resolved->version_id;
-
-    /* QuickPlay CLI flags were introduced in Minecraft 1.20. Detect 1.20+
-       by checking major.minor >= 1.20 (or modern >= 26.x versioning). */
-    if (ver != NULL)
-      {
-        int major = 0;
-        int minor = 0;
-        if (sscanf (ver, "%d.%d", &major, &minor) >= 2)
-          supports_quick_play = (major > 1) || (major == 1 && minor >= 20);
-      }
-
     if (qp_world != NULL && *qp_world != '\0')
       {
-        if (supports_quick_play)
+        if (self->preparation.resolved->quick_play_singleplayer)
           {
             g_ptr_array_add (argv, g_strdup ("--quickPlaySingleplayer"));
             g_ptr_array_add (argv, g_strdup (qp_world));
@@ -234,45 +230,22 @@ finish_run_the_game (NuvashaLauncher *self,
         else
           {
             log_line (self, TAG_STATE,
-                      "quick play for singleplayer worlds requires Minecraft 1.20 or newer");
+                      "this Minecraft profile does not support singleplayer Quick Play");
           }
       }
     else if (qp_server != NULL && *qp_server != '\0')
       {
-        if (supports_quick_play)
+        if (self->preparation.resolved->quick_play_multiplayer)
           {
             g_ptr_array_add (argv, g_strdup ("--quickPlayMultiplayer"));
             g_ptr_array_add (argv, g_strdup (qp_server));
           }
-        else
+        else if (server_host != NULL)
           {
-            g_autofree char *host = NULL;
-            g_autofree char *port = NULL;
-            if (qp_server[0] == '[')
-              {
-                const char *close_bracket = strchr (qp_server + 1, ']');
-                if (close_bracket != NULL)
-                  {
-                    host = g_strndup (qp_server + 1, (gsize) (close_bracket - (qp_server + 1)));
-                    if (close_bracket[1] == ':' && close_bracket[2] != '\0')
-                      port = g_strdup (close_bracket + 2);
-                  }
-              }
-            else
-              {
-                const char *colon = strrchr (qp_server, ':');
-                if (colon != NULL && strchr (qp_server, ':') == colon && colon[1] != '\0')
-                  {
-                    host = g_strndup (qp_server, (gsize) (colon - qp_server));
-                    port = g_strdup (colon + 1);
-                  }
-              }
-            if (host == NULL)
-              host = g_strdup (qp_server);
             g_ptr_array_add (argv, g_strdup ("--server"));
-            g_ptr_array_add (argv, g_steal_pointer (&host));
+            g_ptr_array_add (argv, g_strdup (server_host));
             g_ptr_array_add (argv, g_strdup ("--port"));
-            g_ptr_array_add (argv, port != NULL ? g_steal_pointer (&port) : g_strdup ("25565"));
+            g_ptr_array_add (argv, g_strdup_printf ("%u", server_port));
           }
       }
 
@@ -313,7 +286,7 @@ static void
 launch_tools_lookup_thread (GTask        *task,
                             gpointer      source_object G_GNUC_UNUSED,
                             gpointer      task_data,
-                            GCancellable *cancellable G_GNUC_UNUSED)
+                            GCancellable *cancellable)
 {
   LaunchGamePlan *plan = task_data;
 
@@ -326,6 +299,22 @@ launch_tools_lookup_thread (GTask        *task,
       g_autofree char *xrandr = g_find_program_in_path ("xrandr");
       plan->has_xrandr = (xrandr != NULL);
     }
+  if (plan->legacy_server != NULL)
+    {
+      g_autofree char *host = NULL;
+      guint16 port;
+      gboolean explicit_port;
+
+      if (!nuvashalauncher_server_parse_address (plan->legacy_server, &host, &port, &explicit_port))
+        {
+          g_task_return_new_error (task, NUVASHALAUNCHER_LAUNCH_ERROR,
+                                   NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS,
+                                   "%s", _("The server address is invalid."));
+          return;
+        }
+      plan->server_host = nuvashalauncher_server_resolve_host (
+        host, port, explicit_port, cancellable, &plan->server_port);
+    }
   g_task_return_boolean (task, TRUE);
 }
 
@@ -337,7 +326,8 @@ on_launch_tools_ready (GObject      *source G_GNUC_UNUSED,
   LaunchGamePlan *plan = user_data;
   NuvashaLauncher *self = plan->launcher;
 
-  g_task_propagate_boolean (G_TASK (result), NULL);
+  g_autoptr (GError) error = NULL;
+  gboolean ready = g_task_propagate_boolean (G_TASK (result), &error);
 
   if (plan->generation != self->launch_generation ||
       self->process.stop_requested ||
@@ -345,12 +335,19 @@ on_launch_tools_ready (GObject      *source G_GNUC_UNUSED,
        g_cancellable_is_cancelled (self->preparation.cancellable)))
     return;
 
+  if (!ready)
+    {
+      launch_finished_with_error (self, g_steal_pointer (&error));
+      return;
+    }
+
   self->preparation.use_gamemode = plan->find_gamemode && plan->gamemode_bin == NULL;
 
   finish_run_the_game (self, plan->jvm_args, plan->memory_mib,
                        plan->effective_width, plan->effective_height,
                        plan->effective_fullscreen, plan->has_xrandr,
-                       plan->mangohud_bin, plan->gamemode_bin);
+                       plan->mangohud_bin, plan->gamemode_bin,
+                       plan->server_host, plan->server_port);
 }
 
 /* The last step of every launch: the arguments the game is started with,
@@ -434,7 +431,10 @@ run_the_game (NuvashaLauncher *self)
   need_xrandr =
     nuvashalauncher_launch_classpath_uses_lwjgl2 (self->preparation.resolved->classpath);
 
-  if (effective_mangohud || effective_gamemode || need_xrandr)
+  const char *legacy_server = self->active_quick_play_world == NULL &&
+                             !self->preparation.resolved->quick_play_multiplayer
+                               ? self->active_quick_play_server : NULL;
+  if (effective_mangohud || effective_gamemode || need_xrandr || legacy_server != NULL)
     {
       LaunchGamePlan *plan = g_new0 (LaunchGamePlan, 1);
       g_autoptr (GTask) worker = NULL;
@@ -449,6 +449,7 @@ run_the_game (NuvashaLauncher *self)
       plan->find_mangohud = effective_mangohud;
       plan->find_gamemode = effective_gamemode;
       plan->find_xrandr = need_xrandr;
+      plan->legacy_server = g_strdup (legacy_server);
 
       worker = g_task_new (NULL, self->preparation.cancellable,
                            on_launch_tools_ready, plan);
@@ -459,7 +460,7 @@ run_the_game (NuvashaLauncher *self)
 
   finish_run_the_game (self, effective_jvm_args, memory_mib,
                        effective_width, effective_height,
-                       effective_fullscreen, FALSE, NULL, NULL);
+                       effective_fullscreen, FALSE, NULL, NULL, NULL, 0);
 }
 
 /* The Java search of a launch: the launcher, which a stop can take away

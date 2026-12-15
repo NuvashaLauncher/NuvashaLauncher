@@ -256,7 +256,8 @@ on_delete_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
   g_autoptr (GFile) target = NULL;
 
-  if (path == NULL || g_strcmp0 (response, "confirm") != 0)
+  if (path == NULL || g_strcmp0 (response, "confirm") != 0 ||
+      !content_page_can_edit (self))
     {
       g_object_unref (self);
       return;
@@ -287,7 +288,7 @@ nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
   const char *title = NULL;
   AdwAlertDialog *alert = NULL;
 
-  if (file == NULL)
+  if (file == NULL || !content_page_can_edit (self))
     return;
 
   title = nuvashalauncher_content_page_file_display_name (file);

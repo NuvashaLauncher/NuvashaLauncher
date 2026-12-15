@@ -5,6 +5,12 @@ msgstr ""
 "Language: uk\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -764,7 +770,7 @@ msgid "Pack could not be fetched."
 msgstr "Не вдалося завантажити пакет."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
 "Досягнуто ліміту завантаження збірки модів. Його можна збільшити в "
 "налаштуваннях."
@@ -1102,23 +1108,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Модпаки Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "Включити тимчасові файли?"
+msgid "Include extra files?"
+msgstr "Додати інші файли?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"Журнали, звіти про помилки, знімки екрана, кеш і завантаження зазвичай "
-"виключаються."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "Містить світи, списки серверів, журнали, знімки екрана й інші локальні файли."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "Чистий експорт"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "Включити всі файли"
+msgid "Include extra files"
+msgstr "Додати інші файли"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1580,14 +1580,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"НЕ Є ОФІЦІЙНИМ ПРОДУКТОМ MINECRAFT. НЕ СХВАЛЕНО І НЕ ПОВ'ЯЗАНО З MOJANG АБО "
-"MICROSOFT.\n"
+"НЕ Є ОФІЦІЙНИМ ПРОДУКТОМ MINECRAFT. НЕ СХВАЛЕНО І НЕ ПОВ'ЯЗАНО З MOJANG АБО MICROSOFT.\n"
 "\n"
-"Minecraft є торговою маркою Mojang AB. Лаунчер розробляється незалежно та не "
-"пов'язаний з Mojang Studios або Microsoft."
+"Minecraft є торговою маркою Mojang AB."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1616,6 +1613,7 @@ msgid "Lists & Search"
 msgstr "Списки та пошук"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Налаштування"
 
@@ -1626,10 +1624,6 @@ msgstr "Комбінації клавіш"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Вийти"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "Видалити вибране"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2313,13 +2307,11 @@ msgstr "Немає серверів"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "Немає скінів"
 
-# UI string
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Skin"
+msgid "Add skin"
+msgstr "Додати скін"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2330,65 +2322,22 @@ msgid "No worlds"
 msgstr "Немає світів"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "Проста програма запуску Minecraft для GNOME"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Лаунчер Minecraft для Linux"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Проста й потужна програма запуску Minecraft"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha — вільна програма з відкритим кодом для запуску Minecraft: Java Edition у Linux."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;лаунчер;збірка;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher зберігає інсталяції Minecraft окремо, тож кожен екземпляр "
-"може мати власну версію, завантажувач, середовище виконання Java, "
-"налаштування, моди та світи."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Переглядайте Modrinth, щоб встановлювати збірки модів, моди, пакети "
-"ресурсів, шейдери та пакети даних для окремих світів, або завантажуйте "
-"перевірені середовища Eclipse Temurin Java безпосередньо в програмі. "
-"Локальні файли <code>.mrpack</code> можна імпортувати та експортувати з "
-"перевіркою завантажень перед встановленням."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"Лаунчер підтримує ванільний Minecraft та завантажувачі Fabric, Quilt, Forge "
-"і NeoForge. Підтримуються облікові записи Microsoft (а також автономні "
-"облікові записи після додавання облікового запису Microsoft), а також скіни "
-"й плащі для кожного облікового запису."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"Екземпляри можна незалежно дублювати, переміщувати, перейменовувати, "
-"експортувати та видаляти. Nuvasha Launcher створено на GTK 4 і libadwaita "
-"для Linux, і він також доступний як Flatpak."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"НЕ Є ОФІЦІЙНИМ ПРОДУКТОМ MINECRAFT. НЕ СХВАЛЕНО ТА НЕ ПОВ'ЯЗАНО З MOJANG АБО "
-"MICROSOFT."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2431,5 +2380,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Недійсна адреса сервера."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "На цільовому диску недостатньо місця для завантаження збірки модів."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "Натисніть +, щоб створити екземпляр."
+
+msgid "Cape"
+msgstr "Плащ"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Дублювати «%s»?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "Закрийте Minecraft, перш ніж змінювати цей світ."
+
+msgid "Release"
+msgstr "Випуск"
+
+msgid "Beta"
+msgstr "Бета"
+
+msgid "Alpha"
+msgstr "Альфа"
+
+msgid "Keep downloading"
+msgstr "Продовжити завантаження"
+
+msgid "Cancel download?"
+msgstr "Скасувати завантаження?"
+
+msgid "Cancel download"
+msgstr "Скасувати завантаження"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Закрийте Minecraft перед видаленням Java."
+
+msgid "Show sidebar"
+msgstr "Показати бічну панель"
+
+msgid "Allow update all to use unstable releases"
+msgstr "Дозволити нестабільні версії під час оновлення всього"

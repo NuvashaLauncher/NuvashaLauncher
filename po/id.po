@@ -5,6 +5,12 @@ msgstr ""
 "Language: id\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -759,7 +765,7 @@ msgid "Pack could not be fetched."
 msgstr "Paket tidak dapat diambil."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "Batas unduhan modpack tercapai. Anda dapat menaikkannya di pengaturan."
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
@@ -1090,23 +1096,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpack Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "Sertakan file sementara?"
+msgid "Include extra files?"
+msgstr "Sertakan berkas tambahan?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"Log, laporan kerusakan, tangkapan layar, cache, dan unduhan biasanya "
-"dikecualikan."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "Menyertakan dunia, daftar server, log, tangkapan layar, dan berkas lokal lainnya."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "Ekspor Bersih"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "Sertakan Semua File"
+msgid "Include extra files"
+msgstr "Sertakan berkas tambahan"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1567,14 +1567,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"BUKAN PRODUK RESMI MINECRAFT. TIDAK DISETUJUI OLEH ATAU TERKAIT DENGAN "
-"MOJANG ATAU MICROSOFT.\n"
+"BUKAN PRODUK RESMI MINECRAFT. TIDAK DISETUJUI OLEH ATAU TERKAIT DENGAN MOJANG ATAU MICROSOFT.\n"
 "\n"
-"Minecraft adalah merek dagang dari Mojang AB. Peluncur ini dikembangkan "
-"secara independen dan tidak berafiliasi dengan Mojang Studios atau Microsoft."
+"Minecraft adalah merek dagang dari Mojang AB."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1603,6 +1600,7 @@ msgid "Lists & Search"
 msgstr "Daftar & Pencarian"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Pengaturan"
 
@@ -1613,10 +1611,6 @@ msgstr "Pintasan Papan Ketik"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Berhenti"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "Hapus yang Dipilih"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2290,12 +2284,11 @@ msgstr "Tidak Ada Server"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "Tidak ada skin"
 
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Kulit"
+msgid "Add skin"
+msgstr "Tambah skin"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2306,63 +2299,22 @@ msgid "No worlds"
 msgstr "Tidak Ada Dunia"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "Peluncur Minecraft sederhana untuk GNOME"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Peluncur Minecraft untuk Linux"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Peluncur Minecraft yang sederhana dan andal"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha adalah peluncur bebas dan bersumber terbuka untuk Minecraft: Java Edition di Linux."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;peluncur;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher memisahkan setiap instalasi Minecraft sehingga setiap "
-"instans dapat memiliki versi, loader, runtime Java, pengaturan, mod, dan "
-"dunianya sendiri."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Jelajahi Modrinth untuk memasang modpack, mod, paket sumber daya, shader, "
-"dan datapack per dunia, atau unduh runtime Eclipse Temurin Java "
-"terverifikasi langsung di aplikasi. Berkas <code>.mrpack</code> lokal dapat "
-"diimpor dan diekspor dengan pemeriksaan unduhan sebelum dipasang."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"Peluncur ini mendukung Minecraft vanilla serta loader Fabric, Quilt, Forge, "
-"dan NeoForge. Mendukung akun Microsoft (serta akun luring setelah akun "
-"Microsoft ditambahkan) dan menyertakan skin serta jubah khusus akun."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"Instans dapat diduplikasi, dipindahkan, diganti namanya, diekspor, dan "
-"dihapus secara terpisah. Nuvasha Launcher dibangun dengan GTK 4 dan "
-"libadwaita untuk Linux serta tersedia juga sebagai Flatpak."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"BUKAN PRODUK RESMI MINECRAFT. TIDAK DISETUJUI OLEH ATAU TERKAIT DENGAN "
-"MOJANG MAUPUN MICROSOFT."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2405,5 +2357,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Alamat server tidak valid."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "Ruang pada drive tujuan tidak cukup untuk mengunduh modpack."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "Tekan + untuk membuat instans."
+
+msgid "Cape"
+msgstr "Jubah"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Gandakan “%s”?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "Tutup Minecraft sebelum mengubah dunia ini."
+
+msgid "Release"
+msgstr "Rilis"
+
+msgid "Beta"
+msgstr "Beta"
+
+msgid "Alpha"
+msgstr "Alfa"
+
+msgid "Keep downloading"
+msgstr "Lanjutkan unduhan"
+
+msgid "Cancel download?"
+msgstr "Batalkan unduhan?"
+
+msgid "Cancel download"
+msgstr "Batalkan unduhan"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Tutup Minecraft sebelum menghapus Java."
+
+msgid "Show sidebar"
+msgstr "Tampilkan bilah samping"
+
+msgid "Allow update all to use unstable releases"
+msgstr "Izinkan rilis tidak stabil saat memperbarui semua"

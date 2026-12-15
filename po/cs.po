@@ -5,6 +5,12 @@ msgstr ""
 "Language: cs\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -785,7 +791,7 @@ msgid "Pack could not be fetched."
 msgstr "Balíček se nepodařilo stáhnout."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "Byl dosažen limit stahování modpacku. Můžete jej zvýšit v nastavení."
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
@@ -1115,23 +1121,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpacks (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "Zahrnout přechodné soubory?"
+msgid "Include extra files?"
+msgstr "Zahrnout další soubory?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"Protokoly, zprávy o selhání, snímky obrazovky, mezipaměti a stahování jsou "
-"obvykle vyloučeny."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "Zahrne světy, seznamy serverů, protokoly, snímky obrazovky a další místní soubory."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "Čistý export"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "Zahrnout všechny soubory"
+msgid "Include extra files"
+msgstr "Zahrnout další soubory"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1590,15 +1590,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"NENÍ OFICIÁLNÍ PRODUKT MINECRAFTU. NENÍ SCHVÁLENO SPOLEČNOSTÍ MOJANG ANI "
-"MICROSOFT A NENÍ S NIMI SPOJENO.\n"
+"NENÍ OFICIÁLNÍ PRODUKT MINECRAFTU. NENÍ SCHVÁLENO SPOLEČNOSTÍ MOJANG ANI MICROSOFT A NENÍ S NIMI SPOJENO.\n"
 "\n"
-"Minecraft je ochranná známka společnosti Mojang AB. Tento spouštěč je "
-"vyvíjen nezávisle a není přidružen ke společnostem Mojang Studios ani "
-"Microsoft."
+"Minecraft je ochranná známka společnosti Mojang AB."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1627,6 +1623,7 @@ msgid "Lists & Search"
 msgstr "Seznamy a hledání"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Nastavení"
 
@@ -1637,10 +1634,6 @@ msgstr "Klávesové zkratky"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Přestat"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "Smazat vybrané"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2311,12 +2304,11 @@ msgstr "Žádné servery"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "Žádné skiny"
 
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Kůže"
+msgid "Add skin"
+msgstr "Přidat skin"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2327,63 +2319,22 @@ msgid "No worlds"
 msgstr "Žádné světy"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "Jednoduchý spouštěč Minecraftu pro GNOME"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Spouštěč Minecraftu pro Linux"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Jednoduchý a výkonný spouštěč Minecraftu"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha je svobodný spouštěč s otevřeným zdrojovým kódem pro Minecraft: Java Edition na Linuxu."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;spouštěč;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher udržuje instalace Minecraftu oddělené, takže každá instance "
-"může mít vlastní verzi, zavaděč, běhové prostředí Java, nastavení, módy a "
-"světy."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Procházejte Modrinth a instalujte modpacky, módy, balíčky zdrojů, shadery a "
-"datapacky pro jednotlivé světy, nebo stahujte ověřená běhová prostředí "
-"Eclipse Temurin Java přímo v aplikaci. Místní soubory <code>.mrpack</code> "
-"lze importovat a exportovat s ověřením stažených souborů před instalací."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"Spouštěč podporuje čistý Minecraft i zavaděče Fabric, Quilt, Forge a "
-"NeoForge. Podporuje účty Microsoft (a po přidání účtu Microsoft i offline "
-"účty) a obsahuje skiny a pláště pro jednotlivé účty."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"Instance lze nezávisle duplikovat, přesouvat, přejmenovávat, exportovat a "
-"odstraňovat. Nuvasha Launcher je vytvořen pomocí GTK 4 a libadwaita pro "
-"Linux a je dostupný také jako Flatpak."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"NENÍ OFICIÁLNÍM PRODUKTEM MINECRAFT. NENÍ SCHVÁLENO ANI SPOJENO SE "
-"SPOLEČNOSTMI MOJANG NEBO MICROSOFT."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2426,5 +2377,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Adresa serveru není platná."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "Na cílovém disku není dostatek místa pro stažení modpacku."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "Stisknutím + vytvoříte instanci."
+
+msgid "Cape"
+msgstr "Plášť"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Duplikovat „%s“?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "Před úpravou tohoto světa ukončete Minecraft."
+
+msgid "Release"
+msgstr "Vydání"
+
+msgid "Beta"
+msgstr "Beta"
+
+msgid "Alpha"
+msgstr "Alfa"
+
+msgid "Keep downloading"
+msgstr "Pokračovat ve stahování"
+
+msgid "Cancel download?"
+msgstr "Zrušit stahování?"
+
+msgid "Cancel download"
+msgstr "Zrušit stahování"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Před odebráním Javy ukončete Minecraft."
+
+msgid "Show sidebar"
+msgstr "Zobrazit postranní panel"
+
+msgid "Allow update all to use unstable releases"
+msgstr "Povolit nestabilní verze při aktualizaci všeho"

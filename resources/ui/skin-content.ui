@@ -31,7 +31,7 @@
             <property name="vexpand">True</property>
             <child>
               <object class="GtkButton" id="add-skin">
-                <property name="label" translatable="yes">Add Skin</property>
+                <property name="label" translatable="yes">Add skin</property>
                 <property name="halign">center</property>
                 <style>
                   <class name="suggested-action"/>

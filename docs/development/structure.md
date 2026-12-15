@@ -1,16 +1,6 @@
 # Project structure
 
-The complete directory table lives in [Architecture](architecture.md#repository-layout). This page covers the rules that matter when adding files.
-
-## The three source layers
-
-| Layer | Directory | Rules |
-| --- | --- | --- |
-| Core | `src/core/<subsystem>/` | No widgets and no GTK (enforced at compile time via `CORE_INCLUDES` / `CORE_PKGS`). Models, managers, downloaders, parsers and filesystem helpers. |
-| UI | `src/ui/<area>/` | GTK 4 / libadwaita only. Widgets, pages, dialogs, window actions and user popovers. |
-| CLI | `src/cli/` | Option parsing and headless commands (enforced at compile time via `CLI_INCLUDES` / `CORE_PKGS`). It calls core APIs, never widgets. |
-
-`src/main.c` is the launcher entry point. Core and project tests link against `build/libnuvasha-core.a` (`build-debug/libnuvasha-core.a` in sanitizer builds), while UI and CLI tests link against `build/libnuvashalauncher.so` (`build-debug/libnuvashalauncher.a` in sanitizer builds).
+See [Architecture](architecture.md#repository-layout) for the repository map.
 
 ## File rules
 

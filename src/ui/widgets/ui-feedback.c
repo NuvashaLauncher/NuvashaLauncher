@@ -3,9 +3,19 @@
  */
 
 #include "ui-feedback.h"
+#include "download/downloads.h"
 #include "icons.h"
 #include "util/i18n.h"
 
+void
+nuvashalauncher_ui_set_drag_preview (GtkDragSource *source,
+                                    GdkDrag *drag G_GNUC_UNUSED,
+                                    gpointer user_data G_GNUC_UNUSED)
+{
+  GtkWidget *widget = gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (source));
+  g_autoptr (GdkPaintable) preview = gtk_widget_paintable_new (widget);
+  gtk_drag_source_set_icon (source, preview, 0, 0);
+}
 void
 nuvashalauncher_ui_ensure_icons (void)
 {
@@ -354,4 +364,43 @@ nuvashalauncher_ui_confirm_stop (GtkWidget *parent, NuvashaLauncher *launcher)
   adw_alert_dialog_set_close_response (alert, "cancel");
   adw_alert_dialog_choose (alert, parent, NULL, on_confirm_stop_chosen,
                            g_object_ref (launcher));
+}
+
+
+static void
+on_cancel_download_response (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GCancellable) cancellable = user_data;
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+  if (g_strcmp0 (response, "stop") == 0)
+    g_cancellable_cancel (cancellable);
+}
+
+void
+nuvashalauncher_ui_confirm_cancel_download (GtkWidget *widget, const char *ns, const char *key)
+{
+  GCancellable *cancellable = nuvashalauncher_downloads_ref_active_cancellable (ns, key);
+  if (cancellable == NULL)
+    return;
+
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_("Cancel download?"), NULL));
+  adw_alert_dialog_add_responses (dialog, "keep", _("Keep downloading"),
+                                  "stop", _("Cancel download"), NULL);
+  adw_alert_dialog_set_close_response (dialog, "keep");
+  adw_alert_dialog_set_default_response (dialog, "keep");
+  adw_alert_dialog_set_response_appearance (dialog, "stop", ADW_RESPONSE_DESTRUCTIVE);
+  adw_alert_dialog_choose (dialog, widget, NULL, on_cancel_download_response, cancellable);
+}
+
+void
+nuvashalauncher_ui_hide_in_compact_sidebar (AdwHeaderBar *header, GtkWidget *widget)
+{
+  GtkWidget *split = gtk_widget_get_ancestor (GTK_WIDGET (header), ADW_TYPE_OVERLAY_SPLIT_VIEW);
+  if (split != NULL && g_object_get_data (G_OBJECT (widget), "compact-sidebar-binding") == NULL)
+    {
+      GBinding *binding = g_object_bind_property (split, "collapsed", widget, "visible",
+                                                  G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
+      g_object_set_data_full (G_OBJECT (widget), "compact-sidebar-binding",
+                              g_object_ref (binding), g_object_unref);
+    }
 }

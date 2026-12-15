@@ -5,6 +5,12 @@ msgstr ""
 "Language: ja\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -745,7 +751,7 @@ msgid "Pack could not be fetched."
 msgstr "パックを取得できませんでした。"
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
 "モッドパックのダウンロードが上限に達しました。設定から上限を引き上げられま"
 "す。"
@@ -1086,23 +1092,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "一時ファイルを含めますか？"
+msgid "Include extra files?"
+msgstr "追加ファイルを含めますか？"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"ログ、クラッシュレポート、スクリーンショット、キャッシュ、ダウンロードは通常"
-"除外されます。"
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "ワールド、サーバーリスト、ログ、スクリーンショットなどのローカルファイルを含めます。"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "クリーンエクスポート"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "すべてのファイルを含める"
+msgid "Include extra files"
+msgstr "追加ファイルを含める"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1563,14 +1563,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"公式のMINECRAFT製品ではありません。MOJANGまたはMICROSOFTによって承認されてお"
-"らず、関連もありません。\n"
+"公式のMINECRAFT製品ではありません。MOJANGまたはMICROSOFTによって承認されておらず、関連もありません。\n"
 "\n"
-"MinecraftはMojang ABの商標です。このランチャーは独自に開発されたものであり、"
-"Mojang StudiosまたはMicrosoftとは提携していません。"
+"MinecraftはMojang ABの商標です。"
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1599,6 +1596,7 @@ msgid "Lists & Search"
 msgstr "一覧と検索"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "設定"
 
@@ -1609,10 +1607,6 @@ msgstr "キーボードショートカット"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "終了"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "選択した項目を削除"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2294,13 +2288,11 @@ msgstr "サーバーがありません"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "スキンがありません"
 
-# UI string
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Skin"
+msgid "Add skin"
+msgstr "スキンを追加"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2311,64 +2303,22 @@ msgid "No worlds"
 msgstr "ワールドがありません"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "GNOME 向けのシンプルな Minecraft ランチャー"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Linux用Minecraftランチャー"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "シンプルで高機能な Minecraft ランチャー"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha は Linux 向けの自由でオープンソースな Minecraft: Java Edition ランチャーです。"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;ランチャー;マインクラフト;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher は Minecraft のインストールを分離して管理するため、各インス"
-"タンスごとにバージョン、ローダー、Java ランタイム、設定、MOD、ワールドを個別"
-"に持てます。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Modrinth を閲覧してモッドパック、MOD、リソースパック、シェーダー、ワールドご"
-"とのデータパックをインストールできるほか、検証済みの Eclipse Temurin Java ラ"
-"ンタイムをアプリ内から直接ダウンロードできます。ローカルの <code>.mrpack</"
-"code> ファイルのインポート・エクスポートに対応し、インストール前にダウンロー"
-"ドを検証します。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"バニラ Minecraft に加え、Fabric、Quilt、Forge、NeoForge ローダーに対応してい"
-"ます。Microsoft アカウント（および Microsoft アカウント追加後のオフラインアカ"
-"ウント）をサポートし、アカウントごとのスキンとマントも管理できます。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"インスタンスは個別に複製、移動、名前変更、エクスポート、削除できます。"
-"Nuvasha Launcher は Linux 向けに GTK 4 と libadwaita で構築されており、"
-"Flatpak でも利用できます。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"MINECRAFT の公式製品ではありません。MOJANG または MICROSOFT の承認・提携を受"
-"けたものではありません。"
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2411,5 +2361,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "サーバーアドレスが無効です。"
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "保存先のドライブに、Modパックをダウンロードするための空き容量が不足しています。"
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "+ を押してインスタンスを作成します。"
+
+msgid "Cape"
+msgstr "マント"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "「%s」を複製しますか？"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "このワールドを変更する前に Minecraft を終了してください。"
+
+msgid "Release"
+msgstr "リリース"
+
+msgid "Beta"
+msgstr "ベータ"
+
+msgid "Alpha"
+msgstr "アルファ"
+
+msgid "Keep downloading"
+msgstr "ダウンロードを続行"
+
+msgid "Cancel download?"
+msgstr "ダウンロードを中止しますか？"
+
+msgid "Cancel download"
+msgstr "ダウンロードを中止"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Java を削除する前に Minecraft を終了してください。"
+
+msgid "Show sidebar"
+msgstr "サイドバーを表示"
+
+msgid "Allow update all to use unstable releases"
+msgstr "すべて更新するときに不安定版を許可する"

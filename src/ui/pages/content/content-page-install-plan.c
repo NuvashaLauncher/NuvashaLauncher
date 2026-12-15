@@ -3,6 +3,7 @@
  */
 
 #include "content-page-install-private.h"
+#include "download/downloads.h"
 #include "util/i18n.h"
 #include "modrinth/modrinth.h"
 #include "util/task.h"
@@ -100,7 +101,7 @@ plan_next (PlanRun *plan)
 
       plan->in_flight++;
       nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_modrinth_versions_async (project_id, self->type,
+        nuvashalauncher_modrinth_dependency_versions_async (project_id, self->type,
                                                  self->minecraft_version,
                                                  self->loader,
                                                  plan_versions_ready, plan),
@@ -292,7 +293,7 @@ show_plan (NuvashaLauncherContentPage *self, PlanRun *plan)
       plan->on_finished_data = NULL;
       plan->on_finished_destroy = NULL;
 
-      content_install_start_fetch_with_callback (self, plan->files, cb, data, destroy);
+      content_install_start_fetch_with_callback (self, plan->files, plan->cancellable, cb, data, destroy);
       plan->files = NULL; /* the fetch owns them now */
       plan_free (plan);
       return;
@@ -395,6 +396,12 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
+  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED))
+    {
+      plan_next (plan);
+      return;
+    }
+
   if (versions == NULL || versions->len == 0)
     {
       gboolean cancelled = g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
@@ -489,7 +496,11 @@ start_plan_internal (NuvashaLauncherContentPage *self,
   plan->queue = g_ptr_array_new_with_free_func (
       (GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
   plan->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  plan->cancellable = g_object_ref (self->browse.model->cancellable);
+  if (skip_confirm)
+    plan->cancellable = nuvashalauncher_downloads_ref_active_cancellable (
+      "content", version->version_id);
+  if (plan->cancellable == NULL)
+    plan->cancellable = g_object_ref (self->browse.model->cancellable);
   plan->children_cancellable = g_cancellable_new ();
   plan->cancel_handler = g_cancellable_connect (
     plan->cancellable, G_CALLBACK (on_plan_outer_cancelled),

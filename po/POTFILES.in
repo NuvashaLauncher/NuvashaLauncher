@@ -159,6 +159,7 @@ src/ui/pages/worlds-page-rows.c
 src/ui/pages/worlds-page.c
 resources/ui/content-page.ui
 resources/ui/create-instance.ui
+resources/ui/instance-page.ui
 resources/ui/download-row.ui
 resources/ui/export-modpack-dialog.ui
 resources/ui/java-downloader-dialog.ui

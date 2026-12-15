@@ -98,7 +98,7 @@ begin_description_resolve (NuvashaLauncher                   *self,
     "cancelled", G_CALLBACK (on_download_cancelled), self, 0);
 
   NuvashaLauncherTaskScope *resolving = nuvashalauncher_resolve_description_async (
-    merged, merged->id, client_jar, NULL, natives_dir, NULL,
+    merged, merged->id, client_jar, NULL, natives_dir, NULL, self->preparation.java_arch,
     on_resolve_progress, self, on_resolved, launcher_gen_call_new (self));
 
   nuvashalauncher_task_scope_follow_cancellable (resolving,

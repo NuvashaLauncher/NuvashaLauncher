@@ -293,19 +293,31 @@ static void
 nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
-  gtk_widget_set_size_request (GTK_WIDGET (self), 360, 280);
+  gtk_widget_set_size_request (GTK_WIDGET (self), 320, 120);
   adw_dialog_set_follows_content_size (ADW_DIALOG (self), TRUE);
-  nuvashalauncher_dialog_add_content_margin_breakpoint (ADW_DIALOG (self),
-                                                GTK_WIDGET (self->body),
-                                                440, 12);
+  AdwBreakpoint *compact = adw_breakpoint_new (
+    adw_breakpoint_condition_new_length (ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
+                                         440, ADW_LENGTH_UNIT_PX));
+  adw_breakpoint_add_setters (compact,
+                              G_OBJECT (self->body), "margin-start", 12,
+                              self->body, "margin-end", 12,
+                              self->body, "margin-top", 12,
+                              self->body, "margin-bottom", 12,
+                              self->waiting, "orientation", GTK_ORIENTATION_VERTICAL,
+                              NULL);
+  adw_dialog_add_breakpoint (ADW_DIALOG (self), compact);
   self->cancellable = g_cancellable_new ();
 
   gtk_label_set_text (self->instruction_label,
                       _("Open the page in your browser, then enter this code:"));
   gtk_label_set_wrap (self->instruction_label, TRUE);
   gtk_widget_add_css_class (GTK_WIDGET (self->instruction_label), "title-3");
-  gtk_widget_set_halign (GTK_WIDGET (self->instruction_label), GTK_ALIGN_CENTER);
+  gtk_label_set_justify (self->instruction_label, GTK_JUSTIFY_CENTER);
+  gtk_label_set_wrap_mode (self->instruction_label, PANGO_WRAP_WORD_CHAR);
   gtk_label_set_selectable (self->code_label, TRUE);
+  gtk_label_set_wrap (self->code_label, TRUE);
+  gtk_label_set_wrap_mode (self->code_label, PANGO_WRAP_CHAR);
+  gtk_label_set_justify (self->code_label, GTK_JUSTIFY_CENTER);
   gtk_label_set_xalign (self->code_label, 0.5f);
   gtk_widget_set_halign (GTK_WIDGET (self->code_label), GTK_ALIGN_CENTER);
   gtk_widget_set_hexpand (GTK_WIDGET (self->code_label), FALSE);
@@ -325,7 +337,13 @@ nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
   gtk_label_set_justify (self->uri_label, GTK_JUSTIFY_CENTER);
   gtk_label_set_xalign (self->uri_label, 0.5f);
   gtk_label_set_wrap (self->uri_label, TRUE);
+  gtk_label_set_wrap_mode (self->uri_label, PANGO_WRAP_WORD_CHAR);
   gtk_widget_add_css_class (GTK_WIDGET (self->waiting_label), "dim-label");
+  gtk_label_set_wrap (self->waiting_label, TRUE);
+  gtk_label_set_wrap_mode (self->waiting_label, PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_justify (self->waiting_label, GTK_JUSTIFY_CENTER);
+  gtk_widget_set_halign (GTK_WIDGET (self->spinner), GTK_ALIGN_CENTER);
+  gtk_widget_set_valign (GTK_WIDGET (self->spinner), GTK_ALIGN_CENTER);
   gtk_widget_set_halign (GTK_WIDGET (self->waiting), GTK_ALIGN_CENTER);
   gtk_widget_set_valign (GTK_WIDGET (self->waiting), GTK_ALIGN_CENTER);
   gtk_label_set_wrap (self->error_label, TRUE);
@@ -345,6 +363,9 @@ nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
   GtkWidget *open_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   GtkWidget *open_label = gtk_label_new (_("Open in browser"));
   GtkWidget *open_icon = gtk_image_new_from_icon_name ("external-link-symbolic");
+  gtk_label_set_wrap (GTK_LABEL (open_label), TRUE);
+  gtk_label_set_wrap_mode (GTK_LABEL (open_label), PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_justify (GTK_LABEL (open_label), GTK_JUSTIFY_CENTER);
   gtk_widget_set_halign (open_box, GTK_ALIGN_CENTER);
   gtk_box_append (GTK_BOX (open_box), open_label);
   gtk_box_append (GTK_BOX (open_box), open_icon);

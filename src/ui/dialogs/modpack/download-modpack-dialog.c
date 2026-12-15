@@ -190,7 +190,6 @@ nuvashalauncher_download_modpack_dialog_init (NuvashaLauncherDownloadModpackDial
   g_signal_connect_object (self, "closed", G_CALLBACK (on_dialog_closed), self, 0);
 
   nuvashalauncher_dialog_set_standard_size (ADW_DIALOG (self));
-  gtk_widget_set_size_request (GTK_WIDGET (self), 360, 200);
 }
 
 NuvashaLauncherDownloadModpackDialog *

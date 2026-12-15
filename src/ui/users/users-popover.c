@@ -3,6 +3,7 @@
  */
 
 #include "users-popover.h"
+#include "accounts/auth-microsoft.h"
 #include "util/i18n.h"
 
 #include "dialogs/offline-account-dialog.h"
@@ -97,10 +98,11 @@ typedef struct
 {
   NuvashaLauncherUsersPopover *popover;
   char *account_id;
-} RemoveAccountRequest;
+  guint selection;
+} AccountRequest;
 
 static void
-remove_account_request_free (RemoveAccountRequest *req)
+account_request_free (AccountRequest *req)
 {
   if (req == NULL)
     return;
@@ -121,12 +123,15 @@ account_needs_sign_in (const NuvashaLauncherAccount *account)
 }
 
 static void
-open_microsoft_sign_in (NuvashaLauncherUsersPopover *self)
+open_microsoft_sign_in (NuvashaLauncherUsersPopover *self, gboolean switching_account)
 {
   NuvashaLauncherSignInDialog *dialog = nuvashalauncher_sign_in_dialog_new ();
 
   g_signal_connect_object (dialog, "signed-in", G_CALLBACK (on_account_added),
                            self, 0);
+  if (switching_account)
+    g_signal_connect_object (dialog, "closed", G_CALLBACK (gtk_popover_popup),
+                             self, G_CONNECT_SWAPPED);
   adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
   gtk_popover_popdown (GTK_POPOVER (self));
 }
@@ -157,30 +162,65 @@ on_skin_menu_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+on_account_selection_refreshed (GObject *source,
+                                GAsyncResult *result,
+                                gpointer user_data)
+{
+  AccountRequest *req = user_data;
+  NuvashaLauncherUsersPopover *self = req->popover;
+  g_autoptr (GError) error = NULL;
+  gboolean refreshed = nuvashalauncher_accounts_refresh_finish (
+    NUVASHALAUNCHER_ACCOUNTS (source), result, &error);
+
+  if (req->selection == self->account_selection && gtk_widget_get_root (GTK_WIDGET (self)) != NULL)
+    {
+      if (refreshed)
+        {
+          if (!nuvashalauncher_accounts_set_active (self->accounts, req->account_id, &error))
+            show_error (self, error);
+        }
+      else if (g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_REAUTH) ||
+               g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_DECLINED))
+        {
+          if (gtk_widget_get_visible (GTK_WIDGET (self)))
+            open_microsoft_sign_in (self, TRUE);
+        }
+      else
+        show_error (self, error);
+    }
+
+  account_request_free (req);
+}
+
+static void
 on_row_activated (AdwActionRow *action_row, gpointer user_data G_GNUC_UNUSED)
 {
   NuvashaLauncherAccountRow *row = NUVASHALAUNCHER_ACCOUNT_ROW (action_row);
   NuvashaLauncherUsersPopover *self = row->popover;
   g_autoptr (GError) error = NULL;
   NuvashaLauncherAccount *account = nuvashalauncher_accounts_find (self->accounts, row->account_id);
+  self->account_selection++;
 
   if (account_needs_sign_in (account))
     {
-      open_microsoft_sign_in (self);
+      AccountRequest *req = g_new0 (AccountRequest, 1);
+      req->popover = g_object_ref (self);
+      req->account_id = g_strdup (row->account_id);
+      req->selection = self->account_selection;
+      nuvashalauncher_accounts_refresh_async (self->accounts, req->account_id, NULL,
+                                             on_account_selection_refreshed, req);
       return;
     }
 
   if (row->account_id != NULL &&
       !nuvashalauncher_accounts_set_active (self->accounts, row->account_id, &error))
     show_error (self, error);
-  else
-    gtk_popover_popdown (GTK_POPOVER (self));
 }
 
 static void
 on_remove_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  RemoveAccountRequest *req = user_data;
+  AccountRequest *req = user_data;
   NuvashaLauncherUsersPopover *self = req->popover;
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
@@ -194,7 +234,7 @@ on_remove_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
         show_error (self, error);
     }
 
-  remove_account_request_free (req);
+  account_request_free (req);
 }
 
 /* Removing an account throws away its saved sign-in for good, so it is
@@ -206,7 +246,7 @@ on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   NuvashaLauncherUsersPopover *self = row->popover;
   g_autofree char *heading = NULL;
   AdwAlertDialog *alert = NULL;
-  RemoveAccountRequest *req = NULL;
+  AccountRequest *req = NULL;
 
   if (self == NULL || row->account_id == NULL)
     return;
@@ -231,7 +271,7 @@ on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
                                             ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_default_response (alert, "cancel");
   adw_alert_dialog_set_close_response (alert, "cancel");
-  req = g_new0 (RemoveAccountRequest, 1);
+  req = g_new0 (AccountRequest, 1);
   req->popover = g_object_ref (self);
   req->account_id = g_strdup (row->account_id);
   adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_remove_chosen, req);
@@ -330,6 +370,7 @@ on_account_added (AdwDialog *dialog, NuvashaLauncherAccount *account, gpointer u
 {
   NuvashaLauncherUsersPopover *self = NUVASHALAUNCHER_USERS_POPOVER (user_data);
 
+  self->account_selection++;
   add_account (self, account);
   adw_dialog_close (ADW_DIALOG (dialog));
   gtk_popover_popdown (GTK_POPOVER (self));
@@ -340,7 +381,7 @@ on_add_microsoft_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherUsersPopover *self = NUVASHALAUNCHER_USERS_POPOVER (user_data);
 
-  open_microsoft_sign_in (self);
+  open_microsoft_sign_in (self, FALSE);
 }
 
 static void

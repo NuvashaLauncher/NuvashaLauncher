@@ -46,17 +46,18 @@ logs_page_update_match_controls (NuvashaLauncherLogsPage *self)
   g_autofree char *count = NULL;
   gboolean searching = *gtk_editable_get_text (GTK_EDITABLE (self->search_entry)) != '\0';
 
-  if (searching)
+  if (searching && self->search_timer == 0)
     {
-      guint total = self->search_timer == 0 ? self->matches->len : 0;
-      guint current = (self->search_timer == 0 && self->current_match < total)
-        ? self->current_match + 1
-        : 0;
+      guint total = self->matches->len;
+      guint current = self->current_match < total ? self->current_match + 1 : 0;
       count = g_strdup_printf ("%u/%u", current, total);
+      gtk_label_set_text (self->match_count, count);
     }
+  else if (!searching)
+    gtk_label_set_text (self->match_count, "");
 
-  gtk_label_set_text (self->match_count, count != NULL ? count : "");
-  gtk_widget_set_visible (GTK_WIDGET (self->match_count), searching);
+  gtk_widget_set_visible (GTK_WIDGET (self->match_count),
+                          searching && *gtk_label_get_text (self->match_count) != '\0');
   gtk_widget_set_visible (self->search_clear, searching);
   gtk_widget_set_sensitive (self->match_arrows,
                             self->search_timer == 0 && self->matches->len > 0);

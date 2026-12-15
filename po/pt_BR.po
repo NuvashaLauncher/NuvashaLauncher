@@ -5,6 +5,12 @@ msgstr ""
 "Language: pt_BR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -768,7 +774,7 @@ msgid "Pack could not be fetched."
 msgstr "Não foi possível baixar o pacote."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
 "O limite de download do modpack foi atingido. Você pode aumentá-lo nas "
 "configurações."
@@ -1106,23 +1112,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpacks do Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "Incluir arquivos temporários?"
+msgid "Include extra files?"
+msgstr "Incluir arquivos adicionais?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"Registros, relatórios de falhas, capturas de tela, caches e downloads "
-"normalmente são excluídos."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "Inclui mundos, listas de servidores, registros, capturas de tela e outros arquivos locais."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "Exportação limpa"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "Incluir todos os arquivos"
+msgid "Include extra files"
+msgstr "Incluir arquivos adicionais"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1585,15 +1585,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"NÃO É UM PRODUTO OFICIAL DO MINECRAFT. NÃO APROVADO OU ASSOCIADO À MOJANG OU "
-"MICROSOFT.\n"
+"NÃO É UM PRODUTO OFICIAL DO MINECRAFT. NÃO APROVADO OU ASSOCIADO À MOJANG OU MICROSOFT.\n"
 "\n"
-"Minecraft é uma marca registrada da Mojang AB. O inicializador é "
-"desenvolvido de forma independente e não é afiliado à Mojang Studios ou "
-"Microsoft."
+"Minecraft é uma marca registrada da Mojang AB."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1622,6 +1618,7 @@ msgid "Lists & Search"
 msgstr "Listas e busca"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Configurações"
 
@@ -1632,10 +1629,6 @@ msgstr "Atalhos"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Sair"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "Excluir selecionados"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2316,13 +2309,11 @@ msgstr "Sem servidores"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "Sem skins"
 
-# UI string
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Skin"
+msgid "Add skin"
+msgstr "Adicionar skin"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2333,64 +2324,22 @@ msgid "No worlds"
 msgstr "Sem mundos"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "Inicializador simples de Minecraft para GNOME"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Inicializador de Minecraft para Linux"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Inicializador de Minecraft simples e potente"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "O Nuvasha é um inicializador livre e de código aberto para Minecraft: Java Edition no Linux."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;inicializador;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"O Nuvasha Launcher mantém as instalações do Minecraft separadas, para que "
-"cada instância possa ter sua própria versão, carregador, runtime Java, "
-"configurações, mods e mundos."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Explore o Modrinth para instalar modpacks, mods, pacotes de recursos, "
-"shaders e datapacks por mundo, ou baixe runtimes verificados do Eclipse "
-"Temurin Java diretamente no aplicativo. Arquivos locais <code>.mrpack</code> "
-"podem ser importados e exportados, com verificação dos downloads antes da "
-"instalação."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"O launcher oferece suporte a Minecraft vanilla e aos carregadores Fabric, "
-"Quilt, Forge e NeoForge. Suporta contas Microsoft (assim como contas offline "
-"após adicionar uma conta Microsoft) e inclui skins e capas por conta."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"As instâncias podem ser duplicadas, movidas, renomeadas, exportadas e "
-"removidas de forma independente. O Nuvasha Launcher é construído com GTK 4 e "
-"libadwaita para Linux e também está disponível como Flatpak."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"NÃO É UM PRODUTO OFICIAL DO MINECRAFT. NÃO APROVADO POR NEM ASSOCIADO À "
-"MOJANG OU À MICROSOFT."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2433,5 +2382,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "O endereço do servidor é inválido."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "Não há espaço suficiente na unidade de destino para baixar o pacote de mods."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "Pressione + para criar uma instância."
+
+msgid "Cape"
+msgstr "Capa"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Duplicar “%s”?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "Feche o Minecraft antes de modificar este mundo."
+
+msgid "Release"
+msgstr "Estável"
+
+msgid "Beta"
+msgstr "Beta"
+
+msgid "Alpha"
+msgstr "Alfa"
+
+msgid "Keep downloading"
+msgstr "Continuar baixando"
+
+msgid "Cancel download?"
+msgstr "Cancelar o download?"
+
+msgid "Cancel download"
+msgstr "Cancelar download"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Feche o Minecraft antes de remover o Java."
+
+msgid "Show sidebar"
+msgstr "Mostrar barra lateral"
+
+msgid "Allow update all to use unstable releases"
+msgstr "Permitir versões instáveis ao atualizar tudo"

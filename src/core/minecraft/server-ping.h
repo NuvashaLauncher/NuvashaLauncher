@@ -14,6 +14,18 @@
 
 G_BEGIN_DECLS
 
+gboolean nuvashalauncher_server_parse_address (const char *address,
+                                               char **out_host,
+                                               guint16 *out_port,
+                                               gboolean *out_explicit_port);
+
+/* Performs a blocking SRV lookup only for names without an explicit port. */
+char *nuvashalauncher_server_resolve_host (const char *host,
+                                         guint16 port,
+                                         gboolean explicit_port,
+                                         GCancellable *cancellable,
+                                         guint16 *out_port);
+
 typedef struct {
   gboolean online;
   gint64 players_online; /* -1 if unavailable */

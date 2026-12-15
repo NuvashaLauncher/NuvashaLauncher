@@ -42,6 +42,7 @@ gboolean instance_name_is_taken (NuvashaLauncherInstanceManager *self,
                                  NuvashaLauncherInstance *except,
                                  const char *name);
 char *unique_instance_name (NuvashaLauncherInstanceManager *self, const char *name);
+char *unused_instance_directory (NuvashaLauncherInstanceManager *self, const char *name);
 char *default_instance_directory (NuvashaLauncherInstanceManager *self, const char *name);
 gboolean check_instance_directory (NuvashaLauncherInstanceManager *self,
                                    const char *directory,

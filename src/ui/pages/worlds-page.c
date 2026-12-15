@@ -255,7 +255,8 @@ void
 worlds_page_open_datapacks (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
   if (self == NULL || w == NULL || w->path == NULL ||
-      self->nav_view == NULL || self->datapacks_page != NULL)
+      self->nav_view == NULL || self->datapacks_page != NULL ||
+      !worlds_page_can_modify (self))
     return;
 
   NuvashaLauncherContentPage *dp =
@@ -265,6 +266,7 @@ worlds_page_open_datapacks (NuvashaLauncherWorldsPage *self, WorldEntry *w)
   if (dp == NULL)
     return;
 
+  nuvashalauncher_content_page_bind_world_launcher (dp, self->launcher);
   self->datapacks_page = dp;
   nuvashalauncher_content_page_reset_for_tab_switch (dp);
 
@@ -408,7 +410,8 @@ worlds_attach_own_header (NuvashaLauncherWorldsPage *self, AdwHeaderBar *header)
 
   if (gtk_widget_get_parent (self->right_actions) == GTK_WIDGET (self->bar))
     gtk_box_remove (self->bar, self->right_actions);
-  adw_header_bar_pack_end (header, self->right_actions);
+  adw_header_bar_pack_start (header, self->right_actions);
+  nuvashalauncher_ui_hide_in_compact_sidebar (header, self->right_actions);
 
   gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);
 }

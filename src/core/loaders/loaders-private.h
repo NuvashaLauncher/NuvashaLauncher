@@ -49,6 +49,7 @@ typedef enum {
   STAGE_PROFILE,
   STAGE_VARIABLES,
   STAGE_RUN,
+  STAGE_LEGACY_ARTIFACT,
   STAGE_DONE
 } InstallStage;
 
@@ -68,6 +69,7 @@ typedef struct {
   char *patched_jar;
   JsonParser *profile;
   NuvashaLauncherVersionDescription *description;
+  NuvashaLauncherVersionDescription *game_document;
   GPtrArray *processors;
   guint index;
   char *main_class;

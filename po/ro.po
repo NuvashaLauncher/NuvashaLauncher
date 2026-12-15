@@ -4,8 +4,13 @@ msgstr ""
 "POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: ro\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && "
-"n%100<20)) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -794,7 +799,7 @@ msgid "Pack could not be fetched."
 msgstr "Pachetul nu a putut fi descărcat."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
 "Limita de descărcare a pachetului de moduri a fost atinsă. O poți mări în "
 "setări."
@@ -1130,23 +1135,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack-uri (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "Includeți fișiere tranzitorii?"
+msgid "Include extra files?"
+msgstr "Include fișiere suplimentare?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"Jurnalele, rapoartele de blocare, capturile de ecran, memoria cache și "
-"descărcările sunt în mod normal excluse."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "Include lumi, liste de servere, jurnale, capturi de ecran și alte fișiere locale."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "Export curat"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "Includeți toate fișierele"
+msgid "Include extra files"
+msgstr "Include fișiere suplimentare"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1608,14 +1607,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"NU ESTE UN PRODUS OFICIAL MINECRAFT. NU ESTE APROBAT DE SAU ASOCIAT CU "
-"MOJANG SAU MICROSOFT.\n"
+"NU ESTE UN PRODUS OFICIAL MINECRAFT. NU ESTE APROBAT DE SAU ASOCIAT CU MOJANG SAU MICROSOFT.\n"
 "\n"
-"Minecraft este o marcă înregistrată a Mojang AB. Lansatorul este dezvoltat "
-"independent și nu este afiliat cu Mojang Studios sau Microsoft."
+"Minecraft este o marcă înregistrată a Mojang AB."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1644,6 +1640,7 @@ msgid "Lists & Search"
 msgstr "Liste și căutare"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Setări"
 
@@ -1654,10 +1651,6 @@ msgstr "Comenzi rapide de la tastatură"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Renunță"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "Șterge selecția"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2332,12 +2325,11 @@ msgstr "Niciun server"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "Fără skinuri"
 
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Pielea"
+msgid "Add skin"
+msgstr "Adaugă un skin"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2348,65 +2340,22 @@ msgid "No worlds"
 msgstr "Nicio lume"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "Lansator simplu Minecraft pentru GNOME"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Lansator Minecraft pentru Linux"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Lansator Minecraft simplu și puternic"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha este un lansator liber, cu sursă deschisă, pentru Minecraft: Java Edition pe Linux."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;lansator;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher păstrează instalările Minecraft separate, astfel încât "
-"fiecare instanță poate avea propria versiune, propriul loader, runtime Java, "
-"setări, moduri și lumi."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Navighează pe Modrinth pentru a instala modpack-uri, moduri, pachete de "
-"resurse, shadere și pachete de date per lume sau descarcă runtime-uri "
-"Eclipse Temurin Java verificate direct din aplicație. Fișierele locale "
-"<code>.mrpack</code> pot fi importate și exportate, iar descărcările sunt "
-"verificate înainte de instalare."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"Lansatorul acceptă Minecraft vanilla și loaderele Fabric, Quilt, Forge și "
-"NeoForge. Suportă conturi Microsoft (precum și conturi offline după "
-"adăugarea unui cont Microsoft) și include skin-uri și pelerine specifice "
-"fiecărui cont."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"Instanțele pot fi duplicate, mutate, redenumite, exportate și eliminate "
-"independent. Nuvasha Launcher este construit cu GTK 4 și libadwaita pentru "
-"Linux și este disponibil și ca Flatpak."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"NU ESTE UN PRODUS OFICIAL MINECRAFT. NU ESTE APROBAT DE ȘI NU ESTE ASOCIAT "
-"CU MOJANG SAU MICROSOFT."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2449,5 +2398,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Adresa serverului nu este validă."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "Nu este suficient spațiu pe unitatea de destinație pentru a descărca pachetul de moduri."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "Apasă pe + pentru a crea o instanță."
+
+msgid "Cape"
+msgstr "Pelerină"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Duplicați „%s”?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "Închideți Minecraft înainte de a modifica această lume."
+
+msgid "Release"
+msgstr "Versiune stabilă"
+
+msgid "Beta"
+msgstr "Beta"
+
+msgid "Alpha"
+msgstr "Alfa"
+
+msgid "Keep downloading"
+msgstr "Continuă descărcarea"
+
+msgid "Cancel download?"
+msgstr "Anulați descărcarea?"
+
+msgid "Cancel download"
+msgstr "Anulează descărcarea"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Închideți Minecraft înainte de a elimina Java."
+
+msgid "Show sidebar"
+msgstr "Arată bara laterală"
+
+msgid "Allow update all to use unstable releases"
+msgstr "Permite versiuni instabile la actualizarea tuturor elementelor"

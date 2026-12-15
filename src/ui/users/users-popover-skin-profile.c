@@ -517,7 +517,7 @@ apply_profile_json (NuvashaLauncherSkinMenu *menu, const char *json)
             continue;
           object = json_node_get_object (item);
           id = json_object_get_string_member_with_default (object, "id", NULL);
-          alias = json_object_get_string_member_with_default (object, "alias", id);
+          alias = json_object_get_string_member_with_default (object, "alias", NULL);
           url = json_object_get_string_member_with_default (object, "url", NULL);
           state = json_object_get_string_member_with_default (object, "state", NULL);
           if (id == NULL || *id == '\0')
@@ -525,7 +525,7 @@ apply_profile_json (NuvashaLauncherSkinMenu *menu, const char *json)
           g_ptr_array_add (menu->cape_ids, g_strdup (id));
           g_ptr_array_add (menu->cape_urls, g_strdup (url != NULL ? url : ""));
           gtk_string_list_append (menu->cape_list,
-                                  alias != NULL && *alias != '\0' ? alias : id);
+                                  alias != NULL && *alias != '\0' && g_strcmp0 (alias, id) != 0 ? alias : _("Cape"));
           if (state != NULL && g_str_equal (state, "ACTIVE"))
             {
               active_cape_id = id;
@@ -694,9 +694,10 @@ skin_menu_load_profile_skins (NuvashaLauncherSkinMenu *menu)
     }
   if (menu->account->cape_id != NULL && *menu->account->cape_id != '\0')
     {
-      const char *label = menu->account->cape_alias != NULL && *menu->account->cape_alias != '\0'
+      const char *label = menu->account->cape_alias != NULL && *menu->account->cape_alias != '\0' &&
+                            g_strcmp0 (menu->account->cape_alias, menu->account->cape_id) != 0
                             ? menu->account->cape_alias
-                            : menu->account->cape_id;
+                            : _("Cape");
       const char *url = menu->account->cape_url != NULL ? menu->account->cape_url : "";
       menu->applying_profile = TRUE;
       clear_profile_capes (menu);

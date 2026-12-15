@@ -30,19 +30,11 @@
  * processors with a Java, which is what nuvashalauncher_loaders_install_async()
  * does, and hands back what the game then runs.
  *
- * Which versions of those two nuvashalauncher installs is what their install profiles
- * allow. The current ones it follows whole: every processor of the client
- * side, with the artifacts it needs fetched out of the maven the loader
- * publishes, which is what NeoForge 21 and newer and Forge 1.20.5 and
- * newer ask for. The generations before those fetch their mappings from
- * Mojang's own maven instead, which is not a repository this module knows
- * about, so their profiles come out of it half-fulfilled: the install
- * stops there, with what the processor that failed said about it, rather
- * than producing a game that cannot start.
- *
- * Nothing here writes into an instance: a loader is installed into its own
- * directory under the shared data directory, and the launcher runs the
- * game from the instance. */
+ * Modern Forge and NeoForge profiles run their client-side processors with
+ * the selected Java. Older Forge profiles based on LaunchWrapper can instead
+ * carry the Forge library in the installer and run the original Minecraft jar.
+ * Installation uses the shared data directory. The game itself runs in the
+ * instance directory. */
 
 #ifndef NUVASHALAUNCHER_LOADERS_H
 #define NUVASHALAUNCHER_LOADERS_H

@@ -611,6 +611,7 @@ nuvashalauncher_resolve_description_async (NuvashaLauncherVersionDescription *de
                                const char             *data_dir,
                                const char             *natives_dir,
                                const char             *asset_base_url,
+                               const char             *java_arch,
                                NuvashaLauncherResolveProgressFunc   progress,
                                gpointer                progress_data,
                                GAsyncReadyCallback     callback,
@@ -632,6 +633,18 @@ nuvashalauncher_resolve_description_async (NuvashaLauncherVersionDescription *de
   /* The document is the one the caller merged: there is no manifest to
      follow an inheritsFrom from, because it has been followed already. */
   request->description = g_object_ref (description);
+  if (java_arch != NULL && *java_arch != '\0' &&
+      !g_str_equal (java_arch, "64-bit") && !g_str_equal (java_arch, "32-bit"))
+    {
+      g_free (request->context->os_arch);
+      request->context->os_arch = g_strdup (java_arch);
+    }
+  else if (g_strcmp0 (java_arch, "32-bit") == 0 &&
+           g_strcmp0 (request->context->os_arch, "x86_64") == 0)
+    {
+      g_free (request->context->os_arch);
+      request->context->os_arch = g_strdup ("x86");
+    }
 
   if (client_jar != NULL)
     request->client_jar_override = g_strdup (client_jar);

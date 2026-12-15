@@ -351,6 +351,7 @@ nuvashalauncher_main_window_new (AdwApplication *application, NuvashaLauncherIns
     g_steal_pointer (&factory)));
   gtk_list_view_set_single_click_activate (list, TRUE);
   gtk_widget_add_css_class (GTK_WIDGET (list), "nuvashalauncher-virtual-list");
+  gtk_widget_add_css_class (GTK_WIDGET (list), "nuvashalauncher-reorder-list");
   g_signal_connect_object (list, "activate",
                            G_CALLBACK (on_instance_list_activate), self, 0);
 
@@ -424,4 +425,11 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
     widget_class, "toast_overlay", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toast_overlay));
   gtk_widget_class_bind_template_child_full (
     widget_class, "stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.stack));
+}
+
+
+gboolean
+nuvashalauncher_main_window_has_active_launch (NuvashaLauncherMainWindow *self)
+{
+  return nuvashalauncher_main_window_model_has_active_launch (self->model);
 }

@@ -1,12 +1,12 @@
 # Architecture
 
-This document covers Nuvasha Launcher's module boundaries, data flows, persistence layout, and security invariants. Public headers under `src/` serve as the API reference.
+Public headers under `src/` document the APIs. This guide explains how the launcher fits together.
 
 ## Overview
 
 Nuvasha Launcher is a single-binary GTK 4 / libadwaita desktop application for Linux. It manages Minecraft instances, downloads Minecraft and Modrinth content, selects a compatible Java runtime, and spawns one game process per instance without a background daemon.
 
-Long-running network, filesystem, and subprocess operations expose GIO-style async APIs that return results on the thread-default main context (normally the GTK main loop). UI widgets trigger operations and react to signals, while models, managers, and launchers own the underlying state and transfers.
+Long-running network, filesystem, and subprocess operations expose GIO-style async APIs that return results on the thread-default main context (normally the GTK main loop). UI widgets trigger operations and react to signals. Some tasks belong to the page, while managers and launchers own longer-lived work.
 
 ## Repository Layout
 
@@ -26,154 +26,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `docs/` | User documentation (`docs/user/`) and architecture/developer handbook (`docs/development/`). |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
-Cross-subsystem headers are path-qualified relative to their layer root (for example `#include "util/fs.h"` or `#include "widgets/ui-feedback.h"`), while same-directory headers are included by bare name (`#include "fs.h"`). The Makefile scopes include roots per layer: `src/core/` compiles with `-Isrc/core` and `CORE_PKGS` (`-DG_LOG_DOMAIN="nuvashalauncher-core"`), `src/cli/` compiles with `-Isrc/core -Isrc/cli` and `CORE_PKGS` (`-DG_LOG_DOMAIN="nuvashalauncher-cli"`), and `src/ui/` + `src/main.c` compile with `-Isrc -Isrc/core -Isrc/cli -Isrc/ui` and `UI_PKGS` (`-DG_LOG_DOMAIN="nuvashalauncher-ui"`). Core objects are also archived into `build/libnuvasha-core.a` (`build-debug/libnuvasha-core.a` under sanitizers), and pure core/project tests link directly against it with `CORE_PKG_LIBS` only — enforcing both compile-time and link-time isolation from GTK, libadwaita, and UI code. Core services (`NuvashaLauncherSettings`, `NuvashaLauncherAccounts`, `NuvashaLauncherInstanceManager`, `NuvashaLauncherDownloads`, Java probe cache, and skin activity tracker) are bootstrapped through `NuvashaLauncherContext` (`src/core/util/context.h`). Object files follow the source tree (`build/src/core/util/fs.o`).
-
-The root `VERSION` file supplies the version for the launcher and the website. The AppStream build merges translations and substitutes `VERSION` into the newest release entry. Older entries keep their own versions. Packaging installs the generated XML, and the metadata workflow validates it through the same Makefile target. `tests/project/test-version-sync.c` checks that the newest `CHANGELOG.md` entry matches `VERSION`. See [`CONTRIBUTING.md`](../../CONTRIBUTING.md) for cutting a release.
-
-## System Context
-
-```mermaid
-flowchart LR
-    User[User]
-    Launcher[Nuvasha Launcher]
-    CLI[CLI commands]
-    Mojang[Mojang metadata & assets]
-    Loaders[Fabric / Quilt / Forge / NeoForge APIs]
-    Modrinth[Modrinth v2 API & files]
-    Adoptium[Adoptium API]
-    Microsoft[Microsoft / Xbox Live / MC services]
-    Servers[Minecraft servers SLP]
-    Secrets[libsecret / Secret Portal]
-    Desktop[Desktop URI handler]
-    Java[Java runtime]
-    Flatpak[Flatpak sandbox]
-
-    User <--> Launcher
-    User --> CLI --> Launcher
-    Launcher --> Mojang
-    Launcher --> Loaders
-    Launcher --> Modrinth
-    Launcher --> Adoptium
-    Launcher --> Microsoft
-    Launcher --> Servers
-    Launcher <--> Secrets
-    Launcher --> Java
-    Flatpak -. wraps Flatpak build .-> Launcher
-    Launcher --> Desktop
-```
-
-External integrations live in dedicated modules:
-
-- `minecraft-versions.c` parses Mojang's version manifest and version JSONs; `download.c` fetches artifacts.
-- `modrinth.c` and `modrinth-requests.c` handle Modrinth search, projects, versions, and hash lookups.
-- `auth-microsoft.c` implements Microsoft device-code login, Xbox Live / XSTS exchange, Minecraft auth, entitlements, and profile loading.
-- `secret-store.c` persists account records and active-account selection via `libsecret` (the XDG Secret Portal in Flatpak builds, or the desktop Secret Service natively).
-- External links and instance/content/log folders open asynchronously via GTK 4's portal-native `GtkUriLauncher` and `GtkFileLauncher` (XDG OpenURI portal).
-
-## Module Layout
-
-```mermaid
-flowchart TD
-    Main[main.c]
-    CLI[CLI commands]
-    Window[Main window & pages]
-    Model[Main-window model]
-    Instances[Instance model & manager]
-    Accounts[Accounts & auth]
-    Settings[Settings]
-    Content[Modrinth & content models]
-    Packs[Modpack import/export/install]
-    WorldsServers[Worlds, servers & NBT]
-    Versions[Minecraft metadata & rules]
-    Loaders[Loader metadata & install]
-    Resolve[Version resolver]
-    Downloads[Download service & cache]
-    Launch[Launcher & process monitor]
-    Java[Java detection & download]
-    Skins[Skins & capes]
-    FS[Filesystem & JSON helpers]
-
-    Main --> Window
-    Main --> CLI
-    CLI --> Instances
-    CLI --> Accounts
-    CLI --> Settings
-    CLI --> Launch
-    CLI --> Packs
-    CLI --> WorldsServers
-    CLI --> Java
-    CLI --> Downloads
-    Window --> Model
-    Window --> Content
-    Window --> Packs
-    Window --> Skins
-    Window --> Java
-    Window --> WorldsServers
-    Model --> Instances
-    Model --> Accounts
-    Model --> Settings
-    Model --> Downloads
-    Model --> Launch
-    Content --> Downloads
-    Packs --> Downloads
-    Packs --> Instances
-    Packs --> Loaders
-    Packs --> Content
-    Launch --> Versions
-    Launch --> Loaders
-    Launch --> Resolve
-    Launch --> Java
-    Launch --> Accounts
-    Launch --> Settings
-    Skins --> Accounts
-    Loaders --> Versions
-    Loaders --> Resolve
-    Loaders --> Downloads
-    Resolve --> Versions
-    Resolve --> Downloads
-    Versions --> Downloads
-    Java --> Downloads
-    Instances --> FS
-    Downloads --> FS
-    Loaders --> FS
-    Skins --> FS
-```
-
-### Application & UI
-
-`main.c` initializes translations before creating threads, handles headless CLI commands through `cli.c` (such as listing/managing instances, accounts, worlds, and servers, clearing the cache, or `--launch`), and otherwise starts `AdwApplication` with a single `NuvashaLauncherMainWindow`.
-
-`NuvashaLauncherMainWindowModel` groups the window's shared objects: `NuvashaLauncherInstanceManager`, `NuvashaLauncherDownloadService`, `NuvashaLauncherSettings`, `NuvashaLauncherAccounts`, and hash tables of active launchers and open instance dialogs keyed by instance ID.
-
-UI templates (`resources/ui/*.ui`), `resources/nuvashalauncher.css`, `resources/fallback.png`, and custom symbolic icons from `data/icons/scalable/actions/` (`export-symbolic.svg`, `import-symbolic.svg`, `external-link-symbolic.svg`) are compiled into a GResource embedded in the binary.
-
-`NuvashaLauncherDownloads` (`nuvashalauncher_downloads_get_default()`) tracks active downloads process-wide for the header-bar popover, decoupled from the dialog that started them so closing a dialog does not cancel its in-flight install.
-
-### Instances
-
-`NuvashaLauncherInstance` is a validated, serializable model holding an instance's ID, name, directory, custom icon, Minecraft version, loader, loader version, Java path, per-instance launch overrides (`memory-mib`, JVM arguments, window size, fullscreen, dedicated GPU, GameMode, MangoHud), play-time stats (`play-seconds`, `last-played-at`, `created-at`), and component metadata.
-
-`NuvashaLauncherInstanceManager` owns the `GListStore` of instances, persists `instances.json`, and handles create, update, duplicate, move, delete, and folder-open operations:
-
-- New directories must be absolute, free of `..`, and non-overlapping with any existing instance directory.
-- Default directories under `<user data>/nuvashalauncher/instances/<id>` are stored as relative paths (`instances/<id>`) so relocating a home directory or Flatpak sandbox keeps them valid; custom directories outside that root remain absolute.
-- Moves use an atomic same-filesystem `rename()` fast path (falling back to async tree copy across filesystems) and deletes run asynchronously, updating the model only after succeeding on disk.
-- Stale custom `java_path` entries are cleared automatically so the instance falls back to auto-detection.
-- A `GFileMonitor` (with a 30-second fallback check) prunes externally deleted instance directories.
-
-### Accounts & Authentication
-
-Accounts are either **Microsoft** (profile, access token, expiry, refresh token, and cosmetic data) or **Offline** (validated username + `OfflinePlayer:<name>` UUID; creation requires at least one Microsoft account to be stored). Launching Minecraft also requires at least one Microsoft account to be stored. Complete account records and the active account ID are persisted purely asynchronously as separate `libsecret` items via serialized async writes (`secret-store.c`, `accounts.c`).
-
-Microsoft sign-in follows an async chain: device code request → token polling → Xbox Live → XSTS → Minecraft token → Java entitlements check → profile fetch. No passwords pass through Nuvasha Launcher. Tokens are treated as expired slightly before their reported expiry; if refresh fails, the launcher enters `Needs sign-in`.
-
-Remote skins are fetched over `libsoup` and decoded in memory for account heads and the 3D preview. Cape textures have a separate disk cache. Imported skins are scanned asynchronously, and `skin-view.c` falls back to a CPU software rasterizer when EGL/OpenGL is unavailable.
-
-### Settings
-
-`NuvashaLauncherSettings` wraps the GSettings schema (`data/schemas/io.github.nuvashalauncher.nuvashalauncher.gschema.xml`), covering version/loader stability filters, log line limit, language, Modrinth API caching and expiration, export metadata prompt, dependency deletion/disabling policies, custom Java paths, and global launch defaults grouped under Java (memory and JVM arguments), Window (size and fullscreen), and Performance (dedicated GPU offload, GameMode, and MangoHud). The Java downloader is available from both Preferences and Instance Settings.
-
-Schema lookup checks the default system source, `GSETTINGS_SCHEMA_DIR`, local build directories, and `<exe_dir>/../share/glib-2.0/schemas`, falling back to compiling the bundled schema into `<user cache>/nuvashalauncher/schemas`. Window size and maximized state are saved separately by the main window.
+The Makefile enforces the core, CLI, and UI include boundaries. Core and project tests also link without GTK or libadwaita. For placement and include rules, see [Project structure](structure.md).
 
 ## Async Ownership
 
@@ -247,10 +100,9 @@ Java discovery scans `<user data>/nuvashalauncher/java`, `$JAVA_HOME`, `PATH`, `
 
 Stopping sends `SIGTERM` to the process group and escalates to `SIGKILL` after 5 seconds. Process output is bounded per line and capped to the configured log-line limit.
 
-## Packaging & Sandbox
+## Packaging and sandbox
 
-- Flatpak (`packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml`) builds with `FLATPAK=1` on the GNOME 51 runtime. It grants `--share=ipc`, `--share=network`, `--socket=x11`, `--socket=wayland`, `--socket=pulseaudio`, `--device=dri`, and `--env=PATH=/app/bin:/usr/bin:/usr/lib/extensions/vulkan/MangoHud/bin`. It does not grant host filesystem access or direct `org.freedesktop.secrets` D-Bus access (`libsecret` uses the XDG Secret Portal), and it does not bundle a JRE.
-- Native packages are maintained for Fedora (`packaging/rpm/nuvashalauncher.spec`), Debian (`packaging/debian/`), and Arch (`packaging/arch/PKGBUILD`).
+Flatpak uses the GNOME runtime and desktop portals for file selection and secret storage. See the [Flatpak manifest](../../packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml) for the exact permissions and [the packaging guides](releasing.md#build-and-publish) for supported distribution packages.
 
 ## Persistence Layout
 
@@ -259,7 +111,7 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 | Data | Location |
 | --- | --- |
 | Instance registry | `<user data>/nuvashalauncher/instances.json` |
-| Instance directories | `<user data>/nuvashalauncher/instances/<id>` by default (or custom path) |
+| Instance directories | `<user data>/nuvashalauncher/instances/<folder>` by default (or custom path) |
 | Content metadata index | `<instance>/{mods,resourcepacks,shaderpacks}/.index.json`, `<world>/datapacks/.index.json` |
 | Accounts & active account | `libsecret` (XDG Secret Portal in Flatpak; desktop Secret Service natively) |
 | Shared game files & loaders | `<user data>/nuvashalauncher/` |
@@ -283,15 +135,7 @@ Complete document writes use temporary files and atomic replacement.
 
 ## Build, Test and CI
 
-- `make -j$(nproc)` builds the release binary, resources, schemas, and locales.
-- The file-backed secret store is compiled only into test libraries and the test launcher. Packaged binaries use libsecret.
-- `make test` discovers `test-*.c` recursively under `tests/`, links core/project tests against `build/libnuvasha-core.a` (enforcing link-time core isolation) and UI/CLI tests against `build/libnuvashalauncher.so`, and runs them in parallel via `build/test-runner` (`tests/support/runner.c`) with isolated temp `XDG_*_HOME` dirs, `GSETTINGS_BACKEND=memory`, an isolated test secret store file, fast timers, and stripped host display env vars routed through a private headless display backend (`gtk4-broadwayd`, `weston`, or `Xvfb`).
-- `make test-debug` (alias `test-lsan`) runs the suite under ASan, UBSan, and LSan.
-- `make test-display` runs the suite passing `--require-display` to require a private headless display backend (exits 77 if none is available).
-- `make test-flatpak-runtime` smoke-tests an installed Flatpak's CLI (`--version`, `--list-instances`, `--list-accounts`), bundled locales, writable `$XDG_DATA_HOME`, and host-data isolation.
-- `make static-analysis` runs GCC `-fanalyzer` across every source file; `make check-potfiles` validates `po/POTFILES.in`.
-
-GitHub Actions lives in `.github/workflows/`. `ci.yml` (the `Checks` workflow) is the entry point for automatic checks: on every push and PR it calls every check workflow below as reusable workflows and ends with an `All checks passed` job that fails if any check failed or was cancelled. Use `Checks / All checks passed` as the required check in branch protection; jobs show on GitHub as `Checks / <check> / <arch>`. Jobs run on Ubuntu runners (`ubuntu-26.04`, or `ubuntu-26.04-arm` for `aarch64`). The test jobs share `.github/actions/setup-fedora`, a composite action that caches dnf packages and installs the dependencies for a profile (`build`, `sanitize`, `lint`, `metadata`, `i18n`). Display tests run on `gtk4-broadwayd`, because weston 15's headless backend does not work with GTK clients. Each check workflow also has `workflow_dispatch` to run on its own.
+See [Contributing](../../CONTRIBUTING.md) for local setup and [Writing and running tests](tests.md) for the test runner and its environment. The [Checks workflow](../../.github/workflows/ci.yml) runs the following jobs on pushes and pull requests.
 
 | Workflow | Job name | Container | Runs | Checks |
 |---|---|---|---|---|
@@ -303,19 +147,4 @@ GitHub Actions lives in `.github/workflows/`. `ci.yml` (the `Checks` workflow) i
 | `flatpak.yml` | Flatpak build | `fedora:45` (privileged) | `x86_64`, `aarch64` | bundle build and `test-flatpak-runtime` |
 | `website-build.yml` | Website build | runner | `x86_64` | `make website` |
 
-Releases are split into reusable workflows. `release.yml` is the entry point for releases: it runs when `VERSION` changes on `main` (or manually). Its first job, `Wait for checks`, waits for the `Checks` run on the same commit and fails if it did not pass (a manual run requires `Checks` to have already passed); it does not repeat the checks. The package workflows and `website-build.yml` build unsigned artifacts and the website for the same commit while Checks runs. RPM signing, Arch repository signing, and both publication jobs wait for Checks to pass. A failed check, package build, or website build blocks publication. The `publish` job uses `contents: write` to create or update the GitHub Release. After packaging and release publication succeed, `arch-repo` signs the Arch package and rebuilds the pacman database, and `publish-pages` combines the website artifact with the signed package repositories and deploys them to GitHub Pages (using `actions: read`, `pages: write`, and `id-token: write`). To dry-run it, dispatch `release.yml` with `test_tag` set to a name starting with `ci-test-`: it publishes a throwaway pre-release under that tag instead of `v<VERSION>` without deploying to Pages, which you then delete with `gh release delete <tag> --cleanup-tag`.
-
-| Workflow | Container | Runs | Artifact |
-|---|---|---|---|
-| `release-debian.yml` | `debian:forky` | `x86_64`, `aarch64` | `.deb` |
-| `release-fedora.yml` | `fedora:45` | `x86_64`, `aarch64` | `.rpm` |
-| `release-arch.yml` | `archlinux:latest` | `x86_64` | `.pkg.tar.zst` |
-| `release-flatpak.yml` | `fedora:45` (privileged) | `x86_64`, `aarch64` | `.flatpak` |
-| `website-build.yml` | runner | `x86_64` | static website (`website/build`) |
-| `release.yml` (`arch-repo`) | `archlinux:latest` | one job | signed Arch package repository |
-| `release.yml` (`publish`) | runner | one job | GitHub Release with `SHA256SUMS` and notes from `CHANGELOG.md` |
-| `release.yml` (`publish-pages`) | runner | one job | Pages deployment with the website and signed package repositories |
-
-The `release-*.yml` and `website-build.yml` files also have `workflow_dispatch`, so a package or website build can be run on its own from the Actions tab without publishing. The launcher needs libadwaita 1.8 or newer, which the Debian, RPM and Arch packages declare.
-
-`Checks` compiles the website on every push and pull request through `website-build.yml`. Deployment to GitHub Pages happens only through `release.yml` when `VERSION` changes on `main` (or on manual dispatch), keeping published documentation aligned with the latest released version and deploying the website and newly signed package repositories together.
+See [Releasing](releasing.md) for publication and deployment.

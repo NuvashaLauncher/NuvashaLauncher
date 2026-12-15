@@ -313,6 +313,19 @@ nuvashalauncher_fs_rename (const char *source, const char *destination, GError *
   return TRUE;
 }
 
+gboolean
+nuvashalauncher_fs_rename_new (const char *source, const char *destination, GError **error)
+{
+  if (renameat2 (AT_FDCWD, source, AT_FDCWD, destination, RENAME_NOREPLACE) == 0)
+    return TRUE;
+
+  int saved_errno = errno;
+  g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+               "cannot rename \"%s\" to \"%s\": %s",
+               source, destination, g_strerror (saved_errno));
+  return FALSE;
+}
+
 int
 nuvashalauncher_fs_open_temporary_file (const char *directory, const char *prefix,
                             char **path, GError **error)

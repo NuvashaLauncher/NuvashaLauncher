@@ -32,6 +32,8 @@ gboolean nuvashalauncher_fs_get_contents_within (const char *path, goffset maxim
 gboolean nuvashalauncher_fs_unlink (const char *path, GError **error);
 gboolean nuvashalauncher_fs_rename (const char *source, const char *destination,
                         GError **error);
+gboolean nuvashalauncher_fs_rename_new (const char *source, const char *destination,
+                                        GError **error);
 int nuvashalauncher_fs_open_temporary_file (const char *directory, const char *prefix,
                                 char **path, GError **error);
 char *nuvashalauncher_fs_make_temporary_directory (const char *parent, const char *prefix,

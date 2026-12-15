@@ -5,9 +5,9 @@
   --text: #16161a;
   --muted: #575763;
   --border: #e3e3ec;
-  --accent: #5b57a8;
-  --accent-hover: #4a4691;
-  --accent-soft: rgba(91, 87, 168, 0.10);
+  --accent: #a04469;
+  --accent-hover: #802c55;
+  --accent-soft: rgba(160, 68, 105, 0.10);
   --accent-text: #ffffff;
   --code-bg: #f1f1f6;
   --shadow: 0 24px 64px rgba(22, 22, 40, 0.12), 0 4px 16px rgba(22, 22, 40, 0.06);
@@ -22,9 +22,9 @@
   --text: #f3f3f7;
   --muted: #a0a0ad;
   --border: #2a2a34;
-  --accent: #9f9be8;
-  --accent-hover: #b4b0f2;
-  --accent-soft: rgba(159, 155, 232, 0.12);
+  --accent: #e58fa8;
+  --accent-hover: #ffe0bf;
+  --accent-soft: rgba(229, 143, 168, 0.12);
   --accent-text: #121216;
   --code-bg: #1e1e25;
   --shadow: 0 28px 72px rgba(0, 0, 0, 0.55), 0 4px 18px rgba(0, 0, 0, 0.35);
@@ -101,7 +101,7 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .hero-icon {
   width: 1.5em;
   height: 1.5em;
-  filter: drop-shadow(0 8px 20px rgba(91, 87, 168, 0.3));
+  filter: drop-shadow(0 8px 20px rgba(160, 68, 105, 0.3));
 }
 .doc-brand {
   display: flex;
@@ -114,7 +114,7 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .doc-brand-icon {
   width: 1.5em;
   height: 1.5em;
-  filter: drop-shadow(0 6px 16px rgba(91, 87, 168, 0.28));
+  filter: drop-shadow(0 6px 16px rgba(160, 68, 105, 0.28));
 }
 .doc-brand-title {
   font-size: 1em;
@@ -247,15 +247,50 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 }
 .toc-bar a:hover { color: var(--text); text-decoration: none; }
 .toc-bar a.toc-sub { font-size: 0.8rem; opacity: 0.85; }
-.toc-older > summary {
-  padding: 3px 9px;
+.changelog-toc { align-items: center; }
+.changelog-picker { position: relative; max-width: 100%; }
+.changelog-picker::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.changelog-picker select {
+  appearance: none;
+  max-width: 100%;
+  padding: 3px 27px 3px 9px;
+  border: 0;
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--muted);
+  font: inherit;
   font-size: 0.85rem;
+  line-height: inherit;
   cursor: pointer;
 }
-.toc-older-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.changelog-picker select:hover { color: var(--text); }
+.changelog-picker option { background: var(--surface); color: var(--text); }
+
+@supports (appearance: base-select) {
+  .changelog-picker select, .changelog-picker ::picker(select) { appearance: base-select; }
+  .changelog-picker select::picker-icon { display: none; }
+  .changelog-picker ::picker(select) {
+    max-width: min(24rem, calc(100vw - 3rem));
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .changelog-picker option:hover, .changelog-picker option:focus-visible {
+    background: var(--accent-soft);
+  }
+}
 
 /* Install */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
@@ -316,6 +351,7 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   gap: 40px; align-items: start; padding: 40px 0 72px;
 }
 .docs-nav { position: sticky; top: 84px; font-size: 0.9rem; }
+.docs-nav summary { display: none; }
 .docs-group + .docs-group { margin-top: 22px; }
 .docs-group-title {
   font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
@@ -347,15 +383,16 @@ footer .links .footer-strong { color: var(--text); font-weight: 600; }
   .hero-center { padding: 40px 0 32px; }
   nav { gap: 12px; }
   .nav-right { gap: 12px; }
+  .docs-hub { padding-top: 32px; }
+}
+
+@media (max-width: 640px) {
   .docs-layout { grid-template-columns: 1fr; gap: 20px; padding-top: 24px; }
   .docs-nav { position: static; }
-  .docs-group ul { display: flex; flex-wrap: wrap; gap: 4px; }
-  .docs-nav li a {
-    border-left: 0; border: 1px solid var(--border); border-radius: 8px;
-    background: var(--surface); padding: 4px 10px; font-size: 0.85rem;
+  .docs-nav summary {
+    display: list-item; cursor: pointer; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px;
   }
-  .docs-nav li a.active { border-color: var(--accent); }
-  .docs-hub { padding-top: 32px; }
 }
 
 @media (max-width: 520px) {

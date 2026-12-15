@@ -189,6 +189,17 @@ gboolean nuvashalauncher_accounts_update (NuvashaLauncherAccounts *self, const N
 
 /* Removes an account. The active one goes, the first of what is left
    takes its place, and the store can end up with none. */
+/* A pending Microsoft refresh is shared among callers for the same account.
+ * Cancellation affects the caller's result, not the other callers or the refresh. */
+void nuvashalauncher_accounts_refresh_async (NuvashaLauncherAccounts *self,
+                                            const char *id,
+                                            GCancellable *cancellable,
+                                            GAsyncReadyCallback callback,
+                                            gpointer user_data);
+gboolean nuvashalauncher_accounts_refresh_finish (NuvashaLauncherAccounts *self,
+                                                 GAsyncResult *result,
+                                                 GError **error);
+
 gboolean nuvashalauncher_accounts_remove (NuvashaLauncherAccounts *self, const char *id,
                               GError **error);
 

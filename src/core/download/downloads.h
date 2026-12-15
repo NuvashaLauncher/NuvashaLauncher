@@ -56,7 +56,8 @@ NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_service (void);
  * "content:<id>") owned by the download manager rather than file-scoped
  * UI globals. */
 gboolean nuvashalauncher_downloads_has_active_key (const char *ns, const char *key);
-void     nuvashalauncher_downloads_mark_active_key (const char *ns, const char *key);
+void     nuvashalauncher_downloads_mark_active_key (const char *ns, const char *key, GCancellable *cancellable);
+GCancellable *nuvashalauncher_downloads_ref_active_cancellable (const char *ns, const char *key);
 void     nuvashalauncher_downloads_unmark_active_key (const char *ns, const char *key);
 
 /* Starts an entry and returns it. The manager owns it while it is

@@ -146,6 +146,7 @@ nuvashalauncher_modrinth_version_free (NuvashaLauncherModrinthVersion *version)
   g_free (version->project_id);
   g_free (version->name);
   g_free (version->version_number);
+  g_free (version->version_type);
   g_free (version->changelog);
   g_free (version->date_published);
   g_clear_pointer (&version->game_versions, g_ptr_array_unref);
@@ -168,6 +169,7 @@ nuvashalauncher_modrinth_version_copy (NuvashaLauncherModrinthVersion *version)
   copy->project_id = g_strdup (version->project_id);
   copy->name = g_strdup (version->name);
   copy->version_number = g_strdup (version->version_number);
+  copy->version_type = g_strdup (version->version_type);
   copy->changelog = g_strdup (version->changelog);
   copy->date_published = g_strdup (version->date_published);
   copy->downloads = version->downloads;
@@ -335,6 +337,7 @@ version_from_node (JsonNode *node)
   version->project_id = nuvashalauncher_json_string (node, "project_id");
   version->name = nuvashalauncher_json_string (node, "name");
   version->version_number = nuvashalauncher_json_string (node, "version_number");
+  version->version_type = nuvashalauncher_json_string (node, "version_type");
   version->changelog = nuvashalauncher_json_string (node, "changelog");
   version->date_published = nuvashalauncher_json_string (node, "date_published");
   version->downloads = (guint64) nuvashalauncher_json_int (node, "downloads", 0);

@@ -153,7 +153,8 @@ remove_duplicate_project_files (NuvashaLauncherContentPage *self, const char *pr
  * are still on their way, and the folder is kept here so the download
  * finishes without it. */
 typedef struct {
-  NuvashaLauncherContentPage *page;   /* weak: the page can go during the run */
+  NuvashaLauncherContentPage *page;
+  gboolean owns_page;
   char *folder;           /* where the files go, kept for the whole run */
   GPtrArray *files;       /* InstallFile* */
   guint in_flight;
@@ -164,6 +165,8 @@ typedef struct {
   GCancellable *outer_cancellable;
   GCancellable *update_cancellable;
   GCancellable *children_cancellable;
+  GCancellable *picker_cancellable;
+  gulong picker_cancel_handler;
   gulong cancel_handler;
   gulong update_cancel_handler;
   NuvashaLauncherDownload *download;  /* the manager's entry, held while the run lives */
@@ -219,7 +222,13 @@ fetch_free (FetchRun *run)
     g_cancellable_disconnect (run->update_cancellable, run->update_cancel_handler);
   run->update_cancel_handler = 0;
 
-  if (run->page != NULL)
+  if (run->picker_cancel_handler != 0)
+    g_cancellable_disconnect (run->picker_cancellable, run->picker_cancel_handler);
+  g_clear_object (&run->picker_cancellable);
+
+  if (run->owns_page)
+    g_clear_object (&run->page);
+  else if (run->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (run->page), (gpointer *) &run->page);
 
   if (run->download != NULL)
@@ -369,9 +378,26 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 }
 
 static void
+on_world_launch_during_fetch (NuvashaLauncher *launcher G_GNUC_UNUSED,
+                              NuvashaLauncherLaunchState state,
+                              const char *detail G_GNUC_UNUSED, gpointer user_data)
+{
+  if (nuvashalauncher_launch_state_is_busy (state))
+    g_cancellable_cancel (user_data);
+}
+
+static void
 fetch_start_all (FetchRun *run)
 {
   NuvashaLauncherContentPage *self = run->page;
+
+  if (self != NULL && !content_page_can_edit (self))
+    {
+      if (self->install_model->updating)
+        nuvashalauncher_content_page_update_failed (self, FALSE);
+      fetch_free (run);
+      return;
+    }
 
   if (run->files == NULL || run->files->len == 0)
     {
@@ -393,10 +419,18 @@ fetch_start_all (FetchRun *run)
   }
 
   run->children_cancellable = g_cancellable_new ();
+  if (self != NULL && self->world_launcher != NULL)
+    g_signal_connect_object (self->world_launcher, "state",
+                             G_CALLBACK (on_world_launch_during_fetch),
+                             run->children_cancellable, 0);
   run->outer_cancellable = g_object_ref (nuvashalauncher_download_get_cancellable (run->download));
   run->cancel_handler = g_cancellable_connect (
     run->outer_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
     run->children_cancellable, NULL);
+  if (run->picker_cancellable != NULL)
+    run->picker_cancel_handler = g_cancellable_connect (
+      run->picker_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
+      run->children_cancellable, NULL);
   if (self != NULL && self->install_model->updating &&
       self->installed.update_cancellable != NULL)
     {
@@ -447,6 +481,7 @@ content_download_kind (NuvashaLauncherContentType type)
 void
 content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
                            GPtrArray *files,
+                           GCancellable *cancellable,
                            ContentInstallFinishedFunc on_finished,
                            gpointer user_data,
                            GDestroyNotify destroy_data)
@@ -455,8 +490,14 @@ content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
   guint count = files != NULL ? files->len : 0;
 
   run->page = self;
-  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &run->page);
+  run->owns_page = self->install_model->updating;
+  if (run->owns_page)
+    g_object_ref (self);
+  else
+    g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &run->page);
   run->files = files;
+  if (cancellable != NULL)
+    run->picker_cancellable = g_object_ref (cancellable);
   run->folder = g_strdup (self->folder);
   run->on_finished = on_finished;
   run->on_finished_data = user_data;
@@ -488,6 +529,6 @@ content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
 void
 content_install_start_fetch (NuvashaLauncherContentPage *self, GPtrArray *files)
 {
-  content_install_start_fetch_with_callback (self, files, NULL, NULL, NULL);
+  content_install_start_fetch_with_callback (self, files, NULL, NULL, NULL, NULL);
 }
 

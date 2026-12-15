@@ -730,6 +730,17 @@ versions_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   parser = nuvashalauncher_download_json_finish (result, &error);
 
+  if (request->loader == NUVASHALAUNCHER_LOADER_QUILT &&
+      g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                       NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP) &&
+      g_str_has_prefix (error->message, "HTTP 404 "))
+    {
+      g_clear_error (&error);
+      error = g_error_new_literal (NUVASHALAUNCHER_LOADERS_ERROR,
+                                   NUVASHALAUNCHER_LOADERS_ERROR_NO_VERSIONS,
+                                   "Quilt has no versions for this Minecraft version");
+    }
+
   if (error == NULL)
     versions = parse_loader_versions (json_parser_get_root (parser), request->loader,
                                       request->game_version, &error);

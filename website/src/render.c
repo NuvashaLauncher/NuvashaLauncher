@@ -226,8 +226,10 @@ insert_toc (Document *document, xmlNode *body)
   xmlNode *nav = xmlNewNode (NULL, BAD_CAST "nav");
   xmlSetProp (nav, BAD_CAST "class", BAD_CAST "toc-bar");
   xmlSetProp (nav, BAD_CAST "aria-label", BAD_CAST "On this page");
-  xmlNode *older_links = NULL;
-  guint releases = 0;
+  xmlNode *versions = NULL;
+  guint recent_versions = 0;
+  if (document->changelog_toc)
+    xmlSetProp (nav, BAD_CAST "class", BAD_CAST "toc-bar changelog-toc");
   for (guint i = 0; i < document->headings->len; i++)
     {
       xmlNode *heading = g_ptr_array_index (document->headings, i);
@@ -239,20 +241,34 @@ insert_toc (Document *document, xmlNode *body)
 
       g_autoptr (xmlChar) text = xmlNodeGetContent (heading);
       g_autofree char *href = g_strconcat ("#", (const char *) id, NULL);
-      xmlNode *parent = nav;
-      if (document->changelog_toc && releases++ >= 3)
+      if (document->changelog_toc && recent_versions >= 4)
         {
-          if (older_links == NULL)
+          if (versions == NULL)
             {
-              xmlNode *older = xmlNewChild (nav, NULL, BAD_CAST "details", NULL);
-              xmlSetProp (older, BAD_CAST "class", BAD_CAST "toc-older");
-              xmlNewTextChild (older, NULL, BAD_CAST "summary", BAD_CAST "Older versions");
-              older_links = xmlNewChild (older, NULL, BAD_CAST "div", NULL);
-              xmlSetProp (older_links, BAD_CAST "class", BAD_CAST "toc-older-links");
+              xmlNode *control = xmlNewChild (nav, NULL, BAD_CAST "div", NULL);
+              xmlSetProp (control, BAD_CAST "class", BAD_CAST "changelog-picker");
+              versions = xmlNewChild (control, NULL, BAD_CAST "select", NULL);
+              xmlSetProp (versions, BAD_CAST "id", BAD_CAST "changelog-version");
+              xmlSetProp (versions, BAD_CAST "aria-label", BAD_CAST "Otras Versiones");
+              xmlNode *placeholder = xmlNewTextChild (versions, NULL, BAD_CAST "option",
+                                                       BAD_CAST "Otras Versiones");
+              xmlSetProp (placeholder, BAD_CAST "value", BAD_CAST "");
             }
-          parent = older_links;
+          xmlNode *option = xmlNewTextChild (versions, NULL, BAD_CAST "option", text);
+          xmlSetProp (option, BAD_CAST "value", BAD_CAST href);
+          continue;
         }
-      xmlNode *link = xmlNewTextChild (parent, NULL, BAD_CAST "a", text);
+      g_autofree char *version_label = NULL;
+      if (document->changelog_toc)
+        {
+          const char *title = (const char *) text;
+          const char *end = title != NULL && title[0] == '[' ? strchr (title, ']') : NULL;
+          if (end != NULL)
+            version_label = g_strndup (title + 1, end - title - 1);
+          recent_versions++;
+        }
+      xmlNode *link = xmlNewTextChild (nav, NULL, BAD_CAST "a",
+                                      version_label != NULL ? BAD_CAST version_label : text);
       xmlSetProp (link, BAD_CAST "href", BAD_CAST href);
       if (level == 3)
         xmlSetProp (link, BAD_CAST "class", BAD_CAST "toc-sub");

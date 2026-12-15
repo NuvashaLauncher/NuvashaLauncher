@@ -5,6 +5,12 @@ msgstr ""
 "Language: fi\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -765,7 +771,7 @@ msgid "Pack could not be fetched."
 msgstr "Pakettia ei voitu hakea."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "Modipaketin latausraja saavutettiin. Voit nostaa rajaa asetuksissa."
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
@@ -1097,23 +1103,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth-modipaketit (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "Sisällytetäänkö ohimenevät tiedostot?"
+msgid "Include extra files?"
+msgstr "Sisällytä lisätiedostot?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"Lokit, virheraportit, kuvakaappaukset, välimuistit ja lataukset jätetään "
-"yleensä pois."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "Sisältää maailmat, palvelinluettelot, lokit, kuvakaappaukset ja muut paikalliset tiedostot."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "Puhdas vienti"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "Sisällytä kaikki tiedostot"
+msgid "Include extra files"
+msgstr "Sisällytä lisätiedostot"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1574,14 +1574,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"EI VIRALLINEN MINECRAFT-TUOTE. EI MOJANGIN TAI MICROSOFTIN HYVÄKSYMÄ TAI "
-"NIIDEN KANSSA LIITTEESSÄ.\n"
+"EI VIRALLINEN MINECRAFT-TUOTE. EI MOJANGIN TAI MICROSOFTIN HYVÄKSYMÄ TAI NIIDEN KANSSA LIITTEESSÄ.\n"
 "\n"
-"Minecraft on Mojang AB:n tavaramerkki. Käynnistin on kehitetty itsenäisesti, "
-"eikä se ole sidoksissa Mojang Studiosiin tai Microsoftiin."
+"Minecraft on Mojang AB:n tavaramerkki."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1610,6 +1607,7 @@ msgid "Lists & Search"
 msgstr "Luettelot ja haku"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Asetukset"
 
@@ -1620,10 +1618,6 @@ msgstr "Pikanäppäimet"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Lopettaa"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "Poista valitut"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2297,12 +2291,11 @@ msgstr "Ei palvelimia"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "Ei ulkoasuja"
 
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Iho"
+msgid "Add skin"
+msgstr "Lisää ulkoasu"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2313,64 +2306,22 @@ msgid "No worlds"
 msgstr "Ei maailmoja"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "Yksinkertainen Minecraft-käynnistin GNOMElle"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Minecraft-käynnistin Linuxille"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Yksinkertainen ja tehokas Minecraft-käynnistin"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha on vapaa ja avoimen lähdekoodin käynnistin Minecraft: Java Editionille Linuxissa."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;käynnistin;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher pitää Minecraft-asennukset erillään, jotta jokaisella "
-"instanssilla voi olla oma versionsa, lataajansa, Java-ajoympäristönsä, "
-"asetuksensa, modinsa ja maailmansa."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Selaa Modrinthia asentaaksesi modipaketteja, modeja, resurssipaketteja, "
-"varjostimia ja maailmakohtaisia datapaketteja tai lataa vahvistetut Eclipse "
-"Temurin Java -ajoympäristöt suoraan sovelluksessa. Paikallisia "
-"<code>.mrpack</code>-tiedostoja voi tuoda ja viedä, ja lataukset "
-"tarkistetaan ennen asennusta."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"Käynnistin tukee tavallista Minecraftia sekä Fabric-, Quilt-, Forge- ja "
-"NeoForge-lataajia. Se tukee Microsoft-tilejä (sekä offline-tilejä, kun "
-"Microsoft-tili on lisätty) ja sisältää tilikohtaiset skinit ja viitat."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"Instansseja voi kopioida, siirtää, nimetä uudelleen, viedä ja poistaa "
-"itsenäisesti. Nuvasha Launcher on rakennettu GTK 4:llä ja libadwaitalla "
-"Linuxille, ja se on saatavilla myös Flatpak-pakettina."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"EI VIRALLINEN MINECRAFT-TUOTE. EI MOJANGIN TAI MICROSOFTIN HYVÄKSYMÄ TAI "
-"NIIHIN LIITTYVÄ."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2413,5 +2364,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Palvelimen osoite on virheellinen."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "Kohdeasemalla ei ole tarpeeksi tilaa modipaketin lataamiseen."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "Luo instanssi painamalla +."
+
+msgid "Cape"
+msgstr "Viitta"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Monistetaanko ”%s”?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "Sulje Minecraft ennen tämän maailman muuttamista."
+
+msgid "Release"
+msgstr "Julkaisu"
+
+msgid "Beta"
+msgstr "Beeta"
+
+msgid "Alpha"
+msgstr "Alfa"
+
+msgid "Keep downloading"
+msgstr "Jatka latausta"
+
+msgid "Cancel download?"
+msgstr "Perutaanko lataus?"
+
+msgid "Cancel download"
+msgstr "Peru lataus"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Sulje Minecraft ennen Javan poistamista."
+
+msgid "Show sidebar"
+msgstr "Näytä sivupalkki"
+
+msgid "Allow update all to use unstable releases"
+msgstr "Salli epävakaat versiot, kun kaikki päivitetään"

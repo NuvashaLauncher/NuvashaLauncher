@@ -66,8 +66,41 @@ what_a_processor_said (const char *output, guint count)
   return g_strdup (kept->str);
 }
 
+#define PROCESSOR_OUTPUT_TAIL_BYTES (64 * 1024)
+
 static void
-processor_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+read_processor_output (GTask *task,
+                       gpointer source,
+                       gpointer task_data G_GNUC_UNUSED,
+                       GCancellable *cancellable)
+{
+  GSubprocess *process = G_SUBPROCESS (source);
+  GInputStream *stream = g_subprocess_get_stdout_pipe (process);
+  g_autoptr (GString) tail = g_string_sized_new (PROCESSOR_OUTPUT_TAIL_BYTES);
+  g_autoptr (GError) error = NULL;
+  char buffer[8192];
+  gssize bytes;
+
+  while ((bytes = g_input_stream_read (stream, buffer, sizeof buffer, cancellable, &error)) > 0)
+    {
+      gsize discard = tail->len + (gsize) bytes;
+      if (discard > PROCESSOR_OUTPUT_TAIL_BYTES)
+        g_string_erase (tail, 0, (gssize) (discard - PROCESSOR_OUTPUT_TAIL_BYTES));
+      g_string_append_len (tail, buffer, bytes);
+    }
+
+  if (bytes < 0 || !g_subprocess_wait (process, cancellable, &error))
+    {
+      g_subprocess_force_exit (process);
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
+
+  g_task_return_pointer (task, g_utf8_make_valid (tail->str, (gssize) tail->len), g_free);
+}
+
+static void
+processor_finished (GObject *source, GAsyncResult *result,
                     gpointer user_data)
 {
   InstallRequest *request = user_data;
@@ -76,8 +109,8 @@ processor_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autofree char *output = NULL;
   g_autofree char *said = NULL;
 
-  if (!g_subprocess_communicate_utf8_finish (process, result, &output, NULL,
-                                             &error))
+  output = g_task_propagate_pointer (G_TASK (result), &error);
+  if (output == NULL)
     {
       g_subprocess_force_exit (process);
       install_failed (request, g_steal_pointer (&error));
@@ -699,9 +732,9 @@ processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
         return;
       }
 
-    g_subprocess_communicate_utf8_async (
-      process, NULL, g_task_get_cancellable (request->task),
-      processor_finished, request);
+    g_autoptr (GTask) reader = g_task_new (process, g_task_get_cancellable (request->task),
+                                          processor_finished, request);
+    g_task_run_in_thread (reader, read_processor_output);
   }
 }
 

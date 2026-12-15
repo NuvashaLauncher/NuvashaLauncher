@@ -702,7 +702,8 @@ nuvashalauncher_servers_page_attach_header (NuvashaLauncherServersPage *self,
 
   if (gtk_widget_get_parent (self->refresh_button) == GTK_WIDGET (self->bar))
     gtk_box_remove (self->bar, self->refresh_button);
-  adw_header_bar_pack_end (header, self->refresh_button);
+  adw_header_bar_pack_start (header, self->refresh_button);
+  nuvashalauncher_ui_hide_in_compact_sidebar (header, self->refresh_button);
 
   gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);
 }

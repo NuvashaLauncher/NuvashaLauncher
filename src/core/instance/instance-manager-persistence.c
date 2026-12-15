@@ -609,9 +609,10 @@ perform_load_from_disk (LoadWorkResult *res, GError **error)
       return FALSE;
     }
 
-  g_autoptr (GPtrArray) used_dirs = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GHashTable) used_dirs =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   for (GList *l = list; l != NULL; l = l->next)
-    g_ptr_array_add (used_dirs, instance_directory (l->data));
+    g_hash_table_add (used_dirs, instance_directory (l->data));
 
   res->instances = g_ptr_array_new_with_free_func (g_object_unref);
   for (GList *l = list; l != NULL; l = l->next)
@@ -624,23 +625,13 @@ perform_load_from_disk (LoadWorkResult *res, GError **error)
         {
           g_autofree char *base = g_path_get_basename (dir);
           g_autofree char *candidate = g_build_filename (res->instances_dir, base, NULL);
-          gboolean candidate_taken = FALSE;
-
-          for (guint k = 0; k < used_dirs->len; k++)
-            {
-              const char *other_dir = g_ptr_array_index (used_dirs, k);
-              if (g_strcmp0 (other_dir, dir) != 0 &&
-                  g_strcmp0 (other_dir, candidate) == 0)
-                {
-                  candidate_taken = TRUE;
-                  break;
-                }
-            }
+          gboolean candidate_taken =
+            g_strcmp0 (dir, candidate) != 0 && g_hash_table_contains (used_dirs, candidate);
 
           if (!candidate_taken && g_file_test (candidate, G_FILE_TEST_IS_DIR))
             {
               nuvashalauncher_instance_set_directory (instance, candidate, NULL);
-              g_ptr_array_add (used_dirs, g_strdup (candidate));
+              g_hash_table_add (used_dirs, g_strdup (candidate));
               res->needs_resave = TRUE;
             }
           else

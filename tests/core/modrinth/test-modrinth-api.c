@@ -307,6 +307,7 @@ test_versions_of_a_mod (void)
   version = g_ptr_array_index (versions, 0);
   g_assert_cmpstr (version->version_number, ==, "11.1.136+fabric");
   g_assert_cmpstr (version->name, ==, "[Fabric 1.20(.1)] v11.1.136");
+  g_assert_cmpstr (version->version_type, ==, "release");
 
   version = g_ptr_array_index (versions, 1);
   g_assert_cmpstr (version->version_number, ==, "11.1.118+fabric");

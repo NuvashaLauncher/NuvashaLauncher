@@ -129,8 +129,11 @@
   min-height: 8px;
 }
 
-.nuvashalauncher-drop-target {
-  box-shadow: inset 0 2px 0 0 var(--accent-bg-color);
+.nuvashalauncher-reorder-target:drop(active),
+.nuvashalauncher-reorder-list:drop(active),
+.nuvashalauncher-reorder-list > row:drop(active) {
+  outline: none;
+  box-shadow: none;
 }
 
 .nuvashalauncher-preferences-surface > row {
@@ -156,6 +159,11 @@
   background: transparent;
 }
 
+.nuvashalauncher-reorder-list:focus,
+.nuvashalauncher-reorder-list > row:focus {
+  outline: none;
+}
+
 .nuvashalauncher-virtual-row {
   padding: 8px 12px;
   min-height: 52px;
@@ -171,4 +179,25 @@ button.nuvashalauncher-log-query-clear {
   min-width: 20px;
   padding-left: 0;
   padding-right: 0;
+}
+
+.nuvashalauncher-version-badge {
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 999px;
+}
+
+.nuvashalauncher-version-badge.success {
+  background-color: var(--success-bg-color);
+  color: var(--success-fg-color);
+}
+
+.nuvashalauncher-version-badge.warning {
+  background-color: var(--warning-bg-color);
+  color: var(--warning-fg-color);
+}
+
+.nuvashalauncher-version-badge.error {
+  background-color: var(--error-bg-color);
+  color: var(--error-fg-color);
 }

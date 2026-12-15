@@ -360,6 +360,9 @@ nuvashalauncher_version_row_init (NuvashaLauncherVersionRow *self)
   adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (self), FALSE);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self),
                                   _("Minecraft version"));
+  g_autoptr (GtkExpression) expression =
+    gtk_property_expression_new (GTK_TYPE_STRING_OBJECT, NULL, "string");
+  adw_combo_row_set_expression (ADW_COMBO_ROW (self), expression);
   adw_combo_row_set_enable_search (ADW_COMBO_ROW (self), TRUE);
 
   /* Nothing to choose until a load fills the list. */

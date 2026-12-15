@@ -221,6 +221,7 @@ update_modpack_selection_ui (NuvashaLauncherDownloadModpackDialog *self)
   if (count == 0)
     {
       gtk_action_bar_set_revealed (self->selection_bar, FALSE);
+      gtk_widget_set_sensitive (GTK_WIDGET (self->selection_bar), FALSE);
       return;
     }
 
@@ -228,6 +229,7 @@ update_modpack_selection_ui (NuvashaLauncherDownloadModpackDialog *self)
   g_autofree char *text = g_strdup_printf (format, count);
   gtk_label_set_text (self->selection_label, text);
   gtk_action_bar_set_revealed (self->selection_bar, TRUE);
+  gtk_widget_set_sensitive (GTK_WIDGET (self->selection_bar), TRUE);
 }
 
 static void
@@ -683,7 +685,11 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
 
   adw_view_stack_set_visible_child_name (self->results_stack,
                                     "loading");
-  gtk_box_append (GTK_BOX (box), GTK_WIDGET (self->results_stack));
+  GtkScrolledWindow *results_viewport = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
+  gtk_scrolled_window_set_policy (results_viewport, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (results_viewport, GTK_WIDGET (box));
+  gtk_widget_set_vexpand (GTK_WIDGET (results_viewport), TRUE);
+  gtk_box_append (box, GTK_WIDGET (self->results_stack));
 
   /* The list asks for the next page when it is scrolled to its end.
      GTK4 has no edge-reached signal, so the adjustment is watched. */
@@ -696,7 +702,7 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
   }
 
   gtk_widget_set_vexpand (GTK_WIDGET (box), TRUE);
-  gtk_box_append (GTK_BOX (root), GTK_WIDGET (box));
+  gtk_box_append (root, GTK_WIDGET (results_viewport));
 
   {
     GtkActionBar *selection_bar = GTK_ACTION_BAR (gtk_action_bar_new ());
@@ -714,6 +720,7 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
     gtk_action_bar_pack_start (selection_bar, GTK_WIDGET (selection_label));
     gtk_action_bar_pack_end (selection_bar, GTK_WIDGET (selection_button));
     gtk_action_bar_set_revealed (selection_bar, FALSE);
+    gtk_widget_set_sensitive (GTK_WIDGET (selection_bar), FALSE);
 
     self->selection_bar = selection_bar;
     self->selection_label = selection_label;

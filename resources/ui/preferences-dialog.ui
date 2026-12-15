@@ -32,7 +32,7 @@
   </object>
 
   <template class="NuvashaLauncherPreferencesDialog" parent="AdwPreferencesDialog">
-    <property name="title" translatable="yes">Settings</property>
+    <property name="title" translatable="yes">Preferences</property>
     <property name="content-width">640</property>
     <property name="content-height">580</property>
     <property name="search-enabled">false</property>
@@ -161,6 +161,12 @@
 
         <child>
           <object class="AdwPreferencesGroup" id="mods_group">
+            <child>
+              <object class="AdwSwitchRow" id="unstable_updates_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Allow update all to use unstable releases</property>
+              </object>
+            </child>
             <child>
               <object class="AdwSwitchRow" id="export_metadata_row">
                 <property name="use-markup">false</property>

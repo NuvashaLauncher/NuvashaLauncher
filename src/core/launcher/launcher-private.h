@@ -50,6 +50,7 @@ struct _NuvashaLauncher
     NuvashaLauncherResolvedVersion *resolved;
     char *java_executable;
     int java_major_version;
+    char *java_arch;
     gboolean use_dedicated_gpu;
     gboolean use_gamemode;
     gboolean ignore_custom_java;

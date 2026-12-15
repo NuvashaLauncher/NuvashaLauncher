@@ -200,6 +200,8 @@ typedef struct {
   char *logging_argument;   /* NULL when the version has no logging file */
   GPtrArray *jvm_arguments;  /* char*, known placeholders substituted */
   GPtrArray *game_arguments; /* char*, the rest left in */
+  gboolean quick_play_singleplayer;
+  gboolean quick_play_multiplayer;
   int java_major_version;   /* 0 when the document names no Java version */
 } NuvashaLauncherResolvedVersion;
 
@@ -262,6 +264,7 @@ NuvashaLauncherResolvedVersion *nuvashalauncher_resolve_version_finish (GAsyncRe
  * jar and the asset index file are named after; @data_dir, @natives_dir
  * and @asset_base_url mean here what they mean in
  * nuvashalauncher_resolve_version_async(). @description is not modified.
+ * @java_arch overrides the host architecture used for library and native rules.
  *
  * @client_jar, when it is not NULL, is a jar on disk that runs instead
  * of the one the document names, which is what a loader that patches the
@@ -272,6 +275,7 @@ NuvashaLauncherTaskScope *nuvashalauncher_resolve_description_async (NuvashaLaun
                                              const char *data_dir,
                                              const char *natives_dir,
                                              const char *asset_base_url,
+                                             const char *java_arch,
                                              NuvashaLauncherResolveProgressFunc progress,
                                              gpointer progress_data,
                                              GAsyncReadyCallback callback,

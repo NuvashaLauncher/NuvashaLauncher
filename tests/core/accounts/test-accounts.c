@@ -10,6 +10,7 @@
  * a user would find after a restart. */
 
 #include "accounts/accounts.h"
+#include "accounts/auth-microsoft.h"
 #include "accounts/secret-store.h"
 #include "test-common.h"
 
@@ -453,6 +454,57 @@ test_adding_the_same_account_twice (void)
   g_print ("ok - signing in again replaces the account it signed in to\n");
 }
 
+typedef struct {
+  GMainLoop *loop;
+  guint completed;
+  guint cancelled;
+} RefreshResults;
+
+static void
+on_refresh_result (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  RefreshResults *results = user_data;
+  g_autoptr (GError) error = NULL;
+  g_assert_false (nuvashalauncher_accounts_refresh_finish (
+    NUVASHALAUNCHER_ACCOUNTS (source), result, &error));
+
+  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    results->cancelled++;
+  else
+    g_assert_true (g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_REAUTH) ||
+                   g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NO_CLIENT_ID));
+
+  if (++results->completed == 2)
+    g_main_loop_quit (results->loop);
+}
+
+static void
+test_refresh_waiters (void)
+{
+  g_autofree char *path = temporary_path ("accounts.json");
+  g_autoptr (NuvashaLauncherAccounts) store = nuvashalauncher_accounts_new_for_path (path);
+  g_autoptr (NuvashaLauncherAccount) account = microsoft_account (0, "expired-test-token");
+  g_autoptr (GCancellable) cancel = g_cancellable_new ();
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GError) error = NULL;
+  RefreshResults results = { .loop = loop };
+
+  g_assert_true (nuvashalauncher_accounts_load_sync (store, &error));
+  g_assert_true (nuvashalauncher_accounts_add (store, account, &error));
+  g_assert_no_error (error);
+  nuvashalauncher_accounts_refresh_async (store, account->id, cancel, on_refresh_result, &results);
+  nuvashalauncher_accounts_refresh_async (store, account->id, NULL, on_refresh_result, &results);
+  g_cancellable_cancel (cancel);
+  g_main_loop_run (loop);
+
+  g_assert_cmpuint (results.cancelled, ==, 1);
+  g_assert_true (nuvashalauncher_accounts_remove (store, account->id, &error));
+  g_assert_no_error (error);
+  nuvashalauncher_accounts_flush_sync (store, NULL);
+  remove_temporary_path (path);
+  g_print ("ok - cancelling a refresh waiter leaves the other waiter active\n");
+}
+
 int
 main (void)
 {
@@ -466,6 +518,7 @@ main (void)
   test_one_active_account ();
   test_persistence ();
   test_adding_the_same_account_twice ();
+  test_refresh_waiters ();
 
   return EXIT_SUCCESS;
 }

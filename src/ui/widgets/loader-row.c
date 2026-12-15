@@ -500,6 +500,9 @@ nuvashalauncher_loader_row_new (void)
                                       FALSE);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->version_row),
                                   _("Loader version"));
+  g_autoptr (GtkExpression) expression =
+    gtk_property_expression_new (GTK_TYPE_STRING_OBJECT, NULL, "string");
+  adw_combo_row_set_expression (ADW_COMBO_ROW (self->version_row), expression);
   adw_combo_row_set_enable_search (ADW_COMBO_ROW (self->version_row), TRUE);
   self->retry = GTK_BUTTON (
     g_object_ref_sink (gtk_button_new_with_label (_("Retry"))));

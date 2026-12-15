@@ -7,6 +7,7 @@
 #include "content/content-install-model.h"
 #include "modrinth/modrinth.h"
 #include "util/i18n.h"
+#include "util/settings.h"
 #include "util/task.h"
 
 #define UPDATE_CHECK_BATCH_SIZE 200
@@ -17,7 +18,6 @@ typedef ContentUpdateItem UpdateItem;
 /* One installed file eligible for a batch update check. */
 typedef struct {
   char *sha1;
-  char *project_id;
   char *filename;
   char *path;
   gboolean enabled;
@@ -28,6 +28,8 @@ typedef struct {
   NuvashaLauncherContentPage *page; /* weakly held */
   guint index;
   guint batch_end;
+  gboolean allow_unstable;
+  GCancellable *cancellable;
   gboolean had_error;
   GPtrArray *candidates; /* UpdateCandidate* */
   GPtrArray *items;      /* UpdateItem* */
@@ -42,7 +44,6 @@ update_candidate_free (UpdateCandidate *candidate)
     return;
 
   g_free (candidate->sha1);
-  g_free (candidate->project_id);
   g_free (candidate->filename);
   g_free (candidate->path);
   g_free (candidate);
@@ -57,11 +58,20 @@ update_run_free (UpdateRun *run)
   if (run->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (run->page),
                                   (gpointer *) &run->page);
+  g_cancellable_cancel (run->cancellable);
+  g_clear_object (&run->cancellable);
   g_clear_pointer (&run->candidates, g_ptr_array_unref);
   g_clear_pointer (&run->items, g_ptr_array_unref);
   g_free (run);
 }
   /* Update All: collect updates, confirm once, then install them. */
+
+void
+nuvashalauncher_content_page_stop_update_check (NuvashaLauncherContentPage *self)
+{
+  UpdateRun *run = g_steal_pointer (&self->installed.update_run);
+  update_run_free (run);
+}
 
 static void
 update_item_free (UpdateItem *item)
@@ -119,13 +129,7 @@ nuvashalauncher_content_page_on_update_cancel (GtkButton *button G_GNUC_UNUSED,
                                        gpointer user_data)
 {
   NuvashaLauncherContentPage *self = user_data;
-  UpdateRun *run = self->installed.update_run;
-
-  if (run != NULL)
-    {
-      self->installed.update_run = NULL;
-      update_run_free (run);
-    }
+  nuvashalauncher_content_page_stop_update_check (self);
   g_cancellable_cancel (self->installed.update_cancellable);
   g_clear_object (&self->installed.update_cancellable);
   nuvashalauncher_content_browser_model_reset_cancellable (self->browse.model);
@@ -273,6 +277,8 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
     {
       if (!run->had_error)
         show_toast (self, _("Everything is up to date"));
+      else
+        show_toast (self, _("Could not load versions. Try again."));
       update_run_free (run);
       return;
     }
@@ -327,89 +333,140 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
   }
 }
 
-/* The newer versions Modrinth has for a batch of file hashes. */
-static void
-on_updates_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                  gpointer user_data)
+typedef struct
 {
-  PageWatch *watch = user_data;
-  NuvashaLauncherContentPage *self = watch->page;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GHashTable) updates = NULL;
-  UpdateRun *run = NULL;
+  GWeakRef page;
+  GCancellable *cancellable;
+  GHashTable *installed;
+} UpdateLookup;
 
-  updates = nuvashalauncher_modrinth_updates_by_hashes_finish (result, &error);
+static UpdateLookup *
+update_lookup_new (UpdateRun *run)
+{
+  UpdateLookup *lookup = g_new0 (UpdateLookup, 1);
+  g_weak_ref_init (&lookup->page, run->page);
+  lookup->cancellable = g_object_ref (run->cancellable);
+  return lookup;
+}
 
-  if (self == NULL)
-    {
-      page_watch_free (watch);
-      return;
-    }
+static void
+update_lookup_free (UpdateLookup *lookup)
+{
+  g_weak_ref_clear (&lookup->page);
+  g_clear_object (&lookup->cancellable);
+  g_clear_pointer (&lookup->installed, g_hash_table_unref);
+  g_free (lookup);
+}
 
-  run = self->installed.update_run;
-
-  if (run == NULL)
-    {
-      page_watch_free (watch);
-      return;
-    }
-
-  if (updates != NULL)
-    {
-      for (guint i = run->index; i < run->batch_end; i++)
-        {
-          UpdateCandidate *cand = g_ptr_array_index (run->candidates, i);
-          NuvashaLauncherModrinthVersion *update =
-            g_hash_table_lookup (updates, cand->sha1);
-
-          /* The update endpoint answers with the newest version that fits,
-             which is still the installed one when the file is already the
-             newest: a version that carries the very file on disk is not an
-             update. */
-          if (update != NULL &&
-              !nuvashalauncher_modrinth_version_has_hash (update, cand->sha1))
-            {
-              UpdateItem *item = g_new0 (UpdateItem, 1);
-              const char *title =
-                cand->project_id != NULL
-                  ? g_hash_table_lookup (self->browse.model->project_titles,
-                                         cand->project_id)
-                  : NULL;
-
-              item->version = nuvashalauncher_modrinth_version_copy (update);
-              /* Update dialogs use the project name, never the version label.
-               * A filename is the safest fallback while its project metadata is
-               * still being resolved. */
-              item->title = g_strdup (title != NULL ? title : cand->filename);
-              item->path = g_strdup (cand->path);
-              item->disabled = !cand->enabled;
-              g_ptr_array_add (run->items, item);
-            }
-        }
-    }
-  else if (error != NULL &&
-           !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    {
-      run->had_error = TRUE;
-      show_toast (self, nuvashalauncher_error_message (error));
-    }
-
+static void
+update_check_finish_batch (NuvashaLauncherContentPage *self, UpdateRun *run)
+{
   run->index = run->batch_end;
   update_progress (self, run->index, run->candidates->len);
   update_check_next (run);
-  page_watch_free (watch);
 }
 
-/* Check installed files in batches via Modrinth's bulk hash-update endpoint. */
+static void
+on_updates_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                          gpointer user_data)
+{
+  UpdateLookup *lookup = user_data;
+  g_autoptr (NuvashaLauncherContentPage) self = g_weak_ref_get (&lookup->page);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GHashTable) updates = nuvashalauncher_modrinth_updates_by_hashes_finish (result, &error);
+  UpdateRun *run = self != NULL ? self->installed.update_run : NULL;
+
+  if (run != NULL && run->cancellable == lookup->cancellable)
+    {
+      if (updates == NULL)
+        run->had_error = TRUE;
+
+      for (guint i = run->index; updates != NULL && i < run->batch_end; i++)
+        {
+          UpdateCandidate *candidate = g_ptr_array_index (run->candidates, i);
+          NuvashaLauncherModrinthVersion *current = g_hash_table_lookup (lookup->installed, candidate->sha1);
+          NuvashaLauncherModrinthVersion *version = g_hash_table_lookup (updates, candidate->sha1);
+          if (current == NULL || version == NULL ||
+              (!run->allow_unstable && g_strcmp0 (version->version_type, "release") != 0) ||
+              nuvashalauncher_modrinth_version_has_hash (version, candidate->sha1))
+            continue;
+
+          g_autoptr (GDateTime) installed_date = current->date_published != NULL
+            ? g_date_time_new_from_iso8601 (current->date_published, NULL) : NULL;
+          g_autoptr (GDateTime) published = version->date_published != NULL
+            ? g_date_time_new_from_iso8601 (version->date_published, NULL) : NULL;
+          if (installed_date == NULL || published == NULL ||
+              g_date_time_compare (published, installed_date) <= 0)
+            continue;
+
+          const char *title = current->project_id != NULL
+            ? g_hash_table_lookup (self->browse.model->project_titles, current->project_id) : NULL;
+          UpdateItem *item = g_new0 (UpdateItem, 1);
+          item->version = nuvashalauncher_modrinth_version_copy (version);
+          item->title = g_strdup (title != NULL ? title : candidate->filename);
+          item->path = g_strdup (candidate->path);
+          item->disabled = !candidate->enabled;
+          g_ptr_array_add (run->items, item);
+        }
+
+      update_check_finish_batch (self, run);
+    }
+
+  update_lookup_free (lookup);
+}
+
+static void
+on_installed_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                             gpointer user_data)
+{
+  UpdateLookup *lookup = user_data;
+  g_autoptr (NuvashaLauncherContentPage) self = g_weak_ref_get (&lookup->page);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GHashTable) installed = nuvashalauncher_modrinth_versions_by_hashes_finish (result, &error);
+  UpdateRun *run = self != NULL ? self->installed.update_run : NULL;
+
+  if (run != NULL && run->cancellable == lookup->cancellable)
+    {
+      if (installed == NULL)
+        {
+          run->had_error = TRUE;
+          if (error != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+            show_toast (self, nuvashalauncher_error_message (error));
+        }
+
+      if (installed == NULL || g_hash_table_size (installed) == 0)
+        update_check_finish_batch (self, run);
+      else
+        {
+          g_autoptr (GPtrArray) hashes = g_ptr_array_new ();
+          g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
+          for (guint i = run->index; i < run->batch_end; i++)
+            {
+              UpdateCandidate *candidate = g_ptr_array_index (run->candidates, i);
+              if (g_hash_table_contains (installed, candidate->sha1) &&
+                  g_hash_table_add (seen, candidate->sha1))
+                g_ptr_array_add (hashes, candidate->sha1);
+            }
+
+          UpdateLookup *update = update_lookup_new (run);
+          update->installed = g_steal_pointer (&installed);
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_modrinth_channel_updates_async (
+              self->type, hashes, self->minecraft_version, self->loader,
+              run->allow_unstable ? NULL : "release", on_updates_ready, update),
+            run->cancellable);
+        }
+    }
+
+  update_lookup_free (lookup);
+}
+
 static void
 update_check_next (UpdateRun *run)
 {
-  NuvashaLauncherContentPage *self = run != NULL ? run->page : NULL;
-  g_autoptr (GPtrArray) hashes = NULL;
-  g_autoptr (GHashTable) seen = NULL;
-  guint end = 0;
+  NuvashaLauncherContentPage *self = run->page;
 
-  if (self == NULL || run->candidates == NULL)
+  if (self == NULL)
     {
       update_run_free (run);
       return;
@@ -421,30 +478,21 @@ update_check_next (UpdateRun *run)
       return;
     }
 
-  end = MIN (run->index + UPDATE_CHECK_BATCH_SIZE, run->candidates->len);
-  run->batch_end = end;
-  hashes = g_ptr_array_new ();
-  seen = g_hash_table_new (g_str_hash, g_str_equal);
+  run->batch_end = MIN (run->index + UPDATE_CHECK_BATCH_SIZE, run->candidates->len);
+  g_autoptr (GPtrArray) hashes = g_ptr_array_new ();
+  g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
 
-  for (guint i = run->index; i < end; i++)
+  for (guint i = run->index; i < run->batch_end; i++)
     {
-      UpdateCandidate *cand = g_ptr_array_index (run->candidates, i);
-
-      if (g_hash_table_add (seen, cand->sha1))
-        g_ptr_array_add (hashes, cand->sha1);
+      UpdateCandidate *candidate = g_ptr_array_index (run->candidates, i);
+      if (g_hash_table_add (seen, candidate->sha1))
+        g_ptr_array_add (hashes, candidate->sha1);
     }
 
   update_progress (self, run->index, run->candidates->len);
-
-  {
-    PageWatch *watch = page_watch_new (self);
-
-    watch->operation = nuvashalauncher_modrinth_updates_by_hashes_async (
-      self->type, hashes, self->minecraft_version, self->loader,
-      on_updates_ready, watch);
-    nuvashalauncher_task_scope_follow_cancellable (watch->operation,
-                                       self->browse.model->cancellable);
-  }
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_modrinth_versions_by_hashes_async (
+      hashes, on_installed_versions_ready, update_lookup_new (run)), run->cancellable);
 }
 
 void
@@ -466,6 +514,10 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
     }
   update_button_busy (self, TRUE);
   run->page = self;
+  g_autoptr (GSettings) settings = nuvashalauncher_settings_open_gsettings ();
+  run->allow_unstable = settings != NULL && g_settings_get_boolean (
+    settings, NUVASHALAUNCHER_SETTINGS_ALLOW_UNSTABLE_CONTENT_UPDATES_KEY);
+  run->cancellable = g_cancellable_new ();
   g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &run->page);
   run->candidates =
     g_ptr_array_new_with_free_func ((GDestroyNotify) update_candidate_free);
@@ -486,7 +538,6 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
             UpdateCandidate *cand = g_new0 (UpdateCandidate, 1);
 
             cand->sha1 = g_strdup (file->sha1);
-            cand->project_id = g_strdup (file->project_id);
             cand->filename = g_strdup (file->filename);
             cand->path = g_strdup (file->path);
             cand->enabled = file->enabled;

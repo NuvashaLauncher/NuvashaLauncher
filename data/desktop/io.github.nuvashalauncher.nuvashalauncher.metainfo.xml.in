@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.nuvashalauncher.nuvashalauncher</id>
   <name>Nuvasha Launcher</name>
-  <summary>Minecraft launcher for Linux</summary>
+  <summary>Simple, powerful Minecraft launcher</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <developer id="io.github.nuvashalauncher">
@@ -14,19 +14,7 @@
   <project_group>NuvashaLauncher</project_group>
   <update_contact>nuvashalauncher@gmail.com</update_contact>
   <description>
-    <p>Nuvasha Launcher keeps Minecraft installations separate, so each instance
-    can have its own version, loader, Java runtime, settings, mods, and worlds.</p>
-    <p>Browse Modrinth to install modpacks, mods, resource packs, shaders, and
-    per-world datapacks, or download verified Eclipse Temurin Java runtimes
-    directly in the app. Local <code>.mrpack</code> files can be imported and
-    exported, with downloads checked before they are installed.</p>
-    <p>The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and
-    NeoForge loaders. It supports Microsoft accounts (as well as offline accounts
-    once a Microsoft account is added), and includes account-specific skins and capes.</p>
-    <p>Instances can be duplicated, moved, renamed, exported, and removed
-    independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux
-    and is also available as a Flatpak.</p>
-    <p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+    <p>Nuvasha is a free and open-source launcher for Minecraft: Java Edition on Linux.</p>
   </description>
   <url type="homepage">https://nuvashalauncher.github.io/NuvashaLauncher/</url>
   <url type="bugtracker">https://github.com/NuvashaLauncher/NuvashaLauncher/issues</url>
@@ -45,8 +33,8 @@
     <keyword>launcher</keyword>
   </keywords>
   <branding>
-    <color type="primary" scheme_preference="light">#c3c6ea</color>
-    <color type="primary" scheme_preference="dark">#7774a5</color>
+    <color type="primary" scheme_preference="light">#e58fa8</color>
+    <color type="primary" scheme_preference="dark">#a04469</color>
   </branding>
   <requires>
     <display_length compare="ge">360</display_length>

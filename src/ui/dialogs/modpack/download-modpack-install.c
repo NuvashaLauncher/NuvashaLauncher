@@ -6,6 +6,7 @@
 
 #include "download/download.h"
 #include "download/downloads.h"
+#include "util/errors.h"
 #include "util/i18n.h"
 #include "util/task.h"
 #include "modpack/modpack.h"
@@ -182,23 +183,23 @@ on_install_done (GObject *source G_GNUC_UNUSED,
 
   if (instance == NULL)
     {
-      /* The error page only makes sense while the dialog is up; a closed
-         dialog that failed in the background just leaves the header. */
-      if (!self->closed &&
-          !g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                            NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED) &&
-          !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
         {
-          self->fail_is_install = TRUE;
-           push_failure (self, _("Could not install the modpack"), error,
-                      G_CALLBACK (on_error_retry_install));
-        }
-      else if (!g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                                 NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED) &&
-               !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        {
-          g_warning ("%s", nuvashalauncher_error_message (error));
-          nuvashalauncher_ui_show_error (NULL, _("Could not install the modpack"), error);
+          gboolean local_error =
+            g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO) ||
+            g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE);
+
+          g_warning ("Modpack %s failed (%s:%d): %s", self->imported ? "import" : "install",
+                     g_quark_to_string (error->domain), error->code,
+                     local_error ? error->message : nuvashalauncher_error_message (error));
+          if (!self->closed)
+            {
+              self->fail_is_install = TRUE;
+              push_failure (self, _("Could not install the modpack"), error,
+                            G_CALLBACK (on_error_retry_install));
+            }
+          else
+            nuvashalauncher_ui_show_error (NULL, _("Could not install the modpack"), error);
         }
 
       install_job_free (job);
@@ -877,6 +878,8 @@ start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
   job->manager = self->manager != NULL ? g_object_ref (self->manager) : NULL;
   job->download = g_object_ref (
     nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, name));
+  nuvashalauncher_downloads_mark_active_key (
+    "modpack", version->version_id, nuvashalauncher_download_get_cancellable (job->download));
   nuvashalauncher_download_set_detail (job->download, _("Downloading modpack"));
   job->pack_path = g_steal_pointer (&template);
   job->instance_name = g_strdup (name);

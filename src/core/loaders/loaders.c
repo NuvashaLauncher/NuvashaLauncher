@@ -8,6 +8,7 @@
 #include "loaders-private.h"
 #include "util/task-private.h"
 #include "util/fs.h"
+#include "util/json.h"
 
 #include "download/download.h"
 #include "download/downloads.h"
@@ -52,6 +53,7 @@ install_request_free (gpointer data)
   g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_clear_object (&request->profile);
   g_clear_object (&request->description);
+  g_clear_object (&request->game_document);
   g_clear_pointer (&request->processors, g_ptr_array_unref);
   g_clear_pointer (&request->pending, g_ptr_array_unref);
   g_clear_pointer (&request->processor_args, g_ptr_array_unref);
@@ -86,7 +88,8 @@ install_finished (InstallRequest *request, GError *error)
       NuvashaLauncherLoaderInstall *install = g_new0 (NuvashaLauncherLoaderInstall, 1);
 
       install->description = g_object_ref (request->description);
-      install->client_jar = g_strdup (request->patched_jar);
+      install->client_jar = g_strdup (request->stage == STAGE_LEGACY_ARTIFACT
+                                        ? request->client_jar : request->patched_jar);
 
       nuvashalauncher_task_scope_return_pointer_deferred (
         request->scope, install, (GDestroyNotify) nuvashalauncher_loader_install_free);
@@ -271,7 +274,8 @@ document_with_install_libraries (NuvashaLauncherLoader loader,
   array = json_node_get_array (libraries);
   installed = json_object_get_member (profile_obj, "libraries");
 
-  if (installed != NULL && JSON_NODE_HOLDS_ARRAY (installed))
+  if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+      installed != NULL && JSON_NODE_HOLDS_ARRAY (installed))
     {
       JsonArray *installed_array = json_node_get_array (installed);
 
@@ -308,7 +312,9 @@ document_with_install_libraries (NuvashaLauncherLoader loader,
                 known = TRUE;
             }
 
-          if (known || is_a_processor_tool (processors, json_node_get_string (name)))
+          if (known ||
+              !g_str_has_suffix (json_node_get_string (name), ":universal") ||
+              is_a_processor_tool (processors, json_node_get_string (name)))
             continue;
 
           json_array_add_element (array, json_node_copy (entry));
@@ -332,6 +338,9 @@ typedef struct
   NuvashaLauncherLoader loader;
   char *loader_version;
   char *installer;
+  char *embedded_entry;
+  char *embedded_path;
+  char *embedded_sha1;
 
   JsonParser *profile;
   GPtrArray *processors;
@@ -345,10 +354,157 @@ profile_load_work_free (ProfileLoadWork *work)
     return;
   g_free (work->loader_version);
   g_free (work->installer);
+  g_free (work->embedded_entry);
+  g_free (work->embedded_path);
+  g_free (work->embedded_sha1);
   g_clear_object (&work->profile);
   g_clear_pointer (&work->processors, g_ptr_array_unref);
   g_clear_object (&work->description);
   g_free (work);
+}
+
+static void
+inherit_legacy_native_downloads (JsonNode *document, GPtrArray *vanilla_libraries)
+{
+  JsonNode *node = json_object_get_member (json_node_get_object (document), "libraries");
+  if (node == NULL || !JSON_NODE_HOLDS_ARRAY (node) || vanilla_libraries == NULL)
+    return;
+
+  JsonArray *libraries = json_node_get_array (node);
+  for (guint i = json_array_get_length (libraries); i > 0; i--)
+    {
+      JsonNode *entry = json_array_get_element (libraries, i - 1);
+      if (!JSON_NODE_HOLDS_OBJECT (entry))
+        continue;
+
+      JsonObject *library = json_node_get_object (entry);
+      if (!json_object_has_member (library, "natives") ||
+          json_object_has_member (library, "url") ||
+          json_object_has_member (library, "downloads"))
+        continue;
+
+      g_autofree char *name = nuvashalauncher_json_string (entry, "name");
+      for (guint j = 0; name != NULL && j < vanilla_libraries->len; j++)
+        {
+          NuvashaLauncherLibrary *vanilla = g_ptr_array_index (vanilla_libraries, j);
+          if (vanilla->classifiers != NULL && g_strcmp0 (name, vanilla->name) == 0)
+            {
+              /* Vanilla already supplies the classified JARs and their hashes. */
+              json_array_remove_element (libraries, i - 1);
+              break;
+            }
+        }
+    }
+}
+
+static gboolean
+load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
+{
+  JsonObject *object = json_node_get_object (profile);
+  JsonNode *install = json_object_get_member (object, "install");
+  JsonNode *document = json_object_get_member (object, "versionInfo");
+  g_autoptr (JsonParser) version_parser = NULL;
+  g_autofree char *coordinate = NULL;
+  g_autofree char *entry = NULL;
+  g_autofree char *game = NULL;
+  g_autofree char *main_class = NULL;
+  g_autofree char *parent_version = NULL;
+
+  if (install != NULL && JSON_NODE_HOLDS_OBJECT (install) &&
+      document != NULL && JSON_NODE_HOLDS_OBJECT (document))
+    {
+      coordinate = nuvashalauncher_json_string (install, "path");
+      entry = nuvashalauncher_json_string (install, "filePath");
+      game = nuvashalauncher_json_string (install, "minecraft");
+      if (g_strcmp0 (game, work->request->game_version) != 0)
+        goto invalid;
+    }
+  else
+    {
+      JsonNode *spec = json_object_get_member (object, "spec");
+      g_autofree char *version_path = nuvashalauncher_json_string (profile, "json");
+      const char *path = version_path != NULL ? version_path : "version.json";
+      while (*path == '/')
+        path++;
+
+      if (spec == NULL || !JSON_NODE_HOLDS_VALUE (spec) ||
+          json_node_get_value_type (spec) != G_TYPE_INT64 ||
+          json_node_get_int (spec) != 0 ||
+          !nuvashalauncher_resolve_entry_name_is_safe (path))
+        goto invalid;
+
+      coordinate = nuvashalauncher_json_string (profile, "path");
+      g_autofree char *relative = coordinate != NULL
+        ? nuvashalauncher_resolve_maven_path (coordinate) : NULL;
+      if (relative == NULL)
+        goto invalid;
+      entry = g_strconcat ("maven/", relative, NULL);
+
+      g_autoptr (GBytes) bytes =
+        nuvashalauncher_loader_read_zip_entry (work->installer, path, error);
+      if (bytes == NULL)
+        return FALSE;
+      version_parser = json_parser_new ();
+      if (!json_parser_load_from_data (version_parser, g_bytes_get_data (bytes, NULL),
+                                       (gssize) g_bytes_get_size (bytes), error))
+        return FALSE;
+      document = json_parser_get_root (version_parser);
+    }
+
+  if (document == NULL || !JSON_NODE_HOLDS_OBJECT (document) ||
+      coordinate == NULL || entry == NULL ||
+      !nuvashalauncher_resolve_entry_name_is_safe (entry))
+    goto invalid;
+
+  main_class = nuvashalauncher_json_string (document, "mainClass");
+  parent_version = nuvashalauncher_json_string (document, "inheritsFrom");
+  if (g_strcmp0 (main_class, "net.minecraft.launchwrapper.Launch") != 0 ||
+      (parent_version != NULL &&
+       g_strcmp0 (parent_version, work->request->game_version) != 0))
+    goto invalid;
+
+  inherit_legacy_native_downloads (document, work->request->game_document->libraries);
+  if (!give_libraries_their_downloads (document, error))
+    return FALSE;
+  work->description = nuvashalauncher_version_description_new_from_node (document, error);
+  if (work->description == NULL)
+    return FALSE;
+
+  /* Current Java 8 disables the SHA-1 JAR signature used by this Mojang
+   * client. The installer has already checked the original JAR's hash. */
+  const NuvashaLauncherDownloadInfo *client = work->request->game_document->client;
+  if (g_str_equal (work->request->game_version, "1.6.4") && client != NULL &&
+      g_strcmp0 (client->sha1, "1703704407101cf72bd88e68579e3696ce733ecd") == 0)
+    {
+      NuvashaLauncherArgument *argument = g_new0 (NuvashaLauncherArgument, 1);
+      argument->values = g_ptr_array_new_with_free_func (g_free);
+      g_ptr_array_add (argument->values, g_strdup ("-Dfml.ignoreInvalidMinecraftCertificates=true"));
+      g_ptr_array_add (work->description->jvm_arguments, argument);
+    }
+
+  for (guint i = 0; i < work->description->libraries->len; i++)
+    {
+      NuvashaLauncherLibrary *library = g_ptr_array_index (work->description->libraries, i);
+      if (g_strcmp0 (library->name, coordinate) != 0 || library->artifact == NULL)
+        continue;
+
+      g_autofree char *relative = nuvashalauncher_resolve_maven_path (coordinate);
+      if (relative == NULL || g_strcmp0 (library->artifact->path, relative) != 0)
+        goto invalid;
+      work->embedded_path = artifact_path (work->request, coordinate);
+      if (work->embedded_path == NULL)
+        goto invalid;
+      work->embedded_entry = g_steal_pointer (&entry);
+      work->embedded_sha1 = g_strdup (library->artifact->sha1);
+      g_clear_pointer (&library->artifact->url, g_free);
+      return TRUE;
+    }
+
+invalid:
+  g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+               NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
+               "unsupported legacy Forge profile for %s", work->loader_version);
+  return FALSE;
 }
 
 static void
@@ -446,6 +602,18 @@ stage_profile_thread (GTask        *task,
         }
     }
 
+  if (work->loader == NUVASHALAUNCHER_LOADER_FORGE && work->processors->len == 0)
+    {
+      if (load_legacy_forge (work, json_parser_get_root (parser), &error))
+        {
+          work->profile = g_steal_pointer (&parser);
+          g_task_return_boolean (task, TRUE);
+        }
+      else
+        g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
+
   if (work->processors->len == 0)
     {
       g_task_return_new_error (task,
@@ -510,8 +678,18 @@ stage_profile_ready (GObject      *source G_GNUC_UNUSED,
   request->profile = g_steal_pointer (&work->profile);
   request->processors = g_steal_pointer (&work->processors);
   request->description = g_steal_pointer (&work->description);
-  profile_load_work_free (work);
 
+  if (work->embedded_path != NULL)
+    {
+      request->stage = STAGE_LEGACY_ARTIFACT;
+      queue_file (request, FILE_UNPACK, NULL, work->embedded_entry,
+                  work->embedded_path, work->embedded_sha1, FALSE);
+      profile_load_work_free (work);
+      drain_pending (request);
+      return;
+    }
+
+  profile_load_work_free (work);
   install_step_done (request);
 }
 
@@ -671,6 +849,10 @@ install_step_done (InstallRequest *request)
         install_done (request);
       break;
 
+    case STAGE_LEGACY_ARTIFACT:
+      install_finished (request, NULL);
+      break;
+
     case STAGE_DONE:
       break;
     }
@@ -732,6 +914,7 @@ nuvashalauncher_loaders_install_async (NuvashaLauncherLoader              loader
   request->scope = nuvashalauncher_task_scope_ref (scope);
   request->loader = loader;
   request->game_version = g_strdup (game_version);
+  request->game_document = g_object_ref (game_document);
   /* Modpack manifests (such as .mrpack) record Forge versions without the
      "<mc>-" prefix, while Forge's Maven repository requires "<mc>-<forge>". */
   if (loader == NUVASHALAUNCHER_LOADER_FORGE)

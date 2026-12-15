@@ -14,6 +14,18 @@
 #include <errno.h>
 #include <glib/gstdio.h>
 
+gboolean
+worlds_page_can_modify (NuvashaLauncherWorldsPage *self)
+{
+  if (self->launcher == NULL ||
+      !nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
+    return TRUE;
+
+  nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts),
+                                 _("Stop Minecraft before changing this world."));
+  return FALSE;
+}
+
 void
 worlds_page_join_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
@@ -125,7 +137,7 @@ on_rename_world_response (GObject      *source,
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (g_strcmp0 (response, "rename") != 0)
+  if (g_strcmp0 (response, "rename") != 0 || !worlds_page_can_modify (d->page))
     {
       rename_world_data_free (d);
       return;
@@ -149,7 +161,7 @@ on_rename_world_response (GObject      *source,
 void
 worlds_page_rename_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  if (self == NULL || w == NULL)
+  if (self == NULL || w == NULL || !worlds_page_can_modify (self))
     return;
 
   AdwAlertDialog *alert = ADW_ALERT_DIALOG (
@@ -302,7 +314,7 @@ on_duplicate_world_done (GObject *source, GAsyncResult *result,
 void
 worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  if (self == NULL || w == NULL)
+  if (self == NULL || w == NULL || !worlds_page_can_modify (self))
     return;
 
   g_autofree char *copy_base = g_strdup_printf ("%s Copy", w->folder_name);
@@ -377,7 +389,8 @@ on_delete_world_response (GObject      *source,
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (g_strcmp0 (response, "delete") == 0 && d->world_path != NULL)
+  if (g_strcmp0 (response, "delete") == 0 && d->world_path != NULL &&
+      worlds_page_can_modify (d->page))
     {
       g_autoptr (GTask) task =
         g_task_new (d->page, NULL, on_delete_world_done, NULL);
@@ -391,7 +404,7 @@ on_delete_world_response (GObject      *source,
 void
 worlds_page_delete_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
-  if (self == NULL || w == NULL)
+  if (self == NULL || w == NULL || !worlds_page_can_modify (self))
     return;
 
   g_autofree char *body = g_strdup_printf (_("Delete world “%s”? This cannot be undone."), w->name);

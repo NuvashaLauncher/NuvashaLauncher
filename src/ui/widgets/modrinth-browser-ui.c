@@ -9,6 +9,46 @@
 
 #define VERSION_PICKER_BATCH_SIZE 25
 
+void
+nuvashalauncher_modrinth_add_version_badge (AdwActionRow *row, const char *type)
+{
+  const char *letter;
+  const char *name;
+  const char *color;
+
+  if (g_strcmp0 (type, "release") == 0)
+    {
+      letter = "R";
+      name = _("Release");
+      color = "success";
+    }
+  else if (g_strcmp0 (type, "beta") == 0)
+    {
+      letter = "B";
+      name = _("Beta");
+      color = "warning";
+    }
+  else if (g_strcmp0 (type, "alpha") == 0)
+    {
+      letter = "A";
+      name = _("Alpha");
+      color = "error";
+    }
+  else
+    return;
+
+  GtkWidget *badge = gtk_label_new (letter);
+  gtk_widget_set_halign (badge, GTK_ALIGN_CENTER);
+  gtk_widget_set_valign (badge, GTK_ALIGN_CENTER);
+  gtk_widget_add_css_class (badge, "nuvashalauncher-version-badge");
+  gtk_widget_add_css_class (badge, color);
+  gtk_widget_add_css_class (badge, "heading");
+  gtk_widget_set_tooltip_text (badge, name);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (badge),
+                                  GTK_ACCESSIBLE_PROPERTY_LABEL, name, -1);
+  adw_action_row_add_prefix (row, badge);
+}
+
 struct _NuvashaLauncherModrinthRowItem
 {
   GObject parent_instance;
@@ -61,20 +101,6 @@ nuvashalauncher_modrinth_row_item_new (NuvashaLauncherModrinthProject *project,
   item->project = nuvashalauncher_modrinth_project_copy (project);
   item->selected = selected;
   return item;
-}
-
-NuvashaLauncherModrinthProject *
-nuvashalauncher_modrinth_row_item_get_project (NuvashaLauncherModrinthRowItem *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_MODRINTH_ROW_ITEM (self), NULL);
-  return self->project;
-}
-
-gboolean
-nuvashalauncher_modrinth_row_item_get_selected (NuvashaLauncherModrinthRowItem *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_MODRINTH_ROW_ITEM (self), FALSE);
-  return self->selected;
 }
 
 void

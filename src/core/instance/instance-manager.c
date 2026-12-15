@@ -156,6 +156,21 @@ default_instance_directory (NuvashaLauncherInstanceManager *self,
   return g_build_filename (self->instances_dir, safe_name, NULL);
 }
 
+char *
+unused_instance_directory (NuvashaLauncherInstanceManager *self, const char *name)
+{
+  g_autofree char *base = default_instance_directory (self, name);
+
+  for (guint suffix = 0; ; suffix++)
+    {
+      g_autofree char *path = suffix == 0 ? g_strdup (base) : g_strdup_printf ("%s-%u", base, suffix);
+      if (!g_file_test (path, G_FILE_TEST_EXISTS) &&
+          !g_file_test (path, G_FILE_TEST_IS_SYMLINK) &&
+          !instance_directory_is_used (self, NULL, path))
+        return g_steal_pointer (&path);
+    }
+}
+
 #define MAX_INSTANCE_NAME_BYTES 64 /* matches MAX_NAME_LENGTH in instance-validation.c */
 
 /* Instance names are case-insensitively unique. Keep the first requested
@@ -515,7 +530,7 @@ nuvashalauncher_instance_manager_default_directory (NuvashaLauncherInstanceManag
     return NULL;
 
   unique = unique_instance_name (self, normalized);
-  return default_instance_directory (self, unique);
+  return unused_instance_directory (self, unique);
 }
 
 static gboolean
@@ -661,23 +676,7 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
     }
   else
     {
-      g_autofree char *derived =
-        default_instance_directory (self, normalized_name);
-
-      /* Do not silently adopt an untracked orphan directory under instances_dir. */
-      if (g_file_test (derived, G_FILE_TEST_EXISTS))
-        {
-          for (guint suffix = 1; suffix < 10000; suffix++)
-            {
-              g_autofree char *numbered = g_strdup_printf ("%s-%u", derived, suffix);
-              if (!g_file_test (numbered, G_FILE_TEST_EXISTS))
-                {
-                  g_free (derived);
-                  derived = g_steal_pointer (&numbered);
-                  break;
-                }
-            }
-        }
+      g_autofree char *derived = unused_instance_directory (self, normalized_name);
 
       if (!check_instance_directory (self, derived, NULL, &path, error))
         return NULL;

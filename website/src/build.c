@@ -43,13 +43,15 @@ static const Page main_pages[] = {
 };
 
 static const Page user_docs[] = {
-  { "docs-overview", "Overview & installation", "docs/user/overview.md", "Learn about Nuvasha, its features, system requirements and installation.", MARKDOWN },
+  { "docs-overview", "Getting Started", "docs/user/overview.md", "Install Nuvasha and start your first game.", MARKDOWN },
   { "docs-cli", "Command-line interface", "data/man/nuvashalauncher.1", "Command-line usage, available options, examples and exit codes.", MAN_PAGE },
+  { "docs-reference", "Reference", "docs/user/reference.md", "Find your data and run commands from a terminal.", MARKDOWN },
   { "docs-troubleshooting", "Troubleshooting", "docs/user/troubleshooting.md", "Diagnose real launcher errors, find logs, and recover from sign-in, download, Java, instance, modpack and launch failures.", MARKDOWN },
 };
 
 static const Page technical_docs[] = {
   { "docs-architecture", "Architecture", "docs/development/architecture.md", "Explore the internal architecture, modules and application design.", MARKDOWN },
+  { "docs-releasing", "Releasing", "docs/development/releasing.md", "Prepare, build, and publish a release.", MARKDOWN },
   { "docs-packaging", "Packaging", NULL, "Build and package Nuvasha for supported Linux distributions.", PACKAGING },
 };
 
@@ -338,9 +340,10 @@ render_body (const char *root, const Page *page, const char *version,
     return g_strdup_printf ("<div class=\"prose\">\n%s\n</div>\n", content);
 
   g_autoptr (GString) html = g_string_new (
-    "<div class=\"docs-layout\"><aside class=\"docs-nav\" aria-label=\"Documentation\">\n");
+    "<div class=\"docs-layout\"><aside class=\"docs-nav\" aria-label=\"Documentation\">\n"
+    "<details id=\"docs-navigation\" open><summary>Documentation navigation</summary>\n");
   render_doc_groups (html, page);
-  g_string_append_printf (html, "</aside><article class=\"docs-body prose\">\n%s\n</article></div>\n",
+  g_string_append_printf (html, "</details></aside><article class=\"docs-body prose\">\n%s\n</article></div>\n",
                           content);
   return g_string_free (g_steal_pointer (&html), FALSE);
 }

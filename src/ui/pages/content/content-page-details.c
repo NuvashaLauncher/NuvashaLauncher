@@ -86,7 +86,6 @@ typedef struct {
   char *version_id;
   GWeakRef dialog_ref;
   GWeakRef button_ref;
-  GWeakRef spinner_ref;
 } PickerDownloadJob;
 
 static void
@@ -102,7 +101,6 @@ picker_download_job_free (gpointer data)
   g_free (job->version_id);
   g_weak_ref_clear (&job->dialog_ref);
   g_weak_ref_clear (&job->button_ref);
-  g_weak_ref_clear (&job->spinner_ref);
   g_free (job);
 }
 
@@ -112,12 +110,9 @@ on_picker_download_finished (gboolean success, gpointer user_data)
   PickerDownloadJob *job = user_data;
   g_autoptr (AdwDialog) dialog = g_weak_ref_get (&job->dialog_ref);
   g_autoptr (GtkButton) button = g_weak_ref_get (&job->button_ref);
-  g_autoptr (GtkWidget) spinner = g_weak_ref_get (&job->spinner_ref);
 
   nuvashalauncher_downloads_unmark_active_key ("content", job->version_id);
 
-  if (spinner != NULL)
-    gtk_widget_set_visible (spinner, FALSE);
 
   if (success)
     {
@@ -167,7 +162,6 @@ typedef struct {
   char *project_title;
   AdwDialog *dialog;
   GtkButton *button;
-  GtkWidget *spinner;
 } PickerRowAction;
 
 static void
@@ -197,19 +191,19 @@ on_picker_download_clicked (GtkButton *button, gpointer user_data)
 
   vid = action->version->version_id;
   if (nuvashalauncher_downloads_has_active_key ("content", vid))
-    return;
+    {
+      nuvashalauncher_ui_confirm_cancel_download (GTK_WIDGET (button), "content", vid);
+      return;
+    }
 
-  nuvashalauncher_downloads_mark_active_key ("content", vid);
-
-  gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
+  g_autoptr (GCancellable) cancellable = g_cancellable_new ();
+  nuvashalauncher_downloads_mark_active_key ("content", vid, cancellable);
   gtk_button_set_label (button, _("Downloading…"));
-  gtk_widget_set_visible (action->spinner, TRUE);
 
   job = g_new0 (PickerDownloadJob, 1);
   job->version_id = g_strdup (vid);
   g_weak_ref_init (&job->dialog_ref, action->dialog);
   g_weak_ref_init (&job->button_ref, button);
-  g_weak_ref_init (&job->spinner_ref, action->spinner);
 
   start_plan_direct (self,
                      nuvashalauncher_modrinth_version_copy (action->version),
@@ -233,7 +227,7 @@ build_content_version_row (AdwPreferencesGroup            *group,
 
   g_autofree char *label = version_label (v);
   AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
-  GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
+  nuvashalauncher_modrinth_add_version_badge (row, v->version_type);
   GtkButton *button = GTK_BUTTON (gtk_button_new ());
   gboolean downloading = nuvashalauncher_downloads_has_active_key ("content", v->version_id);
   gboolean installed = state->installed_version_id != NULL &&
@@ -246,15 +240,11 @@ build_content_version_row (AdwPreferencesGroup            *group,
       g_strcmp0 (label, v->version_number) != 0)
     adw_action_row_set_subtitle (ADW_ACTION_ROW (row), v->version_number);
 
-  gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
-  gtk_widget_set_visible (spinner, downloading);
-  adw_action_row_add_suffix (row, spinner);
 
   gtk_widget_set_valign (GTK_WIDGET (button), GTK_ALIGN_CENTER);
   if (downloading)
     {
       gtk_button_set_label (button, _("Downloading…"));
-      gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
     }
   else if (installed)
     {
@@ -276,7 +266,6 @@ build_content_version_row (AdwPreferencesGroup            *group,
   action->project_title = g_strdup (state->project_title);
   action->dialog = state->dialog;
   action->button = button;
-  action->spinner = spinner;
   g_signal_connect_data (button, "clicked",
                          G_CALLBACK (on_picker_download_clicked),
                          action, picker_row_action_free, 0);

@@ -1,50 +1,125 @@
 # Troubleshooting
 
-This page collects failures Nuvasha Launcher actually reports, what causes them, and where to look next. It is organised by the part of the launcher involved. Problems that come from Microsoft, Mojang, Modrinth, Adoptium or Flatpak are marked as external, because the launcher can only show what those services answered.
+Start with the symptom you see. For a launch problem, open the instance’s **Logs** tab and read the messages just before the failure.
 
-## Where errors appear
+## Find the log
 
-Nuvasha reports failures in the following places.
+The **Logs** tab shows launcher messages and game output. Use **Search** to find a message, **Copy** to save the relevant lines, or **Open folder** to find Minecraft’s `latest.log`. Minecraft writes crash reports in the instance’s `crash-reports/` folder. See [data locations](reference.md#data-locations) for native and Flatpak paths.
 
-| Surface | Behaviour |
-| --- | --- |
-| Toast | Short-lived message (about five seconds) over the page or dialog that started the action. |
-| Inline message | Appears in the affected form, setting, or list. Some messages show extra diagnostic information on hover. |
-| Alert dialog | A message over the current view. Dismiss it with **Close** or **OK**. |
-| Status page | Replaces the current content. The modpack installer offers **Back** and can offer **Retry**. The Java release list offers **Retry**. |
-| Launcher log | A direct modpack download from the version picker resets the button to **Download** and logs the error. Modpack failures after the installer closes are also logged. |
+Before sharing a log or crash report, remove credentials, personal information, and any paths you want to keep private.
 
-Most messages are a friendly summary produced by the launcher. The raw diagnostic may contain an HTTP status, a file path, or a library message. Some inline messages expose the original diagnostic on hover. Launch failures can also have more context in the instance’s **Logs** tab.
+## Launching and crashes
 
-## Logs and diagnostic files
+### “Sign in with a Microsoft account to play.”
 
-The per-instance **Logs** tab is the first place to look for launch problems. It combines the launcher's own state messages with the game's standard output and error, and has **Search**, **Copy** and **Open folder** actions. The log is kept in memory and trimmed to the line limit configured in Settings.
+**Cause:** no Microsoft account is stored, so the launcher refuses to start the game.
 
-On disk:
+**Fix:** sign in first. Offline accounts alone are not enough for launch.
 
-| What | Where |
-| --- | --- |
-| Instance directory | `<user data>/nuvashalauncher/instances/<id>` by default, or the custom path shown in the instance settings |
-| Game log directory | `<instance>/logs` (`latest.log` and rotated logs written by Minecraft) |
-| Crash reports | `<instance>/crash-reports` |
-| Instance registry | `<user data>/nuvashalauncher/instances.json` |
-| User data | `~/.local/share/nuvashalauncher` |
-| Cache | `~/.cache/nuvashalauncher` (versions, icons, capes, API and download cache) |
-| Accounts | `libsecret`: the desktop Secret Service, or the XDG Secret Portal in Flatpak |
+### “Your instance settings are invalid. Check the selected version and JVM arguments.”
 
-In a Flatpak install, replace the paths above with `~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher` and `~/.var/app/io.github.nuvashalauncher.nuvashalauncher/cache/nuvashalauncher`.
+**Cause:** the launch document has no main class, the argument template cannot be built, or the instance's version/JVM arguments are invalid.
 
-The launcher log masks known credentials and the player UUID for the current launch. It still shows the launch command with non-sensitive arguments. Minecraft writes `latest.log` and crash reports directly. Review any log or report for credentials and personal information before sharing it.
+**Fix:** check the selected Minecraft version and loader, reset custom JVM arguments, and look at the Logs tab for the launcher's own message before the failure.
 
-The command line is useful for a quick check without the window:
+### “No compatible Java runtime was found.” / headless Java at launch
 
-```sh
-nuvashalauncher --version
-nuvashalauncher --list-instances
-nuvashalauncher --list-java
-```
+See [Java runtime](#java-runtime).
 
-A command that fails exits non-zero and prints the reason to standard error.
+### “A new crash report was created. Open the logs for details.”
+
+**Cause:** the game exited with a non-zero status, was killed by a signal, or wrote a crash report. The launcher scans `<instance>/crash-reports` for a report newer than the launch.
+
+**Diagnose:** the Logs tab shows `the game exited with code N` or `the game was stopped by signal N`, followed by the game output. Open the logs folder from the Logs tab and read `latest.log` and the newest file in `crash-reports`.
+
+**Fix:** Check that the mods match the Minecraft version and loader, remove recently added mods, lower the memory or JVM arguments if the log shows out-of-memory, and read the crash report's top exception.
+
+### The game does not start a second time
+
+The launcher refuses to start an instance while a process for it is still active. Stop the running game first (the Play button becomes a stop action while it runs).
+
+## Java runtime
+
+### “No compatible Java runtime was found.”
+
+**Cause:** no detected or configured Java runtime satisfies the Minecraft version and loader.
+
+**Diagnose:** `nuvashalauncher --list-java` lists the detected runtimes. The instance settings show the selected Java path.
+
+**Fix:** install a Java runtime for the required version, open **Java downloader** under **Java** in Preferences or Instance Settings, or run `nuvashalauncher --download-java=21` (or `17`, `8`, …). Select the runtime in Instance Settings if needed. A stale custom path is cleared automatically so detection can take over.
+
+### “Select a Java runtime with desktop support, not a headless installation.”
+
+**Cause:** the selected runtime has no AWT/X11 window bridge, so Minecraft cannot open its window.
+
+**Fix:** install a full JDK/JRE rather than a headless package, then select it again.
+
+### “The Java executable could not be used. Select a working Java runtime.”
+
+**Cause:** the executable could not be started, or it did not report a usable version.
+
+**Fix:** run `nuvashalauncher --list-java`, pick another runtime, and confirm the file exists and is executable.
+
+### “This system architecture is not supported by Eclipse Temurin.”
+
+**Cause:** the Adoptium downloader has no build for this architecture.
+
+**Fix:** use a distribution-provided Java runtime instead; the rest of the launcher still works.
+
+Java downloads can also fail with the archive, response, disk and permission messages above. Retry, check free space, and check that the Java directory is writable.
+
+## Mod loaders and modpacks
+
+If the loader list has no compatible version, choose a different Minecraft version or loader. If the launcher reports a connection or service error, retry once and check the exact message. For an import failure, note whether it occurred while reading the pack, downloading its files, or writing the new instance.
+
+
+If an instance’s **Mods** tab says **No mod loader**, select **Choose** to open the **Loader** picker under **Minecraft** in Instance Settings.
+
+### “Modpack download limit reached. You can raise it in Preferences.”
+
+The default per-file download limit is 4 GiB. **Preferences → Mods & modpacks** lets you raise it to 32 GiB. The combined download limit is 64 GiB per installation.
+
+The separate **Extraction limit** applies to unpacked archive contents and defaults to 32 GiB. You can raise it to 256 GiB. If a trusted pack exceeds that limit, the installer may report that the archive is invalid or unsafe.
+
+### “Could not install this mod loader. Choose another version or try again.”
+
+**Cause:** the loader has no version for that Minecraft version, its installer or processors failed, a library address was unusable, or a download failed.
+
+**Diagnose:** the Logs tab contains the launcher's messages around the failure; the loader installer's own processor output is included there.
+
+**Fix:** choose another loader version, confirm the instance has a working Java runtime (Forge and NeoForge run installer processors with Java), and retry. If the loader publishes nothing for the selected Minecraft version, pick another version.
+
+**External?** Loader metadata and files come from Fabric, Quilt, Forge or NeoForge.
+
+### “Could not install the modpack”
+
+**Cause:** a file in the pack could not be downloaded, verified or written.
+
+**Fix:** retry with **Retry**. Check free space and permissions. If one file keeps failing, the pack's source may be unavailable.
+
+### “Pack could not be fetched”
+
+**Cause:** the `.mrpack` or one of its files could not be downloaded.
+
+**Fix:** retry, check the connection, or import a local copy of the pack.
+
+### “Invalid pack”
+
+**Cause:** the `.mrpack` is not a readable Modrinth pack: bad index, unsafe path, oversized archive, or a missing manifest.
+
+**Fix:** download it again from a trusted source, or export it again. The launcher rejects packs whose paths would escape the instance directory.
+
+### “Could not load versions. Try again.”
+
+**Cause:** the Modrinth version list for the project could not be fetched or parsed.
+
+**Fix:** retry later; this is usually Modrinth or the network.
+
+### “This version has no pack file”
+
+**Cause:** the selected Modrinth version does not provide a `.mrpack` download.
+
+**Fix:** choose another version of the pack.
 
 ## Sign-in and accounts
 
@@ -141,36 +216,6 @@ These messages come from the shared download layer and are reused by instance cr
 
 **External?** Connection, HTTP and rate-limit failures usually come from the remote service. If browsing Modrinth works but one file fails, it is probably that file or project; if every network action fails, check the local connection first.
 
-## Java runtime
-
-### “No compatible Java runtime was found.”
-
-**Cause:** no detected or configured Java runtime satisfies the Minecraft version and loader.
-
-**Diagnose:** `nuvashalauncher --list-java` lists the detected runtimes. The instance settings show the selected Java path.
-
-**Fix:** install a Java runtime for the required version, open **Java downloader** under **Java** in Preferences or Instance Settings, or run `nuvashalauncher --download-java=21` (or `17`, `8`, …). Select the runtime in Instance Settings if needed. A stale custom path is cleared automatically so detection can take over.
-
-### “Select a Java runtime with desktop support, not a headless installation.”
-
-**Cause:** the selected runtime has no AWT/X11 window bridge, so Minecraft cannot open its window.
-
-**Fix:** install a full JDK/JRE rather than a headless package, then select it again.
-
-### “The Java executable could not be used. Select a working Java runtime.”
-
-**Cause:** the executable could not be started, or it did not report a usable version.
-
-**Fix:** run `nuvashalauncher --list-java`, pick another runtime, and confirm the file exists and is executable.
-
-### “This system architecture is not supported by Eclipse Temurin.”
-
-**Cause:** the Adoptium downloader has no build for this architecture.
-
-**Fix:** use a distribution-provided Java runtime instead; the rest of the launcher still works.
-
-Java downloads can also fail with the archive, response, disk and permission messages above. Retry, check free space, and check that the Java directory is writable.
-
 ## Instances and files
 
 ### “The destination already exists. Choose another location.”
@@ -192,86 +237,6 @@ Java downloads can also fail with the archive, response, disk and permission mes
 **Cause:** the name is empty, contains a forbidden component, or the path is not usable. The same summary is used when `instances.json` cannot be read.
 
 **Diagnose:** try a simple name with no slashes. If it affects every instance at startup, the registry at `<user data>/nuvashalauncher/instances.json` may be corrupt; keep a copy before changing anything.
-
-## Mod loaders and modpacks
-
-If an instance’s **Mods** tab says **No mod loader**, select **Choose** to open the **Loader** picker under **Minecraft** in Instance Settings.
-
-### “Modpack download limit reached. You can raise it in Settings.”
-
-The default per-file download limit is 4 GiB. **Settings → Mods & modpacks** lets you raise it to 32 GiB. The combined download limit is 64 GiB per installation.
-
-The separate **Extraction limit** applies to unpacked archive contents and defaults to 32 GiB. You can raise it to 256 GiB. If a trusted pack exceeds that limit, the installer may report that the archive is invalid or unsafe.
-
-### “Could not install this mod loader. Choose another version or try again.”
-
-**Cause:** the loader has no version for that Minecraft version, its installer or processors failed, a library address was unusable, or a download failed.
-
-**Diagnose:** the Logs tab contains the launcher's messages around the failure; the loader installer's own processor output is included there.
-
-**Fix:** choose another loader version, confirm the instance has a working Java runtime (Forge and NeoForge run installer processors with Java), and retry. If the loader publishes nothing for the selected Minecraft version, pick another version.
-
-**External?** Loader metadata and files come from Fabric, Quilt, Forge or NeoForge.
-
-### “Could not install the modpack”
-
-**Cause:** a file in the pack could not be downloaded, verified or written.
-
-**Fix:** retry with **Retry**. Check free space and permissions. If one file keeps failing, the pack's source may be unavailable.
-
-### “Pack could not be fetched”
-
-**Cause:** the `.mrpack` or one of its files could not be downloaded.
-
-**Fix:** retry, check the connection, or import a local copy of the pack.
-
-### “Invalid pack”
-
-**Cause:** the `.mrpack` is not a readable Modrinth pack: bad index, unsafe path, oversized archive, or a missing manifest.
-
-**Fix:** download it again from a trusted source, or export it again. The launcher rejects packs whose paths would escape the instance directory.
-
-### “Could not load versions. Try again.”
-
-**Cause:** the Modrinth version list for the project could not be fetched or parsed.
-
-**Fix:** retry later; this is usually Modrinth or the network.
-
-### “This version has no pack file”
-
-**Cause:** the selected Modrinth version does not provide a `.mrpack` download.
-
-**Fix:** choose another version of the pack.
-
-## Launching and crashes
-
-### “Sign in with a Microsoft account to play.”
-
-**Cause:** no Microsoft account is stored, so the launcher refuses to start the game.
-
-**Fix:** sign in first. Offline accounts alone are not enough for launch.
-
-### “Your instance settings are invalid. Check the selected version and JVM arguments.”
-
-**Cause:** the launch document has no main class, the argument template cannot be built, or the instance's version/JVM arguments are invalid.
-
-**Fix:** check the selected Minecraft version and loader, reset custom JVM arguments, and look at the Logs tab for the launcher's own message before the failure.
-
-### “No compatible Java runtime was found.” / headless Java at launch
-
-See [Java runtime](#java-runtime).
-
-### “A new crash report was created. Open the logs for details.”
-
-**Cause:** the game exited with a non-zero status, was killed by a signal, or wrote a crash report. The launcher scans `<instance>/crash-reports` for a report newer than the launch.
-
-**Diagnose:** the Logs tab shows `the game exited with code N` or `the game was stopped by signal N`, followed by the game output. Open the logs folder from the Logs tab and read `latest.log` and the newest file in `crash-reports`.
-
-**Fix:** this is a Minecraft or mod failure, not a launcher failure. Check that the mods match the Minecraft version and loader, remove recently added mods, lower the memory or JVM arguments if the log shows out-of-memory, and read the crash report's top exception.
-
-### The game does not start a second time
-
-The launcher refuses to start an instance while a process for it is still active. Stop the running game first (the Play button becomes a stop action while it runs).
 
 ## Game metadata
 

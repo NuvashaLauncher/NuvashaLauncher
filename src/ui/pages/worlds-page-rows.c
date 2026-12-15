@@ -212,41 +212,6 @@ on_world_drag_prepare (GtkDragSource *source G_GNUC_UNUSED,
   return provider;
 }
 
-static void
-on_world_drag_begin (GtkDragSource *source,
-                     GdkDrag       *drag G_GNUC_UNUSED,
-                     gpointer       user_data)
-{
-  WorldRowWidgets *rw = user_data;
-  if (rw->card != NULL)
-    {
-      g_autoptr (GdkPaintable) paintable =
-        gtk_widget_paintable_new (GTK_WIDGET (rw->card));
-      gtk_drag_source_set_icon (source, paintable, 0, 0);
-    }
-}
-
-static GdkDragAction
-on_world_drop_enter (GtkDropTarget *target G_GNUC_UNUSED,
-                     double         x G_GNUC_UNUSED,
-                     double         y G_GNUC_UNUSED,
-                     gpointer       user_data)
-{
-  WorldRowWidgets *rw = user_data;
-  if (rw->card != NULL)
-    gtk_widget_add_css_class (GTK_WIDGET (rw->card), "nuvashalauncher-drop-target");
-  return GDK_ACTION_MOVE;
-}
-
-static void
-on_world_drop_leave (GtkDropTarget *target G_GNUC_UNUSED,
-                     gpointer       user_data)
-{
-  WorldRowWidgets *rw = user_data;
-  if (rw->card != NULL)
-    gtk_widget_remove_css_class (GTK_WIDGET (rw->card), "nuvashalauncher-drop-target");
-}
-
 static gboolean
 on_world_drop (GtkDropTarget *target G_GNUC_UNUSED,
                const GValue  *value,
@@ -258,8 +223,6 @@ on_world_drop (GtkDropTarget *target G_GNUC_UNUSED,
   guint from_index;
   guint to_index;
 
-  if (rw->card != NULL)
-    gtk_widget_remove_css_class (GTK_WIDGET (rw->card), "nuvashalauncher-drop-target");
 
   if (!G_VALUE_HOLDS_UINT (value) || rw->page == NULL || rw->item == NULL)
     return FALSE;
@@ -405,13 +368,12 @@ world_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   GtkDragSource *drag_source = gtk_drag_source_new ();
   gtk_drag_source_set_actions (drag_source, GDK_ACTION_MOVE);
   g_signal_connect (drag_source, "prepare", G_CALLBACK (on_world_drag_prepare), rw);
-  g_signal_connect (drag_source, "drag-begin", G_CALLBACK (on_world_drag_begin), rw);
+  g_signal_connect (drag_source, "drag-begin", G_CALLBACK (nuvashalauncher_ui_set_drag_preview), NULL);
   gtk_widget_add_controller (GTK_WIDGET (rw->card), GTK_EVENT_CONTROLLER (drag_source));
 
   GtkDropTarget *drop_target = gtk_drop_target_new (G_TYPE_UINT, GDK_ACTION_MOVE);
-  g_signal_connect (drop_target, "enter", G_CALLBACK (on_world_drop_enter), rw);
-  g_signal_connect (drop_target, "leave", G_CALLBACK (on_world_drop_leave), rw);
   g_signal_connect (drop_target, "drop", G_CALLBACK (on_world_drop), rw);
+  gtk_widget_add_css_class (GTK_WIDGET (rw->card), "nuvashalauncher-reorder-target");
   gtk_widget_add_controller (GTK_WIDGET (rw->card), GTK_EVENT_CONTROLLER (drop_target));
 
   adw_clamp_set_child (clamp, GTK_WIDGET (rw->card));
@@ -476,8 +438,6 @@ world_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   nuvashalauncher_icon_widget_clear (rw->icon);
   if (rw->popover != NULL)
     gtk_popover_popdown (GTK_POPOVER (rw->popover));
-  if (rw->card != NULL)
-    gtk_widget_remove_css_class (GTK_WIDGET (rw->card), "nuvashalauncher-drop-target");
   nuvashalauncher_ui_play_button_set_launcher (rw->join_btn, NULL);
   nuvashalauncher_ui_play_button_set_target (rw->join_btn, NULL, NULL);
   g_clear_object (&rw->item);
@@ -521,6 +481,7 @@ worlds_page_create_list_view (NuvashaLauncherWorldsPage *self)
     GTK_SELECTION_MODEL (g_steal_pointer (&selection)),
     g_steal_pointer (&factory));
   gtk_widget_add_css_class (list, "nuvashalauncher-virtual-list");
+  gtk_widget_add_css_class (list, "nuvashalauncher-reorder-list");
   gtk_list_view_set_single_click_activate (GTK_LIST_VIEW (list), FALSE);
   return GTK_LIST_VIEW (list);
 }

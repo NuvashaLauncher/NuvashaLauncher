@@ -8,6 +8,10 @@
 #include "util/errors.h"
 #include "util/i18n.h"
 #include "java/java-download.h"
+#include "widgets/ui-feedback.h"
+#include "window/main-window.h"
+#include "java/java-private.h"
+#include "util/fs.h"
 
 #define JAVA_DOWNLOADER_DIALOG_RESOURCE \
   "/io/github/nuvashalauncher/nuvashalauncher/ui/java-downloader-dialog.ui"
@@ -50,7 +54,6 @@ typedef struct {
   NuvashaLauncherDownload *download;
   GWeakRef dialog_ref;
   GWeakRef button_ref;
-  GWeakRef spinner_ref;
   GWeakRef java_row_ref;
 } InstallJob;
 
@@ -77,7 +80,6 @@ install_job_unref (InstallJob *job)
   g_clear_object (&job->download);
   g_weak_ref_clear (&job->dialog_ref);
   g_weak_ref_clear (&job->button_ref);
-  g_weak_ref_clear (&job->spinner_ref);
   g_weak_ref_clear (&job->java_row_ref);
   g_free (job);
 }
@@ -118,21 +120,18 @@ on_install_done (GObject *source G_GNUC_UNUSED,
   g_autofree char *java_exe = nuvashalauncher_java_download_install_finish (result, &error);
   g_autoptr (NuvashaLauncherJavaDownloaderDialog) dialog = g_weak_ref_get (&job->dialog_ref);
   g_autoptr (GtkButton) button = g_weak_ref_get (&job->button_ref);
-  g_autoptr (GtkWidget) spinner = g_weak_ref_get (&job->spinner_ref);
   g_autoptr (NuvashaLauncherJavaRow) java_row = g_weak_ref_get (&job->java_row_ref);
 
   if (job->download != NULL)
     nuvashalauncher_download_finish (job->download);
 
-  if (spinner != NULL)
-    gtk_widget_set_visible (spinner, FALSE);
 
   if (java_exe != NULL)
     {
       if (button != NULL)
         {
-          gtk_button_set_label (button, _("Installed"));
-          gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
+          gtk_button_set_label (button, _("Remove"));
+          gtk_widget_set_sensitive (GTK_WIDGET (button), TRUE);
         }
 
       if (java_row != NULL)
@@ -173,7 +172,6 @@ typedef struct {
   NuvashaLauncherJavaDownloaderDialog *dialog; /* borrowed; row lives inside dialog */
   NuvashaLauncherJavaRelease *release;
   GtkButton *button;
-  GtkWidget *spinner;
 } RowActionData;
 
 static void
@@ -186,6 +184,95 @@ row_action_data_free (gpointer data, GClosure *closure G_GNUC_UNUSED)
 
   nuvashalauncher_java_release_free (action->release);
   g_free (action);
+}
+
+typedef struct
+{
+  NuvashaLauncherJavaDownloaderDialog *dialog;
+  GtkButton *button;
+  char *folder;
+} RemoveJava;
+
+static void
+remove_java_free (RemoveJava *remove)
+{
+  g_object_unref (remove->dialog);
+  g_object_unref (remove->button);
+  g_free (remove->folder);
+  g_free (remove);
+}
+
+static void
+on_remove_java_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                       gpointer user_data)
+{
+  RemoveJava *remove = user_data;
+  g_autoptr (GError) error = NULL;
+
+  if (!nuvashalauncher_fs_remove_tree_finish (result, &error))
+    show_toast (remove->dialog, nuvashalauncher_error_message (error));
+  else
+    {
+      g_autoptr (NuvashaLauncherJavaRow) row = g_weak_ref_get (&remove->dialog->java_row_ref);
+      if (row != NULL)
+        {
+          const char *selected = nuvashalauncher_java_row_get_selected_path (row);
+          gboolean removed_selection = selected != NULL &&
+            g_str_has_prefix (selected, remove->folder) &&
+            selected[strlen (remove->folder)] == G_DIR_SEPARATOR;
+          g_autofree char *wanted = removed_selection ? NULL : g_strdup (selected);
+          nuvashalauncher_java_row_load (row, wanted);
+        }
+      gtk_button_set_label (remove->button, _("Download"));
+    }
+
+  gtk_widget_set_sensitive (GTK_WIDGET (remove->button), TRUE);
+  remove_java_free (remove);
+}
+
+static void
+on_remove_java_response (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  RemoveJava *remove = user_data;
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+  GApplication *app = g_application_get_default ();
+  GList *windows = GTK_IS_APPLICATION (app) ? gtk_application_get_windows (GTK_APPLICATION (app)) : NULL;
+
+  if (g_strcmp0 (response, "remove") != 0)
+    {
+      remove_java_free (remove);
+      return;
+    }
+
+  for (GList *window = windows; window != NULL; window = window->next)
+    if (NUVASHALAUNCHER_IS_MAIN_WINDOW (window->data) &&
+        nuvashalauncher_main_window_has_active_launch (window->data))
+      {
+        show_toast (remove->dialog, _("Stop Minecraft before removing Java."));
+        remove_java_free (remove);
+        return;
+      }
+
+  g_autofree char *parent = g_path_get_dirname (remove->folder);
+  g_autoptr (GError) error = NULL;
+  g_autofree char *stage = nuvashalauncher_fs_make_temporary_directory (
+    parent, ".remove-java-XXXXXX", &error);
+
+  if (stage != NULL)
+    {
+      g_autofree char *destination = g_build_filename (stage, "jdk", NULL);
+      if (nuvashalauncher_fs_rename (remove->folder, destination, &error))
+        {
+          gtk_widget_set_sensitive (GTK_WIDGET (remove->button), FALSE);
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_fs_remove_tree_async (stage, on_remove_java_ready, remove), NULL);
+          return;
+        }
+      nuvashalauncher_fs_remove_tree (stage);
+    }
+
+  show_toast (remove->dialog, nuvashalauncher_error_message (error));
+  remove_java_free (remove);
 }
 
 static void
@@ -201,26 +288,45 @@ on_download_clicked (GtkButton *button, gpointer user_data)
   NuvashaLauncherTaskScope *scope;
 
   if (nuvashalauncher_downloads_has_active_key ("java", dir_name))
-    return;
+    {
+      nuvashalauncher_ui_confirm_cancel_download (GTK_WIDGET (button), "java", dir_name);
+      return;
+    }
 
-  nuvashalauncher_downloads_mark_active_key ("java", dir_name);
-
-  gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
-  gtk_button_set_label (button, _("Downloading…"));
-  gtk_widget_set_visible (action->spinner, TRUE);
 
   title = g_strdup_printf (_("Eclipse Temurin %d"), action->release->major_version);
 
+  if (nuvashalauncher_java_download_is_installed (action->release, NULL))
+    {
+      g_autofree char *base = nuvashalauncher_java_default_dir_path ();
+      g_autofree char *heading = g_strdup_printf (_("Remove %s?"), title);
+      AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, NULL));
+      RemoveJava *remove = g_new0 (RemoveJava, 1);
+      remove->dialog = g_object_ref (self);
+      remove->button = g_object_ref (button);
+      remove->folder = g_build_filename (base, dir_name, NULL);
+
+      adw_alert_dialog_set_heading_use_markup (alert, FALSE);
+      adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"), "remove", _("Remove"), NULL);
+      adw_alert_dialog_set_response_appearance (alert, "remove", ADW_RESPONSE_DESTRUCTIVE);
+      adw_alert_dialog_set_close_response (alert, "cancel");
+      adw_alert_dialog_set_default_response (alert, "cancel");
+      adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_remove_java_response, remove);
+      return;
+    }
+
+  gtk_button_set_label (button, _("Downloading…"));
   job = g_new0 (InstallJob, 1);
   g_atomic_ref_count_init (&job->refs);
   job->release = nuvashalauncher_java_release_copy (action->release);
   job->dir_name = g_steal_pointer (&dir_name);
   job->download = g_object_ref (
     nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_JAVA, title));
+  nuvashalauncher_downloads_mark_active_key (
+    "java", job->dir_name, nuvashalauncher_download_get_cancellable (job->download));
   nuvashalauncher_download_set_detail (job->download, _("Downloading…"));
   g_weak_ref_init (&job->dialog_ref, self);
   g_weak_ref_init (&job->button_ref, button);
-  g_weak_ref_init (&job->spinner_ref, action->spinner);
   g_weak_ref_init (&job->java_row_ref, java_row);
 
   scope = nuvashalauncher_java_download_install_async (
@@ -261,7 +367,6 @@ build_release_row (NuvashaLauncherJavaDownloaderDialog *self,
   g_autofree char *dir_name = nuvashalauncher_java_download_install_dir_name (release);
   gboolean installed = nuvashalauncher_java_download_is_installed (release, NULL);
   gboolean downloading = nuvashalauncher_downloads_has_active_key ("java", dir_name);
-  GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
   GtkButton *button = GTK_BUTTON (gtk_button_new ());
   RowActionData *action;
 
@@ -288,20 +393,15 @@ build_release_row (NuvashaLauncherJavaDownloaderDialog *self,
     }
   adw_action_row_set_subtitle (row, subtitle);
 
-  gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
-  gtk_widget_set_visible (spinner, downloading);
-  adw_action_row_add_suffix (row, spinner);
 
   gtk_widget_set_valign (GTK_WIDGET (button), GTK_ALIGN_CENTER);
   if (downloading)
     {
       gtk_button_set_label (button, _("Downloading…"));
-      gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
     }
   else if (installed)
     {
-      gtk_button_set_label (button, _("Installed"));
-      gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
+      gtk_button_set_label (button, _("Remove"));
     }
   else
     {
@@ -312,7 +412,6 @@ build_release_row (NuvashaLauncherJavaDownloaderDialog *self,
   action->dialog = self;
   action->release = nuvashalauncher_java_release_copy (release);
   action->button = button;
-  action->spinner = spinner;
   g_signal_connect_data (button, "clicked",
                          G_CALLBACK (on_download_clicked),
                          action, row_action_data_free, 0);

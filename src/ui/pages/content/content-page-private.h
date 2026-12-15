@@ -48,11 +48,14 @@ void queue_persist_identified_file (NuvashaLauncherContentPage *self,
 void flush_dirty_index_files (NuvashaLauncherContentPage *self);
 char *description_line (const char *text, guint max_sentences);
 void reload_installed (NuvashaLauncherContentPage *self);
+void rescan_installed (NuvashaLauncherContentPage *self);
+gboolean content_page_can_edit (NuvashaLauncherContentPage *self);
 
 struct _NuvashaLauncherContentPage
 {
   GtkBox parent_instance;
 
+  NuvashaLauncher *world_launcher;
   NuvashaLauncherInstance *instance; /* own reference */
   NuvashaLauncherContentType type;
   char *minecraft_version;
@@ -77,6 +80,8 @@ struct _NuvashaLauncherContentPage
   GtkToggleButton *switcher_installed; /* the Installed button of the pair */
   GtkToggleButton *switcher_browse;    /* the Browse button of the pair */
   struct {
+    GtkWidget *folder_button;
+    GtkWidget *refresh_button;
     GtkBox *actions;
     GtkSearchEntry *search_bar;
     GtkSearchEntry *search_entry;
@@ -101,6 +106,10 @@ struct _NuvashaLauncherContentPage
     GHashTable *auto_disabled; /* normalized name -> GPtrArray* of dependent names */
     char *search_needle;
     GCancellable *scan;
+    GFileMonitor *folder_monitor;
+    GFileMonitor *parent_monitor;
+    guint folder_refresh_source;
+    guint64 scan_generation;
     gboolean loaded;
     gboolean identifying;
     guint index_flush_source;
@@ -166,6 +175,7 @@ void nuvashalauncher_content_page_on_installed_search_changed (GtkEditable *edit
                                                    gpointer user_data);
 void nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
                                                         gpointer user_data);
+void nuvashalauncher_content_page_stop_update_check (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_on_update_cancel (GtkButton *button,
                                             gpointer user_data);
 void nuvashalauncher_content_page_on_open_folder_clicked (GtkButton *button,

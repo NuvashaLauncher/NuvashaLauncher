@@ -13,6 +13,10 @@
       <default>false</default>
       <summary>Show beta and unstable mod loader versions</summary>
     </key>
+    <key name="allow-unstable-content-updates" type="b">
+      <default>false</default>
+      <summary>Allow update all to use unstable releases</summary>
+    </key>
     <key name="language" type="s">
       <default>''</default>
       <summary>Interface language override (empty uses system locale)</summary>

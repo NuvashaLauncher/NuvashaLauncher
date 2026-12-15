@@ -31,6 +31,7 @@ struct _NuvashaLauncherPreferencesDialog
   AdwEntryRow *jvm_row;
   AdwSwitchRow *unstable_versions_row;
   AdwSwitchRow *unstable_loaders_row;
+  AdwSwitchRow *unstable_updates_row;
   AdwSwitchRow *export_metadata_row;
   AdwSwitchRow *delete_dependents_row;
   AdwSwitchRow *disable_dependents_row;
@@ -77,6 +78,7 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, jvm_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_versions_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_loaders_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_updates_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, export_metadata_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, delete_dependents_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, disable_dependents_row);
@@ -348,6 +350,12 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   for (gsize i = 0; i < G_N_ELEMENTS (bindings); i++)
     g_object_bind_property (settings, bindings[i].prop, bindings[i].row, bindings[i].target_prop,
                             G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
+
+  if (self->window_settings != NULL)
+    g_settings_bind (self->window_settings, NUVASHALAUNCHER_SETTINGS_ALLOW_UNSTABLE_CONTENT_UPDATES_KEY,
+                     prefs->unstable_updates_row, "active", G_SETTINGS_BIND_DEFAULT);
+  else
+    gtk_widget_set_sensitive (GTK_WIDGET (prefs->unstable_updates_row), FALSE);
 
   configure_optional_tool_row (
     prefs->gamemode_row, "gamemoderun",

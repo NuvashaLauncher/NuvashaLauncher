@@ -4,8 +4,13 @@ msgstr ""
 "POT-Creation-Date: 2026-12-10 08:36-0300\n"
 "Language: ar\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : (n%100>=3 "
-"&& n%100<=10) ? 3 : (n%100>=11) ? 4 : 5);\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : (n%100>=3 && n%100<=10) ? 3 : (n%100>=11) ? 4 : 5);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -847,7 +852,7 @@ msgid "Pack could not be fetched."
 msgstr "تعذر جلب الحزمة."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "تم بلوغ حد تنزيل حزمة التعديلات. يمكنك رفعه في الإعدادات."
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
@@ -1176,23 +1181,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpacks Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "هل تريد تضمين الملفات المؤقتة؟"
+msgid "Include extra files?"
+msgstr "تضمين ملفات إضافية؟"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"عادةً ما يتم استبعاد السجلات وتقارير الأعطال ولقطات الشاشة وذاكرة التخزين "
-"المؤقت والتنزيلات."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "يتضمن العوالم وقوائم الخوادم والسجلات ولقطات الشاشة وملفات محلية أخرى."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "تصدير نظيف"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "تضمين كافة الملفات"
+msgid "Include extra files"
+msgstr "تضمين ملفات إضافية"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1650,13 +1649,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
 "ليس منتجاً رسمياً لـ MINECRAFT. غير معتمد من أو مرتبط بـ MOJANG أو MICROSOFT.\n"
 "\n"
-"Minecraft هي علامة تجارية لشركة Mojang AB. تم تطوير المشغل بشكل مستقل ولا "
-"يرتبط بـ Mojang Studios أو Microsoft."
+"Minecraft هي علامة تجارية لشركة Mojang AB."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1685,6 +1682,7 @@ msgid "Lists & Search"
 msgstr "القوائم والبحث"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "إعدادات"
 
@@ -1695,10 +1693,6 @@ msgstr "اختصارات لوحة المفاتيح"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "يترك"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "حذف المحدد"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2370,12 +2364,11 @@ msgstr "لا توجد خوادم"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "لا توجد مظاهر"
 
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "البشرة"
+msgid "Add skin"
+msgstr "إضافة مظهر"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2386,62 +2379,22 @@ msgid "No worlds"
 msgstr "لا توجد عوالم"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "مشغّل Minecraft بسيط لجنوم"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "مشغل Minecraft لنظام Linux"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "مشغّل Minecraft بسيط وقوي"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha مشغّل حر ومفتوح المصدر للعبة Minecraft: Java Edition على لينكس."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;ماينكرافت;مشغل;حزم التعديلات;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"يفصل Nuvasha Launcher تثبيتات Minecraft عن بعضها، بحيث يمتلك كل مثيل نسخته "
-"الخاصة، والمحمّل، وبيئة تشغيل Java، والإعدادات، والتعديلات، والعوالم."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"تصفح Modrinth لتثبيت حزم التعديلات والتعديلات وحزم الموارد والمظللات وحزم "
-"البيانات الخاصة بكل عالم، أو نزّل بيئات تشغيل Eclipse Temurin Java المُتحقق "
-"منها مباشرة داخل التطبيق. يمكن استيراد وتصدير ملفات <code>.mrpack</code> "
-"المحلية مع التحقق من التنزيلات قبل تثبيتها."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"يدعم المشغل Minecraft الأصلية ومحملات Fabric وQuilt وForge وNeoForge. كما "
-"يدعم حسابات Microsoft (وكذلك الحسابات غير المتصلة بعد إضافة حساب Microsoft)، "
-"ويتضمن مظاهر وأوشحة خاصة بكل حساب."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"يمكن تكرار المثيلات ونقلها وإعادة تسميتها وتصديرها وإزالتها بشكل مستقل. بُني "
-"Nuvasha Launcher باستخدام GTK 4 وlibadwaita لنظام Linux، ويتوفر أيضًا كحزمة "
-"Flatpak."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"ليس منتجًا رسميًا لـ MINECRAFT. غير معتمد من MOJANG أو MICROSOFT ولا يرتبط "
-"بهما."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2484,5 +2437,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "عنوان الخادم غير صالح."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "لا توجد مساحة كافية لتنزيل حزمة التعديلات على محرك الأقراص الوجهة."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "اضغط على + لإنشاء نسخة."
+
+msgid "Cape"
+msgstr "رداء"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "تكرار «%s»؟"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "أوقف ماينكرافت قبل تعديل هذا العالم."
+
+msgid "Release"
+msgstr "إصدار"
+
+msgid "Beta"
+msgstr "بيتا"
+
+msgid "Alpha"
+msgstr "ألفا"
+
+msgid "Keep downloading"
+msgstr "متابعة التنزيل"
+
+msgid "Cancel download?"
+msgstr "إلغاء التنزيل؟"
+
+msgid "Cancel download"
+msgstr "إلغاء التنزيل"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "أوقف ماينكرافت قبل إزالة جافا."
+
+msgid "Show sidebar"
+msgstr "إظهار الشريط الجانبي"
+
+msgid "Allow update all to use unstable releases"
+msgstr "السماح لخيار تحديث الكل باستخدام الإصدارات غير المستقرة"

@@ -80,6 +80,7 @@ update_selection_ui (NuvashaLauncherContentPage *self)
   if (count == 0)
     {
       gtk_action_bar_set_revealed (self->browse.selection_bar, FALSE);
+      gtk_widget_set_sensitive (GTK_WIDGET (self->browse.selection_bar), FALSE);
       return;
     }
 
@@ -106,6 +107,7 @@ update_selection_ui (NuvashaLauncherContentPage *self)
   g_autofree char *text = g_strdup_printf (format, count);
   gtk_label_set_text (self->browse.selection_label, text);
   gtk_action_bar_set_revealed (self->browse.selection_bar, TRUE);
+  gtk_widget_set_sensitive (GTK_WIDGET (self->browse.selection_bar), TRUE);
 }
 
 /* ---------------------------------------------------------- *

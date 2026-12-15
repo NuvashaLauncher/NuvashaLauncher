@@ -85,53 +85,9 @@ encode_mp4() {
   fi
 }
 
-fetch_demo_skins() {
+fetch_server_icons() {
   local dir="$WORK/assets"
-  local skins="$dir/skins"
-  mkdir -p "$skins"
-
-  # Official Mojang textures + iconic Minecraft player skins, saved under their
-  # SHA-256 hash filenames matching Nuvasha Launcher's skin library format.
-  local -a urls=(
-    "https://textures.minecraft.net/texture/1a4af718455d4aab528e7a61f86fa25e6a369d1768dcb13f7df319a713eb810b"
-    "https://textures.minecraft.net/texture/a3bd16079f764cd541e072e888fe43885e711f98658323db0f9a6045da91ee7a"
-    "https://textures.minecraft.net/texture/6c160fbd16adbc4bff2409e70180d911002aebcfa811eb6ec3d1040761aea6dd"
-    "https://mc-heads.net/skin/Notch"
-    "https://mc-heads.net/skin/jeb_"
-  )
-
-  SKIN_ARGS=()
-  local idx=0
-  local downloaded=0
-  for u in "${urls[@]}"; do
-    local hash
-    hash="$(printf '%s' "$u" | sha256sum | awk '{print $1}')"
-    local dst="$skins/${hash}.png"
-    if curl -fsSL --max-time 15 "$u" -o "$dst" 2>/dev/null; then
-      downloaded=$((downloaded + 1))
-      if [ "$idx" -eq 0 ]; then
-        STEVE_PNG="$dst"
-      fi
-    else
-      rm -f "$dst"
-    fi
-    idx=$((idx + 1))
-  done
-
-  if [ "$downloaded" -gt 0 ]; then
-    SKIN_ARGS+=(--skins-dir="$skins")
-    if [ -n "${STEVE_PNG:-}" ]; then
-      SKIN_ARGS+=(--steve="$STEVE_PNG")
-    fi
-  fi
-
-  local cape_dst="$dir/builders-cape.png"
-  if curl -fsSL --max-time 15 \
-       "https://textures.minecraft.net/texture/2c579968c64c1719740fd8c2a451461879b238002574fce48f7d1a7c36a1c7d4" \
-       -o "$cape_dst" 2>/dev/null; then
-    SKIN_ARGS+=(--cape="$cape_dst")
-  fi
-
+  ASSET_ARGS=()
   local server_icons="$dir/server-icons"
   mkdir -p "$server_icons"
   local fetched_icons=0
@@ -144,12 +100,12 @@ fetch_demo_skins() {
     fi
   done
   if [ "$fetched_icons" -gt 0 ]; then
-    SKIN_ARGS+=(--server-icons-dir="$server_icons")
+    ASSET_ARGS+=(--server-icons-dir="$server_icons")
   fi
 }
 
 start_display
-fetch_demo_skins
+fetch_server_icons
 
 if [ "$MODE" = "screenshots" ] || [ "$MODE" = "all" ]; then
   mkdir -p "$ROOT/data/desktop/screenshots" "$ROOT/website/resources"
@@ -158,7 +114,7 @@ if [ "$MODE" = "screenshots" ] || [ "$MODE" = "all" ]; then
     (
       echo "Capturing $theme screenshots..."
       out="$WORK/screenshots-$theme"
-      "$BIN" --mode=screenshots --theme="$theme" --out="$out" "${SKIN_ARGS[@]}"
+      "$BIN" --mode=screenshots --theme="$theme" --out="$out" "${ASSET_ARGS[@]}"
       for name in main-menu instance-settings modpack-downloader skin-menu; do
         cp "$out/${name}-${theme}.png" "$ROOT/data/desktop/screenshots/${name}-${theme}.png"
       done
@@ -179,7 +135,7 @@ if [ "$MODE" = "showcase" ] || [ "$MODE" = "all" ]; then
     (
       echo "Capturing $theme showcase frames (${FPS} fps)..."
       out="$WORK/showcase-$theme"
-      "$BIN" --mode=showcase --theme="$theme" --out="$out" --fps="$FPS" "${SKIN_ARGS[@]}"
+      "$BIN" --mode=showcase --theme="$theme" --out="$out" --fps="$FPS" "${ASSET_ARGS[@]}"
       png_to_webp "$out/poster.png" "$ROOT/website/resources/showcase-${theme}.webp"
       echo "Encoding website/resources/showcase-${theme}.mp4..."
       encode_mp4 "$out" "$ROOT/website/resources/showcase-${theme}.mp4"

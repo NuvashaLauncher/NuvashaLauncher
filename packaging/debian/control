@@ -33,14 +33,5 @@ Suggests:
  flite,
  gamemode,
  mangohud
-Description: Minecraft launcher for Linux
- Nuvasha Launcher keeps Minecraft installations separate, so each instance
- can have its own version, loader, Java runtime, settings, mods, and worlds.
- .
- Browse Modrinth to install modpacks, mods, resource packs, and shaders.
- Local .mrpack files can be imported and exported, with downloads checked
- before they are installed.
- .
- The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and
- NeoForge loaders. It can use Microsoft or offline accounts, and includes
- account-specific skins and capes.
+Description: Simple Minecraft launcher for GNOME
+ Nuvasha is a free and open-source launcher for Minecraft: Java Edition on Linux.

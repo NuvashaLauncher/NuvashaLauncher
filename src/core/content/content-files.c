@@ -501,7 +501,6 @@ scan_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
   const char *slash;
   const char *name;
   NuvashaLauncherContentIndexEntry *entry;
-  gint64 subsec_usec;
 
   if (run->index_by_name == NULL)
     return NULL;
@@ -509,15 +508,11 @@ scan_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
   slash = strrchr (file->path, G_DIR_SEPARATOR);
   name = slash != NULL ? slash + 1 : file->path;
   entry = g_hash_table_lookup (run->index_by_name, name);
-  subsec_usec = file->mtime_usec >= 0 ? file->mtime_usec % G_USEC_PER_SEC : -1;
   if (entry != NULL &&
-      file->mtime_usec > 0 &&
       entry->size == file->size &&
-      (entry->mtime_usec == file->mtime_usec ||
-       (entry->mtime_usec > 0 &&
-        entry->mtime_usec < G_USEC_PER_SEC &&
-        entry->mtime_usec == subsec_usec)) &&
-      entry->hash != NULL && *entry->hash != '\0')
+      entry->hash != NULL && *entry->hash != '\0' &&
+      ((file->mtime_usec > 0 && entry->mtime_usec == file->mtime_usec) ||
+       (file->sha1 != NULL && g_ascii_strcasecmp (file->sha1, entry->hash) == 0)))
     return entry;
   return NULL;
 }
@@ -529,7 +524,7 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
 
   if (entry == NULL)
     return;
-  if (entry->hash != NULL && *entry->hash != '\0')
+  if (file->sha1 == NULL)
     file->sha1 = g_strdup (entry->hash);
   if (entry->project_id != NULL && *entry->project_id != '\0')
     file->project_id = g_strdup (entry->project_id);
@@ -769,7 +764,10 @@ scan_hash_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     run->hash_cancelled = TRUE;
 
   if (digest != NULL)
-    file->sha1 = g_steal_pointer (&digest);
+    {
+      file->sha1 = g_steal_pointer (&digest);
+      apply_index_entry (run, file);
+    }
   else
     {
       /* A file that cannot be read is still a file that is there: it is

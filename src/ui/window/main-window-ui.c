@@ -28,17 +28,6 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
   AdwStatusPage *empty_page = ADW_STATUS_PAGE (adw_status_page_new ());
   AdwToolbarView *toolbar = self->ui.toolbar;
 
-  AdwBreakpointCondition *narrow_condition =
-    adw_breakpoint_condition_new_length (ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
-                                         700, ADW_LENGTH_UNIT_PX);
-  AdwBreakpoint *breakpoint = adw_breakpoint_new (narrow_condition);
-  GValue flat_style = G_VALUE_INIT;
-  g_value_init (&flat_style, ADW_TYPE_TOOLBAR_STYLE);
-  g_value_set_enum (&flat_style, ADW_TOOLBAR_FLAT);
-  adw_breakpoint_add_setter (breakpoint, G_OBJECT (toolbar), "top-bar-style", &flat_style);
-  g_value_unset (&flat_style);
-  adw_application_window_add_breakpoint (ADW_APPLICATION_WINDOW (self), breakpoint);
-
   /* Use a raised header so it has its own surface. */
   gtk_widget_add_css_class (GTK_WIDGET (toolbar), "nuvashalauncher-main-toolbar");
   adw_toolbar_view_set_top_bar_style (ADW_TOOLBAR_VIEW (toolbar),

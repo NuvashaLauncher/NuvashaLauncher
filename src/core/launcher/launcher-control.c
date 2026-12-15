@@ -107,13 +107,11 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
                       gpointer      user_data)
 {
   LauncherGenCall *call = user_data;
-  NuvashaLauncher *self = call->launcher;
+  g_autoptr (NuvashaLauncher) self = g_steal_pointer (&call->launcher);
   guint64 generation = call->generation;
   g_autofree char *account_id = g_steal_pointer (&call->account_id);
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherAccount) account = NULL;
-
-  account = nuvashalauncher_auth_refresh_finish (result, &error);
+  gboolean refreshed = nuvashalauncher_accounts_refresh_finish (self->accounts, result, &error);
 
   if (generation != self->launch_generation || self->process.stop_requested)
     {
@@ -123,7 +121,7 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
 
   launcher_gen_call_free (call);
 
-  if (account == NULL)
+  if (!refreshed)
     {
       if (error != NULL &&
           g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
@@ -137,12 +135,6 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
       launcher_auth_failed_for (self, account_id, error);
       return;
     }
-
-  /* The refreshed token is what the rest of the launch runs with, and it
-     is stored so that the next launch does not have to ask again. */
-  if (!nuvashalauncher_accounts_update (self->accounts, account, &error))
-    log_line (self, TAG_STATE,
-              "the refreshed token could not be stored: %s", error->message);
 
   start_preparing (self);
 }
@@ -190,9 +182,9 @@ account_for_launch (NuvashaLauncher *self)
   {
     LauncherGenCall *call = launcher_gen_call_new (self);
     call->account_id = g_strdup (account->id);
-    nuvashalauncher_task_scope_release_when_done (
-      nuvashalauncher_auth_refresh_async (account, on_account_refreshed, call),
-      self->preparation.cancellable);
+    nuvashalauncher_accounts_refresh_async (self->accounts, account->id,
+                                           self->preparation.cancellable,
+                                           on_account_refreshed, call);
   }
 
   return FALSE;
@@ -276,6 +268,7 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
   /* The Java of the launch before this one says nothing about this one:
      a loader that has to be installed first chooses its own. */
   g_clear_pointer (&self->preparation.java_executable, g_free);
+  g_clear_pointer (&self->preparation.java_arch, g_free);
   self->preparation.java_major_version = 0;
   self->preparation.ignore_custom_java = FALSE;
 

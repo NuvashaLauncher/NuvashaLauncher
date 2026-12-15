@@ -566,7 +566,6 @@ void
 instance_settings_on_change_icon_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
-  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
   g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
@@ -577,8 +576,9 @@ instance_settings_on_change_icon_clicked (GtkButton *button G_GNUC_UNUSED, gpoin
   g_list_store_append (filters, filter);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
 
+  gtk_file_dialog_set_modal (dialog, FALSE);
   gtk_file_dialog_open (dialog,
-                        GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                        NULL,
                         NULL, on_icon_chosen, g_object_ref (self));
 }
 

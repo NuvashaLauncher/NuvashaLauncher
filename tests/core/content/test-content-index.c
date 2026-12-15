@@ -3,6 +3,7 @@
  */
 
 #include "content/content-index.h"
+#include "content/content-files.h"
 #include "test-common.h"
 
 #include <glib.h>
@@ -219,10 +220,62 @@ test_invalid_entry_fails_without_partial_results (void)
   g_print ("ok - an invalid content index fails atomically\n");
 }
 
+static void
+scan_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  LoadWait *wait = user_data;
+  wait->entries = nuvashalauncher_content_scan_finish (result, &wait->error);
+  g_main_loop_quit (wait->loop);
+}
+
+static void
+test_legacy_timestamp_verifies_hash (void)
+{
+  g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-content-old-index-XXXXXX", NULL);
+  g_autofree char *mods = g_build_filename (root, "mods", NULL);
+  g_autofree char *path = g_build_filename (mods, "example.jar", NULL);
+  g_autofree char *old_hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "old", -1);
+  g_autofree char *new_hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "new", -1);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GFile) file = g_file_new_for_path (path);
+  guint completed = 0;
+  NuvashaLauncherContentIndexEntry legacy = {
+    .filename = "example.jar", .size = 3, .mtime_usec = 123456,
+    .hash = old_hash, .project_id = "example-project"
+  };
+
+  g_assert_cmpint (g_mkdir (mods, 0755), ==, 0);
+  start_update (root, &legacy, loop, &completed, 1);
+  g_main_loop_run (loop);
+
+  for (guint i = 0; i < 2; i++)
+    {
+      g_autoptr (GFileInfo) time = g_file_info_new ();
+      g_assert_true (g_file_set_contents (path, i == 0 ? "old" : "new", 3, NULL));
+      g_file_info_set_attribute_uint64 (time, G_FILE_ATTRIBUTE_TIME_MODIFIED, 1700000000 + i);
+      g_file_info_set_attribute_uint32 (time, G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC, 123456);
+      g_assert_true (g_file_set_attributes_from_info (file, time, G_FILE_QUERY_INFO_NONE, NULL, NULL));
+
+      LoadWait wait = { .loop = loop };
+      g_autoptr (NuvashaLauncherTaskScope) operation = nuvashalauncher_content_scan_async (
+        root, NUVASHALAUNCHER_CONTENT_MOD, scan_done, &wait);
+      g_main_loop_run (loop);
+      g_assert_no_error (wait.error);
+      g_assert_cmpuint (wait.entries->len, ==, 1);
+      NuvashaLauncherContentFile *content = g_ptr_array_index (wait.entries, 0);
+      g_assert_cmpstr (content->sha1, ==, i == 0 ? old_hash : new_hash);
+      g_assert_cmpstr (content->project_id, ==, i == 0 ? legacy.project_id : NULL);
+      g_ptr_array_unref (wait.entries);
+    }
+
+  test_remove_tree (root);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/content-index/legacy-timestamp", test_legacy_timestamp_verifies_hash);
   g_test_add_func ("/content-index/concurrent-updates",
                    test_concurrent_updates_are_serialized);
   g_test_add_func ("/content-index/invalid-entry",

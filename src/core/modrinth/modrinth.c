@@ -246,6 +246,62 @@ nuvashalauncher_modrinth_versions_finish (GAsyncResult *result, GError **error)
 }
 
 static void
+on_dependency_versions (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                        gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  NuvashaLauncherTaskScope *scope = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
+  g_autoptr (GError) error = NULL;
+  GPtrArray *versions = nuvashalauncher_modrinth_versions_finish (result, &error);
+
+  if (versions != NULL)
+    nuvashalauncher_task_scope_return_pointer (scope, versions, (GDestroyNotify) g_ptr_array_unref);
+  else
+    nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
+}
+
+static void
+on_dependency_project (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                       gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  NuvashaLauncherTaskScope *scope = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
+  InstanceAsk *ask = g_task_get_task_data (task);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherModrinthDetails) project =
+    nuvashalauncher_modrinth_details_finish (result, &error);
+  g_autofree char *expected = nuvashalauncher_modrinth_project_type_for_content (ask->type);
+
+  if (project == NULL)
+    nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
+  else if (g_strcmp0 (project->project_type, expected) != 0)
+    nuvashalauncher_task_scope_return_error (scope, g_error_new_literal (
+      G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, "Dependency belongs to another project type"));
+  else
+    nuvashalauncher_task_scope_release_when_done (
+      nuvashalauncher_modrinth_versions_async (project->project_id, ask->type,
+                                               ask->minecraft_version, ask->loader,
+                                               on_dependency_versions, g_object_ref (task)),
+      nuvashalauncher_task_scope_get_cancellable (scope));
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_modrinth_dependency_versions_async (
+  const char *project_id, NuvashaLauncherContentType type, const char *minecraft_version,
+  const char *loader, GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (NULL, NULL, callback, user_data);
+  nuvashalauncher_task_scope_attach_task (task);
+  NuvashaLauncherTaskScope *scope = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
+  g_task_set_task_data (task, instance_ask_new (type, minecraft_version, loader), instance_ask_free);
+
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_modrinth_details_async (project_id, on_dependency_project, g_object_ref (task)),
+    nuvashalauncher_task_scope_get_cancellable (scope));
+  return nuvashalauncher_task_scope_ref (scope);
+}
+
+static void
 modrinth_post_json_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   g_autoptr (GTask) task = G_TASK (user_data);
@@ -418,7 +474,8 @@ updates_answer (GTask *task, JsonNode *root)
 
 static char *
 build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
-                         const char *minecraft_version, const char *loader)
+                         const char *minecraft_version, const char *loader,
+                         const char *channel)
 {
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   g_autoptr (JsonNode) root = NULL;
@@ -493,6 +550,14 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
   json_builder_begin_array (builder);
   json_builder_add_string_value (builder, minecraft_version);
   json_builder_end_array (builder);
+
+  if (channel != NULL)
+    {
+      json_builder_set_member_name (builder, "version_types");
+      json_builder_begin_array (builder);
+      json_builder_add_string_value (builder, channel);
+      json_builder_end_array (builder);
+    }
 
   json_builder_end_object (builder);
 
@@ -574,13 +639,14 @@ on_batch_chunk_done (GObject *source G_GNUC_UNUSED,
   batch_merge_free (merge);
 }
 
-NuvashaLauncherTaskScope *
-nuvashalauncher_modrinth_updates_by_hashes_url_async (
+static NuvashaLauncherTaskScope *
+updates_by_hashes_url_async (
   const char                 *url,
   NuvashaLauncherContentType  type,
   GPtrArray                  *hashes,
   const char                 *minecraft_version,
   const char                 *loader,
+  const char                 *channel,
   GAsyncReadyCallback         callback,
   gpointer                    user_data)
 {
@@ -609,8 +675,8 @@ nuvashalauncher_modrinth_updates_by_hashes_url_async (
           for (guint i = off; i < end; i++)
             g_ptr_array_add (slice, g_ptr_array_index (hashes, i));
           nuvashalauncher_task_scope_release_when_done (
-            nuvashalauncher_modrinth_updates_by_hashes_url_async (
-              url, type, slice, minecraft_version, loader,
+            updates_by_hashes_url_async (
+              url, type, slice, minecraft_version, loader, channel,
               on_batch_chunk_done, merge),
             cancellable);
         }
@@ -634,7 +700,7 @@ nuvashalauncher_modrinth_updates_by_hashes_url_async (
       return g_steal_pointer (&scope);
     }
 
-  body = build_batch_update_body (hashes, type, minecraft_version, loader);
+  body = build_batch_update_body (hashes, type, minecraft_version, loader, channel);
 
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_json_post_cached_async (
@@ -648,17 +714,23 @@ nuvashalauncher_modrinth_updates_by_hashes_url_async (
 }
 
 NuvashaLauncherTaskScope *
-nuvashalauncher_modrinth_updates_by_hashes_async (
-  NuvashaLauncherContentType  type,
-  GPtrArray                  *hashes,
-  const char                 *minecraft_version,
-  const char                 *loader,
-  GAsyncReadyCallback         callback,
-  gpointer                    user_data)
+nuvashalauncher_modrinth_updates_by_hashes_url_async (
+  const char *url, NuvashaLauncherContentType type, GPtrArray *hashes,
+  const char *minecraft_version, const char *loader, GAsyncReadyCallback callback,
+  gpointer user_data)
 {
-  return nuvashalauncher_modrinth_updates_by_hashes_url_async (
-    NUVASHALAUNCHER_MODRINTH_URL "/version_files/update",
-    type, hashes, minecraft_version, loader, callback, user_data);
+  return updates_by_hashes_url_async (url, type, hashes, minecraft_version, loader,
+                                     NULL, callback, user_data);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_modrinth_channel_updates_async (
+  NuvashaLauncherContentType type, GPtrArray *hashes, const char *minecraft_version,
+  const char *loader, const char *channel, GAsyncReadyCallback callback, gpointer user_data)
+{
+  return updates_by_hashes_url_async (NUVASHALAUNCHER_MODRINTH_URL "/version_files/update",
+                                     type, hashes, minecraft_version, loader,
+                                     channel, callback, user_data);
 }
 
 GHashTable *

@@ -39,9 +39,6 @@ typedef struct {
   CaptureMode mode;
   gboolean dark;
   char *out_dir;
-  char *ext_skins_dir;
-  char *ext_steve_path;
-  char *ext_cape_path;
   char *ext_server_icons_dir;
   int fps;
 
@@ -56,7 +53,7 @@ typedef struct {
   int wallpaper_h;
   gboolean wallpaper_dark;
   NuvashaLauncherAccount *account;
-  char *steve_skin_path;
+  char *preview_skin_path;
   char *builders_cape_path;
   GskRenderer *renderer;
 
@@ -105,181 +102,53 @@ find_widget_by_type (GtkWidget *root, GType type)
 }
 
 static void
-write_demo_skin_png (const char *path, int variant)
+paint_skin_pixels (cairo_t *cr, guint rgb, int x, int y, int width, int height)
 {
-  cairo_surface_t *surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, 64, 64);
-  cairo_t *cr = cairo_create (surface);
-
-  /* Transparent base */
-  cairo_set_operator (cr, CAIRO_OPERATOR_CLEAR);
-  cairo_paint (cr);
-  cairo_set_operator (cr, CAIRO_OPERATOR_OVER);
-
-  if (variant == 0)
-    {
-      /* Classic Steve */
-      cairo_set_source_rgb (cr, 0.78, 0.58, 0.44); /* skin */
-      cairo_rectangle (cr, 0, 8, 32, 8);
-      cairo_rectangle (cr, 8, 0, 16, 8);
-      cairo_rectangle (cr, 40, 26, 16, 6);
-      cairo_rectangle (cr, 32, 58, 16, 6);
-      cairo_fill (cr);
-
-      /* Hair */
-      cairo_set_source_rgb (cr, 0.24, 0.16, 0.10);
-      cairo_rectangle (cr, 8, 0, 8, 8);
-      cairo_rectangle (cr, 0, 8, 32, 3);
-      cairo_rectangle (cr, 16, 8, 16, 7);
-      cairo_rectangle (cr, 0, 11, 8, 2);
-      cairo_rectangle (cr, 24, 11, 8, 2);
-      cairo_fill (cr);
-
-      /* Eyes + goatee */
-      cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
-      cairo_rectangle (cr, 9, 12, 2, 1);
-      cairo_rectangle (cr, 13, 12, 2, 1);
-      cairo_fill (cr);
-      cairo_set_source_rgb (cr, 0.26, 0.22, 0.56);
-      cairo_rectangle (cr, 10, 12, 1, 1);
-      cairo_rectangle (cr, 13, 12, 1, 1);
-      cairo_fill (cr);
-      cairo_set_source_rgb (cr, 0.52, 0.34, 0.24);
-      cairo_rectangle (cr, 10, 14, 4, 2);
-      cairo_fill (cr);
-
-      /* Cyan shirt */
-      cairo_set_source_rgb (cr, 0.0, 0.62, 0.68);
-      cairo_rectangle (cr, 16, 20, 24, 12);
-      cairo_rectangle (cr, 20, 16, 16, 4);
-      cairo_rectangle (cr, 40, 20, 16, 6);
-      cairo_rectangle (cr, 32, 52, 16, 6);
-      cairo_fill (cr);
-
-      /* Indigo jeans + grey shoes */
-      cairo_set_source_rgb (cr, 0.22, 0.24, 0.52);
-      cairo_rectangle (cr, 0, 20, 16, 10);
-      cairo_rectangle (cr, 16, 52, 16, 10);
-      cairo_fill (cr);
-      cairo_set_source_rgb (cr, 0.38, 0.38, 0.40);
-      cairo_rectangle (cr, 0, 30, 16, 2);
-      cairo_rectangle (cr, 16, 62, 16, 2);
-      cairo_fill (cr);
-    }
-  else if (variant == 1)
-    {
-      /* Alex */
-      cairo_set_source_rgb (cr, 0.92, 0.77, 0.64);
-      cairo_rectangle (cr, 0, 8, 32, 8);
-      cairo_rectangle (cr, 8, 0, 16, 8);
-      cairo_rectangle (cr, 40, 25, 16, 7);
-      cairo_rectangle (cr, 32, 57, 16, 7);
-      cairo_fill (cr);
-
-      cairo_set_source_rgb (cr, 0.80, 0.42, 0.16); /* ginger hair */
-      cairo_rectangle (cr, 8, 0, 8, 8);
-      cairo_rectangle (cr, 0, 8, 32, 3);
-      cairo_rectangle (cr, 16, 8, 16, 8);
-      cairo_fill (cr);
-
-      cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
-      cairo_rectangle (cr, 9, 12, 2, 1);
-      cairo_rectangle (cr, 13, 12, 2, 1);
-      cairo_fill (cr);
-      cairo_set_source_rgb (cr, 0.28, 0.56, 0.24);
-      cairo_rectangle (cr, 10, 12, 1, 1);
-      cairo_rectangle (cr, 13, 12, 1, 1);
-      cairo_fill (cr);
-
-      cairo_set_source_rgb (cr, 0.42, 0.64, 0.28); /* green tunic */
-      cairo_rectangle (cr, 16, 20, 24, 12);
-      cairo_rectangle (cr, 20, 16, 16, 4);
-      cairo_rectangle (cr, 40, 20, 16, 5);
-      cairo_rectangle (cr, 32, 52, 16, 5);
-      cairo_fill (cr);
-
-      cairo_set_source_rgb (cr, 0.36, 0.28, 0.22); /* brown pants */
-      cairo_rectangle (cr, 0, 20, 16, 12);
-      cairo_rectangle (cr, 16, 52, 16, 12);
-      cairo_fill (cr);
-    }
-  else if (variant == 2)
-    {
-      /* Enderman */
-      cairo_set_source_rgb (cr, 0.08, 0.08, 0.10);
-      cairo_rectangle (cr, 0, 8, 32, 8);
-      cairo_rectangle (cr, 8, 0, 16, 8);
-      cairo_rectangle (cr, 16, 20, 24, 12);
-      cairo_rectangle (cr, 40, 20, 16, 12);
-      cairo_rectangle (cr, 32, 52, 16, 12);
-      cairo_rectangle (cr, 0, 20, 16, 12);
-      cairo_rectangle (cr, 16, 52, 16, 12);
-      cairo_fill (cr);
-
-      /* Glowing magenta eyes */
-      cairo_set_source_rgb (cr, 0.90, 0.52, 0.98);
-      cairo_rectangle (cr, 9, 12, 2, 1);
-      cairo_rectangle (cr, 13, 12, 2, 1);
-      cairo_fill (cr);
-      cairo_set_source_rgb (cr, 0.65, 0.14, 0.88);
-      cairo_rectangle (cr, 10, 12, 1, 1);
-      cairo_rectangle (cr, 13, 12, 1, 1);
-      cairo_fill (cr);
-    }
-  else if (variant == 3)
-    {
-      /* Diamond Knight */
-      cairo_set_source_rgb (cr, 0.24, 0.78, 0.80); /* diamond helm + armor */
-      cairo_rectangle (cr, 0, 8, 32, 8);
-      cairo_rectangle (cr, 8, 0, 16, 8);
-      cairo_rectangle (cr, 16, 20, 24, 12);
-      cairo_rectangle (cr, 40, 20, 16, 12);
-      cairo_rectangle (cr, 32, 52, 16, 12);
-      cairo_rectangle (cr, 0, 20, 16, 12);
-      cairo_rectangle (cr, 16, 52, 16, 12);
-      cairo_fill (cr);
-
-      /* Visor slit */
-      cairo_set_source_rgb (cr, 0.10, 0.12, 0.16);
-      cairo_rectangle (cr, 9, 11, 6, 3);
-      cairo_fill (cr);
-      cairo_set_source_rgb (cr, 0.60, 0.96, 1.0);
-      cairo_rectangle (cr, 10, 12, 1, 1);
-      cairo_rectangle (cr, 13, 12, 1, 1);
-      cairo_fill (cr);
-    }
-  else
-    {
-      /* Creeper Hoodie */
-      cairo_set_source_rgb (cr, 0.30, 0.72, 0.24);
-      cairo_rectangle (cr, 0, 8, 32, 8);
-      cairo_rectangle (cr, 8, 0, 16, 8);
-      cairo_rectangle (cr, 16, 20, 24, 12);
-      cairo_rectangle (cr, 40, 20, 16, 12);
-      cairo_rectangle (cr, 32, 52, 16, 12);
-      cairo_fill (cr);
-
-      /* Creeper face */
-      cairo_set_source_rgb (cr, 0.08, 0.10, 0.08);
-      cairo_rectangle (cr, 9, 10, 2, 2);
-      cairo_rectangle (cr, 13, 10, 2, 2);
-      cairo_rectangle (cr, 11, 12, 2, 2);
-      cairo_rectangle (cr, 10, 13, 4, 2);
-      cairo_rectangle (cr, 10, 14, 1, 2);
-      cairo_rectangle (cr, 13, 14, 1, 2);
-      cairo_fill (cr);
-
-      /* Dark jeans */
-      cairo_set_source_rgb (cr, 0.18, 0.20, 0.24);
-      cairo_rectangle (cr, 0, 20, 16, 12);
-      cairo_rectangle (cr, 16, 52, 16, 12);
-      cairo_fill (cr);
-    }
-
-  cairo_surface_write_to_png (surface, path);
-  cairo_destroy (cr);
-  cairo_surface_destroy (surface);
+  cairo_set_source_rgb (cr, (rgb >> 16) / 255.0, ((rgb >> 8) & 255) / 255.0,
+                        (rgb & 255) / 255.0);
+  cairo_rectangle (cr, x, y, width, height);
+  cairo_fill (cr);
 }
 
+static void
+write_demo_skin_png (const char *path, guint variant)
+{
+  static const guint shells[] = { 0xd69252, 0x9c7fcb, 0x69b49b, 0xdf817c, 0x7b9bc4 };
+  static const guint lights[] = { 0xffe39a, 0xeac0fb, 0xd9f1a5, 0xffceae, 0xc3eafa };
+  cairo_surface_t *surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, 64, 64);
+  cairo_t *cr = cairo_create (surface);
+  guint shell = shells[variant];
+  guint light = lights[variant];
+  const guint frame = 0x373344;
+
+  /* Each rectangle covers a set of base-layer faces in the 64×64 skin atlas. */
+  paint_skin_pixels (cr, shell, 8, 0, 16, 8);
+  paint_skin_pixels (cr, shell, 0, 8, 32, 8);
+  paint_skin_pixels (cr, frame, 8, 10, 8, 5);
+  paint_skin_pixels (cr, light, 9, 11, 6, 2);
+  paint_skin_pixels (cr, shell, 20, 16, 16, 4);
+  paint_skin_pixels (cr, shell, 16, 20, 24, 12);
+  paint_skin_pixels (cr, frame, 21, 22, 6, 8);
+  paint_skin_pixels (cr, light, 22 + (variant % 2), 24, 3, 3);
+  paint_skin_pixels (cr, frame, 4, 16, 8, 4);
+  paint_skin_pixels (cr, frame, 0, 20, 16, 12);
+  paint_skin_pixels (cr, frame, 20, 48, 8, 4);
+  paint_skin_pixels (cr, frame, 16, 52, 16, 12);
+  paint_skin_pixels (cr, shell, 0, 29, 16, 3);
+  paint_skin_pixels (cr, shell, 16, 61, 16, 3);
+  paint_skin_pixels (cr, frame, 44, 16, 8, 4);
+  paint_skin_pixels (cr, frame, 40, 20, 16, 12);
+  paint_skin_pixels (cr, frame, 36, 48, 8, 4);
+  paint_skin_pixels (cr, frame, 32, 52, 16, 12);
+  paint_skin_pixels (cr, shell, 40, 20, 16, 4);
+  paint_skin_pixels (cr, shell, 32, 52, 16, 4);
+  paint_skin_pixels (cr, light, 44, 28, 4, 1);
+  paint_skin_pixels (cr, light, 36, 60, 4, 1);
+
+  cairo_destroy (cr);
+  cairo_surface_write_to_png (surface, path);
+  cairo_surface_destroy (surface);
+}
 
 static void
 write_builders_cape_png (const char *path)
@@ -721,57 +590,17 @@ seed_demo_data (CaptureApp *cap)
   g_setenv ("XDG_CACHE_HOME", cache, TRUE);
   g_setenv ("GSETTINGS_BACKEND", "memory", TRUE);
 
-  /* Copy real downloaded skins if provided by capture-media.sh, otherwise
-   * generate local fallback skins. All files use SHA-256 hex filenames matching
-   * how Nuvasha Launcher stores cached skins. */
-  if (cap->ext_skins_dir != NULL && g_file_test (cap->ext_skins_dir, G_FILE_TEST_IS_DIR))
+  const char *skins[] = { "Amber.png", "Iris.png", "Moss.png", "Coral.png", "Cobalt.png" };
+  for (guint i = 0; i < G_N_ELEMENTS (skins); i++)
     {
-      g_autoptr (GDir) dir = g_dir_open (cap->ext_skins_dir, 0, NULL);
-      const char *entry;
-      while (dir != NULL && (entry = g_dir_read_name (dir)) != NULL)
-        {
-          if (!g_str_has_suffix (entry, ".png"))
-            continue;
-          g_autofree char *src = g_build_filename (cap->ext_skins_dir, entry, NULL);
-          g_autofree char *dst = g_build_filename (skins_dir, entry, NULL);
-          g_autofree char *bytes = NULL;
-          gsize len = 0;
-          if (g_file_get_contents (src, &bytes, &len, NULL))
-            g_file_set_contents (dst, bytes, (gssize) len, NULL);
-        }
-      if (cap->ext_steve_path != NULL && g_file_test (cap->ext_steve_path, G_FILE_TEST_EXISTS))
-        cap->steve_skin_path = g_strdup (cap->ext_steve_path);
-    }
-  else
-    {
-      const char *skin_seeds[] = {
-        "nuvasha-demo-steve",
-        "nuvasha-demo-alex",
-        "nuvasha-demo-enderman",
-        "nuvasha-demo-diamond-knight",
-        "nuvasha-demo-creeper-hoodie",
-      };
-      for (gsize i = 0; i < G_N_ELEMENTS (skin_seeds); i++)
-        {
-          g_autofree char *hash =
-            g_compute_checksum_for_string (G_CHECKSUM_SHA256, skin_seeds[i], -1);
-          g_autofree char *filename = g_strconcat (hash, ".png", NULL);
-          g_autofree char *path = g_build_filename (skins_dir, filename, NULL);
-          write_demo_skin_png (path, (int) i);
-          if (i == 0)
-            cap->steve_skin_path = g_strdup (path);
-        }
+      g_autofree char *path = g_build_filename (skins_dir, skins[i], NULL);
+      write_demo_skin_png (path, i);
+      if (i == 0)
+        cap->preview_skin_path = g_strdup (path);
     }
 
-  if (cap->ext_cape_path != NULL && g_file_test (cap->ext_cape_path, G_FILE_TEST_EXISTS))
-    {
-      cap->builders_cape_path = g_strdup (cap->ext_cape_path);
-    }
-  else
-    {
-      cap->builders_cape_path = g_build_filename (cap->tmp_root, "builders-cape.png", NULL);
-      write_builders_cape_png (cap->builders_cape_path);
-    }
+  cap->builders_cape_path = g_build_filename (cap->tmp_root, "builders-cape.png", NULL);
+  write_builders_cape_png (cap->builders_cape_path);
 }
 
 static void
@@ -1243,9 +1072,9 @@ configure_skin_dialog (CaptureApp *cap, AdwDialog *skin_dlg)
 
   /* Select Steve's row in the skin list if present. */
   GtkWidget *lv_w = find_widget_by_type (child, GTK_TYPE_LIST_VIEW);
-  if (lv_w != NULL && cap->steve_skin_path != NULL)
+  if (lv_w != NULL && cap->preview_skin_path != NULL)
     {
-      g_autofree char *steve_base = g_path_get_basename (cap->steve_skin_path);
+      g_autofree char *preview_base = g_path_get_basename (cap->preview_skin_path);
       GtkSelectionModel *sel = gtk_list_view_get_model (GTK_LIST_VIEW (lv_w));
       if (GTK_IS_SINGLE_SELECTION (sel))
         {
@@ -1258,7 +1087,7 @@ configure_skin_dialog (CaptureApp *cap, AdwDialog *skin_dlg)
                 {
                   NuvashaLauncherSkinItem *si = NUVASHALAUNCHER_SKIN_ITEM (item);
                   const char *si_url = nuvashalauncher_skin_item_get_url (si);
-                  if (si_url != NULL && g_str_has_suffix (si_url, steve_base))
+                  if (si_url != NULL && g_str_has_suffix (si_url, preview_base))
                     {
                       gtk_single_selection_set_selected (GTK_SINGLE_SELECTION (sel), i);
                       break;
@@ -1274,10 +1103,10 @@ configure_skin_dialog (CaptureApp *cap, AdwDialog *skin_dlg)
       NuvashaLauncherSkinView *view = NUVASHALAUNCHER_SKIN_VIEW (view_w);
       nuvashalauncher_skin_view_set_slim (view, FALSE);
       nuvashalauncher_skin_view_set_cape (view, NULL);
-      if (cap->steve_skin_path != NULL)
+      if (cap->preview_skin_path != NULL)
         {
           g_autoptr (GdkTexture) skin_tex =
-            gdk_texture_new_from_filename (cap->steve_skin_path, NULL);
+            gdk_texture_new_from_filename (cap->preview_skin_path, NULL);
           if (skin_tex != NULL)
             nuvashalauncher_skin_view_set_skin (view, skin_tex);
         }
@@ -1631,21 +1460,6 @@ main (int argc, char **argv)
         {
           cap.fps = MAX (1, atoi (argv[i] + 6));
         }
-      else if (g_str_has_prefix (argv[i], "--skins-dir="))
-        {
-          g_free (cap.ext_skins_dir);
-          cap.ext_skins_dir = g_strdup (argv[i] + 12);
-        }
-      else if (g_str_has_prefix (argv[i], "--steve="))
-        {
-          g_free (cap.ext_steve_path);
-          cap.ext_steve_path = g_strdup (argv[i] + 8);
-        }
-      else if (g_str_has_prefix (argv[i], "--cape="))
-        {
-          g_free (cap.ext_cape_path);
-          cap.ext_cape_path = g_strdup (argv[i] + 7);
-        }
       else if (g_str_has_prefix (argv[i], "--server-icons-dir="))
         {
           g_free (cap.ext_server_icons_dir);
@@ -1686,11 +1500,8 @@ main (int argc, char **argv)
   g_clear_object (&cap.skin_avatar);
   g_clear_pointer (&cap.account, nuvashalauncher_account_free);
   g_clear_object (&cap.app);
-  g_free (cap.steve_skin_path);
+  g_free (cap.preview_skin_path);
   g_free (cap.builders_cape_path);
-  g_free (cap.ext_skins_dir);
-  g_free (cap.ext_steve_path);
-  g_free (cap.ext_cape_path);
   g_free (cap.ext_server_icons_dir);
   g_free (cap.out_dir);
   g_free (cap.tmp_root);

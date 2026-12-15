@@ -3,7 +3,7 @@
         <img class="hero-icon" src="assets/icon.svg" alt="Nuvasha Launcher">
         <h1>Nuvasha Launcher</h1>
       </div>
-      <p class="lead">A lightweight launcher for Minecraft: Java Edition, built with GTK4 and libadwaita.</p>
+      <p class="lead">A lightweight launcher for Minecraft: Java Edition, exclusively available for Linux.</p>
       <div class="hero-actions">
         <a class="btn" href="#install">Install</a>
         <a class="btn secondary" href="https://github.com/NuvashaLauncher/NuvashaLauncher">Source on GitHub</a>
@@ -26,8 +26,8 @@
     <section class="explorer" aria-label="Launcher features">
       <div class="exp-tabs" role="tablist" aria-label="Launcher features">
         <button type="button" role="tab" id="tab-exp-main" aria-controls="exp-main" aria-selected="true">Main menu</button>
-        <button type="button" role="tab" id="tab-exp-instances" aria-controls="exp-instances" aria-selected="false" tabindex="-1">Instance settings</button>
-        <button type="button" role="tab" id="tab-exp-modrinth" aria-controls="exp-modrinth" aria-selected="false" tabindex="-1">Modpack downloader</button>
+        <button type="button" role="tab" id="tab-exp-instances" aria-controls="exp-instances" aria-selected="false" tabindex="-1">Instance management</button>
+        <button type="button" role="tab" id="tab-exp-modrinth" aria-controls="exp-modrinth" aria-selected="false" tabindex="-1">Modpack manager</button>
         <button type="button" role="tab" id="tab-exp-accounts" aria-controls="exp-accounts" aria-selected="false" tabindex="-1">Skin menu</button>
       </div>
       <div class="exp-stage">
@@ -45,29 +45,29 @@
         <div class="exp-panel" id="exp-instances" role="tabpanel" aria-labelledby="tab-exp-instances" tabindex="0">
           <div class="exp-copy">
             <h3>Manage everything in each instance</h3>
-            <p>Use the built-in browser to find and download mods, resource packs, and shaders. Manage installed content, worlds, and servers from the same instance settings, where you can also check your playtime and other stats or review game logs.</p>
+            <p>Manage your mods, shaders, resource packs, data packs, and worlds.</p>
           </div>
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/instance-settings-dark.png">
-            <img class="shot-frame" src="assets/screenshots/instance-settings-light.png" alt="Instance settings" loading="lazy">
+            <img class="shot-frame" src="assets/screenshots/instance-settings-light.png" alt="Instance management" loading="lazy">
           </picture>
         </div>
 
         <div class="exp-panel" id="exp-modrinth" role="tabpanel" aria-labelledby="tab-exp-modrinth" tabindex="0">
           <div class="exp-copy">
             <h3>Find and install modpacks</h3>
-            <p>Search Modrinth for modpacks and install any available release of the pack you choose. If you already have an <code>.mrpack</code> file, import it directly.</p>
+            <p>Browse Modrinth for modpacks or import a <code>.mrpack</code> file.</p>
           </div>
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/modpack-downloader-dark.png">
-            <img class="shot-frame" src="assets/screenshots/modpack-downloader-light.png" alt="Modpack downloader" loading="lazy">
+            <img class="shot-frame" src="assets/screenshots/modpack-downloader-light.png" alt="Modpack manager" loading="lazy">
           </picture>
         </div>
 
         <div class="exp-panel" id="exp-accounts" role="tabpanel" aria-labelledby="tab-exp-accounts" tabindex="0">
           <div class="exp-copy">
             <h3>Make your Minecraft profile your own</h3>
-            <p>Customize your Minecraft profile by switching skins or capes right from the launcher. Import a skin file to add it to your collection.</p>
+            <p>Customize your Minecraft profile by switching skins or capes right from the launcher.</p>
           </div>
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/skin-menu-dark.png">

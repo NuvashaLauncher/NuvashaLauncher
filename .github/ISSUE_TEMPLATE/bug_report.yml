@@ -26,7 +26,6 @@ body:
     attributes:
       label: Launcher version
       description: Output of `nuvashalauncher --version` (or commit hash if built from source).
-      placeholder: "2.0"
     validations:
       required: true
 
@@ -47,7 +46,7 @@ body:
     id: environment
     attributes:
       label: Distribution and display server
-      placeholder: "e.g. Fedora 42, GNOME (Wayland)"
+      placeholder: "e.g. Fedora, GNOME on Wayland"
     validations:
       required: true
 
@@ -63,7 +62,7 @@ body:
     id: logs
     attributes:
       label: Logs or terminal output
-      description: Paste relevant output from running `nuvashalauncher` in a terminal or from the instance Logs tab.
+      description: Paste the relevant lines from the instance Logs tab or terminal. Remove credentials and private information before sharing.
       render: shell
     validations:
       required: false

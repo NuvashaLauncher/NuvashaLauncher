@@ -28,5 +28,5 @@ jobs:
         with:
           profile: i18n
 
-      - name: Check POTFILES.in
-        run: make check-potfiles
+      - name: Check translation inventory and catalogs
+        run: make check-translations

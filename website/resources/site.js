@@ -163,3 +163,24 @@ if (mermaidNodes.length > 0) {
   });
   document.addEventListener('nuvasha-theme-change', renderMermaid);
 }
+
+var changelogVersion = document.getElementById('changelog-version');
+if (changelogVersion) {
+  changelogVersion.addEventListener('change', function () {
+    var target = changelogVersion.value;
+    changelogVersion.value = '';
+    if (target) location.hash = target;
+  });
+}
+
+
+(function () {
+  var navigation = document.getElementById('docs-navigation');
+  if (!navigation) return;
+  var mobile = window.matchMedia('(max-width: 640px)');
+  function syncNavigation() {
+    navigation.open = !mobile.matches;
+  }
+  mobile.addEventListener('change', syncNavigation);
+  syncNavigation();
+})();

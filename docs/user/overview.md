@@ -1,26 +1,6 @@
-# Nuvasha Launcher
+# Getting Started
 
-<div class="doc-brand" align="center">
-  <img class="doc-brand-icon" alt="" src="../../data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg" width="48" height="48" align="absmiddle">
-  <span class="doc-brand-title">Nuvasha Launcher</span>
-</div>
-
-<p align="center">
-  A lightweight, native Linux Minecraft launcher built with GTK 4 and libadwaita.
-</p>
-
-## Features
-
-- **Separate instances for everything.** Each instance keeps its own Minecraft version, mod loader, Java runtime, settings, mods, resource packs, shader packs, worlds, servers, datapacks, icon, and logs. Instances can be duplicated, renamed, moved, exported, or deleted independently.
-- **Modrinth built in.** Browse and search mods, modpacks, resource packs, shader packs, and per-world datapacks; install in one click with dependency handling, batch installs, and update checks.
-- **Every major mod loader.** Vanilla, Fabric, Quilt, Forge, and NeoForge, with automatic profile merging or installer handling as each loader requires.
-- **Java handled for you.** Detects installed runtimes, recommends a compatible one for each instance, remembers custom paths, and downloads SHA-256-verified Eclipse Temurin builds when none is suitable.
-- **Worlds, servers, and logs.** Import and manage worlds and their datapacks, reorder worlds and servers by drag and drop, see live server ping and player counts, and read, search, copy, or open the game log from the launcher.
-- **Accounts and skins.** Microsoft sign-in with the device-code flow, offline accounts once a Microsoft account is added, per-launch account switching, and skin/cape management with a 3D preview.
-- **Launch tuning.** Global and per-instance defaults for memory, JVM arguments, window size, fullscreen, dedicated GPU offload, GameMode, and MangoHud.
-- **Modpack files.** Import and export `.mrpack` archives with checksum verification, or install straight from the Modrinth browser.
-- **Command-line interface.** Create, list, export, or remove instances, import and export modpacks, manage accounts, list worlds and servers, list or download Java, and clear the download cache. Launch headlessly, optionally straight into a world or server, and use JSON output for scripts (`nuvashalauncher --help`).
-- **Native, translated, and packaged.** GTK 4 and libadwaita, 28 languages, and Flatpak plus Fedora, Debian, and Arch packages.
+A lightweight launcher for Minecraft: Java Edition, exclusively available for Linux.
 
 ## Installation
 
@@ -58,20 +38,34 @@ printf '\n[nuvashalauncher]\nServer = https://nuvashalauncher.github.io/NuvashaL
 sudo pacman -Syu nuvashalauncher
 ```
 
-## Documentation
+## Start your first game
 
-- [Website](https://nuvashalauncher.github.io/NuvashaLauncher/)
-- [Troubleshooting](troubleshooting.md)
+1. Open the accounts menu and sign in with a Microsoft account that owns Minecraft: Java Edition.
+2. Create an instance and pick a Minecraft version. Choose Vanilla or select a compatible version of Fabric, Quilt, Forge, or NeoForge.
+3. Select **Play**. Nuvasha prepares the instance, downloads the game files it needs, and starts Minecraft. The first launch may take longer than later launches.
+
+Each instance keeps its own worlds, mods, and settings. Open the instance settings to change its game version, loader, or Java runtime. If a launch fails, open the instance’s **Logs** tab and see [Troubleshooting](troubleshooting.md).
+
+## Manage content
+
+Open the instance’s Mods, Shader Packs, or Resource Packs tab to browse Modrinth. Choose a version compatible with the instance. To manage datapacks, open **Worlds**, find the world, and choose **Datapacks** from its menu.
+
+**Update all** checks the installed files in that tab. It updates individual files. It does not apply a new version of an entire modpack.
+
+## Import or export a modpack
+
+- To install from Modrinth, open the modpack browser, choose a pack and choose its version.
+- To import a local pack, choose **Import modpack** and select its `.mrpack` file. Nuvasha creates an instance for it.
+- To share an instance, open its settings and choose **Export modpack**. Review the export options before including game data such as worlds, logs, or screenshots.
+
+## Accounts, worlds, and servers
+
+Use the accounts menu to switch accounts or manage your Minecraft skin and cape. You can add an offline account after adding a Microsoft account.
+
+Use **Worlds** to import a save, manage its datapacks, or launch directly into a world when supported. Use **Servers** to save servers, check their status, and join one from the launcher.
+
+## Reference
+
+- [Data locations and command-line examples](reference.md)
 - [Command-line reference](../../data/man/nuvashalauncher.1)
-- [Building & contributing](../../CONTRIBUTING.md)
-- [Architecture overview](../development/architecture.md)
-- [Security policy](../../SECURITY.md)
-- Packaging guides: [Flatpak](../../packaging/flatpak/README.md), [Debian](../../packaging/debian/README.md), [Fedora](../../packaging/rpm/README.md), [Arch](../../packaging/arch/README.md)
-
-## License
-
-Nuvasha Launcher is licensed under the GNU General Public License v3.0 only. See [LICENSE](../../LICENSE).
-
-## Disclaimer
-
-NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+- [Troubleshooting](troubleshooting.md)

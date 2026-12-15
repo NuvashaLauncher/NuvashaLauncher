@@ -317,6 +317,32 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
 }
 
 static gboolean
+export_hash_matches (const char *path, const char *expected_sha512,
+                     GCancellable *cancellable)
+{
+  int fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0)
+    return FALSE;
+
+  g_autoptr (GChecksum) checksum = g_checksum_new (G_CHECKSUM_SHA512);
+  char buffer[65536];
+  ssize_t length = -1;
+  while (!g_cancellable_is_cancelled (cancellable))
+    {
+      length = read (fd, buffer, sizeof buffer);
+      if (length < 0 && errno == EINTR)
+        continue;
+      if (length <= 0)
+        break;
+      g_checksum_update (checksum, (const guchar *) buffer, length);
+    }
+  close (fd);
+
+  return length == 0 &&
+    g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_sha512) == 0;
+}
+
+static gboolean
 export_indexed_folder (ExportRun                 *run,
                        JsonArray                 *files,
                        const char                *base_directory,
@@ -408,7 +434,8 @@ export_indexed_folder (ExportRun                 *run,
 
       if (sha1 == NULL || *sha1 == '\0' || sha512 == NULL || *sha512 == '\0' ||
           url == NULL || *url == '\0' ||
-          !nuvashalauncher_modpack_download_url_allowed (url))
+          !nuvashalauncher_modpack_download_url_allowed (url) ||
+          !export_hash_matches (source, sha512, cancellable))
         continue;
 
       file = json_object_new ();

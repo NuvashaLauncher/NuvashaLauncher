@@ -19,7 +19,7 @@ typedef struct {
   gboolean keep_files;
   gboolean clear_cache;
   gboolean quiet;
-  int ram_mib;
+  char *ram;
   char *import_path;
   char *launch_key;
   char *account_key;
@@ -51,6 +51,7 @@ cli_options_clear (CliOptions *opts)
   g_free (opts->account_key);
   g_free (opts->server_address);
   g_free (opts->world_name);
+  g_free (opts->ram);
   g_free (opts->jvm_args);
   g_free (opts->list_worlds);
   g_free (opts->list_servers);
@@ -75,7 +76,7 @@ static const GOptionEntry cli_option_templates[] = {
   { "account", 'a', 0, G_OPTION_ARG_STRING, NULL, "Use this account for --launch", "ACCOUNT" },
   { "server", 's', 0, G_OPTION_ARG_STRING, NULL, "Join a server directly when using --launch", "ADDRESS" },
   { "world", 0, 0, G_OPTION_ARG_STRING, NULL, "Join a singleplayer world directly when using --launch", "WORLD" },
-  { "ram", 0, 0, G_OPTION_ARG_INT, NULL, "Maximum RAM in MiB for --launch", "MIB" },
+  { "ram", 0, 0, G_OPTION_ARG_STRING, NULL, "Maximum RAM in MiB for --launch", "MIB" },
   { "jvm-args", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom JVM arguments for --launch", "ARGS" },
   { "quiet", 'q', 0, G_OPTION_ARG_NONE, NULL, "Suppress game log output when using --launch", NULL },
   { "list-instances", 0, 0, G_OPTION_ARG_NONE, NULL, "List instances", NULL },
@@ -114,7 +115,7 @@ build_option_context (CliOptions *opts)
     &opts->account_key,
     &opts->server_address,
     &opts->world_name,
-    &opts->ram_mib,
+    &opts->ram,
     &opts->jvm_args,
     &opts->quiet,
     &opts->show_instances,
@@ -212,7 +213,8 @@ has_mrpack_suffix (const char *path)
 gboolean
 nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
 {
-  CliOptions opts = { .ram_mib = -1 };
+  CliOptions opts = { 0 };
+  gint64 ram_mib = -1;
   g_autoptr (GOptionContext) ctx = build_option_context (&opts);
   g_autoptr (GError) error = NULL;
 
@@ -299,9 +301,10 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
            (opts.loader_name == NULL ||
             g_ascii_strcasecmp (opts.loader_name, "vanilla") == 0))
     err_msg = "--loader-version cannot be used with vanilla loader";
-  else if ((opts.ram_mib != -1 || opts.jvm_args != NULL || opts.quiet) && opts.launch_key == NULL)
+  else if ((opts.ram != NULL || opts.jvm_args != NULL || opts.quiet) && opts.launch_key == NULL)
     err_msg = "--ram, --jvm-args, and --quiet can only be used with --launch";
-  else if (opts.ram_mib != -1 && opts.ram_mib <= 0)
+  else if (opts.ram != NULL &&
+           !g_ascii_string_to_signed (opts.ram, 10, 1, G_MAXINT, &ram_mib, NULL))
     err_msg = "--ram must be a positive number of MiB";
   else if (opts.output_path != NULL && opts.export_instance == NULL)
     err_msg = "--output can only be used with --export-instance";
@@ -359,7 +362,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   else if (opts.launch_key != NULL)
     *exit_code = cli_launch_headless (opts.launch_key, opts.account_key,
                                   opts.world_name, opts.server_address,
-                                  opts.ram_mib, opts.jvm_args, opts.quiet);
+                                  (int) ram_mib, opts.jvm_args, opts.quiet);
   else
     {
       (void) import_target;

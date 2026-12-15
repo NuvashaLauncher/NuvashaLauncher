@@ -95,6 +95,37 @@ test_custom_templates_instantiate (void)
   g_assert_true (GTK_IS_WIDGET (offline));
 }
 
+static void
+test_sign_in_code_fits_narrow_dialog (void)
+{
+  g_autoptr (NuvashaLauncherSignInDialog) dialog = g_object_ref_sink (
+    g_object_new (NUVASHALAUNCHER_TYPE_SIGN_IN_DIALOG, NULL));
+  GtkWidget *body = GTK_WIDGET (gtk_widget_get_template_child (
+    GTK_WIDGET (dialog), NUVASHALAUNCHER_TYPE_SIGN_IN_DIALOG, "body"));
+  const struct {
+    const char *id;
+    const char *text;
+  } labels[] = {
+    { "instruction_label", NULL },
+    { "code_label", "ABCD-EFGH" },
+    { "uri_label", "https://www.microsoft.com/link?verification=abcdefghijklmnopqrstuvwxyz0123456789" },
+  };
+
+  for (gsize i = 0; i < G_N_ELEMENTS (labels); i++)
+    {
+      GtkLabel *label = GTK_LABEL (gtk_widget_get_template_child (
+        GTK_WIDGET (dialog), NUVASHALAUNCHER_TYPE_SIGN_IN_DIALOG, labels[i].id));
+      if (labels[i].text != NULL)
+        gtk_label_set_text (label, labels[i].text);
+      gtk_widget_set_visible (GTK_WIDGET (label), TRUE);
+      g_assert_cmpint (gtk_label_get_justify (label), ==, GTK_JUSTIFY_CENTER);
+    }
+
+  int minimum_width = 0;
+  gtk_widget_measure (body, GTK_ORIENTATION_HORIZONTAL, -1, &minimum_width, NULL, NULL, NULL);
+  g_assert_cmpint (minimum_width, <=, 320);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -106,5 +137,7 @@ main (int argc, char **argv)
   g_test_add_func ("/ui/stylesheet-parses", test_stylesheet_parses);
   g_test_add_func ("/ui/custom-templates-instantiate",
                    test_custom_templates_instantiate);
+  g_test_add_func ("/ui/sign-in-code-fits-narrow-dialog",
+                   test_sign_in_code_fits_narrow_dialog);
   return g_test_run ();
 }

@@ -51,7 +51,9 @@ batch_plan_free (BatchPlanRun *batch)
   if (batch->cancellable != NULL && batch->cancel_handler != 0)
     g_cancellable_disconnect (batch->cancellable, batch->cancel_handler);
   batch->cancel_handler = 0;
-  if (batch->page != NULL)
+  if (batch->skip_confirm)
+    g_clear_object (&batch->page);
+  else if (batch->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (batch->page), (gpointer *) &batch->page);
   g_clear_pointer (&batch->pending_projects, g_ptr_array_unref);
   g_clear_pointer (&batch->selected_titles, g_ptr_array_unref);
@@ -248,7 +250,7 @@ batch_plan_resolve_dependencies (BatchPlanRun *batch)
 
       batch->in_flight++;
       nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_modrinth_versions_async (
+        nuvashalauncher_modrinth_dependency_versions_async (
           project_id, self->type, self->minecraft_version, self->loader,
           on_batch_dependency_versions_ready, batch),
         batch->children_cancellable);
@@ -432,8 +434,7 @@ nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *sel
     }
 
   BatchPlanRun *batch = g_new0 (BatchPlanRun, 1);
-  batch->page = self;
-  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &batch->page);
+  batch->page = g_object_ref (self);
   batch->selected_titles = g_ptr_array_new_with_free_func (g_free);
   batch->files = g_ptr_array_new_with_free_func ((GDestroyNotify) content_install_file_free);
   batch->queue = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
@@ -441,9 +442,9 @@ nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *sel
   batch->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   batch->skip_confirm = TRUE;
   batch->children_cancellable = g_cancellable_new ();
-  if (self->browse.model != NULL && self->browse.model->cancellable != NULL)
+  if (self->installed.update_cancellable != NULL)
     {
-      batch->cancellable = g_object_ref (self->browse.model->cancellable);
+      batch->cancellable = g_object_ref (self->installed.update_cancellable);
       batch->cancel_handler = g_cancellable_connect (
         batch->cancellable, G_CALLBACK (on_batch_outer_cancelled),
         batch->children_cancellable, NULL);

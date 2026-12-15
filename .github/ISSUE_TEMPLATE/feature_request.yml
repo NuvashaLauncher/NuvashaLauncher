@@ -14,14 +14,6 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      description: Describe how you would like this to work.
+      description: Describe how you would like this to work. Include examples or mockups if they help.
     validations:
       required: true
-
-  - type: textarea
-    id: context
-    attributes:
-      label: Additional context
-      description: Mockups, examples, or references to other launchers/tools (optional).
-    validations:
-      required: false

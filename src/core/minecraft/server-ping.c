@@ -24,8 +24,8 @@ nuvashalauncher_server_status_free (NuvashaLauncherServerStatus *status)
   g_free (status);
 }
 
-static gboolean
-parse_server_address (const char *address,
+gboolean
+nuvashalauncher_server_parse_address (const char *address,
                       char **out_host,
                       guint16 *out_port,
                       gboolean *out_explicit_port)
@@ -85,6 +85,47 @@ parse_server_address (const char *address,
 
   *out_host = g_strdup (trimmed);
   return TRUE;
+}
+
+char *
+nuvashalauncher_server_resolve_host (const char *host,
+                                   guint16 port,
+                                   gboolean explicit_port,
+                                   GCancellable *cancellable,
+                                   guint16 *out_port)
+{
+  char *connect_host;
+  guint16 connect_port;
+
+  connect_host = g_strdup (host);
+  connect_port = port;
+
+  /* Resolve Minecraft SRV record when no explicit port was supplied and host is not an IP literal. */
+  if (!explicit_port && !g_hostname_is_ip_address (host))
+    {
+      g_autoptr (GResolver) resolver = g_resolver_get_default ();
+      GList *targets = g_resolver_lookup_service (resolver, "minecraft", "tcp",
+                                                  host, cancellable, NULL);
+      if (targets != NULL)
+        {
+          targets = g_srv_target_list_sort (targets);
+          GSrvTarget *srv = targets->data;
+          const char *srv_host = g_srv_target_get_hostname (srv);
+          guint16 srv_port = g_srv_target_get_port (srv);
+          if (srv_host != NULL && *srv_host != '\0' &&
+              !g_str_equal (srv_host, ".") && srv_port > 0)
+            {
+              g_free (connect_host);
+              connect_host = g_strdup (srv_host);
+              connect_port = srv_port;
+            }
+          g_resolver_free_targets (targets);
+        }
+    }
+
+
+  *out_port = connect_port;
+  return connect_host;
 }
 
 static void
@@ -325,37 +366,15 @@ ping_worker (GTask *task,
   status->players_max = -1;
   status->ping_ms = -1;
 
-  if (!parse_server_address (address, &host, &port, &explicit_port))
+  if (!nuvashalauncher_server_parse_address (address, &host, &port, &explicit_port))
     {
       g_task_return_pointer (task, g_steal_pointer (&status),
                              (GDestroyNotify) nuvashalauncher_server_status_free);
       return;
     }
 
-  connect_host = g_strdup (host);
-  connect_port = port;
-
-  /* Resolve Minecraft SRV record when no explicit port was supplied and host is not an IP literal. */
-  if (!explicit_port && !g_hostname_is_ip_address (host))
-    {
-      g_autoptr (GResolver) resolver = g_resolver_get_default ();
-      GList *targets = g_resolver_lookup_service (resolver, "minecraft", "tcp",
-                                                  host, cancellable, NULL);
-      if (targets != NULL)
-        {
-          targets = g_srv_target_list_sort (targets);
-          GSrvTarget *srv = targets->data;
-          const char *srv_host = g_srv_target_get_hostname (srv);
-          guint16 srv_port = g_srv_target_get_port (srv);
-          if (srv_host != NULL && *srv_host != '\0' && srv_port > 0)
-            {
-              g_free (connect_host);
-              connect_host = g_strdup (srv_host);
-              connect_port = srv_port;
-            }
-          g_resolver_free_targets (targets);
-        }
-    }
+  connect_host = nuvashalauncher_server_resolve_host (host, port, explicit_port,
+                                                      cancellable, &connect_port);
 
   if (g_cancellable_is_cancelled (cancellable))
     {

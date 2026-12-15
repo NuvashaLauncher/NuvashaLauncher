@@ -30,13 +30,13 @@ test_desktop_entry (void)
   g_assert_cmpstr (name, ==, "Nuvasha Launcher");
 
   comment = g_key_file_get_string (keys, "Desktop Entry", "Comment", NULL);
-  g_assert_cmpstr (comment, ==, "Minecraft launcher for Linux");
+  g_assert_cmpstr (comment, ==, "Simple Minecraft launcher for GNOME");
 
   exec = g_key_file_get_string (keys, "Desktop Entry", "Exec", NULL);
   g_assert_cmpstr (exec, ==, "nuvashalauncher %f");
 
   mime_type = g_key_file_get_string (keys, "Desktop Entry", "MimeType", NULL);
-  g_assert_cmpstr (mime_type, ==, "application/x-modrinth-modpack;");
+  g_assert_cmpstr (mime_type, ==, "application/x-modrinth-modpack+zip;");
 
   icon = g_key_file_get_string (keys, "Desktop Entry", "Icon", NULL);
   g_assert_cmpstr (icon, ==, "io.github.nuvashalauncher.nuvashalauncher");

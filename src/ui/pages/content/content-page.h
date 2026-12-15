@@ -27,6 +27,7 @@
 
 #include "content/content-files.h"
 #include "instance/instance.h"
+#include "launcher/launcher.h"
 #include "modrinth/modrinth.h"
 #include "util/task.h"
 
@@ -56,6 +57,9 @@ NuvashaLauncherContentPage *nuvashalauncher_content_page_new (NuvashaLauncherIns
 NuvashaLauncherContentPage *nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
                                                 NuvashaLauncherContentType type,
                                                 const char *base_directory);
+
+void nuvashalauncher_content_page_bind_world_launcher (NuvashaLauncherContentPage *self,
+                                                        NuvashaLauncher *launcher);
 
 G_END_DECLS
 

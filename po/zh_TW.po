@@ -5,6 +5,12 @@ msgstr ""
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -749,7 +755,7 @@ msgid "Pack could not be fetched."
 msgstr "無法取得套件。"
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "已達模組包下載上限。你可以在設定中提高上限。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
@@ -1076,21 +1082,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth 模組包 (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "包括臨時文件？"
+msgid "Include extra files?"
+msgstr "要包含額外檔案嗎？"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr "日誌、崩潰報告、螢幕截圖、快取和下載通常被排除在外。"
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "包含世界、伺服器清單、日誌、畫面截圖和其他本機檔案。"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "清潔出口"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "包括所有文件"
+msgid "Include extra files"
+msgstr "包含額外檔案"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1546,13 +1548,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
 "非 MINECRAFT 官方產品。未經 MOJANG 或 MICROSOFT 批准，亦不與其關聯。\n"
 "\n"
-"Minecraft 是 Mojang AB 的商標。本啟動器為獨立開發，不隸屬於 Mojang Studios "
-"或 Microsoft。"
+"Minecraft 是 Mojang AB 的商標。"
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1579,6 +1579,7 @@ msgid "Lists & Search"
 msgstr "清單與搜尋"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "設定"
 
@@ -1589,10 +1590,6 @@ msgstr "鍵盤快速鍵"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "辭職"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "刪除所選項目"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2259,12 +2256,11 @@ msgstr "沒有伺服器"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "沒有外觀"
 
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "皮肤"
+msgid "Add skin"
+msgstr "新增外觀"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2275,58 +2271,22 @@ msgid "No worlds"
 msgstr "沒有世界"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "適用於 GNOME 的簡潔 Minecraft 啟動器"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Linux 平台 Minecraft 啟動器"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "簡潔而強大的 Minecraft 啟動器"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha 是 Linux 上自由且開放原始碼的 Minecraft: Java Edition 啟動器。"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;啟動器;模組包;當個創世神;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher 將各個 Minecraft 安裝彼此隔離，讓每個實例都能擁有獨立的版"
-"本、載入器、Java 執行環境、設定、模組與世界。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"瀏覽 Modrinth 以安裝模組包、模組、資源包、光影與依世界劃分的資料包，或在應用"
-"程式內直接下載經驗證的 Eclipse Temurin Java 執行環境。支援匯入與匯出本機 "
-"<code>.mrpack</code> 檔案，並在安裝前驗證下載內容。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"啟動器支援原版 Minecraft 以及 Fabric、Quilt、Forge 與 NeoForge 載入器。支援 "
-"Microsoft 帳戶（新增 Microsoft 帳戶後亦可建立離線帳戶），並包含依帳戶管理的造"
-"型與披風功能。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"實例可獨立複製、移動、重新命名、匯出與移除。Nuvasha Launcher 以 GTK 4 與 "
-"libadwaita 為 Linux 打造，同時提供 Flatpak 版本。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr "並非官方 MINECRAFT 產品。未經 MOJANG 或 MICROSOFT 核准或與其有關聯。"
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2369,5 +2329,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "伺服器位址無效。"
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "目的磁碟機沒有足夠的空間下載模組包。"
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "按 + 建立執行個體。"
+
+msgid "Cape"
+msgstr "披風"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "複製「%s」？"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "請先結束 Minecraft，再修改此世界。"
+
+msgid "Release"
+msgstr "正式版"
+
+msgid "Beta"
+msgstr "測試版"
+
+msgid "Alpha"
+msgstr "預覽版"
+
+msgid "Keep downloading"
+msgstr "繼續下載"
+
+msgid "Cancel download?"
+msgstr "取消下載？"
+
+msgid "Cancel download"
+msgstr "取消下載"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "請先結束 Minecraft，再移除 Java。"
+
+msgid "Show sidebar"
+msgstr "顯示側邊欄"
+
+msgid "Allow update all to use unstable releases"
+msgstr "全部更新時允許使用不穩定版本"

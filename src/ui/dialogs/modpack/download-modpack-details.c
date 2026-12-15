@@ -227,7 +227,6 @@ modpack_picker_state_free (gpointer data)
 typedef struct {
   char *version_id;
   GWeakRef button_ref;
-  GWeakRef spinner_ref;
 } ModpackPickerDownloadJob;
 
 static void
@@ -238,7 +237,6 @@ modpack_picker_download_job_free (gpointer data)
     return;
   g_free (job->version_id);
   g_weak_ref_clear (&job->button_ref);
-  g_weak_ref_clear (&job->spinner_ref);
   g_free (job);
 }
 
@@ -247,15 +245,9 @@ on_modpack_picker_download_finished (gboolean success, gpointer user_data)
 {
   ModpackPickerDownloadJob *job = user_data;
   GtkWidget *button = g_weak_ref_get (&job->button_ref);
-  GtkWidget *spinner = g_weak_ref_get (&job->spinner_ref);
 
   nuvashalauncher_downloads_unmark_active_key ("modpack", job->version_id);
 
-  if (spinner != NULL)
-    {
-      gtk_widget_set_visible (spinner, FALSE);
-      g_object_unref (spinner);
-    }
 
   if (button != NULL)
     {
@@ -278,7 +270,6 @@ typedef struct {
   NuvashaLauncherModrinthProject *project;
   NuvashaLauncherModrinthVersion *version;
   GtkButton *button;
-  GtkWidget *spinner;
 } ModpackPickerRowAction;
 
 static void
@@ -305,18 +296,16 @@ on_modpack_picker_download_clicked (GtkButton *button, gpointer user_data)
 
   vid = action->version->version_id;
   if (nuvashalauncher_downloads_has_active_key ("modpack", vid))
-    return;
+    {
+      nuvashalauncher_ui_confirm_cancel_download (GTK_WIDGET (button), "modpack", vid);
+      return;
+    }
 
-  nuvashalauncher_downloads_mark_active_key ("modpack", vid);
-
-  gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
   gtk_button_set_label (button, _("Downloading…"));
-  gtk_widget_set_visible (action->spinner, TRUE);
 
   job = g_new0 (ModpackPickerDownloadJob, 1);
   job->version_id = g_strdup (vid);
   g_weak_ref_init (&job->button_ref, button);
-  g_weak_ref_init (&job->spinner_ref, action->spinner);
 
   start_modpack_direct_install (self, action->project, action->version,
                                 on_modpack_picker_download_finished,
@@ -336,7 +325,7 @@ build_modpack_version_row (AdwPreferencesGroup            *group,
 
   char label[160];
   AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
-  GtkWidget *spinner = GTK_WIDGET (adw_spinner_new ());
+  nuvashalauncher_modrinth_add_version_badge (row, v->version_type);
   GtkButton *button = GTK_BUTTON (gtk_button_new ());
   gboolean downloading = nuvashalauncher_downloads_has_active_key ("modpack", v->version_id);
   ModpackPickerRowAction *action;
@@ -348,15 +337,11 @@ build_modpack_version_row (AdwPreferencesGroup            *group,
       v->version_number != NULL && g_strcmp0 (v->name, v->version_number) != 0)
     adw_action_row_set_subtitle (ADW_ACTION_ROW (row), v->name);
 
-  gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
-  gtk_widget_set_visible (spinner, downloading);
-  adw_action_row_add_suffix (row, spinner);
 
   gtk_widget_set_valign (GTK_WIDGET (button), GTK_ALIGN_CENTER);
   if (downloading)
     {
       gtk_button_set_label (button, _("Downloading…"));
-      gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
     }
   else
     {
@@ -368,7 +353,6 @@ build_modpack_version_row (AdwPreferencesGroup            *group,
   action->project = nuvashalauncher_modrinth_project_copy (state->project);
   action->version = nuvashalauncher_modrinth_version_copy (v);
   action->button = button;
-  action->spinner = spinner;
   g_signal_connect_data (button, "clicked",
                          G_CALLBACK (on_modpack_picker_download_clicked),
                          action, modpack_picker_row_action_free, 0);

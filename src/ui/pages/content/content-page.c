@@ -125,6 +125,112 @@ nuvashalauncher_content_page_new (NuvashaLauncherInstance *instance, NuvashaLaun
   return nuvashalauncher_content_page_new_with_base (instance, type, NULL);
 }
 
+void
+nuvashalauncher_content_page_bind_world_launcher (NuvashaLauncherContentPage *self,
+                                                  NuvashaLauncher *launcher)
+{
+  g_set_object (&self->world_launcher, launcher);
+}
+
+gboolean
+content_page_can_edit (NuvashaLauncherContentPage *self)
+{
+  if (self->world_launcher == NULL ||
+      !nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->world_launcher)))
+    return TRUE;
+
+  show_toast (self, _("Stop Minecraft before changing this world."));
+  return FALSE;
+}
+
+static void sync_content_monitors (NuvashaLauncherContentPage *self);
+
+static gboolean
+refresh_changed_content (gpointer user_data)
+{
+  NuvashaLauncherContentPage *self = user_data;
+  self->installed.folder_refresh_source = 0;
+
+  if (gtk_widget_get_mapped (GTK_WIDGET (self)) && self->stack != NULL &&
+      g_strcmp0 (adw_view_stack_get_visible_child_name (self->stack), "installed") == 0)
+    {
+      sync_content_monitors (self);
+      if (!self->install_model->updating)
+        rescan_installed (self);
+    }
+
+  return G_SOURCE_REMOVE;
+}
+
+static void
+on_content_folder_changed (GFileMonitor *monitor, GFile *file, GFile *other,
+                            GFileMonitorEvent event, gpointer user_data)
+{
+  NuvashaLauncherContentPage *self = user_data;
+
+  if (event == G_FILE_MONITOR_EVENT_CHANGED || event == G_FILE_MONITOR_EVENT_ATTRIBUTE_CHANGED)
+    return;
+
+  if (monitor == self->installed.parent_monitor)
+    {
+      g_autoptr (GFile) folder = g_file_new_for_path (self->folder);
+      if (!g_file_equal (folder, file) && (other == NULL || !g_file_equal (folder, other)))
+        return;
+      g_clear_object (&self->installed.folder_monitor);
+    }
+  else
+    {
+      g_autofree char *name = g_file_get_basename (file);
+      g_autofree char *new_name = other != NULL ? g_file_get_basename (other) : NULL;
+      if (name != NULL && name[0] == '.' && (new_name == NULL || new_name[0] == '.'))
+        return;
+    }
+
+  g_clear_handle_id (&self->installed.folder_refresh_source, g_source_remove);
+  self->installed.folder_refresh_source = g_timeout_add (250, refresh_changed_content, self);
+}
+
+static void
+sync_content_monitors (NuvashaLauncherContentPage *self)
+{
+  if (!gtk_widget_get_mapped (GTK_WIDGET (self)) || self->folder == NULL || self->stack == NULL ||
+      g_strcmp0 (adw_view_stack_get_visible_child_name (self->stack), "installed") != 0)
+    {
+      g_clear_handle_id (&self->installed.folder_refresh_source, g_source_remove);
+      g_clear_object (&self->installed.folder_monitor);
+      g_clear_object (&self->installed.parent_monitor);
+      return;
+    }
+
+  g_autoptr (GFile) folder = g_file_new_for_path (self->folder);
+  if (self->installed.parent_monitor == NULL)
+    {
+      g_autoptr (GFile) parent = g_file_get_parent (folder);
+      self->installed.parent_monitor = g_file_monitor_directory (
+        parent, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
+      if (self->installed.parent_monitor != NULL)
+        g_signal_connect_object (self->installed.parent_monitor, "changed",
+                                 G_CALLBACK (on_content_folder_changed), self, 0);
+    }
+  if (self->installed.folder_monitor == NULL && g_file_test (self->folder, G_FILE_TEST_IS_DIR))
+    {
+      self->installed.folder_monitor = g_file_monitor_directory (
+        folder, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
+      if (self->installed.folder_monitor != NULL)
+        g_signal_connect_object (self->installed.folder_monitor, "changed",
+                                 G_CALLBACK (on_content_folder_changed), self, 0);
+    }
+}
+
+static void
+on_content_view_changed (NuvashaLauncherContentPage *self)
+{
+  sync_content_monitors (self);
+  if (self->installed.parent_monitor != NULL && self->installed.loaded &&
+      !self->install_model->updating)
+    rescan_installed (self);
+}
+
 NuvashaLauncherContentPage *
 nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
                                             NuvashaLauncherContentType type,
@@ -185,6 +291,11 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
   g_signal_connect_object (self->stack, "notify::visible-child-name",
                            G_CALLBACK (nuvashalauncher_content_page_on_stack_switched),
                            self, 0);
+
+  g_signal_connect_object (self->stack, "notify::visible-child-name",
+                           G_CALLBACK (on_content_view_changed), self, G_CONNECT_SWAPPED);
+  g_signal_connect (self, "map", G_CALLBACK (on_content_view_changed), NULL);
+  g_signal_connect (self, "unmap", G_CALLBACK (on_content_view_changed), NULL);
 
   nuvashalauncher_content_page_build_bar (self);
   nuvashalauncher_content_page_sync_toolbar (self);
@@ -255,16 +366,19 @@ nuvashalauncher_content_page_dispose (GObject *object)
       self->browse.model->debounce_source = 0;
     }
 
+  nuvashalauncher_content_page_stop_update_check (self);
+  g_clear_handle_id (&self->installed.folder_refresh_source, g_source_remove);
+  g_clear_object (&self->installed.folder_monitor);
+  g_clear_object (&self->installed.parent_monitor);
   g_clear_handle_id (&self->installed.index_flush_source, g_source_remove);
   g_cancellable_cancel (self->installed.scan);
   g_clear_object (&self->installed.scan);
   g_cancellable_cancel (self->installed.update_cancellable);
   g_clear_object (&self->installed.update_cancellable);
 
-  /* A batch of updates that was still being applied is not applied any
-     more: the plans and fetches hold the page weakly and stop. */
   self->install_model->updating = FALSE;
 
+  g_clear_object (&self->world_launcher);
   g_clear_object (&self->instance);
   if (self->installed.filter != NULL)
     gtk_custom_filter_set_filter_func (self->installed.filter, NULL, NULL, NULL);

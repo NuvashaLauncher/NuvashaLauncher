@@ -90,7 +90,6 @@ on_import_modpack (GSimpleAction *action G_GNUC_UNUSED,
                    GVariant *parameter G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
   g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
@@ -102,8 +101,9 @@ on_import_modpack (GSimpleAction *action G_GNUC_UNUSED,
   gtk_file_filter_add_suffix (filter, "mrpack");
   g_list_store_append (filters, filter);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
+  gtk_file_dialog_set_modal (dialog, FALSE);
   gtk_file_dialog_open (dialog,
-                        GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                        NULL,
                         NULL, on_import_modpack_chosen, g_object_ref (self));
 }
 
@@ -144,8 +144,6 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
   adw_about_dialog_set_version (ADW_ABOUT_DIALOG (dialog), NUVASHALAUNCHER_VERSION);
   adw_about_dialog_set_developer_name (ADW_ABOUT_DIALOG (dialog), "aKpobzwviq");
   adw_about_dialog_set_developers (ADW_ABOUT_DIALOG (dialog), authors);
-  adw_about_dialog_set_designers (ADW_ABOUT_DIALOG (dialog), authors);
-  adw_about_dialog_set_artists (ADW_ABOUT_DIALOG (dialog), authors);
   adw_about_dialog_set_translator_credits (ADW_ABOUT_DIALOG (dialog), _("translator-credits"));
   adw_about_dialog_set_website (ADW_ABOUT_DIALOG (dialog),
                                 "https://nuvashalauncher.github.io/NuvashaLauncher/");
@@ -167,7 +165,7 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
     NULL,
     GTK_LICENSE_CUSTOM,
     _("NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.\n\n"
-      "Minecraft is a trademark of Mojang AB. The launcher is developed independently and is not affiliated with Mojang Studios or Microsoft."));
+      "Minecraft is a trademark of Mojang AB."));
 
   adw_about_dialog_add_legal_section (
     ADW_ABOUT_DIALOG (dialog),
@@ -205,8 +203,6 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
 
   adw_shortcuts_section_add (
     navigation, adw_shortcuts_item_new (_("Search"), "<primary>f"));
-  adw_shortcuts_section_add (
-    navigation, adw_shortcuts_item_new (_("Delete selected"), "Delete"));
 
   adw_shortcuts_dialog_add (ADW_SHORTCUTS_DIALOG (dialog), general);
   adw_shortcuts_dialog_add (ADW_SHORTCUTS_DIALOG (dialog), navigation);

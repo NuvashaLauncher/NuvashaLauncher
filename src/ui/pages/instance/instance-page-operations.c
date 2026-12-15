@@ -46,9 +46,7 @@ on_open_folder_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
   g_autoptr (GFile) file = g_file_new_for_path (directory);
   g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
-  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
-  gtk_file_launcher_launch (launcher,
-                            GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+  gtk_file_launcher_launch (launcher, NULL,
                             NULL, on_open_folder_ready, g_object_ref (self));
 }
 
@@ -160,7 +158,6 @@ on_export_file_chosen (GObject *source, GAsyncResult *result,
 static void
 open_export_file_dialog (NuvashaLauncherInstancePage *self)
 {
-  GtkRoot *root = gtk_widget_get_root (instance_page_dialog_parent (self));
   g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
@@ -174,8 +171,9 @@ open_export_file_dialog (NuvashaLauncherInstancePage *self)
   gtk_file_filter_add_suffix (filter, "mrpack");
   g_list_store_append (filters, filter);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
+  gtk_file_dialog_set_modal (dialog, FALSE);
   gtk_file_dialog_save (dialog,
-                        GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                        NULL,
                         NULL, on_export_file_chosen, g_object_ref (self));
 }
 
@@ -334,15 +332,14 @@ static void
 show_export_policy (NuvashaLauncherInstancePage *self)
 {
   AdwAlertDialog *alert = ADW_ALERT_DIALOG (
-    adw_alert_dialog_new (_("Include transient files?"),
-                          _("Logs, crash reports, screenshots, caches and "
-                            "downloads are normally excluded.")));
+    adw_alert_dialog_new (_("Include extra files?"),
+                          _("Includes worlds, server lists, logs, screenshots, and other local files.")));
 
   adw_alert_dialog_set_heading_use_markup (alert, FALSE);
   adw_alert_dialog_set_body_use_markup (alert, FALSE);
   adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "clean", _("Clean export"));
-  adw_alert_dialog_add_response (alert, "include", _("Include all files"));
+  adw_alert_dialog_add_response (alert, "clean", _("Export modpack"));
+  adw_alert_dialog_add_response (alert, "include", _("Include extra files"));
   adw_alert_dialog_set_response_appearance (alert, "include",
                                             ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_default_response (alert, "clean");
@@ -529,15 +526,37 @@ on_duplicate_ready (GObject *source, GAsyncResult *result, gpointer user_data)
   g_free (wait);
 }
 
-void
-on_duplicate_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+static void
+on_duplicate_response (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autoptr (NuvashaLauncherInstancePage) self = user_data;
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+
+  if (g_strcmp0 (response, "duplicate") != 0)
+    return;
 
   ChangeDirectoryWait *wait = g_new0 (ChangeDirectoryWait, 1);
   wait->page = g_object_ref (self);
   wait->operation = nuvashalauncher_instance_manager_duplicate_async (
     self->manager, self->instance, on_duplicate_ready, wait);
+}
+
+void
+on_duplicate_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autofree char *name = instance_string (self->instance, "name");
+  g_autofree char *heading = g_strdup_printf (_("Duplicate “%s”?"), name);
+  AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, NULL));
+
+  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
+  adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"),
+                                  "duplicate", _("Duplicate"), NULL);
+  adw_alert_dialog_set_response_appearance (alert, "duplicate", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_default_response (alert, "cancel");
+  adw_alert_dialog_set_close_response (alert, "cancel");
+  adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL,
+                           on_duplicate_response, g_object_ref (self));
 }
 
 static void

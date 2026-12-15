@@ -15,7 +15,32 @@
 #include <glib/gstdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
+
+static gboolean
+has_space_for_listed_downloads (const char *directory, const GPtrArray *files)
+{
+  struct statvfs fs;
+  guint64 bytes = 0;
+
+  if (files->len == 0 || statvfs (directory, &fs) != 0 || fs.f_frsize == 0)
+    return TRUE;
+
+  for (guint i = 0; i < files->len; i++)
+    {
+      const NuvashaLauncherModpackFile *file = g_ptr_array_index (files, i);
+      if (file->file_size > 0)
+        {
+          if ((guint64) file->file_size > G_MAXUINT64 - bytes)
+            return FALSE;
+          bytes += (guint64) file->file_size;
+        }
+    }
+
+  /* Divide before comparing to avoid multiplying a large volume's block count. */
+  return bytes / fs.f_frsize + (bytes % fs.f_frsize != 0) <= fs.f_bavail;
+}
 
 gboolean
 nuvashalauncher_modpack_remove_archive (const char *path, GError **error)
@@ -369,7 +394,7 @@ install_register (InstallRun *run)
    * run->temp is emptied as the move starts. */
   temp = g_steal_pointer (&run->temp);
 
-  if (!nuvashalauncher_fs_rename (temp, run->target, &error))
+  if (!nuvashalauncher_fs_rename_new (temp, run->target, &error))
     {
       run->temp = g_steal_pointer (&temp);
       g_prefix_error (&error, "the unpacked pack cannot be moved: ");
@@ -641,6 +666,13 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
                    "a directory under the instance cannot be made: %s",
                    parent_error->message);
       install_refuse (run, g_steal_pointer (&error));
+      return nuvashalauncher_task_scope_ref (task_scope);
+    }
+
+  if (!has_space_for_listed_downloads (parent, run->files))
+    {
+      install_refuse (run, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_NO_SPACE,
+        _("There is not enough space for the modpack downloads on the destination drive.")));
       return nuvashalauncher_task_scope_ref (task_scope);
     }
 

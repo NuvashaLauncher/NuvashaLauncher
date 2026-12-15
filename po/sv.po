@@ -5,6 +5,12 @@ msgstr ""
 "Language: sv\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -764,7 +770,7 @@ msgid "Pack could not be fetched."
 msgstr "Paketet kunde inte hämtas."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
 "Hämtningsgränsen för modpaketet har nåtts. Du kan höja den i inställningarna."
 
@@ -1098,23 +1104,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpacks (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "Inkludera övergående filer?"
+msgid "Include extra files?"
+msgstr "Inkludera extra filer?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"Loggar, kraschrapporter, skärmdumpar, cachar och nedladdningar är normalt "
-"uteslutna."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "Inkluderar världar, serverlistor, loggar, skärmbilder och andra lokala filer."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "Ren export"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "Inkludera alla filer"
+msgid "Include extra files"
+msgstr "Inkludera extra filer"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1572,14 +1572,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"INTE EN OFFICIELL MINECRAFT-PRODUKT. INTE GODKÄND AV ELLER ASSOCIERAD MED "
-"MOJANG ELLER MICROSOFT.\n"
+"INTE EN OFFICIELL MINECRAFT-PRODUKT. INTE GODKÄND AV ELLER ASSOCIERAD MED MOJANG ELLER MICROSOFT.\n"
 "\n"
-"Minecraft är ett varumärke som tillhör Mojang AB. Startaren utvecklas "
-"oberoende och är inte ansluten till Mojang Studios eller Microsoft."
+"Minecraft är ett varumärke som tillhör Mojang AB."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1608,6 +1605,7 @@ msgid "Lists & Search"
 msgstr "Listor och sökning"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Inställningar"
 
@@ -1618,10 +1616,6 @@ msgstr "Kortkommandon"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Sluta"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "Ta bort markerade"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2297,12 +2291,11 @@ msgstr "Inga servrar"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "Inga utseenden"
 
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Hud"
+msgid "Add skin"
+msgstr "Lägg till utseende"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2313,63 +2306,22 @@ msgid "No worlds"
 msgstr "Inga världar"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "Enkel Minecraft-startare för GNOME"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Minecraft-startare för Linux"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Enkel och kraftfull Minecraft-startare"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "Nuvasha är en fri startare med öppen källkod för Minecraft: Java Edition på Linux."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;startare;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"Nuvasha Launcher håller Minecraft-installationer åtskilda så att varje "
-"instans kan ha sin egen version, laddare, Java-körtid, inställningar, moddar "
-"och världar."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Bläddra i Modrinth för att installera modpacks, moddar, resurspaket, shaders "
-"och datapaket per värld, eller ladda ned verifierade Eclipse Temurin Java-"
-"körtider direkt i appen. Lokala <code>.mrpack</code>-filer kan importeras "
-"och exporteras med verifiering av hämtningar före installation."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"Startaren stöder vanilla Minecraft samt laddarna Fabric, Quilt, Forge och "
-"NeoForge. Den stöder Microsoft-konton (samt offlinekonton när ett Microsoft-"
-"konto har lagts till) och hanterar kontospecifika skins och mantlar."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"Instanser kan dupliceras, flyttas, byta namn, exporteras och tas bort "
-"oberoende av varandra. Nuvasha Launcher är byggd med GTK 4 och libadwaita "
-"för Linux och finns även som Flatpak."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"INTE EN OFFICIELL MINECRAFT-PRODUKT. INTE GODKÄND AV ELLER ANKNUTEN TILL "
-"MOJANG ELLER MICROSOFT."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2412,5 +2364,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Serveradressen är ogiltig."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "Det finns inte tillräckligt med utrymme på målenheten för att ladda ner modpaketet."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "Tryck på + för att skapa en instans."
+
+msgid "Cape"
+msgstr "Mantel"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Duplicera ”%s”?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "Stäng Minecraft innan du ändrar den här världen."
+
+msgid "Release"
+msgstr "Utgåva"
+
+msgid "Beta"
+msgstr "Beta"
+
+msgid "Alpha"
+msgstr "Alfa"
+
+msgid "Keep downloading"
+msgstr "Fortsätt hämta"
+
+msgid "Cancel download?"
+msgstr "Avbryta hämtningen?"
+
+msgid "Cancel download"
+msgstr "Avbryt hämtningen"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "Stäng Minecraft innan du tar bort Java."
+
+msgid "Show sidebar"
+msgstr "Visa sidopanel"
+
+msgid "Allow update all to use unstable releases"
+msgstr "Tillåt instabila versioner vid uppdatering av allt"

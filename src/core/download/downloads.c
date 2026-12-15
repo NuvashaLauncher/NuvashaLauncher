@@ -37,7 +37,7 @@ struct _NuvashaLauncherDownloads
   GObject parent_instance;
 
   GPtrArray *jobs; /* NuvashaLauncherDownload*, owned */
-  GHashTable *active_keys; /* "<ns>:<key>" set */
+  GHashTable *active_keys; /* "<ns>:<key>" → GCancellable */
   NuvashaLauncherDownloadService *service;
 
   /* How many files the user has picked for a later install, summed over
@@ -386,12 +386,21 @@ nuvashalauncher_downloads_has_active_key (const char *ns, const char *key)
 }
 
 void
-nuvashalauncher_downloads_mark_active_key (const char *ns, const char *key)
+nuvashalauncher_downloads_mark_active_key (const char *ns, const char *key, GCancellable *cancellable)
 {
   if (key == NULL)
     return;
-  g_hash_table_add (nuvashalauncher_downloads_get_default ()->active_keys,
-                    format_active_key (ns, key));
+  g_hash_table_replace (nuvashalauncher_downloads_get_default ()->active_keys,
+                        format_active_key (ns, key), g_object_ref (cancellable));
+}
+
+GCancellable *
+nuvashalauncher_downloads_ref_active_cancellable (const char *ns, const char *key)
+{
+  g_autofree char *full = format_active_key (ns, key);
+  GCancellable *cancellable = g_hash_table_lookup (
+    nuvashalauncher_downloads_get_default ()->active_keys, full);
+  return cancellable != NULL ? g_object_ref (cancellable) : NULL;
 }
 
 void
@@ -440,5 +449,5 @@ static void
 nuvashalauncher_downloads_init (NuvashaLauncherDownloads *self)
 {
   self->jobs = g_ptr_array_new_with_free_func (g_object_unref);
-  self->active_keys = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  self->active_keys = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
 }

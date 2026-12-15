@@ -55,7 +55,9 @@ run_processor_fixture (gboolean succeed)
   script = g_strdup_printf (
     "#!/bin/sh\n"
     "if test \"%s\" = success; then cp \"$2\" \"$4\"; else "
-    "printf 'first detail\\nfinal processor failure\\n' >&2; exit 7; fi\n",
+    "printf 'early processor output\\n' >&2; "
+    "head -c 262144 /dev/zero | tr '\\000' x >&2; "
+    "printf '\\nfinal processor failure\\n' >&2; exit 7; fi\n",
     succeed ? "success" : "failure");
   g_assert_true (g_file_set_contents (java, script, -1, &error));
   g_assert_no_error (error);
@@ -125,6 +127,7 @@ run_processor_fixture (gboolean succeed)
       g_assert_error (wait.error, NUVASHALAUNCHER_LOADERS_ERROR,
                       NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER);
       g_assert_nonnull (strstr (wait.error->message, "final processor failure"));
+      g_assert_null (strstr (wait.error->message, "early processor output"));
     }
 
   g_clear_error (&wait.error);

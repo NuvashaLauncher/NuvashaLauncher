@@ -70,7 +70,17 @@ Assert inside callbacks where possible; a failed assertion aborts the test binar
 - fast timers and stripped host display variables;
 - a private headless display backend (`weston`, `gtk4-broadwayd` or `Xvfb`) for UI tests.
 
-Display tests exit 77 when no backend is available; `--require-display` turns that into a real requirement.
+## Choose a suite
+
+| Suite | What it exercises |
+| --- | --- |
+| Core and project tests | Parsers, filesystem and download logic, and repository checks. These link without GTK. |
+| CLI tests | Headless command paths and process output. |
+| UI tests | Widgets, templates, and application behavior with a display backend. |
+| Integration tests | Behavior across subsystems and boundaries such as archive descriptors. |
+| Flatpak runtime smoke test | An installed Flatpak’s CLI, locales, and sandboxed data paths. |
+
+Most tests use isolated test storage for secrets. Tests that exercise the real Secret Service need a suitable session backend and can skip when it is unavailable. Display-backed tests can skip when there is no backend, and `make test-display` requires a backend.
 
 ## Running
 
@@ -85,4 +95,4 @@ make test-display               # require a headless display backend
 make static-analysis            # GCC -fanalyzer
 ```
 
-`make test-list` prints the available binaries. `CONTRIBUTING.md` lists every runner flag, and [Architecture](architecture.md#build-test-and-ci) documents the CI matrix.
+`make test-list` prints the available binaries. `make help` lists the runner flags, and [Architecture](architecture.md#build-test-and-ci) documents the CI matrix.

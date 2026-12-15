@@ -188,6 +188,7 @@ typedef struct {
   char *author;
   char *icon_url;
   char *body;          /* the description as Markdown */
+  char *project_type;
   char *license;
   char *source_url;
   char *issues_url;
@@ -269,6 +270,7 @@ typedef struct {
   char *project_id;
   char *name;
   char *version_number;
+  char *version_type;
   char *changelog;
   char *date_published;
   guint64 downloads;
@@ -318,6 +320,11 @@ NuvashaLauncherTaskScope *nuvashalauncher_modrinth_versions_async (const char *p
  * NULL on error. */
 GPtrArray *nuvashalauncher_modrinth_versions_finish (GAsyncResult  *result,
                                          GError       **error);
+
+/* Returns G_IO_ERROR_NOT_SUPPORTED if the project belongs to another content type. */
+NuvashaLauncherTaskScope *nuvashalauncher_modrinth_dependency_versions_async (
+  const char *project_id, NuvashaLauncherContentType type, const char *minecraft_version,
+  const char *loader, GAsyncReadyCallback callback, gpointer user_data);
 
 /* One category Modrinth publishes for a project type.
  *
@@ -437,16 +444,9 @@ GHashTable *nuvashalauncher_modrinth_updates_from_json (const char  *json,
                                                         gssize       length,
                                                         GError     **error);
 
-/* Query Modrinth for updates for multiple files using
- * Modrinth's POST /v2/version_files/update endpoint for @hashes (GPtrArray of
- * const char* sha1 strings). */
-NuvashaLauncherTaskScope *nuvashalauncher_modrinth_updates_by_hashes_async (
-  NuvashaLauncherContentType  type,
-  GPtrArray                  *hashes,
-  const char                 *minecraft_version,
-  const char                 *loader,
-  GAsyncReadyCallback         callback,
-  gpointer                    user_data);
+NuvashaLauncherTaskScope *nuvashalauncher_modrinth_channel_updates_async (
+  NuvashaLauncherContentType type, GPtrArray *hashes, const char *minecraft_version,
+  const char *loader, const char *channel, GAsyncReadyCallback callback, gpointer user_data);
 
 /* (transfer full) GHashTable* mapping char* sha1 -> NuvashaLauncherModrinthVersion*.
  * NULL on error. */

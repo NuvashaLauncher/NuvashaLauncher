@@ -160,6 +160,27 @@ build_result (ResolveRequest *request, GError **error)
   resolved->jvm_arguments = expand_arguments (jvm, known);
   resolved->game_arguments = expand_arguments (game, known);
 
+  /* Probe each mode against the merged profile's rules. Snapshot IDs do
+   * not encode the game features and loader profiles can change them. */
+  nuvashalauncher_rule_context_set_feature (request->context, "has_quick_plays_support", TRUE);
+  nuvashalauncher_rule_context_set_feature (request->context, "is_quick_play_singleplayer", TRUE);
+  {
+    g_autoptr (GPtrArray) args =
+      nuvashalauncher_resolve_game_arguments (request->description, request->context);
+    resolved->quick_play_singleplayer = g_ptr_array_find_with_equal_func (
+      args, "--quickPlaySingleplayer", g_str_equal, NULL);
+  }
+  nuvashalauncher_rule_context_set_feature (request->context, "is_quick_play_singleplayer", FALSE);
+  nuvashalauncher_rule_context_set_feature (request->context, "is_quick_play_multiplayer", TRUE);
+  {
+    g_autoptr (GPtrArray) args =
+      nuvashalauncher_resolve_game_arguments (request->description, request->context);
+    resolved->quick_play_multiplayer = g_ptr_array_find_with_equal_func (
+      args, "--quickPlayMultiplayer", g_str_equal, NULL);
+  }
+  nuvashalauncher_rule_context_set_feature (request->context, "is_quick_play_multiplayer", FALSE);
+  nuvashalauncher_rule_context_set_feature (request->context, "has_quick_plays_support", FALSE);
+
   return resolved;
 }
 

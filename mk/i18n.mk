@@ -18,6 +18,11 @@ po-update: check-potfiles pot
 	done
 	@echo "Updated $$(ls po/*.po | wc -l) translation catalogs"
 
+check-translations: check-potfiles
+	@set -e; for lang in $(LOCALES); do \
+		msgfmt --check -o /dev/null "po/$$lang.po"; \
+	done
+
 check-potfiles:
 	@set -e; missing=0; \
 	for f in $$(find src -name '*.c' | sort); do \

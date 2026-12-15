@@ -196,6 +196,7 @@ typedef struct {
   GtkImage *image;
   GtkLabel *title;
   GtkLabel *subtitle;
+  GtkWidget *card;
   GtkWidget *play;
 
   NuvashaLauncherInstance *instance; /* borrowed while bound */
@@ -471,6 +472,69 @@ on_play_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
     }
 }
 
+static GdkContentProvider *
+on_instance_drag_prepare (GtkDragSource *source G_GNUC_UNUSED,
+                          double x G_GNUC_UNUSED, double y G_GNUC_UNUSED,
+                          gpointer user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+  if (rw->instance == NULL)
+    return NULL;
+
+  return gdk_content_provider_new_typed (NUVASHALAUNCHER_TYPE_INSTANCE, rw->instance);
+}
+
+static gboolean
+on_instance_drop (GtkDropTarget *target G_GNUC_UNUSED, const GValue *value,
+                   double x G_GNUC_UNUSED, double y G_GNUC_UNUSED, gpointer user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+
+  if (rw->instance == NULL || !G_VALUE_HOLDS (value, NUVASHALAUNCHER_TYPE_INSTANCE))
+    return FALSE;
+
+  NuvashaLauncherInstanceManager *manager = rw->main_window->model->manager;
+  GListStore *store = nuvashalauncher_instance_manager_get_instances (manager);
+  NuvashaLauncherInstance *dragged = g_value_get_object (value);
+  guint from, to;
+
+  if (dragged == NULL || !g_list_store_find (store, dragged, &from) ||
+      !g_list_store_find (store, rw->instance, &to))
+    return FALSE;
+
+  if (from == to)
+    return TRUE;
+
+  guint first = MIN (from, to);
+  guint count = MAX (from, to) - first + 1;
+  g_autoptr (GPtrArray) original = g_ptr_array_new_with_free_func (g_object_unref);
+  g_autofree gpointer *reordered = g_new (gpointer, count);
+  for (guint i = 0; i < count; i++)
+    g_ptr_array_add (original, g_list_model_get_item (G_LIST_MODEL (store), first + i));
+
+  for (guint i = 0, j = 0; i < count; i++)
+    {
+      if (first + i == to)
+        reordered[i] = dragged;
+      else
+        {
+          if (first + j == from)
+            j++;
+          reordered[i] = original->pdata[j++];
+        }
+    }
+
+  g_list_store_splice (store, first, count, reordered, count);
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_instance_manager_save (manager, &error))
+    {
+      g_list_store_splice (store, first, count, original->pdata, count);
+      g_warning ("Could not save instance order: %s", error->message);
+      return FALSE;
+    }
+  return TRUE;
+}
+
 static void
 instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
                     GtkListItem              *list_item,
@@ -487,6 +551,7 @@ instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   adw_clamp_set_tightening_threshold (clamp, 600);
 
   GtkBox *card = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
+  rw->card = GTK_WIDGET (card);
   gtk_widget_add_css_class (GTK_WIDGET (card), "card");
   gtk_widget_add_css_class (GTK_WIDGET (card), "activatable");
   gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-virtual-row");
@@ -528,6 +593,17 @@ instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_box_append (card, GTK_WIDGET (rw->image));
   gtk_box_append (card, GTK_WIDGET (text_box));
   gtk_box_append (card, rw->play);
+
+  GtkDragSource *drag = gtk_drag_source_new ();
+  gtk_drag_source_set_actions (drag, GDK_ACTION_MOVE);
+  g_signal_connect (drag, "prepare", G_CALLBACK (on_instance_drag_prepare), rw);
+  g_signal_connect (drag, "drag-begin", G_CALLBACK (nuvashalauncher_ui_set_drag_preview), NULL);
+  gtk_widget_add_controller (GTK_WIDGET (card), GTK_EVENT_CONTROLLER (drag));
+
+  GtkDropTarget *drop = gtk_drop_target_new (NUVASHALAUNCHER_TYPE_INSTANCE, GDK_ACTION_MOVE);
+  g_signal_connect (drop, "drop", G_CALLBACK (on_instance_drop), rw);
+  gtk_widget_add_css_class (GTK_WIDGET (clamp), "nuvashalauncher-reorder-target");
+  gtk_widget_add_controller (GTK_WIDGET (clamp), GTK_EVENT_CONTROLLER (drop));
 
   adw_clamp_set_child (clamp, GTK_WIDGET (card));
   gtk_list_item_set_child (list_item, GTK_WIDGET (clamp));
@@ -576,6 +652,7 @@ instance_row_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
 
   if (rw == NULL)
     return;
+
 
   if (rw->instance != NULL)
     {

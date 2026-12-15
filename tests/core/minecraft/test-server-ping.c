@@ -196,11 +196,31 @@ test_loopback_slp_ping_succeeds (void)
   g_socket_service_stop (service);
 }
 
+static void
+test_explicit_server_port (void)
+{
+  g_autofree char *host = NULL;
+  g_autofree char *target = NULL;
+  guint16 port;
+  guint16 target_port;
+  gboolean explicit_port;
+
+  g_assert_true (nuvashalauncher_server_parse_address (
+    "[::1]:25570", &host, &port, &explicit_port));
+  g_assert_true (explicit_port);
+  g_assert_cmpstr (host, ==, "::1");
+  target = nuvashalauncher_server_resolve_host (
+    host, port, explicit_port, NULL, &target_port);
+  g_assert_cmpstr (target, ==, "::1");
+  g_assert_cmpuint (target_port, ==, 25570);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/core/server-ping/invalid-addresses", test_invalid_addresses_return_offline);
   g_test_add_func ("/core/server-ping/loopback-slp", test_loopback_slp_ping_succeeds);
+  g_test_add_func ("/core/server-ping/explicit-port", test_explicit_server_port);
   return g_test_run ();
 }

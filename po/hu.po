@@ -5,6 +5,12 @@ msgstr ""
 "Language: hu\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: nuvashalauncher\n"
+"PO-Revision-Date: 2026-12-12 21:21-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -771,7 +777,7 @@ msgid "Pack could not be fetched."
 msgstr "A csomag letöltése sikertelen."
 
 #: src/core/util/errors.c
-msgid "Modpack download limit reached. You can raise it in Settings."
+msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "Elérted a modcsomag letöltési korlátját. A beállításokban növelheted."
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
@@ -1104,23 +1110,17 @@ msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Include transient files?"
-msgstr "Tartalmaz átmeneti fájlokat?"
+msgid "Include extra files?"
+msgstr "További fájlok belefoglalása?"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
-"Logs, crash reports, screenshots, caches and downloads are normally excluded."
-msgstr ""
-"A naplók, hibajelentések, képernyőképek, gyorsítótárak és letöltések "
-"általában nem tartoznak ide."
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "Tartalmazza a világokat, a szerverlistákat, a naplókat, a képernyőképeket és más helyi fájlokat."
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "Clean export"
-msgstr "Tiszta exportálás"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Include all files"
-msgstr "Minden fájl szerepeltetése"
+msgid "Include extra files"
+msgstr "További fájlok belefoglalása"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
@@ -1579,14 +1579,11 @@ msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
 "\n"
-"Minecraft is a trademark of Mojang AB. The launcher is developed "
-"independently and is not affiliated with Mojang Studios or Microsoft."
+"Minecraft is a trademark of Mojang AB."
 msgstr ""
-"NEM HIVATALOS MINECRAFT TERMÉK. A MOJANG VAGY A MICROSOFT NEM HAGYTA JÓVÁ ÉS "
-"NEM KAPCSOLÓDIK HOZZÁJUK.\n"
+"NEM HIVATALOS MINECRAFT TERMÉK. A MOJANG VAGY A MICROSOFT NEM HAGYTA JÓVÁ ÉS NEM KAPCSOLÓDIK HOZZÁJUK.\n"
 "\n"
-"A Minecraft a Mojang AB védjegye. Az indító fejlesztése függetlenül "
-"történik, és nem áll kapcsolatban a Mojang Studios-szal vagy a Microsofttal."
+"A Minecraft a Mojang AB védjegye."
 
 #: src/ui/window/main-window-actions.c
 msgid "Modrinth & mod loaders"
@@ -1615,8 +1612,9 @@ msgid "Lists & Search"
 msgstr "Listák és keresés"
 
 #: src/ui/window/main-window-actions.c
+#: resources/ui/preferences-dialog.ui
 msgid "Preferences"
-msgstr "Beállítások elemre"
+msgstr "Beállítások"
 
 #: src/ui/window/main-window-actions.c
 msgid "Keyboard shortcuts"
@@ -1625,10 +1623,6 @@ msgstr "Billentyűparancsok"
 #: src/ui/window/main-window-actions.c
 msgid "Quit"
 msgstr "Kilép"
-
-#: src/ui/window/main-window-actions.c
-msgid "Delete selected"
-msgstr "Kijelöltek törlése"
 
 #: src/ui/window/main-window-actions.c
 msgid "Import modpack…"
@@ -2303,12 +2297,11 @@ msgstr "Nincsenek szerverek"
 
 #: resources/ui/skin-content.ui
 msgid "No skins"
-msgstr ""
+msgstr "Nincsenek kinézetek"
 
 #: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add Skin"
-msgstr "Bőr"
+msgid "Add skin"
+msgstr "Kinézet hozzáadása"
 
 #: resources/ui/users-popover.ui
 msgid "Add Microsoft account"
@@ -2319,65 +2312,22 @@ msgid "No worlds"
 msgstr "Nincsenek világok"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "Simple Minecraft launcher for GNOME"
+msgstr "Egyszerű Minecraft-indító a GNOME-hoz"
+
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid "Minecraft launcher for Linux"
-msgstr "Minecraft indító Linuxra"
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Egyszerű és sokoldalú Minecraft-indító"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr "A Nuvasha egy szabad és nyílt forráskódú indító a Minecraft: Java Editionhöz Linuxon."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "minecraft;modpack;modrinth;java;launcher;"
-msgstr "minecraft;modpack;modrinth;java;launcher;indító;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Nuvasha Launcher keeps Minecraft installations separate, so each instance "
-"can have its own version, loader, Java runtime, settings, mods, and worlds."
-msgstr ""
-"A Nuvasha Launcher elkülönítve kezeli a Minecraft-telepítéseket, így minden "
-"példány saját verzióval, betöltővel, Java futtatókörnyezettel, "
-"beállításokkal, modokkal és világokkal rendelkezhet."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Browse Modrinth to install modpacks, mods, resource packs, shaders, and per-"
-"world datapacks, or download verified Eclipse Temurin Java runtimes directly "
-"in the app. Local <code>.mrpack</code> files can be imported and exported, "
-"with downloads checked before they are installed."
-msgstr ""
-"Böngéssz a Modrinthon modcsomagok, modok, erőforráscsomagok, shaderek és "
-"világonkénti adatcsomagok telepítéséhez, vagy tölts le ellenőrzött Eclipse "
-"Temurin Java futtatókörnyezeteket közvetlenül az alkalmazásból. A helyi "
-"<code>.mrpack</code> fájlok importálhatók és exportálhatók, a letöltések "
-"pedig telepítés előtt ellenőrzésre kerülnek."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"The launcher supports vanilla Minecraft and the Fabric, Quilt, Forge, and "
-"NeoForge loaders. It supports Microsoft accounts (as well as offline "
-"accounts once a Microsoft account is added), and includes account-specific "
-"skins and capes."
-msgstr ""
-"Az indító támogatja az alap Minecraftot, valamint a Fabric, Quilt, Forge és "
-"NeoForge betöltőket. Támogatja a Microsoft-fiókokat (valamint egy Microsoft-"
-"fiók hozzáadása után az offline fiókokat is), és fiókonkénti skineket és "
-"köpenyeket kezel."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"Instances can be duplicated, moved, renamed, exported, and removed "
-"independently. Nuvasha Launcher is built with GTK 4 and libadwaita for Linux "
-"and is also available as a Flatpak."
-msgstr ""
-"A példányok egymástól függetlenül duplikálhatók, áthelyezhetők, "
-"átnevezhetők, exportálhatók és törölhetők. A Nuvasha Launcher GTK 4 és "
-"libadwaita alapokon készült Linuxra, és Flatpak formátumban is elérhető."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-msgid ""
-"NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
-"OR MICROSOFT."
-msgstr ""
-"NEM HIVATALOS MINECRAFT-TERMÉK. A MOJANG ÉS A MICROSOFT NEM HAGYTA JÓVÁ, ÉS "
-"NEM ÁLL KAPCSOLATBAN VELÜK."
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2420,5 +2370,50 @@ msgstr ""
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
 
+#: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "A kiszolgáló címe érvénytelen."
+
+#: src/core/modpack/modpack-install.c
+msgid "There is not enough space for the modpack downloads on the destination drive."
+msgstr "A célmeghajtón nincs elég hely a modcsomag letöltéséhez."
+
 #~ msgid "Press the + to create an instance."
 #~ msgstr "Nyomja meg a + gombot egy példány létrehozásához."
+
+msgid "Cape"
+msgstr "Köpeny"
+
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Másolja ezt: „%s”?"
+
+msgid "Stop Minecraft before changing this world."
+msgstr "Zárja be a Minecraftot a világ módosítása előtt."
+
+msgid "Release"
+msgstr "Kiadás"
+
+msgid "Beta"
+msgstr "Béta"
+
+msgid "Alpha"
+msgstr "Alfa"
+
+msgid "Keep downloading"
+msgstr "Letöltés folytatása"
+
+msgid "Cancel download?"
+msgstr "Megszakítja a letöltést?"
+
+msgid "Cancel download"
+msgstr "Letöltés megszakítása"
+
+msgid "Stop Minecraft before removing Java."
+msgstr "A Java eltávolítása előtt zárja be a Minecraftot."
+
+msgid "Show sidebar"
+msgstr "Oldalsáv megjelenítése"
+
+msgid "Allow update all to use unstable releases"
+msgstr "Instabil verziók engedélyezése az összes elem frissítésekor"

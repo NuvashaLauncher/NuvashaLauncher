@@ -183,15 +183,18 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
     self->installed.update_all = update_all;
    gtk_widget_set_sensitive (GTK_WIDGET (self->installed.update_all), FALSE);
   gtk_box_append (GTK_BOX (actions), GTK_WIDGET (self->installed.update_all));
-  gtk_box_append (GTK_BOX (actions),
-                  toolbar_button ("folder-symbolic", _("Open folder"),
-                                  G_CALLBACK (nuvashalauncher_content_page_on_open_folder_clicked), self));
+  self->installed.folder_button = toolbar_button (
+    "folder-symbolic", _("Open folder"),
+    G_CALLBACK (nuvashalauncher_content_page_on_open_folder_clicked), self);
+  gtk_box_append (actions, self->installed.folder_button);
   if (self->type == NUVASHALAUNCHER_CONTENT_MOD ||
       self->type == NUVASHALAUNCHER_CONTENT_SHADER_PACK ||
       self->type == NUVASHALAUNCHER_CONTENT_RESOURCE_PACK)
-    gtk_box_append (actions,
-                    toolbar_button ("view-refresh-symbolic", _("Refresh"),
-                                    G_CALLBACK (on_installed_refresh_clicked), self));
+    {
+      self->installed.refresh_button = toolbar_button (
+        "view-refresh-symbolic", _("Refresh"), G_CALLBACK (on_installed_refresh_clicked), self);
+      gtk_box_append (actions, self->installed.refresh_button);
+    }
 
   /* The actions belong to the toolbar row above both lists, not to this
      one of them: they are the same row whichever list is shown, and
@@ -403,6 +406,7 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
     gtk_action_bar_pack_start (selection_bar, GTK_WIDGET (selection_label));
     gtk_action_bar_pack_end (selection_bar, GTK_WIDGET (selection_button));
     gtk_action_bar_set_revealed (selection_bar, FALSE);
+    gtk_widget_set_sensitive (GTK_WIDGET (selection_bar), FALSE);
 
     self->browse.selection_bar = selection_bar;
     self->browse.selection_label = selection_label;
@@ -612,6 +616,9 @@ nuvashalauncher_content_page_attach_header (NuvashaLauncherContentPage *self,
 
   gtk_box_remove (self->bar, GTK_WIDGET (self->installed.actions));
   adw_header_bar_pack_start (header, GTK_WIDGET (self->installed.actions));
+  nuvashalauncher_ui_hide_in_compact_sidebar (header, self->installed.folder_button);
+  if (self->installed.refresh_button != NULL)
+    nuvashalauncher_ui_hide_in_compact_sidebar (header, self->installed.refresh_button);
 
   gtk_box_remove (self->bar, GTK_WIDGET (self->search_stack));
   adw_clamp_set_child (self->header_search_clamp, GTK_WIDGET (self->search_stack));

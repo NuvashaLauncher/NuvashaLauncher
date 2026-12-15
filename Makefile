@@ -19,7 +19,7 @@ UI_PKGS   := gtk4 libadwaita-1 epoxy
 PKGS      := $(UI_PKGS) $(CORE_PKGS)
 
 # Goals that do not need the launcher's GTK development packages.
-NO_LAUNCHER_GOALS := test-flatpak-runtime test-list check-potfiles pot po-update uninstall clean help metadata \
+NO_LAUNCHER_GOALS := test-flatpak-runtime test-list check-potfiles check-translations pot po-update uninstall clean help metadata \
                      website website-serve build/nuvasha-website build/nuvasha-website-server
 ifneq ($(filter-out $(NO_LAUNCHER_GOALS),$(MAKECMDGOALS)),)
 NEEDS_BUILD := 1
@@ -95,8 +95,8 @@ RELDEPS := $(RELOBJS:.o=.d)
 DBGDEPS := $(DBGOBJS:.o=.d)
 
 .PHONY: all debug test test-list test-display test-flatpak-runtime test-debug test-lsan \
-        static-analysis pot po-update check-potfiles website website-serve \
-        screenshots showcase website-media clean install uninstall help metadata
+        static-analysis pot po-update check-potfiles check-translations website website-serve \
+        screenshots showcase website-media clean install uninstall help metadata force-build-config
 
 all: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(METAINFO_OUT) $(DBUS_SERVICE_OUT)
 
@@ -150,18 +150,56 @@ include mk/i18n.mk
 include mk/install.mk
 include mk/website.mk
 
+# Read the last recorded configuration without writing during make -n or -q.
+# A changed configuration updates a normal prerequisite, including when switching back.
+shell_quote = '$(subst ','"'"',$(1))'
+config_hash = $(word 1,$(shell printf '%s\n' $(foreach var,$(1),$(call shell_quote,$($(var)))) | sha256sum))
+launcher_config_vars := CC AR CORE_PKG_CFLAGS CORE_PKG_LIBS PKG_CFLAGS PKG_LIBS CPPFLAGS CFLAGS LDFLAGS
+release_config := $(call config_hash,$(launcher_config_vars) RELFLAGS RELLDFLAGS)
+debug_config := $(call config_hash,$(launcher_config_vars) DBGFLAGS)
+prefix_config := $(call config_hash,PREFIX)
+website_config := $(call config_hash,CC PKG_CONFIG WEBSITE_CFLAGS LDFLAGS)
+
+define track_build_config
+$(1): $(if $(filter $(2),$(shell cat $(1) 2>/dev/null)),,force-build-config) | $(patsubst %/,%,$(dir $(1)))
+	@tmp=$$$$(mktemp "$$@.XXXXXX") && printf '%s\n' '$(2)' > "$$$$tmp" && mv -f "$$$$tmp" "$$@"
+endef
+
+$(eval $(call track_build_config,build/.prefix-config,$(prefix_config)))
+$(eval $(call track_build_config,build/.website-config,$(website_config)))
+$(DBUS_SERVICE_OUT): build/.prefix-config
+build/nuvasha-website build/nuvasha-website-server: build/.website-config
+
+ifeq ($(NEEDS_BUILD),1)
+$(eval $(call track_build_config,build/.release-config,$(release_config)))
+$(eval $(call track_build_config,build-debug/.debug-config,$(debug_config)))
+$(RELOBJS) build/test-secret-store.o $(ANALYZER_STAMPS) $(TESTRUNNER): build/.release-config
+$(DBGOBJS) build-debug/test-secret-store.o: build-debug/.debug-config
+endif
+
 help:
 	@echo "Nuvasha Launcher build targets:"
-	@echo "  make -j\$$(nproc)               Build release binary, locales, and schemas in parallel"
+	@echo "  make [all]                    Build the release, locales, schemas, and desktop metadata"
+	@echo "  make debug                    Build the launcher with ASan and UBSan"
+	@echo "  make metadata                 Generate the desktop entry and AppStream metadata"
+	@echo "  make install                  Install files (supports PREFIX and DESTDIR)"
+	@echo "  make uninstall                Remove installed files (supports PREFIX and DESTDIR)"
 	@echo "  make test [FLAGS]             Run unit/integration tests (compact & live-streamed)"
 	@echo "  make test-debug [FLAGS]       Run tests with ASan + UBSan + LSan"
 	@echo "  make test-list [TESTS=...]    List available test binaries"
 	@echo "  make test-display             Run tests requiring a private headless display backend"
+	@echo "  make test-flatpak-runtime     Run smoke tests for the installed Flatpak"
+	@echo "  make test-lsan                 Run sanitizer tests with leak detection"
 	@echo "  make static-analysis          Run GCC -fanalyzer across every source file"
 	@echo "  make check-potfiles           Verify po/POTFILES.in matches translatable files"
+	@echo "  make check-translations       Verify the source inventory and validate PO catalogs"
 	@echo "  make po-update                Refresh po/*.po catalogs from current sources"
+	@echo "  make pot                      Generate the gettext template"
 	@echo "  make website                  Build the website into website/build/"
 	@echo "  make website-serve            Build the website and serve it on http://localhost:8000"
+	@echo "  make screenshots              Capture the desktop screenshots"
+	@echo "  make showcase                 Capture the showcase media"
+	@echo "  make website-media            Capture all website media"
 	@echo "  make clean                    Remove build artifacts"
 	@echo ""
 	@echo "Test flags:"
@@ -175,7 +213,16 @@ help:
 	@echo "  REQUIRE_DISPLAY=1             Require a private headless display backend (exit 77 if unavailable)"
 
 clean:
-	rm -rf build build-debug website/build *.flatpak *.rpm *.deb *.tar.gz
+	rm -rf build/src build-debug/src build/.analyzer build/tests build-debug/tests \
+		build/test-tmp-* build/locale build/schemas website/build
+	rm -f $(BIN) $(DBGBIN) $(RESOURCE_C) $(RESOURCE_O) $(RESOURCE_DBG_O) \
+		$(RESOURCE_O:.o=.d) $(RESOURCE_DBG_O:.o=.d) \
+		$(CORELIB) $(CORELIBDBG) $(TESTBIN) $(TESTDBGBIN) $(TESTLIBSO) $(TESTLIBDBGA) $(TESTRUNNER) \
+		build/test-secret-store.o build/test-secret-store.d \
+		build-debug/test-secret-store.o build-debug/test-secret-store.d \
+		$(DESKTOP_OUT) $(METAINFO_OUT) $(METAINFO_OUT).tmp $(DBUS_SERVICE_OUT) $(POT_FILE) \
+		build/nuvasha-website build/nuvasha-website-server build/nuvasha-capture-media \
+		build/.release-config build-debug/.debug-config build/.prefix-config build/.website-config
 
 build build-debug build/tests build-debug/tests:
 	mkdir -p $@

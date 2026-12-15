@@ -42,6 +42,9 @@ NuvashaLauncherInstancePage *nuvashalauncher_instance_page_new (NuvashaLauncherI
                                          NuvashaLauncherSettings        *settings,
                                          NuvashaLauncher *launcher);
 
+void nuvashalauncher_instance_page_add_breakpoint (NuvashaLauncherInstancePage *self,
+                                                  AdwDialog *dialog);
+
 /* Selects the instance's live log view. */
 void nuvashalauncher_instance_page_show_logs (NuvashaLauncherInstancePage *self);
 

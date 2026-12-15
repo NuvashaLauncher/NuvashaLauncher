@@ -1,4 +1,5 @@
 #include "test-modpack-common.h"
+#include "content/content-index.h"
 #include "dialogs/modpack/download-modpack-dialog.h"
 #include <gtk/gtk.h>
 #include "test-common.h"
@@ -247,6 +248,23 @@ test_export_atomic_failure_and_exclusions (void)
   g_assert_nonnull (inst);
 
   write_nested_file (inst_dir, "mods/keep.jar", "mod-data");
+  g_autofree char *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "old-data", -1);
+  g_autofree char *sha512 = g_compute_checksum_for_string (G_CHECKSUM_SHA512, "old-data", -1);
+  g_autofree char *indexed_file = g_build_filename (inst_dir, "mods", "keep.jar", NULL);
+  GStatBuf info;
+  g_assert_cmpint (g_stat (indexed_file, &info), ==, 0);
+  gint64 mtime = (gint64) info.st_mtime * G_USEC_PER_SEC + info.st_mtim.tv_nsec / 1000;
+  g_autofree char *indexed = g_strdup_printf (
+    "{\"version\":2,\"entries\":{\"keep.jar\":{"
+    "\"filename\":\"keep.jar\",\"size\":8,\"mtime_usec\":%" G_GINT64_FORMAT
+    ",\"hash\":\"%s\",\"hash512\":\"%s\","
+    "\"download_url\":\"https://cdn.modrinth.com/data/example/versions/example/keep.jar\"}}}",
+    mtime, sha1, sha512);
+  write_nested_file (inst_dir, "mods/.index.json", indexed);
+  g_autoptr (GPtrArray) entries = nuvashalauncher_content_index_load_sync (
+    inst_dir, NUVASHALAUNCHER_CONTENT_MOD, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (entries->len, ==, 1);
   write_nested_file (inst_dir, "screenshots/shot.png", "png-data");
   write_nested_file (inst_dir, "crash-reports/crash-1.txt", "crash-data");
   write_nested_file (inst_dir, "logs/latest.log", "log-data");

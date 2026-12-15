@@ -39,6 +39,8 @@ void nuvashalauncher_main_window_import_file (NuvashaLauncherMainWindow *self,
 void nuvashalauncher_main_window_set_loading (NuvashaLauncherMainWindow *self,
                                               gboolean                   loading);
 
+gboolean nuvashalauncher_main_window_has_active_launch (NuvashaLauncherMainWindow *self);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_MAIN_WINDOW_H */

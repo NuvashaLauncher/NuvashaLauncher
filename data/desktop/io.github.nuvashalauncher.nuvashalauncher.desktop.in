@@ -4,12 +4,12 @@
 [Desktop Entry]
 Type=Application
 Name=Nuvasha Launcher
-Comment=Minecraft launcher for Linux
-Keywords=minecraft;modpack;modrinth;java;launcher;
+Comment=Simple Minecraft launcher for GNOME
+Keywords=game;minecraft;mc;
 Exec=nuvashalauncher %f
 Icon=io.github.nuvashalauncher.nuvashalauncher
 Terminal=false
 StartupNotify=true
 DBusActivatable=true
-Categories=Game;
-MimeType=application/x-modrinth-modpack;
+Categories=Game;ActionGame;AdventureGame;
+MimeType=application/x-modrinth-modpack+zip;

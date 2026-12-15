@@ -58,6 +58,7 @@ struct _NuvashaLauncherWorldsPage {
 /* worlds-page.c */
 void worlds_page_world_entry_free (WorldEntry *w);
 void worlds_page_show_toast (NuvashaLauncherWorldsPage *self, const char *msg);
+gboolean worlds_page_can_modify (NuvashaLauncherWorldsPage *self);
 void worlds_page_open_datapacks (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 
 /* worlds-page-import.c */

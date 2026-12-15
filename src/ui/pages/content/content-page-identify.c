@@ -746,7 +746,7 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
      belongs to whoever asked, and it is freed by being handed over. */
   files = nuvashalauncher_content_scan_finish (result, &error);
 
-  if (self == NULL)
+  if (self == NULL || watch->generation != self->installed.scan_generation)
     {
       page_watch_free (watch);
       return;
@@ -755,7 +755,8 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (files == NULL)
     {
       gtk_widget_set_visible (GTK_WIDGET (self->installed.loading), FALSE);
-      gtk_widget_set_visible (GTK_WIDGET (self->installed.status), TRUE);
+      gtk_widget_set_visible (GTK_WIDGET (self->installed.status),
+                              !gtk_widget_get_visible (GTK_WIDGET (self->installed.scroller)));
       if (error != NULL && !g_error_matches (error, G_IO_ERROR,
                                              G_IO_ERROR_CANCELLED))
          show_error (self, _("The folder cannot be read"), error);
@@ -840,8 +841,8 @@ metadata_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_object_unref (self);
 }
 
-void
-reload_installed (NuvashaLauncherContentPage *self)
+static void
+scan_installed (NuvashaLauncherContentPage *self, gboolean show_loading)
 {
   g_autofree char *directory = NULL;
   GCancellable *previous = self->installed.scan;
@@ -857,9 +858,12 @@ reload_installed (NuvashaLauncherContentPage *self)
   if (directory == NULL)
     return;
 
-  gtk_widget_set_visible (GTK_WIDGET (self->installed.status), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->installed.scroller), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->installed.loading), TRUE);
+  if (show_loading)
+    {
+      gtk_widget_set_visible (GTK_WIDGET (self->installed.status), FALSE);
+      gtk_widget_set_visible (GTK_WIDGET (self->installed.scroller), FALSE);
+      gtk_widget_set_visible (GTK_WIDGET (self->installed.loading), TRUE);
+    }
 
   /* Cancel scans for the previous directory contents. */
   self->installed.scan = g_cancellable_new ();
@@ -868,10 +872,23 @@ reload_installed (NuvashaLauncherContentPage *self)
 
   {
     PageWatch *watch = page_watch_new (self);
+    watch->generation = ++self->installed.scan_generation;
 
     watch->operation = nuvashalauncher_content_scan_async (directory, self->type,
                                                scan_ready, watch);
     nuvashalauncher_task_scope_follow_cancellable (watch->operation,
                                        self->installed.scan);
   }
+}
+
+void
+reload_installed (NuvashaLauncherContentPage *self)
+{
+  scan_installed (self, TRUE);
+}
+
+void
+rescan_installed (NuvashaLauncherContentPage *self)
+{
+  scan_installed (self, FALSE);
 }

@@ -61,7 +61,13 @@ test_install_offline (void)
   g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
   g_assert_no_error (error);
 
-  /* No directory of its own: the manager's default for the name. */
+  /* An unregistered directory can remain from an earlier import. */
+  g_autofree char *orphan = nuvashalauncher_instance_manager_default_directory (
+    manager, "Offline Pack");
+  g_assert_cmpint (g_mkdir_with_parents (orphan, 0700), ==, 0);
+  g_autofree char *marker = g_build_filename (orphan, "existing-save", NULL);
+  g_assert_true (g_file_set_contents (marker, "existing data", -1, &error));
+  g_assert_no_error (error);
   instance = install_now (pack, manager, "Offline Pack", NULL, &error);
   g_assert_no_error (error);
   g_assert_nonnull (instance);
@@ -70,6 +76,9 @@ test_install_offline (void)
                 "minecraft-version", &minecraft, "loader", &loader,
                 "icon", &icon, NULL);
   g_assert_cmpstr (name, ==, "Offline Pack");
+  g_assert_cmpstr (instance_dir, !=, orphan);
+  g_autofree char *existing = read_file (marker);
+  g_assert_cmpstr (existing, ==, "existing data");
   g_assert_cmpstr (minecraft, ==, "1.20.1");
   g_assert_cmpint (loader, ==, NUVASHALAUNCHER_LOADER_VANILLA);
   g_assert_true (g_str_has_prefix (instance_dir, instances_dir));

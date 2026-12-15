@@ -313,6 +313,7 @@ nuvashalauncher_launcher_finalize (GObject *object)
   g_free (self->version);
   g_free (self->game_directory);
   g_free (self->preparation.java_executable);
+  g_free (self->preparation.java_arch);
   g_free (self->process.last_stage);
 
   G_OBJECT_CLASS (nuvashalauncher_launcher_parent_class)->finalize (object);

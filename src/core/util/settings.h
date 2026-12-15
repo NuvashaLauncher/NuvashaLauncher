@@ -20,6 +20,8 @@
 
 G_BEGIN_DECLS
 
+#define NUVASHALAUNCHER_SETTINGS_ALLOW_UNSTABLE_CONTENT_UPDATES_KEY "allow-unstable-content-updates"
+
 #define NUVASHALAUNCHER_TYPE_SETTINGS (nuvashalauncher_settings_get_type ())
 
 G_DECLARE_FINAL_TYPE (NuvashaLauncherSettings, nuvashalauncher_settings, NUVASHALAUNCHER, SETTINGS, GObject)
