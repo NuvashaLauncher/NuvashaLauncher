@@ -136,7 +136,9 @@ build-debug/%.o: %.c | build-debug
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(DEV_CPPFLAGS) $(SRC_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-ui\" $(CFLAGS) $(DBGFLAGS) $(PKG_CFLAGS) -c -o $@ $<
 
+ifeq ($(NEEDS_BUILD),1)
 RESOURCE_DEPS := $(shell glib-compile-resources --generate-dependencies --sourcedir=resources --sourcedir=data resources/nuvashalauncher.gresource.xml)
+endif
 $(RESOURCE_C): resources/nuvashalauncher.gresource.xml $(RESOURCE_DEPS) | build
 	glib-compile-resources --generate-source --target=$@ --sourcedir=resources --sourcedir=data $<
 
