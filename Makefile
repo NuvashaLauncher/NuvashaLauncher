@@ -102,7 +102,7 @@ all: $(if $(SRCS),$(BIN)) $(LOCALE_MOS) $(SCHEMA_COMPILED) $(DESKTOP_OUT) $(META
 
 metadata: $(DESKTOP_OUT) $(METAINFO_OUT)
 
-debug: $(if $(SRCS),$(DBGBIN))
+debug: $(if $(SRCS),$(DBGBIN)) $(SCHEMA_COMPILED)
 
 $(BIN): $(RELOBJS) | build
 	$(CC) $(RELFLAGS) $(LDFLAGS) $(RELLDFLAGS) -o $@ $(RELOBJS) $(PKG_LIBS)
