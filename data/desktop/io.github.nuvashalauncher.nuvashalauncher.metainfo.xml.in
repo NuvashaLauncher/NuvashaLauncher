@@ -81,6 +81,11 @@
   <releases>
     <release version="@VERSION@" date="2026-12-15">
       <description translate="no">
+        <p>Fixes the Create Instance dialog height in non-narrow windows and updates desktop screenshots and website showcase media.</p>
+      </description>
+    </release>
+    <release version="3.0" date="2026-12-15">
+      <description translate="no">
         <p>Improves Forge launch preparation, Flatpak modpack imports, and instance settings in narrow windows. Adds instance reordering, stable-only batch updates by default, and cancellable downloads.</p>
       </description>
     </release>

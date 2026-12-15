@@ -2,6 +2,15 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [3.1] - 2026-12-15
+
+### UI & Website
+
+- Fixed the Create Instance dialog collapsing vertically to a single row in non-narrow windows by propagating the natural height of its scrolled container.
+- Updated desktop screenshots, hero images, and light/dark showcase videos, and streamlined the Website link in the README.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.0...v3.1
+
 ## [3.0] - 2026-12-15
 
 ### Instances & Game Launch
