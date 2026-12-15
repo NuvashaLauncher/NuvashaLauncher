@@ -79,7 +79,12 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="@VERSION@" date="2026-12-10">
+    <release version="@VERSION@" date="2026-12-15">
+      <description translate="no">
+        <p>Improves Forge launch preparation, Flatpak modpack imports, and instance settings in narrow windows. Adds instance reordering, stable-only batch updates by default, and cancellable downloads.</p>
+      </description>
+    </release>
+    <release version="2.9" date="2026-12-10">
       <description translate="no">
         <p>This release cleans up game launch logs (stripping multiline Log4j XML wrappers, summarizing long classpaths, and fixing CLI progress bar output), switches the Flatpak release branch from master to stable, bundles flite in the Flatpak for Minecraft's Narrator, and adds flite as an optional dependency for native packages.</p>
       </description>

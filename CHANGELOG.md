@@ -2,6 +2,31 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [3.0] - 2026-12-15
+
+### Instances & Game Launch
+
+- Prepare missing game and loader files when you click Play, show progress in Downloads, and start the game automatically. Fixed launch preparation for several Forge profiles, including Forge on Minecraft 1.12.2.
+- Use the selected Java runtime's architecture to resolve native libraries. Detect Quick Play support from the resolved profile, including snapshots, and honor DNS SRV records when joining servers through the legacy launch path.
+- Share Microsoft account refreshes between the account menu and game launch. Reorder instances by dragging their cards and preserve that order across restarts.
+- Make instance settings easier to use in narrow windows with an overlay sidebar, and improve compact layouts for instance creation, skins, and Microsoft sign-in.
+
+### Modpacks & Content
+
+- Improved Flatpak modpack import, avoided overwriting existing instance folders, and added a destination space check for downloads with declared sizes. Exports verify installed file hashes before referencing those files as downloads.
+- Update All selects stable releases by default. Preferences can allow alpha and beta releases. Batch updates report progress in Downloads, and active downloads can be cancelled.
+- Show release, beta, and alpha badges in version pickers. Filter dependencies by content type, refresh visible content lists when files change on disk, and reveal bulk-install actions from the bottom of the browser.
+- Protect world and datapack operations while the instance is running. Add removal for launcher-managed Java runtimes and clearer messaging when Quilt has no versions for the selected Minecraft release.
+
+### Reliability, Packaging & Build
+
+- Speed up loading instance lists with many missing folders. Bound loader processor output retained for diagnostics and recheck file hashes before reusing metadata from older content indexes.
+- Fix the program name in CLI help and reject invalid RAM limits. Make rebuilds now detect changes to the installation prefix, Flatpak mode, and build flags. Clean preserves unrelated packages and files.
+- Narrowed Flatpak device permissions to `--device=dri` and `--device=input`, fixed Arch and Debian release packaging (`override CPPFLAGS` and `appstream`), and updated package metadata URLs to point to the website.
+- Validate translation catalogs in CI. Updated the documentation, package descriptions, desktop metadata, issue templates, README, and website (including the changelog version selector, screenshots, and showcase videos).
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.9...v3.0
+
 ## [2.9] - 2026-12-10
 
 ### Launcher & CLI
