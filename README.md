@@ -6,7 +6,7 @@ Nuvasha is a free and open-source launcher for Minecraft: Java Edition on Linux.
 
 ## Website
 
-Nuvasha Launcher has a website! See it at [nuvashalauncher.github.io/NuvashaLauncher](https://nuvashalauncher.github.io/NuvashaLauncher/).
+[Visit the Nuvasha Launcher website](https://nuvashalauncher.github.io/NuvashaLauncher/)
 
 ## Install
 
