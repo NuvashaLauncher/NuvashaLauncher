@@ -9,7 +9,7 @@ make -j$(nproc)
 make test
 ```
 
-The application binary is `build/nuvashalauncher`. Use `make help` to find the available targets.
+The application binary is `build/nuvashalauncher`. To run a release build directly from the source tree without installing, pass `GSETTINGS_SCHEMA_DIR=build/schemas ./build/nuvashalauncher` (or use `make debug` for `build-debug/nuvashalauncher`). Use `make help` to find the available targets.
 
 ## Before opening a pull request
 
