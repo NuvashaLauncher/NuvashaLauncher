@@ -19,7 +19,7 @@
 #include <unistd.h>
 
 #define MAX_LOCAL_ARCHIVE_MEMBER_SIZE (1024 * 1024)
-#define MAX_LOCAL_ARCHIVE_ENTRIES 10000
+#define MAX_LOCAL_ARCHIVE_ENTRIES 65536
 #include <json-glib/json-glib.h>
 #include <string.h>
 

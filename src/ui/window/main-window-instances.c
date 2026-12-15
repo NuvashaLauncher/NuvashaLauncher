@@ -230,31 +230,6 @@ update_visible_page (NuvashaLauncherMainWindow *self)
                                          n_items > 0 ? "instances" : "empty");
 }
 
-/* An instance that is gone leaves its launcher behind: a game running
- * for it is asked to stop, because there is nothing left to run. The
- * table holds one entry per instance, so walking it is cheap. */
-static void
-drop_launchers_of_removed_instances (NuvashaLauncherMainWindow *self)
-{
-  GHashTableIter iter;
-  gpointer key = NULL;
-  gpointer value = NULL;
-
-  g_hash_table_iter_init (&iter, self->model->launchers);
-
-  while (g_hash_table_iter_next (&iter, &key, &value))
-    {
-      NuvashaLauncher *launcher = NUVASHALAUNCHER_LAUNCHER (value);
-
-      if (nuvashalauncher_instance_manager_get_by_id (self->model->manager, (const char *) key)
-            != NULL)
-        continue;
-
-      nuvashalauncher_launcher_stop (launcher);
-      g_hash_table_iter_remove (&iter);
-    }
-}
-
 void
 on_instances_changed (NuvashaLauncherMainWindow *self,
                       GListModel    *model G_GNUC_UNUSED,
@@ -263,7 +238,7 @@ on_instances_changed (NuvashaLauncherMainWindow *self,
                       guint          added G_GNUC_UNUSED)
 {
   update_visible_page (self);
-  drop_launchers_of_removed_instances (self);
+  nuvashalauncher_main_window_model_drop_removed_launchers (self->model);
 
   /* An instance that is gone has nothing to show, so its dialog goes
      with it. This is how deleting an instance closes its dialog,

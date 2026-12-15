@@ -52,8 +52,8 @@ NuvashaLauncher *window_launcher (NuvashaLauncherMainWindow *self, const char *i
 void update_visible_page (NuvashaLauncherMainWindow *self);
 void nuvashalauncher_main_window_show_crash_logs (NuvashaLauncherMainWindow *self,
                                           NuvashaLauncher *launcher);
-void nuvashalauncher_main_window_maybe_quit_background (NuvashaLauncherMainWindow *self);
 GtkListItemFactory *create_instance_row_factory (NuvashaLauncherMainWindow *self);
+void nuvashalauncher_instance_icon_cache_clear (void);
 void on_instance_list_activate (GtkListView *list, guint position,
                                 gpointer user_data);
 void on_instances_changed (NuvashaLauncherMainWindow *self, GListModel *model,

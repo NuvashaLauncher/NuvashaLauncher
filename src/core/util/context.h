@@ -30,11 +30,10 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherContext, nuvashalauncher_context,
  * download/cache/skin services. */
 NuvashaLauncherContext *nuvashalauncher_context_new (void);
 
-/* Creates an isolated context backed by @accounts_path and @instances_dir
- * with dedicated Java probe cache and skin activity tracker instances.
- * Intended for tests and isolated CLI workflows. */
+/* Creates an isolated context backed by @instances_dir with dedicated Java
+ * probe cache and skin activity tracker instances. Intended for tests and
+ * isolated CLI workflows. */
 NuvashaLauncherContext *nuvashalauncher_context_new_with_paths (
-  const char *accounts_path,
   const char *instances_dir);
 
 /* Replaces the instance manager owned by @self (e.g. when the application

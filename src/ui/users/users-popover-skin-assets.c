@@ -6,6 +6,7 @@
 #include "users-popover-private.h"
 #include "util/fs.h"
 #include "util/i18n.h"
+#include "widgets/texture-lru.h"
 #include "accounts/minecraft-services.h"
 #include <libsoup/soup.h>
 
@@ -190,147 +191,20 @@ nuvashalauncher_users_set_avatar_icon (GtkImage *image)
 
 #define LOCAL_AVATAR_LRU_MAX 256
 
-typedef struct {
-  char *key;
-  GdkTexture *texture;
-} LocalAvatarEntry;
-
-typedef struct {
-  GHashTable *map; /* key -> GList* (node in order) */
-  GQueue order;    /* head = MRU, tail = LRU */
-} LocalAvatarLru;
-
-static void
-local_avatar_entry_free (gpointer data)
-{
-  LocalAvatarEntry *entry = data;
-
-  if (entry == NULL)
-    return;
-  g_free (entry->key);
-  g_clear_object (&entry->texture);
-  g_free (entry);
-}
-
-static void
-local_avatar_lru_free (gpointer data)
-{
-  LocalAvatarLru *lru = data;
-
-  if (lru == NULL)
-    return;
-  g_clear_pointer (&lru->map, g_hash_table_unref);
-  g_queue_clear_full (&lru->order, local_avatar_entry_free);
-  g_free (lru);
-}
-
-static LocalAvatarLru *cached_avatar_lru = NULL;
-static GApplication *cached_avatar_lru_app = NULL;
-
-static void
-on_avatar_app_weak_notify (gpointer  data G_GNUC_UNUSED,
-                           GObject  *where_the_object_was)
-{
-  if ((GObject *) cached_avatar_lru_app == where_the_object_was)
-    {
-      cached_avatar_lru_app = NULL;
-      g_clear_pointer (&cached_avatar_lru, local_avatar_lru_free);
-    }
-}
+static NuvashaLauncherAppTextureCache local_avatar_cache = {
+  .max_entries = LOCAL_AVATAR_LRU_MAX,
+};
 
 __attribute__ ((destructor)) static void
 clear_cached_avatar_lru (void)
 {
-  if (cached_avatar_lru_app != NULL)
-    {
-      g_object_weak_unref (G_OBJECT (cached_avatar_lru_app),
-                           on_avatar_app_weak_notify, NULL);
-      cached_avatar_lru_app = NULL;
-    }
-  g_clear_pointer (&cached_avatar_lru, local_avatar_lru_free);
+  nuvashalauncher_app_texture_cache_dispose (&local_avatar_cache);
 }
 
-static LocalAvatarLru *
-local_avatar_cache (void)
+void
+nuvashalauncher_users_avatar_cache_clear (void)
 {
-  GApplication *app = g_application_get_default ();
-
-  if (app == NULL)
-    return NULL;
-
-  if (cached_avatar_lru_app != app)
-    {
-      if (cached_avatar_lru_app != NULL)
-        g_object_weak_unref (G_OBJECT (cached_avatar_lru_app),
-                             on_avatar_app_weak_notify, NULL);
-      g_clear_pointer (&cached_avatar_lru, local_avatar_lru_free);
-      cached_avatar_lru_app = app;
-      g_object_weak_ref (G_OBJECT (app), on_avatar_app_weak_notify, NULL);
-    }
-
-  if (cached_avatar_lru == NULL)
-    {
-      cached_avatar_lru = g_new0 (LocalAvatarLru, 1);
-      cached_avatar_lru->map = g_hash_table_new (g_str_hash, g_str_equal);
-    }
-
-  return cached_avatar_lru;
-}
-
-static GdkTexture *
-local_avatar_cache_lookup (LocalAvatarLru *lru, const char *key)
-{
-  if (lru == NULL || key == NULL)
-    return NULL;
-
-  GList *node = g_hash_table_lookup (lru->map, key);
-  if (node == NULL)
-    return NULL;
-
-  if (node != lru->order.head)
-    {
-      g_queue_unlink (&lru->order, node);
-      g_queue_push_head_link (&lru->order, node);
-    }
-
-  return ((LocalAvatarEntry *) node->data)->texture;
-}
-
-static void
-local_avatar_cache_insert (LocalAvatarLru *lru,
-                           const char     *key,
-                           GdkTexture     *texture)
-{
-  if (lru == NULL || key == NULL || texture == NULL)
-    return;
-
-  GList *existing = g_hash_table_lookup (lru->map, key);
-  if (existing != NULL)
-    {
-      LocalAvatarEntry *entry = existing->data;
-      g_set_object (&entry->texture, texture);
-      if (existing != lru->order.head)
-        {
-          g_queue_unlink (&lru->order, existing);
-          g_queue_push_head_link (&lru->order, existing);
-        }
-      return;
-    }
-
-  LocalAvatarEntry *entry = g_new0 (LocalAvatarEntry, 1);
-  entry->key = g_strdup (key);
-  entry->texture = g_object_ref (texture);
-  g_queue_push_head (&lru->order, entry);
-  g_hash_table_insert (lru->map, entry->key, lru->order.head);
-
-  while (lru->order.length > LOCAL_AVATAR_LRU_MAX)
-    {
-      GList *tail = g_queue_pop_tail_link (&lru->order);
-      LocalAvatarEntry *evicted = tail->data;
-      g_hash_table_remove (lru->map, evicted->key);
-      local_avatar_entry_free (evicted);
-      g_list_free_1 (tail);
-    }
+  nuvashalauncher_app_texture_cache_clear (&local_avatar_cache);
 }
 
 gboolean
@@ -339,8 +213,8 @@ nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
   if (path == NULL || *path == '\0')
     return FALSE;
 
-  LocalAvatarLru *cache = local_avatar_cache ();
-  GdkTexture *cached = local_avatar_cache_lookup (cache, path);
+  GdkTexture *cached =
+    nuvashalauncher_app_texture_cache_lookup (&local_avatar_cache, path);
 
   if (cached != NULL)
     {
@@ -355,7 +229,7 @@ nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
 
   if (skin == NULL || (face = face_texture (skin)) == NULL)
     return FALSE;
-  local_avatar_cache_insert (cache, path, face);
+  nuvashalauncher_app_texture_cache_insert (&local_avatar_cache, path, face);
   gtk_image_set_from_paintable (image, GDK_PAINTABLE (face));
   return TRUE;
 }

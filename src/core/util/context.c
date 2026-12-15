@@ -73,15 +73,12 @@ nuvashalauncher_context_new (void)
 }
 
 NuvashaLauncherContext *
-nuvashalauncher_context_new_with_paths (const char *accounts_path,
-                                        const char *instances_dir)
+nuvashalauncher_context_new_with_paths (const char *instances_dir)
 {
   NuvashaLauncherContext *self = g_object_new (NUVASHALAUNCHER_TYPE_CONTEXT, NULL);
 
   self->settings = nuvashalauncher_settings_new ();
-  self->accounts = accounts_path != NULL
-    ? nuvashalauncher_accounts_new_for_path (accounts_path)
-    : nuvashalauncher_accounts_new ();
+  self->accounts = nuvashalauncher_accounts_new ();
   self->instances = nuvashalauncher_instance_manager_new (instances_dir);
   self->downloads = g_object_ref (nuvashalauncher_downloads_get_default ());
   self->download_service = nuvashalauncher_downloads_get_service ();

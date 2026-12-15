@@ -74,6 +74,19 @@ test_cache_directories_and_clear_and_prune (void)
   g_assert_true (g_file_test (fresh_api, G_FILE_TEST_EXISTS));
   g_assert_true (g_file_test (cached_file, G_FILE_TEST_EXISTS));
 
+  /* A second if-due prune immediately afterward should be skipped. */
+  g_assert_null (nuvashalauncher_cache_prune_if_due_async (60, NULL, NULL));
+
+  CacheWait skip_wait = { .loop = g_main_loop_new (NULL, FALSE) };
+  NuvashaLauncherTaskScope *skip_scope =
+    nuvashalauncher_cache_prune_if_due_async (60, on_cache_done, &skip_wait);
+  g_assert_nonnull (skip_scope);
+  g_main_loop_run (skip_wait.loop);
+  nuvashalauncher_task_scope_unref (skip_scope);
+  g_main_loop_unref (skip_wait.loop);
+  g_assert_no_error (skip_wait.error);
+  g_assert_false (skip_wait.ok);
+
   /* Now clear all caches and verify everything under nuvashalauncher cache is gone. */
   CacheWait clear_wait = { .loop = g_main_loop_new (NULL, FALSE) };
   NuvashaLauncherTaskScope *clear_scope =

@@ -132,10 +132,8 @@ run_cli_batch (CliBatchItem *items, size_t count)
 static void
 test_account_commands (void)
 {
-  g_autofree char *accounts_path =
-    g_build_filename (data_home, "nuvashalauncher", "accounts.json", NULL);
   g_autoptr (NuvashaLauncherAccounts) accounts =
-    nuvashalauncher_accounts_new_for_path (accounts_path);
+    nuvashalauncher_accounts_new ();
   g_autoptr (NuvashaLauncherAccount) first = NULL;
   g_autoptr (NuvashaLauncherAccount) second = NULL;
   g_autoptr (GError) error = NULL;
@@ -143,18 +141,14 @@ test_account_commands (void)
   g_autofree char *accounts_dir = NULL;
   int status = -1;
 
-  accounts_dir = g_path_get_dirname (accounts_path);
+  accounts_dir = g_build_filename (data_home, "nuvashalauncher", NULL);
   g_assert_cmpint (g_mkdir_with_parents (accounts_dir, 0700), ==, 0);
 
   first = nuvashalauncher_account_new_offline ("Alex", &error);
   g_assert_no_error (error);
   second = nuvashalauncher_account_new_offline ("Steve", &error);
   g_assert_no_error (error);
-  if (!nuvashalauncher_accounts_add (accounts, first, &error))
-    {
-      g_test_skip ("Secret Service is unavailable in this environment");
-      return;
-    }
+  g_assert_true (nuvashalauncher_accounts_add (accounts, first, &error));
   g_assert_no_error (error);
   g_assert_true (nuvashalauncher_accounts_add (accounts, second, &error));
   g_assert_no_error (error);
@@ -172,7 +166,7 @@ test_account_commands (void)
   g_assert_cmpint (status, ==, 0);
   g_clear_pointer (&output, g_free);
   g_clear_object (&accounts);
-  accounts = nuvashalauncher_accounts_new_for_path (accounts_path);
+  accounts = nuvashalauncher_accounts_new ();
   nuvashalauncher_accounts_load_sync (accounts, NULL);
   g_assert_cmpstr (nuvashalauncher_accounts_get_active_id (accounts), ==, first->id);
 
@@ -180,7 +174,7 @@ test_account_commands (void)
   g_assert_cmpint (status, ==, 0);
   g_clear_pointer (&output, g_free);
   g_clear_object (&accounts);
-  accounts = nuvashalauncher_accounts_new_for_path (accounts_path);
+  accounts = nuvashalauncher_accounts_new ();
   nuvashalauncher_accounts_load_sync (accounts, NULL);
   g_assert_cmpuint (nuvashalauncher_accounts_count (accounts), ==, 1);
   g_assert_nonnull (nuvashalauncher_accounts_find (accounts, first->id));
@@ -302,11 +296,10 @@ test_extended_cli_commands (void)
   {
     g_autoptr (NuvashaLauncherAccount) probe = NULL;
     g_autoptr (GError) probe_error = NULL;
-    g_autofree char *accounts_path =
-      g_build_filename (data_home, "nuvashalauncher", "accounts.json", NULL);
     g_autoptr (NuvashaLauncherAccounts) accounts =
-      nuvashalauncher_accounts_new_for_path (accounts_path);
-    g_autofree char *accounts_dir = g_path_get_dirname (accounts_path);
+      nuvashalauncher_accounts_new ();
+    g_autofree char *accounts_dir =
+      g_build_filename (data_home, "nuvashalauncher", NULL);
 
     g_assert_cmpint (g_mkdir_with_parents (accounts_dir, 0700), ==, 0);
     probe = g_new0 (NuvashaLauncherAccount, 1);

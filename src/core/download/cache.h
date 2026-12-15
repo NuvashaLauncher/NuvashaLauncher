@@ -25,6 +25,13 @@ NuvashaLauncherTaskScope *nuvashalauncher_cache_prune_async (gint64             
                                          GAsyncReadyCallback callback,
                                          gpointer            user_data);
 
+/* Like nuvashalauncher_cache_prune_async(), but skips the directory walk when
+ * a prune already completed within the cooldown window. Returns NULL when
+ * skipped and @callback is NULL; otherwise completes with FALSE. */
+NuvashaLauncherTaskScope *nuvashalauncher_cache_prune_if_due_async (gint64              api_max_age_seconds,
+                                                                    GAsyncReadyCallback callback,
+                                                                    gpointer            user_data);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CACHE_H */

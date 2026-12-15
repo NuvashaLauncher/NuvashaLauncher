@@ -21,14 +21,8 @@
 static char *
 create_private_pack_temp_path (GError **error)
 {
-  g_autofree char *tmp_dir = g_build_filename (
-    g_get_user_cache_dir (), "nuvashalauncher", "tmp", NULL);
-
-  if (!nuvashalauncher_fs_make_directory (tmp_dir, 0700, error))
-    return NULL;
-
   g_autofree char *template = g_build_filename (
-    tmp_dir, "pack-XXXXXX.mrpack", NULL);
+    g_get_tmp_dir (), "nuvashalauncher-pack-XXXXXX.mrpack", NULL);
   int fd = g_mkstemp_full (template, 0, 0600);
   if (fd < 0)
     {

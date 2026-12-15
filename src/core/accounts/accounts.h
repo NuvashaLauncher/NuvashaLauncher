@@ -22,8 +22,7 @@
  * Exactly one account is active, and it is the one the launcher runs the
  * game as. Tokens are never logged or printed in an error. Account records,
  * including offline accounts and cosmetic selections, are stored in the
- * desktop Secret Service. The filename accepted by the test/path constructor
- * remains only as an API compatibility value; it is not read or written. */
+ * desktop Secret Service. */
 
 #ifndef NUVASHALAUNCHER_ACCOUNTS_H
 #define NUVASHALAUNCHER_ACCOUNTS_H
@@ -121,13 +120,10 @@ enum {
   NUVASHALAUNCHER_ACCOUNTS_N_SIGNALS
 };
 
-/* The store of the user's own file. Returns immediately with an empty store;
-   call nuvashalauncher_accounts_load_async() (or _load_sync() in CLI/tests)
-   to populate it from the Secret Service. (transfer full) */
+/* Returns immediately with an empty store; call
+ * nuvashalauncher_accounts_load_async() (or _load_sync() in CLI/tests) to
+ * populate it from the Secret Service. (transfer full) */
 NuvashaLauncherAccounts *nuvashalauncher_accounts_new (void);
-
-/* Create a store backed by @filename. Returns immediately with an empty store. (transfer full) */
-NuvashaLauncherAccounts *nuvashalauncher_accounts_new_for_path (const char *filename);
 
 void     nuvashalauncher_accounts_load_async (NuvashaLauncherAccounts *self,
                                               GCancellable            *cancellable,

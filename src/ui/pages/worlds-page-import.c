@@ -11,7 +11,7 @@
 #include "minecraft/nbt.h"
 #include "widgets/ui-feedback.h"
 
-#define MAX_WORLD_UNPACKED_BYTES (G_GUINT64_CONSTANT (4) * 1024 * 1024 * 1024)
+#define MAX_WORLD_UNPACKED_BYTES (G_GUINT64_CONSTANT (64) * 1024 * 1024 * 1024)
 
 #include <archive.h>
 #include <archive_entry.h>

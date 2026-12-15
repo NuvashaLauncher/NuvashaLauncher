@@ -22,6 +22,8 @@
 #define CACHE_ICONS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
 #define CACHE_VERSIONS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
 #define CACHE_SKINS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
+#define CACHE_PRUNE_MIN_INTERVAL_SECONDS (6 * 60 * 60)
+#define CACHE_PRUNE_STAMP_NAME ".last-prune"
 
 static char *
 cache_directory (const char *child)
@@ -175,10 +177,8 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
     g_build_filename (cache_root, CACHE_SUBDIR, "icons", "local", NULL);
   g_autofree char *versions_dir =
     g_build_filename (cache_root, CACHE_SUBDIR, "versions", NULL);
-  g_autofree char *skins_dir =
-    g_build_filename (cache_root, CACHE_SUBDIR, "skins", NULL);
   g_autofree char *capes_dir =
-    g_build_filename (cache_root, CACHE_SUBDIR, "skins", "capes", NULL);
+    g_build_filename (cache_root, CACHE_SUBDIR, "capes", NULL);
   g_autofree char *schemas_dir =
     g_build_filename (cache_root, CACHE_SUBDIR, "schemas", NULL);
   g_autofree char *java_cache_file =
@@ -194,8 +194,6 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
                    CACHE_ICONS_MAX_BYTES, cancellable);
   prune_directory (versions_dir, CACHE_VERSIONS_MAX_AGE_SECONDS,
                    CACHE_VERSIONS_MAX_BYTES, cancellable);
-  prune_directory (skins_dir, CACHE_SKINS_MAX_AGE_SECONDS,
-                   CACHE_SKINS_MAX_BYTES, cancellable);
   prune_directory (capes_dir, CACHE_SKINS_MAX_AGE_SECONDS,
                    CACHE_SKINS_MAX_BYTES, cancellable);
   prune_directory (schemas_dir, CACHE_ICONS_MAX_AGE_SECONDS,
@@ -211,6 +209,15 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
       g_unlink (java_cache_file);
   }
   prune_directory (files_dir, 0, CACHE_FILES_MAX_BYTES, cancellable);
+
+  if (!g_cancellable_is_cancelled (cancellable))
+    {
+      g_autofree char *cache_dir = g_build_filename (cache_root, CACHE_SUBDIR, NULL);
+      g_autofree char *stamp_path = g_build_filename (cache_dir, CACHE_PRUNE_STAMP_NAME, NULL);
+
+      if (g_mkdir_with_parents (cache_dir, 0755) == 0)
+        g_file_set_contents (stamp_path, "", 0, NULL);
+    }
 
   if (!nuvashalauncher_task_scope_return_error_if_cancelled (data->scope))
     nuvashalauncher_task_scope_return_boolean (data->scope, TRUE);
@@ -234,4 +241,32 @@ nuvashalauncher_cache_prune_async (gint64              api_max_age_seconds,
   g_task_set_task_data (task, data, (GDestroyNotify) cache_prune_data_free);
   g_task_run_in_thread (task, cache_prune_thread);
   return g_steal_pointer (&scope);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_cache_prune_if_due_async (gint64              api_max_age_seconds,
+                                          GAsyncReadyCallback callback,
+                                          gpointer            user_data)
+{
+  g_autofree char *stamp_path = cache_directory (CACHE_PRUNE_STAMP_NAME);
+  GStatBuf st;
+
+  if (g_lstat (stamp_path, &st) == 0 && S_ISREG (st.st_mode))
+    {
+      gint64 now = g_get_real_time () / G_USEC_PER_SEC;
+
+      if (now >= (gint64) st.st_mtime &&
+          (now - (gint64) st.st_mtime) < CACHE_PRUNE_MIN_INTERVAL_SECONDS)
+        {
+          if (callback == NULL)
+            return NULL;
+
+          g_autoptr (NuvashaLauncherTaskScope) scope =
+            nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+          nuvashalauncher_task_scope_return_boolean (scope, FALSE);
+          return g_steal_pointer (&scope);
+        }
+    }
+
+  return nuvashalauncher_cache_prune_async (api_max_age_seconds, callback, user_data);
 }

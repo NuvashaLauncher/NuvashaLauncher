@@ -4,15 +4,72 @@
 
 #include "main-window-model.h"
 
+#include "accounts/skin-service.h"
 #include "download/download.h"
 #include "download/downloads.h"
 #include "launcher/launcher.h"
+
+/* Tracks launch count, play time, last session, and crashes on @instance. */
+static void
+track_play_time (NuvashaLauncherMainWindowModel *model,
+                 NuvashaLauncher                *launcher,
+                 NuvashaLauncherLaunchState      state)
+{
+  NuvashaLauncherInstance *instance = nuvashalauncher_launcher_get_instance (launcher);
+
+  if (model->manager == NULL)
+    return;
+
+  if (state == NUVASHALAUNCHER_LAUNCH_RUNNING)
+    {
+      if (g_object_get_data (G_OBJECT (launcher), "nuvashalauncher-play-start") == NULL)
+        {
+          g_object_set_data_full (G_OBJECT (launcher), "nuvashalauncher-play-start",
+                                  g_memdup2 (&(gint64) { g_get_monotonic_time () },
+                                             sizeof (gint64)), g_free);
+          if (instance != NULL)
+            nuvashalauncher_instance_manager_record_launch (
+              model->manager, instance, NULL);
+        }
+    }
+  else if (!nuvashalauncher_launch_state_is_busy (state))
+    {
+      g_autofree gint64 *start = g_object_steal_data (
+        G_OBJECT (launcher), "nuvashalauncher-play-start");
+      gboolean crashed = (state == NUVASHALAUNCHER_LAUNCH_CRASHED);
+
+      if (instance != NULL && (start != NULL || crashed))
+        {
+          guint64 elapsed = start != NULL
+            ? (guint64) ((g_get_monotonic_time () - *start) / G_USEC_PER_SEC)
+            : 0;
+          nuvashalauncher_instance_manager_finish_session (
+            model->manager, instance, elapsed, crashed, NULL);
+        }
+    }
+}
+
+static void
+on_model_launcher_state (NuvashaLauncher            *launcher,
+                         NuvashaLauncherLaunchState  state,
+                         const char                 *detail,
+                         gpointer                    user_data)
+{
+  NuvashaLauncherMainWindowModel *model = user_data;
+
+  track_play_time (model, launcher, state);
+
+  if (model->launcher_state_callback != NULL)
+    model->launcher_state_callback (launcher, state, detail,
+                                    model->launcher_state_user_data);
+}
 
 NuvashaLauncherMainWindowModel *
 nuvashalauncher_main_window_model_new (void)
 {
   NuvashaLauncherMainWindowModel *model = g_new0 (NuvashaLauncherMainWindowModel, 1);
 
+  g_atomic_ref_count_init (&model->ref_count);
   model->context = nuvashalauncher_context_new ();
   nuvashalauncher_context_set_instances (model->context, NULL);
   model->settings = nuvashalauncher_context_get_settings (model->context);
@@ -28,6 +85,48 @@ nuvashalauncher_main_window_model_new (void)
   return model;
 }
 
+NuvashaLauncherMainWindowModel *
+nuvashalauncher_main_window_model_ref (NuvashaLauncherMainWindowModel *model)
+{
+  g_return_val_if_fail (model != NULL, NULL);
+
+  g_atomic_ref_count_inc (&model->ref_count);
+  return model;
+}
+
+void
+nuvashalauncher_main_window_model_unref (NuvashaLauncherMainWindowModel *model)
+{
+  if (model == NULL)
+    return;
+
+  if (!g_atomic_ref_count_dec (&model->ref_count))
+    return;
+
+  model->launcher_state_callback = NULL;
+  model->launcher_state_user_data = NULL;
+
+  if (model->launchers != NULL)
+    {
+      GHashTableIter iter;
+      gpointer value = NULL;
+
+      g_hash_table_iter_init (&iter, model->launchers);
+      while (g_hash_table_iter_next (&iter, NULL, &value))
+        g_signal_handlers_disconnect_by_data (value, model);
+      g_clear_pointer (&model->launchers, g_hash_table_unref);
+    }
+
+  g_clear_pointer (&model->instance_dialogs, g_hash_table_unref);
+  nuvashalauncher_download_service_cancel_queued (model->download_service);
+  model->download_service = NULL;
+  model->manager = NULL;
+  model->settings = NULL;
+  model->accounts = NULL;
+  g_clear_object (&model->context);
+  g_free (model);
+}
+
 void
 nuvashalauncher_main_window_model_set_manager (NuvashaLauncherMainWindowModel *model,
                                                NuvashaLauncherInstanceManager *manager)
@@ -41,18 +140,7 @@ nuvashalauncher_main_window_model_set_manager (NuvashaLauncherMainWindowModel *m
 void
 nuvashalauncher_main_window_model_free (NuvashaLauncherMainWindowModel *model)
 {
-  if (model == NULL)
-    return;
-
-  g_clear_pointer (&model->launchers, g_hash_table_unref);
-  g_clear_pointer (&model->instance_dialogs, g_hash_table_unref);
-  nuvashalauncher_download_service_cancel_queued (model->download_service);
-  model->download_service = NULL;
-  model->manager = NULL;
-  model->settings = NULL;
-  model->accounts = NULL;
-  g_clear_object (&model->context);
-  g_free (model);
+  nuvashalauncher_main_window_model_unref (model);
 }
 
 gboolean
@@ -71,6 +159,38 @@ nuvashalauncher_main_window_model_has_active_launch (NuvashaLauncherMainWindowMo
       return TRUE;
 
   return FALSE;
+}
+
+gboolean
+nuvashalauncher_main_window_model_has_background_work (NuvashaLauncherMainWindowModel *model)
+{
+  if (nuvashalauncher_downloads_count () > 0)
+    return TRUE;
+
+  if (nuvashalauncher_skin_service_background_work_active ())
+    return TRUE;
+
+  if (model != NULL && model->accounts != NULL &&
+      nuvashalauncher_accounts_has_pending_writes (model->accounts))
+    return TRUE;
+
+  if (model != NULL && model->manager != NULL &&
+      nuvashalauncher_instance_manager_has_pending_saves (model->manager))
+    return TRUE;
+
+  return nuvashalauncher_main_window_model_has_active_launch (model);
+}
+
+void
+nuvashalauncher_main_window_model_set_launcher_state_callback (
+  NuvashaLauncherMainWindowModel                  *model,
+  NuvashaLauncherMainWindowModelLauncherStateFunc  callback,
+  gpointer                                         user_data)
+{
+  g_return_if_fail (model != NULL);
+
+  model->launcher_state_callback = callback;
+  model->launcher_state_user_data = user_data;
 }
 
 NuvashaLauncher *
@@ -99,10 +219,86 @@ nuvashalauncher_main_window_model_get_or_create_launcher (NuvashaLauncherMainWin
     return NULL;
 
   launcher = nuvashalauncher_launcher_new (instance, model->settings, model->accounts);
+  g_signal_connect (launcher, "state",
+                    G_CALLBACK (on_model_launcher_state), model);
   g_hash_table_insert (model->launchers, g_strdup (instance_id), launcher);
 
   if (created != NULL)
     *created = TRUE;
 
   return launcher;
+}
+
+void
+nuvashalauncher_main_window_model_drop_removed_launchers (NuvashaLauncherMainWindowModel *model)
+{
+  GHashTableIter iter;
+  gpointer key = NULL;
+  gpointer value = NULL;
+
+  if (model == NULL || model->launchers == NULL || model->manager == NULL)
+    return;
+
+  g_hash_table_iter_init (&iter, model->launchers);
+  while (g_hash_table_iter_next (&iter, &key, &value))
+    {
+      NuvashaLauncher *launcher = NUVASHALAUNCHER_LAUNCHER (value);
+
+      if (nuvashalauncher_instance_manager_get_by_id (model->manager, (const char *) key)
+            != NULL)
+        continue;
+
+      g_signal_handlers_disconnect_by_data (launcher, model);
+      nuvashalauncher_launcher_stop (launcher);
+      g_hash_table_iter_remove (&iter);
+    }
+}
+
+gboolean
+nuvashalauncher_main_window_model_launch_instance_with_options (
+  NuvashaLauncherMainWindowModel *model,
+  const char                     *instance_id,
+  const char                     *account_id,
+  const char                     *world_name,
+  const char                     *server_address,
+  GError                        **error)
+{
+  NuvashaLauncherInstance *instance;
+  NuvashaLauncher *launcher;
+
+  g_return_val_if_fail (model != NULL, FALSE);
+  g_return_val_if_fail (model->manager != NULL, FALSE);
+  g_return_val_if_fail (instance_id != NULL && *instance_id != '\0', FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  instance = nuvashalauncher_instance_manager_find (model->manager,
+                                                    instance_id, error);
+  if (instance == NULL)
+    return FALSE;
+
+  launcher = nuvashalauncher_main_window_model_get_or_create_launcher (
+    model, nuvashalauncher_instance_get_id (instance), NULL);
+  if (launcher == NULL)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
+                           "the instance launcher could not be created");
+      return FALSE;
+    }
+
+  if (account_id != NULL &&
+      !nuvashalauncher_launcher_set_account (launcher, account_id, error))
+    return FALSE;
+
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)))
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_BUSY,
+                   "instance \"%s\" is already running", instance_id);
+      return FALSE;
+    }
+
+  if (world_name != NULL || server_address != NULL)
+    nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);
+
+  nuvashalauncher_launcher_start (launcher);
+  return TRUE;
 }

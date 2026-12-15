@@ -221,7 +221,6 @@ test_token_expiry (void)
 static void
 test_one_active_account (void)
 {
-  g_autofree char *path = temporary_path ("accounts.json");
   g_autoptr (NuvashaLauncherAccounts) store = NULL;
   g_autoptr (NuvashaLauncherAccount) one = NULL;
   g_autoptr (NuvashaLauncherAccount) two = NULL;
@@ -234,7 +233,7 @@ test_one_active_account (void)
   test_secret_store_remove_account ("Steve");
   test_secret_store_remove_account ("Alex");
   test_secret_store_clear_active ();
-  store = nuvashalauncher_accounts_new_for_path (path);
+  store = nuvashalauncher_accounts_new ();
   nuvashalauncher_accounts_load_sync (store, NULL);
   g_assert_cmpuint (nuvashalauncher_accounts_count (store), ==, 0);
 
@@ -249,12 +248,7 @@ test_one_active_account (void)
   two = nuvashalauncher_account_new_offline ("jeb_", &error);
   g_assert_no_error (error);
 
-  if (!nuvashalauncher_accounts_add (store, one, &error))
-    {
-      g_test_skip ("Secret Service is unavailable in this environment");
-      remove_temporary_path (path);
-      return;
-    }
+  g_assert_true (nuvashalauncher_accounts_add (store, one, &error));
   g_assert_no_error (error);
   g_assert_cmpstr (nuvashalauncher_accounts_get_active_id (store), ==, "TestUser");
 
@@ -294,7 +288,6 @@ test_one_active_account (void)
   g_assert_error (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN);
 
   nuvashalauncher_accounts_flush_sync (store, NULL);
-  remove_temporary_path (path);
 
   g_print ("ok - there is one active account and it is one of them\n");
 }
@@ -311,7 +304,7 @@ test_persistence (void)
   NuvashaLauncherAccount *found = NULL;
   g_autoptr (GError) error = NULL;
 
-  store = nuvashalauncher_accounts_new_for_path (path);
+  store = nuvashalauncher_accounts_new ();
   nuvashalauncher_accounts_load_sync (store, NULL);
   account = microsoft_account (1800000000, "the-access-token");
   account->refresh_token = g_strdup ("the-refresh-token");
@@ -319,15 +312,8 @@ test_persistence (void)
   account->skin_model = g_strdup ("SLIM");
   account->cape_id = g_strdup ("cape");
 
-  /* Secret Service is an installation requirement for account persistence,
-   * but headless test environments may not provide one. */
   test_secret_store_remove_account (account->id);
-  if (!nuvashalauncher_accounts_add (store, account, &error))
-    {
-      g_test_skip ("Secret Service is unavailable in this environment");
-      remove_temporary_path (path);
-      return;
-    }
+  g_assert_true (nuvashalauncher_accounts_add (store, account, &error));
   g_assert_no_error (error);
 
   g_autoptr (NuvashaLauncherAccount) offline =
@@ -339,7 +325,7 @@ test_persistence (void)
   g_assert_false (g_file_test (path, G_FILE_TEST_EXISTS));
   nuvashalauncher_accounts_flush_sync (store, NULL);
 
-  reopened = nuvashalauncher_accounts_new_for_path (path);
+  reopened = nuvashalauncher_accounts_new ();
   nuvashalauncher_accounts_load_sync (reopened, NULL);
   g_assert_cmpuint (nuvashalauncher_accounts_count (reopened), ==, 2);
   found = nuvashalauncher_accounts_get_active (reopened);
@@ -390,7 +376,6 @@ on_changed (NuvashaLauncherAccounts *store G_GNUC_UNUSED, gpointer user_data)
 static void
 test_adding_the_same_account_twice (void)
 {
-  g_autofree char *path = temporary_path ("accounts.json");
   g_autoptr (NuvashaLauncherAccounts) store = NULL;
   g_autoptr (NuvashaLauncherAccount) account = NULL;
   g_autoptr (NuvashaLauncherAccount) other = NULL;
@@ -400,18 +385,13 @@ test_adding_the_same_account_twice (void)
   test_secret_store_remove_account ("069a79f444e94726a5befca90e38aaf5");
   test_secret_store_remove_account ("TestUser");
   test_secret_store_clear_active ();
-  store = nuvashalauncher_accounts_new_for_path (path);
+  store = nuvashalauncher_accounts_new ();
   nuvashalauncher_accounts_load_sync (store, NULL);
 
   g_signal_connect (store, "changed", G_CALLBACK (on_changed), &changed);
 
   account = microsoft_account (1800000000, "first-token");
-  if (!nuvashalauncher_accounts_add (store, account, &error))
-    {
-      g_test_skip ("Secret Service is unavailable in this environment");
-      remove_temporary_path (path);
-      return;
-    }
+  g_assert_true (nuvashalauncher_accounts_add (store, account, &error));
   g_assert_no_error (error);
   g_assert_cmpuint (changed, ==, 1);
 
@@ -449,8 +429,6 @@ test_adding_the_same_account_twice (void)
   test_secret_store_remove_account ("TestUser");
   test_secret_store_clear_active ();
 
-  remove_temporary_path (path);
-
   g_print ("ok - signing in again replaces the account it signed in to\n");
 }
 
@@ -481,8 +459,7 @@ on_refresh_result (GObject *source, GAsyncResult *result, gpointer user_data)
 static void
 test_refresh_waiters (void)
 {
-  g_autofree char *path = temporary_path ("accounts.json");
-  g_autoptr (NuvashaLauncherAccounts) store = nuvashalauncher_accounts_new_for_path (path);
+  g_autoptr (NuvashaLauncherAccounts) store = nuvashalauncher_accounts_new ();
   g_autoptr (NuvashaLauncherAccount) account = microsoft_account (0, "expired-test-token");
   g_autoptr (GCancellable) cancel = g_cancellable_new ();
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
@@ -501,7 +478,6 @@ test_refresh_waiters (void)
   g_assert_true (nuvashalauncher_accounts_remove (store, account->id, &error));
   g_assert_no_error (error);
   nuvashalauncher_accounts_flush_sync (store, NULL);
-  remove_temporary_path (path);
   g_print ("ok - cancelling a refresh waiter leaves the other waiter active\n");
 }
 

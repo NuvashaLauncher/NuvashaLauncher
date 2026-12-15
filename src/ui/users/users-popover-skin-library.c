@@ -91,8 +91,8 @@ cached_cape_path (const char *url)
     return NULL;
   identity = skin_name_for_url (url);
   name = g_strconcat (identity, ".png", NULL);
-  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", "skins",
-                           "capes", name, NULL);
+  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", "capes",
+                           name, NULL);
 }
 
 typedef struct {
@@ -217,7 +217,7 @@ append_local_skins_thread (GTask        *task,
     g_ptr_array_new_with_free_func (local_skin_entry_free);
   const char *name;
 
-  if (!nuvashalauncher_fs_make_directory (directory, 0755, NULL) ||
+  if (!g_file_test (directory, G_FILE_TEST_IS_DIR) ||
       (dir = g_dir_open (directory, 0, NULL)) == NULL)
     {
       g_task_return_pointer (task, g_steal_pointer (&entries),

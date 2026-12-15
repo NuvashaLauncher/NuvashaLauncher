@@ -30,11 +30,10 @@ test_context_isolated_paths (void)
   g_autofree char *tmp = g_dir_make_tmp ("nuvashalauncher-context-XXXXXX", &error);
   g_assert_no_error (error);
   g_assert_nonnull (tmp);
-  g_autofree char *accounts_path = g_build_filename (tmp, "accounts.json", NULL);
   g_autofree char *instances_dir = g_build_filename (tmp, "instances-root", NULL);
 
   g_autoptr (NuvashaLauncherContext) ctx =
-    nuvashalauncher_context_new_with_paths (accounts_path, instances_dir);
+    nuvashalauncher_context_new_with_paths (instances_dir);
 
   g_assert_nonnull (ctx);
   g_assert_true (NUVASHALAUNCHER_IS_SETTINGS (nuvashalauncher_context_get_settings (ctx)));

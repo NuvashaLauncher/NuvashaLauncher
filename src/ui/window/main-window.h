@@ -11,6 +11,7 @@
 #include <adwaita.h>
 
 #include "instance/instance-manager.h"
+#include "window/main-window-model.h"
 
 G_BEGIN_DECLS
 
@@ -23,6 +24,20 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherMainWindow, nuvashalauncher_main_window, NU
  * window takes its own reference on @manager until it is destroyed. */
 NuvashaLauncherMainWindow *nuvashalauncher_main_window_new (AdwApplication      *application,
                                     NuvashaLauncherInstanceManager *manager);
+
+/* Creates a main window bound to an existing session @model so closing the
+ * window can destroy the widget tree while background launches and transfers
+ * continue in @model. */
+NuvashaLauncherMainWindow *nuvashalauncher_main_window_new_with_model (
+  AdwApplication                 *application,
+  NuvashaLauncherMainWindowModel *model);
+
+/* Presents crash logs and/or error toasts on @self for a launcher state change. */
+void nuvashalauncher_main_window_handle_launcher_state (
+  NuvashaLauncherMainWindow  *self,
+  NuvashaLauncher            *launcher,
+  NuvashaLauncherLaunchState  state,
+  const char                 *detail);
 
 /* Starts an instance by its stable ID without presenting the window. */
 gboolean nuvashalauncher_main_window_launch_instance_with_options (NuvashaLauncherMainWindow *self,

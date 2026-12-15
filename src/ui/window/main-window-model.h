@@ -16,22 +16,46 @@ G_BEGIN_DECLS
 
 typedef struct _NuvashaLauncherMainWindowModel NuvashaLauncherMainWindowModel;
 
+typedef void (*NuvashaLauncherMainWindowModelLauncherStateFunc) (
+  NuvashaLauncher            *launcher,
+  NuvashaLauncherLaunchState  state,
+  const char                 *detail,
+  gpointer                    user_data);
+
 NuvashaLauncherMainWindowModel *nuvashalauncher_main_window_model_new (void);
+NuvashaLauncherMainWindowModel *nuvashalauncher_main_window_model_ref (
+  NuvashaLauncherMainWindowModel *model);
+void nuvashalauncher_main_window_model_unref (NuvashaLauncherMainWindowModel *model);
 void nuvashalauncher_main_window_model_set_manager (
   NuvashaLauncherMainWindowModel *model,
   NuvashaLauncherInstanceManager *manager);
 void nuvashalauncher_main_window_model_free (NuvashaLauncherMainWindowModel *model);
 gboolean nuvashalauncher_main_window_model_has_active_launch (NuvashaLauncherMainWindowModel *model);
+gboolean nuvashalauncher_main_window_model_has_background_work (NuvashaLauncherMainWindowModel *model);
+void nuvashalauncher_main_window_model_set_launcher_state_callback (
+  NuvashaLauncherMainWindowModel                  *model,
+  NuvashaLauncherMainWindowModelLauncherStateFunc  callback,
+  gpointer                                         user_data);
 NuvashaLauncher *nuvashalauncher_main_window_model_get_or_create_launcher (
   NuvashaLauncherMainWindowModel *model,
   const char                     *instance_id,
   gboolean                       *created);
+void nuvashalauncher_main_window_model_drop_removed_launchers (
+  NuvashaLauncherMainWindowModel *model);
+gboolean nuvashalauncher_main_window_model_launch_instance_with_options (
+  NuvashaLauncherMainWindowModel *model,
+  const char                     *instance_id,
+  const char                     *account_id,
+  const char                     *world_name,
+  const char                     *server_address,
+  GError                        **error);
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherMainWindowModel,
-                               nuvashalauncher_main_window_model_free)
+                               nuvashalauncher_main_window_model_unref)
 
 struct _NuvashaLauncherMainWindowModel
 {
+  gatomicrefcount ref_count;
   NuvashaLauncherContext *context;
   NuvashaLauncherInstanceManager *manager;
   NuvashaLauncherDownloadService *download_service;
@@ -39,6 +63,9 @@ struct _NuvashaLauncherMainWindowModel
   NuvashaLauncherAccounts *accounts;
   GHashTable *launchers;
   GHashTable *instance_dialogs;
+  NuvashaLauncherMainWindowModelLauncherStateFunc launcher_state_callback;
+  gpointer launcher_state_user_data;
+  gboolean cache_pruned;
 };
 
 G_END_DECLS

@@ -116,18 +116,13 @@ check_skin_dialog (const char *remote_skin, int width, int height)
   AdwDialog *dialog = NULL;
   g_autoptr (GtkImage) image = NULL;
   g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-skin-dialog-XXXXXX", NULL);
-  g_autofree char *accounts_path = g_build_filename (root, "accounts.json", NULL);
   g_autoptr (GtkWindow) window = NULL;
   GtkButton *button;
 
-  accounts = nuvashalauncher_accounts_new_for_path (accounts_path);
+  accounts = nuvashalauncher_accounts_new ();
   account = nuvashalauncher_account_new_offline ("SkinTest", &error);
   g_assert_no_error (error);
-  if (!nuvashalauncher_accounts_add (accounts, account, &error))
-    {
-      g_test_skip ("Secret Service is unavailable in this environment");
-      return;
-    }
+  g_assert_true (nuvashalauncher_accounts_add (accounts, account, &error));
   g_assert_no_error (error);
   owner = g_object_ref_sink (nuvashalauncher_users_popover_new (accounts));
   if (remote_skin != NULL)
@@ -253,7 +248,6 @@ test_missing_local_skin_cleans_upload_state (void)
   g_autoptr (NuvashaLauncherUsersPopover) owner = NULL;
   g_autoptr (GError) error = NULL;
   g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-skin-upload-XXXXXX", NULL);
-  g_autofree char *accounts_path = g_build_filename (root, "accounts.json", NULL);
   g_autofree char *missing = g_build_filename (root, "missing.png", NULL);
   g_autofree char *uri = g_filename_to_uri (missing, NULL, NULL);
   g_autofree char *preview_path = g_build_filename (root, "preview.png", NULL);
@@ -274,7 +268,7 @@ test_missing_local_skin_cleans_upload_state (void)
   g_log_set_fatal_mask (NULL, G_LOG_LEVEL_ERROR | G_LOG_LEVEL_CRITICAL);
   g_log_set_always_fatal (G_LOG_LEVEL_ERROR | G_LOG_LEVEL_CRITICAL);
 
-  accounts = nuvashalauncher_accounts_new_for_path (accounts_path);
+  accounts = nuvashalauncher_accounts_new ();
   account = nuvashalauncher_account_new_offline ("SkinTest", &error);
   g_assert_no_error (error);
   account->avatar_url = g_strdup (preview_uri);
@@ -282,11 +276,7 @@ test_missing_local_skin_cleans_upload_state (void)
   gdk_pixbuf_fill (preview, 0xffffffff);
   g_assert_true (gdk_pixbuf_save (preview, preview_path, "png", &error, NULL));
   g_assert_no_error (error);
-  if (!nuvashalauncher_accounts_add (accounts, account, &error))
-    {
-      g_test_skip ("Secret Service is unavailable in this environment");
-      return;
-    }
+  g_assert_true (nuvashalauncher_accounts_add (accounts, account, &error));
   g_assert_no_error (error);
   owner = g_object_ref_sink (nuvashalauncher_users_popover_new (accounts));
   g_hash_table_replace (owner->profile_cache, g_strdup (account->id),
@@ -351,7 +341,6 @@ test_missing_local_skin_cleans_upload_state (void)
   nuvashalauncher_accounts_flush_sync (accounts, NULL);
   test_secret_store_remove_account ("SkinTest");
   test_secret_store_clear_active ();
-  g_remove (accounts_path);
   g_remove (preview_path);
   g_rmdir (root);
 }

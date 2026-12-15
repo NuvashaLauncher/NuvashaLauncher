@@ -52,8 +52,6 @@ void nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
                                             const char   *path,
                                             GCancellable *cancellable);
 
-/* Replaces @path with a 64x64-or-smaller PNG suitable for the icon cache. */
-
 /* Fetches @url into the icon cache and calls @callback when it is there.
  * The answer is the path of the cached file, or NULL when there is no
  * url, the download failed or it was cancelled. The callback is handed
@@ -77,6 +75,9 @@ char *nuvashalauncher_icon_load_finish (GAsyncResult *result, GError **error);
 /* The directory the icons are kept in, for a test to look at.
  * (transfer full) */
 char *nuvashalauncher_icon_cache_directory (void);
+
+/* Drops the in-memory decoded icon textures (leaving cached files on disk). */
+void nuvashalauncher_icon_texture_cache_clear (void);
 
 G_END_DECLS
 

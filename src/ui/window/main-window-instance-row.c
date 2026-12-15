@@ -7,6 +7,7 @@
 #include "main-window-private.h"
 #include "pages/instance/instance-page.h"
 #include "util/i18n.h"
+#include "widgets/texture-lru.h"
 #include "widgets/ui-feedback.h"
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -18,176 +19,37 @@
 
 /* Virtualized instance-list row rendering and actions. */
 
-typedef struct {
-  char *key;
-  GdkTexture *texture;
-} CachedInstanceIcon;
-
-typedef struct {
-  GHashTable *map; /* key -> GList* (node in order) */
-  GQueue order;    /* head = MRU, tail = LRU */
-} InstanceIconLru;
-
-static GdkTexture *cached_fallback_pack_texture = NULL;
-static GApplication *cached_instance_row_app = NULL;
-static InstanceIconLru *cached_instance_icon_lru = NULL;
-
-static void
-cached_instance_icon_free (gpointer data)
-{
-  CachedInstanceIcon *entry = data;
-
-  if (entry == NULL)
-    return;
-  g_free (entry->key);
-  g_clear_object (&entry->texture);
-  g_free (entry);
-}
-
-static void
-instance_icon_lru_free (gpointer data)
-{
-  InstanceIconLru *lru = data;
-
-  if (lru == NULL)
-    return;
-  /* Unref map first while keys stored inside entries are still valid. */
-  g_clear_pointer (&lru->map, g_hash_table_unref);
-  g_queue_clear_full (&lru->order, cached_instance_icon_free);
-  g_free (lru);
-}
-
-static void
-on_instance_row_app_weak_notify (gpointer  data G_GNUC_UNUSED,
-                                 GObject  *where_the_object_was)
-{
-  if ((GObject *) cached_instance_row_app == where_the_object_was)
-    {
-      cached_instance_row_app = NULL;
-      g_clear_object (&cached_fallback_pack_texture);
-      g_clear_pointer (&cached_instance_icon_lru, instance_icon_lru_free);
-    }
-}
+static NuvashaLauncherAppTextureCache instance_icon_cache = {
+  .max_entries = INSTANCE_ICON_LRU_MAX,
+};
 
 __attribute__ ((destructor)) static void
 clear_cached_instance_row_caches (void)
 {
-  if (cached_instance_row_app != NULL)
-    {
-      g_object_weak_unref (G_OBJECT (cached_instance_row_app),
-                           on_instance_row_app_weak_notify, NULL);
-      cached_instance_row_app = NULL;
-    }
-  g_clear_object (&cached_fallback_pack_texture);
-  g_clear_pointer (&cached_instance_icon_lru, instance_icon_lru_free);
+  nuvashalauncher_app_texture_cache_dispose (&instance_icon_cache);
 }
 
-static GApplication *
-ensure_instance_row_app (void)
+void
+nuvashalauncher_instance_icon_cache_clear (void)
 {
-  GApplication *app = g_application_get_default ();
-
-  if (app == NULL)
-    return NULL;
-
-  if (cached_instance_row_app != app)
-    {
-      if (cached_instance_row_app != NULL)
-        g_object_weak_unref (G_OBJECT (cached_instance_row_app),
-                             on_instance_row_app_weak_notify, NULL);
-      g_clear_object (&cached_fallback_pack_texture);
-      g_clear_pointer (&cached_instance_icon_lru, instance_icon_lru_free);
-      cached_instance_row_app = app;
-      g_object_weak_ref (G_OBJECT (app), on_instance_row_app_weak_notify, NULL);
-    }
-
-  return app;
+  nuvashalauncher_app_texture_cache_clear (&instance_icon_cache);
 }
 
 static GdkTexture *
 get_fallback_pack_texture (void)
 {
-  GApplication *app = ensure_instance_row_app ();
+  static const char *cache_key = "resource:/io/github/nuvashalauncher/nuvashalauncher/fallback.png";
+  GdkTexture *cached =
+    nuvashalauncher_app_texture_cache_lookup (&instance_icon_cache, cache_key);
 
-  if (app != NULL && cached_fallback_pack_texture != NULL)
-    return g_object_ref (cached_fallback_pack_texture);
+  if (cached != NULL)
+    return g_object_ref (cached);
 
   GdkTexture *texture = gdk_texture_new_from_resource (
     "/io/github/nuvashalauncher/nuvashalauncher/fallback.png");
-  if (texture != NULL && app != NULL)
-    cached_fallback_pack_texture = g_object_ref (texture);
+  if (texture != NULL)
+    nuvashalauncher_app_texture_cache_insert (&instance_icon_cache, cache_key, texture);
   return texture;
-}
-
-static InstanceIconLru *
-instance_icon_cache (void)
-{
-  if (ensure_instance_row_app () == NULL)
-    return NULL;
-
-  if (cached_instance_icon_lru == NULL)
-    {
-      cached_instance_icon_lru = g_new0 (InstanceIconLru, 1);
-      cached_instance_icon_lru->map = g_hash_table_new (g_str_hash, g_str_equal);
-    }
-
-  return cached_instance_icon_lru;
-}
-
-static GdkTexture *
-instance_icon_cache_lookup (InstanceIconLru *lru, const char *key)
-{
-  if (lru == NULL || key == NULL)
-    return NULL;
-
-  GList *node = g_hash_table_lookup (lru->map, key);
-  if (node == NULL)
-    return NULL;
-
-  if (node != lru->order.head)
-    {
-      g_queue_unlink (&lru->order, node);
-      g_queue_push_head_link (&lru->order, node);
-    }
-
-  return ((CachedInstanceIcon *) node->data)->texture;
-}
-
-static void
-instance_icon_cache_insert (InstanceIconLru *lru,
-                            const char      *key,
-                            GdkTexture      *texture)
-{
-  if (lru == NULL || key == NULL || texture == NULL)
-    return;
-
-  GList *existing = g_hash_table_lookup (lru->map, key);
-  if (existing != NULL)
-    {
-      CachedInstanceIcon *entry = existing->data;
-      g_set_object (&entry->texture, texture);
-      if (existing != lru->order.head)
-        {
-          g_queue_unlink (&lru->order, existing);
-          g_queue_push_head_link (&lru->order, existing);
-        }
-      return;
-    }
-
-  CachedInstanceIcon *entry = g_new0 (CachedInstanceIcon, 1);
-  entry->key = g_strdup (key);
-  entry->texture = g_object_ref (texture);
-  g_queue_push_head (&lru->order, entry);
-  g_hash_table_insert (lru->map, entry->key, lru->order.head);
-
-  while (lru->order.length > INSTANCE_ICON_LRU_MAX)
-    {
-      GList *tail = g_queue_pop_tail_link (&lru->order);
-      CachedInstanceIcon *evicted = tail->data;
-      g_hash_table_remove (lru->map, evicted->key);
-      cached_instance_icon_free (evicted);
-      g_list_free_1 (tail);
-    }
 }
 
 typedef struct {
@@ -318,14 +180,12 @@ on_instance_icon_loaded (GObject      *source G_GNUC_UNUSED,
   if (!g_task_propagate_boolean (task, NULL) || req == NULL || req->pixbuf == NULL)
     return;
 
-  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-  g_autoptr (GdkTexture) texture = gdk_texture_new_for_pixbuf (req->pixbuf);
-  G_GNUC_END_IGNORE_DEPRECATIONS
+  g_autoptr (GdkTexture) texture = nuvashalauncher_texture_from_pixbuf (req->pixbuf);
   if (texture == NULL)
     return;
 
   if (req->cache_key != NULL)
-    instance_icon_cache_insert (instance_icon_cache (), req->cache_key, texture);
+    nuvashalauncher_app_texture_cache_insert (&instance_icon_cache, req->cache_key, texture);
 
   gtk_image_set_from_paintable (rw->image, GDK_PAINTABLE (texture));
 }
@@ -357,7 +217,7 @@ row_start_icon_load (InstanceRowWidgets *rw, gboolean force_reload)
   if (!force_reload && scaled_key != NULL)
     {
       GdkTexture *cached =
-        instance_icon_cache_lookup (instance_icon_cache (), scaled_key);
+        nuvashalauncher_app_texture_cache_lookup (&instance_icon_cache, scaled_key);
       if (cached != NULL)
         {
           gtk_image_set_from_paintable (rw->image, GDK_PAINTABLE (cached));

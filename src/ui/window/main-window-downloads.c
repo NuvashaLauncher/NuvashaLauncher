@@ -169,5 +169,4 @@ on_downloads_changed (NuvashaLauncherDownloads *downloads G_GNUC_UNUSED, gpointe
   NuvashaLauncherMainWindow *self = user_data;
 
   refresh_downloads (self);
-  nuvashalauncher_main_window_maybe_quit_background (self);
 }

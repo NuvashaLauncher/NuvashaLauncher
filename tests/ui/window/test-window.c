@@ -85,7 +85,45 @@ test_main_window_model_owns_services (void)
   g_assert_nonnull (model->instance_dialogs);
   g_assert_null (model->manager);
   g_assert_false (nuvashalauncher_main_window_model_has_active_launch (model));
+  g_assert_false (nuvashalauncher_main_window_model_has_background_work (model));
   g_assert_null (nuvashalauncher_main_window_model_get_or_create_launcher (model, NULL, NULL));
+
+  g_assert_true (nuvashalauncher_main_window_model_ref (model) == model);
+  nuvashalauncher_main_window_model_unref (model);
+}
+
+static void
+test_shared_model_survives_window_destroy (AdwApplication                 *application,
+                                           NuvashaLauncherInstanceManager *manager,
+                                           const char                     *instance_id)
+{
+  g_autoptr (NuvashaLauncherMainWindowModel) model = nuvashalauncher_main_window_model_new ();
+  NuvashaLauncher *launcher_before = NULL;
+  NuvashaLauncher *launcher_after = NULL;
+  gboolean created = FALSE;
+
+  nuvashalauncher_main_window_model_set_manager (model, manager);
+  launcher_before = nuvashalauncher_main_window_model_get_or_create_launcher (
+    model, instance_id, &created);
+  g_assert_nonnull (launcher_before);
+  g_assert_true (created);
+
+  NuvashaLauncherMainWindow *first =
+    nuvashalauncher_main_window_new_with_model (application, model);
+  g_assert_nonnull (first);
+  gtk_window_destroy (GTK_WINDOW (first));
+
+  /* The session model and its launcher must outlive the destroyed window. */
+  launcher_after = nuvashalauncher_main_window_model_get_or_create_launcher (
+    model, instance_id, &created);
+  g_assert_true (launcher_after == launcher_before);
+  g_assert_false (created);
+
+  NuvashaLauncherMainWindow *second =
+    nuvashalauncher_main_window_new_with_model (application, model);
+  g_assert_nonnull (second);
+  g_assert_true (second->model == model);
+  gtk_window_destroy (GTK_WINDOW (second));
 }
 
 static GLogWriterOutput
@@ -579,6 +617,9 @@ on_activate (GApplication *application, gpointer user_data)
     g_error ("the instance cannot be created: %s", error->message);
 
   run->instance_id = g_strdup (nuvashalauncher_instance_get_id (instance));
+
+  test_shared_model_survives_window_destroy (ADW_APPLICATION (application),
+                                             manager, run->instance_id);
 
   /* The window keeps the manager for as long as it lives. */
   run->window = GTK_WINDOW (nuvashalauncher_main_window_new (ADW_APPLICATION (application),

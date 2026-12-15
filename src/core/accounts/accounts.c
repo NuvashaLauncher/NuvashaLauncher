@@ -479,13 +479,9 @@ enqueue_clear_active (NuvashaLauncherAccounts *self)
 }
 
 NuvashaLauncherAccounts *
-nuvashalauncher_accounts_new_for_path (const char *filename)
+nuvashalauncher_accounts_new (void)
 {
-  NuvashaLauncherAccounts *self = NULL;
-
-  g_return_val_if_fail (filename != NULL, NULL);
-
-  self = g_object_new (NUVASHALAUNCHER_TYPE_ACCOUNTS, NULL);
+  NuvashaLauncherAccounts *self = g_object_new (NUVASHALAUNCHER_TYPE_ACCOUNTS, NULL);
   self->accounts = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_account_free);
 
@@ -705,17 +701,6 @@ nuvashalauncher_accounts_flush_sync (NuvashaLauncherAccounts  *self,
     g_error_free (wait.error);
 
   return wait.ok;
-}
-
-NuvashaLauncherAccounts *
-nuvashalauncher_accounts_new (void)
-{
-  g_autofree char *directory = g_build_filename (g_get_user_data_dir (), "nuvashalauncher",
-                                                 NULL);
-  g_autofree char *filename = g_build_filename (directory, "accounts.json",
-                                                NULL);
-
-  return nuvashalauncher_accounts_new_for_path (filename);
 }
 
 GPtrArray *

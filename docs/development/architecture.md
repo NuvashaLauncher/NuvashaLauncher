@@ -6,7 +6,7 @@ Public headers under `src/` document the APIs. This guide explains how the launc
 
 Nuvasha Launcher is a single-binary GTK 4 / libadwaita desktop application for Linux. It manages Minecraft instances, downloads Minecraft and Modrinth content, selects a compatible Java runtime, and spawns one game process per instance without a background daemon.
 
-Long-running network, filesystem, and subprocess operations expose GIO-style async APIs that return results on the thread-default main context (normally the GTK main loop). UI widgets trigger operations and react to signals. Some tasks belong to the page, while managers and launchers own longer-lived work.
+Long-running network, filesystem, and subprocess operations expose GIO-style async APIs that return results on the thread-default main context (normally the GTK main loop). UI widgets trigger operations and react to signals. Some tasks belong to the page, while managers, `NuvashaLauncherMainWindowModel`, and launchers own longer-lived session work. Closing the main window destroys the GTK widget tree; if a game launch, download, skin upload, or pending save is still active, `src/main.c` holds `GApplication` until background work finishes, and recreates the main window on activation or when a game crashes (opening the crashed instance's Logs tab).
 
 ## Repository Layout
 
@@ -54,7 +54,7 @@ API JSON responses are cached in the raw-body `NLC1` format (header line with ti
 
 ### Modrinth Content & Modpacks
 
-- Content (`modrinth.c`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Instances, Content, Modpack Browser, Worlds, Servers, Skin, and Logs lists use virtualized `GtkListView` models backed by a 1,024-entry LRU icon texture cache (`icons.c`) with off-main-thread decoding and cancellation on row recycle; `logs-page.c` appends filtered log lines incrementally. Browser rows support batch multi-select installs and per-row version downloads, with parallel content installs, dependency resolution, and batch updates. A consolidated per-folder `.index.json` (with coalesced writes) tracks hashes, sizes, `mtime_usec`, IDs, provided aliases/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline.
+- Content (`modrinth.c`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Instances, Content, Modpack Browser, Worlds, Servers, Skin, and Logs lists use virtualized `GtkListView` models backed by a 256-entry LRU icon texture cache (`icons.c`) with off-main-thread decoding and cancellation on row recycle; `logs-page.c` appends filtered log lines incrementally. Browser rows support batch multi-select installs and per-row version downloads, with parallel content installs, dependency resolution, and batch updates. A consolidated per-folder `.index.json` (with coalesced writes) tracks hashes, sizes, `mtime_usec`, IDs, provided aliases/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline.
 - Modpacks (`modpack*.c`) validate `modrinth.index.json`, resolve Minecraft and loader dependencies, enforce path/link/host/hash/size checks, reuse matching `sha1` entries from the global download cache, install up to 16 files concurrently into a fresh directory, and then register the instance. Local `.mrpack` imports run in the background via the header downloads indicator.
 - Java discovery, worlds, and servers (`java-discovery.c`, `java-download.c`, `worlds-page.c`, `servers-page.c`, `server-ping.c`) cache Java probe metadata in `<user cache>/nuvashalauncher/java-cache.json`, fetch SHA-256-verified Eclipse Temurin builds, lazy-load Worlds and Servers tabs on first view, reorder rows via native GTK4 drag-and-drop, read/write `servers.dat` asynchronously, and ping servers over SLP with bounded concurrency (`6` in flight).
 
@@ -117,7 +117,7 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 | Shared game files & loaders | `<user data>/nuvashalauncher/` |
 | Launcher Java runtimes | `<user data>/nuvashalauncher/java/` |
 | Saved skins | `<user data>/nuvashalauncher/skins/` |
-| Cached capes | `<user cache>/nuvashalauncher/skins/capes/` |
+| Cached capes | `<user cache>/nuvashalauncher/capes/` |
 | Version metadata cache | `<user cache>/nuvashalauncher/versions/` |
 | Icon & fallback schema cache | `<user cache>/nuvashalauncher/icons/`, `<user cache>/nuvashalauncher/schemas/` |
 | API & hash cache | `<user cache>/nuvashalauncher/` |

@@ -5,6 +5,7 @@
 #include "servers-page-private.h"
 #include "util/i18n.h"
 #include "widgets/icons.h"
+#include "widgets/texture-lru.h"
 #include "widgets/ui-feedback.h"
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -111,9 +112,7 @@ on_server_icon_decoded (GObject      *source,
         {
           g_autoptr (GdkTexture) texture = NULL;
 
-          G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-          texture = gdk_texture_new_for_pixbuf (pixbuf);
-          G_GNUC_END_IGNORE_DEPRECATIONS
+          texture = nuvashalauncher_texture_from_pixbuf (pixbuf);
 
           if (texture != NULL)
             {
