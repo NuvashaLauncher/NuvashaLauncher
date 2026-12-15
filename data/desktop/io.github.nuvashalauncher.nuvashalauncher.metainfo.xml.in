@@ -8,9 +8,6 @@
   <developer id="io.github.nuvashalauncher">
     <name translate="no">aKpobzwviq</name>
   </developer>
-  <replaces>
-    <id>com.github.nuvashalauncher.nuvashalauncher</id>
-  </replaces>
   <project_group>NuvashaLauncher</project_group>
   <update_contact>nuvashalauncher@gmail.com</update_contact>
   <description>
