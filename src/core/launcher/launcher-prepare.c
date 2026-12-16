@@ -477,126 +477,144 @@ run_the_game (NuvashaLauncher *self)
                        effective_fullscreen, FALSE, NULL, NULL, NULL, 0);
 }
 
-/* The Java search of a launch: the launcher, which a stop can take away
-   while the search runs, and the handle the answer is meant to release. */
 typedef struct {
   NuvashaLauncher *launcher;
   NuvashaLauncherTaskScope *operation;
   GPtrArray *javas;
   guint64 generation;
-} JavaSearch;
+  LauncherJavaResolvedFunc callback;
+  gpointer user_data;
+  GDestroyNotify destroy_data;
+} LauncherJavaResolve;
 
 static void
-java_search_free (JavaSearch *search)
+launcher_java_resolve_free (LauncherJavaResolve *resolve)
 {
-  g_clear_object (&search->launcher);
-  g_clear_pointer (&search->javas, g_ptr_array_unref);
-
-  if (search->operation != NULL)
-    nuvashalauncher_task_scope_unref (search->operation);
-
-  g_free (search);
+  if (resolve == NULL)
+    return;
+  if (resolve->destroy_data != NULL && resolve->user_data != NULL)
+    resolve->destroy_data (resolve->user_data);
+  g_clear_object (&resolve->launcher);
+  g_clear_pointer (&resolve->javas, g_ptr_array_unref);
+  if (resolve->operation != NULL)
+    nuvashalauncher_task_scope_unref (resolve->operation);
+  g_free (resolve);
 }
 
 static void
-on_java_detected (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                  gpointer user_data);
-
-static void
-on_custom_java_probed (GObject *source G_GNUC_UNUSED,
-                       GAsyncResult *result,
-                       gpointer user_data)
+on_resolve_java_detected_cb (GObject *source G_GNUC_UNUSED,
+                             GAsyncResult *result,
+                             gpointer user_data)
 {
-  JavaSearch *search = user_data;
-  NuvashaLauncher *self = search->launcher;
+  LauncherJavaResolve *resolve = user_data;
+  NuvashaLauncher *self = resolve->launcher;
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherJava) custom =
-    nuvashalauncher_java_probe_finish (result, &error);
-  g_autofree char *instance_java = NULL;
-  const NuvashaLauncherJava *java = NULL;
+  g_autoptr (GPtrArray) javas = nuvashalauncher_java_detect_finish (result, &error);
 
-  if (search->generation != self->launch_generation ||
+  if (resolve->generation != self->launch_generation ||
       self->process.stop_requested ||
       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
-      java_search_free (search);
+      launcher_java_resolve_free (resolve);
+      return;
+    }
+
+  resolve->callback (self, javas, error, resolve->user_data);
+  launcher_java_resolve_free (resolve);
+}
+
+static void
+on_resolve_custom_java_probed_cb (GObject *source G_GNUC_UNUSED,
+                                  GAsyncResult *result,
+                                  gpointer user_data)
+{
+  LauncherJavaResolve *resolve = user_data;
+  NuvashaLauncher *self = resolve->launcher;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherJava) custom =
+    nuvashalauncher_java_probe_finish (result, &error);
+
+  if (resolve->generation != self->launch_generation ||
+      self->process.stop_requested ||
+      g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    {
+      launcher_java_resolve_free (resolve);
       return;
     }
 
   if (custom == NULL)
     {
       self->preparation.ignore_custom_java = TRUE;
-      g_clear_pointer (&search->operation, nuvashalauncher_task_scope_unref);
-      search->operation = nuvashalauncher_java_detect_async (on_java_detected, search);
-      nuvashalauncher_task_scope_follow_cancellable (search->operation,
-                                                     self->preparation.cancellable);
+      g_clear_pointer (&resolve->operation, nuvashalauncher_task_scope_unref);
+      resolve->operation = nuvashalauncher_java_detect_async (
+        on_resolve_java_detected_cb, resolve);
+      nuvashalauncher_task_scope_follow_cancellable (
+        resolve->operation, self->preparation.cancellable);
       return;
     }
 
-  g_ptr_array_add (search->javas, g_steal_pointer (&custom));
+  g_ptr_array_add (resolve->javas, g_steal_pointer (&custom));
+  resolve->callback (self, resolve->javas, NULL, resolve->user_data);
+  launcher_java_resolve_free (resolve);
+}
 
-  java = choose_java (self, search->javas,
-                      self->preparation.resolved != NULL
-                        ? self->preparation.resolved->java_major_version : 0,
-                      &instance_java);
-  if (java == NULL)
+void
+launcher_resolve_java_async (NuvashaLauncher          *self,
+                             LauncherJavaResolvedFunc  callback,
+                             gpointer                  user_data,
+                             GDestroyNotify            destroy_data)
+{
+  g_autofree char *instance_java = NULL;
+  LauncherJavaResolve *resolve = g_new0 (LauncherJavaResolve, 1);
+
+  resolve->launcher = g_object_ref (self);
+  resolve->generation = self->launch_generation;
+  resolve->callback = callback;
+  resolve->user_data = user_data;
+  resolve->destroy_data = destroy_data;
+
+  if (!self->preparation.ignore_custom_java)
+    g_object_get (self->instance, "java-path", &instance_java, NULL);
+
+  if (instance_java != NULL && *instance_java != '\0')
     {
-      java_search_free (search);
-      return;
+      if (g_file_test (instance_java, G_FILE_TEST_IS_REGULAR) &&
+          g_file_test (instance_java, G_FILE_TEST_IS_EXECUTABLE))
+        {
+          resolve->javas = g_ptr_array_new_with_free_func (
+            (GDestroyNotify) nuvashalauncher_java_free);
+          resolve->operation = nuvashalauncher_java_probe_async (
+            instance_java, on_resolve_custom_java_probed_cb, resolve);
+        }
+      else
+        {
+          self->preparation.ignore_custom_java = TRUE;
+          resolve->operation = nuvashalauncher_java_detect_async (
+            on_resolve_java_detected_cb, resolve);
+        }
+    }
+  else
+    {
+      resolve->operation = nuvashalauncher_java_detect_async (
+        on_resolve_java_detected_cb, resolve);
     }
 
-  remember_java (self, java);
-  run_the_game (self);
-  java_search_free (search);
+  nuvashalauncher_task_scope_follow_cancellable (
+    resolve->operation, self->preparation.cancellable);
 }
 
 static void
-on_java_detected (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                  gpointer user_data)
+on_launch_java_resolved (NuvashaLauncher *self,
+                         GPtrArray       *javas,
+                         GError          *error,
+                         gpointer         user_data G_GNUC_UNUSED)
 {
-  JavaSearch *search = user_data;
-  NuvashaLauncher *self = search->launcher;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) javas = nuvashalauncher_java_detect_finish (result, &error);
   g_autofree char *instance_java = NULL;
   const NuvashaLauncherJava *java = NULL;
 
-  if (search->generation != self->launch_generation || self->process.stop_requested)
-    {
-      java_search_free (search);
-      return;
-    }
-
   if (javas == NULL)
     {
-      launch_finished_with_error (self, g_steal_pointer (&error));
-      java_search_free (search);
-      return;
-    }
-
-  g_object_get (self->instance, "java-path", &instance_java, NULL);
-  if (!self->preparation.ignore_custom_java &&
-      instance_java != NULL && *instance_java != '\0' &&
-      !(g_file_test (instance_java, G_FILE_TEST_IS_REGULAR) &&
-        g_file_test (instance_java, G_FILE_TEST_IS_EXECUTABLE)))
-    {
-      self->preparation.ignore_custom_java = TRUE;
-      g_clear_pointer (&instance_java, g_free);
-    }
-
-  if (!self->preparation.ignore_custom_java &&
-      instance_java != NULL && *instance_java != '\0')
-    {
-      /* Explicit runtimes selected through Flatpak portals are not part of
-       * the host-runtime scan. Probe that configured executable directly and
-       * add its result to the candidates before selecting Java. */
-      nuvashalauncher_task_scope_unref (search->operation);
-      search->operation = NULL;
-      search->javas = g_steal_pointer (&javas);
-      search->operation = nuvashalauncher_java_probe_async (
-        instance_java, on_custom_java_probed, search);
-      nuvashalauncher_task_scope_follow_cancellable (search->operation,
-                                             self->preparation.cancellable);
+      launch_finished_with_error (self, g_error_copy (error));
       return;
     }
 
@@ -605,17 +623,11 @@ on_java_detected (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                         ? self->preparation.resolved->java_major_version
                         : 0,
                       &instance_java);
-
   if (java == NULL)
-    {
-      java_search_free (search);
-      return;
-    }
+    return;
 
   remember_java (self, java);
   run_the_game (self);
-
-  java_search_free (search);
 }
 
 void
@@ -665,40 +677,7 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   set_state (self, NUVASHALAUNCHER_LAUNCH_LAUNCHING, "choosing Java");
 
-  {
-    g_autofree char *instance_java = NULL;
-    JavaSearch *search = g_new0 (JavaSearch, 1);
-
-    search->launcher = g_object_ref (self);
-    search->generation = generation;
-    g_object_get (self->instance, "java-path", &instance_java, NULL);
-
-    if (instance_java != NULL && *instance_java != '\0')
-      {
-        if (g_file_test (instance_java, G_FILE_TEST_IS_REGULAR) &&
-            g_file_test (instance_java, G_FILE_TEST_IS_EXECUTABLE))
-          {
-            search->javas = g_ptr_array_new_with_free_func (
-              (GDestroyNotify) nuvashalauncher_java_free);
-            search->operation = nuvashalauncher_java_probe_async (
-              instance_java, on_custom_java_probed, search);
-          }
-        else
-          {
-            self->preparation.ignore_custom_java = TRUE;
-            search->operation = nuvashalauncher_java_detect_async (
-              on_java_detected, search);
-          }
-      }
-    else
-      {
-        search->operation = nuvashalauncher_java_detect_async (
-          on_java_detected, search);
-      }
-
-    nuvashalauncher_task_scope_follow_cancellable (search->operation,
-                                       self->preparation.cancellable);
-  }
+  launcher_resolve_java_async (self, on_launch_java_resolved, NULL, NULL);
 }
 
 /* The resolve reports what it is fetching as it goes, which is where

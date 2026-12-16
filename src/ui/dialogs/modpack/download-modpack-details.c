@@ -125,68 +125,6 @@ versions_of_answer (JsonNode *root, GPtrArray *filter_loaders,
   return versions;
 }
 
-typedef struct
-{
-  NuvashaLauncherDownloadModpackDialog *dialog;
-  NuvashaLauncherTaskScope *operation;
-} ProjectIconLoad;
-
-static void
-project_icon_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                    gpointer user_data)
-{
-  ProjectIconLoad *load = user_data;
-  NuvashaLauncherDownloadModpackDialog *self = load->dialog;
-  g_autoptr (GError) error = NULL;
-  g_autofree char *path = nuvashalauncher_icon_load_finish (result, &error);
-
-  if (path != NULL)
-    {
-      g_free (self->icon_path);
-      self->icon_path = g_steal_pointer (&path);
-    }
-
-  g_clear_object (&load->dialog);
-  if (load->operation != NULL)
-    nuvashalauncher_task_scope_unref (load->operation);
-  g_free (load);
-}
-
-static void
-do_start_modpack_install (NuvashaLauncherDownloadModpackDialog *self,
-                          NuvashaLauncherModrinthProject *project,
-                          NuvashaLauncherModrinthVersion *version)
-{
-  g_clear_pointer (&self->project, nuvashalauncher_modrinth_project_free);
-  self->project = nuvashalauncher_modrinth_project_copy (project);
-
-  g_free (self->instance_name);
-  self->instance_name = g_strdup (project->title);
-
-  g_clear_pointer (&self->version, nuvashalauncher_modrinth_version_free);
-  self->version = nuvashalauncher_modrinth_version_copy (version);
-
-  g_clear_pointer (&self->icon_path, g_free);
-  g_clear_pointer (&self->icon_url, g_free);
-  if (project->icon_url != NULL && *project->icon_url != '\0')
-    {
-      ProjectIconLoad *load = g_new0 (ProjectIconLoad, 1);
-      self->icon_url = g_strdup (project->icon_url);
-      load->dialog = g_object_ref (self);
-      load->operation = nuvashalauncher_icon_load_async (project->icon_url,
-                                                         project_icon_ready, load);
-    }
-
-  if (dialog_start_features (self))
-    {
-      if (!self->closed)
-        {
-          self->closed = TRUE;
-          adw_dialog_close (ADW_DIALOG (self));
-        }
-    }
-}
-
 typedef struct {
   NuvashaLauncherDownloadModpackDialog *dialog;
   NuvashaLauncherModrinthProject *project;
@@ -455,7 +393,9 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
 }
 
 typedef struct {
-  NuvashaLauncherDownloadModpackDialog *dialog;
+  NuvashaLauncherInstanceManager *manager;
+  GPtrArray *filter_loaders;
+  GPtrArray *filter_versions;
   NuvashaLauncherModrinthProject *project;
 } BatchModpackVersionFetch;
 
@@ -465,7 +405,6 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
                                         gpointer user_data)
 {
   BatchModpackVersionFetch *fetch = user_data;
-  NuvashaLauncherDownloadModpackDialog *runner = fetch->dialog;
   g_autoptr (GError) error = NULL;
   g_autoptr (JsonParser) parser =
     nuvashalauncher_download_json_finish (result, &error);
@@ -474,16 +413,19 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
     {
       g_autoptr (GPtrArray) versions =
         versions_of_answer (json_parser_get_root (parser),
-                            runner->filter_loaders, runner->filter_versions,
+                            fetch->filter_loaders, fetch->filter_versions,
                             NULL);
       if (versions != NULL && versions->len > 0)
         {
           NuvashaLauncherModrinthVersion *latest = g_ptr_array_index (versions, 0);
-          do_start_modpack_install (runner, fetch->project, latest);
+          start_modpack_direct_install_with_manager (
+            fetch->manager, fetch->project, latest, NULL, NULL, NULL);
         }
     }
 
-  g_clear_object (&fetch->dialog);
+  g_clear_object (&fetch->manager);
+  g_clear_pointer (&fetch->filter_loaders, g_ptr_array_unref);
+  g_clear_pointer (&fetch->filter_versions, g_ptr_array_unref);
   g_clear_pointer (&fetch->project, nuvashalauncher_modrinth_project_free);
   g_free (fetch);
 }
@@ -525,19 +467,12 @@ on_modpack_batch_confirmed (GObject *source, GAsyncResult *result, gpointer user
       for (guint i = 0; i < confirm->projects->len; i++)
         {
           NuvashaLauncherModrinthProject *p = g_ptr_array_index (confirm->projects, i);
-          NuvashaLauncherDownloadModpackDialog *runner =
-            g_object_ref_sink (g_object_new (NUVASHALAUNCHER_TYPE_DOWNLOAD_MODPACK_DIALOG, NULL));
-          runner->manager = g_object_ref (self->manager);
-          runner->closed = TRUE;
-          g_clear_pointer (&runner->filter_loaders, g_ptr_array_unref);
-          g_clear_pointer (&runner->filter_versions, g_ptr_array_unref);
-          if (self->filter_loaders != NULL)
-            runner->filter_loaders = g_ptr_array_ref (self->filter_loaders);
-          if (self->filter_versions != NULL)
-            runner->filter_versions = g_ptr_array_ref (self->filter_versions);
-
           BatchModpackVersionFetch *fetch = g_new0 (BatchModpackVersionFetch, 1);
-          fetch->dialog = runner;
+          fetch->manager = self->manager != NULL ? g_object_ref (self->manager) : NULL;
+          if (self->filter_loaders != NULL)
+            fetch->filter_loaders = g_ptr_array_ref (self->filter_loaders);
+          if (self->filter_versions != NULL)
+            fetch->filter_versions = g_ptr_array_ref (self->filter_versions);
           fetch->project = nuvashalauncher_modrinth_project_copy (p);
 
           g_autofree char *escaped_id = g_uri_escape_string (p->project_id, NULL, FALSE);

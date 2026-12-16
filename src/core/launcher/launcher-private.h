@@ -150,4 +150,14 @@ gboolean nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self,
 void nuvashalauncher_launcher_signal_process_group (NuvashaLauncher *self,
                                                     int signal_number);
 
+typedef void (*LauncherJavaResolvedFunc) (NuvashaLauncher *self,
+                                          GPtrArray       *javas,
+                                          GError          *error,
+                                          gpointer         user_data);
+
+void launcher_resolve_java_async (NuvashaLauncher          *self,
+                                  LauncherJavaResolvedFunc  callback,
+                                  gpointer                  user_data,
+                                  GDestroyNotify            destroy_data);
+
 #endif /* NUVASHALAUNCHER_LAUNCHER_PRIVATE_H */

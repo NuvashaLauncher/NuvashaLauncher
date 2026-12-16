@@ -829,18 +829,18 @@ on_direct_pack_downloaded (GObject *source G_GNUC_UNUSED,
 }
 
 void
-start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
-                              NuvashaLauncherModrinthProject *project,
-                              NuvashaLauncherModrinthVersion *version,
-                              ModpackInstallFinishedFunc on_finished,
-                              gpointer user_data,
-                              GDestroyNotify destroy_data)
+start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manager,
+                                           NuvashaLauncherModrinthProject *project,
+                                           NuvashaLauncherModrinthVersion *version,
+                                           ModpackInstallFinishedFunc on_finished,
+                                           gpointer user_data,
+                                           GDestroyNotify destroy_data)
 {
   NuvashaLauncherModrinthFile *file = NULL;
   const char *name = NULL;
   DirectModpackJob *job = NULL;
 
-  if (self != NULL && version != NULL && version->files != NULL)
+  if (version != NULL && version->files != NULL)
     {
       for (guint i = 0; i < version->files->len; i++)
         {
@@ -880,7 +880,7 @@ start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
     }
 
   job = g_new0 (DirectModpackJob, 1);
-  job->manager = self->manager != NULL ? g_object_ref (self->manager) : NULL;
+  job->manager = manager != NULL ? g_object_ref (manager) : NULL;
   job->download = g_object_ref (
     nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, name));
   nuvashalauncher_downloads_mark_active_key (
@@ -899,4 +899,17 @@ start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
       file->sha1, G_CHECKSUM_SHA1, on_direct_pack_progress,
       on_direct_pack_downloaded, job),
     nuvashalauncher_download_get_cancellable (job->download));
+}
+
+void
+start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
+                              NuvashaLauncherModrinthProject *project,
+                              NuvashaLauncherModrinthVersion *version,
+                              ModpackInstallFinishedFunc on_finished,
+                              gpointer user_data,
+                              GDestroyNotify destroy_data)
+{
+  start_modpack_direct_install_with_manager (
+    self != NULL ? self->manager : NULL,
+    project, version, on_finished, user_data, destroy_data);
 }

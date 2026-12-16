@@ -111,6 +111,10 @@ NuvashaLauncherTaskScope *nuvashalauncher_fs_copy_tree_async (GFile *source, GFi
                                       gpointer user_data);
 gboolean nuvashalauncher_fs_copy_tree_finish (GAsyncResult *result, GError **error);
 
+char    *nuvashalauncher_fs_safe_name (const char *id);
+gboolean nuvashalauncher_fs_file_matches_sha1 (const char *path,
+                                               const char *expected_sha1);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_FS_H */

@@ -523,6 +523,67 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
   return cloned;
 }
 
+char *
+nuvashalauncher_fs_safe_name (const char *id)
+{
+  GString *out;
+
+  if (id == NULL || *id == '\0' ||
+      g_str_equal (id, ".") || g_str_equal (id, ".."))
+    return NULL;
+
+  out = g_string_sized_new (strlen (id));
+  for (const char *p = id; *p != '\0'; p++)
+    {
+      gboolean safe = g_ascii_isalnum (*p) ||
+                      *p == '.' || *p == '_' || *p == '-';
+      g_string_append_c (out, safe ? *p : '_');
+    }
+
+  return g_string_free (out, FALSE);
+}
+
+gboolean
+nuvashalauncher_fs_file_matches_sha1 (const char *path,
+                                      const char *expected_sha1)
+{
+  int fd;
+  struct stat st;
+  g_autoptr (GChecksum) checksum = NULL;
+  guint8 buf[65536];
+
+  if (path == NULL || expected_sha1 == NULL || *expected_sha1 == '\0')
+    return FALSE;
+
+  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0)
+    return FALSE;
+
+  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
+    {
+      close (fd);
+      return FALSE;
+    }
+
+  checksum = g_checksum_new (G_CHECKSUM_SHA1);
+  for (;;)
+    {
+      ssize_t n = read (fd, buf, sizeof buf);
+      if (n > 0)
+        g_checksum_update (checksum, buf, (gssize) n);
+      else if (n == 0)
+        break;
+      else if (errno != EINTR)
+        {
+          close (fd);
+          return FALSE;
+        }
+    }
+
+  close (fd);
+  return g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_sha1) == 0;
+}
+
 void
 nuvashalauncher_fs_make_directory_async (GFile *file, int io_priority,
                               GCancellable *cancellable,

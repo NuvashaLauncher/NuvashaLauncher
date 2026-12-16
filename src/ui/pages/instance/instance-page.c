@@ -120,54 +120,188 @@ settings_page_widget (GtkWidget *page)
   return nuvashalauncher_settings_page_has_search (page) ? page : NULL;
 }
 
+typedef struct
+{
+  gboolean (*is_search_visible) (GtkWidget *target);
+  void     (*set_search_visible) (GtkWidget *target, gboolean visible);
+  void     (*attach_header) (GtkWidget *target, AdwHeaderBar *header);
+  void     (*detach_header) (GtkWidget *target, AdwHeaderBar *header);
+} InstanceTabOps;
+
+static gboolean
+content_tab_is_search_visible (GtkWidget *w)
+{
+  return nuvashalauncher_content_page_is_installed_search_visible (NUVASHALAUNCHER_CONTENT_PAGE (w));
+}
+
+static void
+content_tab_set_search_visible (GtkWidget *w, gboolean visible)
+{
+  nuvashalauncher_content_page_set_installed_search_visible (NUVASHALAUNCHER_CONTENT_PAGE (w), visible);
+}
+
+static void
+content_tab_attach_header (GtkWidget *w, AdwHeaderBar *header)
+{
+  nuvashalauncher_content_page_attach_header (NUVASHALAUNCHER_CONTENT_PAGE (w), header);
+}
+
+static void
+content_tab_detach_header (GtkWidget *w, AdwHeaderBar *header)
+{
+  nuvashalauncher_content_page_detach_header (NUVASHALAUNCHER_CONTENT_PAGE (w), header);
+}
+
+static gboolean
+logs_tab_is_search_visible (GtkWidget *w)
+{
+  return nuvashalauncher_logs_page_is_search_visible (NUVASHALAUNCHER_LOGS_PAGE (w));
+}
+
+static void
+logs_tab_set_search_visible (GtkWidget *w, gboolean visible)
+{
+  nuvashalauncher_logs_page_set_search_visible (NUVASHALAUNCHER_LOGS_PAGE (w), visible);
+}
+
+static void
+logs_tab_attach_header (GtkWidget *w, AdwHeaderBar *header)
+{
+  nuvashalauncher_logs_page_attach_header (NUVASHALAUNCHER_LOGS_PAGE (w), header);
+}
+
+static void
+logs_tab_detach_header (GtkWidget *w, AdwHeaderBar *header)
+{
+  nuvashalauncher_logs_page_detach_header (NUVASHALAUNCHER_LOGS_PAGE (w), header);
+}
+
+static gboolean
+worlds_tab_is_search_visible (GtkWidget *w)
+{
+  return nuvashalauncher_worlds_page_is_search_visible (NUVASHALAUNCHER_WORLDS_PAGE (w));
+}
+
+static void
+worlds_tab_set_search_visible (GtkWidget *w, gboolean visible)
+{
+  nuvashalauncher_worlds_page_set_search_visible (NUVASHALAUNCHER_WORLDS_PAGE (w), visible);
+}
+
+static void
+worlds_tab_attach_header (GtkWidget *w, AdwHeaderBar *header)
+{
+  nuvashalauncher_worlds_page_attach_header (NUVASHALAUNCHER_WORLDS_PAGE (w), header);
+}
+
+static void
+worlds_tab_detach_header (GtkWidget *w, AdwHeaderBar *header)
+{
+  nuvashalauncher_worlds_page_detach_header (NUVASHALAUNCHER_WORLDS_PAGE (w), header);
+}
+
+static gboolean
+servers_tab_is_search_visible (GtkWidget *w)
+{
+  return nuvashalauncher_servers_page_is_search_visible (NUVASHALAUNCHER_SERVERS_PAGE (w));
+}
+
+static void
+servers_tab_set_search_visible (GtkWidget *w, gboolean visible)
+{
+  nuvashalauncher_servers_page_set_search_visible (NUVASHALAUNCHER_SERVERS_PAGE (w), visible);
+}
+
+static void
+servers_tab_attach_header (GtkWidget *w, AdwHeaderBar *header)
+{
+  nuvashalauncher_servers_page_attach_header (NUVASHALAUNCHER_SERVERS_PAGE (w), header);
+}
+
+static void
+servers_tab_detach_header (GtkWidget *w, AdwHeaderBar *header)
+{
+  nuvashalauncher_servers_page_detach_header (NUVASHALAUNCHER_SERVERS_PAGE (w), header);
+}
+
+static const InstanceTabOps settings_tab_ops = {
+  nuvashalauncher_settings_page_is_search_visible,
+  nuvashalauncher_settings_page_set_search_visible,
+  nuvashalauncher_settings_page_attach_header,
+  nuvashalauncher_settings_page_detach_header,
+};
+
+static const InstanceTabOps content_tab_ops = {
+  content_tab_is_search_visible,
+  content_tab_set_search_visible,
+  content_tab_attach_header,
+  content_tab_detach_header,
+};
+
+static const InstanceTabOps logs_tab_ops = {
+  logs_tab_is_search_visible,
+  logs_tab_set_search_visible,
+  logs_tab_attach_header,
+  logs_tab_detach_header,
+};
+
+static const InstanceTabOps worlds_tab_ops = {
+  worlds_tab_is_search_visible,
+  worlds_tab_set_search_visible,
+  worlds_tab_attach_header,
+  worlds_tab_detach_header,
+};
+
+static const InstanceTabOps servers_tab_ops = {
+  servers_tab_is_search_visible,
+  servers_tab_set_search_visible,
+  servers_tab_attach_header,
+  servers_tab_detach_header,
+};
+
+static const InstanceTabOps *
+instance_tab_resolve (GtkWidget *page, GtkWidget **out_target)
+{
+  GtkWidget *settings_widget = settings_page_widget (page);
+
+  if (settings_widget != NULL)
+    {
+      if (out_target != NULL)
+        *out_target = settings_widget;
+      return &settings_tab_ops;
+    }
+
+  if (out_target != NULL)
+    *out_target = page;
+
+  if (page == NULL)
+    return NULL;
+  if (NUVASHALAUNCHER_IS_CONTENT_PAGE (page))
+    return &content_tab_ops;
+  if (NUVASHALAUNCHER_IS_LOGS_PAGE (page))
+    return &logs_tab_ops;
+  if (NUVASHALAUNCHER_IS_WORLDS_PAGE (page))
+    return &worlds_tab_ops;
+  if (NUVASHALAUNCHER_IS_SERVERS_PAGE (page))
+    return &servers_tab_ops;
+  return NULL;
+}
+
 static void
 sync_sidebar_search_button (NuvashaLauncherInstancePage *self)
 {
-  GtkWidget *page = self->attached_header_page;
-  GtkWidget *settings_widget = settings_page_widget (page);
+  GtkWidget *target = NULL;
+  const InstanceTabOps *ops = instance_tab_resolve (self->attached_header_page, &target);
 
   if (self->sidebar_search_button == NULL)
     return;
 
   self->syncing_search_button = TRUE;
-  if (settings_widget != NULL)
+  if (ops != NULL)
     {
       gtk_widget_set_visible (GTK_WIDGET (self->sidebar_search_button), TRUE);
-      gtk_toggle_button_set_active (
-        self->sidebar_search_button,
-        nuvashalauncher_settings_page_is_search_visible (settings_widget));
-    }
-  else if (page != NULL && NUVASHALAUNCHER_IS_CONTENT_PAGE (page))
-    {
-      NuvashaLauncherContentPage *cp = NUVASHALAUNCHER_CONTENT_PAGE (page);
-      gtk_widget_set_visible (GTK_WIDGET (self->sidebar_search_button), TRUE);
-      gtk_toggle_button_set_active (
-        self->sidebar_search_button,
-        nuvashalauncher_content_page_is_installed_search_visible (cp));
-    }
-  else if (page != NULL && NUVASHALAUNCHER_IS_LOGS_PAGE (page))
-    {
-      NuvashaLauncherLogsPage *lp = NUVASHALAUNCHER_LOGS_PAGE (page);
-      gtk_widget_set_visible (GTK_WIDGET (self->sidebar_search_button), TRUE);
-      gtk_toggle_button_set_active (
-        self->sidebar_search_button,
-        nuvashalauncher_logs_page_is_search_visible (lp));
-    }
-  else if (page != NULL && NUVASHALAUNCHER_IS_WORLDS_PAGE (page))
-    {
-      NuvashaLauncherWorldsPage *wp = NUVASHALAUNCHER_WORLDS_PAGE (page);
-      gtk_widget_set_visible (GTK_WIDGET (self->sidebar_search_button), TRUE);
-      gtk_toggle_button_set_active (
-        self->sidebar_search_button,
-        nuvashalauncher_worlds_page_is_search_visible (wp));
-    }
-  else if (page != NULL && NUVASHALAUNCHER_IS_SERVERS_PAGE (page))
-    {
-      NuvashaLauncherServersPage *sp = NUVASHALAUNCHER_SERVERS_PAGE (page);
-      gtk_widget_set_visible (GTK_WIDGET (self->sidebar_search_button), TRUE);
-      gtk_toggle_button_set_active (
-        self->sidebar_search_button,
-        nuvashalauncher_servers_page_is_search_visible (sp));
+      gtk_toggle_button_set_active (self->sidebar_search_button,
+                                    ops->is_search_visible (target));
     }
   else
     {
@@ -180,26 +314,11 @@ sync_sidebar_search_button (NuvashaLauncherInstancePage *self)
 static void
 set_page_search_visible (GtkWidget *page, gboolean visible)
 {
-  GtkWidget *settings_widget = settings_page_widget (page);
+  GtkWidget *target = NULL;
+  const InstanceTabOps *ops = instance_tab_resolve (page, &target);
 
-  if (settings_widget != NULL)
-    {
-      nuvashalauncher_settings_page_set_search_visible (settings_widget, visible);
-      return;
-    }
-
-  if (NUVASHALAUNCHER_IS_CONTENT_PAGE (page))
-    nuvashalauncher_content_page_set_installed_search_visible (
-      NUVASHALAUNCHER_CONTENT_PAGE (page), visible);
-  else if (NUVASHALAUNCHER_IS_LOGS_PAGE (page))
-    nuvashalauncher_logs_page_set_search_visible (
-      NUVASHALAUNCHER_LOGS_PAGE (page), visible);
-  else if (NUVASHALAUNCHER_IS_WORLDS_PAGE (page))
-    nuvashalauncher_worlds_page_set_search_visible (
-      NUVASHALAUNCHER_WORLDS_PAGE (page), visible);
-  else if (NUVASHALAUNCHER_IS_SERVERS_PAGE (page))
-    nuvashalauncher_servers_page_set_search_visible (
-      NUVASHALAUNCHER_SERVERS_PAGE (page), visible);
+  if (ops != NULL)
+    ops->set_search_visible (target, visible);
 }
 
 /* Search controls can move into the shared header. Handle shortcuts
@@ -291,21 +410,10 @@ detach_header_page (NuvashaLauncherInstancePage *self)
   if (title_widget != NULL)
     g_signal_handlers_disconnect_by_data (title_widget, self);
 
-  GtkWidget *settings_widget = settings_page_widget (page);
-  if (settings_widget != NULL)
-    nuvashalauncher_settings_page_detach_header (settings_widget, self->content_header);
-  else if (NUVASHALAUNCHER_IS_CONTENT_PAGE (page))
-    nuvashalauncher_content_page_detach_header (
-      NUVASHALAUNCHER_CONTENT_PAGE (page), self->content_header);
-  else if (NUVASHALAUNCHER_IS_LOGS_PAGE (page))
-    nuvashalauncher_logs_page_detach_header (
-      NUVASHALAUNCHER_LOGS_PAGE (page), self->content_header);
-  else if (NUVASHALAUNCHER_IS_WORLDS_PAGE (page))
-    nuvashalauncher_worlds_page_detach_header (
-      NUVASHALAUNCHER_WORLDS_PAGE (page), self->content_header);
-  else if (NUVASHALAUNCHER_IS_SERVERS_PAGE (page))
-    nuvashalauncher_servers_page_detach_header (
-      NUVASHALAUNCHER_SERVERS_PAGE (page), self->content_header);
+  GtkWidget *target = NULL;
+  const InstanceTabOps *ops = instance_tab_resolve (page, &target);
+  if (ops != NULL)
+    ops->detach_header (target, self->content_header);
   adw_header_bar_set_title_widget (self->content_header, NULL);
 }
 
@@ -331,34 +439,11 @@ sync_header_to_visible_page (NuvashaLauncherInstancePage *self)
       return;
     }
 
-  GtkWidget *settings_widget = settings_page_widget (child);
-  if (settings_widget != NULL)
+  GtkWidget *target = NULL;
+  const InstanceTabOps *ops = instance_tab_resolve (child, &target);
+  if (ops != NULL)
     {
-      nuvashalauncher_settings_page_attach_header (settings_widget, self->content_header);
-      self->attached_header_page = child;
-    }
-  else if (NUVASHALAUNCHER_IS_CONTENT_PAGE (child))
-    {
-      nuvashalauncher_content_page_attach_header (
-        NUVASHALAUNCHER_CONTENT_PAGE (child), self->content_header);
-      self->attached_header_page = child;
-    }
-  else if (NUVASHALAUNCHER_IS_LOGS_PAGE (child))
-    {
-      nuvashalauncher_logs_page_attach_header (
-        NUVASHALAUNCHER_LOGS_PAGE (child), self->content_header);
-      self->attached_header_page = child;
-    }
-  else if (NUVASHALAUNCHER_IS_WORLDS_PAGE (child))
-    {
-      nuvashalauncher_worlds_page_attach_header (
-        NUVASHALAUNCHER_WORLDS_PAGE (child), self->content_header);
-      self->attached_header_page = child;
-    }
-  else if (NUVASHALAUNCHER_IS_SERVERS_PAGE (child))
-    {
-      nuvashalauncher_servers_page_attach_header (
-        NUVASHALAUNCHER_SERVERS_PAGE (child), self->content_header);
+      ops->attach_header (target, self->content_header);
       self->attached_header_page = child;
     }
 

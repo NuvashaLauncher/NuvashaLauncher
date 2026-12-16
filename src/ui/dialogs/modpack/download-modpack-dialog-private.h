@@ -127,6 +127,12 @@ void start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
                                    ModpackInstallFinishedFunc on_finished,
                                    gpointer user_data,
                                    GDestroyNotify destroy_data);
+void start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manager,
+                                                NuvashaLauncherModrinthProject *project,
+                                                NuvashaLauncherModrinthVersion *version,
+                                                ModpackInstallFinishedFunc on_finished,
+                                                gpointer user_data,
+                                                GDestroyNotify destroy_data);
 gboolean dialog_start_features (NuvashaLauncherDownloadModpackDialog *);
 void start_install (NuvashaLauncherDownloadModpackDialog *);
 void remove_pack_file (NuvashaLauncherDownloadModpackDialog *);
