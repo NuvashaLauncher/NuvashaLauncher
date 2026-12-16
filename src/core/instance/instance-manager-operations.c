@@ -620,6 +620,16 @@ move_copy_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
+  if (!g_list_store_find (data->self->instances, data->instance, NULL) ||
+      instance_directory_is_used (data->self, data->instance, data->new_directory))
+    {
+      move_undo (data, FALSE,
+                 g_error_new_literal (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                                      NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
+                                      "the instance or target directory is no longer available"));
+      return;
+    }
+
   /* The files are all in the new place; only now does the stored path
      change, and the file that records it is written whole. */
   nuvashalauncher_instance_set_directory (data->instance, data->new_directory, NULL);

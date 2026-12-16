@@ -193,7 +193,9 @@ write_archive_entry_to_path (struct archive *a, const char *target,
       close (fd);
       g_unlink (target);
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                           archive_error_string (a));
+                           archive_error_string (a) != NULL
+                             ? archive_error_string (a)
+                             : "Archive error");
       return FALSE;
     }
 
@@ -220,7 +222,9 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
   if (archive_read_open_filename (a, zip_path, 10240) != ARCHIVE_OK)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                           archive_error_string (a));
+                           archive_error_string (a) != NULL
+                             ? archive_error_string (a)
+                             : "Archive error");
       archive_read_free (a);
       return FALSE;
     }
@@ -277,7 +281,9 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
   if (archive_read_open_filename (a, zip_path, 10240) != ARCHIVE_OK)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                           archive_error_string (a));
+                           archive_error_string (a) != NULL
+                             ? archive_error_string (a)
+                             : "Archive error");
       archive_read_free (a);
       nuvashalauncher_fs_remove_tree (dest_dir);
       return FALSE;

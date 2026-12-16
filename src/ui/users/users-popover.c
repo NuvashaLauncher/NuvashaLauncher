@@ -198,6 +198,8 @@ on_row_activated (AdwActionRow *action_row, gpointer user_data G_GNUC_UNUSED)
   NuvashaLauncherAccountRow *row = NUVASHALAUNCHER_ACCOUNT_ROW (action_row);
   NuvashaLauncherUsersPopover *self = row->popover;
   g_autoptr (GError) error = NULL;
+  if (self == NULL || self->accounts == NULL)
+    return;
   NuvashaLauncherAccount *account = nuvashalauncher_accounts_find (self->accounts, row->account_id);
   self->account_selection++;
 

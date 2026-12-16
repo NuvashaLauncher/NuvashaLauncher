@@ -21,8 +21,19 @@
 static char *
 create_private_pack_temp_path (GError **error)
 {
+  g_autofree char *cache_dir = g_build_filename (
+    g_get_user_cache_dir (), "nuvashalauncher", NULL);
+  if (g_mkdir_with_parents (cache_dir, 0700) != 0)
+    {
+      int saved = errno;
+      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved),
+                   "cannot create cache directory: %s",
+                   g_strerror (saved));
+      return NULL;
+    }
+
   g_autofree char *template = g_build_filename (
-    g_get_tmp_dir (), "nuvashalauncher-pack-XXXXXX.mrpack", NULL);
+    cache_dir, "nuvashalauncher-pack-XXXXXX.mrpack", NULL);
   int fd = g_mkstemp_full (template, 0, 0600);
   if (fd < 0)
     {
