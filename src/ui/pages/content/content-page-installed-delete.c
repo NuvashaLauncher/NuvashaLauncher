@@ -212,8 +212,9 @@ on_delete_dependents_ready (GObject *source G_GNUC_UNUSED,
   DeleteDependentsData *data = user_data;
 
   (void) g_task_propagate_boolean (G_TASK (result), NULL);
-  finish_delete_ui (data->page, data->deleted_path,
-                    data->removed_dependents, data->error);
+  if (data->page->installed.files != NULL && data->page->toasts != NULL)
+    finish_delete_ui (data->page, data->deleted_path,
+                      data->removed_dependents, data->error);
   delete_dependents_data_free (data);
 }
 

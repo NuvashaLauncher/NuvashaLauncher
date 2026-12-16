@@ -796,8 +796,10 @@ nuvashalauncher_instance_page_new (NuvashaLauncherInstanceManager *manager, Nuva
   self->settings = g_object_ref (settings);
   self->launcher = g_object_ref (launcher);
   settings_navigation = ADW_NAVIGATION_VIEW (adw_navigation_view_new ());
-  settings_page = adw_navigation_page_new (create_settings_page (self),
-                                           _("Settings"));
+  {
+    g_autoptr (GtkWidget) settings_content = create_settings_page (self);
+    settings_page = adw_navigation_page_new (settings_content, _("Settings"));
+  }
   adw_navigation_view_add (settings_navigation, settings_page);
 
   /* The Directory row cannot move files out from under a running game, so

@@ -96,6 +96,18 @@ modpack_stat_indexes_ready (GObject *source G_GNUC_UNUSED,
 
   (void) g_task_propagate_boolean (G_TASK (result), NULL);
 
+  if (run->failed || g_cancellable_is_cancelled (run->cancellable))
+    {
+      index_stat_task_data_free (data);
+      if (!run->failed)
+        modpack_install_fail (
+          run,
+          g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
+                               NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED,
+                               "cancelled"));
+      return;
+    }
+
   for (guint i = 0; i < run->files->len; i++)
     {
       NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
@@ -308,10 +320,13 @@ dispatch_mkdir_ready (GObject *source G_GNUC_UNUSED,
   NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, op->file_index);
   g_autoptr (GError) error = NULL;
 
-  if (!g_task_propagate_boolean (G_TASK (result), &error))
+  if (run->failed || !g_task_propagate_boolean (G_TASK (result), &error))
     {
       run->in_flight--;
-      modpack_install_fail (run, g_steal_pointer (&error));
+      if (run->failed)
+        modpack_install_maybe_finish_fail (run);
+      else
+        modpack_install_fail (run, g_steal_pointer (&error));
       install_file_op_free (op);
       dispatch_mkdir_data_free (data);
       return;
@@ -493,9 +508,12 @@ install_file_stat_ready (GObject *source G_GNUC_UNUSED,
   NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, op->file_index);
   g_autoptr (GError) error = NULL;
 
-  if (!g_task_propagate_boolean (G_TASK (result), &error))
+  if (run->failed || !g_task_propagate_boolean (G_TASK (result), &error))
     {
-      modpack_install_fail (run, g_steal_pointer (&error));
+      if (run->failed)
+        modpack_install_maybe_finish_fail (run);
+      else
+        modpack_install_fail (run, g_steal_pointer (&error));
       install_file_op_free (op);
       install_file_stat_data_free (data);
       return;
