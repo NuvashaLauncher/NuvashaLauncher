@@ -266,6 +266,19 @@ on_stats_map (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+on_stats_destroy (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
+{
+  StatsState *state = user_data;
+
+  state->alive = FALSE;
+  if (state->size_cancel != NULL)
+    {
+      g_cancellable_cancel (state->size_cancel);
+      g_clear_object (&state->size_cancel);
+    }
+}
+
+static void
 on_stats_unmap (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
 {
   StatsState *state = user_data;
@@ -340,6 +353,7 @@ create_stats_page (NuvashaLauncherInstancePage *self)
 
   state->instance = g_object_ref (self->instance);
   state->alive = TRUE;
+  g_signal_connect (page, "destroy", G_CALLBACK (on_stats_destroy), state);
 
   adw_preferences_group_set_title (activity, _("Activity"));
   state->time_played = add_stat_row (activity, activity_search, _("Time played"), "");

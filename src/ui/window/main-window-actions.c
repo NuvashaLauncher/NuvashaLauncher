@@ -49,7 +49,7 @@ on_import_modpack_chosen (GObject *source, GAsyncResult *result,
 
   if (file == NULL)
     {
-      if (error != NULL &&
+      if (self->ui.toast_overlay != NULL && error != NULL &&
           !g_error_matches (error, GTK_DIALOG_ERROR,
                             GTK_DIALOG_ERROR_CANCELLED) &&
           !g_error_matches (error, GTK_DIALOG_ERROR,
@@ -66,9 +66,10 @@ on_import_modpack_chosen (GObject *source, GAsyncResult *result,
 
     if (path == NULL)
       {
-        nuvashalauncher_ui_show_toast (GTK_WIDGET (self),
-                                       GTK_WIDGET (self->ui.toast_overlay),
-                                       _("The selected modpack file is not local."));
+        if (self->ui.toast_overlay != NULL)
+          nuvashalauncher_ui_show_toast (GTK_WIDGET (self),
+                                         GTK_WIDGET (self->ui.toast_overlay),
+                                         _("The selected modpack file is not local."));
         g_object_unref (self);
         return;
       }

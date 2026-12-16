@@ -468,7 +468,8 @@ on_search_done (GObject *source G_GNUC_UNUSED,
 
   parser = nuvashalauncher_download_json_finish (result, &error);
 
-  if (ask->generation != self->search_generation)
+  if (ask->generation != self->search_generation ||
+      self->closed || self->results_store == NULL)
     {
       g_object_unref (self);
       g_free (ask);

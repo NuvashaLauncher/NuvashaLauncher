@@ -117,6 +117,9 @@ on_open_page_finished (GObject      *source,
     NUVASHALAUNCHER_SIGN_IN_DIALOG (user_data);
   g_autoptr (GError) error = NULL;
 
+  if (self->cancellable == NULL || self->error_label == NULL)
+    return;
+
   if (!gtk_uri_launcher_launch_finish (GTK_URI_LAUNCHER (source), result, &error))
     {
       if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) ||
@@ -165,6 +168,11 @@ on_code_ready (GObject      *source G_GNUC_UNUSED,
   NuvashaLauncherDeviceCode *code = NULL;
 
   code = nuvashalauncher_auth_device_code_finish (result, &error);
+  if (self->cancellable == NULL || self->code_label == NULL)
+    {
+      g_clear_pointer (&code, nuvashalauncher_device_code_free);
+      return;
+    }
 
   if (code == NULL)
     {
@@ -208,6 +216,8 @@ finish_sign_in (GObject      *source G_GNUC_UNUSED,
   g_autoptr (NuvashaLauncherSignInDialog) self = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherAccount) account = nuvashalauncher_auth_sign_in_finish (result, &error);
+  if (self->cancellable == NULL || self->code_label == NULL)
+    return;
 
   if (account == NULL)
     {

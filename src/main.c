@@ -228,6 +228,8 @@ ensure_instances_loaded_sync (AppState *state)
   g_autoptr (GError) error = NULL;
 
   ensure_session_model (state);
+  while (state->instances_loading)
+    g_main_context_iteration (NULL, TRUE);
   if (state->instances_loaded)
     return;
 

@@ -231,6 +231,9 @@ on_default_jvm_args_apply (AdwEntryRow *row, gpointer user_data)
   const char *text = gtk_editable_get_text (GTK_EDITABLE (row));
   g_autoptr (GError) error = NULL;
 
+  if (self->model == NULL || self->model->settings == NULL)
+    return;
+
   if (g_strcmp0 (text, nuvashalauncher_settings_get_default_jvm_args (self->model->settings)) == 0)
     return;
 

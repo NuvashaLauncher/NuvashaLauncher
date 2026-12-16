@@ -88,7 +88,7 @@ nuvashalauncher_device_code_free (NuvashaLauncherDeviceCode *code)
   g_free (code->user_code);
   g_free (code->verification_uri);
   g_free (code->message);
-  g_free (code->device_code);
+  nuvashalauncher_secure_clear_string (&code->device_code);
   g_free (code);
 }
 
@@ -283,8 +283,8 @@ nuvashalauncher_xbox_token_free (NuvashaLauncherXboxToken *token)
   if (token == NULL)
     return;
 
-  g_free (token->token);
-  g_free (token->user_hash);
+  nuvashalauncher_secure_clear_string (&token->token);
+  nuvashalauncher_secure_clear_string (&token->user_hash);
   g_free (token);
 }
 

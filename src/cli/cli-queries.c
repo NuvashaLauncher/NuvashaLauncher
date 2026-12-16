@@ -361,16 +361,31 @@ cli_list_servers (const char *instance_key, CliListFormat format)
 NuvashaLauncherAccount *
 cli_find_account (NuvashaLauncherAccounts *accounts, const char *key)
 {
+  NuvashaLauncherAccount *name_match = NULL;
+  guint name_matches = 0;
+
   for (guint i = 0; i < nuvashalauncher_accounts_count (accounts); i++)
     {
       NuvashaLauncherAccount *account =
         g_ptr_array_index (nuvashalauncher_accounts_list (accounts), i);
       if (g_strcmp0 (account->id, key) == 0 ||
-          g_strcmp0 (account->uuid, key) == 0 ||
-          g_strcmp0 (account->name, key) == 0)
+          g_strcmp0 (account->uuid, key) == 0)
         return account;
+      if (g_strcmp0 (account->name, key) == 0)
+        {
+          name_match = account;
+          name_matches++;
+        }
     }
-  return NULL;
+
+  if (name_matches > 1)
+    {
+      g_printerr ("Error: account name '%s' is ambiguous (%u matches); use its UUID or ID.\n",
+                  key, name_matches);
+      return NULL;
+    }
+
+  return name_match;
 }
 
 int

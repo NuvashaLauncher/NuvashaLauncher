@@ -302,7 +302,8 @@ on_play_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   InstanceRowWidgets *rw = user_data;
   NuvashaLauncherMainWindow *self = rw->main_window;
 
-  if (self == NULL || rw->instance == NULL)
+  if (self == NULL || self->model == NULL || self->model->manager == NULL ||
+      rw->instance == NULL)
     return;
 
   const char *id = nuvashalauncher_instance_get_id (rw->instance);

@@ -187,6 +187,25 @@ cli_on_scope_signal (gpointer user_data)
 }
 
 static gboolean
+option_takes_value (const char *arg)
+{
+  static const char *const value_opts[] = {
+    "--launch", "--create-instance", "--delete-instance", "--rename-instance",
+    "--duplicate-instance", "--set-instance", "--import", "--export",
+    "--account", "--loader", "--loader-version", "--version-mc",
+    "--memory", "--width", "--height", "--java", "--jvm-args",
+    "--download-java", "--completion-values", "--list-instances",
+    "--list-accounts", "--info",
+  };
+  for (gsize i = 0; i < G_N_ELEMENTS (value_opts); i++)
+    {
+      if (g_strcmp0 (arg, value_opts[i]) == 0)
+        return TRUE;
+    }
+  return FALSE;
+}
+
+static gboolean
 has_help_flag (int argc, char **argv)
 {
   for (int i = 1; i < argc; i++)
@@ -197,6 +216,8 @@ has_help_flag (int argc, char **argv)
           g_strcmp0 (argv[i], "-h") == 0 ||
           g_strcmp0 (argv[i], "-?") == 0)
         return TRUE;
+      if (option_takes_value (argv[i]) && i + 1 < argc)
+        i++;
     }
   return FALSE;
 }

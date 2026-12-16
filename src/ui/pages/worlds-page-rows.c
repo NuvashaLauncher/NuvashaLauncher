@@ -69,7 +69,8 @@ reorder_world (NuvashaLauncherWorldsPage *self, guint from_index, guint to_index
   GPtrArray *updates;
   g_autoptr (GTask) task = NULL;
 
-  if (self->worlds == NULL || self->store == NULL ||
+  if (!worlds_page_can_modify (self) ||
+      self->worlds == NULL || self->store == NULL ||
       from_index == to_index ||
       from_index >= self->worlds->len ||
       to_index >= self->worlds->len)

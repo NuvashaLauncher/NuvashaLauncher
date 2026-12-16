@@ -278,6 +278,9 @@ modpack_picker_row_action_free (gpointer data, GClosure *closure G_GNUC_UNUSED)
   ModpackPickerRowAction *action = data;
   if (action == NULL)
     return;
+  if (action->dialog != NULL)
+    g_object_remove_weak_pointer (G_OBJECT (action->dialog),
+                                  (gpointer *) &action->dialog);
   g_clear_pointer (&action->project, nuvashalauncher_modrinth_project_free);
   g_clear_pointer (&action->version, nuvashalauncher_modrinth_version_free);
   g_free (action);
@@ -350,6 +353,7 @@ build_modpack_version_row (AdwPreferencesGroup            *group,
 
   action = g_new0 (ModpackPickerRowAction, 1);
   action->dialog = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &action->dialog);
   action->project = nuvashalauncher_modrinth_project_copy (state->project);
   action->version = nuvashalauncher_modrinth_version_copy (v);
   action->button = button;

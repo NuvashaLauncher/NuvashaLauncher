@@ -128,7 +128,6 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
               if (ip_changed)
                 {
                   s->ping_done = FALSE;
-                  s->ping_in_flight = FALSE;
                   s->online = FALSE;
                   s->players_online = -1;
                   s->players_max = -1;

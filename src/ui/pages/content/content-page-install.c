@@ -337,7 +337,7 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
          }
     }
 
-  if (run->page != NULL && file != NULL)
+  if (run->page != NULL && run->page->instance != NULL && file != NULL)
     {
       g_autofree char *keep = g_build_filename (run->folder, file->filename,
                                                  NULL);
