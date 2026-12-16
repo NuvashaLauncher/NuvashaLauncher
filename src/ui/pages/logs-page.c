@@ -201,6 +201,7 @@ update_controls (NuvashaLauncherLogsPage *self)
      that cannot work. */
   if (self->open != NULL)
     gtk_widget_set_sensitive (GTK_WIDGET (self->open),
+                              directory != NULL &&
                               g_file_test (directory, G_FILE_TEST_IS_DIR));
 }
 

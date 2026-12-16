@@ -44,8 +44,12 @@ nuvashalauncher_modpack_get_content_limit (void)
   if (settings == NULL)
     return NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE;
 
-  return (guint64) g_settings_get_uint (
-    settings, NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY) * 1024 * 1024 * 1024;
+  guint limit_gib = g_settings_get_uint (
+    settings, NUVASHALAUNCHER_SETTINGS_MODPACK_EXTRACTION_LIMIT_KEY);
+  if (limit_gib == 0)
+    return NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE;
+
+  return (guint64) limit_gib * 1024 * 1024 * 1024;
 }
 
 GQuark

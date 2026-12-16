@@ -408,7 +408,7 @@ scope_return_boolean_internal (NuvashaLauncherTaskScope *scope,
   NuvashaLauncherTaskScope *hold;
 
   g_return_if_fail (scope != NULL);
-  if (!g_atomic_int_compare_and_exchange (&scope->returned, 0, 1))
+  if (scope->task == NULL || !g_atomic_int_compare_and_exchange (&scope->returned, 0, 1))
     return;
 
   nuvashalauncher_task_scope_set_state (scope, result ? NUVASHALAUNCHER_TASK_STATE_COMPLETED

@@ -48,7 +48,8 @@ nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
           !nuvashalauncher_mc_get_string (os, "arch", FALSE, &rule->os_arch, error) ||
           !nuvashalauncher_mc_get_string (os, "version", FALSE, &rule->os_version, error))
         goto fail;
-      if (json_object_has_member (os, "versionRange"))
+      if (json_object_has_member (os, "versionRange") &&
+          !JSON_NODE_HOLDS_NULL (json_object_get_member (os, "versionRange")))
         rule->has_version_range = TRUE;
     }
 
@@ -158,12 +159,21 @@ nuvashalauncher_mc_get_rules_member (JsonObject  *object,
 /* x86_64 and amd64 are the same machine, and so are aarch64 and
  * arm64; the kernel and Mojang do not agree on which name to use. */
 static gboolean
+is_x86_32 (const char *arch)
+{
+  return g_ascii_strcasecmp (arch, "x86") == 0 ||
+         g_ascii_strcasecmp (arch, "i386") == 0 ||
+         g_ascii_strcasecmp (arch, "i686") == 0;
+}
+
+static gboolean
 arch_equals (const char *one, const char *two)
 {
   if (g_ascii_strcasecmp (one, two) == 0)
     return TRUE;
 
-  return (g_ascii_strcasecmp (one, "amd64") == 0 &&
+  return (is_x86_32 (one) && is_x86_32 (two)) ||
+         (g_ascii_strcasecmp (one, "amd64") == 0 &&
           g_ascii_strcasecmp (two, "x86_64") == 0) ||
          (g_ascii_strcasecmp (one, "x86_64") == 0 &&
           g_ascii_strcasecmp (two, "amd64") == 0) ||

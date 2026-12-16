@@ -626,9 +626,17 @@ nuvashalauncher_resolve_description_async (NuvashaLauncherVersionDescription *de
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_DESCRIPTION (description), NULL);
   g_return_val_if_fail (version_id != NULL, NULL);
-  g_return_val_if_fail (client_jar == NULL || g_file_test (client_jar,
-                                                           G_FILE_TEST_IS_REGULAR),
-                        NULL);
+
+  if (client_jar != NULL && !g_file_test (client_jar, G_FILE_TEST_IS_REGULAR))
+    {
+      g_autoptr (NuvashaLauncherTaskScope) scope =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      nuvashalauncher_task_scope_return_error_deferred (
+        scope,
+        g_error_new (NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_IO,
+                     "client jar '%s' is missing", client_jar));
+      return g_steal_pointer (&scope);
+    }
 
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);

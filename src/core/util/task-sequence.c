@@ -183,7 +183,7 @@ nuvashalauncher_task_sequence_return_error (NuvashaLauncherTaskSequence *sequenc
 
   if (sequence->finished)
     {
-      g_error_free (error);
+      g_clear_error (&error);
       return;
     }
 

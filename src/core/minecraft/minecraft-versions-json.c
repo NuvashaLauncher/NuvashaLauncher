@@ -466,6 +466,8 @@ nuvashalauncher_version_description_merge (NuvashaLauncherVersionDescription *pa
   self->minecraft_arguments = either (child->minecraft_arguments,
                                       parent->minecraft_arguments);
   self->modern_arguments = child->modern_arguments || parent->modern_arguments;
+  if (self->modern_arguments)
+    g_clear_pointer (&self->minecraft_arguments, g_free);
 
   /* The merged version keeps climbing the parent's chain, so a caller
    * can resolve a whole line of profiles one step at a time. */

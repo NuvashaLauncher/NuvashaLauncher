@@ -481,11 +481,7 @@ enqueue_clear_active (NuvashaLauncherAccounts *self)
 NuvashaLauncherAccounts *
 nuvashalauncher_accounts_new (void)
 {
-  NuvashaLauncherAccounts *self = g_object_new (NUVASHALAUNCHER_TYPE_ACCOUNTS, NULL);
-  self->accounts = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_account_free);
-
-  return self;
+  return g_object_new (NUVASHALAUNCHER_TYPE_ACCOUNTS, NULL);
 }
 
 static void
@@ -1110,5 +1106,7 @@ nuvashalauncher_accounts_class_init (NuvashaLauncherAccountsClass *klass)
 static void
 nuvashalauncher_accounts_init (NuvashaLauncherAccounts *self)
 {
+  self->accounts = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_account_free);
   self->refreshes = g_hash_table_new (g_str_hash, g_str_equal);
 }

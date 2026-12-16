@@ -651,8 +651,11 @@ token_answered (AuthRequest *self)
       return;
     }
 
-  self->poll_source = g_timeout_add_seconds (self->interval, poll_again, self);
-  g_source_set_name_by_id (self->poll_source, "nuvashalauncher-auth-token-poll");
+  GSource *timer = g_timeout_source_new_seconds (self->interval);
+  g_source_set_callback (timer, poll_again, self, NULL);
+  g_source_set_name (timer, "nuvashalauncher-auth-token-poll");
+  self->poll_source = g_source_attach (timer, g_task_get_context (self->task));
+  g_source_unref (timer);
   nuvashalauncher_task_scope_track_source (self->scope, self->poll_source);
 }
 

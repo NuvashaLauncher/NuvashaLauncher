@@ -349,6 +349,19 @@ unpack_worker_thread (GTask        *task,
 
   gsize size = 0;
   const char *data = g_bytes_get_data (bytes, &size);
+  if (op->file->sha1 != NULL)
+    {
+      g_autofree char *actual =
+        g_compute_checksum_for_data (G_CHECKSUM_SHA1, (const guchar *) data, size);
+      if (g_ascii_strcasecmp (actual, op->file->sha1) != 0)
+        {
+          g_task_return_new_error (task, NUVASHALAUNCHER_LOADERS_ERROR,
+                                   NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
+                                   "bundled artifact '%s' failed SHA-1 verification",
+                                   op->file->entry);
+          return;
+        }
+    }
   if (!nuvashalauncher_loader_write_install_file (op->file->path, data, size, &error))
     {
       g_task_return_error (task, error);

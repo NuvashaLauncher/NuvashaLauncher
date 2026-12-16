@@ -33,9 +33,10 @@ face_texture (GdkTexture *skin)
   skin_stride = (gsize) SKIN_SIZE * 4;
   pixels = g_malloc (skin_stride * SKIN_SIZE);
 
-  /* What comes back is four bytes to a pixel, blue first, which is a
-     format a texture of its own is made of. */
-  gdk_texture_download (skin, pixels, skin_stride);
+  /* What comes back is four bytes to a pixel, blue first, straight alpha. */
+  g_autoptr (GdkTextureDownloader) downloader = gdk_texture_downloader_new (skin);
+  gdk_texture_downloader_set_format (downloader, GDK_MEMORY_B8G8R8A8);
+  gdk_texture_downloader_download_into (downloader, pixels, skin_stride);
 
   face = g_malloc0 (face_stride * AVATAR_SIZE);
 
@@ -170,6 +171,11 @@ nuvashalauncher_users_set_avatar (NuvashaLauncherUsersPopover *self,
     {
       g_autoptr (SoupSession) session = nuvashalauncher_minecraft_services_session ();
       load->message = soup_message_new ("GET", url);
+      if (load->message == NULL)
+        {
+          avatar_load_free (load);
+          return;
+        }
       soup_session_send_and_read_async (session, load->message,
                                         G_PRIORITY_DEFAULT, self->avatars,
                                         on_skin_http_loaded, load);

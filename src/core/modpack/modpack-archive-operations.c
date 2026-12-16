@@ -399,7 +399,8 @@ extract_layers (const char *archive_path, const char *directory,
       const char *name = archive_entry_pathname (header);
       const char *prefix = NULL;
 
-      if (name != NULL && g_str_equal (name, "icon.png"))
+      if (name != NULL && g_str_equal (name, "icon.png") &&
+          archive_entry_filetype (header) == AE_IFREG)
         prefix = "icon.png";
       else if (name != NULL && g_str_has_prefix (name, "client-overrides/"))
         {

@@ -628,6 +628,9 @@ skin_menu_on_cape_selected (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
   if (menu->applying_profile)
     return;
 
+  if (menu->account == NULL)
+    return;
+
   menu->cape_dirty = TRUE;
   if (selected == 0 || selected - 1 >= menu->cape_urls->len)
     {
