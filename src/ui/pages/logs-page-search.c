@@ -148,6 +148,48 @@ logs_page_refresh_search (NuvashaLauncherLogsPage *self, gboolean jump_to_first)
     }
 }
 
+void
+logs_page_search_append (NuvashaLauncherLogsPage *self, gint from_offset)
+{
+  GtkTextIter iter, match_start, match_end;
+  gboolean added = FALSE;
+  gboolean had_active = self->current_match != G_MAXUINT;
+
+  if (self->buffer == NULL || self->search_query == NULL || *self->search_query == '\0')
+    return;
+
+  gtk_text_buffer_get_iter_at_offset (self->buffer, &iter, MAX (0, from_offset));
+  while (gtk_text_iter_forward_search (&iter, self->search_query,
+                                       GTK_TEXT_SEARCH_TEXT_ONLY |
+                                       GTK_TEXT_SEARCH_CASE_INSENSITIVE,
+                                       &match_start, &match_end, NULL))
+    {
+      LogMatch match = {
+        .start = gtk_text_iter_get_offset (&match_start),
+        .end = gtk_text_iter_get_offset (&match_end),
+      };
+      g_array_append_val (self->matches, match);
+      gtk_text_buffer_apply_tag (self->buffer, self->match_tag, &match_start, &match_end);
+      iter = match_end;
+      added = TRUE;
+    }
+
+  if (!added)
+    return;
+
+  if (!had_active && self->matches->len > 0)
+    {
+      self->current_match = 0;
+      LogMatch active = g_array_index (self->matches, LogMatch, 0);
+      gtk_text_buffer_get_iter_at_offset (self->buffer, &match_start, active.start);
+      gtk_text_buffer_get_iter_at_offset (self->buffer, &match_end, active.end);
+      gtk_text_buffer_apply_tag (self->buffer, self->active_match_tag,
+                                 &match_start, &match_end);
+    }
+
+  logs_page_update_match_controls (self);
+}
+
 static void
 update_log_search (NuvashaLauncherLogsPage *self)
 {

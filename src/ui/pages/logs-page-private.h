@@ -69,6 +69,8 @@ void logs_page_schedule_scroll_to_end (NuvashaLauncherLogsPage *self);
 /* logs-page-search.c */
 void     logs_page_refresh_search           (NuvashaLauncherLogsPage *self,
                                              gboolean                 jump_to_first);
+void     logs_page_search_append            (NuvashaLauncherLogsPage *self,
+                                             gint                     from_offset);
 void     logs_page_update_match_controls    (NuvashaLauncherLogsPage *self);
 void     logs_page_on_previous_match        (GtkButton               *button,
                                              gpointer                 user_data);

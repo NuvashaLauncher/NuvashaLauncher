@@ -74,12 +74,32 @@ display_line (const char *line, gboolean *out_is_error)
   return nuvashalauncher_launcher_format_log_line (line, out_is_error);
 }
 
+typedef struct
+{
+  GString *plain_run;
+  gboolean has_content;
+} LogBatchBuffer;
+
 static void
-append_formatted_line (NuvashaLauncherLogsPage *self, const char *raw_line)
+log_batch_flush_plain (NuvashaLauncherLogsPage *self, LogBatchBuffer *batch)
+{
+  GtkTextIter end;
+
+  if (batch->plain_run->len == 0)
+    return;
+
+  gtk_text_buffer_get_end_iter (self->buffer, &end);
+  gtk_text_buffer_insert (self->buffer, &end, batch->plain_run->str, (gint) batch->plain_run->len);
+  g_string_truncate (batch->plain_run, 0);
+}
+
+static void
+log_batch_append_line (NuvashaLauncherLogsPage *self,
+                       LogBatchBuffer          *batch,
+                       const char              *raw_line)
 {
   gboolean is_error = FALSE;
   g_autofree char *text = display_line (raw_line, &is_error);
-  GtkTextIter end;
 
   if (text == NULL || *text == '\0')
     return;
@@ -91,35 +111,53 @@ append_formatted_line (NuvashaLauncherLogsPage *self, const char *raw_line)
       text = valid;
     }
 
-  gtk_text_buffer_get_end_iter (self->buffer, &end);
-  if (gtk_text_buffer_get_char_count (self->buffer) > 0)
-    gtk_text_buffer_insert (self->buffer, &end, "\n", 1);
-
   if (is_error)
-    gtk_text_buffer_insert_with_tags (self->buffer, &end, text, -1,
-                                      self->error_tag, NULL);
+    {
+      GtkTextIter end;
+
+      if (batch->has_content)
+        g_string_append_c (batch->plain_run, '\n');
+      log_batch_flush_plain (self, batch);
+      gtk_text_buffer_get_end_iter (self->buffer, &end);
+      gtk_text_buffer_insert_with_tags (self->buffer, &end, text, -1,
+                                        self->error_tag, NULL);
+    }
   else
-    gtk_text_buffer_insert (self->buffer, &end, text, -1);
+    {
+      if (batch->has_content)
+        g_string_append_c (batch->plain_run, '\n');
+      g_string_append (batch->plain_run, text);
+    }
+
+  batch->has_content = TRUE;
 }
 
-static void
+static gboolean
 trim_buffer_to_limit (NuvashaLauncherLogsPage *self, guint limit)
 {
   gint line_count = gtk_text_buffer_get_line_count (self->buffer);
 
   if (limit == 0 || (guint) line_count <= limit)
-    return;
+    return FALSE;
 
   GtkTextIter start, cut;
   gtk_text_buffer_get_start_iter (self->buffer, &start);
   gtk_text_buffer_get_iter_at_line (self->buffer, &cut, line_count - (gint) limit);
   gtk_text_buffer_delete (self->buffer, &start, &cut);
+  return TRUE;
 }
+
+typedef struct
+{
+  NuvashaLauncherLogsPage *page;
+  LogBatchBuffer           batch;
+} ReloadLogState;
 
 static void
 reload_log_line_cb (gpointer data, gpointer user_data)
 {
-  append_formatted_line (NUVASHALAUNCHER_LOGS_PAGE (user_data), data);
+  ReloadLogState *state = user_data;
+  log_batch_append_line (state->page, &state->batch, data);
 }
 
 /* The whole log as it is now: what the page shows when it appears and
@@ -133,7 +171,15 @@ reload_log (NuvashaLauncherLogsPage *self)
   self->auto_scrolling = TRUE;
   gtk_text_buffer_set_text (self->buffer, "", 0);
   if (self->launcher != NULL)
-    nuvashalauncher_launcher_foreach_log_line (self->launcher, reload_log_line_cb, self);
+    {
+      ReloadLogState state = {
+        .page = self,
+        .batch = { .plain_run = g_string_new (NULL), .has_content = FALSE },
+      };
+      nuvashalauncher_launcher_foreach_log_line (self->launcher, reload_log_line_cb, &state);
+      log_batch_flush_plain (self, &state.batch);
+      g_string_free (state.batch.plain_run, TRUE);
+    }
   self->auto_scrolling = FALSE;
 
   logs_page_refresh_search (self, FALSE);
@@ -150,6 +196,8 @@ on_output_batch (NuvashaLauncher *launcher G_GNUC_UNUSED,
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
   guint limit;
   gboolean prev_following;
+  gint prev_chars;
+  gboolean trimmed;
 
   if (self->buffer == NULL || lines == NULL || lines->len == 0)
     return;
@@ -164,16 +212,32 @@ on_output_batch (NuvashaLauncher *launcher G_GNUC_UNUSED,
   if (start_idx > 0)
     gtk_text_buffer_set_text (self->buffer, "", 0);
 
-  for (guint i = start_idx; i < lines->len; i++)
-    append_formatted_line (self, g_ptr_array_index (lines, i));
+  prev_chars = start_idx > 0 ? 0 : gtk_text_buffer_get_char_count (self->buffer);
 
-  trim_buffer_to_limit (self, limit);
+  {
+    LogBatchBuffer batch = {
+      .plain_run = g_string_new (NULL),
+      .has_content = gtk_text_buffer_get_char_count (self->buffer) > 0,
+    };
+
+    for (guint i = start_idx; i < lines->len; i++)
+      log_batch_append_line (self, &batch, g_ptr_array_index (lines, i));
+    log_batch_flush_plain (self, &batch);
+    g_string_free (batch.plain_run, TRUE);
+  }
+
+  trimmed = trim_buffer_to_limit (self, limit);
 
   self->auto_scrolling = FALSE;
   self->following = prev_following;
 
   if (self->search_query != NULL)
-    logs_page_refresh_search (self, FALSE);
+    {
+      if (start_idx > 0 || trimmed)
+        logs_page_refresh_search (self, FALSE);
+      else
+        logs_page_search_append (self, prev_chars);
+    }
 
   if (self->following)
     logs_page_schedule_scroll_to_end (self);

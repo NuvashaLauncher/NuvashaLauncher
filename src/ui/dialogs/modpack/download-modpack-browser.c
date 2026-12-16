@@ -686,10 +686,6 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
 
   adw_view_stack_set_visible_child_name (self->results_stack,
                                     "loading");
-  GtkScrolledWindow *results_viewport = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_policy (results_viewport, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (results_viewport, GTK_WIDGET (box));
-  gtk_widget_set_vexpand (GTK_WIDGET (results_viewport), TRUE);
   gtk_box_append (box, GTK_WIDGET (self->results_stack));
 
   /* The list asks for the next page when it is scrolled to its end.
@@ -703,7 +699,7 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
   }
 
   gtk_widget_set_vexpand (GTK_WIDGET (box), TRUE);
-  gtk_box_append (root, GTK_WIDGET (results_viewport));
+  gtk_box_append (root, GTK_WIDGET (box));
 
   {
     GtkActionBar *selection_bar = GTK_ACTION_BAR (gtk_action_bar_new ());

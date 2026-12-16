@@ -342,6 +342,7 @@ on_drag_end (GtkGestureDrag *gesture G_GNUC_UNUSED, double offset_x G_GNUC_UNUSE
   if (self->dragging)
     {
       self->dragging = FALSE;
+      self->sw_texture_dirty = TRUE;
       gtk_widget_queue_draw (GTK_WIDGET (self));
     }
 }
@@ -355,6 +356,7 @@ on_drag_cancel (GtkGesture *gesture G_GNUC_UNUSED, GdkEventSequence *sequence G_
   if (self->dragging)
     {
       self->dragging = FALSE;
+      self->sw_texture_dirty = TRUE;
       gtk_widget_queue_draw (GTK_WIDGET (self));
     }
 }
@@ -369,6 +371,7 @@ on_drag_update (GtkGestureDrag *gesture, double offset_x, double offset_y, gpoin
   self->drag_y = offset_y;
   if (self->pitch > 1.2) self->pitch = 1.2;
   if (self->pitch < -1.2) self->pitch = -1.2;
+  self->sw_texture_dirty = TRUE;
   gtk_widget_queue_draw (GTK_WIDGET (self));
   gtk_gesture_set_state (GTK_GESTURE (gesture), GTK_EVENT_SEQUENCE_CLAIMED);
 }
@@ -400,9 +403,18 @@ nuvashalauncher_skin_view_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
   int scale = gtk_widget_get_scale_factor (widget);
   int rw = self->dragging ? MAX (1, (w * scale) / 2) : w * scale;
   int rh = self->dragging ? MAX (1, (h * scale) / 2) : h * scale;
-  g_autoptr (GdkTexture) tex = nuvashalauncher_skin_view_render_software (self, rw, rh);
-  if (tex != NULL)
-    gtk_snapshot_append_texture (snapshot, tex, &GRAPHENE_RECT_INIT (0, 0, (float) w, (float) h));
+  if (self->sw_cached_texture == NULL || self->sw_texture_dirty ||
+      self->sw_cached_w != rw || self->sw_cached_h != rh)
+    {
+      g_clear_object (&self->sw_cached_texture);
+      self->sw_cached_texture = nuvashalauncher_skin_view_render_software (self, rw, rh);
+      self->sw_cached_w = rw;
+      self->sw_cached_h = rh;
+      self->sw_texture_dirty = FALSE;
+    }
+  if (self->sw_cached_texture != NULL)
+    gtk_snapshot_append_texture (snapshot, self->sw_cached_texture,
+                                 &GRAPHENE_RECT_INIT (0, 0, (float) w, (float) h));
 }
 
 static void
@@ -411,6 +423,7 @@ nuvashalauncher_skin_view_dispose (GObject *object)
   NuvashaLauncherSkinView *self = NUVASHALAUNCHER_SKIN_VIEW (object);
   g_clear_object (&self->skin);
   g_clear_object (&self->cape);
+  g_clear_object (&self->sw_cached_texture);
   g_clear_pointer (&self->sw_skin_pixels, g_free);
   g_clear_pointer (&self->sw_cape_pixels, g_free);
   g_clear_pointer (&self->sw_color_buf, g_free);
@@ -465,13 +478,17 @@ nuvashalauncher_skin_view_init (NuvashaLauncherSkinView *self)
   self->yaw = G_PI;
   self->pitch = 0;
   self->geometry_dirty = TRUE;
+  self->sw_texture_dirty = TRUE;
 }
 
 void
 nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *texture)
 {
+  if (self->skin == texture)
+    return;
   g_set_object (&self->skin, texture);
   self->geometry_dirty = TRUE;
+  self->sw_texture_dirty = TRUE;
   if (self->software_fallback)
     nuvashalauncher_skin_view_update_software_texture (self, texture, TRUE);
   else if (self->ready)
@@ -486,8 +503,11 @@ nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *t
 void
 nuvashalauncher_skin_view_set_cape (NuvashaLauncherSkinView *self, GdkTexture *texture)
 {
+  if (self->cape == texture)
+    return;
   g_set_object (&self->cape, texture);
   self->geometry_dirty = TRUE;
+  self->sw_texture_dirty = TRUE;
   if (self->software_fallback)
     nuvashalauncher_skin_view_update_software_texture (self, texture, FALSE);
   else if (self->ready)
@@ -502,8 +522,12 @@ nuvashalauncher_skin_view_set_cape (NuvashaLauncherSkinView *self, GdkTexture *t
 void
 nuvashalauncher_skin_view_set_slim (NuvashaLauncherSkinView *self, gboolean slim)
 {
+  slim = !!slim;
+  if (self->slim == slim)
+    return;
   self->slim = slim;
   self->geometry_dirty = TRUE;
+  self->sw_texture_dirty = TRUE;
   if (self->software_fallback)
     nuvashalauncher_skin_view_update_software_texture (self, self->skin, TRUE);
   else if (self->ready)

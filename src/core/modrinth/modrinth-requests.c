@@ -353,10 +353,7 @@ json_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           continue;
         }
 
-      {
-        g_autoptr (JsonNode) answer = json_node_copy (root);
-        request->answer (task, answer);
-      }
+      request->answer (task, root);
     }
 
   json_flight_unref (flight);
@@ -413,12 +410,7 @@ nuvashalauncher_modrinth_json_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  /* The node is copied out of the parser, so nothing of it outlives
-   * this call. */
-  {
-    g_autoptr (JsonNode) answer = json_node_copy (root);
-    request->answer (task, answer);
-  }
+  request->answer (task, root);
 }
 
 NuvashaLauncherTaskScope *

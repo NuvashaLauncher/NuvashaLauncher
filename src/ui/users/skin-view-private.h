@@ -52,6 +52,10 @@ struct _NuvashaLauncherSkinView
   float *sw_depth_buf;
   gsize sw_buf_pixels;
   gboolean dragging;
+  GdkTexture *sw_cached_texture;
+  int sw_cached_w;
+  int sw_cached_h;
+  gboolean sw_texture_dirty;
 };
 
 /* skin-view-mesh.c */

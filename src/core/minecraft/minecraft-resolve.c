@@ -125,6 +125,7 @@ request_free (ResolveRequest *request)
   g_clear_pointer (&request->library_files, g_ptr_array_unref);
   g_clear_pointer (&request->asset_hashes, g_ptr_array_unref);
   g_clear_pointer (&request->asset_paths, g_hash_table_unref);
+  g_clear_pointer (&request->asset_verified_stats, g_hash_table_unref);
   g_free (request->version_id);
   g_free (request->data_dir);
   g_free (request->libraries_dir);

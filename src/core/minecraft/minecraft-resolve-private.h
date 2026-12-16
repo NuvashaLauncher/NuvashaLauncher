@@ -50,6 +50,7 @@ struct ResolveRequest
   GPtrArray *library_files;
   GPtrArray *asset_hashes;
   GHashTable *asset_paths;
+  GHashTable *asset_verified_stats;
   gboolean asset_virtual;
   gboolean asset_map_to_resources;
   gboolean asset_stamp_dirty;
