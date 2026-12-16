@@ -117,14 +117,10 @@ finish_resolve_java_check (ResolveJavaCheck *check, GPtrArray *javas)
   const NuvashaLauncherJava *java = choose_java (self, javas, required, &instance_java);
 
   if (java == NULL)
-    {
-      resolve_java_check_free (check);
-      return;
-    }
+    return;
 
   remember_java (self, java);
   begin_description_resolve (self, check->merged, check->client_jar);
-  resolve_java_check_free (check);
 }
 
 static void
