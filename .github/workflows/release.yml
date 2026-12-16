@@ -269,6 +269,7 @@ jobs:
 
       - name: Install repo tools
         run: |
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name 'ubuntu*' -delete
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             flatpak ostree createrepo-c dpkg-dev apt-utils
