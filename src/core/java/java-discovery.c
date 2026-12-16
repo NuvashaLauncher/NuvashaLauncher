@@ -25,6 +25,7 @@ typedef struct
   char *cache_path;
   char *java_home;
   GSubprocess *process;
+  guint timeout_source;
   NuvashaLauncherJava *resolved_java;
   gboolean defer_cache_save;
 } Probe;
@@ -38,6 +39,7 @@ probe_destroyed (gpointer data)
   g_clear_pointer (&probe->cache_path, g_free);
   g_clear_pointer (&probe->java_home, g_free);
   g_clear_pointer (&probe->resolved_java, nuvashalauncher_java_free);
+  g_clear_handle_id (&probe->timeout_source, g_source_remove);
   g_clear_object (&probe->process);
   g_clear_pointer (&probe->scope, nuvashalauncher_task_scope_unref);
   g_free (probe);
@@ -314,6 +316,17 @@ fast_probe_thread (GTask        *task,
   g_task_return_boolean (task, cached != NULL);
 }
 
+static gboolean
+on_probe_timeout (gpointer user_data)
+{
+  Probe *probe = user_data;
+
+  probe->timeout_source = 0;
+  if (probe->process != NULL)
+    g_subprocess_force_exit (probe->process);
+  return G_SOURCE_REMOVE;
+}
+
 static void
 fast_probe_ready (GObject      *source G_GNUC_UNUSED,
                   GAsyncResult *result,
@@ -355,6 +368,9 @@ fast_probe_ready (GObject      *source G_GNUC_UNUSED,
       probe_destroyed (probe);
       return;
     }
+
+  probe->timeout_source = g_timeout_add_seconds (10, on_probe_timeout, probe);
+  nuvashalauncher_task_scope_track_source (probe->scope, probe->timeout_source);
 
   g_subprocess_communicate_utf8_async (probe->process, NULL,
                                        nuvashalauncher_task_scope_get_cancellable (probe->scope),

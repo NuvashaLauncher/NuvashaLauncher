@@ -3,6 +3,7 @@
  */
 
 #include "auth-microsoft-private.h"
+#include "accounts/accounts-private.h"
 #include "util/i18n.h"
 
 #include <json-glib/json-glib.h>
@@ -52,6 +53,8 @@ auth_xbox_ask_xbl (AuthRequest *self, const char *access_token)
   body = json_generator_to_data (generator, NULL);
   auth_request_send (self, NUVASHALAUNCHER_XBOX_USER_URL, SOUP_METHOD_POST, body,
              "application/json", headers, STEP_XBL);
+  nuvashalauncher_secure_clear_string (&rps_ticket);
+  nuvashalauncher_secure_clear_string (&body);
 }
 
 void
@@ -231,7 +234,7 @@ auth_xbox_minecraft_answered (AuthRequest *self)
       return;
     }
 
-  g_free (self->mc_access_token);
+  nuvashalauncher_secure_clear_string (&self->mc_access_token);
   self->mc_access_token = g_steal_pointer (&token->access_token);
   self->mc_expires_at = token->expires_at;
 

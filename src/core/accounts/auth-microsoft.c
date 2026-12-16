@@ -567,6 +567,11 @@ poll_again (gpointer user_data)
   guint source_id = self->poll_source;
 
   self->poll_source = 0;
+  if (self->poll_cancel_source != 0)
+    {
+      nuvashalauncher_task_scope_remove_source (self->scope, self->poll_cancel_source);
+      self->poll_cancel_source = 0;
+    }
   nuvashalauncher_task_scope_forget_source (self->scope, source_id);
 
   if (self->task == NULL || answer_if_cancelled (self))
@@ -574,6 +579,21 @@ poll_again (gpointer user_data)
 
   ask_for_token (self);
 
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean
+poll_cancelled (gpointer user_data)
+{
+  AuthRequest *self = user_data;
+
+  self->poll_cancel_source = 0;
+  if (self->poll_source != 0)
+    {
+      nuvashalauncher_task_scope_remove_source (self->scope, self->poll_source);
+      self->poll_source = 0;
+    }
+  answer_if_cancelled (self);
   return G_SOURCE_REMOVE;
 }
 
@@ -657,6 +677,13 @@ token_answered (AuthRequest *self)
   self->poll_source = g_source_attach (timer, g_task_get_context (self->task));
   g_source_unref (timer);
   nuvashalauncher_task_scope_track_source (self->scope, self->poll_source);
+  if (self->poll_cancel_source == 0)
+    {
+      self->poll_cancel_source = nuvashalauncher_cancellable_watch (
+        g_task_get_cancellable (self->task), poll_cancelled, self, NULL);
+      if (self->poll_cancel_source != 0)
+        nuvashalauncher_task_scope_track_source (self->scope, self->poll_cancel_source);
+    }
 }
 
 
