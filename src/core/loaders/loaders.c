@@ -51,6 +51,7 @@ install_request_free (gpointer data)
 
   g_clear_object (&request->task);
   g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
+  g_clear_pointer (&request->profile_libraries, g_hash_table_unref);
   g_clear_object (&request->profile);
   g_clear_object (&request->description);
   g_clear_object (&request->game_document);

@@ -76,45 +76,52 @@ find_profile_library_artifact (InstallRequest *request,
   if (libs_node == NULL || !JSON_NODE_HOLDS_ARRAY (libs_node))
     return FALSE;
 
-  libs = json_node_get_array (libs_node);
-  for (guint i = 0; i < json_array_get_length (libs); i++)
+  if (request->profile_libraries == NULL)
     {
-      JsonNode *item = json_array_get_element (libs, i);
-      if (item == NULL || !JSON_NODE_HOLDS_OBJECT (item))
-        continue;
-      JsonObject *obj = json_node_get_object (item);
-      if (!json_object_has_member (obj, "name"))
-        continue;
-      JsonNode *name_node = json_object_get_member (obj, "name");
-      if (name_node == NULL || !JSON_NODE_HOLDS_VALUE (name_node) ||
-          json_node_get_value_type (name_node) != G_TYPE_STRING)
-        continue;
-      if (g_strcmp0 (json_node_get_string (name_node), coordinate) != 0)
-        continue;
-
-      *out_found = TRUE;
-      JsonNode *dl_node = json_object_get_member (obj, "downloads");
-      if (dl_node != NULL && JSON_NODE_HOLDS_OBJECT (dl_node))
+      request->profile_libraries = g_hash_table_new (g_str_hash, g_str_equal);
+      libs = json_node_get_array (libs_node);
+      for (guint i = 0; i < json_array_get_length (libs); i++)
         {
-          JsonObject *dl = json_node_get_object (dl_node);
-          JsonNode *art_node = json_object_get_member (dl, "artifact");
-          if (art_node != NULL && JSON_NODE_HOLDS_OBJECT (art_node))
-            {
-              JsonObject *art = json_node_get_object (art_node);
-              JsonNode *url_node = json_object_get_member (art, "url");
-              JsonNode *sha1_node = json_object_get_member (art, "sha1");
-              if (url_node != NULL && JSON_NODE_HOLDS_VALUE (url_node) &&
-                  json_node_get_value_type (url_node) == G_TYPE_STRING)
-                *out_url = json_node_get_string (url_node);
-              if (sha1_node != NULL && JSON_NODE_HOLDS_VALUE (sha1_node) &&
-                  json_node_get_value_type (sha1_node) == G_TYPE_STRING)
-                *out_sha1 = json_node_get_string (sha1_node);
-            }
+          JsonNode *item = json_array_get_element (libs, i);
+          if (item == NULL || !JSON_NODE_HOLDS_OBJECT (item))
+            continue;
+          JsonObject *obj = json_node_get_object (item);
+          if (!json_object_has_member (obj, "name"))
+            continue;
+          JsonNode *name_node = json_object_get_member (obj, "name");
+          if (name_node == NULL || !JSON_NODE_HOLDS_VALUE (name_node) ||
+              json_node_get_value_type (name_node) != G_TYPE_STRING)
+            continue;
+          const char *lib_name = json_node_get_string (name_node);
+          if (lib_name != NULL && !g_hash_table_contains (request->profile_libraries, lib_name))
+            g_hash_table_insert (request->profile_libraries, (gpointer) lib_name, obj);
         }
-      return TRUE;
     }
 
-  return FALSE;
+  JsonObject *obj = g_hash_table_lookup (request->profile_libraries, coordinate);
+  if (obj == NULL)
+    return FALSE;
+
+  *out_found = TRUE;
+  JsonNode *dl_node = json_object_get_member (obj, "downloads");
+  if (dl_node != NULL && JSON_NODE_HOLDS_OBJECT (dl_node))
+    {
+      JsonObject *dl = json_node_get_object (dl_node);
+      JsonNode *art_node = json_object_get_member (dl, "artifact");
+      if (art_node != NULL && JSON_NODE_HOLDS_OBJECT (art_node))
+        {
+          JsonObject *art = json_node_get_object (art_node);
+          JsonNode *url_node = json_object_get_member (art, "url");
+          JsonNode *sha1_node = json_object_get_member (art, "sha1");
+          if (url_node != NULL && JSON_NODE_HOLDS_VALUE (url_node) &&
+              json_node_get_value_type (url_node) == G_TYPE_STRING)
+            *out_url = json_node_get_string (url_node);
+          if (sha1_node != NULL && JSON_NODE_HOLDS_VALUE (sha1_node) &&
+              json_node_get_value_type (sha1_node) == G_TYPE_STRING)
+            *out_sha1 = json_node_get_string (sha1_node);
+        }
+    }
+  return TRUE;
 }
 
 /* Queue the artifact named by @coordinate from install_profile.json's

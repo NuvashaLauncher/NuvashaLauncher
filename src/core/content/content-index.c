@@ -462,10 +462,15 @@ load_entries_sync (const char *instance_directory, NuvashaLauncherContentType ty
   GPtrArray *entries = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_content_index_entry_free);
   GHashTableIter iter;
+  gpointer key = NULL;
   gpointer value = NULL;
   g_hash_table_iter_init (&iter, map);
-  while (g_hash_table_iter_next (&iter, NULL, &value))
-    g_ptr_array_add (entries, entry_deep_copy (value));
+  while (g_hash_table_iter_next (&iter, &key, &value))
+    {
+      g_hash_table_iter_steal (&iter);
+      g_free (key);
+      g_ptr_array_add (entries, value);
+    }
   return entries;
 }
 

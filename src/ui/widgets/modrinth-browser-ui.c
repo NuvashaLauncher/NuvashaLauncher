@@ -53,6 +53,7 @@ struct _NuvashaLauncherModrinthRowItem
 {
   GObject parent_instance;
   NuvashaLauncherModrinthProject *project; /* owned copy */
+  char *one_line_description;
   gboolean selected;
 };
 
@@ -73,6 +74,7 @@ nuvashalauncher_modrinth_row_item_finalize (GObject *object)
   NuvashaLauncherModrinthRowItem *self = NUVASHALAUNCHER_MODRINTH_ROW_ITEM (object);
 
   g_clear_pointer (&self->project, nuvashalauncher_modrinth_project_free);
+  g_clear_pointer (&self->one_line_description, g_free);
   G_OBJECT_CLASS (nuvashalauncher_modrinth_row_item_parent_class)->finalize (object);
 }
 
@@ -404,8 +406,11 @@ modrinth_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
                                           G_CALLBACK (on_row_item_changed), rw);
 
   gtk_label_set_text (rw->title, item->project->title != NULL ? item->project->title : "");
-  g_autofree char *line = nuvashalauncher_modrinth_format_one_line (item->project->description);
-  gtk_label_set_text (rw->subtitle, line != NULL ? line : "");
+  if (item->one_line_description == NULL)
+    item->one_line_description =
+      nuvashalauncher_modrinth_format_one_line (item->project->description);
+  gtk_label_set_text (rw->subtitle,
+                      item->one_line_description != NULL ? item->one_line_description : "");
 
   g_signal_handler_block (rw->check, rw->check_handler);
   gtk_check_button_set_active (rw->check, item->selected);

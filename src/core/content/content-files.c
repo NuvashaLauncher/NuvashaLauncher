@@ -436,7 +436,15 @@ nuvashalauncher_content_metadata_async (GPtrArray *files, NuvashaLauncherContent
   if (metadata_pool == NULL)
     metadata_pool = g_thread_pool_new (metadata_work, NULL, 4, FALSE, NULL);
 
-  if (files->len == 0 || metadata_pool == NULL)
+  guint needed = 0;
+  for (guint i = 0; i < files->len; i++)
+    {
+      NuvashaLauncherContentFile *file = g_ptr_array_index (files, i);
+      if (!file->metadata_checked || file->sha1 == NULL || *file->sha1 == '\0')
+        needed++;
+    }
+
+  if (needed == 0 || metadata_pool == NULL)
     {
       task = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
                          local_metadata_done, run);
@@ -446,10 +454,15 @@ nuvashalauncher_content_metadata_async (GPtrArray *files, NuvashaLauncherContent
       return g_steal_pointer (&scope);
     }
 
-  g_atomic_int_set (&run->pending, files->len);
+  g_atomic_int_set (&run->pending, needed);
   for (guint i = 0; i < files->len; i++)
     {
       NuvashaLauncherContentFile *file = g_ptr_array_index (files, i);
+      if (file->metadata_checked && file->sha1 != NULL && *file->sha1 != '\0')
+        {
+          g_ptr_array_add (run->results, NULL);
+          continue;
+        }
       NuvashaLauncherContentFile *scratch = g_new0 (NuvashaLauncherContentFile, 1);
       MetadataWork *work = g_new0 (MetadataWork, 1);
       g_autoptr (GError) push_error = NULL;

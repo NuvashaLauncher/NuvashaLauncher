@@ -255,30 +255,40 @@ nuvashalauncher_launcher_spawn (NuvashaLauncher *self, GPtrArray *argv, GError *
 static gboolean
 has_nvidia_gpu (void)
 {
-  if (g_file_test ("/dev/nvidiactl", G_FILE_TEST_EXISTS))
-    return TRUE;
+  static gsize cached = 0;
 
-  static const char *const vendor_dirs[] = {
-    "/usr/share/glvnd/egl_vendor.d",
-    "/etc/glvnd/egl_vendor.d",
-  };
-  for (gsize i = 0; i < G_N_ELEMENTS (vendor_dirs); i++)
+  if (g_once_init_enter (&cached))
     {
-      GDir *dir = g_dir_open (vendor_dirs[i], 0, NULL);
-      if (dir == NULL)
-        continue;
-      const char *name;
-      while ((name = g_dir_read_name (dir)) != NULL)
+      gboolean found = g_file_test ("/dev/nvidiactl", G_FILE_TEST_EXISTS);
+
+      if (!found)
         {
-          if (strstr (name, "nvidia") != NULL && g_str_has_suffix (name, ".json"))
+          static const char *const vendor_dirs[] = {
+            "/usr/share/glvnd/egl_vendor.d",
+            "/etc/glvnd/egl_vendor.d",
+          };
+          for (gsize i = 0; i < G_N_ELEMENTS (vendor_dirs) && !found; i++)
             {
+              GDir *dir = g_dir_open (vendor_dirs[i], 0, NULL);
+              if (dir == NULL)
+                continue;
+              const char *name;
+              while ((name = g_dir_read_name (dir)) != NULL)
+                {
+                  if (strstr (name, "nvidia") != NULL && g_str_has_suffix (name, ".json"))
+                    {
+                      found = TRUE;
+                      break;
+                    }
+                }
               g_dir_close (dir);
-              return TRUE;
             }
         }
-      g_dir_close (dir);
+
+      g_once_init_leave (&cached, found ? 2 : 1);
     }
-  return FALSE;
+
+  return cached == 2;
 }
 
 static void

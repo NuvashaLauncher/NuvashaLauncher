@@ -73,8 +73,11 @@ $(TESTBIN): $(filter-out build/$(SECRET_STORE_OBJ),$(RELOBJS)) build/test-secret
 $(TESTDBGBIN): $(filter-out build-debug/$(SECRET_STORE_OBJ),$(DBGOBJS)) build-debug/test-secret-store.o | build-debug
 	$(CC) $(DBGFLAGS) -o $@ $^ $(PKG_LIBS)
 
+TESTCFLAGS  := -O1 -fstack-protector-strong -ffunction-sections -fdata-sections -fPIC
+TESTLDFLAGS := -pie -Wl,-z,relro,-z,now -Wl,--gc-sections -Wl,--as-needed -Wl,-Bsymbolic-functions
+
 build/test-secret-store.o: src/core/accounts/secret-store.c | build
-	$(CC) $(CPPFLAGS) $(CORE_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-core\" -DNUVASHALAUNCHER_TEST_BUILD $(CFLAGS) $(RELFLAGS) $(CORE_PKG_CFLAGS) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CORE_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-core\" -DNUVASHALAUNCHER_TEST_BUILD $(CFLAGS) $(TESTCFLAGS) $(CORE_PKG_CFLAGS) -c -o $@ $<
 
 build-debug/test-secret-store.o: src/core/accounts/secret-store.c | build-debug
 	$(CC) $(CPPFLAGS) $(CORE_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-core\" -DNUVASHALAUNCHER_TEST_BUILD $(CFLAGS) $(DBGFLAGS) $(CORE_PKG_CFLAGS) -c -o $@ $<
@@ -100,11 +103,11 @@ TEST_DBG_CPPFLAGS := $(TEST_CPPFLAGS_BASE) -DNUVASHALAUNCHER_BIN=\"$(CURDIR)/$(T
 
 .SECONDEXPANSION:
 $(CORE_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile mk/tests.mk $(CORELIB) | build/tests
-	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(LDFLAGS) $(RELLDFLAGS) -Wl,--as-needed \
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(TESTCFLAGS) $(LDFLAGS) $(TESTLDFLAGS) -Wl,--as-needed \
 		$(CORE_INCLUDES) $(CORE_PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(CORELIB) $(CORE_PKG_LIBS)
 
 $(UI_TESTBINS): build/tests/%: $$(test_source_$$*) Makefile mk/tests.mk $(TESTLIBSO) | build/tests
-	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(RELFLAGS) $(LDFLAGS) $(RELLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
+	$(CC) $(filter-out -MMD -MP,$(CFLAGS)) -MMD -MP -MF $@$(call test_dep_suffix,$*) $(TESTCFLAGS) $(LDFLAGS) $(TESTLDFLAGS) -Wl,--as-needed -Wl,-rpath,"$(CURDIR)/build" \
 		$(SRC_INCLUDES) $(PKG_CFLAGS) $(TEST_CPPFLAGS) -o $@ $< $(TESTLIBSO) $(PKG_LIBS)
 
 TESTRUNNER  := build/test-runner

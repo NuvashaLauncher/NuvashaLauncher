@@ -71,6 +71,7 @@ typedef struct {
   char *client_jar;
   char *patched_jar;
   JsonParser *profile;
+  GHashTable *profile_libraries;
   NuvashaLauncherVersionDescription *description;
   NuvashaLauncherVersionDescription *game_document;
   GPtrArray *processors;
