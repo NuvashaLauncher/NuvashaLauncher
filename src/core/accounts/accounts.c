@@ -898,11 +898,76 @@ nuvashalauncher_accounts_update (NuvashaLauncherAccounts *self, const NuvashaLau
   return accounts_add_internal (self, account, FALSE, TRUE, error);
 }
 
-typedef struct {
+typedef struct _AccountRefresh AccountRefresh;
+
+struct _AccountRefresh {
   NuvashaLauncherAccounts *accounts;
   NuvashaLauncherAccount *original;
   GPtrArray *waiters;
-} AccountRefresh;
+};
+
+typedef struct {
+  AccountRefresh *refresh; /* borrowed while queued in refresh->waiters */
+  GTask          *task;
+  guint           cancel_source;
+} RefreshWaiter;
+
+static void
+refresh_waiter_disarm (RefreshWaiter *waiter)
+{
+  if (waiter->cancel_source != 0)
+    {
+      GMainContext *ctx = g_task_get_context (waiter->task);
+      GSource *src = g_main_context_find_source_by_id (ctx, waiter->cancel_source);
+      waiter->cancel_source = 0;
+      if (src != NULL)
+        g_source_destroy (src);
+    }
+}
+
+static void
+refresh_waiter_free (gpointer data)
+{
+  RefreshWaiter *waiter = data;
+  if (waiter == NULL)
+    return;
+  refresh_waiter_disarm (waiter);
+  g_clear_object (&waiter->task);
+  g_free (waiter);
+}
+
+static gboolean
+on_refresh_waiter_cancelled (gpointer user_data)
+{
+  RefreshWaiter *waiter = user_data;
+  GTask *task = g_object_ref (waiter->task);
+
+  waiter->cancel_source = 0;
+  if (waiter->refresh != NULL && waiter->refresh->waiters != NULL)
+    g_ptr_array_remove (waiter->refresh->waiters, waiter);
+  else
+    refresh_waiter_free (waiter);
+
+  if (!g_task_return_error_if_cancelled (task))
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                             "account refresh was cancelled");
+  g_object_unref (task);
+  return G_SOURCE_REMOVE;
+}
+
+static void
+account_refresh_add_waiter (AccountRefresh *refresh,
+                            GTask          *task,
+                            GCancellable   *cancellable)
+{
+  RefreshWaiter *waiter = g_new0 (RefreshWaiter, 1);
+  waiter->refresh = refresh;
+  waiter->task = task;
+  if (cancellable != NULL)
+    waiter->cancel_source = nuvashalauncher_cancellable_watch (
+      cancellable, on_refresh_waiter_cancelled, waiter, NULL);
+  g_ptr_array_add (refresh->waiters, waiter);
+}
 
 static void
 on_shared_account_refresh (GObject *source G_GNUC_UNUSED,
@@ -941,11 +1006,12 @@ on_shared_account_refresh (GObject *source G_GNUC_UNUSED,
 
   for (guint i = 0; i < refresh->waiters->len; i++)
     {
-      GTask *waiter = g_ptr_array_index (refresh->waiters, i);
+      RefreshWaiter *waiter = g_ptr_array_index (refresh->waiters, i);
+      refresh_waiter_disarm (waiter);
       if (error != NULL)
-        g_task_return_error (waiter, g_error_copy (error));
+        g_task_return_error (waiter->task, g_error_copy (error));
       else
-        g_task_return_boolean (waiter, TRUE);
+        g_task_return_boolean (waiter->task, TRUE);
     }
 
   g_ptr_array_unref (refresh->waiters);
@@ -985,15 +1051,15 @@ nuvashalauncher_accounts_refresh_async (NuvashaLauncherAccounts *self,
   AccountRefresh *refresh = g_hash_table_lookup (self->refreshes, account->id);
   if (refresh != NULL)
     {
-      g_ptr_array_add (refresh->waiters, g_steal_pointer (&waiter));
+      account_refresh_add_waiter (refresh, g_steal_pointer (&waiter), cancellable);
       return;
     }
 
   refresh = g_new0 (AccountRefresh, 1);
   refresh->accounts = g_object_ref (self);
   refresh->original = nuvashalauncher_account_copy (account);
-  refresh->waiters = g_ptr_array_new_with_free_func (g_object_unref);
-  g_ptr_array_add (refresh->waiters, g_steal_pointer (&waiter));
+  refresh->waiters = g_ptr_array_new_with_free_func (refresh_waiter_free);
+  account_refresh_add_waiter (refresh, g_steal_pointer (&waiter), cancellable);
   g_hash_table_insert (self->refreshes, refresh->original->id, refresh);
   nuvashalauncher_task_scope_unref_when_done (
     nuvashalauncher_auth_refresh_async (account, on_shared_account_refresh, refresh));

@@ -251,6 +251,18 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     if (g_strcmp0 ((*argv)[i], "--gapplication-service") == 0)
       return FALSE;
 
+  gboolean saw_double_dash = FALSE;
+  for (int i = 1; i < *argc; i++)
+    {
+      if (g_strcmp0 ((*argv)[i], "--") == 0)
+        {
+          saw_double_dash = TRUE;
+          break;
+        }
+      if (option_takes_value ((*argv)[i]) && i + 1 < *argc)
+        i++;
+    }
+
   g_auto (GStrv) argv_owned = g_strdupv (*argv);
   g_autofree char **argv_copy = g_memdup2 (argv_owned, (gsize) (*argc + 1) * sizeof (char *));
   int argc_copy = *argc;
@@ -271,10 +283,16 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
 
   const char *positional_mrpack = NULL;
   gboolean extra_positional = FALSE;
+  gboolean after_double_dash = FALSE;
   for (int i = 1; i < argc_copy; i++)
     {
-      if (argv_copy[i][0] != '-' && has_mrpack_suffix (argv_copy[i]) &&
-          positional_mrpack == NULL)
+      if (!after_double_dash && g_strcmp0 (argv_copy[i], "--") == 0)
+        {
+          after_double_dash = TRUE;
+          continue;
+        }
+      if ((after_double_dash || saw_double_dash || argv_copy[i][0] != '-') &&
+          has_mrpack_suffix (argv_copy[i]) && positional_mrpack == NULL)
         positional_mrpack = argv_copy[i];
       else
         extra_positional = TRUE;
@@ -333,6 +351,11 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
            opts.list_worlds == NULL && opts.list_servers == NULL && !opts.list_java &&
            opts.create_instance == NULL)
     err_msg = "--json can only be used with --list-* or --create-instance";
+  else if (opts.completion_values && opts.json_output)
+    err_msg = "--completion-values cannot be used with --json";
+  else if (opts.completion_values && !opts.show_instances && !opts.show_accounts &&
+           opts.list_worlds == NULL && opts.list_servers == NULL)
+    err_msg = "--completion-values can only be used with --list-instances, --list-accounts, --list-worlds, or --list-servers";
 
   if (err_msg != NULL)
     {

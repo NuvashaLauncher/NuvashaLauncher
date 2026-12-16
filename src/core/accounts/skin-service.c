@@ -288,6 +288,8 @@ enum
 static GParamSpec *skin_service_props[N_PROPS];
 static guint skin_service_signals[N_SIGNALS];
 
+#define SKIN_MAX_BYTES (1024 * 1024)
+
 typedef struct
 {
   NuvashaLauncherSkinService *service;
@@ -295,6 +297,8 @@ typedef struct
   char *variant;
   GCancellable *cancellable;
   SoupMessage *message;
+  GInputStream *download_stream;
+  GByteArray *download_buf;
   gboolean background_counted;
 } SkinUpload;
 
@@ -418,6 +422,8 @@ skin_upload_free (SkinUpload *upload)
   g_free (upload->variant);
   g_clear_object (&upload->cancellable);
   g_clear_object (&upload->message);
+  g_clear_object (&upload->download_stream);
+  g_clear_pointer (&upload->download_buf, g_byte_array_unref);
   g_free (upload);
   g_clear_object (&service);
 }
@@ -616,52 +622,120 @@ send_skin_upload (SkinUpload *upload, GBytes *bytes)
 }
 
 static void
-on_skin_download_done (GObject *source, GAsyncResult *result, gpointer user_data)
+skin_upload_finish_and_advance (SkinUpload *upload, const GError *error)
+{
+  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
+
+  if (error != NULL)
+    notify_error (self, error);
+  self->upload_in_flight = FALSE;
+  g_clear_object (&self->upload_cancellable);
+  skin_upload_background_finish (upload);
+  skin_upload_free (upload);
+  start_pending_skin_upload (self);
+  if (!self->upload_in_flight)
+    send_pending_cape_change (self);
+  skin_service_update_busy (self);
+  tracker_notify_idle (self->tracker);
+}
+
+static void
+on_skin_download_chunk (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   SkinUpload *upload = user_data;
   g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
   g_autoptr (GError) error = NULL;
-  g_autoptr (GBytes) bytes = soup_session_send_and_read_finish (
+  g_autoptr (GBytes) chunk = g_input_stream_read_bytes_finish (
+    G_INPUT_STREAM (source), result, &error);
+
+  if (chunk == NULL)
+    {
+      skin_upload_finish_and_advance (upload, error);
+      return;
+    }
+
+  gsize n = g_bytes_get_size (chunk);
+  if (n == 0)
+    {
+      g_autoptr (GBytes) bytes = g_byte_array_free_to_bytes (
+        g_steal_pointer (&upload->download_buf));
+      g_clear_object (&upload->download_stream);
+
+      if (self->pending_upload_url != NULL)
+        {
+          skin_upload_finish_and_advance (upload, NULL);
+          return;
+        }
+      send_skin_upload (upload, bytes);
+      return;
+    }
+
+  if ((gsize) upload->download_buf->len + n > SKIN_MAX_BYTES)
+    {
+      g_autoptr (GError) size_error = g_error_new_literal (
+        G_IO_ERROR, G_IO_ERROR_FAILED,
+        "skin download exceeded 1 MiB limit");
+      skin_upload_finish_and_advance (upload, size_error);
+      return;
+    }
+
+  g_byte_array_append (upload->download_buf, g_bytes_get_data (chunk, NULL), (guint) n);
+  g_input_stream_read_bytes_async (
+    upload->download_stream,
+    MIN (65536u, (gsize) (SKIN_MAX_BYTES + 1) - upload->download_buf->len),
+    G_PRIORITY_DEFAULT, upload->cancellable,
+    on_skin_download_chunk, upload);
+}
+
+static void
+on_skin_download_stream_ready (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  SkinUpload *upload = user_data;
+  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GInputStream) stream = soup_session_send_finish (
     SOUP_SESSION (source), result, &error);
 
   if (upload->message != NULL &&
       !SOUP_STATUS_IS_SUCCESSFUL (soup_message_get_status (upload->message)))
     {
-      g_clear_pointer (&bytes, g_bytes_unref);
+      g_clear_object (&stream);
       g_clear_error (&error);
       g_set_error (&error, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
                    NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_HTTP,
                    "skin request returned HTTP status %u",
                    soup_message_get_status (upload->message));
     }
-  if (bytes == NULL)
+  if (stream == NULL)
     {
-      notify_error (self, error);
-      self->upload_in_flight = FALSE;
-      g_clear_object (&self->upload_cancellable);
-      skin_upload_background_finish (upload);
-      skin_upload_free (upload);
-      start_pending_skin_upload (self);
-      if (!self->upload_in_flight)
-        send_pending_cape_change (self);
-      skin_service_update_busy (self);
-      tracker_notify_idle (self->tracker);
+      skin_upload_finish_and_advance (upload, error);
       return;
     }
+
+  goffset content_length = soup_message_headers_get_content_length (
+    soup_message_get_response_headers (upload->message));
+  if (content_length > SKIN_MAX_BYTES)
+    {
+      g_autoptr (GError) size_error = g_error_new_literal (
+        G_IO_ERROR, G_IO_ERROR_FAILED,
+        "skin download exceeded 1 MiB limit");
+      skin_upload_finish_and_advance (upload, size_error);
+      return;
+    }
+
   if (self->pending_upload_url != NULL)
     {
-      self->upload_in_flight = FALSE;
-      g_clear_object (&self->upload_cancellable);
-      skin_upload_background_finish (upload);
-      skin_upload_free (upload);
-      start_pending_skin_upload (self);
-      if (!self->upload_in_flight)
-        send_pending_cape_change (self);
-      skin_service_update_busy (self);
-      tracker_notify_idle (self->tracker);
+      skin_upload_finish_and_advance (upload, NULL);
       return;
     }
-  send_skin_upload (upload, bytes);
+
+  upload->download_stream = g_steal_pointer (&stream);
+  upload->download_buf = g_byte_array_new ();
+  g_input_stream_read_bytes_async (
+    upload->download_stream,
+    MIN (65536u, (gsize) (SKIN_MAX_BYTES + 1) - upload->download_buf->len),
+    G_PRIORITY_DEFAULT, upload->cancellable,
+    on_skin_download_chunk, upload);
 }
 
 static void
@@ -675,32 +749,62 @@ on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user
 
   if (bytes == NULL)
     {
-      notify_error (self, error);
-      self->upload_in_flight = FALSE;
-      g_clear_object (&self->upload_cancellable);
-      skin_upload_background_finish (upload);
-      skin_upload_free (upload);
-      start_pending_skin_upload (self);
-      if (!self->upload_in_flight)
-        send_pending_cape_change (self);
-      skin_service_update_busy (self);
-      tracker_notify_idle (self->tracker);
+      skin_upload_finish_and_advance (upload, error);
+      return;
+    }
+  if (g_bytes_get_size (bytes) > SKIN_MAX_BYTES)
+    {
+      g_autoptr (GError) size_error = g_error_new_literal (
+        G_IO_ERROR, G_IO_ERROR_FAILED,
+        "skin file is too large (maximum 1 MiB)");
+      skin_upload_finish_and_advance (upload, size_error);
       return;
     }
   if (self->pending_upload_url != NULL)
     {
-      self->upload_in_flight = FALSE;
-      g_clear_object (&self->upload_cancellable);
-      skin_upload_background_finish (upload);
-      skin_upload_free (upload);
-      start_pending_skin_upload (self);
-      if (!self->upload_in_flight)
-        send_pending_cape_change (self);
-      skin_service_update_busy (self);
-      tracker_notify_idle (self->tracker);
+      skin_upload_finish_and_advance (upload, NULL);
       return;
     }
   send_skin_upload (upload, bytes);
+}
+
+static void
+on_skin_upload_file_info_ready (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  SkinUpload *upload = user_data;
+  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GFileInfo) info =
+    g_file_query_info_finish (G_FILE (source), result, &error);
+
+  if (info == NULL)
+    {
+      skin_upload_finish_and_advance (upload, error);
+      return;
+    }
+  if (g_file_info_get_file_type (info) != G_FILE_TYPE_REGULAR)
+    {
+      g_autoptr (GError) type_error = g_error_new_literal (
+        G_IO_ERROR, G_IO_ERROR_FAILED,
+        "skin file is not a regular file");
+      skin_upload_finish_and_advance (upload, type_error);
+      return;
+    }
+  if (g_file_info_get_size (info) > SKIN_MAX_BYTES)
+    {
+      g_autoptr (GError) size_error = g_error_new_literal (
+        G_IO_ERROR, G_IO_ERROR_FAILED,
+        "skin file is too large (maximum 1 MiB)");
+      skin_upload_finish_and_advance (upload, size_error);
+      return;
+    }
+  if (self->pending_upload_url != NULL)
+    {
+      skin_upload_finish_and_advance (upload, NULL);
+      return;
+    }
+  g_file_load_bytes_async (G_FILE (source), upload->cancellable,
+                           on_skin_upload_file_loaded, upload);
 }
 
 static void
@@ -764,9 +868,9 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
         tracker_begin (self->tracker);
         self->upload_cancellable = g_object_ref (upload->cancellable);
         upload->message = g_steal_pointer (&message);
-        soup_session_send_and_read_async (session, upload->message,
-                                          G_PRIORITY_DEFAULT, upload->cancellable,
-                                          on_skin_download_done, upload);
+        soup_session_send_async (session, upload->message,
+                                 G_PRIORITY_DEFAULT, upload->cancellable,
+                                 on_skin_download_stream_ready, upload);
         return;
       }
 
@@ -782,8 +886,13 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
     upload->background_counted = TRUE;
     tracker_begin (self->tracker);
     self->upload_cancellable = g_object_ref (upload->cancellable);
-    g_file_load_bytes_async (file, upload->cancellable,
-                             on_skin_upload_file_loaded, upload);
+    g_file_query_info_async (file,
+                             G_FILE_ATTRIBUTE_STANDARD_TYPE ","
+                             G_FILE_ATTRIBUTE_STANDARD_SIZE,
+                             G_FILE_QUERY_INFO_NONE,
+                             G_PRIORITY_DEFAULT,
+                             upload->cancellable,
+                             on_skin_upload_file_info_ready, upload);
   }
 }
 

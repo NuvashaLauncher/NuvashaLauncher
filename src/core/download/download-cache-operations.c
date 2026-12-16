@@ -10,14 +10,13 @@
 #include "util/fs.h"
 #include "util/settings.h"
 #include "util/task-private.h"
+#include <errno.h>
 #include <fcntl.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 static void cache_ready (GObject *, GAsyncResult *, gpointer);
-static void cache_info_ready (GObject *, GAsyncResult *, gpointer);
-static void cache_load_ready (GObject *, GAsyncResult *, gpointer);
 static void global_cache_copy_ready (GObject *, GAsyncResult *, gpointer);
 static void global_cache_restore_ready (GObject *, GAsyncResult *, gpointer);
 static void global_cache_directory_ready (GObject *, GAsyncResult *, gpointer);
@@ -397,75 +396,8 @@ global_cache_hash_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   start_attempt (request);
 }
 
-void
-json_cache_start (DownloadRequest *request)
-{
-  NuvashaLauncherSettings *settings = nuvashalauncher_download_get_cache_settings (request);
-
-  request->api_cache = request->api_cache_always ||
-    nuvashalauncher_settings_get_cache_modrinth_api_responses (settings);
-  request->cache_expiration = nuvashalauncher_settings_get_cache_expiration (settings);
-
-  if (!request->api_cache)
-    {
-      start_attempt (request);
-      return;
-    }
-
-  request->cache_path = nuvashalauncher_download_api_cache_path (request);
-  {
-    g_autoptr (GFile) file = g_file_new_for_path (request->cache_path);
-
-    g_file_query_info_async (file,
-                             G_FILE_ATTRIBUTE_STANDARD_TYPE ","
-                             G_FILE_ATTRIBUTE_STANDARD_SIZE ","
-                             G_FILE_ATTRIBUTE_TIME_MODIFIED,
-                             G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
-                             G_PRIORITY_DEFAULT,
-                             g_task_get_cancellable (request->task),
-                             cache_info_ready, request);
-  }
-}
-
-static void
-cache_info_ready (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  DownloadRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GFileInfo) info =
-    g_file_query_info_finish (G_FILE (source), result, &error);
-
-  if (info == NULL)
-    {
-      if (request_was_cancelled (request, error))
-        {
-          nuvashalauncher_download_request_fail (
-            request, nuvashalauncher_download_cancelled_error ());
-          return;
-        }
-
-      start_attempt (request);
-      return;
-    }
-
-  if (g_file_info_get_file_type (info) != G_FILE_TYPE_REGULAR ||
-      g_file_info_get_size (info) > NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
-    {
-      start_attempt (request);
-      return;
-    }
-
-  request->cache_mtime =
-    (gint64) g_file_info_get_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED);
-
-  g_file_load_contents_async (G_FILE (source),
-                               g_task_get_cancellable (request->task),
-                               cache_load_ready, request);
-}
-
 typedef struct {
-  char *contents;
-  gsize length;
+  char *cache_path;
   gint64 mtime;
   gint64 expiration;
   JsonParser *parser;
@@ -480,7 +412,7 @@ cache_parse_task_free (CacheParseTask *state)
   if (state == NULL)
     return;
 
-  g_free (state->contents);
+  g_free (state->cache_path);
   g_clear_object (&state->parser);
   g_free (state->response);
   g_free (state->etag);
@@ -491,18 +423,76 @@ static void
 cache_parse_worker (GTask *task,
                     gpointer source_object G_GNUC_UNUSED,
                     gpointer task_data,
-                    GCancellable *cancellable G_GNUC_UNUSED)
+                    GCancellable *cancellable)
 {
   CacheParseTask *state = task_data;
+  int fd;
+  struct stat st;
+  g_autoptr (GByteArray) buf = NULL;
 
   if (g_task_return_error_if_cancelled (task))
     return;
 
+  fd = open (state->cache_path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+  if (fd < 0)
+    {
+      g_task_return_boolean (task, TRUE);
+      return;
+    }
+
+  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode) ||
+      st.st_size < 0 || st.st_size > NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
+    {
+      close (fd);
+      g_task_return_boolean (task, TRUE);
+      return;
+    }
+
+  state->mtime = (gint64) st.st_mtim.tv_sec;
+  buf = g_byte_array_sized_new ((guint) MIN (st.st_size, 65536) + 1);
+
+  for (;;)
+    {
+      char chunk[16384];
+      ssize_t n;
+
+      if (g_cancellable_is_cancelled (cancellable))
+        {
+          close (fd);
+          g_task_return_error_if_cancelled (task);
+          return;
+        }
+
+      n = read (fd, chunk, sizeof chunk);
+      if (n < 0)
+        {
+          if (errno == EINTR)
+            continue;
+          close (fd);
+          g_task_return_boolean (task, TRUE);
+          return;
+        }
+      if (n == 0)
+        break;
+      if ((gsize) buf->len + (gsize) n > (gsize) NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
+        {
+          close (fd);
+          g_task_return_boolean (task, TRUE);
+          return;
+        }
+      g_byte_array_append (buf, (const guint8 *) chunk, (guint) n);
+    }
+
+  close (fd);
+
+  {
+    guint8 nul = 0;
+    g_byte_array_append (buf, &nul, 1);
+  }
+
   state->parser = nuvashalauncher_download_cache_parser (
-    state->contents, state->length, state->mtime, state->expiration,
+    (const char *) buf->data, buf->len - 1, state->mtime, state->expiration,
     &state->fresh, &state->response, &state->etag);
-  g_clear_pointer (&state->contents, g_free);
-  state->length = 0;
 
   g_task_return_boolean (task, TRUE);
 }
@@ -532,6 +522,7 @@ cache_parse_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
+  request->cache_mtime = state->mtime;
   g_clear_pointer (&request->cache_etag, g_free);
   request->cache_etag = g_steal_pointer (&state->etag);
 
@@ -555,46 +546,35 @@ cache_parse_ready (GObject *source G_GNUC_UNUSED,
   start_attempt (request);
 }
 
-static void
-cache_load_ready (GObject *source, GAsyncResult *result, gpointer user_data)
+void
+json_cache_start (DownloadRequest *request)
 {
-  DownloadRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-  g_autofree char *contents = NULL;
-  gsize length = 0;
-  CacheParseTask *state = NULL;
-  g_autoptr (GTask) parse_task = NULL;
+  NuvashaLauncherSettings *settings = nuvashalauncher_download_get_cache_settings (request);
 
-  if (!g_file_load_contents_finish (G_FILE (source), result, &contents,
-                                    &length, NULL, &error))
+  request->api_cache = request->api_cache_always ||
+    nuvashalauncher_settings_get_cache_modrinth_api_responses (settings);
+  request->cache_expiration = nuvashalauncher_settings_get_cache_expiration (settings);
+
+  if (!request->api_cache)
     {
-      if (request_was_cancelled (request, error))
-        {
-          nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-          return;
-        }
-
       start_attempt (request);
       return;
     }
 
-  if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-    {
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-      return;
-    }
+  request->cache_path = nuvashalauncher_download_api_cache_path (request);
+  {
+    CacheParseTask *state = g_new0 (CacheParseTask, 1);
+    g_autoptr (GTask) parse_task = NULL;
 
-  state = g_new0 (CacheParseTask, 1);
-  state->contents = g_steal_pointer (&contents);
-  state->length = length;
-  state->mtime = request->cache_mtime;
-  state->expiration = (gint64) request->cache_expiration;
+    state->cache_path = g_strdup (request->cache_path);
+    state->expiration = (gint64) request->cache_expiration;
 
-  parse_task = g_task_new (NULL, g_task_get_cancellable (request->task),
-                           cache_parse_ready, request);
-  g_task_set_task_data (parse_task, state,
-                        (GDestroyNotify) cache_parse_task_free);
-  g_task_run_in_thread (parse_task, cache_parse_worker);
+    parse_task = g_task_new (NULL, g_task_get_cancellable (request->task),
+                             cache_parse_ready, request);
+    g_task_set_task_data (parse_task, state,
+                          (GDestroyNotify) cache_parse_task_free);
+    g_task_run_in_thread (parse_task, cache_parse_worker);
+  }
 }
 
 static void

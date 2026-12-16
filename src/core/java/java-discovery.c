@@ -963,8 +963,29 @@ candidate_scan_ready (GObject *source G_GNUC_UNUSED,
     {
       g_autoptr (GSettings) settings = nuvashalauncher_settings_open_gsettings ();
       if (settings != NULL)
-        g_settings_set_strv (settings, "custom-java-paths",
-                             (const char * const *) scan->valid_custom);
+        {
+          g_auto (GStrv) current = g_settings_get_strv (settings, "custom-java-paths");
+          g_autoptr (GHashTable) initial_set =
+            g_hash_table_new (g_str_hash, g_str_equal);
+          g_autoptr (GHashTable) valid_set =
+            g_hash_table_new (g_str_hash, g_str_equal);
+          g_autoptr (GPtrArray) merged = g_ptr_array_new ();
+
+          for (guint i = 0; scan->custom != NULL && scan->custom[i] != NULL; i++)
+            g_hash_table_add (initial_set, scan->custom[i]);
+          for (guint i = 0; scan->valid_custom[i] != NULL; i++)
+            g_hash_table_add (valid_set, scan->valid_custom[i]);
+
+          for (guint i = 0; current != NULL && current[i] != NULL; i++)
+            {
+              if (g_hash_table_contains (valid_set, current[i]) ||
+                  !g_hash_table_contains (initial_set, current[i]))
+                g_ptr_array_add (merged, current[i]);
+            }
+          g_ptr_array_add (merged, NULL);
+          g_settings_set_strv (settings, "custom-java-paths",
+                               (const char * const *) merged->pdata);
+        }
     }
 
   detect = g_new0 (Detect, 1);

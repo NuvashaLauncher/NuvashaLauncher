@@ -142,50 +142,135 @@ nuvashalauncher_minecraft_services_skin_multipart (GBytes *skin,
   return body;
 }
 
+#define MINECRAFT_SERVICES_MAX_RESPONSE_BYTES (4 * 1024 * 1024)
+
 typedef struct {
   SoupSession *session;
   SoupMessage *message;
   NuvashaLauncherTaskScope *scope;
+  GInputStream *stream;
+  GByteArray *buf;
 } MinecraftSend;
 
 static void
 minecraft_send_free (MinecraftSend *send)
 {
+  g_clear_object (&send->stream);
+  g_clear_pointer (&send->buf, g_byte_array_unref);
   g_clear_object (&send->message);
   g_clear_object (&send->session);
   g_free (send);
 }
 
 static void
-minecraft_send_done (GObject *source, GAsyncResult *result, gpointer user_data)
+minecraft_send_complete_bytes (MinecraftSend *send, GBytes *bytes_in)
+{
+  g_autoptr (GBytes) bytes = bytes_in;
+  g_autoptr (GError) response_error =
+    nuvashalauncher_minecraft_services_response_error (send->message, bytes);
+
+  if (response_error != NULL)
+    nuvashalauncher_task_scope_return_error (send->scope,
+                                     g_steal_pointer (&response_error));
+  else
+    nuvashalauncher_task_scope_return_pointer (send->scope,
+                                       g_steal_pointer (&bytes),
+                                       (GDestroyNotify) g_bytes_unref);
+  nuvashalauncher_task_scope_unref (send->scope);
+  minecraft_send_free (send);
+}
+
+static void
+minecraft_send_read_chunk (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   MinecraftSend *send = user_data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GBytes) bytes = soup_session_send_and_read_finish (
-    SOUP_SESSION (source), result, &error);
+  g_autoptr (GBytes) chunk = g_input_stream_read_bytes_finish (
+    G_INPUT_STREAM (source), result, &error);
 
-  if (bytes == NULL)
+  if (chunk == NULL)
     {
       if (error == NULL)
         error = g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
                                      NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
                                      "Minecraft Services request failed");
       nuvashalauncher_task_scope_return_error (send->scope, g_steal_pointer (&error));
+      nuvashalauncher_task_scope_unref (send->scope);
+      minecraft_send_free (send);
+      return;
     }
-  else
+
+  gsize n = g_bytes_get_size (chunk);
+  if (n == 0)
     {
-      g_autoptr (GError) response_error =
-        nuvashalauncher_minecraft_services_response_error (send->message, bytes);
-      if (response_error != NULL)
-        nuvashalauncher_task_scope_return_error (send->scope,
-                                         g_steal_pointer (&response_error));
-      else
-        nuvashalauncher_task_scope_return_pointer (send->scope,
-                                           g_steal_pointer (&bytes),
-                                           (GDestroyNotify) g_bytes_unref);
+      minecraft_send_complete_bytes (
+        send, g_byte_array_free_to_bytes (g_steal_pointer (&send->buf)));
+      return;
     }
-  nuvashalauncher_task_scope_unref (send->scope);
-  minecraft_send_free (send);
+
+  if ((gsize) send->buf->len + n > MINECRAFT_SERVICES_MAX_RESPONSE_BYTES)
+    {
+      nuvashalauncher_task_scope_return_error (
+        send->scope,
+        g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+                             NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
+                             "Minecraft Services response exceeded 4 MiB limit"));
+      nuvashalauncher_task_scope_unref (send->scope);
+      minecraft_send_free (send);
+      return;
+    }
+
+  g_byte_array_append (send->buf, g_bytes_get_data (chunk, NULL), (guint) n);
+  g_input_stream_read_bytes_async (
+    send->stream,
+    MIN (65536u, (gsize) (MINECRAFT_SERVICES_MAX_RESPONSE_BYTES + 1) - send->buf->len),
+    G_PRIORITY_DEFAULT,
+    nuvashalauncher_task_scope_get_cancellable (send->scope),
+    minecraft_send_read_chunk, send);
+}
+
+static void
+minecraft_send_stream_ready (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  MinecraftSend *send = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GInputStream) stream = soup_session_send_finish (
+    SOUP_SESSION (source), result, &error);
+
+  if (stream == NULL)
+    {
+      if (error == NULL)
+        error = g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+                                     NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
+                                     "Minecraft Services request failed");
+      nuvashalauncher_task_scope_return_error (send->scope, g_steal_pointer (&error));
+      nuvashalauncher_task_scope_unref (send->scope);
+      minecraft_send_free (send);
+      return;
+    }
+
+  goffset content_length = soup_message_headers_get_content_length (
+    soup_message_get_response_headers (send->message));
+  if (content_length > MINECRAFT_SERVICES_MAX_RESPONSE_BYTES)
+    {
+      nuvashalauncher_task_scope_return_error (
+        send->scope,
+        g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+                             NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
+                             "Minecraft Services response exceeded 4 MiB limit"));
+      nuvashalauncher_task_scope_unref (send->scope);
+      minecraft_send_free (send);
+      return;
+    }
+
+  send->stream = g_steal_pointer (&stream);
+  send->buf = g_byte_array_new ();
+  g_input_stream_read_bytes_async (
+    send->stream,
+    MIN (65536u, (gsize) (MINECRAFT_SERVICES_MAX_RESPONSE_BYTES + 1) - send->buf->len),
+    G_PRIORITY_DEFAULT,
+    nuvashalauncher_task_scope_get_cancellable (send->scope),
+    minecraft_send_read_chunk, send);
 }
 
 NuvashaLauncherTaskScope *
@@ -204,9 +289,9 @@ nuvashalauncher_minecraft_services_send_async (SoupMessage *message,
   send->message = g_object_ref (message);
   send->session = nuvashalauncher_minecraft_services_session ();
   send->scope = nuvashalauncher_task_scope_ref (scope);
-  soup_session_send_and_read_async (send->session, send->message,
-                                    G_PRIORITY_DEFAULT,
-                                    nuvashalauncher_task_scope_get_cancellable (scope),
-                                    minecraft_send_done, send);
+  soup_session_send_async (send->session, send->message,
+                           G_PRIORITY_DEFAULT,
+                           nuvashalauncher_task_scope_get_cancellable (scope),
+                           minecraft_send_stream_ready, send);
   return g_steal_pointer (&scope);
 }

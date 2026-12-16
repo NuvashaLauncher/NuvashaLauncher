@@ -152,6 +152,8 @@ typedef struct {
   CliProgressBar progress;
   int major;
   int exit_code;
+  CliSignalWatch *sigint_watch;
+  CliSignalWatch *sigterm_watch;
 } DownloadJavaData;
 
 static void
@@ -208,6 +210,13 @@ on_cli_java_download_list_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) releases =
     nuvashalauncher_java_download_list_finish (result, &error);
+
+  if ((data->sigint_watch != NULL && data->sigint_watch->received_signal != 0) ||
+      (data->sigterm_watch != NULL && data->sigterm_watch->received_signal != 0))
+    {
+      g_main_loop_quit (data->loop);
+      return;
+    }
 
   if (releases == NULL)
     {
@@ -273,10 +282,12 @@ cli_download_java_headless (const char *major_str)
   NuvashaLauncherDownloadService *service =
     nuvashalauncher_download_service_new ();
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  DownloadJavaData data = { loop, service, NULL, NULL, { 0 }, (int) parsed, 1 };
+  DownloadJavaData data = { loop, service, NULL, NULL, { 0 }, (int) parsed, 1, NULL, NULL };
   cli_progress_init (&data.progress);
   CliSignalWatch sigint_watch = { &data.scope, 0, SIGINT, 0 };
   CliSignalWatch sigterm_watch = { &data.scope, 0, SIGTERM, 0 };
+  data.sigint_watch = &sigint_watch;
+  data.sigterm_watch = &sigterm_watch;
   sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
   sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
 
