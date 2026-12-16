@@ -64,6 +64,19 @@ on_model_launcher_state (NuvashaLauncher            *launcher,
                                     model->launcher_state_user_data);
 }
 
+static void
+on_model_accounts_loaded (GObject      *source,
+                          GAsyncResult *result,
+                          gpointer      user_data)
+{
+  NuvashaLauncherMainWindowModel *model = user_data;
+
+  nuvashalauncher_accounts_load_finish (NUVASHALAUNCHER_ACCOUNTS (source),
+                                        result, NULL);
+  model->accounts_loaded = TRUE;
+  nuvashalauncher_main_window_model_unref (model);
+}
+
 NuvashaLauncherMainWindowModel *
 nuvashalauncher_main_window_model_new (void)
 {
@@ -76,7 +89,9 @@ nuvashalauncher_main_window_model_new (void)
   model->download_service = nuvashalauncher_context_get_download_service (model->context);
   model->accounts = nuvashalauncher_context_get_accounts (model->context);
   model->manager = NULL;
-  nuvashalauncher_accounts_load_async (model->accounts, NULL, NULL, NULL);
+  nuvashalauncher_accounts_load_async (
+    model->accounts, NULL, on_model_accounts_loaded,
+    nuvashalauncher_main_window_model_ref (model));
   model->launchers = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                             g_object_unref);
   model->instance_dialogs = g_hash_table_new_full (

@@ -174,6 +174,7 @@ nuvashalauncher_worlds_page_dispose (GObject *object)
   g_clear_object (&self->instance);
   g_clear_object (&self->launcher);
   g_clear_pointer (&self->saves_dir, g_free);
+  g_clear_pointer (&self->pending_reorder_updates, g_ptr_array_unref);
   if (self->filter != NULL)
     gtk_custom_filter_set_filter_func (self->filter, NULL, NULL, NULL);
   worlds_page_clear_items (self);

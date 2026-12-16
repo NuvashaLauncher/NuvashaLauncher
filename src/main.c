@@ -409,6 +409,8 @@ on_command_line (GApplication *app, GApplicationCommandLine *command_line,
       /* Launch through the session model without constructing a window unless
        * the launch fails immediately or later crashes. */
       ensure_instances_loaded_sync (state);
+      while (state->model->accounts != NULL && !state->model->accounts_loaded)
+        g_main_context_iteration (NULL, TRUE);
 
       if (!nuvashalauncher_main_window_model_launch_instance_with_options (
             state->model, launch_id, account_id, world_name, server_address, &error))

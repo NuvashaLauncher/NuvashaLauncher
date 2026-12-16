@@ -61,13 +61,41 @@ reorder_worlds_thread (GTask *task,
   g_task_return_boolean (task, TRUE);
 }
 
+static void start_reorder_batch (NuvashaLauncherWorldsPage *self, GPtrArray *updates);
+
+static void
+on_reorder_worlds_done (GObject *source,
+                        GAsyncResult *result,
+                        gpointer user_data G_GNUC_UNUSED)
+{
+  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
+
+  g_task_propagate_boolean (G_TASK (result), NULL);
+  self->reorder_in_flight = FALSE;
+
+  if (self->pending_reorder_updates != NULL)
+    {
+      GPtrArray *pending = g_steal_pointer (&self->pending_reorder_updates);
+      start_reorder_batch (self, pending);
+    }
+}
+
+static void
+start_reorder_batch (NuvashaLauncherWorldsPage *self, GPtrArray *updates)
+{
+  g_autoptr (GTask) task = g_task_new (self, NULL, on_reorder_worlds_done, NULL);
+
+  self->reorder_in_flight = TRUE;
+  g_task_set_task_data (task, updates, (GDestroyNotify) g_ptr_array_unref);
+  g_task_run_in_thread (task, reorder_worlds_thread);
+}
+
 static void
 reorder_world (NuvashaLauncherWorldsPage *self, guint from_index, guint to_index)
 {
   gpointer item;
   gint64 max_ts = g_get_real_time () / 1000;
   GPtrArray *updates;
-  g_autoptr (GTask) task = NULL;
 
   if (!worlds_page_can_modify (self) ||
       self->worlds == NULL || self->store == NULL ||
@@ -105,9 +133,41 @@ reorder_world (NuvashaLauncherWorldsPage *self, guint from_index, guint to_index
 
   if (updates->len > 0)
     {
-      task = g_task_new (self, NULL, NULL, NULL);
-      g_task_set_task_data (task, updates, (GDestroyNotify) g_ptr_array_unref);
-      g_task_run_in_thread (task, reorder_worlds_thread);
+      if (!self->reorder_in_flight)
+        {
+          start_reorder_batch (self, updates);
+        }
+      else
+        {
+          if (self->pending_reorder_updates == NULL)
+            self->pending_reorder_updates =
+              g_ptr_array_new_with_free_func ((GDestroyNotify) world_order_update_free);
+
+          for (guint i = 0; i < updates->len; i++)
+            {
+              WorldOrderUpdate *u = g_ptr_array_index (updates, i);
+              gboolean merged = FALSE;
+
+              for (guint j = 0; j < self->pending_reorder_updates->len; j++)
+                {
+                  WorldOrderUpdate *existing =
+                    g_ptr_array_index (self->pending_reorder_updates, j);
+                  if (g_strcmp0 (existing->level_dat_path, u->level_dat_path) == 0)
+                    {
+                      existing->last_played = u->last_played;
+                      merged = TRUE;
+                      break;
+                    }
+                }
+
+              if (!merged)
+                {
+                  g_ptr_array_index (updates, i) = NULL;
+                  g_ptr_array_add (self->pending_reorder_updates, u);
+                }
+            }
+          g_ptr_array_unref (updates);
+        }
     }
   else
     {

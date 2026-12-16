@@ -53,6 +53,8 @@ struct _NuvashaLauncherWorldsPage {
   GPtrArray *worlds;
   GCancellable *reload_cancellable;
   gboolean first_map_done;
+  gboolean reorder_in_flight;
+  GPtrArray *pending_reorder_updates;
 };
 
 /* worlds-page.c */

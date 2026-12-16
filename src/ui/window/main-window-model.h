@@ -66,6 +66,7 @@ struct _NuvashaLauncherMainWindowModel
   NuvashaLauncherMainWindowModelLauncherStateFunc launcher_state_callback;
   gpointer launcher_state_user_data;
   gboolean cache_pruned;
+  gboolean accounts_loaded;
 };
 
 G_END_DECLS

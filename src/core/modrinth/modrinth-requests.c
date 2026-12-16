@@ -25,7 +25,7 @@ typedef struct {
 } FlightWaiter;
 
 typedef struct {
-  int refcount;
+  gint refcount;
   char *key;
   GPtrArray *waiters; /* FlightWaiter * */
   NuvashaLauncherTaskScope *download_scope;
@@ -51,7 +51,7 @@ flight_waiter_free (gpointer data)
 static JsonFlight *
 json_flight_ref (JsonFlight *flight)
 {
-  flight->refcount++;
+  g_atomic_int_inc (&flight->refcount);
   return flight;
 }
 
@@ -60,12 +60,20 @@ json_flight_unref (JsonFlight *flight)
 {
   if (flight == NULL)
     return;
-  if (--flight->refcount > 0)
+  if (!g_atomic_int_dec_and_test (&flight->refcount))
     return;
   g_free (flight->key);
   g_clear_pointer (&flight->waiters, g_ptr_array_unref);
   g_clear_pointer (&flight->download_scope, nuvashalauncher_task_scope_unref);
   g_free (flight);
+}
+
+static void
+json_flight_detach_from_table (JsonFlight *flight)
+{
+  if (json_flights != NULL &&
+      g_hash_table_lookup (json_flights, flight->key) == flight)
+    g_hash_table_remove (json_flights, flight->key);
 }
 
 typedef struct {
@@ -99,8 +107,13 @@ waiter_cancel_on_main (gpointer user_data)
             }
         }
 
-      if (flight->waiters->len == 0 && flight->download_scope != NULL)
-        nuvashalauncher_task_scope_cancel (flight->download_scope);
+      if (flight->waiters->len == 0)
+        {
+          flight->finished = TRUE;
+          json_flight_detach_from_table (flight);
+          if (flight->download_scope != NULL)
+            nuvashalauncher_task_scope_cancel (flight->download_scope);
+        }
     }
 
   g_object_unref (idle->task);
@@ -288,7 +301,7 @@ json_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   /* Remove before delivering callbacks: a callback may immediately request
    * the same URL again, and that request must start a fresh flight. */
   flight->finished = TRUE;
-  g_hash_table_steal (json_flights, flight->key);
+  json_flight_detach_from_table (flight);
 
   for (guint i = 0; i < flight->waiters->len; i++)
     {
@@ -440,7 +453,8 @@ nuvashalauncher_modrinth_get_with_data_async (const char *url, GAsyncReadyCallba
   g_hash_table_insert (json_flights, flight->key, flight);
 
   flight->download_scope = nuvashalauncher_download_json_cached_async (
-    nuvashalauncher_downloads_get_service (), url, json_flight_done, flight);
+    nuvashalauncher_downloads_get_service (), url, json_flight_done,
+    json_flight_ref (flight));
 
   return g_steal_pointer (&scope);
 }

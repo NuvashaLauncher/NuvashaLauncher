@@ -53,21 +53,37 @@ test_builder_templates_parse (void)
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)
     {
       g_autoptr (GError) error = NULL;
-      g_autoptr (GtkBuilder) builder =
-        gtk_builder_new_from_resource (paths[i]);
+      g_autoptr (GtkBuilder) builder = gtk_builder_new ();
 
+      g_assert_true (gtk_builder_add_from_resource (builder, paths[i], &error));
       g_assert_no_error (error);
       g_assert_nonnull (builder);
     }
 }
 
 static void
+on_css_parsing_error (GtkCssProvider *provider G_GNUC_UNUSED,
+                      GtkCssSection  *section G_GNUC_UNUSED,
+                      GError         *error,
+                      gpointer        user_data)
+{
+  GError **out_error = user_data;
+
+  if (*out_error == NULL && error != NULL)
+    *out_error = g_error_copy (error);
+}
+
+static void
 test_stylesheet_parses (void)
 {
   GtkCssProvider *provider = gtk_css_provider_new ();
+  g_autoptr (GError) css_error = NULL;
 
+  g_signal_connect (provider, "parsing-error",
+                    G_CALLBACK (on_css_parsing_error), &css_error);
   gtk_css_provider_load_from_resource (
     provider, "/io/github/nuvashalauncher/nuvashalauncher/nuvashalauncher.css");
+  g_assert_no_error (css_error);
   g_assert_true (GTK_IS_CSS_PROVIDER (provider));
 
   g_object_unref (provider);

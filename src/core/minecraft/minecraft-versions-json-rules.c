@@ -185,18 +185,15 @@ arch_equals (const char *one, const char *two)
 
 G_LOCK_DEFINE_STATIC (version_regex_lock);
 
-/* The rule matches only when the regular expression covers the whole
- * value, which is how the launcher that wrote these rules reads it. */
+/* Mojang evaluates OS version rules with Java's Matcher.find()
+ * (partial match anywhere in the version string). */
 static gboolean
 version_matches (const char *pattern, const char *version)
 {
   static char *cached_pattern = NULL;
   static GRegex *cached_regex = NULL;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GMatchInfo) match = NULL;
   gboolean matches = FALSE;
-  gint start = 0;
-  gint end = 0;
 
   if (pattern == NULL || version == NULL ||
       strlen (pattern) > MAX_VERSION_REGEX_LENGTH ||
@@ -223,11 +220,7 @@ version_matches (const char *pattern, const char *version)
       return FALSE;
     }
 
-  if (g_regex_match (cached_regex, version, 0, &match))
-    {
-      g_match_info_fetch_pos (match, 0, &start, &end);
-      matches = (start == 0 && end == (gint) strlen (version));
-    }
+  matches = g_regex_match (cached_regex, version, 0, NULL);
 
   G_UNLOCK (version_regex_lock);
 
