@@ -234,8 +234,6 @@ nuvashalauncher_resolve_native_classifier (const NuvashaLauncherLibrary       *l
 {
   const char *value = NULL;
   const char *const *spellings = NULL;
-  GHashTableIter iter;
-  gpointer key = NULL;
 
   g_return_val_if_fail (library != NULL, NULL);
   g_return_val_if_fail (context != NULL, NULL);
