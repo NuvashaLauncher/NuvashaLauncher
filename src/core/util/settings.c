@@ -205,6 +205,54 @@ save_uint (NuvashaLauncherSettings *self, const char *key, guint value, GError *
 }
 
 static gboolean
+set_boolean_setting (NuvashaLauncherSettings  *self,
+                     gboolean                 *field,
+                     const char               *key,
+                     guint                     prop_id,
+                     gboolean                  value,
+                     GError                  **error)
+{
+  gboolean previous;
+
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  previous = *field;
+  *field = value;
+  if (save_boolean (self, key, value, error))
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[prop_id]);
+      return TRUE;
+    }
+
+  *field = previous;
+  return FALSE;
+}
+
+static gboolean
+set_uint_setting (NuvashaLauncherSettings  *self,
+                  guint                    *field,
+                  const char               *key,
+                  guint                     prop_id,
+                  guint                     value,
+                  GError                  **error)
+{
+  guint previous = *field;
+
+  *field = value;
+  if (save_uint (self, key, value, error))
+    {
+      if (previous != value)
+        g_object_notify_by_pspec (G_OBJECT (self), settings_props[prop_id]);
+      return TRUE;
+    }
+
+  *field = previous;
+  return FALSE;
+}
+
+static gboolean
 save_string (NuvashaLauncherSettings *self, const char *key, const char *value, GError **error)
 {
   if (has_schema_key (self, key) &&
@@ -265,22 +313,8 @@ gboolean
 nuvashalauncher_settings_set_delete_dependents (NuvashaLauncherSettings *self, gboolean value,
                                     GError **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->delete_dependents;
-  self->delete_dependents = value;
-  if (save_boolean (self, DELETE_DEPENDENTS_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DELETE_DEPENDENTS]);
-      return TRUE;
-    }
-
-  self->delete_dependents = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->delete_dependents, DELETE_DEPENDENTS_KEY,
+                              PROP_DELETE_DEPENDENTS, value, error);
 }
 
 gboolean
@@ -294,22 +328,8 @@ gboolean
 nuvashalauncher_settings_set_disable_dependents (NuvashaLauncherSettings *self, gboolean value,
                                                  GError **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->disable_dependents;
-  self->disable_dependents = value;
-  if (save_boolean (self, DISABLE_DEPENDENTS_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DISABLE_DEPENDENTS]);
-      return TRUE;
-    }
-
-  self->disable_dependents = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->disable_dependents, DISABLE_DEPENDENTS_KEY,
+                              PROP_DISABLE_DEPENDENTS, value, error);
 }
 
 gboolean
@@ -325,24 +345,8 @@ nuvashalauncher_settings_set_show_unstable_versions (NuvashaLauncherSettings *se
                                            gboolean     value,
                                            GError     **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->show_unstable_versions;
-  self->show_unstable_versions = value;
-
-  if (save_boolean (self, SHOW_UNSTABLE_VERSIONS_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_SHOW_UNSTABLE_VERSIONS]);
-      return TRUE;
-    }
-
-  /* The file did not change, so neither does the answer. */
-  self->show_unstable_versions = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->show_unstable_versions, SHOW_UNSTABLE_VERSIONS_KEY,
+                              PROP_SHOW_UNSTABLE_VERSIONS, value, error);
 }
 
 guint
@@ -358,8 +362,6 @@ nuvashalauncher_settings_set_log_line_limit (NuvashaLauncherSettings *self,
                                  guint        limit,
                                  GError     **error)
 {
-  guint previous;
-
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
@@ -371,19 +373,8 @@ nuvashalauncher_settings_set_log_line_limit (NuvashaLauncherSettings *self,
       return FALSE;
     }
 
-  previous = self->log_line_limit;
-  self->log_line_limit = limit;
-
-  if (save_uint (self, LOG_LINE_LIMIT_KEY, limit, error))
-    {
-      if (previous != limit)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_LOG_LINE_LIMIT]);
-      return TRUE;
-    }
-
-  /* The file did not change, so neither does the answer. */
-  self->log_line_limit = previous;
-  return FALSE;
+  return set_uint_setting (self, &self->log_line_limit, LOG_LINE_LIMIT_KEY,
+                           PROP_LOG_LINE_LIMIT, limit, error);
 }
 
 gboolean
@@ -399,24 +390,8 @@ nuvashalauncher_settings_set_show_unstable_loaders (NuvashaLauncherSettings *sel
                                         gboolean     value,
                                         GError     **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->show_unstable_loaders;
-  self->show_unstable_loaders = value;
-
-  if (save_boolean (self, SHOW_UNSTABLE_LOADERS_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_SHOW_UNSTABLE_LOADERS]);
-      return TRUE;
-    }
-
-  /* The file did not change, so neither does the answer. */
-  self->show_unstable_loaders = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->show_unstable_loaders, SHOW_UNSTABLE_LOADERS_KEY,
+                              PROP_SHOW_UNSTABLE_LOADERS, value, error);
 }
 
 const char *
@@ -616,8 +591,6 @@ nuvashalauncher_settings_set_default_game_width (NuvashaLauncherSettings *self,
                                                  guint value,
                                                  GError **error)
 {
-  guint previous;
-
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
@@ -628,17 +601,8 @@ nuvashalauncher_settings_set_default_game_width (NuvashaLauncherSettings *self,
       return FALSE;
     }
 
-  previous = self->default_game_width;
-  self->default_game_width = value;
-  if (save_uint (self, DEFAULT_GAME_WIDTH_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_GAME_WIDTH]);
-      return TRUE;
-    }
-
-  self->default_game_width = previous;
-  return FALSE;
+  return set_uint_setting (self, &self->default_game_width, DEFAULT_GAME_WIDTH_KEY,
+                           PROP_DEFAULT_GAME_WIDTH, value, error);
 }
 
 guint
@@ -654,8 +618,6 @@ nuvashalauncher_settings_set_default_game_height (NuvashaLauncherSettings *self,
                                                   guint value,
                                                   GError **error)
 {
-  guint previous;
-
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
@@ -666,17 +628,8 @@ nuvashalauncher_settings_set_default_game_height (NuvashaLauncherSettings *self,
       return FALSE;
     }
 
-  previous = self->default_game_height;
-  self->default_game_height = value;
-  if (save_uint (self, DEFAULT_GAME_HEIGHT_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_GAME_HEIGHT]);
-      return TRUE;
-    }
-
-  self->default_game_height = previous;
-  return FALSE;
+  return set_uint_setting (self, &self->default_game_height, DEFAULT_GAME_HEIGHT_KEY,
+                           PROP_DEFAULT_GAME_HEIGHT, value, error);
 }
 
 gboolean
@@ -691,22 +644,9 @@ nuvashalauncher_settings_set_default_game_fullscreen (NuvashaLauncherSettings *s
                                                       gboolean value,
                                                       GError **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->default_game_fullscreen;
-  self->default_game_fullscreen = value;
-  if (save_boolean (self, DEFAULT_GAME_FULLSCREEN_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_GAME_FULLSCREEN]);
-      return TRUE;
-    }
-
-  self->default_game_fullscreen = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->default_game_fullscreen,
+                              DEFAULT_GAME_FULLSCREEN_KEY,
+                              PROP_DEFAULT_GAME_FULLSCREEN, value, error);
 }
 
 gboolean
@@ -721,22 +661,9 @@ nuvashalauncher_settings_set_default_use_dedicated_gpu (NuvashaLauncherSettings 
                                                         gboolean value,
                                                         GError **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->default_use_dedicated_gpu;
-  self->default_use_dedicated_gpu = value;
-  if (save_boolean (self, DEFAULT_USE_DEDICATED_GPU_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_USE_DEDICATED_GPU]);
-      return TRUE;
-    }
-
-  self->default_use_dedicated_gpu = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->default_use_dedicated_gpu,
+                              DEFAULT_USE_DEDICATED_GPU_KEY,
+                              PROP_DEFAULT_USE_DEDICATED_GPU, value, error);
 }
 
 gboolean
@@ -751,22 +678,9 @@ nuvashalauncher_settings_set_default_use_gamemode (NuvashaLauncherSettings *self
                                                    gboolean value,
                                                    GError **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->default_use_gamemode;
-  self->default_use_gamemode = value;
-  if (save_boolean (self, DEFAULT_USE_GAMEMODE_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_USE_GAMEMODE]);
-      return TRUE;
-    }
-
-  self->default_use_gamemode = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->default_use_gamemode,
+                              DEFAULT_USE_GAMEMODE_KEY,
+                              PROP_DEFAULT_USE_GAMEMODE, value, error);
 }
 
 gboolean
@@ -781,22 +695,9 @@ nuvashalauncher_settings_set_default_use_mangohud (NuvashaLauncherSettings *self
                                                    gboolean value,
                                                    GError **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->default_use_mangohud;
-  self->default_use_mangohud = value;
-  if (save_boolean (self, DEFAULT_USE_MANGOHUD_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_USE_MANGOHUD]);
-      return TRUE;
-    }
-
-  self->default_use_mangohud = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->default_use_mangohud,
+                              DEFAULT_USE_MANGOHUD_KEY,
+                              PROP_DEFAULT_USE_MANGOHUD, value, error);
 }
 
 static void

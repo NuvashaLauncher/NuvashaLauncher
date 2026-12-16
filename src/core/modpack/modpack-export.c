@@ -391,8 +391,6 @@ export_indexed_folder (ExportRun                 *run,
       const char *env_client = NULL;
       const char *env_server = NULL;
       g_autofree char *source = NULL;
-      g_autofree char *disabled_source = NULL;
-      gboolean disabled = FALSE;
       GStatBuf stat_buf;
       JsonObject *file = NULL;
       JsonObject *hashes = NULL;
@@ -422,10 +420,6 @@ export_indexed_folder (ExportRun                 *run,
 
       gboolean have_reg =
         g_lstat (source, &stat_buf) == 0 && S_ISREG (stat_buf.st_mode);
-      /* Disabled files (.disabled) are not indexed into files[] as enabled
-       * downloads; let export_directory() pack them losslessly under overrides/. */
-      (void) disabled_source;
-      (void) disabled;
 
       if (!have_reg)
         continue;
@@ -458,20 +452,14 @@ export_indexed_folder (ExportRun                 *run,
       json_object_set_array_member (file, "downloads", downloads);
       {
         JsonObject *env = json_object_new ();
-        json_object_set_string_member (env, "client",
-                                       disabled ? "optional" : env_client);
-        json_object_set_string_member (env, "server",
-                                       disabled ? "optional" : env_server);
+        json_object_set_string_member (env, "client", env_client);
+        json_object_set_string_member (env, "server", env_server);
         json_object_set_object_member (file, "env", env);
       }
       json_object_set_int_member (file, "fileSize", stat_buf.st_size);
       json_array_add_object_element (files, file);
       g_hash_table_add (run->indexed_paths,
                         g_build_filename (relative_folder, filename, NULL));
-      if (disabled)
-        g_hash_table_add (run->indexed_paths,
-                          g_strconcat (relative_folder, G_DIR_SEPARATOR_S,
-                                       filename, ".disabled", NULL));
     }
 
   return TRUE;
