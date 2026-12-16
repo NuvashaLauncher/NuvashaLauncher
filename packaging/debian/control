@@ -29,9 +29,10 @@ Depends:
  shared-mime-info,
  ${misc:Depends},
  ${shlibs:Depends}
-Suggests:
- flite,
+Recommends:
  gamemode,
  mangohud
-Description: Simple Minecraft launcher for GNOME
+Suggests:
+ flite
+Description: Simple, powerful Minecraft launcher
  Nuvasha is a free and open-source launcher for Minecraft: Java Edition on Linux.

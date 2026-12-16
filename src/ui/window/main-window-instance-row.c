@@ -546,7 +546,7 @@ create_instance_row_factory (NuvashaLauncherMainWindow *self)
 {
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
 
-  g_signal_connect (factory, "setup", G_CALLBACK (instance_row_setup), self);
+  g_signal_connect_object (factory, "setup", G_CALLBACK (instance_row_setup), self, 0);
   g_signal_connect (factory, "bind", G_CALLBACK (instance_row_bind), NULL);
   g_signal_connect (factory, "unbind", G_CALLBACK (instance_row_unbind), NULL);
   g_signal_connect (factory, "teardown", G_CALLBACK (instance_row_teardown), NULL);

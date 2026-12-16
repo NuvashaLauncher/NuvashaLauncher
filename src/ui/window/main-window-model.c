@@ -94,8 +94,6 @@ nuvashalauncher_main_window_model_new (void)
     nuvashalauncher_main_window_model_ref (model));
   model->launchers = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                             g_object_unref);
-  model->instance_dialogs = g_hash_table_new_full (
-    g_str_hash, g_str_equal, g_free, NULL);
 
   return model;
 }
@@ -132,7 +130,6 @@ nuvashalauncher_main_window_model_unref (NuvashaLauncherMainWindowModel *model)
       g_clear_pointer (&model->launchers, g_hash_table_unref);
     }
 
-  g_clear_pointer (&model->instance_dialogs, g_hash_table_unref);
   nuvashalauncher_download_service_cancel_queued (model->download_service);
   model->download_service = NULL;
   model->manager = NULL;

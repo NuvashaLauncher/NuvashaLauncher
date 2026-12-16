@@ -1,6 +1,6 @@
 # Flatpak packaging
 
-Builds Nuvasha Launcher from the `main` branch against the GNOME 51 runtime (`org.gnome.Platform//51`).
+Builds Nuvasha Launcher from the current checkout against the GNOME 51 runtime (`org.gnome.Platform//51`).
 
 ## Local build
 

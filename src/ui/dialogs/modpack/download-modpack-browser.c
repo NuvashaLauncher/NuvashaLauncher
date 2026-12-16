@@ -623,15 +623,16 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
     nuvashalauncher_filter_entry_set_popover (
       NUVASHALAUNCHER_FILTER_ENTRY (self->search_entry), popover, _("Filter modpacks"));
     gtk_popover_set_child (popover, GTK_WIDGET (filters));
-    g_signal_connect (loader_dropdown, "notify::selected",
-                      G_CALLBACK (on_modpack_loader_changed), self);
-    g_signal_connect (sort, "notify::selected", G_CALLBACK (on_modpack_sort_changed), self);
+    g_signal_connect_object (loader_dropdown, "notify::selected",
+                             G_CALLBACK (on_modpack_loader_changed), self, 0);
+    g_signal_connect_object (sort, "notify::selected",
+                             G_CALLBACK (on_modpack_sort_changed), self, 0);
     gtk_widget_set_hexpand (GTK_WIDGET (toolbar), TRUE);
     self->filter_popover = popover;
     self->filter_version_model = version_model;
     self->filter_version_dropdown = version_dropdown;
-    g_signal_connect (version_dropdown, "notify::selected",
-                      G_CALLBACK (on_modpack_version_changed), self);
+    g_signal_connect_object (version_dropdown, "notify::selected",
+                             G_CALLBACK (on_modpack_version_changed), self, 0);
 
     self->version_catalog = nuvashalauncher_version_manifest_fetch_async (
       NUVASHALAUNCHER_VERSION_MANIFEST_URL, on_version_catalog_ready,

@@ -522,14 +522,14 @@ nuvashalauncher_java_row_init (NuvashaLauncherJavaRow *self)
     GtkSignalListItemFactory *popup_factory =
       GTK_SIGNAL_LIST_ITEM_FACTORY (gtk_signal_list_item_factory_new ());
 
-    g_signal_connect (button_factory, "setup",
-                      G_CALLBACK (java_factory_setup), self);
-    g_signal_connect (button_factory, "bind",
-                       G_CALLBACK (java_list_item_bind), self);
-    g_signal_connect (popup_factory, "setup",
-                      G_CALLBACK (java_factory_setup), self);
-    g_signal_connect (popup_factory, "bind",
-                       G_CALLBACK (java_list_item_bind), self);
+    g_signal_connect_object (button_factory, "setup",
+                             G_CALLBACK (java_factory_setup), self, 0);
+    g_signal_connect_object (button_factory, "bind",
+                             G_CALLBACK (java_list_item_bind), self, 0);
+    g_signal_connect_object (popup_factory, "setup",
+                             G_CALLBACK (java_factory_setup), self, 0);
+    g_signal_connect_object (popup_factory, "bind",
+                             G_CALLBACK (java_list_item_bind), self, 0);
     adw_combo_row_set_factory (ADW_COMBO_ROW (self),
                                GTK_LIST_ITEM_FACTORY (button_factory));
     adw_combo_row_set_list_factory (ADW_COMBO_ROW (self),

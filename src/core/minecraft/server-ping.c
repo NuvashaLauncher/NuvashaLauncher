@@ -558,5 +558,9 @@ nuvashalauncher_server_ping_async (const char *address,
 NuvashaLauncherServerStatus *
 nuvashalauncher_server_ping_finish (GAsyncResult *result, GError **error)
 {
+  g_return_val_if_fail (
+    nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"),
+    NULL);
+
   return g_task_propagate_pointer (G_TASK (result), error);
 }

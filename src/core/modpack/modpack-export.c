@@ -896,5 +896,9 @@ nuvashalauncher_modpack_export_async (NuvashaLauncherInstance *instance, const c
 gboolean
 nuvashalauncher_modpack_export_finish (GAsyncResult *result, GError **error)
 {
+  g_return_val_if_fail (
+    nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"),
+    FALSE);
+
   return g_task_propagate_boolean (G_TASK (result), error);
 }

@@ -62,7 +62,6 @@ struct _NuvashaLauncherMainWindowModel
   NuvashaLauncherSettings *settings;
   NuvashaLauncherAccounts *accounts;
   GHashTable *launchers;
-  GHashTable *instance_dialogs;
   NuvashaLauncherMainWindowModelLauncherStateFunc launcher_state_callback;
   gpointer launcher_state_user_data;
   gboolean cache_pruned;

@@ -34,7 +34,5 @@ modules:
       - make -j"$FLATPAK_BUILDER_N_JOBS" FLATPAK=1 PREFIX=/app
       - make FLATPAK=1 PREFIX=/app install
     sources:
-      - type: git
-        url: https://github.com/NuvashaLauncher/NuvashaLauncher.git
-        # Build from the current main-branch commit.
-        branch: main
+      - type: dir
+        path: ../..

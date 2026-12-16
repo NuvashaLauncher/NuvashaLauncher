@@ -47,13 +47,11 @@ struct _NuvashaLauncherDownloadModpackDialog
   GtkBox *loading_more;       /* spinner row at the bottom of the list */
   GtkBox *retry_row;          /* inline retry row when a page fails */
   GtkLabel *retry_label;
-  GtkButton *more_button;     /* asks for the failed page again */
   AdwStatusPage *error_status; /* the status page of the error state */
   guint offset;
   guint64 total;
   gboolean loading_page;      /* a page is on its way */
   gboolean append;            /* the page being fetched follows the list */
-  gboolean searched;          /* the first search has been asked for */
   guint search_generation;   /* rejects answers from older searches */
   GHashTable *seen_ids;       /* project id -> NULL, no duplicate rows */
 

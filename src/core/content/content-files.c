@@ -224,12 +224,9 @@ typedef struct
   GPtrArray *files; /* NuvashaLauncherContentFile* */
   GPtrArray *index_entries; /* NuvashaLauncherContentIndexEntry* */
   GHashTable *index_by_name; /* filename -> NuvashaLauncherContentIndexEntry*, borrowed */
-  guint index;
   guint hash_pending;
   guint hash_next_index;
   gboolean hash_cancelled;
-  guint local_pending;
-  gboolean local_cancelled;
 
   /* The index load that has to finish before the scan can move on. */
   NuvashaLauncherTaskScope *index_operation;

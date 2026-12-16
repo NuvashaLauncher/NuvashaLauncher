@@ -3,7 +3,7 @@ Name:           nuvashalauncher
 # --define "_version $(tr -d '[:space:]' < VERSION)".
 Version:        %{?_version}%{!?_version:%{error:define _version from the VERSION file}}
 Release:        1%{?dist}
-Summary:        Simple Minecraft launcher for GNOME
+Summary:        Simple, powerful Minecraft launcher
 
 # Source code is GPL-3.0-only; AppStream metainfo XML is CC0-1.0
 License:        GPL-3.0-only AND CC0-1.0
@@ -70,5 +70,5 @@ appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/io.github.nuvash
 %{_datadir}/mime/packages/io.github.nuvashalauncher.nuvashalauncher.xml
 
 %changelog
-* Wed Dec 09 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}
+* Tue Dec 15 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}
 - Release notes for every version are in CHANGELOG.md

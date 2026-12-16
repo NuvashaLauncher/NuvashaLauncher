@@ -114,7 +114,7 @@ nuvashalauncher_filter_entry_init (NuvashaLauncherFilterEntry *self)
                                    _("Clear"));
   g_signal_connect (self, "changed", G_CALLBACK (update_clear_icon), NULL);
   g_signal_connect (self, "icon-press", G_CALLBACK (on_icon_pressed), NULL);
-  g_signal_connect (keys, "key-pressed", G_CALLBACK (on_key_pressed), self);
+  g_signal_connect_object (keys, "key-pressed", G_CALLBACK (on_key_pressed), self, 0);
   gtk_widget_add_controller (GTK_WIDGET (self), keys);
 }
 

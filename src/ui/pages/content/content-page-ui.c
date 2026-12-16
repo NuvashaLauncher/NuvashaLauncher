@@ -143,15 +143,16 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
   gtk_stack_add_named (ensure_search_stack (self), GTK_WIDGET (search_bar), "installed");
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (search_button), _("Search"));
   gtk_widget_set_valign (GTK_WIDGET (search_button), GTK_ALIGN_CENTER);
-  g_signal_connect (search_button, "clicked",
-                    G_CALLBACK (on_installed_search_clicked), self);
+  g_signal_connect_object (search_button, "clicked",
+                           G_CALLBACK (on_installed_search_clicked), self, 0);
   gtk_box_append (GTK_BOX (actions), GTK_WIDGET (search_button));
 
      gtk_button_set_child (update_all, GTK_WIDGET (update_content));
      gtk_widget_set_valign (GTK_WIDGET (update_all), GTK_ALIGN_CENTER);
      nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (update_all), _("Update all"));
-    g_signal_connect (update_all, "clicked",
-                      G_CALLBACK (nuvashalauncher_content_page_on_update_all_clicked), self);
+    g_signal_connect_object (update_all, "clicked",
+                             G_CALLBACK (nuvashalauncher_content_page_on_update_all_clicked),
+                             self, 0);
    gtk_stack_add_named (update_content, GTK_WIDGET (update_icon), "icon");
    gtk_stack_add_named (update_content, GTK_WIDGET (update_spinner), "spinner");
    gtk_stack_set_visible_child_name (update_content, "icon");
@@ -161,8 +162,9 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
      gtk_label_set_text (update_phase, _("Progress"));
     nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (update_cancel), _("Cancel"));
     gtk_widget_set_visible (GTK_WIDGET (update_cancel), FALSE);
-    g_signal_connect (update_cancel, "clicked",
-                      G_CALLBACK (nuvashalauncher_content_page_on_update_cancel), self);
+    g_signal_connect_object (update_cancel, "clicked",
+                             G_CALLBACK (nuvashalauncher_content_page_on_update_cancel),
+                             self, 0);
     gtk_scrolled_window_set_policy (update_scroller, GTK_POLICY_NEVER,
                                     GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_propagate_natural_height (update_scroller, TRUE);

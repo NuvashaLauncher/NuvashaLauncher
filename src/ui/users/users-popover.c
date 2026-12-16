@@ -324,14 +324,14 @@ append_account_row (NuvashaLauncherUsersPopover *self, const NuvashaLauncherAcco
         "preferences-desktop-appearance-symbolic"));
       nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (skin), skin_tooltip);
       gtk_widget_set_valign (GTK_WIDGET (skin), GTK_ALIGN_CENTER);
-      g_signal_connect (skin, "clicked", G_CALLBACK (on_skin_menu_clicked), row);
+      g_signal_connect_object (skin, "clicked", G_CALLBACK (on_skin_menu_clicked), row, 0);
       adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (skin));
     }
 
   tooltip = g_strdup (_("Delete"));
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (remove), tooltip);
   gtk_widget_set_valign (GTK_WIDGET (remove), GTK_ALIGN_CENTER);
-  g_signal_connect (remove, "clicked", G_CALLBACK (on_remove_clicked), row);
+  g_signal_connect_object (remove, "clicked", G_CALLBACK (on_remove_clicked), row, 0);
   adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (remove));
 
   gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (row), TRUE);

@@ -547,7 +547,7 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   update_controls (self);
   reload_log (self);
   self->first_map_handler =
-    g_signal_connect (self, "map", G_CALLBACK (on_first_map), self);
+    g_signal_connect_object (self, "map", G_CALLBACK (on_first_map), self, 0);
 
   return self;
 }

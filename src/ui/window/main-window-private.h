@@ -19,6 +19,7 @@ struct _NuvashaLauncherMainWindow
 
   NuvashaLauncherMainWindowModel *model;
   GSettings *window_settings;
+  GHashTable *instance_dialogs;
   gboolean loading;
 
   /* Core window UI state. */

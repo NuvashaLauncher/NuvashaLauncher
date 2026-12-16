@@ -5,14 +5,14 @@ pkgname=nuvashalauncher
 # in as _pkgver; a plain checkout reads the file directly.
 pkgver=${_pkgver:-$(tr -d '[:space:]' < "${startdir}/../../VERSION")}
 pkgrel=1
-pkgdesc='Simple Minecraft launcher for GNOME'
+pkgdesc='Simple, powerful Minecraft launcher'
 arch=('x86_64' 'aarch64')
 url='https://nuvashalauncher.github.io/NuvashaLauncher/'
 license=('GPL-3.0-only' 'CC0-1.0')
 depends=(
   'glib2'
   'glibc'
-  'gtk4'
+  'gtk4>=4.10'
   'hicolor-icon-theme'
   'json-glib'
   'libadwaita>=1.8'

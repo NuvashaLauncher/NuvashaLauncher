@@ -24,10 +24,10 @@
 static AdwDialog *
 dialog_of_instance (NuvashaLauncherMainWindow *self, const char *id)
 {
-  if (id == NULL || self->model == NULL)
+  if (id == NULL || self->instance_dialogs == NULL)
     return NULL;
 
-  return g_hash_table_lookup (self->model->instance_dialogs, id);
+  return g_hash_table_lookup (self->instance_dialogs, id);
 }
 
 /* A dialog that was closed is not open any more. AdwDialog emits this
@@ -52,7 +52,8 @@ on_instance_dialog_closed (AdwDialog *dialog, gpointer user_data)
 
       if (instance != NULL && handler != 0)
         g_signal_handler_disconnect (instance, handler);
-      g_hash_table_remove (self->model->instance_dialogs, id);
+      if (self->instance_dialogs != NULL)
+        g_hash_table_remove (self->instance_dialogs, id);
     }
 }
 
@@ -121,7 +122,8 @@ open_instance_dialog (NuvashaLauncherMainWindow *self, NuvashaLauncherInstance *
   /* Store the instance ID so the dialog can be found after rebuilds. */
   g_object_set_data_full (G_OBJECT (dialog), "nuvashalauncher-instance-id",
                           g_strdup (id), g_free);
-  g_hash_table_insert (self->model->instance_dialogs, g_strdup (id), dialog);
+  if (self->instance_dialogs != NULL)
+    g_hash_table_insert (self->instance_dialogs, g_strdup (id), dialog);
   /* Weak, so that a dialog that outlives the window cannot call back
      into a window that is gone. */
   g_signal_connect_object (dialog, "closed",
@@ -177,9 +179,12 @@ close_dialogs_of_removed_instances (NuvashaLauncherMainWindow *self)
   g_autoptr (GPtrArray) doomed = g_ptr_array_new_with_free_func (
     g_object_unref);
 
+  if (self->instance_dialogs == NULL)
+    return;
+
   /* Collect first: closing a dialog takes it out of the table being
      walked. */
-  g_hash_table_iter_init (&iter, self->model->instance_dialogs);
+  g_hash_table_iter_init (&iter, self->instance_dialogs);
 
   while (g_hash_table_iter_next (&iter, &key, &value))
     {

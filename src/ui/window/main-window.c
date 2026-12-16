@@ -161,6 +161,8 @@ static void
 nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
+  self->instance_dialogs = g_hash_table_new_full (
+    g_str_hash, g_str_equal, g_free, NULL);
   self->window_settings = nuvashalauncher_settings_open_gsettings ();
   g_signal_connect_object (self, "close-request",
                            G_CALLBACK (on_window_close_request), self, 0);
@@ -292,15 +294,16 @@ nuvashalauncher_main_window_dispose (GObject *object)
   self->ui.instances = NULL;
   g_clear_object (&self->window_settings);
   g_clear_pointer (&self->downloads.rows, g_hash_table_unref);
+  if (self->instance_dialogs != NULL)
+    g_hash_table_remove_all (self->instance_dialogs);
   gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_MAIN_WINDOW);
+  g_clear_pointer (&self->instance_dialogs, g_hash_table_unref);
   nuvashalauncher_instance_icon_cache_clear ();
 
   /* Release the model after template teardown so child signal handlers that
    * fire during disposal do not dereference a NULL model. */
   if (self->model != NULL)
     {
-      if (self->model->instance_dialogs != NULL)
-        g_hash_table_remove_all (self->model->instance_dialogs);
       if (self->model->launcher_state_user_data == self)
         nuvashalauncher_main_window_model_set_launcher_state_callback (
           self->model, NULL, NULL);
