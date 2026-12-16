@@ -48,6 +48,8 @@ test_builder_templates_parse (void)
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-browser-states.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-optional.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-error.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-settings-page.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/content-page-views.ui",
   };
 
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)

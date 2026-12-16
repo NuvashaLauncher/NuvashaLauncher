@@ -21,15 +21,11 @@
 #define MAX_LOCAL_ARCHIVE_MEMBER_SIZE (1024 * 1024)
 #define MAX_LOCAL_ARCHIVE_ENTRIES 65536
 #include <json-glib/json-glib.h>
+#include "util/json.h"
 #include <string.h>
 
-static char *
-json_string_member (JsonObject *object, const char *name)
-{
-  const char *value = json_object_get_string_member_with_default (object, name,
-                                                                   NULL);
-  return value != NULL ? g_strdup (value) : NULL;
-}
+#define json_string_member(obj, name) nuvashalauncher_json_object_dup_string ((obj), (name))
+#define json_object_member(obj, name) nuvashalauncher_json_object_get_object ((obj), (name))
 
 static char *
 loose_json_string (const guint8 *data, gsize length, const char *name)
@@ -112,15 +108,6 @@ loose_json_dependencies (const guint8 *data, gsize length,
           }
         cursor = close;
       }
-}
-
-static JsonObject *
-json_object_member (JsonObject *object, const char *name)
-{
-  JsonNode *node = json_object_get_member (object, name);
-
-  return node != NULL && JSON_NODE_HOLDS_OBJECT (node)
-           ? json_node_get_object (node) : NULL;
 }
 
 static char *

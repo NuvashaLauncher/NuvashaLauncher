@@ -6,6 +6,7 @@
  * authentication chain remains in nuvashalauncher-auth-microsoft.c. */
 
 #include "auth-microsoft.h"
+#include "util/json.h"
 #include "accounts-private.h"
 #include "util/i18n.h"
 
@@ -49,31 +50,8 @@ open_object (const char          *json,
   return TRUE;
 }
 
-static char *
-string_of (JsonObject *object, const char *member)
-{
-  JsonNode *node = json_object_get_member (object, member);
-
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_STRING)
-    return NULL;
-
-  return g_strdup (json_node_get_string (node));
-}
-
-static gboolean
-int_of (JsonObject *object, const char *member, gint64 *value)
-{
-  JsonNode *node = json_object_get_member (object, member);
-
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_INT64)
-    return FALSE;
-
-  *value = json_node_get_int (node);
-
-  return TRUE;
-}
+#define string_of(obj, m) nuvashalauncher_json_object_dup_string ((obj), (m))
+#define int_of(obj, m, v) nuvashalauncher_json_object_try_get_int ((obj), (m), (v))
 
 /* ---------------------------------------------------------- *
  * The device authorization answer

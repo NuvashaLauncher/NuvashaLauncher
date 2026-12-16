@@ -20,7 +20,9 @@
     <file>ui/servers-page.ui</file>
     <file>ui/logs-page.ui</file>
     <file>ui/instance-page.ui</file>
+    <file>ui/instance-settings-page.ui</file>
     <file>ui/content-page.ui</file>
+    <file>ui/content-page-views.ui</file>
     <file>ui/users-popover.ui</file>
     <file>ui/server-dialog.ui</file>
     <file>ui/export-modpack-dialog.ui</file>

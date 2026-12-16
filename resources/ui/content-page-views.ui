@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.5"/>
+
+  <object class="GtkBox" id="installed_box">
+    <property name="orientation">vertical</property>
+    <child>
+      <object class="GtkBox" id="installed_content">
+        <property name="orientation">vertical</property>
+        <property name="vexpand">true</property>
+        <child>
+          <object class="AdwSpinner" id="installed_loading">
+            <property name="width-request">64</property>
+            <property name="height-request">64</property>
+            <property name="valign">center</property>
+            <property name="halign">center</property>
+            <property name="vexpand">true</property>
+            <property name="visible">false</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwStatusPage" id="installed_status">
+            <property name="vexpand">true</property>
+            <property name="title" translatable="yes">Nothing installed yet</property>
+            <property name="child">
+              <object class="GtkButton" id="installed_empty_browse">
+                <property name="label" translatable="yes">Browse</property>
+                <property name="halign">center</property>
+                <style>
+                  <class name="suggested-action"/>
+                  <class name="pill"/>
+                </style>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkScrolledWindow" id="installed_scroller">
+            <property name="vexpand">true</property>
+            <property name="visible">false</property>
+            <property name="hscrollbar-policy">never</property>
+            <property name="vscrollbar-policy">automatic</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+
+  <object class="GtkSearchEntry" id="installed_search_bar">
+    <property name="hexpand">true</property>
+    <property name="visible">false</property>
+    <property name="placeholder-text" translatable="yes">Search</property>
+  </object>
+
+  <object class="GtkBox" id="installed_actions">
+    <property name="orientation">horizontal</property>
+    <property name="spacing">6</property>
+    <child>
+      <object class="GtkButton" id="installed_search_button">
+        <property name="icon-name">system-search-symbolic</property>
+        <property name="valign">center</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkButton" id="update_all">
+        <property name="valign">center</property>
+        <property name="sensitive">false</property>
+        <property name="child">
+          <object class="GtkStack" id="update_content">
+            <child>
+              <object class="GtkStackPage">
+                <property name="name">icon</property>
+                <property name="child">
+                  <object class="GtkImage" id="update_icon">
+                    <property name="icon-name">software-update-available-symbolic</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkStackPage">
+                <property name="name">spinner</property>
+                <property name="child">
+                  <object class="AdwSpinner" id="update_spinner"/>
+                </property>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </child>
+  </object>
+
+  <object class="GtkPopover" id="update_popover">
+    <property name="has-arrow">true</property>
+    <property name="visible">false</property>
+    <property name="child">
+      <object class="GtkScrolledWindow" id="update_scroller">
+        <property name="hscrollbar-policy">never</property>
+        <property name="vscrollbar-policy">automatic</property>
+        <property name="propagate-natural-height">true</property>
+        <property name="max-content-height">360</property>
+        <property name="width-request">320</property>
+      </object>
+    </property>
+  </object>
+
+  <object class="GtkBox" id="browse_box">
+    <property name="orientation">vertical</property>
+    <child>
+      <object class="GtkBox" id="browse_content">
+        <property name="orientation">vertical</property>
+        <property name="vexpand">true</property>
+        <child>
+          <object class="AdwSpinner" id="browse_loading">
+            <property name="width-request">64</property>
+            <property name="height-request">64</property>
+            <property name="valign">center</property>
+            <property name="halign">center</property>
+            <property name="vexpand">true</property>
+            <property name="visible">true</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwStatusPage" id="browse_status">
+            <property name="vexpand">true</property>
+            <property name="visible">false</property>
+            <property name="icon-name">system-search-symbolic</property>
+            <property name="title" translatable="yes">Nothing to show yet</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkScrolledWindow" id="browse_scroller">
+            <property name="vexpand">true</property>
+            <property name="visible">false</property>
+            <property name="hscrollbar-policy">never</property>
+            <property name="vscrollbar-policy">automatic</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="browse_loading_more">
+            <property name="orientation">horizontal</property>
+            <property name="spacing">6</property>
+            <property name="halign">center</property>
+            <property name="valign">center</property>
+            <property name="margin-top">12</property>
+            <property name="margin-bottom">12</property>
+            <property name="visible">false</property>
+            <child>
+              <object class="AdwSpinner"/>
+            </child>
+            <child>
+              <object class="GtkLabel">
+                <property name="label" translatable="yes">Loading more…</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="browse_retry_row">
+            <property name="orientation">horizontal</property>
+            <property name="spacing">6</property>
+            <property name="halign">center</property>
+            <property name="valign">center</property>
+            <property name="margin-top">12</property>
+            <property name="margin-bottom">12</property>
+            <property name="visible">false</property>
+            <child>
+              <object class="GtkLabel" id="browse_retry_label">
+                <property name="wrap">true</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="browse_retry_button">
+                <property name="label" translatable="yes">Retry</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkActionBar" id="selection_bar">
+        <property name="revealed">false</property>
+        <property name="sensitive">false</property>
+        <child type="start">
+          <object class="GtkLabel" id="selection_label">
+            <property name="halign">start</property>
+            <property name="wrap">true</property>
+            <property name="margin-start">6</property>
+          </object>
+        </child>
+        <child type="end">
+          <object class="GtkButton" id="selection_button">
+            <property name="label" translatable="yes">Install</property>
+            <property name="margin-end">6</property>
+            <style>
+              <class name="suggested-action"/>
+              <class name="pill"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+
+  <object class="GtkPopover" id="browse_filter_popover">
+    <property name="child">
+      <object class="GtkScrolledWindow" id="browse_filter_scroller">
+        <property name="width-request">280</property>
+        <property name="max-content-height">420</property>
+        <property name="propagate-natural-height">true</property>
+        <property name="child">
+          <object class="GtkBox" id="browse_filter_box">
+            <property name="orientation">vertical</property>
+            <property name="spacing">6</property>
+            <property name="margin-top">6</property>
+            <property name="margin-bottom">6</property>
+            <property name="margin-start">6</property>
+            <property name="margin-end">6</property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

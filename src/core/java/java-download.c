@@ -189,45 +189,9 @@ compare_releases_desc (gconstpointer a, gconstpointer b)
   return g_strcmp0 (rb->release_name, ra->release_name);
 }
 
-static JsonObject *
-json_object_field (JsonObject *object, const char *name)
-{
-  JsonNode *node;
-
-  if (object == NULL || !json_object_has_member (object, name))
-    return NULL;
-  node = json_object_get_member (object, name);
-  if (node == NULL || !JSON_NODE_HOLDS_OBJECT (node))
-    return NULL;
-  return json_node_get_object (node);
-}
-
-static JsonArray *
-json_array_field (JsonObject *object, const char *name)
-{
-  JsonNode *node;
-
-  if (object == NULL || !json_object_has_member (object, name))
-    return NULL;
-  node = json_object_get_member (object, name);
-  if (node == NULL || !JSON_NODE_HOLDS_ARRAY (node))
-    return NULL;
-  return json_node_get_array (node);
-}
-
-static const char *
-json_string_field (JsonObject *object, const char *name)
-{
-  JsonNode *node;
-
-  if (object == NULL || !json_object_has_member (object, name))
-    return NULL;
-  node = json_object_get_member (object, name);
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_STRING)
-    return NULL;
-  return json_node_get_string (node);
-}
+#define json_object_field(obj, name) nuvashalauncher_json_object_get_object ((obj), (name))
+#define json_array_field(obj, name) nuvashalauncher_json_object_get_array ((obj), (name))
+#define json_string_field(obj, name) nuvashalauncher_json_object_get_string ((obj), (name))
 
 static NuvashaLauncherJavaRelease *
 parse_latest_asset_response (JsonParser *parser,

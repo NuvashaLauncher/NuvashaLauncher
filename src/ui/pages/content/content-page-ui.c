@@ -106,85 +106,73 @@ on_installed_refresh_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_dat
 void
 nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
 {
-  GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
-  GtkBox *actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  GtkSearchEntry *search_bar = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
-  GtkButton *search_button = GTK_BUTTON (gtk_button_new_from_icon_name ("system-search-symbolic"));
-  GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  GtkBox *content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
-  AdwSpinner *loading = ADW_SPINNER (adw_spinner_new ());
-  GtkStack *update_content = GTK_STACK (gtk_stack_new ());
-  GtkImage *update_icon = GTK_IMAGE (gtk_image_new_from_icon_name (
-    "software-update-available-symbolic"));
-  AdwSpinner *update_spinner = ADW_SPINNER (adw_spinner_new ());
+  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/content-page-views.ui");
+  GtkBox *box = GTK_BOX (gtk_builder_get_object (builder, "installed_box"));
+  GtkBox *actions = GTK_BOX (gtk_builder_get_object (builder, "installed_actions"));
+  GtkSearchEntry *search_bar =
+    GTK_SEARCH_ENTRY (gtk_builder_get_object (builder, "installed_search_bar"));
+  GtkButton *search_button =
+    GTK_BUTTON (gtk_builder_get_object (builder, "installed_search_button"));
+  GtkScrolledWindow *scroller =
+    GTK_SCROLLED_WINDOW (gtk_builder_get_object (builder, "installed_scroller"));
+  AdwSpinner *loading =
+    ADW_SPINNER (gtk_builder_get_object (builder, "installed_loading"));
+  GtkStack *update_content =
+    GTK_STACK (gtk_builder_get_object (builder, "update_content"));
+  AdwSpinner *update_spinner =
+    ADW_SPINNER (gtk_builder_get_object (builder, "update_spinner"));
   GtkListView *list_view =
     nuvashalauncher_content_page_create_installed_list_view (self);
-  GtkButton *update_all = GTK_BUTTON (gtk_button_new ());
-    GtkPopover *update_popover = GTK_POPOVER (gtk_popover_new ());
-    GtkScrolledWindow *update_scroller = GTK_SCROLLED_WINDOW (
-      gtk_scrolled_window_new ());
-    NuvashaLauncherDownloadRow *update_row = nuvashalauncher_download_row_new ();
-    GtkBox *update_box = GTK_BOX (update_row);
-    GtkLabel *update_title = nuvashalauncher_download_row_get_title (update_row);
-    GtkLabel *update_phase = nuvashalauncher_download_row_get_phase (update_row);
-    GtkLabel *update_count = nuvashalauncher_download_row_get_count (update_row);
-    GtkProgressBar *update_bar = nuvashalauncher_download_row_get_bar (update_row);
-    GtkButton *update_cancel = nuvashalauncher_download_row_get_cancel (update_row);
+  GtkButton *update_all =
+    GTK_BUTTON (gtk_builder_get_object (builder, "update_all"));
+  GtkPopover *update_popover =
+    GTK_POPOVER (gtk_builder_get_object (builder, "update_popover"));
+  GtkScrolledWindow *update_scroller =
+    GTK_SCROLLED_WINDOW (gtk_builder_get_object (builder, "update_scroller"));
+  NuvashaLauncherDownloadRow *update_row = nuvashalauncher_download_row_new ();
+  GtkBox *update_box = GTK_BOX (update_row);
+  GtkLabel *update_title = nuvashalauncher_download_row_get_title (update_row);
+  GtkLabel *update_phase = nuvashalauncher_download_row_get_phase (update_row);
+  GtkLabel *update_count = nuvashalauncher_download_row_get_count (update_row);
+  GtkProgressBar *update_bar = nuvashalauncher_download_row_get_bar (update_row);
+  GtkButton *update_cancel = nuvashalauncher_download_row_get_cancel (update_row);
 
   self->installed.search_bar = search_bar;
   self->installed.search_entry = search_bar;
   self->installed.search_button = search_button;
-  gtk_widget_set_hexpand (GTK_WIDGET (search_bar), TRUE);
-  gtk_search_entry_set_placeholder_text (GTK_SEARCH_ENTRY (search_bar),
-                                         _("Search"));
-  gtk_widget_set_visible (GTK_WIDGET (search_bar), FALSE);
   g_signal_connect_object (search_bar, "changed",
                            G_CALLBACK (nuvashalauncher_content_page_on_installed_search_changed), self, 0);
   gtk_stack_add_named (ensure_search_stack (self), GTK_WIDGET (search_bar), "installed");
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (search_button), _("Search"));
-  gtk_widget_set_valign (GTK_WIDGET (search_button), GTK_ALIGN_CENTER);
   g_signal_connect_object (search_button, "clicked",
                            G_CALLBACK (on_installed_search_clicked), self, 0);
-  gtk_box_append (GTK_BOX (actions), GTK_WIDGET (search_button));
 
-     gtk_button_set_child (update_all, GTK_WIDGET (update_content));
-     gtk_widget_set_valign (GTK_WIDGET (update_all), GTK_ALIGN_CENTER);
-     nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (update_all), _("Update all"));
-    g_signal_connect_object (update_all, "clicked",
-                             G_CALLBACK (nuvashalauncher_content_page_on_update_all_clicked),
-                             self, 0);
-   gtk_stack_add_named (update_content, GTK_WIDGET (update_icon), "icon");
-   gtk_stack_add_named (update_content, GTK_WIDGET (update_spinner), "spinner");
-   gtk_stack_set_visible_child_name (update_content, "icon");
-      gtk_widget_set_parent (GTK_WIDGET (update_popover), GTK_WIDGET (actions));
-      gtk_widget_set_visible (GTK_WIDGET (update_popover), FALSE);
-    gtk_label_set_text (update_title, _("Fetching updates"));
-     gtk_label_set_text (update_phase, _("Progress"));
-    nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (update_cancel), _("Cancel"));
-    gtk_widget_set_visible (GTK_WIDGET (update_cancel), FALSE);
-    g_signal_connect_object (update_cancel, "clicked",
-                             G_CALLBACK (nuvashalauncher_content_page_on_update_cancel),
-                             self, 0);
-    gtk_scrolled_window_set_policy (update_scroller, GTK_POLICY_NEVER,
-                                    GTK_POLICY_AUTOMATIC);
-    gtk_scrolled_window_set_propagate_natural_height (update_scroller, TRUE);
-    gtk_scrolled_window_set_max_content_height (update_scroller, 360);
-     gtk_widget_set_size_request (GTK_WIDGET (update_scroller), 320, -1);
-    gtk_scrolled_window_set_child (update_scroller, GTK_WIDGET (update_box));
-    gtk_popover_set_child (update_popover, GTK_WIDGET (update_scroller));
-    gtk_popover_set_has_arrow (update_popover, TRUE);
-   self->installed.update_content = update_content;
-   self->installed.update_spinner = update_spinner;
-   self->installed.update_popover = update_popover;
-   g_object_add_weak_pointer (G_OBJECT (update_popover),
-                              (gpointer *) &self->installed.update_popover);
-    self->installed.update_phase = update_phase;
-   self->installed.update_count = update_count;
-   self->installed.update_bar = update_bar;
-    self->installed.update_cancel = update_cancel;
-    self->installed.update_all = update_all;
-   gtk_widget_set_sensitive (GTK_WIDGET (self->installed.update_all), FALSE);
-  gtk_box_append (GTK_BOX (actions), GTK_WIDGET (self->installed.update_all));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (update_all), _("Update all"));
+  g_signal_connect_object (update_all, "clicked",
+                           G_CALLBACK (nuvashalauncher_content_page_on_update_all_clicked),
+                           self, 0);
+  gtk_stack_set_visible_child_name (update_content, "icon");
+  gtk_widget_set_parent (GTK_WIDGET (update_popover), GTK_WIDGET (actions));
+  gtk_label_set_text (update_title, _("Fetching updates"));
+  gtk_label_set_text (update_phase, _("Progress"));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (update_cancel), _("Cancel"));
+  gtk_widget_set_visible (GTK_WIDGET (update_cancel), FALSE);
+  g_signal_connect_object (update_cancel, "clicked",
+                           G_CALLBACK (nuvashalauncher_content_page_on_update_cancel),
+                           self, 0);
+  gtk_scrolled_window_set_child (update_scroller, GTK_WIDGET (update_box));
+  self->installed.update_content = update_content;
+  self->installed.update_spinner = update_spinner;
+  self->installed.update_popover = update_popover;
+  g_object_add_weak_pointer (G_OBJECT (update_popover),
+                             (gpointer *) &self->installed.update_popover);
+  self->installed.update_phase = update_phase;
+  self->installed.update_count = update_count;
+  self->installed.update_bar = update_bar;
+  self->installed.update_cancel = update_cancel;
+  self->installed.update_all = update_all;
+
   self->installed.folder_button = toolbar_button (
     "folder-symbolic", _("Open folder"),
     G_CALLBACK (nuvashalauncher_content_page_on_open_folder_clicked), self);
@@ -206,46 +194,22 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
      The row of the other list is taken out of the bar when the lists are
      switched, so this one is held here: without it, taking it out would
      be the last reference to it and would destroy the box. */
-  self->installed.actions = g_object_ref_sink (GTK_BOX (actions));
+  self->installed.actions = g_object_ref (GTK_BOX (actions));
 
-   self->installed.status = ADW_STATUS_PAGE (adw_status_page_new ());
-   gtk_widget_set_vexpand (GTK_WIDGET (self->installed.status), TRUE);
-   self->installed.loading = loading;
-   gtk_widget_set_size_request (GTK_WIDGET (loading), 64, 64);
-   gtk_widget_set_valign (GTK_WIDGET (loading), GTK_ALIGN_CENTER);
-   gtk_widget_set_halign (GTK_WIDGET (loading), GTK_ALIGN_CENTER);
-   gtk_widget_set_vexpand (GTK_WIDGET (loading), TRUE);
-   gtk_widget_set_visible (GTK_WIDGET (loading), FALSE);
+  self->installed.status =
+    ADW_STATUS_PAGE (gtk_builder_get_object (builder, "installed_status"));
+  self->installed.loading = loading;
   adw_status_page_set_icon_name (ADW_STATUS_PAGE (self->installed.status),
                                  nuvashalauncher_content_type_icon (self->type));
-  adw_status_page_set_title (ADW_STATUS_PAGE (self->installed.status),
-                               _("Nothing installed yet"));
 
-  GtkWidget *empty_browse_btn = gtk_button_new_with_label (_("Browse"));
-  gtk_widget_add_css_class (empty_browse_btn, "suggested-action");
-  gtk_widget_add_css_class (empty_browse_btn, "pill");
-  gtk_widget_set_halign (empty_browse_btn, GTK_ALIGN_CENTER);
+  GtkWidget *empty_browse_btn =
+    GTK_WIDGET (gtk_builder_get_object (builder, "installed_empty_browse"));
   g_signal_connect_object (empty_browse_btn, "clicked",
                            G_CALLBACK (on_installed_empty_browse_clicked), self, 0);
-  adw_status_page_set_child (ADW_STATUS_PAGE (self->installed.status), empty_browse_btn);
 
-  /* The list starts where the row above it ends: its first row is not
-     rounded at the top, so the two read as one piece. */
-
-   self->installed.list_view = list_view;
-   self->installed.scroller = GTK_SCROLLED_WINDOW (scroller);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller),
-                                 GTK_WIDGET (list_view));
-  gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller),
-                                  GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-
-  gtk_widget_set_vexpand (GTK_WIDGET (content), TRUE);
-   gtk_box_append (GTK_BOX (content), GTK_WIDGET (loading));
-   gtk_box_append (GTK_BOX (content), GTK_WIDGET (self->installed.status));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (scroller));
-  gtk_widget_set_visible (GTK_WIDGET (scroller), FALSE);
-   gtk_box_append (GTK_BOX (box), GTK_WIDGET (content));
+  self->installed.list_view = list_view;
+  self->installed.scroller = scroller;
+  gtk_scrolled_window_set_child (scroller, GTK_WIDGET (list_view));
 
   adw_view_stack_add_titled_with_icon (ADW_VIEW_STACK (self->stack), GTK_WIDGET (box),
                                         "installed", _("Installed"),
@@ -298,19 +262,24 @@ nuvashalauncher_content_page_reset_for_tab_switch (NuvashaLauncherContentPage *s
 void
 nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
 {
-  GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
+  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/content-page-views.ui");
+  GtkBox *box = GTK_BOX (gtk_builder_get_object (builder, "browse_box"));
   GtkEntry *search_bar = GTK_ENTRY (g_object_new (NUVASHALAUNCHER_TYPE_FILTER_ENTRY, NULL));
-  GtkPopover *popover = GTK_POPOVER (gtk_popover_new ());
-  GtkBox *filter_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
-  GtkScrolledWindow *filter_scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  GtkBox *content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
-  GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  GtkBox *loading_more = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  AdwSpinner *loading_spinner = ADW_SPINNER (adw_spinner_new ());
-  GtkLabel *loading_label = GTK_LABEL (gtk_label_new (_("Loading more…")));
-  GtkBox *retry_row = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  GtkLabel *retry_label = GTK_LABEL (gtk_label_new (NULL));
-  GtkButton *retry_button = GTK_BUTTON (gtk_button_new_with_label (_("Retry")));
+  GtkPopover *popover =
+    GTK_POPOVER (gtk_builder_get_object (builder, "browse_filter_popover"));
+  GtkBox *filter_box =
+    GTK_BOX (gtk_builder_get_object (builder, "browse_filter_box"));
+  GtkScrolledWindow *scroller =
+    GTK_SCROLLED_WINDOW (gtk_builder_get_object (builder, "browse_scroller"));
+  GtkBox *loading_more =
+    GTK_BOX (gtk_builder_get_object (builder, "browse_loading_more"));
+  GtkBox *retry_row =
+    GTK_BOX (gtk_builder_get_object (builder, "browse_retry_row"));
+  GtkLabel *retry_label =
+    GTK_LABEL (gtk_builder_get_object (builder, "browse_retry_label"));
+  GtkButton *retry_button =
+    GTK_BUTTON (gtk_builder_get_object (builder, "browse_retry_button"));
   GtkListView *list_view = nuvashalauncher_content_page_create_browse_list_view (self);
 
   self->browse.search_entry = search_bar;
@@ -319,8 +288,7 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
      search does, rather than a fixed width of its own. */
   gtk_widget_set_hexpand (GTK_WIDGET (search_bar), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (search_bar), FALSE);
-  gtk_entry_set_placeholder_text (search_bar,
-                                            _("Search"));
+  gtk_entry_set_placeholder_text (search_bar, _("Search"));
 
   g_signal_connect_object (search_bar, "changed",
                            G_CALLBACK (nuvashalauncher_content_page_on_search_changed), self, 0);
@@ -340,126 +308,44 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
   g_signal_connect_object (popover, "show",
                            G_CALLBACK (nuvashalauncher_content_page_on_filter_clicked), self, 0);
 
-   self->browse.filter_box = GTK_BOX (filter_box);
-   self->browse.filter_popover = popover;
-  gtk_widget_set_margin_top (GTK_WIDGET (filter_box), 6);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (filter_box), 6);
-  gtk_widget_set_margin_start (GTK_WIDGET (filter_box), 6);
-  gtk_widget_set_margin_end (GTK_WIDGET (filter_box), 6);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (filter_scroller),
-                                  GTK_WIDGET (filter_box));
-  /* Wide enough to read a category and its heading, and no taller than
-     the popover can be: a long list scrolls instead of running off the
-     screen. */
-  gtk_widget_set_size_request (GTK_WIDGET (filter_scroller), 280, -1);
-  gtk_scrolled_window_set_max_content_height (
-      GTK_SCROLLED_WINDOW (filter_scroller), 420);
-  gtk_scrolled_window_set_propagate_natural_height (
-      GTK_SCROLLED_WINDOW (filter_scroller), TRUE);
-  gtk_popover_set_child (GTK_POPOVER (popover), GTK_WIDGET (filter_scroller));
+  self->browse.filter_box = filter_box;
+  self->browse.filter_popover = popover;
 
-  self->browse.results_status = ADW_STATUS_PAGE (adw_status_page_new ());
-   gtk_widget_set_vexpand (GTK_WIDGET (self->browse.results_status), TRUE);
-  adw_status_page_set_icon_name (ADW_STATUS_PAGE (self->browse.results_status),
-                                 "system-search-symbolic");
-  adw_status_page_set_title (ADW_STATUS_PAGE (self->browse.results_status),
-                               _("Nothing to show yet"));
-  gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), FALSE);
+  self->browse.results_status =
+    ADW_STATUS_PAGE (gtk_builder_get_object (builder, "browse_status"));
+  self->browse.results_loading =
+    ADW_SPINNER (gtk_builder_get_object (builder, "browse_loading"));
 
-  self->browse.results_loading = ADW_SPINNER (adw_spinner_new ());
-  gtk_widget_set_size_request (GTK_WIDGET (self->browse.results_loading), 64, 64);
-  gtk_widget_set_valign (GTK_WIDGET (self->browse.results_loading), GTK_ALIGN_CENTER);
-  gtk_widget_set_halign (GTK_WIDGET (self->browse.results_loading), GTK_ALIGN_CENTER);
-  gtk_widget_set_vexpand (GTK_WIDGET (self->browse.results_loading), TRUE);
-  gtk_widget_set_visible (GTK_WIDGET (self->browse.results_loading), TRUE);
-  /* The list starts where the row above it ends: its first row is not
-     rounded at the top, so the two read as one piece. */
+  self->browse.list_view = list_view;
+  self->browse.results_scroller = scroller;
+  gtk_scrolled_window_set_child (scroller, GTK_WIDGET (list_view));
 
-   self->browse.list_view = list_view;
-   self->browse.results_scroller = GTK_SCROLLED_WINDOW (scroller);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller),
-                                 GTK_WIDGET (list_view));
-  gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller),
-                                  GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  self->browse.selection_bar =
+    GTK_ACTION_BAR (gtk_builder_get_object (builder, "selection_bar"));
+  self->browse.selection_label =
+    GTK_LABEL (gtk_builder_get_object (builder, "selection_label"));
+  self->browse.selection_button =
+    GTK_BUTTON (gtk_builder_get_object (builder, "selection_button"));
+  g_signal_connect_object (self->browse.selection_button, "clicked",
+                           G_CALLBACK (nuvashalauncher_content_page_on_batch_install_clicked),
+                           self, 0);
 
-  gtk_widget_set_vexpand (GTK_WIDGET (content), TRUE);
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (self->browse.results_loading));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (self->browse.results_status));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (scroller));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (loading_more));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (retry_row));
-  gtk_widget_set_visible (GTK_WIDGET (scroller), FALSE);
-  gtk_box_append (GTK_BOX (box), GTK_WIDGET (content));
+  self->browse.loading_more = loading_more;
+  self->browse.retry_row = retry_row;
+  self->browse.retry_label = retry_label;
 
-  {
-    GtkActionBar *selection_bar = GTK_ACTION_BAR (gtk_action_bar_new ());
-    GtkLabel *selection_label = GTK_LABEL (gtk_label_new (NULL));
-    GtkButton *selection_button = GTK_BUTTON (gtk_button_new_with_label (_("Install")));
-
-    gtk_widget_set_halign (GTK_WIDGET (selection_label), GTK_ALIGN_START);
-    gtk_label_set_wrap (selection_label, TRUE);
-    gtk_widget_set_margin_start (GTK_WIDGET (selection_label), 6);
-
-    gtk_widget_add_css_class (GTK_WIDGET (selection_button), "suggested-action");
-    gtk_widget_add_css_class (GTK_WIDGET (selection_button), "pill");
-    gtk_widget_set_margin_end (GTK_WIDGET (selection_button), 6);
-
-    gtk_action_bar_pack_start (selection_bar, GTK_WIDGET (selection_label));
-    gtk_action_bar_pack_end (selection_bar, GTK_WIDGET (selection_button));
-    gtk_action_bar_set_revealed (selection_bar, FALSE);
-    gtk_widget_set_sensitive (GTK_WIDGET (selection_bar), FALSE);
-
-    self->browse.selection_bar = selection_bar;
-    self->browse.selection_label = selection_label;
-    self->browse.selection_button = selection_button;
-
-    g_signal_connect_object (selection_button, "clicked",
-                             G_CALLBACK (nuvashalauncher_content_page_on_batch_install_clicked),
-                             self, 0);
-
-    gtk_box_append (box, GTK_WIDGET (selection_bar));
-  }
-
-  /* The bottom of the list: a spinner while the next page is on its way
-     and a retry row when one failed. Neither is a button the user has to
-     press to see more: the list asks for the next page itself when it is
-     scrolled to the end. */
-  gtk_widget_set_halign (GTK_WIDGET (loading_more), GTK_ALIGN_CENTER);
-  gtk_widget_set_valign (GTK_WIDGET (loading_more), GTK_ALIGN_CENTER);
-  gtk_widget_set_margin_top (GTK_WIDGET (loading_more), 12);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (loading_more), 12);
-  gtk_widget_set_visible (GTK_WIDGET (loading_more), FALSE);
-  gtk_box_append (GTK_BOX (loading_more), GTK_WIDGET (loading_spinner));
-  gtk_box_append (GTK_BOX (loading_more), GTK_WIDGET (loading_label));
-
-  gtk_widget_set_halign (GTK_WIDGET (retry_row), GTK_ALIGN_CENTER);
-  gtk_widget_set_valign (GTK_WIDGET (retry_row), GTK_ALIGN_CENTER);
-  gtk_widget_set_margin_top (GTK_WIDGET (retry_row), 12);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (retry_row), 12);
-  gtk_widget_set_visible (GTK_WIDGET (retry_row), FALSE);
-  gtk_label_set_wrap (GTK_LABEL (retry_label), TRUE);
-  gtk_widget_add_css_class (GTK_WIDGET (retry_label), "dim-label");
-  gtk_box_append (GTK_BOX (retry_row), GTK_WIDGET (retry_label));
-  gtk_box_append (GTK_BOX (retry_row), GTK_WIDGET (retry_button));
-
-   self->browse.loading_more = GTK_BOX (loading_more);
-   self->browse.retry_row = GTK_BOX (retry_row);
-   self->browse.retry_label = GTK_LABEL (retry_label);
-
-   g_signal_connect_object (retry_button, "clicked",
-                            G_CALLBACK (nuvashalauncher_content_page_on_retry_page_clicked), self, 0);
+  g_signal_connect_object (retry_button, "clicked",
+                           G_CALLBACK (nuvashalauncher_content_page_on_retry_page_clicked), self, 0);
 
   /* The list asks for the next page when it is scrolled to the end.
      GTK4 has no edge-reached signal on GtkScrolledWindow, so the
      adjustment is watched instead: when the user scrolls to the bottom,
      the value is at the upper bound. */
   {
-    GtkAdjustment *adjustment =
-      gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (scroller));
+    GtkAdjustment *adjustment = gtk_scrolled_window_get_vadjustment (scroller);
 
-     g_signal_connect_object (adjustment, "value-changed",
-                              G_CALLBACK (nuvashalauncher_content_page_on_scroll_changed), self, 0);
+    g_signal_connect_object (adjustment, "value-changed",
+                             G_CALLBACK (nuvashalauncher_content_page_on_scroll_changed), self, 0);
   }
 
   adw_view_stack_add_titled_with_icon (ADW_VIEW_STACK (self->stack), GTK_WIDGET (box),

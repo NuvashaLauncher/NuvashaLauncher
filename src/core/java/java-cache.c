@@ -7,6 +7,7 @@
 
 #include "java-private.h"
 #include "util/fs.h"
+#include "util/json.h"
 
 #include <gio/gio.h>
 #include <json-glib/json-glib.h>
@@ -128,42 +129,9 @@ nuvashalauncher_java_probe_cache_file_path (void)
                            "java-cache.json", NULL);
 }
 
-static gboolean
-json_object_get_int_checked (JsonObject *obj, const char *name, gint64 *out)
-{
-  JsonNode *node = json_object_get_member (obj, name);
-
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_INT64)
-    return FALSE;
-
-  *out = json_node_get_int (node);
-  return TRUE;
-}
-
-static const char *
-json_object_get_string_checked (JsonObject *obj, const char *name)
-{
-  JsonNode *node = json_object_get_member (obj, name);
-
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_STRING)
-    return NULL;
-
-  return json_node_get_string (node);
-}
-
-static gboolean
-json_object_get_bool_checked (JsonObject *obj, const char *name, gboolean fallback)
-{
-  JsonNode *node = json_object_get_member (obj, name);
-
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_BOOLEAN)
-    return fallback;
-
-  return json_node_get_boolean (node);
-}
+#define json_object_get_int_checked(obj, name, out) nuvashalauncher_json_object_try_get_int ((obj), (name), (out))
+#define json_object_get_string_checked(obj, name) nuvashalauncher_json_object_get_string ((obj), (name))
+#define json_object_get_bool_checked(obj, name, fb) nuvashalauncher_json_object_get_boolean ((obj), (name), (fb))
 
 static void
 probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,

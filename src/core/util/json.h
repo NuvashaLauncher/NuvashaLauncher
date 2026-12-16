@@ -20,6 +20,23 @@ GQuark nuvashalauncher_json_error_quark (void);
 /* Small, non-throwing readers for the JSON shapes returned by APIs. A
  * missing field and a field with the wrong type both use the fallback. */
 JsonObject *nuvashalauncher_json_object_of (JsonNode *node);
+const char *nuvashalauncher_json_object_get_string (JsonObject *object,
+                                                    const char *name);
+char       *nuvashalauncher_json_object_dup_string (JsonObject *object,
+                                                    const char *name);
+gboolean    nuvashalauncher_json_object_get_boolean (JsonObject *object,
+                                                     const char *name,
+                                                     gboolean    fallback);
+gboolean    nuvashalauncher_json_object_try_get_int (JsonObject *object,
+                                                     const char *name,
+                                                     gint64     *value);
+gint64      nuvashalauncher_json_object_get_int (JsonObject *object,
+                                                 const char *name,
+                                                 gint64      fallback);
+JsonObject *nuvashalauncher_json_object_get_object (JsonObject *object,
+                                                    const char *name);
+JsonArray  *nuvashalauncher_json_object_get_array (JsonObject *object,
+                                                   const char *name);
 char *nuvashalauncher_json_string (JsonNode *node, const char *name);
 gboolean nuvashalauncher_json_boolean (JsonNode *node, const char *name,
                            gboolean fallback);

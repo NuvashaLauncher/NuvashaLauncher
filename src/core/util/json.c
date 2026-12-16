@@ -21,10 +21,9 @@ nuvashalauncher_json_object_of (JsonNode *node)
   return json_node_get_object (node);
 }
 
-char *
-nuvashalauncher_json_string (JsonNode *node, const char *name)
+const char *
+nuvashalauncher_json_object_get_string (JsonObject *object, const char *name)
 {
-  JsonObject *object = nuvashalauncher_json_object_of (node);
   JsonNode *member = object != NULL ? json_object_get_member (object, name)
                                     : NULL;
 
@@ -32,14 +31,22 @@ nuvashalauncher_json_string (JsonNode *node, const char *name)
       json_node_get_value_type (member) != G_TYPE_STRING)
     return NULL;
 
-  const char *str = json_node_get_string (member);
+  return json_node_get_string (member);
+}
+
+char *
+nuvashalauncher_json_object_dup_string (JsonObject *object, const char *name)
+{
+  const char *str = nuvashalauncher_json_object_get_string (object, name);
+
   return str != NULL ? g_strdup (str) : NULL;
 }
 
 gboolean
-nuvashalauncher_json_boolean (JsonNode *node, const char *name, gboolean fallback)
+nuvashalauncher_json_object_get_boolean (JsonObject *object,
+                                         const char *name,
+                                         gboolean    fallback)
 {
-  JsonObject *object = nuvashalauncher_json_object_of (node);
   JsonNode *member = object != NULL ? json_object_get_member (object, name)
                                     : NULL;
 
@@ -50,20 +57,25 @@ nuvashalauncher_json_boolean (JsonNode *node, const char *name, gboolean fallbac
   return json_node_get_boolean (member);
 }
 
-gint64
-nuvashalauncher_json_int (JsonNode *node, const char *name, gint64 fallback)
+gboolean
+nuvashalauncher_json_object_try_get_int (JsonObject *object,
+                                         const char *name,
+                                         gint64     *value)
 {
-  JsonObject *object = nuvashalauncher_json_object_of (node);
   JsonNode *member = object != NULL ? json_object_get_member (object, name)
                                     : NULL;
   GType type;
 
   if (member == NULL || !JSON_NODE_HOLDS_VALUE (member))
-    return fallback;
+    return FALSE;
 
   type = json_node_get_value_type (member);
   if (type == G_TYPE_INT64)
-    return json_node_get_int (member);
+    {
+      if (value != NULL)
+        *value = json_node_get_int (member);
+      return TRUE;
+    }
 
   if (type == G_TYPE_DOUBLE)
     {
@@ -71,12 +83,70 @@ nuvashalauncher_json_int (JsonNode *node, const char *name, gint64 fallback)
 
       if (!isfinite (number) || number < -9223372036854775808.0 ||
           number >= 9223372036854775808.0)
-        return fallback;
+        return FALSE;
 
-      return (gint64) number;
+      if (value != NULL)
+        *value = (gint64) number;
+      return TRUE;
     }
 
-  return fallback;
+  return FALSE;
+}
+
+gint64
+nuvashalauncher_json_object_get_int (JsonObject *object,
+                                     const char *name,
+                                     gint64      fallback)
+{
+  gint64 value = fallback;
+
+  return nuvashalauncher_json_object_try_get_int (object, name, &value)
+           ? value : fallback;
+}
+
+JsonObject *
+nuvashalauncher_json_object_get_object (JsonObject *object, const char *name)
+{
+  JsonNode *member = object != NULL ? json_object_get_member (object, name)
+                                    : NULL;
+
+  if (member == NULL || !JSON_NODE_HOLDS_OBJECT (member))
+    return NULL;
+
+  return json_node_get_object (member);
+}
+
+JsonArray *
+nuvashalauncher_json_object_get_array (JsonObject *object, const char *name)
+{
+  JsonNode *member = object != NULL ? json_object_get_member (object, name)
+                                    : NULL;
+
+  if (member == NULL || !JSON_NODE_HOLDS_ARRAY (member))
+    return NULL;
+
+  return json_node_get_array (member);
+}
+
+char *
+nuvashalauncher_json_string (JsonNode *node, const char *name)
+{
+  return nuvashalauncher_json_object_dup_string (
+    nuvashalauncher_json_object_of (node), name);
+}
+
+gboolean
+nuvashalauncher_json_boolean (JsonNode *node, const char *name, gboolean fallback)
+{
+  return nuvashalauncher_json_object_get_boolean (
+    nuvashalauncher_json_object_of (node), name, fallback);
+}
+
+gint64
+nuvashalauncher_json_int (JsonNode *node, const char *name, gint64 fallback)
+{
+  return nuvashalauncher_json_object_get_int (
+    nuvashalauncher_json_object_of (node), name, fallback);
 }
 
 GPtrArray *
