@@ -392,14 +392,14 @@ instance_settings_on_manifest_loaded (GObject *source G_GNUC_UNUSED,
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherVersionManifest) manifest =
     nuvashalauncher_version_manifest_fetch_finish (result, &error);
-  g_autofree char *version = instance_string (self->instance,
-                                              "minecraft-version");
-
-  if (wait->generation != self->versions_generation)
+  if (wait->generation != self->versions_generation || self->instance == NULL)
     {
       version_wait_free (wait);
       return;
     }
+
+  g_autofree char *version = instance_string (self->instance,
+                                              "minecraft-version");
 
   /* The manifest is in: the read that brought it is finished with. */
   nuvashalauncher_task_scope_unref (self->versions_operation);

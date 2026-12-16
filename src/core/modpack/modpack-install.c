@@ -645,14 +645,28 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
   {
     g_autoptr (GPtrArray) required =
       nuvashalauncher_modpack_required_client_files (modpack);
+    g_autoptr (GHashTable) seen_paths =
+      g_hash_table_new (g_str_hash, g_str_equal);
 
     for (guint i = 0; i < required->len; i++)
-      g_ptr_array_add (run->files, g_ptr_array_index (required, i));
+      {
+        NuvashaLauncherModpackFile *file = g_ptr_array_index (required, i);
+        g_ptr_array_add (run->files, file);
+        if (file->path != NULL)
+          g_hash_table_add (seen_paths, file->path);
+      }
 
     if (optional_files != NULL)
       {
         for (guint i = 0; i < optional_files->len; i++)
-          g_ptr_array_add (run->files, g_ptr_array_index (optional_files, i));
+          {
+            NuvashaLauncherModpackFile *file = g_ptr_array_index (optional_files, i);
+            if (file->path != NULL && g_hash_table_contains (seen_paths, file->path))
+              continue;
+            g_ptr_array_add (run->files, file);
+            if (file->path != NULL)
+              g_hash_table_add (seen_paths, file->path);
+          }
       }
   }
 

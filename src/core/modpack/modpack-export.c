@@ -115,13 +115,22 @@ export_file (ExportRun *run, struct archive *archive, const char *source,
 
   int fd = open (source, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
 
-  if (fd < 0 || fstat (fd, &stat_buf) != 0 || !S_ISREG (stat_buf.st_mode))
+  if (fd < 0 || fstat (fd, &stat_buf) != 0)
     {
+      int saved_errno = errno;
       if (fd >= 0)
         close (fd);
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
                    "cannot read instance file \"%s\": %s", source,
-                   g_strerror (errno));
+                   g_strerror (saved_errno));
+      return FALSE;
+    }
+
+  if (!S_ISREG (stat_buf.st_mode))
+    {
+      close (fd);
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                   "cannot read instance file \"%s\": not a regular file", source);
       return FALSE;
     }
 
@@ -505,8 +514,9 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
         return FALSE;
     }
 
-  {
-    g_autofree char *saves_dir = g_build_filename (run->instance_directory, "saves", NULL);
+  if (run->include_transient)
+    {
+      g_autofree char *saves_dir = g_build_filename (run->instance_directory, "saves", NULL);
     g_autoptr (GDir) saves = g_dir_open (saves_dir, 0, NULL);
     const char *world = NULL;
 
@@ -807,7 +817,8 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
         loader_name = "fabric-loader";
       else if (loader == NUVASHALAUNCHER_LOADER_QUILT)
         loader_name = "quilt-loader";
-      else if (loader == NUVASHALAUNCHER_LOADER_FORGE &&
+      else if ((loader == NUVASHALAUNCHER_LOADER_FORGE ||
+                loader == NUVASHALAUNCHER_LOADER_NEOFORGE) &&
                g_str_has_prefix (loader_version, mc_prefix))
         dep_version = loader_version + strlen (mc_prefix);
 
@@ -855,8 +866,17 @@ nuvashalauncher_modpack_export_async (NuvashaLauncherInstance *instance, const c
                                               NULL);
   g_object_get (instance, "icon", &run->icon_path, NULL);
   if (run->icon_path != NULL &&
-       !g_file_test (run->icon_path, G_FILE_TEST_IS_REGULAR))
+      !g_file_test (run->icon_path, G_FILE_TEST_IS_REGULAR))
     g_clear_pointer (&run->icon_path, g_free);
+  else if (run->icon_path != NULL)
+    {
+      char *real_icon = realpath (run->icon_path, NULL);
+      if (real_icon != NULL)
+        {
+          g_free (run->icon_path);
+          run->icon_path = real_icon;
+        }
+    }
   else if (run->icon_path != NULL)
     {
       g_autofree char *canonical_icon =

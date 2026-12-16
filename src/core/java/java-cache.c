@@ -365,8 +365,24 @@ nuvashalauncher_java_probe_cache_lookup_in (NuvashaLauncherJavaProbeCache *cache
     {
       NuvashaLauncherJava *copy = java_copy (entry->java);
       g_mutex_unlock (&cache->lock);
-      /* Re-check libawt_xawt.so cheaply on disk without spawning a JVM. */
-      copy->headless = !java_has_xawt (copy->executable);
+      /* Re-check libawt_xawt.so cheaply on disk without spawning a JVM.
+         For wrapper scripts (e.g. NixOS) where realpath(executable) does not
+         reside under <home>/bin/java, preserve the cached headless flag if
+         libawt_xawt.so is not found relative to the wrapper. */
+      if (java_has_xawt (copy->executable))
+        copy->headless = FALSE;
+      else if (copy->headless == FALSE)
+        {
+          g_autofree char *resolved = realpath (copy->executable, NULL);
+          if (resolved != NULL)
+            {
+              g_autofree char *bin_dir = g_path_get_dirname (resolved);
+              g_autofree char *home_dir = g_path_get_dirname (bin_dir);
+              g_autofree char *lib_dir = g_build_filename (home_dir, "lib", NULL);
+              if (g_file_test (lib_dir, G_FILE_TEST_IS_DIR))
+                copy->headless = TRUE;
+            }
+        }
       return copy;
     }
   g_mutex_unlock (&cache->lock);

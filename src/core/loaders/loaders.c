@@ -767,12 +767,41 @@ install_done_thread (GTask        *task,
     dists = nuvashalauncher_loader_jar_manifest_attribute (
       work->patched_jar, "Minecraft-Dist");
 
-  if (dists == NULL &&
-      !nuvashalauncher_loader_write_jar_manifest_attribute (
-        work->patched_jar, "Minecraft-Dists", "client", &error))
+  if (dists == NULL)
     {
-      g_task_return_error (task, g_steal_pointer (&error));
-      return;
+      g_autofree char *orig_bytes = NULL;
+      gsize orig_len = 0;
+      g_autofree char *orig_sha1 = NULL;
+      if (g_file_get_contents (work->patched_jar, &orig_bytes, &orig_len, NULL))
+        orig_sha1 = g_compute_checksum_for_data (G_CHECKSUM_SHA1,
+                                                 (const guchar *) orig_bytes,
+                                                 orig_len);
+
+      if (!nuvashalauncher_loader_write_jar_manifest_attribute (
+            work->patched_jar, "Minecraft-Dists", "client", &error))
+        {
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
+
+      if (orig_sha1 != NULL)
+        {
+          g_autofree char *new_bytes = NULL;
+          gsize new_len = 0;
+          if (g_file_get_contents (work->patched_jar, &new_bytes, &new_len, NULL))
+            {
+              g_autofree char *new_sha1 =
+                g_compute_checksum_for_data (G_CHECKSUM_SHA1,
+                                             (const guchar *) new_bytes,
+                                             new_len);
+              g_autofree char *stamp_path =
+                g_strconcat (work->patched_jar, ".nuvasha-manifest-sha1", NULL);
+              g_autofree char *stamp =
+                g_strdup_printf ("%s %s\n", orig_sha1, new_sha1);
+              nuvashalauncher_fs_replace_contents (stamp_path, stamp,
+                                                   (gssize) strlen (stamp), 0644, NULL);
+            }
+        }
     }
 
   g_task_return_boolean (task, TRUE);

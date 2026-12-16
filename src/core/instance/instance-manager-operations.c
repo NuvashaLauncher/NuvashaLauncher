@@ -704,7 +704,8 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
        if (data->new_icon != NULL)
          nuvashalauncher_instance_set_string (instance, "icon", data->new_icon, NULL);
 
-       if (!nuvashalauncher_instance_manager_save (self, &local_error))
+       if (!nuvashalauncher_instance_manager_save (self, &local_error) ||
+          !instance_manager_flush_sync (self, &local_error))
          {
            nuvashalauncher_fs_remove_tree (data->new_directory);
            nuvashalauncher_instance_set_directory (instance, data->old_directory, NULL);
@@ -727,7 +728,8 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
       if (data->new_icon != NULL)
         nuvashalauncher_instance_set_string (instance, "icon", data->new_icon, NULL);
 
-      if (!nuvashalauncher_instance_manager_save (self, &local_error))
+      if (!nuvashalauncher_instance_manager_save (self, &local_error) ||
+          !instance_manager_flush_sync (self, &local_error))
         {
           nuvashalauncher_instance_set_directory (instance, data->old_directory, NULL);
           if (data->old_icon != NULL)

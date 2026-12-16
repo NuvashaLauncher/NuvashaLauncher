@@ -156,6 +156,11 @@ start_view_http_load (SkinTextureLoad *load)
 
   g_clear_object (&load->message);
   load->message = soup_message_new ("GET", load->url);
+  if (load->message == NULL)
+    {
+      skin_texture_load_free (load);
+      return;
+    }
   soup_session_send_and_read_async (session, load->message,
                                     G_PRIORITY_DEFAULT, NULL,
                                     on_view_http_loaded, load);

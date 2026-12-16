@@ -609,8 +609,23 @@ processor_main_class_thread (GTask        *task,
 
           if (!file_matches_sha1 (out->path, out->sha1))
             {
-              all_match = FALSE;
-              break;
+              gboolean manifest_match = FALSE;
+              g_autofree char *stamp_path =
+                g_strconcat (out->path, ".nuvasha-manifest-sha1", NULL);
+              g_autofree char *stamp = NULL;
+              if (g_file_get_contents (stamp_path, &stamp, NULL, NULL))
+                {
+                  g_auto (GStrv) parts = g_strsplit_set (g_strstrip (stamp), " \t\r\n", 2);
+                  if (parts[0] != NULL && parts[1] != NULL &&
+                      g_ascii_strcasecmp (parts[0], out->sha1) == 0 &&
+                      file_matches_sha1 (out->path, parts[1]))
+                    manifest_match = TRUE;
+                }
+              if (!manifest_match)
+                {
+                  all_match = FALSE;
+                  break;
+                }
             }
         }
 

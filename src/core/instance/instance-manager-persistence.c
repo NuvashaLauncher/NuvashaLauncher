@@ -179,7 +179,10 @@ on_deferred_write_done (GObject      *source,
   g_autoptr (GError) error = NULL;
 
   if (!g_task_propagate_boolean (G_TASK (result), &error) && error != NULL)
-    g_warning ("%s", error->message);
+    {
+      g_warning ("%s", error->message);
+      self->save_dirty = TRUE;
+    }
 
   self->save_in_flight = FALSE;
 
@@ -311,11 +314,10 @@ instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
 {
   g_clear_handle_id (&self->save_debounce_source, g_source_remove);
 
-  if (!self->save_dirty || self->instances == NULL)
+  if ((!self->save_dirty && !self->save_in_flight) || self->instances == NULL)
     return TRUE;
 
   g_autofree char *json = build_metadata_json (self, error);
-  self->save_dirty = FALSE;
   if (json == NULL)
     return FALSE;
 
@@ -323,8 +325,12 @@ instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
   guint64 gen = ++self->save_generation;
   g_mutex_unlock (&self->save_io_mutex);
 
-  return write_metadata_disk (self, self->data_dir, self->metadata_path,
-                              json, gen, error);
+  if (!write_metadata_disk (self, self->data_dir, self->metadata_path,
+                            json, gen, error))
+    return FALSE;
+
+  self->save_dirty = FALSE;
+  return TRUE;
 }
 
 void

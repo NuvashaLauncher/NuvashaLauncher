@@ -302,8 +302,18 @@ nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination, GCancellable *c
   g_autoptr (GError) local_error = NULL;
   GFileType type;
 
+  g_return_val_if_fail (G_IS_FILE (source), FALSE);
+  g_return_val_if_fail (G_IS_FILE (destination), FALSE);
+
   if (g_cancellable_set_error_if_cancelled (cancellable, error))
     return FALSE;
+
+  if (g_file_equal (source, destination) || g_file_has_prefix (destination, source))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                           "cannot copy a directory into itself");
+      return FALSE;
+    }
 
   info = g_file_query_info (source,
                             G_FILE_ATTRIBUTE_STANDARD_TYPE ","
@@ -430,6 +440,9 @@ NuvashaLauncherTaskScope *
 nuvashalauncher_fs_copy_tree_async (GFile *source, GFile *destination,
                         GAsyncReadyCallback callback, gpointer user_data)
 {
+  g_return_val_if_fail (G_IS_FILE (source), NULL);
+  g_return_val_if_fail (G_IS_FILE (destination), NULL);
+
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   GTask *task = nuvashalauncher_task_scope_task (scope);

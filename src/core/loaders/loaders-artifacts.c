@@ -166,6 +166,16 @@ queue_artifact (InstallRequest *request, const char *coordinate,
         }
     }
 
+  if (request->pending != NULL)
+    {
+      for (guint i = 0; i < request->pending->len; i++)
+        {
+          InstallFile *existing = g_ptr_array_index (request->pending, i);
+          if (g_strcmp0 (existing->path, path) == 0)
+            return;
+        }
+    }
+
   if (in_profile && profile_url != NULL && *profile_url == '\0')
     {
       g_autofree char *maven_entry = g_strconcat ("maven/", relative, NULL);

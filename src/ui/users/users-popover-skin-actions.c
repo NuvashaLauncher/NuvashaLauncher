@@ -187,7 +187,7 @@ on_remove_skin_confirmed (GObject *source, GAsyncResult *result, gpointer user_d
       const char *url = nuvashalauncher_skin_item_get_url (item);
       if (url != NULL && menu->account != NULL &&
           g_strcmp0 (url, menu->account->avatar_url) == 0)
-        nuvashalauncher_skin_service_delete_active_skin (menu->service, menu->cancellable);
+        nuvashalauncher_skin_service_delete_active_skin (menu->service, NULL);
       remove_skin_item (menu, item);
     }
   g_object_unref (menu);

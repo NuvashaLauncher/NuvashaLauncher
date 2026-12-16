@@ -358,11 +358,11 @@ show_export_policy (NuvashaLauncherInstancePage *self)
 void
 update_directory_row (NuvashaLauncherInstancePage *self)
 {
+  if (self->directory_row == NULL || self->launcher == NULL)
+    return;
+
   gboolean running =
     nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher));
-
-  if (self->directory_row == NULL)
-    return;
 
   if (self->directory_path_label != NULL)
     {
