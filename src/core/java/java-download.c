@@ -411,9 +411,7 @@ on_major_asset_loaded (GObject *source G_GNUC_UNUSED,
            state->first_error == NULL)
     {
       /* HTTP 404 simply means this major version has no build for the host arch. */
-      if (!(g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                             NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP) &&
-            strstr (error->message, "HTTP 404") != NULL))
+      if (!nuvashalauncher_download_error_is_http_not_found (error))
         state->first_error = g_steal_pointer (&error);
     }
 

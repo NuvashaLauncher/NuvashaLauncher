@@ -8,6 +8,7 @@
 #include "cache.h"
 #include "util/fs.h"
 
+#include <errno.h>
 #include <json-glib/json-glib.h>
 
 NuvashaLauncherSettings *
@@ -175,9 +176,65 @@ nuvashalauncher_download_read_cached_json (const char *url)
                                                 0, G_MAXINT64, NULL, NULL, NULL);
 }
 
-static void nuvashalauncher_download_cache_write_cache_done (GObject *source,
-                                                             GAsyncResult *result,
-                                                             gpointer user_data);
+static void nuvashalauncher_download_cache_write_done (GObject *source,
+                                                       GAsyncResult *result,
+                                                       gpointer user_data);
+
+static void
+cache_mkdir_worker (GTask        *task,
+                    gpointer      source_object G_GNUC_UNUSED,
+                    gpointer      task_data,
+                    GCancellable *cancellable G_GNUC_UNUSED)
+{
+  const char *dir = task_data;
+
+  if (g_task_return_error_if_cancelled (task))
+    return;
+
+  if (g_mkdir_with_parents (dir, 0700) != 0)
+    {
+      int saved_errno = errno;
+      g_task_return_new_error (task, G_IO_ERROR,
+                               g_io_error_from_errno (saved_errno),
+                               "%s", g_strerror (saved_errno));
+      return;
+    }
+
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+cache_mkdir_ready (GObject *source G_GNUC_UNUSED,
+                   GAsyncResult *result,
+                   gpointer user_data)
+{
+  DownloadRequest *request = user_data;
+  g_autoptr (GError) error = NULL;
+  gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
+
+  if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
+    {
+      nuvashalauncher_download_request_fail (
+        request, nuvashalauncher_download_cancelled_error ());
+      return;
+    }
+
+  if (!ok)
+    {
+      g_debug ("the Modrinth API cache directory was not created: %s",
+               error != NULL ? error->message : "unknown error");
+      nuvashalauncher_download_request_succeed_json (
+        request, g_steal_pointer (&request->pending_parser));
+      return;
+    }
+
+  g_autoptr (GFile) file = g_file_new_for_path (request->cache_path);
+  nuvashalauncher_fs_replace_contents_async (
+    file, request->pending_cache_data, request->pending_cache_len,
+    NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION,
+    g_task_get_cancellable (request->task),
+    nuvashalauncher_download_cache_write_done, request);
+}
 
 static void
 nuvashalauncher_download_cache_write_done (GObject *source,
@@ -197,145 +254,17 @@ nuvashalauncher_download_cache_write_done (GObject *source,
       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) &&
       !request->api_cache_mkdir_tried)
     {
-      g_autoptr (GFile) file = g_file_new_for_path (request->cache_path);
-      g_autoptr (GFile) directory = g_file_get_parent (file);
-      g_autoptr (GFile) parent = g_file_get_parent (directory);
-      g_autoptr (GFile) cache_root = g_file_get_parent (parent);
-
-      if (cache_root != NULL)
-        {
-          request->api_cache_mkdir_tried = TRUE;
-          g_object_set_data (G_OBJECT (file), "nuvashalauncher-cache-request", request);
-          nuvashalauncher_fs_make_directory_async (cache_root, G_PRIORITY_DEFAULT,
-                                       g_task_get_cancellable (request->task),
-                                       nuvashalauncher_download_cache_write_cache_done,
-                                       g_object_ref (file));
-          return;
-        }
+      request->api_cache_mkdir_tried = TRUE;
+      g_autoptr (GTask) task = g_task_new (
+        NULL, g_task_get_cancellable (request->task), cache_mkdir_ready, request);
+      g_task_set_task_data (task, g_path_get_dirname (request->cache_path), g_free);
+      g_task_run_in_thread (task, cache_mkdir_worker);
+      return;
     }
 
   if (error != NULL)
     g_debug ("the Modrinth API cache was not written: %s", error->message);
   nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&request->pending_parser));
-}
-
-static void
-nuvashalauncher_download_cache_write_directory_done (GObject *source,
-                                         GAsyncResult *result,
-                                         gpointer user_data)
-{
-  GFile *file = user_data;
-  DownloadRequest *request = g_object_get_data (G_OBJECT (file),
-                                                "nuvashalauncher-cache-request");
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_fs_make_directory_finish (G_FILE (source), result, &error) &&
-      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_EXISTS))
-    {
-      if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-        {
-          nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-          g_object_unref (file);
-          return;
-        }
-      g_debug ("the Modrinth API cache directory was not created: %s",
-               error->message);
-      nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&request->pending_parser));
-      g_object_unref (file);
-      return;
-    }
-
-  if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-    {
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-      g_object_unref (file);
-      return;
-    }
-
-  nuvashalauncher_fs_replace_contents_async (file, request->pending_cache_data,
-                                  request->pending_cache_len,
-                                  NULL, FALSE,
-                                  G_FILE_CREATE_REPLACE_DESTINATION,
-                                  g_task_get_cancellable (request->task),
-                                  nuvashalauncher_download_cache_write_done, request);
-  g_object_unref (file);
-}
-
-static void
-nuvashalauncher_download_cache_write_parent_done (GObject *source, GAsyncResult *result,
-                                      gpointer user_data)
-{
-  GFile *file = user_data;
-  DownloadRequest *request = g_object_get_data (G_OBJECT (file),
-                                                "nuvashalauncher-cache-request");
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GFile) directory = g_file_get_parent (file);
-
-  if (!nuvashalauncher_fs_make_directory_finish (G_FILE (source), result, &error) &&
-      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_EXISTS))
-    {
-      if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-        {
-          nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-          g_object_unref (file);
-          return;
-        }
-      g_debug ("the Modrinth API cache parent was not created: %s",
-               error->message);
-      nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&request->pending_parser));
-      g_object_unref (file);
-      return;
-    }
-
-  if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-    {
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-      g_object_unref (file);
-      return;
-    }
-
-  nuvashalauncher_fs_make_directory_async (directory, G_PRIORITY_DEFAULT,
-                               g_task_get_cancellable (request->task),
-                               nuvashalauncher_download_cache_write_directory_done, file);
-}
-
-static void
-nuvashalauncher_download_cache_write_cache_done (GObject *source, GAsyncResult *result,
-                                     gpointer user_data)
-{
-  GFile *file = user_data;
-  DownloadRequest *request = g_object_get_data (G_OBJECT (file),
-                                                "nuvashalauncher-cache-request");
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GFile) directory = g_file_get_parent (file);
-  g_autoptr (GFile) parent = g_file_get_parent (directory);
-
-  if (!nuvashalauncher_fs_make_directory_finish (G_FILE (source), result, &error) &&
-      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_EXISTS))
-    {
-      if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-        {
-          nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-          g_object_unref (file);
-          return;
-        }
-      g_debug ("the Modrinth API cache root was not created: %s",
-               error->message);
-      nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&request->pending_parser));
-      g_object_unref (file);
-      return;
-    }
-
-  if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-    {
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-      g_object_unref (file);
-      return;
-    }
-
-  nuvashalauncher_fs_make_directory_async (parent, G_PRIORITY_DEFAULT,
-                               g_task_get_cancellable (request->task),
-                               nuvashalauncher_download_cache_write_parent_done, file);
 }
 
 char *

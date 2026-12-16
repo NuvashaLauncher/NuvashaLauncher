@@ -45,6 +45,17 @@ nuvashalauncher_download_error_quark (void)
   return g_quark_from_static_string ("nuvashalauncher-download-error");
 }
 
+gboolean
+nuvashalauncher_download_error_is_http_not_found (const GError *error)
+{
+  return error != NULL &&
+         error->domain == NUVASHALAUNCHER_DOWNLOAD_ERROR &&
+         error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP &&
+         error->message != NULL &&
+         (g_str_has_prefix (error->message, "HTTP 404 ") ||
+          strstr (error->message, "HTTP 404") != NULL);
+}
+
 /* ---------------------------------------------------------- *
  * State shared by every request
  * ---------------------------------------------------------- */

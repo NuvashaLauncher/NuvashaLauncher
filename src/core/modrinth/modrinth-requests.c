@@ -283,10 +283,7 @@ nuvashalauncher_modrinth_fail (GTask *task, GError *error)
 gboolean
 nuvashalauncher_modrinth_error_is_not_found (const GError *error)
 {
-  return error != NULL &&
-         error->domain == NUVASHALAUNCHER_DOWNLOAD_ERROR &&
-         error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP &&
-         strstr (error->message, "HTTP 404") != NULL;
+  return nuvashalauncher_download_error_is_http_not_found (error);
 }
 
 static void

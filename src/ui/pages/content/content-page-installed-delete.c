@@ -250,8 +250,6 @@ on_delete_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
   const char *path = g_object_get_data (G_OBJECT (source), "nuvashalauncher-path");
-  GPtrArray *dependent_paths =
-    g_object_get_data (G_OBJECT (source), "nuvashalauncher-dependent-paths");
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
   g_autoptr (GFile) target = NULL;
@@ -266,9 +264,6 @@ on_delete_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   target = g_file_new_for_path (path);
   g_object_set_data_full (G_OBJECT (target), "nuvashalauncher-path",
                           g_strdup (path), g_free);
-  g_object_set_data_full (G_OBJECT (target), "nuvashalauncher-dependent-paths",
-                          g_ptr_array_ref (dependent_paths),
-                          (GDestroyNotify) g_ptr_array_unref);
   /* Deleting is a system call on the file and goes through GIO off the
      main loop; the ref on the page travels to on_deleted(). */
   nuvashalauncher_content_delete_async (target, G_PRIORITY_DEFAULT, NULL, on_deleted,
@@ -283,8 +278,6 @@ nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
   g_autofree char *heading = NULL;
   g_autofree char *body = NULL;
   g_autoptr (GString) dependents = g_string_new (NULL);
-  g_autoptr (GPtrArray) dependent_paths =
-    g_ptr_array_new_with_free_func (g_free);
   const char *title = NULL;
   AdwAlertDialog *alert = NULL;
 
@@ -306,7 +299,6 @@ nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
         if (dependents->len > 0)
           g_string_append_c (dependents, '\n');
         g_string_append (dependents, other_title);
-        g_ptr_array_add (dependent_paths, g_strdup (other->path));
       }
   }
 
@@ -330,9 +322,6 @@ nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
   adw_alert_dialog_set_close_response (alert, "cancel");
   g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-path",
                           g_strdup (file->path), g_free);
-  g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-dependent-paths",
-                          g_steal_pointer (&dependent_paths),
-                          (GDestroyNotify) g_ptr_array_unref);
   adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_delete_chosen,
                            g_object_ref (self));
 }

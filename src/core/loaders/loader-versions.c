@@ -731,9 +731,7 @@ versions_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   parser = nuvashalauncher_download_json_finish (result, &error);
 
   if (request->loader == NUVASHALAUNCHER_LOADER_QUILT &&
-      g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                       NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP) &&
-      g_str_has_prefix (error->message, "HTTP 404 "))
+      nuvashalauncher_download_error_is_http_not_found (error))
     {
       g_clear_error (&error);
       error = g_error_new_literal (NUVASHALAUNCHER_LOADERS_ERROR,

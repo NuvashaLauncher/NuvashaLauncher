@@ -252,14 +252,6 @@ update_controls (NuvashaLauncherLogsPage *self)
 {
   g_autofree char *directory =
     nuvashalauncher_launcher_get_log_directory (self->launcher);
-  const char *detail = nuvashalauncher_launcher_get_state_detail (self->launcher);
-
-  /* A game that ended by itself says nothing here: "Stopped" is the
-     resting state of the page, not a piece of news. */
-  if (self->state != NULL)
-    gtk_label_set_text (GTK_LABEL (self->state), "");
-  if (self->detail != NULL)
-    gtk_label_set_text (GTK_LABEL (self->detail), detail != NULL ? detail : "");
 
   /* Offering to open a folder that is not there is offering something
      that cannot work. */
@@ -470,11 +462,7 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   self = g_object_new (NUVASHALAUNCHER_TYPE_LOGS_PAGE, NULL);
   self->launcher = g_object_ref (launcher);
 
-  self->state = GTK_LABEL (g_object_ref_sink (gtk_label_new (NULL)));
-  gtk_widget_add_css_class (GTK_WIDGET (self->state), "heading");
-  self->detail = GTK_LABEL (g_object_ref_sink (gtk_label_new (NULL)));
-  gtk_label_set_ellipsize (GTK_LABEL (self->detail), PANGO_ELLIPSIZE_END);
-  gtk_widget_add_css_class (GTK_WIDGET (self->detail), "dim-label");
+  /* State and detail labels are not shown on the logs page. */
 
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->copy), _("Copy"));
   g_signal_connect_object (self->copy, "clicked", G_CALLBACK (on_copy_clicked), self, 0);
@@ -596,8 +584,6 @@ nuvashalauncher_logs_page_dispose (GObject *object)
   self->match_tag = NULL;
   self->active_match_tag = NULL;
   self->view = NULL;
-  g_clear_object (&self->state);
-  g_clear_object (&self->detail);
 
   gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_LOGS_PAGE);
   G_OBJECT_CLASS (nuvashalauncher_logs_page_parent_class)->dispose (object);

@@ -56,6 +56,7 @@ typedef enum {
 } NuvashaLauncherDownloadError;
 
 GQuark nuvashalauncher_download_error_quark (void);
+gboolean nuvashalauncher_download_error_is_http_not_found (const GError *error);
 
 void nuvashalauncher_download_set_cache_settings (NuvashaLauncherDownloadService *service,
                                       NuvashaLauncherSettings *settings);

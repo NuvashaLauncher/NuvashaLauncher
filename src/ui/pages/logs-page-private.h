@@ -26,8 +26,6 @@ struct _NuvashaLauncherLogsPage
 
   NuvashaLauncher *launcher;
 
-  GtkLabel *state;
-  GtkLabel *detail;
   GtkButton *copy;
   GtkButton *clear;
   GtkButton *open;
