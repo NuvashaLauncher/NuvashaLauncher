@@ -153,6 +153,13 @@
   background: transparent;
 }
 
+listview.nuvashalauncher-virtual-list > row:focus,
+listview.nuvashalauncher-virtual-list > row:focus-visible,
+listview.nuvashalauncher-virtual-list > row:focus:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .nuvashalauncher-virtual-row {
   padding: 8px 12px;
   min-height: 52px;

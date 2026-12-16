@@ -231,6 +231,7 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
     GTK_SELECTION_MODEL (g_steal_pointer (&selection)),
     g_steal_pointer (&factory)));
   gtk_list_view_set_single_click_activate (list, TRUE);
+  gtk_widget_set_focus_on_click (GTK_WIDGET (list), FALSE);
   gtk_widget_add_css_class (GTK_WIDGET (list), "nuvashalauncher-virtual-list");
   gtk_widget_add_css_class (GTK_WIDGET (list), "nuvashalauncher-reorder-list");
   g_signal_connect_object (list, "activate",

@@ -2,6 +2,16 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [3.3] - 2026-12-16
+
+### Fixes
+
+- Fixed a double-free crash on every instance launch during Java runtime resolution.
+- Fixed a reference leak when closing instance dialogs, guarded async dependent-mod deletion callbacks against disposed UI widgets, and guarded async modpack install stages against mid-flight cancellation or failure.
+- Removed the accent-colored focus rectangle that could appear around instance rows when clicking them.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.2...v3.3
+
 ## [3.2] - 2026-12-16
 
 ### UI & Dialogs
