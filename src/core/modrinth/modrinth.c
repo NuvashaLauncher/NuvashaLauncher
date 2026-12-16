@@ -25,6 +25,7 @@
 
 #include "modrinth.h"
 #include "modrinth-private.h"
+#include "loaders/loaders.h"
 #include "modrinth-json-private.h"
 #include "util/task-private.h"
 
@@ -213,8 +214,7 @@ nuvashalauncher_modrinth_versions_async (const char *project_id, NuvashaLauncher
   else if (nuvashalauncher_content_type_needs_loader (type) && loader != NULL &&
            *loader != '\0')
     {
-      if (g_strcmp0 (minecraft_version, "1.20.1") == 0 &&
-          g_strcmp0 (loader, "neoforge") == 0)
+      if (nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (loader, minecraft_version))
         loaders = g_strdup ("[\"neoforge\",\"forge\"]");
       else
         loaders = nuvashalauncher_modrinth_loaders_json (loader);
@@ -517,8 +517,7 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
           json_builder_add_string_value (builder, loader);
           if (g_strcmp0 (loader, "quilt") == 0)
             json_builder_add_string_value (builder, "fabric");
-          else if (g_strcmp0 (minecraft_version, "1.20.1") == 0 &&
-                   g_strcmp0 (loader, "neoforge") == 0)
+          else if (nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (loader, minecraft_version))
             json_builder_add_string_value (builder, "forge");
         }
       else
@@ -536,8 +535,7 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
       json_builder_add_string_value (builder, loader);
       if (g_strcmp0 (loader, "quilt") == 0)
         json_builder_add_string_value (builder, "fabric");
-      else if (g_strcmp0 (minecraft_version, "1.20.1") == 0 &&
-               g_strcmp0 (loader, "neoforge") == 0)
+      else if (nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (loader, minecraft_version))
         json_builder_add_string_value (builder, "forge");
     }
   else

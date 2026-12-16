@@ -46,25 +46,6 @@ ensure_cache_directory (GError **error)
   return g_steal_pointer (&directory);
 }
 
-/* A version id is a file name only after everything that a file name
- * cannot hold has been taken out of it. */
-static char *
-safe_file_name (const char *id)
-{
-  if (id == NULL || *id == '\0' || g_str_equal (id, ".") || g_str_equal (id, ".."))
-    return g_strdup ("_");
-
-  char *name = g_strdup (id);
-
-  for (char *p = name; *p != '\0'; p++)
-    {
-      if (!g_ascii_isalnum (*p) && *p != '.' && *p != '-' && *p != '_')
-        *p = '_';
-    }
-
-  return name;
-}
-
 /* *path receives the cache file of @id and the directory behind it is
  * created. */
 static gboolean
@@ -77,7 +58,7 @@ version_cache_path (const char *id, char **path, GError **error)
   if (directory == NULL)
     return FALSE;
 
-  name = safe_file_name (id);
+  name = nuvashalauncher_fs_safe_name (id);
   file = g_strconcat (name, ".json", NULL);
   *path = g_build_filename (directory, file, NULL);
 

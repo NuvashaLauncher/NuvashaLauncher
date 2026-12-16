@@ -201,8 +201,7 @@ nuvashalauncher_error_message (const GError *error)
     }
   if (error->domain == NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR)
     {
-      if (error->message != NULL &&
-          g_str_has_prefix (error->message, "the directory is already used"))
+      if (error->code == NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE)
         return _("The destination already exists. Choose another location.");
       if (error->code == NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO)
         return io;

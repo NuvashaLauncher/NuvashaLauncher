@@ -5,6 +5,7 @@
 /* Modrinth version, file and dependency models and parsers. */
 
 #include "modrinth-private.h"
+#include "loaders/loaders.h"
 #include "modrinth-json-private.h"
 #include "util/json.h"
 
@@ -536,8 +537,8 @@ nuvashalauncher_modrinth_version_fits (NuvashaLauncherModrinthVersion *version, 
   if (version->loaders == NULL || version->loaders->len == 0)
     return FALSE;
 
-  gboolean neoforge_1201 = g_strcmp0 (minecraft_version, "1.20.1") == 0 &&
-                           g_strcmp0 (loader, "neoforge") == 0;
+  gboolean neoforge_1201 =
+    nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (loader, minecraft_version);
 
   for (guint i = 0; i < version->loaders->len; i++)
     {

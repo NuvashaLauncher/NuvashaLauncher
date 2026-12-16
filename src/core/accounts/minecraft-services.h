@@ -41,6 +41,8 @@ NuvashaLauncherTaskScope *nuvashalauncher_minecraft_services_send_async (SoupMes
                                                          GCancellable *cancellable,
                                                          GAsyncReadyCallback callback,
                                                          gpointer user_data);
+GBytes *nuvashalauncher_minecraft_services_send_finish (GAsyncResult *result,
+                                                        GError      **error);
 
 G_END_DECLS
 

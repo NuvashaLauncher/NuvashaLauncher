@@ -4,6 +4,7 @@
 
 /* Minecraft Services HTTP policy shared by profile, skin and cape requests. */
 #include "minecraft-services.h"
+#include "download/http-client.h"
 #include "accounts-private.h"
 #include "download/http-client.h"
 #include "util/i18n.h"
@@ -62,31 +63,15 @@ nuvashalauncher_minecraft_services_message (const char *method,
 guint
 nuvashalauncher_minecraft_services_retry_delay (SoupMessage *message, guint attempt)
 {
-  const char *retry_after;
-  char *end = NULL;
-  guint64 seconds;
+  gint64 ms;
 
   g_return_val_if_fail (message == NULL || SOUP_IS_MESSAGE (message), 1);
 
-  retry_after = message != NULL
-    ? soup_message_headers_get_one (soup_message_get_response_headers (message),
-                                    "Retry-After") : NULL;
-  if (retry_after != NULL && *retry_after != '\0')
+  ms = nuvashalauncher_http_parse_retry_after_ms (message);
+  if (ms >= 0)
     {
-      errno = 0;
-      seconds = g_ascii_strtoull (retry_after, &end, 10);
-      if (errno == 0 && end != retry_after && *end == '\0')
-        return (guint) MIN (seconds, 300);
-
-      g_autoptr (GDateTime) retry_date = soup_date_time_new_from_http_string (retry_after);
-      if (retry_date != NULL)
-        {
-          g_autoptr (GDateTime) now = g_date_time_new_now_utc ();
-          GTimeSpan diff = g_date_time_difference (retry_date, now);
-          if (diff > 0)
-            return (guint) MIN ((guint64) (diff / G_USEC_PER_SEC), 300);
-          return 1;
-        }
+      guint64 seconds = (guint64) (ms / 1000);
+      return ms > 0 && seconds == 0 ? 1u : (guint) MIN (seconds, 300u);
     }
 
   return (guint) MIN (1u << MIN (attempt, 7), 120u);
@@ -294,4 +279,16 @@ nuvashalauncher_minecraft_services_send_async (SoupMessage *message,
                            nuvashalauncher_task_scope_get_cancellable (scope),
                            minecraft_send_stream_ready, send);
   return g_steal_pointer (&scope);
+}
+
+GBytes *
+nuvashalauncher_minecraft_services_send_finish (GAsyncResult *result,
+                                                GError      **error)
+{
+  g_return_val_if_fail (
+    nuvashalauncher_task_result_is_valid (
+      result, "nuvashalauncher_minecraft_services_send_async"),
+    NULL);
+
+  return g_task_propagate_pointer (G_TASK (result), error);
 }

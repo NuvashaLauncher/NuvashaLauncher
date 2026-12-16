@@ -7,6 +7,7 @@
 
 #include "modrinth.h"
 #include "modrinth-private.h"
+#include "loaders/loaders.h"
 #include "modrinth-json-private.h"
 
 #include "util/i18n.h"
@@ -413,8 +414,7 @@ facet_add_loaders (GPtrArray *facets, const char *loader, const char *game_versi
 
   if (g_strcmp0 (loader, "quilt") == 0)
     g_ptr_array_add (inner, g_strdup ("categories:fabric"));
-  else if (g_strcmp0 (loader, "neoforge") == 0 &&
-           g_strcmp0 (game_version, "1.20.1") == 0)
+  else if (nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (loader, game_version))
     g_ptr_array_add (inner, g_strdup ("categories:forge"));
 
   g_ptr_array_add (facets, g_steal_pointer (&inner));

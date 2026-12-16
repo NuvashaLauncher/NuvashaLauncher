@@ -78,7 +78,7 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
       duplicate_data_return_error (
         data,
         g_error_new (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                     NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
+                     NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE,
                      "the directory \"%s\" is already used by another instance",
                      copy_dir));
       return;

@@ -563,7 +563,7 @@ test_change_directory_validation (void)
   g_assert_false (nuvashalauncher_instance_manager_check_new_directory (
     manager, first, second_directory, NULL, &error));
   g_assert_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH);
+                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE);
   g_clear_error (&error);
 
   {

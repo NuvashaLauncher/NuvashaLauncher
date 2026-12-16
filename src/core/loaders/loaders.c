@@ -148,8 +148,7 @@ stage_installer (InstallRequest *request)
   }
 
   maven = loader_maven (request->loader, &coordinate);
-  if (request->loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
-      g_strcmp0 (request->game_version, "1.20.1") == 0)
+  if (nuvashalauncher_loader_is_neoforge_1201 (request->loader, request->game_version))
     coordinate = "net/neoforged/forge";
 
   if (maven == NULL || coordinate == NULL)

@@ -543,45 +543,6 @@ processor_run_prep_free (ProcessorRunPrep *prep)
   g_free (prep);
 }
 
-static gboolean
-file_matches_sha1 (const char *path, const char *expected_sha1)
-{
-  g_autoptr (GChecksum) checksum = NULL;
-  struct stat st;
-  guint8 buf[16384];
-  int fd;
-
-  if (path == NULL || expected_sha1 == NULL || *expected_sha1 == '\0')
-    return FALSE;
-
-  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-  if (fd < 0)
-    return FALSE;
-
-  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
-    {
-      close (fd);
-      return FALSE;
-    }
-
-  checksum = g_checksum_new (G_CHECKSUM_SHA1);
-  for (;;)
-    {
-      ssize_t n = read (fd, buf, sizeof (buf));
-      if (n < 0)
-        {
-          close (fd);
-          return FALSE;
-        }
-      if (n == 0)
-        break;
-      g_checksum_update (checksum, buf, (gsize) n);
-    }
-  close (fd);
-
-  return g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_sha1) == 0;
-}
-
 static void
 processor_main_class_thread (GTask        *task,
                              gpointer      source_object G_GNUC_UNUSED,
@@ -607,7 +568,7 @@ processor_main_class_thread (GTask        *task,
               return;
             }
 
-          if (!file_matches_sha1 (out->path, out->sha1))
+          if (!nuvashalauncher_fs_file_matches_sha1 (out->path, out->sha1))
             {
               gboolean manifest_match = FALSE;
               g_autofree char *stamp_path =
@@ -618,7 +579,7 @@ processor_main_class_thread (GTask        *task,
                   g_auto (GStrv) parts = g_strsplit_set (g_strstrip (stamp), " \t\r\n", 2);
                   if (parts[0] != NULL && parts[1] != NULL &&
                       g_ascii_strcasecmp (parts[0], out->sha1) == 0 &&
-                      file_matches_sha1 (out->path, parts[1]))
+                      nuvashalauncher_fs_file_matches_sha1 (out->path, parts[1]))
                     manifest_match = TRUE;
                 }
               if (!manifest_match)

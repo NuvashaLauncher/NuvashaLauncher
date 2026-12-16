@@ -483,7 +483,7 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     upload != NULL ? g_object_ref (upload->service) : NULL;
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) response =
-    g_task_propagate_pointer (G_TASK (result), &error);
+    nuvashalauncher_minecraft_services_send_finish (result, &error);
   gboolean rate_limited = error != NULL &&
                           error->domain == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR &&
                           error->code == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED;
@@ -949,7 +949,7 @@ on_active_skin_delete_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (NuvashaLauncherSkinService) self = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
-    g_task_propagate_pointer (G_TASK (result), &error);
+    nuvashalauncher_minecraft_services_send_finish (result, &error);
 
   if (self->delete_in_flight > 0)
     self->delete_in_flight--;
@@ -1008,7 +1008,7 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (change->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
-    g_task_propagate_pointer (G_TASK (result), &error);
+    nuvashalauncher_minecraft_services_send_finish (result, &error);
   gboolean rate_limited = error != NULL &&
                           error->domain == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR &&
                           error->code == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED;

@@ -32,6 +32,7 @@ typedef struct {
 /* cli.c */
 void cli_print_json_builder (JsonBuilder *builder);
 gboolean cli_on_scope_signal (gpointer user_data);
+int cli_run_scope_loop (GMainLoop *loop, NuvashaLauncherTaskScope **scope);
 void cli_progress_init (CliProgressBar *bar);
 void cli_progress_update (CliProgressBar *bar, const char *label, double fraction);
 void cli_progress_finish (CliProgressBar *bar);

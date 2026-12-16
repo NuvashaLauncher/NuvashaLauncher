@@ -245,7 +245,7 @@ test_path_validation (void)
                                  NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
   g_assert_null (same);
   g_assert_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH);
+                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE);
   g_clear_error (&error);
 
   /* A directory containing an existing instance is refused. */

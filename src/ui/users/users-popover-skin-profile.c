@@ -578,7 +578,7 @@ on_capes_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (NuvashaLauncherSkinMenu) menu = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
-    g_task_propagate_pointer (G_TASK (result), &error);
+    nuvashalauncher_minecraft_services_send_finish (result, &error);
 
   if (menu->closed)
     {

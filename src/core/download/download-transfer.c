@@ -4,6 +4,7 @@
 
 /* HTTP streaming, verification, and retry handling. */
 #include "download-private.h"
+#include "http-client.h"
 #include "cache.h"
 #include "util/fs.h"
 #include "util/task-private.h"
@@ -102,38 +103,12 @@ publish_ready (GObject *source G_GNUC_UNUSED,
 static gint64
 retry_after_ms (DownloadRequest *request)
 {
-  SoupMessageHeaders *headers =
-    soup_message_get_response_headers (request->message);
-  const char *value = soup_message_headers_get_one (headers, "Retry-After");
-  char *end = NULL;
-  gint64 seconds;
-  g_autoptr (GDateTime) deadline = NULL;
-  g_autoptr (GDateTime) now = NULL;
+  gint64 ms = nuvashalauncher_http_parse_retry_after_ms (request->message);
 
-  if (value == NULL)
-    value = soup_message_headers_get_one (headers, "X-Ratelimit-Reset");
-
-  if (value == NULL)
+  if (ms < 0)
     return -1;
 
-  errno = 0;
-  seconds = g_ascii_strtoll (value, &end, 10);
-
-  if (errno == 0 && end != value && *end == '\0' && seconds >= 0)
-    {
-      seconds = CLAMP (seconds, 0, MAX_RETRY_AFTER_MS / 1000);
-      return MAX (seconds * 1000, (gint64) RETRY_DELAY_MS);
-    }
-
-  deadline = soup_date_time_new_from_http_string (value);
-
-  if (deadline == NULL)
-    return -1;
-
-  now = g_date_time_new_now_utc ();
-
-  return CLAMP (g_date_time_difference (deadline, now) / 1000, (gint64) RETRY_DELAY_MS,
-                (gint64) MAX_RETRY_AFTER_MS);
+  return CLAMP (ms, (gint64) RETRY_DELAY_MS, (gint64) MAX_RETRY_AFTER_MS);
 }
 
 /* NULL when the response is a success status, otherwise the error this

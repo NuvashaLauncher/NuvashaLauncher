@@ -24,10 +24,11 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherInstanceManager, nuvashalauncher_instance_m
 #define NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR (nuvashalauncher_instance_manager_error_quark ())
 
 typedef enum {
-  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,  /* unknown instance */
-  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH, /* unusable directory */
-  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,    /* instances.json unreadable */
-  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO          /* file could not be read or written */
+  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,        /* unknown instance */
+  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,     /* unusable directory */
+  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE, /* directory used by another instance */
+  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,          /* instances.json unreadable */
+  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO                /* file could not be read or written */
 } NuvashaLauncherInstanceManagerError;
 
 enum {

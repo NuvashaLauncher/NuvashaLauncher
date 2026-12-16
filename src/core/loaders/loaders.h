@@ -113,6 +113,10 @@ const char *nuvashalauncher_loader_display_name (NuvashaLauncherLoader loader);
  * Forge do, Fabric and Quilt do not. This is what tells the launcher
  * which of the two ways of running a loader an instance needs. */
 gboolean nuvashalauncher_loader_publishes_an_installer (NuvashaLauncherLoader loader);
+gboolean nuvashalauncher_loader_is_neoforge_1201 (NuvashaLauncherLoader loader,
+                                                  const char           *game_version);
+gboolean nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (const char *loader_name,
+                                                                const char *game_version);
 
 /* TRUE when @loader_version of @loader is a version that runs
  * @game_version. Both of the loaders that publish an installer name

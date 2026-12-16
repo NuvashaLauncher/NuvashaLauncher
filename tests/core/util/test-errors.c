@@ -218,7 +218,7 @@ test_error_domains_exhaustive (void)
   g_autoptr (GError) r_path = g_error_new_literal (NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH, "path");
   g_assert_cmpstr (nuvashalauncher_error_message (r_path), ==, "The archive is invalid or unsafe. Download it again from a trusted source.");
 
-  g_autoptr (GError) im_used = g_error_new_literal (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR, 1, "the directory is already used");
+  g_autoptr (GError) im_used = g_error_new_literal (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE, "the directory is already used");
   g_assert_cmpstr (nuvashalauncher_error_message (im_used), ==, "The destination already exists. Choose another location.");
 
   g_autoptr (GError) im_nf = g_error_new_literal (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND, "nf");

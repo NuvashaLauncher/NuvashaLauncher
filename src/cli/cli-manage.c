@@ -265,22 +265,10 @@ cli_export_instance (const char *key, const char *output_path)
     nuvashalauncher_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
                                           FALSE, on_export_progress, &progress,
                                           finish_export, &data);
-  CliSignalWatch sigint_watch = { &scope, 0, SIGINT, 0 };
-  CliSignalWatch sigterm_watch = { &scope, 0, SIGTERM, 0 };
-  if (scope != NULL)
-    {
-      sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
-      sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
-      g_main_loop_run (loop);
-      g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
-      g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
-      nuvashalauncher_task_scope_unref (scope);
-    }
+  int sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
+  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
   cli_progress_finish (&progress);
   g_main_loop_unref (loop);
-  int sig = sigint_watch.received_signal != 0
-              ? sigint_watch.received_signal
-              : sigterm_watch.received_signal;
   return sig != 0 ? 128 + sig : (data.success ? 0 : 1);
 }
 

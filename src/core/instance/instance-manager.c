@@ -381,7 +381,7 @@ check_instance_directory (NuvashaLauncherInstanceManager  *self,
         {
           if (g_strcmp0 (path, other_directory) == 0)
             g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                         NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
+                         NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE,
                          "the directory is already used by instance \"%s\"",
                          other_name);
           else

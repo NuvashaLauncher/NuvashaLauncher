@@ -296,6 +296,22 @@ loader_version_separator (NuvashaLauncherLoader loader)
  * and writes a missing patch as 0: 1.21.1 is "21.1.", 1.21 is "21.0.".
  * A version that is not of the "1.x" shape, such as the snapshot "26.3",
  * is used as it is. */
+gboolean
+nuvashalauncher_loader_is_neoforge_1201 (NuvashaLauncherLoader loader,
+                                         const char           *game_version)
+{
+  return loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+         g_strcmp0 (game_version, "1.20.1") == 0;
+}
+
+gboolean
+nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (const char *loader_name,
+                                                       const char *game_version)
+{
+  return g_strcmp0 (game_version, "1.20.1") == 0 &&
+         g_strcmp0 (loader_name, "neoforge") == 0;
+}
+
 static char *
 neoforge_game_prefix (const char *game_version)
 {
@@ -681,8 +697,7 @@ loader_versions_url (NuvashaLauncherLoader loader, const char *game_version)
     {
       const char *coordinate = NULL;
       loader_maven (loader, &coordinate);
-      if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
-          g_strcmp0 (game_version, "1.20.1") == 0)
+      if (nuvashalauncher_loader_is_neoforge_1201 (loader, game_version))
         coordinate = "net/neoforged/forge";
       return g_strdup_printf ("%s/api/maven/versions/releases/%s", api, coordinate);
     }

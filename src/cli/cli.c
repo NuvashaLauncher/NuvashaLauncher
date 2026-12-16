@@ -3,6 +3,7 @@
  */
 
 #include "cli-private.h"
+#include <glib-unix.h>
 
 #include <json-glib/json-glib.h>
 #include <stdio.h>
@@ -184,6 +185,23 @@ cli_on_scope_signal (gpointer user_data)
     }
 
   return G_SOURCE_REMOVE;
+}
+
+int
+cli_run_scope_loop (GMainLoop *loop, NuvashaLauncherTaskScope **scope)
+{
+  CliSignalWatch sigint_watch = { scope, 0, SIGINT, 0 };
+  CliSignalWatch sigterm_watch = { scope, 0, SIGTERM, 0 };
+
+  sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
+  sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
+  g_main_loop_run (loop);
+  g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
+  g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
+
+  return sigint_watch.received_signal != 0
+           ? sigint_watch.received_signal
+           : sigterm_watch.received_signal;
 }
 
 static gboolean
