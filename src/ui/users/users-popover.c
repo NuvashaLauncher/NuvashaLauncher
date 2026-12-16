@@ -19,8 +19,7 @@
  * middle row. What is shown here is that face, at the size a row is
  * tall. */
 #define AVATAR_SIZE 40
-/* The header button shows the avatar alone, at the size of the other
- * header icons rather than a row's. */
+/* The header button shows the generic account icon at header-icon size. */
 #define HEADER_AVATAR_SIZE 16
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherUsersPopover, nuvashalauncher_users_popover, GTK_TYPE_POPOVER)
@@ -29,21 +28,8 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherUsersPopover, nuvashalauncher_users_popover,
 static void
 update_the_button (NuvashaLauncherUsersPopover *self)
 {
-  NuvashaLauncherAccount *account = nuvashalauncher_accounts_get_active (self->accounts);
-
-  g_clear_pointer (&self->active_name, g_free);
   gtk_widget_set_tooltip_text (GTK_WIDGET (self), NULL);
-
-  if (account == NULL)
-    {
-      nuvashalauncher_users_set_avatar_icon (GTK_IMAGE (self->avatar_image));
-      self->active_name = g_strdup ("");
-      return;
-    }
-
-  self->active_name = g_strdup (account->name);
   nuvashalauncher_users_set_avatar_icon (GTK_IMAGE (self->avatar_image));
-
 }
 
 /* ------------------------------------------------------ *
@@ -530,10 +516,6 @@ nuvashalauncher_users_popover_dispose (GObject *object)
 static void
 nuvashalauncher_users_popover_finalize (GObject *object)
 {
-  NuvashaLauncherUsersPopover *self = NUVASHALAUNCHER_USERS_POPOVER (object);
-
-  g_clear_pointer (&self->active_name, g_free);
-
   G_OBJECT_CLASS (nuvashalauncher_users_popover_parent_class)->finalize (object);
 }
 

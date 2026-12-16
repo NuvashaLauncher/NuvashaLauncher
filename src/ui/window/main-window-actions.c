@@ -248,32 +248,4 @@ create_app_menu (void)
   return g_steal_pointer (&menu);
 }
 
-/* GtkPopoverMenu builds its item widgets itself and ignores any
- * "tooltip-text" item attribute, so the tooltip of an entry is attached
- * to the item widget after the popover was built. */
-void
-set_menu_item_tooltip (GtkWidget  *root,
-                       const char *label_text,
-                       const char *tooltip)
-{
-  for (GtkWidget *child = gtk_widget_get_first_child (root);
-       child != NULL;
-       child = gtk_widget_get_next_sibling (child))
-    {
-      if (GTK_IS_LABEL (child) &&
-          g_strcmp0 (gtk_label_get_text (GTK_LABEL (child)), label_text) == 0)
-        {
-          /* The label sits directly inside the menu item. */
-          GtkWidget *item = gtk_widget_get_parent (child);
-
-          if (item != NULL)
-            gtk_widget_set_tooltip_text (item, tooltip);
-
-          return;
-        }
-
-      set_menu_item_tooltip (child, label_text, tooltip);
-    }
-}
-
 const guint window_entries_count = G_N_ELEMENTS (window_entries);

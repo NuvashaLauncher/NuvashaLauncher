@@ -29,6 +29,4 @@ endif
 
 override_dh_auto_install:
 	dh_auto_install -- PREFIX=/usr
-	rm -f debian/nuvashalauncher/usr/share/glib-2.0/schemas/gschemas.compiled
-	rm -f debian/nuvashalauncher/usr/share/applications/mimeinfo.cache
 	find debian/nuvashalauncher/usr/share/mime -mindepth 1 -maxdepth 1 ! -name packages -exec rm -rf {} +
