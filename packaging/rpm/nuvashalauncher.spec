@@ -70,5 +70,5 @@ appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/io.github.nuvash
 %{_datadir}/mime/packages/io.github.nuvashalauncher.nuvashalauncher.xml
 
 %changelog
-* Tue Dec 15 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}
+* Wed Dec 16 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}
 - Release notes for every version are in CHANGELOG.md

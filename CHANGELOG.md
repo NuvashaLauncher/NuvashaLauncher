@@ -2,6 +2,33 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [3.2] - 2026-12-16
+
+### UI & Dialogs
+
+- Fixed the Microsoft Sign In dialog sizing on desktop (`440x340`) and narrow/phone screens (`420px` height), stacked the waiting spinner above the status label, and replaced the initial code-request text with the standard 64x64 loading spinner.
+- Removed per-line timestamps from game launch logs, added incremental log search and coalesced buffer inserts, and restored keyboard focus outlines while deduplicating stylesheet rules.
+- Cached software-rendered 3D skin preview textures, fixed nested scrolled-window virtualization in the Modpack browser, added an LRU texture cache for server icons, and moved instance settings and content views to declarative `.ui` templates (`instance-settings-page.ui` and `content-page-views.ui`).
+
+### Stability, Security & Correctness
+
+- Fixed cancellation hangs and timeouts across Microsoft auth polling, Java runtime probing, Minecraft asset resolution, and Modrinth in-flight requests (with atomic reference counting).
+- Hardened cache/download writes with atomic `O_NOFOLLOW` operations and bounded RAM reads, fixed `safe_file_name` `"."`/`".."` traversal, wiped OAuth/Xbox tokens on free, bounded directory-tree recursion depth, and fixed Forge/NeoForge `PATCHED` SHA-1 invalidation, `.index.json` corruption handling, and deferred-save dirty-bit loss.
+- Guarded world drag-reordering while running, fixed startup account/instance load races before CLI `--launch`, matched Mojang's `Matcher.find()` OS version regex semantics, fixed UI post-dispose use-after-frees, and fixed CLI `--` positional `.mrpack`, `--completion-values`, and device-code `stderr` output.
+
+### Performance & Main-Thread I/O
+
+- Offloaded download cache copy/restore, `fsync`/`renameat`, modpack directory creation and `stat` passes, local avatar PNG decoding, dependent-mod deletion, and JVM `realpath()` resolution off the main thread, and skipped redundant `glib-compile-schemas` invocations when cached schemas are up to date.
+- Eliminated double asset-index iteration, repeated installer/mod JAR scans, Modrinth JSON deep-copies, `O(N log N)` ISO-8601 parsing during version sorting, redundant deferred-save JSON serialization, per-file reflink probes on non-reflink filesystems, and repeated UTF-8 casefolding in instance name checks.
+
+### Architecture, Packaging & Tests
+
+- Consolidated Java probe/detect pipelines, widget-free batch modpack installs, `InstanceTabOps` dispatch, `settings.c` GObject properties/setters, checked `JsonObject` helpers, shared `Retry-After`/loader-compatibility/filesystem/CLI loop helpers, `_finish()` task validation, and `g_signal_connect_object` usage; moved `instance_dialogs` out of `MainWindowModel`.
+- Aligned package summaries, `gtk4 >= 4.10`, `Recommends`/`Suggests`, RPM changelog date, and switched the Flatpak manifest and CI workflows from floating `branch: main` to `type: dir` (`path: ../..`).
+- Fixed silent-pass CSS/template checks in `test-ui-templates` and switched test builds to `-O1` without LTO for faster test runs.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.1...v3.2
+
 ## [3.1] - 2026-12-15
 
 ### UI & Website

@@ -76,7 +76,12 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="@VERSION@" date="2026-12-15">
+    <release version="@VERSION@" date="2026-12-16">
+      <description translate="no">
+        <p>Fixes Microsoft Sign In dialog sizing and loading state, removes game log timestamps, offloads blocking main-thread I/O, and delivers broad stability, security, and performance improvements.</p>
+      </description>
+    </release>
+    <release version="3.1" date="2026-12-15">
       <description translate="no">
         <p>Fixes the Create Instance dialog height in non-narrow windows and updates desktop screenshots and website showcase media.</p>
       </description>

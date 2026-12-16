@@ -10,8 +10,7 @@
 #include "accounts/auth-microsoft.h"
 #include "util/task.h"
 
-/* Status messages shown while requesting and using the device code. */
-#define STEP_CODE _("Asking Microsoft for a code…")
+/* Status message shown while waiting for the user in the browser. */
 #define STEP_SIGN_IN _("Waiting for sign-in in browser…")
 
 struct _NuvashaLauncherSignInDialog
@@ -20,6 +19,7 @@ struct _NuvashaLauncherSignInDialog
 
   GCancellable *cancellable;
 
+  AdwSpinner *loading_spinner;
   AdwSpinner *spinner;
   GtkBox *waiting;              /* spinner and status message */
   GtkLabel *waiting_label;
@@ -58,6 +58,7 @@ show_error (NuvashaLauncherSignInDialog *self, const GError *error,
       gtk_widget_set_visible (GTK_WIDGET (self->error_label), TRUE);
     }
   gtk_widget_set_visible (GTK_WIDGET (self->retry_button), TRUE);
+  gtk_widget_set_visible (GTK_WIDGET (self->loading_spinner), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->waiting), FALSE);
 }
 
@@ -188,6 +189,7 @@ on_code_ready (GObject      *source G_GNUC_UNUSED,
   self->code = code;
 
   /* Show the code and verification URI. */
+  gtk_widget_set_visible (GTK_WIDGET (self->loading_spinner), FALSE);
   gtk_label_set_text (GTK_LABEL (self->code_label), self->code->user_code);
   gtk_label_set_text (GTK_LABEL (self->uri_label),
                       self->code->verification_uri);
@@ -247,11 +249,14 @@ begin_sign_in (NuvashaLauncherSignInDialog *self)
   g_clear_pointer (&self->code, nuvashalauncher_device_code_free);
 
   clear_error (self);
+  gtk_widget_set_visible (GTK_WIDGET (self->waiting), FALSE);
+  gtk_widget_set_visible (GTK_WIDGET (self->loading_spinner), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (self->instruction_label), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->code_label), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->uri_label), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->open_button), FALSE);
-  set_step (self, STEP_CODE);
+  gtk_widget_set_visible (GTK_WIDGET (self->waiting), FALSE);
+  gtk_widget_set_visible (GTK_WIDGET (self->loading_spinner), TRUE);
 
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_auth_device_code_async (on_code_ready, g_object_ref (self)),
@@ -300,22 +305,32 @@ on_closed (AdwDialog *dialog G_GNUC_UNUSED, gpointer user_data)
 /* A button with an icon and a word, as used for actions that do
  * one clear thing is written. */
 static void
+sync_sign_in_dialog_height (AdwDialog  *dialog,
+                            GParamSpec *pspec G_GNUC_UNUSED,
+                            gpointer    user_data G_GNUC_UNUSED)
+{
+  gboolean narrow = gtk_widget_has_css_class (GTK_WIDGET (dialog), "narrow");
+  adw_dialog_set_content_height (dialog, narrow ? 420 : 340);
+}
+
+static void
 nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
   gtk_widget_set_size_request (GTK_WIDGET (self), 320, 120);
-  adw_dialog_set_follows_content_size (ADW_DIALOG (self), TRUE);
   AdwBreakpoint *compact = adw_breakpoint_new (
     adw_breakpoint_condition_new_length (ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
-                                         440, ADW_LENGTH_UNIT_PX));
+                                         380, ADW_LENGTH_UNIT_PX));
   adw_breakpoint_add_setters (compact,
                               G_OBJECT (self->body), "margin-start", 12,
                               self->body, "margin-end", 12,
                               self->body, "margin-top", 12,
                               self->body, "margin-bottom", 12,
-                              self->waiting, "orientation", GTK_ORIENTATION_VERTICAL,
                               NULL);
   adw_dialog_add_breakpoint (ADW_DIALOG (self), compact);
+  g_signal_connect_object (self, "notify::css-classes",
+                           G_CALLBACK (sync_sign_in_dialog_height), self, 0);
+  sync_sign_in_dialog_height (ADW_DIALOG (self), NULL, NULL);
   self->cancellable = g_cancellable_new ();
 
   gtk_label_set_text (self->instruction_label,
@@ -351,7 +366,9 @@ nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
   gtk_widget_add_css_class (GTK_WIDGET (self->waiting_label), "dim-label");
   gtk_label_set_wrap (self->waiting_label, TRUE);
   gtk_label_set_wrap_mode (self->waiting_label, PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_natural_wrap_mode (self->waiting_label, GTK_NATURAL_WRAP_NONE);
   gtk_label_set_justify (self->waiting_label, GTK_JUSTIFY_CENTER);
+  gtk_label_set_xalign (self->waiting_label, 0.5f);
   gtk_widget_set_halign (GTK_WIDGET (self->spinner), GTK_ALIGN_CENTER);
   gtk_widget_set_valign (GTK_WIDGET (self->spinner), GTK_ALIGN_CENTER);
   gtk_widget_set_halign (GTK_WIDGET (self->waiting), GTK_ALIGN_CENTER);
@@ -361,6 +378,8 @@ nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
   gtk_label_set_justify (self->error_label, GTK_JUSTIFY_CENTER);
    gtk_widget_set_halign (GTK_WIDGET (self->retry_button), GTK_ALIGN_CENTER);
 
+  gtk_widget_set_visible (GTK_WIDGET (self->waiting), FALSE);
+  gtk_widget_set_visible (GTK_WIDGET (self->loading_spinner), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (self->instruction_label), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->code_label), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->open_button), FALSE);
@@ -419,6 +438,7 @@ nuvashalauncher_sign_in_dialog_class_init (NuvashaLauncherSignInDialogClass *kla
 
   gtk_widget_class_set_template_from_resource (widget_class,
       "/io/github/nuvashalauncher/nuvashalauncher/ui/sign-in.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, loading_spinner);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, spinner);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, waiting);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, waiting_label);
