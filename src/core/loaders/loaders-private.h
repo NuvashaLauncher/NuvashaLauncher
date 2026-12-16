@@ -26,6 +26,9 @@ gboolean nuvashalauncher_loader_write_install_file (const char *path, const void
                                          gsize size, GError **error);
 GBytes *nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry,
                                    GError **error);
+GHashTable *nuvashalauncher_loader_read_zip_entries (const char *path,
+                                                    GPtrArray *entry_names,
+                                                    GError **error);
 
 G_END_DECLS
 

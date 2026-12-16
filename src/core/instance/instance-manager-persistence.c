@@ -356,11 +356,6 @@ nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self, GEr
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  g_autofree char *json = build_metadata_json (self, error);
-
-  if (json == NULL)
-    return FALSE;
-
   if (self->deferred_save)
     {
       self->save_dirty = TRUE;
@@ -369,6 +364,11 @@ nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self, GEr
                                                   on_save_debounce_timeout, self);
       return TRUE;
     }
+
+  g_autofree char *json = build_metadata_json (self, error);
+
+  if (json == NULL)
+    return FALSE;
 
   g_mutex_lock (&self->save_io_mutex);
   guint64 gen = ++self->save_generation;

@@ -402,6 +402,45 @@ nuvashalauncher_fs_try_clone_fd (int src_fd, int dst_fd)
   return ioctl (dst_fd, FICLONE, src_fd) == 0;
 }
 
+static GMutex no_reflink_mutex;
+static dev_t no_reflink_devs[16];
+static guint no_reflink_count;
+
+static gboolean
+dev_has_no_reflink (dev_t dev)
+{
+  gboolean found = FALSE;
+
+  g_mutex_lock (&no_reflink_mutex);
+  for (guint i = 0; i < no_reflink_count; i++)
+    {
+      if (no_reflink_devs[i] == dev)
+        {
+          found = TRUE;
+          break;
+        }
+    }
+  g_mutex_unlock (&no_reflink_mutex);
+  return found;
+}
+
+static void
+record_no_reflink_dev (dev_t dev)
+{
+  g_mutex_lock (&no_reflink_mutex);
+  for (guint i = 0; i < no_reflink_count; i++)
+    {
+      if (no_reflink_devs[i] == dev)
+        {
+          g_mutex_unlock (&no_reflink_mutex);
+          return;
+        }
+    }
+  if (no_reflink_count < G_N_ELEMENTS (no_reflink_devs))
+    no_reflink_devs[no_reflink_count++] = dev;
+  g_mutex_unlock (&no_reflink_mutex);
+}
+
 gboolean
 nuvashalauncher_fs_try_clone_path (const char *source_path,
                                    const char *target_path,
@@ -409,10 +448,12 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
 {
   int src_fd = -1;
   int dst_fd = -1;
+  g_autofree char *parent = NULL;
   g_autofree char *tmp_path = NULL;
   gboolean cloned = FALSE;
 
   struct stat st;
+  struct stat dst_st;
   mode_t dst_mode = 0644;
 
   if (source_path == NULL || target_path == NULL)
@@ -423,6 +464,14 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
     return FALSE;
 
   if (fstat (src_fd, &st) != 0 || !S_ISREG (st.st_mode))
+    {
+      close (src_fd);
+      return FALSE;
+    }
+
+  parent = g_path_get_dirname (target_path);
+  if (stat (parent, &dst_st) != 0 || st.st_dev != dst_st.st_dev ||
+      dev_has_no_reflink (st.st_dev))
     {
       close (src_fd);
       return FALSE;
@@ -442,7 +491,6 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
     }
   else
     {
-      g_autofree char *parent = g_path_get_dirname (target_path);
       tmp_path = g_build_filename (parent, ".nuvasha-clone-XXXXXX", NULL);
       dst_fd = g_mkstemp_full (tmp_path, O_WRONLY | O_CLOEXEC, (int) dst_mode);
       if (dst_fd < 0)
@@ -452,7 +500,10 @@ nuvashalauncher_fs_try_clone_path (const char *source_path,
         }
     }
 
+  errno = 0;
   cloned = nuvashalauncher_fs_try_clone_fd (src_fd, dst_fd);
+  if (!cloned && (errno == EOPNOTSUPP || errno == ENOTTY || errno == EINVAL))
+    record_no_reflink_dev (st.st_dev);
   if (close (dst_fd) != 0)
     cloned = FALSE;
   close (src_fd);

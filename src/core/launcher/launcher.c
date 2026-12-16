@@ -296,7 +296,7 @@ nuvashalauncher_launcher_finalize (GObject *object)
   g_clear_pointer (&self->pending_batch, g_ptr_array_unref);
   if (self->lines != NULL)
     {
-      g_queue_free_full (self->lines, g_free);
+      g_queue_free_full (self->lines, (GDestroyNotify) g_ref_string_release);
       self->lines = NULL;
     }
   g_clear_error (&self->launch_error);
@@ -346,7 +346,7 @@ static void
 nuvashalauncher_launcher_init (NuvashaLauncher *self)
 {
   self->lines = g_queue_new ();
-  self->pending_batch = g_ptr_array_new_with_free_func (g_free);
+  self->pending_batch = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ref_string_release);
   self->scope = nuvashalauncher_task_scope_new (NULL, NULL, NULL, NULL);
   self->state = NUVASHALAUNCHER_LAUNCH_STOPPED;
 }

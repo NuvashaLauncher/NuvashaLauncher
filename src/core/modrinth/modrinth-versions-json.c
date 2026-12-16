@@ -172,6 +172,8 @@ nuvashalauncher_modrinth_version_copy (NuvashaLauncherModrinthVersion *version)
   copy->version_type = g_strdup (version->version_type);
   copy->changelog = g_strdup (version->changelog);
   copy->date_published = g_strdup (version->date_published);
+  copy->published_usec = version->published_usec;
+  copy->has_published_usec = version->has_published_usec;
   copy->downloads = version->downloads;
   copy->game_versions = g_ptr_array_new_with_free_func (g_free);
   copy->loaders = g_ptr_array_new_with_free_func (g_free);
@@ -340,6 +342,17 @@ version_from_node (JsonNode *node)
   version->version_type = nuvashalauncher_json_string (node, "version_type");
   version->changelog = nuvashalauncher_json_string (node, "changelog");
   version->date_published = nuvashalauncher_json_string (node, "date_published");
+  if (version->date_published != NULL && *version->date_published != '\0')
+    {
+      g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (version->date_published, NULL);
+      if (dt != NULL)
+        {
+          version->published_usec =
+            g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+            g_date_time_get_microsecond (dt);
+          version->has_published_usec = TRUE;
+        }
+    }
   version->downloads = (guint64) nuvashalauncher_json_int (node, "downloads", 0);
   version->game_versions = nuvashalauncher_json_string_array (node, "game_versions");
   version->loaders = nuvashalauncher_json_string_array (node, "loaders");
@@ -538,23 +551,21 @@ nuvashalauncher_modrinth_version_fits (NuvashaLauncherModrinthVersion *version, 
   return FALSE;
 }
 
-/* Newest first, which is the order a list of versions is read in. Parse ISO
- * 8601 timestamps so differing offsets or fractional seconds compare properly. */
+/* Newest first, which is the order a list of versions is read in. */
 static int
 compare_by_date (gconstpointer a, gconstpointer b)
 {
   const NuvashaLauncherModrinthVersion *left = *(const NuvashaLauncherModrinthVersion *const *) a;
   const NuvashaLauncherModrinthVersion *right = *(const NuvashaLauncherModrinthVersion *const *) b;
-  g_autoptr (GDateTime) dt_left = NULL;
-  g_autoptr (GDateTime) dt_right = NULL;
 
-  if (left->date_published != NULL && *left->date_published != '\0')
-    dt_left = g_date_time_new_from_iso8601 (left->date_published, NULL);
-  if (right->date_published != NULL && *right->date_published != '\0')
-    dt_right = g_date_time_new_from_iso8601 (right->date_published, NULL);
-
-  if (dt_left != NULL && dt_right != NULL)
-    return g_date_time_compare (dt_right, dt_left);
+  if (left->has_published_usec && right->has_published_usec)
+    {
+      if (right->published_usec > left->published_usec)
+        return 1;
+      if (right->published_usec < left->published_usec)
+        return -1;
+      return 0;
+    }
 
   return g_strcmp0 (right->date_published, left->date_published);
 }

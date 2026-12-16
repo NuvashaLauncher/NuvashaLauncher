@@ -393,10 +393,192 @@ unpack_ready (GObject      *source G_GNUC_UNUSED,
   complete_artifact_op (op, ok, error);
 }
 
+typedef struct {
+  ArtifactBatch *batch;
+  char *installer;
+  GPtrArray *files; /* InstallFile * */
+} UnpackBatchOp;
+
+static void
+unpack_batch_op_free (gpointer data)
+{
+  UnpackBatchOp *op = data;
+  if (op == NULL)
+    return;
+  g_free (op->installer);
+  if (op->files != NULL)
+    {
+      for (guint i = 0; i < op->files->len; i++)
+        {
+          InstallFile *file = g_ptr_array_index (op->files, i);
+          g_free (file->url);
+          g_free (file->entry);
+          g_free (file->path);
+          g_free (file->sha1);
+          g_free (file);
+        }
+      g_ptr_array_unref (op->files);
+    }
+  g_free (op);
+}
+
+static void
+unpack_batch_worker_thread (GTask        *task,
+                            gpointer      source_object G_GNUC_UNUSED,
+                            gpointer      task_data,
+                            GCancellable *cancellable)
+{
+  UnpackBatchOp *op = task_data;
+  g_autoptr (GPtrArray) entry_names = g_ptr_array_new ();
+  g_autoptr (GHashTable) entries = NULL;
+  GError *error = NULL;
+
+  if (g_cancellable_is_cancelled (cancellable))
+    {
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                               "cancelled");
+      return;
+    }
+
+  for (guint i = 0; i < op->files->len; i++)
+    {
+      InstallFile *file = g_ptr_array_index (op->files, i);
+      g_ptr_array_add (entry_names, file->entry);
+    }
+
+  entries = nuvashalauncher_loader_read_zip_entries (op->installer, entry_names, &error);
+  if (entries == NULL)
+    {
+      g_task_return_error (task, error);
+      return;
+    }
+
+  for (guint i = 0; i < op->files->len; i++)
+    {
+      InstallFile *file = g_ptr_array_index (op->files, i);
+      GBytes *bytes = g_hash_table_lookup (entries, file->entry);
+      gsize size = 0;
+      const char *data = bytes != NULL ? g_bytes_get_data (bytes, &size) : NULL;
+
+      if (g_cancellable_is_cancelled (cancellable))
+        {
+          g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                                   "cancelled");
+          return;
+        }
+
+      if (bytes == NULL)
+        {
+          g_task_return_new_error (task, NUVASHALAUNCHER_LOADERS_ERROR,
+                                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                                   "the installer at \"%s\" has no \"%s\"",
+                                   op->installer, file->entry);
+          return;
+        }
+
+      if (file->sha1 != NULL)
+        {
+          g_autofree char *actual =
+            g_compute_checksum_for_data (G_CHECKSUM_SHA1, (const guchar *) data, size);
+          if (g_ascii_strcasecmp (actual, file->sha1) != 0)
+            {
+              g_task_return_new_error (task, NUVASHALAUNCHER_LOADERS_ERROR,
+                                       NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
+                                       "bundled artifact '%s' failed SHA-1 verification",
+                                       file->entry);
+              return;
+            }
+        }
+
+      if (!nuvashalauncher_loader_write_install_file (file->path, data, size, &error))
+        {
+          g_task_return_error (task, error);
+          return;
+        }
+    }
+
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+unpack_batch_ready (GObject      *source G_GNUC_UNUSED,
+                    GAsyncResult *result,
+                    gpointer      user_data)
+{
+  UnpackBatchOp *op = user_data;
+  ArtifactBatch *batch = op->batch;
+  GError *error = NULL;
+  gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
+
+  batch->in_flight--;
+
+  if (!ok && batch->error == NULL)
+    {
+      batch->error = error;
+      g_cancellable_cancel (batch->children_cancellable);
+    }
+  else
+    {
+      g_clear_error (&error);
+      if (ok)
+        {
+          batch->request->done += op->files->len;
+          report_progress (batch->request);
+        }
+    }
+
+  unpack_batch_op_free (op);
+  batch_dispatch (batch);
+}
+
 static void
 batch_dispatch (ArtifactBatch *batch)
 {
   InstallRequest *request = batch->request;
+
+  if (batch->error == NULL && batch->in_flight == 0 &&
+      request->pending->len > 1 && request->installer != NULL)
+    {
+      g_autoptr (GPtrArray) unpack_files = g_ptr_array_new ();
+
+      for (guint i = request->pending->len; i > 0; i--)
+        {
+          InstallFile *file = g_ptr_array_index (request->pending, i - 1);
+          if (file->kind == FILE_UNPACK)
+            {
+              g_autofree char *directory = g_path_get_dirname (file->path);
+              g_autoptr (GError) error = NULL;
+
+              if (!nuvashalauncher_loader_ensure_directory (directory, &error))
+                {
+                  batch->error = g_steal_pointer (&error);
+                  g_cancellable_cancel (batch->children_cancellable);
+                  break;
+                }
+              g_ptr_array_steal_index (request->pending, i - 1);
+              g_ptr_array_add (unpack_files, file);
+            }
+        }
+
+      if (batch->error == NULL && unpack_files->len > 1)
+        {
+          UnpackBatchOp *op = g_new0 (UnpackBatchOp, 1);
+          op->batch = batch;
+          op->installer = g_strdup (request->installer);
+          op->files = g_steal_pointer (&unpack_files);
+          batch->in_flight++;
+          g_autoptr (GTask) task =
+            g_task_new (NULL, batch->children_cancellable, unpack_batch_ready, op);
+          g_task_set_task_data (task, op, NULL);
+          g_task_run_in_thread (task, unpack_batch_worker_thread);
+          return;
+        }
+      else if (unpack_files != NULL && unpack_files->len > 0)
+        {
+          for (guint i = 0; i < unpack_files->len; i++)
+            g_ptr_array_add (request->pending, g_ptr_array_index (unpack_files, i));
+        }
+    }
 
   while (batch->error == NULL &&
          request->pending->len > 0 &&

@@ -103,7 +103,7 @@ flush_log_batch (NuvashaLauncher *self)
     return;
 
   g_autoptr (GPtrArray) batch = g_steal_pointer (&self->pending_batch);
-  self->pending_batch = g_ptr_array_new_with_free_func (g_free);
+  self->pending_batch = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ref_string_release);
 
   if (g_signal_has_handler_pending (
         self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT_BATCH],
@@ -155,7 +155,19 @@ log_line_raw (NuvashaLauncher *self,
     }
 
   /* The time it happened, where it came from and the line itself. */
-  line = g_strdup_printf ("%s [%s] %s", self->last_log_stamp, tag, safe_body);
+  {
+    char stack_buf[512];
+    int n = snprintf (stack_buf, sizeof (stack_buf), "%s [%s] %s",
+                      self->last_log_stamp, tag, safe_body);
+    if (n >= 0 && (gsize) n < sizeof (stack_buf))
+      line = g_ref_string_new_len (stack_buf, (gssize) n);
+    else
+      {
+        g_autofree char *heap_line =
+          g_strdup_printf ("%s [%s] %s", self->last_log_stamp, tag, safe_body);
+        line = g_ref_string_new (heap_line);
+      }
+  }
 
   limit = nuvashalauncher_launcher_get_line_limit (self);
 
@@ -164,7 +176,7 @@ log_line_raw (NuvashaLauncher *self,
   /* The oldest line goes first: a long game must not grow the log for
      ever. */
   while (g_queue_get_length (self->lines) > limit)
-    g_free (g_queue_pop_head (self->lines));
+    g_ref_string_release (g_queue_pop_head (self->lines));
 
   emit_single = g_signal_has_handler_pending (
     self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT],
@@ -180,7 +192,7 @@ log_line_raw (NuvashaLauncher *self,
 
   if (emit_batch)
     {
-      g_ptr_array_add (self->pending_batch, g_strdup (line));
+      g_ptr_array_add (self->pending_batch, g_ref_string_acquire (line));
       if (self->pending_batch->len > limit)
         g_ptr_array_remove_range (self->pending_batch, 0,
                                   self->pending_batch->len - limit);
@@ -252,7 +264,7 @@ nuvashalauncher_launcher_clear_log (NuvashaLauncher *self)
   g_clear_handle_id (&self->batch_flush_source, g_source_remove);
   if (self->pending_batch != NULL)
     g_ptr_array_set_size (self->pending_batch, 0);
-  g_queue_clear_full (self->lines, g_free);
+  g_queue_clear_full (self->lines, (GDestroyNotify) g_ref_string_release);
 }
 
 static gboolean

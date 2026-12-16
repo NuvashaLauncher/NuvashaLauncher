@@ -273,6 +273,8 @@ typedef struct {
   char *version_type;
   char *changelog;
   char *date_published;
+  gint64 published_usec;
+  gboolean has_published_usec;
   guint64 downloads;
   GPtrArray *game_versions;  /* const char* */
   GPtrArray *loaders;        /* const char* */

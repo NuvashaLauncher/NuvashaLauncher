@@ -297,8 +297,8 @@ symlink_target_is_safe (const char *target)
 #define COPY_TREE_MAX_DEPTH 128
 
 static gboolean
-copy_tree_depth (GFile *source, GFile *destination, guint depth,
-                 GCancellable *cancellable, GError **error)
+copy_tree_depth (GFile *source, GFile *destination, GFileInfo *known_info,
+                 guint depth, GCancellable *cancellable, GError **error)
 {
   g_autoptr (GFileInfo) info = NULL;
   g_autoptr (GError) local_error = NULL;
@@ -321,11 +321,14 @@ copy_tree_depth (GFile *source, GFile *destination, guint depth,
       return FALSE;
     }
 
-  info = g_file_query_info (source,
-                            G_FILE_ATTRIBUTE_STANDARD_TYPE ","
-                            G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET,
-                            G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
-                            cancellable, error);
+  if (known_info != NULL)
+    info = g_object_ref (known_info);
+  else
+    info = g_file_query_info (source,
+                              G_FILE_ATTRIBUTE_STANDARD_TYPE ","
+                              G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET,
+                              G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
+                              cancellable, error);
   if (info == NULL)
     return FALSE;
 
@@ -370,8 +373,8 @@ copy_tree_depth (GFile *source, GFile *destination, guint depth,
           g_autoptr (GFile) child_destination = g_file_get_child (
             destination, g_file_info_get_name (child_info));
 
-          if (!copy_tree_depth (child_source, child_destination, depth + 1, cancellable,
-                                error))
+          if (!copy_tree_depth (child_source, child_destination, child_info,
+                                depth + 1, cancellable, error))
             {
               g_object_unref (child_info);
               return FALSE;
@@ -433,7 +436,7 @@ nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination, GCancellable *c
   g_return_val_if_fail (G_IS_FILE (source), FALSE);
   g_return_val_if_fail (G_IS_FILE (destination), FALSE);
 
-  return copy_tree_depth (source, destination, 0, cancellable, error);
+  return copy_tree_depth (source, destination, NULL, 0, cancellable, error);
 }
 
 static void

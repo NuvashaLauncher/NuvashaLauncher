@@ -633,20 +633,15 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
 }
 
 static char *
-manifest_implementation_version (const char *jar_path)
+manifest_implementation_version_from_bytes (const guint8 *data, gsize len)
 {
-  static const char * const manifest_member[] = { "META-INF/MANIFEST.MF" };
-  GByteArray *results[1] = { NULL };
-  g_autoptr (GByteArray) data = NULL;
   g_autofree char *text = NULL;
   g_auto (GStrv) lines = NULL;
 
-  nuvashalauncher_content_read_archive_members (jar_path, manifest_member, 1, TRUE, results);
-  data = results[0];
-  if (data == NULL || data->len == 0)
+  if (data == NULL || len == 0)
     return NULL;
 
-  text = g_strndup ((const char *) data->data, data->len);
+  text = g_strndup ((const char *) data, len);
   lines = g_strsplit (text, "\n", -1);
   for (guint i = 0; lines != NULL && lines[i] != NULL; i++)
     {
@@ -661,9 +656,24 @@ manifest_implementation_version (const char *jar_path)
   return NULL;
 }
 
+static char *
+manifest_implementation_version (const char *jar_path)
+{
+  static const char * const manifest_member[] = { "META-INF/MANIFEST.MF" };
+  GByteArray *results[1] = { NULL };
+  g_autoptr (GByteArray) data = NULL;
+
+  nuvashalauncher_content_read_archive_members (jar_path, manifest_member, 1, TRUE, results);
+  data = results[0];
+  if (data == NULL || data->len == 0)
+    return NULL;
+
+  return manifest_implementation_version_from_bytes (data->data, data->len);
+}
+
 static void
 apply_local_toml (NuvashaLauncherContentFile *file, const guint8 *data, gsize length,
-                  char **icon_member)
+                  const GByteArray *manifest_data, char **icon_member)
 {
   g_autofree char *contents = g_strndup ((const char *) data, length);
   const char *mods = g_strstr_len (contents, -1, "[[mods]]");
@@ -689,7 +699,9 @@ apply_local_toml (NuvashaLauncherContentFile *file, const guint8 *data, gsize le
   if (version != NULL && g_strcmp0 (version, "${file.jarVersion}") == 0 &&
       file->path != NULL)
     {
-      g_autofree char *manifest_ver = manifest_implementation_version (file->path);
+      g_autofree char *manifest_ver = manifest_data != NULL
+        ? manifest_implementation_version_from_bytes (manifest_data->data, manifest_data->len)
+        : manifest_implementation_version (file->path);
       if (manifest_ver != NULL)
         {
           g_free (version);
@@ -929,13 +941,14 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
     "META-INF/mods.toml",
     "META-INF/neoforge.mods.toml",
     "mcmod.info",
+    "META-INF/MANIFEST.MF",
   };
   GByteArray *results[G_N_ELEMENTS (mod_members)] = { NULL };
   char *icon_member = NULL;
 
-  /* Stop scanning as soon as one loader metadata file is matched. */
+  /* Single pass over archive headers to avoid re-scanning for MANIFEST.MF. */
   nuvashalauncher_content_read_archive_members (
-    file->path, mod_members, G_N_ELEMENTS (mod_members), TRUE, results);
+    file->path, mod_members, G_N_ELEMENTS (mod_members), FALSE, results);
 
   if (results[0] != NULL)
     apply_local_json (file, "fabric.mod.json", results[0]->data, results[0]->len,
@@ -944,9 +957,9 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
     apply_local_json (file, "quilt.mod.json", results[1]->data, results[1]->len,
                       &icon_member);
   else if (results[2] != NULL)
-    apply_local_toml (file, results[2]->data, results[2]->len, &icon_member);
+    apply_local_toml (file, results[2]->data, results[2]->len, results[5], &icon_member);
   else if (results[3] != NULL)
-    apply_local_toml (file, results[3]->data, results[3]->len, &icon_member);
+    apply_local_toml (file, results[3]->data, results[3]->len, results[5], &icon_member);
   else if (results[4] != NULL)
     apply_local_mcmod (file, results[4]->data, results[4]->len, &icon_member);
 
