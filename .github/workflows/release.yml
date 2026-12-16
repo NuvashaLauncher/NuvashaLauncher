@@ -184,9 +184,13 @@ jobs:
             NOTES_ARGS="--generate-notes"
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
-            if [ -s release-notes.md ]; then
-              gh release edit "$TAG" --title "Nuvasha Launcher ${VERSION}" --notes-file release-notes.md
+            if [ "$(gh api "repos/${{ github.repository }}/releases/tags/$TAG" --jq '.immutable // false')" = "true" ]; then
+              echo "Release $TAG is already published and immutable; skipping asset upload."
+            else
+              gh release upload "$TAG" dist/* --clobber
+              if [ -s release-notes.md ]; then
+                gh release edit "$TAG" --title "Nuvasha Launcher ${VERSION}" --notes-file release-notes.md
+              fi
             fi
           else
             gh release create "$TAG" dist/* \
