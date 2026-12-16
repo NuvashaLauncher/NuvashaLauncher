@@ -35,6 +35,7 @@ GQuark nuvashalauncher_java_error_quark (void);
  * bridge and cannot run a game. */
 typedef struct {
   char *executable;
+  char *real_executable;
   char *arch;
   char *vendor;
   int major_version; /* 8, 17, 21, 25, ... */

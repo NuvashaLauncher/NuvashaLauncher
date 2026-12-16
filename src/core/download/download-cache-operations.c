@@ -17,10 +17,8 @@
 #include <unistd.h>
 
 static void cache_ready (GObject *, GAsyncResult *, gpointer);
-static void global_cache_copy_ready (GObject *, GAsyncResult *, gpointer);
-static void global_cache_restore_ready (GObject *, GAsyncResult *, gpointer);
-static void global_cache_directory_ready (GObject *, GAsyncResult *, gpointer);
-static void global_cache_files_ready (GObject *, GAsyncResult *, gpointer);
+static void global_cache_copy_thread_ready (GObject *, GAsyncResult *, gpointer);
+static void global_cache_restore_thread_ready (GObject *, GAsyncResult *, gpointer);
 
 /* ---------------------------------------------------------- *
  * Checking the cache before downloading
@@ -55,106 +53,221 @@ nuvashalauncher_download_file_cache_start (DownloadRequest *request)
     g_task_get_cancellable (request->task));
 }
 
+typedef struct {
+  char *dest_path;
+  char *global_cache_path;
+  char *cache_dir;
+} GlobalCacheCopyData;
+
 static void
-discard_global_cache_temp (DownloadRequest *request)
+global_cache_copy_data_free (GlobalCacheCopyData *data)
 {
-  if (request->global_cache_tmp_path != NULL)
+  g_free (data->dest_path);
+  g_free (data->global_cache_path);
+  g_free (data->cache_dir);
+  g_free (data);
+}
+
+static void
+global_cache_copy_thread (GTask *task,
+                          gpointer source_object G_GNUC_UNUSED,
+                          gpointer task_data,
+                          GCancellable *cancellable)
+{
+  GlobalCacheCopyData *data = task_data;
+  g_autoptr (GError) error = NULL;
+  g_autofree char *tmp_name = NULL;
+  g_autofree char *tmp_path = NULL;
+  int parent_fd = -1;
+  int tmp_fd = -1;
+  gboolean populated = FALSE;
+
+  if (g_mkdir_with_parents (data->cache_dir, 0755) != 0)
     {
-      if (request->global_cache_parent_fd >= 0 && request->global_cache_tmp_name != NULL)
-        nuvashalauncher_fs_unlink_at (request->global_cache_parent_fd,
-                                      request->global_cache_tmp_name, NULL);
-      else
-        nuvashalauncher_fs_unlink (request->global_cache_tmp_path, NULL);
-      g_clear_pointer (&request->global_cache_tmp_path, g_free);
+      int errsv = errno;
+      g_task_return_new_error (task, G_FILE_ERROR, g_file_error_from_errno (errsv),
+                               "cannot create cache directory \"%s\": %s",
+                               data->cache_dir, g_strerror (errsv));
+      return;
     }
-  g_clear_pointer (&request->global_cache_tmp_name, g_free);
-  if (request->global_cache_parent_fd >= 0)
+
+  tmp_fd = nuvashalauncher_fs_open_temporary_file_nofollow (
+    data->cache_dir, &tmp_name, &tmp_path, &parent_fd, &error);
+  if (tmp_fd < 0)
     {
-      close (request->global_cache_parent_fd);
-      request->global_cache_parent_fd = -1;
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
     }
+
+  {
+    int src_fd = open (data->dest_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    if (src_fd >= 0)
+      {
+        populated = nuvashalauncher_fs_try_clone_fd (src_fd, tmp_fd);
+        close (src_fd);
+      }
+  }
+  close (tmp_fd);
+
+  if (!populated)
+    {
+      g_autoptr (GFile) source = g_file_new_for_path (data->dest_path);
+      g_autoptr (GFile) destination = g_file_new_for_path (tmp_path);
+
+      if (!g_file_copy (source, destination,
+                        G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
+                        cancellable, NULL, NULL, &error))
+        {
+          if (parent_fd >= 0 && tmp_name != NULL)
+            nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+          if (parent_fd >= 0)
+            close (parent_fd);
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
+    }
+
+  {
+    g_autofree char *destination_name = g_path_get_basename (data->global_cache_path);
+    if (!nuvashalauncher_fs_rename_at (parent_fd, tmp_name, destination_name, &error))
+      {
+        if (parent_fd >= 0 && tmp_name != NULL)
+          nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+        if (parent_fd >= 0)
+          close (parent_fd);
+        g_task_return_error (task, g_steal_pointer (&error));
+        return;
+      }
+  }
+
+  if (parent_fd >= 0)
+    close (parent_fd);
+  g_task_return_boolean (task, TRUE);
 }
 
 void
 global_cache_copy (DownloadRequest *request)
 {
-  g_autofree char *cache_dir = nuvashalauncher_cache_get_files_directory ();
-  g_autoptr (GError) tmp_error = NULL;
-  int tmp_fd = -1;
+  GlobalCacheCopyData *data = g_new0 (GlobalCacheCopyData, 1);
+  g_autoptr (GTask) task = g_task_new (NULL,
+                                       g_task_get_cancellable (request->task),
+                                       global_cache_copy_thread_ready, request);
 
-  discard_global_cache_temp (request);
-  tmp_fd = nuvashalauncher_fs_open_temporary_file_nofollow (
-    cache_dir, &request->global_cache_tmp_name, &request->global_cache_tmp_path,
-    &request->global_cache_parent_fd, &tmp_error);
-  if (tmp_fd < 0)
+  data->dest_path = g_strdup (request->dest_path);
+  data->global_cache_path = g_strdup (request->global_cache_path);
+  data->cache_dir = nuvashalauncher_cache_get_files_directory ();
+  g_task_set_task_data (task, data, (GDestroyNotify) global_cache_copy_data_free);
+  g_task_run_in_thread (task, global_cache_copy_thread);
+}
+
+static void
+global_cache_copy_thread_ready (GObject *source G_GNUC_UNUSED,
+                                GAsyncResult *result,
+                                gpointer user_data)
+{
+  DownloadRequest *request = user_data;
+  g_autoptr (GError) error = NULL;
+
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
-      if (g_error_matches (tmp_error, G_FILE_ERROR, G_FILE_ERROR_NOENT) &&
-          !request->global_cache_mkdir_tried)
+      if (request_was_cancelled (request, error))
         {
-          g_autoptr (GFile) directory_file = g_file_new_for_path (cache_dir);
-          g_autoptr (GFile) parent = g_file_get_parent (directory_file);
-
-          request->global_cache_mkdir_tried = TRUE;
-          nuvashalauncher_fs_make_directory_async (
-            parent, G_PRIORITY_DEFAULT, g_task_get_cancellable (request->task),
-            global_cache_directory_ready, request);
+          nuvashalauncher_download_request_fail (
+            request, nuvashalauncher_download_cancelled_error ());
           return;
         }
+      if (error != NULL)
+        g_debug ("the global file cache was not written: %s", error->message);
+    }
 
-      if (tmp_error != NULL)
-        g_debug ("the global file cache was not written: %s", tmp_error->message);
-      request_succeed (request);
+  /* dest_path was already verified by hash and atomically renamed into place
+   * before global_cache_copy() ran, so no second disk re-hash is needed. */
+  request_succeed (request);
+}
+
+typedef struct {
+  char *global_cache_path;
+  char *dest_path;
+} GlobalCacheRestoreData;
+
+static void
+global_cache_restore_data_free (GlobalCacheRestoreData *data)
+{
+  g_free (data->global_cache_path);
+  g_free (data->dest_path);
+  g_free (data);
+}
+
+static void
+global_cache_restore_thread (GTask *task,
+                             gpointer source_object G_GNUC_UNUSED,
+                             gpointer task_data,
+                             GCancellable *cancellable)
+{
+  GlobalCacheRestoreData *data = task_data;
+  g_autoptr (GError) error = NULL;
+  g_autofree char *dest_dir = g_path_get_dirname (data->dest_path);
+  g_autofree char *tmp_name = NULL;
+  g_autofree char *tmp_path = NULL;
+  int parent_fd = -1;
+  int tmp_fd = -1;
+  gboolean populated = FALSE;
+
+  /* Refresh cache entry mtime on hit so pruning acts as true LRU. */
+  (void) utimensat (AT_FDCWD, data->global_cache_path, NULL, AT_SYMLINK_NOFOLLOW);
+
+  tmp_fd = nuvashalauncher_fs_open_temporary_file_nofollow (
+    dest_dir, &tmp_name, &tmp_path, &parent_fd, &error);
+  if (tmp_fd < 0)
+    {
+      g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
   {
-    int src_fd = open (request->dest_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    int src_fd = open (data->global_cache_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     if (src_fd >= 0)
       {
-        gboolean cloned = nuvashalauncher_fs_try_clone_fd (src_fd, tmp_fd);
+        populated = nuvashalauncher_fs_try_clone_fd (src_fd, tmp_fd);
         close (src_fd);
-        if (cloned)
-          {
-            g_autofree char *destination_name = g_path_get_basename (request->global_cache_path);
-            g_autoptr (GError) rename_error = NULL;
+      }
+  }
+  close (tmp_fd);
 
-            close (tmp_fd);
-            if (!nuvashalauncher_fs_rename_at (request->global_cache_parent_fd,
-                                               request->global_cache_tmp_name,
-                                               destination_name, &rename_error))
-              {
-                g_debug ("the global file cache was not renamed: %s",
-                         rename_error->message);
-                discard_global_cache_temp (request);
-              }
-            else
-              {
-                g_clear_pointer (&request->global_cache_tmp_path, g_free);
-                g_clear_pointer (&request->global_cache_tmp_name, g_free);
-                if (request->global_cache_parent_fd >= 0)
-                  {
-                    close (request->global_cache_parent_fd);
-                    request->global_cache_parent_fd = -1;
-                  }
-              }
-            request_succeed (request);
-            return;
-          }
+  if (!populated)
+    {
+      g_autoptr (GFile) source = g_file_new_for_path (data->global_cache_path);
+      g_autoptr (GFile) destination = g_file_new_for_path (tmp_path);
+
+      if (!g_file_copy (source, destination,
+                        G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
+                        cancellable, NULL, NULL, &error))
+        {
+          if (parent_fd >= 0 && tmp_name != NULL)
+            nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+          if (parent_fd >= 0)
+            close (parent_fd);
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
+    }
+
+  {
+    g_autofree char *destination_name = g_path_get_basename (data->dest_path);
+    if (!nuvashalauncher_fs_rename_at (parent_fd, tmp_name, destination_name, &error))
+      {
+        if (parent_fd >= 0 && tmp_name != NULL)
+          nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+        if (parent_fd >= 0)
+          close (parent_fd);
+        g_task_return_error (task, g_steal_pointer (&error));
+        return;
       }
   }
 
-  close (tmp_fd);
-  {
-    g_autoptr (GFile) source = g_file_new_for_path (request->dest_path);
-    g_autoptr (GFile) destination =
-      g_file_new_for_path (request->global_cache_tmp_path);
-
-    nuvashalauncher_fs_copy_async (source, destination,
-                                   G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
-                                   G_PRIORITY_DEFAULT,
-                                   g_task_get_cancellable (request->task),
-                                   NULL, NULL, global_cache_copy_ready, request);
-  }
+  if (parent_fd >= 0)
+    close (parent_fd);
+  g_task_return_boolean (task, TRUE);
 }
 
 /* Restore a verified global artifact through the same no-follow temporary
@@ -163,68 +276,26 @@ global_cache_copy (DownloadRequest *request)
 static void
 global_cache_restore (DownloadRequest *request)
 {
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GFile) source =
-    g_file_new_for_path (request->global_cache_path);
-  g_autoptr (GFile) destination = NULL;
+  GlobalCacheRestoreData *data = g_new0 (GlobalCacheRestoreData, 1);
+  g_autoptr (GTask) task = g_task_new (NULL,
+                                       g_task_get_cancellable (request->task),
+                                       global_cache_restore_thread_ready, request);
 
-  /* Refresh cache entry mtime on hit so pruning acts as true LRU. */
-  (void) utimensat (AT_FDCWD, request->global_cache_path, NULL, AT_SYMLINK_NOFOLLOW);
-
-  if (!nuvashalauncher_download_open_temporary (request, &error))
-    {
-      nuvashalauncher_download_request_fail (request, g_steal_pointer (&error));
-      return;
-    }
-
-  {
-    int src_fd = open (request->global_cache_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-    if (src_fd >= 0)
-      {
-        gboolean cloned = nuvashalauncher_fs_try_clone_fd (src_fd, request->fd);
-        close (src_fd);
-        if (cloned)
-          {
-            g_autofree char *destination_name = g_path_get_basename (request->dest_path);
-            g_autoptr (GError) rename_error = NULL;
-
-            nuvashalauncher_download_close_sink (request);
-            if (!nuvashalauncher_fs_rename_at (request->parent_fd, request->tmp_name,
-                                               destination_name, &rename_error))
-              {
-                nuvashalauncher_download_request_fail (
-                  request,
-                  g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                               NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
-                               "cannot restore \"%s\": %s", request->dest_path,
-                               rename_error->message));
-                return;
-              }
-            request_succeed (request);
-            return;
-          }
-      }
-  }
-
-  destination = g_file_new_for_path (request->tmp_path);
-  nuvashalauncher_download_close_sink (request);
-  nuvashalauncher_fs_copy_async (source, destination,
-                                 G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
-                                 G_PRIORITY_DEFAULT,
-                                 g_task_get_cancellable (request->task),
-                                 NULL, NULL, global_cache_restore_ready,
-                                 request);
+  data->global_cache_path = g_strdup (request->global_cache_path);
+  data->dest_path = g_strdup (request->dest_path);
+  g_task_set_task_data (task, data, (GDestroyNotify) global_cache_restore_data_free);
+  g_task_run_in_thread (task, global_cache_restore_thread);
 }
 
 static void
-global_cache_restore_ready (GObject *source, GAsyncResult *result,
-                            gpointer user_data)
+global_cache_restore_thread_ready (GObject *source G_GNUC_UNUSED,
+                                   GAsyncResult *result,
+                                   gpointer user_data)
 {
   DownloadRequest *request = user_data;
   g_autoptr (GError) error = NULL;
-  GFile *temporary = G_FILE (source);
 
-  if (!nuvashalauncher_fs_copy_finish (temporary, result, &error))
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
       if (request_was_cancelled (request, error))
         {
@@ -232,133 +303,10 @@ global_cache_restore_ready (GObject *source, GAsyncResult *result,
             request, nuvashalauncher_download_cancelled_error ());
           return;
         }
-      nuvashalauncher_download_discard_temporary (request);
       start_attempt (request);
       return;
     }
 
-  /* global_cache_hash_ready() already verified global_cache_path against
-   * expected_hash before copying into the exclusive tmp_path, so publish it
-   * directly just like the FICLONE fast path without a third full-file read. */
-  {
-    g_autofree char *destination_name = g_path_get_basename (request->dest_path);
-    g_autoptr (GError) rename_error = NULL;
-
-    if (!nuvashalauncher_fs_rename_at (request->parent_fd, request->tmp_name,
-                                       destination_name, &rename_error))
-      {
-        nuvashalauncher_download_request_fail (
-          request,
-          g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                       NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
-                       "cannot restore \"%s\": %s", request->dest_path,
-                       rename_error->message));
-        return;
-      }
-  }
-
-  request_succeed (request);
-}
-
-static void
-global_cache_directory_ready (GObject *source, GAsyncResult *result,
-                               gpointer user_data)
-{
-  DownloadRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-  g_autofree char *directory = nuvashalauncher_cache_get_files_directory ();
-  g_autoptr (GFile) files = g_file_new_for_path (directory);
-
-  if (!nuvashalauncher_fs_make_directory_finish (G_FILE (source), result, &error) &&
-      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_EXISTS))
-    {
-      if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-        {
-          nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-          return;
-        }
-      g_debug ("the global file cache directory was not created: %s",
-               error->message);
-      request_succeed (request);
-      return;
-    }
-
-  nuvashalauncher_fs_make_directory_async (files, G_PRIORITY_DEFAULT,
-                               g_task_get_cancellable (request->task),
-                               global_cache_files_ready, request);
-}
-
-static void
-global_cache_files_ready (GObject *source, GAsyncResult *result,
-                           gpointer user_data)
-{
-  DownloadRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_fs_make_directory_finish (G_FILE (source), result, &error) &&
-      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_EXISTS))
-    {
-      if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
-        {
-          nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-          return;
-        }
-      g_debug ("the global file cache directory was not created: %s",
-               error->message);
-      request_succeed (request);
-      return;
-    }
-
-  global_cache_copy (request);
-}
-
-static void
-global_cache_copy_ready (GObject *source, GAsyncResult *result,
-                          gpointer user_data)
-{
-  DownloadRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_fs_copy_finish (G_FILE (source), result, &error))
-    {
-      discard_global_cache_temp (request);
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        g_debug ("the global file cache was not written: %s", error->message);
-    }
-
-  if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)) ||
-      g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    {
-      discard_global_cache_temp (request);
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-      return;
-    }
-
-  if (error == NULL && request->global_cache_parent_fd >= 0 &&
-      request->global_cache_tmp_name != NULL && request->global_cache_path != NULL)
-    {
-      g_autofree char *destination_name = g_path_get_basename (request->global_cache_path);
-      g_autoptr (GError) rename_error = NULL;
-
-      if (!nuvashalauncher_fs_rename_at (request->global_cache_parent_fd,
-                                         request->global_cache_tmp_name,
-                                         destination_name, &rename_error))
-        {
-          g_debug ("the global file cache was not renamed: %s",
-                   rename_error->message);
-          discard_global_cache_temp (request);
-        }
-      else
-        {
-          g_clear_pointer (&request->global_cache_tmp_path, g_free);
-          g_clear_pointer (&request->global_cache_tmp_name, g_free);
-          close (request->global_cache_parent_fd);
-          request->global_cache_parent_fd = -1;
-        }
-    }
-
-  /* dest_path was already verified by hash and atomically renamed into place
-   * before global_cache_copy() ran, so no second disk re-hash is needed. */
   request_succeed (request);
 }
 

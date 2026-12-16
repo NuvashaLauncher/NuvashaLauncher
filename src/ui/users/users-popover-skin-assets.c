@@ -213,6 +213,60 @@ nuvashalauncher_users_avatar_cache_clear (void)
   nuvashalauncher_app_texture_cache_clear (&local_avatar_cache);
 }
 
+typedef struct {
+  GWeakRef image_ref;
+  char *path;
+} LocalAvatarLoad;
+
+static void
+local_avatar_load_free (LocalAvatarLoad *load)
+{
+  g_weak_ref_clear (&load->image_ref);
+  g_free (load->path);
+  g_free (load);
+}
+
+static void
+local_avatar_decode_thread (GTask *task,
+                            gpointer source_object G_GNUC_UNUSED,
+                            gpointer task_data,
+                            GCancellable *cancellable G_GNUC_UNUSED)
+{
+  LocalAvatarLoad *load = task_data;
+  g_autoptr (GFile) file = g_file_new_for_path (load->path);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GdkTexture) skin = gdk_texture_new_from_file (file, &error);
+  g_autoptr (GdkTexture) face = skin != NULL ? face_texture (skin) : NULL;
+
+  if (face != NULL)
+    g_task_return_pointer (task, g_steal_pointer (&face), g_object_unref);
+  else
+    g_task_return_pointer (task, NULL, NULL);
+}
+
+static void
+local_avatar_decode_ready (GObject *source G_GNUC_UNUSED,
+                           GAsyncResult *result,
+                           gpointer user_data)
+{
+  LocalAvatarLoad *load = user_data;
+  g_autoptr (GdkTexture) face =
+    g_task_propagate_pointer (G_TASK (result), NULL);
+  g_autoptr (GtkImage) image = g_weak_ref_get (&load->image_ref);
+
+  if (face != NULL)
+    {
+      nuvashalauncher_app_texture_cache_insert (&local_avatar_cache, load->path, face);
+      if (image != NULL &&
+          g_strcmp0 (g_object_get_data (G_OBJECT (image),
+                                        "nuvashalauncher-local-avatar-path"),
+                     load->path) == 0)
+        gtk_image_set_from_paintable (image, GDK_PAINTABLE (face));
+    }
+
+  local_avatar_load_free (load);
+}
+
 gboolean
 nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
 {
@@ -228,15 +282,17 @@ nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
       return TRUE;
     }
 
-  g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GdkTexture) skin = gdk_texture_new_from_file (file, &error);
-  g_autoptr (GdkTexture) face = NULL;
+  g_object_set_data_full (G_OBJECT (image), "nuvashalauncher-local-avatar-path",
+                          g_strdup (path), g_free);
 
-  if (skin == NULL || (face = face_texture (skin)) == NULL)
-    return FALSE;
-  nuvashalauncher_app_texture_cache_insert (&local_avatar_cache, path, face);
-  gtk_image_set_from_paintable (image, GDK_PAINTABLE (face));
+  LocalAvatarLoad *load = g_new0 (LocalAvatarLoad, 1);
+  g_weak_ref_init (&load->image_ref, image);
+  load->path = g_strdup (path);
+
+  g_autoptr (GTask) task =
+    g_task_new (NULL, NULL, local_avatar_decode_ready, load);
+  g_task_set_task_data (task, load, NULL);
+  g_task_run_in_thread (task, local_avatar_decode_thread);
   return TRUE;
 }
 

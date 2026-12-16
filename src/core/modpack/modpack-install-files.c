@@ -34,9 +34,68 @@ modpack_environment (NuvashaLauncherModpackEnv environment)
     }
 }
 
-void
-modpack_install_seed_manifest_indexes (InstallRun *run)
+typedef struct {
+  char *path;
+  guint64 size;
+  gint64 mtime_usec;
+  gboolean valid;
+} IndexStatEntry;
+
+static void
+index_stat_entry_free (IndexStatEntry *entry)
 {
+  g_free (entry->path);
+  g_free (entry);
+}
+
+static void
+modpack_stat_indexes_thread (GTask *task,
+                             gpointer source_object G_GNUC_UNUSED,
+                             gpointer task_data,
+                             GCancellable *cancellable G_GNUC_UNUSED)
+{
+  GPtrArray *entries = task_data;
+
+  for (guint i = 0; i < entries->len; i++)
+    {
+      IndexStatEntry *e = g_ptr_array_index (entries, i);
+      GStatBuf info;
+
+      if (e->path != NULL && g_stat (e->path, &info) == 0)
+        {
+          e->size = (guint64) info.st_size;
+          e->mtime_usec = (gint64) info.st_mtime * G_USEC_PER_SEC +
+                          info.st_mtim.tv_nsec / 1000;
+          e->valid = TRUE;
+        }
+    }
+
+  g_task_return_boolean (task, TRUE);
+}
+
+typedef struct {
+  InstallRun *run;
+  GPtrArray *stat_entries;
+} IndexStatTaskData;
+
+static void
+index_stat_task_data_free (IndexStatTaskData *data)
+{
+  g_clear_pointer (&data->stat_entries, g_ptr_array_unref);
+  g_free (data);
+}
+
+static void
+modpack_stat_indexes_ready (GObject *source G_GNUC_UNUSED,
+                            GAsyncResult *result,
+                            gpointer user_data)
+{
+  IndexStatTaskData *data = user_data;
+  InstallRun *run = data->run;
+  GPtrArray *stat_entries = data->stat_entries;
+
+  (void) g_task_propagate_boolean (G_TASK (result), NULL);
+
   for (guint i = 0; i < run->files->len; i++)
     {
       NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
@@ -118,18 +177,15 @@ modpack_install_seed_manifest_indexes (InstallRun *run)
       entry.project_id = project_id;
       entry.version_id = version_id;
 
-      {
-        g_autofree char *path =
-          g_build_filename (run->target, file->path, NULL);
-        GStatBuf info;
-
-        if (g_stat (path, &info) == 0)
-          {
-            entry.size = (guint64) info.st_size;
-            entry.mtime_usec = (gint64) info.st_mtime * G_USEC_PER_SEC +
-                               info.st_mtim.tv_nsec / 1000;
-          }
-      }
+      if (i < stat_entries->len)
+        {
+          IndexStatEntry *st = g_ptr_array_index (stat_entries, i);
+          if (st->valid)
+            {
+              entry.size = st->size;
+              entry.mtime_usec = st->mtime_usec;
+            }
+        }
 
       run->pending_index_writes++;
       nuvashalauncher_task_scope_release_when_done (
@@ -137,6 +193,36 @@ modpack_install_seed_manifest_indexes (InstallRun *run)
                                              install_index_written, run),
         run->cancellable);
     }
+
+  index_stat_task_data_free (data);
+  if (run->pending_index_writes == 0)
+    modpack_install_finish_registration (run);
+}
+
+void
+modpack_install_seed_manifest_indexes (InstallRun *run)
+{
+  GPtrArray *stat_entries =
+    g_ptr_array_new_with_free_func ((GDestroyNotify) index_stat_entry_free);
+  IndexStatTaskData *data = g_new0 (IndexStatTaskData, 1);
+  g_autoptr (GTask) task = NULL;
+
+  for (guint i = 0; i < run->files->len; i++)
+    {
+      NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
+      IndexStatEntry *e = g_new0 (IndexStatEntry, 1);
+
+      e->path = g_build_filename (run->target, file->path, NULL);
+      g_ptr_array_add (stat_entries, e);
+    }
+
+  data->run = run;
+  data->stat_entries = stat_entries;
+
+  task = g_task_new (NULL, run->cancellable, modpack_stat_indexes_ready, data);
+  g_task_set_task_data (task, g_ptr_array_ref (stat_entries),
+                        (GDestroyNotify) g_ptr_array_unref);
+  g_task_run_in_thread (task, modpack_stat_indexes_thread);
 }
 
 static void
@@ -172,6 +258,74 @@ install_file_op_free (InstallFileOp *op)
   g_free (op->last_download_error);
   modpack_install_run_unref (op->run);
   g_free (op);
+}
+
+typedef struct {
+  char *parent;
+  char *dest;
+  char *url;
+  InstallFileOp *op;
+} DispatchMkdirData;
+
+static void
+dispatch_mkdir_data_free (DispatchMkdirData *data)
+{
+  g_free (data->parent);
+  g_free (data->dest);
+  g_free (data->url);
+  g_free (data);
+}
+
+static void
+dispatch_mkdir_thread (GTask *task,
+                       gpointer source_object G_GNUC_UNUSED,
+                       gpointer task_data,
+                       GCancellable *cancellable G_GNUC_UNUSED)
+{
+  DispatchMkdirData *data = task_data;
+  g_autoptr (GError) directory_error = NULL;
+
+  if (!nuvashalauncher_fs_make_directory (data->parent, 0755, &directory_error))
+    {
+      g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
+                               NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                               "a directory under the instance cannot be made: %s",
+                               directory_error->message);
+      return;
+    }
+
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+dispatch_mkdir_ready (GObject *source G_GNUC_UNUSED,
+                      GAsyncResult *result,
+                      gpointer user_data)
+{
+  DispatchMkdirData *data = user_data;
+  InstallFileOp *op = data->op;
+  InstallRun *run = op->run;
+  NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, op->file_index);
+  g_autoptr (GError) error = NULL;
+
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
+    {
+      run->in_flight--;
+      modpack_install_fail (run, g_steal_pointer (&error));
+      install_file_op_free (op);
+      dispatch_mkdir_data_free (data);
+      return;
+    }
+
+  /* Enforce the reserved size independently of advisory manifest metadata. */
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_download_file_dual_hash_async (
+      nuvashalauncher_downloads_get_service (), data->url, data->dest,
+      file->sha1, G_CHECKSUM_SHA1,
+      file->sha512, G_CHECKSUM_SHA512,
+      op->max_size, NULL, install_file_done, op),
+    run->children_cancellable);
+  dispatch_mkdir_data_free (data);
 }
 
 void
@@ -276,32 +430,87 @@ modpack_install_dispatch_download (InstallFileOp *op)
     }
 
   {
-    g_autofree char *dest = g_build_filename (run->temp, file->path, NULL);
-    g_autofree char *parent = g_path_get_dirname (dest);
+    DispatchMkdirData *mkdir_data = g_new0 (DispatchMkdirData, 1);
+    g_autoptr (GTask) task = NULL;
 
-    g_autoptr (GError) directory_error = NULL;
-    if (!nuvashalauncher_fs_make_directory (parent, 0755, &directory_error))
-      {
-        g_autoptr (GError) error = NULL;
+    mkdir_data->dest = g_build_filename (run->temp, file->path, NULL);
+    mkdir_data->parent = g_path_get_dirname (mkdir_data->dest);
+    mkdir_data->url = g_strdup (url);
+    mkdir_data->op = op;
 
-        g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                     "a directory under the instance cannot be made: %s",
-                     directory_error->message);
-        run->in_flight--;
-        modpack_install_fail (run, g_steal_pointer (&error));
-        install_file_op_free (op);
-        return;
-      }
-
-       /* Enforce the reserved size independently of advisory manifest metadata. */
-       nuvashalauncher_task_scope_release_when_done (
-       nuvashalauncher_download_file_dual_hash_async (
-         nuvashalauncher_downloads_get_service (), url, dest,
-         file->sha1, G_CHECKSUM_SHA1,
-         file->sha512, G_CHECKSUM_SHA512,
-         op->max_size, NULL, install_file_done, op),
-      run->children_cancellable);
+    task = g_task_new (NULL, run->children_cancellable,
+                       dispatch_mkdir_ready, mkdir_data);
+    g_task_set_task_data (task, mkdir_data, NULL);
+    g_task_run_in_thread (task, dispatch_mkdir_thread);
   }
+}
+
+typedef struct {
+  char *dest;
+  goffset max_size;
+  goffset actual_size;
+  InstallFileOp *op;
+} InstallFileStatData;
+
+static void
+install_file_stat_data_free (InstallFileStatData *data)
+{
+  g_free (data->dest);
+  g_free (data);
+}
+
+static void
+install_file_stat_thread (GTask *task,
+                          gpointer source_object G_GNUC_UNUSED,
+                          gpointer task_data,
+                          GCancellable *cancellable G_GNUC_UNUSED)
+{
+  InstallFileStatData *data = task_data;
+  GStatBuf info;
+
+  if (g_lstat (data->dest, &info) != 0 || !S_ISREG (info.st_mode) ||
+      info.st_size > data->max_size)
+    {
+      g_task_return_new_error (
+        task, NUVASHALAUNCHER_MODPACK_ERROR,
+        NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD,
+        "a downloaded modpack file is missing or exceeds the size limit");
+      return;
+    }
+
+  data->actual_size = info.st_size;
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+install_file_stat_ready (GObject *source G_GNUC_UNUSED,
+                         GAsyncResult *result,
+                         gpointer user_data)
+{
+  InstallFileStatData *data = user_data;
+  InstallFileOp *op = data->op;
+  InstallRun *run = op->run;
+  NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, op->file_index);
+  g_autoptr (GError) error = NULL;
+
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
+    {
+      modpack_install_fail (run, g_steal_pointer (&error));
+      install_file_op_free (op);
+      install_file_stat_data_free (data);
+      return;
+    }
+
+  run->reserved_download_bytes -= op->max_size;
+  run->download_bytes += data->actual_size;
+  run->current++;
+
+  if (run->progress != NULL)
+    run->progress (run->current, run->total, file->path, run->progress_data);
+
+  install_file_op_free (op);
+  install_file_stat_data_free (data);
+  modpack_install_next (run);
 }
 
 static void
@@ -377,28 +586,18 @@ install_file_done (GObject *source G_GNUC_UNUSED,
       g_ptr_array_index (run->used_urls, op->file_index) = g_strdup (attempted_url);
     }
 
-  g_autofree char *dest = g_build_filename (run->temp, file->path, NULL);
-  GStatBuf info;
-  if (g_lstat (dest, &info) != 0 || !S_ISREG (info.st_mode) ||
-      info.st_size > op->max_size)
-    {
-      modpack_install_fail (
-        run,
-        g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
-                             NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD,
-                             "a downloaded modpack file is missing or exceeds the size limit"));
-      install_file_op_free (op);
-      return;
-    }
+  {
+    InstallFileStatData *stat_data = g_new0 (InstallFileStatData, 1);
+    g_autoptr (GTask) task = NULL;
 
-  run->reserved_download_bytes -= op->max_size;
-  run->download_bytes += info.st_size;
-  run->current++;
+    stat_data->dest = g_build_filename (run->temp, file->path, NULL);
+    stat_data->max_size = op->max_size;
+    stat_data->op = op;
 
-  if (run->progress != NULL)
-    run->progress (run->current, run->total, file->path, run->progress_data);
-
-  install_file_op_free (op);
-  modpack_install_next (run);
+    task = g_task_new (NULL, run->children_cancellable,
+                       install_file_stat_ready, stat_data);
+    g_task_set_task_data (task, stat_data, NULL);
+    g_task_run_in_thread (task, install_file_stat_thread);
+  }
 }
 

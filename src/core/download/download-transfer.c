@@ -27,52 +27,76 @@ static void attempt_next (DownloadRequest *);
 static void attempt_failed (DownloadRequest *, GError *);
 static gboolean retry_when_due (gpointer);
 static gboolean retry_cancelled (gpointer);
-static void publish_download (DownloadRequest *);
-
 static void
-fsync_thread (GTask *task,
-               gpointer source_object G_GNUC_UNUSED,
-               gpointer task_data,
-               GCancellable *cancellable G_GNUC_UNUSED)
+publish_thread (GTask *task,
+                gpointer source_object G_GNUC_UNUSED,
+                gpointer task_data,
+                GCancellable *cancellable G_GNUC_UNUSED)
 {
   DownloadRequest *request = task_data;
-  int errsv;
+  g_autoptr (GError) rename_error = NULL;
+  g_autofree char *destination_name = g_path_get_basename (request->dest_path);
 
-  if (fsync (request->fd) == 0)
+  if (request->priority >= DOWNLOAD_PRIORITY_INTERACTIVE)
     {
-      g_task_return_boolean (task, TRUE);
+      int rc;
+      do
+        rc = fsync (request->fd);
+      while (rc != 0 && errno == EINTR);
+
+      if (rc != 0)
+        {
+          int errsv = errno;
+          g_task_return_new_error (task, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                                   NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
+                                   "cannot flush \"%s\": %s", request->tmp_path,
+                                   g_strerror (errsv));
+          return;
+        }
+    }
+
+  if (!nuvashalauncher_fs_rename_at (request->parent_fd, request->tmp_name,
+                                     destination_name, &rename_error))
+    {
+      g_task_return_new_error (task, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                               NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
+                               "cannot rename \"%s\" to \"%s\": %s",
+                               request->tmp_path, request->dest_path,
+                               rename_error->message);
       return;
     }
 
-  errsv = errno;
-  g_task_return_new_error (task, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
-                           "cannot flush \"%s\": %s", request->tmp_path,
-                           g_strerror (errsv));
+  g_task_return_boolean (task, TRUE);
 }
 
 static void
-fsync_ready (GObject *source G_GNUC_UNUSED,
-             GAsyncResult *result,
-             gpointer user_data)
+publish_ready (GObject *source G_GNUC_UNUSED,
+               GAsyncResult *result,
+               gpointer user_data)
 {
   DownloadRequest *request = user_data;
   g_autoptr (GError) error = NULL;
 
+  nuvashalauncher_download_close_sink (request);
+
   if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
-      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        {
-          /* fsync itself may have succeeded; only the GTask wrapper saw the
-             cancellation, so treat it as a plain cancellation. */
-          attempt_failed (request, g_steal_pointer (&error));
-          return;
-        }
       attempt_failed (request, g_steal_pointer (&error));
       return;
     }
 
-  publish_download (request);
+  g_clear_pointer (&request->tmp_path, g_free);
+  if (request->expected_hash != NULL &&
+      nuvashalauncher_download_should_global_cache (request->dest_path))
+    {
+      if (request->global_cache_path == NULL)
+        request->global_cache_path =
+          nuvashalauncher_download_global_cache_path (request->hash_type,
+                                                      request->expected_hash);
+      global_cache_copy (request);
+      return;
+    }
+  request_succeed (request);
 }
 
 static gint64
@@ -581,58 +605,16 @@ verify_and_install (DownloadRequest *request)
       return;
     }
 
-  /* Bulk transfers (e.g. thousands of Minecraft assets) skip per-file fsync()
-   * to avoid heavy filesystem journal flushes; atomic renameat() still
-   * ensures no partial file is ever visible at dest_path. */
-  if (request->priority < DOWNLOAD_PRIORITY_INTERACTIVE)
-    {
-      publish_download (request);
-      return;
-    }
-
-  /* Every byte is in the kernel: flush the file before it gets its final
-   * name. The flush runs in a worker because fsync() has no asynchronous GIO
-   * equivalent and may block on a slow filesystem. */
+  /* Flush (for interactive priority) and atomically rename in a worker thread
+   * so fsync()/renameat() never block the main thread. */
   {
     GTask *task = g_task_new (NULL,
                               g_task_get_cancellable (request->task),
-                              fsync_ready, request);
+                              publish_ready, request);
     g_task_set_task_data (task, request, NULL);
-    g_task_run_in_thread (task, fsync_thread);
+    g_task_run_in_thread (task, publish_thread);
     g_object_unref (task);
   }
-}
-
-static void
-publish_download (DownloadRequest *request)
-{
-  nuvashalauncher_download_close_sink (request);
-
-  g_autofree char *destination_name = g_path_get_basename (request->dest_path);
-  g_autoptr (GError) rename_error = NULL;
-  if (!nuvashalauncher_fs_rename_at (request->parent_fd, request->tmp_name,
-                         destination_name, &rename_error))
-    {
-      attempt_failed (request,
-                      g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_IO,
-                                   "cannot rename \"%s\" to \"%s\": %s",
-                                   request->tmp_path, request->dest_path,
-                                   rename_error->message));
-      return;
-    }
-
-  g_clear_pointer (&request->tmp_path, g_free);
-  if (request->expected_hash != NULL &&
-      nuvashalauncher_download_should_global_cache (request->dest_path))
-    {
-      if (request->global_cache_path == NULL)
-        request->global_cache_path =
-          nuvashalauncher_download_global_cache_path (request->hash_type,
-                                                      request->expected_hash);
-      global_cache_copy (request);
-      return;
-    }
-  request_succeed (request);
 }
 
 /* Ends one attempt. A NULL @error means that a file body arrived

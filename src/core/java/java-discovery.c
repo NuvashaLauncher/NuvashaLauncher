@@ -128,6 +128,7 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
   NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
 
   java->executable = g_steal_pointer (&probe->executable);
+  java->real_executable = realpath (java->executable, NULL);
   java->major_version = major;
   java->arch = g_steal_pointer (&arch);
   java->vendor = g_steal_pointer (&vendor_out);
@@ -281,6 +282,7 @@ try_probe_from_release (const char *executable)
 
   NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
   java->executable = g_strdup (executable);
+  java->real_executable = realpath (java->executable, NULL);
   java->major_version = major;
   java->arch = (os_arch != NULL && *os_arch != '\0') ? g_steal_pointer (&os_arch) : NULL;
   java->vendor = vendor;

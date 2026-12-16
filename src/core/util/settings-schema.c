@@ -5,6 +5,7 @@
 /* GSettings schema lookup and caching for NuvashaLauncherSettings. */
 
 #include "settings.h"
+#include <glib/gstdio.h>
 
 static gboolean
 schema_has_modpack_limits (GSettingsSchema *schema)
@@ -134,6 +135,26 @@ find_settings_schema_locked (void)
         {
           g_autofree char *cache_dir = g_build_filename (
             g_get_user_cache_dir (), "nuvashalauncher", "schemas", NULL);
+          g_autofree char *compiled_file = g_build_filename (
+            cache_dir, "gschemas.compiled", NULL);
+          GStatBuf xml_st;
+          GStatBuf compiled_st;
+
+          if (g_stat (xml_file, &xml_st) == 0 &&
+              g_stat (compiled_file, &compiled_st) == 0 &&
+              compiled_st.st_mtime >= xml_st.st_mtime)
+            {
+              GSettingsSchemaSource *src = g_settings_schema_source_new_from_directory (
+                cache_dir, default_source, FALSE, NULL);
+              if (src != NULL)
+                {
+                  schema = lookup_nuvashalauncher_schema (src);
+                  g_settings_schema_source_unref (src);
+                  if (schema != NULL)
+                    return cache_and_return_schema_locked (schema, env_dir);
+                }
+            }
+
           g_mkdir_with_parents (cache_dir, 0700);
           g_autofree char *cached_xml = g_build_filename (
             cache_dir, "io.github.nuvashalauncher.nuvashalauncher.gschema.xml", NULL);

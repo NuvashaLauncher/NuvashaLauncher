@@ -405,10 +405,6 @@ install_register (InstallRun *run)
   run->moved = TRUE;
 
   modpack_install_seed_manifest_indexes (run);
-  if (run->pending_index_writes > 0)
-    return;
-
-  modpack_install_finish_registration (run);
 }
 
 void

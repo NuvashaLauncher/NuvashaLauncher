@@ -90,6 +90,23 @@ instance_name_forbidden_character (const char *name)
   return NULL;
 }
 
+static const char *
+instance_name_key_cached (NuvashaLauncherInstance *inst, const char *name)
+{
+  const char *raw = g_object_get_data (G_OBJECT (inst), "nuvashalauncher-name-raw");
+  const char *key = g_object_get_data (G_OBJECT (inst), "nuvashalauncher-name-key");
+
+  if (key != NULL && g_strcmp0 (raw, name) == 0)
+    return key;
+
+  char *computed = instance_name_key (name);
+  g_object_set_data_full (G_OBJECT (inst), "nuvashalauncher-name-raw",
+                          g_strdup (name), g_free);
+  g_object_set_data_full (G_OBJECT (inst), "nuvashalauncher-name-key",
+                          computed, g_free);
+  return computed;
+}
+
 gboolean
 instance_name_is_taken (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstance *except,
                const char *name)
@@ -102,7 +119,7 @@ instance_name_is_taken (NuvashaLauncherInstanceManager *self, NuvashaLauncherIns
       g_autoptr (NuvashaLauncherInstance) other =
         g_list_model_get_item (G_LIST_MODEL (self->instances), i);
       g_autofree char *other_name = instance_name (other);
-      g_autofree char *other_key = instance_name_key (other_name);
+      const char *other_key = instance_name_key_cached (other, other_name);
 
       if (other != except && g_strcmp0 (wanted, other_key) == 0)
         return TRUE;

@@ -166,10 +166,10 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
   for (guint i = 0; self->javas != NULL && i < self->javas->len; i++)
     {
       NuvashaLauncherJava *java = g_ptr_array_index (self->javas, i);
-      g_autofree char *real = realpath (java->executable, NULL);
+      const char *real = java->real_executable != NULL
+                           ? java->real_executable : java->executable;
       gboolean is_wanted =
-        wanted_real != NULL &&
-        g_strcmp0 (real != NULL ? real : java->executable, wanted_real) == 0;
+        wanted_real != NULL && g_strcmp0 (real, wanted_real) == 0;
 
       /* The runtime the automatic choice resolves to is the first entry;
          it does not belong in the list again, unless the instance itself
@@ -242,9 +242,10 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
       for (guint i = 0; self->javas != NULL && i < self->javas->len; i++)
         {
           NuvashaLauncherJava *java = g_ptr_array_index (self->javas, i);
-          g_autofree char *real = realpath (java->executable, NULL);
+          const char *real = java->real_executable != NULL
+                               ? java->real_executable : java->executable;
 
-          if (g_strcmp0 (real != NULL ? real : java->executable,
+          if (g_strcmp0 (real,
                           wanted_path_real != NULL ? wanted_path_real : self->wanted) == 0)
             {
               found = TRUE;

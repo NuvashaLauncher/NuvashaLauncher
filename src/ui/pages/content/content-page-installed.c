@@ -264,14 +264,10 @@ bind_installed_icon (InstalledRowWidgets *rw)
 
   if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
     {
-      if (g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
-        {
-          rw->bound_icon_source = g_strdup (file->local_icon_path);
-          nuvashalauncher_icon_widget_bind_file (rw->icon, file->local_icon_path,
-                                                 rw->icon_cancellable);
-          return;
-        }
-      g_clear_pointer (&file->local_icon_path, g_free);
+      rw->bound_icon_source = g_strdup (file->local_icon_path);
+      nuvashalauncher_icon_widget_bind_file (rw->icon, file->local_icon_path,
+                                             rw->icon_cancellable);
+      return;
     }
 
   if (file->local_icon_member != NULL && !item->local_icon_failed)

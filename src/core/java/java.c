@@ -121,6 +121,7 @@ nuvashalauncher_java_free (NuvashaLauncherJava *java)
     return;
 
   g_free (java->executable);
+  g_free (java->real_executable);
   g_free (java->arch);
   g_free (java->vendor);
   g_free (java);
