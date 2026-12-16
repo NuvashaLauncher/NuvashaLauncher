@@ -332,6 +332,10 @@ nuvashalauncher_task_scope_return_error_if_cancelled (NuvashaLauncherTaskScope *
       nuvashalauncher_task_scope_set_state (scope, NUVASHALAUNCHER_TASK_STATE_CANCELLED);
       scope_try_release_when_done (scope, FALSE);
     }
+  else
+    {
+      g_atomic_int_set (&scope->returned, 0);
+    }
 
   nuvashalauncher_task_scope_unref (hold);
   return cancelled;

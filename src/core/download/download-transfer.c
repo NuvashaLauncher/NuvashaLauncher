@@ -722,9 +722,12 @@ stale_json_parse_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpo
 {
   StaleJsonParse *data = user_data;
   DownloadRequest *request = data->request;
-  g_autoptr (JsonParser) parser = g_task_propagate_pointer (G_TASK (result), NULL);
+  g_autoptr (GError) parse_error = NULL;
+  g_autoptr (JsonParser) parser = g_task_propagate_pointer (G_TASK (result), &parse_error);
 
-  if (parser != NULL)
+  if (g_error_matches (parse_error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    nuvashalauncher_download_request_fail (request, g_steal_pointer (&parse_error));
+  else if (parser != NULL)
     nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&parser));
   else
     nuvashalauncher_download_request_fail (request, g_steal_pointer (&data->fallback_error));
@@ -818,8 +821,11 @@ attempt_failed (DownloadRequest *request, GError *error)
       nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_RETRYING);
       g_debug ("download operation=%" G_GUINT64_FORMAT " retry attempt=%u",
                nuvashalauncher_task_scope_get_id (request->scope), request->attempts + 1);
-      request->retry_source = g_timeout_add (delay_ms, retry_when_due, request);
-      g_source_set_name_by_id (request->retry_source, "nuvashalauncher-download-retry");
+      GSource *timer = g_timeout_source_new (delay_ms);
+      g_source_set_callback (timer, retry_when_due, request, NULL);
+      g_source_set_name (timer, "nuvashalauncher-download-retry");
+      request->retry_source = g_source_attach (timer, g_task_get_context (request->task));
+      g_source_unref (timer);
       nuvashalauncher_task_scope_track_source (request->scope, request->retry_source);
       request->retry_cancel_source =
         nuvashalauncher_cancellable_watch (g_task_get_cancellable (request->task),

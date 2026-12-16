@@ -224,16 +224,20 @@ jar_manifest_attribute_with_error (const char *path, const char *name,
         lines[i][--len] = '\0';
     }
 
+  gsize prefix_len = strlen (prefix);
   for (guint i = 0; lines[i] != NULL; i++)
     {
+      if (lines[i][0] == '\0')
+        break;
+
       /* A line that starts with a space continues the one before it,
          which a long class name can need. Check before stripping! */
-      if (lines[i][0] == ' ' || lines[i][0] == '\0')
+      if (lines[i][0] == ' ')
         continue;
 
-      if (g_str_has_prefix (lines[i], prefix))
+      if (g_ascii_strncasecmp (lines[i], prefix, prefix_len) == 0)
         {
-          GString *unfolded = g_string_new (lines[i] + strlen (prefix));
+          GString *unfolded = g_string_new (lines[i] + prefix_len);
 
           while (lines[i + 1] != NULL && lines[i + 1][0] == ' ')
             {

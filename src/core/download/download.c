@@ -227,18 +227,6 @@ usable_expected_hash (const char *hash, GChecksumType type)
   return TRUE;
 }
 
-static gint
-compare_waiting_requests (gconstpointer left, gconstpointer right,
-                          gpointer user_data G_GNUC_UNUSED)
-{
-  const DownloadRequest *a = left;
-  const DownloadRequest *b = right;
-
-  if (a->priority == b->priority)
-    return 0;
-  return a->priority > b->priority ? -1 : 1;
-}
-
 /* ---------------------------------------------------------- *
  * Scheduler slot management
  * ---------------------------------------------------------- */
@@ -283,7 +271,7 @@ nuvashalauncher_download_start_transfer (DownloadRequest *request)
                               : &service->bulk_waiting;
   GCancellable *cancellable = g_task_get_cancellable (request->task);
 
-  g_queue_insert_sorted (queue, request, compare_waiting_requests, NULL);
+  g_queue_push_tail (queue, request);
   g_debug ("download operation=%" G_GUINT64_FORMAT " queued pool=%s queued=%u/%u",
            nuvashalauncher_task_scope_get_id (request->scope), interactive ? "interactive" : "bulk",
            nuvashalauncher_download_service_queued_interactive (service),

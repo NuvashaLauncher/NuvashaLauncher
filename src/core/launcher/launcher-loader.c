@@ -258,7 +258,14 @@ on_install_progress (const char *stage, guint done, guint total,
       self->process.stop_requested || total == 0)
     return;
 
-  percent = (done * 100) / total;
+  percent = (guint) (((guint64) done * 100) / total);
+
+  if (g_strcmp0 (self->process.last_stage, stage) != 0)
+    {
+      g_free (self->process.last_stage);
+      self->process.last_stage = g_strdup (stage);
+      self->process.last_percent = G_MAXUINT;
+    }
 
   if (percent == self->process.last_percent)
     return;
@@ -587,7 +594,7 @@ on_vanilla_only_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                         gpointer user_data)
 {
   LauncherGenCall *call = user_data;
-  NuvashaLauncher *self = call->launcher;
+  g_autoptr (NuvashaLauncher) self = g_steal_pointer (&call->launcher);
   guint64 generation = call->generation;
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherVersionDescription) document =
@@ -615,7 +622,7 @@ on_manifest_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                    gpointer user_data)
 {
   LauncherGenCall *call = user_data;
-  NuvashaLauncher *self = call->launcher;
+  g_autoptr (NuvashaLauncher) self = g_steal_pointer (&call->launcher);
   guint64 generation = call->generation;
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherVersionManifest) manifest =

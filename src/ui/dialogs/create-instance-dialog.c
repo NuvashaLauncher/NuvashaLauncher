@@ -152,7 +152,8 @@ on_create_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
                                           &error);
   if (instance == NULL)
     {
-      nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toast_overlay), error);
+      if (self->toast_overlay != NULL)
+        nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toast_overlay), error);
       return;
     }
 
@@ -179,7 +180,8 @@ on_folder_selected (GObject *source, GAsyncResult *result, gpointer user_data)
           return;
         }
 
-      nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toast_overlay), error);
+      if (self->toast_overlay != NULL)
+        nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toast_overlay), error);
       g_object_unref (self);
       return;
     }
@@ -313,6 +315,7 @@ nuvashalauncher_create_instance_dialog_dispose (GObject *object)
   /* The loader rows are the dialog's; their handlers go with them. */
   g_clear_object (&self->loader_row);
 
+  self->directory_row = NULL;
   gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_CREATE_INSTANCE_DIALOG);
 
   G_OBJECT_CLASS (nuvashalauncher_create_instance_dialog_parent_class)->dispose (object);

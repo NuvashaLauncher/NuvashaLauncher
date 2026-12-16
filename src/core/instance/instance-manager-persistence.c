@@ -709,6 +709,7 @@ nuvashalauncher_instance_manager_load (NuvashaLauncherInstanceManager *self, GEr
     {
       if (g_error_matches (local_error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                            NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT) ||
+          local_error->domain == NUVASHALAUNCHER_INSTANCE_ERROR ||
           local_error->domain == JSON_PARSER_ERROR)
         g_list_store_remove_all (self->instances);
       load_work_result_free (res);
@@ -758,6 +759,7 @@ on_load_worker_done (GObject      *source,
           error != NULL &&
           (g_error_matches (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                             NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT) ||
+           error->domain == NUVASHALAUNCHER_INSTANCE_ERROR ||
            error->domain == JSON_PARSER_ERROR))
         g_list_store_remove_all (self->instances);
 

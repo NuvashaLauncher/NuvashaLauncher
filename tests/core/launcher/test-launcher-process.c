@@ -792,7 +792,7 @@ test_format_log_line (void)
   out = nuvashalauncher_launcher_format_log_line (
     "18:06:21 [stdout]     <log4j:Message><![CDATA[Loading Minecraft 26.3]]></log4j:Message>",
     &is_error);
-  g_assert_cmpstr (out, ==, "18:06:21 Loading Minecraft 26.3");
+  g_assert_cmpstr (out, ==, "Loading Minecraft 26.3");
   g_assert_false (is_error);
   g_clear_pointer (&out, g_free);
 
@@ -800,7 +800,7 @@ test_format_log_line (void)
   is_error = FALSE;
   out = nuvashalauncher_launcher_format_log_line (
     "18:06:21 [stdout]     <log4j:Message><![CDATA[Loading 204 mods:", &is_error);
-  g_assert_cmpstr (out, ==, "18:06:21 Loading 204 mods:");
+  g_assert_cmpstr (out, ==, "Loading 204 mods:");
   g_assert_false (is_error);
   g_clear_pointer (&out, g_free);
 
@@ -809,7 +809,7 @@ test_format_log_line (void)
   out = nuvashalauncher_launcher_format_log_line (
     "18:06:59 [stdout]     <log4j:Throwable><![CDATA[com.google.gson.JsonParseException: bad",
     &is_error);
-  g_assert_cmpstr (out, ==, "18:06:59 com.google.gson.JsonParseException: bad");
+  g_assert_cmpstr (out, ==, "com.google.gson.JsonParseException: bad");
   g_assert_true (is_error);
   g_clear_pointer (&out, g_free);
 
@@ -818,14 +818,14 @@ test_format_log_line (void)
   out = nuvashalauncher_launcher_format_log_line (
     "18:06:59 [stdout] \tat knot//net.minecraft.client.Main.main(Main.java:1)",
     &is_error);
-  g_assert_cmpstr (out, ==, "18:06:59 \tat knot//net.minecraft.client.Main.main(Main.java:1)");
+  g_assert_cmpstr (out, ==, "\tat knot//net.minecraft.client.Main.main(Main.java:1)");
   g_clear_pointer (&out, g_free);
 
   /* stderr lines keep the [error] prefix and set is_error. */
   is_error = FALSE;
   out = nuvashalauncher_launcher_format_log_line (
     "18:06:59 [stderr] Failed to load plugin", &is_error);
-  g_assert_cmpstr (out, ==, "18:06:59 [error] Failed to load plugin");
+  g_assert_cmpstr (out, ==, "[error] Failed to load plugin");
   g_assert_true (is_error);
 }
 

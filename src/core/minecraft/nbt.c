@@ -832,13 +832,13 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
     case NUVASHALAUNCHER_NBT_INT_ARRAY:
       {
         gsize count = tag->v_int_array.data != NULL ? tag->v_int_array.len : 0;
+        if (count > 0 && count > (G_MAXUINT - out->len - 4) / sizeof (guint32))
+          break;
         write_u32_be (out, (guint32) count);
         if (count > 0)
           {
             gsize old_len = out->len;
             gsize add_bytes = count * sizeof (guint32);
-            if (count > (G_MAXUINT - old_len) / sizeof (guint32))
-              break;
             g_byte_array_set_size (out, (guint) (old_len + add_bytes));
 #if G_BYTE_ORDER == G_BIG_ENDIAN
             memcpy (out->data + old_len, tag->v_int_array.data, add_bytes);
@@ -858,13 +858,13 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
     case NUVASHALAUNCHER_NBT_LONG_ARRAY:
       {
         gsize count = tag->v_long_array.data != NULL ? tag->v_long_array.len : 0;
+        if (count > 0 && count > (G_MAXUINT - out->len - 4) / sizeof (guint64))
+          break;
         write_u32_be (out, (guint32) count);
         if (count > 0)
           {
             gsize old_len = out->len;
             gsize add_bytes = count * sizeof (guint64);
-            if (count > (G_MAXUINT - old_len) / sizeof (guint64))
-              break;
             g_byte_array_set_size (out, (guint) (old_len + add_bytes));
 #if G_BYTE_ORDER == G_BIG_ENDIAN
             memcpy (out->data + old_len, tag->v_long_array.data, add_bytes);

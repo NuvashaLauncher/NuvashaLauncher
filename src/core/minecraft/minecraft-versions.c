@@ -51,6 +51,9 @@ ensure_cache_directory (GError **error)
 static char *
 safe_file_name (const char *id)
 {
+  if (id == NULL || *id == '\0' || g_str_equal (id, ".") || g_str_equal (id, ".."))
+    return g_strdup ("_");
+
   char *name = g_strdup (id);
 
   for (char *p = name; *p != '\0'; p++)

@@ -123,8 +123,6 @@ launch_finished_with_error (NuvashaLauncher *self, GError *error)
       return;
     }
 
-  if (error != NULL)
-    log_line (self, TAG_STATE, "%s", error->message);
   g_clear_error (&self->launch_error);
   self->launch_error = error != NULL ? g_error_copy (error) : NULL;
   launcher_failed (self, nuvashalauncher_error_message (error));

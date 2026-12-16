@@ -63,6 +63,8 @@ loose_json_string (const guint8 *data, gsize length, const char *name)
       /* A backslash escapes the next character, including another backslash. */
       if (*end == '\\')
         {
+          if ((gsize) (end + 1 - (const char *) data) >= length)
+            break;
           end++;
           continue;
         }

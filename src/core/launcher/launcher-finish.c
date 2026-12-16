@@ -64,7 +64,7 @@ crash_reports_batch_ready (GObject      *source,
            * accepting any report from the launch second avoids treating
            * a report written after spawn as an old report merely because
            * its timestamp was rounded down. */
-          if (modified_seconds >= (guint64) started_seconds)
+          if (started_seconds > 0 && modified_seconds >= (guint64) started_seconds)
             {
               crashed = TRUE;
               break;
@@ -175,14 +175,6 @@ finish_launch (NuvashaLauncher *self)
 static void
 finish_launch_after_natives (NuvashaLauncher *self)
 {
-
-  if (self->process.stop_timeout != 0)
-    {
-      /* Through the scope, which is where this source is registered. */
-      nuvashalauncher_task_scope_remove_source (self->scope, self->process.stop_timeout);
-      self->process.stop_timeout = 0;
-    }
-
   /* A game that was asked to stop and did, however it did, has not
      crashed: the force stop reports itself in the log instead. */
   if (self->process.stop_requested)

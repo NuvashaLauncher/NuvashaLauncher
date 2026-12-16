@@ -85,13 +85,11 @@ operation_finished (ResolveRequest *request, ResolveStep next, GError *error)
 {
   request_fail (request, error);
 
-  if (--request->pending == 0)
-    {
-      if (request->error != NULL)
-        g_cancellable_cancel (request->cancellable);
+  if (request->error != NULL)
+    g_cancellable_cancel (request->cancellable);
 
-      next (request);
-    }
+  if (--request->pending == 0)
+    next (request);
 }
 
 /* Complete the request with the resolved version or an error. */
@@ -539,10 +537,19 @@ request_new (const char         *version_id,
     g_build_filename (request->data_dir, "versions", name, NULL);
   request->client_jar = g_build_filename (request->versions_dir, jar, NULL);
 
-  /* The operation owns the cancellation: whoever started it stops it
-     through the handle it was given. The cancellable above is cancelled on
-     a failure as well, which the caller knows nothing about. */
-  nuvashalauncher_task_scope_follow_cancellable (scope, request->cancellable);
+  /* Cancel request->cancellable when the caller cancels the returned scope. */
+  {
+    GCancellable *scope_cancellable = nuvashalauncher_task_scope_get_cancellable (scope);
+    if (scope_cancellable != NULL)
+      {
+        guint watch_id = nuvashalauncher_cancellable_watch (
+          scope_cancellable,
+          (GSourceFunc) G_CALLBACK (g_cancellable_cancel),
+          g_object_ref (request->cancellable),
+          g_object_unref);
+        nuvashalauncher_task_scope_track_source (scope, watch_id);
+      }
+  }
 
   return request;
 }

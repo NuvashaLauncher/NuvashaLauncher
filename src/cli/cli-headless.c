@@ -367,7 +367,7 @@ on_launch_state (NuvashaLauncher *launcher,
       break;
     default:
       (void) launcher;
-      if (data->quiet)
+      if (!data->quiet)
         cli_progress_update (&data->progress,
                              nuvashalauncher_launch_state_to_string (state),
                              -1.0);

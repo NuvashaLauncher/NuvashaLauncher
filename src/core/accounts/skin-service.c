@@ -170,7 +170,23 @@ tracker_notify_idle (NuvashaLauncherSkinActivityTracker *tracker)
   for (guint i = 0; i < snapshot->len; i++)
     {
       SkinIdleWatch *copy = g_ptr_array_index (snapshot, i);
-      copy->func (copy->user_data);
+      gboolean still_registered = FALSE;
+
+      if (tracker->idle_watches != NULL)
+        {
+          for (guint j = 0; j < tracker->idle_watches->len; j++)
+            {
+              SkinIdleWatch *cur = g_ptr_array_index (tracker->idle_watches, j);
+              if (cur->func == copy->func && cur->user_data == copy->user_data)
+                {
+                  still_registered = TRUE;
+                  break;
+                }
+            }
+        }
+
+      if (still_registered)
+        copy->func (copy->user_data);
     }
 }
 
@@ -965,6 +981,8 @@ send_pending_cape_change (NuvashaLauncherSkinService *self)
   message = nuvashalauncher_minecraft_services_message (
     cape_id != NULL && *cape_id != '\0' ? SOUP_METHOD_PUT : SOUP_METHOD_DELETE,
     "/minecraft/profile/capes/active", self->account->access_token);
+  if (message == NULL)
+    return;
   if (cape_id != NULL && *cape_id != '\0')
     {
       g_autoptr (JsonBuilder) builder = json_builder_new ();
@@ -1033,6 +1051,8 @@ nuvashalauncher_skin_service_delete_active_skin (NuvashaLauncherSkinService *sel
   message = nuvashalauncher_minecraft_services_message (
     SOUP_METHOD_DELETE, "/minecraft/profile/skins/active",
     self->account->access_token);
+  if (message == NULL)
+    return;
   self->delete_in_flight++;
   skin_service_update_busy (self);
   tracker_begin (self->tracker);

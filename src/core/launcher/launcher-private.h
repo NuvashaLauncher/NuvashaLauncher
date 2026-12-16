@@ -42,6 +42,8 @@ struct _NuvashaLauncher
   GQueue *lines;
   GPtrArray *pending_batch;
   guint batch_flush_source;
+  time_t last_log_second;
+  char last_log_stamp[16];
 
   /* Values selected during launch preparation. */
   struct {

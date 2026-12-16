@@ -448,6 +448,12 @@ nuvashalauncher_launch_redact (GPtrArray *argv)
             }
         }
 
+      if (g_str_has_prefix (argument, "token:"))
+        {
+          append_argument (out, "token:***");
+          continue;
+        }
+
       append_argument (out, argument);
     }
 

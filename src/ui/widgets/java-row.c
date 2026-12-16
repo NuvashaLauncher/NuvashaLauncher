@@ -410,13 +410,13 @@ nuvashalauncher_java_row_set_custom (NuvashaLauncherJavaRow *self,
   g_set_str (&self->wanted, path);
 
   /* Reuse an entry that detection already reports. */
-  for (guint i = 0; self->javas != NULL && i < self->javas->len; i++)
+  g_autofree char *real = realpath (path, NULL);
+  for (guint i = 0; real != NULL && self->javas != NULL && i < self->javas->len; i++)
     {
       NuvashaLauncherJava *java = g_ptr_array_index (self->javas, i);
       g_autofree char *java_real = realpath (java->executable, NULL);
-      g_autofree char *real = realpath (path, NULL);
 
-      if (g_strcmp0 (java_real, real) == 0)
+      if (java_real != NULL && g_strcmp0 (java_real, real) == 0)
         {
           if (self->ready)
             {

@@ -18,6 +18,9 @@
 char *
 nuvashalauncher_resolve_safe_name (const char *id)
 {
+  if (id == NULL || *id == '\0' || g_str_equal (id, ".") || g_str_equal (id, ".."))
+    return g_strdup ("_");
+
   char *name = g_strdup (id);
 
   for (char *p = name; *p != '\0'; p++)
@@ -239,27 +242,21 @@ nuvashalauncher_resolve_native_classifier (const NuvashaLauncherLibrary       *l
 
   /* Without a jar published under a classifier there are no natives to
      pick, whatever the tables say. */
-  if (library->classifiers == NULL)
+  if (library->classifiers == NULL || context->os_name == NULL)
     return NULL;
 
   /* Prefer architecture-specific classifiers (e.g. natives-linux-arm64 on
      aarch64) before falling back to a generic OS classifier such as
      natives-linux, which is typically x86_64-only. */
   spellings = arch_spellings (context->os_arch);
-  if (spellings[0] != NULL)
+  for (guint i = 0; spellings[i] != NULL; i++)
     {
-      g_hash_table_iter_init (&iter, library->classifiers);
-      while (g_hash_table_iter_next (&iter, &key, NULL))
-        {
-          for (guint i = 0; spellings[i] != NULL; i++)
-            {
-              g_autofree char *name =
-                g_strdup_printf ("natives-%s-%s", context->os_name, spellings[i]);
+      g_autofree char *name =
+        g_strdup_printf ("natives-%s-%s", context->os_name, spellings[i]);
+      gpointer orig_key = NULL;
 
-              if (g_strcmp0 (key, name) == 0)
-                return key;
-            }
-        }
+      if (g_hash_table_lookup_extended (library->classifiers, name, &orig_key, NULL))
+        return orig_key;
     }
 
   if (library->natives != NULL)

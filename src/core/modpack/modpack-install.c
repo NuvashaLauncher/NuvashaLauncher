@@ -434,24 +434,13 @@ modpack_install_finish_registration (InstallRun *run)
                 "modpack-summary", pack->summary,
                 "modpack-version-id", pack->version_id,
                 NULL);
-  if (!nuvashalauncher_instance_manager_save (run->manager, &error))
-    {
-      GListStore *store = nuvashalauncher_instance_manager_get_instances (run->manager);
-      guint pos = 0;
-      if (g_list_store_find (store, instance, &pos))
-        g_list_store_remove (store, pos);
-      modpack_install_fail (run, g_steal_pointer (&error));
-      return;
-    }
-
   if (pack->icon != NULL)
     {
       g_autofree char *icon = g_build_filename (run->target, pack->icon, NULL);
 
       if (g_file_test (icon, G_FILE_TEST_IS_REGULAR))
         {
-          if (!nuvashalauncher_instance_set_string (instance, "icon", icon, &error) ||
-              !nuvashalauncher_instance_manager_save (run->manager, &error))
+          if (!nuvashalauncher_instance_set_string (instance, "icon", icon, &error))
             {
               GListStore *store = nuvashalauncher_instance_manager_get_instances (run->manager);
               guint pos = 0;
@@ -461,6 +450,16 @@ modpack_install_finish_registration (InstallRun *run)
               return;
             }
         }
+    }
+
+  if (!nuvashalauncher_instance_manager_save (run->manager, &error))
+    {
+      GListStore *store = nuvashalauncher_instance_manager_get_instances (run->manager);
+      guint pos = 0;
+      if (g_list_store_find (store, instance, &pos))
+        g_list_store_remove (store, pos);
+      modpack_install_fail (run, g_steal_pointer (&error));
+      return;
     }
 
   nuvashalauncher_task_scope_return_pointer (run->scope, g_object_ref (instance),
@@ -499,6 +498,15 @@ modpack_install_next (InstallRun *run)
     {
       goffset available = MODPACK_DOWNLOAD_MAX_TOTAL_SIZE -
                           run->download_bytes - run->reserved_download_bytes;
+      if (available <= 0)
+        {
+          modpack_install_fail (
+            run,
+            g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
+                                 NUVASHALAUNCHER_MODPACK_ERROR_SIZE_LIMIT,
+                                 "modpack download exceeds total size limit"));
+          break;
+        }
       if (run->in_flight > 0 && available < run->max_file_size)
         break;
 

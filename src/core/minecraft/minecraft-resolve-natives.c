@@ -52,7 +52,7 @@ excluded_by (const char *prefix, const char *name)
 static gboolean
 entry_excluded (GPtrArray *exclude, const char *name)
 {
-  if (exclude == NULL)
+  if (exclude == NULL || exclude->len == 0)
     return excluded_by ("META-INF/", name);
 
   for (guint i = 0; i < exclude->len; i++)

@@ -612,11 +612,23 @@ folder_batch_write_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   g_mutex_lock (&index_io_mutex);
   if (!load_folder_map_locked (run->folder, &map, &error))
     {
-      /* Recover from a corrupted .index.json by rebuilding from a fresh map. */
-      g_clear_error (&error);
-      map = g_hash_table_new_full (
-        g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_content_index_entry_free);
+      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) ||
+          error->domain == JSON_PARSER_ERROR ||
+          g_error_matches (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                           NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID))
+        {
+          /* Recover from a missing or corrupted .index.json by rebuilding from a fresh map. */
+          g_clear_error (&error);
+          map = g_hash_table_new_full (
+            g_str_hash, g_str_equal, g_free,
+            (GDestroyNotify) nuvashalauncher_content_index_entry_free);
+        }
+      else
+        {
+          g_mutex_unlock (&index_io_mutex);
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
     }
 
   for (guint i = 0; i < run->batch->len; i++)

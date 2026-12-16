@@ -404,7 +404,7 @@ facet_add (GPtrArray *facets, const char *name, const char *value)
 /* The loader facet: Quilt and Fabric in one array, because Modrinth reads
  * an OR inside it and Quilt runs Fabric mods. */
 static void
-facet_add_loaders (GPtrArray *facets, const char *loader)
+facet_add_loaders (GPtrArray *facets, const char *loader, const char *game_version)
 {
   g_autoptr (GPtrArray) inner = g_ptr_array_new_with_free_func (g_free);
   g_autofree char *facet = g_strdup_printf ("categories:%s", loader);
@@ -413,6 +413,9 @@ facet_add_loaders (GPtrArray *facets, const char *loader)
 
   if (g_strcmp0 (loader, "quilt") == 0)
     g_ptr_array_add (inner, g_strdup ("categories:fabric"));
+  else if (g_strcmp0 (loader, "neoforge") == 0 &&
+           g_strcmp0 (game_version, "1.20.1") == 0)
+    g_ptr_array_add (inner, g_strdup ("categories:forge"));
 
   g_ptr_array_add (facets, g_steal_pointer (&inner));
 }
@@ -452,7 +455,7 @@ nuvashalauncher_modrinth_facets (const NuvashaLauncherModrinthSearch *search)
    * and a shader pack itself, whatever runs it. */
   if (nuvashalauncher_content_type_needs_loader (search->type) && search->loader != NULL &&
       *search->loader != '\0')
-    facet_add_loaders (facets, search->loader);
+    facet_add_loaders (facets, search->loader, search->minecraft_version);
 
   if (search->loaders != NULL && search->loaders->len > 0)
     {
@@ -519,7 +522,7 @@ nuvashalauncher_modrinth_search_url (const NuvashaLauncherModrinthSearch *search
   if (search->sort != NULL && *search->sort != '\0')
     {
       g_autofree char *sort_escaped =
-        g_uri_escape_string (search->sort, NULL, TRUE);
+        g_uri_escape_string (search->sort, NULL, FALSE);
       return g_strdup_printf (
           NUVASHALAUNCHER_MODRINTH_URL "/search?query=%s&facets=%s&index=%s&offset=%u&limit=%u", query,
           escaped, sort_escaped, search->offset, limit);

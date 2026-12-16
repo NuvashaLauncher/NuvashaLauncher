@@ -177,9 +177,16 @@ answer_if_cancelled (AuthRequest *self)
 {
   GTask *task = NULL;
 
-  if (self->task == NULL ||
-      !nuvashalauncher_task_scope_return_error_if_cancelled (self->scope))
+  if (self->task == NULL)
     return FALSE;
+
+  if (!g_cancellable_is_cancelled (g_task_get_cancellable (self->task)))
+    return FALSE;
+
+  if (!nuvashalauncher_task_scope_return_error_if_cancelled (self->scope))
+    nuvashalauncher_task_scope_return_error (
+      self->scope,
+      g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled"));
 
   task = g_steal_pointer (&self->task);
   g_object_unref (task);
@@ -435,7 +442,7 @@ auth_read_ready (GObject *source, GAsyncResult *result, gpointer user_data)
       return;
     }
 
-  g_free (self->body);
+  nuvashalauncher_secure_clear_string (&self->body);
   self->body = self->response_bytes->data != NULL
                  ? g_strndup ((const char *) self->response_bytes->data,
                               self->response_bytes->len)

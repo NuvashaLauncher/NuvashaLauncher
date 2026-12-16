@@ -282,12 +282,13 @@ has_nvidia_gpu (void)
 }
 
 static void
-register_gamemode_portal_for_pid (pid_t pid)
+on_gamemode_bus_ready (GObject      *source G_GNUC_UNUSED,
+                       GAsyncResult *result,
+                       gpointer      user_data)
 {
-  if (pid <= 1)
-    return;
+  pid_t pid = GPOINTER_TO_INT (user_data);
+  g_autoptr (GDBusConnection) bus = g_bus_get_finish (result, NULL);
 
-  g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
   if (bus == NULL)
     return;
 
@@ -301,6 +302,16 @@ register_gamemode_portal_for_pid (pid_t pid)
                           G_DBUS_CALL_FLAGS_NONE,
                           2000,
                           NULL, NULL, NULL);
+}
+
+static void
+register_gamemode_portal_for_pid (pid_t pid)
+{
+  if (pid <= 1)
+    return;
+
+  g_bus_get (G_BUS_TYPE_SESSION, NULL, on_gamemode_bus_ready,
+             GINT_TO_POINTER (pid));
 }
 
 gboolean
@@ -384,7 +395,15 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
      logs, its crash reports. */
   g_subprocess_launcher_set_cwd (launcher, self->game_directory);
 
+  self->process.stop_requested = FALSE;
+  guint64 gen = self->launch_generation;
   set_state (self, NUVASHALAUNCHER_LAUNCH_LAUNCHING, "starting the game");
+  if (self->process.stop_requested || self->launch_generation != gen)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                           "launch was cancelled");
+      return FALSE;
+    }
 
   /* What is about to run, with the token of the session taken out and long
      classpaths summarized so the log stays readable. */
@@ -400,7 +419,7 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
             const char *cp = g_ptr_array_index (argv, ++i);
             guint entries = 1;
             for (const char *p = cp; p != NULL && *p != '\0'; p++)
-              if (*p == ':')
+              if (*p == G_SEARCHPATH_SEPARATOR)
                 entries++;
             if (entries > 3)
               g_ptr_array_add (log_argv, g_strdup_printf ("<%u entries>", entries));

@@ -260,9 +260,6 @@ nuvashalauncher_java_select (GPtrArray  *javas,
         }
     }
 
-  if (best_headless != NULL)
-    return best_headless;
-
   if (required_major == 16)
     {
       for (guint i = 0; i < javas->len; i++)

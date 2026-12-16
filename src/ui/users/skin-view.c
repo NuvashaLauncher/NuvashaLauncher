@@ -265,7 +265,15 @@ on_unrealize (GtkGLArea *area)
     return;
   gtk_gl_area_make_current (area);
   if (gtk_gl_area_get_error (area) != NULL)
-    return;
+    {
+      self->skin_texture = self->cape_texture = self->program =
+        self->vertex_buffer = self->vertex_array = 0;
+      self->skin_vertex_count = 0;
+      self->cape_vertex_count = 0;
+      self->geometry_dirty = TRUE;
+      self->ready = FALSE;
+      return;
+    }
   if (self->skin_texture) glDeleteTextures (1, &self->skin_texture);
   if (self->cape_texture) glDeleteTextures (1, &self->cape_texture);
   if (self->vertex_buffer) glDeleteBuffers (1, &self->vertex_buffer);

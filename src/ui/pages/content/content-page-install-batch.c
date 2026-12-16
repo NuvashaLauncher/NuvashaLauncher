@@ -110,7 +110,8 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
           for (guint i = 0; i < pending->len; i++)
             {
               NuvashaLauncherModrinthDependency *dep = g_ptr_array_index (pending, i);
-              if (!g_hash_table_contains (batch->seen, dep->project_id))
+              if (dep->project_id != NULL &&
+                  !g_hash_table_contains (batch->seen, dep->project_id))
                 {
                   g_hash_table_add (batch->seen, g_strdup (dep->project_id));
                   g_ptr_array_add (batch->queue, nuvashalauncher_modrinth_dependency_copy (dep));
@@ -217,7 +218,8 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
           for (guint i = 0; i < pending->len; i++)
             {
               NuvashaLauncherModrinthDependency *dep = g_ptr_array_index (pending, i);
-              if (!g_hash_table_contains (batch->seen, dep->project_id))
+              if (dep->project_id != NULL &&
+                  !g_hash_table_contains (batch->seen, dep->project_id))
                 {
                   g_hash_table_add (batch->seen, g_strdup (dep->project_id));
                   g_ptr_array_add (batch->queue, nuvashalauncher_modrinth_dependency_copy (dep));

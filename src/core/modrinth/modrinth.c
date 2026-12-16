@@ -624,7 +624,7 @@ on_batch_chunk_done (GObject *source G_GNUC_UNUSED,
         merge->scope,
         g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled"));
     }
-  else if (g_hash_table_size (merge->merged) == 0 && merge->first_error != NULL)
+  else if (merge->first_error != NULL)
     {
       nuvashalauncher_task_scope_return_error (
         merge->scope, g_steal_pointer (&merge->first_error));

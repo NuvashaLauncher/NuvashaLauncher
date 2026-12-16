@@ -536,8 +536,10 @@ identify_batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
 
   g_clear_error (&error);
+  gboolean finished = run->finished;
   identify_request_free (request);
-  identify_start (run);
+  if (!finished)
+    identify_start (run);
 }
 
 static void
@@ -579,8 +581,10 @@ identify_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
    * keeps its own name and the page works all the same. */
   g_clear_error (&error);
 
+  gboolean finished = run->finished;
   identify_request_free (request);
-  identify_start (run);
+  if (!finished)
+    identify_start (run);
 }
 
 static void

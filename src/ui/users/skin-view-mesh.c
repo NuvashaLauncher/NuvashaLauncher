@@ -234,7 +234,9 @@ nuvashalauncher_skin_prepare_classic_upload (GBytes *skin)
 
   stride = (gsize) width * 4;
   pixels = g_malloc (stride * height);
-  gdk_texture_download (texture, pixels, stride);
+  g_autoptr (GdkTextureDownloader) downloader = gdk_texture_downloader_new (texture);
+  gdk_texture_downloader_set_format (downloader, GDK_MEMORY_R8G8B8A8);
+  gdk_texture_downloader_download_into (downloader, pixels, stride);
   slim = is_slim_atlas (pixels, width, height, stride);
   if (!slim)
     return g_bytes_ref (skin);
@@ -259,7 +261,7 @@ nuvashalauncher_skin_prepare_classic_upload (GBytes *skin)
 
   pixels_bytes = g_bytes_new_take (g_steal_pointer (&pixels), stride * height);
   g_clear_object (&texture);
-  texture = gdk_memory_texture_new (width, height, GDK_MEMORY_DEFAULT,
+  texture = gdk_memory_texture_new (width, height, GDK_MEMORY_R8G8B8A8,
                                     pixels_bytes, stride);
   result = gdk_texture_save_to_png_bytes (texture);
   return g_steal_pointer (&result);

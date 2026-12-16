@@ -132,44 +132,53 @@ log_line_raw (NuvashaLauncher *self,
               const char      *text)
 {
   time_t current_second = (time_t) (g_get_real_time () / G_USEC_PER_SEC);
-  struct tm local_tm;
-  char stamp[16];
   g_autofree char *censored = NULL;
   const char *safe_body = NULL;
-  g_autofree char *line = NULL;
+  char *line = NULL;
+  gboolean emit_single;
+  gboolean emit_batch;
   guint limit;
 
   censored = censor_private_text (self, text);
   safe_body = censored != NULL ? censored : (text != NULL ? text : "");
 
-  if (localtime_r (&current_second, &local_tm) != NULL)
-    snprintf (stamp, sizeof (stamp), "%02d:%02d:%02d",
-              local_tm.tm_hour, local_tm.tm_min, local_tm.tm_sec);
-  else
-    g_strlcpy (stamp, "--:--:--", sizeof (stamp));
+  if (self->last_log_stamp[0] == '\0' || current_second != self->last_log_second)
+    {
+      struct tm local_tm;
+      self->last_log_second = current_second;
+      if (localtime_r (&current_second, &local_tm) != NULL)
+        snprintf (self->last_log_stamp, sizeof (self->last_log_stamp),
+                  "%02d:%02d:%02d",
+                  local_tm.tm_hour, local_tm.tm_min, local_tm.tm_sec);
+      else
+        g_strlcpy (self->last_log_stamp, "--:--:--", sizeof (self->last_log_stamp));
+    }
 
   /* The time it happened, where it came from and the line itself. */
-  line = g_strdup_printf ("%s [%s] %s", stamp, tag, safe_body);
+  line = g_strdup_printf ("%s [%s] %s", self->last_log_stamp, tag, safe_body);
 
   limit = nuvashalauncher_launcher_get_line_limit (self);
 
-  g_queue_push_tail (self->lines, g_strdup (line));
+  g_queue_push_tail (self->lines, line);
 
   /* The oldest line goes first: a long game must not grow the log for
      ever. */
   while (g_queue_get_length (self->lines) > limit)
     g_free (g_queue_pop_head (self->lines));
 
-  if (g_signal_has_handler_pending (
-        self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT],
-        0, FALSE))
+  emit_single = g_signal_has_handler_pending (
+    self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT],
+    0, FALSE);
+  emit_batch = self->pending_batch != NULL &&
+    g_signal_has_handler_pending (
+      self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT_BATCH],
+      0, FALSE);
+
+  if (emit_single)
     g_signal_emit (self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT], 0,
                    line, g_strcmp0 (tag, TAG_STDERR) == 0);
 
-  if (self->pending_batch != NULL &&
-      g_signal_has_handler_pending (
-        self, nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_OUTPUT_BATCH],
-        0, FALSE))
+  if (emit_batch)
     {
       g_ptr_array_add (self->pending_batch, g_strdup (line));
       if (self->pending_batch->len > limit)
@@ -211,7 +220,7 @@ nuvashalauncher_launcher_get_log_text (NuvashaLauncher *self)
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), g_strdup (""));
 
-  text = g_string_new (NULL);
+  text = g_string_sized_new ((gsize) g_queue_get_length (self->lines) * 80);
 
   for (GList *item = self->lines->head; item != NULL; item = item->next)
     {
@@ -297,7 +306,7 @@ nuvashalauncher_launcher_format_log_line (const char *line,
   if (line == NULL)
     return NULL;
 
-  has_timestamp = strlen (line) >= 9 && line[2] == ':' &&
+  has_timestamp = strnlen (line, 9) == 9 && line[2] == ':' &&
                   line[5] == ':' && line[8] == ' ';
   if (has_timestamp)
     body = line + 9;
@@ -361,17 +370,10 @@ nuvashalauncher_launcher_format_log_line (const char *line,
         return NULL;
     }
 
-  if (has_timestamp)
-    {
-      if (is_error && g_str_has_prefix (line + 9, "[stderr] "))
-        result = g_strdup_printf ("%.8s [error] %.*s", line, (int) content_len, content);
-      else
-        result = g_strdup_printf ("%.8s %.*s", line, (int) content_len, content);
-    }
+  if (has_timestamp && is_error && g_str_has_prefix (line + 9, "[stderr] "))
+    result = g_strdup_printf ("[error] %.*s", (int) content_len, content);
   else
-    {
-      result = g_strndup (content, content_len);
-    }
+    result = g_strndup (content, content_len);
 
   if (!is_error &&
       (strstr (result, "[error]") != NULL ||

@@ -3,6 +3,7 @@
  */
 
 #include "launcher-private.h"
+#include "accounts/accounts-private.h"
 #include "accounts/auth-microsoft.h"
 #include "instance/instance-components.h"
 #include "util/i18n.h"
@@ -22,12 +23,26 @@
 static void
 set_log_private_values (NuvashaLauncher *self, const NuvashaLauncherLaunchSession *session)
 {
-  g_clear_pointer (&self->log_access_token, g_free);
-  g_clear_pointer (&self->log_session, g_free);
+  nuvashalauncher_secure_clear_string (&self->log_access_token);
+  nuvashalauncher_secure_clear_string (&self->log_session);
   g_clear_pointer (&self->log_uuid, g_free);
 
   if (session == NULL)
     return;
+
+  g_autofree char *undashed_uuid = NULL;
+  if (session->uuid != NULL)
+    {
+      gsize len = strlen (session->uuid);
+      undashed_uuid = g_malloc (len + 1);
+      gsize j = 0;
+      for (gsize i = 0; i < len; i++)
+        {
+          if (session->uuid[i] != '-')
+            undashed_uuid[j++] = session->uuid[i];
+        }
+      undashed_uuid[j] = '\0';
+    }
 
   if (session->access_token != NULL && *session->access_token != '\0' &&
       g_strcmp0 (session->access_token, NUVASHALAUNCHER_LAUNCH_OFFLINE_TOKEN) != 0)
@@ -35,12 +50,11 @@ set_log_private_values (NuvashaLauncher *self, const NuvashaLauncherLaunchSessio
       self->log_access_token = g_strdup (session->access_token);
       self->log_session = g_strdup_printf ("token:%s:%s",
                                            session->access_token,
-                                           session->uuid != NULL
-                                             ? session->uuid : "");
+                                           undashed_uuid != NULL ? undashed_uuid : "");
     }
 
-  if (session->uuid != NULL)
-    self->log_uuid = g_strdup (session->uuid);
+  if (undashed_uuid != NULL)
+    self->log_uuid = g_steal_pointer (&undashed_uuid);
 }
 
 /* The Java a launch runs with: the one the instance asks for, or the
@@ -609,7 +623,7 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
              gpointer user_data)
 {
   LauncherGenCall *call = user_data;
-  NuvashaLauncher *self = call->launcher;
+  g_autoptr (NuvashaLauncher) self = g_steal_pointer (&call->launcher);
   guint64 generation = call->generation;
   g_autoptr (GError) error = NULL;
   NuvashaLauncherResolvedVersion *resolved = nuvashalauncher_resolve_version_finish (result, &error);
