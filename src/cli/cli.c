@@ -298,7 +298,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
         extra_positional = TRUE;
     }
 
-  const char *import_target = opts.import_path != NULL ? opts.import_path : positional_mrpack;
+  g_return_val_if_fail (nuvashalauncher_cli_try_run != NULL, FALSE);
   guint actions = (opts.show_version ? 1u : 0u) +
                   (opts.show_instances ? 1u : 0u) +
                   (opts.show_accounts ? 1u : 0u) +
@@ -409,7 +409,6 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
                                   (int) ram_mib, opts.jvm_args, opts.quiet);
   else
     {
-      (void) import_target;
       cli_options_clear (&opts);
       return FALSE;
     }

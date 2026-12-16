@@ -7,10 +7,12 @@
 
 .nuvashalauncher-empty-state {
   padding: 24px;
+  border-radius: 14px;
 }
 
 .nuvashalauncher-download-row {
   padding: 6px 8px;
+  border-radius: 12px;
 }
 
 .nuvashalauncher-skin-actions {
@@ -67,15 +69,11 @@
 
 .nuvashalauncher-list-section {
   margin: 0 12px 12px;
+  border-radius: 12px;
 }
 
 .nuvashalauncher-content-file-row {
   min-height: 52px;
-}
-
-.nuvashalauncher-download-row,
-.nuvashalauncher-list-section {
-  border-radius: 12px;
 }
 
 .nuvashalauncher-dialog-content > .boxed-list,
@@ -90,10 +88,6 @@
 
 .nuvashalauncher-skin-actions > button {
   min-height: 34px;
-}
-
-.nuvashalauncher-empty-state {
-  border-radius: 14px;
 }
 
 .nuvashalauncher-status-page {
@@ -157,11 +151,6 @@
 .nuvashalauncher-virtual-list > row:hover,
 .nuvashalauncher-virtual-list > row:selected {
   background: transparent;
-}
-
-.nuvashalauncher-reorder-list:focus,
-.nuvashalauncher-reorder-list > row:focus {
-  outline: none;
 }
 
 .nuvashalauncher-virtual-row {

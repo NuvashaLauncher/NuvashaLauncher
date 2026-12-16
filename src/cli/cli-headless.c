@@ -109,11 +109,11 @@ on_cli_device_code_ready (GObject *source G_GNUC_UNUSED,
   g_clear_pointer (&data->scope, nuvashalauncher_task_scope_unref);
   data->code = code;
 
-  g_print ("Open %s and enter code: %s\n",
-           code->verification_uri != NULL ? code->verification_uri : "https://www.microsoft.com/link",
-           code->user_code != NULL ? code->user_code : "");
-  g_print ("Waiting for sign-in...\n");
-  fflush (stdout);
+  g_printerr ("Open %s and enter code: %s\n",
+              code->verification_uri != NULL ? code->verification_uri : "https://www.microsoft.com/link",
+              code->user_code != NULL ? code->user_code : "");
+  g_printerr ("Waiting for sign-in...\n");
+  fflush (stderr);
 
   data->scope = nuvashalauncher_auth_sign_in_async (code, on_cli_sign_in_ready, data);
 }

@@ -541,7 +541,7 @@ nuvashalauncher_servers_page_dispose (GObject *object)
   g_clear_object (&self->fallback_texture);
   g_clear_pointer (&self->search_needle, g_free);
   g_clear_pointer (&self->servers, g_ptr_array_unref);
-  g_clear_pointer (&self->icon_cache, g_hash_table_unref);
+  nuvashalauncher_app_texture_cache_dispose (&self->icon_cache);
 
   gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_SERVERS_PAGE);
   G_OBJECT_CLASS (nuvashalauncher_servers_page_parent_class)->dispose (object);
@@ -582,7 +582,7 @@ static void
 nuvashalauncher_servers_page_init (NuvashaLauncherServersPage *self)
 {
   self->servers = g_ptr_array_new_with_free_func ((GDestroyNotify) servers_page_entry_free);
-  self->icon_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+  self->icon_cache.max_entries = 256;
   gtk_widget_init_template (GTK_WIDGET (self));
   g_object_ref (self->add_button);
   g_object_ref (self->refresh_button);

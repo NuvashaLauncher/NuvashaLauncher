@@ -116,15 +116,9 @@ on_server_icon_decoded (GObject      *source,
 
           if (texture != NULL)
             {
-              if (req->page != NULL && req->page->icon_cache != NULL &&
-                  req->icon_b64 != NULL)
-                {
-                  if (g_hash_table_size (req->page->icon_cache) >= 256)
-                    g_hash_table_remove_all (req->page->icon_cache);
-                  g_hash_table_replace (req->page->icon_cache,
-                                        g_strdup (req->icon_b64),
-                                        g_object_ref (texture));
-                }
+              if (req->page != NULL && req->icon_b64 != NULL)
+                nuvashalauncher_app_texture_cache_insert (
+                  &req->page->icon_cache, req->icon_b64, texture);
               nuvashalauncher_icon_widget_set_texture (GTK_WIDGET (source), texture);
             }
         }
@@ -148,8 +142,8 @@ servers_page_bind_icon (NuvashaLauncherServersPage *self,
   if (icon == NULL || icon_b64 == NULL || *icon_b64 == '\0')
     return;
 
-  GdkTexture *cached = self != NULL && self->icon_cache != NULL
-                         ? g_hash_table_lookup (self->icon_cache, icon_b64)
+  GdkTexture *cached = self != NULL
+                         ? nuvashalauncher_app_texture_cache_lookup (&self->icon_cache, icon_b64)
                          : NULL;
   if (cached != NULL)
     {

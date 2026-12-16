@@ -6,6 +6,7 @@
 #define NUVASHALAUNCHER_SERVERS_PAGE_PRIVATE_H
 
 #include "servers-page.h"
+#include "widgets/texture-lru.h"
 #include "minecraft/nbt.h"
 
 G_BEGIN_DECLS
@@ -51,7 +52,7 @@ struct _NuvashaLauncherServersPage {
   AdwHeaderBar *header_bar;
   AdwClamp *header_search_clamp;
   GPtrArray *servers;
-  GHashTable *icon_cache;
+  NuvashaLauncherAppTextureCache icon_cache;
   GCancellable *load_cancellable;
   GCancellable *ping_cancellable;
   guint pings_in_flight;
