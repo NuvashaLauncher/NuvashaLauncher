@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* Dialog for browsing and downloading Eclipse Temurin JDKs for the host OS. */
+/* Dialog for browsing and downloading Java runtimes for the host OS. */
 #include "java-downloader-dialog.h"
 #include "download/downloads.h"
 #include "util/errors.h"
@@ -105,7 +105,7 @@ on_install_progress (NuvashaLauncherJavaDownloadStage stage,
     }
   else
     {
-      nuvashalauncher_download_set_detail (job->download, _("Extracting…"));
+      nuvashalauncher_download_set_detail (job->download, _("Installing Java…"));
       nuvashalauncher_download_set_progress (job->download, 0, 0);
     }
 }
@@ -146,7 +146,7 @@ on_install_done (GObject *source G_GNUC_UNUSED,
       if (dialog != NULL)
         {
           g_autofree char *msg = g_strdup_printf (
-            _("Installed Eclipse Temurin %d."), job->release->major_version);
+            _("Installed %s %d."), nuvashalauncher_java_release_provider (job->release), job->release->major_version);
           show_toast (dialog, msg);
         }
     }
@@ -294,7 +294,7 @@ on_download_clicked (GtkButton *button, gpointer user_data)
     }
 
 
-  title = g_strdup_printf (_("Eclipse Temurin %d"), action->release->major_version);
+  title = g_strdup_printf ("%s %d", nuvashalauncher_java_release_provider (action->release), action->release->major_version);
 
   if (nuvashalauncher_java_download_is_installed (action->release, NULL))
     {
@@ -460,6 +460,9 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
       g_object_unref (self);
       return;
     }
+
+  adw_preferences_group_set_title (self->releases_group,
+    nuvashalauncher_java_release_provider (g_ptr_array_index (releases, 0)));
 
   /* Pick the closest compatible release (smallest major >= required_java). */
   int recommended_major = 0;

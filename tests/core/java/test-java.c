@@ -785,6 +785,27 @@ test_java_dir (void)
 }
 
 static void
+test_probe_missing_implementor (void)
+{
+  g_autofree char *dir = fake_java_dir ();
+  g_autofree char *bin = g_build_filename (dir, "bin", NULL);
+  g_autofree char *release = g_build_filename (dir, "release", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (bin, 0755), ==, 0);
+  g_assert_true (g_file_set_contents (release, "JAVA_VERSION=\"25.0.5.1\"\n", -1, NULL));
+  g_autofree char *exe = write_fake_java (bin, "java",
+    "    java.vendor = Microsoft\n    java.version = 25.0.5.1\n    os.arch = amd64\n");
+  JavaCall call = { 0 };
+  call.operation = nuvashalauncher_java_probe_async (exe, single_finished, &call);
+  run_one (&call.run);
+  g_assert_no_error (call.error);
+  g_assert_nonnull (call.single);
+  g_assert_cmpstr (call.single->vendor, ==, "Microsoft");
+  g_assert_cmpstr (call.single->version, ==, "25.0.5.1");
+  g_assert_cmpstr (call.single->arch, ==, "amd64");
+  nuvashalauncher_java_free (call.single);
+}
+
+static void
 test_probe_release_file_fast_path (void)
 {
   g_autofree char *dir = fake_java_dir ();
@@ -871,6 +892,7 @@ main (void)
   test_detect_headless_roots ();
   g_print ("ok - libawt_xawt.so presence decides the headless flag\n");
 
+  test_probe_missing_implementor ();
   test_probe_release_file_fast_path ();
   g_print ("ok - <home>/release fast path probes Java without spawning subprocess\n");
 

@@ -45,6 +45,7 @@ struct _NuvashaLauncherPreferencesDialog
   AdwSpinRow *width_row;
   AdwSpinRow *height_row;
   GtkButton *clear_cache_button;
+  AdwComboRow *java_provider_row;
   GtkButton *java_downloader_button;
 };
 
@@ -92,6 +93,7 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, width_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, height_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, clear_cache_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, java_provider_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, java_downloader_button);
 }
 
@@ -421,6 +423,13 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (prefs->clear_cache_button), _("Clear cache"));
   g_signal_connect_object (prefs->clear_cache_button, "clicked",
                            G_CALLBACK (on_clear_cache_clicked), self, 0);
+  g_autoptr (GSettings) java_settings = nuvashalauncher_settings_open_java_downloads ();
+  if (java_settings)
+    g_settings_bind (java_settings, "java-download-provider", prefs->java_provider_row,
+                     "selected", G_SETTINGS_BIND_DEFAULT);
+  else
+    gtk_widget_set_sensitive (GTK_WIDGET (prefs->java_provider_row), FALSE);
+
   g_signal_connect (prefs->java_downloader_button, "clicked",
                     G_CALLBACK (on_java_downloader_open_clicked), NULL);
 

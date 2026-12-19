@@ -32,7 +32,7 @@ struct _NuvashaLauncherJavaProbeCache
   gboolean dirty;
 };
 
-#define JAVA_PROBE_CACHE_VERSION 2
+#define JAVA_PROBE_CACHE_VERSION 3
 
 static NuvashaLauncherJava *
 java_copy (const NuvashaLauncherJava *src)

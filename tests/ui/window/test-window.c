@@ -501,6 +501,7 @@ test_settings_controls (NuvashaLauncherMainWindow *window)
     const char *row_title;
     const char *group_title;
   } launch_rows[] = {
+    { "Java download provider", "Java" },
     { "Java downloader", "Java" },
     { "RAM (MiB)", "Java" },
     { "JVM Arguments", "Java" },
@@ -511,6 +512,15 @@ test_settings_controls (NuvashaLauncherMainWindow *window)
     { "Use GameMode", "Performance" },
     { "Use MangoHud", "Performance" },
   };
+  AdwComboRow *provider = ADW_COMBO_ROW (
+    find_preferences_row (GTK_WIDGET (page), "Java download provider"));
+  g_assert_nonnull (provider);
+  g_assert_cmpuint (adw_combo_row_get_selected (provider), ==, 0);
+  adw_combo_row_set_selected (provider, 1);
+  g_assert_cmpuint (g_settings_get_uint (settings, "java-download-provider"), ==, 1);
+  g_settings_reset (settings, "java-download-provider");
+  g_assert_cmpuint (adw_combo_row_get_selected (provider), ==, 0);
+
   for (guint i = 0; i < G_N_ELEMENTS (launch_rows); i++)
     {
       GtkWidget *row = find_preferences_row (GTK_WIDGET (page), launch_rows[i].row_title);

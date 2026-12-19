@@ -178,7 +178,7 @@ nuvashalauncher_error_message (const GError *error)
       switch (error->code)
         {
         case NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_UNSUPPORTED_ARCH:
-          return _("This system architecture is not supported by Eclipse Temurin.");
+          return _("This system architecture is not supported by the selected Java provider.");
         case NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_FORMAT:
           return response;
         case NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE:

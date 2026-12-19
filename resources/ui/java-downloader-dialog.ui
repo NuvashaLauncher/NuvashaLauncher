@@ -40,7 +40,7 @@
                       <object class="AdwStatusPage">
                         <property name="icon-name">system-search-symbolic</property>
                         <property name="title" translatable="yes">No Java releases found</property>
-                        <property name="description" translatable="yes">No Eclipse Temurin builds are available for this system.</property>
+                        <property name="description" translatable="yes">No Java builds are available for this system.</property>
                       </object>
                     </property>
                   </object>
@@ -82,7 +82,6 @@
                             <property name="margin-bottom">12</property>
                             <property name="child">
                               <object class="AdwPreferencesGroup" id="releases_group">
-                                <property name="title" translatable="yes">Eclipse Temurin</property>
                                 <style>
                                   <class name="nuvashalauncher-preferences-surface"/>
                                 </style>

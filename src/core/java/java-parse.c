@@ -61,6 +61,13 @@ nuvashalauncher_java_parse_version_full (const char  *output,
       char *start;
       char *end;
 
+      if (major == 0 && g_str_has_prefix (g_strchug (lines[i]), "java.version ="))
+        {
+          const char *version = g_strstrip (strchr (lines[i], '=') + 1);
+          if (nuvashalauncher_java_parse_major (version, &major) && full_version != NULL)
+            *full_version = g_strdup (version);
+        }
+
       /* The banner around `version "x.y.z"`. */
       if (major == 0 && (banner = g_strstr_len (lines[i], -1, "version \"")) != NULL)
         {

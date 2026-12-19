@@ -517,7 +517,7 @@ install_state_free (InstallState *state)
     }
   if (state->tmp_dir != NULL)
     {
-      g_rmdir (state->tmp_dir);
+      nuvashalauncher_fs_remove_tree (state->tmp_dir);
       g_free (state->tmp_dir);
     }
 
@@ -550,7 +550,7 @@ extract_job_free (gpointer data)
     }
   if (job->tmp_dir != NULL)
     {
-      g_rmdir (job->tmp_dir);
+      nuvashalauncher_fs_remove_tree (job->tmp_dir);
       g_free (job->tmp_dir);
     }
   g_free (job->target_dir);
@@ -572,15 +572,18 @@ extract_worker (GTask *task,
   g_autofree char *final_java = NULL;
   g_autofree char *backup_dir = NULL;
 
-  temp_dir = nuvashalauncher_fs_make_temporary_directory (
-    job->target_dir, ".temurin-extract-XXXXXX", &error);
+  /* Mojang downloads a complete tree. Both providers share the atomic swap. */
+  temp_dir = job->archive_path
+    ? nuvashalauncher_fs_make_temporary_directory (job->target_dir, ".temurin-extract-XXXXXX", &error)
+    : g_build_filename (job->tmp_dir, "runtime", NULL);
   if (temp_dir == NULL)
     {
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
-  if (!extract_temurin_tar_gz (job->archive_path, temp_dir, cancellable, &error))
+  if (g_cancellable_set_error_if_cancelled (cancellable, &error) ||
+      (job->archive_path && !extract_temurin_tar_gz (job->archive_path, temp_dir, cancellable, &error)))
     {
       nuvashalauncher_fs_remove_tree (temp_dir);
       g_task_return_error (task, g_steal_pointer (&error));
@@ -738,7 +741,8 @@ nuvashalauncher_java_download_install_async (
 
   if (release == NULL ||
       release->download_url == NULL || *release->download_url == '\0' ||
-      !java_download_is_valid_sha256_hex (release->sha256))
+      !(release->manifest_sha1 ? java_mojang_valid_sha1 (release->manifest_sha1)
+                               : java_download_is_valid_sha256_hex (release->sha256)))
     {
       if (progress_destroy != NULL)
         progress_destroy (progress_data);
@@ -769,7 +773,7 @@ nuvashalauncher_java_download_install_async (
     }
 
   tmp_dir = nuvashalauncher_fs_make_temporary_directory (
-    resolved_dir, ".temurin-dl-XXXXXX", &error);
+    resolved_dir, release->manifest_sha1 ? ".mojang-dl-XXXXXX" : ".temurin-dl-XXXXXX", &error);
   if (tmp_dir == NULL)
     {
       if (progress_destroy != NULL)
@@ -777,7 +781,8 @@ nuvashalauncher_java_download_install_async (
       nuvashalauncher_task_scope_return_error_deferred (scope, g_steal_pointer (&error));
       return scope;
     }
-  tmp_archive = g_build_filename (tmp_dir, "archive", NULL);
+  if (!release->manifest_sha1)
+    tmp_archive = g_build_filename (tmp_dir, "archive", NULL);
 
   state = g_new0 (InstallState, 1);
   state->scope = nuvashalauncher_task_scope_ref (scope);
@@ -790,16 +795,20 @@ nuvashalauncher_java_download_install_async (
   state->progress_data = progress_data;
   state->progress_destroy = progress_destroy;
 
-  child = nuvashalauncher_download_file_limited_async (
-    service,
-    state->release->download_url,
-    state->archive_path,
-    state->release->sha256,
-    G_CHECKSUM_SHA256,
-    JAVA_DOWNLOAD_MAX_ARCHIVE_SIZE,
-    on_archive_progress,
-    on_archive_downloaded,
-    state);
+  if (release->manifest_sha1)
+    child = java_mojang_download_async (service, release, state->tmp_dir, on_archive_progress,
+                                        on_archive_downloaded, state);
+  else
+    child = nuvashalauncher_download_file_limited_async (
+      service,
+      state->release->download_url,
+      state->archive_path,
+      state->release->sha256,
+      G_CHECKSUM_SHA256,
+      JAVA_DOWNLOAD_MAX_ARCHIVE_SIZE,
+      on_archive_progress,
+      on_archive_downloaded,
+      state);
   nuvashalauncher_task_scope_release_when_done (
     child, nuvashalauncher_task_scope_get_cancellable (scope));
 

@@ -85,7 +85,7 @@ static const GOptionEntry cli_option_templates[] = {
   { "list-worlds", 0, 0, G_OPTION_ARG_STRING, NULL, "List singleplayer worlds for an instance", "INSTANCE" },
   { "list-servers", 0, 0, G_OPTION_ARG_STRING, NULL, "List saved servers for an instance", "INSTANCE" },
   { "list-java", 0, 0, G_OPTION_ARG_NONE, NULL, "List detected Java runtimes", NULL },
-  { "download-java", 0, 0, G_OPTION_ARG_STRING, NULL, "Download an Eclipse Temurin Java runtime (e.g. 21, 17, 8)", "MAJOR" },
+  { "download-java", 0, 0, G_OPTION_ARG_STRING, NULL, "Download a Java runtime from the configured provider (e.g. 21, 17, 8)", "MAJOR" },
   { "json", 'j', 0, G_OPTION_ARG_NONE, NULL, "Format output as JSON", NULL },
   { "sign-in", 0, 0, G_OPTION_ARG_NONE, NULL, "Sign in with a Microsoft account (device-code flow)", NULL },
   { "switch-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Make an account active", "ACCOUNT" },

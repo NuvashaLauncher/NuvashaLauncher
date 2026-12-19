@@ -16,7 +16,7 @@
  * no network. Needs a display to build the row, and skips itself when
  * there is none. */
 
-#include "widgets/java-row.h"
+#include "widgets/java-row-private.h"
 
 #include <adwaita.h>
 #include <gtk/gtk.h>
@@ -61,6 +61,30 @@ pump (int millis)
     g_main_context_iteration (NULL, FALSE);
 }
 
+static void
+test_duplicate_labels (void)
+{
+  g_autoptr (NuvashaLauncherJavaRow) row = g_object_ref_sink (nuvashalauncher_java_row_new ());
+  const char *paths[] = { "/usr/lib/jvm/java-25/bin/java", "/opt/jdk/bin/java" };
+  row->required_major = 25;
+  for (guint i = 0; i < G_N_ELEMENTS (paths); i++)
+    {
+      NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
+      java->major_version = 25;
+      java->vendor = g_strdup ("Temurin");
+      java->executable = g_strdup (paths[i]);
+      g_ptr_array_add (row->javas, java);
+      nuvashalauncher_java_row_fill (row);
+      GListModel *model = adw_combo_row_get_model (ADW_COMBO_ROW (row));
+      for (guint j = 0; j <= i; j++)
+        {
+          g_autoptr (GObject) item = g_list_model_get_item (model, j);
+          g_assert_cmpstr (gtk_string_object_get_string (GTK_STRING_OBJECT (item)), ==, "Temurin 25");
+          g_assert_cmpstr (g_object_get_data (item, "java-path"), ==, paths[j]);
+        }
+    }
+}
+
 int
 main (void)
 {
@@ -77,6 +101,7 @@ main (void)
       return 77;
     }
 
+  test_duplicate_labels ();
   row = nuvashalauncher_java_row_new ();
   g_object_ref_sink (row);
 
@@ -116,6 +141,16 @@ main (void)
           nuvashalauncher_java_row_set_required_major (row, only->major_version);
           pump (20);
           model = GTK_STRING_LIST (adw_combo_row_get_model (ADW_COMBO_ROW (row)));
+          const char *label = gtk_string_list_get_string (model, 0);
+          if (only->version)
+            g_assert_nonnull (g_strstr_len (label, -1, only->version));
+          if (only->vendor)
+            g_assert_nonnull (g_strstr_len (label, -1, only->vendor));
+          if (only->arch && *only->arch)
+            g_assert_null (g_strstr_len (label, -1, only->arch));
+          g_autoptr (GObject) item = g_list_model_get_item (G_LIST_MODEL (model), 0);
+          g_autofree char *path = g_filename_display_name (only->executable);
+          g_assert_cmpstr (g_object_get_data (item, "java-path"), ==, path);
           g_assert_cmpuint (count_name (model,
                                         gtk_string_list_get_string (model, 0)),
                             ==, 1);

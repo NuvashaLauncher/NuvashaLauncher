@@ -55,6 +55,19 @@
           <object class="AdwPreferencesGroup" id="java_group">
             <property name="title" translatable="yes">Java</property>
             <child>
+              <object class="AdwComboRow" id="java_provider_row">
+                <property name="title" translatable="yes">Java download provider</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item>Mojang</item>
+                      <item>Eclipse Temurin</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
               <object class="AdwActionRow" id="downloader_row">
                 <property name="use-markup">false</property>
                 <property name="title" translatable="yes">Java downloader</property>

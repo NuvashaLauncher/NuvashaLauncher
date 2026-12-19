@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* NuvashaLauncherJavaDownloaderDialog: dialog for downloading Eclipse Temurin
- * JDK builds matching the host Linux architecture into the launcher's Java
+/* NuvashaLauncherJavaDownloaderDialog: dialog for downloading Java
+ * runtimes matching the host Linux architecture into the launcher's Java
  * directory. */
 
 #ifndef NUVASHALAUNCHER_JAVA_DOWNLOADER_DIALOG_H

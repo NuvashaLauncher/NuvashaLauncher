@@ -60,6 +60,7 @@ GQuark nuvashalauncher_settings_error_quark (void);
 /* Looks up or compiles the application GSettings schema and opens a new
  * GSettings instance, returning NULL when no schema source is available. */
 GSettings *nuvashalauncher_settings_open_gsettings (void);
+GSettings *nuvashalauncher_settings_open_java_downloads (void);
 GSettings *nuvashalauncher_settings_open_modpack_downloads (void);
 
 /* Reads the installed GSettings schema and defaults. Never returns NULL. */

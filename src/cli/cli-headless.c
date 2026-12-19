@@ -169,7 +169,7 @@ on_cli_java_download_progress (NuvashaLauncherJavaDownloadStage stage,
   double fraction = -1.0;
 
   if (stage == NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING)
-    label = "Extracting Java";
+    label = "Installing Java";
 
   if (bytes_total > 0)
     fraction = (double) bytes_done / (double) bytes_total;
@@ -248,14 +248,15 @@ on_cli_java_download_list_ready (GObject *source G_GNUC_UNUSED,
             g_string_append (avail, ", ");
           g_string_append_printf (avail, "%d", r->major_version);
         }
-      g_printerr ("no Eclipse Temurin release found for Java %d (available: %s)\n",
+      g_printerr ("no matching release found for Java %d (available: %s)\n",
                   data->major, avail->len > 0 ? avail->str : "none");
       data->exit_code = 1;
       g_main_loop_quit (data->loop);
       return;
     }
 
-  g_printerr ("Downloading Eclipse Temurin %s...\n",
+  g_printerr ("Downloading %s %s...\n",
+              nuvashalauncher_java_release_provider (data->release),
               data->release->version_display != NULL
                 ? data->release->version_display
                 : data->release->release_name);

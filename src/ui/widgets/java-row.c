@@ -43,6 +43,8 @@ java_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   GtkLabel *label = GTK_LABEL (gtk_label_new (NULL));
 
   gtk_label_set_xalign (label, 0.0);
+  gtk_label_set_ellipsize (label, PANGO_ELLIPSIZE_MIDDLE);
+  gtk_label_set_max_width_chars (label, 48);
   gtk_list_item_set_child (item, GTK_WIDGET (label));
 }
 
@@ -57,14 +59,12 @@ java_list_item_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   if (GTK_IS_STRING_OBJECT (value))
     gtk_label_set_text (GTK_LABEL (child),
                         gtk_string_object_get_string (value));
+  gtk_widget_set_tooltip_text (child, g_object_get_data (G_OBJECT (value), "java-path"));
 }
 
-/* ---------------------------------------------------------- *
- * Rebuilding the visible list
- * ---------------------------------------------------------- */
-
 static void
-put_model (NuvashaLauncherJavaRow *self, GPtrArray *names, guint position)
+put_model (NuvashaLauncherJavaRow *self, GPtrArray *names, guint position,
+           const char *automatic_path)
 {
   g_autofree const char **strings = NULL;
   g_autoptr (GtkStringList) list = NULL;
@@ -75,6 +75,19 @@ put_model (NuvashaLauncherJavaRow *self, GPtrArray *names, guint position)
     strings[i] = (char *) g_ptr_array_index (names, i);
 
   list = gtk_string_list_new (strings);
+  /* The automatic entry keeps a NULL selection ID even though its popup
+   * displays the path of the runtime that would be used. */
+  for (guint i = 0; self->ready && i < self->ids->len; i++)
+    {
+      const char *path = g_ptr_array_index (self->ids, i);
+      if (!path)
+        path = automatic_path;
+      if (path)
+        {
+          g_autoptr (GObject) item = g_list_model_get_item (G_LIST_MODEL (list), i);
+          g_object_set_data_full (item, "java-path", g_filename_display_name (path), g_free);
+        }
+    }
   g_clear_pointer (&self->names, g_ptr_array_unref);
   self->names = names;
 
@@ -93,7 +106,7 @@ show_loading (NuvashaLauncherJavaRow *self)
 
   self->ready = FALSE;
   self->add_index = GTK_INVALID_LIST_POSITION;
-  put_model (self, g_steal_pointer (&names), 0);
+  put_model (self, g_steal_pointer (&names), 0, NULL);
   gtk_widget_set_sensitive (GTK_WIDGET (self), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->retry), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->add_button), FALSE);
@@ -112,18 +125,15 @@ nuvashalauncher_java_row_show_error (NuvashaLauncherJavaRow *self, const char *m
 }
 
 static char *
-java_label (NuvashaLauncherJava *java)
+java_label (const NuvashaLauncherJava *java)
 {
   if (java->major_version == 0)
     return g_strdup_printf (_("Custom: %s"), java->executable);
 
-  /* Just what the runtime calls itself: "OpenJDK 25". The architecture,
-     the headless flag and the folder it lives in are left out; the row's
-     subtitle is where a runtime that cannot run the game is called
-     out. */
-  return g_strdup_printf ("%s %d",
-                          java->vendor != NULL ? java->vendor : "Java",
-                          java->major_version);
+  const char *vendor = java->vendor && *java->vendor ? java->vendor : "Java";
+  if (java->version && *java->version)
+    return g_strdup_printf ("%s %s", vendor, java->version);
+  return g_strdup_printf ("%s %d", vendor, java->major_version);
 }
 
 void
@@ -158,7 +168,7 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
 
   if (fallback != NULL)
     {
-      g_ptr_array_add (names, java_label ((NuvashaLauncherJava *) fallback));
+      g_ptr_array_add (names, java_label (fallback));
       g_ptr_array_add (ids, NULL);
       position = 0;
     }
@@ -223,7 +233,7 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
 
   /* Filled in below, once the model carries the entry this points at. */
   self->restore = position;
-  put_model (self, names, position);
+  put_model (self, names, position, fallback ? fallback->executable : NULL);
 
   gtk_widget_set_sensitive (GTK_WIDGET (self), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (self->add_button),
@@ -518,25 +528,11 @@ nuvashalauncher_java_row_init (NuvashaLauncherJavaRow *self)
    self->restore = 0;
 
   {
-    GtkSignalListItemFactory *button_factory =
-      GTK_SIGNAL_LIST_ITEM_FACTORY (gtk_signal_list_item_factory_new ());
-    GtkSignalListItemFactory *popup_factory =
-      GTK_SIGNAL_LIST_ITEM_FACTORY (gtk_signal_list_item_factory_new ());
-
-    g_signal_connect_object (button_factory, "setup",
-                             G_CALLBACK (java_factory_setup), self, 0);
-    g_signal_connect_object (button_factory, "bind",
-                             G_CALLBACK (java_list_item_bind), self, 0);
-    g_signal_connect_object (popup_factory, "setup",
-                             G_CALLBACK (java_factory_setup), self, 0);
-    g_signal_connect_object (popup_factory, "bind",
-                             G_CALLBACK (java_list_item_bind), self, 0);
-    adw_combo_row_set_factory (ADW_COMBO_ROW (self),
-                               GTK_LIST_ITEM_FACTORY (button_factory));
-    adw_combo_row_set_list_factory (ADW_COMBO_ROW (self),
-                                    GTK_LIST_ITEM_FACTORY (popup_factory));
-    g_object_unref (button_factory);
-    g_object_unref (popup_factory);
+    g_autoptr (GtkListItemFactory) factory = gtk_signal_list_item_factory_new ();
+    g_signal_connect_object (factory, "setup", G_CALLBACK (java_factory_setup), self, 0);
+    g_signal_connect_object (factory, "bind", G_CALLBACK (java_list_item_bind), self, 0);
+    adw_combo_row_set_factory (ADW_COMBO_ROW (self), factory);
+    adw_combo_row_set_list_factory (ADW_COMBO_ROW (self), factory);
   }
 
     self->retry = GTK_BUTTON (gtk_button_new_with_label (_("Retry")));

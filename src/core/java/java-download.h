@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* NuvashaLauncherJavaDownload: discovers and installs Eclipse Temurin JDK
- * releases from the Adoptium v3 API for the host Linux architecture. */
+/* NuvashaLauncherJavaDownload: discovers and installs Mojang and Eclipse Temurin
+ * Java runtimes for the host Linux architecture. */
 
 #ifndef NUVASHALAUNCHER_JAVA_DOWNLOAD_H
 #define NUVASHALAUNCHER_JAVA_DOWNLOAD_H
@@ -42,6 +42,7 @@ typedef struct {
   char *package_name;    /* e.g. "OpenJDK21U-jdk_x64_linux_hotspot_21.0.5_11.tar.gz" */
   char *download_url;
   char *sha256;
+  char *manifest_sha1; /* Only for Mojang manifest downloads. */
   guint64 size;
   char *arch;            /* Adoptium architecture string, e.g. "x64", "aarch64" */
 } NuvashaLauncherJavaRelease;
@@ -65,9 +66,10 @@ char *nuvashalauncher_java_download_install_dir_name (const NuvashaLauncherJavaR
 gboolean nuvashalauncher_java_download_is_installed (const NuvashaLauncherJavaRelease *release,
                                                      const char *target_dir);
 
-/* Fetches the latest Eclipse Temurin JDK release for each available major
- * version matching the host Linux architecture. @api_base may be NULL to use
- * NUVASHALAUNCHER_ADOPTIUM_API_BASE. */
+const char *nuvashalauncher_java_release_provider (const NuvashaLauncherJavaRelease *release);
+
+/* Lists only majors published by Mojang. A test API base serves both
+ * /all.json and the Adoptium asset endpoints for the Temurin catalog. */
 NuvashaLauncherTaskScope *nuvashalauncher_java_download_list_async (
   NuvashaLauncherDownloadService *service,
   const char *api_base,
@@ -85,10 +87,10 @@ typedef void (*NuvashaLauncherJavaDownloadProgressFunc) (
   goffset bytes_total,
   gpointer user_data);
 
-/* Downloads, verifies (SHA256), and extracts @release into @target_dir (or
+/* Verifies the Temurin archive or Mojang manifest and files, then installs @release into @target_dir (or
  * nuvashalauncher_java_get_dir() when @target_dir is NULL).
  * @progress_destroy, if non-NULL, frees @progress_data once progress reporting
- * ends (either when extraction begins or on cancellation/failure). */
+ * ends (either when installation begins or on cancellation/failure). */
 NuvashaLauncherTaskScope *nuvashalauncher_java_download_install_async (
   NuvashaLauncherDownloadService *service,
   const NuvashaLauncherJavaRelease *release,

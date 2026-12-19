@@ -281,6 +281,9 @@ try_probe_from_release (const char *executable)
   else if (implementor != NULL && *implementor != '\0' &&
            g_strcmp0 (implementor, "N/A") != 0)
     vendor = g_strdup (implementor);
+  else
+    /* Some Mojang runtimes omit IMPLEMENTOR. Ask the JVM for java.vendor. */
+    return NULL;
 
   NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
   java->executable = g_strdup (executable);

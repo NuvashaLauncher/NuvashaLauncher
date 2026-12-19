@@ -22,7 +22,8 @@ lookup_nuvashalauncher_schema (GSettingsSchemaSource *source)
     return NULL;
   GSettingsSchema *schema = g_settings_schema_source_lookup (
     source, "io.github.nuvashalauncher.nuvashalauncher", TRUE);
-  if (schema != NULL && !schema_has_modpack_limits (schema))
+  if (schema != NULL && (!schema_has_modpack_limits (schema) ||
+                         !g_settings_schema_has_key (schema, "java-download-provider")))
     g_clear_pointer (&schema, g_settings_schema_unref);
   return schema;
 }
@@ -216,6 +217,16 @@ nuvashalauncher_settings_open_gsettings (void)
   settings = g_settings_new_full (schema, NULL, NULL);
   g_settings_schema_unref (schema);
   return settings;
+}
+
+GSettings *
+nuvashalauncher_settings_open_java_downloads (void)
+{
+  g_autoptr (GSettingsSchema) schema = find_settings_schema ();
+  if (!schema || !g_settings_schema_has_key (schema, "java-download-provider"))
+    return NULL;
+
+  return g_settings_new_full (schema, NULL, NULL);
 }
 
 GSettings *

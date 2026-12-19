@@ -2,7 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* Eclipse Temurin JDK discovery and installation via the Adoptium v3 API. */
+/* Java runtime discovery for Mojang and Eclipse Temurin. */
+#include "util/settings.h"
 #include "java-download-private.h"
 #include "java.h"
 #include "java-private.h"
@@ -28,6 +29,7 @@ nuvashalauncher_java_release_copy (const NuvashaLauncherJavaRelease *release)
   copy->version_display = g_strdup (release->version_display);
   copy->package_name = g_strdup (release->package_name);
   copy->download_url = g_strdup (release->download_url);
+  copy->manifest_sha1 = g_strdup (release->manifest_sha1);
   copy->sha256 = g_strdup (release->sha256);
   copy->size = release->size;
   copy->arch = g_strdup (release->arch);
@@ -44,6 +46,7 @@ nuvashalauncher_java_release_free (NuvashaLauncherJavaRelease *release)
   g_free (release->version_display);
   g_free (release->package_name);
   g_free (release->download_url);
+  g_free (release->manifest_sha1);
   g_free (release->sha256);
   g_free (release->arch);
   g_free (release);
@@ -85,7 +88,7 @@ nuvashalauncher_java_download_install_dir_name (const NuvashaLauncherJavaRelease
              ? release->release_name
              : release->version_display;
 
-  out = g_string_new ("temurin-");
+  out = g_string_new (release->manifest_sha1 ? "mojang-" : "temurin-");
   if (source == NULL || *source == '\0')
     {
       g_string_append_printf (out, "jdk-%d", release->major_version);
@@ -105,7 +108,7 @@ nuvashalauncher_java_download_install_dir_name (const NuvashaLauncherJavaRelease
   /* Avoid degenerate trailing dots or "..". */
   if (strstr (out->str, "..") != NULL)
     {
-      g_string_printf (out, "temurin-jdk-%d", release->major_version);
+      g_string_printf (out, "%s-jdk-%d", release->manifest_sha1 ? "mojang" : "temurin", release->major_version);
     }
 
   return g_string_free (out, FALSE);
@@ -190,7 +193,6 @@ compare_releases_desc (gconstpointer a, gconstpointer b)
 }
 
 #define json_object_field(obj, name) nuvashalauncher_json_object_get_object ((obj), (name))
-#define json_array_field(obj, name) nuvashalauncher_json_object_get_array ((obj), (name))
 #define json_string_field(obj, name) nuvashalauncher_json_object_get_string ((obj), (name))
 
 static NuvashaLauncherJavaRelease *
@@ -383,109 +385,24 @@ on_major_asset_loaded (GObject *source G_GNUC_UNUSED,
   list_state_maybe_complete (state);
 }
 
+/* Keep both catalogs on the same Java majors, but fetch only Temurin
+ * binaries when that provider is selected. */
 static void
-on_available_releases_loaded (GObject *source G_GNUC_UNUSED,
-                              GAsyncResult *result,
-                              gpointer user_data)
+list_temurin_releases (ListState *state)
 {
-  ListState *state = user_data;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (JsonParser) parser = nuvashalauncher_download_json_finish (result, &error);
-  JsonNode *root;
-  JsonObject *object;
-  JsonArray *available;
-  JsonArray *lts_array;
-  g_autoptr (GHashTable) lts_set = NULL;
-  g_autoptr (GArray) majors = NULL;
-  GCancellable *cancellable;
+  GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (state->scope);
+  g_autoptr (GHashTable) seen = g_hash_table_new (g_direct_hash, g_direct_equal);
+  g_autoptr (GPtrArray) index = state->releases;
+  state->releases = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_java_release_free);
 
-  if (nuvashalauncher_task_scope_return_error_if_cancelled (state->scope))
+  for (guint i = 0; i < index->len; i++)
     {
-      list_state_free (state);
-      return;
-    }
+      NuvashaLauncherJavaRelease *runtime = g_ptr_array_index (index, i);
+      int major = runtime->major_version;
+      if (!g_hash_table_add (seen, GINT_TO_POINTER (major)))
+        continue;
 
-  if (parser == NULL)
-    {
-      nuvashalauncher_task_scope_return_error (state->scope, g_steal_pointer (&error));
-      list_state_free (state);
-      return;
-    }
-
-  root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      nuvashalauncher_task_scope_return_error (
-        state->scope,
-        g_error_new_literal (NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                             NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_FORMAT,
-                             "unexpected response from Adoptium"));
-      list_state_free (state);
-      return;
-    }
-
-  object = json_node_get_object (root);
-  available = json_array_field (object, "available_releases");
-  if (available == NULL)
-    {
-      nuvashalauncher_task_scope_return_error (
-        state->scope,
-        g_error_new_literal (NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                             NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_FORMAT,
-                             "Adoptium release list was missing"));
-      list_state_free (state);
-      return;
-    }
-
-  lts_set = g_hash_table_new (g_direct_hash, g_direct_equal);
-  lts_array = json_array_field (object, "available_lts_releases");
-  if (lts_array != NULL)
-    {
-      guint n_lts = json_array_get_length (lts_array);
-      for (guint i = 0; i < n_lts; i++)
-        {
-          JsonNode *n = json_array_get_element (lts_array, i);
-          if (n != NULL && JSON_NODE_HOLDS_VALUE (n) &&
-              json_node_get_value_type (n) == G_TYPE_INT64)
-            {
-              gint64 v = json_node_get_int (n);
-              if (v >= 8 && v <= 1000)
-                g_hash_table_add (lts_set, GINT_TO_POINTER ((int) v));
-            }
-        }
-    }
-
-  majors = g_array_new (FALSE, FALSE, sizeof (int));
-  {
-    guint n_avail = json_array_get_length (available);
-    for (guint i = 0; i < n_avail; i++)
-      {
-        JsonNode *n = json_array_get_element (available, i);
-        if (n != NULL && JSON_NODE_HOLDS_VALUE (n) &&
-            json_node_get_value_type (n) == G_TYPE_INT64)
-          {
-            gint64 v = json_node_get_int (n);
-            if (v >= 8 && v <= 1000)
-              {
-                int major = (int) v;
-                g_array_append_val (majors, major);
-              }
-          }
-      }
-  }
-
-  if (majors->len == 0)
-    {
-      list_state_maybe_complete (state);
-      return;
-    }
-
-  cancellable = nuvashalauncher_task_scope_get_cancellable (state->scope);
-  state->pending = majors->len;
-
-  for (guint i = 0; i < majors->len; i++)
-    {
-      int major = g_array_index (majors, int, i);
       g_autofree char *url = g_strdup_printf (
         "%s/assets/latest/%d/hotspot?os=linux&architecture=%s&image_type=jdk&vendor=eclipse",
         state->api_base, major, state->arch);
@@ -494,12 +411,147 @@ on_available_releases_loaded (GObject *source G_GNUC_UNUSED,
 
       fetch->state = state;
       fetch->major_version = major;
-      fetch->lts = g_hash_table_contains (lts_set, GINT_TO_POINTER (major));
+      fetch->lts = runtime->lts;
+      state->pending++;
 
       child = nuvashalauncher_download_json_metadata_cached_async (
         state->service, url, on_major_asset_loaded, fetch);
       nuvashalauncher_task_scope_release_when_done (child, cancellable);
     }
+}
+
+const char *
+nuvashalauncher_java_release_provider (const NuvashaLauncherJavaRelease *release)
+{
+  return release->manifest_sha1 ? "Mojang" : "Eclipse Temurin";
+}
+
+gboolean
+java_mojang_valid_sha1 (const char *hash)
+{
+  return hash && strlen (hash) == 40 && strspn (hash, "0123456789abcdef") == 40;
+}
+
+gboolean
+java_mojang_parse_index (JsonObject *root, GPtrArray *releases)
+{
+  JsonObject *platform = json_object_field (root, "linux");
+  if (!platform)
+    return FALSE;
+
+  g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
+  JsonObjectIter iter;
+  const char *component;
+  JsonNode *entries;
+  json_object_iter_init (&iter, platform);
+  while (json_object_iter_next (&iter, &component, &entries))
+    {
+      if (!JSON_NODE_HOLDS_ARRAY (entries) ||
+          (!g_str_has_prefix (component, "java-runtime-") && !g_str_equal (component, "jre-legacy")) ||
+          g_str_has_suffix (component, "-snapshot"))
+        continue;
+
+      JsonArray *array = json_node_get_array (entries);
+      for (guint i = 0; i < json_array_get_length (array); i++)
+        {
+          JsonObject *entry = nuvashalauncher_json_object_of (json_array_get_element (array, i));
+          JsonObject *manifest = json_object_field (entry, "manifest");
+          const char *version = json_string_field (json_object_field (entry, "version"), "name");
+          const char *url = json_string_field (manifest, "url");
+          const char *hash = json_string_field (manifest, "sha1");
+          if (!version || !g_ascii_isdigit (*version) || !java_mojang_valid_sha1 (hash) ||
+              !url || !g_str_has_prefix (url, "https://piston-meta.mojang.com/v1/packages/"))
+            continue;
+
+          guint64 major = g_ascii_strtoull (version, NULL, 10);
+          if (!major || major > 999 || !g_hash_table_add (seen, (gpointer) hash))
+            continue;
+
+          NuvashaLauncherJavaRelease *r = g_new0 (NuvashaLauncherJavaRelease, 1);
+          r->major_version = (int) major;
+          r->lts = major == 8 || major == 11 || major == 17 || major == 21 || major == 25;
+          r->release_name = g_strdup_printf ("java-%s", version);
+          r->version_display = g_strdup (version);
+          r->package_name = g_strdup (component);
+          r->download_url = g_strdup (url);
+          r->manifest_sha1 = g_strdup (hash);
+          r->arch = g_strdup ("x64");
+          g_ptr_array_add (releases, r);
+        }
+    }
+  return TRUE;
+}
+
+typedef struct {
+  ListState *state;
+  NuvashaLauncherJavaRelease *release;
+} ManifestSize;
+
+/* The index reports the size of the manifest, not the runtime. Only use
+ * cached metadata for display. Installation verifies the manifest anew. */
+static void
+on_manifest_size (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  g_autofree ManifestSize *fetch = user_data;
+  g_autoptr (JsonParser) parser = nuvashalauncher_download_json_finish (result, NULL);
+  JsonObject *files = parser ? json_object_field (
+    nuvashalauncher_json_object_of (json_parser_get_root (parser)), "files") : NULL;
+  if (files)
+    {
+      JsonObjectIter iter;
+      JsonNode *node;
+      guint64 total = 0;
+      json_object_iter_init (&iter, files);
+      while (json_object_iter_next (&iter, NULL, &node))
+        {
+          JsonObject *item = nuvashalauncher_json_object_of (node);
+          if (g_strcmp0 (json_string_field (item, "type"), "file") != 0)
+            continue;
+          JsonObject *raw = json_object_field (json_object_field (item, "downloads"), "raw");
+          gint64 size = nuvashalauncher_json_object_get_int (raw, "size", -1);
+          if (size < 0 || (guint64) size > JAVA_DOWNLOAD_MAX_UNPACKED_SIZE - total)
+            {
+              total = 0;
+              break;
+            }
+          total += size;
+        }
+      fetch->release->size = total;
+    }
+  fetch->state->pending--;
+  list_state_maybe_complete (fetch->state);
+}
+
+static void
+on_mojang_index (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  ListState *state = user_data;
+  g_autoptr (JsonParser) parser = nuvashalauncher_download_json_finish (result, &state->first_error);
+  if (parser && !java_mojang_parse_index (
+        nuvashalauncher_json_object_of (json_parser_get_root (parser)), state->releases))
+    state->first_error = g_error_new_literal (NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+      NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_FORMAT, "Missing Mojang Linux runtime index");
+  gboolean cancelled = g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (state->scope));
+  if (state->first_error || state->api_base || cancelled)
+    {
+      if (!state->first_error && !cancelled)
+        list_temurin_releases (state);
+      list_state_maybe_complete (state);
+      return;
+    }
+
+  for (guint i = 0; i < state->releases->len; i++)
+    {
+      ManifestSize *fetch = g_new0 (ManifestSize, 1);
+      fetch->state = state;
+      fetch->release = g_ptr_array_index (state->releases, i);
+      state->pending++;
+      NuvashaLauncherTaskScope *child = nuvashalauncher_download_json_metadata_cached_async (
+        state->service, fetch->release->download_url, on_manifest_size, fetch);
+      nuvashalauncher_task_scope_release_when_done (
+        child, nuvashalauncher_task_scope_get_cancellable (state->scope));
+    }
+  list_state_maybe_complete (state);
 }
 
 NuvashaLauncherTaskScope *
@@ -515,7 +567,10 @@ nuvashalauncher_java_download_list_async (NuvashaLauncherDownloadService *servic
   g_autofree char *url = NULL;
   NuvashaLauncherTaskScope *child;
 
-  if (arch == NULL)
+  g_autoptr (GSettings) settings = api_base ? NULL : nuvashalauncher_settings_open_java_downloads ();
+  gboolean mojang = !api_base && (!settings || g_settings_get_uint (settings, "java-download-provider") == 0);
+
+  if (arch == NULL || (mojang && !g_str_equal (arch, "x64")))
     {
       nuvashalauncher_task_scope_return_error_deferred (
         scope,
@@ -528,16 +583,16 @@ nuvashalauncher_java_download_list_async (NuvashaLauncherDownloadService *servic
   state = g_new0 (ListState, 1);
   state->scope = nuvashalauncher_task_scope_ref (scope);
   state->service = nuvashalauncher_download_service_ref (service);
-  state->api_base = g_strdup ((api_base != NULL && *api_base != '\0')
-                                ? api_base
-                                : NUVASHALAUNCHER_ADOPTIUM_API_BASE);
+  if (!mojang)
+    state->api_base = g_strdup (api_base ? api_base : NUVASHALAUNCHER_ADOPTIUM_API_BASE);
   state->arch = g_strdup (arch);
   state->releases = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_java_release_free);
 
-  url = g_strdup_printf ("%s/info/available_releases", state->api_base);
+  url = api_base ? g_strdup_printf ("%s/all.json", api_base)
+                 : g_strdup ("https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json");
   child = nuvashalauncher_download_json_metadata_cached_async (
-    service, url, on_available_releases_loaded, state);
+    service, url, on_mojang_index, state);
   nuvashalauncher_task_scope_release_when_done (
     child, nuvashalauncher_task_scope_get_cancellable (scope));
 

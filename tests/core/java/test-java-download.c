@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* Tests for Eclipse Temurin discovery and installation (nuvashalauncher-java-download). */
+/* Tests for Mojang and Eclipse Temurin discovery and installation (nuvashalauncher-java-download). */
 #define _GNU_SOURCE
 
-#include "java/java-download.h"
+#include "java/java-download-private.h"
 #include "download/download.h"
 #include "util/fs.h"
 
@@ -102,6 +102,9 @@ reply_with (SoupServerMessage *message, guint status,
                                       body, length);
 }
 
+static const char bad_manifest[] =
+  "{\"files\":{\"bin/link\":{\"type\":\"link\",\"target\":\"../../outside\"}}}";
+
 static void
 server_handler (SoupServer *server G_GNUC_UNUSED,
                 SoupServerMessage *message,
@@ -112,14 +115,28 @@ server_handler (SoupServer *server G_GNUC_UNUSED,
   Fixture *self = user_data;
   const char *host_arch = nuvashalauncher_java_download_host_arch ();
 
-  if (g_str_equal (path, "/info/available_releases"))
+  if (g_str_equal (path, "/manifest.json"))
     {
-      const char *json =
-        "{\"available_releases\":[8,17,21,24],"
-        "\"available_lts_releases\":[8,17,21]}";
-      reply_with (message, 200, "application/json", json, strlen (json));
+      reply_with (message, 200, "application/json", bad_manifest, strlen (bad_manifest));
       return;
     }
+
+  if (g_str_equal (path, "/all.json"))
+    {
+      const int majors[] = { 8, 17, 21, 21, 25 };
+      g_autoptr (GString) json = g_string_new ("{\"linux\":{\"java-runtime-test\":[");
+      for (guint i = 0; i < G_N_ELEMENTS (majors); i++)
+        g_string_append_printf (json,
+          "%s{\"version\":{\"name\":\"%d.0.1\"},\"manifest\":{"
+          "\"url\":\"https://piston-meta.mojang.com/v1/packages/%u/manifest.json\","
+          "\"sha1\":\"%040u\"}}", i ? "," : "", majors[i], i, i);
+      g_string_append (json, "]}}");
+      reply_with (message, 200, "application/json", json->str, json->len);
+      return;
+    }
+
+  /* Temurin-only majors must never be requested. */
+  g_assert_cmpstr (path, !=, "/assets/latest/24/hotspot");
 
   if (g_str_equal (path, "/assets/latest/21/hotspot"))
     {
@@ -168,7 +185,7 @@ server_handler (SoupServer *server G_GNUC_UNUSED,
       return;
     }
 
-  if (g_str_equal (path, "/assets/latest/24/hotspot"))
+  if (g_str_equal (path, "/assets/latest/25/hotspot"))
     {
       /* 404 for a version unavailable on this arch should be skipped cleanly. */
       reply_with (message, 404, "text/plain", "not found", 9);
@@ -374,7 +391,7 @@ test_list_and_install_temurin (void)
 
   g_assert_no_error (list_call.error);
   g_assert_nonnull (list_call.releases);
-  /* Only 21 and 17 matched host arch; 8 had wrong arch, 24 returned 404. */
+  /* Only 21 and 17 matched host arch; 8 had wrong arch, 25 returned 404. */
   g_assert_cmpuint (list_call.releases->len, ==, 2);
 
   NuvashaLauncherJavaRelease *r0 = g_ptr_array_index (list_call.releases, 0);
@@ -488,6 +505,54 @@ test_rejects_unsafe_archives (void)
   nuvashalauncher_download_service_free (service);
 }
 
+static void
+test_mojang_index (void)
+{
+  const char *entry =
+    "{\"version\":{\"name\":\"8u202\"},\"manifest\":{"
+    "\"url\":\"https://piston-meta.mojang.com/v1/packages/test/manifest.json\","
+    "\"sha1\":\"0123456789012345678901234567890123456789\"}}";
+  g_autofree char *json = g_strdup_printf (
+    "{\"linux\":{\"jre-legacy\":[%s],\"java-runtime-beta\":[%s],"
+    "\"java-runtime-gamma\":[{}]},\"windows-x64\":{}}", entry, entry);
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  g_assert_true (json_parser_load_from_data (parser, json, -1, NULL));
+  g_autoptr (GPtrArray) releases = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_java_release_free);
+  g_assert_true (java_mojang_parse_index (json_node_get_object (json_parser_get_root (parser)), releases));
+  g_assert_cmpuint (releases->len, ==, 1);
+  g_autoptr (NuvashaLauncherJavaRelease) release =
+    nuvashalauncher_java_release_copy (g_ptr_array_index (releases, 0));
+  g_assert_cmpint (release->major_version, ==, 8);
+  g_assert_cmpstr (nuvashalauncher_java_release_provider (release), ==, "Mojang");
+  g_autofree char *dir = nuvashalauncher_java_download_install_dir_name (release);
+  g_assert_cmpstr (dir, ==, "mojang-java-8u202");
+}
+
+static void
+test_mojang_invalid_manifest (void)
+{
+  NuvashaLauncherDownloadService *service = nuvashalauncher_download_service_new ();
+  g_autofree char *tmp = g_dir_make_tmp ("nuvasha-mojang-XXXXXX", NULL);
+  g_autofree char *url = g_strdup_printf ("%s/manifest.json", fixture.base);
+  g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1, bad_manifest, -1);
+  NuvashaLauncherJavaRelease release = {
+    .major_version = 21, .download_url = url, .manifest_sha1 = hash
+  };
+  AsyncCall call = { .loop = g_main_loop_new (NULL, FALSE) };
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_java_download_install_async (
+    service, &release, tmp, NULL, NULL, NULL, on_install_done, &call);
+  g_main_loop_run (call.loop);
+  nuvashalauncher_task_scope_unref (scope);
+  g_main_loop_unref (call.loop);
+  g_assert_null (call.installed_path);
+  g_assert_error (call.error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                  NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_FORMAT);
+  g_clear_error (&call.error);
+  g_assert_cmpint (g_rmdir (tmp), ==, 0);
+  nuvashalauncher_download_service_unref (service);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -495,6 +560,8 @@ main (int argc, char **argv)
 
   g_test_init (&argc, &argv, NULL);
   fixture_setup ();
+  g_test_add_func ("/java-download/mojang-index", test_mojang_index);
+  g_test_add_func ("/java-download/mojang-invalid-manifest", test_mojang_invalid_manifest);
 
   g_test_add_func ("/java-download/host-arch", test_host_arch);
   g_test_add_func ("/java-download/list-and-install", test_list_and_install_temurin);
