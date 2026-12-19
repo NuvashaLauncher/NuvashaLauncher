@@ -2444,3 +2444,22 @@ msgstr "Seitenleiste anzeigen"
 
 msgid "Allow update all to use unstable releases"
 msgstr "Instabile Versionen beim Aktualisieren aller Inhalte zulassen"
+
+msgid "Close the game before refreshing this account."
+msgstr "Schließe das Spiel, bevor du die Sitzung dieses Kontos erneuerst."
+
+msgid "Installing Java…"
+msgstr "Java wird installiert…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "%s %d wurde installiert."
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "Der ausgewählte Java-Anbieter unterstützt diese Systemarchitektur nicht."
+
+msgid "Java download provider"
+msgstr "Anbieter für Java-Downloads"
+
+msgid "No Java builds are available for this system."
+msgstr "Für dieses System sind keine Java-Versionen verfügbar."

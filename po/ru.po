@@ -2423,3 +2423,22 @@ msgstr "Показать боковую панель"
 
 msgid "Allow update all to use unstable releases"
 msgstr "Разрешить нестабильные версии при обновлении всего"
+
+msgid "Close the game before refreshing this account."
+msgstr "Закройте игру перед обновлением сеанса этой учётной записи."
+
+msgid "Installing Java…"
+msgstr "Установка Java…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "Установлено: %s %d."
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "Выбранный поставщик Java не поддерживает архитектуру этой системы."
+
+msgid "Java download provider"
+msgstr "Источник загрузки Java"
+
+msgid "No Java builds are available for this system."
+msgstr "Для этой системы нет доступных сборок Java."

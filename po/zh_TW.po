@@ -2376,3 +2376,22 @@ msgstr "顯示側邊欄"
 
 msgid "Allow update all to use unstable releases"
 msgstr "全部更新時允許使用不穩定版本"
+
+msgid "Close the game before refreshing this account."
+msgstr "請先關閉遊戲，再更新此帳號的工作階段。"
+
+msgid "Installing Java…"
+msgstr "正在安裝 Java…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "已安裝 %s %d。"
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "所選的 Java 供應商不支援此系統架構。"
+
+msgid "Java download provider"
+msgstr "Java 下載來源"
+
+msgid "No Java builds are available for this system."
+msgstr "沒有適用於此系統的 Java 版本。"

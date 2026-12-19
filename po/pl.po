@@ -2424,3 +2424,22 @@ msgstr "Pokaż panel boczny"
 
 msgid "Allow update all to use unstable releases"
 msgstr "Zezwalaj na niestabilne wydania przy aktualizacji wszystkiego"
+
+msgid "Close the game before refreshing this account."
+msgstr "Zamknij grę przed odnowieniem sesji tego konta."
+
+msgid "Installing Java…"
+msgstr "Instalowanie Javy…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "Zainstalowano %s %d."
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "Wybrany dostawca Javy nie obsługuje architektury tego systemu."
+
+msgid "Java download provider"
+msgstr "Źródło pobierania Javy"
+
+msgid "No Java builds are available for this system."
+msgstr "Brak dostępnych wersji Javy dla tego systemu."

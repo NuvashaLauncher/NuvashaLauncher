@@ -2484,3 +2484,22 @@ msgstr "إظهار الشريط الجانبي"
 
 msgid "Allow update all to use unstable releases"
 msgstr "السماح لخيار تحديث الكل باستخدام الإصدارات غير المستقرة"
+
+msgid "Close the game before refreshing this account."
+msgstr "أغلق اللعبة قبل تحديث جلسة هذا الحساب."
+
+msgid "Installing Java…"
+msgstr "جارٍ تثبيت Java…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "تم تثبيت %s %d."
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "لا يدعم مزود Java المحدد معمارية هذا النظام."
+
+msgid "Java download provider"
+msgstr "مزود تنزيلات Java"
+
+msgid "No Java builds are available for this system."
+msgstr "لا تتوفر إصدارات Java لهذا النظام."

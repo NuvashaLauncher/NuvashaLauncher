@@ -2417,3 +2417,22 @@ msgstr "Oldalsáv megjelenítése"
 
 msgid "Allow update all to use unstable releases"
 msgstr "Instabil verziók engedélyezése az összes elem frissítésekor"
+
+msgid "Close the game before refreshing this account."
+msgstr "A fiók munkamenetének megújítása előtt zárd be a játékot."
+
+msgid "Installing Java…"
+msgstr "Java telepítése…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "A(z) %s %d telepítve."
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "A kiválasztott Java-szolgáltató nem támogatja a rendszer architektúráját."
+
+msgid "Java download provider"
+msgstr "Java-letöltések forrása"
+
+msgid "No Java builds are available for this system."
+msgstr "Ehhez a rendszerhez nem érhető el Java-verzió."

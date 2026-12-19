@@ -2429,3 +2429,22 @@ msgstr "Mostrar barra lateral"
 
 msgid "Allow update all to use unstable releases"
 msgstr "Permitir versões instáveis ao atualizar tudo"
+
+msgid "Close the game before refreshing this account."
+msgstr "Feche o jogo antes de renovar a sessão desta conta."
+
+msgid "Installing Java…"
+msgstr "Instalando o Java…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "%s %d instalado."
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "O fornecedor de Java selecionado não oferece suporte à arquitetura deste sistema."
+
+msgid "Java download provider"
+msgstr "Provedor de downloads do Java"
+
+msgid "No Java builds are available for this system."
+msgstr "Nenhuma versão do Java está disponível para este sistema."

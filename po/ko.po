@@ -2388,3 +2388,22 @@ msgstr "사이드바 표시"
 
 msgid "Allow update all to use unstable releases"
 msgstr "모두 업데이트할 때 불안정 버전 허용"
+
+msgid "Close the game before refreshing this account."
+msgstr "이 계정의 세션을 갱신하기 전에 게임을 종료하세요."
+
+msgid "Installing Java…"
+msgstr "Java 설치 중…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "%s %d 설치를 완료했습니다."
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "선택한 Java 공급자는 이 시스템의 아키텍처를 지원하지 않습니다."
+
+msgid "Java download provider"
+msgstr "Java 다운로드 공급자"
+
+msgid "No Java builds are available for this system."
+msgstr "이 시스템에서 사용할 수 있는 Java 빌드가 없습니다."

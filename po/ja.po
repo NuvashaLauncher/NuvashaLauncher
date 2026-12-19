@@ -2408,3 +2408,22 @@ msgstr "サイドバーを表示"
 
 msgid "Allow update all to use unstable releases"
 msgstr "すべて更新するときに不安定版を許可する"
+
+msgid "Close the game before refreshing this account."
+msgstr "このアカウントのセッションを更新する前にゲームを終了してください。"
+
+msgid "Installing Java…"
+msgstr "Java をインストール中…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "%s %d をインストールしました。"
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "選択した Java プロバイダーは、このシステムのアーキテクチャに対応していません。"
+
+msgid "Java download provider"
+msgstr "Java のダウンロード元"
+
+msgid "No Java builds are available for this system."
+msgstr "このシステムで利用できる Java ビルドはありません。"

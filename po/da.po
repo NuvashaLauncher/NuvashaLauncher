@@ -2410,3 +2410,22 @@ msgstr "Vis sidepanel"
 
 msgid "Allow update all to use unstable releases"
 msgstr "Tillad ustabile udgivelser ved opdatering af alle"
+
+msgid "Close the game before refreshing this account."
+msgstr "Luk spillet, før du fornyer sessionen for denne konto."
+
+msgid "Installing Java…"
+msgstr "Installerer Java…"
+
+#, c-format
+msgid "Installed %s %d."
+msgstr "%s %d er installeret."
+
+msgid "This system architecture is not supported by the selected Java provider."
+msgstr "Den valgte Java-udbyder understøtter ikke denne systemarkitektur."
+
+msgid "Java download provider"
+msgstr "Kilde til Java-downloads"
+
+msgid "No Java builds are available for this system."
+msgstr "Der er ingen tilgængelige Java-versioner til dette system."
