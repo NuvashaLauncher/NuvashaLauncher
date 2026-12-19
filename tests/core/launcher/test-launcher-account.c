@@ -250,8 +250,8 @@ test_a_dead_token_asks_for_a_sign_in (void)
 
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==,
                    NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN);
-    assert_log_has (launcher, "Sign in again");
-  assert_log_has (launcher, "Notch");
+  assert_log_has (launcher, "Sign in again");
+  assert_log_lacks (launcher, "Notch");
 
   /* What goes with the state is the sentence the user is shown. */
   {

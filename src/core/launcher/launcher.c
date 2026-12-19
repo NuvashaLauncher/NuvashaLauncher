@@ -172,6 +172,17 @@ nuvashalauncher_launcher_get_state_detail (NuvashaLauncher *self)
   return self->detail;
 }
 
+double
+nuvashalauncher_launcher_get_download_progress (NuvashaLauncher *self, const char **stage)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), -1.0);
+  gboolean downloading = self->state == NUVASHALAUNCHER_LAUNCH_DOWNLOADING;
+  if (stage)
+    *stage = downloading ? self->process.last_stage : NULL;
+  return downloading && self->process.last_percent <= 100
+           ? self->process.last_percent / 100.0 : -1.0;
+}
+
 const GError *
 nuvashalauncher_launcher_get_error (NuvashaLauncher *self)
 {

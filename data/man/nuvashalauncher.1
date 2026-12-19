@@ -64,8 +64,13 @@ Custom JVM arguments for
 .BR \-\-launch .
 .TP
 .B \-q, \-\-quiet
-Suppress game log output when using
-.BR \-\-launch .
+Suppress game logs and progress while launching. Launch failures still appear on standard error.
+.PP
+During a launch, normal messages go to standard output. Warnings, errors and progress
+go to standard error. Each stream uses color only when attached to a terminal.
+Set
+.B NO_COLOR
+to disable color. Redirected progress is printed at intervals.
 .SS Instances
 .TP
 .BR \-i ", " \-\-import =\fIFILE\fR

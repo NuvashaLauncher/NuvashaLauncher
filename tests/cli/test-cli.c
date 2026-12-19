@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "cli-private.h"
 #include "accounts/accounts.h"
 #include "util/fs.h"
 #include "instance/instance-manager.h"
@@ -25,15 +26,8 @@ assert_exit_code (int status, int expected)
   g_assert_cmpint (WEXITSTATUS (status), ==, expected);
 }
 
-static void
-assert_exit_nonzero (int status)
-{
-  g_assert_true (WIFEXITED (status));
-  g_assert_cmpint (WEXITSTATUS (status), !=, 0);
-}
-
 static char *
-run_cli_v (const char * const *args, int *status)
+run_cli_capture (const char * const *args, int *status, char **stderr_text)
 {
   g_autoptr (GPtrArray) argv = g_ptr_array_new ();
   gchar **env = g_get_environ ();
@@ -54,8 +48,17 @@ run_cli_v (const char * const *args, int *status)
                                NULL, NULL, &output, &errors, status, &error));
   g_assert_no_error (error);
   g_strfreev (env);
-  g_free (errors);
+  if (stderr_text)
+    *stderr_text = errors;
+  else
+    g_free (errors);
   return output;
+}
+
+static char *
+run_cli_v (const char * const *args, int *status)
+{
+  return run_cli_capture (args, status, NULL);
 }
 
 static char *
@@ -380,12 +383,25 @@ test_extended_cli_commands (void)
 
   /* Launching an existing instance without any Microsoft account must exit
    * promptly with code 1 rather than hanging in the GLib main loop. */
-  {
-    const char *args[] = { "--launch", "CliPack", NULL };
-    output = run_cli_v (args, &status);
-    assert_exit_nonzero (status);
-    g_clear_pointer (&output, g_free);
-  }
+  for (int quiet = 0; quiet <= 1; quiet++)
+    {
+      const char *args[] = { "--launch", "CliPack", quiet ? "--quiet" : NULL, NULL };
+      g_autofree char *errors = NULL;
+      output = run_cli_capture (args, &status, &errors);
+      assert_exit_code (status, 1);
+      g_assert_cmpstr (output, ==, "");
+      g_assert_null (strchr (errors, '\033'));
+      g_assert_null (strchr (errors, '\r'));
+      const char *failure = strstr (errors, "[ERROR] ");
+      g_assert_nonnull (failure);
+      g_assert_null (strstr (failure + 1, "[ERROR] "));
+      g_assert_cmpstr (strchr (failure, '\n'), ==, "\n");
+      if (quiet)
+        g_assert_true (failure == errors);
+      else
+        g_assert_nonnull (strstr (errors, "Preparing..."));
+      g_clear_pointer (&output, g_free);
+    }
 
   {
     const char *args[] = { "--export-instance", "CliPack", "--output", mrpack_path, NULL };
@@ -568,6 +584,50 @@ test_extended_cli_commands (void)
   g_print ("ok - extended CLI commands work headlessly\n");
 }
 
+static void
+test_log_format (void)
+{
+  static const struct {
+    const char *raw;
+    const char *plain;
+    const char *style;
+    gboolean stderr_log;
+  } cases[] = {
+    { "10:00:00 [state] Mods:", "Mods:", "1;94", FALSE },
+    { "10:00:00 [state]   [✔] mod.jar", "  [✔] mod.jar", "1;32", FALSE },
+    { "10:00:00 [state]   [✘] off.jar", "  [✘] off.jar", "1", FALSE },
+    { "10:00:00 [state]   -Xmx1G", "  -Xmx1G", NULL, FALSE },
+    { "10:00:00 [stderr] [main/INFO] ok", "[main/INFO] ok", NULL, FALSE },
+    { "10:00:00 [stdout] true", "[10:00:00] [STDOUT] true", NULL, FALSE },
+    { "10:00:00 [stderr] notice", "[10:00:00] [STDERR] notice", NULL, FALSE },
+    { "10:00:00 [stderr] Failed to load plugin 'libdecor-gtk.so': failed to init",
+      "[10:00:00] [ERROR] Failed to load plugin 'libdecor-gtk.so': failed to init", "91", TRUE },
+    { "10:00:00 [stdout] \tat example.run()", "\tat example.run()", NULL, FALSE },
+    { "10:00:00 [stdout] [10:00:00] [main/INFO] ready", "[10:00:00] [main/INFO] ready", NULL, FALSE },
+    { "10:00:00 [stdout] [TRACE] test", "[TRACE] test", NULL, FALSE },
+    { "10:00:00 [stdout] [DEBUG] test", "[DEBUG] test", "90", FALSE },
+    { "10:00:00 [stdout] \033[33m[WARN] mod\033[0m", "[WARN] mod", "38;5;214", TRUE },
+    { "10:00:00 [stdout] [main/WARN] test", "[main/WARN] test", "38;5;214", TRUE },
+    { "10:00:00 [stdout] [ERROR] test", "[ERROR] test", "91", TRUE },
+    { "10:00:00 [state] [FATAL] crash", "[FATAL] crash", "1;91", TRUE }
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    for (int mask = 0; mask < 4; mask++)
+      {
+        gboolean err = FALSE;
+        g_autofree char *text = cli_format_launch_line (cases[i].raw, mask & 1, mask & 2, &err);
+        g_assert_cmpint (err, ==, cases[i].stderr_log);
+        if (cases[i].style && (mask & (err ? 2 : 1)))
+          {
+            g_autofree char *style = g_strdup_printf ("\033[%sm", cases[i].style);
+            g_assert_nonnull (strstr (text, style));
+            g_assert_nonnull (strstr (text, "\033[0m"));
+          }
+        else
+          g_assert_cmpstr (text, ==, cases[i].plain);
+      }
+}
+
 int
 main (void)
 {
@@ -577,6 +637,7 @@ main (void)
     g_error ("could not make a temporary data directory");
   g_setenv ("XDG_DATA_HOME", data_home, TRUE);
 
+  test_log_format ();
   test_account_commands ();
   test_remove_instance_command ();
   test_extended_cli_commands ();

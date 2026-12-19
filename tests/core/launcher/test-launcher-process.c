@@ -894,7 +894,7 @@ test_format_log_line (void)
   is_error = FALSE;
   out = nuvashalauncher_launcher_format_log_line (
     "18:06:59 [stderr] Failed to load plugin", &is_error);
-  g_assert_cmpstr (out, ==, "[error] Failed to load plugin");
+  g_assert_cmpstr (out, ==, "[18:06:59] [ERROR] Failed to load plugin");
   g_assert_true (is_error);
 }
 

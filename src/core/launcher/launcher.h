@@ -223,6 +223,9 @@ NuvashaLauncherLaunchState nuvashalauncher_launcher_get_state (NuvashaLauncher *
  * Borrowed. */
 const char *nuvashalauncher_launcher_get_state_detail (NuvashaLauncher *self);
 
+/* Borrowed stage name and fraction, or -1 when progress is unknown. */
+double nuvashalauncher_launcher_get_download_progress (NuvashaLauncher *self, const char **stage);
+
 /* Structured error from the most recent failed launch, if any. Borrowed. */
 const GError *nuvashalauncher_launcher_get_error (NuvashaLauncher *self);
 
@@ -299,6 +302,8 @@ char *nuvashalauncher_launcher_format_log_entry (const char *line,
 char *nuvashalauncher_launcher_format_log_line (const char *line,
                                                 gboolean   *out_is_error);
 
+/* Last sanitized log line, borrowed until the log changes. */
+const char *nuvashalauncher_launcher_get_last_log_line (NuvashaLauncher *self);
 char *nuvashalauncher_launcher_get_log_text (NuvashaLauncher *self);
 
 void nuvashalauncher_launcher_foreach_log_line (NuvashaLauncher *self,

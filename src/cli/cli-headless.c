@@ -16,6 +16,8 @@
 #include <glib-unix.h>
 #include <signal.h>
 #include <stdio.h>
+#include <string.h>
+#include <unistd.h>
 
 typedef struct {
   GMainLoop *loop;
@@ -309,8 +311,9 @@ cli_download_java_headless (const char *major_str)
 
 typedef struct {
   GMainLoop *loop;
-  NuvashaLauncher *launcher;
   CliProgressBar progress;
+  gboolean color_out;
+  gboolean color_err;
   gboolean quiet;
   gboolean finished;
   int exit_code;
@@ -338,33 +341,112 @@ on_launch_signal (gpointer user_data)
   return G_SOURCE_CONTINUE;
 }
 
+static gboolean
+use_color (int fd)
+{
+  return isatty (fd) && !g_getenv ("NO_COLOR") && g_strcmp0 (g_getenv ("TERM"), "dumb") != 0;
+}
+
+static char *
+style_message (const char *text, NuvashaLauncherLogLevel level)
+{
+  const char *style = NULL;
+  switch (level)
+    {
+    case NUVASHA_LOG_LAUNCHER:
+      if (g_str_has_prefix (text, "  [✔] "))
+        return g_strconcat ("  [\033[1;32m✔\033[0m]", text + strlen ("  [✔]"), NULL);
+      if (g_str_has_prefix (text, "  [✘] "))
+        return g_strconcat ("  [\033[1m✘\033[0m]", text + strlen ("  [✘]"), NULL);
+      if (*text && !g_str_has_prefix (text, "  "))
+        style = g_str_has_suffix (text, ":") ? "1;94" : "94";
+      break;
+    case NUVASHA_LOG_DEBUG:   style = "90"; break;
+    case NUVASHA_LOG_WARNING: style = "38;5;214"; break;
+    case NUVASHA_LOG_ERROR:   style = "91"; break;
+    case NUVASHA_LOG_FATAL:   style = "1;91"; break;
+    default: break;
+    }
+  return style ? g_strdup_printf ("\033[%sm%s\033[0m", style, text) : g_strdup (text);
+}
+
+/* Mods sometimes add their own ANSI colors before the level prefix.
+ * Keep classification and redirected output independent of those codes. */
+static char *
+strip_terminal_codes (const char *line)
+{
+  if (!strchr (line, '\033'))
+    return NULL;
+
+  GString *plain = g_string_sized_new (strlen (line));
+  while (*line)
+    {
+      if (*line != '\033')
+        {
+          g_string_append_c (plain, *line++);
+          continue;
+        }
+      line++;
+      if (*line == '[')
+        {
+          line++;
+          while (*line >= ' ' && *line <= '?')
+            line++;
+          if (*line >= '@' && *line <= '~')
+            line++;
+        }
+    }
+  return g_string_free (plain, FALSE);
+}
+
+char *
+cli_format_launch_line (const char *line, gboolean color_out, gboolean color_err,
+                        gboolean *to_stderr)
+{
+  NuvashaLauncherLogLevel level;
+  g_autofree char *plain = strip_terminal_codes (line);
+  g_autofree char *text = nuvashalauncher_launcher_format_log_entry (plain ? plain : line, &level);
+  if (!text)
+    return NULL;
+
+  *to_stderr = level == NUVASHA_LOG_WARNING || level == NUVASHA_LOG_ERROR ||
+               level == NUVASHA_LOG_FATAL;
+  if (*to_stderr ? color_err : color_out)
+    return style_message (text, level);
+  return g_steal_pointer (&text);
+}
+
+static void
+print_launch_error (const char *message)
+{
+  g_autofree char *styled = use_color (STDERR_FILENO)
+    ? style_message (message, NUVASHA_LOG_ERROR) : NULL;
+  g_printerr ("%s\n", styled ? styled : message);
+}
+
 static void
 on_launch_output (NuvashaLauncher *launcher G_GNUC_UNUSED,
                   const char *line,
-                  gboolean is_error,
+                  gboolean is_error G_GNUC_UNUSED,
                   gpointer user_data)
 {
   HeadlessLaunchData *data = user_data;
-  gboolean formatted_error = is_error;
-  g_autofree char *clean =
-    nuvashalauncher_launcher_format_log_line (line, &formatted_error);
-
-  if (clean == NULL)
+  gboolean to_stderr;
+  g_autofree char *text = cli_format_launch_line (line, data->color_out, data->color_err, &to_stderr);
+  if (!text)
     return;
 
-  if (data != NULL)
-    cli_progress_finish (&data->progress);
-
-  if (formatted_error)
-    g_printerr ("%s\n", clean);
+  cli_progress_finish (&data->progress);
+  if (to_stderr)
+    g_printerr ("%s\n", text);
   else
-    g_print ("%s\n", clean);
+    g_print ("%s\n", text);
 }
 
 static void
 on_launch_state (NuvashaLauncher *launcher,
                  NuvashaLauncherLaunchState state,
-                 const char *detail,
+                 const char *detail G_GNUC_UNUSED,
                  gpointer user_data)
 {
   HeadlessLaunchData *data = user_data;
@@ -384,16 +466,33 @@ on_launch_state (NuvashaLauncher *launcher,
     case NUVASHALAUNCHER_LAUNCH_FAILED:
     case NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN:
       cli_progress_finish (&data->progress);
-      if (detail != NULL && *detail != '\0')
-        g_printerr ("%s\n", detail);
-      else
-        g_printerr ("%s\n", nuvashalauncher_launch_state_to_string (state));
+      /* Terminal failures are logged before the state signal. Quiet launches
+       * skip the output subscription, so replay just that sanitized line. */
+      if (data->quiet)
+        {
+          const char *line = nuvashalauncher_launcher_get_last_log_line (launcher);
+          if (line)
+            on_launch_output (launcher, line, TRUE, data);
+          else
+            print_launch_error (nuvashalauncher_launch_state_to_string (state));
+        }
       data->exit_code = 1;
       data->finished = TRUE;
       g_main_loop_quit (data->loop);
       break;
+    case NUVASHALAUNCHER_LAUNCH_DOWNLOADING:
+      if (!data->quiet)
+        {
+          const char *stage = NULL;
+          double fraction = nuvashalauncher_launcher_get_download_progress (launcher, &stage);
+          const char *label = g_strcmp0 (stage, "assets") == 0 ? "Downloading assets" :
+                              g_strcmp0 (stage, "dependencies") == 0 ? "Downloading dependencies" :
+                              g_strcmp0 (stage, "installing the loader") == 0 ? "Installing loader" :
+                              "Downloading";
+          cli_progress_update (&data->progress, label, fraction);
+        }
+      break;
     default:
-      (void) launcher;
       if (!data->quiet)
         cli_progress_update (&data->progress,
                              nuvashalauncher_launch_state_to_string (state),
@@ -419,7 +518,7 @@ cli_launch_headless (const char *key,
 
   if (!nuvashalauncher_instance_manager_load (manager, &error))
     {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
+      print_launch_error (nuvashalauncher_error_message (error));
       return 1;
     }
 
@@ -427,14 +526,14 @@ cli_launch_headless (const char *key,
     nuvashalauncher_instance_manager_find (manager, key, &error);
   if (instance == NULL)
     {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
+      print_launch_error (nuvashalauncher_error_message (error));
       return 1;
     }
 
   g_autoptr (GError) accounts_error = NULL;
   if (!nuvashalauncher_accounts_load_sync (accounts, &accounts_error))
     {
-      g_printerr ("%s\n", nuvashalauncher_error_message (accounts_error));
+      print_launch_error (nuvashalauncher_error_message (accounts_error));
       return 1;
     }
   if (ram_mib > 0)
@@ -448,7 +547,7 @@ cli_launch_headless (const char *key,
   if (account_key != NULL &&
       !nuvashalauncher_launcher_set_account (launcher, account_key, &error))
     {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
+      print_launch_error (nuvashalauncher_error_message (error));
       return 1;
     }
 
@@ -456,7 +555,10 @@ cli_launch_headless (const char *key,
     nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  HeadlessLaunchData data = { loop, launcher, { 0 }, quiet, FALSE, 1 };
+  HeadlessLaunchData data = {
+    .loop = loop, .quiet = quiet, .exit_code = 1,
+    .color_out = use_color (STDOUT_FILENO), .color_err = use_color (STDERR_FILENO)
+  };
   cli_progress_init (&data.progress);
   LaunchSignalWatch sigint_watch = { launcher, 0, SIGINT, 0 };
   LaunchSignalWatch sigterm_watch = { launcher, 0, SIGTERM, 0 };

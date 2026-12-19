@@ -441,7 +441,7 @@ cli_progress_init (CliProgressBar *bar)
   if (bar == NULL)
     return;
 
-  bar->is_tty = isatty (STDERR_FILENO) != 0;
+  bar->is_tty = isatty (STDERR_FILENO) && g_strcmp0 (g_getenv ("TERM"), "dumb") != 0;
   bar->active = FALSE;
   bar->last_draw_us = 0;
   bar->last_percent = -1;
@@ -499,16 +499,14 @@ cli_progress_update (CliProgressBar *bar, const char *label, double fraction)
 
   now_us = g_get_monotonic_time ();
 
-  if (bar->active &&
-      percent == bar->last_percent &&
-      (now_us - bar->last_draw_us) < 50000)
+  if (bar->active && g_str_equal (text, bar->last_label) &&
+      (percent == bar->last_percent || (percent != 100 && now_us - bar->last_draw_us < 50000)))
     return;
 
+  g_strlcpy (bar->last_label, text, sizeof bar->last_label);
   bar->active = TRUE;
   bar->last_draw_us = now_us;
   bar->last_percent = percent;
-
-  text = (label != NULL && label[0] != '\0') ? label : "Working";
 
   if (percent < 0)
     {
@@ -535,7 +533,8 @@ cli_progress_finish (CliProgressBar *bar)
   if (bar == NULL || !bar->active)
     return;
 
-  fprintf (stderr, "\r\033[K");
+  /* Erase the transient bar without leaving padding in copied output. */
+  fputs ("\r\033[K", stderr);
   fflush (stderr);
   bar->active = FALSE;
   bar->last_percent = -1;

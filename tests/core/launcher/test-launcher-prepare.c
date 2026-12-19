@@ -85,13 +85,17 @@ test_resolve_progress_tracking (void)
   NuvashaLauncherResolveProgress prog = { 0 };
 
   launcher->state = NUVASHALAUNCHER_LAUNCH_PREPARING;
-  prog.stage = "Downloading assets";
+  prog.stage = "assets";
   prog.done = 50;
   prog.total = 100;
 
   on_resolve_progress (&prog, launcher);
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_DOWNLOADING);
   g_assert_cmpuint (launcher->process.last_percent, ==, 50);
+
+  const char *stage = NULL;
+  g_assert_cmpfloat (nuvashalauncher_launcher_get_download_progress (launcher, &stage), ==, 0.5);
+  g_assert_cmpstr (stage, ==, "assets");
 
   /* Identical percentage should be debounced and ignored */
   prog.done = 50;
@@ -103,6 +107,9 @@ test_resolve_progress_tracking (void)
   prog.total = 100;
   on_resolve_progress (&prog, launcher);
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_PREPARING);
+
+  g_assert_cmpfloat (nuvashalauncher_launcher_get_download_progress (launcher, &stage), ==, -1.0);
+  g_assert_null (stage);
 
   /* Stop requested stops processing */
   launcher->process.stop_requested = TRUE;

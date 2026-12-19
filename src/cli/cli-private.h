@@ -37,6 +37,10 @@ void cli_progress_init (CliProgressBar *bar);
 void cli_progress_update (CliProgressBar *bar, const char *label, double fraction);
 void cli_progress_finish (CliProgressBar *bar);
 
+/* Format and route a sanitized launcher line. NULL hides XML framing. */
+char *cli_format_launch_line (const char *line, gboolean color_out, gboolean color_err,
+                              gboolean *to_stderr);
+
 /* cli-queries.c */
 typedef enum {
   CLI_LIST_TABLE,

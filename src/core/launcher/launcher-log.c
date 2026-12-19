@@ -259,6 +259,13 @@ nuvashalauncher_launcher_get_line_count (NuvashaLauncher *self)
   return g_queue_get_length (self->lines);
 }
 
+const char *
+nuvashalauncher_launcher_get_last_log_line (NuvashaLauncher *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), NULL);
+  return g_queue_peek_tail (self->lines);
+}
+
 char *
 nuvashalauncher_launcher_get_log_text (NuvashaLauncher *self)
 {
@@ -477,12 +484,25 @@ nuvashalauncher_launcher_format_log_entry (const char *line, NuvashaLauncherLogL
       g_free (result);
       result = g_string_free (display, FALSE);
     }
-  if (*level == NUVASHA_LOG_ERROR && has_timestamp &&
-      g_str_has_prefix (line + 9, "[stderr] ") && result[0] != '[')
+  /* Direct game output has no Log4j thread or severity. Identify its
+   * stream while preserving indented stack frames and existing prefixes. */
+  if (has_timestamp && !launcher && !had_xml && *result && result[0] != '[' &&
+      !g_ascii_isspace (result[0]) && !g_str_has_prefix (result, "- "))
     {
-      char *message = result;
-      result = g_strconcat ("[error] ", message, NULL);
-      g_free (message);
+      const char *source = NULL;
+      if (g_str_has_prefix (line + 9, "[stdout] "))
+        source = "STDOUT";
+      else if (g_str_has_prefix (line + 9, "[stderr] "))
+        source = "STDERR";
+
+      if (source)
+        {
+          const char *label = *level == NUVASHA_LOG_ERROR ? "ERROR" :
+                              *level == NUVASHA_LOG_WARNING ? "WARN" : source;
+          char *message = result;
+          result = g_strdup_printf ("[%.8s] [%s] %s", line, label, message);
+          g_free (message);
+        }
     }
   return result;
 }

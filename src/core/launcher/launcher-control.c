@@ -73,7 +73,7 @@ launcher_needs_sign_in_for (NuvashaLauncher *self, const char *account_id)
     _("Your saved sign-in is no longer valid. Sign in again."),
     account != NULL && account->name != NULL ? account->name : "");
 
-  log_line (self, TAG_STATE, "%s", detail);
+  log_line (self, TAG_STATE, "[ERROR] %s", _("Your saved sign-in is no longer valid. Sign in again."));
   set_state (self, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN, detail);
 }
 
@@ -160,7 +160,7 @@ account_for_launch (NuvashaLauncher *self)
     {
       const char *detail = _("Sign in with a Microsoft account to play.");
 
-      log_line (self, TAG_STATE, "%s", detail);
+      log_line (self, TAG_STATE, "[ERROR] %s", detail);
       set_state (self, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN, detail);
       return FALSE;
     }
