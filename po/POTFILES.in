@@ -66,6 +66,7 @@ src/core/java/java-cache.c
 src/core/java/java-discovery.c
 src/core/java/java-download-extract.c
 src/core/java/java-download.c
+src/core/java/java-mojang.c
 src/ui/dialogs/java-downloader-dialog.c
 src/core/java/java-parse.c
 src/ui/widgets/java-row-discovery.c
