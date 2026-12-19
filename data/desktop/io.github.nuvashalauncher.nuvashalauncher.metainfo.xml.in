@@ -76,7 +76,12 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="@VERSION@" date="2026-12-16">
+    <release version="@VERSION@" date="2026-12-19">
+      <description translate="no">
+        <p>Java downloads now default to Mojang, with Eclipse Temurin available in Preferences. The Java selector shows full versions and executable paths. Nuvasha refreshes Microsoft sessions before launch when needed and makes warnings and errors easier to identify in game and terminal logs.</p>
+      </description>
+    </release>
+    <release version="3.3" date="2026-12-16">
       <description translate="no">
         <p>Fixes a crash on instance launch during Java resolution, fixes an instance settings reference leak and async cancellation/disposal guards, and removes the accent focus rectangle on instance rows.</p>
       </description>

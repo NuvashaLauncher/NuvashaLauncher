@@ -2,6 +2,20 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [3.4] - 2026-12-19
+
+### Java
+
+- Java downloads now default to Mojang. Choose Eclipse Temurin in **Preferences → Java** to download Temurin builds for the same Java major versions. The CLI respects this setting.
+- The Java selector shows the vendor and full version. Hover over an entry to see the executable path.
+
+### Accounts and logs
+
+- Nuvasha automatically refreshes Microsoft sessions when needed before launch, reducing unnecessary sign-in prompts.
+- Game logs identify raw output by stream and highlight warnings and errors. The CLI sends warnings, errors and progress to standard error and keeps redirected output free of terminal formatting.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.3...v3.4
+
 ## [3.3] - 2026-12-16
 
 ### Fixes

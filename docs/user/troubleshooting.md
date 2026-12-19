@@ -44,9 +44,11 @@ The launcher refuses to start an instance while a process for it is still active
 
 **Cause:** no detected or configured Java runtime satisfies the Minecraft version and loader.
 
-**Diagnose:** `nuvashalauncher --list-java` lists the detected runtimes. The instance settings show the selected Java path.
+**Diagnose:** `nuvashalauncher --list-java` lists the detected runtimes. In Instance Settings, hover over a Java entry to see its executable path.
 
-**Fix:** install a Java runtime for the required version, open **Java downloader** under **Java** in Preferences or Instance Settings, or run `nuvashalauncher --download-java=21` (or `17`, `8`, …). Select the runtime in Instance Settings if needed. A stale custom path is cleared automatically so detection can take over.
+**Fix:** open **Java downloader** in Preferences or Instance Settings, or run `nuvashalauncher --download-java=21` with the required major version. Select the runtime in Instance Settings if needed.
+
+Downloads default to Mojang. To use Eclipse Temurin, change **Preferences → Java → Java download provider**. This setting applies to the downloader and the CLI. It does not change the runtime selected for an instance.
 
 ### “Select a Java runtime with desktop support, not a headless installation.”
 
@@ -60,11 +62,9 @@ The launcher refuses to start an instance while a process for it is still active
 
 **Fix:** run `nuvashalauncher --list-java`, pick another runtime, and confirm the file exists and is executable.
 
-### “This system architecture is not supported by Eclipse Temurin.”
+### “This system architecture is not supported by the selected Java provider.”
 
-**Cause:** the Adoptium downloader has no build for this architecture.
-
-**Fix:** use a distribution-provided Java runtime instead; the rest of the launcher still works.
+**Fix:** try Eclipse Temurin on Linux ARM64 or install a compatible Java runtime from your distribution.
 
 Java downloads can also fail with the archive, response, disk and permission messages above. Retry, check free space, and check that the Java directory is writable.
 
@@ -125,7 +125,7 @@ The separate **Extraction limit** applies to unpacked archive contents and defau
 
 ### “Your saved sign-in is no longer valid. Sign in again.”
 
-**Cause:** the stored Microsoft refresh token can no longer be exchanged for a new token. The account enters the *Needs sign-in* state.
+**Cause:** Nuvasha refreshes sessions automatically before launch. If Microsoft rejects the saved refresh token, the account enters the *Needs sign-in* state.
 
 **Diagnose:** open the account menu; the affected account is marked as needing sign-in. `nuvashalauncher --list-accounts` shows the stored accounts.
 

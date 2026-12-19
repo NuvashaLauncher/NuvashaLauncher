@@ -49,7 +49,7 @@ The Java downloader spans the whole tree:
 
 | Concern | File |
 | --- | --- |
-| Temurin metadata, download and extraction | `src/core/java/java-download.c`, `java-download-extract.c`, `java-download.h` |
+| Java catalog and installation | `src/core/java/java-download.c`, `java-mojang.c`, `java-download-extract.c`, `java-download.h` |
 | Error summary | `src/core/util/errors.c` (`NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR`) |
 | Dialog | `src/ui/dialogs/java-downloader-dialog.c` |
 | Template | `resources/ui/java-downloader-dialog.ui` |

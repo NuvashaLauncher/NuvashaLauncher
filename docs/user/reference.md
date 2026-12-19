@@ -35,6 +35,8 @@ nuvashalauncher --list-instances
 nuvashalauncher --launch 'My instance'
 ```
 
+Use `--quiet` to hide game output and progress. Launch failures still appear on standard error.
+
 For Flatpak, use `flatpak run io.github.nuvashalauncher.nuvashalauncher` in place of `nuvashalauncher`.
 
 See the [command-line reference](../../data/man/nuvashalauncher.1) or run `nuvashalauncher --help` for options and exit codes.
