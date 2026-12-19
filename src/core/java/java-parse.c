@@ -38,7 +38,8 @@ nuvashalauncher_java_parse_version_full (const char  *output,
                                          int         *major_version,
                                          char       **architecture,
                                          char       **vendor,
-                                         char       **java_home)
+                                         char       **java_home,
+                                         char       **full_version)
 {
   g_autofree char *bounded = output == NULL ? NULL
                              : length < 0 ? g_strdup (output)
@@ -70,7 +71,8 @@ nuvashalauncher_java_parse_version_full (const char  *output,
             {
               g_autofree char *version = g_strndup (start, end - start);
 
-              nuvashalauncher_java_parse_major (version, &major);
+              if (nuvashalauncher_java_parse_major (version, &major) && full_version != NULL)
+                *full_version = g_steal_pointer (&version);
             }
         }
 
@@ -196,5 +198,5 @@ nuvashalauncher_java_parse_version (const char  *output,
                                     char       **vendor)
 {
   return nuvashalauncher_java_parse_version_full (
-    output, length, major_version, architecture, vendor, NULL);
+    output, length, major_version, architecture, vendor, NULL, NULL);
 }

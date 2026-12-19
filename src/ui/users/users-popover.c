@@ -100,14 +100,6 @@ account_request_free (AccountRequest *req)
 static void on_account_added (AdwDialog *dialog, NuvashaLauncherAccount *account,
                               gpointer user_data);
 
-static gboolean
-account_needs_sign_in (const NuvashaLauncherAccount *account)
-{
-  return account != NULL && account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT &&
-         !nuvashalauncher_account_token_is_valid (account,
-                                                   g_get_real_time () / 1000000);
-}
-
 static void
 open_microsoft_sign_in (NuvashaLauncherUsersPopover *self, gboolean switching_account)
 {
@@ -189,7 +181,7 @@ on_row_activated (AdwActionRow *action_row, gpointer user_data G_GNUC_UNUSED)
   NuvashaLauncherAccount *account = nuvashalauncher_accounts_find (self->accounts, row->account_id);
   self->account_selection++;
 
-  if (account_needs_sign_in (account))
+  if (account != NULL && !nuvashalauncher_account_token_is_valid (account, g_get_real_time () / G_USEC_PER_SEC))
     {
       AccountRequest *req = g_new0 (AccountRequest, 1);
       req->popover = g_object_ref (self);
@@ -276,7 +268,7 @@ append_account_row (NuvashaLauncherUsersPopover *self, const NuvashaLauncherAcco
                    ? nuvashalauncher_accounts_get_active_id (self->accounts)
                    : "",
                  account->id);
-  gboolean needs_sign_in = account_needs_sign_in (account);
+  gboolean needs_sign_in = nuvashalauncher_account_needs_sign_in (account, g_get_real_time () / G_USEC_PER_SEC);
 
   NuvashaLauncherAccountRow *row = g_object_new (NUVASHALAUNCHER_TYPE_ACCOUNT_ROW, NULL);
   GtkImage *image = GTK_IMAGE (gtk_image_new ());

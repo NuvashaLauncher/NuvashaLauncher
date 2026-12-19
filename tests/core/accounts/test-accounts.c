@@ -181,6 +181,28 @@ microsoft_account (gint64 expires_at, const char *access_token)
 }
 
 static void
+test_refresh_policy (void)
+{
+  const gint64 now = 1000000;
+  g_autoptr (NuvashaLauncherAccount) account = microsoft_account (now, "expired");
+
+  g_assert_true (nuvashalauncher_account_needs_sign_in (account, now));
+  g_assert_false (nuvashalauncher_account_refresh_due (account, now));
+  account->refresh_token = g_strdup ("refresh");
+  g_assert_false (nuvashalauncher_account_needs_sign_in (account, now));
+  g_assert_true (nuvashalauncher_account_refresh_due (account, now));
+
+  account->expires_at = now + 12 * 3600;
+  g_assert_false (nuvashalauncher_account_refresh_due (account, now));
+  g_assert_true (nuvashalauncher_account_refresh_due (account, now + 1));
+  account->launches = 1;
+  g_assert_false (nuvashalauncher_account_refresh_due (account, now + 1));
+  account->launches = 0;
+  account->type = NUVASHALAUNCHER_ACCOUNT_OFFLINE;
+  g_assert_false (nuvashalauncher_account_refresh_due (account, now + 1));
+}
+
+static void
 test_token_expiry (void)
 {
   g_autoptr (NuvashaLauncherAccount) account = NULL;
@@ -395,6 +417,8 @@ test_adding_the_same_account_twice (void)
   g_assert_no_error (error);
   g_assert_cmpuint (changed, ==, 1);
 
+  g_autoptr (NuvashaLauncherAccount) dialog = nuvashalauncher_account_copy (account);
+
   /* The same identity with a new token and a new expiry: one account,
      not two. */
   g_free (account->access_token);
@@ -407,6 +431,12 @@ test_adding_the_same_account_twice (void)
                    "second-token");
   g_assert_cmpint (nuvashalauncher_accounts_get_active (store)->expires_at, ==, 1800003600);
   g_assert_cmpuint (changed, ==, 2);
+
+  dialog->skin_model = g_strdup ("SLIM");
+  g_assert_true (nuvashalauncher_accounts_update_appearance (store, dialog, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (nuvashalauncher_accounts_get_active (store)->skin_model, ==, "SLIM");
+  g_assert_cmpstr (nuvashalauncher_accounts_get_active (store)->access_token, ==, "second-token");
 
   /* Two offline accounts of one name are one account as well, because the
      name is what they are keyed by. */
@@ -491,6 +521,7 @@ main (void)
   test_offline_uuid_derivation ();
   test_offline_name_validation ();
   test_token_expiry ();
+  test_refresh_policy ();
   test_one_active_account ();
   test_persistence ();
   test_adding_the_same_account_twice ();

@@ -237,6 +237,7 @@ struct _NuvashaLauncherAccounts
   gboolean write_in_flight;
   GError *write_error;
   GPtrArray *flush_tasks; /* FlushWaiter* */
+  guint refresh_timer;
   GHashTable *refreshes; /* Account ID -> AccountRefresh, owned by the auth callback */
 };
 
@@ -898,6 +899,30 @@ nuvashalauncher_accounts_update (NuvashaLauncherAccounts *self, const NuvashaLau
   return accounts_add_internal (self, account, FALSE, TRUE, error);
 }
 
+/* A skin dialog may predate a background token rotation. Merge its
+ * appearance into the current account before the store copies it. */
+gboolean
+nuvashalauncher_accounts_update_appearance (NuvashaLauncherAccounts *self,
+                                            const NuvashaLauncherAccount *appearance,
+                                            GError **error)
+{
+  const NuvashaLauncherAccount *current = nuvashalauncher_accounts_find (self, appearance->id);
+  if (current == NULL)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_ACCOUNTS_ERROR,
+                           NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN, "account not found");
+      return FALSE;
+    }
+
+  NuvashaLauncherAccount merged = *current;
+  merged.avatar_url = appearance->avatar_url;
+  merged.skin_model = appearance->skin_model;
+  merged.cape_id = appearance->cape_id;
+  merged.cape_alias = appearance->cape_alias;
+  merged.cape_url = appearance->cape_url;
+  return nuvashalauncher_accounts_update (self, &merged, error);
+}
+
 typedef struct _AccountRefresh AccountRefresh;
 
 struct _AccountRefresh {
@@ -1003,6 +1028,20 @@ on_shared_account_refresh (GObject *source G_GNUC_UNUSED,
     }
   else if (updated != NULL)
     nuvashalauncher_accounts_update (self, updated, &error);
+  else if (g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_REAUTH) ||
+           g_error_matches (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_DECLINED))
+    {
+      g_autoptr (NuvashaLauncherAccount) expired = nuvashalauncher_account_copy (current);
+      nuvashalauncher_secure_clear_string (&expired->access_token);
+      nuvashalauncher_secure_clear_string (&expired->refresh_token);
+      expired->expires_at = 0;
+      nuvashalauncher_accounts_update (self, expired, NULL);
+    }
+  else if (nuvashalauncher_account_token_is_valid (current, g_get_real_time () / G_USEC_PER_SEC))
+    {
+      /* A failed preventive refresh needn't block a waiting launch. */
+      g_clear_error (&error);
+    }
 
   for (guint i = 0; i < refresh->waiters->len; i++)
     {
@@ -1018,6 +1057,70 @@ on_shared_account_refresh (GObject *source G_GNUC_UNUSED,
   nuvashalauncher_account_free (refresh->original);
   g_object_unref (self);
   g_free (refresh);
+}
+
+static void
+start_refresh (NuvashaLauncherAccounts *self, const NuvashaLauncherAccount *account,
+               GTask *waiter, GCancellable *cancellable)
+{
+  AccountRefresh *refresh = g_new0 (AccountRefresh, 1);
+  refresh->accounts = g_object_ref (self);
+  refresh->original = nuvashalauncher_account_copy (account);
+  refresh->waiters = g_ptr_array_new_with_free_func (refresh_waiter_free);
+  if (waiter != NULL)
+    account_refresh_add_waiter (refresh, waiter, cancellable);
+  g_hash_table_insert (self->refreshes, refresh->original->id, refresh);
+  nuvashalauncher_task_scope_unref_when_done (
+    nuvashalauncher_auth_refresh_async (account, on_shared_account_refresh, refresh));
+}
+
+gboolean
+nuvashalauncher_account_needs_sign_in (const NuvashaLauncherAccount *account, gint64 now)
+{
+  return account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT &&
+         (account->refresh_token == NULL || *account->refresh_token == '\0') &&
+         !nuvashalauncher_account_token_is_valid (account, now);
+}
+
+gboolean
+nuvashalauncher_account_refresh_due (const NuvashaLauncherAccount *account, gint64 now)
+{
+  return account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT &&
+         account->launches == 0 && account->refresh_token != NULL &&
+         *account->refresh_token != '\0' &&
+         (!nuvashalauncher_account_token_is_valid (account, now) ||
+          account->expires_at - now < 12 * 3600);
+}
+
+gboolean
+nuvashalauncher_accounts_is_refreshing (NuvashaLauncherAccounts *self, const char *id)
+{
+  return g_hash_table_contains (self->refreshes, id);
+}
+
+static gboolean
+refresh_due_accounts (gpointer data)
+{
+  NuvashaLauncherAccounts *self = data;
+  gint64 now = g_get_real_time () / G_USEC_PER_SEC;
+
+  for (guint i = 0; i < self->accounts->len; i++)
+    {
+      NuvashaLauncherAccount *account = g_ptr_array_index (self->accounts, i);
+      if (nuvashalauncher_account_refresh_due (account, now) &&
+          !nuvashalauncher_accounts_is_refreshing (self, account->id))
+        start_refresh (self, account, NULL, NULL);
+    }
+  return G_SOURCE_CONTINUE;
+}
+
+void
+nuvashalauncher_accounts_start_refresh_timer (NuvashaLauncherAccounts *self)
+{
+  if (self->refresh_timer != 0)
+    return;
+  self->refresh_timer = g_timeout_add_seconds (3600, refresh_due_accounts, self);
+  refresh_due_accounts (self);
 }
 
 void
@@ -1042,12 +1145,6 @@ nuvashalauncher_accounts_refresh_async (NuvashaLauncherAccounts *self,
                                "the account was not found");
       return;
     }
-  if (nuvashalauncher_account_token_is_valid (account, g_get_real_time () / G_USEC_PER_SEC))
-    {
-      g_task_return_boolean (waiter, TRUE);
-      return;
-    }
-
   AccountRefresh *refresh = g_hash_table_lookup (self->refreshes, account->id);
   if (refresh != NULL)
     {
@@ -1055,14 +1152,19 @@ nuvashalauncher_accounts_refresh_async (NuvashaLauncherAccounts *self,
       return;
     }
 
-  refresh = g_new0 (AccountRefresh, 1);
-  refresh->accounts = g_object_ref (self);
-  refresh->original = nuvashalauncher_account_copy (account);
-  refresh->waiters = g_ptr_array_new_with_free_func (refresh_waiter_free);
-  account_refresh_add_waiter (refresh, g_steal_pointer (&waiter), cancellable);
-  g_hash_table_insert (self->refreshes, refresh->original->id, refresh);
-  nuvashalauncher_task_scope_unref_when_done (
-    nuvashalauncher_auth_refresh_async (account, on_shared_account_refresh, refresh));
+  if (nuvashalauncher_account_token_is_valid (account, g_get_real_time () / G_USEC_PER_SEC))
+    {
+      g_task_return_boolean (waiter, TRUE);
+      return;
+    }
+
+  if (account->launches > 0)
+    {
+      g_task_return_new_error (waiter, NUVASHALAUNCHER_ACCOUNTS_ERROR,
+                               NUVASHALAUNCHER_ACCOUNTS_ERROR_IN_USE, "account in use");
+      return;
+    }
+  start_refresh (self, account, g_steal_pointer (&waiter), cancellable);
 }
 
 gboolean
@@ -1146,6 +1248,7 @@ nuvashalauncher_accounts_finalize (GObject *object)
   g_queue_clear_full (&self->write_queue, account_write_op_free);
   g_clear_error (&self->write_error);
   g_clear_pointer (&self->flush_tasks, g_ptr_array_unref);
+  g_clear_handle_id (&self->refresh_timer, g_source_remove);
   g_clear_pointer (&self->refreshes, g_hash_table_unref);
   g_clear_pointer (&self->accounts, g_ptr_array_unref);
   g_free (self->active_id);

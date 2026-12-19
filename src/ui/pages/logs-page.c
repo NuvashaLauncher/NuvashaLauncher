@@ -16,10 +16,20 @@ update_tag_colors (NuvashaLauncherLogsPage *self)
 {
   gboolean dark = adw_style_manager_get_dark (adw_style_manager_get_default ());
 
-  if (self->error_tag != NULL)
-    g_object_set (self->error_tag,
-                  "foreground", dark ? "#ff7b63" : "#c01c28",
-                  NULL);
+  static const char *const colors[NUVASHA_LOG_LEVEL_COUNT][2] = {
+    [NUVASHA_LOG_LAUNCHER] = { "#1a5fb4", "#99c1f1" },
+    [NUVASHA_LOG_DEBUG] = { "#5e5c64", "#9a9996" },
+    [NUVASHA_LOG_WARNING] = { "#c64600", "#ffbe6f" },
+    [NUVASHA_LOG_ERROR] = { "#c01c28", "#ff7b63" },
+    [NUVASHA_LOG_FATAL] = { "#c01c28", "#ff7b63" }
+  };
+  for (guint i = 0; i < NUVASHA_LOG_LEVEL_COUNT; i++)
+    if (self->level_tags[i] && colors[i][0])
+      g_object_set (self->level_tags[i], "foreground", colors[i][dark ? 1 : 0], NULL);
+  if (self->enabled_tag)
+    g_object_set (self->enabled_tag, "foreground", dark ? "#8bd5bc" : "#146451", NULL);
+  if (self->disabled_tag)
+    g_object_set (self->disabled_tag, "foreground", "#ffffff", "foreground-set", dark, NULL);
   if (self->match_tag != NULL)
     g_object_set (self->match_tag,
                   "background", dark ? "#614d0a" : "#f9f06b",
@@ -62,35 +72,28 @@ logs_page_schedule_scroll_to_end (NuvashaLauncherLogsPage *self)
                                          g_object_unref);
 }
 
-/* Launcher lines carry internal stream tags and some Minecraft versions
- * emit Log4j XML records. Keep those details for diagnostics internally,
- * but show the readable message in the log view. */
-static char *
-display_line (const char *line, gboolean *out_is_error)
-{
-  if (out_is_error != NULL)
-    *out_is_error = FALSE;
-
-  return nuvashalauncher_launcher_format_log_line (line, out_is_error);
-}
-
 typedef struct
 {
-  GString *plain_run;
+  GString *run;
+  GtkTextTag *tag;
   gboolean has_content;
 } LogBatchBuffer;
 
 static void
-log_batch_flush_plain (NuvashaLauncherLogsPage *self, LogBatchBuffer *batch)
+log_batch_flush (NuvashaLauncherLogsPage *self, LogBatchBuffer *batch)
 {
   GtkTextIter end;
 
-  if (batch->plain_run->len == 0)
+  if (batch->run->len == 0)
     return;
 
   gtk_text_buffer_get_end_iter (self->buffer, &end);
-  gtk_text_buffer_insert (self->buffer, &end, batch->plain_run->str, (gint) batch->plain_run->len);
-  g_string_truncate (batch->plain_run, 0);
+  if (batch->tag)
+    gtk_text_buffer_insert_with_tags (self->buffer, &end, batch->run->str,
+                                      (gint) batch->run->len, batch->tag, NULL);
+  else
+    gtk_text_buffer_insert (self->buffer, &end, batch->run->str, (gint) batch->run->len);
+  g_string_truncate (batch->run, 0);
 }
 
 static void
@@ -98,10 +101,10 @@ log_batch_append_line (NuvashaLauncherLogsPage *self,
                        LogBatchBuffer          *batch,
                        const char              *raw_line)
 {
-  gboolean is_error = FALSE;
-  g_autofree char *text = display_line (raw_line, &is_error);
+  NuvashaLauncherLogLevel level;
+  g_autofree char *text = nuvashalauncher_launcher_format_log_entry (raw_line, &level);
 
-  if (text == NULL || *text == '\0')
+  if (text == NULL || (*text == '\0' && level != NUVASHA_LOG_LAUNCHER))
     return;
 
   if (!g_utf8_validate (text, -1, NULL))
@@ -111,24 +114,44 @@ log_batch_append_line (NuvashaLauncherLogsPage *self,
       text = valid;
     }
 
-  if (is_error)
+  /* Insert consecutive lines with the same style in one GTK operation. */
+  GtkTextTag *tag = self->level_tags[level];
+  if (batch->has_content)
+    g_string_append_c (batch->run, '\n');
+  if (level == NUVASHA_LOG_LAUNCHER && g_str_has_prefix (text, "  "))
     {
+      tag = NULL;
+      gboolean enabled = g_str_has_prefix (text, "  [✔] ");
+      if (enabled || g_str_has_prefix (text, "  [✘] "))
+        {
+          log_batch_flush (self, batch);
+          batch->tag = NULL;
+          g_string_append (batch->run, "  [");
+          log_batch_flush (self, batch);
+          batch->tag = enabled ? self->enabled_tag : self->disabled_tag;
+          g_string_append (batch->run, enabled ? "✔" : "✘");
+          log_batch_flush (self, batch);
+          batch->tag = NULL;
+          g_string_append (batch->run, g_utf8_next_char (text + 3));
+          batch->has_content = TRUE;
+          return;
+        }
+    }
+  if (level == NUVASHA_LOG_LAUNCHER && tag && g_str_has_suffix (text, ":"))
+    {
+      log_batch_flush (self, batch);
       GtkTextIter end;
-
-      if (batch->has_content)
-        g_string_append_c (batch->plain_run, '\n');
-      log_batch_flush_plain (self, batch);
       gtk_text_buffer_get_end_iter (self->buffer, &end);
-      gtk_text_buffer_insert_with_tags (self->buffer, &end, text, -1,
-                                        self->error_tag, NULL);
+      gtk_text_buffer_insert_with_tags (self->buffer, &end, text, -1, tag, self->heading_tag, NULL);
+      batch->has_content = TRUE;
+      return;
     }
-  else
+  if (batch->tag != tag)
     {
-      if (batch->has_content)
-        g_string_append_c (batch->plain_run, '\n');
-      g_string_append (batch->plain_run, text);
+      log_batch_flush (self, batch);
+      batch->tag = tag;
     }
-
+  g_string_append (batch->run, text);
   batch->has_content = TRUE;
 }
 
@@ -174,11 +197,11 @@ reload_log (NuvashaLauncherLogsPage *self)
     {
       ReloadLogState state = {
         .page = self,
-        .batch = { .plain_run = g_string_new (NULL), .has_content = FALSE },
+        .batch = { .run = g_string_new (NULL), .has_content = FALSE },
       };
       nuvashalauncher_launcher_foreach_log_line (self->launcher, reload_log_line_cb, &state);
-      log_batch_flush_plain (self, &state.batch);
-      g_string_free (state.batch.plain_run, TRUE);
+      log_batch_flush (self, &state.batch);
+      g_string_free (state.batch.run, TRUE);
     }
   self->auto_scrolling = FALSE;
 
@@ -216,14 +239,14 @@ on_output_batch (NuvashaLauncher *launcher G_GNUC_UNUSED,
 
   {
     LogBatchBuffer batch = {
-      .plain_run = g_string_new (NULL),
+      .run = g_string_new (NULL),
       .has_content = gtk_text_buffer_get_char_count (self->buffer) > 0,
     };
 
     for (guint i = start_idx; i < lines->len; i++)
       log_batch_append_line (self, &batch, g_ptr_array_index (lines, i));
-    log_batch_flush_plain (self, &batch);
-    g_string_free (batch.plain_run, TRUE);
+    log_batch_flush (self, &batch);
+    g_string_free (batch.run, TRUE);
   }
 
   trimmed = trim_buffer_to_limit (self, limit);
@@ -506,7 +529,19 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
 
   /* Read-only monospace GtkTextView supporting multi-line selection and native search. */
   self->buffer = gtk_text_buffer_new (NULL);
-  self->error_tag = gtk_text_buffer_create_tag (self->buffer, "log-error", NULL);
+  static const char *const names[NUVASHA_LOG_LEVEL_COUNT] = {
+    [NUVASHA_LOG_LAUNCHER] = "log-launcher", [NUVASHA_LOG_TRACE] = "log-trace",
+    [NUVASHA_LOG_DEBUG] = "log-debug", [NUVASHA_LOG_INFO] = "log-info",
+    [NUVASHA_LOG_WARNING] = "log-warning", [NUVASHA_LOG_ERROR] = "log-error",
+    [NUVASHA_LOG_FATAL] = "log-fatal"
+  };
+  for (guint i = 0; i < NUVASHA_LOG_LEVEL_COUNT; i++)
+    if (names[i])
+      self->level_tags[i] = gtk_text_buffer_create_tag (self->buffer, names[i], NULL);
+  g_object_set (self->level_tags[NUVASHA_LOG_FATAL], "weight", PANGO_WEIGHT_BOLD, NULL);
+  self->heading_tag = gtk_text_buffer_create_tag (self->buffer, "log-heading", "weight", PANGO_WEIGHT_BOLD, NULL);
+  self->enabled_tag = gtk_text_buffer_create_tag (self->buffer, "log-enabled", NULL);
+  self->disabled_tag = gtk_text_buffer_create_tag (self->buffer, "log-disabled", NULL);
   self->match_tag = gtk_text_buffer_create_tag (self->buffer, "log-match", NULL);
   self->active_match_tag = gtk_text_buffer_create_tag (self->buffer, "log-active-match", NULL);
   update_tag_colors (self);
@@ -580,7 +615,10 @@ nuvashalauncher_logs_page_dispose (GObject *object)
   g_clear_handle_id (&self->scroll_idle, g_source_remove);
   g_clear_object (&self->buffer);
   self->end_mark = NULL;
-  self->error_tag = NULL;
+  memset (self->level_tags, 0, sizeof self->level_tags);
+  self->heading_tag = NULL;
+  self->enabled_tag = NULL;
+  self->disabled_tag = NULL;
   self->match_tag = NULL;
   self->active_match_tag = NULL;
   self->view = NULL;

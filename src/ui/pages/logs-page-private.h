@@ -32,7 +32,10 @@ struct _NuvashaLauncherLogsPage
   GtkTextView *view;
   GtkTextBuffer *buffer;
   GtkTextMark *end_mark;
-  GtkTextTag *error_tag;
+  GtkTextTag *level_tags[NUVASHA_LOG_LEVEL_COUNT];
+  GtkTextTag *heading_tag;
+  GtkTextTag *enabled_tag;
+  GtkTextTag *disabled_tag;
   GtkTextTag *match_tag;
   GtkTextTag *active_match_tag;
   GtkScrolledWindow *scroller;

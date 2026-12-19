@@ -71,8 +71,8 @@ on_model_accounts_loaded (GObject      *source,
 {
   NuvashaLauncherMainWindowModel *model = user_data;
 
-  nuvashalauncher_accounts_load_finish (NUVASHALAUNCHER_ACCOUNTS (source),
-                                        result, NULL);
+  if (nuvashalauncher_accounts_load_finish (NUVASHALAUNCHER_ACCOUNTS (source), result, NULL))
+    nuvashalauncher_accounts_start_refresh_timer (model->accounts);
   model->accounts_loaded = TRUE;
   nuvashalauncher_main_window_model_unref (model);
 }

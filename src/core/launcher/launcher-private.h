@@ -36,7 +36,9 @@ struct _NuvashaLauncher
   /* Per-launch values that must not appear in game output or launcher logs. */
   char *log_access_token;
   char *log_session;
+  char *log_player;
   char *log_uuid;
+  char *log_dashed_uuid;
 
   /* Log lines, newest last and bounded by settings. */
   GQueue *lines;
@@ -53,6 +55,7 @@ struct _NuvashaLauncher
     char *java_executable;
     int java_major_version;
     char *java_arch;
+    char *java_description;
     gboolean use_dedicated_gpu;
     gboolean use_gamemode;
     gboolean ignore_custom_java;
@@ -67,6 +70,7 @@ struct _NuvashaLauncher
     int term_signal;
     gint64 started_at; /* unix microseconds, for crash reports */
     guint readers;
+    char *xml_prefix[2]; /* pending Log4j event per output stream */
     GCancellable *reader_cancellable;
     guint reader_drain_timeout;
     guint stop_timeout;
@@ -79,6 +83,7 @@ struct _NuvashaLauncher
    * the command line. */
   NuvashaLauncherAccounts *accounts;
   char *account_id_override;
+  char *playing_account_id;
   NuvashaLauncherTaskScope *scope;
 
 };
@@ -113,6 +118,8 @@ launcher_gen_call_free (LauncherGenCall *call)
 void log_line (NuvashaLauncher *self, const char *tag, const char *format, ...)
   G_GNUC_PRINTF (3, 4);
 void log_line_raw (NuvashaLauncher *self, const char *tag, const char *text);
+char *launch_redact_lines (GPtrArray *argv);
+void log_section (NuvashaLauncher *self, const char *title);
 void flush_log_batch (NuvashaLauncher *self);
 void set_state (NuvashaLauncher *self, NuvashaLauncherLaunchState state,
                 const char *detail);
@@ -122,7 +129,6 @@ void finish_launch (NuvashaLauncher *self);
 NuvashaLauncherAccount *active_account (NuvashaLauncher *self);
 void on_manifest_ready (GObject *source, GAsyncResult *result,
                         gpointer user_data);
-void launcher_needs_sign_in (NuvashaLauncher *self, const char *reason);
 void launch_finished_with_error (NuvashaLauncher *self, GError *error);
 void launcher_auth_failed (NuvashaLauncher *self, const GError *error);
 const NuvashaLauncherJava *choose_java (NuvashaLauncher *self, GPtrArray *javas, int required,

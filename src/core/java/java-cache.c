@@ -32,7 +32,7 @@ struct _NuvashaLauncherJavaProbeCache
   gboolean dirty;
 };
 
-#define JAVA_PROBE_CACHE_VERSION 1
+#define JAVA_PROBE_CACHE_VERSION 2
 
 static NuvashaLauncherJava *
 java_copy (const NuvashaLauncherJava *src)
@@ -41,6 +41,7 @@ java_copy (const NuvashaLauncherJava *src)
 
   copy->executable = g_strdup (src->executable);
   copy->arch = g_strdup (src->arch);
+  copy->version = g_strdup (src->version);
   copy->vendor = g_strdup (src->vendor);
   copy->major_version = src->major_version;
   copy->headless = src->headless;
@@ -205,6 +206,7 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
       arch = json_object_get_string_checked (obj, "arch");
       if (arch != NULL)
         java->arch = g_strdup (arch);
+      java->version = g_strdup (json_object_get_string_checked (obj, "runtime_version"));
       vendor = json_object_get_string_checked (obj, "vendor");
       if (vendor != NULL)
         java->vendor = g_strdup (vendor);
@@ -277,6 +279,11 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
         {
           json_builder_set_member_name (builder, "arch");
           json_builder_add_string_value (builder, entry->java->arch);
+        }
+      if (entry->java->version != NULL)
+        {
+          json_builder_set_member_name (builder, "runtime_version");
+          json_builder_add_string_value (builder, entry->java->version);
         }
       if (entry->java->vendor != NULL)
         {

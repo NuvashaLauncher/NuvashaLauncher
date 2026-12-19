@@ -260,8 +260,17 @@ test_output_and_clean_exit (void)
   g_autoptr (GError) error = NULL;
   Watch watch = { 0 };
 
+  launcher->log_player = g_strdup ("Alex123");
+  log_line (launcher, TAG_STATE, "Home: %s/example", g_get_home_dir ());
+  log_line (launcher, TAG_STATE, "Data: %s/java", g_get_user_data_dir ());
   argv = argv_of (write_script (
     "clean.sh",
+    "echo '  <log4j:Event level=\"WARN\">'\n"
+    "echo '  <log4j:Message><![CDATA[old mod]]></log4j:Message>'\n"
+    "echo '</log4j:Event>'\n"
+    "echo '<log4j:Event thread=\"Render thread\" timestamp=\"1700000000123\" level=\"INFO\">'\n"
+    "echo '<log4j:Message><![CDATA[[CHAT] §b§lAlex123§r joined Alex123Mod]]></log4j:Message>'\n"
+    "echo '</log4j:Event>'\n"
     "echo \"first line\"\n"
     "echo \"second line\" >&2\n"
     "exit 0"));
@@ -276,9 +285,22 @@ test_output_and_clean_exit (void)
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_STOPPED);
 
   /* What the game printed is in the log, tagged and timestamped. */
+  assert_log_has (launcher, "[unnamed/WARN] old mod");
+  g_autofree char *raw = nuvashalauncher_launcher_get_log_text (launcher);
+  const char *pid = strstr (raw, "Minecraft process ID: ");
+  g_assert_nonnull (pid);
+  const char *separator = strchr (pid, '\n');
+  g_assert_nonnull (separator);
+  g_assert_true (g_str_has_prefix (separator + 10, "[state] \n"));
+  g_autoptr (GDateTime) event = g_date_time_new_from_unix_local (1700000000);
+  g_autofree char *expected = g_date_time_format (
+    event, "[%H:%M:%S] [Render thread/INFO] [CHAT] <player> joined Alex123Mod");
+  assert_log_has (launcher, expected);
+  assert_log_has (launcher, "Home: ~/example");
+  assert_log_has (launcher, "Data: <data>/java");
   assert_log_has (launcher, "[stdout] first line");
   assert_log_has (launcher, "[stderr] second line");
-  assert_log_has (launcher, "[state] /");
+  assert_log_has (launcher, "/clean.sh");
 
   /* Every line starts with the time it happened at. */
   {
@@ -375,7 +397,7 @@ test_exit_code_makes_a_crash (void)
 
   g_assert_cmpint (watch.state, ==, NUVASHALAUNCHER_LAUNCH_CRASHED);
   g_assert_cmpstr (watch.detail, ==, "the game exited with code 3");
-  assert_log_has (launcher, "the game crashed");
+  assert_log_has (launcher, "[FATAL] Minecraft crashed");
 
   watch_clear (&watch);
 }
@@ -477,7 +499,8 @@ test_child_environment (void)
     "environment.sh",
     "echo \"GDK_BACKEND=${GDK_BACKEND-unset}\"\n"
     "echo \"DISPLAY=${DISPLAY-unset}\"\n"
-    "echo \"CWD=$(pwd)\""));
+    "test \"$(pwd)\" = \"$1\" && echo cwd-ok"));
+  g_ptr_array_add (argv, g_strdup (nuvashalauncher_launcher_get_game_directory (launcher)));
 
   g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
@@ -486,13 +509,8 @@ test_child_environment (void)
 
   assert_log_has (launcher, expected_display);
 
-  /* The game runs in the directory of its instance. */
-  {
-    g_autofree char *expected =
-      g_strdup_printf ("CWD=%s", nuvashalauncher_launcher_get_game_directory (launcher));
-
-    assert_log_has (launcher, expected);
-  }
+  /* Check the actual working directory without relying on unmasked paths. */
+  assert_log_has (launcher, "[stdout] cwd-ok");
 
   g_unsetenv ("GDK_BACKEND");
 
@@ -559,7 +577,7 @@ test_duplicate_launch_prevention (void)
 
     nuvashalauncher_launcher_start (launcher);
     g_assert_cmpuint (nuvashalauncher_launcher_get_line_count (launcher), ==, before + 1);
-    assert_log_has (launcher, "already Running, nothing was started");
+    assert_log_has (launcher, "already Running.");
     g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_RUNNING);
   }
 
@@ -628,9 +646,9 @@ test_stop_ends_the_game (void)
 
   /* SIGTERM first: the game ends by itself and says so. */
   g_assert_cmpint (stopped.state, ==, NUVASHALAUNCHER_LAUNCH_STOPPED);
-  assert_log_has (launcher, "asking the game to stop");
+  assert_log_has (launcher, "Stopping Minecraft...");
   assert_log_has (launcher, "the game was asked to stop");
-  assert_log_has (launcher, "the game stopped");
+  assert_log_has (launcher, "Minecraft stopped.");
 
   watch_clear (&stopped);
 }
@@ -664,7 +682,7 @@ test_stop_forces_a_game_that_ignores_sigterm (void)
   /* A game that was asked to stop and did not crashed: it stopped. */
   g_assert_cmpint (stopped.state, ==, NUVASHALAUNCHER_LAUNCH_STOPPED);
   assert_log_has (launcher, "did not stop within");
-  assert_log_has (launcher, "the game stopped");
+  assert_log_has (launcher, "Minecraft stopped.");
 
   watch_clear (&stopped);
 }
@@ -748,6 +766,13 @@ test_authenticated_game_arguments (void)
 
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
   assert_log_has (launcher, "[stdout] arguments received");
+  assert_log_has (launcher, "[state] JVM arguments:");
+  assert_log_has (launcher, "[state]   -Xmx1G");
+  assert_log_has (launcher, "[state] Main class:");
+  assert_log_has (launcher, "[state]   example.Main");
+  assert_log_has (launcher, "[state] Minecraft arguments:");
+  assert_log_has (launcher, "[state]   --accessToken");
+  assert_log_has (launcher, "Process exited with code 0.");
   g_autofree char *log = nuvashalauncher_launcher_get_log_text (launcher);
   g_assert_null (strstr (log, "test-token"));
   watch_clear (&watch);
@@ -776,6 +801,39 @@ test_format_log_line (void)
 {
   gboolean is_error = FALSE;
   g_autofree char *out = NULL;
+
+  static const struct {
+    const char *raw;
+    NuvashaLauncherLogLevel expected;
+  } cases[] = {
+    { "18:06:59 [state] ", NUVASHA_LOG_LAUNCHER },
+    { "18:06:59 [stdout] [TRACE] event", NUVASHA_LOG_TRACE },
+    { "18:06:59 [stdout] [12:00:00] [main/DEBUG]: ready", NUVASHA_LOG_DEBUG },
+    { "18:06:59 [stderr] [main/INFO] skipping [ERROR] entry", NUVASHA_LOG_INFO },
+    { "18:06:59 [stderr] OpenJDK VM warning: test", NUVASHA_LOG_WARNING },
+    { "18:06:59 [stdout] [main/WARN] old mod", NUVASHA_LOG_WARNING },
+    { "18:06:59 [stdout] [main/ERROR] failed", NUVASHA_LOG_ERROR },
+    { "18:06:59 [stdout] [CRITICAL] failed", NUVASHA_LOG_ERROR },
+    { "18:06:59 [stdout] <log4j:Message><![CDATA[[FATAL] crash]]></log4j:Message>", NUVASHA_LOG_FATAL },
+    { "18:06:59 [state] [FATAL] Minecraft crashed", NUVASHA_LOG_FATAL },
+    { "18:06:59 [stderr] plain text", NUVASHA_LOG_PLAIN },
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      NuvashaLauncherLogLevel level;
+      g_autofree char *message = nuvashalauncher_launcher_format_log_entry (cases[i].raw, &level);
+      g_assert_nonnull (message);
+      g_assert_cmpint (level, ==, cases[i].expected);
+    }
+
+  out = nuvashalauncher_launcher_format_log_line (
+    "18:06:59 [stdout] [Render thread/INFO] [CHAT] Hello\\nWorld", &is_error);
+  g_assert_cmpstr (out, ==, "[Render thread/INFO] [CHAT] Hello\n    World");
+  g_clear_pointer (&out, g_free);
+  out = nuvashalauncher_launcher_format_log_line (
+    "18:06:59 [stdout] [INFO] C:\\natives\\netty", &is_error);
+  g_assert_cmpstr (out, ==, "[INFO] C:\\natives\\netty");
+  g_clear_pointer (&out, g_free);
 
   /* Pure Log4j wrapper lines are dropped. */
   g_assert_null (nuvashalauncher_launcher_format_log_line (
@@ -821,7 +879,18 @@ test_format_log_line (void)
   g_assert_cmpstr (out, ==, "\tat knot//net.minecraft.client.Main.main(Main.java:1)");
   g_clear_pointer (&out, g_free);
 
-  /* stderr lines keep the [error] prefix and set is_error. */
+  is_error = TRUE;
+  out = nuvashalauncher_launcher_format_log_line (
+    "18:06:59 [stderr] OpenJDK 64-Bit Server VM warning: test", &is_error);
+  g_assert_false (is_error);
+  g_clear_pointer (&out, g_free);
+
+  out = nuvashalauncher_launcher_format_log_line (
+    "18:06:59 [stderr] [main/INFO] Ready", &is_error);
+  g_assert_false (is_error);
+  g_clear_pointer (&out, g_free);
+
+  /* Explicit failures on stderr keep the error prefix. */
   is_error = FALSE;
   out = nuvashalauncher_launcher_format_log_line (
     "18:06:59 [stderr] Failed to load plugin", &is_error);

@@ -60,6 +60,9 @@ test_choose_java_compatible_and_headless (void)
   NuvashaLauncherJava *desktop = g_new0 (NuvashaLauncherJava, 1);
   desktop->executable = g_strdup ("/usr/bin/fake-desktop-java");
   desktop->major_version = 17;
+  desktop->version = g_strdup ("17.0.10");
+  desktop->vendor = g_strdup ("Temurin");
+  desktop->arch = g_strdup ("amd64");
   desktop->headless = FALSE;
   g_ptr_array_add (javas, desktop);
 
@@ -71,6 +74,7 @@ test_choose_java_compatible_and_headless (void)
   remember_java (launcher, chosen);
   g_assert_cmpstr (launcher->preparation.java_executable, ==, "/usr/bin/fake-desktop-java");
   g_assert_cmpint (launcher->preparation.java_major_version, ==, 17);
+  g_assert_cmpstr (launcher->preparation.java_description, ==, "17.0.10 · amd64 · Temurin");
 }
 
 static void
@@ -155,6 +159,16 @@ test_on_resolved_with_preset_java_runs_game (void)
   g_autoptr (NuvashaLauncherInstance) instance = create_test_instance ("resolved-preset-inst");
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
 
+  g_autofree char *mods = g_build_filename (launcher->game_directory, "mods", NULL);
+  g_autofree char *enabled = g_build_filename (mods, "example.jar", NULL);
+  g_autofree char *disabled = g_build_filename (mods, "other.jar.disabled", NULL);
+  g_assert_cmpint (g_mkdir (mods, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (enabled, "", 0, NULL));
+  g_assert_true (g_file_set_contents (disabled, "", 0, NULL));
+
+  g_object_set (instance, "jvm-args",
+                "-Djna.tmpdir=/path/to/natives/jna -Dother=/path/to/natives-extra", NULL);
+
   /* Set up a preset java executable so on_resolved proceeds straight to run_the_game */
   launcher->preparation.java_executable = g_strdup ("/usr/bin/fake-java-exec");
   launcher->preparation.java_major_version = 17;
@@ -163,6 +177,7 @@ test_on_resolved_with_preset_java_runs_game (void)
   res->version_id = g_strdup ("1.20.1");
   res->main_class = g_strdup ("net.minecraft.client.main.Main");
   res->classpath = g_strdup ("/path/to/client.jar");
+  res->natives_directory = g_strdup ("/path/to/natives");
   res->java_major_version = 17;
 
   NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_new_tagged (
@@ -173,7 +188,21 @@ test_on_resolved_with_preset_java_runs_game (void)
                launcher_gen_call_new (launcher));
   nuvashalauncher_task_scope_unref (scope);
 
-  /* Fake java executable won't spawn successfully, so state becomes failed */
+  /* The background scan finishes before the fake executable fails to spawn. */
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (launcher->state != NUVASHALAUNCHER_LAUNCH_FAILED && g_get_monotonic_time () < deadline)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+  g_autofree char *log = nuvashalauncher_launcher_get_log_text (launcher);
+  g_assert_nonnull (strstr (log, "Mods (2):"));
+  g_assert_nonnull (strstr (log, "[✔] example.jar"));
+  g_assert_nonnull (strstr (log, "[✘] other.jar (disabled)"));
+  g_assert_nonnull (strstr (log, "Natives path: /path/to/natives"));
+  g_assert_nonnull (strstr (log, "-Djava.library.path=<natives>"));
+  g_assert_nonnull (strstr (log, "-Djna.tmpdir=<natives>/jna"));
+  g_assert_nonnull (strstr (log, "-Dother=/path/to/natives-extra"));
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);
 }
 

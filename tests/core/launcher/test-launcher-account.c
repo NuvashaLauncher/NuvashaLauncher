@@ -176,7 +176,7 @@ test_no_account_is_refused (void)
 
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN);
   assert_log_has (launcher, "Sign in with a Microsoft account to play.");
-  assert_log_lacks (launcher, "preparing Minecraft");
+  assert_log_lacks (launcher, "Minecraft:");
   g_assert_false (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)));
 
   /* A launcher without any accounts at all is refused the same way. */
@@ -187,7 +187,7 @@ test_no_account_is_refused (void)
 
     nuvashalauncher_launcher_start (bare);
     g_assert_cmpint (nuvashalauncher_launcher_get_state (bare), ==, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN);
-    assert_log_lacks (bare, "preparing Minecraft");
+    assert_log_lacks (bare, "Minecraft:");
   }
 
   /* An offline account on its own does not make a launch possible. */
@@ -206,7 +206,7 @@ test_no_account_is_refused (void)
 
         nuvashalauncher_launcher_start (other);
         g_assert_cmpint (nuvashalauncher_launcher_get_state (other), ==, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN);
-        assert_log_lacks (other, "preparing Minecraft");
+        assert_log_lacks (other, "Minecraft:");
         nuvashalauncher_accounts_flush_sync (offline_only, NULL);
         test_secret_store_remove_account ("OfflineOnly");
         test_secret_store_clear_active ();
@@ -304,6 +304,9 @@ test_a_ready_account_gets_past_the_gate (void)
   g_assert_true (nuvashalauncher_accounts_add (accounts, account, &error));
   g_assert_no_error (error);
 
+  g_assert_true (nuvashalauncher_instance_set_loader (instance, NUVASHALAUNCHER_LOADER_FABRIC,
+                                                       "0.16.0", &error));
+  g_assert_no_error (error);
   nuvashalauncher_launcher_start (launcher);
 
   /* Preparing means the account was good: a launch that stops at the
@@ -311,10 +314,19 @@ test_a_ready_account_gets_past_the_gate (void)
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==,
                    NUVASHALAUNCHER_LAUNCH_PREPARING);
   assert_log_lacks (launcher, "no account to play as");
-  assert_log_has (launcher, "preparing Minecraft 1.20.1");
+  assert_log_has (launcher, "Minecraft: 1.20.1");
+  assert_log_has (launcher, "Mode: online");
+  assert_log_has (launcher, "Components:");
+  assert_log_has (launcher, "net.fabricmc.fabric-loader: 0.16.0");
+  assert_log_lacks (launcher, "playing as");
 
-  /* The launch is stopped again so that nothing is left fetching. */
+  NuvashaLauncherAccount *stored = nuvashalauncher_accounts_get_active (accounts);
+  gint64 now = g_get_real_time () / G_USEC_PER_SEC;
+  g_assert_false (nuvashalauncher_account_refresh_due (stored, now));
+  nuvashalauncher_accounts_start_refresh_timer (accounts);
+  g_assert_false (nuvashalauncher_accounts_is_refreshing (accounts, stored->id));
   nuvashalauncher_launcher_stop (launcher);
+  g_assert_true (nuvashalauncher_account_refresh_due (stored, now));
 
   g_print ("ok - a ready account is what a launch goes out with\n");
 }

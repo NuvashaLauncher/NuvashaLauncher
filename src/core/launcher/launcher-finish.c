@@ -13,7 +13,7 @@
 static void
 game_crashed (NuvashaLauncher *self, const char *reason)
 {
-  log_line (self, TAG_STATE, "the game crashed: %s", reason);
+  log_line (self, TAG_STATE, "[FATAL] Minecraft crashed: %s", reason);
   set_state (self, NUVASHALAUNCHER_LAUNCH_CRASHED, reason);
 }
 
@@ -179,10 +179,13 @@ finish_launch_after_natives (NuvashaLauncher *self)
      crashed: the force stop reports itself in the log instead. */
   if (self->process.stop_requested)
     {
-      log_line (self, TAG_STATE, "the game stopped");
+      log_line (self, TAG_STATE, "Minecraft stopped.");
       set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
       return;
     }
+
+  if (self->process.exited_normally && self->process.exit_status == 0)
+    log_line (self, TAG_STATE, "Process exited with code 0.");
 
   if (!self->process.exited_normally || self->process.exit_status != 0)
     {
@@ -212,7 +215,7 @@ finish_after_natives_removed (GObject *source G_GNUC_UNUSED,
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_fs_remove_tree_finish (result, &error) && error != NULL)
-    log_line (self, TAG_STATE, "the natives directory cannot be removed: %s",
+    log_line (self, TAG_STATE, "[WARN] Could not remove the natives directory: %s",
               error->message);
 
   /* The actual state transition happens only after cleanup has stopped touching

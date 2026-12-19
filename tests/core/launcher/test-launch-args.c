@@ -607,6 +607,7 @@ test_redact (void)
      argument. The stars are quoted, because a shell would read them as
      a glob. */
   g_assert_null (strstr (shown, "s3cr3t-token"));
+  g_assert_null (strstr (shown, "Player"));
   g_assert_null (strstr (shown, "hunter2"));
   g_assert_null (strstr (shown, "legacy-secret"));
   g_assert_null (strstr (shown, "token-secret"));

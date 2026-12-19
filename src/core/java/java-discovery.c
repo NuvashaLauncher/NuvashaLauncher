@@ -109,11 +109,12 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
   int major = 0;
   char *arch = NULL;
   char *vendor_out = NULL;
+  g_autofree char *version = NULL;
 
   if (!g_subprocess_get_if_exited (G_SUBPROCESS (source)) ||
       g_subprocess_get_exit_status (G_SUBPROCESS (source)) != 0 ||
       !nuvashalauncher_java_parse_version_full (output, -1, &major, &arch,
-                                                &vendor_out, &probe->java_home))
+                                                &vendor_out, &probe->java_home, &version))
     {
       nuvashalauncher_task_scope_return_error (
         probe->scope,
@@ -131,6 +132,7 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
   java->real_executable = realpath (java->executable, NULL);
   java->major_version = major;
   java->arch = g_steal_pointer (&arch);
+  java->version = g_steal_pointer (&version);
   java->vendor = g_steal_pointer (&vendor_out);
   probe->resolved_java = java;
 
@@ -285,6 +287,7 @@ try_probe_from_release (const char *executable)
   java->real_executable = realpath (java->executable, NULL);
   java->major_version = major;
   java->arch = (os_arch != NULL && *os_arch != '\0') ? g_steal_pointer (&os_arch) : NULL;
+  java->version = g_steal_pointer (&java_version);
   java->vendor = vendor;
   java->headless = !java_has_xawt (java->executable);
   return java;

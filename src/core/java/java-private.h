@@ -18,7 +18,8 @@ gboolean nuvashalauncher_java_parse_version_full (const char  *output,
                                                   int         *major_version,
                                                   char       **architecture,
                                                   char       **vendor,
-                                                  char       **java_home);
+                                                  char       **java_home,
+                                                  char       **full_version);
 char *nuvashalauncher_java_default_dir_path (void);
 void nuvashalauncher_java_cache_reset_for_tests (void);
 

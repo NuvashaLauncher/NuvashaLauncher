@@ -8,6 +8,7 @@
 #include "instance/instance-components.h"
 #include "util/i18n.h"
 #include "java/java.h"
+#include "content/content-files.h"
 #include "loaders/loaders.h"
 #include "minecraft/minecraft-resolve.h"
 #include "minecraft/minecraft-versions.h"
@@ -27,6 +28,8 @@ set_log_private_values (NuvashaLauncher *self, const NuvashaLauncherLaunchSessio
   nuvashalauncher_secure_clear_string (&self->log_session);
   g_clear_pointer (&self->log_uuid, g_free);
 
+  g_free (self->log_dashed_uuid);
+  self->log_dashed_uuid = session ? g_strdup (session->uuid) : NULL;
   if (session == NULL)
     return;
 
@@ -106,11 +109,17 @@ remember_java (NuvashaLauncher *self, const NuvashaLauncherJava *java)
   self->preparation.java_major_version = java->major_version;
   g_free (self->preparation.java_arch);
   self->preparation.java_arch = g_strdup (java->arch);
+  g_autofree char *major = g_strdup_printf ("%d", java->major_version);
+  g_free (self->preparation.java_description);
+  self->preparation.java_description = g_strjoin (" · ", java->version ? java->version : major,
+                                                  java->arch ? java->arch : "unknown architecture",
+                                                  java->vendor ? java->vendor : "unknown vendor", NULL);
 }
 
 typedef struct {
   NuvashaLauncher *launcher;
   guint64 generation;
+  GPtrArray *mods;
   char *jvm_args;
   guint memory_mib;
   guint effective_width;
@@ -134,6 +143,7 @@ launch_game_plan_free (gpointer data)
   if (plan == NULL)
     return;
   g_clear_object (&plan->launcher);
+  g_clear_pointer (&plan->mods, g_ptr_array_unref);
   g_free (plan->jvm_args);
   g_free (plan->mangohud_bin);
   g_free (plan->gamemode_bin);
@@ -165,10 +175,12 @@ finish_run_the_game (NuvashaLauncher *self,
   if (self->process.stop_requested || self->preparation.resolved == NULL)
     return;
 
-  /* The active account, read here rather than when the launch was asked
-     for: it may be one that was signed in again while the game was still
-     being downloaded. */
   account = active_account (self);
+  if (account == NULL && self->playing_account_id != NULL)
+    {
+      launcher_failed (self, _("The selected account was not found."));
+      return;
+    }
 
   if (account != NULL)
     session = nuvashalauncher_launch_session_for (account);
@@ -244,7 +256,7 @@ finish_run_the_game (NuvashaLauncher *self,
         else
           {
             log_line (self, TAG_STATE,
-                      "this Minecraft profile does not support singleplayer Quick Play");
+                      "[WARN] This Minecraft profile does not support singleplayer Quick Play.");
           }
       }
     else if (qp_server != NULL && *qp_server != '\0')
@@ -280,16 +292,20 @@ finish_run_the_game (NuvashaLauncher *self,
       main_class_index++;
     }
 
-  /* Who the game is about to run as. The token is not in this line: the
-     command line that is logged by the spawn carries it redacted, and
-     this one is about the account. */
-  log_line (self, TAG_STATE, "playing as %s (%s)",
-            account != NULL ? account->name : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME,
-            account != NULL ? nuvashalauncher_account_type_name (account->type)
-                            : "Offline");
-
-  log_line (self, TAG_STATE, "Java %d at %s", self->preparation.java_major_version,
-            self->preparation.java_executable);
+  log_section (self, "Java runtime");
+  if (self->preparation.java_description)
+    log_line (self, TAG_STATE, "  %s", self->preparation.java_description);
+  else
+    log_line (self, TAG_STATE, "  Java %d", self->preparation.java_major_version);
+  log_line (self, TAG_STATE, "  Path: %s", self->preparation.java_executable);
+  if (self->preparation.resolved->natives_directory)
+    log_line (self, TAG_STATE, "  Natives path: %s", self->preparation.resolved->natives_directory);
+  if (effective_fullscreen)
+    log_line (self, TAG_STATE, "  Window: fullscreen");
+  else if (effective_width && effective_height)
+    log_line (self, TAG_STATE, "  Window: %u × %u", effective_width, effective_height);
+  else
+    log_line (self, TAG_STATE, "  Window: game default");
 
   /* The spawn reports its own failure as the Failed state; the error is
      only here for a caller that asked for one. */
@@ -303,6 +319,25 @@ launch_tools_lookup_thread (GTask        *task,
                             GCancellable *cancellable)
 {
   LaunchGamePlan *plan = task_data;
+
+  /* Only filenames are needed here. Avoid opening archives or fetching metadata. */
+  g_autofree char *path = g_build_filename (plan->launcher->game_directory, "mods", NULL);
+  g_autoptr (GDir) dir = g_dir_open (path, 0, NULL);
+  plan->mods = g_ptr_array_new_with_free_func (g_free);
+  const char *name;
+  while (dir && !g_cancellable_is_cancelled (cancellable) && (name = g_dir_read_name (dir)))
+    {
+      if (name[0] == '.')
+        continue;
+      if (!g_str_has_suffix (name, ".jar") && !g_str_has_suffix (name, ".zip") &&
+          !g_str_has_suffix (name, ".jar" NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX) &&
+          !g_str_has_suffix (name, ".zip" NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX))
+        continue;
+      g_autofree char *full_path = g_build_filename (path, name, NULL);
+      if (g_file_test (full_path, G_FILE_TEST_IS_REGULAR))
+        g_ptr_array_add (plan->mods, g_strdup (name));
+    }
+  g_ptr_array_sort_values (plan->mods, (GCompareFunc) g_ascii_strcasecmp);
 
   if (plan->find_mangohud)
     plan->mangohud_bin = g_find_program_in_path ("mangohud");
@@ -355,6 +390,21 @@ on_launch_tools_ready (GObject      *source G_GNUC_UNUSED,
       return;
     }
 
+  if (plan->mods->len > 0)
+    {
+      g_autofree char *title = g_strdup_printf ("Mods (%u)", plan->mods->len);
+      log_section (self, title);
+      for (guint i = 0; i < plan->mods->len; i++)
+        {
+          g_autofree char *file = g_filename_display_name (g_ptr_array_index (plan->mods, i));
+          gboolean disabled = g_str_has_suffix (file, NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX);
+          if (disabled)
+            file[strlen (file) - strlen (NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX)] = 0;
+          g_strdelimit (file, "\r\n", ' ');
+          log_line (self, TAG_STATE, "  [%s] %s%s", disabled ? "✘" : "✔",
+                    file, disabled ? " (disabled)" : "");
+        }
+    }
   self->preparation.use_gamemode = plan->find_gamemode && plan->gamemode_bin == NULL;
 
   finish_run_the_game (self, plan->jvm_args, plan->memory_mib,
@@ -448,33 +498,26 @@ run_the_game (NuvashaLauncher *self)
   const char *legacy_server = self->active_quick_play_world == NULL &&
                              !self->preparation.resolved->quick_play_multiplayer
                                ? self->active_quick_play_server : NULL;
-  if (effective_mangohud || effective_gamemode || need_xrandr || legacy_server != NULL)
-    {
-      LaunchGamePlan *plan = g_new0 (LaunchGamePlan, 1);
-      g_autoptr (GTask) worker = NULL;
 
-      plan->launcher = g_object_ref (self);
-      plan->generation = self->launch_generation;
-      plan->jvm_args = g_strdup (effective_jvm_args);
-      plan->memory_mib = memory_mib;
-      plan->effective_width = effective_width;
-      plan->effective_height = effective_height;
-      plan->effective_fullscreen = effective_fullscreen;
-      plan->find_mangohud = effective_mangohud;
-      plan->find_gamemode = effective_gamemode;
-      plan->find_xrandr = need_xrandr;
-      plan->legacy_server = g_strdup (legacy_server);
+  LaunchGamePlan *plan = g_new0 (LaunchGamePlan, 1);
+  g_autoptr (GTask) worker = NULL;
 
-      worker = g_task_new (NULL, self->preparation.cancellable,
-                           on_launch_tools_ready, plan);
-      g_task_set_task_data (worker, plan, launch_game_plan_free);
-      g_task_run_in_thread (worker, launch_tools_lookup_thread);
-      return;
-    }
+  plan->launcher = g_object_ref (self);
+  plan->generation = self->launch_generation;
+  plan->jvm_args = g_strdup (effective_jvm_args);
+  plan->memory_mib = memory_mib;
+  plan->effective_width = effective_width;
+  plan->effective_height = effective_height;
+  plan->effective_fullscreen = effective_fullscreen;
+  plan->find_mangohud = effective_mangohud;
+  plan->find_gamemode = effective_gamemode;
+  plan->find_xrandr = need_xrandr;
+  plan->legacy_server = g_strdup (legacy_server);
 
-  finish_run_the_game (self, effective_jvm_args, memory_mib,
-                       effective_width, effective_height,
-                       effective_fullscreen, FALSE, NULL, NULL, NULL, 0);
+  worker = g_task_new (NULL, self->preparation.cancellable,
+                       on_launch_tools_ready, plan);
+  g_task_set_task_data (worker, plan, launch_game_plan_free);
+  g_task_run_in_thread (worker, launch_tools_lookup_thread);
 }
 
 typedef struct {
@@ -701,7 +744,7 @@ on_resolve_progress (const NuvashaLauncherResolveProgress *progress, gpointer us
       g_free (self->process.last_stage);
       self->process.last_stage = g_strdup (progress->stage);
       self->process.last_percent = G_MAXUINT;
-      log_line (self, TAG_STATE, "downloading %s for Minecraft %s",
+      log_line (self, TAG_STATE, "  Downloading %s for Minecraft %s",
                 progress->stage, self->version != NULL ? self->version : "");
       if (self->preparation.download != NULL)
         nuvashalauncher_download_set_detail (

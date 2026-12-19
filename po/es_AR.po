@@ -2433,3 +2433,7 @@ msgstr "Mostrar barra lateral"
 
 msgid "Allow update all to use unstable releases"
 msgstr "Permitir versiones inestables al actualizar todo"
+
+#: src/core/util/errors.c
+msgid "Close the game before refreshing this account."
+msgstr "Cerrá el juego antes de renovar la sesión de esta cuenta."

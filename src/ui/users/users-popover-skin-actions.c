@@ -300,7 +300,7 @@ skin_menu_on_selection_changed (GObject    *selection G_GNUC_UNUSED,
                                             gtk_check_button_get_active (menu->slim_model)
                                               ? "SLIM" : "CLASSIC");
       if (menu->owner != NULL &&
-          !nuvashalauncher_accounts_update (menu->owner->accounts, menu->account, &error))
+          !nuvashalauncher_accounts_update_appearance (menu->owner->accounts, menu->account, &error))
         skin_menu_show_error (menu, error);
     }
 }

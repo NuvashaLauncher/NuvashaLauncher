@@ -456,12 +456,10 @@ apply_active_profile_skin (NuvashaLauncherSkinMenu *menu, JsonObject *profile)
 static void
 save_cape_choice (NuvashaLauncherSkinMenu *menu)
 {
-  g_autoptr (NuvashaLauncherAccount) account = NULL;
   g_autoptr (GError) error = NULL;
   if (menu->owner == NULL || menu->account == NULL)
     return;
-  account = nuvashalauncher_account_copy (menu->account);
-  if (!nuvashalauncher_accounts_update (menu->owner->accounts, account, &error) && error != NULL)
+  if (!nuvashalauncher_accounts_update_appearance (menu->owner->accounts, menu->account, &error) && error != NULL)
     skin_menu_show_error (menu, error);
 }
 
@@ -671,7 +669,7 @@ skin_menu_on_model_toggled (GtkCheckButton *button, gpointer user_data)
       g_free (menu->account->skin_model);
       menu->account->skin_model = g_strdup (menu->slim_model == button ? "SLIM" : "CLASSIC");
       if (menu->owner != NULL &&
-          !nuvashalauncher_accounts_update (menu->owner->accounts, menu->account, &error) &&
+          !nuvashalauncher_accounts_update_appearance (menu->owner->accounts, menu->account, &error) &&
           error != NULL)
         skin_menu_show_error (menu, error);
     }

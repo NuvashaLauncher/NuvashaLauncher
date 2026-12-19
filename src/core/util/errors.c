@@ -223,6 +223,8 @@ nuvashalauncher_error_message (const GError *error)
         return _("One or more settings are invalid. Check your preferences and try again.");
       return io;
     }
+  if (g_error_matches (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_IN_USE))
+    return _("Close the game before refreshing this account.");
   if (g_error_matches (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_IO))
     return _("Could not access the account store. Check your system keyring and file permissions.");
   if (g_error_matches (error, NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN))

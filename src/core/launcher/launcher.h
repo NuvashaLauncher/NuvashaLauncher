@@ -169,11 +169,8 @@ GPtrArray *nuvashalauncher_launch_build_arguments_with_memory (
                                       guint                   memory_mib,
                                       GError                **error);
 
-/* The command line as one string, with every argument that carries a
- * secret replaced by "***": --accessToken and its value, and anything
- * that follows a --password or a --token. This is the only form of a
- * command line nuvashalauncher ever shows, so a token cannot reach a log. Arguments
- * are shell-quoted so the result can be pasted into a terminal. (transfer full) */
+/* Shell-quoted arguments with credentials and player identifiers masked.
+ * The returned display string is owned by the caller. */
 char *nuvashalauncher_launch_redact (GPtrArray *argv);
 
 /* ---------------------------------------------------------- *
@@ -279,6 +276,22 @@ guint nuvashalauncher_launcher_get_line_limit (NuvashaLauncher *self);
 
 /* The number of lines the log holds right now. */
 guint nuvashalauncher_launcher_get_line_count (NuvashaLauncher *self);
+
+typedef enum {
+  NUVASHA_LOG_PLAIN,
+  NUVASHA_LOG_LAUNCHER,
+  NUVASHA_LOG_TRACE,
+  NUVASHA_LOG_DEBUG,
+  NUVASHA_LOG_INFO,
+  NUVASHA_LOG_MESSAGE,
+  NUVASHA_LOG_WARNING,
+  NUVASHA_LOG_ERROR,
+  NUVASHA_LOG_FATAL,
+  NUVASHA_LOG_LEVEL_COUNT
+} NuvashaLauncherLogLevel;
+
+char *nuvashalauncher_launcher_format_log_entry (const char *line,
+                                                 NuvashaLauncherLogLevel *level);
 
 /* Format a raw launcher log line for display (CLI or UI), stripping internal
  * stream tags and single-line or multiline Log4j XML wrappers. Returns NULL

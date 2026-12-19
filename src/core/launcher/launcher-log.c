@@ -12,64 +12,91 @@
 #include <stdarg.h>
 #include <time.h>
 
-/* Replace per-launch credentials before a line is retained, emitted or
- * shown. This also catches old Minecraft versions that print their complete
- * legacy session as "Session ID is token:...". */
+static gboolean
+player_char (char c)
+{
+  return g_ascii_isalnum (c) || c == '_';
+}
+
+/* Minecraft uses § followed by a color or style code, including repeated
+ * pairs for hex colors. Leave literal section signs alone. */
+static void
+strip_chat_styles (GString *line)
+{
+  char *dest = line->str;
+  for (const char *src = line->str; *src; )
+    {
+      if (src[0] == '\xc2' && src[1] == '\xa7' && src[2] &&
+          strchr ("0123456789abcdefklmnorx", g_ascii_tolower (src[2])))
+        src += 3;
+      else
+        *dest++ = *src++;
+    }
+  g_string_truncate (line, dest - line->str);
+}
+
+/* Sanitize before retaining or emitting the line, including CLI output
+ * and selections copied from the GTK text view. */
 static char *
 censor_private_text (NuvashaLauncher *self, const char *text)
 {
-  const char *secrets[] = { self->log_session, self->log_access_token,
-                            self->log_uuid };
-  g_autofree char *result = NULL;
-  gboolean has_secret = FALSE;
-
-  if (text == NULL || *text == '\0')
+  if (!text || !*text)
     return NULL;
 
-  for (guint i = 0; i < G_N_ELEMENTS (secrets); i++)
-    if (secrets[i] != NULL && secrets[i][0] != '\0')
-      {
-        has_secret = TRUE;
-        break;
-      }
-
-  if (!has_secret)
-    return NULL;
-
-  for (guint i = 0; i < G_N_ELEMENTS (secrets); i++)
+  g_autoptr (GString) result = NULL;
+  if (strstr (text, "§"))
     {
-      const char *secret = secrets[i];
-      const char *haystack = result != NULL ? result : text;
-      const char *match;
-      gsize secret_len;
-      GString *out;
-
-      if (secret == NULL || secret[0] == '\0')
-        continue;
-
-      match = strstr (haystack, secret);
-      if (match == NULL)
-        continue;
-
-      secret_len = strlen (secret);
-      out = g_string_sized_new (strlen (haystack));
-      const char *cur = haystack;
-
-      do
-        {
-          g_string_append_len (out, cur, (gssize) (match - cur));
-          g_string_append_len (out, "***", 3);
-          cur = match + secret_len;
-          match = strstr (cur, secret);
-        }
-      while (match != NULL);
-
-      g_string_append (out, cur);
-      g_free (g_steal_pointer (&result));
-      result = g_string_free (out, FALSE);
+      result = g_string_new (text);
+      strip_chat_styles (result);
     }
 
-  return g_steal_pointer (&result);
+  const char *home = g_get_home_dir ();
+  const char *data = g_get_user_data_dir ();
+  const struct {
+    const char *value;
+    const char *replacement;
+  } substitutions[] = {
+    { self->log_session, "***" }, { self->log_access_token, "***" },
+    { self->log_uuid, "***" }, { self->log_dashed_uuid, "***" },
+    { data, "<data>" }, { home, "~" }
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (substitutions); i++)
+    {
+      const char *value = substitutions[i].value;
+      if (!value || !*value || g_str_equal (value, "/") ||
+          !strstr (result ? result->str : text, value))
+        continue;
+      if (!result)
+        result = g_string_new (text);
+      g_string_replace (result, value, substitutions[i].replacement, 0);
+    }
+
+  /* Match a whole name, not a substring of a mod or launcher identifier. */
+  const char *player = self->log_player;
+  if (player && *player)
+    {
+      const char *body = result ? result->str : text;
+      const char *match = strstr (body, player);
+      if (match)
+        {
+          gsize length = strlen (player);
+          GString *masked = g_string_new (NULL);
+          const char *cursor = body;
+          while (match)
+            {
+              if ((match == body || !player_char (match[-1])) && !player_char (match[length]))
+                {
+                  g_string_append_len (masked, cursor, match - cursor);
+                  g_string_append (masked, "<player>");
+                  cursor = match + length;
+                }
+              match = strstr (match + length, player);
+            }
+          g_string_append (masked, cursor);
+          return g_string_free (masked, FALSE);
+        }
+    }
+  return result ? g_string_free (g_steal_pointer (&result), FALSE) : NULL;
 }
 
 /* Internal launcher log buffer and formatting workflow. */
@@ -202,6 +229,13 @@ log_line_raw (NuvashaLauncher *self,
 }
 
 void
+log_section (NuvashaLauncher *self, const char *title)
+{
+  log_line_raw (self, TAG_STATE, "");
+  log_line (self, TAG_STATE, "%s:", title);
+}
+
+void
 log_line (NuvashaLauncher *self,
           const char  *tag,
           const char  *format,
@@ -302,11 +336,54 @@ strip_log4j_suffix (const char *body,
   return FALSE;
 }
 
-char *
-nuvashalauncher_launcher_format_log_line (const char *line,
-                                          gboolean   *out_is_error)
+static NuvashaLauncherLogLevel
+message_level (const char *text, gboolean launcher)
 {
-  gboolean is_error = out_is_error != NULL ? *out_is_error : FALSE;
+  static const struct {
+    const char *name;
+    NuvashaLauncherLogLevel level;
+  } levels[] = {
+    { "TRACE", NUVASHA_LOG_TRACE }, { "DEBUG", NUVASHA_LOG_DEBUG },
+    { "INFO", NUVASHA_LOG_INFO }, { "MESSAGE", NUVASHA_LOG_MESSAGE },
+    { "WARN", NUVASHA_LOG_WARNING }, { "WARNING", NUVASHA_LOG_WARNING },
+    { "STDERR", NUVASHA_LOG_ERROR }, { "ERROR", NUVASHA_LOG_ERROR }, { "CRITICAL", NUVASHA_LOG_ERROR },
+    { "FATAL", NUVASHA_LOG_FATAL }
+  };
+
+  /* Match [WARN], [main/WARN] and Forge's [main/WARN] [logger] prefixes.
+   * A level mentioned in the message itself must not override its prefix. */
+  const char *p = text + strspn (text, " \t");
+  while (*p == '[')
+    {
+      const char *end = strchr (++p, ']');
+      if (!end)
+        break;
+      const char *slash = g_strrstr_len (p, end - p, "/");
+      const char *name = slash ? slash + 1 : p;
+      for (guint i = 0; i < G_N_ELEMENTS (levels); i++)
+        if ((gsize) (end - name) == strlen (levels[i].name) &&
+            g_ascii_strncasecmp (name, levels[i].name, end - name) == 0)
+          return levels[i].level;
+      p = end + 1;
+      p += strspn (p, " \t");
+    }
+  if (launcher)
+    return NUVASHA_LOG_LAUNCHER;
+  if (g_str_has_prefix (p, "WARNING:") || g_str_has_prefix (p, "Warning:") ||
+      strstr (p, " warning:"))
+    return NUVASHA_LOG_WARNING;
+  if (g_str_has_prefix (p, "Error:") || g_str_has_prefix (p, "Failed to ") ||
+      g_str_has_prefix (p, "Exception in thread ") || g_str_has_prefix (p, "Caused by:"))
+    return NUVASHA_LOG_ERROR;
+  return NUVASHA_LOG_PLAIN;
+}
+
+char *
+nuvashalauncher_launcher_format_log_entry (const char *line, NuvashaLauncherLogLevel *level)
+{
+  gboolean is_error = FALSE;
+  gboolean launcher = FALSE;
+  *level = NUVASHA_LOG_PLAIN;
   gboolean has_timestamp = FALSE;
   gboolean had_xml = FALSE;
   const char *body = line;
@@ -323,22 +400,13 @@ nuvashalauncher_launcher_format_log_line (const char *line,
   if (has_timestamp)
     body = line + 9;
 
-  if (has_timestamp && body[0] == '[')
+  if (has_timestamp)
     {
-      const char *tag_end = strchr (body, ']');
-      if (tag_end != NULL && tag_end[1] == ' ')
-        {
-          if (g_str_has_prefix (body, "[stdout]") ||
-              g_str_has_prefix (body, "[state]"))
-            {
-              body = tag_end + 2;
-            }
-          else if (g_str_has_prefix (body, "[stderr]"))
-            {
-              body = tag_end + 2;
-              is_error = TRUE;
-            }
-        }
+      launcher = g_str_has_prefix (body, "[state] ");
+      if (launcher)
+        body += strlen ("[state] ");
+      else if (g_str_has_prefix (body, "[stdout] ") || g_str_has_prefix (body, "[stderr] "))
+        body += strlen ("[stdout] ");
     }
 
   trimmed = body;
@@ -382,19 +450,49 @@ nuvashalauncher_launcher_format_log_line (const char *line,
         return NULL;
     }
 
-  if (has_timestamp && is_error && g_str_has_prefix (line + 9, "[stderr] "))
-    result = g_strdup_printf ("[error] %.*s", (int) content_len, content);
-  else
-    result = g_strndup (content, content_len);
+  result = g_strndup (content, content_len);
+  *level = is_error ? NUVASHA_LOG_ERROR : message_level (result, launcher);
 
-  if (!is_error &&
-      (strstr (result, "[error]") != NULL ||
-       strstr (result, "/ERROR]") != NULL ||
-       strstr (result, "[STDERR]") != NULL))
-    is_error = TRUE;
+  /* Expand escaped line breaks only inside chat. Indent continuations so
+   * player messages cannot appear to be separate launcher events. */
+  const char *chat = launcher ? NULL : strstr (result, "[CHAT] ");
+  if (chat && strstr (chat, "\\n"))
+    {
+      GString *display = g_string_new_len (result, chat - result);
+      for (const char *p = chat; *p; p++)
+        {
+          if (*p == '\\' && p[1] == 'n')
+            {
+              g_string_append (display, "\n    ");
+              p++;
+            }
+          else if (*p == '\\' && p[1] == '\\')
+            {
+              g_string_append_len (display, p, 2);
+              p++;
+            }
+          else
+            g_string_append_c (display, *p);
+        }
+      g_free (result);
+      result = g_string_free (display, FALSE);
+    }
+  if (*level == NUVASHA_LOG_ERROR && has_timestamp &&
+      g_str_has_prefix (line + 9, "[stderr] ") && result[0] != '[')
+    {
+      char *message = result;
+      result = g_strconcat ("[error] ", message, NULL);
+      g_free (message);
+    }
+  return result;
+}
 
-  if (out_is_error != NULL)
-    *out_is_error = is_error;
-
+char *
+nuvashalauncher_launcher_format_log_line (const char *line, gboolean *out_is_error)
+{
+  NuvashaLauncherLogLevel level;
+  char *result = nuvashalauncher_launcher_format_log_entry (line, &level);
+  if (out_is_error)
+    *out_is_error = level == NUVASHA_LOG_ERROR || level == NUVASHA_LOG_FATAL;
   return result;
 }

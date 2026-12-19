@@ -53,6 +53,9 @@ active_account (NuvashaLauncher *self)
   if (self->accounts == NULL)
     return NULL;
 
+  if (self->playing_account_id != NULL)
+    return nuvashalauncher_accounts_find (self->accounts, self->playing_account_id);
+
   if (self->account_id_override != NULL)
     return nuvashalauncher_accounts_find (self->accounts, self->account_id_override);
 
@@ -62,6 +65,18 @@ active_account (NuvashaLauncher *self)
 /* ---------------------------------------------------------- *
  * The state
  * ---------------------------------------------------------- */
+
+static void
+release_playing_account (NuvashaLauncher *self)
+{
+  if (self->playing_account_id == NULL)
+    return;
+
+  NuvashaLauncherAccount *account = active_account (self);
+  if (account != NULL && account->launches > 0)
+    account->launches--;
+  g_clear_pointer (&self->playing_account_id, g_free);
+}
 
 /* The state and the detail it goes with go out together, and only when
  * one of them actually changed: a resolve reports progress many times a
@@ -89,6 +104,7 @@ set_state (NuvashaLauncher *self,
 
   if (!nuvashalauncher_launch_state_is_busy (state))
     {
+      release_playing_account (self);
       g_clear_pointer (&self->active_quick_play_world, g_free);
       g_clear_pointer (&self->active_quick_play_server, g_free);
       flush_log_batch (self);
@@ -102,7 +118,7 @@ set_state (NuvashaLauncher *self,
 void
 launcher_failed (NuvashaLauncher *self, const char *reason)
 {
-  log_line (self, TAG_STATE, "%s", reason);
+  log_line (self, TAG_STATE, "[ERROR] %s", reason);
   set_state (self, NUVASHALAUNCHER_LAUNCH_FAILED, reason);
 }
 
@@ -117,7 +133,7 @@ launch_finished_with_error (NuvashaLauncher *self, GError *error)
       if (nuvashalauncher_launch_state_is_busy (self->state))
         {
           log_line (self, TAG_STATE,
-                    "the launch was cancelled before the game started");
+                    "Launch cancelled.");
           set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
         }
       return;
@@ -291,6 +307,7 @@ nuvashalauncher_launcher_finalize (GObject *object)
   g_clear_pointer (&self->preparation.resolved, nuvashalauncher_resolved_version_free);
   g_clear_object (&self->instance);
   g_clear_object (&self->settings);
+  release_playing_account (self);
   g_clear_object (&self->accounts);
   g_clear_pointer (&self->account_id_override, g_free);
   g_clear_pointer (&self->pending_batch, g_ptr_array_unref);
@@ -307,7 +324,12 @@ nuvashalauncher_launcher_finalize (GObject *object)
   g_free (self->detail);
   nuvashalauncher_secure_clear_string (&self->log_access_token);
   nuvashalauncher_secure_clear_string (&self->log_session);
+  g_free (self->log_player);
+  g_free (self->process.xml_prefix[0]);
+  g_free (self->process.xml_prefix[1]);
   g_free (self->log_uuid);
+  g_free (self->log_dashed_uuid);
+  g_free (self->preparation.java_description);
   g_free (self->version);
   g_free (self->game_directory);
   g_free (self->preparation.java_executable);

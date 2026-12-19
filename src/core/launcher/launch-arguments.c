@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "launcher.h"
+#include "launcher-private.h"
 #include "util/i18n.h"
 
 #include <string.h>
@@ -384,8 +384,8 @@ append_argument (GString *out, const char *argument)
   }
 }
 
-char *
-nuvashalauncher_launch_redact (GPtrArray *argv)
+static char *
+redact_arguments (GPtrArray *argv, gboolean multiline)
 {
   GString *out;
   gboolean hide_next = FALSE;
@@ -408,10 +408,13 @@ nuvashalauncher_launch_redact (GPtrArray *argv)
         }
 
       if (i > 0)
-        g_string_append_c (out, ' ');
+        g_string_append_c (out, multiline && argument[0] == '-' ? '\n' : ' ');
 
       /* Hide values supplied to flags that carry credentials. */
-      if (g_strcmp0 (argument, "--accessToken") == 0 ||
+      if (g_strcmp0 (argument, "--username") == 0 ||
+          g_strcmp0 (argument, "--uuid") == 0 ||
+          g_strcmp0 (argument, "--xuid") == 0 ||
+          g_strcmp0 (argument, "--accessToken") == 0 ||
           g_strcmp0 (argument, "--session") == 0 ||
           g_strcmp0 (argument, "--password") == 0 ||
           g_strcmp0 (argument, "--token") == 0)
@@ -421,7 +424,10 @@ nuvashalauncher_launch_redact (GPtrArray *argv)
           continue;
         }
 
-      if ((g_str_has_prefix (argument, "--accessToken=") ||
+      if ((g_str_has_prefix (argument, "--username=") ||
+           g_str_has_prefix (argument, "--uuid=") ||
+           g_str_has_prefix (argument, "--xuid=") ||
+           g_str_has_prefix (argument, "--accessToken=") ||
            g_str_has_prefix (argument, "--session=") ||
            g_str_has_prefix (argument, "--password=") ||
            g_str_has_prefix (argument, "--token=")) &&
@@ -458,4 +464,16 @@ nuvashalauncher_launch_redact (GPtrArray *argv)
     }
 
   return g_string_free (out, FALSE);
+}
+
+char *
+nuvashalauncher_launch_redact (GPtrArray *argv)
+{
+  return redact_arguments (argv, FALSE);
+}
+
+char *
+launch_redact_lines (GPtrArray *argv)
+{
+  return redact_arguments (argv, TRUE);
 }

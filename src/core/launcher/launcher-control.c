@@ -6,7 +6,6 @@
 #include "accounts/auth-microsoft.h"
 #include "instance/instance-components.h"
 #include "util/i18n.h"
-#include "util/errors.h"
 
 /* Internal launch start/stop control workflow. */
 
@@ -21,9 +20,33 @@
 static void
 start_preparing (NuvashaLauncher *self)
 {
-  log_line (self, TAG_STATE, "preparing Minecraft %s",
-            self->version != NULL ? self->version : "this instance");
+  NuvashaLauncherAccount *account = active_account (self);
+  GHashTable *components = nuvashalauncher_instance_get_components (self->instance);
+  g_autoptr (GList) ids = g_list_sort (g_hash_table_get_keys (components), (GCompareFunc) g_strcmp0);
+  NuvashaLauncherLoader loader;
+  g_object_get (self->instance, "loader", &loader, NULL);
 
+  g_free (self->log_player);
+  self->log_player = account ? g_strdup (account->name) : NULL;
+  log_line (self, TAG_STATE, "Nuvasha Launcher %s", NUVASHALAUNCHER_LAUNCHER_VERSION);
+  log_line (self, TAG_STATE, "Mode: %s",
+            account && account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT ? "online" : "offline");
+  log_section (self, "Minecraft folder");
+  log_line (self, TAG_STATE, "  %s", self->game_directory);
+
+  log_section (self, "Components");
+  log_line (self, TAG_STATE, "  Minecraft: %s", self->version ? self->version : "unknown");
+  const char *loader_id = nuvashalauncher_instance_component_id_for_loader (loader);
+  if (!loader_id || !g_hash_table_contains (components, loader_id))
+    log_line (self, TAG_STATE, "  Loader: %s", nuvashalauncher_loader_to_string (loader));
+  for (GList *it = ids; it; it = it->next)
+    {
+      const char *id = it->data;
+      if (!g_str_equal (id, NUVASHALAUNCHER_COMPONENT_MINECRAFT))
+        log_line (self, TAG_STATE, "  %s: %s", id, (char *) g_hash_table_lookup (components, id));
+    }
+
+  log_section (self, "Preparation");
   {
     NuvashaLauncherTaskScope *fetching =
       nuvashalauncher_version_manifest_fetch_async (NUVASHALAUNCHER_VERSION_MANIFEST_URL,
@@ -37,13 +60,8 @@ start_preparing (NuvashaLauncher *self)
   }
 }
 
-/* A sign-in that has to happen again, said as a state of its own: nothing
- * is running, nothing is broken, and the account is what the user has to
- * take care of. A token that cannot be traded for a new one is dropped
- * from the store, so that the account says it needs a sign-in wherever it
- * is shown instead of pretending to be ready. */
 static void
-launcher_needs_sign_in_for (NuvashaLauncher *self, const char *account_id, const char *reason)
+launcher_needs_sign_in_for (NuvashaLauncher *self, const char *account_id)
 {
   NuvashaLauncherAccount *account =
     (account_id != NULL && self->accounts != NULL)
@@ -51,35 +69,14 @@ launcher_needs_sign_in_for (NuvashaLauncher *self, const char *account_id, const
       : active_account (self);
   g_autofree char *detail = NULL;
 
-  if (account != NULL)
-    {
-      NuvashaLauncherAccount *without = nuvashalauncher_account_copy (account);
-      g_clear_pointer (&without->access_token, g_free);
-      g_clear_pointer (&without->refresh_token, g_free);
-      without->expires_at = 0;
-
-      /* A store that cannot be written is not a launch that is broken:
-         the state still says what the user has to do. */
-      nuvashalauncher_accounts_update (self->accounts, without, NULL);
-      nuvashalauncher_account_free (without);
-    }
-
   detail = g_strdup_printf ("%s (%s)",
     _("Your saved sign-in is no longer valid. Sign in again."),
     account != NULL && account->name != NULL ? account->name : "");
-  log_line (self, TAG_STATE, "%s", reason);
 
   log_line (self, TAG_STATE, "%s", detail);
   set_state (self, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN, detail);
 }
 
-void
-launcher_needs_sign_in (NuvashaLauncher *self, const char *reason)
-{
-  launcher_needs_sign_in_for (self, NULL, reason);
-}
-
-/* A new token for an account whose old one has run out. */
 static void
 launcher_auth_failed_for (NuvashaLauncher *self, const char *account_id, const GError *error)
 {
@@ -89,7 +86,7 @@ launcher_auth_failed_for (NuvashaLauncher *self, const char *account_id, const G
     {
       g_clear_error (&self->launch_error);
       self->launch_error = g_error_copy (error);
-      launcher_needs_sign_in_for (self, account_id, nuvashalauncher_error_message (error));
+      launcher_needs_sign_in_for (self, account_id);
     }
   else
     launch_finished_with_error (self, error != NULL ? g_error_copy (error) : NULL);
@@ -127,7 +124,7 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
           g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         {
           log_line (self, TAG_STATE,
-                    "the launch was cancelled before the game started");
+                    "Launch cancelled.");
           set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
           return;
         }
@@ -136,6 +133,14 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
       return;
     }
 
+  NuvashaLauncherAccount *account = nuvashalauncher_accounts_find (self->accounts, account_id);
+  if (account == NULL)
+    {
+      launcher_failed (self, _("The selected account was not found."));
+      return;
+    }
+  self->playing_account_id = g_steal_pointer (&account_id);
+  account->launches++;
   start_preparing (self);
 }
 
@@ -170,14 +175,13 @@ account_for_launch (NuvashaLauncher *self)
       return TRUE;
     }
 
-  if (account->type == NUVASHALAUNCHER_ACCOUNT_OFFLINE)
-    return TRUE;
-
-  if (nuvashalauncher_account_token_is_valid (account, g_get_real_time () / 1000000))
-    return TRUE;
-
-  log_line (self, TAG_STATE, "signing \"%s\" in again before launching",
-            account->name != NULL ? account->name : "the account");
+  if (nuvashalauncher_account_token_is_valid (account, g_get_real_time () / G_USEC_PER_SEC) &&
+      !nuvashalauncher_accounts_is_refreshing (self->accounts, account->id))
+    {
+      self->playing_account_id = g_strdup (account->id);
+      account->launches++;
+      return TRUE;
+    }
 
   {
     LauncherGenCall *call = launcher_gen_call_new (self);
@@ -239,7 +243,7 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
   if (nuvashalauncher_launch_state_is_busy (self->state))
     {
       log_line (self, TAG_STATE,
-                "Minecraft %s is already %s, nothing was started",
+                "[WARN] Minecraft %s is already %s.",
                 self->version != NULL ? self->version : "",
                 nuvashalauncher_launch_state_to_string (self->state));
       return;
@@ -269,6 +273,7 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
      a loader that has to be installed first chooses its own. */
   g_clear_pointer (&self->preparation.java_executable, g_free);
   g_clear_pointer (&self->preparation.java_arch, g_free);
+  g_clear_pointer (&self->preparation.java_description, g_free);
   self->preparation.java_major_version = 0;
   self->preparation.ignore_custom_java = FALSE;
 
@@ -305,14 +310,14 @@ nuvashalauncher_launcher_stop (NuvashaLauncher *self)
       self->launch_generation++;
       g_clear_pointer (&self->active_quick_play_world, g_free);
       g_clear_pointer (&self->active_quick_play_server, g_free);
-      log_line (self, TAG_STATE, "stopping before the game starts");
+      log_line (self, TAG_STATE, "Launch cancelled.");
       g_cancellable_cancel (self->preparation.cancellable);
       set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
       return;
     }
 
   set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPING, "asking the game to stop");
-  log_line (self, TAG_STATE, "asking the game to stop");
+  log_line (self, TAG_STATE, "Stopping Minecraft...");
 
   /* Minecraft has its own way of ending; SIGTERM is what every launcher
      sends first, and a game that hangs is stopped for good after the

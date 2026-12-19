@@ -25,12 +25,64 @@
  * Connect process output to the launcher log
  * ---------------------------------------------------------- */
 
+static char *
+event_attribute (const char *event, const char *key)
+{
+  const char *start = strstr (event, key);
+  if (!start)
+    return NULL;
+  start += strlen (key);
+  const char *end = strchr (start, '"');
+  return end && end > start && end - start <= 256 ? g_strndup (start, end - start) : NULL;
+}
+
+static char *
+event_prefix (const char *event)
+{
+  g_autofree char *thread = event_attribute (event, " thread=\"");
+  g_autofree char *level = event_attribute (event, " level=\"");
+  g_autofree char *timestamp = event_attribute (event, " timestamp=\"");
+  g_autoptr (GDateTime) time = NULL;
+  guint64 millis;
+  if (timestamp && g_ascii_string_to_unsigned (timestamp, 10, 0, 253402300799999,
+                                                &millis, NULL))
+    time = g_date_time_new_from_unix_local ((gint64) (millis / 1000));
+  if (!time)
+    time = g_date_time_new_now_local ();
+  g_autofree char *clock = g_date_time_format (time, "%H:%M:%S");
+  if (thread)
+    g_strdelimit (thread, "[]", '_');
+  if (level)
+    g_strdelimit (level, "[]/", '_');
+  /* Java permits unnamed threads. Never attribute their output to main. */
+  return g_strdup_printf ("[%s] [%s/%s]", clock,
+                          thread && *g_strstrip (thread) ? thread : "unnamed",
+                          level ? level : "MESSAGE");
+}
+
 static void
 on_output_line (const char *line, gboolean stderr_line, gpointer user_data)
 {
   NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
+  const char *tag = stderr_line ? TAG_STDERR : TAG_STDOUT;
+  char **prefix = &self->process.xml_prefix[stderr_line ? 1 : 0];
+  const char *body = line + strspn (line, " \t");
+  const char *opening = "<log4j:Message><![CDATA[";
 
-  log_line_raw (self, stderr_line ? TAG_STDERR : TAG_STDOUT, line);
+  if (g_str_has_prefix (body, "<log4j:Event "))
+    {
+      g_free (*prefix);
+      *prefix = event_prefix (body);
+    }
+  else if (g_str_has_prefix (body, "</log4j:Event>"))
+    g_clear_pointer (prefix, g_free);
+  else if (*prefix && g_str_has_prefix (body, opening))
+    {
+      g_autofree char *header = g_steal_pointer (prefix);
+      log_line (self, tag, "%s%s %s", opening, header, body + strlen (opening));
+      return;
+    }
+  log_line_raw (self, tag, line);
 }
 
 static void
@@ -76,7 +128,7 @@ on_output_done (GError *error, gpointer user_data)
   NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
 
   if (error != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    log_line (self, TAG_STDOUT, "the output of the game cannot be read: %s",
+    log_line (self, TAG_STDOUT, "[ERROR] Could not read Minecraft output: %s",
               error->message);
 
   if (--self->process.readers == 0 && self->process.exited)
@@ -127,7 +179,7 @@ on_stop_timeout (gpointer user_data)
   nuvashalauncher_task_scope_forget_source (self->scope, source_id);
 
   log_line (self, TAG_STATE,
-            "the game did not stop within %d seconds, ending it now",
+            "[WARN] Minecraft did not stop within %d seconds. Forcing exit.",
             NUVASHALAUNCHER_LAUNCH_STOP_TIMEOUT);
 
   nuvashalauncher_launcher_signal_process_group (self, SIGKILL);
@@ -324,13 +376,59 @@ register_gamemode_portal_for_pid (pid_t pid)
              GINT_TO_POINTER (pid));
 }
 
+static void
+log_arguments (NuvashaLauncher *self, GPtrArray *argv, guint first, guint end, const char *label)
+{
+  g_autoptr (GPtrArray) args = g_ptr_array_new_with_free_func (g_free);
+
+  const char *natives = self->preparation.resolved ? self->preparation.resolved->natives_directory : NULL;
+  gsize len = natives ? strlen (natives) : 0;
+  while (len && G_IS_DIR_SEPARATOR (natives[len - 1]))
+    len--;
+
+  for (guint i = first; i < end; i++)
+    {
+      const char *arg = g_ptr_array_index (argv, i);
+      const char *equals = strchr (arg, '=');
+      const char *value = equals ? equals + 1 : NULL;
+      if (len && g_str_has_prefix (arg, "-D") && value &&
+          strncmp (value, natives, len) == 0 &&
+          (!value[len] || G_IS_DIR_SEPARATOR (value[len])))
+        g_ptr_array_add (args, g_strdup_printf ("%.*s<natives>%s",
+                                                (int) (value - arg), arg, value + len));
+      else
+        g_ptr_array_add (args, g_strdup (arg));
+      if ((g_str_equal (arg, "-cp") || g_str_equal (arg, "-classpath") ||
+           g_str_equal (arg, "--class-path")) && i + 1 < end)
+        {
+          const char *cp = g_ptr_array_index (argv, ++i);
+          guint entries = 1;
+          for (const char *p = cp; *p; p++)
+            if (*p == G_SEARCHPATH_SEPARATOR)
+              entries++;
+          g_ptr_array_add (args, g_strdup_printf ("<%u entries>", entries));
+        }
+    }
+  if (!label)
+    {
+      g_autofree char *command = nuvashalauncher_launch_redact (args);
+      log_line_raw (self, TAG_STATE, command);
+      return;
+    }
+
+  log_section (self, label);
+  g_autofree char *shown = launch_redact_lines (args);
+  g_auto (GStrv) lines = g_strsplit (*shown ? shown : "(none)", "\n", -1);
+  for (guint i = 0; lines[i]; i++)
+    log_line (self, TAG_STATE, "  %s", lines[i]);
+}
+
 gboolean
 nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
                                      guint main_class_index, GError **error)
 {
   g_autoptr (GSubprocessLauncher) launcher = NULL;
   g_autoptr (GError) spawn_error = NULL;
-  g_autofree char *shown = NULL;
   g_autoptr (GDateTime) now = NULL;
   g_autofree char **vector = NULL;
   const char *const *arguments = NULL;
@@ -392,12 +490,22 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
 
   if (self->preparation.use_dedicated_gpu)
     {
-      g_subprocess_launcher_setenv (launcher, "DRI_PRIME", "1", TRUE);
-      if (has_nvidia_gpu ())
+      /* Only report overrides set here, never the inherited environment. */
+      log_section (self, "GPU environment");
+      static const struct {
+        const char *key;
+        const char *value;
+      } overrides[] = {
+        { "DRI_PRIME", "1" },
+        { "__NV_PRIME_RENDER_OFFLOAD", "1" },
+        { "__GLX_VENDOR_LIBRARY_NAME", "nvidia" },
+        { "__VK_LAYER_NV_optimus", "NVIDIA_only" }
+      };
+      guint count = has_nvidia_gpu () ? G_N_ELEMENTS (overrides) : 1;
+      for (guint i = 0; i < count; i++)
         {
-          g_subprocess_launcher_setenv (launcher, "__NV_PRIME_RENDER_OFFLOAD", "1", TRUE);
-          g_subprocess_launcher_setenv (launcher, "__GLX_VENDOR_LIBRARY_NAME", "nvidia", TRUE);
-          g_subprocess_launcher_setenv (launcher, "__VK_LAYER_NV_optimus", "NVIDIA_only", TRUE);
+          g_subprocess_launcher_setenv (launcher, overrides[i].key, overrides[i].value, TRUE);
+          log_line (self, TAG_STATE, "  %s=%s", overrides[i].key, overrides[i].value);
         }
     }
 
@@ -415,31 +523,21 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
       return FALSE;
     }
 
-  /* What is about to run, with the token of the session taken out and long
-     classpaths summarized so the log stays readable. */
-  {
-    g_autoptr (GPtrArray) log_argv = g_ptr_array_new_with_free_func (g_free);
-    for (guint i = 0; i < argv->len; i++)
-      {
-        const char *arg = g_ptr_array_index (argv, i);
-        g_ptr_array_add (log_argv, g_strdup (arg));
-        if ((g_strcmp0 (arg, "-cp") == 0 || g_strcmp0 (arg, "-classpath") == 0) &&
-            i + 1 < argv->len)
-          {
-            const char *cp = g_ptr_array_index (argv, ++i);
-            guint entries = 1;
-            for (const char *p = cp; p != NULL && *p != '\0'; p++)
-              if (*p == G_SEARCHPATH_SEPARATOR)
-                entries++;
-            if (entries > 3)
-              g_ptr_array_add (log_argv, g_strdup_printf ("<%u entries>", entries));
-            else
-              g_ptr_array_add (log_argv, g_strdup (cp));
-          }
-      }
-    shown = nuvashalauncher_launch_redact (log_argv);
-    log_line (self, TAG_STATE, "%s", shown);
-  }
+  if (main_class_index == 0)
+    log_arguments (self, argv, 0, argv->len, NULL);
+  else
+    {
+      guint first = 1;
+      while (first < main_class_index && self->preparation.java_executable &&
+             g_strcmp0 (g_ptr_array_index (argv, first - 1), self->preparation.java_executable) != 0)
+        first++;
+      if (first > 1)
+        log_arguments (self, argv, 0, first - 1, "Wrappers");
+      log_arguments (self, argv, first, main_class_index, "JVM arguments");
+      log_section (self, "Main class");
+      log_line (self, TAG_STATE, "  %s", (char *) g_ptr_array_index (argv, main_class_index));
+      log_arguments (self, argv, main_class_index + 1, argv->len, "Minecraft arguments");
+    }
 
   /* Capture the start boundary before spawning: a very short-lived process
    * can create its crash report before spawnv() returns to this thread. */
@@ -480,9 +578,13 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
   if (self->preparation.use_gamemode && self->process.pgid > 1)
     register_gamemode_portal_for_pid (self->process.pgid);
 
-  log_line (self, TAG_STATE, "the game runs as process %s",
+  log_line_raw (self, TAG_STATE, "");
+  log_line (self, TAG_STATE, "Minecraft process ID: %s",
             g_subprocess_get_identifier (self->process.process));
+  log_line_raw (self, TAG_STATE, "");
 
+  g_clear_pointer (&self->process.xml_prefix[0], g_free);
+  g_clear_pointer (&self->process.xml_prefix[1], g_free);
   watch_output (self, g_subprocess_get_stdout_pipe (self->process.process), FALSE);
   watch_output (self, g_subprocess_get_stderr_pipe (self->process.process), TRUE);
 

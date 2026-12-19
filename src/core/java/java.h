@@ -39,6 +39,7 @@ typedef struct {
   char *arch;
   char *vendor;
   int major_version; /* 8, 17, 21, 25, ... */
+  char *version; /* full runtime version, e.g. 21.0.5 */
   gboolean headless;
 } NuvashaLauncherJava;
 

@@ -258,7 +258,7 @@ finish_java_for_the_install (LoaderRequest *request, GPtrArray *javas)
     }
 
   remember_java (self, java);
-  log_line (self, TAG_STATE, "installing %s %s with Java %d at %s",
+  log_line (self, TAG_STATE, "  Installing %s %s with Java %d at %s",
             nuvashalauncher_loader_display_name (request->loader), request->loader_version,
             java->major_version, java->executable);
 
@@ -423,7 +423,7 @@ resolve_with_a_loader (NuvashaLauncher *self,
      starts from, so the document of the Minecraft version comes first. */
   if (nuvashalauncher_loader_publishes_an_installer (loader))
     {
-      log_line (self, TAG_STATE, "installing %s %s for %s",
+      log_line (self, TAG_STATE, "  Installing %s %s for %s",
                 nuvashalauncher_loader_display_name (loader), loader_version,
                 self->version != NULL ? self->version : "");
 
@@ -434,7 +434,7 @@ resolve_with_a_loader (NuvashaLauncher *self,
       return;
     }
 
-  log_line (self, TAG_STATE, "asking %s for %s %s",
+  log_line (self, TAG_STATE, "  Fetching %s %s for Minecraft %s",
             nuvashalauncher_loader_display_name (loader), loader_version,
             self->version != NULL ? self->version : "");
 

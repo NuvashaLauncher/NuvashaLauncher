@@ -747,6 +747,7 @@ test_probe_cache_persists_to_disk (void)
     g_assert_no_error (call.error);
     g_assert_nonnull (call.single);
     g_assert_cmpint (call.single->major_version, ==, 21);
+    g_assert_cmpstr (call.single->version, ==, "21.0.3");
     nuvashalauncher_java_free (call.single);
   }
 

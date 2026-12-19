@@ -37,7 +37,8 @@ G_BEGIN_DECLS
 typedef enum {
   NUVASHALAUNCHER_ACCOUNTS_ERROR_IO,      /* the file cannot be read or written */
   NUVASHALAUNCHER_ACCOUNTS_ERROR_INVALID, /* invalid account data */
-  NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN   /* there is no such account */
+  NUVASHALAUNCHER_ACCOUNTS_ERROR_UNKNOWN,  /* there is no such account */
+  NUVASHALAUNCHER_ACCOUNTS_ERROR_IN_USE
 } NuvashaLauncherAccountsError;
 
 GQuark nuvashalauncher_accounts_error_quark (void);
@@ -69,6 +70,7 @@ typedef struct {
   char *access_token; /* a Microsoft account only */
   gint64 expires_at;  /* unix seconds; 0 when there is no token */
   char *refresh_token;
+  guint launches;     /* runtime only, includes games preparing to start */
 
   char *avatar_url;   /* when the profile published one */
   char *skin_model;   /* CLASSIC or SLIM */
@@ -179,12 +181,19 @@ NuvashaLauncherAccount *nuvashalauncher_accounts_find (NuvashaLauncherAccounts *
 gboolean nuvashalauncher_accounts_add (NuvashaLauncherAccounts *self, const NuvashaLauncherAccount *account,
                            GError **error);
 
-/* Replace an existing account and keep it active. */
+gboolean nuvashalauncher_accounts_update_appearance (NuvashaLauncherAccounts *self,
+                                                     const NuvashaLauncherAccount *appearance,
+                                                     GError **error);
+
+/* Replace an existing account without switching the active account. */
 gboolean nuvashalauncher_accounts_update (NuvashaLauncherAccounts *self, const NuvashaLauncherAccount *account,
                               GError **error);
 
-/* Removes an account. The active one goes, the first of what is left
-   takes its place, and the store can end up with none. */
+gboolean nuvashalauncher_account_needs_sign_in (const NuvashaLauncherAccount *account, gint64 now);
+gboolean nuvashalauncher_account_refresh_due (const NuvashaLauncherAccount *account, gint64 now);
+void nuvashalauncher_accounts_start_refresh_timer (NuvashaLauncherAccounts *self);
+gboolean nuvashalauncher_accounts_is_refreshing (NuvashaLauncherAccounts *self, const char *id);
+
 /* A pending Microsoft refresh is shared among callers for the same account.
  * Cancellation affects the caller's result, not the other callers or the refresh. */
 void nuvashalauncher_accounts_refresh_async (NuvashaLauncherAccounts *self,
