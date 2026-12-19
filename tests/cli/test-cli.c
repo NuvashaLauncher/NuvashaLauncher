@@ -394,7 +394,7 @@ test_extended_cli_commands (void)
       g_assert_null (strchr (errors, '\r'));
       const char *failure = strstr (errors, "[ERROR] ");
       g_assert_nonnull (failure);
-      g_assert_null (strstr (failure + 1, "[ERROR] "));
+      g_assert_true (g_strrstr (errors, "[ERROR] ") == failure);
       g_assert_cmpstr (strchr (failure, '\n'), ==, "\n");
       if (quiet)
         g_assert_true (failure == errors);
