@@ -488,6 +488,150 @@ test_install_cancellation_cleans_up (void)
   remove_recursive (dir);
 }
 
+typedef struct
+{
+  GMainLoop *loop;
+  char *stage;
+  GError *error;
+} StageWait;
+
+static void
+on_stage_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  StageWait *wait = user_data;
+  wait->stage = g_task_propagate_pointer (G_TASK (result), &wait->error);
+  g_main_loop_quit (wait->loop);
+}
+
+static void
+test_update_preserves_instance_data (void)
+{
+  g_autofree char *dir = make_tmp_dir ();
+  g_autofree char *data_dir = g_build_filename (dir, "data", NULL);
+  g_autofree char *old_zip = g_build_filename (dir, "old.mrpack", NULL);
+  g_autofree char *new_zip = g_build_filename (dir, "new.mrpack", NULL);
+  g_autofree char *old_index = pack_index ("Upgrade Pack", "", "\"minecraft\":\"1.20.1\"");
+  const char new_index[] =
+    "{\"formatVersion\":1,\"game\":\"minecraft\",\"versionId\":\"1.2\","
+    "\"name\":\"Upgrade Pack\",\"files\":[],\"dependencies\":{\"minecraft\":\"1.21.1\"}}";
+  const ZipEntry old_entries[] = {
+    { "modrinth.index.json", old_index, strlen (old_index), AE_IFREG, NULL },
+    ZIP_FILE ("overrides/config/managed.cfg", "old config"),
+    ZIP_FILE ("overrides/mods/old.jar", "old mod")
+  };
+  const ZipEntry new_entries[] = {
+    ZIP_FILE ("modrinth.index.json", new_index),
+    ZIP_FILE ("overrides/config/managed.cfg", "new config"),
+    ZIP_FILE ("overrides/mods/new.jar", "new mod")
+  };
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (data_dir);
+
+  zip_write (old_zip, old_entries, G_N_ELEMENTS (old_entries));
+  zip_write (new_zip, new_entries, G_N_ELEMENTS (new_entries));
+  g_autoptr (NuvashaLauncherModpack) old = nuvashalauncher_modpack_new_from_zip (old_zip, &error);
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_modpack_resolve (old, &error));
+  g_autoptr (NuvashaLauncherInstance) instance =
+    install_now (old, manager, "Upgrade Pack", NULL, &error);
+  g_assert_no_error (error);
+
+  g_autofree char *directory = NULL;
+  g_object_get (instance, "directory", &directory, NULL);
+  g_autofree char *id = g_strdup (nuvashalauncher_instance_get_id (instance));
+  g_autofree char *save_dir = g_build_filename (directory, "saves", "My World", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (save_dir, 0700), ==, 0);
+  g_autofree char *save = g_build_filename (save_dir, "level.dat", NULL);
+  g_autofree char *user_mod = g_build_filename (directory, "mods", "custom.jar", NULL);
+  g_autofree char *user_config = g_build_filename (directory, "config", "custom.cfg", NULL);
+  g_autofree char *managed_config = g_build_filename (directory, "config", "managed.cfg", NULL);
+  g_autofree char *removed_mod = g_build_filename (directory, "mods", "old.jar", NULL);
+  g_assert_true (g_file_set_contents (save, "my world", -1, &error));
+  g_assert_true (g_file_set_contents (user_mod, "my mod", -1, &error));
+  g_assert_true (g_file_set_contents (user_config, "my config", -1, &error));
+  g_assert_true (g_file_set_contents (managed_config, "edited config", -1, &error));
+
+  g_autoptr (NuvashaLauncherModpack) next = nuvashalauncher_modpack_new_from_zip (new_zip, &error);
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_modpack_resolve (next, &error));
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  g_autofree char *bad_index = pack_index ("Unreachable Pack",
+    "{\"path\":\"mods/new.jar\",\"hashes\":{\"sha1\":\"aa\",\"sha512\":\"bb\"},"
+    "\"downloads\":[\"https://example.invalid/mod.jar\"]}", "\"minecraft\":\"1.21.1\"");
+  g_autoptr (NuvashaLauncherModpack) bad =
+    nuvashalauncher_modpack_new_from_json (bad_index, -1, &error);
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_modpack_resolve (bad, &error));
+  StageWait failure = { .loop = loop };
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_modpack_stage_async (bad, directory, NULL, on_stage_ready, &failure), NULL);
+  g_main_loop_run (loop);
+  g_assert_null (failure.stage);
+  g_assert_error (failure.error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_URL);
+  g_clear_error (&failure.error);
+  g_assert_true (g_file_test (removed_mod, G_FILE_TEST_IS_REGULAR));
+  g_autofree char *after_fail = read_file (managed_config);
+  g_assert_cmpstr (after_fail, ==, "edited config");
+
+  StageWait wait = { .loop = loop };
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_modpack_stage_async (next, directory, NULL, on_stage_ready, &wait), NULL);
+  g_main_loop_run (loop);
+  g_assert_no_error (wait.error);
+  g_autofree char *stage = wait.stage;
+  g_assert_nonnull (stage);
+  g_assert_true (nuvashalauncher_modpack_merge_instance (directory, stage, NULL, &error));
+  g_assert_no_error (error);
+
+  g_autofree char *before = read_file (managed_config);
+  g_assert_cmpstr (before, ==, "edited config");
+  g_assert_true (g_file_test (removed_mod, G_FILE_TEST_IS_REGULAR));
+
+  int lock_fd = nuvashalauncher_instance_lock_directory (instance, &error);
+  g_assert_no_error (error);
+  g_assert_cmpint (lock_fd, >=, 0);
+  g_assert_cmpint (nuvashalauncher_instance_lock_directory (instance, &error), ==, -1);
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_BUSY);
+  g_clear_error (&error);
+
+  nuvashalauncher_instance_set_updating_modpack (instance, TRUE);
+  g_assert_true (nuvashalauncher_modpack_commit_update (
+    manager, instance, next, directory, stage, &error));
+  nuvashalauncher_instance_set_updating_modpack (instance, FALSE);
+  g_assert_true (g_clear_fd (&lock_fd, NULL));
+  lock_fd = nuvashalauncher_instance_lock_directory (instance, &error);
+  g_assert_cmpint (lock_fd, >=, 0);
+  g_assert_true (g_clear_fd (&lock_fd, NULL));
+  g_assert_no_error (error);
+  g_assert_cmpuint (manager_count (manager), ==, 1);
+  g_assert_cmpstr (nuvashalauncher_instance_get_id (instance), ==, id);
+  g_assert_false (g_file_test (removed_mod, G_FILE_TEST_EXISTS));
+
+  g_autofree char *new_mod = g_build_filename (directory, "mods", "new.jar", NULL);
+  g_autofree char *new_mod_bytes = read_file (new_mod);
+  g_autofree char *managed_config_bytes = read_file (managed_config);
+  g_autofree char *user_mod_bytes = read_file (user_mod);
+  g_autofree char *user_config_bytes = read_file (user_config);
+  g_autofree char *save_bytes = read_file (save);
+  g_assert_cmpstr (new_mod_bytes, ==, "new mod");
+  g_assert_cmpstr (managed_config_bytes, ==, "new config");
+  g_assert_cmpstr (user_mod_bytes, ==, "my mod");
+  g_assert_cmpstr (user_config_bytes, ==, "my config");
+  g_assert_cmpstr (save_bytes, ==, "my world");
+
+  g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
+  g_assert_no_error (error);
+  NuvashaLauncherInstance *reloaded = nuvashalauncher_instance_manager_find (manager, id, &error);
+  g_assert_no_error (error);
+  g_autofree char *version = NULL;
+  g_autofree char *minecraft = NULL;
+  g_object_get (reloaded, "modpack-version-id", &version, "minecraft-version", &minecraft, NULL);
+  g_assert_cmpstr (version, ==, "1.2");
+  g_assert_cmpstr (minecraft, ==, "1.21.1");
+
+  remove_recursive (dir);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -500,5 +644,6 @@ main (int argc, char **argv)
   g_test_add_func ("/modpack/install-content-types", test_install_with_content_types);
   g_test_add_func ("/modpack/install-icon-and-remove", test_install_icon_and_remove_archive);
   g_test_add_func ("/modpack/install-cancel", test_install_cancellation_cleans_up);
+  g_test_add_func ("/modpack/update-preserves-instance-data", test_update_preserves_instance_data);
   return g_test_run ();
 }

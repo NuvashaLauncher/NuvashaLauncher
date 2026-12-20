@@ -288,6 +288,13 @@ nuvashalauncher_main_window_model_launch_instance_with_options (
   if (instance == NULL)
     return FALSE;
 
+  if (nuvashalauncher_instance_is_updating_modpack (instance))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_BUSY,
+                           "the instance is updating its modpack");
+      return FALSE;
+    }
+
   launcher = nuvashalauncher_main_window_model_get_or_create_launcher (
     model, nuvashalauncher_instance_get_id (instance), NULL);
   if (launcher == NULL)

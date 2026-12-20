@@ -38,6 +38,7 @@ struct _NuvashaLauncherInstancePage
   GtkButton *show_sidebar_button;
   GtkButton *hide_sidebar_button;
   AdwHeaderBar *content_header;
+  AdwDialog *modpack_picker;
   GtkToggleButton *sidebar_search_button;
   gboolean syncing_search_button;
   GtkWidget *attached_header_page;
@@ -66,6 +67,7 @@ struct _NuvashaLauncherInstancePage
   char *export_version;
 
   /* Loader controls and current persisted values for rollback. */
+  GtkWidget *minecraft_version_row;
   NuvashaLauncherLoaderRow *loader_row;
   NuvashaLauncherLoader loader;
   char *loader_version;
@@ -74,8 +76,10 @@ struct _NuvashaLauncherInstancePage
 char *instance_string (NuvashaLauncherInstance *instance, const char *property);
 char *loader_display_name (NuvashaLauncherInstance *instance);
 GtkWidget *instance_page_dialog_parent (NuvashaLauncherInstancePage *self);
+void instance_page_reload_pack_components (NuvashaLauncherInstancePage *self);
 void rebuild_content_pages (NuvashaLauncherInstancePage *self);
 void invalidate_directory_dependent_tabs (NuvashaLauncherInstancePage *self);
+GtkWidget *instance_page_modpack_action_new (NuvashaLauncherInstancePage *self);
 GtkWidget *create_settings_page (NuvashaLauncherInstancePage *self);
 GtkWidget *create_stats_page (NuvashaLauncherInstancePage *self);
 gboolean nuvashalauncher_settings_page_has_search (GtkWidget *widget);

@@ -211,6 +211,8 @@ on_install_done (GObject *source G_GNUC_UNUSED,
       return;
     }
 
+  nuvashalauncher_modpack_identify_publication (instance);
+
   /* The instance owns its icon. Never leave its property pointing into the
      shared cache, because cache cleanup is allowed to remove that tree. */
   if (instance != NULL)
@@ -733,6 +735,8 @@ on_direct_install_done (GObject *source G_GNUC_UNUSED,
       direct_modpack_job_finish (job, FALSE);
       return;
     }
+
+  nuvashalauncher_modpack_identify_publication (instance);
 
   if (job->icon_url != NULL && *job->icon_url != '\0' && job->manager != NULL)
     {

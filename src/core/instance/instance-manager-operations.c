@@ -130,6 +130,13 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
   nuvashalauncher_task_scope_attach_task (task);
   NuvashaLauncherTaskScope *task_scope = g_object_get_data (G_OBJECT (task),
                                                  "nuvashalauncher-task-scope");
+  if (nuvashalauncher_instance_is_updating_modpack (source_instance))
+    {
+      nuvashalauncher_task_scope_return_error (task_scope,
+        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
+      return nuvashalauncher_task_scope_ref (task_scope);
+    }
+
   if (!g_list_store_find (self->instances, source_instance, NULL))
     {
       nuvashalauncher_task_scope_return_error (
@@ -326,6 +333,7 @@ delete_data_free (DeleteData *data)
   if (data->tree_scope != NULL)
     nuvashalauncher_task_scope_unref (data->tree_scope);
   g_clear_object (&data->self);
+  nuvashalauncher_instance_track_file_change (data->instance, FALSE);
   g_clear_object (&data->instance);
   g_free (data);
 }
@@ -383,6 +391,13 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
   nuvashalauncher_task_scope_attach_task (task);
   NuvashaLauncherTaskScope *task_scope = g_object_get_data (G_OBJECT (task),
                                                  "nuvashalauncher-task-scope");
+  if (nuvashalauncher_instance_is_updating_modpack (instance))
+    {
+      nuvashalauncher_task_scope_return_error (task_scope,
+        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
+      return nuvashalauncher_task_scope_ref (task_scope);
+    }
+
   if (!g_list_store_find (self->instances, instance, NULL))
     {
       nuvashalauncher_task_scope_return_error (
@@ -412,6 +427,7 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
   data->self = g_object_ref (self);
   data->task = g_object_ref (task);
     data->scope = nuvashalauncher_task_scope_ref (task_scope);
+  nuvashalauncher_instance_track_file_change (instance, TRUE);
   data->instance = g_object_ref (instance);
 
   data->tree_scope = delete_tree_async (file,
@@ -537,6 +553,7 @@ move_data_free (MoveData *data)
   if (data->tree_scope != NULL)
     nuvashalauncher_task_scope_unref (data->tree_scope);
   g_clear_object (&data->self);
+  nuvashalauncher_instance_track_file_change (data->instance, FALSE);
   g_clear_object (&data->instance);
   g_clear_object (&data->destination);
   g_free (data->old_directory);
@@ -666,6 +683,13 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
   nuvashalauncher_task_scope_attach_task (task);
   NuvashaLauncherTaskScope *task_scope = g_object_get_data (G_OBJECT (task),
                                                  "nuvashalauncher-task-scope");
+  if (nuvashalauncher_instance_is_updating_modpack (instance))
+    {
+      nuvashalauncher_task_scope_return_error (task_scope,
+        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
+      return nuvashalauncher_task_scope_ref (task_scope);
+    }
+
   g_autofree char *path = NULL;
   g_autofree char *old_directory = NULL;
   g_autoptr (GError) local_error = NULL;
@@ -683,6 +707,7 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
   data->self = g_object_ref (self);
   data->task = g_steal_pointer (&task);
   data->scope = nuvashalauncher_task_scope_ref (task_scope);
+  nuvashalauncher_instance_track_file_change (instance, TRUE);
   data->instance = g_object_ref (instance);
    data->old_directory = g_steal_pointer (&old_directory);
    data->new_directory = g_strdup (path);

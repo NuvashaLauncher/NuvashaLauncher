@@ -248,8 +248,7 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
   /* The connection goes away with the window, which outlives every
    * callback it could receive. */
   g_signal_connect_object (instances, "items-changed",
-                           G_CALLBACK (on_instances_changed), self,
-                           G_CONNECT_SWAPPED);
+                           G_CALLBACK (on_instances_changed), self, 0);
   update_visible_page (self);
 
   return self;

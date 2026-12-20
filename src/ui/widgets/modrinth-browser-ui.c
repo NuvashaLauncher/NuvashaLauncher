@@ -506,6 +506,31 @@ on_version_picker_closed (AdwDialog *dialog, gpointer user_data)
     *close_data->active_slot = NULL;
 }
 
+char *
+nuvashalauncher_modrinth_modpack_version_title (const NuvashaLauncherModrinthVersion *version)
+{
+  const char *name = version->version_number != NULL ? version->version_number : version->name;
+  const char *game = version->game_versions != NULL && version->game_versions->len > 0
+    ? g_ptr_array_index (version->game_versions, 0) : "?";
+  const char *loader = version->loaders != NULL && version->loaders->len > 0
+    ? g_ptr_array_index (version->loaders, 0) : "vanilla";
+  return g_strdup_printf ("%s · %s · %s", name, game, loader);
+}
+
+static GtkWidget *
+version_picker_header (AdwDialog *dialog)
+{
+  GtkWidget *header = adw_header_bar_new ();
+  GtkWidget *title = gtk_label_new (adw_dialog_get_title (dialog));
+
+  gtk_widget_add_css_class (title, "title");
+  gtk_label_set_ellipsize (GTK_LABEL (title), PANGO_ELLIPSIZE_END);
+  gtk_label_set_max_width_chars (GTK_LABEL (title), 36);
+  gtk_widget_set_tooltip_text (title, adw_dialog_get_title (dialog));
+  adw_header_bar_set_title_widget (ADW_HEADER_BAR (header), title);
+  return header;
+}
+
 AdwDialog *
 nuvashalauncher_modrinth_version_picker_open (GtkWidget    *parent,
                                               const char   *title,
@@ -525,7 +550,7 @@ nuvashalauncher_modrinth_version_picker_open (GtkWidget    *parent,
   adw_dialog_set_content_height (dialog, height);
 
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
+  adw_toolbar_view_add_top_bar (toolbar, version_picker_header (dialog));
   adw_toolbar_view_set_content (toolbar, nuvashalauncher_ui_loading_child ());
   adw_dialog_set_child (dialog, GTK_WIDGET (toolbar));
 
@@ -560,125 +585,201 @@ nuvashalauncher_modrinth_version_picker_show_empty (AdwDialog  *dialog,
     adw_status_page_set_title (status, title);
 
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
+  adw_toolbar_view_add_top_bar (toolbar, version_picker_header (dialog));
   adw_toolbar_view_set_content (toolbar, GTK_WIDGET (status));
   adw_dialog_set_child (dialog, GTK_WIDGET (toolbar));
 }
 
 typedef struct {
   GPtrArray *versions;
+  GHashTable *installed;
   guint loaded;
-  AdwPreferencesGroup *group;
+  gboolean working;
+  gboolean appending;
+  GtkListBox *list;
+  GtkButton *button;
   NuvashaLauncherModrinthVersionRowFunc build_row;
+  NuvashaLauncherModrinthVersionInstallFunc install;
   gpointer user_data;
   GDestroyNotify destroy_data;
-} VersionPickerScrollState;
+} VersionPickerState;
+
+static VersionPickerState *
+version_picker_state (AdwDialog *dialog)
+{
+  return g_object_get_data (G_OBJECT (dialog), "nuvashalauncher-version-picker-state");
+}
 
 static void
-version_picker_scroll_state_free (gpointer data)
+version_picker_state_free (gpointer data)
 {
-  VersionPickerScrollState *state = data;
-
-  if (state == NULL)
-    return;
-  g_clear_pointer (&state->versions, g_ptr_array_unref);
+  VersionPickerState *state = data;
+  g_ptr_array_unref (state->versions);
+  g_hash_table_unref (state->installed);
   if (state->destroy_data != NULL)
     state->destroy_data (state->user_data);
   g_free (state);
 }
 
-static void
-version_picker_append_batch (VersionPickerScrollState *state, guint batch_size)
+static NuvashaLauncherModrinthVersion *
+picker_selected_version (VersionPickerState *state)
 {
-  if (state == NULL || state->versions == NULL || state->build_row == NULL)
-    return;
-
-  guint end = MIN (state->loaded + batch_size, state->versions->len);
-  for (; state->loaded < end; state->loaded++)
-    {
-      NuvashaLauncherModrinthVersion *v =
-        g_ptr_array_index (state->versions, state->loaded);
-      state->build_row (state->group, v, state->user_data);
-    }
+  GtkListBoxRow *row = gtk_list_box_get_selected_row (state->list);
+  return row != NULL ? g_ptr_array_index (state->versions, gtk_list_box_row_get_index (row)) : NULL;
 }
 
 static void
-on_version_picker_scroll_changed (GtkAdjustment *adjustment, gpointer user_data)
+picker_refresh_button (VersionPickerState *state)
 {
-  AdwDialog *dialog = ADW_DIALOG (user_data);
-  VersionPickerScrollState *state =
-    g_object_get_data (G_OBJECT (dialog), "nuvashalauncher-version-picker-state");
-  double value, page_size, upper;
+  NuvashaLauncherModrinthVersion *version = picker_selected_version (state);
+  gtk_widget_set_sensitive (GTK_WIDGET (state->list), !state->working);
+  gtk_button_set_label (state->button, state->working ? _("Installing…") : _("Install"));
+  gtk_widget_set_sensitive (GTK_WIDGET (state->button), !state->working && version != NULL &&
+                            !g_hash_table_contains (state->installed, version->version_id));
+}
 
-  if (state == NULL || state->versions == NULL || state->loaded >= state->versions->len)
+static void
+on_picker_row_selected (GtkListBox *list, GtkListBoxRow *row G_GNUC_UNUSED, AdwDialog *dialog)
+{
+  VersionPickerState *state = version_picker_state (dialog);
+  if (state != NULL && !gtk_widget_in_destruction (GTK_WIDGET (list)) &&
+      !gtk_widget_in_destruction (GTK_WIDGET (dialog)))
+    picker_refresh_button (state);
+}
+
+static void
+on_picker_install_clicked (GtkButton *button, AdwDialog *dialog)
+{
+  VersionPickerState *state = version_picker_state (dialog);
+  if (state == NULL || state->working)
     return;
 
-  value = gtk_adjustment_get_value (adjustment);
-  page_size = gtk_adjustment_get_page_size (adjustment);
-  upper = gtk_adjustment_get_upper (adjustment);
+  NuvashaLauncherModrinthVersion *version = picker_selected_version (state);
+  if (version != NULL && !g_hash_table_contains (state->installed, version->version_id))
+    state->install (button, version, state->user_data);
+}
 
-  if (value + page_size >= upper - 120.0)
-    version_picker_append_batch (state, VERSION_PICKER_BATCH_SIZE);
+void
+nuvashalauncher_modrinth_version_picker_set_working (AdwDialog *dialog, gboolean working)
+{
+  VersionPickerState *state = version_picker_state (dialog);
+  if (state != NULL)
+    {
+      state->working = working;
+      picker_refresh_button (state);
+    }
+}
+
+void
+nuvashalauncher_modrinth_version_picker_mark_installed (AdwDialog *dialog,
+                                                      const char *version_id, gboolean replace)
+{
+  VersionPickerState *state = version_picker_state (dialog);
+  if (state == NULL)
+    return;
+
+  if (replace)
+    g_hash_table_remove_all (state->installed);
+  g_hash_table_add (state->installed, g_strdup (version_id));
+  for (guint i = 0; i < state->loaded; i++)
+    {
+      GtkListBoxRow *row = gtk_list_box_get_row_at_index (state->list, i);
+      NuvashaLauncherModrinthVersion *version = g_ptr_array_index (state->versions, i);
+      gtk_widget_set_visible (g_object_get_data (G_OBJECT (row), "installed-label"),
+                              g_hash_table_contains (state->installed, version->version_id));
+    }
+  picker_refresh_button (state);
+}
+
+static void
+version_picker_append_batch (VersionPickerState *state)
+{
+  if (state->appending)
+    return;
+
+  state->appending = TRUE;
+  guint end = MIN (state->loaded + VERSION_PICKER_BATCH_SIZE, state->versions->len);
+  for (; state->loaded < end; state->loaded++)
+    {
+      NuvashaLauncherModrinthVersion *version = g_ptr_array_index (state->versions, state->loaded);
+      GtkWidget *row = state->build_row (version);
+      adw_action_row_set_title_lines (ADW_ACTION_ROW (row), 1);
+      adw_action_row_set_subtitle_lines (ADW_ACTION_ROW (row), 1);
+      GtkWidget *installed = gtk_label_new (_("Installed"));
+      gtk_widget_add_css_class (installed, "dim-label");
+      gtk_widget_set_visible (installed, g_hash_table_contains (state->installed, version->version_id));
+      adw_action_row_add_suffix (ADW_ACTION_ROW (row), installed);
+      g_object_set_data (G_OBJECT (row), "installed-label", installed);
+      gtk_list_box_append (state->list, row);
+    }
+  state->appending = FALSE;
+}
+
+static void
+on_version_picker_scroll_changed (GtkAdjustment *adjustment, AdwDialog *dialog)
+{
+  VersionPickerState *state = version_picker_state (dialog);
+  if (state == NULL || state->loaded >= state->versions->len ||
+      gtk_widget_in_destruction (GTK_WIDGET (dialog)))
+    return;
+
+  double bottom = gtk_adjustment_get_value (adjustment) + gtk_adjustment_get_page_size (adjustment);
+  if (bottom >= gtk_adjustment_get_upper (adjustment) - 120.0)
+    version_picker_append_batch (state);
 }
 
 void
 nuvashalauncher_modrinth_version_picker_populate (
-  AdwDialog                             *dialog,
-  GPtrArray                             *versions,
-  const char                            *group_css_class,
-  NuvashaLauncherModrinthVersionRowFunc  build_row,
-  gpointer                               user_data,
-  GDestroyNotify                         destroy_data)
+  AdwDialog *dialog, GPtrArray *versions, const char *installed_id,
+  NuvashaLauncherModrinthVersionRowFunc build_row,
+  NuvashaLauncherModrinthVersionInstallFunc install,
+  gpointer user_data, GDestroyNotify destroy_data)
 {
-  g_return_if_fail (ADW_IS_DIALOG (dialog));
-  g_return_if_fail (versions != NULL);
-  g_return_if_fail (build_row != NULL);
-
-  AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  if (group_css_class != NULL && *group_css_class != '\0')
-    gtk_widget_add_css_class (GTK_WIDGET (group), group_css_class);
-
-  VersionPickerScrollState *state = g_new0 (VersionPickerScrollState, 1);
+  VersionPickerState *state = g_new0 (VersionPickerState, 1);
   state->versions = g_ptr_array_ref (versions);
-  state->loaded = 0;
-  state->group = group;
+  state->installed = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  if (installed_id != NULL)
+    g_hash_table_add (state->installed, g_strdup (installed_id));
+  state->list = GTK_LIST_BOX (gtk_list_box_new ());
+  gtk_list_box_set_selection_mode (state->list, GTK_SELECTION_SINGLE);
+  gtk_widget_add_css_class (GTK_WIDGET (state->list), "boxed-list");
   state->build_row = build_row;
+  state->install = install;
   state->user_data = user_data;
   state->destroy_data = destroy_data;
-
-  g_object_set_data_full (G_OBJECT (dialog), "nuvashalauncher-version-picker-state",
-                          state, version_picker_scroll_state_free);
-
-  version_picker_append_batch (state, VERSION_PICKER_BATCH_SIZE);
+  version_picker_append_batch (state);
 
   AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
   gtk_widget_set_margin_top (GTK_WIDGET (clamp), 12);
   gtk_widget_set_margin_bottom (GTK_WIDGET (clamp), 12);
   gtk_widget_set_margin_start (GTK_WIDGET (clamp), 12);
   gtk_widget_set_margin_end (GTK_WIDGET (clamp), 12);
-  adw_clamp_set_child (clamp, GTK_WIDGET (group));
+  adw_clamp_set_child (clamp, GTK_WIDGET (state->list));
 
   GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
   gtk_scrolled_window_set_policy (scroller, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   gtk_scrolled_window_set_child (scroller, GTK_WIDGET (clamp));
-  gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
 
-  GtkAdjustment *adjustment = gtk_scrolled_window_get_vadjustment (scroller);
-  g_signal_connect_object (adjustment, "value-changed",
-                           G_CALLBACK (on_version_picker_scroll_changed), dialog, 0);
+  GtkWidget *footer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_widget_set_halign (footer, GTK_ALIGN_END);
+  gtk_widget_set_margin_top (footer, 12);
+  gtk_widget_set_margin_bottom (footer, 12);
+  gtk_widget_set_margin_end (footer, 12);
+  state->button = GTK_BUTTON (gtk_button_new ());
+  gtk_widget_add_css_class (GTK_WIDGET (state->button), "suggested-action");
+  gtk_box_append (GTK_BOX (footer), GTK_WIDGET (state->button));
 
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (adw_header_bar_new ()));
+  adw_toolbar_view_add_top_bar (toolbar, version_picker_header (dialog));
   adw_toolbar_view_set_content (toolbar, GTK_WIDGET (scroller));
+  adw_toolbar_view_add_bottom_bar (toolbar, footer);
   adw_dialog_set_child (dialog, GTK_WIDGET (toolbar));
-}
 
-gpointer
-nuvashalauncher_modrinth_version_picker_get_data (AdwDialog *dialog)
-{
-  g_return_val_if_fail (ADW_IS_DIALOG (dialog), NULL);
-
-  VersionPickerScrollState *state =
-    g_object_get_data (G_OBJECT (dialog), "nuvashalauncher-version-picker-state");
-  return state != NULL ? state->user_data : NULL;
+  g_object_set_data_full (G_OBJECT (dialog), "nuvashalauncher-version-picker-state",
+                          state, version_picker_state_free);
+  g_signal_connect_object (state->list, "row-selected", G_CALLBACK (on_picker_row_selected), dialog, 0);
+  g_signal_connect_object (state->button, "clicked", G_CALLBACK (on_picker_install_clicked), dialog, 0);
+  g_signal_connect_object (gtk_scrolled_window_get_vadjustment (scroller), "value-changed",
+                           G_CALLBACK (on_version_picker_scroll_changed), dialog, 0);
+  picker_refresh_button (state);
 }

@@ -57,8 +57,8 @@ GtkListItemFactory *create_instance_row_factory (NuvashaLauncherMainWindow *self
 void nuvashalauncher_instance_icon_cache_clear (void);
 void on_instance_list_activate (GtkListView *list, guint position,
                                 gpointer user_data);
-void on_instances_changed (NuvashaLauncherMainWindow *self, GListModel *model,
-                           guint position, guint removed, guint added);
+void on_instances_changed (GListModel *model, guint position, guint removed, guint added,
+                           NuvashaLauncherMainWindow *self);
 void open_instance_dialog (NuvashaLauncherMainWindow *self, NuvashaLauncherInstance *instance);
 GMenu *create_add_menu (void);
 GMenu *create_app_menu (void);

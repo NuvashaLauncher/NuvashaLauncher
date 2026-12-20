@@ -22,6 +22,7 @@
 
 #include "download/download.h"
 #include "instance/instance-manager.h"
+#include "modrinth/modrinth.h"
 
 G_BEGIN_DECLS
 
@@ -199,6 +200,23 @@ NuvashaLauncherTaskScope *nuvashalauncher_modpack_install_async (NuvashaLauncher
 /* (transfer full) the new instance, registered. NULL on error. */
 NuvashaLauncherInstance *nuvashalauncher_modpack_install_finish (GAsyncResult *result,
                                            GError **error);
+
+/* Managed pack updates use a private sibling tree until commit. */
+void nuvashalauncher_modpack_identify_publication (NuvashaLauncherInstance *instance);
+GKeyFile *nuvashalauncher_modpack_read_inventory (const char *directory);
+gboolean nuvashalauncher_modpack_link_publication (const char *directory, const char *archive_hash,
+  const NuvashaLauncherModrinthVersion *version, GError **error);
+NuvashaLauncherTaskScope *nuvashalauncher_modpack_stage_async (
+  NuvashaLauncherModpack *modpack, const char *directory, const GPtrArray *optional_files,
+  GAsyncReadyCallback callback, gpointer user_data);
+gboolean nuvashalauncher_modpack_merge_instance (const char *directory, const char *stage,
+                                                GCancellable *cancellable, GError **error);
+gboolean nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,
+  NuvashaLauncherInstance *instance, NuvashaLauncherModpack *pack,
+  const char *directory, const char *stage, GError **error);
+gboolean nuvashalauncher_modpack_recover_update (NuvashaLauncherInstance *instance,
+                                                    gboolean *recovered, GError **error);
+void nuvashalauncher_modpack_clear_recovery (NuvashaLauncherInstance *instance);
 
 gboolean nuvashalauncher_modpack_remove_archive (const char *path, GError **error);
 gboolean nuvashalauncher_modpack_install_icon (NuvashaLauncherInstanceManager *manager,

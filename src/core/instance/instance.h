@@ -95,6 +95,16 @@ gboolean nuvashalauncher_instance_set_name (NuvashaLauncherInstance *self, const
 gboolean nuvashalauncher_instance_set_directory (NuvashaLauncherInstance *self, const char *directory,
                                      GError **error);
 
+/* Nonblocking lock shared by GUI and CLI, held for the lifetime of the returned fd. */
+int nuvashalauncher_instance_lock_directory (NuvashaLauncherInstance *self, GError **error);
+
+/* Main-context guard shared by launch and file-changing operations. */
+gboolean nuvashalauncher_instance_is_updating_modpack (NuvashaLauncherInstance *self);
+void nuvashalauncher_instance_set_updating_modpack (NuvashaLauncherInstance *self, gboolean updating);
+
+gboolean nuvashalauncher_instance_has_file_changes (NuvashaLauncherInstance *self);
+void nuvashalauncher_instance_track_file_change (NuvashaLauncherInstance *self, gboolean starting);
+
 /* The unique id, never NULL. */
 const char *nuvashalauncher_instance_get_id (NuvashaLauncherInstance *self);
 

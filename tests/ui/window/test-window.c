@@ -634,6 +634,12 @@ on_activate (GApplication *application, gpointer user_data)
   run->window = GTK_WINDOW (nuvashalauncher_main_window_new (ADW_APPLICATION (application),
                                                  manager));
   g_assert_nonnull (run->window);
+
+  /* Loading the instance list can add several rows in a single signal. */
+  GListStore *instances = nuvashalauncher_instance_manager_get_instances (manager);
+  gpointer loaded[] = { instance };
+  g_list_store_splice (instances, 0, 1, loaded, G_N_ELEMENTS (loaded));
+
   test_settings_controls (NUVASHALAUNCHER_MAIN_WINDOW (run->window));
 
   /* This is an interaction/ownership test, not a screenshot test. Keep the

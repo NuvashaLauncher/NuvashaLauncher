@@ -2454,3 +2454,144 @@ msgstr "No hay versiones de Java disponibles para este sistema."
 
 msgid "This system architecture is not supported by the selected Java provider."
 msgstr "El proveedor de Java seleccionado no admite la arquitectura de este sistema."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, c-format
+msgid "Update modpack to %s"
+msgstr "Actualizar modpack a %s"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Updating modpack…"
+msgstr "Actualizando modpack…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to update."
+msgstr "Cierra Minecraft para actualizar"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Update modpack…"
+msgstr "Actualizar modpack…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Update…"
+msgstr "Actualizar…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Update"
+msgstr "Actualizar"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Update modpack?"
+msgstr "¿Actualizar el modpack?"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Instance actions"
+msgstr "Acciones de la instancia"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Preparando la actualización del modpack"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Modpack actualizado"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "Espera a que termine la operación en curso de la instancia."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, c-format
+msgid "Update from %s to %s? The update can replace files supplied by the pack. You can duplicate the instance before updating.\n\n%s"
+msgstr "¿Actualizar de %s a %s? La actualización puede reemplazar archivos del modpack. Puedes duplicar la instancia antes de actualizar.\n\n%s"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Could not check Modrinth for updates."
+msgstr "No se pudo comprobar si hay actualizaciones en Modrinth."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No newer version in the current release channel."
+msgstr "No hay una versión más nueva en el canal actual."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Checking Modrinth for updates…"
+msgstr "Buscando actualizaciones en Modrinth…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Could not identify this modpack on Modrinth."
+msgstr "No se pudo identificar este modpack en Modrinth."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "This instance has no modpack inventory."
+msgstr "Esta instancia no tiene un inventario del modpack."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Identifying the modpack on Modrinth…"
+msgstr "Identificando el modpack en Modrinth…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "This instance is missing the original modpack archive hash."
+msgstr "Falta la huella del archivo original del modpack."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Change modpack version…"
+msgstr "Cambiar versión del modpack…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Change modpack version?"
+msgstr "¿Cambiar la versión del modpack?"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Change version"
+msgstr "Cambiar versión"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Current"
+msgstr "Actual"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "No hay versiones disponibles"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Could not load versions"
+msgstr "No se pudieron cargar las versiones"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "Cierra Minecraft para cambiar de versión"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, c-format
+msgid "Change from %s to %s? This can replace files supplied by the pack. You can duplicate the instance before changing versions."
+msgstr "¿Cambiar de %s a %s? Esto puede reemplazar archivos del modpack. Puedes duplicar la instancia antes de cambiar de versión."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack versions"
+msgstr "Versiones del modpack"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, c-format
+msgid "%s will change from version %s to %s."
+msgstr "%s pasará de la versión %s a la %s."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Updating…"
+msgstr "Actualizando…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Apply"
+msgstr "Aplicar"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "Instalada"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "Instalando…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "Eliminando…"

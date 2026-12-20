@@ -135,6 +135,12 @@ nuvashalauncher_content_page_bind_world_launcher (NuvashaLauncherContentPage *se
 gboolean
 content_page_can_edit (NuvashaLauncherContentPage *self)
 {
+  if (nuvashalauncher_instance_is_updating_modpack (self->instance))
+    {
+      show_toast (self, _("The instance is updating its modpack."));
+      return FALSE;
+    }
+
   if (self->world_launcher == NULL ||
       !nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->world_launcher)))
     return TRUE;

@@ -4,6 +4,7 @@
 
 /* Loading and saving instances.json. */
 #include "instance-manager-private.h"
+#include "modpack/modpack.h"
 #include "util/i18n.h"
 #include "util/fs.h"
 #include <glib/gstdio.h>
@@ -679,6 +680,21 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
   if (self->instances == NULL)
     return;
 
+  g_autoptr (GPtrArray) recovered = g_ptr_array_new ();
+  for (guint i = 0; res->instances != NULL && i < res->instances->len; i++)
+    {
+      NuvashaLauncherInstance *instance = g_ptr_array_index (res->instances, i);
+      g_autoptr (GError) error = NULL;
+      gboolean changed;
+      if (!nuvashalauncher_modpack_recover_update (instance, &changed, &error))
+        {
+          g_warning ("Could not recover modpack update: %s", error->message);
+          nuvashalauncher_instance_set_updating_modpack (instance, TRUE);
+        }
+      else if (changed)
+        g_ptr_array_add (recovered, instance);
+    }
+
   guint existing = g_list_model_get_n_items (G_LIST_MODEL (self->instances));
 
   if (res->file_missing || res->instances == NULL || res->instances->len == 0)
@@ -692,11 +708,15 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
                            res->instances->pdata, res->instances->len);
     }
 
-  if (res->needs_resave)
+  if (res->needs_resave || recovered->len > 0)
     {
       g_autoptr (GError) resave_error = NULL;
-      if (!nuvashalauncher_instance_manager_save (self, &resave_error))
+      if (!nuvashalauncher_instance_manager_save (self, &resave_error) ||
+          (recovered->len > 0 && !instance_manager_flush_sync (self, &resave_error)))
         g_warning ("Could not resave instances: %s", resave_error->message);
+      else
+        for (guint i = 0; i < recovered->len; i++)
+          nuvashalauncher_modpack_clear_recovery (g_ptr_array_index (recovered, i));
     }
 }
 

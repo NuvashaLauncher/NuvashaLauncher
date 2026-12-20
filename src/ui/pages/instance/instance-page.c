@@ -884,6 +884,7 @@ nuvashalauncher_instance_page_dispose (GObject *object)
   self->sidebar_list = NULL;
   self->stats_list = NULL;
   self->java_row = NULL;
+  self->minecraft_version_row = NULL;
   self->directory_row = NULL;
   self->directory_change = NULL;
   self->directory_path_label = NULL;

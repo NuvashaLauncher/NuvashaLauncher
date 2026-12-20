@@ -8,6 +8,7 @@
 #include "util/settings.h"
 #include "dialogs/sign-in-dialog.h"
 #include "widgets/filter-entry.h"
+#include "widgets/modrinth-browser-ui.h"
 
 static void
 test_templates_are_bundled (void)
@@ -144,6 +145,100 @@ test_sign_in_code_fits_narrow_dialog (void)
   g_assert_cmpint (minimum_width, <=, 320);
 }
 
+static GtkWidget *
+find_picker_widget (GtkWidget *root, GType type)
+{
+  if (G_TYPE_CHECK_INSTANCE_TYPE (root, type))
+    return root;
+
+  for (GtkWidget *child = gtk_widget_get_first_child (root); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *match = find_picker_widget (child, type);
+      if (match != NULL)
+        return match;
+    }
+  return NULL;
+}
+
+static GtkWidget *
+find_labeled_button (GtkWidget *root, const char *label)
+{
+  if (GTK_IS_BUTTON (root) && g_strcmp0 (gtk_button_get_label (GTK_BUTTON (root)), label) == 0)
+    return root;
+  for (GtkWidget *child = gtk_widget_get_first_child (root); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *match = find_labeled_button (child, label);
+      if (match != NULL)
+        return match;
+    }
+  return NULL;
+}
+
+static GtkWidget *
+build_test_version_row (NuvashaLauncherModrinthVersion *version)
+{
+  GtkWidget *row = adw_action_row_new ();
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), version->version_id);
+  adw_action_row_set_subtitle (ADW_ACTION_ROW (row), version->version_id);
+  return row;
+}
+
+static void
+record_selected_version (GtkButton *button G_GNUC_UNUSED,
+                         NuvashaLauncherModrinthVersion *version, gpointer data)
+{
+  const char **selected = data;
+  *selected = version->version_id;
+}
+
+static void
+test_picker_installs_only_selected_version (void)
+{
+  g_autoptr (AdwDialog) dialog = g_object_ref_sink (adw_dialog_new ());
+  g_autoptr (GPtrArray) versions = g_ptr_array_new ();
+  NuvashaLauncherModrinthVersion installed = { .version_id = "installed" };
+  g_autofree char *long_name = g_strnfill (500, 'W');
+  NuvashaLauncherModrinthVersion available = { .version_id = long_name };
+  adw_dialog_set_title (dialog, long_name);
+  const char *selected = NULL;
+  g_ptr_array_add (versions, &installed);
+  g_ptr_array_add (versions, &available);
+
+  nuvashalauncher_modrinth_version_picker_populate (dialog, versions, installed.version_id,
+    build_test_version_row, record_selected_version, &selected, NULL);
+  GtkWidget *root = adw_dialog_get_child (dialog);
+  GtkListBox *list = GTK_LIST_BOX (find_picker_widget (root, GTK_TYPE_LIST_BOX));
+  GtkListBoxRow *first = gtk_list_box_get_row_at_index (list, 0);
+  GtkListBoxRow *second = gtk_list_box_get_row_at_index (list, 1);
+  GtkWidget *button = find_labeled_button (root, "Install");
+  g_assert_nonnull (button);
+
+  int minimum_width;
+  gtk_widget_measure (root, GTK_ORIENTATION_HORIZONTAL, -1, &minimum_width, NULL, NULL, NULL);
+  g_assert_cmpint (minimum_width, <=, 420);
+  g_assert_cmpint (adw_action_row_get_title_lines (ADW_ACTION_ROW (second)), ==, 1);
+  g_assert_cmpint (adw_action_row_get_subtitle_lines (ADW_ACTION_ROW (second)), ==, 1);
+  GtkWidget *header = find_picker_widget (root, ADW_TYPE_HEADER_BAR);
+  GtkWidget *title = adw_header_bar_get_title_widget (ADW_HEADER_BAR (header));
+  g_assert_cmpint (gtk_label_get_ellipsize (GTK_LABEL (title)), ==, PANGO_ELLIPSIZE_END);
+
+  g_assert_null (find_picker_widget (GTK_WIDGET (second), GTK_TYPE_BUTTON));
+  g_assert_false (gtk_widget_get_sensitive (button));
+  gtk_list_box_select_row (list, first);
+  g_assert_false (gtk_widget_get_sensitive (button));
+  gtk_list_box_select_row (list, second);
+  g_assert_true (gtk_widget_get_sensitive (button));
+  g_signal_emit_by_name (button, "clicked");
+  g_assert_cmpstr (selected, ==, available.version_id);
+  nuvashalauncher_modrinth_version_picker_set_working (dialog, TRUE);
+  g_assert_false (gtk_widget_get_sensitive (GTK_WIDGET (list)));
+  nuvashalauncher_modrinth_version_picker_mark_installed (dialog, available.version_id, TRUE);
+  nuvashalauncher_modrinth_version_picker_set_working (dialog, FALSE);
+  g_assert_false (gtk_widget_get_sensitive (button));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -157,5 +252,6 @@ main (int argc, char **argv)
                    test_custom_templates_instantiate);
   g_test_add_func ("/ui/sign-in-code-fits-narrow-dialog",
                    test_sign_in_code_fits_narrow_dialog);
+  g_test_add_func ("/ui/picker-installs-only-selected-version", test_picker_installs_only_selected_version);
   return g_test_run ();
 }

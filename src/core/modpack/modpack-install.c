@@ -520,6 +520,45 @@ modpack_install_next (InstallRun *run)
 }
 
 static void
+inventory_written (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                   gpointer user_data)
+{
+  InstallRun *run = user_data;
+  g_autoptr (GError) error = NULL;
+
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
+    {
+      modpack_install_fail (run, g_steal_pointer (&error));
+      return;
+    }
+
+  if (run->manager == NULL)
+    {
+      nuvashalauncher_task_scope_set_check_cancellable (run->scope, FALSE);
+      nuvashalauncher_task_scope_return_pointer (
+        run->scope, g_steal_pointer (&run->temp), g_free);
+      modpack_install_run_unref (run);
+      return;
+    }
+
+  install_register (run);
+}
+
+static void
+write_inventory (GTask *task, gpointer source G_GNUC_UNUSED,
+                 gpointer data, GCancellable *cancellable)
+{
+  InstallRun *run = data;
+  g_autoptr (GError) error = NULL;
+
+  if (!nuvashalauncher_modpack_write_inventory (run->pack, run->temp,
+                                                cancellable, &error))
+    g_task_return_error (task, g_steal_pointer (&error));
+  else
+    g_task_return_boolean (task, TRUE);
+}
+
+static void
 overrides_extracted (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
 {
@@ -532,7 +571,9 @@ overrides_extracted (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  install_register (run);
+  g_autoptr (GTask) task = g_task_new (NULL, run->cancellable, inventory_written, run);
+  g_task_set_task_data (task, run, NULL);
+  g_task_run_in_thread (task, write_inventory);
 }
 
 
@@ -545,8 +586,8 @@ on_outer_cancelled (GCancellable *cancellable G_GNUC_UNUSED,
   g_cancellable_cancel (children);
 }
 
-NuvashaLauncherTaskScope *
-nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
+static NuvashaLauncherTaskScope *
+install_async (gboolean staging, NuvashaLauncherModpack *modpack,
                            NuvashaLauncherInstanceManager *manager,
                            const char *name,
                            const char *directory,
@@ -562,7 +603,7 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
   InstallRun *run = NULL;
   g_autofree char *parent = NULL;
 
-  if (modpack == NULL || manager == NULL || name == NULL || name[0] == '\0')
+  if (modpack == NULL || (staging ? directory == NULL : manager == NULL) || name == NULL || name[0] == '\0')
     {
       nuvashalauncher_task_scope_return_error_deferred (
         task_scope,
@@ -595,7 +636,7 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
   run->max_extracted_size = nuvashalauncher_modpack_get_content_limit ();
 
   run->pack = modpack;
-  run->manager = g_object_ref (manager);
+  run->manager = manager != NULL ? g_object_ref (manager) : NULL;
   run->name = g_strdup (name);
   run->cancellable = g_object_ref (nuvashalauncher_task_scope_get_cancellable (task_scope));
   run->children_cancellable = g_cancellable_new ();
@@ -628,7 +669,7 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
     }
 
   /* What already runs in the chosen place is user data: never touch it. */
-  if (g_file_test (run->target, G_FILE_TEST_EXISTS))
+  if (manager != NULL && g_file_test (run->target, G_FILE_TEST_EXISTS))
     {
       g_autoptr (GError) error = NULL;
 
@@ -713,6 +754,27 @@ nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
    * unsupported loader fails fast. */
   install_validate_loader (run);
   return nuvashalauncher_task_scope_ref (task_scope);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_modpack_install_async (NuvashaLauncherModpack *modpack,
+                                      NuvashaLauncherInstanceManager *manager,
+                                      const char *name, const char *directory,
+                                      const GPtrArray *optional_files,
+                                      NuvashaLauncherModpackProgressFunc progress,
+                                      GAsyncReadyCallback callback, gpointer user_data)
+{
+  return install_async (FALSE, modpack, manager, name, directory, optional_files,
+                        progress, callback, user_data);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_modpack_stage_async (NuvashaLauncherModpack *modpack,
+                                    const char *directory, const GPtrArray *optional_files,
+                                    GAsyncReadyCallback callback, gpointer user_data)
+{
+  return install_async (TRUE, modpack, NULL, modpack != NULL ? modpack->name : NULL, directory, optional_files,
+                        NULL, callback, user_data);
 }
 
 NuvashaLauncherInstance *

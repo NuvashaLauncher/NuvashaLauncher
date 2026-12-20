@@ -11,6 +11,8 @@
  * variables are left unchanged. */
 
 #include "launcher.h"
+
+#include <glib/gstdio.h>
 #include "util/i18n.h"
 
 #include "accounts/auth-microsoft.h"
@@ -104,6 +106,7 @@ set_state (NuvashaLauncher *self,
 
   if (!nuvashalauncher_launch_state_is_busy (state))
     {
+      g_clear_fd (&self->instance_lock_fd, NULL);
       release_playing_account (self);
       g_clear_pointer (&self->active_quick_play_world, g_free);
       g_clear_pointer (&self->active_quick_play_server, g_free);
@@ -316,6 +319,7 @@ nuvashalauncher_launcher_finalize (GObject *object)
   g_clear_object (&self->process.reader_cancellable);
   g_clear_object (&self->process.process);
   g_clear_pointer (&self->preparation.resolved, nuvashalauncher_resolved_version_free);
+  g_clear_fd (&self->instance_lock_fd, NULL);
   g_clear_object (&self->instance);
   g_clear_object (&self->settings);
   release_playing_account (self);
@@ -382,4 +386,5 @@ nuvashalauncher_launcher_init (NuvashaLauncher *self)
   self->pending_batch = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ref_string_release);
   self->scope = nuvashalauncher_task_scope_new (NULL, NULL, NULL, NULL);
   self->state = NUVASHALAUNCHER_LAUNCH_STOPPED;
+  self->instance_lock_fd = -1;
 }

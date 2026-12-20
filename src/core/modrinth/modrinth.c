@@ -441,6 +441,42 @@ nuvashalauncher_modrinth_version_by_id_async (const char *version_id,
 }
 
 static void
+modpack_versions_answer (GTask *task, JsonNode *root)
+{
+  if (root == NULL || !JSON_NODE_HOLDS_ARRAY (root))
+    {
+      nuvashalauncher_modrinth_request_return_error (task,
+        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "invalid modpack version list"));
+      return;
+    }
+
+  GPtrArray *versions = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+  JsonArray *array = json_node_get_array (root);
+  for (guint i = 0; i < json_array_get_length (array); i++)
+    {
+      NuvashaLauncherModrinthVersion *version = nuvashalauncher_modrinth_version_from_node (
+        json_array_get_element (array, i), NULL);
+      if (version != NULL)
+        g_ptr_array_add (versions, version);
+    }
+
+  nuvashalauncher_modrinth_request_return_pointer (task, versions, (GDestroyNotify) g_ptr_array_unref);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_modrinth_modpack_versions_async (const char *project_id,
+                                               GAsyncReadyCallback callback,
+                                               gpointer user_data)
+{
+  g_autofree char *escaped = g_uri_escape_string (project_id, NULL, FALSE);
+  g_autofree char *url = g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version", escaped);
+
+  return nuvashalauncher_modrinth_get_async (url, callback, user_data, modpack_versions_answer,
+                                           NUVASHALAUNCHER_NOT_FOUND_IS_ERROR);
+}
+
+static void
 updates_answer (GTask *task, JsonNode *root)
 {
   NuvashaLauncherModrinthRequest *request = g_task_get_task_data (task);

@@ -20,6 +20,16 @@
 static void
 start_preparing (NuvashaLauncher *self)
 {
+  if (self->instance_lock_fd < 0)
+    {
+      g_autoptr (GError) error = NULL;
+      self->instance_lock_fd = nuvashalauncher_instance_lock_directory (self->instance, &error);
+      if (self->instance_lock_fd < 0)
+        {
+          launch_finished_with_error (self, g_steal_pointer (&error));
+          return;
+        }
+    }
   NuvashaLauncherAccount *account = active_account (self);
   GHashTable *components = nuvashalauncher_instance_get_components (self->instance);
   g_autoptr (GList) ids = g_list_sort (g_hash_table_get_keys (components), (GCompareFunc) g_strcmp0);
@@ -246,6 +256,12 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
                 "[WARN] Minecraft %s is already %s.",
                 self->version != NULL ? self->version : "",
                 nuvashalauncher_launch_state_to_string (self->state));
+      return;
+    }
+
+  if (nuvashalauncher_instance_is_updating_modpack (self->instance))
+    {
+      log_line (self, TAG_STATE, "[WARN] The instance is updating its modpack.");
       return;
     }
 

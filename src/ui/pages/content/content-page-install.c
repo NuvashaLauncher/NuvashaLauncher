@@ -155,6 +155,7 @@ remove_duplicate_project_files (NuvashaLauncherContentPage *self, const char *pr
 typedef struct {
   NuvashaLauncherContentPage *page;
   gboolean owns_page;
+  NuvashaLauncherInstance *instance;
   char *folder;           /* where the files go, kept for the whole run */
   GPtrArray *files;       /* InstallFile* */
   guint in_flight;
@@ -203,6 +204,11 @@ fetch_notify (FetchRun *run, gboolean success)
 static void
 fetch_free (FetchRun *run)
 {
+  if (run->instance != NULL)
+    {
+      nuvashalauncher_instance_track_file_change (run->instance, FALSE);
+      g_clear_object (&run->instance);
+    }
   fetch_notify (run, FALSE);
 
   if (run->on_finished_destroy != NULL)
@@ -417,6 +423,12 @@ fetch_start_all (FetchRun *run)
         return;
       }
   }
+
+  if (self != NULL && self->instance != NULL)
+    {
+      run->instance = g_object_ref (self->instance);
+      nuvashalauncher_instance_track_file_change (run->instance, TRUE);
+    }
 
   run->children_cancellable = g_cancellable_new ();
   if (self != NULL && self->world_launcher != NULL)

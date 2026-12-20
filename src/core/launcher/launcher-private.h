@@ -22,6 +22,7 @@ struct _NuvashaLauncher
   NuvashaLauncherSettings *settings;
   char *version;
   char *game_directory;
+  int instance_lock_fd;
 
   NuvashaLauncherLaunchState state;
   char *detail; /* optional state detail */

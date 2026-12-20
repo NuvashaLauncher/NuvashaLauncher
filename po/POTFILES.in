@@ -55,6 +55,7 @@ src/core/instance/instance-manager-persistence.c
 src/core/instance/instance-manager-settings.c
 src/core/instance/instance-manager.c
 src/ui/pages/instance/instance-page-operations.c
+src/ui/pages/instance/instance-page-modpack.c
 src/ui/pages/instance/instance-page-settings-handlers.c
 src/ui/pages/instance/instance-page-settings-search.c
 src/ui/pages/instance/instance-page-settings.c
@@ -119,6 +120,7 @@ src/core/modpack/modpack-archive.c
 src/core/modpack/modpack-export.c
 src/core/modpack/modpack-install-files.c
 src/core/modpack/modpack-install.c
+src/core/modpack/modpack-update.c
 src/core/modpack/modpack-manifest.c
 src/core/modpack/modpack-paths.c
 src/core/modpack/modpack-urls.c

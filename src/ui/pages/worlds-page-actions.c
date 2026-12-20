@@ -17,6 +17,13 @@
 gboolean
 worlds_page_can_modify (NuvashaLauncherWorldsPage *self)
 {
+  if (nuvashalauncher_instance_is_updating_modpack (self->instance))
+    {
+      nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts),
+                                     _("The instance is updating its modpack."));
+      return FALSE;
+    }
+
   if (self->launcher == NULL ||
       !nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
     return TRUE;
@@ -115,6 +122,8 @@ on_rename_world_done (GObject *source, GAsyncResult *result,
                       gpointer user_data G_GNUC_UNUSED)
 {
   NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
+  if (self->instance != NULL)
+    nuvashalauncher_instance_track_file_change (self->instance, FALSE);
   g_autoptr (GError) error = NULL;
 
   if (!g_task_propagate_boolean (G_TASK (result), &error))
@@ -153,6 +162,8 @@ on_rename_world_response (GObject      *source,
       op->new_name = g_strdup (new_name);
       task = g_task_new (d->page, NULL, on_rename_world_done, NULL);
       g_task_set_task_data (task, op, (GDestroyNotify) rename_world_op_free);
+      if (d->page->instance != NULL)
+        nuvashalauncher_instance_track_file_change (d->page->instance, TRUE);
       g_task_run_in_thread (task, rename_world_thread);
     }
   rename_world_data_free (d);
@@ -300,6 +311,8 @@ on_duplicate_world_done (GObject *source, GAsyncResult *result,
                          gpointer user_data G_GNUC_UNUSED)
 {
   NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
+  if (self->instance != NULL)
+    nuvashalauncher_instance_track_file_change (self->instance, FALSE);
   g_autoptr (GError) error = NULL;
 
   if (!g_task_propagate_boolean (G_TASK (result), &error))
@@ -328,6 +341,8 @@ worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 
   task = g_task_new (self, NULL, on_duplicate_world_done, NULL);
   g_task_set_task_data (task, op, (GDestroyNotify) duplicate_world_op_free);
+  if (self->instance != NULL)
+    nuvashalauncher_instance_track_file_change (self->instance, TRUE);
   g_task_run_in_thread (task, duplicate_world_thread);
 }
 
@@ -365,6 +380,8 @@ on_delete_world_done (GObject *source, GAsyncResult *result,
                       gpointer user_data G_GNUC_UNUSED)
 {
   NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
+  if (self->instance != NULL)
+    nuvashalauncher_instance_track_file_change (self->instance, FALSE);
 
   g_task_propagate_boolean (G_TASK (result), NULL);
   nuvashalauncher_worlds_page_reload (self);
@@ -396,6 +413,8 @@ on_delete_world_response (GObject      *source,
         g_task_new (d->page, NULL, on_delete_world_done, NULL);
 
       g_task_set_task_data (task, g_steal_pointer (&d->world_path), g_free);
+      if (d->page->instance != NULL)
+        nuvashalauncher_instance_track_file_change (d->page->instance, TRUE);
       g_task_run_in_thread (task, delete_world_thread);
     }
   delete_world_data_free (d);

@@ -1,0 +1,580 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#include "instance-page-private.h"
+#include "modpack/modpack.h"
+#include "modrinth/modrinth.h"
+#include "util/fs.h"
+#include "util/i18n.h"
+#include "util/errors.h"
+#include "widgets/modrinth-browser-ui.h"
+
+#include <glib/gstdio.h>
+
+typedef struct
+{
+  NuvashaLauncherInstancePage *page;
+  GApplication *application;
+  int lock_fd;
+  NuvashaLauncherDownload *download;
+  char *directory;
+  char *workspace;
+  char *archive;
+  char *stage;
+  NuvashaLauncherModpack *pack;
+  NuvashaLauncherModrinthVersion *publication;
+  char *archive_hash;
+} ModpackUpdate;
+
+static const NuvashaLauncherModrinthFile *
+archive_file (const NuvashaLauncherModrinthVersion *version)
+{
+  const NuvashaLauncherModrinthFile *fallback = NULL;
+
+  for (guint i = 0; i < version->files->len; i++)
+    {
+      const NuvashaLauncherModrinthFile *file = g_ptr_array_index (version->files, i);
+      if (file->filename == NULL || !g_str_has_suffix (file->filename, ".mrpack") ||
+          file->sha1 == NULL || file->sha512 == NULL ||
+          !nuvashalauncher_modpack_download_url_allowed (file->url))
+        continue;
+      if (file->primary)
+        return file;
+      if (fallback == NULL)
+        fallback = file;
+    }
+  return fallback;
+}
+
+static void
+finish_update (ModpackUpdate *update, GError *error)
+{
+  g_clear_fd (&update->lock_fd, NULL);
+  nuvashalauncher_instance_set_updating_modpack (update->page->instance, FALSE);
+  if (error != NULL)
+    {
+      if (!nuvashalauncher_error_is_cancelled (error))
+        instance_page_show_error (update->page, error);
+    }
+  else
+    {
+      instance_page_reload_pack_components (update->page);
+      invalidate_directory_dependent_tabs (update->page);
+      instance_page_show_toast (update->page, _("Modpack updated"));
+    }
+  if (update->stage != NULL)
+    nuvashalauncher_task_scope_release_when_done (
+      nuvashalauncher_fs_remove_tree_async (update->stage, NULL, NULL), NULL);
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_fs_remove_tree_async (update->workspace, NULL, NULL), NULL);
+  g_application_release (update->application);
+  g_object_unref (update->application);
+  nuvashalauncher_download_finish (update->download);
+  g_object_unref (update->download);
+  g_object_unref (update->page);
+  g_clear_pointer (&update->pack, nuvashalauncher_modpack_free);
+  nuvashalauncher_modrinth_version_free (update->publication);
+  g_free (update->archive_hash);
+  g_free (update->stage);
+  g_free (update->archive);
+  g_free (update->workspace);
+  g_free (update->directory);
+  g_free (update);
+}
+
+static void
+merge_thread (GTask *task, gpointer source G_GNUC_UNUSED,
+              gpointer data, GCancellable *cancellable)
+{
+  ModpackUpdate *update = data;
+  g_autoptr (GError) error = NULL;
+  if (nuvashalauncher_modpack_merge_instance (update->directory, update->stage, cancellable, &error))
+    g_task_return_boolean (task, TRUE);
+  else
+    g_task_return_error (task, g_steal_pointer (&error));
+}
+
+static void
+on_merged (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  ModpackUpdate *update = user_data;
+  g_autoptr (GError) error = NULL;
+  if (g_task_propagate_boolean (G_TASK (result), &error))
+    {
+      g_autofree char *stage = g_steal_pointer (&update->stage);
+      nuvashalauncher_modpack_commit_update (update->page->manager, update->page->instance,
+                                            update->pack, update->directory, stage, &error);
+    }
+  finish_update (update, error);
+}
+
+static void
+on_staged (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  ModpackUpdate *update = user_data;
+  g_autoptr (GError) error = NULL;
+  update->stage = g_task_propagate_pointer (G_TASK (result), &error);
+  if (update->stage == NULL)
+    {
+      finish_update (update, error);
+      return;
+    }
+
+  if (!nuvashalauncher_modpack_link_publication (
+        update->stage, update->archive_hash, update->publication, &error))
+    {
+      finish_update (update, error);
+      return;
+    }
+
+  g_autoptr (GTask) task = g_task_new (NULL,
+    nuvashalauncher_download_get_cancellable (update->download), on_merged, update);
+  g_task_set_task_data (task, update, NULL);
+  g_task_run_in_thread (task, merge_thread);
+}
+
+static void
+on_archive_parsed (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  ModpackUpdate *update = user_data;
+  g_autoptr (GError) error = NULL;
+  update->pack = nuvashalauncher_modpack_new_from_zip_finish (result, &error);
+  if (update->pack == NULL || !nuvashalauncher_modpack_resolve (update->pack, &error))
+    {
+      finish_update (update, error);
+      return;
+    }
+
+  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (update->directory);
+  g_auto (GStrv) paths = record != NULL
+    ? g_key_file_get_string_list (record, "Modpack", "files", NULL, NULL) : NULL;
+  g_autoptr (GPtrArray) available = nuvashalauncher_modpack_optional_client_files (update->pack);
+  g_autoptr (GPtrArray) chosen = g_ptr_array_new ();
+  for (guint i = 0; paths != NULL && i < available->len; i++)
+    {
+      NuvashaLauncherModpackFile *file = g_ptr_array_index (available, i);
+      if (g_strv_contains ((const char * const *) paths, file->path))
+        g_ptr_array_add (chosen, file);
+    }
+
+  nuvashalauncher_download_set_detail (update->download, _("Preparing modpack update"));
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_modpack_stage_async (update->pack, update->directory, chosen,
+                                         on_staged, update),
+    nuvashalauncher_download_get_cancellable (update->download));
+}
+
+static void
+on_archive_downloaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  ModpackUpdate *update = user_data;
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_download_file_finish (result, &error))
+    {
+      finish_update (update, error);
+      return;
+    }
+
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_modpack_new_from_zip_async (update->archive, on_archive_parsed, update),
+    nuvashalauncher_download_get_cancellable (update->download));
+}
+
+static void
+on_update_confirmed (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherInstancePage) page = user_data;
+  NuvashaLauncherModrinthVersion *version = g_object_get_data (source, "confirmed-version");
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+  if (page->instance == NULL || g_strcmp0 (response, "update") != 0 ||
+      nuvashalauncher_instance_is_updating_modpack (page->instance))
+    return;
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (page->launcher)))
+    {
+      instance_page_show_toast (page, _("Stop Minecraft to change versions."));
+      return;
+    }
+  if (nuvashalauncher_instance_has_file_changes (page->instance))
+    {
+      instance_page_show_toast (page, _("Wait for the current instance operation to finish."));
+      return;
+    }
+  if (!g_list_store_find (nuvashalauncher_instance_manager_get_instances (page->manager),
+                          page->instance, NULL))
+    return;
+
+  g_autofree char *directory = instance_string (page->instance, "directory");
+  g_autofree char *parent = g_path_get_dirname (directory);
+  g_autoptr (GError) error = NULL;
+  int lock_fd = nuvashalauncher_instance_lock_directory (page->instance, &error);
+  if (lock_fd < 0)
+    {
+      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_BUSY))
+        instance_page_show_toast (page, _("Stop Minecraft to change versions."));
+      else
+        instance_page_show_error (page, error);
+      return;
+    }
+
+  g_autofree char *workspace = nuvashalauncher_fs_make_temporary_directory (
+    parent, ".nuvasha-update-XXXXXX", &error);
+  if (workspace == NULL)
+    {
+      g_clear_fd (&lock_fd, NULL);
+      instance_page_show_error (page, error);
+      return;
+    }
+
+  ModpackUpdate *update = g_new0 (ModpackUpdate, 1);
+  update->lock_fd = lock_fd;
+  update->page = g_object_ref (page);
+  update->application = g_object_ref (g_application_get_default ());
+  g_application_hold (update->application);
+  update->directory = g_steal_pointer (&directory);
+  update->workspace = g_steal_pointer (&workspace);
+  update->archive = g_build_filename (update->workspace, "pack.mrpack", NULL);
+  update->download = g_object_ref (nuvashalauncher_downloads_add (
+    NUVASHALAUNCHER_DOWNLOAD_MODPACK, version->name));
+  nuvashalauncher_instance_set_updating_modpack (page->instance, TRUE);
+
+  const NuvashaLauncherModrinthFile *file = archive_file (version);
+  update->publication = nuvashalauncher_modrinth_version_copy (version);
+  update->archive_hash = g_strdup (file->sha1);
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_download_file_dual_hash_async (
+      nuvashalauncher_downloads_get_service (), file->url, update->archive,
+      file->sha1, G_CHECKSUM_SHA1, file->sha512, G_CHECKSUM_SHA512,
+      (goffset) nuvashalauncher_modpack_get_content_limit (), NULL, on_archive_downloaded, update),
+    nuvashalauncher_download_get_cancellable (update->download));
+}
+
+
+#define MODPACK_VERSION_BATCH_SIZE 25
+
+typedef struct
+{
+  GWeakRef page;
+  GCancellable *cancellable;
+  AdwDialog *dialog;
+  char *project_id;
+  char *installed_id;
+  GPtrArray *versions;
+  guint loaded;
+  gboolean appending;
+  GtkListBox *list;
+  GtkWidget *update_button;
+  GtkWidget *spinner;
+  GtkLabel *button_label;
+  GtkLabel *message;
+} ModpackPicker;
+
+static void
+modpack_picker_free (gpointer data)
+{
+  ModpackPicker *picker = data;
+  g_weak_ref_clear (&picker->page);
+  g_clear_object (&picker->dialog);
+  g_object_unref (picker->cancellable);
+  g_free (picker->project_id);
+  g_free (picker->installed_id);
+  g_clear_pointer (&picker->versions, g_ptr_array_unref);
+  g_free (picker);
+}
+
+static NuvashaLauncherModrinthVersion *
+selected_version (ModpackPicker *picker)
+{
+  GtkListBoxRow *row = gtk_list_box_get_selected_row (picker->list);
+  return row != NULL ? g_object_get_data (G_OBJECT (row), "pack-version") : NULL;
+}
+
+static void
+refresh_picker (ModpackPicker *picker)
+{
+  g_autoptr (NuvashaLauncherInstancePage) page = g_weak_ref_get (&picker->page);
+  if (page == NULL || page->instance == NULL)
+    return;
+
+  gboolean updating = nuvashalauncher_instance_is_updating_modpack (page->instance);
+  gboolean busy = nuvashalauncher_launch_state_is_busy (
+    nuvashalauncher_launcher_get_state (page->launcher));
+  NuvashaLauncherModrinthVersion *version = selected_version (picker);
+
+  gtk_widget_set_sensitive (GTK_WIDGET (picker->list), !updating);
+  gtk_widget_set_sensitive (picker->update_button, !updating && !busy &&
+                            version != NULL &&
+                            g_strcmp0 (version->version_id, picker->installed_id) != 0);
+  gtk_widget_set_visible (picker->spinner, updating);
+  gtk_label_set_text (picker->button_label, updating ? _("Updating…") : _("Update"));
+  gtk_label_set_text (picker->message, _("Stop Minecraft to change versions."));
+  gtk_widget_set_visible (GTK_WIDGET (picker->message), busy && !updating);
+}
+
+static void
+refresh_installed_version (ModpackPicker *picker, NuvashaLauncherInstance *instance)
+{
+  g_autofree char *directory = instance_string (instance, "directory");
+  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
+  g_clear_pointer (&picker->installed_id, g_free);
+  if (record != NULL)
+    picker->installed_id = g_key_file_get_string (record, "Modpack", "publication-id", NULL);
+
+  for (GtkWidget *row = gtk_widget_get_first_child (GTK_WIDGET (picker->list));
+       row != NULL; row = gtk_widget_get_next_sibling (row))
+    {
+      NuvashaLauncherModrinthVersion *version = g_object_get_data (G_OBJECT (row), "pack-version");
+      GtkWidget *label = g_object_get_data (G_OBJECT (row), "installed-label");
+      gtk_widget_set_visible (label, g_strcmp0 (version->version_id, picker->installed_id) == 0);
+    }
+}
+
+static void
+on_picker_update_state (NuvashaLauncherInstance *instance, GParamSpec *property G_GNUC_UNUSED,
+                        AdwDialog *dialog)
+{
+  ModpackPicker *picker = g_object_get_data (G_OBJECT (dialog), "modpack-picker");
+  if (picker == NULL || gtk_widget_in_destruction (GTK_WIDGET (dialog)))
+    return;
+
+  if (!nuvashalauncher_instance_is_updating_modpack (instance))
+    refresh_installed_version (picker, instance);
+  refresh_picker (picker);
+}
+
+static void
+on_picker_launch_state (NuvashaLauncher *launcher G_GNUC_UNUSED,
+                        NuvashaLauncherLaunchState state G_GNUC_UNUSED,
+                        const char *detail G_GNUC_UNUSED, AdwDialog *dialog)
+{
+  ModpackPicker *picker = g_object_get_data (G_OBJECT (dialog), "modpack-picker");
+  if (picker != NULL && !gtk_widget_in_destruction (GTK_WIDGET (dialog)))
+    refresh_picker (picker);
+}
+
+static void
+on_selection_changed (GtkListBox *list, GtkListBoxRow *row G_GNUC_UNUSED, AdwDialog *dialog)
+{
+  /* GtkListBox emits row-selected when it removes the selected row in dispose. */
+  if (gtk_widget_in_destruction (GTK_WIDGET (list)) ||
+      gtk_widget_in_destruction (GTK_WIDGET (dialog)))
+    return;
+
+  ModpackPicker *picker = g_object_get_data (G_OBJECT (dialog), "modpack-picker");
+  if (picker != NULL)
+    refresh_picker (picker);
+}
+
+static void
+on_apply_clicked (GtkButton *button G_GNUC_UNUSED, AdwDialog *dialog)
+{
+  ModpackPicker *picker = g_object_get_data (G_OBJECT (dialog), "modpack-picker");
+  if (picker == NULL)
+    return;
+
+  g_autoptr (NuvashaLauncherInstancePage) page = g_weak_ref_get (&picker->page);
+  NuvashaLauncherModrinthVersion *version = selected_version (picker);
+  if (page == NULL || page->instance == NULL || version == NULL ||
+      g_strcmp0 (version->version_id, picker->installed_id) == 0 ||
+      nuvashalauncher_instance_is_updating_modpack (page->instance))
+    return;
+
+  g_autofree char *name = instance_string (page->instance, "modpack-name");
+  g_autofree char *current = instance_string (page->instance, "modpack-version-id");
+  g_autofree char *body = g_strdup_printf (_("%s will change from version %s to %s."),
+                                          name, current, version->version_number);
+  AdwAlertDialog *confirmation =
+    ADW_ALERT_DIALOG (adw_alert_dialog_new (_("Change modpack version?"), body));
+  g_object_set_data_full (G_OBJECT (confirmation), "confirmed-version",
+                         nuvashalauncher_modrinth_version_copy (version),
+                         (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+  adw_alert_dialog_add_responses (confirmation, "cancel", _("Cancel"), "update", _("Apply"), NULL);
+  adw_alert_dialog_set_default_response (confirmation, "cancel");
+  adw_alert_dialog_set_response_appearance (confirmation, "update", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_choose (confirmation, GTK_WIDGET (page), NULL,
+                           on_update_confirmed, g_object_ref (page));
+}
+
+static void
+add_version_row (ModpackPicker *picker, NuvashaLauncherModrinthVersion *version)
+{
+  AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
+  g_autofree char *title = nuvashalauncher_modrinth_modpack_version_title (version);
+  adw_action_row_set_title_lines (row, 1);
+  adw_action_row_set_subtitle_lines (row, 1);
+  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
+  if (g_strcmp0 (version->name, version->version_number) != 0)
+    adw_action_row_set_subtitle (row, version->name);
+  nuvashalauncher_modrinth_add_version_badge (row, version->version_type);
+
+  GtkWidget *installed = gtk_label_new (g_dpgettext2 (NULL, "modpack version", "Installed"));
+  gtk_widget_add_css_class (installed, "dim-label");
+  adw_action_row_add_suffix (row, installed);
+  g_object_set_data (G_OBJECT (row), "installed-label", installed);
+  g_object_set_data_full (G_OBJECT (row), "pack-version",
+                          nuvashalauncher_modrinth_version_copy (version),
+                          (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+  gtk_widget_set_visible (installed, g_strcmp0 (version->version_id, picker->installed_id) == 0);
+  gtk_list_box_append (picker->list, GTK_WIDGET (row));
+}
+
+static void
+append_version_batch (ModpackPicker *picker)
+{
+  if (picker->appending)
+    return;
+
+  picker->appending = TRUE;
+  guint end = MIN (picker->loaded + MODPACK_VERSION_BATCH_SIZE, picker->versions->len);
+  for (; picker->loaded < end; picker->loaded++)
+    add_version_row (picker, g_ptr_array_index (picker->versions, picker->loaded));
+  picker->appending = FALSE;
+}
+
+static void
+on_version_scroll (GtkAdjustment *adjustment, AdwDialog *dialog)
+{
+  ModpackPicker *picker = g_object_get_data (G_OBJECT (dialog), "modpack-picker");
+  if (picker == NULL || gtk_widget_in_destruction (GTK_WIDGET (dialog)) ||
+      g_cancellable_is_cancelled (picker->cancellable) || picker->loaded == picker->versions->len)
+    return;
+
+  double bottom = gtk_adjustment_get_value (adjustment) + gtk_adjustment_get_page_size (adjustment);
+  if (bottom >= gtk_adjustment_get_upper (adjustment) - 120.0)
+    append_version_batch (picker);
+}
+
+static void
+populate_picker (ModpackPicker *picker, GPtrArray *versions, NuvashaLauncherInstancePage *page)
+{
+  g_autoptr (AdwDialog) dialog = g_steal_pointer (&picker->dialog);
+  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_dialog_get_child (dialog));
+  GtkWidget *scroll = gtk_scrolled_window_new ();
+  picker->list = GTK_LIST_BOX (gtk_list_box_new ());
+  gtk_list_box_set_selection_mode (picker->list, GTK_SELECTION_SINGLE);
+  gtk_widget_add_css_class (GTK_WIDGET (picker->list), "boxed-list");
+  gtk_widget_set_margin_top (GTK_WIDGET (picker->list), 12);
+  gtk_widget_set_margin_bottom (GTK_WIDGET (picker->list), 12);
+  gtk_widget_set_margin_start (GTK_WIDGET (picker->list), 12);
+  gtk_widget_set_margin_end (GTK_WIDGET (picker->list), 12);
+  picker->versions = g_ptr_array_ref (versions);
+  refresh_installed_version (picker, page->instance);
+  append_version_batch (picker);
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (picker->list));
+  adw_toolbar_view_set_content (toolbar, scroll);
+
+  GtkWidget *footer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+  gtk_widget_set_margin_top (footer, 12);
+  gtk_widget_set_margin_bottom (footer, 12);
+  gtk_widget_set_margin_start (footer, 12);
+  gtk_widget_set_margin_end (footer, 12);
+  picker->message = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_wrap (picker->message, TRUE);
+  gtk_label_set_xalign (picker->message, 0);
+  gtk_widget_set_hexpand (GTK_WIDGET (picker->message), TRUE);
+  gtk_box_append (GTK_BOX (footer), GTK_WIDGET (picker->message));
+
+  GtkWidget *button_content = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  picker->spinner = adw_spinner_new ();
+  picker->button_label = GTK_LABEL (gtk_label_new (NULL));
+  gtk_box_append (GTK_BOX (button_content), picker->spinner);
+  gtk_box_append (GTK_BOX (button_content), GTK_WIDGET (picker->button_label));
+  picker->update_button = gtk_button_new ();
+  gtk_button_set_child (GTK_BUTTON (picker->update_button), button_content);
+  gtk_widget_set_halign (picker->update_button, GTK_ALIGN_END);
+  gtk_widget_set_hexpand (picker->update_button, TRUE);
+  gtk_widget_add_css_class (picker->update_button, "suggested-action");
+  gtk_box_append (GTK_BOX (footer), picker->update_button);
+  adw_toolbar_view_add_bottom_bar (toolbar, footer);
+
+  g_object_set_data_full (G_OBJECT (dialog), "modpack-picker", picker, modpack_picker_free);
+  g_signal_connect_object (picker->list, "row-selected",
+                           G_CALLBACK (on_selection_changed), dialog, 0);
+  g_signal_connect_object (picker->update_button, "clicked",
+                           G_CALLBACK (on_apply_clicked), dialog, 0);
+  g_signal_connect_object (page->instance, "notify::updating-modpack",
+                           G_CALLBACK (on_picker_update_state), dialog, 0);
+  g_signal_connect_object (page->launcher, "state", G_CALLBACK (on_picker_launch_state), dialog, 0);
+  GtkAdjustment *position = gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (scroll));
+  g_signal_connect_object (position, "value-changed", G_CALLBACK (on_version_scroll), dialog, 0);
+  refresh_picker (picker);
+}
+
+static void
+on_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  ModpackPicker *picker = user_data;
+  g_autoptr (GPtrArray) versions = nuvashalauncher_modrinth_versions_finish (result, NULL);
+  g_autoptr (NuvashaLauncherInstancePage) page = g_weak_ref_get (&picker->page);
+  if (page == NULL || page->instance == NULL || g_cancellable_is_cancelled (picker->cancellable))
+    {
+      modpack_picker_free (picker);
+      return;
+    }
+
+  for (guint i = versions != NULL ? versions->len : 0; i > 0; i--)
+    {
+      NuvashaLauncherModrinthVersion *version = g_ptr_array_index (versions, i - 1);
+      if (g_strcmp0 (version->project_id, picker->project_id) != 0 || archive_file (version) == NULL)
+        g_ptr_array_remove_index (versions, i - 1);
+    }
+
+  if (versions == NULL || versions->len == 0)
+    {
+      nuvashalauncher_modrinth_version_picker_show_empty (picker->dialog, NULL,
+        versions == NULL ? _("Could not load versions") : _("No versions available"));
+      modpack_picker_free (picker);
+      return;
+    }
+
+  populate_picker (picker, versions, page);
+}
+
+static void
+open_version_picker (AdwActionRow *row G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *page = user_data;
+  g_autofree char *directory = instance_string (page->instance, "directory");
+  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
+  g_autofree char *project = record != NULL
+    ? g_key_file_get_string (record, "Modpack", "project-id", NULL) : NULL;
+  if (project == NULL || *project == '\0')
+    return;
+
+  g_autoptr (GCancellable) cancellable = g_cancellable_new ();
+  g_autofree char *name = instance_string (page->instance, "modpack-name");
+  AdwDialog *dialog = nuvashalauncher_modrinth_version_picker_open (
+    GTK_WIDGET (page), name, 420, 440, cancellable, &page->modpack_picker);
+  if (dialog == NULL)
+    return;
+
+  ModpackPicker *picker = g_new0 (ModpackPicker, 1);
+  g_weak_ref_init (&picker->page, page);
+  picker->cancellable = g_steal_pointer (&cancellable);
+  picker->dialog = g_object_ref (dialog);
+  picker->project_id = g_steal_pointer (&project);
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_modrinth_modpack_versions_async (picker->project_id, on_versions_ready, picker),
+    picker->cancellable);
+}
+
+GtkWidget *
+instance_page_modpack_action_new (NuvashaLauncherInstancePage *page)
+{
+  g_autofree char *directory = instance_string (page->instance, "directory");
+  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
+  g_autofree char *project = record != NULL
+    ? g_key_file_get_string (record, "Modpack", "project-id", NULL) : NULL;
+  if (project == NULL || *project == '\0')
+    return NULL;
+
+  GtkWidget *row = adw_action_row_new ();
+  GtkWidget *arrow = gtk_image_new_from_icon_name ("go-next-symbolic");
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), _("Modpack versions"));
+  gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (row), TRUE);
+  adw_action_row_add_suffix (ADW_ACTION_ROW (row), arrow);
+  g_signal_connect_object (row, "activated", G_CALLBACK (open_version_picker), page, 0);
+  return row;
+}

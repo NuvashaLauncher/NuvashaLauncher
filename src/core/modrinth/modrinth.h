@@ -320,6 +320,9 @@ NuvashaLauncherTaskScope *nuvashalauncher_modrinth_versions_async (const char *p
 
 /* (transfer full) the NuvashaLauncherModrinthVersion* of what fits, newest first.
  * NULL on error. */
+NuvashaLauncherTaskScope *nuvashalauncher_modrinth_modpack_versions_async (
+  const char *project_id, GAsyncReadyCallback callback, gpointer user_data);
+
 GPtrArray *nuvashalauncher_modrinth_versions_finish (GAsyncResult  *result,
                                          GError       **error);
 

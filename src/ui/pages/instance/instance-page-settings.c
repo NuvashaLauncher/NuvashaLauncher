@@ -118,6 +118,7 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   /* Minecraft: the list of versions comes from Mojang's manifest,
    * fetched as the page is built. The version this instance runs stays
    * in the list even when the filter would hide its type. */
+  self->minecraft_version_row = version_row;
   g_signal_connect_object (version_row, "notify::selected",
                            G_CALLBACK (instance_settings_on_version_selected), self, 0);
   nuvashalauncher_version_row_load (NUVASHALAUNCHER_VERSION_ROW (version_row), self->settings,
@@ -341,6 +342,12 @@ create_settings_page (NuvashaLauncherInstancePage *self)
     instance_settings_version_wait_new (self, ++self->versions_generation));
 
   /* Actions */
+  GtkWidget *modpack_action = instance_page_modpack_action_new (self);
+  if (modpack_action != NULL)
+    {
+      adw_preferences_group_add (actions, modpack_action);
+      nuvashalauncher_preferences_search_add_row (actions_group, modpack_action);
+    }
   nuvashalauncher_preferences_search_add_row (actions_group,
     instance_settings_button_row (actions, _("Duplicate"), NULL,
                 "edit-copy-symbolic", G_CALLBACK (on_duplicate_clicked), self));
@@ -358,4 +365,31 @@ create_settings_page (NuvashaLauncherInstancePage *self)
                 G_CALLBACK (on_delete_clicked), self));
 
   return GTK_WIDGET (g_object_ref (page));
+}
+
+
+void
+instance_page_reload_pack_components (NuvashaLauncherInstancePage *self)
+{
+  if (self->minecraft_version_row == NULL || self->loader_row == NULL)
+    return;
+
+  g_autofree char *minecraft_version = instance_string (self->instance, "minecraft-version");
+  g_clear_pointer (&self->loader_version, g_free);
+  g_object_get (self->instance, "loader", &self->loader,
+                "loader-version", &self->loader_version, NULL);
+
+  nuvashalauncher_version_row_load (NUVASHALAUNCHER_VERSION_ROW (self->minecraft_version_row),
+                                    self->settings, minecraft_version);
+  nuvashalauncher_loader_row_load (self->loader_row, self->settings, self->loader,
+                                  self->loader_version, minecraft_version);
+
+  if (self->versions_operation != NULL)
+    {
+      nuvashalauncher_task_scope_cancel (self->versions_operation);
+      g_clear_pointer (&self->versions_operation, nuvashalauncher_task_scope_unref);
+    }
+  self->versions_operation = nuvashalauncher_version_manifest_fetch_async (
+    NUVASHALAUNCHER_VERSION_MANIFEST_URL, instance_settings_on_manifest_loaded,
+    instance_settings_version_wait_new (self, ++self->versions_generation));
 }

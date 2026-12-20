@@ -4,9 +4,16 @@
 
 /* NuvashaLauncherInstance: instance data with validation and JSON serialization. */
 
-#include "instance.h"
+#define _GNU_SOURCE
 
+#include "instance.h"
+#include "util/fs.h"
+
+#include <errno.h>
+#include <fcntl.h>
 #include <string.h>
+#include <sys/file.h>
+#include <unistd.h>
 
 /* Default JVM arguments of a new instance: none. The version document
  * already carries the heap the game needs, and a guess that is wrong for
@@ -45,6 +52,7 @@ enum
   PROP_MODPACK_NAME,
   PROP_MODPACK_SUMMARY,
   PROP_MODPACK_VERSION_ID,
+  PROP_UPDATING_MODPACK,
   N_PROPS
 };
 
@@ -422,6 +430,10 @@ nuvashalauncher_instance_get_property (GObject    *object,
       g_value_set_string (value, self->modpack_summary);
       break;
 
+    case PROP_UPDATING_MODPACK:
+      g_value_set_boolean (value, nuvashalauncher_instance_is_updating_modpack (self));
+      break;
+
     case PROP_MODPACK_VERSION_ID:
       g_value_set_string (value, self->modpack_version_id);
       break;
@@ -604,6 +616,10 @@ nuvashalauncher_instance_class_init (NuvashaLauncherInstanceClass *klass)
                          "Original modpack version ID, or NULL",
                          NULL, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
+  properties[PROP_UPDATING_MODPACK] =
+    g_param_spec_boolean ("updating-modpack", NULL, NULL, FALSE,
+                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
+
   g_object_class_install_properties (object_class, N_PROPS, properties);
 }
 
@@ -623,4 +639,60 @@ nuvashalauncher_instance_init (NuvashaLauncherInstance *self)
   self->loader = NUVASHALAUNCHER_LOADER_VANILLA;
   self->components = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                              g_free);
+}
+
+int
+nuvashalauncher_instance_lock_directory (NuvashaLauncherInstance *self, GError **error)
+{
+  g_autofree char *directory = g_build_filename (g_get_user_runtime_dir (),
+                                                 "nuvashalauncher-instance-locks", NULL);
+  g_autofree char *key = g_compute_checksum_for_string (G_CHECKSUM_SHA256, self->directory, -1);
+  if (!nuvashalauncher_fs_make_directory (directory, 0700, error))
+    return -1;
+
+  int fd = nuvashalauncher_fs_open_file_nofollow (
+    directory, key, O_CREAT | O_RDWR | O_NONBLOCK, 0700, 0600, error);
+  if (fd < 0)
+    return -1;
+
+  if (flock (fd, LOCK_EX | LOCK_NB) != 0)
+    {
+      int code = errno;
+      close (fd);
+      g_set_error (error, G_IO_ERROR,
+                   code == EWOULDBLOCK ? G_IO_ERROR_BUSY : g_io_error_from_errno (code),
+                   "cannot lock the instance: %s", g_strerror (code));
+      return -1;
+    }
+  return fd;
+}
+
+gboolean
+nuvashalauncher_instance_is_updating_modpack (NuvashaLauncherInstance *self)
+{
+  return self != NULL && g_object_get_data (G_OBJECT (self), "updating-modpack") != NULL;
+}
+
+void
+nuvashalauncher_instance_set_updating_modpack (NuvashaLauncherInstance *self, gboolean updating)
+{
+  if (nuvashalauncher_instance_is_updating_modpack (self) == updating)
+    return;
+  g_object_set_data (G_OBJECT (self), "updating-modpack", GINT_TO_POINTER (updating));
+  g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_UPDATING_MODPACK]);
+}
+
+gboolean
+nuvashalauncher_instance_has_file_changes (NuvashaLauncherInstance *self)
+{
+  return g_object_get_data (G_OBJECT (self), "instance-file-changes") != NULL;
+}
+
+void
+nuvashalauncher_instance_track_file_change (NuvashaLauncherInstance *self, gboolean starting)
+{
+  guint count = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (self), "instance-file-changes"));
+  g_return_if_fail (starting || count > 0);
+  g_object_set_data (G_OBJECT (self), "instance-file-changes",
+                     GUINT_TO_POINTER (starting ? count + 1 : count - 1));
 }

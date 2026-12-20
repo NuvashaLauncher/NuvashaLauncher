@@ -236,11 +236,11 @@ update_visible_page (NuvashaLauncherMainWindow *self)
 }
 
 void
-on_instances_changed (NuvashaLauncherMainWindow *self,
-                      GListModel    *model G_GNUC_UNUSED,
-                      guint          position G_GNUC_UNUSED,
-                      guint          removed G_GNUC_UNUSED,
-                      guint          added G_GNUC_UNUSED)
+on_instances_changed (GListModel *model G_GNUC_UNUSED,
+                      guint position G_GNUC_UNUSED,
+                      guint removed G_GNUC_UNUSED,
+                      guint added G_GNUC_UNUSED,
+                      NuvashaLauncherMainWindow *self)
 {
   update_visible_page (self);
   nuvashalauncher_main_window_model_drop_removed_launchers (self->model);

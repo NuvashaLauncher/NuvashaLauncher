@@ -9,6 +9,7 @@
 #include "util/line-reader.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <gio/gunixoutputstream.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -20,6 +21,7 @@
 /* Internal subprocess, output, and crash-report workflow. */
 
 #define GAME_ARGUMENTS_FD 3
+#define GAME_INSTANCE_LOCK_FD 4
 
 /* ---------------------------------------------------------- *
  * Connect process output to the launcher log
@@ -462,6 +464,21 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
 
   launcher = g_subprocess_launcher_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE |
                                          G_SUBPROCESS_FLAGS_STDERR_PIPE);
+  /* The game retains the lock if the launcher terminates before it does. */
+  if (self->instance_lock_fd >= 0)
+    {
+      int fd = fcntl (self->instance_lock_fd, F_DUPFD_CLOEXEC, 5);
+      if (fd < 0)
+        {
+          int code = errno;
+          spawn_error = g_error_new (G_IO_ERROR, g_io_error_from_errno (code),
+                                    "cannot pass the instance lock to Minecraft: %s", g_strerror (code));
+          launch_finished_with_error (self, g_error_copy (spawn_error));
+          g_propagate_error (error, g_steal_pointer (&spawn_error));
+          return FALSE;
+        }
+      g_subprocess_launcher_take_fd (launcher, fd, GAME_INSTANCE_LOCK_FD);
+    }
   gboolean use_argfile = !disable_atfiles &&
                          main_class_index > 0 &&
                          self->preparation.java_major_version >= 9 &&
