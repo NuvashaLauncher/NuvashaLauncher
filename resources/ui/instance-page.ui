@@ -4,94 +4,105 @@
     <property name="orientation">vertical</property>
     <property name="vexpand">true</property>
     <child>
-      <object class="AdwOverlaySplitView" id="split_view">
-        <property name="hexpand">true</property>
+      <object class="AdwNavigationView" id="navigation">
         <property name="vexpand">true</property>
-        <property name="min-sidebar-width">180</property>
-        <property name="max-sidebar-width">240</property>
-        <property name="sidebar">
-          <object class="AdwToolbarView">
-            <child type="top">
-              <object class="AdwHeaderBar">
-                <property name="show-title">false</property>
-                <property name="show-start-title-buttons">false</property>
-                <property name="show-end-title-buttons">false</property>
-                <child type="start">
-                  <object class="GtkButton" id="hide_sidebar_button">
-                    <property name="icon-name">sidebar-show-symbolic</property>
-                    <property name="tooltip-text" translatable="yes">Close</property>
-                    <property name="action-name">instance.toggle-sidebar</property>
-                    <property name="visible">false</property>
-                  </object>
-                </child>
-                <child type="start">
-                  <object class="GtkToggleButton" id="sidebar_search_button">
-                    <property name="icon-name">system-search-symbolic</property>
-                    <property name="visible">false</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-            <property name="content">
-              <object class="GtkBox">
-                <property name="orientation">vertical</property>
-                <child>
-                  <object class="GtkScrolledWindow">
-                    <property name="hscrollbar-policy">never</property>
-                    <property name="vscrollbar-policy">automatic</property>
-                    <property name="vexpand">true</property>
-                    <property name="child">
-                      <object class="GtkListBox" id="sidebar_list">
-                        <property name="selection-mode">single</property>
-                        <style>
-                          <class name="navigation-sidebar"/>
-                        </style>
+        <child>
+          <object class="AdwNavigationPage">
+            <property name="tag">instance</property>
+            <property name="title"></property>
+            <property name="child">
+              <object class="AdwOverlaySplitView" id="split_view">
+                <property name="hexpand">true</property>
+                <property name="vexpand">true</property>
+                <property name="min-sidebar-width">180</property>
+                <property name="max-sidebar-width">240</property>
+                <property name="sidebar">
+                  <object class="AdwToolbarView">
+                    <child type="top">
+                      <object class="AdwHeaderBar">
+                        <property name="show-title">false</property>
+                        <property name="show-start-title-buttons">false</property>
+                        <property name="show-end-title-buttons">false</property>
+                        <child type="start">
+                          <object class="GtkButton" id="hide_sidebar_button">
+                            <property name="icon-name">sidebar-show-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">Close</property>
+                            <property name="action-name">instance.toggle-sidebar</property>
+                            <property name="visible">false</property>
+                          </object>
+                        </child>
+                        <child type="start">
+                          <object class="GtkToggleButton" id="sidebar_search_button">
+                            <property name="icon-name">system-search-symbolic</property>
+                            <property name="visible">false</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <property name="content">
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <child>
+                          <object class="GtkScrolledWindow">
+                            <property name="hscrollbar-policy">never</property>
+                            <property name="vscrollbar-policy">automatic</property>
+                            <property name="vexpand">true</property>
+                            <property name="child">
+                              <object class="GtkListBox" id="sidebar_list">
+                                <property name="selection-mode">single</property>
+                                <style>
+                                  <class name="navigation-sidebar"/>
+                                </style>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkSeparator">
+                            <property name="orientation">horizontal</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkListBox" id="stats_list">
+                            <property name="selection-mode">single</property>
+                            <style>
+                              <class name="navigation-sidebar"/>
+                            </style>
+                          </object>
+                        </child>
                       </object>
                     </property>
                   </object>
-                </child>
-                <child>
-                  <object class="GtkSeparator">
-                    <property name="orientation">horizontal</property>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkListBox" id="stats_list">
-                    <property name="selection-mode">single</property>
-                    <style>
-                      <class name="navigation-sidebar"/>
-                    </style>
-                  </object>
-                </child>
-              </object>
-            </property>
-          </object>
-        </property>
-        <property name="content">
-          <object class="AdwToolbarView">
-            <child type="top">
-              <object class="AdwHeaderBar" id="content_header">
-                <property name="centering-policy">loose</property>
-                <child type="start">
-                  <object class="GtkButton" id="show_sidebar_button">
-                    <property name="icon-name">sidebar-show-symbolic</property>
-                    <property name="tooltip-text" translatable="yes">Show Sidebar</property>
-                    <property name="action-name">instance.toggle-sidebar</property>
-                    <property name="visible">false</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-            <property name="content">
-              <object class="AdwToastOverlay" id="toast_overlay">
-                <property name="child">
-                  <object class="GtkScrolledWindow">
-                    <property name="hscrollbar-policy">never</property>
-                    <property name="vscrollbar-policy">automatic</property>
-                    <property name="child">
-                      <object class="AdwViewStack" id="stack">
-                        <property name="vexpand">true</property>
-                        <property name="vhomogeneous">false</property>
+                </property>
+                <property name="content">
+                  <object class="AdwToolbarView">
+                    <child type="top">
+                      <object class="AdwHeaderBar" id="content_header">
+                        <property name="centering-policy">loose</property>
+                        <child type="start">
+                          <object class="GtkButton" id="show_sidebar_button">
+                            <property name="icon-name">sidebar-show-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">Show Sidebar</property>
+                            <property name="action-name">instance.toggle-sidebar</property>
+                            <property name="visible">false</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <property name="content">
+                      <object class="AdwToastOverlay" id="toast_overlay">
+                        <property name="child">
+                          <object class="GtkScrolledWindow">
+                            <property name="hscrollbar-policy">never</property>
+                            <property name="vscrollbar-policy">automatic</property>
+                            <property name="child">
+                              <object class="AdwViewStack" id="stack">
+                                <property name="vexpand">true</property>
+                                <property name="vhomogeneous">false</property>
+                              </object>
+                            </property>
+                          </object>
+                        </property>
                       </object>
                     </property>
                   </object>
@@ -99,7 +110,7 @@
               </object>
             </property>
           </object>
-        </property>
+        </child>
       </object>
     </child>
   </template>

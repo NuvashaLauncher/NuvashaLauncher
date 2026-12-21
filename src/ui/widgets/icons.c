@@ -93,7 +93,7 @@ nuvashalauncher_icon_load_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *re
   nuvashalauncher_icon_load_free (load);
 }
 
-static char *cache_path_for (const char *url);
+static char *cache_path_for (const char *url, gboolean project_image);
 
 NuvashaLauncherIconLoad *
 nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url)
@@ -103,7 +103,7 @@ nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url)
 
   if (icon != NULL && GTK_IS_STACK (icon) && url != NULL && *url != '\0')
     {
-      g_autofree char *path = cache_path_for (url);
+      g_autofree char *path = cache_path_for (url, FALSE);
       GdkTexture *cached = nuvashalauncher_app_texture_cache_lookup (&icon_texture_cache, path);
 
       if (cached != NULL)
@@ -239,15 +239,15 @@ nuvashalauncher_icon_cache_directory (void)
                            "external", NULL);
 }
 
-/* The name a URL is cached under. All cached icons are normalized to PNG at
- * display size, regardless of the source format or URL extension. */
+/* Row icons are normalized to small PNGs. Keep the original bytes for
+ * description images separate even if the same URL appears in both. */
 static char *
-cache_path_for (const char *url)
+cache_path_for (const char *url, gboolean project_image)
 {
   g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256,
                                                          url, -1);
   g_autofree char *directory = nuvashalauncher_icon_cache_directory ();
-  g_autofree char *leaf = g_strdup_printf ("%s.png", hash);
+  g_autofree char *leaf = g_strconcat (hash, project_image ? ".image" : ".png", NULL);
 
   return g_build_filename (directory, leaf, NULL);
 }
@@ -261,6 +261,7 @@ typedef struct
   NuvashaLauncherTaskScope *scope;
   char *url;
   char *path;
+  gboolean project_image;
 } IconLoad;
 
 static void icon_pump (void);
@@ -362,7 +363,18 @@ icon_scale_worker_thread (GTask *task,
         }
     }
 
-  ok = icon_scale_file_internal (req->load->path, &req->pixbuf);
+  if (req->load->project_image)
+    {
+      /* Preserve small badges at their intrinsic size. */
+      int width = 0, height = 0;
+      const char *path = req->load->path;
+      if (gdk_pixbuf_get_file_info (path, &width, &height) && width > 0 && height > 0)
+        req->pixbuf = gdk_pixbuf_new_from_file_at_scale (
+          path, MIN (width, 1200), MIN (height, 900), TRUE, NULL);
+      ok = req->pixbuf != NULL;
+    }
+  else
+    ok = icon_scale_file_internal (req->load->path, &req->pixbuf);
   if (!ok)
     nuvashalauncher_fs_unlink (req->load->path, NULL);
 
@@ -387,6 +399,14 @@ icon_scale_worker_done (GObject *source G_GNUC_UNUSED,
         load->scope,
         g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,
                              "the icon is no longer wanted"));
+      icon_load_free (load);
+      return;
+    }
+
+  if (scaled && load->project_image)
+    {
+      nuvashalauncher_task_scope_return_pointer (load->scope,
+                                                g_steal_pointer (&req->pixbuf), g_object_unref);
       icon_load_free (load);
       return;
     }
@@ -476,9 +496,10 @@ icon_pump (void)
 
       active++;
       nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_download_file_async (nuvashalauncher_downloads_get_service (), load->url, load->path, NULL,
-                                 G_CHECKSUM_SHA1, NULL, icon_downloaded,
-                                 load),
+        nuvashalauncher_download_file_limited_async (
+          nuvashalauncher_downloads_get_service (), load->url, load->path, NULL,
+          G_CHECKSUM_SHA1, load->project_image ? 8 * 1024 * 1024 : -1,
+          NULL, icon_downloaded, load),
         nuvashalauncher_task_scope_get_cancellable (load->scope));
     }
 }
@@ -504,9 +525,9 @@ start_icon_download_enqueue (IconLoad *load)
   return TRUE;
 }
 
-NuvashaLauncherTaskScope *
-nuvashalauncher_icon_load_async (const char *url, GAsyncReadyCallback callback,
-                     gpointer user_data)
+static NuvashaLauncherTaskScope *
+load_cached_image (const char *url, gboolean project_image,
+                   GAsyncReadyCallback callback, gpointer user_data)
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
@@ -529,10 +550,12 @@ nuvashalauncher_icon_load_async (const char *url, GAsyncReadyCallback callback,
   /* Held: keeps the scope alive until loading completes. */
   load->scope = nuvashalauncher_task_scope_ref (scope);
   load->url = g_strdup (url);
-  load->path = cache_path_for (url);
+  load->project_image = project_image;
+  load->path = cache_path_for (url, project_image);
 
   /* Fast path: texture already decoded in RAM LRU. */
-  if (nuvashalauncher_app_texture_cache_lookup (&icon_texture_cache, load->path) != NULL)
+  if (!project_image &&
+      nuvashalauncher_app_texture_cache_lookup (&icon_texture_cache, load->path) != NULL)
     {
       nuvashalauncher_task_scope_return_pointer_deferred (scope, g_strdup (load->path),
                                               g_free);
@@ -542,6 +565,27 @@ nuvashalauncher_icon_load_async (const char *url, GAsyncReadyCallback callback,
 
   run_icon_scale_worker (load, FALSE);
   return g_steal_pointer (&scope);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_icon_load_async (const char *url, GAsyncReadyCallback callback,
+                                 gpointer user_data)
+{
+  return load_cached_image (url, FALSE, callback, user_data);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_project_image_load_async (const char *url, GAsyncReadyCallback callback,
+                                         gpointer user_data)
+{
+  return load_cached_image (url, TRUE, callback, user_data);
+}
+
+GdkPixbuf *
+nuvashalauncher_project_image_load_finish (GAsyncResult *result, GError **error)
+{
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  return g_task_propagate_pointer (G_TASK (result), error);
 }
 
 char *

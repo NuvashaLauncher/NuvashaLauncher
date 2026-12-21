@@ -2,7 +2,7 @@
 
 ## Build and test locally
 
-Building Nuvasha Launcher requires a C17 compiler, Make, pkg-config, and development packages for GTK 4, libadwaita 1.8 or newer, GLib/GIO, `json-glib`, `libsoup-3.0`, `libarchive`, `libsecret-1`, and `libepoxy`. Install gettext for `msgfmt` and the GLib build tools for `glib-compile-resources` and `glib-compile-schemas`.
+Building Nuvasha Launcher requires a C17 compiler, Make, pkg-config, and development packages for GTK 4, libadwaita 1.8 or newer, GLib/GIO, `json-glib`, `libsoup-3.0`, `libarchive`, `libsecret-1`, `libepoxy`, `md4c-html`, and `libxml-2.0`. Install gettext for `msgfmt` and the GLib build tools for `glib-compile-resources` and `glib-compile-schemas`.
 
 ```sh
 make -j$(nproc)

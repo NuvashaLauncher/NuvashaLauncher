@@ -795,6 +795,9 @@ nuvashalauncher_instance_page_new (NuvashaLauncherInstanceManager *manager, Nuva
   self->instance = g_object_ref (instance);
   self->settings = g_object_ref (settings);
   self->launcher = g_object_ref (launcher);
+  g_object_bind_property (instance, "name",
+                          adw_navigation_view_get_visible_page (self->navigation), "title",
+                          G_BINDING_SYNC_CREATE);
   settings_navigation = ADW_NAVIGATION_VIEW (adw_navigation_view_new ());
   {
     g_autoptr (GtkWidget) settings_content = create_settings_page (self);
@@ -858,6 +861,7 @@ nuvashalauncher_instance_page_show_logs (NuvashaLauncherInstancePage *self)
 
   if (self->stack != NULL)
     {
+      adw_navigation_view_pop_to_tag (self->navigation, "instance");
       ensure_tab_created (self, "logs");
       adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack), "logs");
     }
@@ -975,6 +979,7 @@ nuvashalauncher_instance_page_class_init (NuvashaLauncherInstancePageClass *klas
 
   gtk_widget_class_set_template_from_resource (
     widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-page.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, navigation);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, split_view);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, show_sidebar_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, hide_sidebar_button);

@@ -8,7 +8,7 @@ Install the build and runtime dependencies:
 
 ```sh
 sudo pacman -S --needed base-devel gettext pkgconf desktop-file-utils \
-  gtk4 libadwaita libepoxy json-glib libsoup3 libarchive libsecret \
+  gtk4 libadwaita libepoxy md4c libxml2 json-glib libsoup3 libarchive libsecret \
   hicolor-icon-theme shared-mime-info
 ```
 

@@ -3,6 +3,7 @@
  */
 
 #include "modrinth-browser-ui.h"
+#include "modrinth-project.h"
 #include "icons.h"
 #include "ui-feedback.h"
 #include "util/i18n.h"
@@ -298,6 +299,15 @@ on_row_versions_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+on_row_details_clicked (GtkButton *button, gpointer user_data)
+{
+  ModrinthRowWidgets *rw = user_data;
+
+  if (rw->item != NULL && rw->item->project != NULL)
+    nuvashalauncher_modrinth_project_present (GTK_WIDGET (button), rw->item->project);
+}
+
+static void
 on_row_item_changed (NuvashaLauncherModrinthRowItem *item, gpointer user_data)
 {
   ModrinthRowWidgets *rw = user_data;
@@ -360,12 +370,21 @@ modrinth_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->versions_btn = GTK_BUTTON (gtk_button_new_from_icon_name ("pan-down-symbolic"));
   gtk_widget_add_css_class (GTK_WIDGET (rw->versions_btn), "flat");
   gtk_widget_set_valign (GTK_WIDGET (rw->versions_btn), GTK_ALIGN_CENTER);
-  gtk_widget_set_tooltip_text (GTK_WIDGET (rw->versions_btn), _("Install"));
+  gtk_widget_set_tooltip_text (GTK_WIDGET (rw->versions_btn), _("Versions"));
   gtk_accessible_update_property (GTK_ACCESSIBLE (rw->versions_btn),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("Install"), -1);
+                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("Versions"), -1);
   g_signal_connect (rw->versions_btn, "clicked",
                     G_CALLBACK (on_row_versions_clicked), rw);
   gtk_box_append (card, GTK_WIDGET (rw->versions_btn));
+
+  GtkWidget *details = gtk_button_new_from_icon_name ("help-about-symbolic");
+  gtk_widget_add_css_class (details, "flat");
+  gtk_widget_set_valign (details, GTK_ALIGN_CENTER);
+  gtk_widget_set_tooltip_text (details, _("View project details"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (details),
+                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("View project details"), -1);
+  g_signal_connect (details, "clicked", G_CALLBACK (on_row_details_clicked), rw);
+  gtk_box_append (card, details);
 
   GtkGesture *click = gtk_gesture_click_new ();
   g_signal_connect (click, "released", G_CALLBACK (on_row_card_released), rw);

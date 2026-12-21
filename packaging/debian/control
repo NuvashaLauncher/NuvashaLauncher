@@ -14,7 +14,9 @@ Build-Depends:
  libglib2.0-dev,
  libgtk-4-dev (>= 4.10),
  libjson-glib-dev,
+ libmd4c-html0-dev,
  libsecret-1-dev,
+ libxml2-dev,
  libsoup-3.0-dev,
  pkgconf | pkg-config,
 Standards-Version: 4.7.0

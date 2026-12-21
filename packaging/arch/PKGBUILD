@@ -18,6 +18,8 @@ depends=(
   'libadwaita>=1.8'
   'libarchive'
   'libepoxy'
+  'md4c'
+  'libxml2'
   'libsecret'
   'libsoup3'
   'shared-mime-info'

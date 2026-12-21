@@ -197,3 +197,42 @@ button.nuvashalauncher-log-query-clear {
   background-color: var(--error-bg-color);
   color: var(--error-fg-color);
 }
+
+button.nuvashalauncher-project-image {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.nuvashalauncher-project-section title {
+  padding: 12px 16px;
+  border-radius: 12px;
+  min-height: 24px;
+}
+
+.nuvashalauncher-project-section title:hover {
+  background-color: alpha(currentColor, 0.05);
+}
+
+.nuvashalauncher-section-content {
+  border-top: 1px solid var(--border-color);
+  padding: 16px;
+}
+
+.nuvashalauncher-project-image.video-preview .osd {
+  padding: 12px 20px;
+  border-radius: 16px;
+}
+
+.nuvashalauncher-project-code {
+  padding: 12px;
+  border-radius: 8px;
+  background-color: alpha(currentColor, 0.06);
+  font-size: 0.92em;
+  line-height: 1.4;
+}
+
+.nuvashalauncher-project-quote {
+  border-left: 3px solid var(--border-color);
+  padding-left: 12px;
+}

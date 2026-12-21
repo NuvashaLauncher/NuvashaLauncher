@@ -16,6 +16,8 @@ BuildRequires:  gcc
 BuildRequires:  gettext
 BuildRequires:  make
 BuildRequires:  pkgconfig(epoxy)
+BuildRequires:  pkgconfig(md4c-html)
+BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(gtk4) >= 4.10
 BuildRequires:  pkgconfig(json-glib-1.0)

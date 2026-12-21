@@ -28,6 +28,19 @@ modules:
       - type: archive
         url: https://github.com/festvox/flite/archive/refs/tags/v2.2.tar.gz
         sha256: ab1555fe5adc3f99f1d4a1a0eb1596d329fd6d74f1464a0097c81f53c0cf9e5c
+  - name: md4c
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DBUILD_MD2HTML_EXECUTABLE=OFF
+    cleanup:
+      - /include
+      - /lib/pkgconfig
+      - /lib/cmake
+    sources:
+      - type: archive
+        url: https://codeload.github.com/mity/md4c/tar.gz/refs/tags/release-0.5.2
+        archive-type: tar-gzip
+        sha256: 55d0111d48fb11883aaee91465e642b8b640775a4d6993c2d0e7a8092758ef21
   - name: nuvashalauncher
     buildsystem: simple
     build-commands:

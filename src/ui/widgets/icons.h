@@ -72,6 +72,12 @@ NuvashaLauncherTaskScope *nuvashalauncher_icon_load_async (const char        *ur
 /* (transfer full). NULL when no icon is available. */
 char *nuvashalauncher_icon_load_finish (GAsyncResult *result, GError **error);
 
+/* Description images share the icon download queue and disk cache. The
+ * caller owns the returned operation and the decoded, display-sized pixbuf. */
+NuvashaLauncherTaskScope *nuvashalauncher_project_image_load_async (
+  const char *url, GAsyncReadyCallback callback, gpointer user_data);
+GdkPixbuf *nuvashalauncher_project_image_load_finish (GAsyncResult *result, GError **error);
+
 /* The directory the icons are kept in, for a test to look at.
  * (transfer full) */
 char *nuvashalauncher_icon_cache_directory (void);

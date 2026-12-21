@@ -87,6 +87,7 @@ src/core/util/line-reader.c
 src/core/loaders/loader-profiles.c
 src/ui/widgets/loader-row.c
 src/ui/widgets/modrinth-browser-ui.c
+src/ui/widgets/modrinth-project.c
 src/core/loaders/loader-versions.c
 src/core/loaders/loaders-artifacts.c
 src/core/loaders/loaders-installer-archive.c

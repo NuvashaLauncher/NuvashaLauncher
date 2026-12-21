@@ -15,7 +15,7 @@ FLATPAK    ?= 0
 # - src/core/ and src/cli/ compile ONLY against CORE_PKGS (no GTK/Adwaita/epoxy).
 # - src/ui/ and src/main.c compile against CORE_PKGS + UI_PKGS.
 CORE_PKGS := gio-2.0 gio-unix-2.0 json-glib-1.0 libsoup-3.0 libarchive libsecret-1
-UI_PKGS   := gtk4 "libadwaita-1 >= 1.8" epoxy
+UI_PKGS   := gtk4 "libadwaita-1 >= 1.8" epoxy md4c-html libxml-2.0
 PKGS      := $(UI_PKGS) $(CORE_PKGS)
 
 # Goals that do not need the launcher's GTK development packages.
