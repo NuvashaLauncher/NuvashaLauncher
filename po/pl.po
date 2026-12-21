@@ -514,8 +514,8 @@ msgstr "Wybierz wersję modułu ładującego lub wybierz inny moduł ładujący.
 msgid "Directory"
 msgstr "Katalog"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Wybierz folder"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -617,10 +617,6 @@ msgid ""
 msgstr ""
 "Pakiet zawiera te pliki, ale nie są one wymagane. Żaden nie zostanie "
 "zainstalowany bez Twojej prośby. Domyślnie wyłączone"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Nie można pobrać pakietu"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -767,8 +763,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Pobierany plik jest za duży."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Nie udało się pobrać paczki."
 
 #: src/core/util/errors.c
@@ -854,9 +850,9 @@ msgstr "Dodaj konto offline"
 msgid "Add"
 msgstr "Dodaj"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Utwórz instancję"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1125,10 +1121,6 @@ msgstr "Dołącz dodatkowe pliki"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Gra jest uruchomiona; zatrzymaj ją przed przeniesieniem jej katalogu"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Wybierz katalog"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1699,10 +1691,6 @@ msgstr "Brak instancji"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Utwórz nową instancję lub zaimportuj paczkę modów, aby rozpocząć."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Utwórz instancję"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

@@ -515,8 +515,8 @@ msgstr "Velg en versjon av lasteprogrammet, eller velg et annet lasteprogram."
 msgid "Directory"
 msgstr "Katalog"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Velg en mappe"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -619,10 +619,6 @@ msgid ""
 msgstr ""
 "Pakken viser disse filene, men sier at de ikke er nødvendige. Ingenting av "
 "dem er installert med mindre du spør. Standard er av"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Pakken kunne ikke hentes"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -766,8 +762,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Nedlastingen er for stor."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Pakken kunne ikke hentes."
 
 #: src/core/util/errors.c
@@ -853,9 +849,9 @@ msgstr "Legg til frakoblet konto"
 msgid "Add"
 msgstr "Legge til"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Opprett forekomst"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1120,10 +1116,6 @@ msgstr "Inkluder ekstra filer"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Spillet kjører; stopp den før du flytter katalogen"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Velg en katalog"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1691,10 +1683,6 @@ msgstr "Ingen tilfeller ennå"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Opprett en ny instans eller importer en modpakke for å komme i gang."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Opprett instans"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

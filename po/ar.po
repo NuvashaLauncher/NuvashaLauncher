@@ -598,8 +598,8 @@ msgstr "اختر إصدارًا من أداة التحميل، أو اختر أ�
 msgid "Directory"
 msgstr "دليل"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "اختر مجلدًا"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -709,10 +709,6 @@ msgid ""
 msgstr ""
 "تسرد الحزمة هذه الملفات ولكنها تقول إنها غير ضرورية. لم يتم تثبيت أي منها "
 "إلا إذا طلبت ذلك. الافتراضي معطل"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "تعذر جلب الحزمة"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -847,8 +843,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "حجم التنزيل أكبر من المسموح به."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "تعذر جلب الحزمة."
 
 #: src/core/util/errors.c
@@ -931,9 +927,9 @@ msgstr "إضافة حساب غير متصل"
 msgid "Add"
 msgstr "يضيف"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "إنشاء مثيل"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1196,10 +1192,6 @@ msgstr "تضمين ملفات إضافية"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "اللعبة قيد التشغيل. أوقفه قبل نقل الدليل الخاص به"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "اختر الدليل"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1765,10 +1757,6 @@ msgstr "لا توجد حالات حتى الآن"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "أنشئ نسخة جديدة أو استورد حزمة تعديلات للبدء."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "إنشاء نسخة"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

@@ -515,8 +515,8 @@ msgstr "Válasszon egy betöltő verziót, vagy válasszon egy másik betöltőt
 msgid "Directory"
 msgstr "Címtár"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Válasszon egy mappát"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -619,10 +619,6 @@ msgstr ""
 "A csomag felsorolja ezeket a fájlokat, de azt mondja, hogy nincs rájuk "
 "szükség. Ezek közül semmi nincs telepítve, hacsak nem kéred. Az "
 "alapértelmezett ki van kapcsolva"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "A csomagot nem sikerült letölteni"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -772,8 +768,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "A letöltés túl nagy."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "A csomag letöltése sikertelen."
 
 #: src/core/util/errors.c
@@ -858,9 +854,9 @@ msgstr "Offline fiók hozzáadása"
 msgid "Add"
 msgstr "Hozzáadás"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Példány létrehozása"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1125,10 +1121,6 @@ msgstr "További fájlok belefoglalása"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "A játék fut; állítsa le, mielőtt áthelyezi a könyvtárát"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Válasszon egy könyvtárat"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1697,10 +1689,6 @@ msgstr "Még nincsenek példányok"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Kezdéshez hozzon létre egy új példányt, vagy importáljon egy modcsomagot."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Példány létrehozása"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

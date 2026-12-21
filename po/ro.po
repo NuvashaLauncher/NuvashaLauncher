@@ -538,8 +538,8 @@ msgstr ""
 msgid "Directory"
 msgstr "Director"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Alegeți un folder"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -644,10 +644,6 @@ msgid ""
 msgstr ""
 "Pachetul listează aceste fișiere, dar spune că nu sunt necesare. Nimic din "
 "ele nu este instalat decât dacă întrebați. Setarea implicită este dezactivată"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Pachetul nu a putut fi preluat"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -794,8 +790,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Descărcarea este prea mare."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Pachetul nu a putut fi descărcat."
 
 #: src/core/util/errors.c
@@ -883,9 +879,9 @@ msgstr "Adăugați un cont offline"
 msgid "Add"
 msgstr "Adăuga"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Creați o instanță"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1150,10 +1146,6 @@ msgstr "Include fișiere suplimentare"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Jocul rulează; opriți-l înainte de a-și muta directorul"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Alegeți un Director"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1725,10 +1717,6 @@ msgstr "Nicio instanță încă"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Creați o instanță nouă sau importați un modpack pentru a începe."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Creează instanță"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

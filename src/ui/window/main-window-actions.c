@@ -194,7 +194,7 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
   AdwShortcutsSection *navigation = adw_shortcuts_section_new (_("Lists & Search"));
 
   adw_shortcuts_section_add (
-    general, adw_shortcuts_item_new (_("Create instance"), "<primary>n"));
+    general, adw_shortcuts_item_new (_("Create Instance"), "<primary>n"));
   adw_shortcuts_section_add (
     general, adw_shortcuts_item_new (_("Preferences"), "<primary>comma"));
   adw_shortcuts_section_add (
@@ -224,7 +224,7 @@ create_add_menu (void)
 {
   GMenu *menu = g_menu_new ();
 
-  g_menu_append (menu, _("Create instance"), "win.create-instance");
+  g_menu_append (menu, _("Create Instance"), "win.create-instance");
   g_menu_append (menu, _("Download modpack"), "win.download-modpack");
   g_menu_append (menu, _("Import modpack…"), "win.import-modpack");
 

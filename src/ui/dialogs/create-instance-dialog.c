@@ -254,7 +254,7 @@ nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog
   adw_action_row_set_subtitle (self->directory_row, default_directory);
   gtk_widget_set_tooltip_text (GTK_WIDGET (self->directory_row), default_directory);
   pick_button = GTK_BUTTON (gtk_button_new_from_icon_name ("folder-symbolic"));
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (pick_button), _("Choose a folder"));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (pick_button), _("Choose a Folder"));
   g_signal_connect_object (pick_button, "clicked", G_CALLBACK (on_pick_directory), self, 0);
   adw_action_row_add_suffix (self->directory_row, GTK_WIDGET (pick_button));
   adw_action_row_set_activatable_widget (self->directory_row, GTK_WIDGET (pick_button));

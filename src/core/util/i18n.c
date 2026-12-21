@@ -11,8 +11,8 @@ nuvashalauncher_i18n_template_strings (void)
 {
   (void) _("Sign in"); (void) _("Open in browser"); (void) _("Try again");
   (void) _("Add offline account"); (void) _("Name"); (void) _("Cancel");
-  (void) _("Add"); (void) _("Create instance"); (void) _("Directory");
-  (void) _("Choose a folder"); (void) _("Create");
+  (void) _("Add"); (void) _("Create Instance"); (void) _("Directory");
+  (void) _("Choose a Folder"); (void) _("Create");
   (void) _("Download modpack"); (void) _("Import modpack");
   (void) _("Importing modpack…"); (void) _("Search modpacks");
   (void) _("Close");

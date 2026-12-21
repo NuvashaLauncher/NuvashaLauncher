@@ -516,8 +516,8 @@ msgstr "Choisissez une version du chargeur, ou choisissez un autre chargeur."
 msgid "Directory"
 msgstr "Dossier"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Choisir un dossier"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -619,10 +619,6 @@ msgid ""
 msgstr ""
 "Le pack liste ces fichiers, mais indique qu’ils ne sont pas nécessaires. "
 "Aucun ne sera installé sans votre demande. Désactivé par défaut"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Impossible de récupérer le pack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -770,8 +766,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Le téléchargement est trop volumineux."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Impossible de récupérer le pack."
 
 #: src/core/util/errors.c
@@ -860,9 +856,9 @@ msgstr "Ajouter un compte hors ligne"
 msgid "Add"
 msgstr "Ajouter"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Créer une instance"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1131,10 +1127,6 @@ msgstr "Inclure les fichiers supplémentaires"
 msgid "The game is running; stop it before moving its directory"
 msgstr ""
 "Le jeu est en cours d’exécution ; arrêtez-le avant de déplacer son dossier"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Choisir un dossier"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1707,10 +1699,6 @@ msgstr "Aucune instance pour le moment"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Créez une nouvelle instance ou importez un modpack pour commencer."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Créer une instance"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

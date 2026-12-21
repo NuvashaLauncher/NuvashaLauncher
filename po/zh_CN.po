@@ -489,8 +489,8 @@ msgstr "选择一个加载器的版本，或者选择另一个加载器。"
 msgid "Directory"
 msgstr "文件夹"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "选择文件夹"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -590,10 +590,6 @@ msgid ""
 msgstr ""
 "整合包列出了这些文件，但表示它们不是必需的。除非你主动选择，否则不会安装。默"
 "认关闭"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "无法获取整合包"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -727,8 +723,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "下载内容过大。"
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "无法获取整合包。"
 
 #: src/core/util/errors.c
@@ -809,9 +805,9 @@ msgstr "添加离线账户"
 msgid "Add"
 msgstr "视需要增加填充棉。"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "创建新记录"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1078,10 +1074,6 @@ msgstr "包含额外文件"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "游戏正在运行；请先停止游戏再移动其目录"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "选择文件夹"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1643,10 +1635,6 @@ msgstr "还没有实例"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "创建新实例或导入整合包以开始使用。"
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "创建实例"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

@@ -513,8 +513,8 @@ msgstr "Pilih salah satu versi loader, atau pilih loader yang lain."
 msgid "Directory"
 msgstr "Direktori"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Pilih folder"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -617,10 +617,6 @@ msgstr ""
 "Paket tersebut berisi daftar file-file ini tetapi mengatakan bahwa file-file "
 "tersebut tidak diperlukan. Tidak ada satupun yang diinstal kecuali Anda "
 "memintanya. Defaultnya tidak aktif"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Paket tidak dapat diambil"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -760,8 +756,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Unduhan terlalu besar."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Paket tidak dapat diambil."
 
 #: src/core/util/errors.c
@@ -845,9 +841,9 @@ msgstr "Tambahkan Akun Offline"
 msgid "Add"
 msgstr "Menambahkan"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Buat Contoh"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1111,10 +1107,6 @@ msgstr "Sertakan berkas tambahan"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Permainan sedang berjalan; hentikan sebelum memindahkan direktorinya"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Pilih Direktori"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1683,10 +1675,6 @@ msgstr "Belum Ada Contoh"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Buat instans baru atau impor modpack untuk memulai."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Buat Instans"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

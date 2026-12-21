@@ -514,8 +514,8 @@ msgstr "Valitse latausohjelman versio tai valitse toinen latausohjelma."
 msgid "Directory"
 msgstr "Hakemisto"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Valitse kansio"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -617,10 +617,6 @@ msgid ""
 msgstr ""
 "Paketissa luetellaan nämä tiedostot, mutta sanotaan, että niitä ei tarvita. "
 "Mitään niistä ei asenneta, ellet pyydä. Oletus on pois päältä"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Pakettia ei voitu noutaa"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -766,8 +762,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Lataus on liian suuri."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Pakettia ei voitu hakea."
 
 #: src/core/util/errors.c
@@ -852,9 +848,9 @@ msgstr "Lisää offline-tili"
 msgid "Add"
 msgstr "Lisätä"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Luo ilmentymä"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1118,10 +1114,6 @@ msgstr "Sisällytä lisätiedostot"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Peli on käynnissä; pysäytä se ennen hakemiston siirtämistä"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Valitse hakemisto"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1691,10 +1683,6 @@ msgstr "Ei vielä tapauksia"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Aloita luomalla uusi instanssi tai tuomalla modipaketti."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Luo instanssi"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

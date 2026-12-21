@@ -492,8 +492,8 @@ msgstr "로더 버전을 선택하거나 다른 로더를 선택하세요."
 msgid "Directory"
 msgstr "폴더"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "폴더 선택"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -593,10 +593,6 @@ msgid ""
 msgstr ""
 "팩에 나열되어 있지만 필수 항목은 아닙니다. 요청하지 않으면 설치되지 않습니"
 "다. 기본값은 끔입니다"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "팩을 가져오지 못했습니다"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -737,8 +733,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "다운로드 용량이 너무 큽니다."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "팩을 가져올 수 없습니다."
 
 #: src/core/util/errors.c
@@ -822,9 +818,9 @@ msgstr "오프라인 계정 추가"
 msgid "Add"
 msgstr "추가"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "인스턴스 생성"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1091,10 +1087,6 @@ msgstr "추가 파일 포함"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "게임이 실행 중입니다. 디렉터리를 이동하기 전에 게임을 중지하세요"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "폴더 선택"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1662,10 +1654,6 @@ msgstr "아직 인스턴스가 없습니다"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "새 인스턴스를 만들거나 모드팩을 가져와 시작하세요."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "인스턴스 만들기"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

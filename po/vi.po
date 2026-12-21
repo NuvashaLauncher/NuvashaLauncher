@@ -513,8 +513,8 @@ msgstr "Hãy chọn phiên bản loader hoặc chọn loader khác."
 msgid "Directory"
 msgstr "Thư mục"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Chọn một thư mục"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -616,10 +616,6 @@ msgid ""
 msgstr ""
 "Gói liệt kê các tệp này nhưng cho biết chúng không cần thiết. Không có gì "
 "trong số chúng được cài đặt trừ khi bạn yêu cầu. Mặc định là tắt"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Không thể tìm nạp gói"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -757,8 +753,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Nội dung tải xuống quá lớn."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Không thể tải gói."
 
 #: src/core/util/errors.c
@@ -845,9 +841,9 @@ msgstr "Thêm tài khoản ngoại tuyến"
 msgid "Add"
 msgstr "Thêm vào"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Tạo phiên bản"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1110,10 +1106,6 @@ msgstr "Bao gồm tệp bổ sung"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Trò chơi đang chạy; dừng nó lại trước khi di chuyển thư mục của nó"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Chọn một thư mục"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1682,10 +1674,6 @@ msgstr "Chưa có trường hợp nào"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Tạo phiên bản mới hoặc nhập modpack để bắt đầu."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Tạo phiên bản"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

@@ -493,8 +493,8 @@ msgstr "ローダーのバージョンを選択するか、別のローダーを
 msgid "Directory"
 msgstr "フォルダー"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "フォルダーを選択"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -595,10 +595,6 @@ msgid ""
 msgstr ""
 "パックにはこれらのファイルが記載されていますが、必須ではありません。要求しな"
 "い限りインストールされません。デフォルトでは無効です"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "パックを取得できませんでした"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -746,8 +742,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "ダウンロードのサイズが大きすぎます。"
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "パックを取得できませんでした。"
 
 #: src/core/util/errors.c
@@ -836,9 +832,9 @@ msgstr "オフラインアカウントを追加"
 msgid "Add"
 msgstr "追加"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "インスタンスを作成"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1107,10 +1103,6 @@ msgstr "追加ファイルを含める"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "ゲームが実行中です。ディレクトリを移動する前に停止してください"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "フォルダーを選択"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1679,10 +1671,6 @@ msgstr "インスタンスはまだありません"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "新しいインスタンスを作成するか、Modpack をインポートして始めましょう。"
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "インスタンスを作成"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

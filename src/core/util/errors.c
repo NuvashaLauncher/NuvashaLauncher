@@ -161,7 +161,7 @@ nuvashalauncher_error_message (const GError *error)
         {
         case NUVASHALAUNCHER_MODPACK_ERROR_HASH: return hash;
         case NUVASHALAUNCHER_MODPACK_ERROR_IO: return io;
-        case NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD: return _("Pack could not be fetched.");
+        case NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD: return _("Pack could not be fetched");
         case NUVASHALAUNCHER_MODPACK_ERROR_SIZE_LIMIT:
           return _("Modpack download limit reached. You can raise it in Preferences.");
         case NUVASHALAUNCHER_MODPACK_ERROR_LOADER:

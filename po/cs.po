@@ -535,8 +535,8 @@ msgstr "Vyberte si verzi zavaděče nebo jiný zavaděč."
 msgid "Directory"
 msgstr "Adresář"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Vyberte složku"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -640,10 +640,6 @@ msgid ""
 msgstr ""
 "Balíček uvádí tyto soubory, ale říká, že nejsou potřeba. Nic z nich není "
 "nainstalováno, pokud o to nepožádáte. Výchozí nastavení je vypnuto"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Balíček se nepodařilo načíst"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -786,8 +782,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Stahovaný soubor je příliš velký."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Balíček se nepodařilo stáhnout."
 
 #: src/core/util/errors.c
@@ -871,9 +867,9 @@ msgstr "Přidat účet offline"
 msgid "Add"
 msgstr "Přidat"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Vytvořit instanci"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1136,10 +1132,6 @@ msgstr "Zahrnout další soubory"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Hra běží; zastavte jej před přesunem jeho adresáře"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Vyberte adresář"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1707,10 +1699,6 @@ msgstr "Zatím žádné instance"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Začněte vytvořením nové instance nebo importem modpacku."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Vytvořit instanci"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

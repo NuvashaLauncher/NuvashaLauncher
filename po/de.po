@@ -517,8 +517,8 @@ msgstr ""
 msgid "Directory"
 msgstr "Ordner"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Ordner auswählen"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -623,10 +623,6 @@ msgid ""
 msgstr ""
 "Das Paket listet diese Dateien auf, benötigt sie aber nicht. Sie werden nur "
 "auf Nachfrage installiert. Standardmäßig deaktiviert"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Paket konnte nicht geladen werden"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -777,8 +773,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Der Download ist zu groß."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Paket konnte nicht abgerufen werden."
 
 #: src/core/util/errors.c
@@ -865,9 +861,9 @@ msgstr "Offline-Konto hinzufügen"
 msgid "Add"
 msgstr "Hinzufügen"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Instanz erzeugen"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1136,10 +1132,6 @@ msgstr "Zusätzliche Dateien einbeziehen"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Das Spiel läuft; beende es, bevor du sein Verzeichnis verschiebst"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Ordner auswählen"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1713,10 +1705,6 @@ msgstr "Noch keine Instanzen"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Erstellen Sie eine neue Instanz oder importieren Sie ein Modpack, um loszulegen."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Instanz erstellen"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

@@ -514,8 +514,8 @@ msgstr "Scegli una versione del caricatore oppure scegli un altro caricatore."
 msgid "Directory"
 msgstr "Cartella"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Scegli una cartella"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -619,10 +619,6 @@ msgstr ""
 "Il pacchetto elenca questi file, ma indica che non sono necessari. Non ne "
 "verrà installato alcuno senza una richiesta. Disattivati per impostazione "
 "predefinita"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Impossibile scaricare il pacchetto"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -765,8 +761,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Il download è troppo grande."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Impossibile scaricare il pacchetto."
 
 #: src/core/util/errors.c
@@ -853,9 +849,9 @@ msgstr "Aggiungi account offline"
 msgid "Add"
 msgstr "Aggiungi"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Crea instanza"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1124,10 +1120,6 @@ msgstr "Includi file aggiuntivi"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Il gioco è in esecuzione; fermalo prima di spostare la sua directory"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Scegli una cartella"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1700,10 +1692,6 @@ msgstr "Nessuna istanza"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Crea una nuova istanza o importa un modpack per iniziare."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Crea istanza"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

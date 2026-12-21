@@ -513,8 +513,8 @@ msgstr "Yükleyicinin bir sürümünü seçin ya da başka bir yükleyici seçin
 msgid "Directory"
 msgstr "Klasör"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Bir klasör seç"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -616,10 +616,6 @@ msgid ""
 msgstr ""
 "Paket bu dosyaları listeliyor ancak gerekli olmadıklarını belirtiyor. Siz "
 "istemedikçe hiçbiri yüklenmez. Varsayılan olarak kapalı"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Paket alınamadı"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -761,8 +757,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "İndirme çok büyük."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Paket indirilemedi."
 
 #: src/core/util/errors.c
@@ -848,9 +844,9 @@ msgstr "Çevrimdışı hesap ekle"
 msgid "Add"
 msgstr "Ekle"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Örnek Oluştur"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1117,10 +1113,6 @@ msgstr "Ek dosyaları dahil et"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Oyun çalışıyor; dizinini taşımadan önce durdurun"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Bir klasör seç"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1687,10 +1679,6 @@ msgstr "Henüz örnek yok"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Başlamak için yeni bir örnek oluşturun veya bir mod paketi içe aktarın."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Örnek Oluştur"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"

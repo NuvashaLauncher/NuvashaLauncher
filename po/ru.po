@@ -516,8 +516,8 @@ msgstr "Выберите версию загрузчика или выберит
 msgid "Directory"
 msgstr "Папка"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-msgid "Choose a folder"
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+msgid "Choose a Folder"
 msgstr "Выберите папку"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
@@ -619,10 +619,6 @@ msgid ""
 msgstr ""
 "В пакете перечислены эти файлы, но они не являются обязательными. Они не "
 "устанавливаются без вашего запроса. По умолчанию отключены"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-msgid "Pack could not be fetched"
-msgstr "Не удалось получить пакет"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
@@ -766,8 +762,8 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Слишком большой объём загрузки."
 
-#: src/core/util/errors.c
-msgid "Pack could not be fetched."
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Pack could not be fetched"
 msgstr "Не удалось загрузить пакет."
 
 #: src/core/util/errors.c
@@ -853,9 +849,9 @@ msgstr "Добавить офлайн-учётную запись"
 msgid "Add"
 msgstr "Добавить"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
 #: resources/ui/create-instance.ui
-msgid "Create instance"
+msgid "Create Instance"
 msgstr "Создать экземпляр"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
@@ -1123,10 +1119,6 @@ msgstr "Включить дополнительные файлы"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The game is running; stop it before moving its directory"
 msgstr "Игра запущена; остановите её перед перемещением каталога"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Choose a Directory"
-msgstr "Выберите папку"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
@@ -1696,10 +1688,6 @@ msgstr "Экземпляров пока нет"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Создайте новый экземпляр или импортируйте сборку модов, чтобы начать."
-
-#: src/ui/window/main-window-ui.c
-msgid "Create Instance"
-msgstr "Создать экземпляр"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
