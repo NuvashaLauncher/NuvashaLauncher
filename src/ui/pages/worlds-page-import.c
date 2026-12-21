@@ -437,7 +437,7 @@ worlds_page_on_add_world_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user
   gtk_file_filter_add_suffix (filter, "zip");
   g_list_store_append (filters, filter);
 
-  gtk_file_dialog_set_title (dialog, _("Add world"));
+  gtk_file_dialog_set_title (dialog, _("Add World"));
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
 
   GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));

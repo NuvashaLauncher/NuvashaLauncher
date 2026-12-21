@@ -165,7 +165,7 @@ open_export_file_dialog (NuvashaLauncherInstancePage *self)
   g_autofree char *filename = g_strdup_printf (
     "%s.mrpack", name != NULL ? name : "instance");
 
-  gtk_file_dialog_set_title (dialog, _("Export modpack"));
+  gtk_file_dialog_set_title (dialog, _("Export Modpack"));
   gtk_file_dialog_set_initial_name (dialog, filename);
   gtk_file_filter_set_name (filter, _("Modrinth modpacks (*.mrpack)"));
   gtk_file_filter_add_suffix (filter, "mrpack");
@@ -338,7 +338,7 @@ show_export_policy (NuvashaLauncherInstancePage *self)
   adw_alert_dialog_set_heading_use_markup (alert, FALSE);
   adw_alert_dialog_set_body_use_markup (alert, FALSE);
   adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "clean", _("Export modpack"));
+  adw_alert_dialog_add_response (alert, "clean", _("Export Modpack"));
   adw_alert_dialog_add_response (alert, "include", _("Include extra files"));
   adw_alert_dialog_set_response_appearance (alert, "include",
                                             ADW_RESPONSE_DESTRUCTIVE);

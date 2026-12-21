@@ -185,6 +185,13 @@ static void
 start_modpack_update (NuvashaLauncherInstancePage *page,
                       NuvashaLauncherModrinthVersion *version)
 {
+  const NuvashaLauncherModrinthFile *file = archive_file (version);
+  if (file == NULL)
+    {
+      instance_page_show_toast (page, _("Pack could not be fetched"));
+      return;
+    }
+
   if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (page->launcher)))
     {
       instance_page_show_toast (page, _("Stop Minecraft to change versions."));
@@ -233,7 +240,6 @@ start_modpack_update (NuvashaLauncherInstancePage *page,
     NUVASHALAUNCHER_DOWNLOAD_MODPACK, version->name));
   nuvashalauncher_instance_set_updating_modpack (page->instance, TRUE);
 
-  const NuvashaLauncherModrinthFile *file = archive_file (version);
   update->publication = nuvashalauncher_modrinth_version_copy (version);
   update->archive_hash = g_strdup (file->sha1);
   nuvashalauncher_task_scope_release_when_done (
@@ -544,7 +550,7 @@ instance_page_modpack_action_new (NuvashaLauncherInstancePage *page)
 
   GtkWidget *row = adw_action_row_new ();
   GtkWidget *arrow = gtk_image_new_from_icon_name ("go-next-symbolic");
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), _("Modpack versions"));
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), _("Modpack Versions"));
   gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (row), TRUE);
   adw_action_row_add_suffix (ADW_ACTION_ROW (row), arrow);
   g_signal_connect_object (row, "activated", G_CALLBACK (open_version_picker), page, 0);

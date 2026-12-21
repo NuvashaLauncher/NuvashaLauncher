@@ -55,7 +55,7 @@
             <property name="css-classes">nuvashalauncher-skin-actions</property>
             <child><object class="GtkBox" id="action-spacer"><property name="hexpand">True</property></object></child>
             <child><object class="GtkButton" id="import"><property name="icon-name">import-symbolic</property><property name="tooltip-text" translatable="yes">Import skin…</property></object></child>
-            <child><object class="GtkButton" id="open-skins"><property name="icon-name">folder-symbolic</property><property name="tooltip-text" translatable="yes">Open folder</property></object></child>
+            <child><object class="GtkButton" id="open-skins"><property name="icon-name">folder-symbolic</property><property name="tooltip-text" translatable="yes">Open Folder</property></object></child>
             <child><object class="GtkButton" id="remove"><property name="icon-name">user-trash-symbolic</property><property name="tooltip-text" translatable="yes">Delete</property><property name="css-classes">destructive-action</property></object></child>
           </object>
         </child>

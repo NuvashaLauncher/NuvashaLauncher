@@ -491,7 +491,7 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   g_signal_connect_object (self->copy, "clicked", G_CALLBACK (on_copy_clicked), self, 0);
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->clear), _("Clear"));
   g_signal_connect_object (self->clear, "clicked", G_CALLBACK (on_clear_clicked), self, 0);
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->open), _("Open folder"));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->open), _("Open Folder"));
   g_signal_connect_object (self->open, "clicked", G_CALLBACK (on_open_clicked), self, 0);
   nuvashalauncher_ui_prepare_icon_button (self->search_clear, _("Clear"));
   g_signal_connect_object (self->search_clear, "clicked",

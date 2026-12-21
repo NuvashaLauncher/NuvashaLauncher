@@ -81,7 +81,7 @@
                                 <property name="title" translatable="yes">No worlds</property>
                                 <property name="child">
                                   <object class="GtkButton" id="empty_add_button">
-                                    <property name="label" translatable="yes">Add world…</property>
+                                    <property name="label" translatable="yes">Add World…</property>
                                     <property name="halign">center</property>
                                     <style>
                                       <class name="suggested-action"/>

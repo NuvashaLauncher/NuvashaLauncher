@@ -400,7 +400,7 @@ msgid "Search"
 msgstr "Haku"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update all"
+msgid "Update All"
 msgstr "Päivitä kaikki"
 
 #: src/ui/pages/content/content-page-ui.c
@@ -416,7 +416,7 @@ msgstr "Edistyminen"
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
 #: resources/ui/skin-content.ui
-msgid "Open folder"
+msgid "Open Folder"
 msgstr "Avaa kansio"
 
 #: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
@@ -762,7 +762,7 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Lataus on liian suuri."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
 msgid "Pack could not be fetched"
 msgstr "Pakettia ei voitu hakea."
 
@@ -855,12 +855,12 @@ msgstr "Luo ilmentymä"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-msgid "Download modpack"
+msgid "Download Modpack"
 msgstr "Lataa Modpack"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
-msgid "Import modpack"
+msgid "Import Modpack"
 msgstr "Tuo Modpack"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
@@ -881,7 +881,7 @@ msgstr ""
 "Yhtään modpakettia ei löytynyt haetun mukaisena. Kokeile toista hakusanaa."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
-msgid "Choose files"
+msgid "Choose Files"
 msgstr "Valitse tiedostot"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
@@ -1090,7 +1090,7 @@ msgstr "Viedään modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Export modpack"
+msgid "Export Modpack"
 msgstr "Vie Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1182,7 +1182,7 @@ msgstr "Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java downloader"
+msgid "Java Downloader"
 msgstr "Javan lataaja"
 
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1250,7 +1250,7 @@ msgid "Duplicate"
 msgstr "Kopioi"
 
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Delete instance"
+msgid "Delete Instance"
 msgstr "Poista ilmentymä"
 
 #: src/ui/pages/instance/instance-page-stats.c
@@ -1320,12 +1320,16 @@ msgstr "Luotu"
 msgid "Unknown"
 msgstr "Tuntematon"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
+#: resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Resurssipaketit"
 
 #: src/ui/pages/instance/instance-page.c
-msgid "Shader packs"
+msgid "Resource Packs"
+msgstr "Resurssipaketit"
+
+#: src/ui/pages/instance/instance-page.c
+msgid "Shader Packs"
 msgstr "Shader-paketit"
 
 #: src/ui/pages/instance/instance-page.c
@@ -1604,7 +1608,7 @@ msgid "Preferences"
 msgstr "Asetukset"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
+msgid "Keyboard Shortcuts"
 msgstr "Pikanäppäimet"
 
 #: src/ui/window/main-window-actions.c
@@ -1612,7 +1616,7 @@ msgid "Quit"
 msgstr "Lopettaa"
 
 #: src/ui/window/main-window-actions.c
-msgid "Import modpack…"
+msgid "Import Modpack…"
 msgstr "Tuo Modpack…"
 
 #: src/ui/window/main-window-settings.c
@@ -1955,12 +1959,12 @@ msgid "An offline account with this name already exists."
 msgstr "Samanniminen offline-tili on jo olemassa."
 
 #: src/ui/pages/servers-page-dialogs.c
-msgid "Edit server"
+msgid "Edit Server"
 msgstr "Muokkaa palvelinta"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
-msgid "Add server"
+msgid "Add Server"
 msgstr "Lisää palvelin"
 
 #: src/ui/pages/servers-page-dialogs.c
@@ -2153,7 +2157,7 @@ msgid "World archives (*.zip)"
 msgstr "Maailma-arkistot (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
-msgid "Add world"
+msgid "Add World"
 msgstr "Lisää maailma"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
@@ -2165,7 +2169,7 @@ msgid "Copy seed"
 msgstr "Kopioi siemen"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-msgid "Add world…"
+msgid "Add World…"
 msgstr "Lisää maailma…"
 
 #: resources/ui/content-page.ui
@@ -2181,7 +2185,7 @@ msgid "Dismiss"
 msgstr "Hylkää"
 
 #: resources/ui/export-modpack-dialog.ui
-msgid "Export modpack metadata"
+msgid "Export Modpack Metadata"
 msgstr "Vie modpack-metatiedot"
 
 #: resources/ui/export-modpack-dialog.ui
@@ -2394,7 +2398,7 @@ msgstr "Peru lataus"
 msgid "Stop Minecraft before removing Java."
 msgstr "Sulje Minecraft ennen Javan poistamista."
 
-msgid "Show sidebar"
+msgid "Show Sidebar"
 msgstr "Näytä sivupalkki"
 
 msgid "Allow update all to use unstable releases"
@@ -2433,7 +2437,7 @@ msgid "Modpack updated"
 msgstr "Modipaketti päivitetty"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack versions"
+msgid "Modpack Versions"
 msgstr "Modipaketin versiot"
 
 #: src/ui/pages/instance/instance-page-modpack.c

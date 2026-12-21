@@ -479,14 +479,14 @@ ensure_tab_created (NuvashaLauncherInstancePage *self, const char *name)
     {
       widget = GTK_WIDGET (nuvashalauncher_content_page_new (
         self->instance, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK));
-      title = _("Resource packs");
+      title = _("Resource Packs");
       icon = "image-x-generic-symbolic";
     }
   else if (g_str_equal (name, "shader-packs"))
     {
       widget = GTK_WIDGET (nuvashalauncher_content_page_new (
         self->instance, NUVASHALAUNCHER_CONTENT_SHADER_PACK));
-      title = _("Shader packs");
+      title = _("Shader Packs");
       icon = "applications-graphics-symbolic";
     }
   else if (g_str_equal (name, "mods"))
@@ -593,8 +593,8 @@ typedef struct {
  * pinned under the list. */
 static const InstanceSidebarSection instance_sections[] = {
   { "settings", N_("Settings"), "emblem-system-symbolic", FALSE },
-  { "resource-packs", N_("Resource packs"), "image-x-generic-symbolic", TRUE },
-  { "shader-packs", N_("Shader packs"), "applications-graphics-symbolic", FALSE },
+  { "resource-packs", N_("Resource Packs"), "image-x-generic-symbolic", TRUE },
+  { "shader-packs", N_("Shader Packs"), "applications-graphics-symbolic", FALSE },
   { "mods", N_("Mods"), "package-x-generic-symbolic", FALSE },
   { "worlds", N_("Worlds"), "checkbox-symbolic", TRUE },
   { "servers", N_("Servers"), "network-server-symbolic", FALSE },

@@ -70,7 +70,7 @@
             <child>
               <object class="AdwActionRow" id="downloader_row">
                 <property name="use-markup">false</property>
-                <property name="title" translatable="yes">Java downloader</property>
+                <property name="title" translatable="yes">Java Downloader</property>
                 <property name="activatable-widget">java_downloader_button</property>
                 <child type="suffix">
                   <object class="GtkButton" id="java_downloader_button">

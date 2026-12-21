@@ -13,12 +13,12 @@ nuvashalauncher_i18n_template_strings (void)
   (void) _("Add offline account"); (void) _("Name"); (void) _("Cancel");
   (void) _("Add"); (void) _("Create Instance"); (void) _("Directory");
   (void) _("Choose a Folder"); (void) _("Create");
-  (void) _("Download modpack"); (void) _("Import modpack");
+  (void) _("Download Modpack"); (void) _("Import Modpack");
   (void) _("Importing modpack…"); (void) _("Search modpacks");
   (void) _("Close");
   (void) _("Loading more…"); (void) _("Nothing to show yet");
   (void) _("No modpack matches what was asked for. Try another word.");
-  (void) _("Choose files"); (void) _("Could not install");
+  (void) _("Choose Files"); (void) _("Could not install");
   (void) _("Retry"); (void) _("Back"); (void) _("Search the log");
   (void) _("Classic model"); (void) _("Slim model");
   (void) _("Customize"); (void) _("Delete");

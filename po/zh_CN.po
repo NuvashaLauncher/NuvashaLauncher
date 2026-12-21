@@ -381,7 +381,7 @@ msgid "Search"
 msgstr "搜索"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update all"
+msgid "Update All"
 msgstr "全部更新"
 
 #: src/ui/pages/content/content-page-ui.c
@@ -397,7 +397,7 @@ msgstr "进度"
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
 #: resources/ui/skin-content.ui
-msgid "Open folder"
+msgid "Open Folder"
 msgstr "打开文件夹"
 
 #: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
@@ -723,7 +723,7 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "下载内容过大。"
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
 msgid "Pack could not be fetched"
 msgstr "无法获取整合包。"
 
@@ -812,12 +812,12 @@ msgstr "创建新记录"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-msgid "Download modpack"
+msgid "Download Modpack"
 msgstr "下载Modpack"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
-msgid "Import modpack"
+msgid "Import Modpack"
 msgstr "导入整合包"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
@@ -837,7 +837,7 @@ msgid "No modpack matches what was asked for. Try another word."
 msgstr "没有符合要求的模组包。请尝试输入其他关键词."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
-msgid "Choose files"
+msgid "Choose Files"
 msgstr "选择文件"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
@@ -1050,7 +1050,7 @@ msgstr "正在导出模组包"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Export modpack"
+msgid "Export Modpack"
 msgstr "导出整合包"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1139,7 +1139,7 @@ msgstr "Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java downloader"
+msgid "Java Downloader"
 msgstr "Java 下载器"
 
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1207,7 +1207,7 @@ msgid "Duplicate"
 msgstr "复制"
 
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Delete instance"
+msgid "Delete Instance"
 msgstr "删除实例"
 
 #: src/ui/pages/instance/instance-page-stats.c
@@ -1277,12 +1277,16 @@ msgstr "创建于"
 msgid "Unknown"
 msgstr "未知"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
+#: resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "资源包"
 
 #: src/ui/pages/instance/instance-page.c
-msgid "Shader packs"
+msgid "Resource Packs"
+msgstr "资源包"
+
+#: src/ui/pages/instance/instance-page.c
+msgid "Shader Packs"
 msgstr "着色器包"
 
 #: src/ui/pages/instance/instance-page.c
@@ -1557,7 +1561,7 @@ msgid "Preferences"
 msgstr "设置"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
+msgid "Keyboard Shortcuts"
 msgstr "热键"
 
 #: src/ui/window/main-window-actions.c
@@ -1565,7 +1569,7 @@ msgid "Quit"
 msgstr "退出"
 
 #: src/ui/window/main-window-actions.c
-msgid "Import modpack…"
+msgid "Import Modpack…"
 msgstr "导入整合包…"
 
 #: src/ui/window/main-window-settings.c
@@ -1906,12 +1910,12 @@ msgid "An offline account with this name already exists."
 msgstr "已存在同名离线账户。"
 
 #: src/ui/pages/servers-page-dialogs.c
-msgid "Edit server"
+msgid "Edit Server"
 msgstr "编辑服务器"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
-msgid "Add server"
+msgid "Add Server"
 msgstr "添加服务器"
 
 #: src/ui/pages/servers-page-dialogs.c
@@ -2107,7 +2111,7 @@ msgid "World archives (*.zip)"
 msgstr "世界压缩包 (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
-msgid "Add world"
+msgid "Add World"
 msgstr "添加世界"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
@@ -2119,7 +2123,7 @@ msgid "Copy seed"
 msgstr "复制种子"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-msgid "Add world…"
+msgid "Add World…"
 msgstr "添加世界…"
 
 #: resources/ui/content-page.ui
@@ -2135,7 +2139,7 @@ msgid "Dismiss"
 msgstr "关闭"
 
 #: resources/ui/export-modpack-dialog.ui
-msgid "Export modpack metadata"
+msgid "Export Modpack Metadata"
 msgstr "导出元数据"
 
 #: resources/ui/export-modpack-dialog.ui
@@ -2347,7 +2351,7 @@ msgstr "取消下载"
 msgid "Stop Minecraft before removing Java."
 msgstr "请先退出 Minecraft，再移除 Java。"
 
-msgid "Show sidebar"
+msgid "Show Sidebar"
 msgstr "显示侧边栏"
 
 msgid "Allow update all to use unstable releases"
@@ -2386,7 +2390,7 @@ msgid "Modpack updated"
 msgstr "整合包已更新"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack versions"
+msgid "Modpack Versions"
 msgstr "整合包版本"
 
 #: src/ui/pages/instance/instance-page-modpack.c

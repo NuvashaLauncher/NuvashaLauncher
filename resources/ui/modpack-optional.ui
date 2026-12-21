@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <object class="AdwNavigationPage" id="page">
-    <property name="title" translatable="yes">Choose files</property>
+    <property name="title" translatable="yes">Choose Files</property>
     <property name="tag">optional</property>
     <property name="child">
       <object class="AdwToolbarView">

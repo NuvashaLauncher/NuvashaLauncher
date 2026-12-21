@@ -148,7 +148,7 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
   g_signal_connect_object (search_button, "clicked",
                            G_CALLBACK (on_installed_search_clicked), self, 0);
 
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (update_all), _("Update all"));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (update_all), _("Update All"));
   g_signal_connect_object (update_all, "clicked",
                            G_CALLBACK (nuvashalauncher_content_page_on_update_all_clicked),
                            self, 0);
@@ -174,7 +174,7 @@ nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
   self->installed.update_all = update_all;
 
   self->installed.folder_button = toolbar_button (
-    "folder-symbolic", _("Open folder"),
+    "folder-symbolic", _("Open Folder"),
     G_CALLBACK (nuvashalauncher_content_page_on_open_folder_clicked), self);
   gtk_box_append (actions, self->installed.folder_button);
   if (self->type == NUVASHALAUNCHER_CONTENT_MOD ||

@@ -502,7 +502,7 @@ test_settings_controls (NuvashaLauncherMainWindow *window)
     const char *group_title;
   } launch_rows[] = {
     { "Java download provider", "Java" },
-    { "Java downloader", "Java" },
+    { "Java Downloader", "Java" },
     { "RAM (MiB)", "Java" },
     { "JVM Arguments", "Java" },
     { "Window width", "Window" },
@@ -531,7 +531,7 @@ test_settings_controls (NuvashaLauncherMainWindow *window)
                        ==, launch_rows[i].group_title);
     }
 
-  GtkWidget *downloader = find_preferences_row (GTK_WIDGET (page), "Java downloader");
+  GtkWidget *downloader = find_preferences_row (GTK_WIDGET (page), "Java Downloader");
   GtkWidget *open_button = adw_action_row_get_activatable_widget (ADW_ACTION_ROW (downloader));
   g_assert_true (GTK_IS_BUTTON (open_button));
   g_assert_cmpstr (gtk_button_get_label (GTK_BUTTON (open_button)), ==, "Open");

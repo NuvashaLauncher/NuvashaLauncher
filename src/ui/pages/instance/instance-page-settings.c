@@ -352,15 +352,15 @@ create_settings_page (NuvashaLauncherInstancePage *self)
     instance_settings_button_row (actions, _("Duplicate"), NULL,
                 "edit-copy-symbolic", G_CALLBACK (on_duplicate_clicked), self));
   nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Open folder"), NULL,
+    instance_settings_button_row (actions, _("Open Folder"), NULL,
                 "folder-symbolic", G_CALLBACK (on_open_folder_clicked),
                 self));
   nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Export modpack"),
+    instance_settings_button_row (actions, _("Export Modpack"),
                 NULL,
                 "export-symbolic", G_CALLBACK (on_export_clicked), self));
   nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Delete instance"),
+    instance_settings_button_row (actions, _("Delete Instance"),
                 NULL, "user-trash-symbolic",
                 G_CALLBACK (on_delete_clicked), self));
 

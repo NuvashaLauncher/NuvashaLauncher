@@ -416,7 +416,7 @@ msgid "Search"
 msgstr "Căutare"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update all"
+msgid "Update All"
 msgstr "Actualizați toate"
 
 #: src/ui/pages/content/content-page-ui.c
@@ -432,7 +432,7 @@ msgstr "Progres"
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
 #: resources/ui/skin-content.ui
-msgid "Open folder"
+msgid "Open Folder"
 msgstr "Deschideți folderul"
 
 #: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
@@ -790,7 +790,7 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Descărcarea este prea mare."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
 msgid "Pack could not be fetched"
 msgstr "Pachetul nu a putut fi descărcat."
 
@@ -886,12 +886,12 @@ msgstr "Creați o instanță"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-msgid "Download modpack"
+msgid "Download Modpack"
 msgstr "Descărcați Modpack"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
-msgid "Import modpack"
+msgid "Import Modpack"
 msgstr "Import Modpack"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
@@ -913,7 +913,7 @@ msgstr ""
 "cuvânt."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
-msgid "Choose files"
+msgid "Choose Files"
 msgstr "Alegeți fișierele"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
@@ -1122,7 +1122,7 @@ msgstr "Se exportă modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Export modpack"
+msgid "Export Modpack"
 msgstr "Exportare Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1215,7 +1215,7 @@ msgstr "Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java downloader"
+msgid "Java Downloader"
 msgstr "Descărcător Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1283,7 +1283,7 @@ msgid "Duplicate"
 msgstr "Duplicat"
 
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Delete instance"
+msgid "Delete Instance"
 msgstr "Ștergeți instanța"
 
 #: src/ui/pages/instance/instance-page-stats.c
@@ -1353,12 +1353,16 @@ msgstr "Creată la"
 msgid "Unknown"
 msgstr "Necunoscut"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
+#: resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Pachete de resurse"
 
 #: src/ui/pages/instance/instance-page.c
-msgid "Shader packs"
+msgid "Resource Packs"
+msgstr "Pachete de resurse"
+
+#: src/ui/pages/instance/instance-page.c
+msgid "Shader Packs"
 msgstr "Pachete Shader"
 
 #: src/ui/pages/instance/instance-page.c
@@ -1637,7 +1641,7 @@ msgid "Preferences"
 msgstr "Setări"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
+msgid "Keyboard Shortcuts"
 msgstr "Comenzi rapide de la tastatură"
 
 #: src/ui/window/main-window-actions.c
@@ -1645,7 +1649,7 @@ msgid "Quit"
 msgstr "Renunță"
 
 #: src/ui/window/main-window-actions.c
-msgid "Import modpack…"
+msgid "Import Modpack…"
 msgstr "Import Modpack…"
 
 #: src/ui/window/main-window-settings.c
@@ -1990,12 +1994,12 @@ msgid "An offline account with this name already exists."
 msgstr "Există deja un cont offline cu acest nume."
 
 #: src/ui/pages/servers-page-dialogs.c
-msgid "Edit server"
+msgid "Edit Server"
 msgstr "Editează serverul"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
-msgid "Add server"
+msgid "Add Server"
 msgstr "Adaugă server"
 
 #: src/ui/pages/servers-page-dialogs.c
@@ -2188,7 +2192,7 @@ msgid "World archives (*.zip)"
 msgstr "Arhive de lumi (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
-msgid "Add world"
+msgid "Add World"
 msgstr "Adaugă lume"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
@@ -2200,7 +2204,7 @@ msgid "Copy seed"
 msgstr "Copiază seed-ul"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-msgid "Add world…"
+msgid "Add World…"
 msgstr "Adaugă lume…"
 
 #: resources/ui/content-page.ui
@@ -2216,7 +2220,7 @@ msgid "Dismiss"
 msgstr "Ignoră"
 
 #: resources/ui/export-modpack-dialog.ui
-msgid "Export modpack metadata"
+msgid "Export Modpack Metadata"
 msgstr "Exportați metadatele modpack-ului"
 
 #: resources/ui/export-modpack-dialog.ui
@@ -2428,7 +2432,7 @@ msgstr "Anulează descărcarea"
 msgid "Stop Minecraft before removing Java."
 msgstr "Închideți Minecraft înainte de a elimina Java."
 
-msgid "Show sidebar"
+msgid "Show Sidebar"
 msgstr "Arată bara laterală"
 
 msgid "Allow update all to use unstable releases"
@@ -2467,7 +2471,7 @@ msgid "Modpack updated"
 msgstr "Pachetul de moduri a fost actualizat"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack versions"
+msgid "Modpack Versions"
 msgstr "Versiunile pachetului de moduri"
 
 #: src/ui/pages/instance/instance-page-modpack.c

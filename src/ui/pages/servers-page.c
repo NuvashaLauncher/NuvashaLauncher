@@ -614,7 +614,7 @@ nuvashalauncher_servers_page_new (NuvashaLauncherInstance *instance,
   if (dir != NULL)
     self->servers_dat_path = g_build_filename (dir, "servers.dat", NULL);
 
-  nuvashalauncher_ui_prepare_icon_button (self->add_button, _("Add server"));
+  nuvashalauncher_ui_prepare_icon_button (self->add_button, _("Add Server"));
   g_signal_connect_object (self->add_button, "clicked",
                            G_CALLBACK (on_add_server_clicked), self, 0);
   nuvashalauncher_ui_prepare_icon_button (self->refresh_button, _("Refresh"));

@@ -197,7 +197,7 @@ test_error_domains_exhaustive (void)
 
   /* NUVASHALAUNCHER_MODPACK_ERROR */
   g_autoptr (GError) mp_dl = g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD, "dl");
-  g_assert_cmpstr (nuvashalauncher_error_message (mp_dl), ==, "Pack could not be fetched.");
+  g_assert_cmpstr (nuvashalauncher_error_message (mp_dl), ==, "Pack could not be fetched");
 
   g_autoptr (GError) mp_load = g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_LOADER, "ldr");
   g_assert_cmpstr (nuvashalauncher_error_message (mp_load), ==, "Could not install this mod loader. Choose another version or check the logs.");

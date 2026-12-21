@@ -75,7 +75,7 @@
                 <child type="start">
                   <object class="GtkButton" id="show_sidebar_button">
                     <property name="icon-name">sidebar-show-symbolic</property>
-                    <property name="tooltip-text" translatable="yes">Show sidebar</property>
+                    <property name="tooltip-text" translatable="yes">Show Sidebar</property>
                     <property name="action-name">instance.toggle-sidebar</property>
                     <property name="visible">false</property>
                   </object>

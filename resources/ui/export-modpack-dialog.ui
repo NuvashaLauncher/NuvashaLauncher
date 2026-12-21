@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <template class="NuvashaLauncherExportModpackDialog" parent="AdwDialog">
-    <property name="title" translatable="yes">Export modpack metadata</property>
+    <property name="title" translatable="yes">Export Modpack Metadata</property>
     <property name="follows-content-size">true</property>
     <property name="content-width">560</property>
     <property name="child">

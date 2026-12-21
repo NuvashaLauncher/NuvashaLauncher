@@ -311,10 +311,10 @@ nuvashalauncher_worlds_page_new (NuvashaLauncherInstance *instance,
   if (dir != NULL)
     self->saves_dir = g_build_filename (dir, "saves", NULL);
 
-  nuvashalauncher_ui_prepare_icon_button (self->add_button, _("Add world…"));
+  nuvashalauncher_ui_prepare_icon_button (self->add_button, _("Add World…"));
   g_signal_connect_object (self->add_button, "clicked",
                            G_CALLBACK (worlds_page_on_add_world_clicked), self, 0);
-  nuvashalauncher_ui_prepare_icon_button (self->folder_button, _("Open folder"));
+  nuvashalauncher_ui_prepare_icon_button (self->folder_button, _("Open Folder"));
   g_signal_connect_object (self->folder_button, "clicked",
                            G_CALLBACK (worlds_page_on_open_folder_clicked), self, 0);
   nuvashalauncher_ui_prepare_icon_button (self->refresh_button, _("Refresh"));

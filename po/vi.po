@@ -399,7 +399,7 @@ msgid "Search"
 msgstr "Tìm kiếm"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update all"
+msgid "Update All"
 msgstr "Cập nhật tất cả"
 
 #: src/ui/pages/content/content-page-ui.c
@@ -415,7 +415,7 @@ msgstr "Tiến trình"
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
 #: resources/ui/skin-content.ui
-msgid "Open folder"
+msgid "Open Folder"
 msgstr "Mở thư mục"
 
 #: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
@@ -753,7 +753,7 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Nội dung tải xuống quá lớn."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
 msgid "Pack could not be fetched"
 msgstr "Không thể tải gói."
 
@@ -848,12 +848,12 @@ msgstr "Tạo phiên bản"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-msgid "Download modpack"
+msgid "Download Modpack"
 msgstr "Tải xuống Modpack"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
-msgid "Import modpack"
+msgid "Import Modpack"
 msgstr "Nhập khẩu Modpack"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
@@ -873,7 +873,7 @@ msgid "No modpack matches what was asked for. Try another word."
 msgstr "Không có modpack nào phù hợp. Hãy thử một từ khác."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
-msgid "Choose files"
+msgid "Choose Files"
 msgstr "Chọn Tệp"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
@@ -1082,7 +1082,7 @@ msgstr "Xuất modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Export modpack"
+msgid "Export Modpack"
 msgstr "Xuất Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1174,7 +1174,7 @@ msgstr "Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java downloader"
+msgid "Java Downloader"
 msgstr "Trình tải Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1242,7 +1242,7 @@ msgid "Duplicate"
 msgstr "Nhân bản"
 
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Delete instance"
+msgid "Delete Instance"
 msgstr "Xóa phiên bản"
 
 #: src/ui/pages/instance/instance-page-stats.c
@@ -1312,12 +1312,16 @@ msgstr "Ngày tạo"
 msgid "Unknown"
 msgstr "Không xác định"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
+#: resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Gói tài nguyên"
 
 #: src/ui/pages/instance/instance-page.c
-msgid "Shader packs"
+msgid "Resource Packs"
+msgstr "Gói tài nguyên"
+
+#: src/ui/pages/instance/instance-page.c
+msgid "Shader Packs"
 msgstr "Gói đổ bóng"
 
 #: src/ui/pages/instance/instance-page.c
@@ -1596,7 +1600,7 @@ msgid "Preferences"
 msgstr "Cài đặt"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
+msgid "Keyboard Shortcuts"
 msgstr "Phím tắt"
 
 #: src/ui/window/main-window-actions.c
@@ -1604,7 +1608,7 @@ msgid "Quit"
 msgstr "Từ bỏ"
 
 #: src/ui/window/main-window-actions.c
-msgid "Import modpack…"
+msgid "Import Modpack…"
 msgstr "Nhập khẩu Modpack…"
 
 #: src/ui/window/main-window-settings.c
@@ -1945,12 +1949,12 @@ msgid "An offline account with this name already exists."
 msgstr "Đã có tài khoản ngoại tuyến với tên này."
 
 #: src/ui/pages/servers-page-dialogs.c
-msgid "Edit server"
+msgid "Edit Server"
 msgstr "Chỉnh sửa máy chủ"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
-msgid "Add server"
+msgid "Add Server"
 msgstr "Thêm máy chủ"
 
 #: src/ui/pages/servers-page-dialogs.c
@@ -2142,7 +2146,7 @@ msgid "World archives (*.zip)"
 msgstr "Tệp lưu trữ thế giới (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
-msgid "Add world"
+msgid "Add World"
 msgstr "Thêm thế giới"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
@@ -2154,7 +2158,7 @@ msgid "Copy seed"
 msgstr "Sao chép seed"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-msgid "Add world…"
+msgid "Add World…"
 msgstr "Thêm thế giới…"
 
 #: resources/ui/content-page.ui
@@ -2170,7 +2174,7 @@ msgid "Dismiss"
 msgstr "Bỏ qua"
 
 #: resources/ui/export-modpack-dialog.ui
-msgid "Export modpack metadata"
+msgid "Export Modpack Metadata"
 msgstr "Xuất siêu dữ liệu modpack"
 
 #: resources/ui/export-modpack-dialog.ui
@@ -2382,7 +2386,7 @@ msgstr "Hủy tải xuống"
 msgid "Stop Minecraft before removing Java."
 msgstr "Hãy thoát Minecraft trước khi gỡ Java."
 
-msgid "Show sidebar"
+msgid "Show Sidebar"
 msgstr "Hiện thanh bên"
 
 msgid "Allow update all to use unstable releases"
@@ -2421,7 +2425,7 @@ msgid "Modpack updated"
 msgstr "Đã cập nhật gói mod"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack versions"
+msgid "Modpack Versions"
 msgstr "Phiên bản gói mod"
 
 #: src/ui/pages/instance/instance-page-modpack.c

@@ -62,7 +62,7 @@
                         <property name="title" translatable="yes">No servers</property>
                         <property name="child">
                           <object class="GtkButton" id="empty_add_button">
-                            <property name="label" translatable="yes">Add server</property>
+                            <property name="label" translatable="yes">Add Server</property>
                             <property name="halign">center</property>
                             <style>
                               <class name="suggested-action"/>

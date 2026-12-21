@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <template class="NuvashaLauncherJavaDownloaderDialog" parent="AdwDialog">
-    <property name="title" translatable="yes">Java downloader</property>
+    <property name="title" translatable="yes">Java Downloader</property>
     <property name="content-width">420</property>
     <property name="content-height">440</property>
     <child>

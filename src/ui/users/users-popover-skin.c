@@ -473,7 +473,7 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   }
   data->applying_profile = FALSE;
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (import), _("Import skin…"));
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (open_skins), _("Open folder"));
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (open_skins), _("Open Folder"));
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (remove), _("Delete"));
   gtk_widget_set_hexpand (GTK_WIDGET (import), FALSE);
   gtk_widget_set_hexpand (GTK_WIDGET (remove), FALSE);
@@ -484,7 +484,7 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
                                   _("Import skin…"), -1);
   gtk_accessible_update_property (GTK_ACCESSIBLE (open_skins),
                                   GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                  _("Open folder"), -1);
+                                  _("Open Folder"), -1);
   gtk_accessible_update_property (GTK_ACCESSIBLE (remove),
                                   GTK_ACCESSIBLE_PROPERTY_LABEL,
                                   _("Delete"), -1);

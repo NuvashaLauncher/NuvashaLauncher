@@ -402,7 +402,7 @@ msgid "Search"
 msgstr "Buscar"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update all"
+msgid "Update All"
 msgstr "Actualizar todo"
 
 #: src/ui/pages/content/content-page-ui.c
@@ -418,7 +418,7 @@ msgstr "Progreso"
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
 #: resources/ui/skin-content.ui
-msgid "Open folder"
+msgid "Open Folder"
 msgstr "Abrir carpeta"
 
 #: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
@@ -767,7 +767,7 @@ msgstr "Falló el inicio de sesión de Microsoft. Intentá de nuevo."
 msgid "The download is too large."
 msgstr "La descarga es demasiado grande."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
 msgid "Pack could not be fetched"
 msgstr "No se pudo descargar el paquete."
 
@@ -863,12 +863,12 @@ msgstr "Crear instancia"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-msgid "Download modpack"
+msgid "Download Modpack"
 msgstr "Descargar modpack"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
-msgid "Import modpack"
+msgid "Import Modpack"
 msgstr "Importar modpack"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
@@ -890,7 +890,7 @@ msgstr ""
 "otra palabra."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
-msgid "Choose files"
+msgid "Choose Files"
 msgstr "Seleccionar archivos"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
@@ -1104,7 +1104,7 @@ msgstr "Exportando modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Export modpack"
+msgid "Export Modpack"
 msgstr "Exportar modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1197,7 +1197,7 @@ msgstr "Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java downloader"
+msgid "Java Downloader"
 msgstr "Descargador de Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1265,7 +1265,7 @@ msgid "Duplicate"
 msgstr "Duplicar"
 
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Delete instance"
+msgid "Delete Instance"
 msgstr "Eliminar instancia"
 
 #: src/ui/pages/instance/instance-page-stats.c
@@ -1335,12 +1335,16 @@ msgstr "Creada el"
 msgid "Unknown"
 msgstr "Desconocido"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
+#: resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Packs de recursos"
 
 #: src/ui/pages/instance/instance-page.c
-msgid "Shader packs"
+msgid "Resource Packs"
+msgstr "Packs de recursos"
+
+#: src/ui/pages/instance/instance-page.c
+msgid "Shader Packs"
 msgstr "Packs de shaders"
 
 #: src/ui/pages/instance/instance-page.c
@@ -1621,7 +1625,7 @@ msgid "Preferences"
 msgstr "Configuración"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
+msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"
 
 #: src/ui/window/main-window-actions.c
@@ -1629,7 +1633,7 @@ msgid "Quit"
 msgstr "Salir"
 
 #: src/ui/window/main-window-actions.c
-msgid "Import modpack…"
+msgid "Import Modpack…"
 msgstr "Importar modpack…"
 
 #: src/ui/window/main-window-settings.c
@@ -1972,12 +1976,12 @@ msgid "An offline account with this name already exists."
 msgstr "Ya existe una cuenta sin conexión con este nombre."
 
 #: src/ui/pages/servers-page-dialogs.c
-msgid "Edit server"
+msgid "Edit Server"
 msgstr "Editar servidor"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
-msgid "Add server"
+msgid "Add Server"
 msgstr "Agregar servidor"
 
 #: src/ui/pages/servers-page-dialogs.c
@@ -2177,7 +2181,7 @@ msgid "World archives (*.zip)"
 msgstr "Archivos de mundos (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
-msgid "Add world"
+msgid "Add World"
 msgstr "Agregar mundo"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
@@ -2189,7 +2193,7 @@ msgid "Copy seed"
 msgstr "Copiar semilla"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-msgid "Add world…"
+msgid "Add World…"
 msgstr "Agregar mundo…"
 
 #: resources/ui/content-page.ui
@@ -2205,7 +2209,7 @@ msgid "Dismiss"
 msgstr "Descartar"
 
 #: resources/ui/export-modpack-dialog.ui
-msgid "Export modpack metadata"
+msgid "Export Modpack Metadata"
 msgstr "Metadatos de exportación"
 
 #: resources/ui/export-modpack-dialog.ui
@@ -2417,7 +2421,7 @@ msgstr "Cancelar descarga"
 msgid "Stop Minecraft before removing Java."
 msgstr "Cierra Minecraft antes de eliminar Java."
 
-msgid "Show sidebar"
+msgid "Show Sidebar"
 msgstr "Mostrar barra lateral"
 
 msgid "Allow update all to use unstable releases"
@@ -2547,7 +2551,7 @@ msgid "Change from %s to %s? This can replace files supplied by the pack. You ca
 msgstr "¿Cambiar de %s a %s? Esto puede reemplazar archivos del modpack. Puedes duplicar la instancia antes de cambiar de versión."
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack versions"
+msgid "Modpack Versions"
 msgstr "Versiones del modpack"
 
 #: src/ui/pages/instance/instance-page-modpack.c

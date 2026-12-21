@@ -172,7 +172,7 @@ servers_page_present_dialog (NuvashaLauncherServersPage *self,
   d->is_edit = is_edit;
   d->index = index;
 
-  adw_dialog_set_title (ADW_DIALOG (d), is_edit ? _("Edit server") : _("Add server"));
+  adw_dialog_set_title (ADW_DIALOG (d), is_edit ? _("Edit Server") : _("Add Server"));
   gtk_editable_set_text (GTK_EDITABLE (d->name_row),
                          existing != NULL && existing->name != NULL ? existing->name : "");
   gtk_editable_set_text (GTK_EDITABLE (d->ip_row),

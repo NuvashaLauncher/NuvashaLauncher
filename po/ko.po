@@ -384,7 +384,7 @@ msgid "Search"
 msgstr "검색"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update all"
+msgid "Update All"
 msgstr "모두 업데이트"
 
 #: src/ui/pages/content/content-page-ui.c
@@ -400,7 +400,7 @@ msgstr "진행률"
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
 #: resources/ui/skin-content.ui
-msgid "Open folder"
+msgid "Open Folder"
 msgstr "폴더 열기"
 
 #: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
@@ -733,7 +733,7 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "다운로드 용량이 너무 큽니다."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
 msgid "Pack could not be fetched"
 msgstr "팩을 가져올 수 없습니다."
 
@@ -825,12 +825,12 @@ msgstr "인스턴스 생성"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-msgid "Download modpack"
+msgid "Download Modpack"
 msgstr "모드팩 다운로드"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
-msgid "Import modpack"
+msgid "Import Modpack"
 msgstr "모드팩 가져오기"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
@@ -850,7 +850,7 @@ msgid "No modpack matches what was asked for. Try another word."
 msgstr "요청하신 내용과 일치하는 모드팩이 없습니다. 다른 단어를 입력해 보세요."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
-msgid "Choose files"
+msgid "Choose Files"
 msgstr "파일 선택"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
@@ -1063,7 +1063,7 @@ msgstr "모드팩 내보내는 중"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Export modpack"
+msgid "Export Modpack"
 msgstr "모드팩 내보내기"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1154,7 +1154,7 @@ msgstr "Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java downloader"
+msgid "Java Downloader"
 msgstr "Java 다운로더"
 
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1222,7 +1222,7 @@ msgid "Duplicate"
 msgstr "복제"
 
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Delete instance"
+msgid "Delete Instance"
 msgstr "인스턴스 삭제"
 
 #: src/ui/pages/instance/instance-page-stats.c
@@ -1292,12 +1292,16 @@ msgstr "생성일"
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
+#: resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "자원 팩"
 
 #: src/ui/pages/instance/instance-page.c
-msgid "Shader packs"
+msgid "Resource Packs"
+msgstr "자원 팩"
+
+#: src/ui/pages/instance/instance-page.c
+msgid "Shader Packs"
 msgstr "셰이더 팩"
 
 #: src/ui/pages/instance/instance-page.c
@@ -1576,7 +1580,7 @@ msgid "Preferences"
 msgstr "설정"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
+msgid "Keyboard Shortcuts"
 msgstr "키보드 단축키"
 
 #: src/ui/window/main-window-actions.c
@@ -1584,7 +1588,7 @@ msgid "Quit"
 msgstr "종료"
 
 #: src/ui/window/main-window-actions.c
-msgid "Import modpack…"
+msgid "Import Modpack…"
 msgstr "모드팩 가져오기…"
 
 #: src/ui/window/main-window-settings.c
@@ -1927,12 +1931,12 @@ msgid "An offline account with this name already exists."
 msgstr "이 이름의 오프라인 계정이 이미 있습니다."
 
 #: src/ui/pages/servers-page-dialogs.c
-msgid "Edit server"
+msgid "Edit Server"
 msgstr "서버 편집"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
-msgid "Add server"
+msgid "Add Server"
 msgstr "서버 추가"
 
 #: src/ui/pages/servers-page-dialogs.c
@@ -2131,7 +2135,7 @@ msgid "World archives (*.zip)"
 msgstr "월드 아카이브 (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
-msgid "Add world"
+msgid "Add World"
 msgstr "월드 추가"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
@@ -2143,7 +2147,7 @@ msgid "Copy seed"
 msgstr "시드 복사"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-msgid "Add world…"
+msgid "Add World…"
 msgstr "월드 추가…"
 
 #: resources/ui/content-page.ui
@@ -2159,7 +2163,7 @@ msgid "Dismiss"
 msgstr "닫기"
 
 #: resources/ui/export-modpack-dialog.ui
-msgid "Export modpack metadata"
+msgid "Export Modpack Metadata"
 msgstr "내보내기 메타데이터"
 
 #: resources/ui/export-modpack-dialog.ui
@@ -2371,7 +2375,7 @@ msgstr "다운로드 취소"
 msgid "Stop Minecraft before removing Java."
 msgstr "Java를 제거하기 전에 Minecraft를 종료하세요."
 
-msgid "Show sidebar"
+msgid "Show Sidebar"
 msgstr "사이드바 표시"
 
 msgid "Allow update all to use unstable releases"
@@ -2410,7 +2414,7 @@ msgid "Modpack updated"
 msgstr "모드팩이 업데이트되었습니다"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack versions"
+msgid "Modpack Versions"
 msgstr "모드팩 버전"
 
 #: src/ui/pages/instance/instance-page-modpack.c

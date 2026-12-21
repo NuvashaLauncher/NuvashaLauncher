@@ -400,7 +400,7 @@ msgid "Search"
 msgstr "Söka"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update all"
+msgid "Update All"
 msgstr "Uppdatera alla"
 
 #: src/ui/pages/content/content-page-ui.c
@@ -416,7 +416,7 @@ msgstr "Förlopp"
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
 #: resources/ui/skin-content.ui
-msgid "Open folder"
+msgid "Open Folder"
 msgstr "Öppna mapp"
 
 #: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
@@ -761,7 +761,7 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Hämtningen är för stor."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
 msgid "Pack could not be fetched"
 msgstr "Paketet kunde inte hämtas."
 
@@ -855,12 +855,12 @@ msgstr "Skapa instans"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-msgid "Download modpack"
+msgid "Download Modpack"
 msgstr "Ladda ner Modpack"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
-msgid "Import modpack"
+msgid "Import Modpack"
 msgstr "Importera Modpack"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
@@ -882,7 +882,7 @@ msgstr ""
 "ord."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
-msgid "Choose files"
+msgid "Choose Files"
 msgstr "Välj filer"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
@@ -1091,7 +1091,7 @@ msgstr "Exporterar modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Export modpack"
+msgid "Export Modpack"
 msgstr "Exportera Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1182,7 +1182,7 @@ msgstr "Java"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java downloader"
+msgid "Java Downloader"
 msgstr "Java-hämtare"
 
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1250,7 +1250,7 @@ msgid "Duplicate"
 msgstr "Duplicera"
 
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Delete instance"
+msgid "Delete Instance"
 msgstr "Ta bort instans"
 
 #: src/ui/pages/instance/instance-page-stats.c
@@ -1320,12 +1320,16 @@ msgstr "Skapad"
 msgid "Unknown"
 msgstr "Okänd"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
+#: resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Resurspaket"
 
 #: src/ui/pages/instance/instance-page.c
-msgid "Shader packs"
+msgid "Resource Packs"
+msgstr "Resurspaket"
+
+#: src/ui/pages/instance/instance-page.c
+msgid "Shader Packs"
 msgstr "Shader-paket"
 
 #: src/ui/pages/instance/instance-page.c
@@ -1602,7 +1606,7 @@ msgid "Preferences"
 msgstr "Inställningar"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
+msgid "Keyboard Shortcuts"
 msgstr "Kortkommandon"
 
 #: src/ui/window/main-window-actions.c
@@ -1610,7 +1614,7 @@ msgid "Quit"
 msgstr "Sluta"
 
 #: src/ui/window/main-window-actions.c
-msgid "Import modpack…"
+msgid "Import Modpack…"
 msgstr "Importera Modpack…"
 
 #: src/ui/window/main-window-settings.c
@@ -1954,12 +1958,12 @@ msgid "An offline account with this name already exists."
 msgstr "Ett offlinekonto med detta namn finns redan."
 
 #: src/ui/pages/servers-page-dialogs.c
-msgid "Edit server"
+msgid "Edit Server"
 msgstr "Redigera server"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
-msgid "Add server"
+msgid "Add Server"
 msgstr "Lägg till server"
 
 #: src/ui/pages/servers-page-dialogs.c
@@ -2152,7 +2156,7 @@ msgid "World archives (*.zip)"
 msgstr "Världsarkiv (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
-msgid "Add world"
+msgid "Add World"
 msgstr "Lägg till värld"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
@@ -2164,7 +2168,7 @@ msgid "Copy seed"
 msgstr "Kopiera frö"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-msgid "Add world…"
+msgid "Add World…"
 msgstr "Lägg till värld…"
 
 #: resources/ui/content-page.ui
@@ -2180,7 +2184,7 @@ msgid "Dismiss"
 msgstr "Stäng"
 
 #: resources/ui/export-modpack-dialog.ui
-msgid "Export modpack metadata"
+msgid "Export Modpack Metadata"
 msgstr "Exportera modpack-metadata"
 
 #: resources/ui/export-modpack-dialog.ui
@@ -2394,7 +2398,7 @@ msgstr "Avbryt hämtningen"
 msgid "Stop Minecraft before removing Java."
 msgstr "Stäng Minecraft innan du tar bort Java."
 
-msgid "Show sidebar"
+msgid "Show Sidebar"
 msgstr "Visa sidopanel"
 
 msgid "Allow update all to use unstable releases"
@@ -2433,7 +2437,7 @@ msgid "Modpack updated"
 msgstr "Modpaketet har uppdaterats"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack versions"
+msgid "Modpack Versions"
 msgstr "Modpaketets versioner"
 
 #: src/ui/pages/instance/instance-page-modpack.c

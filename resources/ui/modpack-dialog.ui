@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <template class="NuvashaLauncherDownloadModpackDialog" parent="AdwDialog">
-    <property name="title" translatable="yes">Download modpack</property>
+    <property name="title" translatable="yes">Download Modpack</property>
     <property name="width-request">320</property>
     <property name="height-request">120</property>
     <child><object class="AdwNavigationView" id="nav"/></child>

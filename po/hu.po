@@ -401,7 +401,7 @@ msgid "Search"
 msgstr "Keresés"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update all"
+msgid "Update All"
 msgstr "Összes frissítése"
 
 #: src/ui/pages/content/content-page-ui.c
@@ -417,7 +417,7 @@ msgstr "Folyamat"
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
 #: resources/ui/skin-content.ui
-msgid "Open folder"
+msgid "Open Folder"
 msgstr "Nyissa meg a mappát"
 
 #: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
@@ -768,7 +768,7 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "A letöltés túl nagy."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c
+#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
 msgid "Pack could not be fetched"
 msgstr "A csomag letöltése sikertelen."
 
@@ -861,12 +861,12 @@ msgstr "Példány létrehozása"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-msgid "Download modpack"
+msgid "Download Modpack"
 msgstr "Modpack letöltése"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
-msgid "Import modpack"
+msgid "Import Modpack"
 msgstr "Modpack importálása"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
@@ -888,7 +888,7 @@ msgstr ""
 "egy másik szóval!."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
-msgid "Choose files"
+msgid "Choose Files"
 msgstr "Fájlok kiválasztása"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
@@ -1097,7 +1097,7 @@ msgstr "Modpack exportálása"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Export modpack"
+msgid "Export Modpack"
 msgstr "Modpack exportálása"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1189,7 +1189,7 @@ msgstr "Jáva"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java downloader"
+msgid "Java Downloader"
 msgstr "Java-letöltő"
 
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1257,7 +1257,7 @@ msgid "Duplicate"
 msgstr "Másolat"
 
 #: src/ui/pages/instance/instance-page-settings.c
-msgid "Delete instance"
+msgid "Delete Instance"
 msgstr "Példány törlése"
 
 #: src/ui/pages/instance/instance-page-stats.c
@@ -1327,12 +1327,16 @@ msgstr "Létrehozva"
 msgid "Unknown"
 msgstr "Ismeretlen"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/server-dialog.ui
+#: resources/ui/server-dialog.ui
 msgid "Resource packs"
 msgstr "Erőforrás csomagok"
 
 #: src/ui/pages/instance/instance-page.c
-msgid "Shader packs"
+msgid "Resource Packs"
+msgstr "Erőforrás csomagok"
+
+#: src/ui/pages/instance/instance-page.c
+msgid "Shader Packs"
 msgstr "Shader-csomagok"
 
 #: src/ui/pages/instance/instance-page.c
@@ -1609,7 +1613,7 @@ msgid "Preferences"
 msgstr "Beállítások"
 
 #: src/ui/window/main-window-actions.c
-msgid "Keyboard shortcuts"
+msgid "Keyboard Shortcuts"
 msgstr "Billentyűparancsok"
 
 #: src/ui/window/main-window-actions.c
@@ -1617,7 +1621,7 @@ msgid "Quit"
 msgstr "Kilép"
 
 #: src/ui/window/main-window-actions.c
-msgid "Import modpack…"
+msgid "Import Modpack…"
 msgstr "Modpack importálása…"
 
 #: src/ui/window/main-window-settings.c
@@ -1961,12 +1965,12 @@ msgid "An offline account with this name already exists."
 msgstr "Már létezik ilyen nevű offline fiók."
 
 #: src/ui/pages/servers-page-dialogs.c
-msgid "Edit server"
+msgid "Edit Server"
 msgstr "Szerver szerkesztése"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
-msgid "Add server"
+msgid "Add Server"
 msgstr "Szerver hozzáadása"
 
 #: src/ui/pages/servers-page-dialogs.c
@@ -2159,7 +2163,7 @@ msgid "World archives (*.zip)"
 msgstr "Világarchívumok (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
-msgid "Add world"
+msgid "Add World"
 msgstr "Világ hozzáadása"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
@@ -2171,7 +2175,7 @@ msgid "Copy seed"
 msgstr "Mag másolása"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-msgid "Add world…"
+msgid "Add World…"
 msgstr "Világ hozzáadása…"
 
 #: resources/ui/content-page.ui
@@ -2187,7 +2191,7 @@ msgid "Dismiss"
 msgstr "Elutasítás"
 
 #: resources/ui/export-modpack-dialog.ui
-msgid "Export modpack metadata"
+msgid "Export Modpack Metadata"
 msgstr "Exportálja a modpack metaadatokat"
 
 #: resources/ui/export-modpack-dialog.ui
@@ -2400,7 +2404,7 @@ msgstr "Letöltés megszakítása"
 msgid "Stop Minecraft before removing Java."
 msgstr "A Java eltávolítása előtt zárja be a Minecraftot."
 
-msgid "Show sidebar"
+msgid "Show Sidebar"
 msgstr "Oldalsáv megjelenítése"
 
 msgid "Allow update all to use unstable releases"
@@ -2439,7 +2443,7 @@ msgid "Modpack updated"
 msgstr "A modcsomag frissítve"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack versions"
+msgid "Modpack Versions"
 msgstr "A modcsomag verziói"
 
 #: src/ui/pages/instance/instance-page-modpack.c

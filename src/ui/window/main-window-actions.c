@@ -95,7 +95,7 @@ on_import_modpack (GSimpleAction *action G_GNUC_UNUSED,
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
 
-  gtk_file_dialog_set_title (dialog, _("Import modpack"));
+  gtk_file_dialog_set_title (dialog, _("Import Modpack"));
   g_autoptr (GFile) home = g_file_new_for_path (g_get_home_dir ());
   gtk_file_dialog_set_initial_folder (dialog, home);
   gtk_file_filter_set_name (filter, _("Modrinth modpacks (*.mrpack)"));
@@ -198,7 +198,7 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
   adw_shortcuts_section_add (
     general, adw_shortcuts_item_new (_("Preferences"), "<primary>comma"));
   adw_shortcuts_section_add (
-    general, adw_shortcuts_item_new (_("Keyboard shortcuts"), "<primary>question"));
+    general, adw_shortcuts_item_new (_("Keyboard Shortcuts"), "<primary>question"));
   adw_shortcuts_section_add (
     general, adw_shortcuts_item_new (_("Quit"), "<primary>q"));
 
@@ -225,8 +225,8 @@ create_add_menu (void)
   GMenu *menu = g_menu_new ();
 
   g_menu_append (menu, _("Create Instance"), "win.create-instance");
-  g_menu_append (menu, _("Download modpack"), "win.download-modpack");
-  g_menu_append (menu, _("Import modpack…"), "win.import-modpack");
+  g_menu_append (menu, _("Download Modpack"), "win.download-modpack");
+  g_menu_append (menu, _("Import Modpack…"), "win.import-modpack");
 
   return menu;
 }
@@ -241,7 +241,7 @@ create_app_menu (void)
   g_menu_append (general, _("Preferences"), "win.settings");
   g_menu_append_section (menu, NULL, G_MENU_MODEL (general));
 
-  g_menu_append (rest, _("Keyboard shortcuts"), "win.shortcuts");
+  g_menu_append (rest, _("Keyboard Shortcuts"), "win.shortcuts");
   g_menu_append (rest, _("About Nuvasha Launcher"), "win.about");
   g_menu_append_section (menu, NULL, G_MENU_MODEL (rest));
 
