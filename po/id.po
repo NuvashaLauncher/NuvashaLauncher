@@ -2423,3 +2423,67 @@ msgstr "Penyedia unduhan Java"
 
 msgid "No Java builds are available for this system."
 msgstr "Tidak ada versi Java yang tersedia untuk sistem ini."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "Terpasang"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "Memasang…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Modpack telah diperbarui"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack versions"
+msgstr "Versi modpack"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "Tidak ada versi yang tersedia"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Menyiapkan pembaruan modpack"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+#, c-format
+msgid "Provider: %s"
+msgstr "Penyedia: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "Menghapus…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "Tutup Minecraft untuk mengganti versi."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "Modpack instans ini sedang diperbarui."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "Versi dependensi yang diperlukan saling bertentangan."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The required dependency version is unavailable for this instance."
+msgstr "Versi dependensi yang diperlukan tidak tersedia untuk instans ini."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "Perbarui"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "Memperbarui…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "Tunggu hingga operasi pada instans ini selesai."

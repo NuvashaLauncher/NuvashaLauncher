@@ -2434,3 +2434,67 @@ msgstr "Java indirme kaynağı"
 
 msgid "No Java builds are available for this system."
 msgstr "Bu sistem için kullanılabilir Java sürümü yok."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "Kurulu"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "Kuruluyor…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Mod paketi güncellendi"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack versions"
+msgstr "Mod paketi sürümleri"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "Kullanılabilir sürüm yok"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Mod paketi güncellemesi hazırlanıyor"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+#, c-format
+msgid "Provider: %s"
+msgstr "Sağlayıcı: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "Kaldırılıyor…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "Sürümü değiştirmek için Minecraft’ı kapatın."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "Bu örneğin mod paketi güncelleniyor."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The required dependency version is unavailable for this instance."
+msgstr "Bağımlılığın gerekli sürümü bu örnek için kullanılamıyor."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "Güncelle"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "Güncelleniyor…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "Bu örnekte devam eden işlemin tamamlanmasını bekleyin."

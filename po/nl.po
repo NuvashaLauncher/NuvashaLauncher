@@ -2448,3 +2448,67 @@ msgstr "Aanbieder van Java-downloads"
 
 msgid "No Java builds are available for this system."
 msgstr "Er zijn geen Java-versies beschikbaar voor dit systeem."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "Geïnstalleerd"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "Bezig met installeren…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Modpack bijgewerkt"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack versions"
+msgstr "Modpackversies"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "Geen versies beschikbaar"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Modpackupdate voorbereiden"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+#, c-format
+msgid "Provider: %s"
+msgstr "Aanbieder: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "Bezig met verwijderen…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "Sluit Minecraft om van versie te wisselen."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "Het modpack van deze instantie wordt bijgewerkt."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "De vereiste versies van de afhankelijkheden zijn onderling onverenigbaar."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The required dependency version is unavailable for this instance."
+msgstr "De vereiste versie van de afhankelijkheid is niet beschikbaar voor deze instantie."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "Bijwerken"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "Bezig met bijwerken…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "Wacht tot de huidige bewerking voor deze instantie is voltooid."

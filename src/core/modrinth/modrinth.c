@@ -1102,14 +1102,21 @@ nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *versio
           g_hash_table_contains (installed, dependency->project_id))
         continue;
 
-      /* The same project (or pinned version) twice is one file: installing it
-       * twice would leave two copies of it in the folder. */
+      /* A pin is stricter than a project-only requirement. Keep distinct pins
+       * so the planner can reject an incompatible pair. */
       for (guint j = 0; j < pending->len && !already; j++)
         {
           NuvashaLauncherModrinthDependency *one = g_ptr_array_index (pending, j);
 
           if (dependency->project_id != NULL && one->project_id != NULL)
-            already = g_strcmp0 (one->project_id, dependency->project_id) == 0;
+            {
+              if (g_strcmp0 (one->project_id, dependency->project_id) != 0)
+                continue;
+              if (one->version_id == NULL && dependency->version_id != NULL)
+                one->version_id = g_strdup (dependency->version_id);
+              already = dependency->version_id == NULL ||
+                        g_strcmp0 (one->version_id, dependency->version_id) == 0;
+            }
           else if (dependency->version_id != NULL && one->version_id != NULL)
             already = g_strcmp0 (one->version_id, dependency->version_id) == 0;
         }

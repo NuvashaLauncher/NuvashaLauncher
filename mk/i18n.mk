@@ -7,7 +7,7 @@ PO_LOCATION ?= file
 POT_FILE    := build/nuvashalauncher.pot
 
 pot: | build
-	xgettext --from-code=UTF-8 --keyword=_ --keyword=N_ --keyword=ngettext:1,2 \
+	xgettext --from-code=UTF-8 --keyword=_ --keyword=N_ --keyword=ngettext:1,2 --keyword=g_dpgettext2:2c,3 \
 		--add-location=$(PO_LOCATION) \
 		--files-from=po/POTFILES.in --output=$(POT_FILE)
 

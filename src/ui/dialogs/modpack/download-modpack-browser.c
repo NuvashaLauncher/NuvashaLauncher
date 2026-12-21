@@ -712,7 +712,6 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
     gtk_widget_set_margin_start (GTK_WIDGET (selection_label), 6);
 
     gtk_widget_add_css_class (GTK_WIDGET (selection_button), "suggested-action");
-    gtk_widget_add_css_class (GTK_WIDGET (selection_button), "pill");
     gtk_widget_set_margin_end (GTK_WIDGET (selection_button), 6);
 
     gtk_action_bar_pack_start (selection_bar, GTK_WIDGET (selection_label));

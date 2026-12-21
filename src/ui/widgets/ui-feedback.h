@@ -20,6 +20,8 @@ void nuvashalauncher_ui_show_toast (GtkWidget  *page,
                         const char *message);
 
 GtkWidget *nuvashalauncher_ui_loading_child (void);
+char *nuvashalauncher_ui_shorten_label (const char *text, glong max_chars);
+void nuvashalauncher_ui_compact_version_row (AdwActionRow *row);
 void nuvashalauncher_ui_clear_error_label (GtkLabel *label);
 void nuvashalauncher_ui_cancel_dialog (GtkButton *button, gpointer user_data);
 void nuvashalauncher_ui_show_error (GtkWidget *parent, const char *title,

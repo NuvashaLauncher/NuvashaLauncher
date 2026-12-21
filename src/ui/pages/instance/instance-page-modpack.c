@@ -182,14 +182,9 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpoi
 }
 
 static void
-on_update_confirmed (GObject *source, GAsyncResult *result, gpointer user_data)
+start_modpack_update (NuvashaLauncherInstancePage *page,
+                      NuvashaLauncherModrinthVersion *version)
 {
-  g_autoptr (NuvashaLauncherInstancePage) page = user_data;
-  NuvashaLauncherModrinthVersion *version = g_object_get_data (source, "confirmed-version");
-  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
-  if (page->instance == NULL || g_strcmp0 (response, "update") != 0 ||
-      nuvashalauncher_instance_is_updating_modpack (page->instance))
-    return;
   if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (page->launcher)))
     {
       instance_page_show_toast (page, _("Stop Minecraft to change versions."));
@@ -379,20 +374,7 @@ on_apply_clicked (GtkButton *button G_GNUC_UNUSED, AdwDialog *dialog)
       nuvashalauncher_instance_is_updating_modpack (page->instance))
     return;
 
-  g_autofree char *name = instance_string (page->instance, "modpack-name");
-  g_autofree char *current = instance_string (page->instance, "modpack-version-id");
-  g_autofree char *body = g_strdup_printf (_("%s will change from version %s to %s."),
-                                          name, current, version->version_number);
-  AdwAlertDialog *confirmation =
-    ADW_ALERT_DIALOG (adw_alert_dialog_new (_("Change modpack version?"), body));
-  g_object_set_data_full (G_OBJECT (confirmation), "confirmed-version",
-                         nuvashalauncher_modrinth_version_copy (version),
-                         (GDestroyNotify) nuvashalauncher_modrinth_version_free);
-  adw_alert_dialog_add_responses (confirmation, "cancel", _("Cancel"), "update", _("Apply"), NULL);
-  adw_alert_dialog_set_default_response (confirmation, "cancel");
-  adw_alert_dialog_set_response_appearance (confirmation, "update", ADW_RESPONSE_SUGGESTED);
-  adw_alert_dialog_choose (confirmation, GTK_WIDGET (page), NULL,
-                           on_update_confirmed, g_object_ref (page));
+  start_modpack_update (page, version);
 }
 
 static void
@@ -400,13 +382,12 @@ add_version_row (ModpackPicker *picker, NuvashaLauncherModrinthVersion *version)
 {
   AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
   g_autofree char *title = nuvashalauncher_modrinth_modpack_version_title (version);
-  adw_action_row_set_title_lines (row, 1);
-  adw_action_row_set_subtitle_lines (row, 1);
   adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
   if (g_strcmp0 (version->name, version->version_number) != 0)
     adw_action_row_set_subtitle (row, version->name);
   nuvashalauncher_modrinth_add_version_badge (row, version->version_type);
+  nuvashalauncher_ui_compact_version_row (row);
 
   GtkWidget *installed = gtk_label_new (g_dpgettext2 (NULL, "modpack version", "Installed"));
   gtk_widget_add_css_class (installed, "dim-label");
@@ -450,20 +431,11 @@ populate_picker (ModpackPicker *picker, GPtrArray *versions, NuvashaLauncherInst
 {
   g_autoptr (AdwDialog) dialog = g_steal_pointer (&picker->dialog);
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_dialog_get_child (dialog));
-  GtkWidget *scroll = gtk_scrolled_window_new ();
   picker->list = GTK_LIST_BOX (gtk_list_box_new ());
-  gtk_list_box_set_selection_mode (picker->list, GTK_SELECTION_SINGLE);
-  gtk_widget_add_css_class (GTK_WIDGET (picker->list), "boxed-list");
-  gtk_widget_set_margin_top (GTK_WIDGET (picker->list), 12);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (picker->list), 12);
-  gtk_widget_set_margin_start (GTK_WIDGET (picker->list), 12);
-  gtk_widget_set_margin_end (GTK_WIDGET (picker->list), 12);
+  GtkScrolledWindow *scroll = nuvashalauncher_modrinth_version_picker_set_list (dialog, picker->list);
   picker->versions = g_ptr_array_ref (versions);
   refresh_installed_version (picker, page->instance);
   append_version_batch (picker);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (picker->list));
-  adw_toolbar_view_set_content (toolbar, scroll);
 
   GtkWidget *footer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
   gtk_widget_set_margin_top (footer, 12);
@@ -497,7 +469,7 @@ populate_picker (ModpackPicker *picker, GPtrArray *versions, NuvashaLauncherInst
   g_signal_connect_object (page->instance, "notify::updating-modpack",
                            G_CALLBACK (on_picker_update_state), dialog, 0);
   g_signal_connect_object (page->launcher, "state", G_CALLBACK (on_picker_launch_state), dialog, 0);
-  GtkAdjustment *position = gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (scroll));
+  GtkAdjustment *position = gtk_scrolled_window_get_vadjustment (scroll);
   g_signal_connect_object (position, "value-changed", G_CALLBACK (on_version_scroll), dialog, 0);
   refresh_picker (picker);
 }
@@ -524,7 +496,7 @@ on_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
   if (versions == NULL || versions->len == 0)
     {
       nuvashalauncher_modrinth_version_picker_show_empty (picker->dialog, NULL,
-        versions == NULL ? _("Could not load versions") : _("No versions available"));
+        versions == NULL ? _("Could not load versions. Try again.") : _("No versions available"));
       modpack_picker_free (picker);
       return;
     }
@@ -546,7 +518,7 @@ open_version_picker (AdwActionRow *row G_GNUC_UNUSED, gpointer user_data)
   g_autoptr (GCancellable) cancellable = g_cancellable_new ();
   g_autofree char *name = instance_string (page->instance, "modpack-name");
   AdwDialog *dialog = nuvashalauncher_modrinth_version_picker_open (
-    GTK_WIDGET (page), name, 420, 440, cancellable, &page->modpack_picker);
+    GTK_WIDGET (page), name, cancellable, &page->modpack_picker);
   if (dialog == NULL)
     return;
 

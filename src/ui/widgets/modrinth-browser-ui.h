@@ -85,8 +85,6 @@ char *nuvashalauncher_modrinth_modpack_version_title (const NuvashaLauncherModri
 AdwDialog *nuvashalauncher_modrinth_version_picker_open (
   GtkWidget    *parent,
   const char   *title,
-  int           width,
-  int           height,
   GCancellable *cancellable,
   AdwDialog   **active_slot);
 
@@ -96,9 +94,12 @@ void nuvashalauncher_modrinth_version_picker_show_empty (
   const char *icon_name,
   const char *title);
 
+GtkScrolledWindow *nuvashalauncher_modrinth_version_picker_set_list (
+  AdwDialog *dialog, GtkListBox *list);
+
 /* Populates a single-selection list in batches, with one Install action. */
 void nuvashalauncher_modrinth_version_picker_populate (
-  AdwDialog *dialog, GPtrArray *versions, const char *installed_id,
+  AdwDialog *dialog, GPtrArray *versions, const char *installed_id, gboolean updates_existing,
   NuvashaLauncherModrinthVersionRowFunc build_row,
   NuvashaLauncherModrinthVersionInstallFunc install,
   gpointer user_data, GDestroyNotify destroy_data);

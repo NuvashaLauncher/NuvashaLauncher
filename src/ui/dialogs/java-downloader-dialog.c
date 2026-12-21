@@ -24,7 +24,8 @@ struct _NuvashaLauncherJavaDownloaderDialog
   GtkStack *stack;
   AdwStatusPage *error_page;
   GtkButton *retry_button;
-  AdwPreferencesGroup *releases_group;
+  GtkWidget *install_footer;
+  GtkLabel *provider_label;
   GtkListBox *releases_list;
   GtkButton *install_button;
   gboolean working;
@@ -47,6 +48,14 @@ refresh_release_selection (NuvashaLauncherJavaDownloaderDialog *self)
   GtkListBoxRow *selected = gtk_list_box_get_selected_row (self->releases_list);
   gboolean selected_installed = selected != NULL && gtk_widget_get_visible (
     g_object_get_data (G_OBJECT (selected), "installed-label"));
+
+  GtkListBoxRow *provider_row = selected != NULL
+    ? selected : gtk_list_box_get_row_at_index (self->releases_list, 0);
+  NuvashaLauncherJavaRelease *release = provider_row != NULL
+    ? g_object_get_data (G_OBJECT (provider_row), "java-release") : NULL;
+  g_autofree char *provider = release != NULL
+    ? g_strdup_printf (_("Provider: %s"), nuvashalauncher_java_release_provider (release)) : NULL;
+  gtk_label_set_text (self->provider_label, provider != NULL ? provider : "");
 
   gtk_widget_set_sensitive (GTK_WIDGET (self->releases_list), !self->working);
   gtk_widget_set_sensitive (GTK_WIDGET (self->install_button), selected != NULL && !self->working);
@@ -372,8 +381,6 @@ build_release_row (const NuvashaLauncherJavaRelease *release,
   AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
   g_autofree char *title = NULL;
   g_autofree char *subtitle = NULL;
-  adw_action_row_set_title_lines (row, 1);
-  adw_action_row_set_subtitle_lines (row, 1);
   adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
 
   if (release->lts && recommended)
@@ -396,6 +403,7 @@ build_release_row (const NuvashaLauncherJavaRelease *release,
       subtitle = g_strdup (release->version_display);
     }
   adw_action_row_set_subtitle (row, subtitle);
+  nuvashalauncher_ui_compact_version_row (row);
 
 
   GtkWidget *installed = gtk_label_new (_("Installed"));
@@ -450,9 +458,6 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  adw_preferences_group_set_title (self->releases_group,
-    nuvashalauncher_java_release_provider (g_ptr_array_index (releases, 0)));
-
   /* Pick the closest compatible release (smallest major >= required_java). */
   int recommended_major = 0;
   if (self->required_java > 0)
@@ -476,7 +481,7 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
     }
 
   gtk_stack_set_visible_child_name (self->stack, "list");
-  gtk_widget_set_visible (GTK_WIDGET (self->install_button), TRUE);
+  gtk_widget_set_visible (self->install_footer, TRUE);
   refresh_release_selection (self);
   g_object_unref (self);
 }
@@ -491,7 +496,7 @@ load_releases (NuvashaLauncherJavaDownloaderDialog *self)
     }
 
   gtk_stack_set_visible_child_name (self->stack, "loading");
-  gtk_widget_set_visible (GTK_WIDGET (self->install_button), FALSE);
+  gtk_widget_set_visible (self->install_footer, FALSE);
 
   self->list_scope = nuvashalauncher_java_download_list_async (
     nuvashalauncher_downloads_get_service (),
@@ -520,6 +525,8 @@ nuvashalauncher_java_downloader_dialog_dispose (GObject *object)
 
   self->releases_list = NULL;
   self->install_button = NULL;
+  self->provider_label = NULL;
+  self->install_footer = NULL;
   self->stack = NULL;
   self->toast_overlay = NULL;
   g_weak_ref_clear (&self->java_row_ref);
@@ -553,9 +560,8 @@ nuvashalauncher_java_downloader_dialog_class_init (
   gtk_widget_class_bind_template_child (widget_class,
                                         NuvashaLauncherJavaDownloaderDialog,
                                         retry_button);
-  gtk_widget_class_bind_template_child (widget_class,
-                                        NuvashaLauncherJavaDownloaderDialog,
-                                        releases_group);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherJavaDownloaderDialog, install_footer);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherJavaDownloaderDialog, provider_label);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherJavaDownloaderDialog, releases_list);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherJavaDownloaderDialog, install_button);
 }
@@ -564,17 +570,9 @@ static void
 nuvashalauncher_java_downloader_dialog_init (
   NuvashaLauncherJavaDownloaderDialog *self)
 {
-  const char *arch = nuvashalauncher_java_download_host_arch ();
-
   gtk_widget_init_template (GTK_WIDGET (self));
 
   g_weak_ref_init (&self->java_row_ref, NULL);
-
-  if (arch != NULL)
-    {
-      g_autofree char *desc = g_strdup_printf (_("Linux (%s)"), arch);
-      adw_preferences_group_set_description (self->releases_group, desc);
-    }
 
   g_signal_connect_object (self->retry_button, "clicked",
                            G_CALLBACK (on_retry_clicked), self, 0);

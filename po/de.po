@@ -2463,3 +2463,67 @@ msgstr "Anbieter für Java-Downloads"
 
 msgid "No Java builds are available for this system."
 msgstr "Für dieses System sind keine Java-Versionen verfügbar."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "Installiert"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "Wird installiert…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Modpack aktualisiert"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack versions"
+msgstr "Modpack-Versionen"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "Keine Versionen verfügbar"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Modpack-Aktualisierung wird vorbereitet"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+#, c-format
+msgid "Provider: %s"
+msgstr "Anbieter: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "Wird entfernt…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "Beende Minecraft, um die Version zu wechseln."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "Das Modpack dieser Instanz wird gerade aktualisiert."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "Die benötigten Versionen der Abhängigkeiten sind nicht miteinander vereinbar."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The required dependency version is unavailable for this instance."
+msgstr "Die benötigte Version der Abhängigkeit ist für diese Instanz nicht verfügbar."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "Aktualisieren"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "Wird aktualisiert…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "Warte, bis der laufende Vorgang für diese Instanz abgeschlossen ist."

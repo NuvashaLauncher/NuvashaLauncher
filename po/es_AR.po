@@ -2537,10 +2537,6 @@ msgid "Change modpack version…"
 msgstr "Cambiar versión del modpack…"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-msgid "Change modpack version?"
-msgstr "¿Cambiar la versión del modpack?"
-
-#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Change version"
 msgstr "Cambiar versión"
 
@@ -2551,10 +2547,6 @@ msgstr "Actual"
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "No versions available"
 msgstr "No hay versiones disponibles"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Could not load versions"
-msgstr "No se pudieron cargar las versiones"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Stop Minecraft to change versions."
@@ -2568,11 +2560,6 @@ msgstr "¿Cambiar de %s a %s? Esto puede reemplazar archivos del modpack. Podés
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack versions"
 msgstr "Versiones del modpack"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, c-format
-msgid "%s will change from version %s to %s."
-msgstr "%s pasará de la versión %s a la %s."
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Updating…"
@@ -2594,3 +2581,20 @@ msgstr "Instalando…"
 #: src/ui/dialogs/java-downloader-dialog.c
 msgid "Removing…"
 msgstr "Eliminando…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+#, c-format
+msgid "Provider: %s"
+msgstr "Proveedor: %s"
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "Las versiones requeridas de las dependencias son incompatibles entre sí."
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The required dependency version is unavailable for this instance."
+msgstr "La versión requerida de la dependencia no está disponible para esta instancia."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "Se está actualizando el modpack de esta instancia."

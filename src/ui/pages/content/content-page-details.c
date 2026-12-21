@@ -199,7 +199,7 @@ on_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   NuvashaLauncherContentFile *installed =
     installed_project_file (self, first->project_id);
   nuvashalauncher_modrinth_version_picker_populate (
-    fetch->dialog, versions, installed != NULL ? installed->version_id : NULL,
+    fetch->dialog, versions, installed != NULL ? installed->version_id : NULL, installed != NULL,
     build_content_version_row, on_picker_install, state, content_picker_state_free);
   row_version_fetch_free (fetch);
 }
@@ -213,7 +213,7 @@ nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
 
   g_autoptr (GCancellable) cancellable = g_cancellable_new ();
   AdwDialog *dialog = nuvashalauncher_modrinth_version_picker_open (
-    GTK_WIDGET (self), project->title, 520, 460,
+    GTK_WIDGET (self), project->title,
     cancellable, &self->browse.version_picker);
   if (dialog == NULL)
     return;

@@ -268,7 +268,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   state->project = nuvashalauncher_modrinth_project_copy (fetch->project);
 
   nuvashalauncher_modrinth_version_picker_populate (
-    fetch->picker, versions, NULL,
+    fetch->picker, versions, NULL, FALSE,
     build_modpack_version_row, on_modpack_picker_install, state, modpack_picker_state_free);
   modpack_version_fetch_free (fetch);
 }
@@ -282,7 +282,7 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
 
   g_autoptr (GCancellable) cancellable = g_cancellable_new ();
   AdwDialog *picker = nuvashalauncher_modrinth_version_picker_open (
-    GTK_WIDGET (self), project->title, 420, 440,
+    GTK_WIDGET (self), project->title,
     cancellable, &self->version_picker);
   if (picker == NULL)
     return;

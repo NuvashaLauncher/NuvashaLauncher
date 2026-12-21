@@ -51,6 +51,36 @@ nuvashalauncher_ui_loading_child (void)
   return GTK_WIDGET (box);
 }
 
+char *
+nuvashalauncher_ui_shorten_label (const char *text, glong max_chars)
+{
+  if (text == NULL || g_utf8_strlen (text, -1) <= max_chars)
+    return g_strdup (text);
+
+  g_autofree char *prefix = g_utf8_substring (text, 0, max_chars - 1);
+  return g_strconcat (prefix, "…", NULL);
+}
+
+void
+nuvashalauncher_ui_compact_version_row (AdwActionRow *row)
+{
+  const char *title = adw_preferences_row_get_title (ADW_PREFERENCES_ROW (row));
+  const char *subtitle = adw_action_row_get_subtitle (row);
+  g_autofree char *short_title = nuvashalauncher_ui_shorten_label (title, 36);
+  g_autofree char *short_subtitle = nuvashalauncher_ui_shorten_label (subtitle, 36);
+
+  adw_action_row_set_title_lines (row, 1);
+  adw_action_row_set_subtitle_lines (row, 1);
+  if (g_strcmp0 (title, short_title) == 0 && g_strcmp0 (subtitle, short_subtitle) == 0)
+    return;
+
+  g_autofree char *tooltip = subtitle != NULL && *subtitle != '\0'
+    ? g_strdup_printf ("%s\n%s", title, subtitle) : g_strdup (title);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (row), tooltip);
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), short_title);
+  adw_action_row_set_subtitle (row, short_subtitle);
+}
+
 void
 nuvashalauncher_ui_clear_error_label (GtkLabel *label)
 {

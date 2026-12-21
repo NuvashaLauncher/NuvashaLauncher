@@ -69,13 +69,15 @@ test_dependency_kinds (void)
                                           &error);
   g_assert_no_error (error);
 
-  /* Only what the version cannot run without: the optional and the
-   * embedded ones are not fetched, and the duplicate of the required
-   * dependency is one file, not two. */
-  g_assert_cmpuint (pending->len, ==, 1);
-  g_assert_cmpstr (((NuvashaLauncherModrinthDependency *) g_ptr_array_index (pending, 0))
-                       ->project_id,
-                   ==, "AANobbMI");
+  /* Optional and embedded dependencies are excluded. Distinct pins for the
+   * same project remain visible to the planner so it can report the conflict. */
+  g_assert_cmpuint (pending->len, ==, 2);
+  NuvashaLauncherModrinthDependency *first = g_ptr_array_index (pending, 0);
+  NuvashaLauncherModrinthDependency *second = g_ptr_array_index (pending, 1);
+  g_assert_cmpstr (first->project_id, ==, "AANobbMI");
+  g_assert_cmpstr (second->project_id, ==, "AANobbMI");
+  g_assert_cmpstr (first->version_id, ==, "ryOMVRuG");
+  g_assert_cmpstr (second->version_id, ==, "OihdIimA");
 
   g_assert_cmpuint (conflicts->len, ==, 1);
   g_assert_cmpstr (((NuvashaLauncherModrinthDependency *) g_ptr_array_index (conflicts, 0))
@@ -89,6 +91,35 @@ test_dependency_kinds (void)
 
   g_print ("ok - embedded and optional are left alone, a conflict is "
            "reported\n");
+}
+
+static void
+test_dependency_version_requirements (void)
+{
+  NuvashaLauncherModrinthDependency any = {
+    .project_id = "dependency", .type = NUVASHALAUNCHER_DEPENDENCY_REQUIRED
+  };
+  NuvashaLauncherModrinthDependency exact = {
+    .project_id = "dependency", .version_id = "required", .type = NUVASHALAUNCHER_DEPENDENCY_REQUIRED
+  };
+  NuvashaLauncherModrinthDependency conflicting = {
+    .project_id = "dependency", .version_id = "other", .type = NUVASHALAUNCHER_DEPENDENCY_REQUIRED
+  };
+  g_autoptr (GPtrArray) entries = g_ptr_array_new ();
+  NuvashaLauncherModrinthVersion version = { .dependencies = entries };
+  g_ptr_array_add (entries, &any);
+  g_ptr_array_add (entries, &exact);
+  g_ptr_array_add (entries, &conflicting);
+
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) pending =
+    nuvashalauncher_modrinth_resolve_install (&version, NULL, NULL, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (pending->len, ==, 2);
+  NuvashaLauncherModrinthDependency *first = g_ptr_array_index (pending, 0);
+  NuvashaLauncherModrinthDependency *second = g_ptr_array_index (pending, 1);
+  g_assert_cmpstr (first->version_id, ==, "required");
+  g_assert_cmpstr (second->version_id, ==, "other");
 }
 
 static void
@@ -377,6 +408,7 @@ main (int argc, char **argv)
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/modrinth/dependencies_of_a_version", test_dependencies_of_a_version);
   g_test_add_func ("/modrinth/dependency_kinds", test_dependency_kinds);
+  g_test_add_func ("/modrinth/dependency_version_requirements", test_dependency_version_requirements);
   g_test_add_func ("/modrinth/dependency_without_project", test_dependency_without_project);
   g_test_add_func ("/modrinth/content_types", test_content_types);
   g_test_add_func ("/modrinth/folder_and_disabled_names", test_folder_and_disabled_names);

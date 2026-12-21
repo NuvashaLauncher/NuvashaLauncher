@@ -2,8 +2,8 @@
 <interface>
   <template class="NuvashaLauncherJavaDownloaderDialog" parent="AdwDialog">
     <property name="title" translatable="yes">Java downloader</property>
-    <property name="content-width">520</property>
-    <property name="content-height">460</property>
+    <property name="content-width">420</property>
+    <property name="content-height">440</property>
     <child>
       <object class="AdwToastOverlay" id="toast_overlay">
         <property name="child">
@@ -75,21 +75,13 @@
                         <property name="hexpand">True</property>
                         <property name="hscrollbar-policy">never</property>
                         <property name="child">
-                          <object class="AdwClamp">
+                          <object class="GtkListBox" id="releases_list">
+                            <property name="selection-mode">single</property>
                             <property name="margin-start">12</property>
                             <property name="margin-end">12</property>
                             <property name="margin-top">12</property>
                             <property name="margin-bottom">12</property>
-                            <property name="child">
-                              <object class="AdwPreferencesGroup" id="releases_group">
-                                <child>
-                                  <object class="GtkListBox" id="releases_list">
-                                    <property name="selection-mode">single</property>
-                                    <style><class name="boxed-list"/></style>
-                                  </object>
-                                </child>
-                              </object>
-                            </property>
+                            <style><class name="boxed-list"/></style>
                           </object>
                         </property>
                       </object>
@@ -99,15 +91,28 @@
               </object>
             </property>
             <child type="bottom">
-              <object class="GtkButton" id="install_button">
-                <property name="label" translatable="yes">Install</property>
-                <property name="halign">end</property>
-                <property name="sensitive">False</property>
+              <object class="GtkBox" id="install_footer">
                 <property name="visible">False</property>
+                <property name="spacing">12</property>
+                <property name="margin-start">12</property>
+                <property name="margin-end">12</property>
                 <property name="margin-top">12</property>
                 <property name="margin-bottom">12</property>
-                <property name="margin-end">12</property>
-                <style><class name="suggested-action"/></style>
+                <child>
+                  <object class="GtkLabel" id="provider_label">
+                    <property name="hexpand">True</property>
+                    <property name="xalign">0</property>
+                    <property name="ellipsize">end</property>
+                    <style><class name="dim-label"/></style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="install_button">
+                    <property name="label" translatable="yes">Install</property>
+                    <property name="sensitive">False</property>
+                    <style><class name="suggested-action"/></style>
+                  </object>
+                </child>
               </object>
             </child>
           </object>

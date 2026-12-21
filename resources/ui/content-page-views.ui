@@ -200,7 +200,6 @@
             <property name="margin-end">6</property>
             <style>
               <class name="suggested-action"/>
-              <class name="pill"/>
             </style>
           </object>
         </child>

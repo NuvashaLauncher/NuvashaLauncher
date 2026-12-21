@@ -111,6 +111,8 @@ test_custom_templates_instantiate (void)
   g_assert_true (NUVASHALAUNCHER_IS_CREATE_INSTANCE_DIALOG (create));
   g_assert_true (NUVASHALAUNCHER_IS_SIGN_IN_DIALOG (sign_in));
   g_assert_true (NUVASHALAUNCHER_IS_JAVA_DOWNLOADER_DIALOG (java_dl));
+  g_assert_cmpint (adw_dialog_get_content_width (ADW_DIALOG (java_dl)), ==, 420);
+  g_assert_cmpint (adw_dialog_get_content_height (ADW_DIALOG (java_dl)), ==, 440);
   g_assert_true (GTK_IS_WIDGET (offline));
 }
 
@@ -206,22 +208,30 @@ test_picker_installs_only_selected_version (void)
   g_ptr_array_add (versions, &installed);
   g_ptr_array_add (versions, &available);
 
-  nuvashalauncher_modrinth_version_picker_populate (dialog, versions, installed.version_id,
+  nuvashalauncher_modrinth_version_picker_populate (dialog, versions, installed.version_id, TRUE,
     build_test_version_row, record_selected_version, &selected, NULL);
   GtkWidget *root = adw_dialog_get_child (dialog);
   GtkListBox *list = GTK_LIST_BOX (find_picker_widget (root, GTK_TYPE_LIST_BOX));
   GtkListBoxRow *first = gtk_list_box_get_row_at_index (list, 0);
   GtkListBoxRow *second = gtk_list_box_get_row_at_index (list, 1);
-  GtkWidget *button = find_labeled_button (root, "Install");
+  GtkWidget *button = find_labeled_button (root, "Update");
   g_assert_nonnull (button);
 
   int minimum_width;
   gtk_widget_measure (root, GTK_ORIENTATION_HORIZONTAL, -1, &minimum_width, NULL, NULL, NULL);
   g_assert_cmpint (minimum_width, <=, 420);
+  g_assert_cmpint (g_utf8_strlen (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (second)), -1), ==, 36);
+  g_assert_cmpint (g_utf8_strlen (adw_action_row_get_subtitle (ADW_ACTION_ROW (second)), -1), ==, 36);
+  g_assert_true (g_str_has_suffix (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (second)), "…"));
+  g_assert_true (g_str_has_suffix (adw_action_row_get_subtitle (ADW_ACTION_ROW (second)), "…"));
+  g_assert_true (g_str_has_prefix (gtk_widget_get_tooltip_text (GTK_WIDGET (second)), long_name));
   g_assert_cmpint (adw_action_row_get_title_lines (ADW_ACTION_ROW (second)), ==, 1);
   g_assert_cmpint (adw_action_row_get_subtitle_lines (ADW_ACTION_ROW (second)), ==, 1);
   GtkWidget *header = find_picker_widget (root, ADW_TYPE_HEADER_BAR);
   GtkWidget *title = adw_header_bar_get_title_widget (ADW_HEADER_BAR (header));
+  g_assert_cmpint (g_utf8_strlen (gtk_label_get_text (GTK_LABEL (title)), -1), ==, 36);
+  g_assert_true (g_str_has_suffix (gtk_label_get_text (GTK_LABEL (title)), "…"));
+  g_assert_cmpstr (gtk_widget_get_tooltip_text (title), ==, long_name);
   g_assert_cmpint (gtk_label_get_ellipsize (GTK_LABEL (title)), ==, PANGO_ELLIPSIZE_END);
 
   g_assert_null (find_picker_widget (GTK_WIDGET (second), GTK_TYPE_BUTTON));
@@ -237,6 +247,11 @@ test_picker_installs_only_selected_version (void)
   nuvashalauncher_modrinth_version_picker_mark_installed (dialog, available.version_id, TRUE);
   nuvashalauncher_modrinth_version_picker_set_working (dialog, FALSE);
   g_assert_false (gtk_widget_get_sensitive (button));
+
+  g_autoptr (AdwDialog) fresh = g_object_ref_sink (adw_dialog_new ());
+  nuvashalauncher_modrinth_version_picker_populate (fresh, versions, NULL, FALSE,
+    build_test_version_row, record_selected_version, &selected, NULL);
+  g_assert_nonnull (find_labeled_button (adw_dialog_get_child (fresh), "Install"));
 }
 
 int
