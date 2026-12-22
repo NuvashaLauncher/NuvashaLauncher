@@ -9,7 +9,7 @@ Install the build dependencies:
 ```sh
 sudo apt install build-essential debhelper devscripts desktop-file-utils \
   pkgconf gettext libglib2.0-dev libgtk-4-dev libadwaita-1-dev \
-  libepoxy-dev libmd4c-html0-dev libxml2-dev libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
+  libepoxy-dev libmd4c-dev libmd4c-html0-dev libxml2-dev libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
 ```
 
 From the repository root, build the committed source at `HEAD` in a temporary directory. The packages will be written next to the extracted source tree.
