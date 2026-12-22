@@ -102,17 +102,17 @@ msgid "Could not open file"
 msgstr "설치를 완료할 수 없습니다."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "파일 선택"
+msgstr "%s 파일을 선택하세요."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "파일에서 추가"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "모드 목록이 변경되었습니다. 다시 시도하세요."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -154,7 +154,7 @@ msgstr "비활성화"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "일부 모드 세부 정보를 아직 불러오는 중입니다. 잠시 후 다시 확인하세요."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -182,14 +182,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "필요한 종속 항목의 버전이 서로 충돌합니다."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "갈등\n"
+msgstr "%s와(과) 충돌함"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "%s에서 필요함"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -220,7 +220,7 @@ msgstr "새로 고침"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "업데이트 확인"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1568,19 +1568,19 @@ msgstr "버전"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "프로젝트 세부 정보 보기"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "YouTube에서 보기"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "이미지 보기"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "세부 정보"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1589,11 +1589,11 @@ msgstr "카테고리를 불러올 수 없습니다"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "프로젝트 세부 정보"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Modrinth에서 열기"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

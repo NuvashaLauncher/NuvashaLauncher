@@ -104,17 +104,17 @@ msgid "Could not open file"
 msgstr "تعذر التثبيت"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "اختر الملفات"
+msgstr "اختر ملف %s."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "إضافة من ملف"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "تغيرت قائمة التعديلات. حاول مرة أخرى."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -156,7 +156,7 @@ msgstr "تعطيل"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "لا تزال بعض تفاصيل التعديلات قيد التحميل. تحقق مرة أخرى قريبًا."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -184,14 +184,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "إصدارات التبعيات المطلوبة متعارضة."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "الصراعات\n"
+msgstr "يتعارض مع %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "مطلوب بواسطة %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -222,7 +222,7 @@ msgstr "تحديث"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "التحقق من التحديثات"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1673,19 +1673,19 @@ msgstr "الإصدارات"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "عرض تفاصيل المشروع"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "المشاهدة على YouTube"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "عرض الصورة"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "التفاصيل"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1694,11 +1694,11 @@ msgstr "تعذر تحميل الفئات"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "تفاصيل المشروع"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "فتح على Modrinth"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

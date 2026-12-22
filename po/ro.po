@@ -104,17 +104,17 @@ msgid "Could not open file"
 msgstr "Nu s-a putut instala"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "Alegeți fișierele"
+msgstr "Alegeți un fișier %s."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "Adaugă din fișier"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "Lista de moduri s-a schimbat. Încercați din nou."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -156,7 +156,7 @@ msgstr "Dezactivare"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "Unele detalii ale modurilor încă se încarcă. Încercați din nou în curând."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -184,14 +184,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "Versiunile necesare ale dependențelor sunt incompatibile între ele."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "Conflicte\n"
+msgstr "În conflict cu %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "Necesar pentru %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -222,7 +222,7 @@ msgstr "Reîmprospătează"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "Caută actualizări"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1641,19 +1641,19 @@ msgstr "Versiuni"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Vezi detaliile proiectului"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "Vizionează pe YouTube"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Vezi imaginea"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Detalii"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1662,11 +1662,11 @@ msgstr "Nu s-au putut încărca categoriile"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Detalii proiect"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Deschide pe Modrinth"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

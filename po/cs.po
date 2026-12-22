@@ -103,17 +103,17 @@ msgid "Could not open file"
 msgstr "Instalace se nezdařila"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "Vybrat soubory"
+msgstr "Vyberte soubor %s."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "Přidat ze souboru"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "Seznam modů se změnil. Zkuste to znovu."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -155,7 +155,7 @@ msgstr "Zakázat"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "Některé podrobnosti modů se stále načítají. Zkuste to za chvíli znovu."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -183,14 +183,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "Požadované verze závislostí jsou ve vzájemném konfliktu."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "Konflikty\n"
+msgstr "Koliduje s %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "Vyžadováno: %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -221,7 +221,7 @@ msgstr "Obnovit"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "Zkontrolovat aktualizace"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1623,19 +1623,19 @@ msgstr "Verze"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Zobrazit podrobnosti projektu"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "Sledovat na YouTube"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Zobrazit obrázek"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Podrobnosti"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1644,11 +1644,11 @@ msgstr "Nelze načíst kategorie"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Podrobnosti projektu"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Otevřít na Modrinth"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

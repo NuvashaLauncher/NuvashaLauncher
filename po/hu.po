@@ -104,17 +104,17 @@ msgid "Could not open file"
 msgstr "A telepítés nem sikerült"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "Fájlok kiválasztása"
+msgstr "Válasszon egy %s fájlt."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "Hozzáadás fájlból"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "A modlista megváltozott. Próbálja újra."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -156,7 +156,7 @@ msgstr "Letiltás"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "Néhány mod részletei még töltődnek. Próbálja újra hamarosan."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -184,14 +184,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "A függőségek szükséges verziói ütköznek egymással."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "Konfliktusok\n"
+msgstr "Ütközik ezzel: %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "Szükséges ehhez: %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -222,7 +222,7 @@ msgstr "Frissítés"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "Frissítések keresése"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1616,19 +1616,19 @@ msgstr "Verziók"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Projekt részleteinek megtekintése"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "Megtekintés a YouTube-on"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Kép megtekintése"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Részletek"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1637,11 +1637,11 @@ msgstr "A kategóriák betöltése nem sikerült"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Projekt részletei"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Megnyitás a Modrinth-en"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

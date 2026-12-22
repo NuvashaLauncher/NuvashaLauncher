@@ -106,15 +106,15 @@ msgstr "No se pudo abrir el archivo"
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Choose a %s file."
-msgstr "Elige un archivo %s."
+msgstr "Elija un archivo %s."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr "Añadir desde un archivo"
+msgstr "Añadir desde archivo"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr "La lista de mods ha cambiado. Inténtalo de nuevo."
+msgstr "La lista de mods ha cambiado. Inténtelo de nuevo."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Enable all mods?"
@@ -152,9 +152,7 @@ msgstr "Desactivar todos"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
-"Todavía se están cargando los datos de algunos mods. Vuelve a comprobarlo en "
-"unos instantes."
+msgstr "Algunos detalles de los mods aún se están cargando. Vuelva a comprobarlo en breve."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -183,7 +181,7 @@ msgstr "No se indican dependencias obligatorias ni conflictos."
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Conflicts with %s"
-msgstr "Incompatible con %s"
+msgstr "Entra en conflicto con %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -1620,19 +1618,19 @@ msgstr "Versiones"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Ver detalles del proyecto"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "Ver en YouTube"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Ver imagen"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Detalles"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1641,11 +1639,11 @@ msgstr "No se han podido cargar las categorías"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Detalles del proyecto"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Abrir en Modrinth"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

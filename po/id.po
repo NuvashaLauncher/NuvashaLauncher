@@ -102,17 +102,17 @@ msgid "Could not open file"
 msgstr "Tidak dapat menginstal"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "Pilih Berkas"
+msgstr "Pilih file %s."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "Tambah dari file"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "Daftar mod berubah. Coba lagi."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -154,7 +154,7 @@ msgstr "Nonaktifkan"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "Beberapa detail mod masih dimuat. Periksa lagi sebentar lagi."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -182,14 +182,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "Versi dependensi yang diperlukan saling bertentangan."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "Konflik\n"
+msgstr "Konflik dengan %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "Diperlukan oleh %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -220,7 +220,7 @@ msgstr "Segarkan"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "Periksa pembaruan"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1595,19 +1595,19 @@ msgstr "Versi"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Lihat detail proyek"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "Tonton di YouTube"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Lihat gambar"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Detail"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1616,11 +1616,11 @@ msgstr "Tidak dapat memuat kategori"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Detail proyek"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Buka di Modrinth"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

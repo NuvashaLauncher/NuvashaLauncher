@@ -103,17 +103,17 @@ msgid "Could not open file"
 msgstr "Kunne ikke installere"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "Velg filer"
+msgstr "Velg en %s-fil."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "Legg til fra fil"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "Modlisten ble endret. Prøv igjen."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -155,7 +155,7 @@ msgstr "Deaktiver"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "Noen mod-detaljer lastes fortsatt inn. Prøv igjen om litt."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -183,14 +183,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "De nødvendige versjonene av avhengighetene er i konflikt."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "Konflikter\n"
+msgstr "I konflikt med %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "Kreves av %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -221,7 +221,7 @@ msgstr "Oppdater"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "Se etter oppdateringer"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1607,19 +1607,19 @@ msgstr "Versjoner"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Vis prosjektdetaljer"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "Se på YouTube"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Vis bilde"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Detaljer"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1628,11 +1628,11 @@ msgstr "Kunne ikke laste inn kategorier"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Prosjektdetaljer"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Åpne på Modrinth"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

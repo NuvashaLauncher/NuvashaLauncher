@@ -99,17 +99,17 @@ msgid "Could not open file"
 msgstr "无法安装"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "选择文件"
+msgstr "請選擇一個 %s 檔案。"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "從檔案新增"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "模組清單已變更。請重試。"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -151,7 +151,7 @@ msgstr "禁用"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "部分模組詳細資訊仍在載入中。請稍後再檢查。"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -179,14 +179,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "所需的相依項目版本互相衝突。"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "冲突\n"
+msgstr "與 %s 衝突"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "由 %s 需要"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -217,7 +217,7 @@ msgstr "重新整理"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "檢查更新"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1568,19 +1568,19 @@ msgstr "版本"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "檢視專案詳細資訊"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "在 YouTube 上觀看"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "檢視圖片"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "詳細資訊"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1589,11 +1589,11 @@ msgstr "无法加载分类"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "專案詳細資訊"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "在 Modrinth 上開啟"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

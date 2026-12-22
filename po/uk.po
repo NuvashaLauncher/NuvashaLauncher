@@ -104,17 +104,17 @@ msgid "Could not open file"
 msgstr "Не вдалося встановити"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "Вибрати файли"
+msgstr "Виберіть файл %s."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "Додати з файлу"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "Список модів змінився. Спробуйте ще раз."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -156,7 +156,7 @@ msgstr "Вимкнути"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "Деякі деталі модів ще завантажуються. Перевірте ще раз трохи згодом."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -184,14 +184,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "Потрібні версії залежностей несумісні між собою."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "Конфлікти\n"
+msgstr "Конфліктує з %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "Потрібно для %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -222,7 +222,7 @@ msgstr "Оновити"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "Перевірити оновлення"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1611,19 +1611,19 @@ msgstr "Версії"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Переглянути деталі проєкту"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "Дивитися на YouTube"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Переглянути зображення"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Деталі"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1632,11 +1632,11 @@ msgstr "Не вдалося завантажити категорії"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Деталі проєкту"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Відкрити на Modrinth"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

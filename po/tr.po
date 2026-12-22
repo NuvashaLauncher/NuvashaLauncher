@@ -102,17 +102,17 @@ msgid "Could not open file"
 msgstr "Yükleme yapılamadı"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "Dosyaları Seç"
+msgstr "Bir %s dosyası seçin."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "Dosyadan ekle"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "Mod listesi değişti. Tekrar deneyin."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -154,7 +154,7 @@ msgstr "Devre dışı bırak"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "Bazı mod ayrıntıları hâlâ yükleniyor. Kısa süre sonra tekrar kontrol edin."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -182,14 +182,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "Çatışmalar\n"
+msgstr "%s ile çakışıyor"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "%s tarafından gereklidir"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -220,7 +220,7 @@ msgstr "Yenile"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "Güncellemeleri denetle"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1603,19 +1603,19 @@ msgstr "Sürümler"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Proje ayrıntılarını görüntüle"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "YouTube üzerinde izle"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Görseli görüntüle"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Ayrıntılar"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1624,11 +1624,11 @@ msgstr "Kategoriler yüklenemedi"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Proje ayrıntıları"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Modrinth üzerinde aç"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

@@ -103,17 +103,17 @@ msgid "Could not open file"
 msgstr "Impossibile eseguire l'installazione"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "Seleziona i file"
+msgstr "Scegli un file %s."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "Aggiungi da file"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "L’elenco delle mod è cambiato. Riprova."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -155,7 +155,7 @@ msgstr "Disattiva"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "Alcuni dettagli delle mod si stanno ancora caricando. Riprova tra poco."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -183,14 +183,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "Le versioni richieste delle dipendenze sono in conflitto tra loro."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "Conflitti\n"
+msgstr "In conflitto con %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "Richiesto da %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -221,7 +221,7 @@ msgstr "Aggiorna"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "Controlla aggiornamenti"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1615,19 +1615,19 @@ msgstr "Versioni"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "Visualizza dettagli del progetto"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "Guarda su YouTube"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "Visualizza immagine"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "Dettagli"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1636,11 +1636,11 @@ msgstr "Impossibile caricare le categorie"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "Dettagli del progetto"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "Apri su Modrinth"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"

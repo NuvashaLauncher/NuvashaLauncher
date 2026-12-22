@@ -99,17 +99,17 @@ msgid "Could not open file"
 msgstr "无法安装"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Choose a %s file."
-msgstr "选择文件"
+msgstr "选择一个 %s 文件。"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File"
-msgstr ""
+msgstr "从文件添加"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "The mod list changed. Try again."
-msgstr ""
+msgstr "模组列表已更改。请重试。"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -151,7 +151,7 @@ msgstr "禁用"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
+msgstr "部分模组详情仍在加载中。请稍后再检查。"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
@@ -179,14 +179,14 @@ msgid "No required dependencies or conflicts listed."
 msgstr "所需的依赖项版本相互冲突。"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy, c-format
+#, c-format
 msgid "Conflicts with %s"
-msgstr "冲突\n"
+msgstr "与 %s 冲突"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Required by %s"
-msgstr ""
+msgstr "被 %s 需要"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -217,7 +217,7 @@ msgstr "刷新"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
-msgstr ""
+msgstr "检查更新"
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -1549,19 +1549,19 @@ msgstr "版本"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "View project details"
-msgstr ""
+msgstr "查看项目详情"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
-msgstr ""
+msgstr "在 YouTube 上观看"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "View image"
-msgstr ""
+msgstr "查看图片"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
-msgstr ""
+msgstr "详情"
 
 #: src/ui/widgets/modrinth-project.c
 #, fuzzy
@@ -1570,11 +1570,11 @@ msgstr "无法加载分类"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
-msgstr ""
+msgstr "项目详情"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
-msgstr ""
+msgstr "在 Modrinth 上打开"
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
