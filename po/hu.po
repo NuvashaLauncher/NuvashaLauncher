@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:53-0300\n"
+"POT-Creation-Date: 2026-12-22 15:47-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,7 +16,7 @@ msgstr ""
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c src/ui/pages/servers-page-rows.c
+#: src/core/accounts/accounts.c
 msgid "Offline"
 msgstr "Offline"
 
@@ -163,6 +163,10 @@ msgid "Missing"
 msgstr "Hiányzó"
 
 #: src/ui/pages/content/content-page-actions.c
+msgid "Wrong Version"
+msgstr "Hibás verzió"
+
+#: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-installed.c
 msgid "Disabled"
 msgstr "Letiltva"
@@ -187,6 +191,11 @@ msgstr "A függőségek szükséges verziói ütköznek egymással."
 #, c-format
 msgid "Conflicts with %s"
 msgstr "Ütközik ezzel: %s"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Needs %s, installed %s (required by %s)"
+msgstr "Szükséges: %s, telepítve: %s (szükséges ehhez: %s)"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -2136,19 +2145,6 @@ msgstr "Eltávolítja a(z) „%s” szervert?"
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "Szerver eltávolítása"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Checking…"
-msgstr "Ellenőrzés…"
-
-#: src/ui/pages/servers-page-rows.c
-#, c-format
-msgid "%lld / %lld players"
-msgstr "%lld / %lld játékos"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Online"
-msgstr "Online"
 
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"

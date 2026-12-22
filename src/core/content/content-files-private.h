@@ -28,5 +28,7 @@ char *nuvashalauncher_content_load_local_icon_finish (GAsyncResult *result,
                                           GError **error);
 void nuvashalauncher_content_merge_dependencies (GPtrArray **destination,
                                      GPtrArray *source);
+gboolean nuvashalauncher_content_version_satisfies (const char *version,
+                                                    const char *range);
 
 #endif

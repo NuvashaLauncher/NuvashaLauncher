@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:53-0300\n"
+"POT-Creation-Date: 2026-12-22 15:47-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,7 +16,7 @@ msgstr ""
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c src/ui/pages/servers-page-rows.c
+#: src/core/accounts/accounts.c
 msgid "Offline"
 msgstr "W trybie offline"
 
@@ -155,11 +155,16 @@ msgstr "Wyłącz"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr "Szczegóły niektórych modów wciąż się ładują. Spróbuj ponownie za chwilę."
+msgstr ""
+"Szczegóły niektórych modów wciąż się ładują. Spróbuj ponownie za chwilę."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
 msgstr "Brakujące"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Wrong Version"
+msgstr "Nieprawidłowa wersja"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-installed.c
@@ -186,6 +191,11 @@ msgstr "Wymagane wersje zależności są ze sobą niezgodne."
 #, c-format
 msgid "Conflicts with %s"
 msgstr "Konflikt z %s"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Needs %s, installed %s (required by %s)"
+msgstr "Wymaga %s, zainstalowano %s (wymagane przez %s)"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -2134,19 +2144,6 @@ msgstr "Usunąć serwer „%s”?"
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "Usuń serwer"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Checking…"
-msgstr "Sprawdzanie…"
-
-#: src/ui/pages/servers-page-rows.c
-#, c-format
-msgid "%lld / %lld players"
-msgstr "%lld / %lld graczy"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Online"
-msgstr "Online"
 
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"

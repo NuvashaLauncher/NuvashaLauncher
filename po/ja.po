@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:53-0300\n"
+"POT-Creation-Date: 2026-12-22 15:47-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,7 +16,7 @@ msgstr ""
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c src/ui/pages/servers-page-rows.c
+#: src/core/accounts/accounts.c
 msgid "Offline"
 msgstr "オフライン"
 
@@ -155,11 +155,16 @@ msgstr "無効にする"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
-msgstr "一部のMODの詳細を読み込み中です。しばらくしてからもう一度確認してください。"
+msgstr ""
+"一部のMODの詳細を読み込み中です。しばらくしてからもう一度確認してください。"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Missing"
 msgstr "不足"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Wrong Version"
+msgstr "バージョン不一致"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-installed.c
@@ -186,6 +191,11 @@ msgstr "依存関係が要求するバージョンが互いに競合していま
 #, c-format
 msgid "Conflicts with %s"
 msgstr "%s と競合します"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Needs %s, installed %s (required by %s)"
+msgstr "%s が必要、インストール済み %s（%s に必要）"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -2114,19 +2124,6 @@ msgstr "サーバー「%s」を削除しますか？"
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "サーバーを削除"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Checking…"
-msgstr "確認中…"
-
-#: src/ui/pages/servers-page-rows.c
-#, c-format
-msgid "%lld / %lld players"
-msgstr "%lld / %lld プレイヤー"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Online"
-msgstr "オンライン"
 
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"

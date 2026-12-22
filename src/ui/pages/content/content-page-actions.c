@@ -156,7 +156,8 @@ mod_name (NuvashaLauncherContentFile *file)
 
 typedef struct {
   guint section;
-  const char *id;
+  char *id;
+  char *range;
   GPtrArray *mods;
 } DependencyGroup;
 
@@ -164,6 +165,8 @@ static void
 dependency_group_free (gpointer data)
 {
   DependencyGroup *group = data;
+  g_free (group->id);
+  g_free (group->range);
   g_ptr_array_unref (group->mods);
   g_free (group);
 }
@@ -259,8 +262,8 @@ check_dependencies (NuvashaLauncherContentPage *self)
         g_hash_table_insert (providers, g_strdup (id), loader);
     }
 
-  enum { UNMATCHED, DISABLED, CONFLICT, INSTALLED };
-  const char *titles[] = { _("Missing"), _("Disabled"),
+  enum { UNMATCHED, WRONG_VERSION, DISABLED, CONFLICT, INSTALLED };
+  const char *titles[] = { _("Missing"), _("Wrong Version"), _("Disabled"),
                            _("Conflicts"), _("Installed") };
   AdwPreferencesGroup *sections[G_N_ELEMENTS (titles)] = { NULL };
   g_autoptr (GHashTable) dependencies = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
@@ -275,23 +278,36 @@ check_dependencies (NuvashaLauncherContentPage *self)
       for (guint group = 0; group < G_N_ELEMENTS (groups); group++)
         for (guint j = 0; groups[group] != NULL && j < groups[group]->len; j++)
           {
-            const char *id = g_ptr_array_index (groups[group], j);
-            if (!id || !*id)
+            const char *raw = g_ptr_array_index (groups[group], j);
+            if (!raw || !*raw)
+              continue;
+            const char *tab = strchr (raw, '\t');
+            g_autofree char *id_copy = tab != NULL ? g_strndup (raw, (gsize) (tab - raw)) : NULL;
+            const char *id = id_copy != NULL ? id_copy : raw;
+            const char *range = tab != NULL && tab[1] != '\0' ? tab + 1 : NULL;
+            if (!*id)
               continue;
             NuvashaLauncherContentFile *provider = g_hash_table_lookup (providers, id);
             if (provider == file || (group == 1 && (!provider || !provider->enabled)))
               continue;
+            gboolean wrong_version =
+              group == 0 && provider != NULL && provider->enabled &&
+              range != NULL && provider->version_name != NULL &&
+              !nuvashalauncher_content_version_satisfies (provider->version_name, range);
             guint section = group == 1 ? CONFLICT : !provider ? UNMATCHED :
+                            wrong_version ? WRONG_VERSION :
                             provider->enabled ? INSTALLED : DISABLED;
             /* Local and Modrinth IDs can refer to the same installed file. */
-            g_autofree char *key = g_strdup_printf ("%u:%s", section,
-                                                    provider ? provider->filename : id);
+            g_autofree char *key = wrong_version
+              ? g_strdup_printf ("%u:%s:%s", section, provider->filename, range)
+              : g_strdup_printf ("%u:%s", section, provider ? provider->filename : id);
             DependencyGroup *entry = g_hash_table_lookup (dependencies, key);
             if (!entry)
               {
                 entry = g_new0 (DependencyGroup, 1);
                 entry->section = section;
-                entry->id = id;
+                entry->id = g_strdup (id);
+                entry->range = g_strdup (range);
                 entry->mods = g_ptr_array_new ();
                 g_hash_table_insert (dependencies, g_steal_pointer (&key), entry);
                 g_ptr_array_add (order, entry);
@@ -326,8 +342,12 @@ check_dependencies (NuvashaLauncherContentPage *self)
         }
       const char *name = provider ? mod_name (provider) :
                          g_hash_table_lookup (self->browse.model->project_titles, id);
-      g_autofree char *subtitle = g_strdup_printf (section == CONFLICT ? _("Conflicts with %s") :
-                                                                 _("Required by %s"), names->str);
+      g_autofree char *subtitle = section == CONFLICT
+        ? g_strdup_printf (_("Conflicts with %s"), names->str)
+        : section == WRONG_VERSION
+            ? g_strdup_printf (_("Needs %s, installed %s (required by %s)"),
+                               entry->range, provider->version_name, names->str)
+            : g_strdup_printf (_("Required by %s"), names->str);
       AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
       adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
       adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), name && *name ? name : id);

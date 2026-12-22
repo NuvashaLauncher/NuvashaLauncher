@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:53-0300\n"
+"POT-Creation-Date: 2026-12-22 15:47-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,7 +16,7 @@ msgstr ""
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c src/ui/pages/servers-page-rows.c
+#: src/core/accounts/accounts.c
 msgid "Offline"
 msgstr "离线"
 
@@ -158,6 +158,10 @@ msgid "Missing"
 msgstr "缺少"
 
 #: src/ui/pages/content/content-page-actions.c
+msgid "Wrong Version"
+msgstr "版本不符"
+
+#: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-installed.c
 msgid "Disabled"
 msgstr "殘障人士"
@@ -182,6 +186,11 @@ msgstr "所需的相依項目版本互相衝突。"
 #, c-format
 msgid "Conflicts with %s"
 msgstr "與 %s 衝突"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Needs %s, installed %s (required by %s)"
+msgstr "需要 %s，已安裝 %s（由 %s 需要）"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -2081,19 +2090,6 @@ msgstr "移除伺服器「%s」？"
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "移除伺服器"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Checking…"
-msgstr "正在檢查…"
-
-#: src/ui/pages/servers-page-rows.c
-#, c-format
-msgid "%lld / %lld players"
-msgstr "%lld / %lld 位玩家"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Online"
-msgstr "線上"
 
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"

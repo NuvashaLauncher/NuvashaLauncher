@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:53-0300\n"
+"POT-Creation-Date: 2026-12-22 15:47-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,7 +16,7 @@ msgstr ""
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c src/ui/pages/servers-page-rows.c
+#: src/core/accounts/accounts.c
 msgid "Offline"
 msgstr "Offline"
 
@@ -162,6 +162,10 @@ msgid "Missing"
 msgstr "Puuttuvat"
 
 #: src/ui/pages/content/content-page-actions.c
+msgid "Wrong Version"
+msgstr "Väärä versio"
+
+#: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-installed.c
 msgid "Disabled"
 msgstr "Ei käytössä"
@@ -186,6 +190,11 @@ msgstr "Riippuvuuksien vaaditut versiot ovat ristiriidassa keskenään."
 #, c-format
 msgid "Conflicts with %s"
 msgstr "Ristiriidassa kohteen %s kanssa"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Needs %s, installed %s (required by %s)"
+msgstr "Vaatii %s, asennettu %s (vaatii: %s)"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -2123,19 +2132,6 @@ msgstr "Poistetaanko palvelin “%s”?"
 #: src/ui/pages/servers-page-dialogs.c
 msgid "Remove server"
 msgstr "Poista palvelin"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Checking…"
-msgstr "Tarkistetaan…"
-
-#: src/ui/pages/servers-page-rows.c
-#, c-format
-msgid "%lld / %lld players"
-msgstr "%lld / %lld pelaajaa"
-
-#: src/ui/pages/servers-page-rows.c
-msgid "Online"
-msgstr "Yhdistetty"
 
 #: src/ui/pages/servers-page-rows.c
 msgid "Edit"

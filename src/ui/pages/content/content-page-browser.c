@@ -303,7 +303,11 @@ nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gbool
   search->type = self->type;
   search->query = g_strdup (self->browse.model->query != NULL ? self->browse.model->query : "");
   search->minecraft_version = g_strdup (self->minecraft_version);
-  search->loader = self->loader != NULL ? g_strdup (self->loader) : NULL;
+  if (self->type == NUVASHALAUNCHER_CONTENT_MOD &&
+      self->browse.loaders != NULL && self->browse.loaders->len > 0)
+    search->loaders = g_ptr_array_ref (self->browse.loaders);
+  else
+    search->loader = self->loader != NULL ? g_strdup (self->loader) : NULL;
   search->categories = self->browse.model->categories != NULL
                            ? g_ptr_array_ref (self->browse.model->categories)
                            : NULL;
@@ -486,6 +490,8 @@ load_categories_again (GtkWidget *button G_GNUC_UNUSED, gpointer user_data)
 
 /* Fills the popover with the categories, grouped under the heading
  * Modrinth puts them under, with readable labels. */
+static void on_loader_toggled (GtkCheckButton *button, gpointer user_data);
+
 static void
 fill_categories (NuvashaLauncherContentPage *self, GPtrArray *categories)
 {
@@ -497,6 +503,55 @@ fill_categories (NuvashaLauncherContentPage *self, GPtrArray *categories)
 
       gtk_box_remove (GTK_BOX (self->browse.filter_box), child);
       child = next;
+    }
+
+  if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
+    {
+      static const struct {
+        const char *id;
+        const char *label;
+      } loaders[] = {
+        { "fabric", "Fabric" },
+        { "forge", "Forge" },
+        { "neoforge", "NeoForge" },
+        { "quilt", "Quilt" },
+      };
+
+      if (self->browse.loaders == NULL)
+        {
+          self->browse.loaders = g_ptr_array_new_with_free_func (g_free);
+          if (self->loader != NULL && *self->loader != '\0')
+            g_ptr_array_add (self->browse.loaders, g_strdup (self->loader));
+        }
+
+      GtkLabel *heading = GTK_LABEL (gtk_label_new (_("Loader")));
+      gtk_label_set_xalign (heading, 0.0);
+      gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
+      gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
+      gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
+      gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
+      gtk_box_append (GTK_BOX (self->browse.filter_box), GTK_WIDGET (heading));
+
+      for (guint i = 0; i < G_N_ELEMENTS (loaders); i++)
+        {
+          GtkWidget *button = gtk_check_button_new_with_label (loaders[i].label);
+          gboolean active = FALSE;
+          for (guint j = 0; j < self->browse.loaders->len; j++)
+            if (g_strcmp0 (g_ptr_array_index (self->browse.loaders, j), loaders[i].id) == 0)
+              {
+                active = TRUE;
+                break;
+              }
+          gtk_check_button_set_active (GTK_CHECK_BUTTON (button), active);
+          gtk_widget_add_css_class (button, "flat");
+          gtk_widget_set_hexpand (button, TRUE);
+          gtk_widget_set_halign (button, GTK_ALIGN_FILL);
+          g_object_set_data (G_OBJECT (button), "nuvashalauncher-loader",
+                             (gpointer) loaders[i].id);
+          g_signal_connect_object (button, "toggled", G_CALLBACK (on_loader_toggled),
+                                   self, 0);
+          gtk_box_append (GTK_BOX (self->browse.filter_box), button);
+        }
     }
 
   {
@@ -619,6 +674,46 @@ nuvashalauncher_content_page_on_filter_clicked (GtkWidget *widget G_GNUC_UNUSED,
     return;
 
   load_categories (self);
+}
+
+static void
+on_loader_toggled (GtkCheckButton *button, gpointer user_data)
+{
+  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
+  const char *loader =
+    g_object_get_data (G_OBJECT (button), "nuvashalauncher-loader");
+
+  if (loader == NULL || self->browse.loaders == NULL)
+    return;
+
+  if (gtk_check_button_get_active (button))
+    {
+      gboolean seen = FALSE;
+      for (guint i = 0; i < self->browse.loaders->len; i++)
+        if (g_strcmp0 (g_ptr_array_index (self->browse.loaders, i), loader) == 0)
+          {
+            seen = TRUE;
+            break;
+          }
+      if (!seen)
+        g_ptr_array_add (self->browse.loaders, g_strdup (loader));
+    }
+  else
+    {
+      GPtrArray *kept = g_ptr_array_new_with_free_func (g_free);
+      for (guint i = 0; i < self->browse.loaders->len; i++)
+        {
+          const char *one = g_ptr_array_index (self->browse.loaders, i);
+          if (g_strcmp0 (one, loader) != 0)
+            g_ptr_array_add (kept, g_strdup (one));
+        }
+      g_clear_pointer (&self->browse.loaders, g_ptr_array_unref);
+      self->browse.loaders = kept;
+    }
+
+  self->browse.model->offset = 0;
+  self->browse.filter_dirty = TRUE;
+  nuvashalauncher_content_page_on_search_changed (NULL, self);
 }
 
 static void

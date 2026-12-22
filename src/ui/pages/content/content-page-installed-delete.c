@@ -49,7 +49,9 @@ file_depends_on (const NuvashaLauncherContentFile *candidate,
   for (guint i = 0; i < candidate->required_dependencies->len; i++)
     {
       const char *dep = g_ptr_array_index (candidate->required_dependencies, i);
-      if (file_matches_dependency_id (provider, dep))
+      const char *tab = strchr (dep, '\t');
+      g_autofree char *dep_id = tab != NULL ? g_strndup (dep, (gsize) (tab - dep)) : NULL;
+      if (file_matches_dependency_id (provider, dep_id != NULL ? dep_id : dep))
         return TRUE;
     }
 

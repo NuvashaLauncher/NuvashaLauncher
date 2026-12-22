@@ -125,6 +125,7 @@ struct _NuvashaLauncherContentPage
     GtkLabel *selection_label;
     GtkButton *selection_button;
     GHashTable *selected_projects;
+    GPtrArray *loaders;
     gboolean filter_dirty;
     guint64 search_generation;
     AdwDialog *version_picker;

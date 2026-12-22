@@ -269,7 +269,7 @@ main (void)
   g_assert_cmpstr (file->version_name, ==, "1.2");
   g_assert_cmpuint (file->required_dependencies->len, ==, 1);
   g_assert_cmpstr (g_ptr_array_index (file->required_dependencies, 0), ==,
-                   "other");
+                   "other\t1");
 
   broken->path = g_strdup (truncated);
   nuvashalauncher_content_apply_local_metadata (broken, NUVASHALAUNCHER_CONTENT_MOD);
@@ -338,6 +338,20 @@ main (void)
   g_assert_cmpint (g_unlink (outer), ==, 0);
 
   test_metadata_dependencies_and_icon_loading ();
+
+  g_assert_true (nuvashalauncher_content_version_satisfies ("1.2.3", ">=1.0.2 <2.0"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("0.9.9", ">=1.0.2 <2.0"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("2.0.0", ">=1.0.2 <2.0"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("17.1.19", "[17.0,)"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("16.9.0", "[17.0,)"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("1.5.0", "[1.0,2.0)"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("2.0.0", "[1.0,2.0)"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("1.2.3", "^1.0.0"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("2.0.0", "^1.0.0"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("1.2.9", "~1.2.0"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("1.3.0", "~1.2.0"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("1.2.3", "1.2.x"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("${version}", ">=1.0"));
 
   g_print ("ok - local metadata parsers handle Fabric, Quilt, Forge, legacy, and packs\n");
   return 0;
