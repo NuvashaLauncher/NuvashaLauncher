@@ -78,6 +78,11 @@
   <releases>
     <release version="@VERSION@" date="2026-12-22">
       <description translate="no">
+        <p>Adds Sort dropdowns and Loader checkboxes to content and modpack browsers, adds translated Modrinth categories to the modpack browser, adds Semver/Maven version-range checking to Check Dependencies, raises Jar-in-Jar, icon, and index limits, removes automatic server status pinging, and fixes Debian build dependencies.</p>
+      </description>
+    </release>
+    <release version="3.5" date="2026-12-22">
+      <description translate="no">
         <p>Adds a native GTK Modrinth project details view, modpack version switching, and a unified installed-content menu with local manifest dependency checking (Fabric, Quilt, Forge, NeoForge, Jar-in-Jar, and Sinytra Connector). Removes cascade delete/disable dependent settings and aligns labels and translations with GNOME HIG.</p>
       </description>
     </release>
