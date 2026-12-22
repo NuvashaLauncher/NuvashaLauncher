@@ -4,6 +4,7 @@
 
 /* Update discovery and batch installation for the content page. */
 #include "content-page-private.h"
+#include "pages/instance/instance-page-private.h"
 #include "content/content-install-model.h"
 #include "modrinth/modrinth.h"
 #include "util/i18n.h"
@@ -66,9 +67,43 @@ update_run_free (UpdateRun *run)
 }
   /* Update All: collect updates, confirm once, then install them. */
 
+static void
+start_sidebar_spinner (NuvashaLauncherContentPage *self)
+{
+  GtkWidget *ancestor = gtk_widget_get_ancestor (GTK_WIDGET (self),
+                                                 NUVASHALAUNCHER_TYPE_INSTANCE_PAGE);
+  if (ancestor == NULL || self->installed.sidebar_spinner != NULL)
+    return;
+
+  NuvashaLauncherInstancePage *instance = NUVASHALAUNCHER_INSTANCE_PAGE (ancestor);
+  GtkListBoxRow *row = gtk_list_box_get_selected_row (instance->sidebar_list);
+  if (row == NULL)
+    return;
+
+  /* Capture the row when Update is clicked, before the user can switch tabs. */
+  GtkWidget *spinner = adw_spinner_new ();
+  gtk_widget_set_size_request (spinner, 16, 16);
+  gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
+  gtk_widget_set_tooltip_text (spinner, _("Fetching updates"));
+  gtk_box_append (GTK_BOX (gtk_list_box_row_get_child (row)), spinner);
+  watch_widget (&self->installed.sidebar_spinner, spinner);
+}
+
+static void
+remove_sidebar_spinner (NuvashaLauncherContentPage *self)
+{
+  GtkWidget *spinner = self->installed.sidebar_spinner;
+  if (spinner == NULL)
+    return;
+
+  watch_widget (&self->installed.sidebar_spinner, NULL);
+  gtk_box_remove (GTK_BOX (gtk_widget_get_parent (spinner)), spinner);
+}
+
 void
 nuvashalauncher_content_page_stop_update_check (NuvashaLauncherContentPage *self)
 {
+  remove_sidebar_spinner (self);
   UpdateRun *run = g_steal_pointer (&self->installed.update_run);
   update_run_free (run);
 }
@@ -85,77 +120,6 @@ update_item_free (UpdateItem *item)
   g_free (item);
 }
 
-static void
-position_update_popover (NuvashaLauncherContentPage *self, GtkButton *button)
-{
-  graphene_rect_t bounds;
-  GdkRectangle pointing_to;
-
-  if (self->installed.update_popover == NULL)
-    return;
-
-  if (!gtk_widget_compute_bounds (GTK_WIDGET (button),
-                                  GTK_WIDGET (self->installed.actions),
-                                  &bounds))
-    return;
-
-  pointing_to = (GdkRectangle) {
-    (int) graphene_rect_get_x (&bounds),
-    (int) graphene_rect_get_y (&bounds),
-    (int) graphene_rect_get_width (&bounds),
-    (int) graphene_rect_get_height (&bounds)
-  };
-  gtk_popover_set_pointing_to (self->installed.update_popover, &pointing_to);
-}
-
-static void
-update_button_busy (NuvashaLauncherContentPage *self, gboolean busy)
-{
-  if (self->installed.update_content == NULL)
-    return;
-  gtk_stack_set_visible_child_name (self->installed.update_content,
-                                    busy ? "spinner" : "icon");
-  gtk_widget_set_sensitive (
-    GTK_WIDGET (self->installed.update_all),
-    self->installed.files != NULL && self->installed.files->len > 0);
-   gtk_widget_set_can_target (GTK_WIDGET (self->installed.update_all), TRUE);
-  gtk_widget_set_focusable (GTK_WIDGET (self->installed.update_all), TRUE);
-  if (self->installed.update_cancel != NULL)
-    gtk_widget_set_visible (GTK_WIDGET (self->installed.update_cancel), busy);
-}
-
-void
-nuvashalauncher_content_page_on_update_cancel (GtkButton *button G_GNUC_UNUSED,
-                                       gpointer user_data)
-{
-  NuvashaLauncherContentPage *self = user_data;
-  nuvashalauncher_content_page_stop_update_check (self);
-  g_cancellable_cancel (self->installed.update_cancellable);
-  g_clear_object (&self->installed.update_cancellable);
-  nuvashalauncher_content_browser_model_reset_cancellable (self->browse.model);
-  nuvashalauncher_content_install_model_finish_updates (self->install_model);
-  update_button_busy (self, FALSE);
-  if (self->installed.update_popover != NULL)
-    gtk_popover_popdown (self->installed.update_popover);
-}
-
-void
-nuvashalauncher_content_page_update_progress (NuvashaLauncherContentPage *self,
-                                              guint done, guint total)
-{
-  g_autofree char *count = g_strdup_printf ("%u/%u", done, total);
-
-  if (self == NULL)
-    return;
-  if (self->installed.update_phase != NULL)
-    gtk_label_set_text (self->installed.update_phase, _("Progress"));
-  if (self->installed.update_count != NULL)
-    gtk_label_set_text (self->installed.update_count, count);
-  if (self->installed.update_bar != NULL)
-    gtk_progress_bar_set_fraction (self->installed.update_bar,
-                                   total > 0 ? CLAMP ((double) done / total, 0.0, 1.0) : 0.0);
-}
-
 void
 nuvashalauncher_content_page_update_failed (NuvashaLauncherContentPage *self,
                                             gboolean reload)
@@ -163,19 +127,11 @@ nuvashalauncher_content_page_update_failed (NuvashaLauncherContentPage *self,
   if (self == NULL)
     return;
 
+  remove_sidebar_spinner (self);
   nuvashalauncher_content_install_model_finish_updates (self->install_model);
   g_clear_object (&self->installed.update_cancellable);
-  update_button_busy (self, FALSE);
-  if (self->installed.update_popover != NULL)
-    gtk_popover_popdown (self->installed.update_popover);
   if (reload)
     reload_installed (self);
-}
-
-static void
-update_progress (NuvashaLauncherContentPage *self, guint done, guint total)
-{
-  nuvashalauncher_content_page_update_progress (self, done, total);
 }
 
 /* Starts the confirmed update batch in parallel, or finishes when all items
@@ -183,19 +139,16 @@ update_progress (NuvashaLauncherContentPage *self, guint done, guint total)
 void
 update_batch_next (NuvashaLauncherContentPage *self)
 {
-  guint index = 0;
-  guint total = 0;
   UpdateItem *item =
     nuvashalauncher_content_install_model_next_update (self->install_model,
-                                                       &index, &total);
+                                                       NULL, NULL);
 
   if (item == NULL)
     {
+      remove_sidebar_spinner (self);
       guint done = nuvashalauncher_content_install_model_finish_updates (self->install_model);
 
-      update_button_busy (self, FALSE);
-      if (self->installed.update_popover != NULL)
-        gtk_popover_popdown (self->installed.update_popover);
+      g_clear_object (&self->installed.update_cancellable);
 
       if (done > 0)
         {
@@ -212,11 +165,9 @@ update_batch_next (NuvashaLauncherContentPage *self)
   g_autoptr (GPtrArray) batch = g_ptr_array_new ();
   g_ptr_array_add (batch, item);
   while ((item = nuvashalauncher_content_install_model_next_update (
-                    self->install_model, &index, &total)) != NULL)
+                    self->install_model, NULL, NULL)) != NULL)
     g_ptr_array_add (batch, item);
 
-  update_progress (self, 0, total);
-  update_button_busy (self, TRUE);
   nuvashalauncher_content_page_start_update_batch (self, batch);
 }
 
@@ -244,10 +195,17 @@ on_update_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
   if (g_strcmp0 (response, "update") != 0)
     {
+      remove_sidebar_spinner (self);
       self->installed.update_run = NULL;
       update_run_free (run);
       g_object_unref (self);
       return;
+    }
+
+  if (self->installed.sidebar_spinner != NULL)
+    {
+      gtk_widget_set_tooltip_text (self->installed.sidebar_spinner, _("Installing"));
+      gtk_widget_set_visible (self->installed.sidebar_spinner, TRUE);
     }
 
   /* The whole list was confirmed: install each one. */
@@ -268,13 +226,11 @@ on_update_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 static void
 update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
 {
-  update_button_busy (self, FALSE);
-  if (self->installed.update_popover != NULL)
-    gtk_popover_popdown (self->installed.update_popover);
   self->installed.update_run = NULL;
 
   if (run->items->len == 0)
     {
+      remove_sidebar_spinner (self);
       if (!run->had_error)
         show_toast (self, _("Everything is up to date"));
       else
@@ -282,6 +238,9 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
       update_run_free (run);
       return;
     }
+
+  if (self->installed.sidebar_spinner != NULL)
+    gtk_widget_set_visible (self->installed.sidebar_spinner, FALSE);
 
   {
     guint count = run->items->len;
@@ -359,10 +318,9 @@ update_lookup_free (UpdateLookup *lookup)
 }
 
 static void
-update_check_finish_batch (NuvashaLauncherContentPage *self, UpdateRun *run)
+update_check_finish_batch (UpdateRun *run)
 {
   run->index = run->batch_end;
-  update_progress (self, run->index, run->candidates->len);
   update_check_next (run);
 }
 
@@ -409,7 +367,7 @@ on_updates_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           g_ptr_array_add (run->items, item);
         }
 
-      update_check_finish_batch (self, run);
+      update_check_finish_batch (run);
     }
 
   update_lookup_free (lookup);
@@ -435,7 +393,7 @@ on_installed_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result
         }
 
       if (installed == NULL || g_hash_table_size (installed) == 0)
-        update_check_finish_batch (self, run);
+        update_check_finish_batch (run);
       else
         {
           g_autoptr (GPtrArray) hashes = g_ptr_array_new ();
@@ -489,30 +447,20 @@ update_check_next (UpdateRun *run)
         g_ptr_array_add (hashes, candidate->sha1);
     }
 
-  update_progress (self, run->index, run->candidates->len);
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_modrinth_versions_by_hashes_async (
       hashes, on_installed_versions_ready, update_lookup_new (run)), run->cancellable);
 }
 
 void
-nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
+nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button G_GNUC_UNUSED,
                                                     gpointer user_data)
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
+  if (self->installed.update_run != NULL || self->install_model->updating)
+    return;
+
   UpdateRun *run = g_new0 (UpdateRun, 1);
-
-  position_update_popover (self, button);
-
-  if (self->installed.update_run != NULL ||
-      self->install_model->updating)
-    {
-      if (self->installed.update_popover != NULL)
-        gtk_popover_popup (self->installed.update_popover);
-      g_free (run);
-      return;
-    }
-  update_button_busy (self, TRUE);
   run->page = self;
   g_autoptr (GSettings) settings = nuvashalauncher_settings_open_gsettings ();
   run->allow_unstable = settings != NULL && g_settings_get_boolean (
@@ -546,8 +494,7 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
         }
     }
 
+  start_sidebar_spinner (self);
   self->installed.update_run = run;
-  if (self->installed.update_popover != NULL)
-    gtk_popover_popup (self->installed.update_popover);
   update_check_next (run);
 }

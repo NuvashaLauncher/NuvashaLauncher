@@ -10,7 +10,9 @@ G_BEGIN_DECLS
 
 #define NUVASHALAUNCHER_TYPE_FILTER_ENTRY (nuvashalauncher_filter_entry_get_type ())
 G_DECLARE_FINAL_TYPE (NuvashaLauncherFilterEntry, nuvashalauncher_filter_entry,
-                      NUVASHALAUNCHER, FILTER_ENTRY, GtkEntry)
+                      NUVASHALAUNCHER, FILTER_ENTRY, GtkBox)
+
+GtkEntry *nuvashalauncher_filter_entry_get_entry (NuvashaLauncherFilterEntry *self);
 
 void nuvashalauncher_filter_entry_set_popover (NuvashaLauncherFilterEntry *self,
                                               GtkPopover *popover,

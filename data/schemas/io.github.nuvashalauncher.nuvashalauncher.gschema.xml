@@ -52,14 +52,6 @@
       <default>[]</default>
       <summary>Additional Java runtime paths configured by the user</summary>
     </key>
-    <key name="delete-dependents" type="b">
-      <default>true</default>
-      <summary>Remove dependent mods when deleting a required dependency</summary>
-    </key>
-    <key name="disable-dependents" type="b">
-      <default>false</default>
-      <summary>Disable dependent mods when disabling a required dependency</summary>
-    </key>
     <key name="default-memory-mib" type="u">
       <default>2048</default>
       <summary>Default maximum JVM heap memory in MiB</summary>

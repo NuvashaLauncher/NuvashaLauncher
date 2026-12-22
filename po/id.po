@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 08:36-0300\n"
-"Language: id\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: nuvashalauncher\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 13:53-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: id\n"
 "MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -90,6 +90,143 @@ msgstr "%s · oleh %s"
 msgid "by %s"
 msgstr "oleh %s"
 
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
+msgid "The file could not be installed"
+msgstr "File tidak dapat diinstal"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Could not open file"
+msgstr "Tidak dapat menginstal"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Choose a %s file."
+msgstr "Pilih Berkas"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Add from File"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "The mod list changed. Try again."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable all mods?"
+msgstr "Diaktifkan"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable all mods?"
+msgstr "Dengan disabilitas"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/window/main-window-settings.c
+#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
+#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
+msgid "Cancel"
+msgstr "Membatalkan"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable All"
+msgstr "Aktifkan"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable All"
+msgstr "Nonaktifkan"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Some mod details are still loading. Check again shortly."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Missing"
+msgstr "Hilang"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "Dengan disabilitas"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Conflicts"
+msgstr "Konflik"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "Dipasang"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "No required dependencies or conflicts listed."
+msgstr "Versi dependensi yang diperlukan saling bertentangan."
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Conflicts with %s"
+msgstr "Konflik\n"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Required by %s"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Check Dependencies"
+msgstr "Ketergantungan:"
+
+#: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
+#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Menutup"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Add from File…"
+msgstr "Tambah Dunia…"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
+msgid "Open Folder"
+msgstr "Buka Folder"
+
+#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Segarkan"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Check for Updates"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Installed actions"
+msgstr "Dipasang"
+
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
@@ -143,36 +280,19 @@ msgid "Could not load categories"
 msgstr "Tidak dapat memuat kategori"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
 #: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
+#: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Mencoba kembali"
 
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
-msgid "Download"
-msgstr "Unduh"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Installed"
-msgstr "Dipasang"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Downloading…"
-msgstr "Mengunduh…"
-
-#: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-updates.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Could not load versions. Try again."
 msgstr "Versi tidak dapat dimuat. Coba lagi."
 
@@ -257,30 +377,17 @@ msgstr "Ketergantungan:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/download-row.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
-#: src/ui/pages/servers-page-dialogs.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
-#: resources/ui/server-dialog.ui
-msgid "Cancel"
-msgstr "Membatalkan"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
+#: resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Memasang"
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "Versi dependensi yang diperlukan saling bertentangan."
 
 #: src/ui/pages/content/content-page-install-plan.c
 #, c-format
@@ -302,9 +409,8 @@ msgid "%s “%s”"
 msgstr "%s “%s”"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-install.c
-msgid "The file could not be installed"
-msgstr "File tidak dapat diinstal"
+msgid "The required dependency version is unavailable for this instance."
+msgstr "Versi dependensi yang diperlukan tidak tersedia untuk instans ini."
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
@@ -329,25 +435,17 @@ msgid "Content"
 msgstr "Isi"
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Installing"
 msgstr "Menginstal"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-msgid "The file cannot be deleted"
-msgstr "File tidak dapat dihapus"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-msgid "A dependent mod cannot be deleted"
-msgstr "Mod yang bergantung tidak dapat dihapus"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "The file cannot be renamed"
-msgstr "File tidak dapat diganti namanya"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Dihapus"
+
+#: src/ui/pages/content/content-page-installed-delete.c
+msgid "The file cannot be deleted"
+msgstr "File tidak dapat dihapus"
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/instance/instance-page-operations.c
@@ -383,12 +481,12 @@ msgid "Enable"
 msgstr "Aktifkan"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Enabled"
-msgstr "Diaktifkan"
+msgid "The file cannot be renamed"
+msgstr "File tidak dapat diganti namanya"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "Dengan disabilitas"
+msgid "Enabled"
+msgstr "Diaktifkan"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -399,51 +497,17 @@ msgid "Search"
 msgstr "Mencari"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update All"
-msgstr "Perbarui Semua"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Fetching updates"
-msgstr "Mengambil pembaruan"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-msgid "Progress"
-msgstr "Progres"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
-msgid "Open Folder"
-msgstr "Buka Folder"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Segarkan"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Nothing installed yet"
-msgstr "Belum ada yang terpasang"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Browse"
-msgstr "Jelajahi"
-
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Loading more…"
-msgstr "Memuat lebih banyak…"
-
-#: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
 msgstr "Filter berdasarkan kategori"
 
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Nothing to show yet"
-msgstr "Belum ada yang bisa ditampilkan"
+#: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
+#: resources/ui/content-page-views.ui
+msgid "Browse"
+msgstr "Jelajahi"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Fetching updates"
+msgstr "Mengambil pembaruan"
 
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
@@ -500,6 +564,14 @@ msgstr "The folder could not be opened: %s"
 msgid "Cannot create “%s”: %s"
 msgstr "Tidak dapat membuat “%s”: %s"
 
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "Modpack instans ini sedang diperbarui."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "Stop Minecraft before changing this world."
+msgstr "Tutup Minecraft sebelum mengubah dunia ini."
+
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "Pilih versi Minecraft dari daftar berikut."
@@ -509,17 +581,18 @@ msgid "Pick a version of the loader, or pick another loader."
 msgstr "Pilih salah satu versi loader, atau pilih loader yang lain."
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/instance-settings-page.ui
 msgid "Directory"
 msgstr "Direktori"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose a Folder"
 msgstr "Pilih folder"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+#: src/ui/dialogs/offline-account-dialog.c
+#: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
 msgid "Name"
 msgstr "Nama"
 
@@ -537,6 +610,10 @@ msgstr[1] "%u modpack dipilih"
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "Layanan mengembalikan respons tidak valid. Coba lagi nanti."
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+msgid "Search modpacks"
+msgstr "Cari modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
@@ -618,6 +695,11 @@ msgstr ""
 "tersebut tidak diperlukan. Tidak ada satupun yang diinstal kecuali Anda "
 "memintanya. Defaultnya tidak aktif"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Pack could not be fetched"
+msgstr "Paket tidak dapat diambil."
+
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Paket tidak valid"
@@ -635,6 +717,10 @@ msgstr ""
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Mengunduh Modpack"
+
+#: src/core/download/downloads.c
+msgid "Download"
+msgstr "Unduh"
 
 #: src/core/util/errors.c
 msgid "The connection failed. Check your internet connection and try again."
@@ -731,13 +817,17 @@ msgstr ""
 msgid ""
 "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
 "with it, then sign in here again."
-msgstr "Akun Microsoft ini belum memiliki profil Xbox. Masuk sekali ke xbox.com dengan akun ini, lalu masuk kembali di sini."
+msgstr ""
+"Akun Microsoft ini belum memiliki profil Xbox. Masuk sekali ke xbox.com "
+"dengan akun ini, lalu masuk kembali di sini."
 
 #: src/core/util/errors.c
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
-msgstr "Ini adalah akun anak. Orang dewasa harus menambahkannya ke keluarga Microsoft sebelum dapat bermain."
+msgstr ""
+"Ini adalah akun anak. Orang dewasa harus menambahkannya ke keluarga "
+"Microsoft sebelum dapat bermain."
 
 #: src/core/util/errors.c
 msgid ""
@@ -756,10 +846,6 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Unduhan terlalu besar."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
-msgid "Pack could not be fetched"
-msgstr "Paket tidak dapat diambil."
-
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "Batas unduhan modpack tercapai. Anda dapat menaikkannya di pengaturan."
@@ -767,11 +853,13 @@ msgstr "Batas unduhan modpack tercapai. Anda dapat menaikkannya di pengaturan."
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
-msgstr "Tidak dapat memasang pemuat mod ini. Pilih versi lain atau periksa log."
+msgstr ""
+"Tidak dapat memasang pemuat mod ini. Pilih versi lain atau periksa log."
 
 #: src/core/util/errors.c
-msgid "This system architecture is not supported by Eclipse Temurin."
-msgstr "Arsitektur sistem ini tidak didukung oleh Eclipse Temurin."
+msgid ""
+"This system architecture is not supported by the selected Java provider."
+msgstr "Penyedia Java yang dipilih tidak mendukung arsitektur sistem ini."
 
 #: src/core/util/errors.c
 msgid ""
@@ -798,15 +886,24 @@ msgstr ""
 
 #: src/core/util/errors.c
 msgid "One or more settings are invalid. Check your preferences and try again."
-msgstr "Satu atau beberapa pengaturan tidak valid. Periksa preferensi Anda dan coba lagi."
+msgstr ""
+"Satu atau beberapa pengaturan tidak valid. Periksa preferensi Anda dan coba "
+"lagi."
+
+#: src/core/util/errors.c
+msgid "Close the game before refreshing this account."
+msgstr "Tutup gim sebelum memperbarui sesi akun ini."
 
 #: src/core/util/errors.c
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
-msgstr "Tidak dapat mengakses penyimpanan akun. Periksa gantungan kunci sistem dan izin berkas."
+msgstr ""
+"Tidak dapat mengakses penyimpanan akun. Periksa gantungan kunci sistem dan "
+"izin berkas."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
+#: src/core/launcher/launcher-prepare.c
 msgid "The selected account was not found."
 msgstr "Akun yang dipilih tidak ditemukan."
 
@@ -841,8 +938,8 @@ msgstr "Tambahkan Akun Offline"
 msgid "Add"
 msgstr "Menambahkan"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
-#: resources/ui/create-instance.ui
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
 msgid "Create Instance"
 msgstr "Buat Contoh"
 
@@ -860,13 +957,14 @@ msgstr "Impor Modpack"
 msgid "Importing modpack…"
 msgstr "Mengimpor modpack…"
 
-#: src/core/util/i18n.c resources/ui/modpack-browser-toolbar.ui
-msgid "Search modpacks"
-msgstr "Cari modpack"
+#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+msgid "Loading more…"
+msgstr "Memuat lebih banyak…"
 
-#: src/core/util/i18n.c src/ui/widgets/ui-feedback.c
-msgid "Close"
-msgstr "Menutup"
+#: src/core/util/i18n.c resources/ui/content-page-views.ui
+#: resources/ui/modpack-browser-states.ui
+msgid "Nothing to show yet"
+msgstr "Belum ada yang bisa ditampilkan"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
@@ -1098,7 +1196,9 @@ msgstr "Sertakan berkas tambahan?"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Includes worlds, server lists, logs, screenshots, and other local files."
-msgstr "Menyertakan dunia, daftar server, log, tangkapan layar, dan berkas lokal lainnya."
+msgstr ""
+"Menyertakan dunia, daftar server, log, tangkapan layar, dan berkas lokal "
+"lainnya."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files"
@@ -1112,6 +1212,56 @@ msgstr "Permainan sedang berjalan; hentikan sebelum memindahkan direktorinya"
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Digandakan menjadi “%s”"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Gandakan “%s”?"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
+msgid "Duplicate"
+msgstr "Duplikat"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Modpack telah diperbarui"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Menyiapkan pembaruan modpack"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "Tutup Minecraft untuk mengganti versi."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "Tunggu hingga operasi pada instans ini selesai."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "Memperbarui…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "Perbarui"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "Terpasang"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "Tidak ada versi yang tersedia"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack Versions"
+msgstr "Versi modpack"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid ""
@@ -1148,100 +1298,13 @@ msgid "Images"
 msgstr "Gambar"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
-msgid "General"
-msgstr "Umum"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Icon"
-msgstr "Ikon"
-
-#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Ubah Direktori"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Minecraft"
-msgstr "Minecraft"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "Buka"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Java"
-msgstr "Jawa"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java Downloader"
-msgstr "Pengunduh Java"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "JVM Arguments"
-msgstr "Argumen JVM"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window"
-msgstr "Jendela"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window width"
-msgstr "Lebar jendela"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window height"
-msgstr "Tinggi jendela"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Start in fullscreen"
-msgstr "Mulai dalam layar penuh"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Performance"
-msgstr "Performa"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use dedicated GPU"
-msgstr "Gunakan GPU khusus"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use GameMode"
-msgstr "Gunakan GameMode"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Tidak terpasang"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use MangoHud"
-msgstr "Gunakan MangoHud"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Actions"
-msgstr "Tindakan"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/worlds-page-rows.c
-msgid "Duplicate"
-msgstr "Duplikat"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1314,10 +1377,6 @@ msgstr "Dibuat pada"
 msgid "Unknown"
 msgstr "Tidak dikenal"
 
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Paket Sumber Daya"
-
 #: src/ui/pages/instance/instance-page.c
 msgid "Resource Packs"
 msgstr "Paket Sumber Daya"
@@ -1347,23 +1406,48 @@ msgstr "Log"
 msgid "Stats"
 msgstr "Statistik"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+#: src/ui/pages/instance/instance-page.c
 msgid "Settings"
 msgstr "Pengaturan"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-msgid "Extracting…"
-msgstr "Mengekstrak…"
+#, c-format
+msgid "Provider: %s"
+msgstr "Penyedia: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "Menghapus…"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
+msgid "Remove"
+msgstr "Menghapus"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "Memasang…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Downloading…"
+msgstr "Mengunduh…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Installing Java…"
+msgstr "Memasang Java…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
-msgid "Installed Eclipse Temurin %d."
-msgstr "Eclipse Temurin %d terpasang."
+msgid "Installed %s %d."
+msgstr "%s %d telah dipasang."
 
 #: src/ui/dialogs/java-downloader-dialog.c
+msgid "Stop Minecraft before removing Java."
+msgstr "Tutup Minecraft sebelum menghapus Java."
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
 #, c-format
-msgid "Eclipse Temurin %d"
-msgstr "Eclipse Temurin %d"
+msgid "Remove %s?"
+msgstr "Hapus %s?"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
@@ -1384,11 +1468,6 @@ msgstr "Java %d (disarankan)"
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Linux (%s)"
-msgstr "Linux (%s)"
 
 #: src/ui/widgets/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
@@ -1453,6 +1532,10 @@ msgid "No compatible Java runtime was found."
 msgstr "Tidak ditemukan runtime Java yang kompatibel."
 
 #: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Alamat server tidak valid."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "Mengunduh aset…"
 
@@ -1491,12 +1574,53 @@ msgid "Loader version"
 msgstr "Versi Pemuat"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+msgid "Release"
+msgstr "Rilis"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Beta"
+msgstr "Beta"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Alpha"
+msgstr "Alfa"
+
+#: src/ui/widgets/modrinth-browser-ui.c
 msgid "Select"
 msgstr "Pilih"
 
 #: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
 msgid "Versions"
 msgstr "Versi"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "View project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Watch on YouTube"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "View image"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Could not load project details."
+msgstr "Tidak dapat memuat kategori"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Open on Modrinth"
+msgstr ""
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
@@ -1565,7 +1689,8 @@ msgid ""
 "\n"
 "Minecraft is a trademark of Mojang AB."
 msgstr ""
-"BUKAN PRODUK RESMI MINECRAFT. TIDAK DISETUJUI OLEH ATAU TERKAIT DENGAN MOJANG ATAU MICROSOFT.\n"
+"BUKAN PRODUK RESMI MINECRAFT. TIDAK DISETUJUI OLEH ATAU TERKAIT DENGAN "
+"MOJANG ATAU MICROSOFT.\n"
 "\n"
 "Minecraft adalah merek dagang dari Mojang AB."
 
@@ -1591,12 +1716,16 @@ msgstr ""
 msgid "About Nuvasha Launcher"
 msgstr "Tentang Peluncur Nuvasha Launcher"
 
+#: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "General"
+msgstr "Umum"
+
 #: src/ui/window/main-window-actions.c
 msgid "Lists & Search"
 msgstr "Daftar & Pencarian"
 
-#: src/ui/window/main-window-actions.c
-#: resources/ui/preferences-dialog.ui
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Pengaturan"
 
@@ -1706,6 +1835,11 @@ msgstr "Ekspor selesai"
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "pemuat tidak dapat diselesaikan: %s"
+
+#: src/core/modpack/modpack-install.c
+msgid ""
+"There is not enough space for the modpack downloads on the destination drive."
+msgstr "Ruang pada drive tujuan tidak cukup untuk mengunduh modpack."
 
 #: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
 msgid "Adventure"
@@ -1998,10 +2132,6 @@ msgid "Edit"
 msgstr "Sunting"
 
 #: src/ui/dialogs/sign-in-dialog.c
-msgid "Asking Microsoft for a code…"
-msgstr "meminta kode kepada Microsoft…"
-
-#: src/ui/dialogs/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "menunggu masuk di browser…"
 
@@ -2050,6 +2180,18 @@ msgstr ""
 msgid "Keep playing"
 msgstr "Terus Bermain"
 
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download?"
+msgstr "Batalkan unduhan?"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Keep downloading"
+msgstr "Lanjutkan unduhan"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download"
+msgstr "Batalkan unduhan"
+
 #: src/ui/users/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "Gambar kulit harus berupa file PNG 64x64 atau 64x32"
@@ -2079,14 +2221,13 @@ msgstr "Kulit ini akan dihapus dari perpustakaan kulit."
 msgid "Skin"
 msgstr "Kulit"
 
+#: src/ui/users/users-popover-skin-profile.c
+msgid "Cape"
+msgstr "Jubah"
+
 #: src/ui/users/users-popover-skin.c
 msgid "No cape"
 msgstr "Tanpa jubah"
-
-#: src/ui/users/users-popover.c
-#, c-format
-msgid "Remove %s?"
-msgstr "Hapus %s?"
 
 #: src/ui/users/users-popover.c
 msgid "this account"
@@ -2099,10 +2240,6 @@ msgid ""
 msgstr ""
 "Akun tersebut dihapus dari Nuvasha Launcher dan data login yang tersimpan "
 "pun terhapus. Game itu sendiri tidak terpengaruh."
-
-#: src/ui/users/users-popover.c
-msgid "Remove"
-msgstr "Menghapus"
 
 #: src/ui/users/users-popover.c
 msgid "Microsoft · Needs sign-in"
@@ -2177,6 +2314,79 @@ msgstr "Pilih"
 msgid "Dismiss"
 msgstr "Tutup"
 
+#: resources/ui/content-page-views.ui
+msgid "Nothing installed yet"
+msgstr "Belum ada yang terpasang"
+
+#: resources/ui/instance-page.ui
+msgid "Show Sidebar"
+msgstr "Tampilkan bilah samping"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "RAM (MiB)"
+msgstr "RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "JVM Arguments"
+msgstr "Argumen JVM"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Icon"
+msgstr "Ikon"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Minecraft"
+msgstr "Minecraft"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Java"
+msgstr "Jawa"
+
+#: resources/ui/instance-settings-page.ui
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
+msgid "Java Downloader"
+msgstr "Pengunduh Java"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "Buka"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window"
+msgstr "Jendela"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window width"
+msgstr "Lebar jendela"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window height"
+msgstr "Tinggi jendela"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Start in fullscreen"
+msgstr "Mulai dalam layar penuh"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Performance"
+msgstr "Performa"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use dedicated GPU"
+msgstr "Gunakan GPU khusus"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use GameMode"
+msgstr "Gunakan GameMode"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use MangoHud"
+msgstr "Gunakan MangoHud"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "Tindakan"
+
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"
 msgstr "Ekspor metadata modpack"
@@ -2206,20 +2416,20 @@ msgid "No Java releases found"
 msgstr "Tidak ada rilis Java yang ditemukan"
 
 #: resources/ui/java-downloader-dialog.ui
-msgid "No Eclipse Temurin builds are available for this system."
-msgstr "Tidak ada build Eclipse Temurin yang tersedia untuk sistem ini."
+msgid "No Java builds are available for this system."
+msgstr "Tidak ada versi Java yang tersedia untuk sistem ini."
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Tidak dapat memuat rilis Java"
 
-#: resources/ui/java-downloader-dialog.ui
-msgid "Eclipse Temurin"
-msgstr "Eclipse Temurin"
-
 #: resources/ui/preferences-dialog.ui
 msgid "Interface language"
 msgstr "Bahasa antarmuka"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Java download provider"
+msgstr "Penyedia unduhan Java"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2230,21 +2440,16 @@ msgid "Show unstable mod loader versions"
 msgstr "Tampilkan versi Mod Loader yang tidak stabil"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Allow update all to use unstable releases"
+msgstr "Izinkan rilis tidak stabil saat memperbarui semua"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Ask for export metadata"
 msgstr "Minta metadata ekspor"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show name, summary and version fields before exporting."
 msgstr "Tampilkan bidang nama, ringkasan, dan versi sebelum mengekspor."
-
-#: resources/ui/preferences-dialog.ui
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Menghapus ketergantungan akan menghapus mod yang bergantung padanya"
-
-#: resources/ui/preferences-dialog.ui
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr ""
-"Menonaktifkan dependensi juga menonaktifkan mod yang bergantung padanya"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Line limit"
@@ -2270,6 +2475,10 @@ msgstr "Simpan"
 msgid "Address"
 msgstr "Alamat"
 
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Paket Sumber Daya"
+
 #: resources/ui/servers-page.ui
 msgid "No servers"
 msgstr "Tidak Ada Server"
@@ -2291,22 +2500,21 @@ msgid "No worlds"
 msgstr "Tidak Ada Dunia"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "Simple Minecraft launcher for GNOME"
-msgstr "Peluncur Minecraft sederhana untuk GNOME"
-
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Simple, powerful Minecraft launcher"
 msgstr "Peluncur Minecraft yang sederhana dan andal"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
 "Linux."
-msgstr "Nuvasha adalah peluncur bebas dan bersumber terbuka untuk Minecraft: Java Edition di Linux."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "game;minecraft;mc;"
-msgstr "game;minecraft;mc;"
+msgstr ""
+"Nuvasha adalah peluncur bebas dan bersumber terbuka untuk Minecraft: Java "
+"Edition di Linux."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2348,134 +2556,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#: src/core/launcher/launcher-prepare.c
-msgid "The server address is invalid."
-msgstr "Alamat server tidak valid."
-
-#: src/core/modpack/modpack-install.c
-msgid "There is not enough space for the modpack downloads on the destination drive."
-msgstr "Ruang pada drive tujuan tidak cukup untuk mengunduh modpack."
-
-#~ msgid "Press the + to create an instance."
-#~ msgstr "Tekan + untuk membuat instans."
-
-msgid "Cape"
-msgstr "Jubah"
-
-#, c-format
-msgid "Duplicate “%s”?"
-msgstr "Gandakan “%s”?"
-
-msgid "Stop Minecraft before changing this world."
-msgstr "Tutup Minecraft sebelum mengubah dunia ini."
-
-msgid "Release"
-msgstr "Rilis"
-
-msgid "Beta"
-msgstr "Beta"
-
-msgid "Alpha"
-msgstr "Alfa"
-
-msgid "Keep downloading"
-msgstr "Lanjutkan unduhan"
-
-msgid "Cancel download?"
-msgstr "Batalkan unduhan?"
-
-msgid "Cancel download"
-msgstr "Batalkan unduhan"
-
-msgid "Stop Minecraft before removing Java."
-msgstr "Tutup Minecraft sebelum menghapus Java."
-
-msgid "Show Sidebar"
-msgstr "Tampilkan bilah samping"
-
-msgid "Allow update all to use unstable releases"
-msgstr "Izinkan rilis tidak stabil saat memperbarui semua"
-
-msgid "Close the game before refreshing this account."
-msgstr "Tutup gim sebelum memperbarui sesi akun ini."
-
-msgid "Installing Java…"
-msgstr "Memasang Java…"
-
-#, c-format
-msgid "Installed %s %d."
-msgstr "%s %d telah dipasang."
-
-msgid "This system architecture is not supported by the selected Java provider."
-msgstr "Penyedia Java yang dipilih tidak mendukung arsitektur sistem ini."
-
-msgid "Java download provider"
-msgstr "Penyedia unduhan Java"
-
-msgid "No Java builds are available for this system."
-msgstr "Tidak ada versi Java yang tersedia untuk sistem ini."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgctxt "modpack version"
-msgid "Installed"
-msgstr "Terpasang"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-msgid "Installing…"
-msgstr "Memasang…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack updated"
-msgstr "Modpack telah diperbarui"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack Versions"
-msgstr "Versi modpack"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "No versions available"
-msgstr "Tidak ada versi yang tersedia"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Preparing modpack update"
-msgstr "Menyiapkan pembaruan modpack"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Provider: %s"
-msgstr "Penyedia: %s"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Removing…"
-msgstr "Menghapus…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Stop Minecraft to change versions."
-msgstr "Tutup Minecraft untuk mengganti versi."
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-msgid "The instance is updating its modpack."
-msgstr "Modpack instans ini sedang diperbarui."
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The requested dependency versions conflict."
-msgstr "Versi dependensi yang diperlukan saling bertentangan."
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The required dependency version is unavailable for this instance."
-msgstr "Versi dependensi yang diperlukan tidak tersedia untuk instans ini."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Update"
-msgstr "Perbarui"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Updating…"
-msgstr "Memperbarui…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Wait for the current instance operation to finish."
-msgstr "Tunggu hingga operasi pada instans ini selesai."

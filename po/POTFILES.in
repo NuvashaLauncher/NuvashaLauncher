@@ -16,6 +16,7 @@ src/core/content/content-files.c
 src/core/content/content-format.c
 src/core/content/content-index.c
 src/core/content/content-install-model.c
+src/ui/pages/content/content-page-actions.c
 src/ui/pages/content/content-page-browser.c
 src/ui/pages/content/content-page-details.c
 src/ui/pages/content/content-page-identify.c

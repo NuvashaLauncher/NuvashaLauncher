@@ -216,7 +216,6 @@ results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResult
     adw_status_page_set_description (ADW_STATUS_PAGE (self->browse.results_status), NULL);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), empty);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), !empty);
-    gtk_widget_set_visible (GTK_WIDGET (self->browse.loading_more), FALSE);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), FALSE);
   }
 }
@@ -254,8 +253,6 @@ search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         }
 
       append = nuvashalauncher_content_browser_model_fail_page (self->browse.model);
-
-      gtk_widget_set_visible (GTK_WIDGET (self->browse.loading_more), FALSE);
 
       /* A page that failed is offered again from the list itself. */
       if (append)
@@ -329,8 +326,6 @@ nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gbool
         gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), FALSE);
     }
 
-  /* Show a spinner while loading the next page. */
-  gtk_widget_set_visible (GTK_WIDGET (self->browse.loading_more), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), FALSE);
 
   {
@@ -419,7 +414,7 @@ static void
 close_installed_search (NuvashaLauncherContentPage *self)
 {
   if (self->installed.search_entry == NULL ||
-      !gtk_widget_get_visible (GTK_WIDGET (self->installed.search_entry)))
+      !gtk_widget_get_visible (self->installed.search_bar))
     return;
 
   nuvashalauncher_content_page_set_installed_search_visible (self, FALSE);

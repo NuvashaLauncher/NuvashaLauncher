@@ -20,7 +20,7 @@
 
 #include <glib/gstdio.h>
 
-#include "pages/content/content-page.h"
+#include "pages/content/content-page-private.h"
 #include "widgets/icons.h"
 #include "instance/instance-manager.h"
 #include "modrinth/modrinth.h"
@@ -251,8 +251,8 @@ count_by_type (GtkWidget *w, GType type)
 /* A page of a kind of content opens as the list alone: the project is the
  * other half of a split view, and is only filled when one is opened. This
  * is the state the split has to start in, and moving the split without
- * meaning to would leave two empty columns. The switcher is icons only,
- * because the bar it shares with the search row has no room for words. */
+ * meaning to would leave two empty columns. The toolbar initially marks
+ * Installed as the active view. */
 static void
 test_content_page_starts_single (void)
 {
@@ -283,15 +283,16 @@ test_content_page_starts_single (void)
 
   g_assert_null (split);
 
-  /* The switcher is icons only: the two buttons carry an icon and no
-     label, which is what keeps the row one line, and the Installed one
-     is the one on. */
-  g_assert_cmpuint (count_by_type (GTK_WIDGET (page), GTK_TYPE_TOGGLE_BUTTON),
-                    ==, 2);
-  installed = find_by_type (GTK_WIDGET (page), GTK_TYPE_TOGGLE_BUTTON);
+  /* The two views have visible labels, with Installed selected. */
+  installed = GTK_WIDGET (page->switcher_installed);
   g_assert_nonnull (installed);
-  g_assert_null (gtk_button_get_label (GTK_BUTTON (installed)));
-  g_assert_nonnull (gtk_button_get_icon_name (GTK_BUTTON (installed)));
+  g_assert_cmpuint (count_by_type (GTK_WIDGET (page->switcher), GTK_TYPE_TOGGLE_BUTTON),
+                    ==, 2);
+  g_assert_cmpstr (gtk_button_get_label (GTK_BUTTON (installed)), ==, "Installed");
+  GtkWidget *browse = gtk_widget_get_next_sibling (installed);
+  g_assert_true (GTK_IS_TOGGLE_BUTTON (browse));
+  g_assert_cmpstr (gtk_button_get_label (GTK_BUTTON (browse)), ==, "Browse");
+  g_assert_false (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (browse)));
   g_assert_true (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (installed)));
 
   g_object_unref (instance);

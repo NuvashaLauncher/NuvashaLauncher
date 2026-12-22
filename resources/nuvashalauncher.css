@@ -32,6 +32,26 @@
   padding: 6px 0;
 }
 
+.nuvashalauncher-filter-entry {
+  background-color: alpha(currentColor, 0.10);
+  border-radius: 9px;
+}
+
+.nuvashalauncher-filter-entry > entry {
+  background: none;
+  box-shadow: none;
+}
+
+.nuvashalauncher-filter-entry > menubutton {
+  margin: 0;
+}
+
+@media (prefers-contrast: more) {
+  .nuvashalauncher-filter-entry {
+    box-shadow: inset 0 0 0 1px var(--border-color);
+  }
+}
+
 .nuvashalauncher-instance-row {
   padding-top: 4px;
   padding-bottom: 4px;

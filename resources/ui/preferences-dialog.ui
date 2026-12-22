@@ -187,18 +187,6 @@
                 <property name="subtitle" translatable="yes">Show name, summary and version fields before exporting.</property>
               </object>
             </child>
-            <child>
-              <object class="AdwSwitchRow" id="delete_dependents_row">
-                <property name="use-markup">false</property>
-                <property name="title" translatable="yes">Deleting a dependency deletes the mod that depended on it</property>
-              </object>
-            </child>
-            <child>
-              <object class="AdwSwitchRow" id="disable_dependents_row">
-                <property name="use-markup">false</property>
-                <property name="title" translatable="yes">Disabling a dependency disables the mod that depended on it</property>
-              </object>
-            </child>
           </object>
         </child>
 

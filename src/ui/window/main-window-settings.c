@@ -33,8 +33,6 @@ struct _NuvashaLauncherPreferencesDialog
   AdwSwitchRow *unstable_loaders_row;
   AdwSwitchRow *unstable_updates_row;
   AdwSwitchRow *export_metadata_row;
-  AdwSwitchRow *delete_dependents_row;
-  AdwSwitchRow *disable_dependents_row;
   AdwSwitchRow *cache_api_row;
   AdwSwitchRow *fullscreen_row;
   AdwSwitchRow *gpu_row;
@@ -81,8 +79,6 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_loaders_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_updates_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, export_metadata_row);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, delete_dependents_row);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, disable_dependents_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, cache_api_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, fullscreen_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, gpu_row);
@@ -340,8 +336,6 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     { "show-unstable-versions", prefs->unstable_versions_row, "active" },
     { "show-unstable-loaders", prefs->unstable_loaders_row, "active" },
     { "export-metadata", prefs->export_metadata_row, "active" },
-    { "delete-dependents", prefs->delete_dependents_row, "active" },
-    { "disable-dependents", prefs->disable_dependents_row, "active" },
     { "cache-modrinth-api-responses", prefs->cache_api_row, "active" },
     { "default-game-fullscreen", prefs->fullscreen_row, "active" },
     { "default-use-dedicated-gpu", prefs->gpu_row, "active" },

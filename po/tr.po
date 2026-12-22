@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 08:36-0300\n"
-"Language: tr\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: nuvashalauncher\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 13:53-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: tr\n"
 "MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -90,6 +90,143 @@ msgstr "%s  ·  %s tarafından"
 msgid "by %s"
 msgstr "%s tarafından"
 
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
+msgid "The file could not be installed"
+msgstr "Dosya yüklenemedi"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Could not open file"
+msgstr "Yükleme yapılamadı"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Choose a %s file."
+msgstr "Dosyaları Seç"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Add from File"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "The mod list changed. Try again."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable all mods?"
+msgstr "Etkin"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable all mods?"
+msgstr "Devre dışı"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/window/main-window-settings.c
+#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
+#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
+msgid "Cancel"
+msgstr "İptal"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable All"
+msgstr "Etkinleştir"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable All"
+msgstr "Devre dışı bırak"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Some mod details are still loading. Check again shortly."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Missing"
+msgstr "Eksik"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "Devre dışı"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Conflicts"
+msgstr "Çakışmalar"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "Kurulu"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "No required dependencies or conflicts listed."
+msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Conflicts with %s"
+msgstr "Çatışmalar\n"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Required by %s"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Check Dependencies"
+msgstr "Bağımlılıklar:"
+
+#: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
+#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Kapat"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Add from File…"
+msgstr "Dünya Ekle…"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
+msgid "Open Folder"
+msgstr "Klasörü Aç"
+
+#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Yenile"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Check for Updates"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Installed actions"
+msgstr "Kurulu"
+
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
@@ -143,36 +280,19 @@ msgid "Could not load categories"
 msgstr "Kategoriler yüklenemedi"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
 #: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
+#: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Yeniden Dene"
 
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
-msgid "Download"
-msgstr "İndir"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Installed"
-msgstr "Kurulu"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Downloading…"
-msgstr "İndiriliyor…"
-
-#: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-updates.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Could not load versions. Try again."
 msgstr "Sürümler yüklenemedi. Tekrar deneyin."
 
@@ -257,30 +377,17 @@ msgstr "Bağımlılıklar:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/download-row.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
-#: src/ui/pages/servers-page-dialogs.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
-#: resources/ui/server-dialog.ui
-msgid "Cancel"
-msgstr "İptal"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
+#: resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Kur"
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
 
 #: src/ui/pages/content/content-page-install-plan.c
 #, c-format
@@ -302,9 +409,8 @@ msgid "%s “%s”"
 msgstr "%s “%s”"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-install.c
-msgid "The file could not be installed"
-msgstr "Dosya yüklenemedi"
+msgid "The required dependency version is unavailable for this instance."
+msgstr "Bağımlılığın gerekli sürümü bu örnek için kullanılamıyor."
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
@@ -329,25 +435,17 @@ msgid "Content"
 msgstr "İçerik"
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Installing"
 msgstr "Yükleme"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-msgid "The file cannot be deleted"
-msgstr "Dosya silinemiyor"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-msgid "A dependent mod cannot be deleted"
-msgstr "Bağımlı mod silinemiyor"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "The file cannot be renamed"
-msgstr "Dosyanın adı değiştirilemiyor"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Silindi"
+
+#: src/ui/pages/content/content-page-installed-delete.c
+msgid "The file cannot be deleted"
+msgstr "Dosya silinemiyor"
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/instance/instance-page-operations.c
@@ -383,12 +481,12 @@ msgid "Enable"
 msgstr "Etkinleştir"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Enabled"
-msgstr "Etkin"
+msgid "The file cannot be renamed"
+msgstr "Dosyanın adı değiştirilemiyor"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "Devre dışı"
+msgid "Enabled"
+msgstr "Etkin"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -399,51 +497,17 @@ msgid "Search"
 msgstr "Ara"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update All"
-msgstr "Tümünü Güncelle"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Fetching updates"
-msgstr "Güncellemeler alınıyor"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-msgid "Progress"
-msgstr "İlerleme"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
-msgid "Open Folder"
-msgstr "Klasörü Aç"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Yenile"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Nothing installed yet"
-msgstr "Henüz hiçbir şey kurulu değil"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Browse"
-msgstr "Göz At"
-
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Loading more…"
-msgstr "Daha fazlası yükleniyor…"
-
-#: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
 msgstr "Kategoriye göre filtrele"
 
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Nothing to show yet"
-msgstr "Henüz gösterilecek bir şey yok"
+#: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
+#: resources/ui/content-page-views.ui
+msgid "Browse"
+msgstr "Göz At"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Fetching updates"
+msgstr "Güncellemeler alınıyor"
 
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
@@ -500,6 +564,14 @@ msgstr "The folder could not be opened: %s"
 msgid "Cannot create “%s”: %s"
 msgstr "“%s” oluşturulamıyor: %s"
 
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "Bu örneğin mod paketi güncelleniyor."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "Stop Minecraft before changing this world."
+msgstr "Bu dünyayı değiştirmeden önce Minecraft’ı kapatın."
+
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "Listeden bir Minecraft sürümü seçin."
@@ -509,17 +581,18 @@ msgid "Pick a version of the loader, or pick another loader."
 msgstr "Yükleyicinin bir sürümünü seçin ya da başka bir yükleyici seçin."
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/instance-settings-page.ui
 msgid "Directory"
 msgstr "Klasör"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose a Folder"
 msgstr "Bir klasör seç"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+#: src/ui/dialogs/offline-account-dialog.c
+#: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
 msgid "Name"
 msgstr "Ad"
 
@@ -537,6 +610,10 @@ msgstr[1] "%u mod paketi seçildi"
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "Hizmet geçersiz bir yanıt döndürdü. Daha sonra tekrar deneyin."
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+msgid "Search modpacks"
+msgstr "Modpack’lerde ara"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
@@ -617,6 +694,11 @@ msgstr ""
 "Paket bu dosyaları listeliyor ancak gerekli olmadıklarını belirtiyor. Siz "
 "istemedikçe hiçbiri yüklenmez. Varsayılan olarak kapalı"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Pack could not be fetched"
+msgstr "Paket indirilemedi."
+
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Geçersiz paket"
@@ -634,6 +716,10 @@ msgstr ""
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Mod paketi indiriliyor"
+
+#: src/core/download/downloads.c
+msgid "Download"
+msgstr "İndir"
 
 #: src/core/util/errors.c
 msgid "The connection failed. Check your internet connection and try again."
@@ -677,7 +763,9 @@ msgstr "İşlem iptal edildi."
 #: src/core/util/errors.c
 msgid ""
 "Secure connection failed. Check your system clock and network connection."
-msgstr "Güvenli bağlantı başarısız oldu. Sistem saatinizi ve ağ bağlantınızı kontrol edin."
+msgstr ""
+"Güvenli bağlantı başarısız oldu. Sistem saatinizi ve ağ bağlantınızı kontrol "
+"edin."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -732,13 +820,17 @@ msgstr ""
 msgid ""
 "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
 "with it, then sign in here again."
-msgstr "Bu Microsoft hesabının henüz bir Xbox profili yok. Önce xbox.com adresinde oturum açın, ardından burada tekrar oturum açın."
+msgstr ""
+"Bu Microsoft hesabının henüz bir Xbox profili yok. Önce xbox.com adresinde "
+"oturum açın, ardından burada tekrar oturum açın."
 
 #: src/core/util/errors.c
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
-msgstr "Bu bir çocuk hesabıdır. Oynayabilmesi için bir yetişkin tarafından Microsoft ailesine eklenmelidir."
+msgstr ""
+"Bu bir çocuk hesabıdır. Oynayabilmesi için bir yetişkin tarafından Microsoft "
+"ailesine eklenmelidir."
 
 #: src/core/util/errors.c
 msgid ""
@@ -747,7 +839,8 @@ msgstr "Xbox Live bu hesabın kayıtlı olduğu ülkede kullanılamıyor."
 
 #: src/core/util/errors.c
 msgid "This account needs an adult to verify it before it can play."
-msgstr "Bu hesabın oynayabilmesi için bir yetişkin tarafından doğrulanması gerekiyor."
+msgstr ""
+"Bu hesabın oynayabilmesi için bir yetişkin tarafından doğrulanması gerekiyor."
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
@@ -757,10 +850,6 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "İndirme çok büyük."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
-msgid "Pack could not be fetched"
-msgstr "Paket indirilemedi."
-
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
@@ -769,11 +858,14 @@ msgstr ""
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
-msgstr "Bu mod yükleyici kurulamadı. Başka bir sürüm seçin veya günlükleri kontrol edin."
+msgstr ""
+"Bu mod yükleyici kurulamadı. Başka bir sürüm seçin veya günlükleri kontrol "
+"edin."
 
 #: src/core/util/errors.c
-msgid "This system architecture is not supported by Eclipse Temurin."
-msgstr "Bu sistem mimarisi Eclipse Temurin tarafından desteklenmiyor."
+msgid ""
+"This system architecture is not supported by the selected Java provider."
+msgstr "Seçilen Java sağlayıcısı bu sistem mimarisini desteklemiyor."
 
 #: src/core/util/errors.c
 msgid ""
@@ -801,15 +893,24 @@ msgstr ""
 
 #: src/core/util/errors.c
 msgid "One or more settings are invalid. Check your preferences and try again."
-msgstr "Bir veya daha fazla ayar geçersiz. Tercihlerinizi kontrol edip tekrar deneyin."
+msgstr ""
+"Bir veya daha fazla ayar geçersiz. Tercihlerinizi kontrol edip tekrar "
+"deneyin."
+
+#: src/core/util/errors.c
+msgid "Close the game before refreshing this account."
+msgstr "Bu hesabın oturumunu yenilemeden önce oyunu kapatın."
 
 #: src/core/util/errors.c
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
-msgstr "Hesap deposuna erişilemedi. Sistem anahtarlığınızı ve dosya izinlerini kontrol edin."
+msgstr ""
+"Hesap deposuna erişilemedi. Sistem anahtarlığınızı ve dosya izinlerini "
+"kontrol edin."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
+#: src/core/launcher/launcher-prepare.c
 msgid "The selected account was not found."
 msgstr "Seçilen hesap bulunamadı."
 
@@ -844,8 +945,8 @@ msgstr "Çevrimdışı hesap ekle"
 msgid "Add"
 msgstr "Ekle"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
-#: resources/ui/create-instance.ui
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
 msgid "Create Instance"
 msgstr "Örnek Oluştur"
 
@@ -863,13 +964,14 @@ msgstr "Mod paketi içe aktar"
 msgid "Importing modpack…"
 msgstr "Mod paketi içe aktarılıyor…"
 
-#: src/core/util/i18n.c resources/ui/modpack-browser-toolbar.ui
-msgid "Search modpacks"
-msgstr "Modpack’lerde ara"
+#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+msgid "Loading more…"
+msgstr "Daha fazlası yükleniyor…"
 
-#: src/core/util/i18n.c src/ui/widgets/ui-feedback.c
-msgid "Close"
-msgstr "Kapat"
+#: src/core/util/i18n.c resources/ui/content-page-views.ui
+#: resources/ui/modpack-browser-states.ui
+msgid "Nothing to show yet"
+msgstr "Henüz gösterilecek bir şey yok"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
@@ -1104,7 +1206,9 @@ msgstr "Ek dosyaları dahil et?"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Includes worlds, server lists, logs, screenshots, and other local files."
-msgstr "Dünyaları, sunucu listelerini, günlükleri, ekran görüntülerini ve diğer yerel dosyaları içerir."
+msgstr ""
+"Dünyaları, sunucu listelerini, günlükleri, ekran görüntülerini ve diğer "
+"yerel dosyaları içerir."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files"
@@ -1118,6 +1222,56 @@ msgstr "Oyun çalışıyor; dizinini taşımadan önce durdurun"
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "“%s” konumuna çoğaltıldı"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "“%s” çoğaltılsın mı?"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
+msgid "Duplicate"
+msgstr "Çoğalt"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Mod paketi güncellendi"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Mod paketi güncellemesi hazırlanıyor"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "Sürümü değiştirmek için Minecraft’ı kapatın."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "Bu örnekte devam eden işlemin tamamlanmasını bekleyin."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "Güncelleniyor…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "Güncelle"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "Kurulu"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "Kullanılabilir sürüm yok"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack Versions"
+msgstr "Mod paketi sürümleri"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid ""
@@ -1152,100 +1306,13 @@ msgid "Images"
 msgstr "Görseller"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
-msgid "General"
-msgstr "Genel"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Icon"
-msgstr "Simge"
-
-#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Klasörü değiştir"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Minecraft"
-msgstr "Minecraft"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "Aç"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Java"
-msgstr "Java"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java Downloader"
-msgstr "Java indirici"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "JVM Arguments"
-msgstr "JVM Argümanları"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window"
-msgstr "Pencere"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window width"
-msgstr "Pencere genişliği"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window height"
-msgstr "Pencere yüksekliği"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Start in fullscreen"
-msgstr "Tam ekranda başlat"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Performance"
-msgstr "Performans"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use dedicated GPU"
-msgstr "Harici GPU kullan"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use GameMode"
-msgstr "GameMode kullan"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Yüklü değil"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use MangoHud"
-msgstr "MangoHud kullan"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Actions"
-msgstr "Eylemler"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/worlds-page-rows.c
-msgid "Duplicate"
-msgstr "Çoğalt"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1318,10 +1385,6 @@ msgstr "Oluşturulma"
 msgid "Unknown"
 msgstr "Bilinmiyor"
 
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Kaynak Paketleri"
-
 #: src/ui/pages/instance/instance-page.c
 msgid "Resource Packs"
 msgstr "Kaynak Paketleri"
@@ -1351,23 +1414,48 @@ msgstr "Günlükler"
 msgid "Stats"
 msgstr "İstatistikler"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+#: src/ui/pages/instance/instance-page.c
 msgid "Settings"
 msgstr "Ayarlar"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-msgid "Extracting…"
-msgstr "Çıkarılıyor…"
+#, c-format
+msgid "Provider: %s"
+msgstr "Sağlayıcı: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "Kaldırılıyor…"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "Kuruluyor…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Downloading…"
+msgstr "İndiriliyor…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Installing Java…"
+msgstr "Java kuruluyor…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
-msgid "Installed Eclipse Temurin %d."
-msgstr "Eclipse Temurin %d kuruldu."
+msgid "Installed %s %d."
+msgstr "%s %d kuruldu."
 
 #: src/ui/dialogs/java-downloader-dialog.c
+msgid "Stop Minecraft before removing Java."
+msgstr "Java’yı kaldırmadan önce Minecraft’ı kapatın."
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
 #, c-format
-msgid "Eclipse Temurin %d"
-msgstr "Eclipse Temurin %d"
+msgid "Remove %s?"
+msgstr "Silmek mi %s?"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
@@ -1388,11 +1476,6 @@ msgstr "Java %d (önerilen)"
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Linux (%s)"
-msgstr "Linux (%s)"
 
 #: src/ui/widgets/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
@@ -1457,6 +1540,10 @@ msgid "No compatible Java runtime was found."
 msgstr "Uyumlu Java çalışma zamanı bulunamadı."
 
 #: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Sunucu adresi geçersiz."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "Varlıklar indiriliyor…"
 
@@ -1495,12 +1582,53 @@ msgid "Loader version"
 msgstr "Mod yükleyici sürümü"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+msgid "Release"
+msgstr "Kararlı"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Beta"
+msgstr "Beta"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Alpha"
+msgstr "Alfa"
+
+#: src/ui/widgets/modrinth-browser-ui.c
 msgid "Select"
 msgstr "Seç"
 
 #: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
 msgid "Versions"
 msgstr "Sürümler"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "View project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Watch on YouTube"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "View image"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Could not load project details."
+msgstr "Kategoriler yüklenemedi"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Open on Modrinth"
+msgstr ""
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
@@ -1569,7 +1697,8 @@ msgid ""
 "\n"
 "Minecraft is a trademark of Mojang AB."
 msgstr ""
-"RESMİ BİR MINECRAFT ÜRÜNÜ DEĞİLDİR. MOJANG VEYA MICROSOFT TARAFINDAN ONAYLANMAMIŞTIR VE ONLARLA İLİŞKİLİ DEĞİLDİR.\n"
+"RESMİ BİR MINECRAFT ÜRÜNÜ DEĞİLDİR. MOJANG VEYA MICROSOFT TARAFINDAN "
+"ONAYLANMAMIŞTIR VE ONLARLA İLİŞKİLİ DEĞİLDİR.\n"
 "\n"
 "Minecraft, Mojang AB'nin ticari markasıdır."
 
@@ -1595,12 +1724,16 @@ msgstr ""
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcher hakkında"
 
+#: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "General"
+msgstr "Genel"
+
 #: src/ui/window/main-window-actions.c
 msgid "Lists & Search"
 msgstr "Listeler ve Arama"
 
-#: src/ui/window/main-window-actions.c
-#: resources/ui/preferences-dialog.ui
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Ayarlar"
 
@@ -1682,7 +1815,8 @@ msgstr "Henüz örnek yok"
 
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
-msgstr "Başlamak için yeni bir örnek oluşturun veya bir mod paketi içe aktarın."
+msgstr ""
+"Başlamak için yeni bir örnek oluşturun veya bir mod paketi içe aktarın."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -1710,6 +1844,11 @@ msgstr "Dışa aktarma tamnuvashaandı"
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "mod yükleyici çözümlenemiyor: %s"
+
+#: src/core/modpack/modpack-install.c
+msgid ""
+"There is not enough space for the modpack downloads on the destination drive."
+msgstr "Hedef sürücüde mod paketini indirmek için yeterli alan yok."
 
 #: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
 msgid "Adventure"
@@ -2003,10 +2142,6 @@ msgid "Edit"
 msgstr "Düzenle"
 
 #: src/ui/dialogs/sign-in-dialog.c
-msgid "Asking Microsoft for a code…"
-msgstr "Microsoft’dan kod isteniyor…"
-
-#: src/ui/dialogs/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "tarayıcıda oturum açılması bekleniyor…"
 
@@ -2054,6 +2189,18 @@ msgstr ""
 msgid "Keep playing"
 msgstr "Oynamaya devam et"
 
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download?"
+msgstr "İndirme iptal edilsin mi?"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Keep downloading"
+msgstr "İndirmeye devam et"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download"
+msgstr "İndirmeyi iptal et"
+
 #: src/ui/users/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "Skin görselleri 64x64 veya 64x32 PNG dosyaları olmalıdır"
@@ -2089,15 +2236,14 @@ msgstr "Bu deri, deri kitaplığından kaldırılacak."
 msgid "Skin"
 msgstr "Skin"
 
+#: src/ui/users/users-popover-skin-profile.c
+msgid "Cape"
+msgstr "Pelerin"
+
 # UI string
 #: src/ui/users/users-popover-skin.c
 msgid "No cape"
 msgstr "Pelerin yok"
-
-#: src/ui/users/users-popover.c
-#, c-format
-msgid "Remove %s?"
-msgstr "Silmek mi %s?"
 
 #: src/ui/users/users-popover.c
 msgid "this account"
@@ -2110,10 +2256,6 @@ msgid ""
 msgstr ""
 "Hesap Nuvasha Launcher'dan kaldırılır ve kaydedilmiş oturum açma bilgileri "
 "silinir. Oyunun kendisine herhangi bir müdahale yapılmaz."
-
-#: src/ui/users/users-popover.c
-msgid "Remove"
-msgstr "Kaldır"
 
 #: src/ui/users/users-popover.c
 msgid "Microsoft · Needs sign-in"
@@ -2188,6 +2330,79 @@ msgstr "Seç"
 msgid "Dismiss"
 msgstr "Kapat"
 
+#: resources/ui/content-page-views.ui
+msgid "Nothing installed yet"
+msgstr "Henüz hiçbir şey kurulu değil"
+
+#: resources/ui/instance-page.ui
+msgid "Show Sidebar"
+msgstr "Kenar çubuğunu göster"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "RAM (MiB)"
+msgstr "RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "JVM Arguments"
+msgstr "JVM Argümanları"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Icon"
+msgstr "Simge"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Minecraft"
+msgstr "Minecraft"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Java"
+msgstr "Java"
+
+#: resources/ui/instance-settings-page.ui
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
+msgid "Java Downloader"
+msgstr "Java indirici"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "Aç"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window"
+msgstr "Pencere"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window width"
+msgstr "Pencere genişliği"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window height"
+msgstr "Pencere yüksekliği"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Start in fullscreen"
+msgstr "Tam ekranda başlat"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Performance"
+msgstr "Performans"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use dedicated GPU"
+msgstr "Harici GPU kullan"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use GameMode"
+msgstr "GameMode kullan"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use MangoHud"
+msgstr "MangoHud kullan"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "Eylemler"
+
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"
 msgstr "Dışa aktarma meta verileri"
@@ -2217,20 +2432,20 @@ msgid "No Java releases found"
 msgstr "Java sürümü bulunamadı"
 
 #: resources/ui/java-downloader-dialog.ui
-msgid "No Eclipse Temurin builds are available for this system."
-msgstr "Bu sistem için kullanılabilir Eclipse Temurin derlemesi yok."
+msgid "No Java builds are available for this system."
+msgstr "Bu sistem için kullanılabilir Java sürümü yok."
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Java sürümleri yüklenemedi"
 
-#: resources/ui/java-downloader-dialog.ui
-msgid "Eclipse Temurin"
-msgstr "Eclipse Temurin"
-
 #: resources/ui/preferences-dialog.ui
 msgid "Interface language"
 msgstr "Arayüz dili"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Java download provider"
+msgstr "Java indirme kaynağı"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2241,21 +2456,16 @@ msgid "Show unstable mod loader versions"
 msgstr "Kararsız mod yükleyici sürümlerini göster"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Allow update all to use unstable releases"
+msgstr "Tümünü güncellerken kararsız sürümlere izin ver"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Ask for export metadata"
 msgstr "Dışa aktarırken meta verileri sor"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show name, summary and version fields before exporting."
 msgstr "Dışa aktarmadan önce ad, özet ve sürüm alanlarını göster."
-
-#: resources/ui/preferences-dialog.ui
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Bir bağımlılığı silmek, ona bağlı olan modu da siler"
-
-#: resources/ui/preferences-dialog.ui
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr ""
-"Bir bağımlılığı devre dışı bırakmak, ona bağlı modu da devre dışı bırakır"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Line limit"
@@ -2281,6 +2491,10 @@ msgstr "Kaydet"
 msgid "Address"
 msgstr "Adres"
 
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Kaynak Paketleri"
+
 #: resources/ui/servers-page.ui
 msgid "No servers"
 msgstr "Sunucu Yok"
@@ -2302,22 +2516,21 @@ msgid "No worlds"
 msgstr "Dünya Yok"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "Simple Minecraft launcher for GNOME"
-msgstr "GNOME için basit Minecraft başlatıcısı"
-
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Simple, powerful Minecraft launcher"
 msgstr "Basit ve güçlü Minecraft başlatıcısı"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
 "Linux."
-msgstr "Nuvasha, Linux için özgür ve açık kaynaklı bir Minecraft: Java Edition başlatıcısıdır."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "game;minecraft;mc;"
-msgstr "game;minecraft;mc;"
+msgstr ""
+"Nuvasha, Linux için özgür ve açık kaynaklı bir Minecraft: Java Edition "
+"başlatıcısıdır."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2359,134 +2572,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#: src/core/launcher/launcher-prepare.c
-msgid "The server address is invalid."
-msgstr "Sunucu adresi geçersiz."
-
-#: src/core/modpack/modpack-install.c
-msgid "There is not enough space for the modpack downloads on the destination drive."
-msgstr "Hedef sürücüde mod paketini indirmek için yeterli alan yok."
-
-#~ msgid "Press the + to create an instance."
-#~ msgstr "Bir örnek oluşturmak için + düğmesine basın."
-
-msgid "Cape"
-msgstr "Pelerin"
-
-#, c-format
-msgid "Duplicate “%s”?"
-msgstr "“%s” çoğaltılsın mı?"
-
-msgid "Stop Minecraft before changing this world."
-msgstr "Bu dünyayı değiştirmeden önce Minecraft’ı kapatın."
-
-msgid "Release"
-msgstr "Kararlı"
-
-msgid "Beta"
-msgstr "Beta"
-
-msgid "Alpha"
-msgstr "Alfa"
-
-msgid "Keep downloading"
-msgstr "İndirmeye devam et"
-
-msgid "Cancel download?"
-msgstr "İndirme iptal edilsin mi?"
-
-msgid "Cancel download"
-msgstr "İndirmeyi iptal et"
-
-msgid "Stop Minecraft before removing Java."
-msgstr "Java’yı kaldırmadan önce Minecraft’ı kapatın."
-
-msgid "Show Sidebar"
-msgstr "Kenar çubuğunu göster"
-
-msgid "Allow update all to use unstable releases"
-msgstr "Tümünü güncellerken kararsız sürümlere izin ver"
-
-msgid "Close the game before refreshing this account."
-msgstr "Bu hesabın oturumunu yenilemeden önce oyunu kapatın."
-
-msgid "Installing Java…"
-msgstr "Java kuruluyor…"
-
-#, c-format
-msgid "Installed %s %d."
-msgstr "%s %d kuruldu."
-
-msgid "This system architecture is not supported by the selected Java provider."
-msgstr "Seçilen Java sağlayıcısı bu sistem mimarisini desteklemiyor."
-
-msgid "Java download provider"
-msgstr "Java indirme kaynağı"
-
-msgid "No Java builds are available for this system."
-msgstr "Bu sistem için kullanılabilir Java sürümü yok."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgctxt "modpack version"
-msgid "Installed"
-msgstr "Kurulu"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-msgid "Installing…"
-msgstr "Kuruluyor…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack updated"
-msgstr "Mod paketi güncellendi"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack Versions"
-msgstr "Mod paketi sürümleri"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "No versions available"
-msgstr "Kullanılabilir sürüm yok"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Preparing modpack update"
-msgstr "Mod paketi güncellemesi hazırlanıyor"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Provider: %s"
-msgstr "Sağlayıcı: %s"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Removing…"
-msgstr "Kaldırılıyor…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Stop Minecraft to change versions."
-msgstr "Sürümü değiştirmek için Minecraft’ı kapatın."
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-msgid "The instance is updating its modpack."
-msgstr "Bu örneğin mod paketi güncelleniyor."
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The requested dependency versions conflict."
-msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The required dependency version is unavailable for this instance."
-msgstr "Bağımlılığın gerekli sürümü bu örnek için kullanılamıyor."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Update"
-msgstr "Güncelle"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Updating…"
-msgstr "Güncelleniyor…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Wait for the current instance operation to finish."
-msgstr "Bu örnekte devam eden işlemin tamamlanmasını bekleyin."

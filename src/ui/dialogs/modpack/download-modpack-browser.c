@@ -585,8 +585,10 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
   /* The list starts where the search row above it ends: its first row is
      not rounded at the top, so the two read as one piece. */
 
-  self->search_entry = GTK_ENTRY (gtk_builder_get_object (
-    toolbar_builder, "search-entry"));
+  NuvashaLauncherFilterEntry *search = NUVASHALAUNCHER_FILTER_ENTRY (
+    gtk_builder_get_object (toolbar_builder, "search-entry"));
+  self->search_entry = nuvashalauncher_filter_entry_get_entry (search);
+  gtk_entry_set_placeholder_text (self->search_entry, _("Search modpacks"));
   g_signal_connect_object (self->search_entry, "changed",
                            G_CALLBACK (on_search_changed), self, 0);
 
@@ -594,7 +596,6 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
   self->filter_loaders = g_ptr_array_new_with_free_func (g_free);
   self->sort = NULL;
   {
-    GtkBox *toolbar = GTK_BOX (gtk_widget_get_parent (GTK_WIDGET (self->search_entry)));
     GtkPopover *popover = GTK_POPOVER (gtk_popover_new ());
     GtkBox *filters = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
     GtkStringList *version_model = gtk_string_list_new ((const char *[]) {
@@ -621,13 +622,12 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
     gtk_box_append (filters, GTK_WIDGET (loader_dropdown));
     gtk_box_append (filters, GTK_WIDGET (sort));
     nuvashalauncher_filter_entry_set_popover (
-      NUVASHALAUNCHER_FILTER_ENTRY (self->search_entry), popover, _("Filter modpacks"));
+      search, popover, _("Filter modpacks"));
     gtk_popover_set_child (popover, GTK_WIDGET (filters));
     g_signal_connect_object (loader_dropdown, "notify::selected",
                              G_CALLBACK (on_modpack_loader_changed), self, 0);
     g_signal_connect_object (sort, "notify::selected",
                              G_CALLBACK (on_modpack_sort_changed), self, 0);
-    gtk_widget_set_hexpand (GTK_WIDGET (toolbar), TRUE);
     self->filter_popover = popover;
     self->filter_version_model = version_model;
     self->filter_version_dropdown = version_dropdown;
@@ -740,5 +740,9 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
    * imports keep the shared navigation structure but do not request an
    * unrelated list of popular packs. */
   if (start_search)
-    run_search (self, FALSE);
+    {
+      gtk_widget_set_focusable (GTK_WIDGET (self->results_stack), TRUE);
+      adw_dialog_set_focus (ADW_DIALOG (self), GTK_WIDGET (self->results_stack));
+      run_search (self, FALSE);
+    }
 }

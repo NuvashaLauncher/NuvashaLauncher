@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 08:36-0300\n"
-"Language: ko\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
 "Project-Id-Version: nuvashalauncher\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 13:53-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: ko\n"
 "MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -90,6 +90,143 @@ msgstr "%s  ·  제작자: %s"
 msgid "by %s"
 msgstr "제작자: %s"
 
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
+msgid "The file could not be installed"
+msgstr "파일을 설치할 수 없습니다"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Could not open file"
+msgstr "설치를 완료할 수 없습니다."
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Choose a %s file."
+msgstr "파일 선택"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Add from File"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "The mod list changed. Try again."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable all mods?"
+msgstr "활성화됨"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable all mods?"
+msgstr "비활성화됨"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/window/main-window-settings.c
+#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
+#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
+msgid "Cancel"
+msgstr "취소"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable All"
+msgstr "활성화"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable All"
+msgstr "비활성화"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Some mod details are still loading. Check again shortly."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Missing"
+msgstr "누락됨"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "비활성화됨"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Conflicts"
+msgstr "충돌"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "설치됨"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "No required dependencies or conflicts listed."
+msgstr "필요한 종속 항목의 버전이 서로 충돌합니다."
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Conflicts with %s"
+msgstr "갈등\n"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Required by %s"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Check Dependencies"
+msgstr "종속 항목:"
+
+#: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
+#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+msgid "Close"
+msgstr "닫기"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Add from File…"
+msgstr "월드 추가…"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
+msgid "Open Folder"
+msgstr "폴더 열기"
+
+#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "새로 고침"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Check for Updates"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Installed actions"
+msgstr "설치됨"
+
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
@@ -138,36 +275,19 @@ msgid "Could not load categories"
 msgstr "카테고리를 불러올 수 없습니다"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
 #: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
+#: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "다시 시도"
 
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
-msgid "Download"
-msgstr "다운로드"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Installed"
-msgstr "설치됨"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Downloading…"
-msgstr "다운로드 중…"
-
-#: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-updates.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Could not load versions. Try again."
 msgstr "버전을 불러오지 못했습니다. 다시 시도하세요."
 
@@ -242,30 +362,17 @@ msgstr "종속 항목:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/download-row.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
-#: src/ui/pages/servers-page-dialogs.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
-#: resources/ui/server-dialog.ui
-msgid "Cancel"
-msgstr "취소"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
+#: resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "설치"
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "필요한 종속 항목의 버전이 서로 충돌합니다."
 
 #: src/ui/pages/content/content-page-install-plan.c
 #, c-format
@@ -287,9 +394,8 @@ msgid "%s “%s”"
 msgstr "%s “%s”"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-install.c
-msgid "The file could not be installed"
-msgstr "파일을 설치할 수 없습니다"
+msgid "The required dependency version is unavailable for this instance."
+msgstr "이 인스턴스에서 필요한 종속 항목 버전을 사용할 수 없습니다."
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
@@ -314,25 +420,17 @@ msgid "Content"
 msgstr "내용"
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Installing"
 msgstr "설치"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-msgid "The file cannot be deleted"
-msgstr "파일을 삭제할 수 없습니다"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-msgid "A dependent mod cannot be deleted"
-msgstr "종속 모드를 삭제할 수 없습니다"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "The file cannot be renamed"
-msgstr "파일 이름을 변경할 수 없습니다"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "삭제됨"
+
+#: src/ui/pages/content/content-page-installed-delete.c
+msgid "The file cannot be deleted"
+msgstr "파일을 삭제할 수 없습니다"
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/instance/instance-page-operations.c
@@ -368,12 +466,12 @@ msgid "Enable"
 msgstr "활성화"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Enabled"
-msgstr "활성화됨"
+msgid "The file cannot be renamed"
+msgstr "파일 이름을 변경할 수 없습니다"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "비활성화됨"
+msgid "Enabled"
+msgstr "활성화됨"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -384,51 +482,17 @@ msgid "Search"
 msgstr "검색"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update All"
-msgstr "모두 업데이트"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Fetching updates"
-msgstr "업데이트 가져오는 중"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-msgid "Progress"
-msgstr "진행률"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
-msgid "Open Folder"
-msgstr "폴더 열기"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "새로 고침"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Nothing installed yet"
-msgstr "아직 아무것도 설치되지 않음"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Browse"
-msgstr "찾아보기"
-
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Loading more…"
-msgstr "정보 가져오는 중"
-
-#: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
 msgstr "카테고리별 필터링"
 
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Nothing to show yet"
-msgstr "보여줄 항목 없음"
+#: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
+#: resources/ui/content-page-views.ui
+msgid "Browse"
+msgstr "찾아보기"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Fetching updates"
+msgstr "업데이트 가져오는 중"
 
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
@@ -479,6 +543,14 @@ msgstr "The folder could not be opened: %s"
 msgid "Cannot create “%s”: %s"
 msgstr "“%s”을(를) 만들 수 없습니다: %s"
 
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "이 인스턴스의 모드팩을 업데이트하고 있습니다."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "Stop Minecraft before changing this world."
+msgstr "이 월드를 변경하기 전에 Minecraft를 종료하세요."
+
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "목록에서 마인크래프트 버전을 하나 선택하세요."
@@ -488,17 +560,18 @@ msgid "Pick a version of the loader, or pick another loader."
 msgstr "로더 버전을 선택하거나 다른 로더를 선택하세요."
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/instance-settings-page.ui
 msgid "Directory"
 msgstr "폴더"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose a Folder"
 msgstr "폴더 선택"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+#: src/ui/dialogs/offline-account-dialog.c
+#: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
 msgid "Name"
 msgstr "이름"
 
@@ -515,6 +588,10 @@ msgstr[0] "%u개의 모드팩 선택됨"
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "서비스가 잘못된 응답을 반환했습니다. 나중에 다시 시도하세요."
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+msgid "Search modpacks"
+msgstr "모드팩 검색"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
@@ -594,6 +671,11 @@ msgstr ""
 "팩에 나열되어 있지만 필수 항목은 아닙니다. 요청하지 않으면 설치되지 않습니"
 "다. 기본값은 끔입니다"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Pack could not be fetched"
+msgstr "팩을 가져올 수 없습니다."
+
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "잘못된 팩"
@@ -610,6 +692,10 @@ msgstr ""
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "모드팩 다운로드 중"
+
+#: src/core/download/downloads.c
+msgid "Download"
+msgstr "다운로드"
 
 #: src/core/util/errors.c
 msgid "The connection failed. Check your internet connection and try again."
@@ -708,13 +794,16 @@ msgstr ""
 msgid ""
 "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
 "with it, then sign in here again."
-msgstr "이 Microsoft 계정에는 아직 Xbox 프로필이 없습니다. xbox.com에 한 번 로그인한 뒤 여기에서 다시 로그인하세요."
+msgstr ""
+"이 Microsoft 계정에는 아직 Xbox 프로필이 없습니다. xbox.com에 한 번 로그인한 "
+"뒤 여기에서 다시 로그인하세요."
 
 #: src/core/util/errors.c
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
-msgstr "어린이 계정입니다. 플레이하려면 성인이 Microsoft 가족에 추가해야 합니다."
+msgstr ""
+"어린이 계정입니다. 플레이하려면 성인이 Microsoft 가족에 추가해야 합니다."
 
 #: src/core/util/errors.c
 msgid ""
@@ -733,10 +822,6 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "다운로드 용량이 너무 큽니다."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
-msgid "Pack could not be fetched"
-msgstr "팩을 가져올 수 없습니다."
-
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "모드팩 다운로드 한도에 도달했습니다. 설정에서 한도를 높일 수 있습니다."
@@ -744,11 +829,13 @@ msgstr "모드팩 다운로드 한도에 도달했습니다. 설정에서 한도
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
-msgstr "이 모드 로더를 설치할 수 없습니다. 다른 버전을 선택하거나 로그를 확인하세요."
+msgstr ""
+"이 모드 로더를 설치할 수 없습니다. 다른 버전을 선택하거나 로그를 확인하세요."
 
 #: src/core/util/errors.c
-msgid "This system architecture is not supported by Eclipse Temurin."
-msgstr "이 시스템 아키텍처는 Eclipse Temurin에서 지원하지 않습니다."
+msgid ""
+"This system architecture is not supported by the selected Java provider."
+msgstr "선택한 Java 공급자는 이 시스템의 아키텍처를 지원하지 않습니다."
 
 #: src/core/util/errors.c
 msgid ""
@@ -775,15 +862,22 @@ msgstr "인스턴스 설정이 잘못되었습니다. 선택한 버전과 JVM �
 
 #: src/core/util/errors.c
 msgid "One or more settings are invalid. Check your preferences and try again."
-msgstr "하나 이상의 설정이 잘못되었습니다. 환경설정을 확인하고 다시 시도하세요."
+msgstr ""
+"하나 이상의 설정이 잘못되었습니다. 환경설정을 확인하고 다시 시도하세요."
+
+#: src/core/util/errors.c
+msgid "Close the game before refreshing this account."
+msgstr "이 계정의 세션을 갱신하기 전에 게임을 종료하세요."
 
 #: src/core/util/errors.c
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
-msgstr "계정 저장소에 접근할 수 없습니다. 시스템 키링과 파일 권한을 확인하세요."
+msgstr ""
+"계정 저장소에 접근할 수 없습니다. 시스템 키링과 파일 권한을 확인하세요."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
+#: src/core/launcher/launcher-prepare.c
 msgid "The selected account was not found."
 msgstr "선택한 계정을 찾을 수 없습니다."
 
@@ -818,8 +912,8 @@ msgstr "오프라인 계정 추가"
 msgid "Add"
 msgstr "추가"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
-#: resources/ui/create-instance.ui
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
 msgid "Create Instance"
 msgstr "인스턴스 생성"
 
@@ -837,13 +931,14 @@ msgstr "모드팩 가져오기"
 msgid "Importing modpack…"
 msgstr "모드팩 가져오는 중…"
 
-#: src/core/util/i18n.c resources/ui/modpack-browser-toolbar.ui
-msgid "Search modpacks"
-msgstr "모드팩 검색"
+#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+msgid "Loading more…"
+msgstr "정보 가져오는 중"
 
-#: src/core/util/i18n.c src/ui/widgets/ui-feedback.c
-msgid "Close"
-msgstr "닫기"
+#: src/core/util/i18n.c resources/ui/content-page-views.ui
+#: resources/ui/modpack-browser-states.ui
+msgid "Nothing to show yet"
+msgstr "보여줄 항목 없음"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
@@ -1093,6 +1188,56 @@ msgstr "게임이 실행 중입니다. 디렉터리를 이동하기 전에 게�
 msgid "Duplicated to “%s”"
 msgstr "“%s”(으)로 복제됨"
 
+#: src/ui/pages/instance/instance-page-operations.c
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "“%s”을(를) 복제하시겠습니까?"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
+msgid "Duplicate"
+msgstr "복제"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "모드팩이 업데이트되었습니다"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "모드팩 업데이트 준비 중"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "버전을 변경하려면 Minecraft를 종료하세요."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "이 인스턴스에서 진행 중인 작업이 끝날 때까지 기다려 주세요."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "업데이트 중…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "업데이트"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "설치됨"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "사용 가능한 버전이 없습니다"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack Versions"
+msgstr "모드팩 버전"
+
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
@@ -1126,100 +1271,13 @@ msgid "Images"
 msgstr "이미지"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
-msgid "General"
-msgstr "일반"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Icon"
-msgstr "아이콘"
-
-#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "폴더 변경"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Minecraft"
-msgstr "마인크래프트"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "열기"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Java"
-msgstr "Java"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java Downloader"
-msgstr "Java 다운로더"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "JVM Arguments"
-msgstr "JVM 인수"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window"
-msgstr "창"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window width"
-msgstr "창 너비"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window height"
-msgstr "창 높이"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Start in fullscreen"
-msgstr "전체 화면으로 시작"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Performance"
-msgstr "성능"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use dedicated GPU"
-msgstr "외장 GPU 사용"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use GameMode"
-msgstr "GameMode 사용"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "설치되지 않음"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use MangoHud"
-msgstr "MangoHud 사용"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Actions"
-msgstr "작업"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/worlds-page-rows.c
-msgid "Duplicate"
-msgstr "복제"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1292,10 +1350,6 @@ msgstr "생성일"
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "자원 팩"
-
 #: src/ui/pages/instance/instance-page.c
 msgid "Resource Packs"
 msgstr "자원 팩"
@@ -1325,23 +1379,48 @@ msgstr "로그"
 msgid "Stats"
 msgstr "통계"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+#: src/ui/pages/instance/instance-page.c
 msgid "Settings"
 msgstr "설정"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-msgid "Extracting…"
-msgstr "압축 해제 중…"
+#, c-format
+msgid "Provider: %s"
+msgstr "공급자: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "제거 중…"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
+msgid "Remove"
+msgstr "제거"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "설치 중…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Downloading…"
+msgstr "다운로드 중…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Installing Java…"
+msgstr "Java 설치 중…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
-msgid "Installed Eclipse Temurin %d."
-msgstr "Eclipse Temurin %d 설치됨."
+msgid "Installed %s %d."
+msgstr "%s %d 설치를 완료했습니다."
 
 #: src/ui/dialogs/java-downloader-dialog.c
+msgid "Stop Minecraft before removing Java."
+msgstr "Java를 제거하기 전에 Minecraft를 종료하세요."
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
 #, c-format
-msgid "Eclipse Temurin %d"
-msgstr "Eclipse Temurin %d"
+msgid "Remove %s?"
+msgstr "제거할까요%s?"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
@@ -1362,11 +1441,6 @@ msgstr "Java %d (권장)"
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Linux (%s)"
-msgstr "Linux (%s)"
 
 #: src/ui/widgets/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
@@ -1431,6 +1505,10 @@ msgid "No compatible Java runtime was found."
 msgstr "호환되는 Java 런타임을 찾을 수 없습니다."
 
 #: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "서버 주소가 올바르지 않습니다."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "에셋 다운로드 중…"
 
@@ -1469,12 +1547,53 @@ msgid "Loader version"
 msgstr "모드 로더 버전"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+msgid "Release"
+msgstr "정식"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Beta"
+msgstr "베타"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Alpha"
+msgstr "알파"
+
+#: src/ui/widgets/modrinth-browser-ui.c
 msgid "Select"
 msgstr "선택"
 
 #: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
 msgid "Versions"
 msgstr "버전"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "View project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Watch on YouTube"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "View image"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Could not load project details."
+msgstr "카테고리를 불러올 수 없습니다"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Open on Modrinth"
+msgstr ""
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
@@ -1544,7 +1663,8 @@ msgid ""
 "\n"
 "Minecraft is a trademark of Mojang AB."
 msgstr ""
-"공식 MINECRAFT 제품이 아닙니다. MOJANG 또는 MICROSOFT의 승인을 받지 않았으며 이들과 관련이 없습니다.\n"
+"공식 MINECRAFT 제품이 아닙니다. MOJANG 또는 MICROSOFT의 승인을 받지 않았으며 "
+"이들과 관련이 없습니다.\n"
 "\n"
 "Minecraft는 Mojang AB의 상표입니다."
 
@@ -1570,12 +1690,16 @@ msgstr ""
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcher 소개"
 
+#: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "General"
+msgstr "일반"
+
 #: src/ui/window/main-window-actions.c
 msgid "Lists & Search"
 msgstr "목록 및 검색"
 
-#: src/ui/window/main-window-actions.c
-#: resources/ui/preferences-dialog.ui
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "설정"
 
@@ -1685,6 +1809,11 @@ msgstr "내보내기 완료"
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "모드 로더를 확인할 수 없습니다: %s"
+
+#: src/core/modpack/modpack-install.c
+msgid ""
+"There is not enough space for the modpack downloads on the destination drive."
+msgstr "대상 드라이브에 모드팩을 다운로드할 공간이 부족합니다."
 
 #: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
 msgid "Adventure"
@@ -1978,10 +2107,6 @@ msgid "Edit"
 msgstr "편집"
 
 #: src/ui/dialogs/sign-in-dialog.c
-msgid "Asking Microsoft for a code…"
-msgstr "microsoft에 코드 요청…"
-
-#: src/ui/dialogs/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "브라우저에서 로그인을 기다리는 중…"
 
@@ -2028,6 +2153,18 @@ msgstr ""
 msgid "Keep playing"
 msgstr "계속 플레이"
 
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download?"
+msgstr "다운로드를 취소하시겠습니까?"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Keep downloading"
+msgstr "다운로드 계속"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download"
+msgstr "다운로드 취소"
+
 #: src/ui/users/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "스킨 이미지는 64x64 또는 64x32 PNG 파일이어야 합니다"
@@ -2063,15 +2200,14 @@ msgstr "이 스킨은 스킨 라이브러리에서 삭제됩니다."
 msgid "Skin"
 msgstr "Skin"
 
+#: src/ui/users/users-popover-skin-profile.c
+msgid "Cape"
+msgstr "망토"
+
 # UI string
 #: src/ui/users/users-popover-skin.c
 msgid "No cape"
 msgstr "망토 없음"
-
-#: src/ui/users/users-popover.c
-#, c-format
-msgid "Remove %s?"
-msgstr "제거할까요%s?"
 
 #: src/ui/users/users-popover.c
 msgid "this account"
@@ -2084,10 +2220,6 @@ msgid ""
 msgstr ""
 "해당 계정은 Nuvasha Launcher에서 삭제되며, 저장된 로그인 정보도 삭제됩니다. "
 "게임 자체에는 아무런 영향이 없습니다."
-
-#: src/ui/users/users-popover.c
-msgid "Remove"
-msgstr "제거"
 
 #: src/ui/users/users-popover.c
 msgid "Microsoft · Needs sign-in"
@@ -2162,6 +2294,79 @@ msgstr "선택"
 msgid "Dismiss"
 msgstr "닫기"
 
+#: resources/ui/content-page-views.ui
+msgid "Nothing installed yet"
+msgstr "아직 아무것도 설치되지 않음"
+
+#: resources/ui/instance-page.ui
+msgid "Show Sidebar"
+msgstr "사이드바 표시"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "RAM (MiB)"
+msgstr "RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "JVM Arguments"
+msgstr "JVM 인수"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Icon"
+msgstr "아이콘"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Minecraft"
+msgstr "마인크래프트"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Java"
+msgstr "Java"
+
+#: resources/ui/instance-settings-page.ui
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
+msgid "Java Downloader"
+msgstr "Java 다운로더"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "열기"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window"
+msgstr "창"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window width"
+msgstr "창 너비"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window height"
+msgstr "창 높이"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Start in fullscreen"
+msgstr "전체 화면으로 시작"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Performance"
+msgstr "성능"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use dedicated GPU"
+msgstr "외장 GPU 사용"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use GameMode"
+msgstr "GameMode 사용"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use MangoHud"
+msgstr "MangoHud 사용"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "작업"
+
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"
 msgstr "내보내기 메타데이터"
@@ -2191,20 +2396,20 @@ msgid "No Java releases found"
 msgstr "Java 릴리스를 찾을 수 없습니다"
 
 #: resources/ui/java-downloader-dialog.ui
-msgid "No Eclipse Temurin builds are available for this system."
-msgstr "이 시스템에서 사용할 수 있는 Eclipse Temurin 빌드가 없습니다."
+msgid "No Java builds are available for this system."
+msgstr "이 시스템에서 사용할 수 있는 Java 빌드가 없습니다."
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Java 릴리스를 불러올 수 없습니다"
 
-#: resources/ui/java-downloader-dialog.ui
-msgid "Eclipse Temurin"
-msgstr "Eclipse Temurin"
-
 #: resources/ui/preferences-dialog.ui
 msgid "Interface language"
 msgstr "인터페이스 언어"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Java download provider"
+msgstr "Java 다운로드 공급자"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2215,20 +2420,16 @@ msgid "Show unstable mod loader versions"
 msgstr "불안정한 모드 로더 버전 표시"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Allow update all to use unstable releases"
+msgstr "모두 업데이트할 때 불안정 버전 허용"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Ask for export metadata"
 msgstr "내보낼 때 메타데이터 묻기"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show name, summary and version fields before exporting."
 msgstr "내보내기 전에 이름, 요약, 버전 입력란을 표시합니다."
-
-#: resources/ui/preferences-dialog.ui
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "종속성을 삭제하면 해당 종속 모드도 삭제됩니다"
-
-#: resources/ui/preferences-dialog.ui
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "종속성을 비활성화하면 해당 종속성에 의존하는 모드도 비활성화됩니다"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Line limit"
@@ -2254,6 +2455,10 @@ msgstr "저장"
 msgid "Address"
 msgstr "주소"
 
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "자원 팩"
+
 #: resources/ui/servers-page.ui
 msgid "No servers"
 msgstr "서버 없음"
@@ -2275,22 +2480,21 @@ msgid "No worlds"
 msgstr "월드 없음"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "Simple Minecraft launcher for GNOME"
-msgstr "GNOME용 간편한 Minecraft 런처"
-
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Simple, powerful Minecraft launcher"
 msgstr "간편하고 강력한 Minecraft 런처"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
 "Linux."
-msgstr "Nuvasha는 Linux에서 Minecraft: Java Edition을 실행하는 자유 오픈 소스 런처입니다."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "game;minecraft;mc;"
-msgstr "game;minecraft;mc;"
+msgstr ""
+"Nuvasha는 Linux에서 Minecraft: Java Edition을 실행하는 자유 오픈 소스 런처입"
+"니다."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2332,134 +2536,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#: src/core/launcher/launcher-prepare.c
-msgid "The server address is invalid."
-msgstr "서버 주소가 올바르지 않습니다."
-
-#: src/core/modpack/modpack-install.c
-msgid "There is not enough space for the modpack downloads on the destination drive."
-msgstr "대상 드라이브에 모드팩을 다운로드할 공간이 부족합니다."
-
-#~ msgid "Press the + to create an instance."
-#~ msgstr "+를 눌러 인스턴스를 만드세요."
-
-msgid "Cape"
-msgstr "망토"
-
-#, c-format
-msgid "Duplicate “%s”?"
-msgstr "“%s”을(를) 복제하시겠습니까?"
-
-msgid "Stop Minecraft before changing this world."
-msgstr "이 월드를 변경하기 전에 Minecraft를 종료하세요."
-
-msgid "Release"
-msgstr "정식"
-
-msgid "Beta"
-msgstr "베타"
-
-msgid "Alpha"
-msgstr "알파"
-
-msgid "Keep downloading"
-msgstr "다운로드 계속"
-
-msgid "Cancel download?"
-msgstr "다운로드를 취소하시겠습니까?"
-
-msgid "Cancel download"
-msgstr "다운로드 취소"
-
-msgid "Stop Minecraft before removing Java."
-msgstr "Java를 제거하기 전에 Minecraft를 종료하세요."
-
-msgid "Show Sidebar"
-msgstr "사이드바 표시"
-
-msgid "Allow update all to use unstable releases"
-msgstr "모두 업데이트할 때 불안정 버전 허용"
-
-msgid "Close the game before refreshing this account."
-msgstr "이 계정의 세션을 갱신하기 전에 게임을 종료하세요."
-
-msgid "Installing Java…"
-msgstr "Java 설치 중…"
-
-#, c-format
-msgid "Installed %s %d."
-msgstr "%s %d 설치를 완료했습니다."
-
-msgid "This system architecture is not supported by the selected Java provider."
-msgstr "선택한 Java 공급자는 이 시스템의 아키텍처를 지원하지 않습니다."
-
-msgid "Java download provider"
-msgstr "Java 다운로드 공급자"
-
-msgid "No Java builds are available for this system."
-msgstr "이 시스템에서 사용할 수 있는 Java 빌드가 없습니다."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgctxt "modpack version"
-msgid "Installed"
-msgstr "설치됨"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-msgid "Installing…"
-msgstr "설치 중…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack updated"
-msgstr "모드팩이 업데이트되었습니다"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack Versions"
-msgstr "모드팩 버전"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "No versions available"
-msgstr "사용 가능한 버전이 없습니다"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Preparing modpack update"
-msgstr "모드팩 업데이트 준비 중"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Provider: %s"
-msgstr "공급자: %s"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Removing…"
-msgstr "제거 중…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Stop Minecraft to change versions."
-msgstr "버전을 변경하려면 Minecraft를 종료하세요."
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-msgid "The instance is updating its modpack."
-msgstr "이 인스턴스의 모드팩을 업데이트하고 있습니다."
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The requested dependency versions conflict."
-msgstr "필요한 종속 항목의 버전이 서로 충돌합니다."
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The required dependency version is unavailable for this instance."
-msgstr "이 인스턴스에서 필요한 종속 항목 버전을 사용할 수 없습니다."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Update"
-msgstr "업데이트"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Updating…"
-msgstr "업데이트 중…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Wait for the current instance operation to finish."
-msgstr "이 인스턴스에서 진행 중인 작업이 끝날 때까지 기다려 주세요."

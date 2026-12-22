@@ -1,0 +1,119 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#include <gtk/gtk.h>
+#include <libadwaita-1/adwaita.h>
+
+#include "pages/content/content-page-private.h"
+#include "instance/instance-manager.h"
+#include "modrinth/modrinth.h"
+
+static GtkWidget *
+find_toolbar_button (GtkWidget *w, const char *label)
+{
+  if (w == NULL)
+    return NULL;
+
+  if (GTK_IS_BUTTON (w) && g_strcmp0 (gtk_widget_get_tooltip_text (w), label) == 0)
+    return w;
+
+  for (GtkWidget *c = gtk_widget_get_first_child (w); c != NULL;
+       c = gtk_widget_get_next_sibling (c))
+    {
+      GtkWidget *found = find_toolbar_button (c, label);
+
+      if (found != NULL)
+        return found;
+    }
+
+  return NULL;
+}
+
+int
+main (int argc, char **argv)
+{
+  g_autoptr (NuvashaLauncherInstanceManager) manager = NULL;
+  g_autoptr (GError) error = NULL;
+  NuvashaLauncherInstance *instance = NULL;
+
+  (void) argc;
+  (void) argv;
+
+  g_print ("# Content toolbar actions\n");
+
+  if (!gtk_init_check ())
+    {
+      g_print ("skipped - no display, cannot build the widgets\n");
+      return 77;
+    }
+
+  g_autofree char *tmp = g_dir_make_tmp ("nuvashalauncher-content-toolbar-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree char *data_dir = g_build_filename (tmp, "data", NULL);
+  manager = nuvashalauncher_instance_manager_new (data_dir);
+
+  instance = nuvashalauncher_instance_manager_create (manager, "Content", NULL, "1.21.1",
+                                          NUVASHALAUNCHER_LOADER_FABRIC, "0.15.0", &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (instance);
+
+  const NuvashaLauncherContentType types[] = {
+    NUVASHALAUNCHER_CONTENT_MOD,
+    NUVASHALAUNCHER_CONTENT_RESOURCE_PACK,
+    NUVASHALAUNCHER_CONTENT_SHADER_PACK,
+    NUVASHALAUNCHER_CONTENT_DATAPACK,
+  };
+
+  for (guint i = 0; i < G_N_ELEMENTS (types); i++)
+    {
+      g_autoptr (NuvashaLauncherContentPage) page = g_object_ref_sink (
+        nuvashalauncher_content_page_new (instance, types[i]));
+      GtkWidget *widget = GTK_WIDGET (page);
+      GtkWidget *menu = GTK_WIDGET (page->installed.actions_popover);
+      GMenuModel *model = gtk_popover_menu_get_menu_model (GTK_POPOVER_MENU (menu));
+      gboolean mods = types[i] == NUVASHALAUNCHER_CONTENT_MOD;
+      GtkWidget *search = find_toolbar_button (widget, "Search");
+      g_autoptr (AdwHeaderBar) header =
+        g_object_ref_sink (ADW_HEADER_BAR (adw_header_bar_new ()));
+
+      g_assert_true (gtk_widget_is_ancestor (menu, page->installed.search_bar));
+      g_assert_cmpint (g_menu_model_get_n_items (model), ==, mods ? 3 : 2);
+      const char *actions[] = { "add", "open-folder", "refresh", "update",
+                                "check-dependencies", "enable", "disable" };
+      guint index = 0;
+      for (int j = 0; j < g_menu_model_get_n_items (model); j++)
+        {
+          g_autoptr (GMenuModel) section = g_menu_model_get_item_link (model, j, G_MENU_LINK_SECTION);
+          g_assert_nonnull (section);
+          for (int k = 0; k < g_menu_model_get_n_items (section); k++)
+            {
+              g_autofree char *name = NULL;
+              g_assert_cmpuint (index, <, G_N_ELEMENTS (actions));
+              g_autofree char *expected = g_strconcat ("installed.", actions[index], NULL);
+              g_assert_true (g_menu_model_get_item_attribute (section, k, G_MENU_ATTRIBUTE_ACTION,
+                                                              "s", &name));
+              g_assert_cmpstr (name, ==, expected);
+              g_assert_true (g_action_group_has_action (G_ACTION_GROUP (page->installed.actions),
+                                                        actions[index]));
+              index++;
+            }
+        }
+      g_assert_cmpuint (index, ==, mods ? 7 : 4);
+      g_assert_nonnull (search);
+      g_assert_true (gtk_widget_get_parent (search) == GTK_WIDGET (page->bar));
+      nuvashalauncher_content_page_attach_header (page, header);
+      g_assert_false (gtk_widget_get_visible (search));
+      nuvashalauncher_content_page_detach_header (page, header);
+      g_assert_true (gtk_widget_get_visible (search));
+      g_assert_true (gtk_widget_get_prev_sibling (GTK_WIDGET (page->search_stack)) == search);
+      g_assert_true (nuvashalauncher_content_page_is_installed_search_visible (page));
+      page->browse.model->searched = TRUE;
+      gtk_toggle_button_set_active (page->switcher_browse, TRUE);
+      g_assert_true (nuvashalauncher_content_page_is_installed_search_visible (page));
+      g_assert_false (gtk_widget_is_ancestor (menu, page->browse.search_bar));
+    }
+
+  g_object_unref (instance);
+  return EXIT_SUCCESS;
+}

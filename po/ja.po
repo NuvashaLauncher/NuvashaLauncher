@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 08:36-0300\n"
-"Language: ja\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
 "Project-Id-Version: nuvashalauncher\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 13:53-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: ja\n"
 "MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -91,6 +91,143 @@ msgstr "%s  ·  作成者: %s"
 msgid "by %s"
 msgstr "作成者: %s"
 
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
+msgid "The file could not be installed"
+msgstr "ファイルをインストールできませんでした"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Could not open file"
+msgstr "インストールできませんでした"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Choose a %s file."
+msgstr "ファイルを選択"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Add from File"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "The mod list changed. Try again."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable all mods?"
+msgstr "有効"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable all mods?"
+msgstr "無効"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/window/main-window-settings.c
+#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
+#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable All"
+msgstr "有効にする"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable All"
+msgstr "無効にする"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Some mod details are still loading. Check again shortly."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Missing"
+msgstr "不足"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "無効"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Conflicts"
+msgstr "競合"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "インストール済み"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "No required dependencies or conflicts listed."
+msgstr "依存関係が要求するバージョンが互いに競合しています。"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Conflicts with %s"
+msgstr "対立\n"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Required by %s"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Check Dependencies"
+msgstr "依存関係："
+
+#: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
+#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+msgid "Close"
+msgstr "閉じる"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Add from File…"
+msgstr "ワールドを追加…"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
+msgid "Open Folder"
+msgstr "フォルダーを開く"
+
+#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "更新"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Check for Updates"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Installed actions"
+msgstr "インストール済み"
+
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
@@ -139,36 +276,19 @@ msgid "Could not load categories"
 msgstr "カテゴリを読み込めませんでした"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
 #: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
+#: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "再試行"
 
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
-msgid "Download"
-msgstr "ダウンロード"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Installed"
-msgstr "インストール済み"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Downloading…"
-msgstr "ダウンロード中…"
-
-#: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-updates.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Could not load versions. Try again."
 msgstr "バージョンを読み込めませんでした。再試行してください。"
 
@@ -243,30 +363,17 @@ msgstr "依存関係："
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/download-row.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
-#: src/ui/pages/servers-page-dialogs.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
-#: resources/ui/server-dialog.ui
-msgid "Cancel"
-msgstr "キャンセル"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
+#: resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "インストール"
+
+#: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "依存関係が要求するバージョンが互いに競合しています。"
 
 #: src/ui/pages/content/content-page-install-plan.c
 #, c-format
@@ -288,9 +395,8 @@ msgid "%s “%s”"
 msgstr "%s「%s」"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-install.c
-msgid "The file could not be installed"
-msgstr "ファイルをインストールできませんでした"
+msgid "The required dependency version is unavailable for this instance."
+msgstr "このインスタンスでは必要な依存関係のバージョンを利用できません。"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
@@ -315,25 +421,17 @@ msgid "Content"
 msgstr "目次"
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Installing"
 msgstr "インストール"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-msgid "The file cannot be deleted"
-msgstr "ファイルを削除できません"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-msgid "A dependent mod cannot be deleted"
-msgstr "依存する Mod を削除できません"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "The file cannot be renamed"
-msgstr "ファイルの名前を変更できません"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "削除しました"
+
+#: src/ui/pages/content/content-page-installed-delete.c
+msgid "The file cannot be deleted"
+msgstr "ファイルを削除できません"
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/instance/instance-page-operations.c
@@ -369,12 +467,12 @@ msgid "Enable"
 msgstr "有効にする"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Enabled"
-msgstr "有効"
+msgid "The file cannot be renamed"
+msgstr "ファイルの名前を変更できません"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "無効"
+msgid "Enabled"
+msgstr "有効"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -385,51 +483,17 @@ msgid "Search"
 msgstr "検索"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update All"
-msgstr "すべて更新"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Fetching updates"
-msgstr "更新を取得中"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-msgid "Progress"
-msgstr "進捗"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
-msgid "Open Folder"
-msgstr "フォルダーを開く"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "更新"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Nothing installed yet"
-msgstr "なにもインストールされていません…"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Browse"
-msgstr "閲覧"
-
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Loading more…"
-msgstr "読み込み中…"
-
-#: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
 msgstr "カテゴリーで絞り込む"
 
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Nothing to show yet"
-msgstr "表示するものはありません"
+#: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
+#: resources/ui/content-page-views.ui
+msgid "Browse"
+msgstr "閲覧"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Fetching updates"
+msgstr "更新を取得中"
 
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
@@ -480,6 +544,14 @@ msgstr "The folder could not be opened: %s"
 msgid "Cannot create “%s”: %s"
 msgstr "「%s」を作成できません: %s"
 
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "このインスタンスのModパックを更新しています。"
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "Stop Minecraft before changing this world."
+msgstr "このワールドを変更する前に Minecraft を終了してください。"
+
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "リストからMinecraftのバージョンを選んでください。"
@@ -489,17 +561,18 @@ msgid "Pick a version of the loader, or pick another loader."
 msgstr "ローダーのバージョンを選択するか、別のローダーを選択してください。"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/instance-settings-page.ui
 msgid "Directory"
 msgstr "フォルダー"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose a Folder"
 msgstr "フォルダーを選択"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+#: src/ui/dialogs/offline-account-dialog.c
+#: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
 msgid "Name"
 msgstr "名前"
 
@@ -516,6 +589,10 @@ msgstr[0] "%u 個の Modパックを選択中"
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "サービスから無効な応答が返されました。後で再試行してください。"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+msgid "Search modpacks"
+msgstr "Modpack を検索"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
@@ -596,6 +673,11 @@ msgstr ""
 "パックにはこれらのファイルが記載されていますが、必須ではありません。要求しな"
 "い限りインストールされません。デフォルトでは無効です"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Pack could not be fetched"
+msgstr "パックを取得できませんでした。"
+
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "無効なパック"
@@ -613,6 +695,10 @@ msgstr ""
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Modpack をダウンロード中"
+
+#: src/core/download/downloads.c
+msgid "Download"
+msgstr "ダウンロード"
 
 #: src/core/util/errors.c
 msgid "The connection failed. Check your internet connection and try again."
@@ -659,7 +745,8 @@ msgstr "操作はキャンセルされました。"
 #: src/core/util/errors.c
 msgid ""
 "Secure connection failed. Check your system clock and network connection."
-msgstr "安全な接続に失敗しました。システム時計とネットワーク接続を確認してください。"
+msgstr ""
+"安全な接続に失敗しました。システム時計とネットワーク接続を確認してください。"
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -717,13 +804,17 @@ msgstr ""
 msgid ""
 "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
 "with it, then sign in here again."
-msgstr "この Microsoft アカウントにはまだ Xbox プロフィールがありません。xbox.com に一度サインインしてから、ここで再度サインインしてください。"
+msgstr ""
+"この Microsoft アカウントにはまだ Xbox プロフィールがありません。xbox.com に"
+"一度サインインしてから、ここで再度サインインしてください。"
 
 #: src/core/util/errors.c
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
-msgstr "これは子ども用アカウントです。プレイする前に大人が Microsoft ファミリーに追加する必要があります。"
+msgstr ""
+"これは子ども用アカウントです。プレイする前に大人が Microsoft ファミリーに追加"
+"する必要があります。"
 
 #: src/core/util/errors.c
 msgid ""
@@ -742,10 +833,6 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "ダウンロードのサイズが大きすぎます。"
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
-msgid "Pack could not be fetched"
-msgstr "パックを取得できませんでした。"
-
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
@@ -755,12 +842,16 @@ msgstr ""
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
-msgstr "この Mod ローダーをインストールできませんでした。別のバージョンを選ぶかログを確認してください。"
+msgstr ""
+"この Mod ローダーをインストールできませんでした。別のバージョンを選ぶかログを"
+"確認してください。"
 
 #: src/core/util/errors.c
-msgid "This system architecture is not supported by Eclipse Temurin."
+msgid ""
+"This system architecture is not supported by the selected Java provider."
 msgstr ""
-"このシステムアーキテクチャは Eclipse Temurin でサポートされていません。"
+"選択した Java プロバイダーは、このシステムのアーキテクチャに対応していませ"
+"ん。"
 
 #: src/core/util/errors.c
 msgid ""
@@ -792,12 +883,19 @@ msgid "One or more settings are invalid. Check your preferences and try again."
 msgstr "1 つ以上の設定が無効です。設定を確認してやり直してください。"
 
 #: src/core/util/errors.c
+msgid "Close the game before refreshing this account."
+msgstr "このアカウントのセッションを更新する前にゲームを終了してください。"
+
+#: src/core/util/errors.c
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
-msgstr "アカウントストアにアクセスできませんでした。システムのキーリングとファイル権限を確認してください。"
+msgstr ""
+"アカウントストアにアクセスできませんでした。システムのキーリングとファイル権"
+"限を確認してください。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
+#: src/core/launcher/launcher-prepare.c
 msgid "The selected account was not found."
 msgstr "選択されたアカウントが見つかりませんでした。"
 
@@ -832,8 +930,8 @@ msgstr "オフラインアカウントを追加"
 msgid "Add"
 msgstr "追加"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
-#: resources/ui/create-instance.ui
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
 msgid "Create Instance"
 msgstr "インスタンスを作成"
 
@@ -851,13 +949,14 @@ msgstr "Modpack をインポート"
 msgid "Importing modpack…"
 msgstr "Modpack をインポート中…"
 
-#: src/core/util/i18n.c resources/ui/modpack-browser-toolbar.ui
-msgid "Search modpacks"
-msgstr "Modpack を検索"
+#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+msgid "Loading more…"
+msgstr "読み込み中…"
 
-#: src/core/util/i18n.c src/ui/widgets/ui-feedback.c
-msgid "Close"
-msgstr "閉じる"
+#: src/core/util/i18n.c resources/ui/content-page-views.ui
+#: resources/ui/modpack-browser-states.ui
+msgid "Nothing to show yet"
+msgstr "表示するものはありません"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
@@ -1094,7 +1193,9 @@ msgstr "追加ファイルを含めますか？"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Includes worlds, server lists, logs, screenshots, and other local files."
-msgstr "ワールド、サーバーリスト、ログ、スクリーンショットなどのローカルファイルを含めます。"
+msgstr ""
+"ワールド、サーバーリスト、ログ、スクリーンショットなどのローカルファイルを含"
+"めます。"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files"
@@ -1108,6 +1209,56 @@ msgstr "ゲームが実行中です。ディレクトリを移動する前に停
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "「%s」に複製しました"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "「%s」を複製しますか？"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
+msgid "Duplicate"
+msgstr "複製"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Modパックを更新しました"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Modパックの更新を準備中"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "バージョンを変更するにはMinecraftを終了してください。"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "このインスタンスで実行中の処理が完了するまでお待ちください。"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "更新中…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "更新"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "インストール済み"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "利用できるバージョンがありません"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack Versions"
+msgstr "Modパックのバージョン"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid ""
@@ -1143,100 +1294,13 @@ msgid "Images"
 msgstr "画像"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
-msgid "General"
-msgstr "一般"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Icon"
-msgstr "アイコン"
-
-#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "フォルダーを変更"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Minecraft"
-msgstr "Minecraft"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "開く"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Java"
-msgstr "Java"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java Downloader"
-msgstr "Java ダウンローダー"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "JVM Arguments"
-msgstr "JVM 引数"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window"
-msgstr "ウィンドウ"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window width"
-msgstr "ウィンドウの幅"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window height"
-msgstr "ウィンドウの高さ"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Start in fullscreen"
-msgstr "フルスクリーンで起動"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Performance"
-msgstr "パフォーマンス"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use dedicated GPU"
-msgstr "専用 GPU を使用"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use GameMode"
-msgstr "GameMode を使用"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "未インストール"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use MangoHud"
-msgstr "MangoHud を使用"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Actions"
-msgstr "アクション"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/worlds-page-rows.c
-msgid "Duplicate"
-msgstr "複製"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1309,10 +1373,6 @@ msgstr "作成日"
 msgid "Unknown"
 msgstr "不明"
 
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "リソースパック"
-
 #: src/ui/pages/instance/instance-page.c
 msgid "Resource Packs"
 msgstr "リソースパック"
@@ -1342,23 +1402,48 @@ msgstr "ログ"
 msgid "Stats"
 msgstr "統計"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+#: src/ui/pages/instance/instance-page.c
 msgid "Settings"
 msgstr "設定"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-msgid "Extracting…"
-msgstr "展開中…"
+#, c-format
+msgid "Provider: %s"
+msgstr "提供元: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "削除中…"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
+msgid "Remove"
+msgstr "削除"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "インストール中…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Downloading…"
+msgstr "ダウンロード中…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Installing Java…"
+msgstr "Java をインストール中…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
-msgid "Installed Eclipse Temurin %d."
-msgstr "Eclipse Temurin %d をインストールしました。"
+msgid "Installed %s %d."
+msgstr "%s %d をインストールしました。"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+msgid "Stop Minecraft before removing Java."
+msgstr "Java を削除する前に Minecraft を終了してください。"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
 #, c-format
-msgid "Eclipse Temurin %d"
-msgstr "Eclipse Temurin %d"
+msgid "Remove %s?"
+msgstr "削除する%s？"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
@@ -1379,11 +1464,6 @@ msgstr "Java %d (推奨)"
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Linux (%s)"
-msgstr "Linux (%s)"
 
 #: src/ui/widgets/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
@@ -1450,6 +1530,10 @@ msgid "No compatible Java runtime was found."
 msgstr "互換性のあるJavaランタイムが見つかりません。"
 
 #: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "サーバーアドレスが無効です。"
+
+#: src/core/launcher/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "アセットをダウンロード中…"
 
@@ -1488,12 +1572,53 @@ msgid "Loader version"
 msgstr "Mod ローダーのバージョン"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+msgid "Release"
+msgstr "リリース"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Beta"
+msgstr "ベータ"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Alpha"
+msgstr "アルファ"
+
+#: src/ui/widgets/modrinth-browser-ui.c
 msgid "Select"
 msgstr "選択"
 
 #: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
 msgid "Versions"
 msgstr "バージョン"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "View project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Watch on YouTube"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "View image"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Could not load project details."
+msgstr "カテゴリを読み込めませんでした"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Open on Modrinth"
+msgstr ""
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
@@ -1561,7 +1686,8 @@ msgid ""
 "\n"
 "Minecraft is a trademark of Mojang AB."
 msgstr ""
-"公式のMINECRAFT製品ではありません。MOJANGまたはMICROSOFTによって承認されておらず、関連もありません。\n"
+"公式のMINECRAFT製品ではありません。MOJANGまたはMICROSOFTによって承認されてお"
+"らず、関連もありません。\n"
 "\n"
 "MinecraftはMojang ABの商標です。"
 
@@ -1587,12 +1713,16 @@ msgstr ""
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcherについて"
 
+#: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "General"
+msgstr "一般"
+
 #: src/ui/window/main-window-actions.c
 msgid "Lists & Search"
 msgstr "一覧と検索"
 
-#: src/ui/window/main-window-actions.c
-#: resources/ui/preferences-dialog.ui
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "設定"
 
@@ -1702,6 +1832,13 @@ msgstr "エクスポート完了"
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "Mod ローダーを特定できません：%s"
+
+#: src/core/modpack/modpack-install.c
+msgid ""
+"There is not enough space for the modpack downloads on the destination drive."
+msgstr ""
+"保存先のドライブに、Modパックをダウンロードするための空き容量が不足していま"
+"す。"
 
 #: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
 msgid "Adventure"
@@ -1996,10 +2133,6 @@ msgid "Edit"
 msgstr "編集"
 
 #: src/ui/dialogs/sign-in-dialog.c
-msgid "Asking Microsoft for a code…"
-msgstr "マイクロソフトにコードを尋ねる…"
-
-#: src/ui/dialogs/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "ブラウザでサインインを待っています…"
 
@@ -2048,6 +2181,18 @@ msgstr ""
 msgid "Keep playing"
 msgstr "プレイを続ける"
 
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download?"
+msgstr "ダウンロードを中止しますか？"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Keep downloading"
+msgstr "ダウンロードを続行"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download"
+msgstr "ダウンロードを中止"
+
 #: src/ui/users/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "スキン画像は64x64または64x32のPNGファイルである必要があります"
@@ -2083,15 +2228,14 @@ msgstr "このスキンはスキンライブラリから削除されます。"
 msgid "Skin"
 msgstr "Skin"
 
+#: src/ui/users/users-popover-skin-profile.c
+msgid "Cape"
+msgstr "マント"
+
 # UI string
 #: src/ui/users/users-popover-skin.c
 msgid "No cape"
 msgstr "マントなし"
-
-#: src/ui/users/users-popover.c
-#, c-format
-msgid "Remove %s?"
-msgstr "削除する%s？"
 
 #: src/ui/users/users-popover.c
 msgid "this account"
@@ -2104,10 +2248,6 @@ msgid ""
 msgstr ""
 "そのアカウントはNuvasha Launcherから削除され、保存されていたログイン情報は消"
 "去されます。ゲーム本体には一切影響はありません。"
-
-#: src/ui/users/users-popover.c
-msgid "Remove"
-msgstr "削除"
 
 #: src/ui/users/users-popover.c
 msgid "Microsoft · Needs sign-in"
@@ -2182,6 +2322,79 @@ msgstr "選択"
 msgid "Dismiss"
 msgstr "閉じる"
 
+#: resources/ui/content-page-views.ui
+msgid "Nothing installed yet"
+msgstr "なにもインストールされていません…"
+
+#: resources/ui/instance-page.ui
+msgid "Show Sidebar"
+msgstr "サイドバーを表示"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "RAM (MiB)"
+msgstr "RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "JVM Arguments"
+msgstr "JVM 引数"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Icon"
+msgstr "アイコン"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Minecraft"
+msgstr "Minecraft"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Java"
+msgstr "Java"
+
+#: resources/ui/instance-settings-page.ui
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
+msgid "Java Downloader"
+msgstr "Java ダウンローダー"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "開く"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window"
+msgstr "ウィンドウ"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window width"
+msgstr "ウィンドウの幅"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window height"
+msgstr "ウィンドウの高さ"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Start in fullscreen"
+msgstr "フルスクリーンで起動"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Performance"
+msgstr "パフォーマンス"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use dedicated GPU"
+msgstr "専用 GPU を使用"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use GameMode"
+msgstr "GameMode を使用"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use MangoHud"
+msgstr "MangoHud を使用"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "アクション"
+
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"
 msgstr "エクスポートメタデータ"
@@ -2211,20 +2424,20 @@ msgid "No Java releases found"
 msgstr "Java リリースが見つかりません"
 
 #: resources/ui/java-downloader-dialog.ui
-msgid "No Eclipse Temurin builds are available for this system."
-msgstr "このシステムで利用可能な Eclipse Temurin ビルドはありません。"
+msgid "No Java builds are available for this system."
+msgstr "このシステムで利用できる Java ビルドはありません。"
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Java リリースを読み込めませんでした"
 
-#: resources/ui/java-downloader-dialog.ui
-msgid "Eclipse Temurin"
-msgstr "Eclipse Temurin"
-
 #: resources/ui/preferences-dialog.ui
 msgid "Interface language"
 msgstr "インターフェース言語"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Java download provider"
+msgstr "Java のダウンロード元"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2235,20 +2448,16 @@ msgid "Show unstable mod loader versions"
 msgstr "不安定なMod ローダーのバージョンを表示"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Allow update all to use unstable releases"
+msgstr "すべて更新するときに不安定版を許可する"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Ask for export metadata"
 msgstr "エクスポート時にメタデータを確認"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show name, summary and version fields before exporting."
 msgstr "エクスポート前に名前、概要、バージョンの入力欄を表示します。"
-
-#: resources/ui/preferences-dialog.ui
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "依存関係を削除すると、その依存関係に依存していた Mod も削除します"
-
-#: resources/ui/preferences-dialog.ui
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr "依存関係を無効にすると、それに依存する Mod も無効になります"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Line limit"
@@ -2274,6 +2483,10 @@ msgstr "保存"
 msgid "Address"
 msgstr "アドレス"
 
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "リソースパック"
+
 #: resources/ui/servers-page.ui
 msgid "No servers"
 msgstr "サーバーがありません"
@@ -2295,22 +2508,21 @@ msgid "No worlds"
 msgstr "ワールドがありません"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "Simple Minecraft launcher for GNOME"
-msgstr "GNOME 向けのシンプルな Minecraft ランチャー"
-
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Simple, powerful Minecraft launcher"
 msgstr "シンプルで高機能な Minecraft ランチャー"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
 "Linux."
-msgstr "Nuvasha は Linux 向けの自由でオープンソースな Minecraft: Java Edition ランチャーです。"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "game;minecraft;mc;"
-msgstr "game;minecraft;mc;"
+msgstr ""
+"Nuvasha は Linux 向けの自由でオープンソースな Minecraft: Java Edition ラン"
+"チャーです。"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2352,134 +2564,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#: src/core/launcher/launcher-prepare.c
-msgid "The server address is invalid."
-msgstr "サーバーアドレスが無効です。"
-
-#: src/core/modpack/modpack-install.c
-msgid "There is not enough space for the modpack downloads on the destination drive."
-msgstr "保存先のドライブに、Modパックをダウンロードするための空き容量が不足しています。"
-
-#~ msgid "Press the + to create an instance."
-#~ msgstr "+ を押してインスタンスを作成します。"
-
-msgid "Cape"
-msgstr "マント"
-
-#, c-format
-msgid "Duplicate “%s”?"
-msgstr "「%s」を複製しますか？"
-
-msgid "Stop Minecraft before changing this world."
-msgstr "このワールドを変更する前に Minecraft を終了してください。"
-
-msgid "Release"
-msgstr "リリース"
-
-msgid "Beta"
-msgstr "ベータ"
-
-msgid "Alpha"
-msgstr "アルファ"
-
-msgid "Keep downloading"
-msgstr "ダウンロードを続行"
-
-msgid "Cancel download?"
-msgstr "ダウンロードを中止しますか？"
-
-msgid "Cancel download"
-msgstr "ダウンロードを中止"
-
-msgid "Stop Minecraft before removing Java."
-msgstr "Java を削除する前に Minecraft を終了してください。"
-
-msgid "Show Sidebar"
-msgstr "サイドバーを表示"
-
-msgid "Allow update all to use unstable releases"
-msgstr "すべて更新するときに不安定版を許可する"
-
-msgid "Close the game before refreshing this account."
-msgstr "このアカウントのセッションを更新する前にゲームを終了してください。"
-
-msgid "Installing Java…"
-msgstr "Java をインストール中…"
-
-#, c-format
-msgid "Installed %s %d."
-msgstr "%s %d をインストールしました。"
-
-msgid "This system architecture is not supported by the selected Java provider."
-msgstr "選択した Java プロバイダーは、このシステムのアーキテクチャに対応していません。"
-
-msgid "Java download provider"
-msgstr "Java のダウンロード元"
-
-msgid "No Java builds are available for this system."
-msgstr "このシステムで利用できる Java ビルドはありません。"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgctxt "modpack version"
-msgid "Installed"
-msgstr "インストール済み"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-msgid "Installing…"
-msgstr "インストール中…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack updated"
-msgstr "Modパックを更新しました"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack Versions"
-msgstr "Modパックのバージョン"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "No versions available"
-msgstr "利用できるバージョンがありません"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Preparing modpack update"
-msgstr "Modパックの更新を準備中"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Provider: %s"
-msgstr "提供元: %s"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Removing…"
-msgstr "削除中…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Stop Minecraft to change versions."
-msgstr "バージョンを変更するにはMinecraftを終了してください。"
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-msgid "The instance is updating its modpack."
-msgstr "このインスタンスのModパックを更新しています。"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The requested dependency versions conflict."
-msgstr "依存関係が要求するバージョンが互いに競合しています。"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The required dependency version is unavailable for this instance."
-msgstr "このインスタンスでは必要な依存関係のバージョンを利用できません。"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Update"
-msgstr "更新"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Updating…"
-msgstr "更新中…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Wait for the current instance operation to finish."
-msgstr "このインスタンスで実行中の処理が完了するまでお待ちください。"

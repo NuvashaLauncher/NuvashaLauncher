@@ -460,24 +460,25 @@ apply_identified_version (NuvashaLauncherContentPage     *self,
     file->sha512 = primary != NULL ? g_strdup (primary->sha512) : NULL;
     file->download_url = primary != NULL ? g_strdup (primary->url) : NULL;
   }
-  for (guint i = 0; version->dependencies != NULL &&
-                   i < version->dependencies->len; i++)
-    {
-      NuvashaLauncherModrinthDependency *dependency =
-        g_ptr_array_index (version->dependencies, i);
+  if (self->type != NUVASHALAUNCHER_CONTENT_MOD)
+    for (guint i = 0; version->dependencies != NULL &&
+                     i < version->dependencies->len; i++)
+      {
+        NuvashaLauncherModrinthDependency *dependency =
+          g_ptr_array_index (version->dependencies, i);
 
-      if (dependency->project_id == NULL)
-        continue;
-      if (dependency->type == NUVASHALAUNCHER_DEPENDENCY_REQUIRED)
-        add_remote_dependency (&file->required_dependencies,
-                               dependency->project_id);
-      else if (dependency->type == NUVASHALAUNCHER_DEPENDENCY_OPTIONAL)
-        add_remote_dependency (&file->optional_dependencies,
-                               dependency->project_id);
-      else if (dependency->type == NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE)
-        add_remote_dependency (&file->incompatible_dependencies,
-                               dependency->project_id);
-    }
+        if (dependency->project_id == NULL)
+          continue;
+        if (dependency->type == NUVASHALAUNCHER_DEPENDENCY_REQUIRED)
+          add_remote_dependency (&file->required_dependencies,
+                                 dependency->project_id);
+        else if (dependency->type == NUVASHALAUNCHER_DEPENDENCY_OPTIONAL)
+          add_remote_dependency (&file->optional_dependencies,
+                                 dependency->project_id);
+        else if (dependency->type == NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE)
+          add_remote_dependency (&file->incompatible_dependencies,
+                                 dependency->project_id);
+      }
 
   /* Persist the hash lookup immediately. Project details and the icon
    * are a second request; a failure there must not lose the metadata we
@@ -791,7 +792,6 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
     gtk_widget_set_visible (GTK_WIDGET (self->installed.status), empty);
     gtk_widget_set_visible (GTK_WIDGET (self->installed.scroller), !empty);
-    gtk_widget_set_sensitive (GTK_WIDGET (self->installed.update_all), !empty);
   }
 
   {

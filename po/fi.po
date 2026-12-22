@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 08:36-0300\n"
-"Language: fi\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: nuvashalauncher\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 13:53-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: fi\n"
 "MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/core/accounts/accounts.c
 msgid "Microsoft"
@@ -91,6 +91,143 @@ msgstr "%s · kirjoittaja %s"
 msgid "by %s"
 msgstr "kirjoittaja %s"
 
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-install.c
+msgid "The file could not be installed"
+msgstr "Tiedostoa ei voitu asentaa"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Could not open file"
+msgstr "Asennusta ei voitu suorittaa"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Choose a %s file."
+msgstr "Valitse tiedostot"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Add from File"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "The mod list changed. Try again."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable all mods?"
+msgstr "Käytössä"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable all mods?"
+msgstr "Ei käytössä"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install-batch.c
+#: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed-delete.c
+#: src/ui/pages/content/content-page-updates.c
+#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/widgets/download-row.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/window/main-window-settings.c
+#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
+#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
+#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
+#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
+#: resources/ui/server-dialog.ui
+msgid "Cancel"
+msgstr "Peruuttaa"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Enable All"
+msgstr "Ota käyttöön"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Disable All"
+msgstr "Poista käytöstä"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Some mod details are still loading. Check again shortly."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Missing"
+msgstr "Puuttuvat"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "Ei käytössä"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Conflicts"
+msgstr "Ristiriidat"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "Asennettu"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "No required dependencies or conflicts listed."
+msgstr "Riippuvuuksien vaaditut versiot ovat ristiriidassa keskenään."
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy, c-format
+msgid "Conflicts with %s"
+msgstr "Konfliktit\n"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Required by %s"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Check Dependencies"
+msgstr "Riippuvuudet:"
+
+#: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
+#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Lähellä"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Add from File…"
+msgstr "Lisää maailma…"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
+#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
+#: resources/ui/skin-content.ui
+msgid "Open Folder"
+msgstr "Avaa kansio"
+
+#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
+#: src/ui/pages/worlds-page.c
+msgid "Refresh"
+msgstr "Päivitä"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Check for Updates"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Installed actions"
+msgstr "Asennettu"
+
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
 msgid "%u mod selected"
@@ -144,36 +281,19 @@ msgid "Could not load categories"
 msgstr "Kategorioita ei voitu ladata"
 
 #: src/ui/pages/content/content-page-browser.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
 #: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/version-row.c resources/ui/java-downloader-dialog.ui
+#: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Yritä uudelleen"
 
 #: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/core/download/downloads.c src/ui/dialogs/java-downloader-dialog.c
-msgid "Download"
-msgstr "Lataa"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Installed"
-msgstr "Asennettu"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Downloading…"
-msgstr "Ladataan…"
-
-#: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-updates.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Could not load versions. Try again."
 msgstr "Versioita ei voitu ladata. Yritä uudelleen."
 
@@ -258,35 +378,23 @@ msgstr "Riippuvuudet:"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/download-row.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-settings.c src/ui/dialogs/offline-account-dialog.c
-#: src/ui/pages/servers-page-dialogs.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
-#: resources/ui/server-dialog.ui
-msgid "Cancel"
-msgstr "Peruuttaa"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/modrinth-browser-ui.c resources/ui/modpack-optional.ui
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
+#: resources/ui/modpack-optional.ui
 msgid "Install"
 msgstr "Asentaa"
 
 #: src/ui/pages/content/content-page-install-plan.c
+msgid "The requested dependency versions conflict."
+msgstr "Riippuvuuksien vaaditut versiot ovat ristiriidassa keskenään."
+
+#: src/ui/pages/content/content-page-install-plan.c
 #, c-format
 msgid "It does not run with %s, which this instance already has.\n"
-msgstr "Se ei toimi yhdessä kohteen %s kanssa, joka tällä instanssilla jo on.\n"
+msgstr ""
+"Se ei toimi yhdessä kohteen %s kanssa, joka tällä instanssilla jo on.\n"
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "Conflicts\n"
@@ -303,9 +411,8 @@ msgid "%s “%s”"
 msgstr "%s “%s”"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-install.c
-msgid "The file could not be installed"
-msgstr "Tiedostoa ei voitu asentaa"
+msgid "The required dependency version is unavailable for this instance."
+msgstr "Riippuvuuden vaadittu versio ei ole saatavilla tälle instanssille."
 
 #: src/ui/pages/content/content-page-install-plan.c
 msgid "This project publishes nothing that fits this instance."
@@ -330,25 +437,17 @@ msgid "Content"
 msgstr "Sisältö"
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/pages/content/content-page-updates.c
 msgid "Installing"
 msgstr "Asennus"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-msgid "The file cannot be deleted"
-msgstr "Tiedostoa ei voi poistaa"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-msgid "A dependent mod cannot be deleted"
-msgstr "Riippuvaista modia ei voi poistaa"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "The file cannot be renamed"
-msgstr "Tiedostoa ei voi nimetä uudelleen"
-
-#: src/ui/pages/content/content-page-installed-delete.c
 msgid "Deleted"
 msgstr "Poistettu"
+
+#: src/ui/pages/content/content-page-installed-delete.c
+msgid "The file cannot be deleted"
+msgstr "Tiedostoa ei voi poistaa"
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/instance/instance-page-operations.c
@@ -384,12 +483,12 @@ msgid "Enable"
 msgstr "Ota käyttöön"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Enabled"
-msgstr "Käytössä"
+msgid "The file cannot be renamed"
+msgstr "Tiedostoa ei voi nimetä uudelleen"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "Ei käytössä"
+msgid "Enabled"
+msgstr "Käytössä"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -400,51 +499,17 @@ msgid "Search"
 msgstr "Haku"
 
 #: src/ui/pages/content/content-page-ui.c
-msgid "Update All"
-msgstr "Päivitä kaikki"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Fetching updates"
-msgstr "Haetaan päivityksiä"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/content/content-page-updates.c
-msgid "Progress"
-msgstr "Edistyminen"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
-msgid "Open Folder"
-msgstr "Avaa kansio"
-
-#: src/ui/pages/content/content-page-ui.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
-msgid "Refresh"
-msgstr "Päivitä"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Nothing installed yet"
-msgstr "Mitään ei ole vielä asennettu"
-
-#: src/ui/pages/content/content-page-ui.c
-msgid "Browse"
-msgstr "Selaa"
-
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Loading more…"
-msgstr "Ladataan lisää…"
-
-#: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
 msgstr "Suodata luokan mukaan"
 
-#: src/ui/pages/content/content-page-ui.c src/core/util/i18n.c
-#: resources/ui/modpack-browser-states.ui
-msgid "Nothing to show yet"
-msgstr "Ei vielä mitään näytettävää"
+#: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
+#: resources/ui/content-page-views.ui
+msgid "Browse"
+msgstr "Selaa"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Fetching updates"
+msgstr "Haetaan päivityksiä"
 
 #: src/ui/pages/content/content-page-updates.c
 #, c-format
@@ -501,6 +566,14 @@ msgstr "The folder could not be opened: %s"
 msgid "Cannot create “%s”: %s"
 msgstr "Ei voida luoda “%s”: %s"
 
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "The instance is updating its modpack."
+msgstr "Tämän instanssin modipakettia päivitetään."
+
+#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+msgid "Stop Minecraft before changing this world."
+msgstr "Sulje Minecraft ennen tämän maailman muuttamista."
+
 #: src/ui/dialogs/create-instance-dialog.c
 msgid "Pick a Minecraft version from the list."
 msgstr "Valitse Minecraft-versio luettelosta."
@@ -510,17 +583,18 @@ msgid "Pick a version of the loader, or pick another loader."
 msgstr "Valitse latausohjelman versio tai valitse toinen latausohjelma."
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: resources/ui/instance-settings-page.ui
 msgid "Directory"
 msgstr "Hakemisto"
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose a Folder"
 msgstr "Valitse kansio"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/dialogs/offline-account-dialog.c resources/ui/server-dialog.ui
+#: src/ui/dialogs/offline-account-dialog.c
+#: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
 msgid "Name"
 msgstr "Nimi"
 
@@ -538,6 +612,10 @@ msgstr[1] "%u modipakettia valittu"
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
 msgid "The service returned an invalid response. Try again later."
 msgstr "Palvelu palautti virheellisen vastauksen. Yritä myöhemmin."
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+msgid "Search modpacks"
+msgstr "Etsi modpackeja"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
@@ -618,6 +696,11 @@ msgstr ""
 "Paketissa luetellaan nämä tiedostot, mutta sanotaan, että niitä ei tarvita. "
 "Mitään niistä ei asenneta, ellet pyydä. Oletus on pois päältä"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Pack could not be fetched"
+msgstr "Pakettia ei voitu hakea."
+
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Invalid pack"
 msgstr "Virheellinen paketti"
@@ -635,6 +718,10 @@ msgstr ""
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading modpack"
 msgstr "Ladataan Modpackia"
+
+#: src/core/download/downloads.c
+msgid "Download"
+msgstr "Lataa"
 
 #: src/core/util/errors.c
 msgid "The connection failed. Check your internet connection and try again."
@@ -682,7 +769,8 @@ msgstr "Toiminto peruttiin."
 #: src/core/util/errors.c
 msgid ""
 "Secure connection failed. Check your system clock and network connection."
-msgstr "Suojattu yhteys epäonnistui. Tarkista järjestelmäkello ja verkkoyhteys."
+msgstr ""
+"Suojattu yhteys epäonnistui. Tarkista järjestelmäkello ja verkkoyhteys."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
 msgid "The Java executable could not be used. Select a working Java runtime."
@@ -737,13 +825,17 @@ msgstr ""
 msgid ""
 "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
 "with it, then sign in here again."
-msgstr "Tällä Microsoft-tilillä ei ole vielä Xbox-profiilia. Kirjaudu sillä kerran osoitteeseen xbox.com ja kirjaudu sitten tänne uudelleen."
+msgstr ""
+"Tällä Microsoft-tilillä ei ole vielä Xbox-profiilia. Kirjaudu sillä kerran "
+"osoitteeseen xbox.com ja kirjaudu sitten tänne uudelleen."
 
 #: src/core/util/errors.c
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
-msgstr "Tämä on lapsen tili. Aikuisen on lisättävä se Microsoft-perheeseen ennen pelaamista."
+msgstr ""
+"Tämä on lapsen tili. Aikuisen on lisättävä se Microsoft-perheeseen ennen "
+"pelaamista."
 
 #: src/core/util/errors.c
 msgid ""
@@ -762,10 +854,6 @@ msgstr "Microsoft sign-in failed. Try again."
 msgid "The download is too large."
 msgstr "Lataus on liian suuri."
 
-#: src/core/util/errors.c src/ui/dialogs/modpack/download-modpack-install.c src/ui/pages/instance/instance-page-modpack.c
-msgid "Pack could not be fetched"
-msgstr "Pakettia ei voitu hakea."
-
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "Modipaketin latausraja saavutettiin. Voit nostaa rajaa asetuksissa."
@@ -773,11 +861,13 @@ msgstr "Modipaketin latausraja saavutettiin. Voit nostaa rajaa asetuksissa."
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
-msgstr "Modilataajaa ei voitu asentaa. Valitse toinen versio tai tarkista lokit."
+msgstr ""
+"Modilataajaa ei voitu asentaa. Valitse toinen versio tai tarkista lokit."
 
 #: src/core/util/errors.c
-msgid "This system architecture is not supported by Eclipse Temurin."
-msgstr "Eclipse Temurin ei tue tätä järjestelmäarkkitehtuuria."
+msgid ""
+"This system architecture is not supported by the selected Java provider."
+msgstr "Valittu Java-toimittaja ei tue tämän järjestelmän arkkitehtuuria."
 
 #: src/core/util/errors.c
 msgid ""
@@ -805,15 +895,24 @@ msgstr ""
 
 #: src/core/util/errors.c
 msgid "One or more settings are invalid. Check your preferences and try again."
-msgstr "Yksi tai useampi asetus on virheellinen. Tarkista asetukset ja yritä uudelleen."
+msgstr ""
+"Yksi tai useampi asetus on virheellinen. Tarkista asetukset ja yritä "
+"uudelleen."
+
+#: src/core/util/errors.c
+msgid "Close the game before refreshing this account."
+msgstr "Sulje peli ennen tämän tilin istunnon uusimista."
 
 #: src/core/util/errors.c
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
-msgstr "Tilisäilöä ei voitu käyttää. Tarkista järjestelmän avainnippu ja tiedosto-oikeudet."
+msgstr ""
+"Tilisäilöä ei voitu käyttää. Tarkista järjestelmän avainnippu ja tiedosto-"
+"oikeudet."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
+#: src/core/launcher/launcher-prepare.c
 msgid "The selected account was not found."
 msgstr "Valittua tiliä ei löytynyt."
 
@@ -848,8 +947,8 @@ msgstr "Lisää offline-tili"
 msgid "Add"
 msgstr "Lisätä"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c src/ui/window/main-window-ui.c
-#: resources/ui/create-instance.ui
+#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
 msgid "Create Instance"
 msgstr "Luo ilmentymä"
 
@@ -867,13 +966,14 @@ msgstr "Tuo Modpack"
 msgid "Importing modpack…"
 msgstr "Tuodaan modpackia…"
 
-#: src/core/util/i18n.c resources/ui/modpack-browser-toolbar.ui
-msgid "Search modpacks"
-msgstr "Etsi modpackeja"
+#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+msgid "Loading more…"
+msgstr "Ladataan lisää…"
 
-#: src/core/util/i18n.c src/ui/widgets/ui-feedback.c
-msgid "Close"
-msgstr "Lähellä"
+#: src/core/util/i18n.c resources/ui/content-page-views.ui
+#: resources/ui/modpack-browser-states.ui
+msgid "Nothing to show yet"
+msgstr "Ei vielä mitään näytettävää"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
 msgid "No modpack matches what was asked for. Try another word."
@@ -1105,7 +1205,9 @@ msgstr "Sisällytä lisätiedostot?"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Includes worlds, server lists, logs, screenshots, and other local files."
-msgstr "Sisältää maailmat, palvelinluettelot, lokit, kuvakaappaukset ja muut paikalliset tiedostot."
+msgstr ""
+"Sisältää maailmat, palvelinluettelot, lokit, kuvakaappaukset ja muut "
+"paikalliset tiedostot."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files"
@@ -1119,6 +1221,56 @@ msgstr "Peli on käynnissä; pysäytä se ennen hakemiston siirtämistä"
 #, c-format
 msgid "Duplicated to “%s”"
 msgstr "Kopioitu kohteeseen “%s”"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, c-format
+msgid "Duplicate “%s”?"
+msgstr "Monistetaanko ”%s”?"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/worlds-page-rows.c
+msgid "Duplicate"
+msgstr "Kopioi"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack updated"
+msgstr "Modipaketti päivitetty"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Preparing modpack update"
+msgstr "Valmistellaan modipaketin päivitystä"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Stop Minecraft to change versions."
+msgstr "Sulje Minecraft, jos haluat vaihtaa versiota."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Wait for the current instance operation to finish."
+msgstr "Odota, että instanssin käynnissä oleva toiminto päättyy."
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Updating…"
+msgstr "Päivitetään…"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Update"
+msgstr "Päivitä"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgctxt "modpack version"
+msgid "Installed"
+msgstr "Asennettu"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "No versions available"
+msgstr "Versioita ei ole saatavilla"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+msgid "Modpack Versions"
+msgstr "Modipaketin versiot"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid ""
@@ -1154,100 +1306,13 @@ msgid "Images"
 msgstr "Kuvat"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
-msgid "General"
-msgstr "Kenraali"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Icon"
-msgstr "Kuvake"
-
-#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Muuta hakemistoa"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Minecraft"
-msgstr "Minecraft"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "Avaa"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Java"
-msgstr "Java"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-msgid "Java Downloader"
-msgstr "Javan lataaja"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "JVM Arguments"
-msgstr "JVM:n argumentit"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window"
-msgstr "Ikkuna"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window width"
-msgstr "Ikkunan leveys"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Window height"
-msgstr "Ikkunan korkeus"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Start in fullscreen"
-msgstr "Käynnistä koko näytössä"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Performance"
-msgstr "Suorituskyky"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use dedicated GPU"
-msgstr "Käytä erillistä näytönohjainta"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use GameMode"
-msgstr "Käytä GameModea"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Ei asennettu"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: resources/ui/preferences-dialog.ui
-msgid "Use MangoHud"
-msgstr "Käytä MangoHudia"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Actions"
-msgstr "Toiminnot"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/worlds-page-rows.c
-msgid "Duplicate"
-msgstr "Kopioi"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1320,10 +1385,6 @@ msgstr "Luotu"
 msgid "Unknown"
 msgstr "Tuntematon"
 
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Resurssipaketit"
-
 #: src/ui/pages/instance/instance-page.c
 msgid "Resource Packs"
 msgstr "Resurssipaketit"
@@ -1353,23 +1414,48 @@ msgstr "Lokit"
 msgid "Stats"
 msgstr "Tilastot"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/preferences-dialog.ui
+#: src/ui/pages/instance/instance-page.c
 msgid "Settings"
 msgstr "Asetukset"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-msgid "Extracting…"
-msgstr "Puretaan…"
+#, c-format
+msgid "Provider: %s"
+msgstr "Tarjoaja: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Removing…"
+msgstr "Poistetaan…"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
+msgid "Remove"
+msgstr "Poistaa"
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+msgid "Installing…"
+msgstr "Asennetaan…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Downloading…"
+msgstr "Ladataan…"
+
+#: src/ui/dialogs/java-downloader-dialog.c
+msgid "Installing Java…"
+msgstr "Asennetaan Javaa…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
-msgid "Installed Eclipse Temurin %d."
-msgstr "Eclipse Temurin %d asennettu."
+msgid "Installed %s %d."
+msgstr "%s %d asennettu."
 
 #: src/ui/dialogs/java-downloader-dialog.c
+msgid "Stop Minecraft before removing Java."
+msgstr "Sulje Minecraft ennen Javan poistamista."
+
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
 #, c-format
-msgid "Eclipse Temurin %d"
-msgstr "Eclipse Temurin %d"
+msgid "Remove %s?"
+msgstr "Poista %s?"
 
 #: src/ui/dialogs/java-downloader-dialog.c
 #, c-format
@@ -1390,11 +1476,6 @@ msgstr "Java %d (suositeltu)"
 #, c-format
 msgid "Java %d"
 msgstr "Java %d"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Linux (%s)"
-msgstr "Linux (%s)"
 
 #: src/ui/widgets/java-row-discovery.c
 msgid "the chosen file does not report a Java version"
@@ -1459,6 +1540,10 @@ msgid "No compatible Java runtime was found."
 msgstr "Yhteensopivaa Java-ajoympäristöä ei löytynyt."
 
 #: src/core/launcher/launcher-prepare.c
+msgid "The server address is invalid."
+msgstr "Palvelimen osoite on virheellinen."
+
+#: src/core/launcher/launcher-prepare.c
 msgid "Downloading assets…"
 msgstr "Ladataan resursseja…"
 
@@ -1497,12 +1582,53 @@ msgid "Loader version"
 msgstr "Loader-versio"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+msgid "Release"
+msgstr "Julkaisu"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Beta"
+msgstr "Beeta"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Alpha"
+msgstr "Alfa"
+
+#: src/ui/widgets/modrinth-browser-ui.c
 msgid "Select"
 msgstr "Valitse"
 
 #: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
 msgid "Versions"
 msgstr "Versiot"
+
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "View project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Watch on YouTube"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "View image"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Could not load project details."
+msgstr "Kategorioita ei voitu ladata"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Project details"
+msgstr ""
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Open on Modrinth"
+msgstr ""
 
 #: src/core/loaders/loader-versions.c
 msgid "Vanilla"
@@ -1572,7 +1698,8 @@ msgid ""
 "\n"
 "Minecraft is a trademark of Mojang AB."
 msgstr ""
-"EI VIRALLINEN MINECRAFT-TUOTE. EI MOJANGIN TAI MICROSOFTIN HYVÄKSYMÄ TAI NIIDEN KANSSA LIITTEESSÄ.\n"
+"EI VIRALLINEN MINECRAFT-TUOTE. EI MOJANGIN TAI MICROSOFTIN HYVÄKSYMÄ TAI "
+"NIIDEN KANSSA LIITTEESSÄ.\n"
 "\n"
 "Minecraft on Mojang AB:n tavaramerkki."
 
@@ -1598,12 +1725,16 @@ msgstr ""
 msgid "About Nuvasha Launcher"
 msgstr "Tietoja Nuvasha Launcherista"
 
+#: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "General"
+msgstr "Kenraali"
+
 #: src/ui/window/main-window-actions.c
 msgid "Lists & Search"
 msgstr "Luettelot ja haku"
 
-#: src/ui/window/main-window-actions.c
-#: resources/ui/preferences-dialog.ui
+#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
 msgid "Preferences"
 msgstr "Asetukset"
 
@@ -1714,6 +1845,11 @@ msgstr "Vienti valmis"
 #, c-format
 msgid "the loader cannot be resolved: %s"
 msgstr "lataajaa ei voida ratkaista: %s"
+
+#: src/core/modpack/modpack-install.c
+msgid ""
+"There is not enough space for the modpack downloads on the destination drive."
+msgstr "Kohdeasemalla ei ole tarpeeksi tilaa modipaketin lataamiseen."
 
 #: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
 msgid "Adventure"
@@ -2006,10 +2142,6 @@ msgid "Edit"
 msgstr "Muokkaa"
 
 #: src/ui/dialogs/sign-in-dialog.c
-msgid "Asking Microsoft for a code…"
-msgstr "pyytää Microsoftilta koodia…"
-
-#: src/ui/dialogs/sign-in-dialog.c
 msgid "Waiting for sign-in in browser…"
 msgstr "odottaa sisäänkirjautumista selaimessa…"
 
@@ -2057,6 +2189,18 @@ msgstr ""
 msgid "Keep playing"
 msgstr "Jatka pelaamista"
 
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download?"
+msgstr "Perutaanko lataus?"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Keep downloading"
+msgstr "Jatka latausta"
+
+#: src/ui/widgets/ui-feedback.c
+msgid "Cancel download"
+msgstr "Peru lataus"
+
 #: src/ui/users/users-popover-skin-actions.c
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "Skin kuvien tulee olla 64 x 64 tai 64 x 32 PNG-tiedostoja"
@@ -2086,14 +2230,13 @@ msgstr "Tämä iho poistetaan ihokirjastosta."
 msgid "Skin"
 msgstr "Iho"
 
+#: src/ui/users/users-popover-skin-profile.c
+msgid "Cape"
+msgstr "Viitta"
+
 #: src/ui/users/users-popover-skin.c
 msgid "No cape"
 msgstr "Ei viitta"
-
-#: src/ui/users/users-popover.c
-#, c-format
-msgid "Remove %s?"
-msgstr "Poista %s?"
 
 #: src/ui/users/users-popover.c
 msgid "this account"
@@ -2106,10 +2249,6 @@ msgid ""
 msgstr ""
 "Tili poistetaan Nuvasha Launchersta ja sen tallennetut kirjautumistiedot "
 "nollataan. Itse peliin ei tehdä muutoksia."
-
-#: src/ui/users/users-popover.c
-msgid "Remove"
-msgstr "Poistaa"
 
 #: src/ui/users/users-popover.c
 msgid "Microsoft · Needs sign-in"
@@ -2184,6 +2323,79 @@ msgstr "Valitse"
 msgid "Dismiss"
 msgstr "Hylkää"
 
+#: resources/ui/content-page-views.ui
+msgid "Nothing installed yet"
+msgstr "Mitään ei ole vielä asennettu"
+
+#: resources/ui/instance-page.ui
+msgid "Show Sidebar"
+msgstr "Näytä sivupalkki"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "RAM (MiB)"
+msgstr "RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "JVM Arguments"
+msgstr "JVM:n argumentit"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Icon"
+msgstr "Kuvake"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Minecraft"
+msgstr "Minecraft"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Java"
+msgstr "Java"
+
+#: resources/ui/instance-settings-page.ui
+#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
+msgid "Java Downloader"
+msgstr "Javan lataaja"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "Avaa"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window"
+msgstr "Ikkuna"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window width"
+msgstr "Ikkunan leveys"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Window height"
+msgstr "Ikkunan korkeus"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Start in fullscreen"
+msgstr "Käynnistä koko näytössä"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Performance"
+msgstr "Suorituskyky"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use dedicated GPU"
+msgstr "Käytä erillistä näytönohjainta"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use GameMode"
+msgstr "Käytä GameModea"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Use MangoHud"
+msgstr "Käytä MangoHudia"
+
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "Toiminnot"
+
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"
 msgstr "Vie modpack-metatiedot"
@@ -2213,20 +2425,20 @@ msgid "No Java releases found"
 msgstr "Java-julkaisuja ei löytynyt"
 
 #: resources/ui/java-downloader-dialog.ui
-msgid "No Eclipse Temurin builds are available for this system."
-msgstr "Tälle järjestelmälle ei ole saatavilla Eclipse Temurin -koonteja."
+msgid "No Java builds are available for this system."
+msgstr "Tälle järjestelmälle ei ole saatavilla Java-versioita."
 
 #: resources/ui/java-downloader-dialog.ui
 msgid "Could not load Java releases"
 msgstr "Java-julkaisujen lataaminen epäonnistui"
 
-#: resources/ui/java-downloader-dialog.ui
-msgid "Eclipse Temurin"
-msgstr "Eclipse Temurin"
-
 #: resources/ui/preferences-dialog.ui
 msgid "Interface language"
 msgstr "Käyttöliittymän kieli"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Java download provider"
+msgstr "Javan latauslähde"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2237,21 +2449,16 @@ msgid "Show unstable mod loader versions"
 msgstr "Näytä epävakaat Mod Loader -versiot"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Allow update all to use unstable releases"
+msgstr "Salli epävakaat versiot, kun kaikki päivitetään"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Ask for export metadata"
 msgstr "Pyydä viemään metatietoja"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show name, summary and version fields before exporting."
 msgstr "Näytä nimi-, yhteenveto- ja versiokentät ennen vientiä."
-
-#: resources/ui/preferences-dialog.ui
-msgid "Deleting a dependency deletes the mod that depended on it"
-msgstr "Riippuvuuden poistaminen poistaa siitä riippuvan modin"
-
-#: resources/ui/preferences-dialog.ui
-msgid "Disabling a dependency disables the mod that depended on it"
-msgstr ""
-"Riippuvuuden poistaminen käytöstä poistaa käytöstä siitä riippuvan modin"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Line limit"
@@ -2277,6 +2484,10 @@ msgstr "Tallenna"
 msgid "Address"
 msgstr "Osoite"
 
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Resurssipaketit"
+
 #: resources/ui/servers-page.ui
 msgid "No servers"
 msgstr "Ei palvelimia"
@@ -2298,22 +2509,21 @@ msgid "No worlds"
 msgstr "Ei maailmoja"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "Simple Minecraft launcher for GNOME"
-msgstr "Yksinkertainen Minecraft-käynnistin GNOMElle"
-
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Simple, powerful Minecraft launcher"
 msgstr "Yksinkertainen ja tehokas Minecraft-käynnistin"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid ""
 "Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
 "Linux."
-msgstr "Nuvasha on vapaa ja avoimen lähdekoodin käynnistin Minecraft: Java Editionille Linuxissa."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-msgid "game;minecraft;mc;"
-msgstr "game;minecraft;mc;"
+msgstr ""
+"Nuvasha on vapaa ja avoimen lähdekoodin käynnistin Minecraft: Java "
+"Editionille Linuxissa."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "modpack"
@@ -2355,134 +2565,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#: src/core/launcher/launcher-prepare.c
-msgid "The server address is invalid."
-msgstr "Palvelimen osoite on virheellinen."
-
-#: src/core/modpack/modpack-install.c
-msgid "There is not enough space for the modpack downloads on the destination drive."
-msgstr "Kohdeasemalla ei ole tarpeeksi tilaa modipaketin lataamiseen."
-
-#~ msgid "Press the + to create an instance."
-#~ msgstr "Luo instanssi painamalla +."
-
-msgid "Cape"
-msgstr "Viitta"
-
-#, c-format
-msgid "Duplicate “%s”?"
-msgstr "Monistetaanko ”%s”?"
-
-msgid "Stop Minecraft before changing this world."
-msgstr "Sulje Minecraft ennen tämän maailman muuttamista."
-
-msgid "Release"
-msgstr "Julkaisu"
-
-msgid "Beta"
-msgstr "Beeta"
-
-msgid "Alpha"
-msgstr "Alfa"
-
-msgid "Keep downloading"
-msgstr "Jatka latausta"
-
-msgid "Cancel download?"
-msgstr "Perutaanko lataus?"
-
-msgid "Cancel download"
-msgstr "Peru lataus"
-
-msgid "Stop Minecraft before removing Java."
-msgstr "Sulje Minecraft ennen Javan poistamista."
-
-msgid "Show Sidebar"
-msgstr "Näytä sivupalkki"
-
-msgid "Allow update all to use unstable releases"
-msgstr "Salli epävakaat versiot, kun kaikki päivitetään"
-
-msgid "Close the game before refreshing this account."
-msgstr "Sulje peli ennen tämän tilin istunnon uusimista."
-
-msgid "Installing Java…"
-msgstr "Asennetaan Javaa…"
-
-#, c-format
-msgid "Installed %s %d."
-msgstr "%s %d asennettu."
-
-msgid "This system architecture is not supported by the selected Java provider."
-msgstr "Valittu Java-toimittaja ei tue tämän järjestelmän arkkitehtuuria."
-
-msgid "Java download provider"
-msgstr "Javan latauslähde"
-
-msgid "No Java builds are available for this system."
-msgstr "Tälle järjestelmälle ei ole saatavilla Java-versioita."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgctxt "modpack version"
-msgid "Installed"
-msgstr "Asennettu"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-msgid "Installing…"
-msgstr "Asennetaan…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack updated"
-msgstr "Modipaketti päivitetty"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Modpack Versions"
-msgstr "Modipaketin versiot"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "No versions available"
-msgstr "Versioita ei ole saatavilla"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Preparing modpack update"
-msgstr "Valmistellaan modipaketin päivitystä"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
-msgid "Provider: %s"
-msgstr "Tarjoaja: %s"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-msgid "Removing…"
-msgstr "Poistetaan…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Stop Minecraft to change versions."
-msgstr "Sulje Minecraft, jos haluat vaihtaa versiota."
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-msgid "The instance is updating its modpack."
-msgstr "Tämän instanssin modipakettia päivitetään."
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The requested dependency versions conflict."
-msgstr "Riippuvuuksien vaaditut versiot ovat ristiriidassa keskenään."
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "The required dependency version is unavailable for this instance."
-msgstr "Riippuvuuden vaadittu versio ei ole saatavilla tälle instanssille."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Update"
-msgstr "Päivitä"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-msgid "Updating…"
-msgstr "Päivitetään…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-msgid "Wait for the current instance operation to finish."
-msgstr "Odota, että instanssin käynnissä oleva toiminto päättyy."

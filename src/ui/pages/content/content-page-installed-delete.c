@@ -134,58 +134,9 @@ remove_installed_file_by_path (NuvashaLauncherContentPage *self, const char *tar
     }
 }
 
-typedef struct {
-  NuvashaLauncherContentPage *page;
-  char *deleted_path;
-  GPtrArray *dependent_paths;
-  GPtrArray *removed_dependents;
-  GError *error;
-} DeleteDependentsData;
-
 static void
-delete_dependents_data_free (DeleteDependentsData *data)
+finish_delete_ui (NuvashaLauncherContentPage *self, const char *path)
 {
-  g_clear_object (&data->page);
-  g_free (data->deleted_path);
-  g_clear_pointer (&data->dependent_paths, g_ptr_array_unref);
-  g_clear_pointer (&data->removed_dependents, g_ptr_array_unref);
-  g_clear_error (&data->error);
-  g_free (data);
-}
-
-static void
-delete_dependents_thread (GTask *task,
-                          gpointer source_object G_GNUC_UNUSED,
-                          gpointer task_data,
-                          GCancellable *cancellable G_GNUC_UNUSED)
-{
-  DeleteDependentsData *data = task_data;
-
-  for (guint i = 0; i < data->dependent_paths->len; i++)
-    {
-      const char *dependent = g_ptr_array_index (data->dependent_paths, i);
-      g_autoptr (GError) dependent_error = NULL;
-
-      if (!nuvashalauncher_content_remove_file (dependent, &dependent_error))
-        {
-          data->error = g_steal_pointer (&dependent_error);
-          break;
-        }
-      g_ptr_array_add (data->removed_dependents, g_strdup (dependent));
-    }
-
-  g_task_return_boolean (task, data->error == NULL);
-}
-
-static void
-finish_delete_ui (NuvashaLauncherContentPage *self,
-                  const char *path,
-                  GPtrArray *removed_dependents,
-                  GError *dependent_error)
-{
-  if (dependent_error != NULL)
-    show_error (self, _("A dependent mod cannot be deleted"), dependent_error);
-
   show_toast (self, _("Deleted"));
   /* An identification request may still refer to one of the rows. Stop
      it before releasing the file it borrowed; the other rows remain in
@@ -198,24 +149,7 @@ finish_delete_ui (NuvashaLauncherContentPage *self,
     }
   self->installed.identifying = FALSE;
 
-  for (guint i = 0; removed_dependents != NULL && i < removed_dependents->len; i++)
-    remove_installed_file_by_path (self,
-                                   g_ptr_array_index (removed_dependents, i));
   remove_installed_file_by_path (self, path);
-}
-
-static void
-on_delete_dependents_ready (GObject *source G_GNUC_UNUSED,
-                            GAsyncResult *result,
-                            gpointer user_data)
-{
-  DeleteDependentsData *data = user_data;
-
-  (void) g_task_propagate_boolean (G_TASK (result), NULL);
-  if (data->page->installed.files != NULL && data->page->toasts != NULL)
-    finish_delete_ui (data->page, data->deleted_path,
-                      data->removed_dependents, data->error);
-  delete_dependents_data_free (data);
 }
 
 static void
@@ -228,89 +162,7 @@ on_deleted (GObject *source, GAsyncResult *result, gpointer user_data)
   if (!nuvashalauncher_content_delete_finish (G_FILE (source), result, &error))
     show_error (self, _("The file cannot be deleted"), error);
   else if (self->installed.files != NULL)
-    {
-      g_autoptr (GPtrArray) dependent_paths =
-        g_ptr_array_new_with_free_func (g_free);
-      g_autoptr (GPtrArray) removed_dependents =
-        g_ptr_array_new_with_free_func (g_free);
-      g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
-      NuvashaLauncherContentFile *deleted = NULL;
-
-      for (guint i = 0; i < self->installed.files->len; i++)
-        {
-          NuvashaLauncherContentFile *candidate =
-            g_ptr_array_index (self->installed.files, i);
-
-          if (g_strcmp0 (candidate->path, path) == 0)
-            {
-              deleted = candidate;
-              break;
-            }
-        }
-
-      if (deleted != NULL)
-        {
-          g_autoptr (GPtrArray) deps =
-            nuvashalauncher_content_page_find_dependents (self, deleted);
-          for (guint i = 0; i < deps->len; i++)
-            {
-              NuvashaLauncherContentFile *other = g_ptr_array_index (deps, i);
-              g_ptr_array_add (dependent_paths, g_strdup (other->path));
-            }
-        }
-
-      if (nuvashalauncher_settings_get_delete_dependents (settings) &&
-          dependent_paths->len > 0)
-        {
-          DeleteDependentsData *data = g_new0 (DeleteDependentsData, 1);
-          g_autoptr (GTask) task = NULL;
-
-          data->page = g_object_ref (self);
-          data->deleted_path = g_strdup (path);
-          data->dependent_paths = g_ptr_array_ref (dependent_paths);
-          data->removed_dependents = g_ptr_array_new_with_free_func (g_free);
-
-          task = g_task_new (NULL, NULL, on_delete_dependents_ready, data);
-          g_task_set_task_data (task, data, NULL);
-          g_task_run_in_thread (task, delete_dependents_thread);
-          g_object_unref (self);
-          return;
-        }
-
-      for (guint i = 0; i < dependent_paths->len; i++)
-        {
-          const char *dependent = g_ptr_array_index (dependent_paths, i);
-          NuvashaLauncherContentFile *dependent_file = NULL;
-          gboolean changed = FALSE;
-
-          for (guint j = 0; j < self->installed.files->len; j++)
-            {
-              NuvashaLauncherContentFile *candidate =
-                g_ptr_array_index (self->installed.files, j);
-
-              if (g_strcmp0 (candidate->path, dependent) == 0)
-                {
-                  dependent_file = candidate;
-                  break;
-                }
-            }
-
-          if (dependent_file != NULL)
-            /* Use the same operation as a user pressing the switch.
-             * In particular, this performs the filesystem rename and
-             * updates the item map and bound view state together. */
-            changed = !dependent_file->enabled ||
-                      nuvashalauncher_content_page_toggle_file (self, dependent_file);
-
-          if (!changed)
-            {
-              show_error (self, _("The file cannot be renamed"), NULL);
-              break;
-            }
-        }
-
-      finish_delete_ui (self, path, removed_dependents, NULL);
-    }
+    finish_delete_ui (self, path);
 
   g_object_unref (self);
 }

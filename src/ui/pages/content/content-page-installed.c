@@ -421,32 +421,6 @@ nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
   return TRUE;
 }
 
-static char *
-canonical_mod_key (const char *filename)
-{
-  if (filename == NULL)
-    return NULL;
-
-  gsize len = strlen (filename);
-  gsize suffix_len = strlen (NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX);
-
-  if (len > suffix_len &&
-      g_str_has_suffix (filename, NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX))
-    return g_strndup (filename, len - suffix_len);
-
-  return g_strdup (filename);
-}
-
-static GHashTable *
-auto_disabled_map (NuvashaLauncherContentPage *self)
-{
-  if (self->installed.auto_disabled == NULL)
-    self->installed.auto_disabled = g_hash_table_new_full (
-      g_str_hash, g_str_equal, g_free, (GDestroyNotify) g_ptr_array_unref);
-
-  return self->installed.auto_disabled;
-}
-
 static gboolean
 on_mod_toggled (GtkSwitch *sw G_GNUC_UNUSED, gboolean state G_GNUC_UNUSED,
                 gpointer user_data)
@@ -465,68 +439,6 @@ on_mod_toggled (GtkSwitch *sw G_GNUC_UNUSED, gboolean state G_GNUC_UNUSED,
           g_signal_handler_unblock (rw->mod_switch, rw->switch_handler);
         }
       return TRUE;
-    }
-
-  if (!file->enabled)
-    {
-      g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
-
-      if (nuvashalauncher_settings_get_disable_dependents (settings))
-        {
-          g_autoptr (GPtrArray) deps =
-            nuvashalauncher_content_page_find_dependents (self, file);
-          g_autoptr (GPtrArray) disabled_names =
-            g_ptr_array_new_with_free_func (g_free);
-
-          for (guint i = 0; i < deps->len; i++)
-            {
-              NuvashaLauncherContentFile *dep = g_ptr_array_index (deps, i);
-
-              if (!dep->enabled)
-                continue;
-
-              if (!nuvashalauncher_content_page_toggle_file (self, dep))
-                continue;
-
-              if (dep->filename != NULL)
-                g_ptr_array_add (disabled_names, canonical_mod_key (dep->filename));
-            }
-
-          if (disabled_names->len > 0 && file->filename != NULL)
-            g_hash_table_replace (auto_disabled_map (self),
-                                  canonical_mod_key (file->filename),
-                                  g_steal_pointer (&disabled_names));
-        }
-    }
-  else if (file->filename != NULL)
-    {
-      GHashTable *map = self->installed.auto_disabled;
-      g_autofree char *provider_key = canonical_mod_key (file->filename);
-      GPtrArray *disabled_names = map != NULL && provider_key != NULL
-                                    ? g_hash_table_lookup (map, provider_key)
-                                    : NULL;
-
-      if (disabled_names != NULL && self->installed.files != NULL)
-        {
-          for (guint i = 0; i < disabled_names->len; i++)
-            {
-              const char *dep_key = g_ptr_array_index (disabled_names, i);
-
-              for (guint j = 0; j < self->installed.files->len; j++)
-                {
-                  NuvashaLauncherContentFile *dep =
-                    g_ptr_array_index (self->installed.files, j);
-                  g_autofree char *cand_key = canonical_mod_key (dep->filename);
-
-                  if (g_strcmp0 (cand_key, dep_key) == 0 && !dep->enabled)
-                    {
-                      nuvashalauncher_content_page_toggle_file (self, dep);
-                      break;
-                    }
-                }
-            }
-          g_hash_table_remove (map, provider_key);
-        }
     }
 
   show_toast (self, file->enabled ? _("Enabled") : _("Disabled"));

@@ -259,7 +259,8 @@ fetch_finish_all (FetchRun *run)
     {
       if (self != NULL)
         {
-          if (self->install_model->updating)
+          if (run->update_cancellable != NULL &&
+              run->update_cancellable == self->installed.update_cancellable)
             nuvashalauncher_content_page_update_failed (self, run->completed > 0);
 
           if (!run->cancelled && run->first_error != NULL)
@@ -274,7 +275,8 @@ fetch_finish_all (FetchRun *run)
 
   if (self != NULL)
     {
-      if (self->install_model->updating)
+      if (run->update_cancellable != NULL &&
+          run->update_cancellable == self->installed.update_cancellable)
         update_batch_next (self);
       else
         reload_installed (self);
@@ -328,9 +330,6 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   /* Update the header progress after each file completes. */
   if (run->download != NULL)
     nuvashalauncher_download_set_progress (run->download, run->completed, run->files->len);
-  if (run->page != NULL && run->page->install_model->updating)
-    nuvashalauncher_content_page_update_progress (run->page, run->completed, run->files->len);
-
   /* The new version is in place, so the file it replaces can go. */
   if (file != NULL && file->replaces != NULL)
     {
@@ -369,9 +368,12 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                            : NULL;
         entry.version_id = file->version_id;
         entry.version_name = file->version_name;
-        entry.required_dependencies = file->required_dependencies;
-        entry.optional_dependencies = file->optional_dependencies;
-        entry.incompatible_dependencies = file->incompatible_dependencies;
+        if (run->page->type != NUVASHALAUNCHER_CONTENT_MOD)
+          {
+            entry.required_dependencies = file->required_dependencies;
+            entry.optional_dependencies = file->optional_dependencies;
+            entry.incompatible_dependencies = file->incompatible_dependencies;
+          }
         nuvashalauncher_task_scope_release_when_done (
           nuvashalauncher_content_index_update_async (instance_directory,
                                           run->page->type, &entry, NULL, NULL),
@@ -417,7 +419,11 @@ fetch_start_all (FetchRun *run)
     if (!nuvashalauncher_content_ensure_folder (run->folder, &error))
       {
         if (self != NULL)
-          show_error (self, _("The folder cannot be created"), error);
+          {
+            if (self->install_model->updating)
+              nuvashalauncher_content_page_update_failed (self, FALSE);
+            show_error (self, _("The folder cannot be created"), error);
+          }
 
         fetch_free (run);
         return;

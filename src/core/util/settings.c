@@ -16,8 +16,6 @@
 #define CACHE_MODRINTH_API_RESPONSES_KEY "cache-modrinth-api-responses"
 #define CACHE_EXPIRATION_KEY "cache-expiration"
 #define EXPORT_METADATA_KEY "export-metadata"
-#define DELETE_DEPENDENTS_KEY "delete-dependents"
-#define DISABLE_DEPENDENTS_KEY "disable-dependents"
 #define DEFAULT_MEMORY_MIB_KEY "default-memory-mib"
 #define DEFAULT_JVM_ARGS_KEY "default-jvm-args"
 #define DEFAULT_GAME_WIDTH_KEY "default-game-width"
@@ -41,8 +39,6 @@ struct _NuvashaLauncherSettings
   gboolean cache_modrinth_api_responses;
   NuvashaLauncherSettingsCacheExpiration cache_expiration;
   gboolean export_metadata;
-  gboolean delete_dependents;
-  gboolean disable_dependents;
   guint default_memory_mib;
   char *default_jvm_args;
   guint default_game_width;
@@ -62,8 +58,6 @@ enum {
   PROP_SHOW_UNSTABLE_LOADERS,
   PROP_CACHE_MODRINTH_API_RESPONSES,
   PROP_EXPORT_METADATA,
-  PROP_DELETE_DEPENDENTS,
-  PROP_DISABLE_DEPENDENTS,
   PROP_DEFAULT_MEMORY_MIB,
   PROP_DEFAULT_GAME_WIDTH,
   PROP_DEFAULT_GAME_HEIGHT,
@@ -134,12 +128,6 @@ load (NuvashaLauncherSettings *self)
   if (has_schema_key (self, EXPORT_METADATA_KEY))
     self->export_metadata = g_settings_get_boolean (
       self->desktop_settings, EXPORT_METADATA_KEY);
-  if (has_schema_key (self, DELETE_DEPENDENTS_KEY))
-    self->delete_dependents = g_settings_get_boolean (
-      self->desktop_settings, DELETE_DEPENDENTS_KEY);
-  if (has_schema_key (self, DISABLE_DEPENDENTS_KEY))
-    self->disable_dependents = g_settings_get_boolean (
-      self->desktop_settings, DISABLE_DEPENDENTS_KEY);
   if (has_schema_key (self, DEFAULT_MEMORY_MIB_KEY))
     {
       guint mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MEMORY_MIB_KEY);
@@ -300,36 +288,6 @@ nuvashalauncher_settings_set_export_metadata (NuvashaLauncherSettings *self, gbo
 
   self->export_metadata = previous;
   return FALSE;
-}
-
-gboolean
-nuvashalauncher_settings_get_delete_dependents (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  return self->delete_dependents;
-}
-
-gboolean
-nuvashalauncher_settings_set_delete_dependents (NuvashaLauncherSettings *self, gboolean value,
-                                    GError **error)
-{
-  return set_boolean_setting (self, &self->delete_dependents, DELETE_DEPENDENTS_KEY,
-                              PROP_DELETE_DEPENDENTS, value, error);
-}
-
-gboolean
-nuvashalauncher_settings_get_disable_dependents (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  return self->disable_dependents;
-}
-
-gboolean
-nuvashalauncher_settings_set_disable_dependents (NuvashaLauncherSettings *self, gboolean value,
-                                                 GError **error)
-{
-  return set_boolean_setting (self, &self->disable_dependents, DISABLE_DEPENDENTS_KEY,
-                              PROP_DISABLE_DEPENDENTS, value, error);
 }
 
 gboolean
@@ -725,12 +683,6 @@ nuvashalauncher_settings_get_property (GObject    *object,
     case PROP_EXPORT_METADATA:
       g_value_set_boolean (value, self->export_metadata);
       break;
-    case PROP_DELETE_DEPENDENTS:
-      g_value_set_boolean (value, self->delete_dependents);
-      break;
-    case PROP_DISABLE_DEPENDENTS:
-      g_value_set_boolean (value, self->disable_dependents);
-      break;
     case PROP_DEFAULT_MEMORY_MIB:
       g_value_set_uint (value, self->default_memory_mib);
       break;
@@ -791,12 +743,6 @@ nuvashalauncher_settings_set_property (GObject      *object,
       break;
     case PROP_EXPORT_METADATA:
       nuvashalauncher_settings_set_export_metadata (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_DELETE_DEPENDENTS:
-      nuvashalauncher_settings_set_delete_dependents (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_DISABLE_DEPENDENTS:
-      nuvashalauncher_settings_set_disable_dependents (self, g_value_get_boolean (value), NULL);
       break;
     case PROP_DEFAULT_MEMORY_MIB:
       nuvashalauncher_settings_set_default_memory_mib (self, g_value_get_uint (value), NULL);
@@ -883,12 +829,6 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
   settings_props[PROP_EXPORT_METADATA] = g_param_spec_boolean (
     EXPORT_METADATA_KEY, NULL, NULL, FALSE,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
-  settings_props[PROP_DELETE_DEPENDENTS] = g_param_spec_boolean (
-    DELETE_DEPENDENTS_KEY, NULL, NULL, TRUE,
-    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
-  settings_props[PROP_DISABLE_DEPENDENTS] = g_param_spec_boolean (
-    DISABLE_DEPENDENTS_KEY, NULL, NULL, FALSE,
-    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_MEMORY_MIB] = g_param_spec_uint (
     DEFAULT_MEMORY_MIB_KEY, NULL, NULL, 512, G_MAXUINT,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB,
@@ -941,8 +881,6 @@ nuvashalauncher_settings_init (NuvashaLauncherSettings *self)
   self->cache_modrinth_api_responses = TRUE;
   self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
   self->export_metadata = FALSE;
-  self->delete_dependents = TRUE;
-  self->disable_dependents = FALSE;
   self->default_memory_mib = NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB;
   self->default_jvm_args = g_strdup ("");
   self->default_game_width = NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH;

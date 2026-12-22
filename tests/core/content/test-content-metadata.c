@@ -45,7 +45,7 @@ make_jar (const char *member, const char *contents)
 
 static char *
 make_jar_with_two_members (const char *member_one, const char *contents_one,
-                           const char *member_two, const char *contents_two)
+                           const char *member_two, const char *contents_two, gsize size_two)
 {
   char *path = create_temp_jar_path ("nuvashalauncher-metadata-two-XXXXXX.jar");
   struct archive *archive = archive_write_new ();
@@ -60,10 +60,11 @@ make_jar_with_two_members (const char *member_one, const char *contents_one,
       archive_entry_set_pathname (entry, members[i]);
       archive_entry_set_filetype (entry, AE_IFREG);
       archive_entry_set_perm (entry, 0644);
-      archive_entry_set_size (entry, strlen (contents[i]));
+      gsize size = i ? size_two : strlen (contents[i]);
+      archive_entry_set_size (entry, size);
       g_assert_cmpint (archive_write_header (archive, entry), ==, ARCHIVE_OK);
-      g_assert_cmpint (archive_write_data (archive, contents[i], strlen (contents[i])),
-                       ==, (la_ssize_t) strlen (contents[i]));
+      g_assert_cmpint (archive_write_data (archive, contents[i], size),
+                       ==, (la_ssize_t) size);
       archive_entry_free (entry);
     }
   g_assert_cmpint (archive_write_close (archive), ==, ARCHIVE_OK);
@@ -232,8 +233,13 @@ main (void)
   g_autofree char *forge = make_jar (
     "META-INF/mods.toml",
     "modLoader=\"javafml\"\n[[mods]]\nmodId=\"forge_example\"\n"
+    "provides = [\"fabric\", \"fabric-api\"]\n"
     "version=\"3.0\"\ndisplayName=\"Forge Example\"\n"
-    "description=\"forge desc\"\nlogoFile=\"logo.png\"\n");
+    "description=\"forge desc\"\nlogoFile=\"logo.png\"\n"
+    "[[dependencies.forge_example]]\nmodId=\"forge\"\nmandatory=true\n"
+    "[[dependencies.forge_example]]\nmodId=\"bookshelf\"\nmandatory=true\n"
+    "[[dependencies.forge_example]]\nmodId=\"optional_lib\"\nmandatory=false\n"
+    "[[dependencies.forge_example]]\nmodId=\"neolib\"\ntype=\"required\"\n");
   g_autofree char *mcmod = make_jar (
     "mcmod.info",
     "[{\"modid\":\"legacy\",\"name\":\"Legacy Example\","
@@ -241,7 +247,7 @@ main (void)
     "\"logoFile\":\"legacy.png\"}]");
   g_autofree char *pack = make_jar_with_two_members (
     "pack.mcmeta", "{\"pack\":{\"description\":\"Resource description\"}}",
-    "ignored.txt", "not metadata");
+    "ignored.txt", "not metadata", strlen ("not metadata"));
   g_autoptr (NuvashaLauncherContentFile) file = g_new0 (NuvashaLauncherContentFile, 1);
   g_autoptr (NuvashaLauncherContentFile) broken = g_new0 (NuvashaLauncherContentFile, 1);
   g_autoptr (NuvashaLauncherContentFile) oversized =
@@ -286,6 +292,11 @@ main (void)
 
   forge_file->path = g_strdup (forge);
   nuvashalauncher_content_apply_local_metadata (forge_file, NUVASHALAUNCHER_CONTENT_MOD);
+  g_assert_cmpuint (forge_file->provided_ids->len, ==, 2);
+  g_assert_cmpstr (g_ptr_array_index (forge_file->provided_ids, 1), ==, "fabric-api");
+  g_assert_cmpuint (forge_file->required_dependencies->len, ==, 2);
+  g_assert_cmpstr (g_ptr_array_index (forge_file->required_dependencies, 0), ==, "bookshelf");
+  g_assert_cmpstr (g_ptr_array_index (forge_file->required_dependencies, 1), ==, "neolib");
   g_assert_true (forge_file->local_metadata);
   g_assert_cmpstr (forge_file->project_name, ==, "Forge Example");
   g_assert_cmpstr (forge_file->local_id, ==, "forge_example");
@@ -309,6 +320,22 @@ main (void)
   g_assert_cmpint (g_unlink (forge), ==, 0);
   g_assert_cmpint (g_unlink (mcmod), ==, 0);
   g_assert_cmpint (g_unlink (pack), ==, 0);
+
+  g_autofree char *inner = make_jar ("fabric.mod.json", "{\"id\":\"actual_id\",\"provides\":[\"alias\"]}");
+  g_autofree char *bytes = NULL;
+  gsize size = 0;
+  g_assert_true (g_file_get_contents (inner, &bytes, &size, NULL));
+  g_autofree char *outer = make_jar_with_two_members (
+    "fabric.mod.json", "{\"id\":\"outer\",\"jars\":[{\"file\":\"other-name-1.jar\"}]}",
+    "other-name-1.jar", bytes, size);
+  g_autoptr (NuvashaLauncherContentFile) bundled = g_new0 (NuvashaLauncherContentFile, 1);
+  bundled->path = g_strdup (outer);
+  nuvashalauncher_content_apply_local_metadata (bundled, NUVASHALAUNCHER_CONTENT_MOD);
+  g_assert_cmpuint (bundled->provided_ids->len, ==, 2);
+  g_assert_cmpstr (g_ptr_array_index (bundled->provided_ids, 0), ==, "actual_id");
+  g_assert_cmpstr (g_ptr_array_index (bundled->provided_ids, 1), ==, "alias");
+  g_assert_cmpint (g_unlink (inner), ==, 0);
+  g_assert_cmpint (g_unlink (outer), ==, 0);
 
   test_metadata_dependencies_and_icon_loading ();
 

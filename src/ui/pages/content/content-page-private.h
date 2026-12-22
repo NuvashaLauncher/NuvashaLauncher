@@ -32,8 +32,6 @@ void update_batch_next (NuvashaLauncherContentPage *self);
 void plan_stopped (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *self,
                                                       GPtrArray *items);
-void nuvashalauncher_content_page_update_progress (NuvashaLauncherContentPage *self,
-                                                   guint done, guint total);
 void nuvashalauncher_content_page_update_failed (NuvashaLauncherContentPage *self,
                                                  gboolean reload);
 
@@ -75,16 +73,12 @@ struct _NuvashaLauncherContentPage
   GtkBox *bar_spacer; /* expands between actions and switcher */
   GtkBox *switcher;
   AdwHeaderBar *header_bar;
-  AdwClamp *header_search_clamp;
   GtkStack *search_stack;
   GtkToggleButton *switcher_installed; /* the Installed button of the pair */
   GtkToggleButton *switcher_browse;    /* the Browse button of the pair */
   struct {
-    GtkWidget *folder_button;
-    GtkWidget *refresh_button;
-    GtkBox *actions;
-    GtkSearchEntry *search_bar;
-    GtkSearchEntry *search_entry;
+    GtkWidget *search_bar;
+    GtkEntry *search_entry;
     GtkButton *search_button;
     GtkListView *list_view;
     GListStore *store;
@@ -93,17 +87,10 @@ struct _NuvashaLauncherContentPage
     GtkScrolledWindow *scroller;
     AdwStatusPage *status;
     AdwSpinner *loading;
-    GtkButton *update_all;
-    GtkStack *update_content;
-    AdwSpinner *update_spinner;
-    GtkPopover *update_popover;
-    GtkLabel *update_phase;
-    GtkLabel *update_count;
-    GtkProgressBar *update_bar;
-    GtkButton *update_cancel;
+    GtkPopover *actions_popover;
+    GSimpleActionGroup *actions; /* owned by the popover */
     GPtrArray *files;     /* NuvashaLauncherContentFile* */
     GHashTable *items;    /* path -> ContentFileRowItem* (owned by store) */
-    GHashTable *auto_disabled; /* normalized name -> GPtrArray* of dependent names */
     char *search_needle;
     GCancellable *scan;
     GFileMonitor *folder_monitor;
@@ -113,6 +100,7 @@ struct _NuvashaLauncherContentPage
     gboolean loaded;
     gboolean identifying;
     guint index_flush_source;
+    GtkWidget *sidebar_spinner; /* weak, owned by the sidebar row */
     gpointer update_run;
     GCancellable *update_cancellable;
   } installed;
@@ -126,10 +114,9 @@ struct _NuvashaLauncherContentPage
     AdwStatusPage *results_status;
     AdwSpinner *results_loading;
     GtkEntry *search_entry;
-    GtkEntry *search_bar;
+    GtkWidget *search_bar;
     GtkBox *filter_box;
     GtkPopover *filter_popover;
-    GtkBox *loading_more; /* spinner row at the bottom of the list */
     GtkBox *retry_row;    /* inline retry row when a page fails */
     GtkLabel *retry_label;
 
@@ -163,6 +150,7 @@ void nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *s
 void nuvashalauncher_content_page_set_installed_search_visible (
   NuvashaLauncherContentPage *self, gboolean visible);
 void nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_build_actions (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_build_bar (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_sync_toolbar (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_on_batch_install_clicked (GtkButton *button,
@@ -173,13 +161,11 @@ void nuvashalauncher_content_page_start_batch_plan (NuvashaLauncherContentPage *
 
 void nuvashalauncher_content_page_on_installed_search_changed (GtkEditable *editable,
                                                    gpointer user_data);
+void nuvashalauncher_content_page_on_open_folder_clicked (GtkButton *button,
+                                              gpointer user_data);
 void nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button,
                                                         gpointer user_data);
 void nuvashalauncher_content_page_stop_update_check (NuvashaLauncherContentPage *self);
-void nuvashalauncher_content_page_on_update_cancel (GtkButton *button,
-                                            gpointer user_data);
-void nuvashalauncher_content_page_on_open_folder_clicked (GtkButton *button,
-                                              gpointer user_data);
 void nuvashalauncher_content_page_on_search_changed (GtkEditable *editable,
                                          gpointer user_data);
 gboolean nuvashalauncher_content_page_on_search_key (GtkEventControllerKey *controller,

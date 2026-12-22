@@ -25,7 +25,6 @@
         <child>
           <object class="NuvashaLauncherFilterEntry" id="search-entry">
             <property name="hexpand">True</property>
-            <property name="placeholder-text" translatable="yes">Search modpacks</property>
           </object>
         </child>
       </object>

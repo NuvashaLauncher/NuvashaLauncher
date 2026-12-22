@@ -328,28 +328,16 @@ nuvashalauncher_content_page_dispose (GObject *object)
   self->switcher_installed = NULL;
   self->switcher_browse = NULL;
   /* Release the toolbar widgets retained by the page. */
-  g_clear_object (&self->installed.actions);
   g_clear_object (&self->search_stack);
-  g_clear_object (&self->header_search_clamp);
   g_clear_object (&self->switcher);
-  if (self->installed.update_popover != NULL &&
-      gtk_widget_get_parent (GTK_WIDGET (self->installed.update_popover)) != NULL)
-    gtk_widget_unparent (GTK_WIDGET (self->installed.update_popover));
-  watch_widget (&self->installed.update_popover, NULL);
+  self->installed.actions_popover = NULL;
   self->installed.list_view = NULL;
   self->installed.scroller = NULL;
   self->installed.status = NULL;
   self->installed.loading = NULL;
-  self->installed.update_content = NULL;
-  self->installed.update_spinner = NULL;
-  self->installed.update_phase = NULL;
-  self->installed.update_count = NULL;
-  self->installed.update_bar = NULL;
-  self->installed.update_cancel = NULL;
   self->installed.search_bar = NULL;
   self->installed.search_entry = NULL;
   self->installed.search_button = NULL;
-  self->installed.update_all = NULL;
   self->browse.list_view = NULL;
   self->browse.results_scroller = NULL;
   self->browse.results_status = NULL;
@@ -358,7 +346,6 @@ nuvashalauncher_content_page_dispose (GObject *object)
   self->browse.search_entry = NULL;
   self->browse.filter_box = NULL;
   self->browse.filter_popover = NULL;
-  self->browse.loading_more = NULL;
   self->browse.retry_row = NULL;
   self->browse.retry_label = NULL;
 
@@ -405,7 +392,6 @@ nuvashalauncher_content_page_finalize (GObject *object)
 
   g_clear_pointer (&self->installed.files, g_ptr_array_unref);
   g_clear_pointer (&self->installed.items, g_hash_table_unref);
-  g_clear_pointer (&self->installed.auto_disabled, g_hash_table_unref);
   g_clear_pointer (&self->installed.search_needle, g_free);
   g_clear_pointer (&self->browse.selected_projects, g_hash_table_unref);
   nuvashalauncher_content_browser_model_free (self->browse.model);

@@ -36,7 +36,6 @@ test_defaults (void)
   g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
 
   g_assert_false (nuvashalauncher_settings_get_show_unstable_versions (settings));
-  g_assert_true (nuvashalauncher_settings_get_delete_dependents (settings));
   g_assert_true (nuvashalauncher_settings_get_cache_modrinth_api_responses (settings));
   g_assert_cmpint (nuvashalauncher_settings_get_cache_expiration (settings), ==,
                    NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR);
@@ -159,15 +158,6 @@ test_settings_all_properties (void)
   g_assert_true (nuvashalauncher_settings_set_export_metadata (settings, FALSE, &error));
   g_assert_no_error (error);
   g_assert_false (nuvashalauncher_settings_get_export_metadata (settings));
-
-  /* Delete dependents */
-  g_assert_true (nuvashalauncher_settings_get_delete_dependents (settings));
-  g_assert_true (nuvashalauncher_settings_set_delete_dependents (settings, FALSE, &error));
-  g_assert_no_error (error);
-  g_assert_false (nuvashalauncher_settings_get_delete_dependents (settings));
-  g_assert_true (nuvashalauncher_settings_set_delete_dependents (settings, TRUE, &error));
-  g_assert_no_error (error);
-  g_assert_true (nuvashalauncher_settings_get_delete_dependents (settings));
 
   /* Log line limit */
   g_assert_true (nuvashalauncher_settings_set_log_line_limit (settings, 2500, &error));

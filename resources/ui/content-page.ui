@@ -60,16 +60,22 @@
                     </style>
                     <child>
                       <object class="GtkToggleButton" id="switcher_installed">
-                        <property name="icon-name">view-list-symbolic</property>
+                        <property name="label" translatable="yes">Installed</property>
                         <property name="valign">center</property>
                         <property name="active">true</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
                       </object>
                     </child>
                     <child>
                       <object class="GtkToggleButton" id="switcher_browse">
-                        <property name="icon-name">web-browser-symbolic</property>
+                        <property name="label" translatable="yes">Browse</property>
                         <property name="valign">center</property>
                         <property name="group">switcher_installed</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
                       </object>
                     </child>
                   </object>
