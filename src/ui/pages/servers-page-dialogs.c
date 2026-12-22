@@ -127,11 +127,6 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
               s->has_accept_textures = has_policy;
               if (ip_changed)
                 {
-                  s->ping_done = FALSE;
-                  s->online = FALSE;
-                  s->players_online = -1;
-                  s->players_max = -1;
-                  s->ping_ms = -1;
                 }
               servers_page_entry_refresh_search_key (s);
             }
@@ -143,9 +138,6 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
           s->ip = g_strdup (ip);
           s->accept_textures = policy;
           s->has_accept_textures = has_policy;
-          s->players_online = -1;
-          s->players_max = -1;
-          s->ping_ms = -1;
           servers_page_entry_refresh_search_key (s);
           g_ptr_array_add (d->page->servers, s);
         }

@@ -233,8 +233,6 @@ typedef struct {
   GtkBox *card;
   GtkWidget *icon;
   GtkLabel *name_label;
-  GtkWidget *dot;
-  GtkLabel *ping_label;
   GtkLabel *subtitle_label;
   GtkWidget *play_btn;
   GtkWidget *popover;
@@ -281,56 +279,12 @@ sync_server_row (ServerRowWidgets *rw)
                                           : (s->ip != NULL ? s->ip : "");
   gtk_label_set_text (rw->name_label, display_name);
 
-  if (rw->dot != NULL)
-    {
-      gtk_widget_remove_css_class (rw->dot, "nuvashalauncher-server-dot-online");
-      gtk_widget_remove_css_class (rw->dot, "nuvashalauncher-server-dot-offline");
-      gtk_widget_remove_css_class (rw->dot, "nuvashalauncher-server-dot-checking");
-
-      if (!s->ping_done)
-        gtk_widget_add_css_class (rw->dot, "nuvashalauncher-server-dot-checking");
-      else if (s->online)
-        gtk_widget_add_css_class (rw->dot, "nuvashalauncher-server-dot-online");
-      else
-        gtk_widget_add_css_class (rw->dot, "nuvashalauncher-server-dot-offline");
-    }
-
-  if (rw->ping_label != NULL)
-    {
-      if (s->ping_done && s->online && s->ping_ms >= 0)
-        {
-          g_autofree char *ping_str =
-            g_strdup_printf ("%" G_GINT64_FORMAT " ms", s->ping_ms);
-          gtk_label_set_text (rw->ping_label, ping_str);
-          gtk_widget_set_visible (GTK_WIDGET (rw->ping_label), TRUE);
-        }
-      else
-        {
-          gtk_widget_set_visible (GTK_WIDGET (rw->ping_label), FALSE);
-        }
-    }
-
   if (rw->subtitle_label != NULL)
     {
-      if (!s->ping_done)
-        {
-          gtk_label_set_text (rw->subtitle_label, _("Checking…"));
-        }
-      else if (!s->online)
-        {
-          gtk_label_set_text (rw->subtitle_label, _("Offline"));
-        }
-      else if (s->players_online >= 0 && s->players_max >= 0)
-        {
-          g_autofree char *players_str = g_strdup_printf (
-            _("%lld / %lld players"),
-            (long long) s->players_online, (long long) s->players_max);
-          gtk_label_set_text (rw->subtitle_label, players_str);
-        }
-      else
-        {
-          gtk_label_set_text (rw->subtitle_label, _("Online"));
-        }
+      gboolean show_ip = s->name != NULL && *s->name != '\0' &&
+                         s->ip != NULL && *s->ip != '\0';
+      gtk_label_set_text (rw->subtitle_label, show_ip ? s->ip : "");
+      gtk_widget_set_visible (GTK_WIDGET (rw->subtitle_label), show_ip);
     }
 
   if (!rw->icon_bound || g_strcmp0 (rw->bound_icon_b64, s->icon_b64) != 0)
@@ -458,18 +412,6 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_label_set_xalign (rw->name_label, 0.0f);
   gtk_widget_add_css_class (GTK_WIDGET (rw->name_label), "heading");
   gtk_box_append (title_box, GTK_WIDGET (rw->name_label));
-
-  rw->dot = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_valign (rw->dot, GTK_ALIGN_CENTER);
-  gtk_widget_set_size_request (rw->dot, 8, 8);
-  gtk_box_append (title_box, rw->dot);
-
-  rw->ping_label = GTK_LABEL (gtk_label_new (""));
-  gtk_widget_add_css_class (GTK_WIDGET (rw->ping_label), "dim-label");
-  gtk_widget_add_css_class (GTK_WIDGET (rw->ping_label), "caption");
-  gtk_widget_set_valign (GTK_WIDGET (rw->ping_label), GTK_ALIGN_CENTER);
-  gtk_widget_set_visible (GTK_WIDGET (rw->ping_label), FALSE);
-  gtk_box_append (title_box, GTK_WIDGET (rw->ping_label));
 
   gtk_box_append (vbox, GTK_WIDGET (title_box));
 

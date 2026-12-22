@@ -5,7 +5,6 @@
 #include "servers-page-private.h"
 #include "util/i18n.h"
 #include "minecraft/nbt.h"
-#include "minecraft/server-ping.h"
 #include "widgets/ui-feedback.h"
 
 #define SERVER_PING_CONCURRENCY 6
@@ -185,8 +184,6 @@ servers_page_schedule_save (NuvashaLauncherServersPage *self)
     g_timeout_add (SERVER_SAVE_DEBOUNCE_MS, on_servers_save_debounce, self);
 }
 
-static void pump_server_pings (NuvashaLauncherServersPage *self);
-
 void
 servers_page_persist_and_reload (NuvashaLauncherServersPage *self)
 {
@@ -195,10 +192,6 @@ servers_page_persist_and_reload (NuvashaLauncherServersPage *self)
   g_clear_handle_id (&self->save_timer, g_source_remove);
   servers_page_save_dat_async (self);
   servers_page_rebuild_rows (self);
-
-  if (self->ping_cancellable == NULL)
-    self->ping_cancellable = g_cancellable_new ();
-  pump_server_pings (self);
 }
 
 static void
@@ -227,128 +220,6 @@ on_server_search_key (GtkEventControllerKey *controller G_GNUC_UNUSED,
       return GDK_EVENT_STOP;
     }
   return GDK_EVENT_PROPAGATE;
-}
-
-typedef struct {
-  NuvashaLauncherServersPage *page;
-  ServerEntry *entry; /* valid while ping_cancellable is current and not cancelled */
-  GCancellable *cancellable;
-} ServerPingReq;
-
-static void
-on_server_ping_ready (GObject *source G_GNUC_UNUSED,
-                      GAsyncResult *result,
-                      gpointer user_data)
-{
-  ServerPingReq *req = user_data;
-  NuvashaLauncherServersPage *self = req->page;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherServerStatus) status =
-    nuvashalauncher_server_ping_finish (result, &error);
-  guint idx = 0;
-
-  if (self != NULL && req->cancellable == self->ping_cancellable &&
-      !g_cancellable_is_cancelled (req->cancellable))
-    {
-      if (self->pings_in_flight > 0)
-        self->pings_in_flight--;
-
-      if (self->servers != NULL &&
-          g_ptr_array_find (self->servers, req->entry, &idx))
-        {
-          req->entry->ping_in_flight = FALSE;
-          req->entry->ping_done = TRUE;
-
-          if (status != NULL)
-            {
-              req->entry->online = status->online;
-              req->entry->players_online = status->players_online;
-              req->entry->players_max = status->players_max;
-              req->entry->ping_ms = status->ping_ms;
-
-              if (status->icon_b64 != NULL && *status->icon_b64 != '\0' &&
-                  g_strcmp0 (req->entry->icon_b64, status->icon_b64) != 0)
-                {
-                  g_free (req->entry->icon_b64);
-                  req->entry->icon_b64 = g_strdup (status->icon_b64);
-                  if (self->launcher == NULL ||
-                      !nuvashalauncher_launch_state_is_busy (
-                        nuvashalauncher_launcher_get_state (self->launcher)))
-                    servers_page_schedule_save (self);
-                }
-            }
-          else
-            {
-              req->entry->online = FALSE;
-              req->entry->players_online = -1;
-              req->entry->players_max = -1;
-              req->entry->ping_ms = -1;
-            }
-
-          servers_page_notify_item_changed (self, idx);
-        }
-
-      pump_server_pings (self);
-    }
-
-  g_clear_object (&req->cancellable);
-  g_clear_object (&req->page);
-  g_free (req);
-}
-
-static void
-pump_server_pings (NuvashaLauncherServersPage *self)
-{
-  if (self == NULL || self->servers == NULL || self->ping_cancellable == NULL ||
-      g_cancellable_is_cancelled (self->ping_cancellable))
-    return;
-
-  for (guint i = 0; i < self->servers->len &&
-                    self->pings_in_flight < SERVER_PING_CONCURRENCY; i++)
-    {
-      ServerEntry *s = g_ptr_array_index (self->servers, i);
-      ServerPingReq *req = NULL;
-      NuvashaLauncherTaskScope *scope = NULL;
-
-      if (s->ping_done || s->ping_in_flight)
-        continue;
-
-      if (s->ip == NULL || *s->ip == '\0')
-        {
-          s->ping_done = TRUE;
-          s->online = FALSE;
-          servers_page_notify_item_changed (self, i);
-          continue;
-        }
-
-      s->ping_in_flight = TRUE;
-      self->pings_in_flight++;
-
-      req = g_new0 (ServerPingReq, 1);
-      req->page = g_object_ref (self);
-      req->entry = s;
-      req->cancellable = g_object_ref (self->ping_cancellable);
-
-      scope = nuvashalauncher_server_ping_async (s->ip, on_server_ping_ready, req);
-      nuvashalauncher_task_scope_release_when_done (scope, self->ping_cancellable);
-    }
-}
-
-static void
-ping_all_servers (NuvashaLauncherServersPage *self)
-{
-  if (self->ping_cancellable != NULL)
-    {
-      g_cancellable_cancel (self->ping_cancellable);
-      g_clear_object (&self->ping_cancellable);
-    }
-  self->pings_in_flight = 0;
-
-  if (self->servers == NULL || self->servers->len == 0)
-    return;
-
-  self->ping_cancellable = g_cancellable_new ();
-  pump_server_pings (self);
 }
 
 static void
@@ -389,9 +260,6 @@ servers_load_thread (GTask        *task,
                 nuvashalauncher_nbt_compound_get_byte (c, "acceptTextures", 0);
               s->has_hidden = nuvashalauncher_nbt_compound_get (c, "hidden") != NULL;
               s->hidden = nuvashalauncher_nbt_compound_get_byte (c, "hidden", 0);
-              s->players_online = -1;
-              s->players_max = -1;
-              s->ping_ms = -1;
               servers_page_entry_refresh_search_key (s);
               g_ptr_array_add (servers, s);
             }
@@ -427,7 +295,6 @@ on_servers_load_done (GObject      *source,
   g_clear_pointer (&self->servers, g_ptr_array_unref);
   self->servers = g_steal_pointer (&servers);
   servers_page_rebuild_rows (self);
-  ping_all_servers (self);
 }
 
 void
@@ -440,13 +307,6 @@ nuvashalauncher_servers_page_reload (NuvashaLauncherServersPage *self)
       g_cancellable_cancel (self->load_cancellable);
       g_clear_object (&self->load_cancellable);
     }
-
-  if (self->ping_cancellable != NULL)
-    {
-      g_cancellable_cancel (self->ping_cancellable);
-      g_clear_object (&self->ping_cancellable);
-    }
-  self->pings_in_flight = 0;
 
   if (self->servers_dat_path == NULL)
     {
@@ -486,13 +346,6 @@ nuvashalauncher_servers_page_dispose (GObject *object)
       g_cancellable_cancel (self->load_cancellable);
       g_clear_object (&self->load_cancellable);
     }
-
-  if (self->ping_cancellable != NULL)
-    {
-      g_cancellable_cancel (self->ping_cancellable);
-      g_clear_object (&self->ping_cancellable);
-    }
-  self->pings_in_flight = 0;
 
   {
     gboolean had_unsaved = self->save_timer != 0 || self->save_pending;

@@ -20,12 +20,6 @@ typedef struct {
   gboolean has_accept_textures;
   gint8 hidden;
   gboolean has_hidden;
-  gboolean ping_done;
-  gboolean ping_in_flight;
-  gboolean online;
-  gint64 players_online;
-  gint64 players_max;
-  gint64 ping_ms;
 } ServerEntry;
 
 struct _NuvashaLauncherServersPage {
@@ -54,8 +48,6 @@ struct _NuvashaLauncherServersPage {
   GPtrArray *servers;
   NuvashaLauncherAppTextureCache icon_cache;
   GCancellable *load_cancellable;
-  GCancellable *ping_cancellable;
-  guint pings_in_flight;
   guint save_timer;
   gboolean save_in_flight;
   gboolean save_pending;
