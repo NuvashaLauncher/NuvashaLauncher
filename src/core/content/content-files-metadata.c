@@ -19,6 +19,8 @@
 #include <unistd.h>
 
 #define MAX_LOCAL_ARCHIVE_MEMBER_SIZE (1024 * 1024)
+#define MAX_LOCAL_BUNDLED_JAR_SIZE (64 * 1024 * 1024)
+#define MAX_LOCAL_BUNDLED_JAR_DEPTH 5
 #define MAX_LOCAL_ARCHIVE_ENTRIES 65536
 #include <json-glib/json-glib.h>
 #include "util/json.h"
@@ -322,6 +324,10 @@ static gboolean
 archive_entry_bytes (struct archive *archive, struct archive_entry *header,
                      GByteArray **out)
 {
+  const char *name = archive_entry_pathname (header);
+  gsize limit = (name != NULL && g_str_has_suffix (name, ".jar"))
+                  ? MAX_LOCAL_BUNDLED_JAR_SIZE
+                  : MAX_LOCAL_ARCHIVE_MEMBER_SIZE;
   la_int64_t size = archive_entry_size (header);
   const void *block = NULL;
   size_t block_size = 0;
@@ -329,7 +335,7 @@ archive_entry_bytes (struct archive *archive, struct archive_entry *header,
   GByteArray *bytes = g_byte_array_new ();
 
   if (archive_entry_size_is_set (header) &&
-      (size < 0 || size > (la_int64_t) MAX_LOCAL_ARCHIVE_MEMBER_SIZE))
+      (size < 0 || size > (la_int64_t) limit))
     {
       g_byte_array_unref (bytes);
       return FALSE;
@@ -341,7 +347,7 @@ archive_entry_bytes (struct archive *archive, struct archive_entry *header,
       if (status == ARCHIVE_EOF)
         break;
       if (status != ARCHIVE_OK ||
-          block_size > MAX_LOCAL_ARCHIVE_MEMBER_SIZE - bytes->len)
+          block_size > limit - bytes->len)
         {
           g_byte_array_unref (bytes);
           return FALSE;
@@ -461,59 +467,12 @@ local_provided_ids_from_json (JsonObject *object, GPtrArray *provided_ids)
 static char *toml_string (const char *contents, const char *key);
 
 static void
-read_bundled_ids (GByteArray *jar, GPtrArray *ids)
-{
-  struct archive *archive = archive_read_new ();
-  struct archive_entry *header;
-  archive_read_support_format_zip (archive);
-  if (archive_read_open_memory (archive, jar->data, jar->len) == ARCHIVE_OK)
-    for (guint i = 0; i < MAX_LOCAL_ARCHIVE_ENTRIES &&
-         archive_read_next_header (archive, &header) == ARCHIVE_OK; i++)
-      {
-        const char *entry_name = archive_entry_pathname (header);
-        if (g_strcmp0 (entry_name, "fabric.mod.json") == 0)
-          {
-            g_autoptr (GByteArray) bytes = NULL;
-            g_autoptr (JsonParser) parser = json_parser_new ();
-            if (!archive_entry_bytes (archive, header, &bytes) || !bytes->len ||
-                !json_parser_load_from_data (parser, (const char *) bytes->data, bytes->len, NULL))
-              break;
-            JsonNode *root = json_parser_get_root (parser);
-            if (!root || !JSON_NODE_HOLDS_OBJECT (root))
-              break;
-            JsonObject *object = json_node_get_object (root);
-            g_autofree char *id = json_string_member (object, "id");
-            if (id && *id)
-              {
-                g_ptr_array_add (ids, g_steal_pointer (&id));
-                local_provided_ids_from_json (object, ids);
-              }
-            break;
-          }
-        if (g_strcmp0 (entry_name, "META-INF/mods.toml") == 0 ||
-            g_strcmp0 (entry_name, "META-INF/neoforge.mods.toml") == 0)
-          {
-            g_autoptr (GByteArray) bytes = NULL;
-            if (!archive_entry_bytes (archive, header, &bytes) || !bytes->len)
-              break;
-            g_autofree char *contents = g_strndup ((const char *) bytes->data, bytes->len);
-            g_autofree char *id = toml_string (contents, "modId");
-            if (id && *id)
-              g_ptr_array_add (ids, g_steal_pointer (&id));
-            break;
-          }
-      }
-  archive_read_free (archive);
-}
-
-static void
-read_declared_jars (NuvashaLauncherContentFile *file, JsonObject *object, const char *path_key)
+collect_jar_paths (JsonObject *object, const char *path_key, GPtrArray *paths)
 {
   JsonNode *jars = json_object_get_member (object, "jars");
   if (!jars || !JSON_NODE_HOLDS_ARRAY (jars))
     return;
   JsonArray *arr = json_node_get_array (jars);
-  g_autoptr (GPtrArray) paths = g_ptr_array_new_with_free_func (g_free);
   for (guint i = 0; i < json_array_get_length (arr) && paths->len < 128; i++)
     {
       JsonNode *item = json_array_get_element (arr, i);
@@ -523,6 +482,103 @@ read_declared_jars (NuvashaLauncherContentFile *file, JsonObject *object, const 
       if (path && g_str_has_suffix (path, ".jar"))
         g_ptr_array_add (paths, g_steal_pointer (&path));
     }
+}
+
+static void
+read_bundled_ids (GByteArray *jar, GPtrArray *ids, guint depth)
+{
+  struct archive *archive = archive_read_new ();
+  struct archive_entry *header;
+  g_autoptr (GPtrArray) nested_paths = g_ptr_array_new_with_free_func (g_free);
+  gboolean found_meta = FALSE;
+
+  archive_read_support_format_zip (archive);
+  if (archive_read_open_memory (archive, jar->data, jar->len) == ARCHIVE_OK)
+    for (guint i = 0; i < MAX_LOCAL_ARCHIVE_ENTRIES &&
+         archive_read_next_header (archive, &header) == ARCHIVE_OK; i++)
+      {
+        const char *entry_name = archive_entry_pathname (header);
+        if (!found_meta && g_strcmp0 (entry_name, "fabric.mod.json") == 0)
+          {
+            found_meta = TRUE;
+            g_autoptr (GByteArray) bytes = NULL;
+            g_autoptr (JsonParser) parser = json_parser_new ();
+            if (!archive_entry_bytes (archive, header, &bytes) || !bytes->len ||
+                !json_parser_load_from_data (parser, (const char *) bytes->data, bytes->len, NULL))
+              continue;
+            JsonNode *root = json_parser_get_root (parser);
+            if (!root || !JSON_NODE_HOLDS_OBJECT (root))
+              continue;
+            JsonObject *object = json_node_get_object (root);
+            g_autofree char *id = json_string_member (object, "id");
+            if (id && *id)
+              {
+                g_ptr_array_add (ids, g_steal_pointer (&id));
+                local_provided_ids_from_json (object, ids);
+              }
+            if (depth < MAX_LOCAL_BUNDLED_JAR_DEPTH)
+              collect_jar_paths (object, "file", nested_paths);
+          }
+        else if (!found_meta &&
+                 (g_strcmp0 (entry_name, "META-INF/mods.toml") == 0 ||
+                  g_strcmp0 (entry_name, "META-INF/neoforge.mods.toml") == 0))
+          {
+            found_meta = TRUE;
+            g_autoptr (GByteArray) bytes = NULL;
+            if (!archive_entry_bytes (archive, header, &bytes) || !bytes->len)
+              continue;
+            g_autofree char *contents = g_strndup ((const char *) bytes->data, bytes->len);
+            g_autofree char *id = toml_string (contents, "modId");
+            if (id && *id)
+              g_ptr_array_add (ids, g_steal_pointer (&id));
+          }
+        else if (depth < MAX_LOCAL_BUNDLED_JAR_DEPTH &&
+                 g_strcmp0 (entry_name, "META-INF/jarjar/metadata.json") == 0)
+          {
+            g_autoptr (GByteArray) bytes = NULL;
+            g_autoptr (JsonParser) parser = json_parser_new ();
+            if (archive_entry_bytes (archive, header, &bytes) && bytes->len &&
+                json_parser_load_from_data (parser, (const char *) bytes->data, bytes->len, NULL))
+              {
+                JsonNode *root = json_parser_get_root (parser);
+                if (root && JSON_NODE_HOLDS_OBJECT (root))
+                  collect_jar_paths (json_node_get_object (root), "path", nested_paths);
+              }
+          }
+      }
+  archive_read_free (archive);
+
+  if (nested_paths->len == 0 || depth >= MAX_LOCAL_BUNDLED_JAR_DEPTH)
+    return;
+
+  struct archive *nested_archive = archive_read_new ();
+  archive_read_support_format_zip (nested_archive);
+  if (archive_read_open_memory (nested_archive, jar->data, jar->len) == ARCHIVE_OK)
+    for (guint i = 0; i < MAX_LOCAL_ARCHIVE_ENTRIES &&
+         archive_read_next_header (nested_archive, &header) == ARCHIVE_OK; i++)
+      {
+        const char *entry_name = archive_entry_pathname (header);
+        if (entry_name == NULL)
+          continue;
+        for (guint j = 0; j < nested_paths->len; j++)
+          {
+            if (g_strcmp0 (entry_name, g_ptr_array_index (nested_paths, j)) == 0)
+              {
+                g_autoptr (GByteArray) inner = NULL;
+                if (archive_entry_bytes (nested_archive, header, &inner) && inner != NULL)
+                  read_bundled_ids (inner, ids, depth + 1);
+                break;
+              }
+          }
+      }
+  archive_read_free (nested_archive);
+}
+
+static void
+read_declared_jars (NuvashaLauncherContentFile *file, JsonObject *object, const char *path_key)
+{
+  g_autoptr (GPtrArray) paths = g_ptr_array_new_with_free_func (g_free);
+  collect_jar_paths (object, path_key, paths);
   if (!paths->len)
     return;
 
@@ -533,7 +589,7 @@ read_declared_jars (NuvashaLauncherContentFile *file, JsonObject *object, const 
   for (guint i = 0; i < paths->len; i++)
     if (members[i])
       {
-        read_bundled_ids (members[i], file->provided_ids);
+        read_bundled_ids (members[i], file->provided_ids, 1);
         g_byte_array_unref (members[i]);
       }
 }

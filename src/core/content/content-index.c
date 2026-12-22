@@ -202,7 +202,7 @@ entry_from_object (JsonObject *object, GError **error)
     object, "description", NULL));
   /* Older entries omitted descriptions even after reading local metadata. */
   /* Re-read older manifests once to pick up manifest-derived IDs and TOML dependencies. */
-  gboolean current_ids = json_object_get_int_member_with_default (object, "manifest_version", 0) >= 4;
+  gboolean current_ids = json_object_get_int_member_with_default (object, "manifest_version", 0) >= 5;
   entry->metadata_checked = current_ids && entry->description != NULL &&
     json_object_get_boolean_member_with_default (object, "metadata_checked", FALSE);
   entry->local_icon_member = g_strdup (
@@ -258,7 +258,7 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
     ADD_STRING ("description", entry->description);
   ADD_STRING ("icon_url", entry->icon_url);
   json_builder_set_member_name (builder, "manifest_version");
-  json_builder_add_int_value (builder, entry->metadata_checked ? 4 : 0);
+  json_builder_add_int_value (builder, entry->metadata_checked ? 5 : 0);
   json_builder_set_member_name (builder, "metadata_checked");
   json_builder_add_boolean_value (builder, entry->metadata_checked);
   ADD_STRING ("local_icon_member", entry->local_icon_member);
