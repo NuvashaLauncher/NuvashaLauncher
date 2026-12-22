@@ -114,6 +114,12 @@ dialog_dispose (GObject *object)
   g_clear_pointer (&self->seen_ids, g_hash_table_unref);
   g_clear_pointer (&self->filter_versions, g_ptr_array_unref);
   g_clear_pointer (&self->filter_loaders, g_ptr_array_unref);
+  g_clear_pointer (&self->filter_categories, g_ptr_array_unref);
+  if (self->categories_op != NULL)
+    {
+      nuvashalauncher_task_scope_cancel (self->categories_op);
+      g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
+    }
   g_clear_pointer (&self->sort, g_free);
 
   gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_DOWNLOAD_MODPACK_DIALOG);

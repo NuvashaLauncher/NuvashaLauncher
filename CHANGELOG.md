@@ -2,6 +2,27 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [3.6] - 2026-12-22
+
+### Content & modpack browser
+
+- Added a **Sort** dropdown (Downloads, Relevance, Newest, Recently updated, Followers) to the filter popover for Mods, Shader Packs, Resource Packs, and Datapacks.
+- Added **Loader** filter checkboxes (`Fabric`, `Forge`, `NeoForge`, `Quilt`) to the Mods browser (defaulting to the instance's loader so you can optionally browse other loaders, e.g. Fabric mods with Sinytra Connector).
+- Added translated Modrinth **Category** checkboxes and **Loader** checkboxes to the Modpack browser in a single scrollable filter popover (**Versions → Sort → Loader → Categories**).
+
+### Dependency checking & metadata limits
+
+- Added Semver/Fabric and Forge/NeoForge Maven version-range checking to **Check Dependencies**, with a new **Wrong Version** section (translated across all 28 catalogs) when an installed dependency does not satisfy a required range.
+- Raised the bundled Jar-in-Jar size limit to 64 MiB and enabled recursive nested JAR scanning up to depth 5 (for both Fabric `jars` and Forge `META-INF/jarjar/metadata.json`).
+- Raised the local mod/resource-pack icon size limit to 16 MiB and `mods/.index.json` size limit to 64 MiB.
+
+### Servers & packaging
+
+- Removed automatic server status pinging from the **Servers** tab; server rows now display the saved name, icon from `servers.dat`, and address without background network polling.
+- Added `libmd4c-dev` to Debian packaging build dependencies.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.5...v3.6
+
 ## [3.5] - 2026-12-22
 
 ### Modrinth browser & modpacks

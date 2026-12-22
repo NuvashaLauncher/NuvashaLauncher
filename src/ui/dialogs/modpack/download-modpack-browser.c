@@ -118,20 +118,130 @@ on_modpack_sort_changed (GObject *object G_GNUC_UNUSED, GParamSpec *pspec G_GNUC
 }
 
 static void
-on_modpack_loader_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
-                           gpointer user_data)
+on_modpack_category_toggled (GtkCheckButton *button, gpointer user_data)
 {
-  NuvashaLauncherDownloadModpackDialog *self = user_data;
-  GtkDropDown *drop = GTK_DROP_DOWN (object);
-  /* API values follow the dropdown order, never its translated labels. */
-  static const char *const loader_values[] = {
-    NULL, "fabric", "forge", "neoforge", "quilt"
-  };
-  guint selected = gtk_drop_down_get_selected (drop);
+  NuvashaLauncherDownloadModpackDialog *self =
+    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
+  const char *category =
+    g_object_get_data (G_OBJECT (button), "nuvashalauncher-category");
 
-  g_ptr_array_set_size (self->filter_loaders, 0);
-  if (selected > 0 && selected < G_N_ELEMENTS (loader_values))
-    g_ptr_array_add (self->filter_loaders, g_strdup (loader_values[selected]));
+  if (category == NULL || self->filter_categories == NULL)
+    return;
+
+  if (gtk_check_button_get_active (button))
+    g_ptr_array_add (self->filter_categories, g_strdup (category));
+  else
+    {
+      GPtrArray *kept = g_ptr_array_new_with_free_func (g_free);
+      for (guint i = 0; i < self->filter_categories->len; i++)
+        {
+          const char *one = g_ptr_array_index (self->filter_categories, i);
+          if (g_strcmp0 (one, category) != 0)
+            g_ptr_array_add (kept, g_strdup (one));
+        }
+      g_clear_pointer (&self->filter_categories, g_ptr_array_unref);
+      self->filter_categories = kept;
+    }
+
+  on_modpack_filter_changed (NULL, self);
+}
+
+static void
+on_modpack_categories_ready (GObject *source G_GNUC_UNUSED,
+                             GAsyncResult *result,
+                             gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherDownloadModpackDialog) self = user_data;
+  g_autoptr (GPtrArray) categories =
+    nuvashalauncher_modrinth_categories_finish (result, NULL);
+
+  g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
+  if (categories == NULL || self->filter_categories_box == NULL)
+    return;
+
+  self->categories_loaded = TRUE;
+  g_autofree char *current = NULL;
+  for (guint i = 0; i < categories->len; i++)
+    {
+      NuvashaLauncherModrinthCategory *category = g_ptr_array_index (categories, i);
+      if (g_strcmp0 (current, category->header) != 0)
+        {
+          g_autofree char *heading_label =
+            category->header != NULL
+              ? nuvashalauncher_modrinth_category_label (category->header)
+              : g_strdup (_("Other"));
+          GtkLabel *heading = GTK_LABEL (gtk_label_new (heading_label));
+          g_free (current);
+          current = g_strdup (category->header != NULL ? category->header : "other");
+          gtk_label_set_xalign (heading, 0.0);
+          gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
+          gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
+          gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
+          gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
+          gtk_box_append (self->filter_categories_box, GTK_WIDGET (heading));
+        }
+      g_autofree char *label_text =
+        nuvashalauncher_modrinth_category_label (category->name);
+      GtkWidget *button = gtk_check_button_new_with_label (label_text);
+      gtk_widget_add_css_class (button, "flat");
+      gtk_widget_set_hexpand (button, TRUE);
+      gtk_widget_set_halign (button, GTK_ALIGN_FILL);
+      g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-category",
+                              g_strdup (category->name), g_free);
+      g_signal_connect_object (button, "toggled",
+                               G_CALLBACK (on_modpack_category_toggled), self, 0);
+      gtk_box_append (self->filter_categories_box, button);
+    }
+}
+
+static void
+on_modpack_filter_popover_show (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherDownloadModpackDialog *self =
+    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
+
+  if (self->categories_loaded || self->categories_op != NULL)
+    return;
+
+  self->categories_op = nuvashalauncher_modrinth_categories_async (
+    "modpack", on_modpack_categories_ready, g_object_ref (self));
+}
+
+static void
+on_modpack_loader_toggled (GtkCheckButton *button, gpointer user_data)
+{
+  NuvashaLauncherDownloadModpackDialog *self =
+    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
+  const char *loader =
+    g_object_get_data (G_OBJECT (button), "nuvashalauncher-loader");
+
+  if (loader == NULL || self->filter_loaders == NULL)
+    return;
+
+  if (gtk_check_button_get_active (button))
+    {
+      gboolean seen = FALSE;
+      for (guint i = 0; i < self->filter_loaders->len; i++)
+        if (g_strcmp0 (g_ptr_array_index (self->filter_loaders, i), loader) == 0)
+          {
+            seen = TRUE;
+            break;
+          }
+      if (!seen)
+        g_ptr_array_add (self->filter_loaders, g_strdup (loader));
+    }
+  else
+    {
+      GPtrArray *kept = g_ptr_array_new_with_free_func (g_free);
+      for (guint i = 0; i < self->filter_loaders->len; i++)
+        {
+          const char *one = g_ptr_array_index (self->filter_loaders, i);
+          if (g_strcmp0 (one, loader) != 0)
+            g_ptr_array_add (kept, g_strdup (one));
+        }
+      g_clear_pointer (&self->filter_loaders, g_ptr_array_unref);
+      self->filter_loaders = kept;
+    }
 
   on_modpack_filter_changed (NULL, self);
 }
@@ -428,6 +538,8 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
     ? g_ptr_array_ref (self->filter_versions) : NULL;
   search->loaders = self->filter_loaders != NULL
     ? g_ptr_array_ref (self->filter_loaders) : NULL;
+  search->categories = self->filter_categories != NULL && self->filter_categories->len > 0
+    ? g_ptr_array_ref (self->filter_categories) : NULL;
   search->sort = g_strdup (self->sort != NULL ? self->sort :
                            (query == NULL || *query == '\0' ? "downloads" : "relevance"));
   search->offset = self->offset;
@@ -594,6 +706,7 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
 
   self->filter_versions = g_ptr_array_new_with_free_func (g_free);
   self->filter_loaders = g_ptr_array_new_with_free_func (g_free);
+  self->filter_categories = g_ptr_array_new_with_free_func (g_free);
   self->sort = NULL;
   {
     GtkPopover *popover = GTK_POPOVER (gtk_popover_new ());
@@ -602,30 +715,67 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
       _("All versions"), NULL });
     GtkDropDown *version_dropdown = GTK_DROP_DOWN (
       gtk_drop_down_new (G_LIST_MODEL (version_model), NULL));
-    GtkStringList *loader_model = gtk_string_list_new ((const char *[]) {
-      _("Any modloader"), "Fabric", "Forge", "NeoForge", "Quilt", NULL });
-    GtkDropDown *loader_dropdown = GTK_DROP_DOWN (
-      gtk_drop_down_new (G_LIST_MODEL (loader_model), NULL));
     GtkStringList *sort_model = gtk_string_list_new ((const char *[]) {
       _("Downloads"), _("Relevance"), _("Newest"), _("Recently updated"),
       _("Followers"), NULL });
     GtkDropDown *sort = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (sort_model), NULL));
 
     gtk_widget_set_hexpand (GTK_WIDGET (version_dropdown), TRUE);
-    gtk_widget_set_hexpand (GTK_WIDGET (loader_dropdown), TRUE);
+    gtk_widget_set_hexpand (GTK_WIDGET (sort), TRUE);
     gtk_drop_down_set_enable_search (version_dropdown, TRUE);
     gtk_widget_set_margin_start (GTK_WIDGET (filters), 8);
     gtk_widget_set_margin_end (GTK_WIDGET (filters), 8);
     gtk_widget_set_margin_top (GTK_WIDGET (filters), 8);
     gtk_widget_set_margin_bottom (GTK_WIDGET (filters), 8);
     gtk_box_append (filters, GTK_WIDGET (version_dropdown));
-    gtk_box_append (filters, GTK_WIDGET (loader_dropdown));
     gtk_box_append (filters, GTK_WIDGET (sort));
-    nuvashalauncher_filter_entry_set_popover (
-      search, popover, _("Filter modpacks"));
-    gtk_popover_set_child (popover, GTK_WIDGET (filters));
-    g_signal_connect_object (loader_dropdown, "notify::selected",
-                             G_CALLBACK (on_modpack_loader_changed), self, 0);
+    {
+      static const struct {
+        const char *id;
+        const char *label;
+      } loaders[] = {
+        { "fabric", "Fabric" },
+        { "forge", "Forge" },
+        { "neoforge", "NeoForge" },
+        { "quilt", "Quilt" },
+      };
+      GtkLabel *heading = GTK_LABEL (gtk_label_new (_("Loader")));
+      gtk_label_set_xalign (heading, 0.0);
+      gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
+      gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
+      gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
+      gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
+      gtk_box_append (filters, GTK_WIDGET (heading));
+      for (guint i = 0; i < G_N_ELEMENTS (loaders); i++)
+        {
+          GtkWidget *button = gtk_check_button_new_with_label (loaders[i].label);
+          gtk_widget_add_css_class (button, "flat");
+          gtk_widget_set_hexpand (button, TRUE);
+          gtk_widget_set_halign (button, GTK_ALIGN_FILL);
+          g_object_set_data (G_OBJECT (button), "nuvashalauncher-loader",
+                             (gpointer) loaders[i].id);
+          g_signal_connect_object (button, "toggled",
+                                   G_CALLBACK (on_modpack_loader_toggled), self, 0);
+          gtk_box_append (filters, button);
+        }
+    }
+    {
+      GtkBox *cat_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
+      gtk_box_append (filters, GTK_WIDGET (cat_box));
+      self->filter_categories_box = cat_box;
+    }
+    {
+      GtkScrolledWindow *scroll = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
+      gtk_scrolled_window_set_policy (scroll, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+      gtk_scrolled_window_set_max_content_height (scroll, 360);
+      gtk_scrolled_window_set_propagate_natural_height (scroll, TRUE);
+      gtk_scrolled_window_set_child (scroll, GTK_WIDGET (filters));
+      nuvashalauncher_filter_entry_set_popover (
+        search, popover, _("Filter modpacks"));
+      gtk_popover_set_child (popover, GTK_WIDGET (scroll));
+    }
+    g_signal_connect_object (popover, "show",
+                             G_CALLBACK (on_modpack_filter_popover_show), self, 0);
     g_signal_connect_object (sort, "notify::selected",
                              G_CALLBACK (on_modpack_sort_changed), self, 0);
     self->filter_popover = popover;

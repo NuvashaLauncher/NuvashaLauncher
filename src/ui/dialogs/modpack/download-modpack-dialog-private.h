@@ -38,6 +38,10 @@ struct _NuvashaLauncherDownloadModpackDialog
   GtkPopover *filter_popover;
   GPtrArray *filter_versions; /* selected strings */
   GPtrArray *filter_loaders;  /* selected strings */
+  GPtrArray *filter_categories; /* selected strings */
+  GtkBox *filter_categories_box;
+  gboolean categories_loaded;
+  NuvashaLauncherTaskScope *categories_op;
   char *sort;
   AdwStatusPage *results_status;
   AdwViewStack *results_stack; /* one state at a time: loading, results,
