@@ -19,6 +19,7 @@
 #include <unistd.h>
 
 #define MAX_LOCAL_ARCHIVE_MEMBER_SIZE (1024 * 1024)
+#define MAX_LOCAL_ICON_SIZE (16 * 1024 * 1024)
 #define MAX_LOCAL_BUNDLED_JAR_SIZE (64 * 1024 * 1024)
 #define MAX_LOCAL_BUNDLED_JAR_DEPTH 5
 #define MAX_LOCAL_ARCHIVE_ENTRIES 65536
@@ -321,13 +322,26 @@ toml_string (const char *contents, const char *key)
 }
 
 static gboolean
+is_local_icon_name (const char *name)
+{
+  const char *dot = name != NULL ? strrchr (name, '.') : NULL;
+  return dot != NULL &&
+         (g_ascii_strcasecmp (dot, ".png") == 0 ||
+          g_ascii_strcasecmp (dot, ".jpg") == 0 ||
+          g_ascii_strcasecmp (dot, ".jpeg") == 0 ||
+          g_ascii_strcasecmp (dot, ".webp") == 0);
+}
+
+static gboolean
 archive_entry_bytes (struct archive *archive, struct archive_entry *header,
                      GByteArray **out)
 {
   const char *name = archive_entry_pathname (header);
   gsize limit = (name != NULL && g_str_has_suffix (name, ".jar"))
                   ? MAX_LOCAL_BUNDLED_JAR_SIZE
-                  : MAX_LOCAL_ARCHIVE_MEMBER_SIZE;
+                  : is_local_icon_name (name)
+                      ? MAX_LOCAL_ICON_SIZE
+                      : MAX_LOCAL_ARCHIVE_MEMBER_SIZE;
   la_int64_t size = archive_entry_size (header);
   const void *block = NULL;
   size_t block_size = 0;
