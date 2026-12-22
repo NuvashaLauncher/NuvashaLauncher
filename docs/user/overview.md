@@ -48,13 +48,13 @@ Each instance keeps its own worlds, mods, and settings. Open the instance settin
 
 ## Manage content
 
-Open the instance’s Mods, Shader Packs, or Resource Packs tab to browse Modrinth. Choose a version compatible with the instance. To manage datapacks, open **Worlds**, find the world, and choose **Datapacks** from its menu.
+Open the instance’s Mods, Shader Packs, or Resource Packs tab to browse Modrinth, inspect project details natively, and choose a version compatible with the instance. To manage datapacks, open **Worlds**, find the world, and choose **Datapacks** from its menu.
 
-**Update all** checks the installed files in that tab. It updates individual files. It does not apply a new version of an entire modpack.
+Use the installed-content menu to **Add from File**, **Open Folder**, **Refresh**, **Check for Updates**, **Check Dependencies** (showing Missing, Disabled, Conflicts, and Installed dependencies from local mod manifests), or **Enable All** / **Disable All** mods. **Check for Updates** updates individual files rather than an entire modpack.
 
 ## Import or export a modpack
 
-- To install from Modrinth, open the modpack browser, choose a pack and choose its version.
+- To install from Modrinth, open the modpack browser, choose a pack and choose its version. For installed Modrinth modpacks, you can also switch versions from instance settings.
 - To import a local pack, choose **Import modpack** and select its `.mrpack` file. Nuvasha creates an instance for it.
 - To share an instance, open its settings and choose **Export modpack**. Review the export options before including game data such as worlds, logs, or screenshots.
 

@@ -2,6 +2,25 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [3.5] - 2026-12-22
+
+### Modrinth browser & modpacks
+
+- Added a native GTK Modrinth project details view with formatted descriptions, expandable `<details>` sections, images, and quick links to open projects on Modrinth.
+- Added modpack version switching and streamlined version pickers to honor pinned dependencies.
+
+### Installed mods & dependency checking
+
+- Added a unified installed-content actions menu (**Add from File**, **Open Folder**, **Refresh**, **Check for Updates**, **Check Dependencies**, **Enable All**, **Disable All**) aligned with GNOME HIG.
+- Improved **Check Dependencies** with **Missing**, **Disabled**, **Conflicts**, and **Installed** sections backed by local mod manifests (`fabric.mod.json`, `quilt.mod.json`, `mods.toml`, `neoforge.mods.toml`, Forge Jar-in-Jar `META-INF/jarjar/metadata.json`, bundled Fabric JARs, Fabric Loader JARs, and Sinytra Connector aliases). Modrinth dependencies are now used only when downloading.
+- Removed the cascade delete-dependents and disable-dependents settings so deleting or toggling a mod only affects that file while still warning about dependent mods before deletion.
+
+### UI & translations
+
+- Aligned translated labels and capitalization with GNOME HIG, completed translations for all new strings across 28 catalogs, and pruned unused entries.
+
+**Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.4...v3.5
+
 ## [3.4] - 2026-12-19
 
 ### Java
