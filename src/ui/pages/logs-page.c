@@ -4,9 +4,12 @@
 
 /* Live game log page: line formatting, GtkTextView buffer, and toolbar actions. */
 #include "logs-page-private.h"
+#include "download/http-client.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
 
+#include <json-glib/json-glib.h>
+#include <libsoup/soup.h>
 #include <string.h>
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherLogsPage, nuvashalauncher_logs_page, GTK_TYPE_BOX)
@@ -267,11 +270,13 @@ on_output_batch (NuvashaLauncher *launcher G_GNUC_UNUSED,
 }
 
 /* ---------------------------------------------------------- *
- * The buttons
+ * Log menu actions
  * ---------------------------------------------------------- */
 
 static void
-on_copy_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_copy_action (GSimpleAction *action G_GNUC_UNUSED,
+                GVariant      *parameter G_GNUC_UNUSED,
+                gpointer       user_data)
 {
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
   GdkDisplay *display = gtk_widget_get_display (GTK_WIDGET (self));
@@ -341,12 +346,179 @@ on_copy_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
-on_clear_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_clear_action (GSimpleAction *action G_GNUC_UNUSED,
+                 GVariant      *parameter G_GNUC_UNUSED,
+                 gpointer       user_data)
 {
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
 
   nuvashalauncher_launcher_clear_log (self->launcher);
   reload_log (self);
+}
+
+static void
+on_open_folder_finished (GObject      *source,
+                         GAsyncResult *result,
+                         gpointer      user_data)
+{
+  g_autoptr (NuvashaLauncherLogsPage) self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+  g_autoptr (GError) error = NULL;
+
+  if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
+      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
+    nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Error"), error);
+}
+
+static void
+on_open_folder_action (GSimpleAction *action G_GNUC_UNUSED,
+                       GVariant      *parameter G_GNUC_UNUSED,
+                       gpointer       user_data)
+{
+  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+  g_autofree char *directory =
+    nuvashalauncher_launcher_get_log_directory (self->launcher);
+
+  if (directory == NULL || !g_file_test (directory, G_FILE_TEST_IS_DIR))
+    {
+      g_autoptr (GError) error = g_error_new_literal (
+        G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+        _("The logs folder does not exist yet."));
+      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Error"), error);
+      return;
+    }
+
+  g_autoptr (GFile) file = g_file_new_for_path (directory);
+  g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
+  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
+  gtk_file_launcher_launch (launcher,
+                            GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                            NULL, on_open_folder_finished, g_object_ref (self));
+}
+
+static void
+free_upload_url (gpointer data, GClosure *closure G_GNUC_UNUSED)
+{
+  g_free (data);
+}
+
+static void
+on_upload_dialog_response (AdwAlertDialog *dialog G_GNUC_UNUSED,
+                           const char     *response,
+                           gpointer        user_data)
+{
+  char *url = user_data;
+
+  if (g_strcmp0 (response, "open") == 0 && url != NULL)
+    {
+      g_autoptr (GtkUriLauncher) launcher = gtk_uri_launcher_new (url);
+      gtk_uri_launcher_launch (launcher, NULL, NULL, NULL, NULL);
+    }
+}
+
+static void
+on_mclogs_upload_finished (GObject      *source,
+                           GAsyncResult *result,
+                           gpointer      user_data)
+{
+  g_autoptr (NuvashaLauncherLogsPage) self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GBytes) body =
+    soup_session_send_and_read_finish (SOUP_SESSION (source), result, &error);
+
+  g_clear_object (&self->upload_cancellable);
+
+  if (body == NULL)
+    {
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
+      return;
+    }
+
+  gsize len = 0;
+  const char *data = g_bytes_get_data (body, &len);
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, data, (gssize) len, &error))
+    {
+      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
+      return;
+    }
+
+  JsonNode *root = json_parser_get_root (parser);
+  JsonObject *obj = (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
+                      ? json_node_get_object (root)
+                      : NULL;
+  gboolean success = obj != NULL &&
+                     json_object_get_boolean_member_with_default (obj, "success", FALSE);
+  const char *url = obj != NULL
+                      ? json_object_get_string_member_with_default (obj, "url", NULL)
+                      : NULL;
+
+  if (!success || url == NULL || *url == '\0')
+    {
+      const char *api_err = obj != NULL
+                              ? json_object_get_string_member_with_default (obj, "error", NULL)
+                              : NULL;
+      g_autoptr (GError) api_error = g_error_new_literal (
+        G_IO_ERROR, G_IO_ERROR_FAILED,
+        api_err != NULL && *api_err != '\0' ? api_err : _("mclo.gs rejected the log upload."));
+      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), api_error);
+      return;
+    }
+
+  GdkDisplay *display = gtk_widget_get_display (GTK_WIDGET (self));
+  if (display != NULL)
+    {
+      GdkClipboard *clipboard = gdk_display_get_clipboard (display);
+      if (clipboard != NULL)
+        gdk_clipboard_set_text (clipboard, url);
+    }
+
+  g_autofree char *msg =
+    g_strdup_printf (_("The link has been copied to your clipboard:\n%s"), url);
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_("Log Uploaded"), msg));
+  adw_alert_dialog_add_responses (dialog,
+                                  "close", _("Close"),
+                                  "open",  _("Open"),
+                                  NULL);
+  adw_alert_dialog_set_default_response (dialog, "close");
+  adw_alert_dialog_set_close_response (dialog, "close");
+  g_signal_connect_data (dialog, "response",
+                         G_CALLBACK (on_upload_dialog_response),
+                         g_strdup (url), free_upload_url, 0);
+  adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
+}
+
+static void
+on_upload_action (GSimpleAction *action G_GNUC_UNUSED,
+                  GVariant      *parameter G_GNUC_UNUSED,
+                  gpointer       user_data)
+{
+  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+  GtkTextIter start, end;
+
+  if (self->buffer == NULL || self->upload_cancellable != NULL)
+    return;
+
+  gtk_text_buffer_get_bounds (self->buffer, &start, &end);
+  if (gtk_text_iter_equal (&start, &end))
+    return;
+
+  g_autofree char *content = gtk_text_buffer_get_text (self->buffer, &start, &end, FALSE);
+  if (content == NULL || *content == '\0')
+    return;
+
+  g_autofree char *form = soup_form_encode ("content", content, NULL);
+  gsize form_len = strlen (form);
+  g_autoptr (GBytes) payload = g_bytes_new_take (g_steal_pointer (&form), form_len);
+  g_autoptr (SoupSession) session = nuvashalauncher_http_session_new (30, 2, 2);
+  g_autoptr (SoupMessage) message = soup_message_new ("POST", "https://api.mclo.gs/1/log");
+
+  soup_message_set_request_body_from_bytes (message, "application/x-www-form-urlencoded", payload);
+  self->upload_cancellable = g_cancellable_new ();
+  soup_session_send_and_read_async (session, message, G_PRIORITY_DEFAULT,
+                                    self->upload_cancellable,
+                                    on_mclogs_upload_finished,
+                                    g_object_ref (self));
 }
 
 /* ---------------------------------------------------------- *
@@ -403,6 +575,12 @@ on_first_map (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
 
   logs_page_scroll_to_end (self);
   logs_page_schedule_scroll_to_end (self);
+  if (self->upload_cancellable != NULL)
+    {
+      g_cancellable_cancel (self->upload_cancellable);
+      g_clear_object (&self->upload_cancellable);
+    }
+
   if (self->first_map_handler != 0)
     {
       g_signal_handler_disconnect (self, self->first_map_handler);
@@ -428,13 +606,41 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
 
   /* State and detail labels are not shown on the logs page. */
 
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->copy), _("Copy"));
-  g_signal_connect_object (self->copy, "clicked", G_CALLBACK (on_copy_clicked), self, 0);
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->clear), _("Clear"));
-  g_signal_connect_object (self->clear, "clicked", G_CALLBACK (on_clear_clicked), self, 0);
   nuvashalauncher_ui_prepare_icon_button (self->search_clear, _("Clear"));
   g_signal_connect_object (self->search_clear, "clicked",
                            G_CALLBACK (logs_page_clear_query), self, 0);
+
+  {
+    static const GActionEntry actions[] = {
+      { "copy",        on_copy_action,        NULL, NULL, NULL, { 0 } },
+      { "clear",       on_clear_action,       NULL, NULL, NULL, { 0 } },
+      { "upload",      on_upload_action,      NULL, NULL, NULL, { 0 } },
+      { "open-folder", on_open_folder_action, NULL, NULL, NULL, { 0 } },
+    };
+    g_autoptr (GSimpleActionGroup) group = g_simple_action_group_new ();
+    g_autoptr (GMenu) menu = g_menu_new ();
+    g_autoptr (GMenu) edit_section = g_menu_new ();
+    g_autoptr (GMenu) share_section = g_menu_new ();
+
+    g_action_map_add_action_entries (G_ACTION_MAP (group), actions,
+                                     G_N_ELEMENTS (actions), self);
+    gtk_widget_insert_action_group (GTK_WIDGET (self->menu_button), "logs",
+                                    G_ACTION_GROUP (group));
+
+    g_menu_append (edit_section, _("Copy"), "logs.copy");
+    g_menu_append (edit_section, _("Clear"), "logs.clear");
+    g_menu_append_section (menu, NULL, G_MENU_MODEL (edit_section));
+
+    g_menu_append (share_section, _("Upload to mclo.gs"), "logs.upload");
+    g_menu_append (share_section, _("Open Logs Folder"), "logs.open-folder");
+    g_menu_append_section (menu, NULL, G_MENU_MODEL (share_section));
+
+    gtk_menu_button_set_menu_model (self->menu_button, G_MENU_MODEL (menu));
+    gtk_widget_set_tooltip_text (GTK_WIDGET (self->menu_button), NULL);
+    gtk_accessible_update_property (GTK_ACCESSIBLE (self->menu_button),
+                                    GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                    _("Log Actions"), -1);
+  }
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->prev_match_button),
                                           _("Previous match"));
   g_signal_connect_object (self->prev_match_button, "clicked",
@@ -528,6 +734,12 @@ nuvashalauncher_logs_page_dispose (GObject *object)
 {
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (object);
 
+  if (self->upload_cancellable != NULL)
+    {
+      g_cancellable_cancel (self->upload_cancellable);
+      g_clear_object (&self->upload_cancellable);
+    }
+
   if (self->first_map_handler != 0)
     {
       g_signal_handler_disconnect (self, self->first_map_handler);
@@ -538,7 +750,6 @@ nuvashalauncher_logs_page_dispose (GObject *object)
     nuvashalauncher_logs_page_detach_header (self, self->header_bar);
   g_clear_object (&self->search_bar);
   g_clear_object (&self->search_button);
-  g_clear_object (&self->actions_box);
 
   /* The launcher outlives this page while a game is still running, so
      the connections go before anything else can arrive. */
@@ -586,9 +797,8 @@ nuvashalauncher_logs_page_class_init (NuvashaLauncherLogsPageClass *klass)
   gtk_widget_class_set_template_from_resource (
     widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/logs-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, bar);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, copy);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, clear);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, search_button);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, menu_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, search_bar);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, search_entry);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, search_clear);
@@ -597,7 +807,6 @@ nuvashalauncher_logs_page_class_init (NuvashaLauncherLogsPageClass *klass)
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, prev_match_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, next_match_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, search_spacer);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, actions_box);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, scroller);
 }
 
@@ -610,7 +819,6 @@ nuvashalauncher_logs_page_init (NuvashaLauncherLogsPage *self)
   gtk_widget_init_template (GTK_WIDGET (self));
   g_object_ref (self->search_bar);
   g_object_ref (self->search_button);
-  g_object_ref (self->actions_box);
 }
 
 void
@@ -629,10 +837,6 @@ nuvashalauncher_logs_page_attach_header (NuvashaLauncherLogsPage *self,
   gtk_box_remove (self->bar, GTK_WIDGET (self->search_bar));
   adw_header_bar_set_title_widget (header, GTK_WIDGET (self->search_bar));
   gtk_widget_set_visible (GTK_WIDGET (self->search_button), FALSE);
-
-  if (gtk_widget_get_parent (GTK_WIDGET (self->actions_box)) == GTK_WIDGET (self->bar))
-    gtk_box_remove (self->bar, GTK_WIDGET (self->actions_box));
-  adw_header_bar_pack_end (header, GTK_WIDGET (self->actions_box));
   gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);
 }
 
@@ -650,9 +854,5 @@ nuvashalauncher_logs_page_detach_header (NuvashaLauncherLogsPage *self,
   gtk_box_insert_child_after (self->bar, GTK_WIDGET (self->search_bar),
                               GTK_WIDGET (self->search_button));
   gtk_widget_set_visible (GTK_WIDGET (self->search_button), TRUE);
-  if (gtk_widget_is_ancestor (GTK_WIDGET (self->actions_box), GTK_WIDGET (header)))
-    adw_header_bar_remove (header, GTK_WIDGET (self->actions_box));
-  if (gtk_widget_get_parent (GTK_WIDGET (self->actions_box)) != GTK_WIDGET (self->bar))
-    gtk_box_append (self->bar, GTK_WIDGET (self->actions_box));
   gtk_widget_set_visible (GTK_WIDGET (self->bar), TRUE);
 }

@@ -438,10 +438,10 @@ worlds_page_on_add_world_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user
   g_list_store_append (filters, filter);
 
   gtk_file_dialog_set_title (dialog, _("Add World"));
+  gtk_file_dialog_set_modal (dialog, FALSE);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
 
-  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
-  gtk_file_dialog_open (dialog, GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+  gtk_file_dialog_open (dialog, NULL,
                         NULL, on_add_world_file_chosen, g_object_ref (self));
 }
 

@@ -34,6 +34,7 @@ nuvashalauncher_content_file_free (NuvashaLauncherContentFile *file)
   g_free (file->download_url);
   g_free (file->project_id);
   g_free (file->local_id);
+  g_free (file->local_version);
   g_clear_pointer (&file->provided_ids, g_ptr_array_unref);
   g_free (file->project_name);
   g_free (file->search_key);
@@ -282,6 +283,11 @@ merge_local_metadata_on_main (NuvashaLauncherContentFile *dest,
     {
       g_free (dest->local_id);
       dest->local_id = g_steal_pointer (&src->local_id);
+    }
+  if (src->local_version != NULL && *src->local_version != '\0')
+    {
+      g_free (dest->local_version);
+      dest->local_version = g_steal_pointer (&src->local_version);
     }
 
   /* Do not clobber richer Modrinth metadata if already populated. */
@@ -540,6 +546,8 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
     file->project_id = g_strdup (entry->project_id);
   if (entry->local_id != NULL && *entry->local_id != '\0')
     file->local_id = g_strdup (entry->local_id);
+  if (entry->local_version != NULL && *entry->local_version != '\0')
+    file->local_version = g_strdup (entry->local_version);
   if (entry->metadata_checked)
     nuvashalauncher_content_merge_dependencies (&file->provided_ids, entry->provided_ids);
   if (entry->hash512 != NULL && *entry->hash512 != '\0')

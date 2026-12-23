@@ -118,6 +118,7 @@ persist_identified_file (NuvashaLauncherContentPage *self, NuvashaLauncherConten
   entry.provider = "Modrinth";
   entry.project_id = file->project_id;
   entry.local_id = file->local_id;
+  entry.local_version = file->local_version;
   entry.project_name = file->project_name;
   entry.description = file->description;
   entry.icon_url = file->icon_url;

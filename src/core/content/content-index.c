@@ -67,6 +67,7 @@ entry_deep_copy (const NuvashaLauncherContentIndexEntry *src)
   copy->provider = g_strdup (src->provider);
   copy->project_id = g_strdup (src->project_id);
   copy->local_id = g_strdup (src->local_id);
+  copy->local_version = g_strdup (src->local_version);
   copy->project_name = g_strdup (src->project_name);
   copy->description = g_strdup (src->description);
   copy->icon_url = g_strdup (src->icon_url);
@@ -97,6 +98,7 @@ nuvashalauncher_content_index_entry_free (NuvashaLauncherContentIndexEntry *entr
   g_free (entry->provider);
   g_free (entry->project_id);
   g_free (entry->local_id);
+  g_free (entry->local_version);
   g_free (entry->project_name);
   g_free (entry->description);
   g_free (entry->icon_url);
@@ -194,6 +196,8 @@ entry_from_object (JsonObject *object, GError **error)
     object, "project_id", ""));
   entry->local_id = g_strdup (json_object_get_string_member_with_default (
     object, "local_id", ""));
+  entry->local_version = g_strdup (json_object_get_string_member_with_default (
+    object, "local_version", ""));
   entry->project_name = g_strdup (json_object_get_string_member_with_default (
     object, "project_name", ""));
   entry->icon_url = g_strdup (json_object_get_string_member_with_default (
@@ -202,7 +206,7 @@ entry_from_object (JsonObject *object, GError **error)
     object, "description", NULL));
   /* Older entries omitted descriptions even after reading local metadata. */
   /* Re-read older manifests once to pick up manifest-derived IDs and TOML dependencies. */
-  gboolean current_ids = json_object_get_int_member_with_default (object, "manifest_version", 0) >= 6;
+  gboolean current_ids = json_object_get_int_member_with_default (object, "manifest_version", 0) >= 7;
   entry->metadata_checked = current_ids && entry->description != NULL &&
     json_object_get_boolean_member_with_default (object, "metadata_checked", FALSE);
   entry->local_icon_member = g_strdup (
@@ -253,12 +257,13 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
   ADD_STRING ("provider", entry->provider != NULL ? entry->provider : INDEX_PROVIDER);
   ADD_STRING ("project_id", entry->project_id);
   ADD_STRING ("local_id", entry->local_id);
+  ADD_STRING ("local_version", entry->local_version);
   ADD_STRING ("project_name", entry->project_name);
   if (entry->metadata_checked || entry->description != NULL)
     ADD_STRING ("description", entry->description);
   ADD_STRING ("icon_url", entry->icon_url);
   json_builder_set_member_name (builder, "manifest_version");
-  json_builder_add_int_value (builder, entry->metadata_checked ? 6 : 0);
+  json_builder_add_int_value (builder, entry->metadata_checked ? 7 : 0);
   json_builder_set_member_name (builder, "metadata_checked");
   json_builder_add_boolean_value (builder, entry->metadata_checked);
   ADD_STRING ("local_icon_member", entry->local_icon_member);

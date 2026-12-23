@@ -34,6 +34,7 @@ typedef struct {
    * know or while the network is not there. */
   char *project_id;
   char *local_id;
+  char *local_version;
   GPtrArray *provided_ids; /* alias/bundled mod IDs provided by this file */
   char *project_name;
   char *search_key;  /* casefolded title and filename for installed search */

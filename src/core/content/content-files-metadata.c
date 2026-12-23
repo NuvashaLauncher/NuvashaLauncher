@@ -1227,6 +1227,11 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
 
   g_free (file->local_icon_member);
   file->local_icon_member = icon_member;
+  if (file->local_metadata && file->version_name != NULL && *file->version_name != '\0')
+    {
+      g_free (file->local_version);
+      file->local_version = g_strdup (file->version_name);
+    }
 }
 
 static gboolean

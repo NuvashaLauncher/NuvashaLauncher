@@ -26,8 +26,6 @@ struct _NuvashaLauncherLogsPage
 
   NuvashaLauncher *launcher;
 
-  GtkButton *copy;
-  GtkButton *clear;
   GtkTextView *view;
   GtkTextBuffer *buffer;
   GtkTextMark *end_mark;
@@ -47,8 +45,8 @@ struct _NuvashaLauncherLogsPage
   GtkButton *prev_match_button;
   GtkButton *next_match_button;
   GtkButton *search_button;
+  GtkMenuButton *menu_button;
   GtkBox *bar;
-  GtkBox *actions_box;
   AdwHeaderBar *header_bar;
 
   char *search_query;
@@ -60,6 +58,7 @@ struct _NuvashaLauncherLogsPage
   gboolean auto_scrolling;
   guint scroll_idle;
   gulong first_map_handler;
+  GCancellable *upload_cancellable;
 };
 
 /* logs-page.c */

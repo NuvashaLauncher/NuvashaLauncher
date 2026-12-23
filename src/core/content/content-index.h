@@ -30,6 +30,7 @@ typedef struct {
   char *provider;
   char *project_id;
   char *local_id;
+  char *local_version;
   char *project_name;
   char *description;
   char *icon_url;

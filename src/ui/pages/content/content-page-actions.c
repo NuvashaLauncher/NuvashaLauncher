@@ -292,8 +292,10 @@ check_dependencies (NuvashaLauncherContentPage *self)
               continue;
             gboolean wrong_version =
               group == 0 && provider != NULL && provider->enabled &&
-              range != NULL && provider->version_name != NULL &&
-              !nuvashalauncher_content_version_satisfies (provider->version_name, range);
+              g_strcmp0 (provider->local_id, id) == 0 &&
+              range != NULL && provider->local_version != NULL &&
+              *provider->local_version != '\0' &&
+              !nuvashalauncher_content_version_satisfies (provider->local_version, range);
             guint section = group == 1 ? CONFLICT : !provider ? UNMATCHED :
                             wrong_version ? WRONG_VERSION :
                             provider->enabled ? INSTALLED : DISABLED;
@@ -346,7 +348,7 @@ check_dependencies (NuvashaLauncherContentPage *self)
         ? g_strdup_printf (_("Conflicts with %s"), names->str)
         : section == WRONG_VERSION
             ? g_strdup_printf (_("Needs %s, installed %s (required by %s)"),
-                               entry->range, provider->version_name, names->str)
+                               entry->range, provider->local_version, names->str)
             : g_strdup_printf (_("Required by %s"), names->str);
       AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
       adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
