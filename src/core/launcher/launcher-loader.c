@@ -7,6 +7,7 @@
 #include "instance/instance-components.h"
 #include "java/java.h"
 #include "loaders/loaders.h"
+#include "loaders/loader-patches.h"
 #include "minecraft/minecraft-resolve.h"
 #include "minecraft/minecraft-versions.h"
 #include "util/i18n.h"
@@ -227,6 +228,19 @@ on_install_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
      the Minecraft version, and the client jar its processors patched. */
   merged = nuvashalauncher_version_description_merge (request->profile, install->description);
 
+  {
+    g_autoptr (NuvashaLauncherVersionDescription) patched =
+      nuvashalauncher_loader_patches_apply (merged, self->game_directory, &error);
+    if (patched == NULL)
+      {
+        launch_finished_with_error (self, g_steal_pointer (&error));
+        loader_request_free (request);
+        return;
+      }
+    g_clear_object (&merged);
+    merged = g_steal_pointer (&patched);
+  }
+
   /* The resolve is the launch now, and it keeps itself: the request is
      about the install, which is over. */
   start_description_resolve (self, merged, install->client_jar);
@@ -360,6 +374,19 @@ on_vanilla_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   merged = nuvashalauncher_version_description_merge (vanilla, request->profile);
 
+  {
+    g_autoptr (NuvashaLauncherVersionDescription) patched =
+      nuvashalauncher_loader_patches_apply (merged, self->game_directory, &error);
+    if (patched == NULL)
+      {
+        launch_finished_with_error (self, g_steal_pointer (&error));
+        loader_request_free (request);
+        return;
+      }
+    g_clear_object (&merged);
+    merged = g_steal_pointer (&patched);
+  }
+
   /* The resolve is the launch now, and it keeps itself: the request is
      about the loader profile, which is over. */
   start_description_resolve (self, merged, NULL);
@@ -470,7 +497,17 @@ on_vanilla_only_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  start_description_resolve (self, document, NULL);
+  {
+    g_autoptr (NuvashaLauncherVersionDescription) patched =
+      nuvashalauncher_loader_patches_apply (document, self->game_directory, &error);
+    if (patched == NULL)
+      {
+        launch_finished_with_error (self, g_steal_pointer (&error));
+        return;
+      }
+    start_description_resolve (self, patched, NULL);
+    return;
+  }
 }
 
 void
@@ -505,7 +542,8 @@ on_manifest_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     g_object_get (self->instance, "loader", &loader, "loader-version",
                   &loader_version, NULL);
 
-    if (loader != NUVASHALAUNCHER_LOADER_VANILLA)
+    if (loader != NUVASHALAUNCHER_LOADER_VANILLA &&
+        loader != NUVASHALAUNCHER_LOADER_CUSTOM)
       {
         /* An instance that names a loader this build does not install, or
            that has no loader version, is a broken instance rather than a

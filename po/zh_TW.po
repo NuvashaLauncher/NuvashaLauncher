@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:47-0300\n"
+"POT-Creation-Date: 2026-12-23 11:36-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -203,7 +203,8 @@ msgid "Check Dependencies"
 msgstr "依賴項："
 
 #: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
-#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
 msgid "Close"
 msgstr "關閉"
 
@@ -214,13 +215,11 @@ msgstr "新增世界…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
+#: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
 msgstr "打開資料夾"
 
-#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/content/content-page-actions.c
 msgid "Refresh"
 msgstr "重新整理"
 
@@ -278,6 +277,39 @@ msgid "Could not search Modrinth"
 msgstr "无法搜索 Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
+msgid "Downloads"
+msgstr "下載"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Relevance"
+msgstr "關聯度"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Newest"
+msgstr "最新發布"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Recently updated"
+msgstr "最近更新"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Followers"
+msgstr "追蹤人數"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/widgets/loader-row.c
+msgid "Loader"
+msgstr "裝載機"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Other"
 msgstr "其他"
 
@@ -624,31 +656,6 @@ msgstr "搜尋模組包"
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
 msgstr "所有版本"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Any modloader"
-msgstr "任意模組載入器"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/window/main-window-ui.c
-msgid "Downloads"
-msgstr "下載"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Relevance"
-msgstr "關聯度"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Newest"
-msgstr "最新發布"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Recently updated"
-msgstr "最近更新"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Followers"
-msgstr "追蹤人數"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Filter modpacks"
@@ -1173,7 +1180,6 @@ msgid "Export Modpack"
 msgstr "匯出模組包"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth 模組包 (*.mrpack)"
 
@@ -1280,8 +1286,43 @@ msgid "Images"
 msgstr "图片"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Add Patch File"
+msgstr "從檔案新增"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "JSON patches (*.json)"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, c-format
+msgid "%u patch active"
+msgid_plural "%u patches active"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Remove Patch"
+msgstr "消除"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "更改目錄"
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Custom Patches"
+msgstr "自訂：%s"
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Open Patches Folder"
+msgstr "打開資料夾"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1548,10 +1589,6 @@ msgid "Pick a Minecraft version first"
 msgstr "首先選擇一個 Minecraft 版本"
 
 #: src/ui/widgets/loader-row.c
-msgid "Loader"
-msgstr "裝載機"
-
-#: src/ui/widgets/loader-row.c
 msgid "Loader version"
 msgstr "裝載機版本"
 
@@ -1624,14 +1661,52 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/core/loaders/loader-versions.c
+#, fuzzy
+msgid "Custom"
+msgstr "自訂"
+
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
 msgstr "Error"
 
+#: src/ui/pages/logs-page.c
+msgid "Upload Failed"
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+msgid "mclo.gs rejected the log upload."
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+#, fuzzy, c-format
+msgid ""
+"The link has been copied to your clipboard:\n"
+"%s"
+msgstr "種子碼已複製到剪貼簿"
+
+#: src/ui/pages/logs-page.c
+msgid "Log Uploaded"
+msgstr ""
+
+#: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "開啟"
+
 #: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
 msgid "Copy"
 msgstr "複製"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to mclo.gs"
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+#, fuzzy
+msgid "Log Actions"
+msgstr "行動"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1644,6 +1719,11 @@ msgstr "下一個符合項目"
 #: src/ui/pages/logs-page.c
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr "按 Enter 跳至下一個符合項目，按 Shift+Enter 跳至上一個。"
+
+#: src/ui/window/main-window-actions.c
+#, fuzzy
+msgid "Modpacks (*.mrpack, *.zip)"
+msgstr "Modrinth 模組包 (*.mrpack)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1786,6 +1866,10 @@ msgstr "還沒有實例"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "建立新實例或匯入模組包以開始使用。"
+
+#: src/ui/window/main-window.c
+msgid "Prism/MultiMC instance imported."
+msgstr ""
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2307,10 +2391,6 @@ msgid "Java Downloader"
 msgstr "Java 下載器"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "開啟"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "視窗"
 
@@ -2513,3 +2593,6 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
+
+#~ msgid "Any modloader"
+#~ msgstr "任意模組載入器"

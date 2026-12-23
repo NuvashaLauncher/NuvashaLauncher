@@ -70,6 +70,7 @@ typedef struct {
   char *url;
   char *sha1;
   char *path;
+  char *local_path; /* absolute path for instance-local libraries (MMC-hint: local) */
   gint64 size;
   gint64 total_size;
 } NuvashaLauncherDownloadInfo;

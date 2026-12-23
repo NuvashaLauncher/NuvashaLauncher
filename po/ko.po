@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:47-0300\n"
+"POT-Creation-Date: 2026-12-23 11:36-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -206,7 +206,8 @@ msgid "Check Dependencies"
 msgstr "종속 항목:"
 
 #: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
-#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
 msgid "Close"
 msgstr "닫기"
 
@@ -217,13 +218,11 @@ msgstr "월드 추가…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
+#: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
 msgstr "폴더 열기"
 
-#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/content/content-page-actions.c
 msgid "Refresh"
 msgstr "새로 고침"
 
@@ -276,6 +275,39 @@ msgid "Could not search Modrinth"
 msgstr "Modrinth를 검색할 수 없습니다."
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
+msgid "Downloads"
+msgstr "다운로드"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Relevance"
+msgstr "관련도"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Newest"
+msgstr "최신순"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Recently updated"
+msgstr "최근 업데이트순"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Followers"
+msgstr "팔로워 수"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/widgets/loader-row.c
+msgid "Loader"
+msgstr "모드 로더"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Other"
 msgstr "기타"
 
@@ -605,31 +637,6 @@ msgstr "모드팩 검색"
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
 msgstr "모든 버전"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Any modloader"
-msgstr "모든 모드 로더"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/window/main-window-ui.c
-msgid "Downloads"
-msgstr "다운로드"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Relevance"
-msgstr "관련도"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Newest"
-msgstr "최신순"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Recently updated"
-msgstr "최근 업데이트순"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Followers"
-msgstr "팔로워 수"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Filter modpacks"
@@ -1171,7 +1178,6 @@ msgid "Export Modpack"
 msgstr "모드팩 내보내기"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth 모드팩 (*.mrpack)"
 
@@ -1280,8 +1286,42 @@ msgid "Images"
 msgstr "이미지"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Add Patch File"
+msgstr "파일에서 추가"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "JSON patches (*.json)"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, c-format
+msgid "%u patch active"
+msgid_plural "%u patches active"
+msgstr[0] ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Remove Patch"
+msgstr "제거"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "폴더 변경"
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Custom Patches"
+msgstr "사용자 지정: %s"
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Open Patches Folder"
+msgstr "폴더 열기"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1548,10 +1588,6 @@ msgid "Pick a Minecraft version first"
 msgstr "먼저 Minecraft 버전을 선택하세요"
 
 #: src/ui/widgets/loader-row.c
-msgid "Loader"
-msgstr "모드 로더"
-
-#: src/ui/widgets/loader-row.c
 msgid "Loader version"
 msgstr "모드 로더 버전"
 
@@ -1624,14 +1660,52 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/core/loaders/loader-versions.c
+#, fuzzy
+msgid "Custom"
+msgstr "사용자 지정"
+
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
 msgstr "Error"
 
+#: src/ui/pages/logs-page.c
+msgid "Upload Failed"
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+msgid "mclo.gs rejected the log upload."
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+#, fuzzy, c-format
+msgid ""
+"The link has been copied to your clipboard:\n"
+"%s"
+msgstr "시드가 클립보드에 복사되었습니다"
+
+#: src/ui/pages/logs-page.c
+msgid "Log Uploaded"
+msgstr ""
+
+#: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "열기"
+
 #: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
 msgid "Copy"
 msgstr "복사"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to mclo.gs"
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+#, fuzzy
+msgid "Log Actions"
+msgstr "작업"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1646,6 +1720,11 @@ msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr ""
 "Enter 키를 누르면 다음 검색 결과로, Shift+Enter 키를 누르면 이전 검색 결과로 "
 "이동합니다."
+
+#: src/ui/window/main-window-actions.c
+#, fuzzy
+msgid "Modpacks (*.mrpack, *.zip)"
+msgstr "Modrinth 모드팩 (*.mrpack)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1791,6 +1870,10 @@ msgstr "아직 인스턴스가 없습니다"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "새 인스턴스를 만들거나 모드팩을 가져와 시작하세요."
+
+#: src/ui/window/main-window.c
+msgid "Prism/MultiMC instance imported."
+msgstr ""
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2324,10 +2407,6 @@ msgid "Java Downloader"
 msgstr "Java 다운로더"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "열기"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "창"
 
@@ -2532,3 +2611,6 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
+
+#~ msgid "Any modloader"
+#~ msgstr "모든 모드 로더"

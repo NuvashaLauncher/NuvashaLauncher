@@ -394,8 +394,12 @@ add_file (GPtrArray *files, GHashTable *seen_paths, GHashTable *by_identity,
   gboolean has_url = (info->url != NULL && info->url[0] != '\0');
 
   /* What the document published is where the jar belongs; the maven
-     path of the coordinate is the same thing written out again. */
-  if (published != NULL && nuvashalauncher_resolve_entry_name_is_safe (published))
+     path of the coordinate is the same thing written out again.
+     Instance-local libraries (from Prism/MMC patches) carry a validated
+     absolute local_path under the instance's libraries directory. */
+  if (info->local_path != NULL && info->local_path[0] != '\0')
+    path = g_strdup (info->local_path);
+  else if (published != NULL && nuvashalauncher_resolve_entry_name_is_safe (published))
     path = g_build_filename (libraries_dir, published, NULL);
   else
     path = library_file_path (library, classifier, libraries_dir);

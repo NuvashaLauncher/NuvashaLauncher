@@ -737,6 +737,58 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
   file->local_metadata = TRUE;
 }
 
+/* Escape raw control characters inside JSON strings so lenient 1.12.2
+ * mcmod.info files (written for Forge's Gson) parse with json-glib. */
+static char *
+sanitize_lenient_mcmod_json (const guint8 *data, gsize length)
+{
+  GString *out = g_string_sized_new (length + 16);
+  gboolean in_string = FALSE;
+  gboolean escaped = FALSE;
+
+  for (gsize i = 0; i < length; i++)
+    {
+      guchar c = data[i];
+
+      if (in_string)
+        {
+          if (escaped)
+            {
+              g_string_append_c (out, (char) c);
+              escaped = FALSE;
+            }
+          else if (c == '\\')
+            {
+              g_string_append_c (out, '\\');
+              escaped = TRUE;
+            }
+          else if (c == '"')
+            {
+              g_string_append_c (out, '"');
+              in_string = FALSE;
+            }
+          else if (c == '\n')
+            g_string_append (out, "\\n");
+          else if (c == '\r')
+            g_string_append (out, "\\r");
+          else if (c == '\t')
+            g_string_append (out, "\\t");
+          else if (c < 0x20)
+            g_string_append_printf (out, "\\u%04x", (unsigned) c);
+          else
+            g_string_append_c (out, (char) c);
+        }
+      else
+        {
+          if (c == '"')
+            in_string = TRUE;
+          g_string_append_c (out, (char) c);
+        }
+    }
+
+  return g_string_free (out, FALSE);
+}
+
 static void
 apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize length,
                    char **icon_member)
@@ -747,7 +799,12 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
   JsonObject *object = NULL;
 
   if (!json_parser_load_from_data (parser, (const char *) data, length, &error))
-    return;
+    {
+      g_autofree char *sanitized = sanitize_lenient_mcmod_json (data, length);
+      g_clear_error (&error);
+      if (!json_parser_load_from_data (parser, sanitized, -1, &error))
+        return;
+    }
   root = json_parser_get_root (parser);
   if (JSON_NODE_HOLDS_ARRAY (root) &&
       json_array_get_length (json_node_get_array (root)) > 0)

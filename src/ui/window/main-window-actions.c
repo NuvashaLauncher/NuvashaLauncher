@@ -98,8 +98,9 @@ on_import_modpack (GSimpleAction *action G_GNUC_UNUSED,
   gtk_file_dialog_set_title (dialog, _("Import Modpack"));
   g_autoptr (GFile) home = g_file_new_for_path (g_get_home_dir ());
   gtk_file_dialog_set_initial_folder (dialog, home);
-  gtk_file_filter_set_name (filter, _("Modrinth modpacks (*.mrpack)"));
+  gtk_file_filter_set_name (filter, _("Modpacks (*.mrpack, *.zip)"));
   gtk_file_filter_add_suffix (filter, "mrpack");
+  gtk_file_filter_add_suffix (filter, "zip");
   g_list_store_append (filters, filter);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
   gtk_file_dialog_set_modal (dialog, FALSE);

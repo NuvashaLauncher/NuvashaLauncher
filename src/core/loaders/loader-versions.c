@@ -25,7 +25,8 @@ static const NuvashaLauncherLoader supported[] = {
   NUVASHALAUNCHER_LOADER_FABRIC,
   NUVASHALAUNCHER_LOADER_QUILT,
   NUVASHALAUNCHER_LOADER_NEOFORGE,
-  NUVASHALAUNCHER_LOADER_FORGE
+  NUVASHALAUNCHER_LOADER_FORGE,
+  NUVASHALAUNCHER_LOADER_CUSTOM
 };
 
 #define SUPPORTED_COUNT (G_N_ELEMENTS (supported))
@@ -73,6 +74,9 @@ nuvashalauncher_loader_display_name (NuvashaLauncherLoader loader)
 
     case NUVASHALAUNCHER_LOADER_NEOFORGE:
       return _("NeoForge");
+
+    case NUVASHALAUNCHER_LOADER_CUSTOM:
+      return _("Custom");
     }
 
   return _("Vanilla");

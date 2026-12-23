@@ -254,6 +254,7 @@ download_copy (const NuvashaLauncherDownloadInfo *source)
   copy->url = g_strdup (source->url);
   copy->sha1 = g_strdup (source->sha1);
   copy->path = g_strdup (source->path);
+  copy->local_path = g_strdup (source->local_path);
   copy->size = source->size;
   copy->total_size = source->total_size;
 

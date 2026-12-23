@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:47-0300\n"
+"POT-Creation-Date: 2026-12-23 11:36-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -208,7 +208,8 @@ msgid "Check Dependencies"
 msgstr "Afhankelijkheden:"
 
 #: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
-#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
 msgid "Close"
 msgstr "Sluiten"
 
@@ -219,13 +220,11 @@ msgstr "Wereld toevoegen…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
+#: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
 msgstr "Map openen"
 
-#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/content/content-page-actions.c
 msgid "Refresh"
 msgstr "Vernieuwen"
 
@@ -283,6 +282,39 @@ msgid "Could not search Modrinth"
 msgstr "Het was niet mogelijk om naar Modrinth te zoeken"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
+msgid "Downloads"
+msgstr "Downloads"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Relevance"
+msgstr "Relevantie"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Newest"
+msgstr "Nieuwste"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Recently updated"
+msgstr "Onlangs bijgewerkt"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Followers"
+msgstr "Volgers"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/widgets/loader-row.c
+msgid "Loader"
+msgstr "Modlader"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Other"
 msgstr "Overig"
 
@@ -632,31 +664,6 @@ msgstr "Modpacks doorzoeken"
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
 msgstr "Alle versies"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Any modloader"
-msgstr "Elke modloader"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/window/main-window-ui.c
-msgid "Downloads"
-msgstr "Downloads"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Relevance"
-msgstr "Relevantie"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Newest"
-msgstr "Nieuwste"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Recently updated"
-msgstr "Onlangs bijgewerkt"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Followers"
-msgstr "Volgers"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Filter modpacks"
@@ -1218,7 +1225,6 @@ msgid "Export Modpack"
 msgstr "Modpack exporteren"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth-modpacks (*.mrpack)"
 
@@ -1330,8 +1336,43 @@ msgid "Images"
 msgstr "Afbeeldingen"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Add Patch File"
+msgstr "Toevoegen uit bestand"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "JSON patches (*.json)"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, c-format
+msgid "%u patch active"
+msgid_plural "%u patches active"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Remove Patch"
+msgstr "Verwijderen"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Map wijzigen"
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Custom Patches"
+msgstr "Aangepast: %s"
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Open Patches Folder"
+msgstr "Map openen"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1598,10 +1639,6 @@ msgid "Pick a Minecraft version first"
 msgstr "Kies eerst een Minecraft-versie"
 
 #: src/ui/widgets/loader-row.c
-msgid "Loader"
-msgstr "Modlader"
-
-#: src/ui/widgets/loader-row.c
 msgid "Loader version"
 msgstr "Modladerversie"
 
@@ -1674,14 +1711,52 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/core/loaders/loader-versions.c
+#, fuzzy
+msgid "Custom"
+msgstr "Aanpassen"
+
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
 msgstr "Error"
 
+#: src/ui/pages/logs-page.c
+msgid "Upload Failed"
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+msgid "mclo.gs rejected the log upload."
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+#, fuzzy, c-format
+msgid ""
+"The link has been copied to your clipboard:\n"
+"%s"
+msgstr "Seed gekopieerd naar klembord"
+
+#: src/ui/pages/logs-page.c
+msgid "Log Uploaded"
+msgstr ""
+
+#: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "Openen"
+
 #: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
 msgid "Copy"
 msgstr "Kopiëren"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to mclo.gs"
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+#, fuzzy
+msgid "Log Actions"
+msgstr "Acties"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1695,6 +1770,11 @@ msgstr "Volgende treffer"
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr ""
 "Druk op Enter voor de volgende treffer en op Shift+Enter voor de vorige."
+
+#: src/ui/window/main-window-actions.c
+#, fuzzy
+msgid "Modpacks (*.mrpack, *.zip)"
+msgstr "Modrinth-modpacks (*.mrpack)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1844,6 +1924,10 @@ msgstr "Nog geen instanties"
 #: src/ui/window/main-window-ui.c
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Maak een nieuwe instantie aan of importeer een modpack om te beginnen."
+
+#: src/ui/window/main-window.c
+msgid "Prism/MultiMC instance imported."
+msgstr ""
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2379,10 +2463,6 @@ msgid "Java Downloader"
 msgstr "Java-downloader"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "Openen"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "Venster"
 
@@ -2586,3 +2666,6 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
+
+#~ msgid "Any modloader"
+#~ msgstr "Elke modloader"

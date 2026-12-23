@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:47-0300\n"
+"POT-Creation-Date: 2026-12-23 11:36-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -207,7 +207,8 @@ msgid "Check Dependencies"
 msgstr "Bağımlılıklar:"
 
 #: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
-#: src/ui/widgets/ui-feedback.c resources/ui/instance-page.ui
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
 msgid "Close"
 msgstr "Kapat"
 
@@ -218,13 +219,11 @@ msgstr "Dünya Ekle…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c src/ui/pages/worlds-page.c
-#: resources/ui/skin-content.ui
+#: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
 msgstr "Klasörü Aç"
 
-#: src/ui/pages/content/content-page-actions.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
+#: src/ui/pages/content/content-page-actions.c
 msgid "Refresh"
 msgstr "Yenile"
 
@@ -282,6 +281,39 @@ msgid "Could not search Modrinth"
 msgstr "Modrinth'te arama yapılamadı"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/window/main-window-ui.c
+msgid "Downloads"
+msgstr "İndirmeler"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Relevance"
+msgstr "Alaka düzeyi"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Newest"
+msgstr "En yeniler"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Recently updated"
+msgstr "Son güncellenenler"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+msgid "Followers"
+msgstr "Takipçiler"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/widgets/loader-row.c
+msgid "Loader"
+msgstr "Mod yükleyici"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Other"
 msgstr "Diğer"
 
@@ -628,31 +660,6 @@ msgstr "Modpack’lerde ara"
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "All versions"
 msgstr "Tüm sürümler"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Any modloader"
-msgstr "Herhangi bir mod yükleyici"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/window/main-window-ui.c
-msgid "Downloads"
-msgstr "İndirmeler"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Relevance"
-msgstr "Alaka düzeyi"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Newest"
-msgstr "En yeniler"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Recently updated"
-msgstr "Son güncellenenler"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-msgid "Followers"
-msgstr "Takipçiler"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Filter modpacks"
@@ -1205,7 +1212,6 @@ msgid "Export Modpack"
 msgstr "Mod paketi dışa aktar"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/window/main-window-actions.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth mod paketleri (*.mrpack)"
 
@@ -1316,8 +1322,43 @@ msgid "Images"
 msgstr "Görseller"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Add Patch File"
+msgstr "Dosyadan ekle"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "JSON patches (*.json)"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, c-format
+msgid "%u patch active"
+msgid_plural "%u patches active"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Remove Patch"
+msgstr "Kaldır"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Klasörü değiştir"
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Custom Patches"
+msgstr "Özel: %s"
+
+#: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
+msgid "Open Patches Folder"
+msgstr "Klasörü Aç"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1584,10 +1625,6 @@ msgid "Pick a Minecraft version first"
 msgstr "Önce bir Minecraft sürümü seçin"
 
 #: src/ui/widgets/loader-row.c
-msgid "Loader"
-msgstr "Mod yükleyici"
-
-#: src/ui/widgets/loader-row.c
 msgid "Loader version"
 msgstr "Mod yükleyici sürümü"
 
@@ -1660,14 +1697,52 @@ msgstr "Forge"
 msgid "NeoForge"
 msgstr "NeoForge"
 
+#: src/core/loaders/loader-versions.c
+#, fuzzy
+msgid "Custom"
+msgstr "Özelleştir"
+
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
 msgstr "Error"
 
+#: src/ui/pages/logs-page.c
+msgid "Upload Failed"
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+msgid "mclo.gs rejected the log upload."
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+#, fuzzy, c-format
+msgid ""
+"The link has been copied to your clipboard:\n"
+"%s"
+msgstr "Tohum panoya kopyalandı"
+
+#: src/ui/pages/logs-page.c
+msgid "Log Uploaded"
+msgstr ""
+
+#: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
+#: resources/ui/preferences-dialog.ui
+msgid "Open"
+msgstr "Aç"
+
 #: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
 msgid "Copy"
 msgstr "Kopyala"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to mclo.gs"
+msgstr ""
+
+#: src/ui/pages/logs-page.c
+#, fuzzy
+msgid "Log Actions"
+msgstr "Eylemler"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1681,6 +1756,11 @@ msgstr "Sonraki eşleşme"
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr ""
 "Sonraki eşleşme için Enter, önceki eşleşme için Shift+Enter tuşlarına basın."
+
+#: src/ui/window/main-window-actions.c
+#, fuzzy
+msgid "Modpacks (*.mrpack, *.zip)"
+msgstr "Modrinth mod paketleri (*.mrpack)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1827,6 +1907,10 @@ msgstr "Henüz örnek yok"
 msgid "Create a new instance or import a modpack to get started."
 msgstr ""
 "Başlamak için yeni bir örnek oluşturun veya bir mod paketi içe aktarın."
+
+#: src/ui/window/main-window.c
+msgid "Prism/MultiMC instance imported."
+msgstr ""
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2361,10 +2445,6 @@ msgid "Java Downloader"
 msgstr "Java indirici"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Open"
-msgstr "Aç"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "Window"
 msgstr "Pencere"
 
@@ -2569,3 +2649,6 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
+
+#~ msgid "Any modloader"
+#~ msgstr "Herhangi bir mod yükleyici"

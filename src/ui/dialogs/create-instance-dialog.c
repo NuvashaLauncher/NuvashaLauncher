@@ -60,7 +60,8 @@ update_create_button (NuvashaLauncherCreateInstanceDialog *self)
 
   /* A loader that is not vanilla needs a version of it, and its row only
    * answers when it knows one. */
-  if (loader != NUVASHALAUNCHER_LOADER_VANILLA)
+  if (loader != NUVASHALAUNCHER_LOADER_VANILLA &&
+      loader != NUVASHALAUNCHER_LOADER_CUSTOM)
     loader_ready =
       nuvashalauncher_loader_row_get_version (self->loader_row) != NULL;
 
@@ -140,7 +141,8 @@ on_create_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       return;
     }
 
-  if (loader != NUVASHALAUNCHER_LOADER_VANILLA && loader_version == NULL)
+  if (loader != NUVASHALAUNCHER_LOADER_VANILLA &&
+      loader != NUVASHALAUNCHER_LOADER_CUSTOM && loader_version == NULL)
     {
       show_error (self,
                   _("Pick a version of the loader, or pick another loader."));

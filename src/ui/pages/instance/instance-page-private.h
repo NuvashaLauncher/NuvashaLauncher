@@ -70,6 +70,8 @@ struct _NuvashaLauncherInstancePage
   /* Loader controls and current persisted values for rollback. */
   GtkWidget *minecraft_version_row;
   NuvashaLauncherLoaderRow *loader_row;
+  AdwExpanderRow *patches_row;
+  GPtrArray *patch_child_rows;
   NuvashaLauncherLoader loader;
   char *loader_version;
 };

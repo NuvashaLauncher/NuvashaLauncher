@@ -402,21 +402,39 @@ facet_add (GPtrArray *facets, const char *name, const char *value)
   g_ptr_array_add (facets, g_steal_pointer (&inner));
 }
 
+static void
+facet_inner_add_unique (GPtrArray *inner, char *value)
+{
+  for (guint i = 0; i < inner->len; i++)
+    {
+      if (g_strcmp0 (g_ptr_array_index (inner, i), value) == 0)
+        {
+          g_free (value);
+          return;
+        }
+    }
+  g_ptr_array_add (inner, value);
+}
+
+static void
+facet_inner_add_loader (GPtrArray *inner, const char *loader, const char *game_version)
+{
+  facet_inner_add_unique (inner, g_strdup_printf ("categories:%s", loader));
+
+  if (g_strcmp0 (loader, "quilt") == 0)
+    facet_inner_add_unique (inner, g_strdup ("categories:fabric"));
+  else if (nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (loader, game_version))
+    facet_inner_add_unique (inner, g_strdup ("categories:forge"));
+}
+
 /* The loader facet: Quilt and Fabric in one array, because Modrinth reads
  * an OR inside it and Quilt runs Fabric mods. */
 static void
 facet_add_loaders (GPtrArray *facets, const char *loader, const char *game_version)
 {
   g_autoptr (GPtrArray) inner = g_ptr_array_new_with_free_func (g_free);
-  g_autofree char *facet = g_strdup_printf ("categories:%s", loader);
 
-  g_ptr_array_add (inner, g_steal_pointer (&facet));
-
-  if (g_strcmp0 (loader, "quilt") == 0)
-    g_ptr_array_add (inner, g_strdup ("categories:fabric"));
-  else if (nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (loader, game_version))
-    g_ptr_array_add (inner, g_strdup ("categories:forge"));
-
+  facet_inner_add_loader (inner, loader, game_version);
   g_ptr_array_add (facets, g_steal_pointer (&inner));
 }
 
@@ -464,7 +482,7 @@ nuvashalauncher_modrinth_facets (const NuvashaLauncherModrinthSearch *search)
         {
           const char *loader = g_ptr_array_index (search->loaders, i);
           if (loader != NULL && *loader != '\0')
-            g_ptr_array_add (inner, g_strdup_printf ("categories:%s", loader));
+            facet_inner_add_loader (inner, loader, search->minecraft_version);
         }
       if (inner->len > 0)
         g_ptr_array_add (facets, g_steal_pointer (&inner));

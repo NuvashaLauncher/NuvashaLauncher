@@ -407,6 +407,7 @@ detach_header_page (NuvashaLauncherInstancePage *self)
   self->attached_header_page = NULL;
   set_page_search_visible (page, FALSE);
   GtkWidget *title_widget = adw_header_bar_get_title_widget (self->content_header);
+  adw_header_bar_set_show_title (self->content_header, title_widget != NULL);
   if (title_widget != NULL)
     g_signal_handlers_disconnect_by_data (title_widget, self);
 
@@ -448,6 +449,7 @@ sync_header_to_visible_page (NuvashaLauncherInstancePage *self)
     }
 
   GtkWidget *title_widget = adw_header_bar_get_title_widget (self->content_header);
+  adw_header_bar_set_show_title (self->content_header, title_widget != NULL);
   if (title_widget != NULL)
     {
       g_signal_connect_object (title_widget, "notify::visible",
@@ -945,6 +947,7 @@ nuvashalauncher_instance_page_finalize (GObject *object)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (object);
 
+  g_clear_pointer (&self->patch_child_rows, g_ptr_array_unref);
   g_free (self->loader_version);
   g_free (self->export_name);
   g_free (self->export_summary);

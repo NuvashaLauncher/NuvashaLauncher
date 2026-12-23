@@ -89,6 +89,7 @@ src/core/loaders/loader-profiles.c
 src/ui/widgets/loader-row.c
 src/ui/widgets/modrinth-browser-ui.c
 src/ui/widgets/modrinth-project.c
+src/core/loaders/loader-patches.c
 src/core/loaders/loader-versions.c
 src/core/loaders/loaders-artifacts.c
 src/core/loaders/loaders-installer-archive.c
@@ -125,6 +126,7 @@ src/core/modpack/modpack-install.c
 src/core/modpack/modpack-update.c
 src/core/modpack/modpack-manifest.c
 src/core/modpack/modpack-paths.c
+src/core/modpack/modpack-prism.c
 src/core/modpack/modpack-urls.c
 src/core/modrinth/modrinth-categories.c
 src/core/modrinth/modrinth-json.c

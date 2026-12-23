@@ -135,9 +135,10 @@ update_visibility (NuvashaLauncherLoaderRow *self)
   /* The loader combo can still be emitting its selection notification while
    * a new request is being started. @current is the request's authoritative
    * loader, so use it instead of rereading the combo during that transition. */
-  gboolean vanilla = self->current == NUVASHALAUNCHER_LOADER_VANILLA;
+  gboolean versionless = self->current == NUVASHALAUNCHER_LOADER_VANILLA ||
+                         self->current == NUVASHALAUNCHER_LOADER_CUSTOM;
 
-  gtk_widget_set_visible (GTK_WIDGET (self->version_row), !vanilla);
+  gtk_widget_set_visible (GTK_WIDGET (self->version_row), !versionless);
 }
 
 /* Both combos answer only when nothing else has locked them: a running
@@ -431,7 +432,8 @@ start_versions (NuvashaLauncherLoaderRow *self, NuvashaLauncherLoader loader, co
   g_clear_object (&self->cancellable);
   self->cancellable = g_cancellable_new ();
 
-  if (loader == NUVASHALAUNCHER_LOADER_VANILLA)
+  if (loader == NUVASHALAUNCHER_LOADER_VANILLA ||
+      loader == NUVASHALAUNCHER_LOADER_CUSTOM)
     {
       self->ready = FALSE;
       self->interactive = FALSE;

@@ -7,13 +7,150 @@
 #include "util/i18n.h"
 #include "java/java.h"
 #include "launcher/launcher.h"
+#include "loaders/loader-patches.h"
 #include "minecraft/minecraft-versions.h"
+#include "util/fs.h"
+
+#include <glib/gstdio.h>
 #include "widgets/version-row.h"
 #include "widgets/settings-controls.h"
 
 /* ---------------------------------------------------------- *
  * The five pages
  * ---------------------------------------------------------- */
+
+static void rebuild_patches_list (NuvashaLauncherInstancePage *self);
+
+static void
+on_remove_patch_clicked (GtkButton *button, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  const char *path = g_object_get_data (G_OBJECT (button), "patch-path");
+  if (path != NULL && g_remove (path) == 0)
+    rebuild_patches_list (self);
+}
+
+static void
+on_add_patch_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GFile) file =
+    gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
+
+  if (file != NULL)
+    {
+      g_autofree char *src_path = g_file_get_path (file);
+      g_autofree char *directory = instance_string (self->instance, "directory");
+      if (src_path != NULL && directory != NULL)
+        {
+          g_autofree char *patches_dir =
+            g_build_filename (directory, NUVASHALAUNCHER_PATCHES_SUBDIR, NULL);
+          if (nuvashalauncher_fs_make_directory (patches_dir, 0755, &error))
+            {
+              g_autofree char *base = g_path_get_basename (src_path);
+              g_autofree char *dest_path = g_build_filename (patches_dir, base, NULL);
+              g_autoptr (GFile) dest = g_file_new_for_path (dest_path);
+              if (g_file_copy (file, dest, G_FILE_COPY_OVERWRITE, NULL, NULL, NULL, &error))
+                rebuild_patches_list (self);
+            }
+        }
+    }
+
+  g_object_unref (self);
+}
+
+static void
+on_add_patch_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
+  g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
+  g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
+
+  gtk_file_dialog_set_title (dialog, _("Add Patch File"));
+  gtk_file_filter_set_name (filter, _("JSON patches (*.json)"));
+  gtk_file_filter_add_suffix (filter, "json");
+  g_list_store_append (filters, filter);
+  gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
+
+  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
+  gtk_file_dialog_open (dialog, GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                        NULL, on_add_patch_chosen, g_object_ref (self));
+}
+
+static void
+on_open_patches_folder_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autofree char *directory = instance_string (self->instance, "directory");
+  if (directory == NULL || directory[0] == '\0')
+    return;
+
+  g_autofree char *patches_dir =
+    g_build_filename (directory, NUVASHALAUNCHER_PATCHES_SUBDIR, NULL);
+  nuvashalauncher_fs_make_directory (patches_dir, 0755, NULL);
+
+  g_autoptr (GFile) file = g_file_new_for_path (patches_dir);
+  g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
+  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
+  gtk_file_launcher_launch (launcher, GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
+                            NULL, NULL, NULL);
+}
+
+static void
+rebuild_patches_list (NuvashaLauncherInstancePage *self)
+{
+  if (self->patches_row == NULL)
+    return;
+
+  if (self->patch_child_rows != NULL)
+    {
+      for (guint i = 0; i < self->patch_child_rows->len; i++)
+        adw_expander_row_remove (self->patches_row,
+                                 GTK_WIDGET (g_ptr_array_index (self->patch_child_rows, i)));
+      g_ptr_array_set_size (self->patch_child_rows, 0);
+    }
+  else
+    {
+      self->patch_child_rows = g_ptr_array_new ();
+    }
+
+  g_autofree char *directory = instance_string (self->instance, "directory");
+  g_autoptr (GPtrArray) patches = nuvashalauncher_loader_patches_list (directory);
+
+  g_autofree char *subtitle = patches->len > 0
+    ? g_strdup_printf (ngettext ("%u patch active", "%u patches active", patches->len),
+                       patches->len)
+    : g_strdup (_("Override or replace the mod loader with Prism/MultiMC JSON patches"));
+  adw_expander_row_set_subtitle (self->patches_row, subtitle);
+  adw_expander_row_set_enable_expansion (self->patches_row, patches->len > 0);
+
+  for (guint i = 0; i < patches->len; i++)
+    {
+      NuvashaLauncherPatchInfo *info = g_ptr_array_index (patches, i);
+      GtkWidget *row = adw_action_row_new ();
+      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row),
+                                     info->name != NULL ? info->name : info->uid);
+      if (info->version != NULL && info->version[0] != '\0')
+        adw_action_row_set_subtitle (ADW_ACTION_ROW (row), info->version);
+      else if (info->uid != NULL)
+        adw_action_row_set_subtitle (ADW_ACTION_ROW (row), info->uid);
+
+      GtkWidget *remove_btn = gtk_button_new_from_icon_name ("user-trash-symbolic");
+      gtk_widget_set_valign (remove_btn, GTK_ALIGN_CENTER);
+      gtk_widget_add_css_class (remove_btn, "flat");
+      gtk_widget_set_tooltip_text (remove_btn, _("Remove Patch"));
+      g_object_set_data_full (G_OBJECT (remove_btn), "patch-path",
+                              g_strdup (info->path), g_free);
+      g_signal_connect_object (remove_btn, "clicked",
+                               G_CALLBACK (on_remove_patch_clicked), self, 0);
+      adw_action_row_add_suffix (ADW_ACTION_ROW (row), remove_btn);
+
+      adw_expander_row_add_row (self->patches_row, row);
+      g_ptr_array_add (self->patch_child_rows, row);
+    }
+}
 
 static void
 update_window_size_limits (GtkWidget *widget, WindowOverrideControls *ctrl)
@@ -155,6 +292,32 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   nuvashalauncher_preferences_search_add_row (minecraft_group,
                                               GTK_WIDGET (nuvashalauncher_loader_row_get_version_row (
                                                 self->loader_row)));
+
+  {
+    AdwExpanderRow *patches_row = ADW_EXPANDER_ROW (adw_expander_row_new ());
+    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (patches_row), _("Custom Patches"));
+
+    GtkWidget *add_btn = gtk_button_new_from_icon_name ("list-add-symbolic");
+    gtk_widget_set_valign (add_btn, GTK_ALIGN_CENTER);
+    gtk_widget_add_css_class (add_btn, "flat");
+    gtk_widget_set_tooltip_text (add_btn, _("Add Patch File"));
+    g_signal_connect_object (add_btn, "clicked",
+                             G_CALLBACK (on_add_patch_clicked), self, 0);
+    adw_expander_row_add_suffix (patches_row, add_btn);
+
+    GtkWidget *open_btn = gtk_button_new_from_icon_name ("folder-symbolic");
+    gtk_widget_set_valign (open_btn, GTK_ALIGN_CENTER);
+    gtk_widget_add_css_class (open_btn, "flat");
+    gtk_widget_set_tooltip_text (open_btn, _("Open Patches Folder"));
+    g_signal_connect_object (open_btn, "clicked",
+                             G_CALLBACK (on_open_patches_folder_clicked), self, 0);
+    adw_expander_row_add_suffix (patches_row, open_btn);
+
+    self->patches_row = patches_row;
+    rebuild_patches_list (self);
+    adw_preferences_group_add (minecraft, GTK_WIDGET (patches_row));
+    nuvashalauncher_preferences_search_add_row (minecraft_group, GTK_WIDGET (patches_row));
+  }
 
   /* Java: downloader row above the detected installations picker. */
   GtkWidget *java_row = GTK_WIDGET (nuvashalauncher_java_row_new ());

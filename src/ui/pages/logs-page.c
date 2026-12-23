@@ -5,6 +5,7 @@
 /* Live game log page: line formatting, GtkTextView buffer, and toolbar actions. */
 #include "logs-page-private.h"
 #include "download/http-client.h"
+#include "util/fs.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
 
@@ -377,12 +378,13 @@ on_open_folder_action (GSimpleAction *action G_GNUC_UNUSED,
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
   g_autofree char *directory =
     nuvashalauncher_launcher_get_log_directory (self->launcher);
+  g_autoptr (GError) error = NULL;
 
-  if (directory == NULL || !g_file_test (directory, G_FILE_TEST_IS_DIR))
+  if (directory == NULL)
+    return;
+
+  if (!nuvashalauncher_fs_make_directory (directory, 0755, &error))
     {
-      g_autoptr (GError) error = g_error_new_literal (
-        G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
-        _("The logs folder does not exist yet."));
       nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Error"), error);
       return;
     }
@@ -632,7 +634,7 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
     g_menu_append_section (menu, NULL, G_MENU_MODEL (edit_section));
 
     g_menu_append (share_section, _("Upload to mclo.gs"), "logs.upload");
-    g_menu_append (share_section, _("Open Logs Folder"), "logs.open-folder");
+    g_menu_append (share_section, _("Open Folder"), "logs.open-folder");
     g_menu_append_section (menu, NULL, G_MENU_MODEL (share_section));
 
     gtk_menu_button_set_menu_model (self->menu_button, G_MENU_MODEL (menu));

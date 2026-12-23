@@ -66,6 +66,7 @@ Use **Worlds** to import a save, manage its datapacks, or launch directly into a
 
 ## Reference
 
+- [Custom mod loaders and patches](custom-loaders.md)
 - [Data locations and command-line examples](reference.md)
 - [Command-line reference](../../data/man/nuvashalauncher.1)
 - [Troubleshooting](troubleshooting.md)

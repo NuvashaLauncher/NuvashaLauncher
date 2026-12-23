@@ -18,6 +18,7 @@ nuvashalauncher_mc_free_download_info (gpointer data)
   g_free (info->url);
   g_free (info->sha1);
   g_free (info->path);
+  g_free (info->local_path);
   g_free (info);
 }
 

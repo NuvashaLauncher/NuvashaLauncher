@@ -250,21 +250,24 @@ instance_settings_on_loader_changed (NuvashaLauncherLoaderRow *row, gpointer use
   if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
     return;
 
+  gboolean versionless = loader == NUVASHALAUNCHER_LOADER_VANILLA ||
+                         loader == NUVASHALAUNCHER_LOADER_CUSTOM;
+
   /* While the row is loading, or when the loader has no version for this
      Minecraft version, there is no choice to store. */
-  if (loader != NUVASHALAUNCHER_LOADER_VANILLA && version == NULL)
+  if (!versionless && version == NULL)
     return;
 
   /* A load that settled on the version the instance already runs is not
      a change. */
   if (loader == self->loader &&
-      g_strcmp0 (loader == NUVASHALAUNCHER_LOADER_VANILLA ? NULL : version,
+      g_strcmp0 (versionless ? NULL : version,
                  self->loader_version) == 0)
     return;
 
   if (!nuvashalauncher_instance_manager_set_loader (
         self->manager, self->instance, loader,
-        loader == NUVASHALAUNCHER_LOADER_VANILLA ? NULL : version, &error))
+        versionless ? NULL : version, &error))
     {
       /* The edit never reached the file: the instance and the row go back
          to the loader the instance runs. */
@@ -278,9 +281,7 @@ instance_settings_on_loader_changed (NuvashaLauncherLoaderRow *row, gpointer use
 
   self->loader = loader;
   g_free (self->loader_version);
-  self->loader_version = g_strdup (loader == NUVASHALAUNCHER_LOADER_VANILLA
-                                     ? NULL
-                                     : version);
+  self->loader_version = g_strdup (versionless ? NULL : version);
 
   /* A mod runs on a loader, and a resource pack or a shader pack is
      loaded by the game, so all three content pages depend on what was
