@@ -149,6 +149,98 @@ nuvashalauncher_icon_widget_bind_url (GtkWidget *widget, const char *url,
     nuvashalauncher_task_scope_follow_cancellable (load->operation, cancellable);
 }
 
+static gboolean
+file_has_gif_magic (const char *path)
+{
+  unsigned char header[6];
+  int fd = -1;
+  ssize_t n = 0;
+
+  if (path == NULL)
+    return FALSE;
+
+  fd = open (path, O_RDONLY | O_CLOEXEC);
+  if (fd < 0)
+    return FALSE;
+
+  n = read (fd, header, sizeof header);
+  close (fd);
+
+  return n == (ssize_t) sizeof header &&
+         (memcmp (header, "GIF87a", 6) == 0 ||
+          memcmp (header, "GIF89a", 6) == 0);
+}
+
+static GdkPixbuf *
+scale_pixbuf_to_fit (GdkPixbuf *pixbuf, int max_width, int max_height)
+{
+  int width = 0;
+  int height = 0;
+  int target_width = 0;
+  int target_height = 0;
+  double scale = 1.0;
+
+  if (pixbuf == NULL)
+    return NULL;
+
+  width = gdk_pixbuf_get_width (pixbuf);
+  height = gdk_pixbuf_get_height (pixbuf);
+  if (width <= 0 || height <= 0)
+    return NULL;
+
+  if (max_width <= 0 || max_height <= 0 ||
+      (width <= max_width && height <= max_height))
+    return g_object_ref (pixbuf);
+
+  scale = MIN ((double) max_width / (double) width,
+               (double) max_height / (double) height);
+  target_width = MAX (1, (int) (width * scale + 0.5));
+  target_height = MAX (1, (int) (height * scale + 0.5));
+
+  return gdk_pixbuf_scale_simple (pixbuf, target_width, target_height,
+                                  GDK_INTERP_BILINEAR);
+}
+
+static GdkPixbuf *
+decode_image_file_at_scale (const char *path, int max_width, int max_height)
+{
+  g_autoptr (GError) error = NULL;
+  GdkPixbuf *pixbuf = NULL;
+
+  if (path == NULL)
+    return NULL;
+
+  if (file_has_gif_magic (path))
+    {
+      G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+      g_autoptr (GdkPixbufAnimation) anim =
+        gdk_pixbuf_animation_new_from_file (path, &error);
+
+      if (anim != NULL)
+        {
+          GdkPixbuf *frame = gdk_pixbuf_animation_get_static_image (anim);
+          pixbuf = scale_pixbuf_to_fit (frame, max_width, max_height);
+          if (pixbuf != NULL)
+            return pixbuf;
+        }
+      else
+        {
+          g_debug ("GIF animation decode failed for \"%s\": %s",
+                   path, nuvashalauncher_error_message (error));
+          g_clear_error (&error);
+        }
+      G_GNUC_END_IGNORE_DEPRECATIONS
+    }
+
+  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, max_width, max_height,
+                                              TRUE, &error);
+  if (pixbuf == NULL && error != NULL)
+    g_debug ("image decode failed for \"%s\": %s",
+             path, nuvashalauncher_error_message (error));
+
+  return pixbuf;
+}
+
 static void
 icon_file_decode_thread (GTask        *task,
                          gpointer      source_object G_GNUC_UNUSED,
@@ -164,8 +256,8 @@ icon_file_decode_thread (GTask        *task,
       return;
     }
 
-  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
-                                              ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
+  pixbuf = decode_image_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
+                                       ICON_DECODE_PIXEL_SIZE);
   if (pixbuf != NULL)
     g_task_return_pointer (task, pixbuf, g_object_unref);
   else
@@ -369,8 +461,10 @@ icon_scale_worker_thread (GTask *task,
       int width = 0, height = 0;
       const char *path = req->load->path;
       if (gdk_pixbuf_get_file_info (path, &width, &height) && width > 0 && height > 0)
-        req->pixbuf = gdk_pixbuf_new_from_file_at_scale (
-          path, MIN (width, 1200), MIN (height, 900), TRUE, NULL);
+        req->pixbuf = decode_image_file_at_scale (
+          path, MIN (width, 1200), MIN (height, 900));
+      else if (file_has_gif_magic (path))
+        req->pixbuf = decode_image_file_at_scale (path, 1200, 900);
       ok = req->pixbuf != NULL;
     }
   else
@@ -710,8 +804,8 @@ icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
         }
     }
 
-  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
-                                              ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
+  pixbuf = decode_image_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
+                                       ICON_DECODE_PIXEL_SIZE);
   if (pixbuf == NULL)
     return FALSE;
 
@@ -795,8 +889,8 @@ nuvashalauncher_icon_widget_set_file (GtkWidget *widget, const char *path)
   /* Decode at display size rather than retaining a full-size source texture
      for a 64-pixel row. Large modpack icons can otherwise consume megabytes
      each even though the UI never displays those extra pixels. */
-  pixbuf = gdk_pixbuf_new_from_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
-                                              ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
+  pixbuf = decode_image_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
+                                       ICON_DECODE_PIXEL_SIZE);
   if (pixbuf != NULL)
     {
       texture = nuvashalauncher_texture_from_pixbuf (pixbuf);

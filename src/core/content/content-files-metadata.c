@@ -373,6 +373,7 @@ is_local_icon_name (const char *name)
          (g_ascii_strcasecmp (dot, ".png") == 0 ||
           g_ascii_strcasecmp (dot, ".jpg") == 0 ||
           g_ascii_strcasecmp (dot, ".jpeg") == 0 ||
+          g_ascii_strcasecmp (dot, ".gif") == 0 ||
           g_ascii_strcasecmp (dot, ".webp") == 0);
 }
 

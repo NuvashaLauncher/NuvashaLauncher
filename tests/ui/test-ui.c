@@ -146,6 +146,21 @@ static const char *const one_pixel_png_base64 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4"
   "z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
 
+/* A two-frame 1x1 animated GIF89a, stored under a .png filename to match
+ * the external icon cache path naming. */
+static const unsigned char animated_gif_bytes[] = {
+  'G', 'I', 'F', '8', '9', 'a', 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00,
+  0xff, 0xff, 0xff, 0x00, 0x00, 0x00,
+  0x21, 0xff, 0x0b, 'N', 'E', 'T', 'S', 'C', 'A', 'P', 'E', '2', '.', '0',
+  0x03, 0x01, 0x00, 0x00, 0x00,
+  0x21, 0xf9, 0x04, 0x04, 0x0a, 0x00, 0x00, 0x00,
+  0x2c, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+  0x02, 0x02, 0x44, 0x01, 0x00,
+  0x21, 0xf9, 0x04, 0x04, 0x0a, 0x00, 0x00, 0x00,
+  0x2c, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+  0x02, 0x02, 0x4c, 0x01, 0x00, 0x3b
+};
+
 static void
 test_icon_decode (void)
 {
@@ -153,6 +168,7 @@ test_icon_decode (void)
   g_autofree char *tmp = g_dir_make_tmp ("nuvashalauncher-ui-icon-XXXXXX", &error);
   g_autofree char *bad_path = NULL;
   g_autofree char *good_path = NULL;
+  g_autofree char *gif_path = NULL;
   g_autofree guchar *png = NULL;
   gsize png_len = 0;
   GtkWidget *icon = NULL;
@@ -162,6 +178,7 @@ test_icon_decode (void)
 
   bad_path = g_build_filename (tmp, "not-an-image.webp", NULL);
   good_path = g_build_filename (tmp, "one-pixel.png", NULL);
+  gif_path = g_build_filename (tmp, "animated-gif-cached-as.png", NULL);
 
   g_assert_true (g_file_set_contents (bad_path, "this is not an image", -1,
                                       &error));
@@ -170,6 +187,10 @@ test_icon_decode (void)
   png = g_base64_decode (one_pixel_png_base64, &png_len);
   g_assert_true (g_file_set_contents (good_path, (const char *) png,
                                       png_len, &error));
+  g_assert_no_error (error);
+
+  g_assert_true (g_file_set_contents (gif_path, (const char *) animated_gif_bytes,
+                                      sizeof animated_gif_bytes, &error));
   g_assert_no_error (error);
 
   icon = nuvashalauncher_icon_widget_new ("image-x-generic-symbolic");
@@ -195,6 +216,15 @@ test_icon_decode (void)
                      NUVASHALAUNCHER_ICON_SIZE);
   }
 
+  /* An animated GIF (even stored with a .png cache extension) decodes
+     to its first frame and is shown. */
+  nuvashalauncher_icon_widget_clear (icon);
+  g_assert_cmpstr (gtk_stack_get_visible_child_name (GTK_STACK (icon)), ==,
+                   "placeholder");
+  g_assert_true (nuvashalauncher_icon_widget_set_file (icon, gif_path));
+  g_assert_cmpstr (gtk_stack_get_visible_child_name (GTK_STACK (icon)), ==,
+                   "icon");
+
   g_assert_false (nuvashalauncher_icon_widget_set_file (icon, NULL));
 
   g_object_ref_sink (icon);
@@ -202,6 +232,7 @@ test_icon_decode (void)
 
   g_unlink (bad_path);
   g_unlink (good_path);
+  g_unlink (gif_path);
   g_rmdir (tmp);
 
   g_print ("ok - an undecodable icon keeps the placeholder\n");
