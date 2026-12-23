@@ -28,7 +28,6 @@ struct _NuvashaLauncherLogsPage
 
   GtkButton *copy;
   GtkButton *clear;
-  GtkButton *open;
   GtkTextView *view;
   GtkTextBuffer *buffer;
   GtkTextMark *end_mark;

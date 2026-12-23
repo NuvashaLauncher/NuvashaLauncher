@@ -267,22 +267,8 @@ on_output_batch (NuvashaLauncher *launcher G_GNUC_UNUSED,
 }
 
 /* ---------------------------------------------------------- *
- * The state line and the buttons
+ * The buttons
  * ---------------------------------------------------------- */
-
-static void
-update_controls (NuvashaLauncherLogsPage *self)
-{
-  g_autofree char *directory =
-    nuvashalauncher_launcher_get_log_directory (self->launcher);
-
-  /* Offering to open a folder that is not there is offering something
-     that cannot work. */
-  if (self->open != NULL)
-    gtk_widget_set_sensitive (GTK_WIDGET (self->open),
-                              directory != NULL &&
-                              g_file_test (directory, G_FILE_TEST_IS_DIR));
-}
 
 static void
 on_copy_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
@@ -361,51 +347,6 @@ on_clear_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
   nuvashalauncher_launcher_clear_log (self->launcher);
   reload_log (self);
-}
-
-static void
-open_finished (GObject *source, GAsyncResult *result,
-               gpointer user_data)
-{
-  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
-  g_autoptr (GError) error = NULL;
-
-  if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
-      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
-    nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Error"), error);
-
-  g_object_unref (self);
-}
-
-static void
-on_open_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
-  g_autofree char *directory =
-    nuvashalauncher_launcher_get_log_directory (self->launcher);
-
-  if (directory == NULL)
-    return;
-
-  /* Open the folder through GtkFileLauncher (XDG OpenURI portal). */
-  g_autoptr (GFile) file = g_file_new_for_path (directory);
-  g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
-  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
-  gtk_file_launcher_launch (launcher,
-                            GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL,
-                            NULL, open_finished, g_object_ref (self));
-}
-
-/* ---------------------------------------------------------- *
- * Following the launcher
- * ---------------------------------------------------------- */
-
-static void
-on_state_changed (NuvashaLauncher *launcher G_GNUC_UNUSED,
-                  NuvashaLauncherLaunchState state G_GNUC_UNUSED,
-                  const char *detail G_GNUC_UNUSED, gpointer user_data)
-{
-  update_controls (NUVASHALAUNCHER_LOGS_PAGE (user_data));
 }
 
 /* ---------------------------------------------------------- *
@@ -491,8 +432,6 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   g_signal_connect_object (self->copy, "clicked", G_CALLBACK (on_copy_clicked), self, 0);
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->clear), _("Clear"));
   g_signal_connect_object (self->clear, "clicked", G_CALLBACK (on_clear_clicked), self, 0);
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->open), _("Open Folder"));
-  g_signal_connect_object (self->open, "clicked", G_CALLBACK (on_open_clicked), self, 0);
   nuvashalauncher_ui_prepare_icon_button (self->search_clear, _("Clear"));
   g_signal_connect_object (self->search_clear, "clicked",
                            G_CALLBACK (logs_page_clear_query), self, 0);
@@ -574,12 +513,9 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
   g_signal_connect_object (adjustment, "changed",
                            G_CALLBACK (on_adjustment_bounds_changed), self, 0);
 
-  g_signal_connect_object (self->launcher, "state", G_CALLBACK (on_state_changed),
-                           self, 0);
   g_signal_connect_object (self->launcher, "output-batch",
                            G_CALLBACK (on_output_batch), self, 0);
 
-  update_controls (self);
   reload_log (self);
   self->first_map_handler =
     g_signal_connect_object (self, "map", G_CALLBACK (on_first_map), self, 0);
@@ -602,8 +538,6 @@ nuvashalauncher_logs_page_dispose (GObject *object)
     nuvashalauncher_logs_page_detach_header (self, self->header_bar);
   g_clear_object (&self->search_bar);
   g_clear_object (&self->search_button);
-  g_clear_object (&self->open);
-  g_clear_object (&self->copy);
   g_clear_object (&self->actions_box);
 
   /* The launcher outlives this page while a game is still running, so
@@ -652,7 +586,6 @@ nuvashalauncher_logs_page_class_init (NuvashaLauncherLogsPageClass *klass)
   gtk_widget_class_set_template_from_resource (
     widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/logs-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, bar);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, open);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, copy);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, clear);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, search_button);
@@ -677,8 +610,6 @@ nuvashalauncher_logs_page_init (NuvashaLauncherLogsPage *self)
   gtk_widget_init_template (GTK_WIDGET (self));
   g_object_ref (self->search_bar);
   g_object_ref (self->search_button);
-  g_object_ref (self->open);
-  g_object_ref (self->copy);
   g_object_ref (self->actions_box);
 }
 
@@ -702,11 +633,6 @@ nuvashalauncher_logs_page_attach_header (NuvashaLauncherLogsPage *self,
   if (gtk_widget_get_parent (GTK_WIDGET (self->actions_box)) == GTK_WIDGET (self->bar))
     gtk_box_remove (self->bar, GTK_WIDGET (self->actions_box));
   adw_header_bar_pack_end (header, GTK_WIDGET (self->actions_box));
-  gtk_box_remove (self->bar, GTK_WIDGET (self->open));
-  adw_header_bar_pack_start (header, GTK_WIDGET (self->open));
-  nuvashalauncher_ui_hide_in_compact_sidebar (header, GTK_WIDGET (self->open));
-  gtk_box_remove (self->bar, GTK_WIDGET (self->copy));
-  adw_header_bar_pack_start (header, GTK_WIDGET (self->copy));
   gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);
 }
 
@@ -729,9 +655,4 @@ nuvashalauncher_logs_page_detach_header (NuvashaLauncherLogsPage *self,
   if (gtk_widget_get_parent (GTK_WIDGET (self->actions_box)) != GTK_WIDGET (self->bar))
     gtk_box_append (self->bar, GTK_WIDGET (self->actions_box));
   gtk_widget_set_visible (GTK_WIDGET (self->bar), TRUE);
-
-  adw_header_bar_remove (header, GTK_WIDGET (self->open));
-  gtk_box_prepend (self->bar, GTK_WIDGET (self->open));
-  adw_header_bar_remove (header, GTK_WIDGET (self->copy));
-  gtk_box_insert_child_after (self->bar, GTK_WIDGET (self->copy), GTK_WIDGET (self->open));
 }

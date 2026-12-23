@@ -146,12 +146,6 @@ nuvashalauncher_worlds_page_reload (NuvashaLauncherWorldsPage *self)
 }
 
 static void
-on_refresh_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
-{
-  nuvashalauncher_worlds_page_reload (NUVASHALAUNCHER_WORLDS_PAGE (user_data));
-}
-
-static void
 nuvashalauncher_worlds_page_dispose (GObject *object)
 {
   NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (object);
@@ -169,7 +163,6 @@ nuvashalauncher_worlds_page_dispose (GObject *object)
   g_clear_object (&self->header_search_clamp);
   g_clear_object (&self->search_bar);
   g_clear_object (&self->add_button);
-  g_clear_object (&self->right_actions);
 
   g_clear_object (&self->instance);
   g_clear_object (&self->launcher);
@@ -202,9 +195,6 @@ nuvashalauncher_worlds_page_class_init (NuvashaLauncherWorldsPageClass *klass)
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, toasts);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, bar);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, add_button);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, right_actions);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, folder_button);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, refresh_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, stack);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, scroller);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, empty_add_button);
@@ -216,7 +206,6 @@ nuvashalauncher_worlds_page_init (NuvashaLauncherWorldsPage *self)
   self->worlds = g_ptr_array_new_with_free_func ((GDestroyNotify) worlds_page_world_entry_free);
   gtk_widget_init_template (GTK_WIDGET (self));
   g_object_ref (self->add_button);
-  g_object_ref (self->right_actions);
 }
 
 static void worlds_attach_own_header (NuvashaLauncherWorldsPage *self, AdwHeaderBar *header);
@@ -314,12 +303,6 @@ nuvashalauncher_worlds_page_new (NuvashaLauncherInstance *instance,
   nuvashalauncher_ui_prepare_icon_button (self->add_button, _("Add World…"));
   g_signal_connect_object (self->add_button, "clicked",
                            G_CALLBACK (worlds_page_on_add_world_clicked), self, 0);
-  nuvashalauncher_ui_prepare_icon_button (self->folder_button, _("Open Folder"));
-  g_signal_connect_object (self->folder_button, "clicked",
-                           G_CALLBACK (worlds_page_on_open_folder_clicked), self, 0);
-  nuvashalauncher_ui_prepare_icon_button (self->refresh_button, _("Refresh"));
-  g_signal_connect_object (self->refresh_button, "clicked",
-                           G_CALLBACK (on_refresh_clicked), self, 0);
   g_signal_connect_object (self->empty_add_button, "clicked",
                            G_CALLBACK (worlds_page_on_add_world_clicked), self, 0);
 
@@ -409,11 +392,6 @@ worlds_attach_own_header (NuvashaLauncherWorldsPage *self, AdwHeaderBar *header)
     gtk_box_remove (self->bar, self->add_button);
   adw_header_bar_pack_start (header, self->add_button);
 
-  if (gtk_widget_get_parent (self->right_actions) == GTK_WIDGET (self->bar))
-    gtk_box_remove (self->bar, self->right_actions);
-  adw_header_bar_pack_start (header, self->right_actions);
-  nuvashalauncher_ui_hide_in_compact_sidebar (header, self->right_actions);
-
   gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);
 }
 
@@ -423,12 +401,8 @@ worlds_detach_own_header (NuvashaLauncherWorldsPage *self, AdwHeaderBar *header)
   adw_header_bar_set_title_widget (header, NULL);
   if (gtk_widget_is_ancestor (self->add_button, GTK_WIDGET (header)))
     adw_header_bar_remove (header, self->add_button);
-  if (gtk_widget_is_ancestor (self->right_actions, GTK_WIDGET (header)))
-    adw_header_bar_remove (header, self->right_actions);
   if (gtk_widget_get_parent (self->add_button) != GTK_WIDGET (self->bar))
     gtk_box_prepend (self->bar, self->add_button);
-  if (gtk_widget_get_parent (self->right_actions) != GTK_WIDGET (self->bar))
-    gtk_box_append (self->bar, self->right_actions);
   gtk_widget_set_visible (GTK_WIDGET (self->bar), TRUE);
   if (self->header_search_clamp != NULL)
     adw_clamp_set_child (self->header_search_clamp, NULL);

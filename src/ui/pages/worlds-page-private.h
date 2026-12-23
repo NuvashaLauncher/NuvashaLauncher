@@ -36,9 +36,6 @@ struct _NuvashaLauncherWorldsPage {
   GtkWidget *back_button;
   GtkBox *bar;
   GtkWidget *add_button;
-  GtkWidget *right_actions;
-  GtkWidget *folder_button;
-  GtkWidget *refresh_button;
   GtkWidget *empty_add_button;
   GtkScrolledWindow *scroller;
   AdwViewStack *stack;
@@ -76,7 +73,6 @@ void worlds_page_rename_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_copy_seed (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_delete_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
-void worlds_page_on_open_folder_clicked (GtkButton *button, gpointer user_data);
 
 /* worlds-page-rows.c */
 GtkListView *worlds_page_create_list_view (NuvashaLauncherWorldsPage *self);

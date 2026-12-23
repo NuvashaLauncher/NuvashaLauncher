@@ -37,23 +37,6 @@
                             <property name="hexpand">true</property>
                           </object>
                         </child>
-                        <child>
-                          <object class="GtkBox" id="right_actions">
-                            <property name="orientation">horizontal</property>
-                            <property name="spacing">6</property>
-                            <property name="valign">center</property>
-                            <child>
-                              <object class="GtkButton" id="folder_button">
-                                <property name="icon-name">folder-symbolic</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkButton" id="refresh_button">
-                                <property name="icon-name">view-refresh-symbolic</property>
-                              </object>
-                            </child>
-                          </object>
-                        </child>
                       </object>
                     </child>
                     <child>

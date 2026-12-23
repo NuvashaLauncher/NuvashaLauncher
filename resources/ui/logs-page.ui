@@ -29,18 +29,6 @@
                       <class name="nuvashalauncher-page-actions"/>
                     </style>
                     <child>
-                      <object class="GtkButton" id="open">
-                        <property name="icon-name">folder-symbolic</property>
-                        <property name="valign">center</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="copy">
-                        <property name="icon-name">edit-copy-symbolic</property>
-                        <property name="valign">center</property>
-                      </object>
-                    </child>
-                    <child>
                       <object class="GtkButton" id="search_button">
                         <property name="icon-name">system-search-symbolic</property>
                         <property name="valign">center</property>
@@ -131,6 +119,12 @@
                         <property name="orientation">horizontal</property>
                         <property name="spacing">6</property>
                         <property name="valign">center</property>
+                        <child>
+                          <object class="GtkButton" id="copy">
+                            <property name="icon-name">edit-copy-symbolic</property>
+                            <property name="valign">center</property>
+                          </object>
+                        </child>
                         <child>
                           <object class="GtkButton" id="clear">
                             <property name="icon-name">edit-clear-symbolic</property>

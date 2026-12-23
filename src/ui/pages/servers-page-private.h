@@ -32,7 +32,6 @@ struct _NuvashaLauncherServersPage {
   AdwToastOverlay *toasts;
   GtkBox *bar;
   GtkWidget *add_button;
-  GtkWidget *refresh_button;
   GtkWidget *empty_add_button;
   GtkScrolledWindow *scroller;
   AdwViewStack *stack;
