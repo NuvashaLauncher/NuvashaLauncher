@@ -5,6 +5,7 @@
 #include "i18n.h"
 #include "accounts/auth-microsoft.h"
 #include "download/download.h"
+#include "curseforge/curseforge.h"
 #include "modrinth/modrinth.h"
 #include "modpack/modpack.h"
 #include "accounts/minecraft-services.h"
@@ -131,6 +132,20 @@ nuvashalauncher_error_message (const GError *error)
         case NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID: return response;
         case NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT: return _("The download is too large.");
         default: return io;
+        }
+    }
+  if (error->domain == NUVASHALAUNCHER_CURSEFORGE_ERROR)
+    {
+      switch (error->code)
+        {
+        case NUVASHALAUNCHER_CURSEFORGE_ERROR_NETWORK: return network;
+        case NUVASHALAUNCHER_CURSEFORGE_ERROR_HTTP: return http;
+        case NUVASHALAUNCHER_CURSEFORGE_ERROR_RATE_LIMIT: return rate;
+        case NUVASHALAUNCHER_CURSEFORGE_ERROR_NOT_FOUND:
+          return _("The requested file, project, or compatible version was not found.");
+        case NUVASHALAUNCHER_CURSEFORGE_ERROR_NO_API_KEY:
+          return _("No CurseForge API key is configured. Set one in Preferences or build with CURSEFORGE_API_KEY.");
+        default: return response;
         }
     }
   if (error->domain == NUVASHALAUNCHER_MODRINTH_ERROR)
