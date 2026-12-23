@@ -376,6 +376,7 @@ check_dependencies (NuvashaLauncherContentPage *self)
 }
 
 static void start_switch_to_curseforge (NuvashaLauncherContentPage *self);
+static void start_switch_to_modrinth (NuvashaLauncherContentPage *self);
 
 static void
 activate_action (GSimpleAction *action, GVariant *parameter G_GNUC_UNUSED, gpointer user_data)
@@ -393,6 +394,8 @@ activate_action (GSimpleAction *action, GVariant *parameter G_GNUC_UNUSED, gpoin
     nuvashalauncher_content_page_on_update_all_clicked (NULL, self);
   else if (g_str_equal (name, "switch-curseforge"))
     start_switch_to_curseforge (self);
+  else if (g_str_equal (name, "switch-modrinth"))
+    start_switch_to_modrinth (self);
   else if (content_page_can_edit (self))
     {
       if (g_str_equal (name, "add"))
@@ -554,6 +557,157 @@ start_switch_to_curseforge (NuvashaLauncherContentPage *self)
     (const guint32 *) fps->data, fps->len, on_switch_cf_ready, scan);
 }
 
+typedef struct {
+  NuvashaLauncherContentPage *page;
+  GHashTable *by_sha1;      /* sha1 -> char* path */
+  GPtrArray *scanned_names; /* char* filenames */
+  NuvashaLauncherTaskScope *op;
+} SwitchMrScan;
+
+static void
+switch_mr_scan_free (SwitchMrScan *scan)
+{
+  if (scan == NULL)
+    return;
+  if (scan->page != NULL)
+    g_object_remove_weak_pointer (G_OBJECT (scan->page), (gpointer *) &scan->page);
+  g_clear_pointer (&scan->by_sha1, g_hash_table_unref);
+  g_clear_pointer (&scan->scanned_names, g_ptr_array_unref);
+  g_clear_pointer (&scan->op, nuvashalauncher_task_scope_unref);
+  g_free (scan);
+}
+
+static void
+on_switch_mr_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  SwitchMrScan *scan = user_data;
+  NuvashaLauncherContentPage *self = scan->page;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GHashTable) matches =
+    nuvashalauncher_modrinth_versions_by_hashes_finish (result, &error);
+
+  if (self == NULL)
+    {
+      switch_mr_scan_free (scan);
+      return;
+    }
+
+  if (matches == NULL)
+    {
+      if (!nuvashalauncher_error_is_cancelled (error))
+        show_error (self, _("Could not scan Modrinth"), error);
+      switch_mr_scan_free (scan);
+      return;
+    }
+
+  g_autoptr (GHashTable) matched_names =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  guint switched = 0;
+
+  GHashTableIter iter;
+  gpointer key = NULL, val = NULL;
+  g_hash_table_iter_init (&iter, matches);
+  while (g_hash_table_iter_next (&iter, &key, &val))
+    {
+      const char *sha1 = key;
+      NuvashaLauncherModrinthVersion *v = val;
+      const char *path = g_hash_table_lookup (scan->by_sha1, sha1);
+      if (path == NULL || self->installed.files == NULL)
+        continue;
+
+      for (guint j = 0; j < self->installed.files->len; j++)
+        {
+          NuvashaLauncherContentFile *f = g_ptr_array_index (self->installed.files, j);
+          if (g_strcmp0 (f->path, path) == 0)
+            {
+              g_free (f->provider);
+              f->provider = g_strdup ("Modrinth");
+              g_free (f->project_id);
+              f->project_id = g_strdup (v->project_id);
+              g_free (f->version_id);
+              f->version_id = g_strdup (v->version_id);
+              queue_persist_identified_file (self, f);
+              nuvashalauncher_content_page_refresh_file (self, f);
+              g_hash_table_add (matched_names, g_strdup (f->filename));
+              switched++;
+              break;
+            }
+        }
+    }
+
+  flush_dirty_index_files (self);
+
+  g_autoptr (GString) missing = g_string_new (NULL);
+  guint missing_count = 0;
+  for (guint i = 0; i < scan->scanned_names->len; i++)
+    {
+      const char *fname = g_ptr_array_index (scan->scanned_names, i);
+      if (!g_hash_table_contains (matched_names, fname))
+        {
+          if (missing_count > 0)
+            g_string_append_c (missing, '\n');
+          g_string_append_printf (missing, "• %s", fname);
+          missing_count++;
+        }
+    }
+
+  if (missing_count == 0)
+    {
+      g_autofree char *msg = g_strdup_printf (
+        ngettext ("Switched %u item to Modrinth.", "Switched %u items to Modrinth.", switched),
+        switched);
+      nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), msg);
+    }
+  else
+    {
+      g_autofree char *body = g_strdup_printf (
+        _("Switched %u item(s) to Modrinth.\n\nCould not find %u item(s) on Modrinth:\n%s"),
+        switched, missing_count, missing->str);
+      AdwDialog *alert = adw_alert_dialog_new (_("Modrinth Provider Scan"), body);
+      adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
+      adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
+      adw_dialog_present (alert, GTK_WIDGET (self));
+    }
+
+  switch_mr_scan_free (scan);
+}
+
+static void
+start_switch_to_modrinth (NuvashaLauncherContentPage *self)
+{
+  if (self->installed.files == NULL || self->installed.files->len == 0)
+    return;
+
+  g_autoptr (GPtrArray) hashes = g_ptr_array_new_with_free_func (g_free);
+  SwitchMrScan *scan = g_new0 (SwitchMrScan, 1);
+  scan->page = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &scan->page);
+  scan->by_sha1 = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+  scan->scanned_names = g_ptr_array_new_with_free_func (g_free);
+
+  for (guint i = 0; i < self->installed.files->len; i++)
+    {
+      NuvashaLauncherContentFile *f = g_ptr_array_index (self->installed.files, i);
+      if (g_strcmp0 (f->provider, "Modrinth") == 0 || f->sha1 == NULL || f->sha1[0] == '\0')
+        continue;
+
+      g_ptr_array_add (hashes, g_strdup (f->sha1));
+      g_hash_table_replace (scan->by_sha1, g_strdup (f->sha1), g_strdup (f->path));
+      g_ptr_array_add (scan->scanned_names, g_strdup (f->filename));
+    }
+
+  if (hashes->len == 0)
+    {
+      nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts),
+                                     _("All items are already on Modrinth."));
+      switch_mr_scan_free (scan);
+      return;
+    }
+
+  scan->op = nuvashalauncher_modrinth_versions_by_hashes_async (
+    hashes, on_switch_mr_ready, scan);
+}
+
 static void
 sync_actions (GtkWidget *popover G_GNUC_UNUSED, gpointer user_data)
 {
@@ -604,6 +758,7 @@ nuvashalauncher_content_page_build_actions (NuvashaLauncherContentPage *self)
     { "update", _("Check for Updates"), 1, FALSE },
     { "check-dependencies", _("Check Dependencies"), 1, TRUE },
     { "switch-curseforge", _("Switch Provider to CurseForge"), 1, FALSE },
+    { "switch-modrinth", _("Switch Provider to Modrinth"), 1, FALSE },
     { "enable", _("Enable All"), 2, TRUE },
     { "disable", _("Disable All"), 2, TRUE },
   };

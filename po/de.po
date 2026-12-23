@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:07-0300\n"
+"POT-Creation-Date: 2026-12-23 20:13-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -247,6 +247,35 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
+msgid "Could not scan Modrinth"
+msgstr "Modrinth konnte nicht gefunden werden"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Switched %u item to Modrinth."
+msgid_plural "Switched %u items to Modrinth."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid ""
+"Switched %u item(s) to Modrinth.\n"
+"\n"
+"Could not find %u item(s) on Modrinth:\n"
+"%s"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Modrinth Provider Scan"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "All items are already on Modrinth."
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Add from File…"
 msgstr "Welt hinzufügen…"
 
@@ -266,6 +295,10 @@ msgstr "Nach Updates suchen"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Switch Provider to Modrinth"
 msgstr ""
 
 #: src/ui/pages/content/content-page-actions.c
@@ -2005,6 +2038,11 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr ""
 "Erstellen Sie eine neue Instanz oder importieren Sie ein Modpack, um "
 "loszulegen."
+
+#: src/ui/window/main-window.c
+#, c-format
+msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
+msgstr ""
 
 #: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."

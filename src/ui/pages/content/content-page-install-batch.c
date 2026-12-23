@@ -3,6 +3,7 @@
  */
 
 #include "content-page-install-private.h"
+#include "curseforge/curseforge.h"
 #include "util/i18n.h"
 #include "modrinth/modrinth.h"
 #include "util/task.h"
@@ -125,6 +126,50 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
 }
 
 static void
+on_batch_cf_project_versions_ready (GObject *source G_GNUC_UNUSED,
+                                    GAsyncResult *result,
+                                    gpointer user_data)
+{
+  BatchProjectOp *op = user_data;
+  BatchPlanRun *batch = op->batch;
+  NuvashaLauncherModrinthProject *current = op->project;
+  NuvashaLauncherContentPage *self = batch->page;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) cf_files =
+    nuvashalauncher_curseforge_files_finish (result, &error);
+
+  g_free (op);
+  batch->in_flight--;
+
+  if (self == NULL || g_cancellable_is_cancelled (batch->children_cancellable))
+    {
+      g_cancellable_cancel (batch->children_cancellable);
+      if (batch->in_flight == 0)
+        batch_plan_free (batch);
+      return;
+    }
+
+  if (cf_files != NULL && cf_files->len > 0)
+    {
+      NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (cf_files, 0);
+      g_autoptr (NuvashaLauncherModrinthVersion) version =
+        nuvashalauncher_curseforge_file_to_modrinth_version (cf);
+      const char *title = current->title != NULL ? current->title : version->name;
+
+      g_ptr_array_add (batch->selected_titles, g_strdup (title));
+      if (version->project_id != NULL && !g_hash_table_contains (batch->seen, version->project_id))
+        g_hash_table_add (batch->seen, g_strdup (version->project_id));
+
+      InstallFile *own = content_install_file_of (version, NULL, FALSE, current->title);
+      if (own != NULL)
+        g_ptr_array_add (batch->files, own);
+    }
+
+  if (batch->in_flight == 0)
+    batch_plan_resolve_dependencies (batch);
+}
+
+static void
 batch_plan_resolve_projects (BatchPlanRun *batch)
 {
   NuvashaLauncherContentPage *self = batch->page;
@@ -158,11 +203,23 @@ batch_plan_resolve_projects (BatchPlanRun *batch)
       op->project = p;
       batch->in_flight++;
 
-      nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_modrinth_versions_async (
-          p->project_id, self->type, self->minecraft_version, self->loader,
-          on_batch_project_versions_ready, op),
-        batch->children_cancellable);
+      if (self->browse.use_curseforge)
+        {
+          guint mod_id = (guint) g_ascii_strtoull (p->project_id, NULL, 10);
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_curseforge_files_async (
+              mod_id, self->minecraft_version, self->loader,
+              on_batch_cf_project_versions_ready, op),
+            batch->children_cancellable);
+        }
+      else
+        {
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_modrinth_versions_async (
+              p->project_id, self->type, self->minecraft_version, self->loader,
+              on_batch_project_versions_ready, op),
+            batch->children_cancellable);
+        }
     }
 }
 

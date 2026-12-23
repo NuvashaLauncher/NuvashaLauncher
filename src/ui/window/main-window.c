@@ -9,6 +9,7 @@
 
 #include "main-window.h"
 #include "main-window-private.h"
+#include "modpack/modpack-curseforge.h"
 #include "modpack/modpack-prism.h"
 #include "download/cache.h"
 #include "dialogs/create-instance-dialog.h"
@@ -44,6 +45,38 @@ nuvashalauncher_main_window_import_file (NuvashaLauncherMainWindow *self, const 
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW (self));
   g_return_if_fail (path != NULL && *path != '\0');
+
+  if (nuvashalauncher_modpack_is_curseforge_zip (path))
+    {
+      g_autoptr (GError) error = NULL;
+      g_autoptr (NuvashaLauncherCfModpack) pack =
+        nuvashalauncher_cf_modpack_read_zip (path, &error);
+      if (pack == NULL)
+        {
+          nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
+                                          GTK_WIDGET (self->ui.toast_overlay), error);
+          return;
+        }
+      g_autofree char *name = pack->name != NULL
+        ? nuvashalauncher_instance_sanitize_name (pack->name)
+        : g_strdup ("CurseForge Modpack");
+      g_autoptr (NuvashaLauncherInstance) instance =
+        nuvashalauncher_instance_manager_create (
+          self->model->manager, name, NULL,
+          pack->minecraft_version, pack->loader, pack->loader_version, &error);
+      if (instance == NULL)
+        nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
+                                        GTK_WIDGET (self->ui.toast_overlay), error);
+      else
+        {
+          g_autofree char *msg = g_strdup_printf (
+            _("Imported CurseForge modpack \"%s\" (%u mods listed)."),
+            name, pack->files->len);
+          nuvashalauncher_ui_show_toast (GTK_WIDGET (self),
+                                         GTK_WIDGET (self->ui.toast_overlay), msg);
+        }
+      return;
+    }
 
   if (nuvashalauncher_modpack_is_prism_zip (path))
     {
