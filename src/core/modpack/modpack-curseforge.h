@@ -1,0 +1,47 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+/* CurseForge modpack (.zip containing manifest.json + overrides/) parser. */
+
+#ifndef NUVASHALAUNCHER_MODPACK_CURSEFORGE_H
+#define NUVASHALAUNCHER_MODPACK_CURSEFORGE_H
+
+#include <gio/gio.h>
+
+#include "instance/instance.h"
+
+G_BEGIN_DECLS
+
+typedef struct {
+  guint project_id;
+  guint file_id;
+  gboolean required;
+} NuvashaLauncherCfModpackFile;
+
+typedef struct {
+  char *name;
+  char *version;
+  char *author;
+  char *minecraft_version;
+  NuvashaLauncherLoader loader;
+  char *loader_version;
+  char *overrides_dir; /* usually "overrides" */
+  GPtrArray *files;    /* NuvashaLauncherCfModpackFile* */
+} NuvashaLauncherCfModpack;
+
+void nuvashalauncher_cf_modpack_free (NuvashaLauncherCfModpack *pack);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCfModpack, nuvashalauncher_cf_modpack_free)
+
+gboolean nuvashalauncher_modpack_is_curseforge_zip (const char *zip_path);
+
+NuvashaLauncherCfModpack *nuvashalauncher_cf_modpack_parse_manifest (const char *json,
+                                                                     gssize      length,
+                                                                     GError    **error);
+
+NuvashaLauncherCfModpack *nuvashalauncher_cf_modpack_read_zip (const char *zip_path,
+                                                               GError    **error);
+
+G_END_DECLS
+
+#endif /* NUVASHALAUNCHER_MODPACK_CURSEFORGE_H */
