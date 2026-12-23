@@ -16,6 +16,9 @@ src/core/content/content-files.c
 src/core/content/content-format.c
 src/core/content/content-index.c
 src/core/content/content-install-model.c
+src/core/curseforge/curseforge-fingerprint.c
+src/core/curseforge/curseforge-json.c
+src/core/curseforge/curseforge-requests.c
 src/ui/pages/content/content-page-actions.c
 src/ui/pages/content/content-page-browser.c
 src/ui/pages/content/content-page-details.c
@@ -120,6 +123,7 @@ src/core/minecraft/minecraft-versions-json.c
 src/core/minecraft/minecraft-versions.c
 src/core/modpack/modpack-archive-operations.c
 src/core/modpack/modpack-archive.c
+src/core/modpack/modpack-curseforge.c
 src/core/modpack/modpack-export.c
 src/core/modpack/modpack-install-files.c
 src/core/modpack/modpack-install.c

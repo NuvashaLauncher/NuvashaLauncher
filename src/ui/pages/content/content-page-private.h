@@ -127,6 +127,7 @@ struct _NuvashaLauncherContentPage
     GHashTable *selected_projects;
     GPtrArray *loaders;
     char *sort;
+    gboolean use_curseforge;
     gboolean filter_dirty;
     guint64 search_generation;
     AdwDialog *version_picker;

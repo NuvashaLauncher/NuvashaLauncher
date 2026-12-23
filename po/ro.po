@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:36-0300\n"
+"POT-Creation-Date: 2026-12-23 20:03-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -288,6 +288,11 @@ msgid "Could not search Modrinth"
 msgstr "Nu s-a putut efectua căutarea pentru Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
+#, fuzzy
+msgid "Could not search CurseForge"
+msgstr "Nu s-a putut efectua căutarea pentru Modrinth"
+
+#: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/window/main-window-ui.c
 msgid "Downloads"
@@ -327,6 +332,11 @@ msgstr "Alte"
 #: src/ui/pages/content/content-page-browser.c
 msgid "Could not load categories"
 msgstr "Nu s-au putut încărca categoriile"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/core/modrinth/modrinth-categories.c
+msgid "Categories"
+msgstr "Categorii"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
@@ -2009,10 +2019,6 @@ msgstr "Strălucire difuză"
 #: src/core/modrinth/modrinth-categories.c
 msgid "Cartoon"
 msgstr "Desene animate"
-
-#: src/core/modrinth/modrinth-categories.c
-msgid "Categories"
-msgstr "Categorii"
 
 #: src/core/modrinth/modrinth-categories.c
 msgid "Colored lighting"

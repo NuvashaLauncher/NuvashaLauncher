@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:36-0300\n"
+"POT-Creation-Date: 2026-12-23 20:03-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -276,6 +276,11 @@ msgid "Could not search Modrinth"
 msgstr "No se ha podido realizar la búsqueda de «Modrinth»"
 
 #: src/ui/pages/content/content-page-browser.c
+#, fuzzy
+msgid "Could not search CurseForge"
+msgstr "No se ha podido realizar la búsqueda de «Modrinth»"
+
+#: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/window/main-window-ui.c
 msgid "Downloads"
@@ -315,6 +320,11 @@ msgstr "Otros"
 #: src/ui/pages/content/content-page-browser.c
 msgid "Could not load categories"
 msgstr "No se han podido cargar las categorías"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/core/modrinth/modrinth-categories.c
+msgid "Categories"
+msgstr "Categorías"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
@@ -1984,10 +1994,6 @@ msgstr "Resplandor"
 #: src/core/modrinth/modrinth-categories.c
 msgid "Cartoon"
 msgstr "Caricatura"
-
-#: src/core/modrinth/modrinth-categories.c
-msgid "Categories"
-msgstr "Categorías"
 
 #: src/core/modrinth/modrinth-categories.c
 msgid "Colored lighting"

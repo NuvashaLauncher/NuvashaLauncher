@@ -96,5 +96,9 @@
       <default>false</default>
       <summary>Whether the main window was maximized when closed</summary>
     </key>
+    <key name="curseforge-api-key" type="s">
+      <default>''</default>
+      <summary>Optional CurseForge Core API key for browsing and downloading CurseForge content</summary>
+    </key>
   </schema>
 </schemalist>

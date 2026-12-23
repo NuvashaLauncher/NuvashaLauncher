@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:36-0300\n"
+"POT-Creation-Date: 2026-12-23 20:03-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -286,6 +286,11 @@ msgid "Could not search Modrinth"
 msgstr "Prohledání Modrinthu se nezdařilo"
 
 #: src/ui/pages/content/content-page-browser.c
+#, fuzzy
+msgid "Could not search CurseForge"
+msgstr "Prohledání Modrinthu se nezdařilo"
+
+#: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/window/main-window-ui.c
 msgid "Downloads"
@@ -325,6 +330,11 @@ msgstr "Ostatní"
 #: src/ui/pages/content/content-page-browser.c
 msgid "Could not load categories"
 msgstr "Nelze načíst kategorie"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/core/modrinth/modrinth-categories.c
+msgid "Categories"
+msgstr "Kategorie"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
@@ -1986,10 +1996,6 @@ msgstr "Záře"
 #: src/core/modrinth/modrinth-categories.c
 msgid "Cartoon"
 msgstr "Kreslené"
-
-#: src/core/modrinth/modrinth-categories.c
-msgid "Categories"
-msgstr "Kategorie"
 
 #: src/core/modrinth/modrinth-categories.c
 msgid "Colored lighting"

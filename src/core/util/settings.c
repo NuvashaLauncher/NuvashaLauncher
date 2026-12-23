@@ -5,6 +5,7 @@
 /* NuvashaLauncherSettings: desktop preferences backed by GSettings. */
 
 #include "settings.h"
+#include "curseforge/curseforge.h"
 
 #include <unistd.h>
 
@@ -47,6 +48,7 @@ struct _NuvashaLauncherSettings
   gboolean default_use_dedicated_gpu;
   gboolean default_use_gamemode;
   gboolean default_use_mangohud;
+  char *curseforge_api_key;
   GSettings *desktop_settings;
   GSettingsSchema *desktop_schema;
 };
@@ -892,4 +894,37 @@ nuvashalauncher_settings_init (NuvashaLauncherSettings *self)
 
   if (self->desktop_settings != NULL)
     load (self);
+
+  if (has_schema_key (self, "curseforge-api-key"))
+    {
+      self->curseforge_api_key = g_settings_get_string (self->desktop_settings, "curseforge-api-key");
+      if (self->curseforge_api_key != NULL && self->curseforge_api_key[0] != '\0')
+        nuvashalauncher_curseforge_set_api_key (self->curseforge_api_key);
+    }
+}
+
+const char *
+nuvashalauncher_settings_get_curseforge_api_key (NuvashaLauncherSettings *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), "");
+  return self->curseforge_api_key != NULL ? self->curseforge_api_key : "";
+}
+
+gboolean
+nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
+                                                 const char *value,
+                                                 GError **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  const char *next = value != NULL ? value : "";
+  g_free (self->curseforge_api_key);
+  self->curseforge_api_key = g_strdup (next);
+  nuvashalauncher_curseforge_set_api_key (next);
+
+  if (has_schema_key (self, "curseforge-api-key"))
+    g_settings_set_string (self->desktop_settings, "curseforge-api-key", next);
+
+  return TRUE;
 }
