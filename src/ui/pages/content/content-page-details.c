@@ -3,6 +3,7 @@
  */
 
 #include "content-page-private.h"
+#include "curseforge/curseforge.h"
 #include "download/downloads.h"
 #include "util/i18n.h"
 #include "util/task.h"
@@ -204,6 +205,66 @@ on_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   row_version_fetch_free (fetch);
 }
 
+static void
+on_choose_cf_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                             gpointer user_data)
+{
+  RowVersionFetch *fetch = user_data;
+  NuvashaLauncherContentPage *self = fetch->page;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) cf_files =
+    nuvashalauncher_curseforge_files_finish (result, &error);
+
+  if (fetch->dialog == NULL || g_cancellable_is_cancelled (fetch->cancellable) ||
+      self == NULL || self->browse.model == NULL ||
+      g_cancellable_is_cancelled (self->browse.model->cancellable))
+    {
+      row_version_fetch_free (fetch);
+      return;
+    }
+
+  if (error != NULL)
+    {
+      adw_dialog_close (fetch->dialog);
+      if (!nuvashalauncher_error_is_cancelled (error))
+        show_error (self, _("Could not load versions. Try again."), error);
+      row_version_fetch_free (fetch);
+      return;
+    }
+
+  if (cf_files == NULL || cf_files->len == 0)
+    {
+      g_autofree char *msg = g_strdup_printf (
+        _("No compatible version found for Minecraft %s."), self->minecraft_version);
+      nuvashalauncher_modrinth_version_picker_show_empty (
+        fetch->dialog, nuvashalauncher_content_type_icon (self->type), msg);
+      row_version_fetch_free (fetch);
+      return;
+    }
+
+  g_autoptr (GPtrArray) versions = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+  for (guint i = 0; i < cf_files->len; i++)
+    {
+      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (cf_files, i);
+      g_ptr_array_add (versions, nuvashalauncher_curseforge_file_to_modrinth_version (f));
+    }
+
+  ContentPickerState *state = g_new0 (ContentPickerState, 1);
+  state->page = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &state->page);
+  state->dialog = fetch->dialog;
+  state->project_title = g_strdup (fetch->project_title);
+
+  NuvashaLauncherModrinthVersion *first = g_ptr_array_index (versions, 0);
+  NuvashaLauncherContentFile *installed =
+    installed_project_file (self, first->project_id);
+  nuvashalauncher_modrinth_version_picker_populate (
+    fetch->dialog, versions, installed != NULL ? installed->version_id : NULL, installed != NULL,
+    build_content_version_row, on_picker_install, state, content_picker_state_free);
+  row_version_fetch_free (fetch);
+}
+
 void
 nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
                                            NuvashaLauncherModrinthProject *project)
@@ -225,8 +286,18 @@ nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
   fetch->dialog = g_object_ref (dialog);
   fetch->cancellable = g_object_ref (cancellable);
 
-  fetch->operation = nuvashalauncher_modrinth_versions_async (
-    project->project_id, self->type, self->minecraft_version, self->loader,
-    on_choose_versions_ready, fetch);
+  if (self->browse.use_curseforge)
+    {
+      guint mod_id = (guint) g_ascii_strtoull (project->project_id, NULL, 10);
+      fetch->operation = nuvashalauncher_curseforge_files_async (
+        mod_id, self->minecraft_version, self->loader,
+        on_choose_cf_versions_ready, fetch);
+    }
+  else
+    {
+      fetch->operation = nuvashalauncher_modrinth_versions_async (
+        project->project_id, self->type, self->minecraft_version, self->loader,
+        on_choose_versions_ready, fetch);
+    }
   nuvashalauncher_task_scope_follow_cancellable (fetch->operation, fetch->cancellable);
 }

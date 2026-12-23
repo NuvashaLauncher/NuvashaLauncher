@@ -117,6 +117,11 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCurseforgeProject, nuvashalauncher
 NuvashaLauncherModrinthProject *nuvashalauncher_curseforge_project_to_modrinth (
   const NuvashaLauncherCurseforgeProject *project);
 
+/* Converts a CurseForge file into NuvashaLauncherModrinthVersion shape so
+ * the shared version picker and install pipeline can handle it directly. */
+NuvashaLauncherModrinthVersion *nuvashalauncher_curseforge_file_to_modrinth_version (
+  const NuvashaLauncherCurseforgeFile *file);
+
 typedef struct {
   GPtrArray *projects; /* NuvashaLauncherCurseforgeProject* */
   guint64 total_count;

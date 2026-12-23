@@ -3,6 +3,7 @@
  */
 
 #include "content-page-private.h"
+#include "curseforge/curseforge.h"
 #include "content/content-files-private.h"
 #include "util/json.h"
 #include <json-glib/json-glib.h>
@@ -374,6 +375,8 @@ check_dependencies (NuvashaLauncherContentPage *self)
   adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
 }
 
+static void start_switch_to_curseforge (NuvashaLauncherContentPage *self);
+
 static void
 activate_action (GSimpleAction *action, GVariant *parameter G_GNUC_UNUSED, gpointer user_data)
 {
@@ -388,6 +391,8 @@ activate_action (GSimpleAction *action, GVariant *parameter G_GNUC_UNUSED, gpoin
     check_dependencies (self);
   else if (g_str_equal (name, "update"))
     nuvashalauncher_content_page_on_update_all_clicked (NULL, self);
+  else if (g_str_equal (name, "switch-curseforge"))
+    start_switch_to_curseforge (self);
   else if (content_page_can_edit (self))
     {
       if (g_str_equal (name, "add"))
@@ -395,6 +400,158 @@ activate_action (GSimpleAction *action, GVariant *parameter G_GNUC_UNUSED, gpoin
       else if (self->installed.files != NULL)
         confirm_bulk (self, g_str_equal (name, "enable"));
     }
+}
+
+typedef struct {
+  NuvashaLauncherContentPage *page;
+  GHashTable *by_fingerprint; /* GUINT_TO_POINTER(fp) -> char* path */
+  GPtrArray *scanned_names;   /* char* filenames */
+  NuvashaLauncherTaskScope *op;
+} SwitchCfScan;
+
+static void
+switch_cf_scan_free (SwitchCfScan *scan)
+{
+  if (scan == NULL)
+    return;
+  if (scan->page != NULL)
+    g_object_remove_weak_pointer (G_OBJECT (scan->page), (gpointer *) &scan->page);
+  g_clear_pointer (&scan->by_fingerprint, g_hash_table_unref);
+  g_clear_pointer (&scan->scanned_names, g_ptr_array_unref);
+  g_clear_pointer (&scan->op, nuvashalauncher_task_scope_unref);
+  g_free (scan);
+}
+
+static void
+on_switch_cf_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  SwitchCfScan *scan = user_data;
+  NuvashaLauncherContentPage *self = scan->page;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) matches =
+    nuvashalauncher_curseforge_fingerprints_finish (result, &error);
+
+  if (self == NULL)
+    {
+      switch_cf_scan_free (scan);
+      return;
+    }
+
+  if (matches == NULL)
+    {
+      if (!nuvashalauncher_error_is_cancelled (error))
+        show_error (self, _("Could not scan CurseForge"), error);
+      switch_cf_scan_free (scan);
+      return;
+    }
+
+  g_autoptr (GHashTable) matched_paths =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  guint switched = 0;
+
+  for (guint i = 0; i < matches->len; i++)
+    {
+      NuvashaLauncherCurseforgeFingerprintMatch *m = g_ptr_array_index (matches, i);
+      const char *path = g_hash_table_lookup (scan->by_fingerprint,
+                                              GUINT_TO_POINTER (m->fingerprint));
+      if (path == NULL || self->installed.files == NULL)
+        continue;
+
+      for (guint j = 0; j < self->installed.files->len; j++)
+        {
+          NuvashaLauncherContentFile *f = g_ptr_array_index (self->installed.files, j);
+          if (g_strcmp0 (f->path, path) == 0)
+            {
+              g_free (f->provider);
+              f->provider = g_strdup ("CurseForge");
+              g_free (f->project_id);
+              f->project_id = g_strdup_printf ("%u", m->mod_id);
+              g_free (f->version_id);
+              f->version_id = g_strdup_printf ("%u", m->file->file_id);
+              queue_persist_identified_file (self, f);
+              nuvashalauncher_content_page_refresh_file (self, f);
+              g_hash_table_add (matched_paths, g_strdup (f->filename));
+              switched++;
+              break;
+            }
+        }
+    }
+
+  flush_dirty_index_files (self);
+
+  g_autoptr (GString) missing = g_string_new (NULL);
+  guint missing_count = 0;
+  for (guint i = 0; i < scan->scanned_names->len; i++)
+    {
+      const char *fname = g_ptr_array_index (scan->scanned_names, i);
+      if (!g_hash_table_contains (matched_paths, fname))
+        {
+          if (missing_count > 0)
+            g_string_append_c (missing, '\n');
+          g_string_append_printf (missing, "• %s", fname);
+          missing_count++;
+        }
+    }
+
+  if (missing_count == 0)
+    {
+      g_autofree char *msg = g_strdup_printf (
+        ngettext ("Switched %u item to CurseForge.", "Switched %u items to CurseForge.", switched),
+        switched);
+      nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), msg);
+    }
+  else
+    {
+      g_autofree char *body = g_strdup_printf (
+        _("Switched %u item(s) to CurseForge.\n\nCould not find %u item(s) on CurseForge:\n%s"),
+        switched, missing_count, missing->str);
+      AdwDialog *alert = adw_alert_dialog_new (_("CurseForge Provider Scan"), body);
+      adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
+      adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
+      adw_dialog_present (alert, GTK_WIDGET (self));
+    }
+
+  switch_cf_scan_free (scan);
+}
+
+static void
+start_switch_to_curseforge (NuvashaLauncherContentPage *self)
+{
+  if (self->installed.files == NULL || self->installed.files->len == 0)
+    return;
+
+  g_autoptr (GArray) fps = g_array_new (FALSE, FALSE, sizeof (guint32));
+  SwitchCfScan *scan = g_new0 (SwitchCfScan, 1);
+  scan->page = self;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &scan->page);
+  scan->by_fingerprint = g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
+  scan->scanned_names = g_ptr_array_new_with_free_func (g_free);
+
+  for (guint i = 0; i < self->installed.files->len; i++)
+    {
+      NuvashaLauncherContentFile *f = g_ptr_array_index (self->installed.files, i);
+      if (g_strcmp0 (f->provider, "CurseForge") == 0 || f->path == NULL)
+        continue;
+
+      guint32 fp = 0;
+      if (nuvashalauncher_curseforge_fingerprint_file (f->path, &fp, NULL) && fp != 0)
+        {
+          g_array_append_val (fps, fp);
+          g_hash_table_replace (scan->by_fingerprint, GUINT_TO_POINTER (fp), g_strdup (f->path));
+          g_ptr_array_add (scan->scanned_names, g_strdup (f->filename));
+        }
+    }
+
+  if (fps->len == 0)
+    {
+      nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts),
+                                     _("All items are already on CurseForge."));
+      switch_cf_scan_free (scan);
+      return;
+    }
+
+  scan->op = nuvashalauncher_curseforge_fingerprints_async (
+    (const guint32 *) fps->data, fps->len, on_switch_cf_ready, scan);
 }
 
 static void
@@ -446,6 +603,7 @@ nuvashalauncher_content_page_build_actions (NuvashaLauncherContentPage *self)
     { "refresh", _("Refresh"), 0, FALSE },
     { "update", _("Check for Updates"), 1, FALSE },
     { "check-dependencies", _("Check Dependencies"), 1, TRUE },
+    { "switch-curseforge", _("Switch Provider to CurseForge"), 1, FALSE },
     { "enable", _("Enable All"), 2, TRUE },
     { "disable", _("Disable All"), 2, TRUE },
   };

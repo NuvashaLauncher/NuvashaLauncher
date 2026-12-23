@@ -306,6 +306,19 @@ configure_optional_tool_row (AdwSwitchRow *row,
     }
 }
 
+static void
+on_curseforge_api_key_apply (AdwEntryRow *row, gpointer user_data)
+{
+  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+  const char *key = gtk_editable_get_text (GTK_EDITABLE (row));
+  g_autoptr (GError) error = NULL;
+
+  nuvashalauncher_settings_set_curseforge_api_key (self->model->settings, key, &error);
+  if (error != NULL)
+    nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
+                                    GTK_WIDGET (self->ui.toast_overlay), error);
+}
+
 AdwDialog *
 main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
 {
@@ -355,6 +368,17 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
                      prefs->unstable_updates_row, "active", G_SETTINGS_BIND_DEFAULT);
   else
     gtk_widget_set_sensitive (GTK_WIDGET (prefs->unstable_updates_row), FALSE);
+
+  {
+    AdwPasswordEntryRow *cf_key_row = ADW_PASSWORD_ENTRY_ROW (adw_password_entry_row_new ());
+    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (cf_key_row), _("CurseForge API Key (Optional)"));
+    adw_entry_row_set_show_apply_button (ADW_ENTRY_ROW (cf_key_row), TRUE);
+    gtk_editable_set_text (GTK_EDITABLE (cf_key_row),
+                           nuvashalauncher_settings_get_curseforge_api_key (settings));
+    g_signal_connect_object (cf_key_row, "apply",
+                             G_CALLBACK (on_curseforge_api_key_apply), self, 0);
+    adw_preferences_group_add (prefs->mods_group, GTK_WIDGET (cf_key_row));
+  }
 
   configure_optional_tool_row (
     prefs->gamemode_row, "gamemoderun",

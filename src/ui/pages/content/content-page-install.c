@@ -359,7 +359,7 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         entry.env_client = "required";
         entry.env_server = run->page->type == NUVASHALAUNCHER_CONTENT_MOD
                              ? "required" : "unsupported";
-        entry.provider = "Modrinth";
+        entry.provider = run->page->browse.use_curseforge ? "CurseForge" : "Modrinth";
         entry.project_id = file->project_id;
         entry.project_name = file->project_name;
         entry.icon_url = file->project_id != NULL && run->page->browse.model != NULL
@@ -463,6 +463,22 @@ fetch_start_all (FetchRun *run)
       InstallFile *file = g_ptr_array_index (run->files, i);
       g_autofree char *path = g_build_filename (run->folder, file->filename, NULL);
       FetchFileOp *op = g_new0 (FetchFileOp, 1);
+
+      if (file->url == NULL || file->url[0] == '\0')
+        {
+          if (run->page != NULL)
+            {
+              g_autofree char *body = g_strdup_printf (
+                _("The author of \"%s\" disabled third-party downloads on CurseForge. "
+                  "Download it manually from CurseForge and drop the file into your instance folder."),
+                file->project_name != NULL ? file->project_name : file->filename);
+              AdwDialog *alert = adw_alert_dialog_new (_("Manual Download Required"), body);
+              adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
+              adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
+              adw_dialog_present (alert, GTK_WIDGET (run->page));
+            }
+          continue;
+        }
 
       op->run = run;
       op->file = file;

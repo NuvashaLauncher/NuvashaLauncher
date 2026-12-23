@@ -128,6 +128,59 @@ nuvashalauncher_curseforge_project_to_modrinth (const NuvashaLauncherCurseforgeP
   return out;
 }
 
+NuvashaLauncherModrinthVersion *
+nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCurseforgeFile *file)
+{
+  g_return_val_if_fail (file != NULL, NULL);
+
+  NuvashaLauncherModrinthVersion *v = g_new0 (NuvashaLauncherModrinthVersion, 1);
+  v->version_id = g_strdup_printf ("%u", file->file_id);
+  v->project_id = g_strdup_printf ("%u", file->mod_id);
+  v->name = g_strdup (file->display_name != NULL ? file->display_name : file->file_name);
+  v->version_number = g_strdup_printf ("%u", file->file_id);
+  v->version_type = g_strdup (file->release_type == 1 ? "release"
+                            : file->release_type == 2 ? "beta"
+                                                      : "alpha");
+  v->game_versions = g_ptr_array_new_with_free_func (g_free);
+  v->loaders = g_ptr_array_new_with_free_func (g_free);
+  v->files = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_modrinth_file_free);
+  v->dependencies = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+
+  if (file->game_versions != NULL)
+    {
+      for (guint i = 0; i < file->game_versions->len; i++)
+        g_ptr_array_add (v->game_versions,
+                         g_strdup (g_ptr_array_index (file->game_versions, i)));
+    }
+
+  NuvashaLauncherModrinthFile *mf = g_new0 (NuvashaLauncherModrinthFile, 1);
+  mf->filename = g_strdup (file->file_name);
+  mf->url = g_strdup (file->download_url); /* NULL when blocked by author */
+  mf->sha1 = g_strdup (file->sha1);
+  mf->size = file->file_length;
+  mf->primary = TRUE;
+  g_ptr_array_add (v->files, mf);
+
+  if (file->dependencies != NULL)
+    {
+      for (guint i = 0; i < file->dependencies->len; i++)
+        {
+          NuvashaLauncherCurseforgeDependency *d = g_ptr_array_index (file->dependencies, i);
+          NuvashaLauncherModrinthDependency *md = g_new0 (NuvashaLauncherModrinthDependency, 1);
+          md->project_id = g_strdup_printf ("%u", d->mod_id);
+          md->type = d->relation_type == 3 ? NUVASHALAUNCHER_DEPENDENCY_REQUIRED
+                   : d->relation_type == 2 ? NUVASHALAUNCHER_DEPENDENCY_OPTIONAL
+                   : d->relation_type == 5 ? NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE
+                                           : NUVASHALAUNCHER_DEPENDENCY_EMBEDDED;
+          g_ptr_array_add (v->dependencies, md);
+        }
+    }
+
+  return v;
+}
+
 void
 nuvashalauncher_curseforge_search_result_free (NuvashaLauncherCurseforgeSearchResult *res)
 {

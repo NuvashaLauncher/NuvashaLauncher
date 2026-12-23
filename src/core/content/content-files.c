@@ -32,6 +32,7 @@ nuvashalauncher_content_file_free (NuvashaLauncherContentFile *file)
   g_free (file->sha1);
   g_free (file->sha512);
   g_free (file->download_url);
+  g_free (file->provider);
   g_free (file->project_id);
   g_free (file->local_id);
   g_free (file->local_version);

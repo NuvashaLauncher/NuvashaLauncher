@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:03-0300\n"
+"POT-Creation-Date: 2026-12-23 20:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -207,11 +207,40 @@ msgstr "%s に必要"
 msgid "Check Dependencies"
 msgstr "依存関係："
 
-#: src/ui/pages/content/content-page-actions.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
 msgid "Close"
 msgstr "閉じる"
+
+#: src/ui/pages/content/content-page-actions.c
+#, fuzzy
+msgid "Could not scan CurseForge"
+msgstr "Modrinth の検索に失敗しました"
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid "Switched %u item to CurseForge."
+msgid_plural "Switched %u items to CurseForge."
+msgstr[0] ""
+
+#: src/ui/pages/content/content-page-actions.c
+#, c-format
+msgid ""
+"Switched %u item(s) to CurseForge.\n"
+"\n"
+"Could not find %u item(s) on CurseForge:\n"
+"%s"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "CurseForge Provider Scan"
+msgstr ""
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "All items are already on CurseForge."
+msgstr ""
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -231,6 +260,10 @@ msgstr "更新"
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
 msgstr "更新を確認"
+
+#: src/ui/pages/content/content-page-actions.c
+msgid "Switch Provider to CurseForge"
+msgstr ""
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -467,6 +500,18 @@ msgstr "The replaced file “%s” could not be removed"
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
 msgstr "フォルダーを作成できませんでした"
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"it manually from CurseForge and drop the file into your instance folder."
+msgstr ""
+
+#: src/ui/pages/content/content-page-install.c
+#, fuzzy
+msgid "Manual Download Required"
+msgstr "Java ダウンローダー"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -1868,6 +1913,10 @@ msgstr ".mrpack アーカイブから展開するファイルの合計サイズ�
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
 msgstr "モッドとモッドパック"
+
+#: src/ui/window/main-window-settings.c
+msgid "CurseForge API Key (Optional)"
+msgstr ""
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"

@@ -53,6 +53,9 @@ DEV_CPPFLAGS := -DNUVASHALAUNCHER_SOURCE_DATA_DIR=\"$(CURDIR)/data\" \
 ifeq ($(FLATPAK),1)
 override CPPFLAGS += -DNUVASHALAUNCHER_FLATPAK
 endif
+ifneq ($(strip $(CURSEFORGE_API_KEY)),)
+override CPPFLAGS += -DNUVASHALAUNCHER_CURSEFORGE_API_KEY=\"$(CURSEFORGE_API_KEY)\"
+endif
 
 LOCALES := $(filter-out \#%,$(shell cat po/LINGUAS))
 LOCALE_MOS := $(LOCALES:%=build/locale/%/LC_MESSAGES/nuvashalauncher.mo)
