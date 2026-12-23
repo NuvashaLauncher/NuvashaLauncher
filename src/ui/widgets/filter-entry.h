@@ -17,6 +17,8 @@ GtkEntry *nuvashalauncher_filter_entry_get_entry (NuvashaLauncherFilterEntry *se
 void nuvashalauncher_filter_entry_set_popover (NuvashaLauncherFilterEntry *self,
                                               GtkPopover *popover,
                                               const char *label);
+void nuvashalauncher_filter_entry_set_icon_name (NuvashaLauncherFilterEntry *self,
+                                                 const char *icon_name);
 
 G_END_DECLS
 

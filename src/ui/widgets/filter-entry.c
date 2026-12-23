@@ -105,7 +105,17 @@ nuvashalauncher_filter_entry_set_popover (NuvashaLauncherFilterEntry *self,
   g_return_if_fail (GTK_IS_POPOVER (popover));
 
   gtk_menu_button_set_popover (self->menu, GTK_WIDGET (popover));
-  gtk_widget_set_tooltip_text (GTK_WIDGET (self->menu), label);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (self->menu), NULL);
   gtk_accessible_update_property (GTK_ACCESSIBLE (self->menu),
                                   GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
+}
+
+void
+nuvashalauncher_filter_entry_set_icon_name (NuvashaLauncherFilterEntry *self,
+                                            const char *icon_name)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_FILTER_ENTRY (self));
+  g_return_if_fail (icon_name != NULL && *icon_name != '\0');
+
+  gtk_menu_button_set_child (self->menu, gtk_image_new_from_icon_name (icon_name));
 }

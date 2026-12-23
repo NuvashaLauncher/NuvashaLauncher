@@ -770,6 +770,7 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
       gtk_scrolled_window_set_max_content_height (scroll, 360);
       gtk_scrolled_window_set_propagate_natural_height (scroll, TRUE);
       gtk_scrolled_window_set_child (scroll, GTK_WIDGET (filters));
+      nuvashalauncher_filter_entry_set_icon_name (search, "funnel-symbolic");
       nuvashalauncher_filter_entry_set_popover (
         search, popover, _("Filter modpacks"));
       gtk_popover_set_child (popover, GTK_WIDGET (scroll));

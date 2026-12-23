@@ -213,6 +213,7 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
                              G_CALLBACK (nuvashalauncher_content_page_on_search_key), self, 0);
   }
 
+  nuvashalauncher_filter_entry_set_icon_name (filters, "funnel-symbolic");
   nuvashalauncher_filter_entry_set_popover (
     filters, popover, _("Filter by category"));
   gtk_stack_add_named (ensure_search_stack (self), GTK_WIDGET (filters), "browse");
