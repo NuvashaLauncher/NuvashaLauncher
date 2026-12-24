@@ -24,8 +24,21 @@ static SoupSession *cf_session = NULL;
 void
 nuvashalauncher_curseforge_set_api_key (const char *api_key)
 {
-  g_free (custom_api_key);
-  custom_api_key = (api_key != NULL && api_key[0] != '\0') ? g_strdup (api_key) : NULL;
+  g_clear_pointer (&custom_api_key, g_free);
+  if (api_key == NULL)
+    return;
+
+  g_autofree char *trimmed = g_strstrip (g_strdup (api_key));
+  if (trimmed[0] == '\0')
+    return;
+
+  for (const unsigned char *p = (const unsigned char *) trimmed; *p != '\0'; p++)
+    {
+      if (*p < 0x20 || *p == 0x7f)
+        return;
+    }
+
+  custom_api_key = g_steal_pointer (&trimmed);
 }
 
 const char *
