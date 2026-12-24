@@ -3,6 +3,9 @@
  */
 
 #include "download-modpack-dialog-private.h"
+#include "curseforge/curseforge.h"
+#include "modpack/modpack-curseforge.h"
+#include "util/fs.h"
 
 #include "download/download.h"
 #include "download/downloads.h"
@@ -810,6 +813,90 @@ on_direct_pack_progress (goffset bytes_done, goffset total, gpointer user_data)
                                         total > 0 ? (guint64) total : 0);
 }
 
+typedef struct {
+  DirectModpackJob *job;
+  char *mods_dir;
+  guint total;
+  guint done;
+  guint in_flight;
+} CfPackDownloadState;
+
+static void
+cf_pack_download_state_free (CfPackDownloadState *st)
+{
+  if (st == NULL)
+    return;
+  g_free (st->mods_dir);
+  g_free (st);
+}
+
+static void
+on_cf_pack_mod_downloaded (GObject *source G_GNUC_UNUSED,
+                           GAsyncResult *result,
+                           gpointer user_data)
+{
+  CfPackDownloadState *st = user_data;
+  g_autoptr (GError) error = NULL;
+  nuvashalauncher_download_file_finish (result, &error);
+
+  st->done++;
+  st->in_flight--;
+  if (st->job->download != NULL)
+    nuvashalauncher_download_set_progress (st->job->download, st->done, st->total);
+
+  if (st->in_flight == 0)
+    {
+      DirectModpackJob *job = st->job;
+      cf_pack_download_state_free (st);
+      direct_modpack_job_finish (job, TRUE);
+    }
+}
+
+static void
+on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
+                           GAsyncResult *result,
+                           gpointer user_data)
+{
+  CfPackDownloadState *st = user_data;
+  DirectModpackJob *job = st->job;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) cf_files =
+    nuvashalauncher_curseforge_get_files_batch_finish (result, &error);
+
+  if (cf_files == NULL || cf_files->len == 0)
+    {
+      cf_pack_download_state_free (st);
+      direct_modpack_job_finish (job, TRUE);
+      return;
+    }
+
+  nuvashalauncher_fs_make_directory (st->mods_dir, 0755, NULL);
+  nuvashalauncher_download_set_detail (job->download, _("Downloading mods"));
+
+  for (guint i = 0; i < cf_files->len; i++)
+    {
+      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (cf_files, i);
+      if (f->download_url == NULL || f->download_url[0] == '\0' ||
+          f->file_name == NULL || f->file_name[0] == '\0')
+        continue;
+
+      g_autofree char *dest = g_build_filename (st->mods_dir, f->file_name, NULL);
+      st->total++;
+      st->in_flight++;
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_download_file_async (
+          nuvashalauncher_downloads_get_service (), f->download_url, dest,
+          f->sha1, G_CHECKSUM_SHA1, NULL, on_cf_pack_mod_downloaded, st),
+        nuvashalauncher_download_get_cancellable (job->download));
+    }
+
+  if (st->in_flight == 0)
+    {
+      cf_pack_download_state_free (st);
+      direct_modpack_job_finish (job, TRUE);
+    }
+}
+
 static void
 on_direct_pack_downloaded (GObject *source G_GNUC_UNUSED,
                            GAsyncResult *result,
@@ -825,6 +912,73 @@ on_direct_pack_downloaded (GObject *source G_GNUC_UNUSED,
                             NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED))
         g_warning ("%s", nuvashalauncher_error_message (error));
       direct_modpack_job_finish (job, FALSE);
+      return;
+    }
+
+  if (nuvashalauncher_modpack_is_curseforge_zip (job->pack_path))
+    {
+      g_autoptr (NuvashaLauncherCfModpack) pack =
+        nuvashalauncher_cf_modpack_read_zip (job->pack_path, &error);
+      if (pack == NULL)
+        {
+          if (error != NULL)
+            g_warning ("%s", nuvashalauncher_error_message (error));
+          direct_modpack_job_finish (job, FALSE);
+          return;
+        }
+
+      const char *base_name = (job->instance_name != NULL && *job->instance_name != '\0')
+        ? job->instance_name
+        : (pack->name != NULL && *pack->name != '\0' ? pack->name : "modpack");
+      g_autofree char *final_name = unique_instance_name (job->manager, base_name);
+
+      g_autoptr (NuvashaLauncherInstance) instance =
+        nuvashalauncher_instance_manager_create (
+          job->manager, final_name, NULL,
+          pack->minecraft_version, pack->loader, pack->loader_version, &error);
+      if (instance == NULL)
+        {
+          if (error != NULL)
+            g_warning ("%s", nuvashalauncher_error_message (error));
+          direct_modpack_job_finish (job, FALSE);
+          return;
+        }
+
+      g_autofree char *dest_dir = NULL;
+      g_object_get (instance, "directory", &dest_dir, NULL);
+
+      nuvashalauncher_download_set_detail (job->download, _("Extracting files"));
+      if (!nuvashalauncher_cf_modpack_extract_overrides (
+            job->pack_path, pack->overrides_dir, dest_dir, &error))
+        {
+          if (error != NULL)
+            g_warning ("%s", nuvashalauncher_error_message (error));
+          direct_modpack_job_finish (job, FALSE);
+          return;
+        }
+
+      if (pack->files->len == 0)
+        {
+          direct_modpack_job_finish (job, TRUE);
+          return;
+        }
+
+      g_autofree guint *file_ids = g_new0 (guint, pack->files->len);
+      for (guint i = 0; i < pack->files->len; i++)
+        {
+          NuvashaLauncherCfModpackFile *f = g_ptr_array_index (pack->files, i);
+          file_ids[i] = f->file_id;
+        }
+
+      CfPackDownloadState *st = g_new0 (CfPackDownloadState, 1);
+      st->job = job;
+      st->mods_dir = g_build_filename (dest_dir, "mods", NULL);
+
+      nuvashalauncher_download_set_detail (job->download, _("Resolving mods"));
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_curseforge_get_files_batch_async (
+          file_ids, pack->files->len, on_cf_pack_files_resolved, st),
+        nuvashalauncher_download_get_cancellable (job->download));
       return;
     }
 
@@ -852,7 +1006,8 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
           NuvashaLauncherModrinthFile *candidate = g_ptr_array_index (version->files, i);
 
           if (candidate->filename != NULL &&
-              g_str_has_suffix (candidate->filename, ".mrpack"))
+              (g_str_has_suffix (candidate->filename, ".mrpack") ||
+               g_str_has_suffix (candidate->filename, ".zip")))
             {
               file = candidate;
               break;

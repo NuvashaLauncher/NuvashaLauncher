@@ -7,6 +7,7 @@
 #include "modpack-curseforge.h"
 
 #include "modpack.h"
+#include "util/fs.h"
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -247,4 +248,108 @@ nuvashalauncher_cf_modpack_read_zip (const char *zip_path, GError **error)
     }
 
   return nuvashalauncher_cf_modpack_parse_manifest (manifest, -1, error);
+}
+
+static gboolean
+cf_path_is_safe (const char *rel)
+{
+  if (rel == NULL || rel[0] == '\0' || rel[0] == '/' || strchr (rel, '\\') != NULL)
+    return FALSE;
+  g_auto (GStrv) parts = g_strsplit (rel, "/", -1);
+  for (guint i = 0; parts[i] != NULL; i++)
+    if (parts[i][0] == '\0' || g_str_equal (parts[i], ".") || g_str_equal (parts[i], ".."))
+      return FALSE;
+  return TRUE;
+}
+
+gboolean
+nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
+                                              const char *overrides_dir,
+                                              const char *dest_dir,
+                                              GError    **error)
+{
+  g_return_val_if_fail (zip_path != NULL, FALSE);
+  g_return_val_if_fail (dest_dir != NULL, FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  const char *ov = (overrides_dir != NULL && overrides_dir[0] != '\0') ? overrides_dir : "overrides";
+  g_autofree char *prefix = g_str_has_suffix (ov, "/") ? g_strdup (ov) : g_strconcat (ov, "/", NULL);
+  gsize prefix_len = strlen (prefix);
+
+  struct archive *a = archive_read_new ();
+  struct archive_entry *entry = NULL;
+  archive_read_support_format_zip (a);
+  if (archive_read_open_filename (a, zip_path, 16384) != ARCHIVE_OK)
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                   "cannot open archive: %s", archive_error_string (a));
+      archive_read_free (a);
+      return FALSE;
+    }
+
+  guint entries = 0;
+  guint64 total_bytes = 0;
+  while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
+    {
+      if (++entries > NUVASHALAUNCHER_MODPACK_MAX_ENTRIES)
+        {
+          g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                               NUVASHALAUNCHER_MODPACK_ERROR_BOMB, "archive has too many entries");
+          archive_read_free (a);
+          return FALSE;
+        }
+      if (archive_entry_filetype (entry) != AE_IFREG)
+        continue;
+
+      const char *p = archive_entry_pathname (entry);
+      if (p == NULL)
+        continue;
+      while (*p == '/')
+        p++;
+      if (!g_str_has_prefix (p, prefix))
+        continue;
+
+      const char *rel = p + prefix_len;
+      if (!cf_path_is_safe (rel))
+        continue;
+
+      g_autofree char *full = g_build_filename (dest_dir, rel, NULL);
+      g_autofree char *parent = g_path_get_dirname (full);
+      if (!nuvashalauncher_fs_make_directory (parent, 0755, error))
+        {
+          archive_read_free (a);
+          return FALSE;
+        }
+
+      g_autoptr (GFile) out_file = g_file_new_for_path (full);
+      g_autoptr (GFileOutputStream) out =
+        g_file_replace (out_file, NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION, NULL, error);
+      if (out == NULL)
+        {
+          archive_read_free (a);
+          return FALSE;
+        }
+
+      guint8 buf[16384];
+      la_ssize_t n;
+      while ((n = archive_read_data (a, buf, sizeof (buf))) > 0)
+        {
+          total_bytes += (guint64) n;
+          if (total_bytes > NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE)
+            {
+              g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                                   NUVASHALAUNCHER_MODPACK_ERROR_BOMB, "archive exceeds maximum size");
+              archive_read_free (a);
+              return FALSE;
+            }
+          if (!g_output_stream_write_all (G_OUTPUT_STREAM (out), buf, (gsize) n, NULL, NULL, error))
+            {
+              archive_read_free (a);
+              return FALSE;
+            }
+        }
+    }
+
+  archive_read_free (a);
+  return TRUE;
 }
