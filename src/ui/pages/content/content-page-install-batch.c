@@ -77,8 +77,26 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
   NuvashaLauncherModrinthProject *current = op->project;
   NuvashaLauncherContentPage *self = batch->page;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions =
-    nuvashalauncher_modrinth_versions_finish (result, &error);
+  g_autoptr (GPtrArray) versions = NULL;
+
+  if (self != NULL && self->browse.use_curseforge)
+    {
+      g_autoptr (GPtrArray) cf_files =
+        nuvashalauncher_curseforge_files_finish (result, &error);
+      if (cf_files != NULL)
+        {
+          versions = g_ptr_array_new_with_free_func (
+            (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+          for (guint i = 0; i < cf_files->len; i++)
+            g_ptr_array_add (versions,
+                             nuvashalauncher_curseforge_file_to_modrinth_version (
+                               g_ptr_array_index (cf_files, i)));
+        }
+    }
+  else
+    {
+      versions = nuvashalauncher_modrinth_versions_finish (result, &error);
+    }
 
   g_free (op);
   batch->in_flight--;
@@ -163,6 +181,22 @@ on_batch_cf_project_versions_ready (GObject *source G_GNUC_UNUSED,
       InstallFile *own = content_install_file_of (version, NULL, FALSE, current->title);
       if (own != NULL)
         g_ptr_array_add (batch->files, own);
+
+      g_autoptr (GPtrArray) pending =
+        nuvashalauncher_modrinth_resolve_install (version, NULL, NULL, NULL);
+      if (pending != NULL)
+        {
+          for (guint i = 0; i < pending->len; i++)
+            {
+              NuvashaLauncherModrinthDependency *dep = g_ptr_array_index (pending, i);
+              if (dep->project_id != NULL &&
+                  !g_hash_table_contains (batch->seen, dep->project_id))
+                {
+                  g_hash_table_add (batch->seen, g_strdup (dep->project_id));
+                  g_ptr_array_add (batch->queue, nuvashalauncher_modrinth_dependency_copy (dep));
+                }
+            }
+        }
     }
 
   if (batch->in_flight == 0)
@@ -231,8 +265,26 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
   BatchPlanRun *batch = user_data;
   NuvashaLauncherContentPage *self = batch->page;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions =
-    nuvashalauncher_modrinth_versions_finish (result, &error);
+  g_autoptr (GPtrArray) versions = NULL;
+
+  if (self != NULL && self->browse.use_curseforge)
+    {
+      g_autoptr (GPtrArray) cf_files =
+        nuvashalauncher_curseforge_files_finish (result, &error);
+      if (cf_files != NULL)
+        {
+          versions = g_ptr_array_new_with_free_func (
+            (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+          for (guint i = 0; i < cf_files->len; i++)
+            g_ptr_array_add (versions,
+                             nuvashalauncher_curseforge_file_to_modrinth_version (
+                               g_ptr_array_index (cf_files, i)));
+        }
+    }
+  else
+    {
+      versions = nuvashalauncher_modrinth_versions_finish (result, &error);
+    }
 
   batch->in_flight--;
 
@@ -308,11 +360,23 @@ batch_plan_resolve_dependencies (BatchPlanRun *batch)
       nuvashalauncher_modrinth_dependency_free (dep);
 
       batch->in_flight++;
-      nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_modrinth_dependency_versions_async (
-          project_id, self->type, self->minecraft_version, self->loader,
-          on_batch_dependency_versions_ready, batch),
-        batch->children_cancellable);
+      if (self->browse.use_curseforge)
+        {
+          guint dep_mod_id = (guint) g_ascii_strtoull (project_id, NULL, 10);
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_curseforge_files_async (
+              dep_mod_id, self->minecraft_version, self->loader,
+              on_batch_dependency_versions_ready, batch),
+            batch->children_cancellable);
+        }
+      else
+        {
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_modrinth_dependency_versions_async (
+              project_id, self->type, self->minecraft_version, self->loader,
+              on_batch_dependency_versions_ready, batch),
+            batch->children_cancellable);
+        }
     }
 
   if (batch->in_flight == 0)
