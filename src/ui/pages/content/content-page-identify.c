@@ -115,7 +115,9 @@ persist_identified_file (NuvashaLauncherContentPage *self, NuvashaLauncherConten
   entry.env_client = "required";
   entry.env_server = self->type == NUVASHALAUNCHER_CONTENT_MOD ? "required"
                                                     : "unsupported";
-  entry.provider = "Modrinth";
+  entry.provider = (file->provider != NULL && file->provider[0] != '\0')
+                     ? file->provider
+                     : "Modrinth";
   entry.project_id = file->project_id;
   entry.local_id = file->local_id;
   entry.local_version = file->local_version;

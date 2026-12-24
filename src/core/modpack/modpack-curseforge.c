@@ -506,12 +506,15 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
       for (guint i = 0; i < mod_entries->len; i++)
         {
           NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (mod_entries, i);
-          if (g_strcmp0 (e->provider, "CurseForge") != 0 ||
-              e->project_id == NULL || e->version_id == NULL)
+          if (e->project_id == NULL || e->version_id == NULL ||
+              e->project_id[0] == '\0' || e->version_id[0] == '\0')
             continue;
-          gint64 pid = g_ascii_strtoll (e->project_id, NULL, 10);
-          gint64 fid = g_ascii_strtoll (e->version_id, NULL, 10);
-          if (pid <= 0 || fid <= 0)
+          char *end_pid = NULL;
+          char *end_fid = NULL;
+          gint64 pid = g_ascii_strtoll (e->project_id, &end_pid, 10);
+          gint64 fid = g_ascii_strtoll (e->version_id, &end_fid, 10);
+          if (end_pid == e->project_id || *end_pid != '\0' || pid <= 0 ||
+              end_fid == e->version_id || *end_fid != '\0' || fid <= 0)
             continue;
 
           json_builder_begin_object (b);
