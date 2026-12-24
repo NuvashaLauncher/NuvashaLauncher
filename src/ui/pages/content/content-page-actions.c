@@ -250,7 +250,12 @@ check_dependencies (NuvashaLauncherContentPage *self)
           const char *id = j == 0 ? file->local_id : j == 1 ? file->project_id :
                            g_ptr_array_index (file->provided_ids, j - 2);
           if (id && *id && (file->enabled || !g_hash_table_contains (providers, id)))
-            g_hash_table_insert (providers, g_strdup (id), file);
+            {
+              g_hash_table_insert (providers, g_strdup (id), file);
+              g_autofree char *lower = g_ascii_strdown (id, -1);
+              if (file->enabled || !g_hash_table_contains (providers, lower))
+                g_hash_table_insert (providers, g_steal_pointer (&lower), file);
+            }
         }
     }
 
@@ -289,6 +294,11 @@ check_dependencies (NuvashaLauncherContentPage *self)
             if (!*id)
               continue;
             NuvashaLauncherContentFile *provider = g_hash_table_lookup (providers, id);
+            if (provider == NULL)
+              {
+                g_autofree char *lower_id = g_ascii_strdown (id, -1);
+                provider = g_hash_table_lookup (providers, lower_id);
+              }
             if (provider == file || (group == 1 && (!provider || !provider->enabled)))
               continue;
             gboolean wrong_version =

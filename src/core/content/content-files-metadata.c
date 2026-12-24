@@ -162,14 +162,17 @@ static gboolean
 is_builtin_mod_dependency (const char *name)
 {
   return name == NULL || *name == '\0' ||
-         g_strcmp0 (name, "minecraft") == 0 ||
-         g_strcmp0 (name, "fabricloader") == 0 ||
-         g_strcmp0 (name, "quilt_loader") == 0 ||
-         g_strcmp0 (name, "quilt_base") == 0 ||
-         g_strcmp0 (name, "quilted_fabric_api") == 0 ||
-         g_strcmp0 (name, "forge") == 0 ||
-         g_strcmp0 (name, "neoforge") == 0 ||
-         g_strcmp0 (name, "java") == 0;
+         g_ascii_strcasecmp (name, "minecraft") == 0 ||
+         g_ascii_strcasecmp (name, "fabricloader") == 0 ||
+         g_ascii_strcasecmp (name, "quilt_loader") == 0 ||
+         g_ascii_strcasecmp (name, "quilt_base") == 0 ||
+         g_ascii_strcasecmp (name, "quilted_fabric_api") == 0 ||
+         g_ascii_strcasecmp (name, "forge") == 0 ||
+         g_ascii_strcasecmp (name, "fml") == 0 ||
+         g_ascii_strcasecmp (name, "mcp") == 0 ||
+         g_ascii_strcasecmp (name, "mod_minecraftforge") == 0 ||
+         g_ascii_strcasecmp (name, "neoforge") == 0 ||
+         g_ascii_strcasecmp (name, "java") == 0;
 }
 
 static void
@@ -868,12 +871,70 @@ sanitize_lenient_mcmod_json (const guint8 *data, gsize length)
 }
 
 static void
+parse_mcmod_dep_list (JsonObject *object, const char *member,
+                      const char *self_id, GPtrArray *required_deps)
+{
+  if (object == NULL || required_deps == NULL)
+    return;
+  JsonNode *node = json_object_get_member (object, member);
+  if (node == NULL || !JSON_NODE_HOLDS_ARRAY (node))
+    return;
+  JsonArray *arr = json_node_get_array (node);
+  for (guint i = 0; i < json_array_get_length (arr); i++)
+    {
+      JsonNode *elem = json_array_get_element (arr, i);
+      if (elem == NULL || !JSON_NODE_HOLDS_VALUE (elem) ||
+          json_node_get_value_type (elem) != G_TYPE_STRING)
+        continue;
+      const char *raw = json_node_get_string (elem);
+      if (raw == NULL || *raw == '\0')
+        continue;
+
+      /* Handle Forge ordering prefixes: skip optional after:/before:, strip required-*:. */
+      const char *colon = strchr (raw, ':');
+      if (colon != NULL)
+        {
+          if (g_str_has_prefix (raw, "required-after:") ||
+              g_str_has_prefix (raw, "required-before:"))
+            raw = colon + 1;
+          else
+            continue;
+        }
+
+      const char *at = strchr (raw, '@');
+      g_autofree char *dep_id = at != NULL ? g_strndup (raw, (gsize) (at - raw)) : g_strdup (raw);
+      g_strstrip (dep_id);
+      const char *range = (at != NULL && at[1] != '\0') ? at + 1 : NULL;
+
+      if (dep_id[0] == '\0' || is_builtin_mod_dependency (dep_id) ||
+          (self_id != NULL && g_ascii_strcasecmp (dep_id, self_id) == 0))
+        continue;
+
+      gboolean dup = FALSE;
+      for (guint j = 0; j < required_deps->len; j++)
+        {
+          const char *existing = g_ptr_array_index (required_deps, j);
+          const char *tab = strchr (existing, '\t');
+          gsize elen = tab != NULL ? (gsize) (tab - existing) : strlen (existing);
+          if (strlen (dep_id) == elen && g_ascii_strncasecmp (existing, dep_id, elen) == 0)
+            {
+              dup = TRUE;
+              break;
+            }
+        }
+      if (!dup)
+        add_dependency_with_range (required_deps, dep_id, range);
+    }
+}
+
+static void
 apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize length,
                    char **icon_member)
 {
   g_autoptr (JsonParser) parser = json_parser_new ();
   g_autoptr (GError) error = NULL;
   JsonNode *root = NULL;
+  JsonArray *mod_array = NULL;
   JsonObject *object = NULL;
 
   if (!json_parser_load_from_data (parser, (const char *) data, length, &error))
@@ -887,7 +948,8 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
   if (JSON_NODE_HOLDS_ARRAY (root) &&
       json_array_get_length (json_node_get_array (root)) > 0)
     {
-      JsonNode *first = json_array_get_element (json_node_get_array (root), 0);
+      mod_array = json_node_get_array (root);
+      JsonNode *first = json_array_get_element (mod_array, 0);
       if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
         object = json_node_get_object (first);
     }
@@ -898,7 +960,8 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
       if (mods != NULL && JSON_NODE_HOLDS_ARRAY (mods) &&
           json_array_get_length (json_node_get_array (mods)) > 0)
         {
-          JsonNode *first = json_array_get_element (json_node_get_array (mods), 0);
+          mod_array = json_node_get_array (mods);
+          JsonNode *first = json_array_get_element (mod_array, 0);
           if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
             object = json_node_get_object (first);
         }
@@ -923,6 +986,28 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
   g_free (file->homepage);
   file->homepage = json_string_member (object, "url");
   *icon_member = json_string_member (object, "logoFile");
+
+  /* Collect dependencies from primary entry and any additional mod entries
+   * in multi-mod JARs (also registering their modids in provided_ids). */
+  parse_mcmod_dep_list (object, "requiredMods", file->local_id, file->required_dependencies);
+  parse_mcmod_dep_list (object, "dependencies", file->local_id, file->required_dependencies);
+
+  if (mod_array != NULL)
+    {
+      for (guint i = 1; i < json_array_get_length (mod_array); i++)
+        {
+          JsonNode *elem = json_array_get_element (mod_array, i);
+          if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
+            continue;
+          JsonObject *extra = json_node_get_object (elem);
+          g_autofree char *extra_id = json_string_member (extra, "modid");
+          if (extra_id != NULL && *extra_id != '\0' && file->provided_ids != NULL)
+            g_ptr_array_add (file->provided_ids, g_strdup (extra_id));
+          parse_mcmod_dep_list (extra, "requiredMods", extra_id, file->required_dependencies);
+          parse_mcmod_dep_list (extra, "dependencies", extra_id, file->required_dependencies);
+        }
+    }
+
   file->local_metadata = TRUE;
 }
 
@@ -1496,12 +1581,12 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
   else if (results[1] != NULL)
     apply_local_json (file, "quilt.mod.json", results[1]->data, results[1]->len,
                       &icon_member);
+  else if (results[4] != NULL)
+    apply_local_mcmod (file, results[4]->data, results[4]->len, &icon_member);
   else if (results[2] != NULL)
     apply_local_toml (file, results[2]->data, results[2]->len, results[5], &icon_member);
   else if (results[3] != NULL)
     apply_local_toml (file, results[3]->data, results[3]->len, results[5], &icon_member);
-  else if (results[4] != NULL)
-    apply_local_mcmod (file, results[4]->data, results[4]->len, &icon_member);
   else if (results[7] != NULL)
     apply_local_litemod (file, results[7]->data, results[7]->len);
 
