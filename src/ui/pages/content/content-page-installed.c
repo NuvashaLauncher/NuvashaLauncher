@@ -170,12 +170,10 @@ typedef struct {
   GtkWidget *icon;
   GtkLabel *title;
   GtkLabel *subtitle;
-  GtkSwitch *mod_switch;
-  GtkButton *info_btn;
-  GtkButton *trash;
+  GtkWidget *popover;
+  GtkWidget *toggle_btn;
   ContentFileRowItem *item;
   gulong changed_handler;
-  gulong switch_handler;
   GCancellable *icon_cancellable;
   char *bound_icon_source;
   gboolean icon_bound;
@@ -323,13 +321,12 @@ sync_installed_row (InstalledRowWidgets *rw)
       gtk_widget_set_visible (GTK_WIDGET (rw->subtitle), FALSE);
     }
 
-  if (rw->mod_switch != NULL)
+  if (rw->toggle_btn != NULL)
     {
-      g_signal_handler_block (rw->mod_switch, rw->switch_handler);
-      gtk_switch_set_active (rw->mod_switch, file->enabled);
-      g_signal_handler_unblock (rw->mod_switch, rw->switch_handler);
-      gtk_widget_set_tooltip_text (GTK_WIDGET (rw->mod_switch),
-                                   file->enabled ? _("Disable") : _("Enable"));
+      gtk_button_set_label (GTK_BUTTON (rw->toggle_btn),
+                            file->enabled ? _("Disable") : _("Enable"));
+      gtk_widget_set_opacity (rw->icon, file->enabled ? 1.0 : 0.45);
+      gtk_widget_set_opacity (GTK_WIDGET (rw->title), file->enabled ? 1.0 : 0.55);
     }
 
   const char *desired_source = NULL;
@@ -422,29 +419,20 @@ nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
   return TRUE;
 }
 
-static gboolean
-on_mod_toggled (GtkSwitch *sw G_GNUC_UNUSED, gboolean state G_GNUC_UNUSED,
-                gpointer user_data)
+static void
+on_installed_row_toggle_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   InstalledRowWidgets *rw = user_data;
+  if (rw->popover != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   NuvashaLauncherContentPage *self = rw->page;
   NuvashaLauncherContentFile *file = rw->item != NULL ? rw->item->file : NULL;
 
   if (self == NULL || file == NULL ||
       !nuvashalauncher_content_page_toggle_file (self, file))
-    {
-      if (rw->mod_switch != NULL && file != NULL)
-        {
-          g_signal_handler_block (rw->mod_switch, rw->switch_handler);
-          gtk_switch_set_active (rw->mod_switch, file->enabled);
-          g_signal_handler_unblock (rw->mod_switch, rw->switch_handler);
-        }
-      return TRUE;
-    }
+    return;
 
   show_toast (self, file->enabled ? _("Enabled") : _("Disabled"));
-
-  return FALSE;
 }
 
 static gboolean
@@ -557,6 +545,8 @@ static void
 on_installed_row_info_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   InstalledRowWidgets *rw = user_data;
+  if (rw != NULL && rw->popover != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   NuvashaLauncherContentPage *self = rw != NULL ? rw->page : NULL;
   NuvashaLauncherContentFile *file = (rw != NULL && rw->item != NULL) ? rw->item->file : NULL;
   if (self == NULL || file == NULL)
@@ -634,8 +624,23 @@ static void
 on_installed_row_trash_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   InstalledRowWidgets *rw = user_data;
+  if (rw != NULL && rw->popover != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page != NULL && rw->item != NULL && rw->item->file != NULL)
     nuvashalauncher_content_page_delete_file (rw->page, rw->item->file);
+}
+
+static GtkWidget *
+installed_popover_button (const char *label, GCallback callback, gpointer user_data)
+{
+  GtkWidget *btn = gtk_button_new_with_label (label);
+  gtk_widget_add_css_class (btn, "flat");
+  gtk_widget_set_halign (btn, GTK_ALIGN_FILL);
+  GtkWidget *child = gtk_button_get_child (GTK_BUTTON (btn));
+  if (GTK_IS_LABEL (child))
+    gtk_label_set_xalign (GTK_LABEL (child), 0.0f);
+  g_signal_connect (btn, "clicked", callback, user_data);
+  return btn;
 }
 
 static void
@@ -684,33 +689,34 @@ installed_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_box_append (labels, GTK_WIDGET (rw->subtitle));
   gtk_box_append (card, GTK_WIDGET (labels));
 
+  GtkWidget *menu_btn = gtk_menu_button_new ();
+  gtk_menu_button_set_icon_name (GTK_MENU_BUTTON (menu_btn), "view-more-symbolic");
+  gtk_widget_add_css_class (menu_btn, "flat");
+  gtk_widget_set_tooltip_text (menu_btn, _("Actions"));
+  gtk_widget_set_valign (menu_btn, GTK_ALIGN_CENTER);
+
+  rw->popover = gtk_popover_new ();
+  GtkBox *menu_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
+
+  GtkWidget *details_btn =
+    installed_popover_button (_("Details"), G_CALLBACK (on_installed_row_info_clicked), rw);
+  gtk_box_append (menu_box, details_btn);
+
   if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
     {
-      rw->mod_switch = GTK_SWITCH (gtk_switch_new ());
-      gtk_widget_set_valign (GTK_WIDGET (rw->mod_switch), GTK_ALIGN_CENTER);
-      gtk_accessible_update_property (GTK_ACCESSIBLE (rw->mod_switch),
-                                      GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                      _("Enabled"), -1);
-      rw->switch_handler = g_signal_connect (rw->mod_switch, "state-set",
-                                             G_CALLBACK (on_mod_toggled), rw);
-      gtk_box_append (card, GTK_WIDGET (rw->mod_switch));
+      rw->toggle_btn =
+        installed_popover_button (_("Disable"), G_CALLBACK (on_installed_row_toggle_clicked), rw);
+      gtk_box_append (menu_box, rw->toggle_btn);
     }
 
-  rw->info_btn = GTK_BUTTON (gtk_button_new_from_icon_name ("help-about-symbolic"));
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (rw->info_btn), _("Details"));
-  gtk_widget_set_focus_on_click (GTK_WIDGET (rw->info_btn), FALSE);
-  gtk_widget_set_valign (GTK_WIDGET (rw->info_btn), GTK_ALIGN_CENTER);
-  g_signal_connect (rw->info_btn, "clicked",
-                    G_CALLBACK (on_installed_row_info_clicked), rw);
-  gtk_box_append (card, GTK_WIDGET (rw->info_btn));
+  GtkWidget *delete_btn =
+    installed_popover_button (_("Delete"), G_CALLBACK (on_installed_row_trash_clicked), rw);
+  gtk_widget_add_css_class (delete_btn, "destructive-action");
+  gtk_box_append (menu_box, delete_btn);
 
-  rw->trash = GTK_BUTTON (gtk_button_new_from_icon_name ("edit-delete-symbolic"));
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (rw->trash), _("Delete"));
-  gtk_widget_set_focus_on_click (GTK_WIDGET (rw->trash), FALSE);
-  gtk_widget_set_valign (GTK_WIDGET (rw->trash), GTK_ALIGN_CENTER);
-  g_signal_connect (rw->trash, "clicked",
-                    G_CALLBACK (on_installed_row_trash_clicked), rw);
-  gtk_box_append (card, GTK_WIDGET (rw->trash));
+  gtk_popover_set_child (GTK_POPOVER (rw->popover), GTK_WIDGET (menu_box));
+  gtk_menu_button_set_popover (GTK_MENU_BUTTON (menu_btn), rw->popover);
+  gtk_box_append (card, menu_btn);
 
   adw_clamp_set_child (clamp, GTK_WIDGET (card));
   gtk_list_item_set_child (list_item, GTK_WIDGET (clamp));
@@ -753,6 +759,8 @@ installed_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   g_clear_object (&rw->icon_cancellable);
   g_clear_pointer (&rw->bound_icon_source, g_free);
   rw->icon_bound = FALSE;
+  if (rw->popover != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   nuvashalauncher_icon_widget_clear (rw->icon);
   g_clear_signal_handler (&rw->changed_handler, rw->item);
   g_clear_object (&rw->item);
