@@ -7,6 +7,7 @@
 #include "modpack-curseforge.h"
 
 #include "modpack.h"
+#include "content/content-index.h"
 #include "util/fs.h"
 
 #include <archive.h>
@@ -352,4 +353,210 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
 
   archive_read_free (a);
   return TRUE;
+}
+
+static gboolean
+write_archive_buffer (struct archive *a, const char *entry_name, const char *data, gsize len)
+{
+  struct archive_entry *entry = archive_entry_new ();
+  archive_entry_set_pathname (entry, entry_name);
+  archive_entry_set_size (entry, (la_int64_t) len);
+  archive_entry_set_filetype (entry, AE_IFREG);
+  archive_entry_set_perm (entry, 0644);
+  if (archive_write_header (a, entry) != ARCHIVE_OK)
+    {
+      archive_entry_free (entry);
+      return FALSE;
+    }
+  la_ssize_t written = archive_write_data (a, data, len);
+  archive_entry_free (entry);
+  return written == (la_ssize_t) len;
+}
+
+static gboolean
+export_overrides_dir (struct archive *a,
+                      const char     *base_dir,
+                      const char     *rel_prefix,
+                      GHashTable     *indexed_cf_mods)
+{
+  g_autofree char *dir_path = rel_prefix[0] != '\0'
+    ? g_build_filename (base_dir, rel_prefix, NULL)
+    : g_strdup (base_dir);
+  g_autoptr (GDir) dir = g_dir_open (dir_path, 0, NULL);
+  if (dir == NULL)
+    return TRUE;
+
+  const char *name = NULL;
+  while ((name = g_dir_read_name (dir)) != NULL)
+    {
+      if (name[0] == '.')
+        continue;
+      if (rel_prefix[0] == '\0' &&
+          (g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
+           g_str_equal (name, "natives") || g_str_equal (name, "saves")))
+        continue;
+
+      g_autofree char *rel = rel_prefix[0] != '\0'
+        ? g_strconcat (rel_prefix, "/", name, NULL)
+        : g_strdup (name);
+      g_autofree char *full = g_build_filename (base_dir, rel, NULL);
+
+      if (g_file_test (full, G_FILE_TEST_IS_DIR))
+        {
+          if (!export_overrides_dir (a, base_dir, rel, indexed_cf_mods))
+            return FALSE;
+        }
+      else if (g_file_test (full, G_FILE_TEST_IS_REGULAR))
+        {
+          if (g_str_has_prefix (rel, "mods/") &&
+              g_hash_table_contains (indexed_cf_mods, name))
+            continue;
+
+          g_autofree char *contents = NULL;
+          gsize len = 0;
+          if (!g_file_get_contents (full, &contents, &len, NULL))
+            continue;
+
+          g_autofree char *entry_name = g_strconcat ("overrides/", rel, NULL);
+          if (!write_archive_buffer (a, entry_name, contents, len))
+            return FALSE;
+        }
+    }
+  return TRUE;
+}
+
+gboolean
+nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
+                                       const char              *dest_zip_path,
+                                       const char              *pack_version,
+                                       const char              *author,
+                                       GError                 **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
+  g_return_val_if_fail (dest_zip_path != NULL, FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  g_autofree char *name = NULL;
+  g_autofree char *directory = NULL;
+  g_autofree char *mc_version = NULL;
+  g_autofree char *loader_version = NULL;
+  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
+
+  g_object_get (instance,
+                "name", &name,
+                "directory", &directory,
+                "minecraft-version", &mc_version,
+                "loader", &loader,
+                "loader-version", &loader_version,
+                NULL);
+
+  g_autoptr (GPtrArray) mod_entries =
+    nuvashalauncher_content_index_load_sync (directory, NUVASHALAUNCHER_CONTENT_MOD, NULL);
+  g_autoptr (GHashTable) indexed_cf_mods =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+
+  g_autoptr (JsonBuilder) b = json_builder_new ();
+  json_builder_begin_object (b);
+
+  json_builder_set_member_name (b, "minecraft");
+  json_builder_begin_object (b);
+  json_builder_set_member_name (b, "version");
+  json_builder_add_string_value (b, mc_version != NULL ? mc_version : "");
+  json_builder_set_member_name (b, "modLoaders");
+  json_builder_begin_array (b);
+  if (loader != NUVASHALAUNCHER_LOADER_VANILLA &&
+      loader != NUVASHALAUNCHER_LOADER_CUSTOM &&
+      loader_version != NULL && loader_version[0] != '\0')
+    {
+      const char *prefix = loader == NUVASHALAUNCHER_LOADER_FORGE ? "forge-"
+                         : loader == NUVASHALAUNCHER_LOADER_FABRIC ? "fabric-"
+                         : loader == NUVASHALAUNCHER_LOADER_QUILT ? "quilt-"
+                         : loader == NUVASHALAUNCHER_LOADER_NEOFORGE ? "neoforge-" : NULL;
+      if (prefix != NULL)
+        {
+          g_autofree char *lid = g_strconcat (prefix, loader_version, NULL);
+          json_builder_begin_object (b);
+          json_builder_set_member_name (b, "id");
+          json_builder_add_string_value (b, lid);
+          json_builder_set_member_name (b, "primary");
+          json_builder_add_boolean_value (b, TRUE);
+          json_builder_end_object (b);
+        }
+    }
+  json_builder_end_array (b);
+  json_builder_end_object (b);
+
+  json_builder_set_member_name (b, "manifestType");
+  json_builder_add_string_value (b, "minecraftModpack");
+  json_builder_set_member_name (b, "manifestVersion");
+  json_builder_add_int_value (b, 1);
+  json_builder_set_member_name (b, "name");
+  json_builder_add_string_value (b, name != NULL ? name : "Modpack");
+  json_builder_set_member_name (b, "version");
+  json_builder_add_string_value (b, (pack_version != NULL && *pack_version) ? pack_version : "1.0.0");
+  json_builder_set_member_name (b, "author");
+  json_builder_add_string_value (b, (author != NULL && *author) ? author : "");
+
+  json_builder_set_member_name (b, "files");
+  json_builder_begin_array (b);
+  if (mod_entries != NULL)
+    {
+      for (guint i = 0; i < mod_entries->len; i++)
+        {
+          NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (mod_entries, i);
+          if (g_strcmp0 (e->provider, "CurseForge") != 0 ||
+              e->project_id == NULL || e->version_id == NULL)
+            continue;
+          gint64 pid = g_ascii_strtoll (e->project_id, NULL, 10);
+          gint64 fid = g_ascii_strtoll (e->version_id, NULL, 10);
+          if (pid <= 0 || fid <= 0)
+            continue;
+
+          json_builder_begin_object (b);
+          json_builder_set_member_name (b, "projectID");
+          json_builder_add_int_value (b, pid);
+          json_builder_set_member_name (b, "fileID");
+          json_builder_add_int_value (b, fid);
+          json_builder_set_member_name (b, "required");
+          json_builder_add_boolean_value (b, TRUE);
+          json_builder_end_object (b);
+
+          if (e->filename != NULL)
+            g_hash_table_add (indexed_cf_mods, g_strdup (e->filename));
+        }
+    }
+  json_builder_end_array (b);
+
+  json_builder_set_member_name (b, "overrides");
+  json_builder_add_string_value (b, "overrides");
+  json_builder_end_object (b);
+
+  g_autoptr (JsonNode) root = json_builder_get_root (b);
+  g_autoptr (JsonGenerator) gen = json_generator_new ();
+  json_generator_set_pretty (gen, TRUE);
+  json_generator_set_root (gen, root);
+  gsize json_len = 0;
+  g_autofree char *manifest_json = json_generator_to_data (gen, &json_len);
+
+  struct archive *a = archive_write_new ();
+  archive_write_set_format_zip (a);
+  if (archive_write_open_filename (a, dest_zip_path) != ARCHIVE_OK)
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                   "cannot create archive: %s", archive_error_string (a));
+      archive_write_free (a);
+      return FALSE;
+    }
+
+  gboolean ok = write_archive_buffer (a, "manifest.json", manifest_json, json_len) &&
+                export_overrides_dir (a, directory, "", indexed_cf_mods);
+
+  if (archive_write_close (a) != ARCHIVE_OK)
+    ok = FALSE;
+  archive_write_free (a);
+
+  if (!ok)
+    g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                         "failed to write CurseForge modpack archive");
+  return ok;
 }

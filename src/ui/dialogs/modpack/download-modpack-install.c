@@ -3,6 +3,7 @@
  */
 
 #include "download-modpack-dialog-private.h"
+#include "content/content-index.h"
 #include "curseforge/curseforge.h"
 #include "modpack/modpack-curseforge.h"
 #include "util/fs.h"
@@ -816,6 +817,7 @@ on_direct_pack_progress (goffset bytes_done, goffset total, gpointer user_data)
 typedef struct {
   DirectModpackJob *job;
   NuvashaLauncherCfModpack *pack;
+  GPtrArray *resolved_files; /* NuvashaLauncherCurseforgeFile* */
   char *final_name;
   char *staging_dir;
   char *mods_dir;
@@ -830,6 +832,7 @@ cf_pack_download_state_free (CfPackDownloadState *st)
   if (st == NULL)
     return;
   g_clear_pointer (&st->pack, nuvashalauncher_cf_modpack_free);
+  g_clear_pointer (&st->resolved_files, g_ptr_array_unref);
   g_free (st->final_name);
   g_free (st->staging_dir);
   g_free (st->mods_dir);
@@ -867,6 +870,41 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
     nuvashalauncher_fs_copy_tree (src, dst, NULL, NULL);
   }
   nuvashalauncher_fs_remove_tree (st->staging_dir);
+
+  /* Persist CurseForge provider, project_id, version_id, and required
+   * dependencies into mods/.index.json for Check Dependencies & Export. */
+  if (st->resolved_files != NULL)
+    {
+      for (guint i = 0; i < st->resolved_files->len; i++)
+        {
+          NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (st->resolved_files, i);
+          if (f->file_name == NULL || f->file_name[0] == '\0')
+            continue;
+
+          NuvashaLauncherContentIndexEntry entry = { 0 };
+          g_autofree char *pid = g_strdup_printf ("%u", f->mod_id);
+          g_autofree char *vid = g_strdup_printf ("%u", f->file_id);
+          g_autoptr (GPtrArray) req_deps = g_ptr_array_new_with_free_func (g_free);
+          for (guint j = 0; f->dependencies != NULL && j < f->dependencies->len; j++)
+            {
+              NuvashaLauncherCurseforgeDependency *d = g_ptr_array_index (f->dependencies, j);
+              if (d->relation_type == 3) /* RequiredDependency */
+                g_ptr_array_add (req_deps, g_strdup_printf ("%u", d->mod_id));
+            }
+          entry.filename = f->file_name;
+          entry.size = f->file_length;
+          entry.hash = f->sha1;
+          entry.download_url = f->download_url;
+          entry.provider = "CurseForge";
+          entry.project_id = pid;
+          entry.version_id = vid;
+          entry.version_name = f->display_name;
+          entry.required_dependencies = req_deps;
+          nuvashalauncher_task_scope_unref_when_done (
+            nuvashalauncher_content_index_update_async (
+              dest_dir, NUVASHALAUNCHER_CONTENT_MOD, &entry, NULL, NULL));
+        }
+    }
 
   if (job->icon_url != NULL && *job->icon_url != '\0')
     {
@@ -918,6 +956,7 @@ on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
 
   nuvashalauncher_fs_make_directory (st->mods_dir, 0755, NULL);
   nuvashalauncher_download_set_detail (job->download, _("Downloading mods"));
+  st->resolved_files = g_ptr_array_ref (cf_files);
 
   for (guint i = 0; i < cf_files->len; i++)
     {
