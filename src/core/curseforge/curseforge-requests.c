@@ -57,11 +57,31 @@ nuvashalauncher_curseforge_get_base_url (void)
   return custom_base_url != NULL ? custom_base_url : NUVASHALAUNCHER_CURSEFORGE_URL;
 }
 
+#define CF_CACHE_TTL_USEC (5 * 60 * G_USEC_PER_SEC)
+#define CF_CACHE_MAX_ENTRIES 128
+
+typedef struct {
+  GBytes *body;
+  gint64 stored_usec;
+} CfCacheEntry;
+
+static GHashTable *cf_get_cache = NULL;
+
+static void
+cf_cache_entry_free (gpointer data)
+{
+  CfCacheEntry *e = data;
+  if (e == NULL)
+    return;
+  g_clear_pointer (&e->body, g_bytes_unref);
+  g_free (e);
+}
+
 static SoupSession *
 get_session (void)
 {
   if (cf_session == NULL)
-    cf_session = nuvashalauncher_http_session_new (30, 8, 4);
+    cf_session = nuvashalauncher_http_session_new (30, 16, 12);
   return cf_session;
 }
 
@@ -69,6 +89,7 @@ typedef gpointer (*CfParseFunc) (const char *json, gssize length, gpointer ctx, 
 
 typedef struct {
   NuvashaLauncherTaskScope *scope;
+  char *cache_key; /* non-NULL for cacheable GET requests */
   CfParseFunc parse_func;
   GDestroyNotify result_destroy;
   gpointer parse_ctx;
@@ -82,6 +103,7 @@ cf_request_free (CfRequest *req)
     return;
   if (req->parse_ctx_destroy != NULL && req->parse_ctx != NULL)
     req->parse_ctx_destroy (req->parse_ctx);
+  g_free (req->cache_key);
   g_clear_pointer (&req->scope, nuvashalauncher_task_scope_unref);
   g_free (req);
 }
@@ -151,7 +173,21 @@ on_cf_response (GObject *source, GAsyncResult *result, gpointer user_data)
   if (parsed == NULL)
     nuvashalauncher_task_scope_return_error (req->scope, g_steal_pointer (&error));
   else
-    nuvashalauncher_task_scope_return_pointer (req->scope, parsed, req->result_destroy);
+    {
+      if (req->cache_key != NULL)
+        {
+          if (cf_get_cache == NULL)
+            cf_get_cache = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                                  g_free, cf_cache_entry_free);
+          if (g_hash_table_size (cf_get_cache) >= CF_CACHE_MAX_ENTRIES)
+            g_hash_table_remove_all (cf_get_cache);
+          CfCacheEntry *entry = g_new0 (CfCacheEntry, 1);
+          entry->body = g_bytes_ref (body);
+          entry->stored_usec = g_get_monotonic_time ();
+          g_hash_table_replace (cf_get_cache, g_strdup (req->cache_key), entry);
+        }
+      nuvashalauncher_task_scope_return_pointer (req->scope, parsed, req->result_destroy);
+    }
 
   cf_request_free (req);
 }
@@ -183,6 +219,29 @@ start_cf_request (const char         *method,
       return scope;
     }
 
+  /* Serve fresh GET responses from the in-memory cache to avoid CurseForge's
+   * ~2s TTFB on repeated category/search/file/description lookups. */
+  if (g_str_equal (method, "GET") && cf_get_cache != NULL)
+    {
+      CfCacheEntry *cached = g_hash_table_lookup (cf_get_cache, url);
+      if (cached != NULL &&
+          (g_get_monotonic_time () - cached->stored_usec) < CF_CACHE_TTL_USEC)
+        {
+          gsize len = 0;
+          const char *data = g_bytes_get_data (cached->body, &len);
+          g_autoptr (GError) parse_err = NULL;
+          gpointer parsed = parse_func (data != NULL ? data : "", (gssize) len,
+                                        parse_ctx, &parse_err);
+          if (parse_ctx_destroy != NULL && parse_ctx != NULL)
+            parse_ctx_destroy (parse_ctx);
+          if (parsed != NULL)
+            nuvashalauncher_task_scope_return_pointer_deferred (scope, parsed, result_destroy);
+          else
+            nuvashalauncher_task_scope_return_error_deferred (scope, g_steal_pointer (&parse_err));
+          return scope;
+        }
+    }
+
   g_autoptr (SoupMessage) msg = soup_message_new (method, url);
   if (msg == NULL)
     {
@@ -208,6 +267,7 @@ start_cf_request (const char         *method,
 
   CfRequest *req = g_new0 (CfRequest, 1);
   req->scope = nuvashalauncher_task_scope_ref (scope);
+  req->cache_key = g_str_equal (method, "GET") ? g_strdup (url) : NULL;
   req->parse_func = parse_func;
   req->result_destroy = result_destroy;
   req->parse_ctx = parse_ctx;
