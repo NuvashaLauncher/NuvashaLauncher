@@ -134,6 +134,9 @@ gboolean nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSetting
                                                           const char *value,
                                                           GError **error);
 
+gboolean nuvashalauncher_settings_get_prefer_curseforge (void);
+void     nuvashalauncher_settings_set_prefer_curseforge (gboolean use_curseforge);
+
 guint nuvashalauncher_settings_get_default_game_width (NuvashaLauncherSettings *self);
 gboolean nuvashalauncher_settings_set_default_game_width (NuvashaLauncherSettings *self,
                                                           guint value,

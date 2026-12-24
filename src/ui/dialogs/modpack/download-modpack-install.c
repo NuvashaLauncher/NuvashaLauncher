@@ -815,6 +815,9 @@ on_direct_pack_progress (goffset bytes_done, goffset total, gpointer user_data)
 
 typedef struct {
   DirectModpackJob *job;
+  NuvashaLauncherCfModpack *pack;
+  char *final_name;
+  char *staging_dir;
   char *mods_dir;
   guint total;
   guint done;
@@ -826,8 +829,56 @@ cf_pack_download_state_free (CfPackDownloadState *st)
 {
   if (st == NULL)
     return;
+  g_clear_pointer (&st->pack, nuvashalauncher_cf_modpack_free);
+  g_free (st->final_name);
+  g_free (st->staging_dir);
   g_free (st->mods_dir);
   g_free (st);
+}
+
+static void
+cf_pack_finalize_instance (CfPackDownloadState *st)
+{
+  DirectModpackJob *job = st->job;
+  g_autoptr (GError) error = NULL;
+
+  /* Register the instance only after all overrides and mods are downloaded. */
+  g_autoptr (NuvashaLauncherInstance) instance =
+    nuvashalauncher_instance_manager_create (
+      job->manager, st->final_name, NULL,
+      st->pack->minecraft_version, st->pack->loader, st->pack->loader_version, &error);
+  if (instance == NULL)
+    {
+      if (error != NULL)
+        g_warning ("%s", nuvashalauncher_error_message (error));
+      nuvashalauncher_fs_remove_tree (st->staging_dir);
+      cf_pack_download_state_free (st);
+      direct_modpack_job_finish (job, FALSE);
+      return;
+    }
+
+  g_autofree char *dest_dir = NULL;
+  g_object_get (instance, "directory", &dest_dir, NULL);
+
+  /* Move staged files into the newly created instance directory. */
+  {
+    g_autoptr (GFile) src = g_file_new_for_path (st->staging_dir);
+    g_autoptr (GFile) dst = g_file_new_for_path (dest_dir);
+    nuvashalauncher_fs_copy_tree (src, dst, NULL, NULL);
+  }
+  nuvashalauncher_fs_remove_tree (st->staging_dir);
+
+  if (job->icon_url != NULL && *job->icon_url != '\0')
+    {
+      ModpackInstallIconData *icon_data = g_new0 (ModpackInstallIconData, 1);
+      icon_data->manager = g_object_ref (job->manager);
+      icon_data->instance = g_object_ref (instance);
+      icon_data->scope = nuvashalauncher_icon_load_async (
+        job->icon_url, on_modpack_install_icon_finished, icon_data);
+    }
+
+  cf_pack_download_state_free (st);
+  direct_modpack_job_finish (job, TRUE);
 }
 
 static void
@@ -845,11 +896,7 @@ on_cf_pack_mod_downloaded (GObject *source G_GNUC_UNUSED,
     nuvashalauncher_download_set_progress (st->job->download, st->done, st->total);
 
   if (st->in_flight == 0)
-    {
-      DirectModpackJob *job = st->job;
-      cf_pack_download_state_free (st);
-      direct_modpack_job_finish (job, TRUE);
-    }
+    cf_pack_finalize_instance (st);
 }
 
 static void
@@ -865,8 +912,7 @@ on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
 
   if (cf_files == NULL || cf_files->len == 0)
     {
-      cf_pack_download_state_free (st);
-      direct_modpack_job_finish (job, TRUE);
+      cf_pack_finalize_instance (st);
       return;
     }
 
@@ -891,10 +937,7 @@ on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
     }
 
   if (st->in_flight == 0)
-    {
-      cf_pack_download_state_free (st);
-      direct_modpack_job_finish (job, TRUE);
-    }
+    cf_pack_finalize_instance (st);
 }
 
 static void
@@ -931,62 +974,50 @@ on_direct_pack_downloaded (GObject *source G_GNUC_UNUSED,
         ? job->instance_name
         : (pack->name != NULL && *pack->name != '\0' ? pack->name : "modpack");
       g_autofree char *final_name = unique_instance_name (job->manager, base_name);
-
-      g_autoptr (NuvashaLauncherInstance) instance =
-        nuvashalauncher_instance_manager_create (
-          job->manager, final_name, NULL,
-          pack->minecraft_version, pack->loader, pack->loader_version, &error);
-      if (instance == NULL)
+      g_autofree char *staging_dir = g_dir_make_tmp ("nuvasha-cfpack-XXXXXX", &error);
+      if (staging_dir == NULL)
         {
           if (error != NULL)
             g_warning ("%s", nuvashalauncher_error_message (error));
           direct_modpack_job_finish (job, FALSE);
           return;
         }
-
-      if (job->icon_url != NULL && *job->icon_url != '\0')
-        {
-          ModpackInstallIconData *icon_data = g_new0 (ModpackInstallIconData, 1);
-          icon_data->manager = g_object_ref (job->manager);
-          icon_data->instance = g_object_ref (instance);
-          icon_data->scope = nuvashalauncher_icon_load_async (
-            job->icon_url, on_modpack_install_icon_finished, icon_data);
-        }
-
-      g_autofree char *dest_dir = NULL;
-      g_object_get (instance, "directory", &dest_dir, NULL);
 
       nuvashalauncher_download_set_detail (job->download, _("Extracting files"));
       if (!nuvashalauncher_cf_modpack_extract_overrides (
-            job->pack_path, pack->overrides_dir, dest_dir, &error))
+            job->pack_path, pack->overrides_dir, staging_dir, &error))
         {
           if (error != NULL)
             g_warning ("%s", nuvashalauncher_error_message (error));
+          nuvashalauncher_fs_remove_tree (staging_dir);
           direct_modpack_job_finish (job, FALSE);
           return;
-        }
-
-      if (pack->files->len == 0)
-        {
-          direct_modpack_job_finish (job, TRUE);
-          return;
-        }
-
-      g_autofree guint *file_ids = g_new0 (guint, pack->files->len);
-      for (guint i = 0; i < pack->files->len; i++)
-        {
-          NuvashaLauncherCfModpackFile *f = g_ptr_array_index (pack->files, i);
-          file_ids[i] = f->file_id;
         }
 
       CfPackDownloadState *st = g_new0 (CfPackDownloadState, 1);
       st->job = job;
-      st->mods_dir = g_build_filename (dest_dir, "mods", NULL);
+      st->pack = g_steal_pointer (&pack);
+      st->final_name = g_steal_pointer (&final_name);
+      st->staging_dir = g_steal_pointer (&staging_dir);
+      st->mods_dir = g_build_filename (st->staging_dir, "mods", NULL);
+
+      if (st->pack->files->len == 0)
+        {
+          cf_pack_finalize_instance (st);
+          return;
+        }
+
+      g_autofree guint *file_ids = g_new0 (guint, st->pack->files->len);
+      for (guint i = 0; i < st->pack->files->len; i++)
+        {
+          NuvashaLauncherCfModpackFile *f = g_ptr_array_index (st->pack->files, i);
+          file_ids[i] = f->file_id;
+        }
 
       nuvashalauncher_download_set_detail (job->download, _("Resolving mods"));
       nuvashalauncher_task_scope_release_when_done (
         nuvashalauncher_curseforge_get_files_batch_async (
-          file_ids, pack->files->len, on_cf_pack_files_resolved, st),
+          file_ids, st->pack->files->len, on_cf_pack_files_resolved, st),
         nuvashalauncher_download_get_cancellable (job->download));
       return;
     }

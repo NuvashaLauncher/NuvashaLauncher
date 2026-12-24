@@ -928,3 +928,44 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
 
   return TRUE;
 }
+
+static gboolean cached_prefer_curseforge = FALSE;
+static gboolean cached_prefer_curseforge_loaded = FALSE;
+
+gboolean
+nuvashalauncher_settings_get_prefer_curseforge (void)
+{
+  if (!cached_prefer_curseforge_loaded)
+    {
+      cached_prefer_curseforge_loaded = TRUE;
+      g_autoptr (GSettings) gs = nuvashalauncher_settings_open_gsettings ();
+      if (gs != NULL)
+        {
+          g_autoptr (GSettingsSchema) schema = NULL;
+          g_object_get (gs, "settings-schema", &schema, NULL);
+          if (schema != NULL && g_settings_schema_has_key (schema, "content-provider"))
+            {
+              g_autofree char *val = g_settings_get_string (gs, "content-provider");
+              cached_prefer_curseforge = (g_strcmp0 (val, "curseforge") == 0);
+            }
+        }
+    }
+  return cached_prefer_curseforge;
+}
+
+void
+nuvashalauncher_settings_set_prefer_curseforge (gboolean use_curseforge)
+{
+  cached_prefer_curseforge = use_curseforge ? TRUE : FALSE;
+  cached_prefer_curseforge_loaded = TRUE;
+
+  g_autoptr (GSettings) gs = nuvashalauncher_settings_open_gsettings ();
+  if (gs != NULL)
+    {
+      g_autoptr (GSettingsSchema) schema = NULL;
+      g_object_get (gs, "settings-schema", &schema, NULL);
+      if (schema != NULL && g_settings_schema_has_key (schema, "content-provider"))
+        g_settings_set_string (gs, "content-provider",
+                               use_curseforge ? "curseforge" : "modrinth");
+    }
+}

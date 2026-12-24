@@ -24,6 +24,7 @@
 #include <string.h>
 
 #include "content-page-private.h"
+#include "util/settings.h"
 #include "content/content-files-private.h"
 #include "util/task.h"
 
@@ -254,6 +255,7 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
   self->type = type;
   self->minecraft_version = instance_string (instance, "minecraft-version");
   self->browse.model = nuvashalauncher_content_browser_model_new ();
+  self->browse.use_curseforge = nuvashalauncher_settings_get_prefer_curseforge ();
   self->installed.scan = g_cancellable_new ();
 
   if (base_directory != NULL && *base_directory != '\0')

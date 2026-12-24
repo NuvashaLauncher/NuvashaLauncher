@@ -5,6 +5,7 @@
 /* Modrinth modpack browsing and search. */
 #include "download-modpack-dialog-private.h"
 #include "curseforge/curseforge.h"
+#include "util/settings.h"
 #include "content/content-format.h"
 #include "download/downloads.h"
 #include "download/download.h"
@@ -268,6 +269,7 @@ on_modpack_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
     return;
 
   self->use_curseforge = want_cf;
+  nuvashalauncher_settings_set_prefer_curseforge (want_cf);
   g_ptr_array_set_size (self->filter_categories, 0);
   self->categories_loaded = FALSE;
   if (self->categories_op != NULL)
@@ -878,11 +880,12 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
     gtk_widget_set_margin_top (GTK_WIDGET (filters), 8);
     gtk_widget_set_margin_bottom (GTK_WIDGET (filters), 8);
     {
+      self->use_curseforge = nuvashalauncher_settings_get_prefer_curseforge ();
       GtkStringList *provider_model = gtk_string_list_new ((const char *[]) {
         "Modrinth", "CurseForge", NULL });
       GtkDropDown *provider =
         GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (provider_model), NULL));
-      gtk_drop_down_set_selected (provider, 0);
+      gtk_drop_down_set_selected (provider, self->use_curseforge ? 1 : 0);
       gtk_widget_set_hexpand (GTK_WIDGET (provider), TRUE);
       g_signal_connect_object (provider, "notify::selected",
                                G_CALLBACK (on_modpack_provider_changed), self, 0);

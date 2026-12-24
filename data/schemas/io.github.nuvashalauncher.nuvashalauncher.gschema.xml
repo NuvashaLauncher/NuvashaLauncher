@@ -100,5 +100,9 @@
       <default>''</default>
       <summary>Optional CurseForge Core API key for browsing and downloading CurseForge content</summary>
     </key>
+    <key name="content-provider" type="s">
+      <default>'modrinth'</default>
+      <summary>Last selected content provider (modrinth or curseforge)</summary>
+    </key>
   </schema>
 </schemalist>

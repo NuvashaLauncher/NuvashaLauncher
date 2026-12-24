@@ -4,6 +4,7 @@
 
 #include "content-page-private.h"
 #include "curseforge/curseforge.h"
+#include "util/settings.h"
 #include "content/content-index.h"
 #include "widgets/icons.h"
 #include "widgets/modrinth-browser-ui.h"
@@ -612,6 +613,7 @@ on_content_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
     return;
 
   self->browse.use_curseforge = want_cf;
+  nuvashalauncher_settings_set_prefer_curseforge (want_cf);
   g_ptr_array_set_size (self->browse.model->categories, 0);
   self->browse.model->categories_loaded = FALSE;
   self->browse.model->offset = 0;
