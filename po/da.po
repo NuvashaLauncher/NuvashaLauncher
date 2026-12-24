@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:20-0300\n"
+"POT-Creation-Date: 2026-12-24 17:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -275,6 +275,7 @@ msgid "Add from File…"
 msgstr "Tilføj fra fil…"
 
 #: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -489,6 +490,7 @@ msgstr[1] "Installer følgende elementer?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "Afhængigheder:"
 
@@ -553,7 +555,9 @@ msgstr "Mappen kan ikke oprettes"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr "Forfatteren af \"%s\" har deaktiveret tredjepartsdownloads på CurseForge. Download den manuelt fra CurseForge og placer filen i din instansmappe."
+msgstr ""
+"Forfatteren af \"%s\" har deaktiveret tredjepartsdownloads på CurseForge. "
+"Download den manuelt fra CurseForge og placer filen i din instansmappe."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -602,14 +606,6 @@ msgid "Delete"
 msgstr "Slet"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "Deaktiver"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "Aktivér"
-
-#: src/ui/pages/content/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "Filen kan ikke omdøbes"
 
@@ -621,6 +617,31 @@ msgstr "Aktiveret"
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "Detaljer"
+
+#: src/ui/pages/content/content-page-installed.c
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "Handlinger"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable mod"
+msgstr "Aktivér mod"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Load this mod when launching the game"
+msgstr "Indlæs dette mod når spillet startes"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Lås opdateringer"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Spring dette element over ved opdateringstjek"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Projektside"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -649,18 +670,6 @@ msgstr "Beskrivelse"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Fil"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
-msgstr "Projektside"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Lock updates"
-msgstr "Lås opdateringer"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Skip this item when checking for updates"
-msgstr "Spring dette element over ved opdateringstjek"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -1015,7 +1024,9 @@ msgstr "Downloaden er for stor."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr "Ingen CurseForge API-nøgle er konfigureret. Indstil en i Indstillinger eller byg med CURSEFORGE_API_KEY."
+msgstr ""
+"Ingen CurseForge API-nøgle er konfigureret. Indstil en i Indstillinger eller "
+"byg med CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1969,9 +1980,11 @@ msgid ""
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Modpacks, mods, ressourcepakker og shaders hostes af Modrinth og CurseForge og er skabt af deres respektive forfattere.\n"
+"Modpacks, mods, ressourcepakker og shaders hostes af Modrinth og CurseForge "
+"og er skabt af deres respektive forfattere.\n"
 "\n"
-"Mod-loadere udvikles uafhængigt af Fabric-, Quilt-, Forge- og NeoForge-projekterne."
+"Mod-loadere udvikles uafhængigt af Fabric-, Quilt-, Forge- og NeoForge-"
+"projekterne."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2640,10 +2653,6 @@ msgstr "Brug GameMode"
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "Brug MangoHud"
-
-#: resources/ui/instance-settings-page.ui
-msgid "Actions"
-msgstr "Handlinger"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"

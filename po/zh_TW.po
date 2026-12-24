@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:20-0300\n"
+"POT-Creation-Date: 2026-12-24 17:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -271,6 +271,7 @@ msgid "Add from File…"
 msgstr "從檔案新增…"
 
 #: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -485,6 +486,7 @@ msgstr[1] "安裝以下項目？"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "依賴項："
 
@@ -548,7 +550,9 @@ msgstr "無法建立資料夾"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr "「%s」的作者已在 CurseForge 上停用第三方下載。請從 CurseForge 手動下載並將檔案放入執行個體資料夾。"
+msgstr ""
+"「%s」的作者已在 CurseForge 上停用第三方下載。請從 CurseForge 手動下載並將檔"
+"案放入執行個體資料夾。"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -597,14 +601,6 @@ msgid "Delete"
 msgstr "刪除"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "禁用"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "启用"
-
-#: src/ui/pages/content/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "該檔案無法重新命名"
 
@@ -616,6 +612,31 @@ msgstr "啟用"
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "詳細資訊"
+
+#: src/ui/pages/content/content-page-installed.c
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "行動"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable mod"
+msgstr "啟用模組"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Load this mod when launching the game"
+msgstr "啟動遊戲時載入此模組"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "鎖定更新"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "檢查更新時略過此項目"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "專案頁面"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -644,18 +665,6 @@ msgstr "說明"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "檔案"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
-msgstr "專案頁面"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Lock updates"
-msgstr "鎖定更新"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Skip this item when checking for updates"
-msgstr "檢查更新時略過此項目"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -996,7 +1005,9 @@ msgstr "下載內容過大。"
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr "尚未設定 CurseForge API 金鑰。請在偏好設定中輸入，或使用 CURSEFORGE_API_KEY 建置。"
+msgstr ""
+"尚未設定 CurseForge API 金鑰。請在偏好設定中輸入，或使用 CURSEFORGE_API_KEY "
+"建置。"
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1932,7 +1943,8 @@ msgid ""
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"模組包、模組、資源包與光影由 Modrinth 與 CurseForge 託管，並由各自作者創作。\n"
+"模組包、模組、資源包與光影由 Modrinth 與 CurseForge 託管，並由各自作者創"
+"作。\n"
 "\n"
 "模組載入器由 Fabric、Quilt、Forge 與 NeoForge 專案獨立開發。"
 
@@ -2595,10 +2607,6 @@ msgstr "使用 GameMode"
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "使用 MangoHud"
-
-#: resources/ui/instance-settings-page.ui
-msgid "Actions"
-msgstr "行動"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"

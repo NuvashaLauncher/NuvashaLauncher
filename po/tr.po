@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:20-0300\n"
+"POT-Creation-Date: 2026-12-24 17:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -275,6 +275,7 @@ msgid "Add from File…"
 msgstr "Dosyadan Ekle…"
 
 #: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -489,6 +490,7 @@ msgstr[1] "Aşağıdaki öğeler yüklensin mi?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "Bağımlılıklar:"
 
@@ -552,7 +554,9 @@ msgstr "Klasör oluşturulamadı"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr "\"%s\" yazarı CurseForge üzerinde üçüncü taraf indirmelerini devre dışı bıraktı. CurseForge'dan manuel olarak indirip örnek klasörünüze bırakın."
+msgstr ""
+"\"%s\" yazarı CurseForge üzerinde üçüncü taraf indirmelerini devre dışı "
+"bıraktı. CurseForge'dan manuel olarak indirip örnek klasörünüze bırakın."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -601,14 +605,6 @@ msgid "Delete"
 msgstr "Sil"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "Devre dışı bırak"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "Etkinleştir"
-
-#: src/ui/pages/content/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "Dosyanın adı değiştirilemiyor"
 
@@ -620,6 +616,31 @@ msgstr "Etkin"
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "Ayrıntılar"
+
+#: src/ui/pages/content/content-page-installed.c
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "Eylemler"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable mod"
+msgstr "Modu etkinleştir"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Load this mod when launching the game"
+msgstr "Oyun başlatılırken bu modu yükle"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Güncellemeleri kilitle"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Güncellemeleri kontrol ederken bu öğeyi atla"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Proje Sayfası"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -648,18 +669,6 @@ msgstr "Açıklama"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Dosya"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
-msgstr "Proje Sayfası"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Lock updates"
-msgstr "Güncellemeleri kilitle"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Skip this item when checking for updates"
-msgstr "Güncellemeleri kontrol ederken bu öğeyi atla"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -1013,7 +1022,9 @@ msgstr "İndirme çok büyük."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr "Yapılandırılmış CurseForge API anahtarı yok. Tercihler'den ayarlayın veya CURSEFORGE_API_KEY ile derleyin."
+msgstr ""
+"Yapılandırılmış CurseForge API anahtarı yok. Tercihler'den ayarlayın veya "
+"CURSEFORGE_API_KEY ile derleyin."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1510,7 +1521,8 @@ msgstr[1] "%u yama etkin"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr "Mod yükleyicisini Prism/MultiMC JSON yamalarıyla geçersiz kıl veya değiştir"
+msgstr ""
+"Mod yükleyicisini Prism/MultiMC JSON yamalarıyla geçersiz kıl veya değiştir"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Remove Patch"
@@ -1970,9 +1982,12 @@ msgid ""
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Mod paketleri, modlar, kaynak paketleri ve gölgelendiriciler Modrinth ve CurseForge tarafından barındırılır ve kendi yazarları tarafından oluşturulur.\n"
+"Mod paketleri, modlar, kaynak paketleri ve gölgelendiriciler Modrinth ve "
+"CurseForge tarafından barındırılır ve kendi yazarları tarafından "
+"oluşturulur.\n"
 "\n"
-"Mod yükleyicileri Fabric, Quilt, Forge ve NeoForge projeleri tarafından bağımsız olarak geliştirilir."
+"Mod yükleyicileri Fabric, Quilt, Forge ve NeoForge projeleri tarafından "
+"bağımsız olarak geliştirilir."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2647,10 +2662,6 @@ msgstr "GameMode kullan"
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "MangoHud kullan"
-
-#: resources/ui/instance-settings-page.ui
-msgid "Actions"
-msgstr "Eylemler"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"

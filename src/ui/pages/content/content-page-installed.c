@@ -624,7 +624,9 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
   if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
     {
       AdwSwitchRow *enabled_row = ADW_SWITCH_ROW (adw_switch_row_new ());
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (enabled_row), _("Enabled"));
+      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (enabled_row), _("Enable mod"));
+      adw_action_row_set_subtitle (ADW_ACTION_ROW (enabled_row),
+                                   _("Load this mod when launching the game"));
       adw_switch_row_set_active (enabled_row, file->enabled);
       d->enabled_handler = g_signal_connect (enabled_row, "notify::active",
                                              G_CALLBACK (on_details_enabled_changed), d);
@@ -667,7 +669,7 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
     AdwActionRow *folder_row = ADW_ACTION_ROW (adw_action_row_new ());
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (folder_row), _("Open Folder"));
     gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (folder_row), TRUE);
-    adw_action_row_add_suffix (folder_row, gtk_image_new_from_icon_name ("folder-open-symbolic"));
+    adw_action_row_add_suffix (folder_row, gtk_image_new_from_icon_name ("folder-symbolic"));
     g_signal_connect (folder_row, "activated", G_CALLBACK (on_details_open_folder_activated), d);
     adw_preferences_group_add (actions_group, GTK_WIDGET (folder_row));
   }

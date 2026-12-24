@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:20-0300\n"
+"POT-Creation-Date: 2026-12-24 17:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -284,6 +284,7 @@ msgid "Add from File…"
 msgstr "إضافة من ملف…"
 
 #: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -558,6 +559,7 @@ msgstr[5] "تثبيت العناصر التالية؟"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
+#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "التبعيات:"
 
@@ -621,7 +623,9 @@ msgstr "لا يمكن إنشاء المجلد"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr "عطّل مؤلف \"%s\" التنزيلات الخارجية على CurseForge. نزّله يدويًا من CurseForge وضعه في مجلد نسختك."
+msgstr ""
+"عطّل مؤلف \"%s\" التنزيلات الخارجية على CurseForge. نزّله يدويًا من CurseForge "
+"وضعه في مجلد نسختك."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -670,14 +674,6 @@ msgid "Delete"
 msgstr "يمسح"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Disable"
-msgstr "تعطيل"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Enable"
-msgstr "تمكين"
-
-#: src/ui/pages/content/content-page-installed.c
 msgid "The file cannot be renamed"
 msgstr "لا يمكن إعادة تسمية الملف"
 
@@ -689,6 +685,31 @@ msgstr "ممكّن"
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "التفاصيل"
+
+#: src/ui/pages/content/content-page-installed.c
+#: resources/ui/instance-settings-page.ui
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Enable mod"
+msgstr "تفعيل التعديل"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Load this mod when launching the game"
+msgstr "تحميل هذا التعديل عند تشغيل اللعبة"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "قفل التحديثات"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "تخطي هذا العنصر عند التحقق من التحديثات"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "صفحة المشروع"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -717,18 +738,6 @@ msgstr "الوصف"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "الملف"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
-msgstr "صفحة المشروع"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Lock updates"
-msgstr "قفل التحديثات"
-
-#: src/ui/pages/content/content-page-installed.c
-msgid "Skip this item when checking for updates"
-msgstr "تخطي هذا العنصر عند التحقق من التحديثات"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -1104,7 +1113,9 @@ msgstr "حجم التنزيل أكبر من المسموح به."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr "لم يتم تكوين مفتاح CurseForge API. قم بتعيين واحد في التفضيلات أو قم بالبناء باستخدام CURSEFORGE_API_KEY."
+msgstr ""
+"لم يتم تكوين مفتاح CurseForge API. قم بتعيين واحد في التفضيلات أو قم بالبناء "
+"باستخدام CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -2049,9 +2060,11 @@ msgid ""
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"تُستضاف حزم التعديلات والتعديلات وحزم الموارد والمظللات على Modrinth وCurseForge وينشئها مؤلفوها.\n"
+"تُستضاف حزم التعديلات والتعديلات وحزم الموارد والمظللات على Modrinth "
+"وCurseForge وينشئها مؤلفوها.\n"
 "\n"
-"يتم تطوير محملات التعديلات بشكل مستقل بواسطة مشاريع Fabric وQuilt وForge وNeoForge."
+"يتم تطوير محملات التعديلات بشكل مستقل بواسطة مشاريع Fabric وQuilt وForge "
+"وNeoForge."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2717,10 +2730,6 @@ msgstr "استخدام GameMode"
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "Use MangoHud"
 msgstr "استخدام MangoHud"
-
-#: resources/ui/instance-settings-page.ui
-msgid "Actions"
-msgstr "الإجراءات"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Export Modpack Metadata"
