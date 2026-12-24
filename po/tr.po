@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -97,9 +97,8 @@ msgid "The file could not be installed"
 msgstr "Dosya yüklenemedi"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "Yükleme yapılamadı"
+msgstr "Dosya açılamadı"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -115,14 +114,12 @@ msgid "The mod list changed. Try again."
 msgstr "Mod listesi değişti. Tekrar deneyin."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "Etkin"
+msgstr "Tüm modlar etkinleştirilsin mi?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "Devre dışı"
+msgstr "Tüm modlar devre dışı bırakılsın mı?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -143,14 +140,12 @@ msgid "Cancel"
 msgstr "İptal"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "Etkinleştir"
+msgstr "Tümünü Etkinleştir"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "Devre dışı bırak"
+msgstr "Tümünü Devre Dışı Bırak"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -182,9 +177,8 @@ msgid "Installed"
 msgstr "Kurulu"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
+msgstr "Gerekli bağımlılık veya çakışma listelenmedi."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -202,9 +196,8 @@ msgid "Required by %s"
 msgstr "%s tarafından gereklidir"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "Bağımlılıklar:"
+msgstr "Bağımlılıkları Kontrol Et"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -214,16 +207,15 @@ msgid "Close"
 msgstr "Kapat"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Modrinth'te arama yapılamadı"
+msgstr "CurseForge taranamadı"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u öğe CurseForge'a geçirildi."
+msgstr[1] "%u öğe CurseForge'a geçirildi."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -233,26 +225,29 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"%u öğe CurseForge'a geçirildi.\n"
+"\n"
+"CurseForge üzerinde %u öğe bulunamadı:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "CurseForge Sağlayıcı Taraması"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Tüm öğeler zaten CurseForge üzerinde."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Modrinth'te arama yapılamadı"
+msgstr "Modrinth taranamadı"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u öğe Modrinth'e geçirildi."
+msgstr[1] "%u öğe Modrinth'e geçirildi."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -262,19 +257,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"%u öğe Modrinth'e geçirildi.\n"
+"\n"
+"Modrinth üzerinde %u öğe bulunamadı:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Modrinth Sağlayıcı Taraması"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Tüm öğeler zaten Modrinth üzerinde."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "Dünya Ekle…"
+msgstr "Dosyadan Ekle…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -292,16 +290,15 @@ msgstr "Güncellemeleri denetle"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Sağlayıcıyı CurseForge Yap"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Sağlayıcıyı Modrinth Yap"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "Kurulu"
+msgstr "Yüklü eylemleri"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -349,9 +346,8 @@ msgstr "Modrinth'te arama yapılamadı"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Modrinth'te arama yapılamadı"
+msgstr "CurseForge üzerinde aranamadı"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -556,12 +552,11 @@ msgstr "Klasör oluşturulamadı"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "\"%s\" yazarı CurseForge üzerinde üçüncü taraf indirmelerini devre dışı bıraktı. CurseForge'dan manuel olarak indirip örnek klasörünüze bırakın."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Java indirici"
+msgstr "Manuel İndirme Gerekli"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -620,6 +615,51 @@ msgstr "Dosyanın adı değiştirilemiyor"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Etkin"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "Ayrıntılar"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "Yerel"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "Sağlayıcı"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "Sürüm"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "Yazarlar"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "Lisans"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "Açıklama"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "Dosya"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Proje Sayfası"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Güncellemeleri kilitle"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Güncellemeleri kontrol ederken bu öğeyi atla"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -775,6 +815,7 @@ msgid "Reading modpack"
 msgstr "Mod paketi okunuyor"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "Dosyalar çıkarılıyor"
 
@@ -822,18 +863,18 @@ msgstr ""
 "yayınlamamaktadır."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Mod paketi indiriliyor"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "Mod paketi indiriliyor"
+msgstr "Modlar indiriliyor"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "Çözünürlükler"
+msgstr "Modlar çözümleniyor"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -972,7 +1013,7 @@ msgstr "İndirme çok büyük."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "Yapılandırılmış CurseForge API anahtarı yok. Tercihler'den ayarlayın veya CURSEFORGE_API_KEY ile derleyin."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1306,9 +1347,8 @@ msgid "The export location is not a local file"
 msgstr "Dışa aktarma konumu yerel bir dosya değil"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Mod paketi dışa aktarıldı"
+msgstr "CurseForge mod paketi dışa aktarıldı."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1324,31 +1364,28 @@ msgid "Export Modpack"
 msgstr "Mod paketi dışa aktar"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Modrinth mod paketleri (*.mrpack)"
+msgstr "CurseForge mod paketleri (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth mod paketleri (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "Dışa aktarma tamnuvashaandı"
+msgstr "Dışa Aktarma Biçimi"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "Dışa aktarılacak mod paketi biçimini seçin."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Modrinth mod paketleri (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1457,43 +1494,39 @@ msgid "Images"
 msgstr "Görseller"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "Dosyadan ekle"
+msgstr "Yama Dosyası Ekle"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "JSON yamaları (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u yama etkin"
+msgstr[1] "%u yama etkin"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Mod yükleyicisini Prism/MultiMC JSON yamalarıyla geçersiz kıl veya değiştir"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "Kaldır"
+msgstr "Yamayı Kaldır"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Klasörü değiştir"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "Özel: %s"
+msgstr "Özel Yamalar"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "Klasörü Aç"
+msgstr "Yamalar Klasörünü Aç"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1796,22 +1829,16 @@ msgid "View image"
 msgstr "Görseli görüntüle"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "Ayrıntılar"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "Kategoriler yüklenemedi"
+msgstr "Proje ayrıntıları yüklenemedi."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Proje ayrıntıları"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "Tarayıcıda aç"
+msgstr "CurseForge'da Aç"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1838,9 +1865,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
-msgstr "Özelleştir"
+msgstr "Özel"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
@@ -1849,22 +1875,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "Yükleme Başarısız"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs günlük yüklemesini reddetti."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "Tohum panoya kopyalandı"
+msgstr ""
+"Bağlantı panoya kopyalandı:\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "Günlük Yüklendi"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1877,12 +1905,11 @@ msgstr "Kopyala"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "mclo.gs'ye Yükle"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "Eylemler"
+msgstr "Günlük Eylemleri"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1898,9 +1925,8 @@ msgstr ""
 "Sonraki eşleşme için Enter, önceki eşleşme için Shift+Enter tuşlarına basın."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Modrinth mod paketleri (*.mrpack)"
+msgstr "Mod paketleri (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1939,16 +1965,14 @@ msgstr "Modrinth ve Mod Yükleyicileri"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Mod paketleri, modlar, kaynak paketleri ve gölgelendiriciler Modrinth "
-"tarafından barındırılır ve ilgili yazarları tarafından oluşturulur.\n"
+"Mod paketleri, modlar, kaynak paketleri ve gölgelendiriciler Modrinth ve CurseForge tarafından barındırılır ve kendi yazarları tarafından oluşturulur.\n"
 "\n"
-"Mod yükleyicileri Fabric, Quilt, Forge ve NeoForge projeleri tarafından "
-"bağımsız olarak geliştirilir."
+"Mod yükleyicileri Fabric, Quilt, Forge ve NeoForge projeleri tarafından bağımsız olarak geliştirilir."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2013,7 +2037,7 @@ msgstr "Modlar ve mod paketleri"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "CurseForge API Anahtarı (İsteğe bağlı)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2053,13 +2077,8 @@ msgstr ""
 "Başlamak için yeni bir örnek oluşturun veya bir mod paketi içe aktarın."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Prism/MultiMC örneği içe aktarıldı."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2540,6 +2559,14 @@ msgstr "Veri Paketleri"
 msgid "Copy seed"
 msgstr "Tohumu Kopyala"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "Zorlayıcı"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "Hileler"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "Dünya Ekle…"
@@ -2639,7 +2666,7 @@ msgstr "Paket bilgileri"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "Biçim"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2768,33 +2795,32 @@ msgstr "başlatıcı"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "Ana menü (açık tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "Dış görünüm ve pelerin yöneticisi (açık tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "Örneklerin adlarında %s şunlar bulunamaz:"
+msgstr "Örnek ayarları (açık tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "Mod paketi tarayıcısı ve indiricisi (açık tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "Ana menü (koyu tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "Dış görünüm ve pelerin yöneticisi (koyu tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "Örnek ayarları (koyu tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "Mod paketi tarayıcısı ve indiricisi (koyu tema)"

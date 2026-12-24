@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -99,9 +99,8 @@ msgid "The file could not be installed"
 msgstr "A fájl nem telepíthető"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "A telepítés nem sikerült"
+msgstr "Nem sikerült megnyitni a fájlt"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -117,14 +116,12 @@ msgid "The mod list changed. Try again."
 msgstr "A modlista megváltozott. Próbálja újra."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "Engedélyezve"
+msgstr "Engedélyezi az összes modot?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "Letiltva"
+msgstr "Letiltja az összes modot?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -145,14 +142,12 @@ msgid "Cancel"
 msgstr "Mégsem"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "Engedélyezés"
+msgstr "Összes engedélyezése"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "Letiltás"
+msgstr "Összes letiltása"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -183,9 +178,8 @@ msgid "Installed"
 msgstr "Telepítve"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "A függőségek szükséges verziói ütköznek egymással."
+msgstr "Nincsenek felsorolt kötelező függőségek vagy ütközések."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -203,9 +197,8 @@ msgid "Required by %s"
 msgstr "Szükséges ehhez: %s"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "Függőségek:"
+msgstr "Függőségek ellenőrzése"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -215,16 +208,15 @@ msgid "Close"
 msgstr "Közeli"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Nem sikerült keresni a „Modrinth” kifejezést"
+msgstr "Nem sikerült beolvasni a CurseForge-ot"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u elem átváltva CurseForge-ra."
+msgstr[1] "%u elem átváltva CurseForge-ra."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -234,26 +226,29 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"%u elem átváltva CurseForge-ra.\n"
+"\n"
+"%u elem nem található a CurseForge-on:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "CurseForge szolgáltató vizsgálata"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Minden elem már a CurseForge-on van."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Nem sikerült keresni a „Modrinth” kifejezést"
+msgstr "Nem sikerült beolvasni a Modrinth-et"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u elem átváltva Modrinth-re."
+msgstr[1] "%u elem átváltva Modrinth-re."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -263,19 +258,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"%u elem átváltva Modrinth-re.\n"
+"\n"
+"%u elem nem található a Modrinth-en:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Modrinth szolgáltató vizsgálata"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Minden elem már a Modrinth-en van."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "Világ hozzáadása…"
+msgstr "Hozzáadás fájlból…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -293,16 +291,15 @@ msgstr "Frissítések keresése"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Szolgáltató váltása CurseForge-ra"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Szolgáltató váltása Modrinth-re"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "Telepítve"
+msgstr "Telepített műveletek"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -350,9 +347,8 @@ msgstr "Nem sikerült keresni a „Modrinth” kifejezést"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Nem sikerült keresni a „Modrinth” kifejezést"
+msgstr "Nem sikerült keresni a CurseForge-on"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -559,12 +555,11 @@ msgstr "A mappa nem hozható létre"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "A(z) „%s” szerzője letiltotta a külső letöltéseket a CurseForge-on. Töltse le kézzel a CurseForge-ról, és helyezze a példány mappájába."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Java-letöltő"
+msgstr "Kézi letöltés szükséges"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -623,6 +618,51 @@ msgstr "A fájl nem nevezhető át"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Engedélyezve"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "Részletek"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "Helyi"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "Szolgáltató"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "Verzió"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "Szerzők"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "Licenc"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "Leírás"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "Fájl"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Projekt oldal"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Frissítések zárolása"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Elem kihagyása frissítések keresésekor"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -778,6 +818,7 @@ msgid "Reading modpack"
 msgstr "Modpack olvasása"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "Fájlok kibontása"
 
@@ -826,18 +867,18 @@ msgstr ""
 "telepíthetne."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Modpack letöltése"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "Modpack letöltése"
+msgstr "Modok letöltése"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "Felbontások"
+msgstr "Modok feloldása"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -985,7 +1026,7 @@ msgstr "A letöltés túl nagy."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "Nincs beállítva CurseForge API-kulcs. Állítson be egyet a Beállításokban, vagy fordítsa a CURSEFORGE_API_KEY opcióval."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1317,9 +1358,8 @@ msgid "The export location is not a local file"
 msgstr "Az exportálási hely nem helyi fájl"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Modpack exportálva"
+msgstr "CurseForge modpack exportálva."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1335,31 +1375,28 @@ msgid "Export Modpack"
 msgstr "Modpack exportálása"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Modrinth Modpack (*.mrpack)"
+msgstr "CurseForge modpackek (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "Az exportálás befejeződött"
+msgstr "Exportálási formátum"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "Válassza ki az exportálandó modpack formátumát."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Modrinth Modpack (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1469,43 +1506,39 @@ msgid "Images"
 msgstr "Képek"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "Hozzáadás fájlból"
+msgstr "Javítási fájl hozzáadása"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "JSON-javítások (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u aktív javítás"
+msgstr[1] "%u aktív javítás"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "A modbetöltő felülírása vagy cseréje Prism/MultiMC JSON-javításokkal"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "Távolítsa el"
+msgstr "Javítás eltávolítása"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Módosítsa a címtárat"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "Egyéni: %s"
+msgstr "Egyéni javítások"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "Nyissa meg a mappát"
+msgstr "Javítások mappa megnyitása"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1808,22 +1841,16 @@ msgid "View image"
 msgstr "Kép megtekintése"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "Részletek"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "A kategóriák betöltése nem sikerült"
+msgstr "Nem sikerült betölteni a projekt részleteit."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Projekt részletei"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "Megnyitás böngészőben"
+msgstr "Megnyitás CurseForge-on"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1850,9 +1877,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
-msgstr "Testreszabás"
+msgstr "Egyéni"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
@@ -1861,22 +1887,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "Feltöltés sikertelen"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "A mclo.gs elutasította a napló feltöltését."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "Mag a vágólapra másolva"
+msgstr ""
+"A hivatkozás a vágólapra másolva:\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "Napló feltöltve"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1889,12 +1917,11 @@ msgstr "Másolás"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "Feltöltés mclo.gs-re"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "Akciók"
+msgstr "Naplóműveletek"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1909,9 +1936,8 @@ msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr "Az Enter a következő, a Shift+Enter az előző találatra lép."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Modrinth Modpack (*.mrpack)"
+msgstr "Modpackek (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1950,16 +1976,14 @@ msgstr "Modrinth és mod-betöltők"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"A modcsomagokat, modokat, erőforráscsomagokat és árnyékolókat a Modrinth "
-"tárolja, és a megfelelő szerzők készítették.\n"
+"A modpackeket, modokat, erőforráscsomagokat és shadereket a Modrinth és a CurseForge tárolja, és saját szerzőik készítették.\n"
 "\n"
-"A mod-betöltőket függetlenül fejlesztik a Fabric, Quilt, Forge és NeoForge "
-"projektek."
+"A modbetöltőket a Fabric, Quilt, Forge és NeoForge projektek egymástól függetlenül fejlesztik."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2026,7 +2050,7 @@ msgstr "Modok és modcsomagok"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "CurseForge API-kulcs (opcionális)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2066,13 +2090,8 @@ msgstr ""
 "Kezdéshez hozzon létre egy új példányt, vagy importáljon egy modcsomagot."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Prism/MultiMC példány importálva."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2545,6 +2564,14 @@ msgstr "Adatcsomagok"
 msgid "Copy seed"
 msgstr "Mag másolása"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "Hardcore"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "Csalások"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "Világ hozzáadása…"
@@ -2644,7 +2671,7 @@ msgstr "Csomag információ"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "Formátum"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2774,33 +2801,32 @@ msgstr "indító"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "Főmenü (világos téma)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "Skin- és köpenykezelő (világos téma)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "Az példányok neve nem tartalmazhatja %s"
+msgstr "Példány beállításai (világos téma)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "Modpack böngésző és letöltő (világos téma)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "Főmenü (sötét téma)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "Skin- és köpenykezelő (sötét téma)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "Példány beállításai (sötét téma)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "Modpack böngésző és letöltő (sötét téma)"

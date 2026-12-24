@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -98,9 +98,8 @@ msgid "The file could not be installed"
 msgstr "Tiedostoa ei voitu asentaa"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "Asennusta ei voitu suorittaa"
+msgstr "Tiedostoa ei voitu avata"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -116,14 +115,12 @@ msgid "The mod list changed. Try again."
 msgstr "Modiluettelo muuttui. Yritä uudelleen."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "Käytössä"
+msgstr "Otetaanko kaikki modit käyttöön?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "Ei käytössä"
+msgstr "Poistetaanko kaikki modit käytöstä?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -144,14 +141,12 @@ msgid "Cancel"
 msgstr "Peruuttaa"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "Ota käyttöön"
+msgstr "Ota kaikki käyttöön"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "Poista käytöstä"
+msgstr "Poista kaikki käytöstä"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -182,9 +177,8 @@ msgid "Installed"
 msgstr "Asennettu"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "Riippuvuuksien vaaditut versiot ovat ristiriidassa keskenään."
+msgstr "Vaadittuja riippuvuuksia tai ristiriitoja ei ole lueteltu."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -202,9 +196,8 @@ msgid "Required by %s"
 msgstr "Vaatii: %s"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "Riippuvuudet:"
+msgstr "Tarkista riippuvuudet"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -214,16 +207,15 @@ msgid "Close"
 msgstr "Lähellä"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Modrinthia ei löytynyt"
+msgstr "CurseForgea ei voitu skannata"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Vaihdettiin %u kohde CurseForgeen."
+msgstr[1] "Vaihdettiin %u kohdetta CurseForgeen."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -233,26 +225,29 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"Vaihdettiin %u kohdetta CurseForgeen.\n"
+"\n"
+"%u kohdetta ei löytynyt CurseForgesta:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "CurseForge-tarjoajan tarkistus"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Kaikki kohteet ovat jo CurseForgessa."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Modrinthia ei löytynyt"
+msgstr "Modrinthiä ei voitu skannata"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Vaihdettiin %u kohde Modrinthiin."
+msgstr[1] "Vaihdettiin %u kohdetta Modrinthiin."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -262,19 +257,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"Vaihdettiin %u kohdetta Modrinthiin.\n"
+"\n"
+"%u kohdetta ei löytynyt Modrinthistä:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Modrinth-tarjoajan tarkistus"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Kaikki kohteet ovat jo Modrinthissä."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "Lisää maailma…"
+msgstr "Lisää tiedostosta…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -292,16 +290,15 @@ msgstr "Tarkista päivitykset"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Vaihda tarjoajaksi CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Vaihda tarjoajaksi Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "Asennettu"
+msgstr "Asennettujen toiminnot"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -349,9 +346,8 @@ msgstr "Modrinthia ei löytynyt"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Modrinthia ei löytynyt"
+msgstr "CurseForge-haku epäonnistui"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -557,12 +553,11 @@ msgstr "Kansiota ei voi luoda"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "Kohteen \"%s\" tekijä on estänyt kolmannen osapuolen lataukset CurseForgessa. Lataa se käsin CurseForgesta ja pudota instanssikansioosi."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Javan lataaja"
+msgstr "Manuaalinen lataus vaaditaan"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -621,6 +616,51 @@ msgstr "Tiedostoa ei voi nimetä uudelleen"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Käytössä"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "Tiedot"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "Paikallinen"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "Tarjoaja"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "Versio"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "Tekijät"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "Lisenssi"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "Kuvaus"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "Tiedosto"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Projektisivu"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Lukitse päivitykset"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Ohita tämä kohde päivityksiä tarkistettaessa"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -776,6 +816,7 @@ msgid "Reading modpack"
 msgstr "Modpackin lukeminen"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "Tiedostojen purkaminen"
 
@@ -823,18 +864,18 @@ msgstr ""
 "voisi asentaa."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Ladataan Modpackia"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "Ladataan Modpackia"
+msgstr "Ladataan modeja"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "Tarkkuudet"
+msgstr "Selvitetään modeja"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -975,7 +1016,7 @@ msgstr "Lataus on liian suuri."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "CurseForge API-avainta ei ole määritetty. Aseta se Asetuksissa tai käännä lipulla CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1304,9 +1345,8 @@ msgid "The export location is not a local file"
 msgstr "Vientisijainti ei ole paikallinen tiedosto"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Modpack vietiin"
+msgstr "CurseForge-modipaketti viety."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1322,31 +1362,28 @@ msgid "Export Modpack"
 msgstr "Vie Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Modrinth-modipaketit (*.mrpack)"
+msgstr "CurseForge-modipaketit (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth-modipaketit (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "Vienti valmis"
+msgstr "Vientimuoto"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "Valitse vietävän modipaketin muoto."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Modrinth-modipaketit (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1456,43 +1493,39 @@ msgid "Images"
 msgstr "Kuvat"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "Lisää tiedostosta"
+msgstr "Lisää paikkatiedosto"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "JSON-paikat (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u paikka käytössä"
+msgstr[1] "%u paikkaa käytössä"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Ohita tai korvaa modilataaja Prism/MultiMC JSON-paikoilla"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "Poistaa"
+msgstr "Poista paikka"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Muuta hakemistoa"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "Mukautettu: %s"
+msgstr "Mukautetut paikat"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "Avaa kansio"
+msgstr "Avaa paikkakansio"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1795,22 +1828,16 @@ msgid "View image"
 msgstr "Näytä kuva"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "Tiedot"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "Kategorioita ei voitu ladata"
+msgstr "Projektin tietoja ei voitu ladata."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Projektin tiedot"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "Avaa selaimessa"
+msgstr "Avaa CurseForgessa"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1837,9 +1864,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
-msgstr "Mukauta"
+msgstr "Mukautettu"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
@@ -1848,22 +1874,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "Lähetys epäonnistui"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs hylkäsi lokin lähetyksen."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "Siemen kopioitu leikepöydälle"
+msgstr ""
+"Linkki kopioitiin leikepöydälle:\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "Loki lähetetty"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1876,12 +1904,11 @@ msgstr "Kopioi"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "Lähetä palveluun mclo.gs"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "Toiminnot"
+msgstr "Lokitoiminnot"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1898,9 +1925,8 @@ msgstr ""
 "vaihto+Enteriä."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Modrinth-modipaketit (*.mrpack)"
+msgstr "Modipaketit (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1939,16 +1965,14 @@ msgstr "Modrinth ja modilataajat"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Modipaketit, modit, resurssipaketit ja varjostimet ovat Modrinthin "
-"isännöimiä ja niiden tekijöiden luomia.\n"
+"Modipaketit, modit, resurssipaketit ja varjostimet sijaitsevat Modrinthissä ja CurseForgessa, ja ne ovat tekijöidensä luomia.\n"
 "\n"
-"Modilataajia kehittävät itsenäisesti Fabric-, Quilt-, Forge- ja NeoForge-"
-"projektit."
+"Modilataajia kehittävät itsenäisesti Fabric-, Quilt-, Forge- ja NeoForge-projektit."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2014,7 +2038,7 @@ msgstr "Modit ja modipaketit"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "CurseForge API-avain (valinnainen)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2053,13 +2077,8 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr "Aloita luomalla uusi instanssi tai tuomalla modipaketti."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Prism/MultiMC-instanssi tuotu."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2532,6 +2551,14 @@ msgstr "Datapaketit"
 msgid "Copy seed"
 msgstr "Kopioi siemen"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "Hardcore"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "Huijaukset"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "Lisää maailma…"
@@ -2631,7 +2658,7 @@ msgstr "Pakkauksen tiedot"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "Muoto"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2760,33 +2787,32 @@ msgstr "käynnistin"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "Päävalikko (vaalea teema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "Skini- ja viittahallinta (vaalea teema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "Nimissä ei saa esiintyä %s"
+msgstr "Instanssin asetukset (vaalea teema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "Modipakettiselain ja -lataaja (vaalea teema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "Päävalikko (tumma teema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "Skini- ja viittahallinta (tumma teema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "Instanssin asetukset (tumma teema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "Modipakettiselain ja -lataaja (tumma teema)"

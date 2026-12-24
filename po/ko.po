@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -97,9 +97,8 @@ msgid "The file could not be installed"
 msgstr "파일을 설치할 수 없습니다"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "설치를 완료할 수 없습니다."
+msgstr "파일을 열 수 없습니다"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -115,14 +114,12 @@ msgid "The mod list changed. Try again."
 msgstr "모드 목록이 변경되었습니다. 다시 시도하세요."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "활성화됨"
+msgstr "모든 모드를 활성화할까요?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "비활성화됨"
+msgstr "모든 모드를 비활성화할까요?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -143,14 +140,12 @@ msgid "Cancel"
 msgstr "취소"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "활성화"
+msgstr "모두 활성화"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "비활성화"
+msgstr "모두 비활성화"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -181,9 +176,8 @@ msgid "Installed"
 msgstr "설치됨"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "필요한 종속 항목의 버전이 서로 충돌합니다."
+msgstr "필수 종속성이나 충돌이 없습니다."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -201,9 +195,8 @@ msgid "Required by %s"
 msgstr "%s에서 필요함"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "종속 항목:"
+msgstr "종속성 확인"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -213,15 +206,14 @@ msgid "Close"
 msgstr "닫기"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Modrinth를 검색할 수 없습니다."
+msgstr "CurseForge를 스캔할 수 없습니다"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
+msgstr[0] "%u개 항목을 CurseForge로 전환했습니다."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -231,25 +223,28 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"%u개 항목을 CurseForge로 전환했습니다.\n"
+"\n"
+"CurseForge에서 찾을 수 없는 항목(%u개):\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "CurseForge 제공자 스캔"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "모든 항목이 이미 CurseForge에 있습니다."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Modrinth를 검색할 수 없습니다."
+msgstr "Modrinth를 스캔할 수 없습니다"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
+msgstr[0] "%u개 항목을 Modrinth로 전환했습니다."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -259,19 +254,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"%u개 항목을 Modrinth로 전환했습니다.\n"
+"\n"
+"Modrinth에서 찾을 수 없는 항목(%u개):\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Modrinth 제공자 스캔"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "모든 항목이 이미 Modrinth에 있습니다."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "월드 추가…"
+msgstr "파일에서 추가…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -289,16 +287,15 @@ msgstr "업데이트 확인"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "제공자를 CurseForge로 전환"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "제공자를 Modrinth로 전환"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "설치됨"
+msgstr "설치된 항목 작업"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -341,9 +338,8 @@ msgstr "Modrinth를 검색할 수 없습니다."
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Modrinth를 검색할 수 없습니다."
+msgstr "CurseForge에서 검색할 수 없습니다"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -538,12 +534,11 @@ msgstr "폴더를 만들 수 없습니다"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "\"%s\"의 제작자가 CurseForge에서 타사 다운로드를 비활성화했습니다. CurseForge에서 수동으로 다운로드하여 인스턴스 폴더에 넣으세요."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Java 다운로더"
+msgstr "수동 다운로드 필요"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -602,6 +597,51 @@ msgstr "파일 이름을 변경할 수 없습니다"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "활성화됨"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "세부 정보"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "로컬"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "제공자"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "버전"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "제작자"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "라이선스"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "설명"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "파일"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "프로젝트 페이지"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "업데이트 잠금"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "업데이트 확인 시 이 항목 건너뛰기"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -749,6 +789,7 @@ msgid "Reading modpack"
 msgstr "모드팩 읽는 중"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "파일 압축 해제 중"
 
@@ -795,18 +836,18 @@ msgstr ""
 "이 프로젝트는 Nuvasha Launcher가 설치할 수 있는 팩 파일을 제공하지 않습니다."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "모드팩 다운로드 중"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "모드팩 다운로드 중"
+msgstr "모드 다운로드 중"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "해상도"
+msgstr "모드 확인 중"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -941,7 +982,7 @@ msgstr "다운로드 용량이 너무 큽니다."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "구성된 CurseForge API 키가 없습니다. 환경설정에서 설정하거나 CURSEFORGE_API_KEY로 빌드하세요."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1270,9 +1311,8 @@ msgid "The export location is not a local file"
 msgstr "내보내기 위치가 로컬 파일이 아닙니다"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "모드팩을 내보냈습니다"
+msgstr "CurseForge 모드팩을 내보냈습니다."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1288,31 +1328,28 @@ msgid "Export Modpack"
 msgstr "모드팩 내보내기"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Modrinth 모드팩 (*.mrpack)"
+msgstr "CurseForge 모드팩 (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth 모드팩 (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "내보내기 완료"
+msgstr "내보내기 형식"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "내보낼 모드팩 형식을 선택하세요."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Modrinth 모드팩 (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1419,42 +1456,38 @@ msgid "Images"
 msgstr "이미지"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "파일에서 추가"
+msgstr "패치 파일 추가"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "JSON 패치 (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
+msgstr[0] "%u개의 패치 활성"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Prism/MultiMC JSON 패치로 모드 로더 재정의 또는 교체"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "제거"
+msgstr "패치 제거"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "폴더 변경"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "사용자 지정: %s"
+msgstr "사용자 지정 패치"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "폴더 열기"
+msgstr "패치 폴더 열기"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1757,22 +1790,16 @@ msgid "View image"
 msgstr "이미지 보기"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "세부 정보"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "카테고리를 불러올 수 없습니다"
+msgstr "프로젝트 세부 정보를 불러올 수 없습니다."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "프로젝트 세부 정보"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "브라우저에서 열기"
+msgstr "CurseForge에서 열기"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1799,7 +1826,6 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
 msgstr "사용자 지정"
 
@@ -1810,22 +1836,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "업로드 실패"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs가 로그 업로드를 거부했습니다."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "시드가 클립보드에 복사되었습니다"
+msgstr ""
+"링크가 클립보드에 복사되었습니다:\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "로그 업로드 완료"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1838,12 +1866,11 @@ msgstr "복사"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "mclo.gs에 업로드"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "작업"
+msgstr "로그 작업"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1860,9 +1887,8 @@ msgstr ""
 "이동합니다."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Modrinth 모드팩 (*.mrpack)"
+msgstr "모드팩 (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1901,16 +1927,14 @@ msgstr "Modrinth 및 모드 로더"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"모드팩, 모드, 리소스 팩 및 셰이더는 Modrinth에서 호스팅되며 각 작성자가 제작"
-"했습니다.\n"
+"모드팩, 모드, 리소스 팩 및 셰이더는 Modrinth 및 CurseForge에서 호스팅되며 각 제작자가 제작했습니다.\n"
 "\n"
-"모드 로더는 Fabric, Quilt, Forge 및 NeoForge 프로젝트에서 독립적으로 개발되었"
-"습니다."
+"모드 로더는 Fabric, Quilt, Forge, NeoForge 프로젝트에서 독립적으로 개발됩니다."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -1975,7 +1999,7 @@ msgstr "모드 및 모드팩"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "CurseForge API 키 (선택 사항)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2014,13 +2038,8 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr "새 인스턴스를 만들거나 모드팩을 가져와 시작하세요."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Prism/MultiMC 인스턴스를 가져왔습니다."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2500,6 +2519,14 @@ msgstr "데이터 팩"
 msgid "Copy seed"
 msgstr "시드 복사"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "하드코어"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "치트"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "월드 추가…"
@@ -2599,7 +2626,7 @@ msgstr "팩 정보"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "형식"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2728,33 +2755,32 @@ msgstr "런처"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "기본 메뉴 (라이트 테마)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "스킨 및 망토 관리자 (라이트 테마)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "인스턴스의 이름에는%s 다음을 포함할 수 없습니다."
+msgstr "인스턴스 설정 (라이트 테마)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "모드팩 브라우저 및 다운로더 (라이트 테마)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "기본 메뉴 (다크 테마)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "스킨 및 망토 관리자 (다크 테마)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "인스턴스 설정 (다크 테마)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "모드팩 브라우저 및 다운로더 (다크 테마)"

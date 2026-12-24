@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -99,9 +99,8 @@ msgid "The file could not be installed"
 msgstr "Не вдалося встановити файл"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "Не вдалося встановити"
+msgstr "Не вдалося відкрити файл"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -117,14 +116,12 @@ msgid "The mod list changed. Try again."
 msgstr "Список модів змінився. Спробуйте ще раз."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "Увімкнено"
+msgstr "Увімкнути всі моди?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "Вимкнено"
+msgstr "Вимкнути всі моди?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -145,14 +142,12 @@ msgid "Cancel"
 msgstr "Скасувати"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "Увімкнути"
+msgstr "Увімкнути все"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "Вимкнути"
+msgstr "Вимкнути все"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -183,9 +178,8 @@ msgid "Installed"
 msgstr "Встановлено"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "Потрібні версії залежностей несумісні між собою."
+msgstr "Обов'язкових залежностей чи конфліктів не зазначено."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -203,9 +197,8 @@ msgid "Required by %s"
 msgstr "Потрібно для %s"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "Залежності:"
+msgstr "Перевірити залежності"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -215,16 +208,15 @@ msgid "Close"
 msgstr "Закрити"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Не вдалося знайти Modrinth"
+msgstr "Не вдалося просканувати CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Перемкнуто %u елемент на CurseForge."
+msgstr[1] "Перемкнуто %u елементів на CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -234,26 +226,29 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"Перемкнуто на CurseForge: %u.\n"
+"\n"
+"Не знайдено на CurseForge (%u):\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "Сканування провайдера CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Усі елементи вже на CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Не вдалося знайти Modrinth"
+msgstr "Не вдалося просканувати Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Перемкнуто %u елемент на Modrinth."
+msgstr[1] "Перемкнуто %u елементів на Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -263,19 +258,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"Перемкнуто на Modrinth: %u.\n"
+"\n"
+"Не знайдено на Modrinth (%u):\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Сканування провайдера Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Усі елементи вже на Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "Додати світ…"
+msgstr "Додати з файлу…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -293,16 +291,15 @@ msgstr "Перевірити оновлення"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Перемкнути провайдера на CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Перемкнути провайдера на Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "Встановлено"
+msgstr "Дії зі встановленими"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -350,9 +347,8 @@ msgstr "Не вдалося знайти Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Не вдалося знайти Modrinth"
+msgstr "Не вдалося виконати пошук на CurseForge"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -557,12 +553,11 @@ msgstr "Не вдалося створити папку"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "Автор «%s» вимкнув стороннє завантаження на CurseForge. Завантажте файл вручну з CurseForge і помістіть у теку екземпляра."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Завантажувач Java"
+msgstr "Потрібне ручне завантаження"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -621,6 +616,51 @@ msgstr "Не вдалося перейменувати файл"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Увімкнено"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "Деталі"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "Локальний"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "Провайдер"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "Версія"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "Автори"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "Ліцензія"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "Опис"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "Файл"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Сторінка проєкту"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Заблокувати оновлення"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Пропускати цей елемент під час перевірки оновлень"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -776,6 +816,7 @@ msgid "Reading modpack"
 msgstr "Читання модпака"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "Розпакування файлів"
 
@@ -823,18 +864,18 @@ msgstr ""
 "встановити."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Завантаження модпака"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "Завантаження модпака"
+msgstr "Завантаження модів"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "Роздільності"
+msgstr "Визначення модів"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -976,7 +1017,7 @@ msgstr "Завантаження завелике."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "Ключ CurseForge API не налаштовано. Вкажіть його в Налаштуваннях або зберіть із CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1312,9 +1353,8 @@ msgid "The export location is not a local file"
 msgstr "Місце експорту не є локальним файлом"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Модпак експортовано"
+msgstr "Збірку CurseForge експортовано."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1330,31 +1370,28 @@ msgid "Export Modpack"
 msgstr "Експортувати модпак"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Модпаки Modrinth (*.mrpack)"
+msgstr "Збірки CurseForge (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Модпаки Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "Експорт завершено"
+msgstr "Формат експорту"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "Виберіть формат збірки для експорту."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Модпаки Modrinth (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1464,43 +1501,39 @@ msgid "Images"
 msgstr "Зображення"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "Додати з файлу"
+msgstr "Додати файл патча"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "JSON-патчі (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u патч активний"
+msgstr[1] "%u патчів активно"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Перевизначити або замінити завантажувач модів JSON-патчами Prism/MultiMC"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "Вилучити"
+msgstr "Видалити патч"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Змінити теку"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "Власне: %s"
+msgstr "Власні патчі"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "Відкрити теку"
+msgstr "Відкрити теку патчів"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1803,22 +1836,16 @@ msgid "View image"
 msgstr "Переглянути зображення"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "Деталі"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "Не вдалося завантажити категорії"
+msgstr "Не вдалося завантажити відомості про проєкт."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Деталі проєкту"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "Відкрити в браузері"
+msgstr "Відкрити на CurseForge"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1845,9 +1872,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
-msgstr "Налаштувати"
+msgstr "Власний"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
@@ -1856,22 +1882,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "Помилка завантаження"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs відхилив завантаження журналу."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "Зерно скопійовано в буфер обміну"
+msgstr ""
+"Посилання скопійовано до буфера обміну:\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "Журнал завантажено"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1884,12 +1912,11 @@ msgstr "Копіювати"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "Завантажити на mclo.gs"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "Дії"
+msgstr "Дії з журналом"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1906,9 +1933,8 @@ msgstr ""
 "переходу до попереднього."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Модпаки Modrinth (*.mrpack)"
+msgstr "Збірки (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1947,16 +1973,14 @@ msgstr "Modrinth та завантажувачі модів"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Модпаки, моди, пакети ресурсів і шейдери розміщені на Modrinth та створені "
-"відповідними авторами.\n"
+"Збірки, моди, пакети ресурсів і шейдери розміщені на Modrinth та CurseForge і створені їхніми авторами.\n"
 "\n"
-"Завантажувачі модів розробляються незалежно проєктами Fabric, Quilt, Forge "
-"та NeoForge."
+"Завантажувачі модів розробляються незалежно проєктами Fabric, Quilt, Forge та NeoForge."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2023,7 +2047,7 @@ msgstr "Моди та збірки модів"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "Ключ CurseForge API (необов'язково)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2062,13 +2086,8 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr "Створіть новий екземпляр або імпортуйте модпак, щоб почати."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Екземпляр Prism/MultiMC імпортовано."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2551,6 +2570,14 @@ msgstr "Пакети даних"
 msgid "Copy seed"
 msgstr "Копіювати зерно"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "Хардкор"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "Чити"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "Додати світ…"
@@ -2650,7 +2677,7 @@ msgstr "Інформація про пакет"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "Формат"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2779,33 +2806,32 @@ msgstr "лаунчер"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "Головне меню (світла тема)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "Менеджер скінів і плащів (світла тема)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "Інстанції не можуть містити %s у своїй назві"
+msgstr "Налаштування екземпляра (світла тема)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "Оглядач і завантажувач збірок (світла тема)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "Головне меню (темна тема)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "Менеджер скінів і плащів (темна тема)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "Налаштування екземпляра (темна тема)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "Оглядач і завантажувач збірок (темна тема)"

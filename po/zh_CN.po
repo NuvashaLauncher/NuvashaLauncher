@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -94,9 +94,8 @@ msgid "The file could not be installed"
 msgstr "无法安装文件"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "无法安装"
+msgstr "无法打开文件"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -112,14 +111,12 @@ msgid "The mod list changed. Try again."
 msgstr "模组列表已更改。请重试。"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "已启用"
+msgstr "启用所有模组？"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "已禁用"
+msgstr "禁用所有模组？"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -140,14 +137,12 @@ msgid "Cancel"
 msgstr "取消"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "启用"
+msgstr "全部启用"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "禁用"
+msgstr "全部禁用"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -178,9 +173,8 @@ msgid "Installed"
 msgstr "已安装"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "所需的依赖项版本相互冲突。"
+msgstr "未列出必需依赖或冲突。"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -198,9 +192,8 @@ msgid "Required by %s"
 msgstr "被 %s 需要"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "依赖项："
+msgstr "检查依赖"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -210,15 +203,14 @@ msgid "Close"
 msgstr "关闭"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "无法搜索 Modrinth"
+msgstr "无法扫描 CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
+msgstr[0] "已将 %u 项切换为 CurseForge。"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -228,25 +220,28 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"已将 %u 项切换为 CurseForge。\n"
+"\n"
+"在 CurseForge 上未找到 %u 项：\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "CurseForge 来源扫描"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "所有项目均已在 CurseForge 上。"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "无法搜索 Modrinth"
+msgstr "无法扫描 Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
+msgstr[0] "已将 %u 项切换为 Modrinth。"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -256,19 +251,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"已将 %u 项切换为 Modrinth。\n"
+"\n"
+"在 Modrinth 上未找到 %u 项：\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Modrinth 来源扫描"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "所有项目均已在 Modrinth 上。"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "添加世界…"
+msgstr "从文件添加…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -286,16 +284,15 @@ msgstr "检查更新"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "将来源切换为 CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "将来源切换为 Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "已安装"
+msgstr "已安装操作"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -338,9 +335,8 @@ msgstr "无法搜索 Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "无法搜索 Modrinth"
+msgstr "无法搜索 CurseForge"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -535,12 +531,11 @@ msgstr "无法创建文件夹"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "“%s”的作者已在 CurseForge 上禁用第三方下载。请从 CurseForge 手动下载并将文件放入实例文件夹。"
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Java 下载器"
+msgstr "需要手动下载"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -599,6 +594,51 @@ msgstr "无法重命名文件"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "已启用"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "详情"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "本地"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "来源"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "版本"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "作者"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "许可证"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "简介"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "文件"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "项目页面"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "锁定更新"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "检查更新时跳过此项"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -746,6 +786,7 @@ msgid "Reading modpack"
 msgstr "正在读取整合包"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "正在解压文件"
 
@@ -791,18 +832,18 @@ msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr "该项目未发布任何 Nuvasha Launcher 可安装的包文件。"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "正在下载整合包"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "正在下载整合包"
+msgstr "正在下载模组"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "分辨率"
+msgstr "正在解析模组"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -930,7 +971,7 @@ msgstr "下载内容过大。"
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "未配置 CurseForge API 密钥。请在首选项中设置，或使用 CURSEFORGE_API_KEY 构建。"
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1253,9 +1294,8 @@ msgid "The export location is not a local file"
 msgstr "导出位置不是本地文件"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Modpack 已导出"
+msgstr "CurseForge 整合包已导出。"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1271,31 +1311,28 @@ msgid "Export Modpack"
 msgstr "导出整合包"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Modrinth 模组包 (*.mrpack)"
+msgstr "CurseForge 整合包 (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth 模组包 (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "导出完成"
+msgstr "导出格式"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "选择要导出的整合包格式。"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Modrinth 模组包 (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1400,42 +1437,38 @@ msgid "Images"
 msgstr "图片"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "从文件添加"
+msgstr "添加补丁文件"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "JSON 补丁 (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
+msgstr[0] "已启用 %u 个补丁"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "使用 Prism/MultiMC JSON 补丁覆盖或替换模组加载器"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "移除"
+msgstr "移除补丁"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "更改文件夹"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "自定义：%s"
+msgstr "自定义补丁"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "打开文件夹"
+msgstr "打开补丁文件夹"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1738,22 +1771,16 @@ msgid "View image"
 msgstr "查看图片"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "详情"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "无法加载分类"
+msgstr "无法加载项目详情。"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "项目详情"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "在浏览器中打开"
+msgstr "在 CurseForge 上打开"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1780,7 +1807,6 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
 msgstr "自定义"
 
@@ -1791,22 +1817,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "上传失败"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs 拒绝了日志上传。"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "种子已复制到剪贴板"
+msgstr ""
+"链接已复制到剪贴板：\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "日志已上传"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1819,12 +1847,11 @@ msgstr "复制"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "上传到 mclo.gs"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "操作"
+msgstr "日志操作"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1839,9 +1866,8 @@ msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr "按 Enter 跳到下一个匹配项，按 Shift+Enter 跳到上一个。"
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Modrinth 模组包 (*.mrpack)"
+msgstr "整合包 (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1879,12 +1905,12 @@ msgstr "Modrinth 与模组加载器"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"整合包、模组、资源包和着色器均由 Modrinth 托管并由各自的作者创建。\n"
+"整合包、模组、资源包和光影由 Modrinth 和 CurseForge 托管，并由各自作者创作。\n"
 "\n"
 "模组加载器由 Fabric、Quilt、Forge 和 NeoForge 项目独立开发。"
 
@@ -1951,7 +1977,7 @@ msgstr "模组和整合包"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "CurseForge API 密钥（可选）"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -1990,13 +2016,8 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr "创建新实例或导入整合包以开始使用。"
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "已导入 Prism/MultiMC 实例。"
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2471,6 +2492,14 @@ msgstr "数据包"
 msgid "Copy seed"
 msgstr "复制种子"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "极限模式"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "作弊"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "添加世界…"
@@ -2570,7 +2599,7 @@ msgstr "整合包信息"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "格式"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2697,33 +2726,32 @@ msgstr "启动器"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "主菜单（浅色主题）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "皮肤与披风管理器（浅色主题）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "实例的名称%s中不能包含"
+msgstr "实例设置（浅色主题）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "整合包浏览与下载器（浅色主题）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "主菜单（深色主题）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "皮肤与披风管理器（深色主题）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "实例设置（深色主题）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "整合包浏览与下载器（深色主题）"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -97,9 +97,8 @@ msgid "The file could not be installed"
 msgstr "File tidak dapat diinstal"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "Tidak dapat menginstal"
+msgstr "Tidak dapat membuka file"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -115,14 +114,12 @@ msgid "The mod list changed. Try again."
 msgstr "Daftar mod berubah. Coba lagi."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "Diaktifkan"
+msgstr "Aktifkan semua mod?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "Dengan disabilitas"
+msgstr "Nonaktifkan semua mod?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -143,14 +140,12 @@ msgid "Cancel"
 msgstr "Membatalkan"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "Aktifkan"
+msgstr "Aktifkan Semua"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "Nonaktifkan"
+msgstr "Nonaktifkan Semua"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -181,9 +176,8 @@ msgid "Installed"
 msgstr "Dipasang"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "Versi dependensi yang diperlukan saling bertentangan."
+msgstr "Tidak ada dependensi wajib atau konflik yang tercantum."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -201,9 +195,8 @@ msgid "Required by %s"
 msgstr "Diperlukan oleh %s"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "Ketergantungan:"
+msgstr "Periksa Dependensi"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -213,16 +206,15 @@ msgid "Close"
 msgstr "Menutup"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Tidak dapat mencari Modrinth"
+msgstr "Tidak dapat memindai CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Mengubah %u item ke CurseForge."
+msgstr[1] "Mengubah %u item ke CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -232,26 +224,29 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"Mengubah %u item ke CurseForge.\n"
+"\n"
+"Tidak dapat menemukan %u item di CurseForge:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "Pemindaian Penyedia CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Semua item sudah ada di CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Tidak dapat mencari Modrinth"
+msgstr "Tidak dapat memindai Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Mengubah %u item ke Modrinth."
+msgstr[1] "Mengubah %u item ke Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -261,19 +256,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"Mengubah %u item ke Modrinth.\n"
+"\n"
+"Tidak dapat menemukan %u item di Modrinth:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Pemindaian Penyedia Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Semua item sudah ada di Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "Tambah Dunia…"
+msgstr "Tambah dari File…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -291,16 +289,15 @@ msgstr "Periksa pembaruan"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Ubah Penyedia ke CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Ubah Penyedia ke Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "Dipasang"
+msgstr "Tindakan terpasang"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -348,9 +345,8 @@ msgstr "Tidak dapat mencari Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Tidak dapat mencari Modrinth"
+msgstr "Tidak dapat mencari di CurseForge"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -555,12 +551,11 @@ msgstr "Folder tidak dapat dibuat"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "Penulis \"%s\" menonaktifkan unduhan pihak ketiga di CurseForge. Unduh secara manual dari CurseForge dan letakkan file di folder instans Anda."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Pengunduh Java"
+msgstr "Unduhan Manual Diperlukan"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -619,6 +614,51 @@ msgstr "File tidak dapat diganti namanya"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Diaktifkan"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "Detail"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "Lokal"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "Penyedia"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "Versi"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "Penulis"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "Lisensi"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "Deskripsi"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "File"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Halaman Proyek"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Kunci pembaruan"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Lewati item ini saat memeriksa pembaruan"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -774,6 +814,7 @@ msgid "Reading modpack"
 msgstr "Membaca modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "Mengekstrak file"
 
@@ -822,18 +863,18 @@ msgstr ""
 "Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Mengunduh Modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "Mengunduh Modpack"
+msgstr "Mengunduh mod"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "Resolusi"
+msgstr "Memeriksa mod"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -967,7 +1008,7 @@ msgstr "Unduhan terlalu besar."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "Tidak ada kunci API CurseForge yang dikonfigurasi. Atur di Preferensi atau bangun dengan CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1295,9 +1336,8 @@ msgid "The export location is not a local file"
 msgstr "Lokasi ekspor bukan file lokal"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Modpack diekspor"
+msgstr "Modpack CurseForge diekspor."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1313,31 +1353,28 @@ msgid "Export Modpack"
 msgstr "Ekspor Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Modpack Modrinth (*.mrpack)"
+msgstr "Modpack CurseForge (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpack Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "Ekspor selesai"
+msgstr "Format Ekspor"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "Pilih format modpack untuk diekspor."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Modpack Modrinth (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1448,43 +1485,39 @@ msgid "Images"
 msgstr "Gambar"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "Tambah dari file"
+msgstr "Tambah File Patch"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "Patch JSON (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u patch aktif"
+msgstr[1] "%u patch aktif"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Timpa atau ganti mod loader dengan patch JSON Prism/MultiMC"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "Menghapus"
+msgstr "Hapus Patch"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Ubah Direktori"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "Khusus: %s"
+msgstr "Patch Kustom"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "Buka Folder"
+msgstr "Buka Folder Patch"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1787,22 +1820,16 @@ msgid "View image"
 msgstr "Lihat gambar"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "Detail"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "Tidak dapat memuat kategori"
+msgstr "Tidak dapat memuat detail proyek."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Detail proyek"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "Buka di browser"
+msgstr "Buka di CurseForge"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1829,9 +1856,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
-msgstr "Sesuaikan"
+msgstr "Kustom"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
@@ -1840,22 +1866,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "Gagal Mengunggah"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs menolak unggahan log."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "Seed disalin ke papan klip"
+msgstr ""
+"Tautan telah disalin ke papan klip:\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "Log Diunggah"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1868,12 +1896,11 @@ msgstr "Salin"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "Unggah ke mclo.gs"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "Tindakan"
+msgstr "Tindakan Log"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1889,9 +1916,8 @@ msgstr ""
 "Tekan Enter untuk hasil berikutnya dan Shift+Enter untuk hasil sebelumnya."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Modpack Modrinth (*.mrpack)"
+msgstr "Modpack (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1930,16 +1956,14 @@ msgstr "Modrinth & Pemuat Mod"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Modpack, mod, paket sumber daya, dan shader dihosting oleh Modrinth dan "
-"dibuat oleh pembuatnya masing-masing.\n"
+"Modpack, mod, paket sumber daya, dan shader dihosting oleh Modrinth dan CurseForge serta dibuat oleh penulis masing-masing.\n"
 "\n"
-"Pemuat mod dikembangkan secara independen oleh proyek Fabric, Quilt, Forge, "
-"dan NeoForge."
+"Mod loader dikembangkan secara independen oleh proyek Fabric, Quilt, Forge, dan NeoForge."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2004,7 +2028,7 @@ msgstr "Mod dan modpack"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "Kunci API CurseForge (Opsional)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2043,13 +2067,8 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr "Buat instans baru atau impor modpack untuk memulai."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Instans Prism/MultiMC diimpor."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2523,6 +2542,14 @@ msgstr "Paket Data"
 msgid "Copy seed"
 msgstr "Salin Seed"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "Hardcore"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "Cheat"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "Tambah Dunia…"
@@ -2622,7 +2649,7 @@ msgstr "Kemas informasi"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "Format"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2751,33 +2778,32 @@ msgstr "peluncur"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "Menu utama (tema terang)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "Pengelola skin dan jubah (tema terang)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "Nama instance tidak boleh mengandung %s"
+msgstr "Pengaturan instans (tema terang)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "Peramban dan pengunduh modpack (tema terang)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "Menu utama (tema gelap)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "Pengelola skin dan jubah (tema gelap)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "Pengaturan instans (tema gelap)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "Peramban dan pengunduh modpack (tema gelap)"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -98,9 +98,8 @@ msgid "The file could not be installed"
 msgstr "Soubor nelze nainstalovat"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "Instalace se nezdařila"
+msgstr "Soubor nelze otevřít"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -116,14 +115,12 @@ msgid "The mod list changed. Try again."
 msgstr "Seznam modů se změnil. Zkuste to znovu."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "Povoleno"
+msgstr "Povolit všechny mody?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "Zakázáno"
+msgstr "Zakázat všechny mody?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -144,14 +141,12 @@ msgid "Cancel"
 msgstr "Zrušit"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "Povolit"
+msgstr "Povolit vše"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "Zakázat"
+msgstr "Zakázat vše"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -182,9 +177,8 @@ msgid "Installed"
 msgstr "Instalováno"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "Požadované verze závislostí jsou ve vzájemném konfliktu."
+msgstr "Nejsou uvedeny žádné požadované závislosti ani konflikty."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -202,9 +196,8 @@ msgid "Required by %s"
 msgstr "Vyžadováno: %s"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "Závislosti:"
+msgstr "Zkontrolovat závislosti"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -214,17 +207,16 @@ msgid "Close"
 msgstr "Blízko"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Prohledání Modrinthu se nezdařilo"
+msgstr "Nepodařilo se prohledat CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Přepnuta %u položka na CurseForge."
+msgstr[1] "Přepnuty %u položky na CurseForge."
+msgstr[2] "Přepnuto %u položek na CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -234,27 +226,30 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"Přepnuto položek na CurseForge: %u.\n"
+"\n"
+"Nepodařilo se najít %u položek na CurseForge:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "Kontrola poskytovatele CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Všechny položky jsou již na CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Prohledání Modrinthu se nezdařilo"
+msgstr "Nepodařilo se prohledat Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Přepnuta %u položka na Modrinth."
+msgstr[1] "Přepnuty %u položky na Modrinth."
+msgstr[2] "Přepnuto %u položek na Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -264,19 +259,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"Přepnuto položek na Modrinth: %u.\n"
+"\n"
+"Nepodařilo se najít %u položek na Modrinth:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Kontrola poskytovatele Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Všechny položky jsou již na Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "Přidat svět…"
+msgstr "Přidat ze souboru…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -294,16 +292,15 @@ msgstr "Zkontrolovat aktualizace"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Přepnout poskytovatele na CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Přepnout poskytovatele na Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "Instalováno"
+msgstr "Akce nainstalovaných"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -356,9 +353,8 @@ msgstr "Prohledání Modrinthu se nezdařilo"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Prohledání Modrinthu se nezdařilo"
+msgstr "Nepodařilo se hledat na CurseForge"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -573,12 +569,11 @@ msgstr "Složku nelze vytvořit"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "Autor \"%s\" zakázal stahování třetími stranami na CurseForge. Stáhněte jej ručně z CurseForge a vložte do složky instance."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Stahování Javy"
+msgstr "Vyžadováno ruční stažení"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -637,6 +632,51 @@ msgstr "Soubor nelze přejmenovat"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Povoleno"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "Podrobnosti"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "Místní"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "Poskytovatel"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "Verze"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "Autoři"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "Licence"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "Popis"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "Soubor"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Stránka projektu"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Uzamknout aktualizace"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Přeskočit tuto položku při kontrole aktualizací"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -800,6 +840,7 @@ msgid "Reading modpack"
 msgstr "Čtení modpacku"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "Extrahování souborů"
 
@@ -847,18 +888,18 @@ msgstr ""
 "nainstalovat."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Stahování Modpacku"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "Stahování Modpacku"
+msgstr "Stahování modů"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "Rozlišení"
+msgstr "Rozpoznávání modů"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -998,7 +1039,7 @@ msgstr "Stahovaný soubor je příliš velký."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "Není nastaven žádný klíč CurseForge API. Nastavte jej v Předvolbách nebo sestavte s CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1326,9 +1367,8 @@ msgid "The export location is not a local file"
 msgstr "Místo exportu není místní soubor"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Modpack exportován"
+msgstr "Modpack CurseForge byl exportován."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1344,31 +1384,28 @@ msgid "Export Modpack"
 msgstr "Exportujte Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Modrinth Modpacks (*.mrpack)"
+msgstr "Modpacky CurseForge (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpacks (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "Export dokončen"
+msgstr "Formát exportu"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "Vyberte formát modpacku pro export."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Modrinth Modpacks (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1478,44 +1515,40 @@ msgid "Images"
 msgstr "Obrázky"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "Přidat ze souboru"
+msgstr "Přidat soubor záplaty"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "JSON záplaty (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%u aktivní záplata"
+msgstr[1] "%u aktivní záplaty"
+msgstr[2] "%u aktivních záplat"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Přepsat nebo nahradit mod loader pomocí JSON záplat Prism/MultiMC"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "Odstranit"
+msgstr "Odstranit záplatu"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Změňte adresář"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "Vlastní: %s"
+msgstr "Vlastní záplaty"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "Otevřete složku"
+msgstr "Otevřít složku záplat"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1818,22 +1851,16 @@ msgid "View image"
 msgstr "Zobrazit obrázek"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "Podrobnosti"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "Nelze načíst kategorie"
+msgstr "Nepodařilo se načíst podrobnosti projektu."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Podrobnosti projektu"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "Otevřít v prohlížeči"
+msgstr "Otevřít na CurseForge"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1860,9 +1887,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
-msgstr "Přizpůsobit"
+msgstr "Vlastní"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
@@ -1871,22 +1897,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "Nahrání selhalo"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs odmítl nahrání protokolu."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "Seed zkopírován do schránky"
+msgstr ""
+"Odkaz byl zkopírován do schránky:\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "Protokol nahrán"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1899,12 +1927,11 @@ msgstr "Kopírovat"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "Nahrát na mclo.gs"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "Akce"
+msgstr "Akce protokolu"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1919,9 +1946,8 @@ msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr "Enter přejde na další shodu, Shift+Enter na předchozí."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Modrinth Modpacks (*.mrpack)"
+msgstr "Modpacky (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1960,16 +1986,14 @@ msgstr "Modrinth a zavaděče modů"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Modpacky, mody, balíčky prostředků a shadery jsou hostovány na Modrinthu a "
-"vytvořeny příslušnými autory.\n"
+"Modpacky, mody, resource packy a shadery jsou hostovány na Modrinth a CurseForge a vytvořeny jejich autory.\n"
 "\n"
-"Zavaděče modů jsou vyvíjeny nezávisle projekty Fabric, Quilt, Forge a "
-"NeoForge."
+"Mod loadery jsou vyvíjeny nezávisle projekty Fabric, Quilt, Forge a NeoForge."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2035,7 +2059,7 @@ msgstr "Mody a modpacky"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "Klíč CurseForge API (volitelné)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2074,13 +2098,8 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr "Začněte vytvořením nové instance nebo importem modpacku."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Instance Prism/MultiMC byla importována."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2551,6 +2570,14 @@ msgstr "Datapacky"
 msgid "Copy seed"
 msgstr "Kopírovat seed"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "Hardcore"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "Cheaty"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "Přidat svět…"
@@ -2650,7 +2677,7 @@ msgstr "Informace o balení"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "Formát"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2779,33 +2806,32 @@ msgstr "spouštěč"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "Hlavní nabídka (světlý motiv)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "Správce skinů a plášťů (světlý motiv)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "Instance nesmí obsahovat %s ve svém názvu"
+msgstr "Nastavení instance (světlý motiv)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "Prohlížeč a stahovač modpacků (světlý motiv)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "Hlavní nabídka (tmavý motiv)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "Správce skinů a plášťů (tmavý motiv)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "Nastavení instance (tmavý motiv)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "Prohlížeč a stahovač modpacků (tmavý motiv)"

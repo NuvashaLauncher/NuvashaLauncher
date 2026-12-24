@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -100,9 +100,8 @@ msgid "The file could not be installed"
 msgstr "Le fichier n’a pas pu être installé"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "Impossible d'installer"
+msgstr "Impossible d'ouvrir le fichier"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -118,14 +117,12 @@ msgid "The mod list changed. Try again."
 msgstr "La liste des mods a changé. Réessayez."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "Activé"
+msgstr "Activer tous les mods ?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "Désactivé"
+msgstr "Désactiver tous les mods ?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -146,14 +143,12 @@ msgid "Cancel"
 msgstr "Annuler"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "Activer"
+msgstr "Tout activer"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "Désactiver"
+msgstr "Tout désactiver"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -186,9 +181,8 @@ msgid "Installed"
 msgstr "Installé"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "Les versions requises des dépendances sont incompatibles entre elles."
+msgstr "Aucune dépendance requise ni aucun conflit répertorié."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -206,9 +200,8 @@ msgid "Required by %s"
 msgstr "Requis par %s"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "Dépendances :"
+msgstr "Vérifier les dépendances"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -218,16 +211,15 @@ msgid "Close"
 msgstr "Fermer"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Impossible d'effectuer une recherche sur Modrinth"
+msgstr "Impossible d'analyser CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u élément basculé vers CurseForge."
+msgstr[1] "%u éléments basculés vers CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -237,26 +229,29 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"%u élément(s) basculé(s) vers CurseForge.\n"
+"\n"
+"Impossible de trouver %u élément(s) sur CurseForge :\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "Analyse du fournisseur CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Tous les éléments sont déjà sur CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Impossible d'effectuer une recherche sur Modrinth"
+msgstr "Impossible d'analyser Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u élément basculé vers Modrinth."
+msgstr[1] "%u éléments basculés vers Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -266,19 +261,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"%u élément(s) basculé(s) vers Modrinth.\n"
+"\n"
+"Impossible de trouver %u élément(s) sur Modrinth :\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Analyse du fournisseur Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Tous les éléments sont déjà sur Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "Ajouter un monde…"
+msgstr "Ajouter depuis un fichier…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -296,16 +294,15 @@ msgstr "Vérifier les mises à jour"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Basculer le fournisseur vers CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Basculer le fournisseur vers Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "Installé"
+msgstr "Actions sur les éléments installés"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -353,9 +350,8 @@ msgstr "Impossible d'effectuer une recherche sur Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Impossible d'effectuer une recherche sur Modrinth"
+msgstr "Impossible de rechercher sur CurseForge"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -562,12 +558,11 @@ msgstr "Le dossier n’a pas pu être créé"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "L'auteur de « %s » a désactivé les téléchargements tiers sur CurseForge. Téléchargez-le manuellement depuis CurseForge et placez le fichier dans le dossier de votre instance."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Téléchargeur Java"
+msgstr "Téléchargement manuel requis"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -626,6 +621,51 @@ msgstr "Le fichier ne peut pas être renommé"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Activé"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "Détails"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "Local"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "Fournisseur"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "Version"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "Auteurs"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "Licence"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "Description"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "Fichier"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Page du projet"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Verrouiller les mises à jour"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Ignorer cet élément lors de la recherche de mises à jour"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -781,6 +821,7 @@ msgid "Reading modpack"
 msgstr "Lecture du modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "Extraction des fichiers"
 
@@ -828,18 +869,18 @@ msgstr ""
 "installer."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Téléchargement du modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "Téléchargement du modpack"
+msgstr "Téléchargement des mods"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "Résolutions"
+msgstr "Résolution des mods"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -984,7 +1025,7 @@ msgstr "Le téléchargement est trop volumineux."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "Aucune clé API CurseForge n'est configurée. Définissez-en une dans les Préférences ou compilez avec CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1323,9 +1364,8 @@ msgid "The export location is not a local file"
 msgstr "L’emplacement d’exportation n’est pas un fichier local"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Modpack exporté"
+msgstr "Modpack CurseForge exporté."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1341,31 +1381,28 @@ msgid "Export Modpack"
 msgstr "Exporter un modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Packs de mods Modrinth (*.mrpack)"
+msgstr "Modpacks CurseForge (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Packs de mods Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "Exportation terminée"
+msgstr "Format d'exportation"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "Choisissez le format de modpack à exporter."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Packs de mods Modrinth (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1477,43 +1514,39 @@ msgid "Images"
 msgstr "Images"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "Ajouter depuis un fichier"
+msgstr "Ajouter un fichier de correctif"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "Correctifs JSON (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u correctif actif"
+msgstr[1] "%u correctifs actifs"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Remplacer le chargeur de mods par des correctifs JSON Prism/MultiMC"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "Supprimer"
+msgstr "Supprimer le correctif"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Changer le dossier"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "Personnalisé : %s"
+msgstr "Correctifs personnalisés"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "Ouvrir le dossier"
+msgstr "Ouvrir le dossier des correctifs"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1817,22 +1850,16 @@ msgid "View image"
 msgstr "Voir l’image"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "Détails"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "Impossible de charger les catégories"
+msgstr "Impossible de charger les détails du projet."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Détails du projet"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "Ouvrir dans le navigateur"
+msgstr "Ouvrir sur CurseForge"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1859,9 +1886,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
-msgstr "Personnaliser"
+msgstr "Personnalisé"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
@@ -1870,22 +1896,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "Échec de l'envoi"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs a rejeté l'envoi du journal."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "Graine copiée dans le presse-papiers"
+msgstr ""
+"Le lien a été copié dans le presse-papiers :\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "Journal envoyé"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1898,12 +1926,11 @@ msgstr "Copier"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "Envoyer vers mclo.gs"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "Interventions"
+msgstr "Actions du journal"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1920,9 +1947,8 @@ msgstr ""
 "précédent."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Packs de mods Modrinth (*.mrpack)"
+msgstr "Modpacks (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1961,16 +1987,14 @@ msgstr "Modrinth et chargeurs de mods"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Les modpacks, mods, packs de ressources et shaders sont hébergés par "
-"Modrinth et créés par leurs auteurs respectifs.\n"
+"Les modpacks, mods, packs de ressources et shaders sont hébergés par Modrinth et CurseForge et créés par leurs auteurs respectifs.\n"
 "\n"
-"Les chargeurs de mods sont développés indépendamment par les projets Fabric, "
-"Quilt, Forge et NeoForge."
+"Les chargeurs de mods sont développés indépendamment par les projets Fabric, Quilt, Forge et NeoForge."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2037,7 +2061,7 @@ msgstr "Mods et modpacks"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "Clé API CurseForge (facultatif)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2076,13 +2100,8 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr "Créez une nouvelle instance ou importez un modpack pour commencer."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Instance Prism/MultiMC importée."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2566,6 +2585,14 @@ msgstr "Packs de données"
 msgid "Copy seed"
 msgstr "Copier la graine"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "Hardcore"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "Triches"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "Ajouter un monde…"
@@ -2665,7 +2692,7 @@ msgstr "Informations du pack"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "Format"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2796,33 +2823,32 @@ msgstr "lanceur"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "Menu principal (thème clair)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "Gestionnaire de skins et capes (thème clair)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "Les instances ne peuvent pas contenir %s dans leur nom"
+msgstr "Paramètres de l'instance (thème clair)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "Navigateur et téléchargeur de modpacks (thème clair)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "Menu principal (thème sombre)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "Gestionnaire de skins et capes (thème sombre)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "Paramètres de l'instance (thème sombre)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "Navigateur et téléchargeur de modpacks (thème sombre)"

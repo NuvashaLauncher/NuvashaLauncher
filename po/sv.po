@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:58-0300\n"
+"POT-Creation-Date: 2026-12-24 16:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -98,9 +98,8 @@ msgid "The file could not be installed"
 msgstr "Filen kunde inte installeras"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not open file"
-msgstr "Det gick inte att installera"
+msgstr "Kunde inte öppna filen"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -116,14 +115,12 @@ msgid "The mod list changed. Try again."
 msgstr "Moddlistan ändrades. Försök igen."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable all mods?"
-msgstr "Aktiverad"
+msgstr "Aktivera alla moddar?"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable all mods?"
-msgstr "Inaktiverad"
+msgstr "Inaktivera alla moddar?"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-batch.c
@@ -144,14 +141,12 @@ msgid "Cancel"
 msgstr "Avboka"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Enable All"
-msgstr "Aktivera"
+msgstr "Aktivera alla"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Disable All"
-msgstr "Inaktivera"
+msgstr "Inaktivera alla"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Some mod details are still loading. Check again shortly."
@@ -182,9 +177,8 @@ msgid "Installed"
 msgstr "Installerad"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "No required dependencies or conflicts listed."
-msgstr "De nödvändiga versionerna av beroendena är i konflikt med varandra."
+msgstr "Inga nödvändiga beroenden eller konflikter listade."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -202,9 +196,8 @@ msgid "Required by %s"
 msgstr "Krävs av %s"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Check Dependencies"
-msgstr "Beroenden:"
+msgstr "Kontrollera beroenden"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
@@ -214,16 +207,15 @@ msgid "Close"
 msgstr "Nära"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan CurseForge"
-msgstr "Det gick inte att söka efter Modrinth"
+msgstr "Kunde inte skanna CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to CurseForge."
 msgid_plural "Switched %u items to CurseForge."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Bytte %u objekt till CurseForge."
+msgstr[1] "Bytte %u objekt till CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -233,26 +225,29 @@ msgid ""
 "Could not find %u item(s) on CurseForge:\n"
 "%s"
 msgstr ""
+"Bytte %u objekt till CurseForge.\n"
+"\n"
+"Kunde inte hitta %u objekt på CurseForge:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "CurseForge-leverantörsskanning"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Alla objekt finns redan på CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Could not scan Modrinth"
-msgstr "Det gick inte att söka efter Modrinth"
+msgstr "Kunde inte skanna Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
 msgid "Switched %u item to Modrinth."
 msgid_plural "Switched %u items to Modrinth."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Bytte %u objekt till Modrinth."
+msgstr[1] "Bytte %u objekt till Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
 #, c-format
@@ -262,19 +257,22 @@ msgid ""
 "Could not find %u item(s) on Modrinth:\n"
 "%s"
 msgstr ""
+"Bytte %u objekt till Modrinth.\n"
+"\n"
+"Kunde inte hitta %u objekt på Modrinth:\n"
+"%s"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Modrinth-leverantörsskanning"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Alla objekt finns redan på Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Add from File…"
-msgstr "Lägg till värld…"
+msgstr "Lägg till från fil…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
@@ -292,16 +290,15 @@ msgstr "Sök efter uppdateringar"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Byt leverantör till CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Byt leverantör till Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
-#, fuzzy
 msgid "Installed actions"
-msgstr "Installerad"
+msgstr "Åtgärder för installerade"
 
 #: src/ui/pages/content/content-page-browser.c
 #, c-format
@@ -349,9 +346,8 @@ msgstr "Det gick inte att söka efter Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
 msgid "Could not search CurseForge"
-msgstr "Det gick inte att söka efter Modrinth"
+msgstr "Kunde inte söka på CurseForge"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
@@ -558,12 +554,11 @@ msgstr "Mappen kan inte skapas"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
+msgstr "Författaren av \"%s\" har inaktiverat tredjepartsnedladdningar på CurseForge. Ladda ned manuellt från CurseForge och lägg filen i din instansmapp."
 
 #: src/ui/pages/content/content-page-install.c
-#, fuzzy
 msgid "Manual Download Required"
-msgstr "Java-hämtare"
+msgstr "Manuell nedladdning krävs"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -622,6 +617,51 @@ msgstr "Filen kan inte döpas om"
 #: src/ui/pages/content/content-page-installed.c
 msgid "Enabled"
 msgstr "Aktiverad"
+
+#: src/ui/pages/content/content-page-installed.c
+#: src/ui/widgets/modrinth-project.c
+msgid "Details"
+msgstr "Detaljer"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Local"
+msgstr "Lokal"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Provider"
+msgstr "Leverantör"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Version"
+msgstr "Version"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Authors"
+msgstr "Författare"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "License"
+msgstr "Licens"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Description"
+msgstr "Beskrivning"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "File"
+msgstr "Fil"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Project Page"
+msgstr "Projektsida"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Lock updates"
+msgstr "Lås uppdateringar"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Skip this item when checking for updates"
+msgstr "Hoppa över detta objekt vid uppdateringskontroll"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -778,6 +818,7 @@ msgid "Reading modpack"
 msgstr "Läser modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Extracting files"
 msgstr "Extraherar filer"
 
@@ -824,18 +865,18 @@ msgstr ""
 "Detta projekt publicerar ingen paketfil som Nuvasha Launcher kan installera."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Laddar ner Modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading mods"
-msgstr "Laddar ner Modpack"
+msgstr "Laddar ned moddar"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
 msgid "Resolving mods"
-msgstr "Upplösningar"
+msgstr "Matchar moddar"
 
 #: src/core/download/downloads.c
 msgid "Download"
@@ -976,7 +1017,7 @@ msgstr "Hämtningen är för stor."
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
-msgstr ""
+msgstr "Ingen CurseForge API-nyckel är konfigurerad. Ange en i Inställningar eller bygg med CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1308,9 +1349,8 @@ msgid "The export location is not a local file"
 msgstr "Exportplatsen är inte en lokal fil"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpack exported."
-msgstr "Modpack exporteras"
+msgstr "CurseForge-modpack exporterat."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1326,31 +1366,28 @@ msgid "Export Modpack"
 msgstr "Exportera Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
-msgstr "Modrinth Modpacks (*.mrpack)"
+msgstr "CurseForge-modpacks (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpacks (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Export Format"
-msgstr "Exporten klar"
+msgstr "Exportformat"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Choose the modpack format to export."
-msgstr ""
+msgstr "Välj modpack-format att exportera."
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge (.zip)"
-msgstr ""
+msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
 msgid "Modrinth (.mrpack)"
-msgstr "Modrinth Modpacks (*.mrpack)"
+msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Include extra files?"
@@ -1458,43 +1495,39 @@ msgid "Images"
 msgstr "Bilder"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Add Patch File"
-msgstr "Lägg till från fil"
+msgstr "Lägg till patchfil"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "JSON-patchar (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%u aktiv patch"
+msgstr[1] "%u aktiva patchar"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Åsidosätt eller ersätt moddladdaren med Prism/MultiMC JSON-patchar"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Remove Patch"
-msgstr "Ta bort"
+msgstr "Ta bort patch"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Ändra katalogen"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Custom Patches"
-msgstr "Anpassad: %s"
+msgstr "Anpassade patchar"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
 msgid "Open Patches Folder"
-msgstr "Öppna mapp"
+msgstr "Öppna patchmapp"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
@@ -1797,22 +1830,16 @@ msgid "View image"
 msgstr "Visa bild"
 
 #: src/ui/widgets/modrinth-project.c
-msgid "Details"
-msgstr "Detaljer"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Could not load project details."
-msgstr "Det gick inte att ladda kategorierna"
+msgstr "Kunde inte läsa in projektdetaljer."
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Projektdetaljer"
 
 #: src/ui/widgets/modrinth-project.c
-#, fuzzy
 msgid "Open on CurseForge"
-msgstr "Öppna i webbläsare"
+msgstr "Öppna på CurseForge"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -1839,9 +1866,8 @@ msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
-#, fuzzy
 msgid "Custom"
-msgstr "Anpassa"
+msgstr "Anpassad"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
@@ -1850,22 +1876,24 @@ msgstr "Error"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
-msgstr ""
+msgstr "Uppladdning misslyckades"
 
 #: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
-msgstr ""
+msgstr "mclo.gs avvisade logguppladdningen."
 
 #: src/ui/pages/logs-page.c
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
-msgstr "Frö kopierat till urklipp"
+msgstr ""
+"Länken har kopierats till urklipp:\n"
+"%s"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Uploaded"
-msgstr ""
+msgstr "Logg uppladdad"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
@@ -1878,12 +1906,11 @@ msgstr "Kopiera"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload to mclo.gs"
-msgstr ""
+msgstr "Ladda upp till mclo.gs"
 
 #: src/ui/pages/logs-page.c
-#, fuzzy
 msgid "Log Actions"
-msgstr "Åtgärder"
+msgstr "Loggåtgärder"
 
 #: src/ui/pages/logs-page.c
 msgid "Previous match"
@@ -1898,9 +1925,8 @@ msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr "Tryck på Enter för nästa träff och Skift+Enter för föregående träff."
 
 #: src/ui/window/main-window-actions.c
-#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
-msgstr "Modrinth Modpacks (*.mrpack)"
+msgstr "Modpacks (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
@@ -1939,16 +1965,14 @@ msgstr "Modrinth och moddladdare"
 #: src/ui/window/main-window-actions.c
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
-"created by their respective authors.\n"
+"CurseForge and created by their respective authors.\n"
 "\n"
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Moddpaket, moddar, resurspaket och shaders tillhandahålls av Modrinth och "
-"skapas av sina respektive författare.\n"
+"Modpacks, moddar, resurspaket och shaders tillhandahålls av Modrinth och CurseForge och skapas av sina respektive författare.\n"
 "\n"
-"Moddladdare utvecklas oberoende av projekten Fabric, Quilt, Forge och "
-"NeoForge."
+"Moddladdare utvecklas oberoende av projekten Fabric, Quilt, Forge och NeoForge."
 
 #: src/ui/window/main-window-actions.c
 msgid "About Nuvasha Launcher"
@@ -2014,7 +2038,7 @@ msgstr "Moddar och modpaket"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "CurseForge API-nyckel (valfri)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2053,13 +2077,8 @@ msgid "Create a new instance or import a modpack to get started."
 msgstr "Skapa en ny instans eller importera ett moddpaket för att komma igång."
 
 #: src/ui/window/main-window.c
-#, c-format
-msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
-
-#: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Prism/MultiMC-instans importerad."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2535,6 +2554,14 @@ msgstr "Datapaket"
 msgid "Copy seed"
 msgstr "Kopiera frö"
 
+#: src/ui/pages/worlds-page-rows.c
+msgid "Hardcore"
+msgstr "Hardcore"
+
+#: src/ui/pages/worlds-page-rows.c
+msgid "Cheats"
+msgstr "Fusk"
+
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
 msgid "Add World…"
 msgstr "Lägg till värld…"
@@ -2634,7 +2661,7 @@ msgstr "Paketinformation"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Format"
-msgstr ""
+msgstr "Format"
 
 #: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
@@ -2763,33 +2790,32 @@ msgstr "launcher"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (light theme)"
-msgstr ""
+msgstr "Huvudmeny (ljust tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (light theme)"
-msgstr ""
+msgstr "Skin- och mantelhanterare (ljust tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
 msgid "Instance settings (light theme)"
-msgstr "Instanser får inte innehålla %s i sitt namn"
+msgstr "Instansinställningar (ljust tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (light theme)"
-msgstr ""
+msgstr "Modpack-bläddrare och nedladdare (ljust tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Main menu (dark theme)"
-msgstr ""
+msgstr "Huvudmeny (mörkt tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Skin and cape manager (dark theme)"
-msgstr ""
+msgstr "Skin- och mantelhanterare (mörkt tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Instance settings (dark theme)"
-msgstr ""
+msgstr "Instansinställningar (mörkt tema)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
-msgstr ""
+msgstr "Modpack-bläddrare och nedladdare (mörkt tema)"
