@@ -130,6 +130,7 @@ nuvashalauncher_modpack_is_prism_zip (const char *zip_path)
 
 typedef struct {
   char *name;
+  char *icon_key;
   gboolean override_memory;
   guint max_mem_alloc;
   gboolean override_java_args;
@@ -145,6 +146,7 @@ static void
 prism_cfg_meta_clear (PrismCfgMeta *m)
 {
   g_free (m->name);
+  g_free (m->icon_key);
   g_free (m->jvm_args);
   g_free (m->managed_pack_type);
   g_free (m->managed_pack_id);
@@ -177,6 +179,11 @@ parse_instance_cfg (const char *cfg_text, PrismCfgMeta *out)
         {
           g_free (out->name);
           out->name = g_strdup (val);
+        }
+      else if (g_str_equal (key, "iconKey"))
+        {
+          g_free (out->icon_key);
+          out->icon_key = g_strdup (val);
         }
       else if (g_str_equal (key, "OverrideMemory"))
         out->override_memory = g_ascii_strcasecmp (val, "true") == 0;
@@ -482,6 +489,26 @@ parse_mmc_pack_metadata (const char             *json_text,
   return TRUE;
 }
 
+static gboolean
+rel_matches_prism_icon (const char *rel, const char *icon_key)
+{
+  if (rel == NULL || strchr (rel, '/') != NULL)
+    return FALSE;
+  static const char * const exts[] = { ".png", ".jpg", ".jpeg", ".webp", ".svg" };
+  if (icon_key != NULL && icon_key[0] != '\0')
+    {
+      gsize klen = strlen (icon_key);
+      if (g_str_has_prefix (rel, icon_key))
+        {
+          const char *rest = rel + klen;
+          for (gsize i = 0; i < G_N_ELEMENTS (exts); i++)
+            if (g_ascii_strcasecmp (rest, exts[i]) == 0)
+              return TRUE;
+        }
+    }
+  return g_ascii_strcasecmp (rel, "icon.png") == 0;
+}
+
 NuvashaLauncherInstance *
 nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manager,
                                           const char                     *zip_path,
@@ -612,6 +639,7 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
 
   guint entries = 0;
   guint64 total_bytes = 0;
+  gboolean extracted_icon = FALSE;
 
   while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
     {
@@ -640,6 +668,11 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
         target_rel = rel + strlen ("minecraft/");
       else if (g_str_has_prefix (rel, ".minecraft/"))
         target_rel = rel + strlen (".minecraft/");
+      else if (rel_matches_prism_icon (rel, cfg.icon_key))
+        {
+          target_rel = "icon.png";
+          extracted_icon = TRUE;
+        }
       else
         continue;
 
@@ -685,6 +718,13 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
     }
 
   archive_read_free (a);
+
+  if (extracted_icon)
+    {
+      g_autofree char *icon_path = g_build_filename (dest_dir, "icon.png", NULL);
+      g_object_set (instance, "icon", icon_path, NULL);
+      nuvashalauncher_instance_manager_save (manager, NULL);
+    }
 
   /* Convert Prism's .index pw.toml files into Nuvasha's .index.json. */
   import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_MOD, "mods");
