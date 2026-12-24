@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:07-0300\n"
+"POT-Creation-Date: 2026-12-24 17:54-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -148,64 +148,6 @@ msgid "Disable All"
 msgstr "Tắt tất cả"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Some mod details are still loading. Check again shortly."
-msgstr "Một số chi tiết mod vẫn đang tải. Hãy kiểm tra lại sau giây lát."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Missing"
-msgstr "Còn thiếu"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Wrong Version"
-msgstr "Sai phiên bản"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "Tàn tật"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Conflicts"
-msgstr "Xung đột"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-msgid "Installed"
-msgstr "Đã cài đặt"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "No required dependencies or conflicts listed."
-msgstr "Không có phụ thuộc bắt buộc hoặc xung đột nào."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Conflicts with %s"
-msgstr "Xung đột với %s"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Needs %s, installed %s (required by %s)"
-msgstr "Cần %s, đã cài %s (được yêu cầu bởi %s)"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Required by %s"
-msgstr "Được yêu cầu bởi %s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Check Dependencies"
-msgstr "Kiểm tra phụ thuộc"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "Đóng"
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Could not scan CurseForge"
 msgstr "Không thể quét CurseForge"
 
@@ -232,6 +174,13 @@ msgstr ""
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
 msgstr "Quét nhà cung cấp CurseForge"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Đóng"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
@@ -613,6 +562,10 @@ msgid "Enabled"
 msgstr "Đã bật"
 
 #: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "Tàn tật"
+
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "Chi tiết"
@@ -677,6 +630,12 @@ msgstr "Tệp"
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "Tìm kiếm"
+
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "Đã cài đặt"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
@@ -2812,3 +2771,15 @@ msgstr "Cài đặt phiên bản (giao diện tối)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Trình duyệt và tải gói mod (giao diện tối)"
+
+#, c-format
+#~ msgid "Conflicts with %s"
+#~ msgstr "Xung đột với %s"
+
+#, c-format
+#~ msgid "Needs %s, installed %s (required by %s)"
+#~ msgstr "Cần %s, đã cài %s (được yêu cầu bởi %s)"
+
+#, c-format
+#~ msgid "Required by %s"
+#~ msgstr "Được yêu cầu bởi %s"

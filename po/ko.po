@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:07-0300\n"
+"POT-Creation-Date: 2026-12-24 17:54-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -148,64 +148,6 @@ msgid "Disable All"
 msgstr "모두 비활성화"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Some mod details are still loading. Check again shortly."
-msgstr "일부 모드 세부 정보를 아직 불러오는 중입니다. 잠시 후 다시 확인하세요."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Missing"
-msgstr "누락됨"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Wrong Version"
-msgstr "잘못된 버전"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "비활성화됨"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Conflicts"
-msgstr "충돌"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-msgid "Installed"
-msgstr "설치됨"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "No required dependencies or conflicts listed."
-msgstr "필수 종속성이나 충돌이 없습니다."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Conflicts with %s"
-msgstr "%s와(과) 충돌함"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Needs %s, installed %s (required by %s)"
-msgstr "%s 필요, 설치됨 %s (%s에서 필요함)"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Required by %s"
-msgstr "%s에서 필요함"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Check Dependencies"
-msgstr "종속성 확인"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "닫기"
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Could not scan CurseForge"
 msgstr "CurseForge를 스캔할 수 없습니다"
 
@@ -231,6 +173,13 @@ msgstr ""
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
 msgstr "CurseForge 제공자 스캔"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "닫기"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
@@ -595,6 +544,10 @@ msgid "Enabled"
 msgstr "활성화됨"
 
 #: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "비활성화됨"
+
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "세부 정보"
@@ -659,6 +612,12 @@ msgstr "파일"
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "검색"
+
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "설치됨"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
@@ -2793,3 +2752,15 @@ msgstr "인스턴스 설정 (다크 테마)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "모드팩 브라우저 및 다운로더 (다크 테마)"
+
+#, c-format
+#~ msgid "Conflicts with %s"
+#~ msgstr "%s와(과) 충돌함"
+
+#, c-format
+#~ msgid "Needs %s, installed %s (required by %s)"
+#~ msgstr "%s 필요, 설치됨 %s (%s에서 필요함)"
+
+#, c-format
+#~ msgid "Required by %s"
+#~ msgstr "%s에서 필요함"

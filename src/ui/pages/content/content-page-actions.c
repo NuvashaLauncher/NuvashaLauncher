@@ -149,242 +149,6 @@ confirm_bulk (NuvashaLauncherContentPage *self, gboolean enable)
   adw_alert_dialog_choose (dialog, GTK_WIDGET (self), NULL, bulk_chosen, g_object_ref (self));
 }
 
-static const char *
-mod_name (NuvashaLauncherContentFile *file)
-{
-  return file->project_name && *file->project_name ? file->project_name : file->filename;
-}
-
-typedef struct {
-  guint section;
-  char *id;
-  char *range;
-  GPtrArray *mods;
-} DependencyGroup;
-
-static void
-dependency_group_free (gpointer data)
-{
-  DependencyGroup *group = data;
-  g_free (group->id);
-  g_free (group->range);
-  g_ptr_array_unref (group->mods);
-  g_free (group);
-}
-
-static void
-add_connector_aliases (NuvashaLauncherContentPage *self, GHashTable *providers)
-{
-  NuvashaLauncherContentFile *connector = g_hash_table_lookup (providers, "u58R1TMW");
-  if (!connector || !connector->enabled || g_strcmp0 (self->loader, "forge") != 0)
-    return;
-
-  g_autofree char *instance = g_path_get_dirname (self->folder);
-  g_autofree char *path = g_build_filename (instance, "config", "connector.json", NULL);
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  JsonObject *aliases = NULL;
-  if (json_parser_load_from_file (parser, path, NULL))
-    {
-      JsonNode *root = json_parser_get_root (parser);
-      if (root && JSON_NODE_HOLDS_OBJECT (root))
-        aliases = nuvashalauncher_json_object_get_object (json_node_get_object (root), "globalModAliases");
-    }
-
-  /* Connector exposes Forge IDs with underscores replaced by hyphens.
-   * Prefer exact declarations over generated aliases. */
-  for (guint i = 0; i < self->installed.files->len; i++)
-    {
-      NuvashaLauncherContentFile *file = g_ptr_array_index (self->installed.files, i);
-      const char *id = file->local_id;
-      if (!id || !*id || g_hash_table_lookup (providers, id) != file)
-        continue;
-      g_autofree char *normalized = g_strdelimit (g_strdup (id), "_", '-');
-      g_autofree char *configured = aliases ? nuvashalauncher_json_object_dup_string (aliases, id) : NULL;
-      if (!g_hash_table_contains (providers, normalized))
-        g_hash_table_insert (providers, g_steal_pointer (&normalized), file);
-      if (configured && *configured && !g_hash_table_contains (providers, configured))
-        g_hash_table_insert (providers, g_steal_pointer (&configured), file);
-    }
-}
-
-static NuvashaLauncherContentFile *
-fabric_loader_provider (NuvashaLauncherContentPage *self)
-{
-  if (g_strcmp0 (self->loader, "fabric") != 0 || !self->instance)
-    return NULL;
-  g_autofree char *version = NULL;
-  g_object_get (self->instance, "loader-version", &version, NULL);
-  if (!version || !*version || strchr (version, '/') || strstr (version, ".."))
-    return NULL;
-
-  g_autofree char *name = g_strdup_printf ("fabric-loader-%s.jar", version);
-  g_autoptr (NuvashaLauncherContentFile) file = g_new0 (NuvashaLauncherContentFile, 1);
-  file->path = g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "libraries",
-                                 "net", "fabricmc", "fabric-loader", version, name, NULL);
-  file->filename = g_strdup (name);
-  file->enabled = TRUE;
-  nuvashalauncher_content_apply_local_metadata (file, NUVASHALAUNCHER_CONTENT_MOD);
-  if (g_strcmp0 (file->local_id, "fabricloader") != 0)
-    return NULL;
-  return g_steal_pointer (&file);
-}
-
-static void
-check_dependencies (NuvashaLauncherContentPage *self)
-{
-  if (self->installed.identifying)
-    {
-      show_toast (self, _("Some mod details are still loading. Check again shortly."));
-      return;
-    }
-
-  GPtrArray *files = self->installed.files;
-  g_autoptr (NuvashaLauncherContentFile) loader = fabric_loader_provider (self);
-  g_autoptr (GHashTable) providers = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  for (guint i = 0; files != NULL && i < files->len; i++)
-    {
-      NuvashaLauncherContentFile *file = g_ptr_array_index (files, i);
-      guint aliases = file->provided_ids ? file->provided_ids->len : 0;
-      for (guint j = 0; j < aliases + 2; j++)
-        {
-          const char *id = j == 0 ? file->local_id : j == 1 ? file->project_id :
-                           g_ptr_array_index (file->provided_ids, j - 2);
-          if (id && *id && (file->enabled || !g_hash_table_contains (providers, id)))
-            {
-              g_hash_table_insert (providers, g_strdup (id), file);
-              g_autofree char *lower = g_ascii_strdown (id, -1);
-              if (file->enabled || !g_hash_table_contains (providers, lower))
-                g_hash_table_insert (providers, g_steal_pointer (&lower), file);
-            }
-        }
-    }
-
-  add_connector_aliases (self, providers);
-  for (guint i = 0; loader && i < loader->provided_ids->len; i++)
-    {
-      const char *id = g_ptr_array_index (loader->provided_ids, i);
-      NuvashaLauncherContentFile *existing = g_hash_table_lookup (providers, id);
-      if (!existing || !existing->enabled)
-        g_hash_table_insert (providers, g_strdup (id), loader);
-    }
-
-  enum { UNMATCHED, WRONG_VERSION, DISABLED, CONFLICT, INSTALLED };
-  const char *titles[] = { _("Missing"), _("Wrong Version"), _("Disabled"),
-                           _("Conflicts"), _("Installed") };
-  AdwPreferencesGroup *sections[G_N_ELEMENTS (titles)] = { NULL };
-  g_autoptr (GHashTable) dependencies = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
-                                                        dependency_group_free);
-  g_autoptr (GPtrArray) order = g_ptr_array_new ();
-  for (guint i = 0; files != NULL && i < files->len; i++)
-    {
-      NuvashaLauncherContentFile *file = g_ptr_array_index (files, i);
-      if (!file->enabled)
-        continue;
-      GPtrArray *groups[] = { file->required_dependencies, file->incompatible_dependencies };
-      for (guint group = 0; group < G_N_ELEMENTS (groups); group++)
-        for (guint j = 0; groups[group] != NULL && j < groups[group]->len; j++)
-          {
-            const char *raw = g_ptr_array_index (groups[group], j);
-            if (!raw || !*raw)
-              continue;
-            const char *tab = strchr (raw, '\t');
-            g_autofree char *id_copy = tab != NULL ? g_strndup (raw, (gsize) (tab - raw)) : NULL;
-            const char *id = id_copy != NULL ? id_copy : raw;
-            const char *range = tab != NULL && tab[1] != '\0' ? tab + 1 : NULL;
-            if (!*id)
-              continue;
-            NuvashaLauncherContentFile *provider = g_hash_table_lookup (providers, id);
-            if (provider == NULL)
-              {
-                g_autofree char *lower_id = g_ascii_strdown (id, -1);
-                provider = g_hash_table_lookup (providers, lower_id);
-              }
-            if (provider == file || (group == 1 && (!provider || !provider->enabled)))
-              continue;
-            gboolean wrong_version =
-              group == 0 && provider != NULL && provider->enabled &&
-              g_strcmp0 (provider->local_id, id) == 0 &&
-              range != NULL && provider->local_version != NULL &&
-              *provider->local_version != '\0' &&
-              !nuvashalauncher_content_version_satisfies (provider->local_version, range);
-            guint section = group == 1 ? CONFLICT : !provider ? UNMATCHED :
-                            wrong_version ? WRONG_VERSION :
-                            provider->enabled ? INSTALLED : DISABLED;
-            /* Local and Modrinth IDs can refer to the same installed file. */
-            g_autofree char *key = wrong_version
-              ? g_strdup_printf ("%u:%s:%s", section, provider->filename, range)
-              : g_strdup_printf ("%u:%s", section, provider ? provider->filename : id);
-            DependencyGroup *entry = g_hash_table_lookup (dependencies, key);
-            if (!entry)
-              {
-                entry = g_new0 (DependencyGroup, 1);
-                entry->section = section;
-                entry->id = g_strdup (id);
-                entry->range = g_strdup (range);
-                entry->mods = g_ptr_array_new ();
-                g_hash_table_insert (dependencies, g_steal_pointer (&key), entry);
-                g_ptr_array_add (order, entry);
-              }
-            if (!g_ptr_array_find (entry->mods, file, NULL))
-              g_ptr_array_add (entry->mods, file);
-          }
-    }
-
-  if (!order->len)
-    {
-      show_toast (self, _("No required dependencies or conflicts listed."));
-      return;
-    }
-
-  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 16);
-  for (guint i = 0; i < order->len; i++)
-    {
-      DependencyGroup *entry = g_ptr_array_index (order, i);
-      guint section = entry->section;
-      const char *id = entry->id;
-      GPtrArray *mods = entry->mods;
-      NuvashaLauncherContentFile *provider = g_hash_table_lookup (providers, id);
-      if (!sections[section])
-        sections[section] = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-      g_autoptr (GString) names = g_string_new (NULL);
-      for (guint j = 0; j < mods->len; j++)
-        {
-          if (j)
-            g_string_append (names, ", ");
-          g_string_append (names, mod_name (g_ptr_array_index (mods, j)));
-        }
-      const char *name = provider ? mod_name (provider) :
-                         g_hash_table_lookup (self->browse.model->project_titles, id);
-      g_autofree char *subtitle = section == CONFLICT
-        ? g_strdup_printf (_("Conflicts with %s"), names->str)
-        : section == WRONG_VERSION
-            ? g_strdup_printf (_("Needs %s, installed %s (required by %s)"),
-                               entry->range, provider->local_version, names->str)
-            : g_strdup_printf (_("Required by %s"), names->str);
-      AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
-      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), name && *name ? name : id);
-      adw_action_row_set_subtitle (row, subtitle);
-      adw_preferences_group_add (sections[section], GTK_WIDGET (row));
-    }
-  for (guint i = 0; i < G_N_ELEMENTS (sections); i++)
-    if (sections[i])
-      {
-        adw_preferences_group_set_title (sections[i], titles[i]);
-        gtk_box_append (GTK_BOX (box), GTK_WIDGET (sections[i]));
-      }
-
-  GtkScrolledWindow *scroll = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_policy (scroll, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_max_content_height (scroll, 360);
-  gtk_scrolled_window_set_propagate_natural_height (scroll, TRUE);
-  gtk_scrolled_window_set_child (scroll, box);
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_("Check Dependencies"), NULL));
-  adw_alert_dialog_set_extra_child (dialog, GTK_WIDGET (scroll));
-  adw_alert_dialog_add_response (dialog, "close", _("Close"));
-  adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
-}
-
 static void start_switch_to_curseforge (NuvashaLauncherContentPage *self);
 static void start_switch_to_modrinth (NuvashaLauncherContentPage *self);
 
@@ -398,8 +162,6 @@ activate_action (GSimpleAction *action, GVariant *parameter G_GNUC_UNUSED, gpoin
     nuvashalauncher_content_page_on_open_folder_clicked (NULL, self);
   else if (g_str_equal (name, "refresh"))
     reload_installed (self);
-  else if (g_str_equal (name, "check-dependencies"))
-    check_dependencies (self);
   else if (g_str_equal (name, "update"))
     nuvashalauncher_content_page_on_update_all_clicked (NULL, self);
   else if (g_str_equal (name, "switch-curseforge"))
@@ -748,8 +510,6 @@ sync_actions (GtkWidget *popover G_GNUC_UNUSED, gpointer user_data)
                                    editable && any_disabled);
       g_simple_action_set_enabled (G_SIMPLE_ACTION (g_action_map_lookup_action (map, "disable")),
                                    editable && any_enabled);
-      g_simple_action_set_enabled (G_SIMPLE_ACTION (g_action_map_lookup_action (map, "check-dependencies")),
-                                   ready && any_enabled);
     }
 }
 
@@ -766,7 +526,6 @@ nuvashalauncher_content_page_build_actions (NuvashaLauncherContentPage *self)
     { "open-folder", _("Open Folder"), 0, FALSE },
     { "refresh", _("Refresh"), 0, FALSE },
     { "update", _("Check for Updates"), 1, FALSE },
-    { "check-dependencies", _("Check Dependencies"), 1, TRUE },
     { "switch-curseforge", _("Switch Provider to CurseForge"), 1, FALSE },
     { "switch-modrinth", _("Switch Provider to Modrinth"), 1, FALSE },
     { "enable", _("Enable All"), 2, TRUE },

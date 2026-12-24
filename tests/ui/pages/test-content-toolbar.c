@@ -80,7 +80,7 @@ main (int argc, char **argv)
       g_assert_true (gtk_widget_is_ancestor (menu, page->installed.search_bar));
       g_assert_cmpint (g_menu_model_get_n_items (model), ==, mods ? 3 : 2);
       const char *mod_actions[] = { "add", "open-folder", "refresh", "update",
-                                    "check-dependencies", "switch-curseforge", "switch-modrinth",
+                                    "switch-curseforge", "switch-modrinth",
                                     "enable", "disable" };
       const char *other_actions[] = { "add", "open-folder", "refresh", "update",
                                       "switch-curseforge", "switch-modrinth" };

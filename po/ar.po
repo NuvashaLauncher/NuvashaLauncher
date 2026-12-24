@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:07-0300\n"
+"POT-Creation-Date: 2026-12-24 17:54-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -150,64 +150,6 @@ msgid "Disable All"
 msgstr "تعطيل الكل"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Some mod details are still loading. Check again shortly."
-msgstr "لا تزال بعض تفاصيل التعديلات قيد التحميل. تحقق مرة أخرى قريبًا."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Missing"
-msgstr "مفقودة"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Wrong Version"
-msgstr "إصدار خاطئ"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "عاجز"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Conflicts"
-msgstr "التعارضات"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-msgid "Installed"
-msgstr "تم التثبيت"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "No required dependencies or conflicts listed."
-msgstr "لا توجد اعتماديات مطلوبة أو تعارضات مدرجة."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Conflicts with %s"
-msgstr "يتعارض مع %s"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Needs %s, installed %s (required by %s)"
-msgstr "يتطلب %s، المثبت %s (مطلوب بواسطة %s)"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Required by %s"
-msgstr "مطلوب بواسطة %s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Check Dependencies"
-msgstr "فحص الاعتماديات"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "يغلق"
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Could not scan CurseForge"
 msgstr "تعذر فحص CurseForge"
 
@@ -238,6 +180,13 @@ msgstr ""
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
 msgstr "فحص مزود CurseForge"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "يغلق"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
@@ -682,6 +631,10 @@ msgid "Enabled"
 msgstr "ممكّن"
 
 #: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "عاجز"
+
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "التفاصيل"
@@ -746,6 +699,12 @@ msgstr "الملف"
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "يبحث"
+
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "تم التثبيت"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
@@ -2901,3 +2860,15 @@ msgstr "إعدادات النسخة (السمة الداكنة)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "متصفح ومنزّل حزم التعديلات (السمة الداكنة)"
+
+#, c-format
+#~ msgid "Conflicts with %s"
+#~ msgstr "يتعارض مع %s"
+
+#, c-format
+#~ msgid "Needs %s, installed %s (required by %s)"
+#~ msgstr "يتطلب %s، المثبت %s (مطلوب بواسطة %s)"
+
+#, c-format
+#~ msgid "Required by %s"
+#~ msgstr "مطلوب بواسطة %s"

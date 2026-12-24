@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:07-0300\n"
+"POT-Creation-Date: 2026-12-24 17:54-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -149,65 +149,6 @@ msgid "Disable All"
 msgstr "Wyłącz wszystko"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
-"Szczegóły niektórych modów wciąż się ładują. Spróbuj ponownie za chwilę."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Missing"
-msgstr "Brakujące"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Wrong Version"
-msgstr "Nieprawidłowa wersja"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "Wyłączono"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Conflicts"
-msgstr "Konflikty"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-msgid "Installed"
-msgstr "Zainstalowane"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "No required dependencies or conflicts listed."
-msgstr "Brak wymaganych zależności lub konfliktów."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Conflicts with %s"
-msgstr "Konflikt z %s"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Needs %s, installed %s (required by %s)"
-msgstr "Wymaga %s, zainstalowano %s (wymagane przez %s)"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Required by %s"
-msgstr "Wymagane przez %s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Check Dependencies"
-msgstr "Sprawdź zależności"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "Zamknięty"
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Could not scan CurseForge"
 msgstr "Nie udało się przeskanować CurseForge"
 
@@ -234,6 +175,13 @@ msgstr ""
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
 msgstr "Skanowanie dostawcy CurseForge"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Zamknięty"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
@@ -614,6 +562,10 @@ msgid "Enabled"
 msgstr "Włączono"
 
 #: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "Wyłączono"
+
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "Szczegóły"
@@ -678,6 +630,12 @@ msgstr "Plik"
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "Szukaj"
+
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "Zainstalowane"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
@@ -2844,3 +2802,15 @@ msgstr "Ustawienia instancji (ciemny motyw)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Przeglądarka i pobieranie paczek modów (ciemny motyw)"
+
+#, c-format
+#~ msgid "Conflicts with %s"
+#~ msgstr "Konflikt z %s"
+
+#, c-format
+#~ msgid "Needs %s, installed %s (required by %s)"
+#~ msgstr "Wymaga %s, zainstalowano %s (wymagane przez %s)"
+
+#, c-format
+#~ msgid "Required by %s"
+#~ msgstr "Wymagane przez %s"

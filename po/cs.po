@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:07-0300\n"
+"POT-Creation-Date: 2026-12-24 17:54-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -149,64 +149,6 @@ msgid "Disable All"
 msgstr "Zakázat vše"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Some mod details are still loading. Check again shortly."
-msgstr "Některé podrobnosti modů se stále načítají. Zkuste to za chvíli znovu."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Missing"
-msgstr "Chybí"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Wrong Version"
-msgstr "Nesprávná verze"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "Zakázáno"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Conflicts"
-msgstr "Konflikty"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-msgid "Installed"
-msgstr "Instalováno"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "No required dependencies or conflicts listed."
-msgstr "Nejsou uvedeny žádné požadované závislosti ani konflikty."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Conflicts with %s"
-msgstr "Koliduje s %s"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Needs %s, installed %s (required by %s)"
-msgstr "Vyžaduje %s, nainstalováno %s (vyžadováno: %s)"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Required by %s"
-msgstr "Vyžadováno: %s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Check Dependencies"
-msgstr "Zkontrolovat závislosti"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "Blízko"
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Could not scan CurseForge"
 msgstr "Nepodařilo se prohledat CurseForge"
 
@@ -234,6 +176,13 @@ msgstr ""
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
 msgstr "Kontrola poskytovatele CurseForge"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Blízko"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
@@ -630,6 +579,10 @@ msgid "Enabled"
 msgstr "Povoleno"
 
 #: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "Zakázáno"
+
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "Podrobnosti"
@@ -694,6 +647,12 @@ msgstr "Soubor"
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "Vyhledávání"
+
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "Instalováno"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
@@ -2843,3 +2802,15 @@ msgstr "Nastavení instance (tmavý motiv)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Prohlížeč a stahovač modpacků (tmavý motiv)"
+
+#, c-format
+#~ msgid "Conflicts with %s"
+#~ msgstr "Koliduje s %s"
+
+#, c-format
+#~ msgid "Needs %s, installed %s (required by %s)"
+#~ msgstr "Vyžaduje %s, nainstalováno %s (vyžadováno: %s)"
+
+#, c-format
+#~ msgid "Required by %s"
+#~ msgstr "Vyžadováno: %s"

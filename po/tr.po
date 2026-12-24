@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:07-0300\n"
+"POT-Creation-Date: 2026-12-24 17:54-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -148,65 +148,6 @@ msgid "Disable All"
 msgstr "Tümünü Devre Dışı Bırak"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Some mod details are still loading. Check again shortly."
-msgstr ""
-"Bazı mod ayrıntıları hâlâ yükleniyor. Kısa süre sonra tekrar kontrol edin."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Missing"
-msgstr "Eksik"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Wrong Version"
-msgstr "Yanlış sürüm"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
-msgid "Disabled"
-msgstr "Devre dışı"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Conflicts"
-msgstr "Çakışmalar"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-msgid "Installed"
-msgstr "Kurulu"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "No required dependencies or conflicts listed."
-msgstr "Gerekli bağımlılık veya çakışma listelenmedi."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Conflicts with %s"
-msgstr "%s ile çakışıyor"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Needs %s, installed %s (required by %s)"
-msgstr "%s gerekli, kurulu %s (%s tarafından gereklidir)"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Required by %s"
-msgstr "%s tarafından gereklidir"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Check Dependencies"
-msgstr "Bağımlılıkları Kontrol Et"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "Kapat"
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Could not scan CurseForge"
 msgstr "CurseForge taranamadı"
 
@@ -233,6 +174,13 @@ msgstr ""
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
 msgstr "CurseForge Sağlayıcı Taraması"
+
+#: src/ui/pages/content/content-page-actions.c
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Kapat"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
@@ -613,6 +561,10 @@ msgid "Enabled"
 msgstr "Etkin"
 
 #: src/ui/pages/content/content-page-installed.c
+msgid "Disabled"
+msgstr "Devre dışı"
+
+#: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
 msgid "Details"
 msgstr "Ayrıntılar"
@@ -677,6 +629,12 @@ msgstr "Dosya"
 #: src/ui/pages/worlds-page.c
 msgid "Search"
 msgstr "Ara"
+
+#: src/ui/pages/content/content-page-ui.c
+#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#: resources/ui/content-page.ui
+msgid "Installed"
+msgstr "Kurulu"
 
 #: src/ui/pages/content/content-page-ui.c
 msgid "Filter by category"
@@ -2835,3 +2793,15 @@ msgstr "Örnek ayarları (koyu tema)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Mod paketi tarayıcısı ve indiricisi (koyu tema)"
+
+#, c-format
+#~ msgid "Conflicts with %s"
+#~ msgstr "%s ile çakışıyor"
+
+#, c-format
+#~ msgid "Needs %s, installed %s (required by %s)"
+#~ msgstr "%s gerekli, kurulu %s (%s tarafından gereklidir)"
+
+#, c-format
+#~ msgid "Required by %s"
+#~ msgstr "%s tarafından gereklidir"
