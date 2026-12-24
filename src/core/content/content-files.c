@@ -524,12 +524,15 @@ scan_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
 
   slash = strrchr (file->path, G_DIR_SEPARATOR);
   name = slash != NULL ? slash + 1 : file->path;
-  entry = g_hash_table_lookup (run->index_by_name, name);
+  g_autofree char *plain = nuvashalauncher_content_disabled_name (name, TRUE);
+  entry = g_hash_table_lookup (run->index_by_name, plain);
+  if (entry == NULL && g_strcmp0 (plain, name) != 0)
+    entry = g_hash_table_lookup (run->index_by_name, name);
   if (entry != NULL &&
       entry->size == file->size &&
-      entry->hash != NULL && *entry->hash != '\0' &&
       ((file->mtime_usec > 0 && entry->mtime_usec == file->mtime_usec) ||
-       (file->sha1 != NULL && g_ascii_strcasecmp (file->sha1, entry->hash) == 0)))
+       (entry->hash != NULL && *entry->hash != '\0' &&
+        file->sha1 != NULL && g_ascii_strcasecmp (file->sha1, entry->hash) == 0)))
     return entry;
   return NULL;
 }
@@ -541,8 +544,10 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
 
   if (entry == NULL)
     return;
-  if (file->sha1 == NULL)
+  if (file->sha1 == NULL && entry->hash != NULL && *entry->hash != '\0')
     file->sha1 = g_strdup (entry->hash);
+  if (entry->provider != NULL && *entry->provider != '\0')
+    file->provider = g_strdup (entry->provider);
   if (entry->project_id != NULL && *entry->project_id != '\0')
     file->project_id = g_strdup (entry->project_id);
   if (entry->local_id != NULL && *entry->local_id != '\0')
@@ -575,15 +580,12 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
     file->version_id = g_strdup (entry->version_id);
   if (entry->version_name != NULL && *entry->version_name != '\0')
     file->version_name = g_strdup (entry->version_name);
-  if (entry->metadata_checked)
-    {
-      nuvashalauncher_content_merge_dependencies (&file->required_dependencies,
-                          entry->required_dependencies);
-      nuvashalauncher_content_merge_dependencies (&file->optional_dependencies,
-                          entry->optional_dependencies);
-      nuvashalauncher_content_merge_dependencies (&file->incompatible_dependencies,
-                          entry->incompatible_dependencies);
-    }
+  nuvashalauncher_content_merge_dependencies (&file->required_dependencies,
+                      entry->required_dependencies);
+  nuvashalauncher_content_merge_dependencies (&file->optional_dependencies,
+                      entry->optional_dependencies);
+  nuvashalauncher_content_merge_dependencies (&file->incompatible_dependencies,
+                      entry->incompatible_dependencies);
 }
 
 /* One batch of the folder, then the next, so that a folder with a

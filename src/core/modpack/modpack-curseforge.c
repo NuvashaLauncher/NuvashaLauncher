@@ -410,9 +410,14 @@ export_overrides_dir (struct archive *a,
         }
       else if (g_file_test (full, G_FILE_TEST_IS_REGULAR))
         {
-          if (g_str_has_prefix (rel, "mods/") &&
-              g_hash_table_contains (indexed_cf_mods, name))
+          if (g_hash_table_contains (indexed_cf_mods, rel))
             continue;
+          if (g_str_has_suffix (rel, ".disabled"))
+            {
+              g_autofree char *enabled_rel = g_strndup (rel, strlen (rel) - strlen (".disabled"));
+              if (g_hash_table_contains (indexed_cf_mods, enabled_rel))
+                continue;
+            }
 
           g_autofree char *contents = NULL;
           gsize len = 0;
@@ -452,10 +457,9 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
                 "loader-version", &loader_version,
                 NULL);
 
-  g_autoptr (GPtrArray) mod_entries =
-    nuvashalauncher_content_index_load_sync (directory, NUVASHALAUNCHER_CONTENT_MOD, NULL);
-  g_autoptr (GHashTable) indexed_cf_mods =
+  g_autoptr (GHashTable) indexed_cf_files =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  g_autoptr (GString) modlist_html = g_string_new ("<ul>");
 
   g_autoptr (JsonBuilder) b = json_builder_new ();
   json_builder_begin_object (b);
@@ -470,13 +474,20 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
       loader != NUVASHALAUNCHER_LOADER_CUSTOM &&
       loader_version != NULL && loader_version[0] != '\0')
     {
-      const char *prefix = loader == NUVASHALAUNCHER_LOADER_FORGE ? "forge-"
-                         : loader == NUVASHALAUNCHER_LOADER_FABRIC ? "fabric-"
-                         : loader == NUVASHALAUNCHER_LOADER_QUILT ? "quilt-"
-                         : loader == NUVASHALAUNCHER_LOADER_NEOFORGE ? "neoforge-" : NULL;
-      if (prefix != NULL)
+      g_autofree char *lid = NULL;
+      if (loader == NUVASHALAUNCHER_LOADER_FORGE)
+        lid = g_strconcat ("forge-", loader_version, NULL);
+      else if (loader == NUVASHALAUNCHER_LOADER_FABRIC)
+        lid = g_strconcat ("fabric-", loader_version, NULL);
+      else if (loader == NUVASHALAUNCHER_LOADER_QUILT)
+        lid = g_strconcat ("quilt-", loader_version, NULL);
+      else if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
+        lid = g_strcmp0 (mc_version, "1.20.1") == 0
+          ? g_strconcat ("neoforge-1.20.1-", loader_version, NULL)
+          : g_strconcat ("neoforge-", loader_version, NULL);
+
+      if (lid != NULL)
         {
-          g_autofree char *lid = g_strconcat (prefix, loader_version, NULL);
           json_builder_begin_object (b);
           json_builder_set_member_name (b, "id");
           json_builder_add_string_value (b, lid);
@@ -501,12 +512,25 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
 
   json_builder_set_member_name (b, "files");
   json_builder_begin_array (b);
-  if (mod_entries != NULL)
+  static const struct {
+    NuvashaLauncherContentType type;
+    const char *folder;
+  } cf_folders[] = {
+    { NUVASHALAUNCHER_CONTENT_MOD, "mods" },
+    { NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resourcepacks" },
+    { NUVASHALAUNCHER_CONTENT_SHADER_PACK, "shaderpacks" },
+  };
+  for (gsize fidx = 0; fidx < G_N_ELEMENTS (cf_folders); fidx++)
     {
-      for (guint i = 0; i < mod_entries->len; i++)
+      g_autoptr (GPtrArray) entries =
+        nuvashalauncher_content_index_load_sync (directory, cf_folders[fidx].type, NULL);
+      if (entries == NULL)
+        continue;
+      for (guint i = 0; i < entries->len; i++)
         {
-          NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (mod_entries, i);
-          if (e->project_id == NULL || e->version_id == NULL ||
+          NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (entries, i);
+          if (e->filename == NULL || e->filename[0] == '\0' ||
+              e->project_id == NULL || e->version_id == NULL ||
               e->project_id[0] == '\0' || e->version_id[0] == '\0')
             continue;
           char *end_pid = NULL;
@@ -517,20 +541,44 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
               end_fid == e->version_id || *end_fid != '\0' || fid <= 0)
             continue;
 
+          /* Verify the file still exists on disk (enabled or .disabled). */
+          g_autofree char *enabled_path =
+            g_build_filename (directory, cf_folders[fidx].folder, e->filename, NULL);
+          g_autofree char *disabled_name = g_strconcat (e->filename, ".disabled", NULL);
+          g_autofree char *disabled_path =
+            g_build_filename (directory, cf_folders[fidx].folder, disabled_name, NULL);
+          gboolean exists_enabled = g_file_test (enabled_path, G_FILE_TEST_IS_REGULAR);
+          gboolean exists_disabled = !exists_enabled && g_file_test (disabled_path, G_FILE_TEST_IS_REGULAR);
+          if (!exists_enabled && !exists_disabled)
+            continue;
+
           json_builder_begin_object (b);
           json_builder_set_member_name (b, "projectID");
           json_builder_add_int_value (b, pid);
           json_builder_set_member_name (b, "fileID");
           json_builder_add_int_value (b, fid);
           json_builder_set_member_name (b, "required");
-          json_builder_add_boolean_value (b, TRUE);
+          json_builder_add_boolean_value (b, exists_enabled);
           json_builder_end_object (b);
 
-          if (e->filename != NULL)
-            g_hash_table_add (indexed_cf_mods, g_strdup (e->filename));
+          g_hash_table_add (indexed_cf_files,
+                            g_strconcat (cf_folders[fidx].folder, "/", e->filename, NULL));
+
+          if (cf_folders[fidx].type == NUVASHALAUNCHER_CONTENT_MOD)
+            {
+              const char *display = (e->project_name != NULL && e->project_name[0] != '\0')
+                                      ? e->project_name
+                                      : e->filename;
+              g_autofree char *escaped = g_markup_escape_text (display, -1);
+              g_string_append_printf (
+                modlist_html,
+                "<li><a href=\"https://www.curseforge.com/projects/%" G_GINT64_FORMAT "\">%s</a></li>\n",
+                pid, escaped);
+            }
         }
     }
   json_builder_end_array (b);
+  g_string_append (modlist_html, "</ul>");
 
   json_builder_set_member_name (b, "overrides");
   json_builder_add_string_value (b, "overrides");
@@ -554,7 +602,8 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
     }
 
   gboolean ok = write_archive_buffer (a, "manifest.json", manifest_json, json_len) &&
-                export_overrides_dir (a, directory, "", indexed_cf_mods);
+                write_archive_buffer (a, "modlist.html", modlist_html->str, modlist_html->len) &&
+                export_overrides_dir (a, directory, "", indexed_cf_files);
 
   if (archive_write_close (a) != ARCHIVE_OK)
     ok = FALSE;

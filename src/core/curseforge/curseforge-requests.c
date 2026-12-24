@@ -537,6 +537,44 @@ nuvashalauncher_curseforge_get_files_batch_finish (GAsyncResult *result, GError 
 }
 
 static gpointer
+parse_mods_batch_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSED, GError **error)
+{
+  g_autoptr (NuvashaLauncherCurseforgeSearchResult) res =
+    nuvashalauncher_curseforge_parse_search (json, length, error);
+  if (res == NULL)
+    return NULL;
+  return g_steal_pointer (&res->projects);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_curseforge_mods_by_ids_async (const guint        *mod_ids,
+                                              gsize               count,
+                                              GAsyncReadyCallback callback,
+                                              gpointer            user_data)
+{
+  g_autofree char *url = g_strdup_printf ("%s/mods",
+                                          nuvashalauncher_curseforge_get_base_url ());
+  g_autoptr (GString) body = g_string_new ("{\"modIds\":[");
+  for (gsize i = 0; i < count; i++)
+    {
+      if (i > 0)
+        g_string_append_c (body, ',');
+      g_string_append_printf (body, "%u", mod_ids[i]);
+    }
+  g_string_append (body, "]}");
+
+  return start_cf_request ("POST", url, body->str, parse_mods_batch_cb,
+                           (GDestroyNotify) g_ptr_array_unref,
+                           NULL, NULL, callback, user_data);
+}
+
+GPtrArray *
+nuvashalauncher_curseforge_mods_by_ids_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_pointer (G_TASK (result), error);
+}
+
+static gpointer
 parse_description_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSED, GError **error)
 {
   g_autoptr (JsonParser) parser = json_parser_new ();

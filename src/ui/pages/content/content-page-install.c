@@ -351,15 +351,36 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
       {
         g_autofree char *instance_directory = content_page_base_directory (run->page);
+        g_autofree char *plain_name = nuvashalauncher_content_disabled_name (file->filename, TRUE);
         NuvashaLauncherContentIndexEntry entry = { 0 };
-        entry.filename = file->filename;
+        g_autoptr (GFile) installed_gfile = g_file_new_for_path (keep);
+        g_autoptr (GFileInfo) installed_info = g_file_query_info (
+          installed_gfile,
+          G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
+          G_FILE_QUERY_INFO_NONE, NULL, NULL);
+        entry.filename = plain_name;
+        if (installed_info != NULL)
+          {
+            entry.size = (guint64) g_file_info_get_size (installed_info);
+            g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (installed_info);
+            if (dt != NULL)
+              entry.mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+                                 g_date_time_get_microsecond (dt);
+          }
         entry.hash = file->sha1;
         entry.hash512 = file->sha512;
         entry.download_url = file->url;
         entry.env_client = "required";
         entry.env_server = run->page->type == NUVASHALAUNCHER_CONTENT_MOD
                              ? "required" : "unsupported";
-        entry.provider = run->page->browse.use_curseforge ? "CurseForge" : "Modrinth";
+        gboolean is_cf = run->page->browse.use_curseforge;
+        if (file->project_id != NULL && file->project_id[0] != '\0')
+          {
+            char *end = NULL;
+            gint64 pid = g_ascii_strtoll (file->project_id, &end, 10);
+            is_cf = (end != file->project_id && *end == '\0' && pid > 0);
+          }
+        entry.provider = is_cf ? "CurseForge" : "Modrinth";
         entry.project_id = file->project_id;
         entry.project_name = file->project_name;
         entry.icon_url = file->project_id != NULL && run->page->browse.model != NULL

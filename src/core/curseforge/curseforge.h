@@ -226,6 +226,14 @@ NuvashaLauncherTaskScope *nuvashalauncher_curseforge_get_files_batch_async (
 
 GPtrArray *nuvashalauncher_curseforge_get_files_batch_finish (GAsyncResult *result, GError **error);
 
+NuvashaLauncherTaskScope *nuvashalauncher_curseforge_mods_by_ids_async (
+  const guint        *mod_ids,
+  gsize               count,
+  GAsyncReadyCallback callback,
+  gpointer            user_data);
+
+GPtrArray *nuvashalauncher_curseforge_mods_by_ids_finish (GAsyncResult *result, GError **error);
+
 NuvashaLauncherTaskScope *nuvashalauncher_curseforge_description_async (
   guint               mod_id,
   GAsyncReadyCallback callback,

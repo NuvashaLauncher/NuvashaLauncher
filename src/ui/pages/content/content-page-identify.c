@@ -11,6 +11,7 @@
 #include "util/task.h"
 #include "util/settings.h"
 #include "modrinth/modrinth.h"
+#include "curseforge/curseforge.h"
 #include "util/i18n.h"
 #include <glib/gstdio.h>
 #include <string.h>
@@ -45,12 +46,36 @@ struct _IdentifyRun {
   guint in_flight;
   gboolean batch_done;
   gboolean batch_succeeded;
+  gboolean cf_done;
+  GHashTable *cf_fp_map; /* GUINT_TO_POINTER(fp) -> NuvashaLauncherContentFile* (borrowed) */
   gboolean finished;
 };
+
+static gboolean
+is_curseforge_project_id (const char *project_id)
+{
+  if (project_id == NULL || *project_id == '\0')
+    return FALSE;
+  char *end = NULL;
+  gint64 val = g_ascii_strtoll (project_id, &end, 10);
+  return end != project_id && *end == '\0' && val > 0;
+}
+
+static gboolean
+file_is_curseforge (const NuvashaLauncherContentFile *file)
+{
+  if (file == NULL)
+    return FALSE;
+  if (g_strcmp0 (file->provider, "CurseForge") == 0)
+    return TRUE;
+  return is_curseforge_project_id (file->project_id);
+}
 
 static void identify_start (IdentifyRun *run);
 static void request_missing_project_titles (NuvashaLauncherContentPage *self,
                                           GPtrArray                  *project_ids);
+static void request_missing_cf_project_titles (NuvashaLauncherContentPage *self,
+                                               GPtrArray                  *mod_ids);
 
 static void
 identify_run_maybe_free (IdentifyRun *run)
@@ -62,6 +87,7 @@ identify_run_maybe_free (IdentifyRun *run)
                                   (gpointer *) &run->page);
 
   g_clear_pointer (&run->batch_hashes, g_hash_table_unref);
+  g_clear_pointer (&run->cf_fp_map, g_hash_table_unref);
   g_clear_object (&run->cancellable);
   g_free (run);
 }
@@ -105,7 +131,8 @@ persist_identified_file (NuvashaLauncherContentPage *self, NuvashaLauncherConten
   if (directory == NULL || *directory == '\0')
     return;
 
-  filename = g_path_get_basename (file->path);
+  g_autofree char *raw_name = g_path_get_basename (file->path);
+  filename = nuvashalauncher_content_disabled_name (raw_name, TRUE);
   entry.filename = filename;
   entry.size = file->size;
   entry.mtime_usec = file->mtime_usec;
@@ -413,6 +440,172 @@ request_missing_project_titles (NuvashaLauncherContentPage *self,
 }
 
 static void
+on_cf_project_titles_ready (GObject *source G_GNUC_UNUSED,
+                            GAsyncResult *result, gpointer user_data)
+{
+  ProjectTitlesBatchRequest *request = user_data;
+  NuvashaLauncherContentPage *self = request->page;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) projects =
+    nuvashalauncher_curseforge_mods_by_ids_finish (result, &error);
+
+  if (self != NULL && projects != NULL)
+    {
+      g_autoptr (GHashTable) by_id =
+        g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+      for (guint i = 0; i < projects->len; i++)
+        {
+          NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (projects, i);
+          g_autofree char *pid = g_strdup_printf ("%u", p->mod_id);
+          g_hash_table_insert (by_id, g_strdup (pid), p);
+          nuvashalauncher_content_browser_model_set_project_title (
+            self->browse.model, pid, p->name);
+          nuvashalauncher_content_browser_model_set_project_icon (
+            self->browse.model, pid, p->icon_url);
+        }
+
+      for (guint i = 0; self->installed.files != NULL &&
+                        i < self->installed.files->len; i++)
+        {
+          NuvashaLauncherContentFile *file =
+            g_ptr_array_index (self->installed.files, i);
+          if (file->project_id == NULL)
+            continue;
+          NuvashaLauncherCurseforgeProject *p =
+            g_hash_table_lookup (by_id, file->project_id);
+          if (p == NULL)
+            continue;
+
+          gboolean changed = FALSE;
+          if ((!file->local_metadata || file->project_name == NULL ||
+               *file->project_name == '\0' ||
+               g_strcmp0 (file->project_name, file->project_id) == 0) &&
+              p->name != NULL && *p->name != '\0')
+            {
+              g_free (file->project_name);
+              file->project_name = g_strdup (p->name);
+              changed = TRUE;
+            }
+          if ((file->icon_url == NULL || *file->icon_url == '\0') &&
+              p->icon_url != NULL && *p->icon_url != '\0')
+            {
+              g_free (file->icon_url);
+              file->icon_url = g_strdup (p->icon_url);
+              changed = TRUE;
+            }
+          if (changed)
+            {
+              nuvashalauncher_content_page_refresh_file (self, file);
+              queue_persist_identified_file (self, file);
+            }
+        }
+    }
+
+  project_titles_batch_free (request);
+}
+
+static void
+request_missing_cf_project_titles (NuvashaLauncherContentPage *self,
+                                   GPtrArray                  *mod_ids)
+{
+  if (self == NULL || mod_ids == NULL || mod_ids->len == 0 ||
+      !nuvashalauncher_curseforge_has_api_key ())
+    return;
+
+  for (guint offset = 0; offset < mod_ids->len;
+       offset += PROJECT_TITLES_BATCH_SIZE)
+    {
+      guint remaining = mod_ids->len - offset;
+      guint count = MIN (remaining, PROJECT_TITLES_BATCH_SIZE);
+      g_autofree guint *ids = g_new0 (guint, count);
+      guint n = 0;
+      for (guint i = 0; i < count; i++)
+        {
+          const char *s = g_ptr_array_index (mod_ids, offset + i);
+          gint64 v = g_ascii_strtoll (s, NULL, 10);
+          if (v > 0 && v <= G_MAXUINT)
+            ids[n++] = (guint) v;
+        }
+      if (n == 0)
+        continue;
+
+      ProjectTitlesBatchRequest *request = g_new0 (ProjectTitlesBatchRequest, 1);
+      request->page = self;
+      g_object_add_weak_pointer (G_OBJECT (self),
+                                 (gpointer *) &request->page);
+      request->operation = nuvashalauncher_curseforge_mods_by_ids_async (
+        ids, n, on_cf_project_titles_ready, request);
+      if (request->operation == NULL)
+        project_titles_batch_free (request);
+    }
+}
+
+static void
+identify_cf_fingerprints_ready (GObject *source G_GNUC_UNUSED,
+                                GAsyncResult *result, gpointer user_data)
+{
+  IdentifyRequest *request = user_data;
+  IdentifyRun *run = request->run;
+  NuvashaLauncherContentPage *self = run->page;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) matches =
+    nuvashalauncher_curseforge_fingerprints_finish (result, &error);
+
+  if (run->cancellable != NULL &&
+      g_cancellable_is_cancelled (run->cancellable))
+    {
+      run->finished = TRUE;
+      identify_request_free (request);
+      return;
+    }
+
+  if (self != NULL && matches != NULL && run->cf_fp_map != NULL)
+    {
+      g_autoptr (GPtrArray) missing_cf =
+        g_ptr_array_new_with_free_func (g_free);
+
+      for (guint i = 0; i < matches->len; i++)
+        {
+          NuvashaLauncherCurseforgeFingerprintMatch *m = g_ptr_array_index (matches, i);
+          NuvashaLauncherContentFile *file =
+            g_hash_table_lookup (run->cf_fp_map, GUINT_TO_POINTER (m->fingerprint));
+          if (file == NULL || m->file == NULL)
+            continue;
+          if (self->installed.items == NULL || file->path == NULL ||
+              !g_hash_table_contains (self->installed.items, file->path))
+            continue;
+          if (file->version_id != NULL && *file->version_id != '\0')
+            continue;
+
+          g_free (file->provider);
+          file->provider = g_strdup ("CurseForge");
+          g_free (file->project_id);
+          file->project_id = g_strdup_printf ("%u", m->mod_id);
+          g_free (file->version_id);
+          file->version_id = g_strdup_printf ("%u", m->file->file_id);
+          g_free (file->version_name);
+          file->version_name = g_strdup (m->file->display_name);
+          if (m->file->download_url != NULL && *m->file->download_url != '\0')
+            {
+              g_free (file->download_url);
+              file->download_url = g_strdup (m->file->download_url);
+            }
+          add_remote_dependency (&missing_cf, file->project_id);
+          queue_persist_identified_file (self, file);
+          nuvashalauncher_content_page_refresh_file (self, file);
+        }
+
+      request_missing_cf_project_titles (self, missing_cf);
+    }
+
+  g_clear_error (&error);
+  gboolean finished = run->finished;
+  identify_request_free (request);
+  if (!finished)
+    identify_start (run);
+}
+
+static void
 apply_identified_version (NuvashaLauncherContentPage     *self,
                           NuvashaLauncherContentFile     *file,
                           NuvashaLauncherModrinthVersion *version,
@@ -607,6 +800,7 @@ identify_start (IdentifyRun *run)
       g_autoptr (GPtrArray) batch_hashes =
         g_ptr_array_new_with_free_func (g_free);
       g_autoptr (GPtrArray) missing_projects = NULL;
+      g_autoptr (GPtrArray) missing_cf_projects = NULL;
 
       run->batch_done = TRUE;
 
@@ -660,7 +854,12 @@ identify_start (IdentifyRun *run)
                       queue_persist_identified_file (self, file);
                     }
                   if (needs_name || needs_icon)
-                    add_remote_dependency (&missing_projects, file->project_id);
+                    {
+                      if (file_is_curseforge (file))
+                        add_remote_dependency (&missing_cf_projects, file->project_id);
+                      else
+                        add_remote_dependency (&missing_projects, file->project_id);
+                    }
                 }
             }
 
@@ -672,6 +871,7 @@ identify_start (IdentifyRun *run)
         }
 
       request_missing_project_titles (self, missing_projects);
+      request_missing_cf_project_titles (self, missing_cf_projects);
 
       if (batch_hashes->len > 1)
         {
@@ -738,7 +938,46 @@ identify_start (IdentifyRun *run)
     }
 
   if (run->next_index >= self->installed.files->len && run->in_flight == 0)
-    identify_complete (run);
+    {
+      if (!run->cf_done && nuvashalauncher_curseforge_has_api_key ())
+        {
+          run->cf_done = TRUE;
+          g_autoptr (GArray) fps = g_array_new (FALSE, FALSE, sizeof (guint32));
+          run->cf_fp_map = g_hash_table_new (g_direct_hash, g_direct_equal);
+
+          for (guint i = 0; i < self->installed.files->len; i++)
+            {
+              NuvashaLauncherContentFile *file = g_ptr_array_index (self->installed.files, i);
+              if (file == NULL || file->path == NULL ||
+                  (file->version_id != NULL && *file->version_id != '\0'))
+                continue;
+              if (self->installed.items == NULL ||
+                  !g_hash_table_contains (self->installed.items, file->path))
+                continue;
+              guint32 fp = 0;
+              if (nuvashalauncher_curseforge_fingerprint_file (file->path, &fp, NULL) && fp != 0)
+                {
+                  g_array_append_val (fps, fp);
+                  g_hash_table_insert (run->cf_fp_map, GUINT_TO_POINTER (fp), file);
+                }
+            }
+
+          if (fps->len > 0)
+            {
+              IdentifyRequest *request = g_new0 (IdentifyRequest, 1);
+              request->run = run;
+              run->in_flight++;
+              request->operation = nuvashalauncher_curseforge_fingerprints_async (
+                (const guint32 *) fps->data, fps->len,
+                identify_cf_fingerprints_ready, request);
+              if (run->cancellable != NULL)
+                nuvashalauncher_task_scope_follow_cancellable (request->operation,
+                                                               run->cancellable);
+              return;
+            }
+        }
+      identify_complete (run);
+    }
 }
 
 static void

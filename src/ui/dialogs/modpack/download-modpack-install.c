@@ -891,8 +891,22 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
               if (d->relation_type == 3) /* RequiredDependency */
                 g_ptr_array_add (req_deps, g_strdup_printf ("%u", d->mod_id));
             }
+          g_autofree char *mod_path = g_build_filename (dest_dir, "mods", f->file_name, NULL);
+          g_autoptr (GFile) mod_gfile = g_file_new_for_path (mod_path);
+          g_autoptr (GFileInfo) mod_info = g_file_query_info (
+            mod_gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
+            G_FILE_QUERY_INFO_NONE, NULL, NULL);
           entry.filename = f->file_name;
-          entry.size = f->file_length;
+          entry.size = mod_info != NULL
+            ? (guint64) g_file_info_get_size (mod_info)
+            : f->file_length;
+          if (mod_info != NULL)
+            {
+              g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (mod_info);
+              if (dt != NULL)
+                entry.mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+                                   g_date_time_get_microsecond (dt);
+            }
           entry.hash = f->sha1;
           entry.download_url = f->download_url;
           entry.provider = "CurseForge";
