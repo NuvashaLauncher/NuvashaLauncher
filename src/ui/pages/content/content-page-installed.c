@@ -170,6 +170,7 @@ typedef struct {
   GtkWidget *icon;
   GtkLabel *title;
   GtkLabel *subtitle;
+  GtkWidget *disabled_badge;
   ContentFileRowItem *item;
   gulong changed_handler;
   GCancellable *icon_cancellable;
@@ -323,6 +324,8 @@ sync_installed_row (InstalledRowWidgets *rw)
     {
       gtk_widget_set_opacity (rw->icon, file->enabled ? 1.0 : 0.45);
       gtk_widget_set_opacity (GTK_WIDGET (rw->title), file->enabled ? 1.0 : 0.55);
+      if (rw->disabled_badge != NULL)
+        gtk_widget_set_visible (rw->disabled_badge, !file->enabled);
     }
 
   const char *desired_source = NULL;
@@ -474,7 +477,7 @@ nuvashalauncher_content_page_on_installed_search_changed (GtkEditable *editable 
 
 typedef struct {
   NuvashaLauncherContentPage *page; /* weak pointer */
-  NuvashaLauncherContentFile *file; /* borrowed while row valid */
+  char *file_path;                  /* owned key into page->installed.items */
   AdwDialog *dialog;                /* weak pointer */
   gulong enabled_handler;
 } DetailsDialogData;
@@ -487,7 +490,19 @@ details_dialog_data_free (gpointer data)
     g_object_remove_weak_pointer (G_OBJECT (d->page), (gpointer *) &d->page);
   if (d->dialog != NULL)
     g_object_remove_weak_pointer (G_OBJECT (d->dialog), (gpointer *) &d->dialog);
+  g_free (d->file_path);
   g_free (d);
+}
+
+static NuvashaLauncherContentFile *
+details_dialog_lookup_file (DetailsDialogData *d)
+{
+  if (d == NULL || d->page == NULL || d->file_path == NULL ||
+      d->page->installed.items == NULL)
+    return NULL;
+  ContentFileRowItem *item =
+    g_hash_table_lookup (d->page->installed.items, d->file_path);
+  return item != NULL ? item->file : NULL;
 }
 
 static void
@@ -495,29 +510,46 @@ on_details_enabled_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
                             gpointer user_data)
 {
   DetailsDialogData *d = user_data;
-  if (d == NULL || d->page == NULL || d->file == NULL)
+  NuvashaLauncherContentFile *file = details_dialog_lookup_file (d);
+  if (file == NULL)
     return;
   gboolean desired = adw_switch_row_get_active (ADW_SWITCH_ROW (object));
-  if (desired == d->file->enabled)
+  if (desired == file->enabled)
     return;
-  if (!nuvashalauncher_content_page_toggle_file (d->page, d->file))
+  if (!nuvashalauncher_content_page_toggle_file (d->page, file))
     {
       g_signal_handler_block (object, d->enabled_handler);
-      adw_switch_row_set_active (ADW_SWITCH_ROW (object), d->file->enabled);
+      adw_switch_row_set_active (ADW_SWITCH_ROW (object), file->enabled);
       g_signal_handler_unblock (object, d->enabled_handler);
       return;
     }
-  show_toast (d->page, d->file->enabled ? _("Enabled") : _("Disabled"));
+  g_free (d->file_path);
+  d->file_path = g_strdup (file->path);
+  show_toast (d->page, file->enabled ? _("Enabled") : _("Disabled"));
+}
+
+static void
+on_details_open_folder_activated (AdwActionRow *row, gpointer user_data)
+{
+  DetailsDialogData *d = user_data;
+  NuvashaLauncherContentFile *file = details_dialog_lookup_file (d);
+  if (file == NULL || file->path == NULL)
+    return;
+  g_autoptr (GFile) gfile = g_file_new_for_path (file->path);
+  g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (gfile);
+  GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (row));
+  gtk_file_launcher_open_containing_folder (
+    launcher, GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL, NULL, NULL, NULL);
 }
 
 static void
 on_details_delete_activated (AdwButtonRow *row G_GNUC_UNUSED, gpointer user_data)
 {
   DetailsDialogData *d = user_data;
-  if (d == NULL || d->page == NULL || d->file == NULL)
+  NuvashaLauncherContentFile *file = details_dialog_lookup_file (d);
+  if (file == NULL)
     return;
   NuvashaLauncherContentPage *page = d->page;
-  NuvashaLauncherContentFile *file = d->file;
   if (d->dialog != NULL)
     adw_dialog_close (d->dialog);
   nuvashalauncher_content_page_delete_file (page, file);
@@ -528,10 +560,11 @@ on_details_update_lock_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED
                                 gpointer user_data)
 {
   DetailsDialogData *d = user_data;
-  if (d == NULL || d->page == NULL || d->file == NULL)
+  NuvashaLauncherContentFile *file = details_dialog_lookup_file (d);
+  if (file == NULL)
     return;
-  d->file->update_locked = adw_switch_row_get_active (ADW_SWITCH_ROW (object));
-  queue_persist_identified_file (d->page, d->file);
+  file->update_locked = adw_switch_row_get_active (ADW_SWITCH_ROW (object));
+  queue_persist_identified_file (d->page, file);
 }
 
 static void
@@ -560,12 +593,10 @@ add_detail_info_row (AdwPreferencesGroup *group, const char *title, const char *
 }
 
 static void
-on_installed_row_info_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+open_installed_file_dialog (NuvashaLauncherContentPage *self,
+                            NuvashaLauncherContentFile *file)
 {
-  InstalledRowWidgets *rw = user_data;
-  NuvashaLauncherContentPage *self = rw != NULL ? rw->page : NULL;
-  NuvashaLauncherContentFile *file = (rw != NULL && rw->item != NULL) ? rw->item->file : NULL;
-  if (self == NULL || file == NULL)
+  if (self == NULL || file == NULL || file->path == NULL)
     return;
 
   AdwDialog *dialog = adw_preferences_dialog_new ();
@@ -574,24 +605,39 @@ on_installed_row_info_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_da
                         : file->filename;
   adw_dialog_set_title (dialog, title != NULL ? title : _("Details"));
 
+  DetailsDialogData *d = g_new0 (DetailsDialogData, 1);
+  d->page = self;
+  d->file_path = g_strdup (file->path);
+  d->dialog = dialog;
+  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &d->page);
+  g_object_add_weak_pointer (G_OBJECT (dialog), (gpointer *) &d->dialog);
+  g_object_set_data_full (G_OBJECT (dialog), "nuvasha-details-data", d, details_dialog_data_free);
+
   AdwPreferencesPage *pref_page = ADW_PREFERENCES_PAGE (adw_preferences_page_new ());
   adw_preferences_dialog_add (ADW_PREFERENCES_DIALOG (dialog), pref_page);
 
-  AdwPreferencesGroup *info_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  adw_preferences_page_add (pref_page, info_group);
+  /* Actions group at top for quick access. */
+  AdwPreferencesGroup *actions_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  adw_preferences_group_set_title (actions_group, _("Actions"));
+  adw_preferences_page_add (pref_page, actions_group);
 
-  const char *provider = (file->provider != NULL && *file->provider != '\0')
-                           ? file->provider
-                           : (file->project_id != NULL && *file->project_id != '\0'
-                                ? "Modrinth" : _("Local"));
-  add_detail_info_row (info_group, _("Provider"), provider);
-  add_detail_info_row (info_group, _("Version"),
-                       (file->version_name != NULL && *file->version_name != '\0')
-                         ? file->version_name : file->local_version);
-  add_detail_info_row (info_group, _("Authors"), file->authors);
-  add_detail_info_row (info_group, _("License"), file->license);
-  add_detail_info_row (info_group, _("Description"), file->description);
-  add_detail_info_row (info_group, _("File"), file->filename);
+  if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
+    {
+      AdwSwitchRow *enabled_row = ADW_SWITCH_ROW (adw_switch_row_new ());
+      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (enabled_row), _("Enabled"));
+      adw_switch_row_set_active (enabled_row, file->enabled);
+      d->enabled_handler = g_signal_connect (enabled_row, "notify::active",
+                                             G_CALLBACK (on_details_enabled_changed), d);
+      adw_preferences_group_add (actions_group, GTK_WIDGET (enabled_row));
+    }
+
+  AdwSwitchRow *lock_row = ADW_SWITCH_ROW (adw_switch_row_new ());
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (lock_row), _("Lock updates"));
+  adw_action_row_set_subtitle (ADW_ACTION_ROW (lock_row),
+                               _("Skip this item when checking for updates"));
+  adw_switch_row_set_active (lock_row, file->update_locked);
+  g_signal_connect (lock_row, "notify::active", G_CALLBACK (on_details_update_lock_changed), d);
+  adw_preferences_group_add (actions_group, GTK_WIDGET (lock_row));
 
   g_autofree char *url = NULL;
   if (file->homepage != NULL && *file->homepage != '\0')
@@ -614,38 +660,65 @@ on_installed_row_info_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_da
       adw_action_row_add_suffix (link_row, gtk_image_new_from_icon_name ("adw-external-link-symbolic"));
       g_object_set_data_full (G_OBJECT (link_row), "nuvasha-url", g_steal_pointer (&url), g_free);
       g_signal_connect (link_row, "activated", G_CALLBACK (on_details_open_url_activated), NULL);
-      adw_preferences_group_add (info_group, GTK_WIDGET (link_row));
+      adw_preferences_group_add (actions_group, GTK_WIDGET (link_row));
     }
 
-  AdwPreferencesGroup *actions_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  adw_preferences_page_add (pref_page, actions_group);
+  {
+    AdwActionRow *folder_row = ADW_ACTION_ROW (adw_action_row_new ());
+    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (folder_row), _("Open Folder"));
+    gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (folder_row), TRUE);
+    adw_action_row_add_suffix (folder_row, gtk_image_new_from_icon_name ("folder-open-symbolic"));
+    g_signal_connect (folder_row, "activated", G_CALLBACK (on_details_open_folder_activated), d);
+    adw_preferences_group_add (actions_group, GTK_WIDGET (folder_row));
+  }
 
-  DetailsDialogData *d = g_new0 (DetailsDialogData, 1);
-  d->page = self;
-  d->file = file;
-  d->dialog = dialog;
-  g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &d->page);
-  g_object_add_weak_pointer (G_OBJECT (dialog), (gpointer *) &d->dialog);
-  g_object_set_data_full (G_OBJECT (dialog), "nuvasha-details-data", d, details_dialog_data_free);
+  /* Details group with full metadata. */
+  AdwPreferencesGroup *info_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  adw_preferences_group_set_title (info_group, _("Details"));
+  adw_preferences_page_add (pref_page, info_group);
 
-  if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
+  const char *provider = (file->provider != NULL && *file->provider != '\0')
+                           ? file->provider
+                           : (file->project_id != NULL && *file->project_id != '\0'
+                                ? "Modrinth" : _("Local"));
+  add_detail_info_row (info_group, _("Provider"), provider);
+  add_detail_info_row (info_group, _("Version"),
+                       (file->version_name != NULL && *file->version_name != '\0')
+                         ? file->version_name : file->local_version);
+  add_detail_info_row (info_group, _("Authors"), file->authors);
+  add_detail_info_row (info_group, _("License"), file->license);
+  add_detail_info_row (info_group, _("Description"), file->description);
+
+  if (file->size > 0 && file->filename != NULL)
     {
-      AdwSwitchRow *enabled_row = ADW_SWITCH_ROW (adw_switch_row_new ());
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (enabled_row), _("Enabled"));
-      adw_switch_row_set_active (enabled_row, file->enabled);
-      d->enabled_handler = g_signal_connect (enabled_row, "notify::active",
-                                             G_CALLBACK (on_details_enabled_changed), d);
-      adw_preferences_group_add (actions_group, GTK_WIDGET (enabled_row));
+      g_autofree char *size_str = g_format_size (file->size);
+      g_autofree char *file_val = g_strdup_printf ("%s (%s)", file->filename, size_str);
+      add_detail_info_row (info_group, _("File"), file_val);
+    }
+  else
+    {
+      add_detail_info_row (info_group, _("File"), file->filename);
     }
 
-  AdwSwitchRow *lock_row = ADW_SWITCH_ROW (adw_switch_row_new ());
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (lock_row), _("Lock updates"));
-  adw_action_row_set_subtitle (ADW_ACTION_ROW (lock_row),
-                               _("Skip this item when checking for updates"));
-  adw_switch_row_set_active (lock_row, file->update_locked);
-  g_signal_connect (lock_row, "notify::active", G_CALLBACK (on_details_update_lock_changed), d);
-  adw_preferences_group_add (actions_group, GTK_WIDGET (lock_row));
+  if (file->required_dependencies != NULL && file->required_dependencies->len > 0)
+    {
+      g_autoptr (GString) deps = g_string_new (NULL);
+      for (guint i = 0; i < file->required_dependencies->len; i++)
+        {
+          const char *dep = g_ptr_array_index (file->required_dependencies, i);
+          if (dep == NULL || *dep == '\0')
+            continue;
+          const char *tab = strchr (dep, '\t');
+          g_autofree char *dep_id = tab != NULL ? g_strndup (dep, (gsize) (tab - dep)) : g_strdup (dep);
+          if (deps->len > 0)
+            g_string_append (deps, ", ");
+          g_string_append (deps, dep_id);
+        }
+      if (deps->len > 0)
+        add_detail_info_row (info_group, _("Dependencies:"), deps->str);
+    }
 
+  /* Destructive delete group at the bottom. */
   AdwPreferencesGroup *danger_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
   adw_preferences_page_add (pref_page, danger_group);
 
@@ -656,6 +729,20 @@ on_installed_row_info_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_da
   adw_preferences_group_add (danger_group, GTK_WIDGET (delete_row));
 
   adw_dialog_present (dialog, GTK_WIDGET (self));
+}
+
+static void
+on_installed_list_activate (GtkListView *list G_GNUC_UNUSED,
+                            guint position,
+                            gpointer user_data)
+{
+  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
+  if (self == NULL || self->installed.filter_model == NULL)
+    return;
+  g_autoptr (ContentFileRowItem) item =
+    g_list_model_get_item (G_LIST_MODEL (self->installed.filter_model), position);
+  if (item != NULL && item->file != NULL)
+    open_installed_file_dialog (self, item->file);
 }
 
 static void
@@ -704,17 +791,24 @@ installed_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_box_append (labels, GTK_WIDGET (rw->subtitle));
   gtk_box_append (card, GTK_WIDGET (labels));
 
-  GtkWidget *actions_btn = gtk_button_new_from_icon_name ("view-more-symbolic");
-  nuvashalauncher_ui_prepare_icon_button (actions_btn, _("Actions"));
-  gtk_widget_set_focus_on_click (actions_btn, FALSE);
-  gtk_widget_set_valign (actions_btn, GTK_ALIGN_CENTER);
-  g_signal_connect (actions_btn, "clicked",
-                    G_CALLBACK (on_installed_row_info_clicked), rw);
-  gtk_box_append (card, actions_btn);
+  if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
+    {
+      rw->disabled_badge = gtk_label_new (_("Disabled"));
+      gtk_widget_add_css_class (rw->disabled_badge, "caption");
+      gtk_widget_add_css_class (rw->disabled_badge, "dim-label");
+      gtk_widget_set_valign (rw->disabled_badge, GTK_ALIGN_CENTER);
+      gtk_widget_set_visible (rw->disabled_badge, FALSE);
+      gtk_box_append (card, rw->disabled_badge);
+    }
+
+  GtkWidget *chevron = gtk_image_new_from_icon_name ("go-next-symbolic");
+  gtk_widget_add_css_class (chevron, "dim-label");
+  gtk_widget_set_valign (chevron, GTK_ALIGN_CENTER);
+  gtk_box_append (card, chevron);
 
   adw_clamp_set_child (clamp, GTK_WIDGET (card));
   gtk_list_item_set_child (list_item, GTK_WIDGET (clamp));
-  gtk_list_item_set_activatable (list_item, FALSE);
+  gtk_list_item_set_activatable (list_item, TRUE);
   g_object_set_data_full (G_OBJECT (list_item), "nuvashalauncher-installed-rw",
                           rw, installed_row_widgets_free);
 }
@@ -783,7 +877,9 @@ nuvashalauncher_content_page_create_installed_list_view (
     GTK_SELECTION_MODEL (g_steal_pointer (&selection)),
     g_steal_pointer (&factory));
   gtk_widget_add_css_class (list, "nuvashalauncher-virtual-list");
-  gtk_list_view_set_single_click_activate (GTK_LIST_VIEW (list), FALSE);
+  gtk_list_view_set_single_click_activate (GTK_LIST_VIEW (list), TRUE);
+  g_signal_connect_object (list, "activate",
+                           G_CALLBACK (on_installed_list_activate), self, 0);
   return GTK_LIST_VIEW (list);
 }
 
