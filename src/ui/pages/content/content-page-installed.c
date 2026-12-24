@@ -696,7 +696,7 @@ installed_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
       gtk_box_append (card, GTK_WIDGET (rw->mod_switch));
     }
 
-  rw->info_btn = GTK_BUTTON (gtk_button_new_from_icon_name ("dialog-information-symbolic"));
+  rw->info_btn = GTK_BUTTON (gtk_button_new_from_icon_name ("help-about-symbolic"));
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (rw->info_btn), _("Details"));
   gtk_widget_set_focus_on_click (GTK_WIDGET (rw->info_btn), FALSE);
   gtk_widget_set_valign (GTK_WIDGET (rw->info_btn), GTK_ALIGN_CENTER);
