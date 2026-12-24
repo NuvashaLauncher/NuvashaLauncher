@@ -5,6 +5,7 @@
 /* Directory, duplicate, delete and export operations for an instance page. */
 
 #include "instance-page-private.h"
+#include "modpack/modpack-curseforge.h"
 #include "util/i18n.h"
 #include "download/download.h"
 #include "download/downloads.h"
@@ -128,6 +129,15 @@ on_export_file_chosen (GObject *source, GAsyncResult *result,
 
     if (path == NULL)
       instance_page_show_toast (self, _("The export location is not a local file"));
+    else if (g_str_has_suffix (path, ".zip"))
+      {
+        g_autoptr (GError) cf_error = NULL;
+        if (nuvashalauncher_cf_modpack_export_zip (self->instance, path,
+                                                   self->export_version, NULL, &cf_error))
+          instance_page_show_toast (self, _("CurseForge modpack exported."));
+        else
+          instance_page_show_error (self, cf_error);
+      }
     else
       {
         g_autofree char *name = instance_string (self->instance, "name");
@@ -170,6 +180,12 @@ open_export_file_dialog (NuvashaLauncherInstancePage *self)
   gtk_file_filter_set_name (filter, _("Modrinth modpacks (*.mrpack)"));
   gtk_file_filter_add_suffix (filter, "mrpack");
   g_list_store_append (filters, filter);
+  {
+    g_autoptr (GtkFileFilter) cf_filter = gtk_file_filter_new ();
+    gtk_file_filter_set_name (cf_filter, _("CurseForge modpacks (*.zip)"));
+    gtk_file_filter_add_suffix (cf_filter, "zip");
+    g_list_store_append (filters, cf_filter);
+  }
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
   gtk_file_dialog_set_modal (dialog, FALSE);
   gtk_file_dialog_save (dialog,
