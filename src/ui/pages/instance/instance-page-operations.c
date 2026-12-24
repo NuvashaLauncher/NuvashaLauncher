@@ -129,7 +129,7 @@ on_export_file_chosen (GObject *source, GAsyncResult *result,
 
     if (path == NULL)
       instance_page_show_toast (self, _("The export location is not a local file"));
-    else if (g_str_has_suffix (path, ".zip"))
+    else if (self->export_as_zip)
       {
         g_autoptr (GError) cf_error = NULL;
         if (nuvashalauncher_cf_modpack_export_zip (self->instance, path,
@@ -173,19 +173,22 @@ open_export_file_dialog (NuvashaLauncherInstancePage *self)
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
   g_autofree char *name = instance_string (self->instance, "name");
   g_autofree char *filename = g_strdup_printf (
-    "%s.mrpack", name != NULL ? name : "instance");
+    "%s.%s", name != NULL ? name : "instance",
+    self->export_as_zip ? "zip" : "mrpack");
 
   gtk_file_dialog_set_title (dialog, _("Export Modpack"));
   gtk_file_dialog_set_initial_name (dialog, filename);
-  gtk_file_filter_set_name (filter, _("Modrinth modpacks (*.mrpack)"));
-  gtk_file_filter_add_suffix (filter, "mrpack");
+  if (self->export_as_zip)
+    {
+      gtk_file_filter_set_name (filter, _("CurseForge modpacks (*.zip)"));
+      gtk_file_filter_add_suffix (filter, "zip");
+    }
+  else
+    {
+      gtk_file_filter_set_name (filter, _("Modrinth modpacks (*.mrpack)"));
+      gtk_file_filter_add_suffix (filter, "mrpack");
+    }
   g_list_store_append (filters, filter);
-  {
-    g_autoptr (GtkFileFilter) cf_filter = gtk_file_filter_new ();
-    gtk_file_filter_set_name (cf_filter, _("CurseForge modpacks (*.zip)"));
-    gtk_file_filter_add_suffix (cf_filter, "zip");
-    g_list_store_append (filters, cf_filter);
-  }
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
   gtk_file_dialog_set_modal (dialog, FALSE);
   gtk_file_dialog_save (dialog,
@@ -208,6 +211,8 @@ struct _NuvashaLauncherExportModpackDialog
   AdwEntryRow *name_row;
   AdwEntryRow *summary_row;
   AdwEntryRow *version_row;
+  GtkToggleButton *format_mrpack_btn;
+  GtkToggleButton *format_zip_btn;
   GtkButton *cancel_button;
   GtkButton *export_button;
 
@@ -241,6 +246,8 @@ nuvashalauncher_export_modpack_dialog_class_init (NuvashaLauncherExportModpackDi
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, name_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, summary_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, version_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, format_mrpack_btn);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, format_zip_btn);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, cancel_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, export_button);
 }
@@ -273,9 +280,13 @@ on_export_metadata_continue (GtkButton *button G_GNUC_UNUSED,
   self->export_name = g_strdup (gtk_editable_get_text (GTK_EDITABLE (dialog->name_row)));
   self->export_summary = g_strdup (gtk_editable_get_text (GTK_EDITABLE (dialog->summary_row)));
   self->export_version = g_strdup (gtk_editable_get_text (GTK_EDITABLE (dialog->version_row)));
+  self->export_as_zip = gtk_toggle_button_get_active (dialog->format_zip_btn);
 
   adw_dialog_close (ADW_DIALOG (dialog));
-  show_export_policy (self);
+  if (self->export_as_zip)
+    open_export_file_dialog (self);
+  else
+    show_export_policy (self);
 }
 
 static void
@@ -322,6 +333,27 @@ on_export_policy_chosen (GObject *source, GAsyncResult *result,
   g_object_unref (self);
 }
 
+static void
+on_simple_export_format_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  const char *response =
+    adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+
+  if (g_strcmp0 (response, "mrpack") == 0)
+    {
+      self->export_as_zip = FALSE;
+      show_export_policy (self);
+    }
+  else if (g_strcmp0 (response, "zip") == 0)
+    {
+      self->export_as_zip = TRUE;
+      open_export_file_dialog (self);
+    }
+
+  g_object_unref (self);
+}
+
 void
 on_export_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
@@ -340,7 +372,17 @@ on_export_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       g_clear_pointer (&self->export_name, g_free);
       g_clear_pointer (&self->export_summary, g_free);
       g_clear_pointer (&self->export_version, g_free);
-      show_export_policy (self);
+
+      AdwAlertDialog *alert = ADW_ALERT_DIALOG (
+        adw_alert_dialog_new (_("Export Format"),
+                              _("Choose the modpack format to export.")));
+      adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
+      adw_alert_dialog_add_response (alert, "zip", _("CurseForge (.zip)"));
+      adw_alert_dialog_add_response (alert, "mrpack", _("Modrinth (.mrpack)"));
+      adw_alert_dialog_set_default_response (alert, "mrpack");
+      adw_alert_dialog_set_close_response (alert, "cancel");
+      adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
+                               on_simple_export_format_chosen, g_object_ref (self));
     }
 }
 

@@ -36,6 +36,31 @@
               <object class="AdwPreferencesGroup">
                 <property name="title" translatable="yes">Pack information</property>
                 <child>
+                  <object class="AdwActionRow">
+                    <property name="title" translatable="yes">Format</property>
+                    <child type="suffix">
+                      <object class="GtkBox">
+                        <property name="valign">center</property>
+                        <style>
+                          <class name="linked"/>
+                        </style>
+                        <child>
+                          <object class="GtkToggleButton" id="format_mrpack_btn">
+                            <property name="label">.mrpack</property>
+                            <property name="active">true</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkToggleButton" id="format_zip_btn">
+                            <property name="label">.zip</property>
+                            <property name="group">format_mrpack_btn</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
                   <object class="AdwEntryRow" id="name_row">
                     <property name="title" translatable="yes">Pack name</property>
                     <property name="activates-default">true</property>
