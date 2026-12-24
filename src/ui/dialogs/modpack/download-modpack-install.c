@@ -1152,3 +1152,75 @@ start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
     self != NULL ? self->manager : NULL,
     project, version, on_finished, user_data, destroy_data);
 }
+
+void
+nuvashalauncher_download_modpack_import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
+                                                        const char                     *zip_path)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (manager));
+  g_return_if_fail (zip_path != NULL && *zip_path != '\0');
+
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherCfModpack) pack =
+    nuvashalauncher_cf_modpack_read_zip (zip_path, &error);
+  if (pack == NULL)
+    {
+      if (error != NULL)
+        g_warning ("%s", nuvashalauncher_error_message (error));
+      return;
+    }
+
+  const char *base_name = (pack->name != NULL && *pack->name != '\0')
+    ? pack->name : "modpack";
+  g_autofree char *final_name = unique_instance_name (manager, base_name);
+  g_autofree char *staging_dir = g_dir_make_tmp ("nuvasha-cfpack-XXXXXX", &error);
+  if (staging_dir == NULL)
+    {
+      if (error != NULL)
+        g_warning ("%s", nuvashalauncher_error_message (error));
+      return;
+    }
+
+  DirectModpackJob *job = g_new0 (DirectModpackJob, 1);
+  job->manager = g_object_ref (manager);
+  job->instance_name = g_strdup (final_name);
+  job->download = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, final_name);
+  g_object_add_weak_pointer (G_OBJECT (job->download), (gpointer *) &job->download);
+
+  nuvashalauncher_download_set_detail (job->download, _("Extracting files"));
+  if (!nuvashalauncher_cf_modpack_extract_overrides (
+        zip_path, pack->overrides_dir, staging_dir, &error))
+    {
+      if (error != NULL)
+        g_warning ("%s", nuvashalauncher_error_message (error));
+      nuvashalauncher_fs_remove_tree (staging_dir);
+      direct_modpack_job_finish (job, FALSE);
+      return;
+    }
+
+  CfPackDownloadState *st = g_new0 (CfPackDownloadState, 1);
+  st->job = job;
+  st->pack = g_steal_pointer (&pack);
+  st->final_name = g_steal_pointer (&final_name);
+  st->staging_dir = g_steal_pointer (&staging_dir);
+  st->mods_dir = g_build_filename (st->staging_dir, "mods", NULL);
+
+  if (st->pack->files->len == 0)
+    {
+      cf_pack_finalize_instance (st);
+      return;
+    }
+
+  g_autofree guint *file_ids = g_new0 (guint, st->pack->files->len);
+  for (guint i = 0; i < st->pack->files->len; i++)
+    {
+      NuvashaLauncherCfModpackFile *f = g_ptr_array_index (st->pack->files, i);
+      file_ids[i] = f->file_id;
+    }
+
+  nuvashalauncher_download_set_detail (job->download, _("Resolving mods"));
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_curseforge_get_files_batch_async (
+      file_ids, st->pack->files->len, on_cf_pack_files_resolved, st),
+    nuvashalauncher_download_get_cancellable (job->download));
+}
