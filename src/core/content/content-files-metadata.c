@@ -1541,12 +1541,20 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
 {
   if (file->provided_ids == NULL)
     file->provided_ids = g_ptr_array_new_with_free_func (g_free);
+  else
+    g_ptr_array_set_size (file->provided_ids, 0);
   if (file->required_dependencies == NULL)
     file->required_dependencies = g_ptr_array_new_with_free_func (g_free);
+  else if (type == NUVASHALAUNCHER_CONTENT_MOD)
+    g_ptr_array_set_size (file->required_dependencies, 0);
   if (file->optional_dependencies == NULL)
     file->optional_dependencies = g_ptr_array_new_with_free_func (g_free);
+  else if (type == NUVASHALAUNCHER_CONTENT_MOD)
+    g_ptr_array_set_size (file->optional_dependencies, 0);
   if (file->incompatible_dependencies == NULL)
     file->incompatible_dependencies = g_ptr_array_new_with_free_func (g_free);
+  else if (type == NUVASHALAUNCHER_CONTENT_MOD)
+    g_ptr_array_set_size (file->incompatible_dependencies, 0);
   if (type == NUVASHALAUNCHER_CONTENT_RESOURCE_PACK ||
       type == NUVASHALAUNCHER_CONTENT_DATAPACK)
     {
