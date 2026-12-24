@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:13-0300\n"
+"POT-Creation-Date: 2026-12-23 21:58-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -350,6 +350,7 @@ msgid "Could not search Modrinth"
 msgstr "Não foi possível pesquisar «Modrinth»"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #, fuzzy
 msgid "Could not search CurseForge"
 msgstr "Não foi possível pesquisar «Modrinth»"
@@ -396,6 +397,7 @@ msgid "Could not load categories"
 msgstr "Não foi possível carregar as categorias"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/core/modrinth/modrinth-categories.c
 msgid "Categories"
 msgstr "Categorias"
@@ -827,6 +829,16 @@ msgstr ""
 msgid "Downloading modpack"
 msgstr "Baixando Modpack"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
+msgid "Downloading mods"
+msgstr "Baixando Modpack"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
+msgid "Resolving mods"
+msgstr "Resoluções"
+
 #: src/core/download/downloads.c
 msgid "Download"
 msgstr "Descarregar"
@@ -963,6 +975,12 @@ msgstr "Microsoft sign-in failed. Try again."
 #: src/core/util/errors.c
 msgid "The download is too large."
 msgstr "O download é demasiado grande."
+
+#: src/core/util/errors.c
+msgid ""
+"No CurseForge API key is configured. Set one in Preferences or build with "
+"CURSEFORGE_API_KEY."
+msgstr ""
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1294,6 +1312,11 @@ msgid "The export location is not a local file"
 msgstr "O local de exportação não é um arquivo local"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "CurseForge modpack exported."
+msgstr "Modpack exportado"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Exportação de modpack"
 
@@ -1307,7 +1330,30 @@ msgid "Export Modpack"
 msgstr "Exportar Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "CurseForge modpacks (*.zip)"
+msgstr "Modrinth Modpacks (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
+msgstr "Modrinth Modpacks (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "Export Format"
+msgstr "Exportação concluída"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Choose the modpack format to export."
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "CurseForge (.zip)"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "Modrinth (.mrpack)"
 msgstr "Modrinth Modpacks (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1770,6 +1816,11 @@ msgstr "Não foi possível carregar as categorias"
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Detalhes do projeto"
+
+#: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Open on CurseForge"
+msgstr "Abrir no navegador"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -2591,6 +2642,10 @@ msgid "Pack information"
 msgstr "Informações do pacote"
 
 #: resources/ui/export-modpack-dialog.ui
+msgid "Format"
+msgstr ""
+
+#: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
 msgstr "Nome do pacote"
 
@@ -2747,6 +2802,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#~ msgid "Any modloader"
-#~ msgstr "Qualquer carregador de mods"

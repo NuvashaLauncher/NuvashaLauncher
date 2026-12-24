@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:13-0300\n"
+"POT-Creation-Date: 2026-12-23 21:58-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -347,6 +347,7 @@ msgid "Could not search Modrinth"
 msgstr "Tidak dapat mencari Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #, fuzzy
 msgid "Could not search CurseForge"
 msgstr "Tidak dapat mencari Modrinth"
@@ -393,6 +394,7 @@ msgid "Could not load categories"
 msgstr "Tidak dapat memuat kategori"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/core/modrinth/modrinth-categories.c
 msgid "Categories"
 msgstr "Kategori"
@@ -823,6 +825,16 @@ msgstr ""
 msgid "Downloading modpack"
 msgstr "Mengunduh Modpack"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
+msgid "Downloading mods"
+msgstr "Mengunduh Modpack"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
+msgid "Resolving mods"
+msgstr "Resolusi"
+
 #: src/core/download/downloads.c
 msgid "Download"
 msgstr "Unduh"
@@ -950,6 +962,12 @@ msgstr "Microsoft sign-in failed. Try again."
 #: src/core/util/errors.c
 msgid "The download is too large."
 msgstr "Unduhan terlalu besar."
+
+#: src/core/util/errors.c
+msgid ""
+"No CurseForge API key is configured. Set one in Preferences or build with "
+"CURSEFORGE_API_KEY."
+msgstr ""
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1277,6 +1295,11 @@ msgid "The export location is not a local file"
 msgstr "Lokasi ekspor bukan file lokal"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "CurseForge modpack exported."
+msgstr "Modpack diekspor"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Ekspor modpack"
 
@@ -1290,7 +1313,30 @@ msgid "Export Modpack"
 msgstr "Ekspor Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "CurseForge modpacks (*.zip)"
+msgstr "Modpack Modrinth (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
+msgstr "Modpack Modrinth (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "Export Format"
+msgstr "Ekspor selesai"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Choose the modpack format to export."
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "CurseForge (.zip)"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "Modrinth (.mrpack)"
 msgstr "Modpack Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1752,6 +1798,11 @@ msgstr "Tidak dapat memuat kategori"
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "Detail proyek"
+
+#: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Open on CurseForge"
+msgstr "Buka di browser"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -2570,6 +2621,10 @@ msgid "Pack information"
 msgstr "Kemas informasi"
 
 #: resources/ui/export-modpack-dialog.ui
+msgid "Format"
+msgstr ""
+
+#: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
 msgstr "Nama Paket"
 
@@ -2726,6 +2781,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#~ msgid "Any modloader"
-#~ msgstr "Modloader apa saja"

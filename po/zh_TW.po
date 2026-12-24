@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:13-0300\n"
+"POT-Creation-Date: 2026-12-23 21:58-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -344,6 +344,7 @@ msgid "Could not search Modrinth"
 msgstr "无法搜索 Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #, fuzzy
 msgid "Could not search CurseForge"
 msgstr "无法搜索 Modrinth"
@@ -390,6 +391,7 @@ msgid "Could not load categories"
 msgstr "无法加载分类"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/core/modrinth/modrinth-categories.c
 msgid "Categories"
 msgstr "類別"
@@ -817,6 +819,16 @@ msgstr "该项目未发布任何 Nuvasha Launcher 可安装的包文件。"
 msgid "Downloading modpack"
 msgstr "下載模組包"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
+msgid "Downloading mods"
+msgstr "下載模組包"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
+msgid "Resolving mods"
+msgstr "解析度"
+
 #: src/core/download/downloads.c
 msgid "Download"
 msgstr "下載"
@@ -938,6 +950,12 @@ msgstr "Microsoft sign-in failed. Try again."
 #: src/core/util/errors.c
 msgid "The download is too large."
 msgstr "下載內容過大。"
+
+#: src/core/util/errors.c
+msgid ""
+"No CurseForge API key is configured. Set one in Preferences or build with "
+"CURSEFORGE_API_KEY."
+msgstr ""
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1256,6 +1274,11 @@ msgid "The export location is not a local file"
 msgstr "匯出位置不是本機文件"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "CurseForge modpack exported."
+msgstr "模組包已匯出"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
 msgstr "模組包匯出"
 
@@ -1269,7 +1292,30 @@ msgid "Export Modpack"
 msgstr "匯出模組包"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "CurseForge modpacks (*.zip)"
+msgstr "Modrinth 模組包 (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
+msgstr "Modrinth 模組包 (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "Export Format"
+msgstr "匯出完成"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Choose the modpack format to export."
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "CurseForge (.zip)"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "Modrinth (.mrpack)"
 msgstr "Modrinth 模組包 (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1725,6 +1771,11 @@ msgstr "无法加载分类"
 #: src/ui/widgets/modrinth-project.c
 msgid "Project details"
 msgstr "專案詳細資訊"
+
+#: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Open on CurseForge"
+msgstr "在瀏覽器中開啟"
 
 #: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
@@ -2533,6 +2584,10 @@ msgid "Pack information"
 msgstr "包裝訊息"
 
 #: resources/ui/export-modpack-dialog.ui
+msgid "Format"
+msgstr ""
+
+#: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
 msgstr "套件名稱"
 
@@ -2687,6 +2742,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#~ msgid "Any modloader"
-#~ msgstr "任意模組載入器"

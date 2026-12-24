@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:13-0300\n"
+"POT-Creation-Date: 2026-12-23 21:58-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -233,11 +233,11 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "CurseForge Provider Scan"
-msgstr ""
+msgstr "Escaneo de proveedor de CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on CurseForge."
-msgstr ""
+msgstr "Todos los elementos ya están en CurseForge."
 
 #: src/ui/pages/content/content-page-actions.c
 #, fuzzy
@@ -262,11 +262,11 @@ msgstr ""
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Modrinth Provider Scan"
-msgstr ""
+msgstr "Escaneo de proveedor de Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "All items are already on Modrinth."
-msgstr ""
+msgstr "Todos los elementos ya están en Modrinth."
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Add from File…"
@@ -288,11 +288,11 @@ msgstr "Buscar actualizaciones"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to CurseForge"
-msgstr ""
+msgstr "Cambiar proveedor a CurseForge"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Switch Provider to Modrinth"
-msgstr ""
+msgstr "Cambiar proveedor a Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Installed actions"
@@ -343,6 +343,7 @@ msgid "Could not search Modrinth"
 msgstr "No se ha podido realizar la búsqueda de «Modrinth»"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #, fuzzy
 msgid "Could not search CurseForge"
 msgstr "No se ha podido realizar la búsqueda de «Modrinth»"
@@ -389,6 +390,7 @@ msgid "Could not load categories"
 msgstr "No se han podido cargar las categorías"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/core/modrinth/modrinth-categories.c
 msgid "Categories"
 msgstr "Categorías"
@@ -822,6 +824,16 @@ msgstr ""
 msgid "Downloading modpack"
 msgstr "Descargando modpack"
 
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
+msgid "Downloading mods"
+msgstr "Descargando modpack"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
+msgid "Resolving mods"
+msgstr "Resoluciones"
+
 #: src/core/download/downloads.c
 msgid "Download"
 msgstr "Descargar"
@@ -961,6 +973,12 @@ msgstr "Falló el inicio de sesión de Microsoft. Intentá de nuevo."
 #: src/core/util/errors.c
 msgid "The download is too large."
 msgstr "La descarga es demasiado grande."
+
+#: src/core/util/errors.c
+msgid ""
+"No CurseForge API key is configured. Set one in Preferences or build with "
+"CURSEFORGE_API_KEY."
+msgstr ""
 
 #: src/core/util/errors.c
 msgid "Modpack download limit reached. You can raise it in Preferences."
@@ -1300,6 +1318,11 @@ msgid "The export location is not a local file"
 msgstr "La ubicación de exportación no es un archivo local"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "CurseForge modpack exported."
+msgstr "Modpack exportado"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
 msgstr "Exportar modpack"
 
@@ -1313,7 +1336,30 @@ msgid "Export Modpack"
 msgstr "Exportar modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "CurseForge modpacks (*.zip)"
+msgstr "Modpacks de Modrinth (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Modrinth modpacks (*.mrpack)"
+msgstr "Modpacks de Modrinth (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "Export Format"
+msgstr "Exportación completada"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Choose the modpack format to export."
+msgstr "Elige el formato del modpack a exportar."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "CurseForge (.zip)"
+msgstr "CurseForge (.zip)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
+msgid "Modrinth (.mrpack)"
 msgstr "Modpacks de Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1431,7 +1477,7 @@ msgstr "Añadir desde archivo"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "JSON patches (*.json)"
-msgstr ""
+msgstr "Parches JSON (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, c-format
@@ -1442,7 +1488,7 @@ msgstr[1] ""
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
-msgstr ""
+msgstr "Sobrescribe o reemplaza el cargador de mods con parches JSON de Prism/MultiMC"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #, fuzzy
@@ -1779,6 +1825,11 @@ msgid "Project details"
 msgstr "Detalles del proyecto"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
+msgid "Open on CurseForge"
+msgstr "Abrir en el navegador"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Open on Modrinth"
 msgstr "Abrir en Modrinth"
 
@@ -1979,7 +2030,7 @@ msgstr "Mods y modpacks"
 
 #: src/ui/window/main-window-settings.c
 msgid "CurseForge API Key (Optional)"
-msgstr ""
+msgstr "Clave API de CurseForge (opcional)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2020,11 +2071,11 @@ msgstr "Crea una nueva instancia o importa un modpack para empezar."
 #: src/ui/window/main-window.c
 #, c-format
 msgid "Imported CurseForge modpack \"%s\" (%u mods listed)."
-msgstr ""
+msgstr "Modpack de CurseForge «%s» importado (%u mods listados)."
 
 #: src/ui/window/main-window.c
 msgid "Prism/MultiMC instance imported."
-msgstr ""
+msgstr "Instancia de Prism/MultiMC importada."
 
 #: src/ui/window/main-window.c
 msgid "Minecraft crashed"
@@ -2604,6 +2655,10 @@ msgid "Pack information"
 msgstr "Información del paquete"
 
 #: resources/ui/export-modpack-dialog.ui
+msgid "Format"
+msgstr "Formato"
+
+#: resources/ui/export-modpack-dialog.ui
 msgid "Pack name"
 msgstr "Nombre del paquete"
 
@@ -2760,6 +2815,3 @@ msgstr ""
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr ""
-
-#~ msgid "Any modloader"
-#~ msgstr "Cualquier cargador de mods"
