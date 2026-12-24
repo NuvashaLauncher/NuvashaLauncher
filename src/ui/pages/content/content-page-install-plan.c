@@ -3,6 +3,7 @@
  */
 
 #include "content-page-install-private.h"
+#include "curseforge/curseforge.h"
 #include "download/downloads.h"
 #include "util/i18n.h"
 #include "modrinth/modrinth.h"
@@ -106,11 +107,22 @@ plan_next (PlanRun *plan)
       const NuvashaLauncherModrinthDependency *dependency = request->dependency;
 
       plan->in_flight++;
-      NuvashaLauncherTaskScope *scope = dependency->project_id != NULL
-        ? nuvashalauncher_modrinth_dependency_versions_async (dependency->project_id, self->type,
-            self->minecraft_version, self->loader, plan_versions_ready, request)
-        : nuvashalauncher_modrinth_version_by_id_async (dependency->version_id,
+      NuvashaLauncherTaskScope *scope = NULL;
+      if (self->browse.use_curseforge && dependency->project_id != NULL)
+        {
+          guint dep_mod_id = (guint) g_ascii_strtoull (dependency->project_id, NULL, 10);
+          scope = nuvashalauncher_curseforge_files_async (
+            dep_mod_id, self->minecraft_version, self->loader,
             plan_versions_ready, request);
+        }
+      else
+        {
+          scope = dependency->project_id != NULL
+            ? nuvashalauncher_modrinth_dependency_versions_async (dependency->project_id, self->type,
+                self->minecraft_version, self->loader, plan_versions_ready, request)
+            : nuvashalauncher_modrinth_version_by_id_async (dependency->version_id,
+                plan_versions_ready, request);
+        }
       nuvashalauncher_task_scope_release_when_done (scope, plan->children_cancellable);
     }
 
@@ -434,7 +446,22 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   InstallFile *file = NULL;
 
   g_free (request);
-  if (dependency->project_id != NULL)
+  if (self != NULL && self->browse.use_curseforge && dependency->project_id != NULL)
+    {
+      g_autoptr (GPtrArray) cf_files =
+        nuvashalauncher_curseforge_files_finish (result, &error);
+      if (cf_files != NULL)
+        {
+          versions = g_ptr_array_new_with_free_func (
+            (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+          for (guint i = 0; i < cf_files->len; i++)
+            {
+              NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (cf_files, i);
+              g_ptr_array_add (versions, nuvashalauncher_curseforge_file_to_modrinth_version (cf));
+            }
+        }
+    }
+  else if (dependency->project_id != NULL)
     versions = nuvashalauncher_modrinth_versions_finish (result, &error);
   else
     exact = nuvashalauncher_modrinth_version_by_hash_finish (result, &error);

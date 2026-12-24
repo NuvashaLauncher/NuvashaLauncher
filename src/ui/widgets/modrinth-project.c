@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 #include "modrinth-project.h"
+#include "curseforge/curseforge.h"
 #include "icons.h"
 #include "ui-feedback.h"
 #include "texture-lru.h"
@@ -761,6 +762,65 @@ project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer dat
     show_project (view);
 }
 
+static gboolean
+project_id_is_curseforge (const char *id)
+{
+  if (id == NULL || id[0] == '\0')
+    return FALSE;
+  for (const char *p = id; *p != '\0'; p++)
+    if (!g_ascii_isdigit (*p))
+      return FALSE;
+  return TRUE;
+}
+
+static void
+render_html_description (ProjectView *view, const char *raw_html)
+{
+  if (raw_html == NULL || !*raw_html)
+    return;
+  g_autoptr (GString) html = g_string_new ("<html><body>");
+  g_string_append (html, raw_html);
+  g_string_append (html, "</body></html>");
+  htmlDocPtr doc = htmlReadMemory (html->str, (int) html->len, NULL, "UTF-8",
+                                   HTML_PARSE_NONET | HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING);
+  if (doc == NULL)
+    {
+      gtk_box_append (view->body, wrapped_label (raw_html));
+      return;
+    }
+  g_autoptr (GString) markup = g_string_new (NULL);
+  Paragraph paragraph = { .view = view, .markup = markup };
+  render_nodes (paragraph, xmlDocGetRootElement (doc));
+  flush_text (&paragraph);
+  xmlFreeDoc (doc);
+}
+
+static void
+cf_project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
+{
+  g_autoptr (GtkStack) stack = data;
+  ProjectView *view = g_object_get_data (G_OBJECT (stack), "project-view");
+  GtkBox *body = view->body;
+  g_autoptr (GError) error = NULL;
+  g_autofree char *html = nuvashalauncher_curseforge_description_finish (result, &error);
+  if (g_cancellable_is_cancelled (view->cancel))
+    return;
+
+  if (html == NULL)
+    {
+      gtk_box_append (body, wrapped_label (_("Could not load project details.")));
+      GtkWidget *retry = gtk_button_new_with_label (_("Retry"));
+      gtk_widget_set_halign (retry, GTK_ALIGN_CENTER);
+      g_signal_connect_swapped (retry, "clicked", G_CALLBACK (load_project), view);
+      gtk_box_append (body, retry);
+    }
+  else
+    render_html_description (view, html);
+
+  if (view->pending_images == 0)
+    show_project (view);
+}
+
 static void
 load_project (ProjectView *view)
 {
@@ -769,8 +829,18 @@ load_project (ProjectView *view)
   while ((child = gtk_widget_get_first_child (GTK_WIDGET (view->body))))
     gtk_box_remove (view->body, child);
 
-  g_autoptr (NuvashaLauncherTaskScope) operation =
-    nuvashalauncher_modrinth_details_async (view->id, project_ready, g_object_ref (view->stack));
+  g_autoptr (NuvashaLauncherTaskScope) operation = NULL;
+  if (project_id_is_curseforge (view->id))
+    {
+      guint mod_id = (guint) g_ascii_strtoull (view->id, NULL, 10);
+      operation = nuvashalauncher_curseforge_description_async (
+        mod_id, cf_project_ready, g_object_ref (view->stack));
+    }
+  else
+    {
+      operation = nuvashalauncher_modrinth_details_async (
+        view->id, project_ready, g_object_ref (view->stack));
+    }
   nuvashalauncher_task_scope_follow_cancellable (operation, view->cancel);
 }
 
@@ -823,8 +893,12 @@ nuvashalauncher_modrinth_project_present (GtkWidget *parent,
   adw_toolbar_view_set_content (toolbar, GTK_WIDGET (view->stack));
 
   g_autofree char *id = g_uri_escape_string (project->project_id, NULL, FALSE);
-  g_autofree char *url = g_strconcat ("https://modrinth.com/project/", id, NULL);
-  GtkWidget *open = gtk_link_button_new_with_label (url, _("Open on Modrinth"));
+  gboolean is_cf = project_id_is_curseforge (project->project_id);
+  g_autofree char *url = is_cf
+    ? g_strconcat ("https://www.curseforge.com/projects/", id, NULL)
+    : g_strconcat ("https://modrinth.com/project/", id, NULL);
+  GtkWidget *open = gtk_link_button_new_with_label (
+    url, is_cf ? _("Open on CurseForge") : _("Open on Modrinth"));
   gtk_widget_set_halign (open, GTK_ALIGN_CENTER);
   gtk_widget_set_margin_top (open, 6);
   gtk_widget_set_margin_bottom (open, 6);

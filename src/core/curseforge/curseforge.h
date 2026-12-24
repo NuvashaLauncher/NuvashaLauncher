@@ -225,6 +225,13 @@ NuvashaLauncherTaskScope *nuvashalauncher_curseforge_get_files_batch_async (
 
 GPtrArray *nuvashalauncher_curseforge_get_files_batch_finish (GAsyncResult *result, GError **error);
 
+NuvashaLauncherTaskScope *nuvashalauncher_curseforge_description_async (
+  guint               mod_id,
+  GAsyncReadyCallback callback,
+  gpointer            user_data);
+
+char *nuvashalauncher_curseforge_description_finish (GAsyncResult *result, GError **error);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CURSEFORGE_H */

@@ -4,6 +4,7 @@
 
 /* Modrinth modpack browsing and search. */
 #include "download-modpack-dialog-private.h"
+#include "curseforge/curseforge.h"
 #include "content/content-format.h"
 #include "download/downloads.h"
 #include "download/download.h"
@@ -195,6 +196,50 @@ on_modpack_categories_ready (GObject *source G_GNUC_UNUSED,
 }
 
 static void
+on_modpack_cf_categories_ready (GObject *source G_GNUC_UNUSED,
+                                GAsyncResult *result,
+                                gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherDownloadModpackDialog) self = user_data;
+  g_autoptr (GPtrArray) cats =
+    nuvashalauncher_curseforge_categories_finish (result, NULL);
+
+  g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
+  if (cats == NULL || self->filter_categories_box == NULL)
+    return;
+
+  self->categories_loaded = TRUE;
+  GtkWidget *child;
+  while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
+    gtk_box_remove (self->filter_categories_box, child);
+
+  if (cats->len > 0)
+    {
+      GtkLabel *heading = GTK_LABEL (gtk_label_new (_("Categories")));
+      gtk_label_set_xalign (heading, 0.0);
+      gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
+      gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
+      gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
+      gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
+      gtk_box_append (self->filter_categories_box, GTK_WIDGET (heading));
+
+      for (guint i = 0; i < cats->len; i++)
+        {
+          NuvashaLauncherCurseforgeCategory *cat = g_ptr_array_index (cats, i);
+          GtkWidget *button = gtk_check_button_new_with_label (cat->name);
+          gtk_widget_add_css_class (button, "flat");
+          gtk_widget_set_hexpand (button, TRUE);
+          gtk_widget_set_halign (button, GTK_ALIGN_FILL);
+          g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-category",
+                                  g_strdup_printf ("%u", cat->id), g_free);
+          g_signal_connect_object (button, "toggled",
+                                   G_CALLBACK (on_modpack_category_toggled), self, 0);
+          gtk_box_append (self->filter_categories_box, button);
+        }
+    }
+}
+
+static void
 on_modpack_filter_popover_show (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherDownloadModpackDialog *self =
@@ -203,8 +248,42 @@ on_modpack_filter_popover_show (GtkWidget *widget G_GNUC_UNUSED, gpointer user_d
   if (self->categories_loaded || self->categories_op != NULL)
     return;
 
-  self->categories_op = nuvashalauncher_modrinth_categories_async (
-    "modpack", on_modpack_categories_ready, g_object_ref (self));
+  if (self->use_curseforge)
+    self->categories_op = nuvashalauncher_curseforge_categories_async (
+      NUVASHALAUNCHER_CONTENT_MODPACK, on_modpack_cf_categories_ready, g_object_ref (self));
+  else
+    self->categories_op = nuvashalauncher_modrinth_categories_async (
+      "modpack", on_modpack_categories_ready, g_object_ref (self));
+}
+
+static void
+on_modpack_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
+                             gpointer user_data)
+{
+  NuvashaLauncherDownloadModpackDialog *self =
+    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
+  gboolean want_cf = (gtk_drop_down_get_selected (GTK_DROP_DOWN (object)) == 1);
+
+  if (want_cf == self->use_curseforge)
+    return;
+
+  self->use_curseforge = want_cf;
+  g_ptr_array_set_size (self->filter_categories, 0);
+  self->categories_loaded = FALSE;
+  if (self->categories_op != NULL)
+    {
+      nuvashalauncher_task_scope_cancel (self->categories_op);
+      g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
+    }
+  if (self->filter_categories_box != NULL)
+    {
+      GtkWidget *child;
+      while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
+        gtk_box_remove (self->filter_categories_box, child);
+    }
+
+  on_modpack_filter_popover_show (NULL, self);
+  run_search (self, FALSE);
 }
 
 static void
@@ -549,6 +628,38 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
   /* The callback holds a reference, so closing the dialog while a search
    * is in flight finalizes it, and a callback that then reads self would
    * be reading freed memory. */
+  if (self->use_curseforge)
+    {
+      const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
+        ? g_ptr_array_index (self->filter_versions, 0) : NULL;
+      const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len > 0)
+        ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
+      guint sort_field = 6; /* TotalDownloads */
+      if (g_strcmp0 (self->sort, "relevance") == 0)
+        sort_field = 1;
+      else if (g_strcmp0 (self->sort, "updated") == 0)
+        sort_field = 3;
+      else if (g_strcmp0 (self->sort, "newest") == 0)
+        sort_field = 11;
+      else if (g_strcmp0 (self->sort, "follows") == 0)
+        sort_field = 2;
+
+      NuvashaLauncherCurseforgeSearchQuery cf_q = {
+        .type = NUVASHALAUNCHER_CONTENT_MODPACK,
+        .query = query != NULL ? query : "",
+        .minecraft_version = mc_ver,
+        .loader = loader,
+        .category_ids = self->filter_categories,
+        .sort_field = sort_field,
+        .index = self->offset,
+        .page_size = RESULTS_PER_PAGE,
+      };
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_curseforge_search_async (&cf_q, on_search_done, ask),
+        self->search);
+      return;
+    }
+
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_json_cached_async (nuvashalauncher_downloads_get_service (), url, on_search_done, ask),
     self->search);
@@ -578,7 +689,47 @@ on_search_done (GObject *source G_GNUC_UNUSED,
   g_autoptr (JsonParser) parser = NULL;
   g_autoptr (NuvashaLauncherModrinthResults) results = NULL;
 
-  parser = nuvashalauncher_download_json_finish (result, &error);
+  if (self->use_curseforge)
+    {
+      g_autoptr (NuvashaLauncherCurseforgeSearchResult) cf_res =
+        nuvashalauncher_curseforge_search_finish (result, &error);
+      if (ask->generation != self->search_generation ||
+          self->closed || self->results_store == NULL)
+        {
+          g_object_unref (self);
+          g_free (ask);
+          return;
+        }
+      if (cf_res == NULL)
+        {
+          if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+            {
+              self->loading_page = FALSE;
+              g_autofree char *escaped =
+                g_markup_escape_text (nuvashalauncher_error_message (error), -1);
+              adw_status_page_set_child (self->error_status, make_search_retry_button (self));
+              adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
+                                         _("Could not search CurseForge"));
+              adw_status_page_set_description (ADW_STATUS_PAGE (self->error_status), escaped);
+              adw_view_stack_set_visible_child_name (self->results_stack, "error");
+            }
+          g_object_unref (self);
+          g_free (ask);
+          return;
+        }
+      results = g_new0 (NuvashaLauncherModrinthResults, 1);
+      results->total_hits = cf_res->total_count;
+      results->projects = g_ptr_array_new_with_free_func (
+        (GDestroyNotify) nuvashalauncher_modrinth_project_free);
+      for (guint i = 0; i < cf_res->projects->len; i++)
+        g_ptr_array_add (results->projects,
+                         nuvashalauncher_curseforge_project_to_modrinth (
+                           g_ptr_array_index (cf_res->projects, i)));
+    }
+  else
+    {
+      parser = nuvashalauncher_download_json_finish (result, &error);
+    }
 
   if (ask->generation != self->search_generation ||
       self->closed || self->results_store == NULL)
@@ -588,7 +739,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (parser == NULL)
+  if (!self->use_curseforge && parser == NULL)
     {
       if (!g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
                             NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED))
@@ -624,8 +775,9 @@ on_search_done (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  results = nuvashalauncher_modrinth_results_from_node (
-    json_parser_get_root (parser), &error);
+  if (results == NULL)
+    results = nuvashalauncher_modrinth_results_from_node (
+      json_parser_get_root (parser), &error);
 
   if (results == NULL)
     {
@@ -727,6 +879,17 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
     gtk_widget_set_margin_end (GTK_WIDGET (filters), 8);
     gtk_widget_set_margin_top (GTK_WIDGET (filters), 8);
     gtk_widget_set_margin_bottom (GTK_WIDGET (filters), 8);
+    {
+      GtkStringList *provider_model = gtk_string_list_new ((const char *[]) {
+        "Modrinth", "CurseForge", NULL });
+      GtkDropDown *provider =
+        GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (provider_model), NULL));
+      gtk_drop_down_set_selected (provider, 0);
+      gtk_widget_set_hexpand (GTK_WIDGET (provider), TRUE);
+      g_signal_connect_object (provider, "notify::selected",
+                               G_CALLBACK (on_modpack_provider_changed), self, 0);
+      gtk_box_append (filters, GTK_WIDGET (provider));
+    }
     gtk_box_append (filters, GTK_WIDGET (version_dropdown));
     gtk_box_append (filters, GTK_WIDGET (sort));
     {

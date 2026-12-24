@@ -41,6 +41,7 @@ struct _NuvashaLauncherDownloadModpackDialog
   GPtrArray *filter_categories; /* selected strings */
   GtkBox *filter_categories_box;
   gboolean categories_loaded;
+  gboolean use_curseforge;
   NuvashaLauncherTaskScope *categories_op;
   char *sort;
   AdwStatusPage *results_status;

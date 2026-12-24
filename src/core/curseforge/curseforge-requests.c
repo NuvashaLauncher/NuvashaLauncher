@@ -444,3 +444,40 @@ nuvashalauncher_curseforge_get_files_batch_finish (GAsyncResult *result, GError 
 {
   return g_task_propagate_pointer (G_TASK (result), error);
 }
+
+static gpointer
+parse_description_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSED, GError **error)
+{
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, json, length, error))
+    return NULL;
+
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    return g_strdup ("");
+
+  JsonObject *obj = json_node_get_object (root);
+  if (!json_object_has_member (obj, "data"))
+    return g_strdup ("");
+
+  const char *html = json_object_get_string_member_with_default (obj, "data", "");
+  return nuvashalauncher_curseforge_sanitize_html (html);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_curseforge_description_async (guint               mod_id,
+                                              GAsyncReadyCallback callback,
+                                              gpointer            user_data)
+{
+  g_autofree char *url = g_strdup_printf ("%s/mods/%u/description",
+                                          nuvashalauncher_curseforge_get_base_url (),
+                                          mod_id);
+  return start_cf_request ("GET", url, NULL, parse_description_cb, g_free,
+                           NULL, NULL, callback, user_data);
+}
+
+char *
+nuvashalauncher_curseforge_description_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_pointer (G_TASK (result), error);
+}
