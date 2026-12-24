@@ -4,6 +4,7 @@
 
 /* Modrinth modpack quick-install and version selection. */
 #include "download-modpack-dialog-private.h"
+#include "curseforge/curseforge.h"
 #include "widgets/icon-load-private.h"
 #include "download/downloads.h"
 #include "download/download.h"
@@ -222,8 +223,27 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   ModpackVersionFetch *fetch = user_data;
   NuvashaLauncherDownloadModpackDialog *self = fetch->dialog;
   g_autoptr (GError) error = NULL;
-  g_autoptr (JsonParser) parser =
-    nuvashalauncher_download_json_finish (result, &error);
+  g_autoptr (JsonParser) parser = NULL;
+  g_autoptr (GPtrArray) versions = NULL;
+
+  if (self != NULL && self->use_curseforge)
+    {
+      g_autoptr (GPtrArray) cf_files =
+        nuvashalauncher_curseforge_files_finish (result, &error);
+      if (cf_files != NULL)
+        {
+          versions = g_ptr_array_new_with_free_func (
+            (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+          for (guint i = 0; i < cf_files->len; i++)
+            g_ptr_array_add (versions,
+                             nuvashalauncher_curseforge_file_to_modrinth_version (
+                               g_ptr_array_index (cf_files, i)));
+        }
+    }
+  else
+    {
+      parser = nuvashalauncher_download_json_finish (result, &error);
+    }
 
   if (fetch->picker == NULL || g_cancellable_is_cancelled (fetch->cancellable) ||
       self == NULL || self->closed)
@@ -241,9 +261,9 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  g_autoptr (GPtrArray) versions =
-    versions_of_answer (json_parser_get_root (parser),
-                        self->filter_loaders, self->filter_versions, &error);
+  if (versions == NULL)
+    versions = versions_of_answer (json_parser_get_root (parser),
+                                   self->filter_loaders, self->filter_versions, &error);
   if (versions == NULL)
     {
       adw_dialog_close (fetch->picker);
@@ -292,6 +312,20 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
   fetch->project = nuvashalauncher_modrinth_project_copy (project);
   fetch->picker = g_object_ref (picker);
   fetch->cancellable = g_object_ref (cancellable);
+
+  if (self->use_curseforge)
+    {
+      guint mod_id = (guint) g_ascii_strtoull (project->project_id, NULL, 10);
+      const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
+        ? g_ptr_array_index (self->filter_versions, 0) : NULL;
+      const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len > 0)
+        ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_curseforge_files_async (
+          mod_id, mc_ver, loader, on_modpack_choose_versions_ready, fetch),
+        fetch->cancellable);
+      return;
+    }
 
   g_autofree char *escaped_id = g_uri_escape_string (project->project_id, NULL, FALSE);
   g_autofree char *url =

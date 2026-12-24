@@ -574,7 +574,8 @@ dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
       NuvashaLauncherModrinthFile *candidate = g_ptr_array_index (self->version->files, i);
 
       if (candidate->filename != NULL &&
-          g_str_has_suffix (candidate->filename, ".mrpack"))
+          (g_str_has_suffix (candidate->filename, ".mrpack") ||
+           g_str_has_suffix (candidate->filename, ".zip")))
         {
           file = candidate;
           break;
