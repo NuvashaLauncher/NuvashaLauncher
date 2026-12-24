@@ -944,6 +944,15 @@ on_direct_pack_downloaded (GObject *source G_GNUC_UNUSED,
           return;
         }
 
+      if (job->icon_url != NULL && *job->icon_url != '\0')
+        {
+          ModpackInstallIconData *icon_data = g_new0 (ModpackInstallIconData, 1);
+          icon_data->manager = g_object_ref (job->manager);
+          icon_data->instance = g_object_ref (instance);
+          icon_data->scope = nuvashalauncher_icon_load_async (
+            job->icon_url, on_modpack_install_icon_finished, icon_data);
+        }
+
       g_autofree char *dest_dir = NULL;
       g_object_get (instance, "directory", &dest_dir, NULL);
 

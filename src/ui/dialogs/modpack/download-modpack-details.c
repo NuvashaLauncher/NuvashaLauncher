@@ -343,6 +343,7 @@ typedef struct {
   GPtrArray *filter_loaders;
   GPtrArray *filter_versions;
   NuvashaLauncherModrinthProject *project;
+  gboolean use_curseforge;
 } BatchModpackVersionFetch;
 
 static void
@@ -352,20 +353,37 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
 {
   BatchModpackVersionFetch *fetch = user_data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (JsonParser) parser =
-    nuvashalauncher_download_json_finish (result, &error);
 
-  if (parser != NULL && error == NULL)
+  if (fetch->use_curseforge)
     {
-      g_autoptr (GPtrArray) versions =
-        versions_of_answer (json_parser_get_root (parser),
-                            fetch->filter_loaders, fetch->filter_versions,
-                            NULL);
-      if (versions != NULL && versions->len > 0)
+      g_autoptr (GPtrArray) cf_files =
+        nuvashalauncher_curseforge_files_finish (result, &error);
+      if (cf_files != NULL && cf_files->len > 0)
         {
-          NuvashaLauncherModrinthVersion *latest = g_ptr_array_index (versions, 0);
+          NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (cf_files, 0);
+          g_autoptr (NuvashaLauncherModrinthVersion) latest =
+            nuvashalauncher_curseforge_file_to_modrinth_version (cf);
           start_modpack_direct_install_with_manager (
             fetch->manager, fetch->project, latest, NULL, NULL, NULL);
+        }
+    }
+  else
+    {
+      g_autoptr (JsonParser) parser =
+        nuvashalauncher_download_json_finish (result, &error);
+
+      if (parser != NULL && error == NULL)
+        {
+          g_autoptr (GPtrArray) versions =
+            versions_of_answer (json_parser_get_root (parser),
+                                fetch->filter_loaders, fetch->filter_versions,
+                                NULL);
+          if (versions != NULL && versions->len > 0)
+            {
+              NuvashaLauncherModrinthVersion *latest = g_ptr_array_index (versions, 0);
+              start_modpack_direct_install_with_manager (
+                fetch->manager, fetch->project, latest, NULL, NULL, NULL);
+            }
         }
     }
 
@@ -420,16 +438,33 @@ on_modpack_batch_confirmed (GObject *source, GAsyncResult *result, gpointer user
           if (self->filter_versions != NULL)
             fetch->filter_versions = g_ptr_array_ref (self->filter_versions);
           fetch->project = nuvashalauncher_modrinth_project_copy (p);
+          fetch->use_curseforge = self->use_curseforge;
 
-          g_autofree char *escaped_id = g_uri_escape_string (p->project_id, NULL, FALSE);
-          g_autofree char *url =
-            g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version", escaped_id);
+          if (self->use_curseforge)
+            {
+              guint mod_id = (guint) g_ascii_strtoull (p->project_id, NULL, 10);
+              const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
+                ? g_ptr_array_index (self->filter_versions, 0) : NULL;
+              const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len > 0)
+                ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
+              nuvashalauncher_task_scope_release_when_done (
+                nuvashalauncher_curseforge_files_async (
+                  mod_id, mc_ver, loader,
+                  on_batch_single_modpack_versions_ready, fetch),
+                NULL);
+            }
+          else
+            {
+              g_autofree char *escaped_id = g_uri_escape_string (p->project_id, NULL, FALSE);
+              g_autofree char *url =
+                g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version", escaped_id);
 
-          nuvashalauncher_task_scope_release_when_done (
-            nuvashalauncher_download_json_cached_async (
-              nuvashalauncher_downloads_get_service (), url,
-              on_batch_single_modpack_versions_ready, fetch),
-            NULL);
+              nuvashalauncher_task_scope_release_when_done (
+                nuvashalauncher_download_json_cached_async (
+                  nuvashalauncher_downloads_get_service (), url,
+                  on_batch_single_modpack_versions_ready, fetch),
+                NULL);
+            }
         }
     }
 
