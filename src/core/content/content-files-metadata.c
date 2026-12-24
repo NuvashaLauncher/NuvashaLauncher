@@ -987,10 +987,10 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
   file->homepage = json_string_member (object, "url");
   *icon_member = json_string_member (object, "logoFile");
 
-  /* Collect dependencies from primary entry and any additional mod entries
-   * in multi-mod JARs (also registering their modids in provided_ids). */
+  /* In Forge mcmod.info, "requiredMods" are hard dependencies while
+   * "dependencies" are optional load-order integrations. */
   parse_mcmod_dep_list (object, "requiredMods", file->local_id, file->required_dependencies);
-  parse_mcmod_dep_list (object, "dependencies", file->local_id, file->required_dependencies);
+  parse_mcmod_dep_list (object, "dependencies", file->local_id, file->optional_dependencies);
 
   if (mod_array != NULL)
     {
@@ -1004,7 +1004,7 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
           if (extra_id != NULL && *extra_id != '\0' && file->provided_ids != NULL)
             g_ptr_array_add (file->provided_ids, g_strdup (extra_id));
           parse_mcmod_dep_list (extra, "requiredMods", extra_id, file->required_dependencies);
-          parse_mcmod_dep_list (extra, "dependencies", extra_id, file->required_dependencies);
+          parse_mcmod_dep_list (extra, "dependencies", extra_id, file->optional_dependencies);
         }
     }
 
