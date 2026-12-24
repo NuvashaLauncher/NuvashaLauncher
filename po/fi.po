@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:54-0300\n"
+"POT-Creation-Date: 2026-12-24 17:57-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -149,77 +149,6 @@ msgid "Disable All"
 msgstr "Poista kaikki käytöstä"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan CurseForge"
-msgstr "CurseForgea ei voitu skannata"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to CurseForge."
-msgid_plural "Switched %u items to CurseForge."
-msgstr[0] "Vaihdettiin %u kohde CurseForgeen."
-msgstr[1] "Vaihdettiin %u kohdetta CurseForgeen."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to CurseForge.\n"
-"\n"
-"Could not find %u item(s) on CurseForge:\n"
-"%s"
-msgstr ""
-"Vaihdettiin %u kohdetta CurseForgeen.\n"
-"\n"
-"%u kohdetta ei löytynyt CurseForgesta:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "CurseForge Provider Scan"
-msgstr "CurseForge-tarjoajan tarkistus"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "Lähellä"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on CurseForge."
-msgstr "Kaikki kohteet ovat jo CurseForgessa."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan Modrinth"
-msgstr "Modrinthiä ei voitu skannata"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to Modrinth."
-msgid_plural "Switched %u items to Modrinth."
-msgstr[0] "Vaihdettiin %u kohde Modrinthiin."
-msgstr[1] "Vaihdettiin %u kohdetta Modrinthiin."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to Modrinth.\n"
-"\n"
-"Could not find %u item(s) on Modrinth:\n"
-"%s"
-msgstr ""
-"Vaihdettiin %u kohdetta Modrinthiin.\n"
-"\n"
-"%u kohdetta ei löytynyt Modrinthistä:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Modrinth Provider Scan"
-msgstr "Modrinth-tarjoajan tarkistus"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on Modrinth."
-msgstr "Kaikki kohteet ovat jo Modrinthissä."
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Add from File…"
 msgstr "Lisää tiedostosta…"
 
@@ -237,14 +166,6 @@ msgstr "Päivitä"
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
 msgstr "Tarkista päivitykset"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to CurseForge"
-msgstr "Vaihda tarjoajaksi CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to Modrinth"
-msgstr "Vaihda tarjoajaksi Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Installed actions"
@@ -511,6 +432,12 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
 msgstr "Manuaalinen lataus vaaditaan"
+
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Lähellä"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -2784,6 +2711,42 @@ msgstr "Instanssin asetukset (tumma teema)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modipakettiselain ja -lataaja (tumma teema)"
+
+#, c-format
+#~ msgid "Switched %u item to CurseForge."
+#~ msgid_plural "Switched %u items to CurseForge."
+#~ msgstr[0] "Vaihdettiin %u kohde CurseForgeen."
+#~ msgstr[1] "Vaihdettiin %u kohdetta CurseForgeen."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to CurseForge.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on CurseForge:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "Vaihdettiin %u kohdetta CurseForgeen.\n"
+#~ "\n"
+#~ "%u kohdetta ei löytynyt CurseForgesta:\n"
+#~ "%s"
+
+#, c-format
+#~ msgid "Switched %u item to Modrinth."
+#~ msgid_plural "Switched %u items to Modrinth."
+#~ msgstr[0] "Vaihdettiin %u kohde Modrinthiin."
+#~ msgstr[1] "Vaihdettiin %u kohdetta Modrinthiin."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to Modrinth.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on Modrinth:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "Vaihdettiin %u kohdetta Modrinthiin.\n"
+#~ "\n"
+#~ "%u kohdetta ei löytynyt Modrinthistä:\n"
+#~ "%s"
 
 #, c-format
 #~ msgid "Conflicts with %s"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:54-0300\n"
+"POT-Creation-Date: 2026-12-24 17:57-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -151,77 +151,6 @@ msgid "Disable All"
 msgstr "Tout désactiver"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan CurseForge"
-msgstr "Impossible d'analyser CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to CurseForge."
-msgid_plural "Switched %u items to CurseForge."
-msgstr[0] "%u élément basculé vers CurseForge."
-msgstr[1] "%u éléments basculés vers CurseForge."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to CurseForge.\n"
-"\n"
-"Could not find %u item(s) on CurseForge:\n"
-"%s"
-msgstr ""
-"%u élément(s) basculé(s) vers CurseForge.\n"
-"\n"
-"Impossible de trouver %u élément(s) sur CurseForge :\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "CurseForge Provider Scan"
-msgstr "Analyse du fournisseur CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "Fermer"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on CurseForge."
-msgstr "Tous les éléments sont déjà sur CurseForge."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan Modrinth"
-msgstr "Impossible d'analyser Modrinth"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to Modrinth."
-msgid_plural "Switched %u items to Modrinth."
-msgstr[0] "%u élément basculé vers Modrinth."
-msgstr[1] "%u éléments basculés vers Modrinth."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to Modrinth.\n"
-"\n"
-"Could not find %u item(s) on Modrinth:\n"
-"%s"
-msgstr ""
-"%u élément(s) basculé(s) vers Modrinth.\n"
-"\n"
-"Impossible de trouver %u élément(s) sur Modrinth :\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Modrinth Provider Scan"
-msgstr "Analyse du fournisseur Modrinth"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on Modrinth."
-msgstr "Tous les éléments sont déjà sur Modrinth."
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Add from File…"
 msgstr "Ajouter depuis un fichier…"
 
@@ -239,14 +168,6 @@ msgstr "Actualiser"
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
 msgstr "Vérifier les mises à jour"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to CurseForge"
-msgstr "Basculer le fournisseur vers CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to Modrinth"
-msgstr "Basculer le fournisseur vers Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Installed actions"
@@ -515,6 +436,12 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
 msgstr "Téléchargement manuel requis"
+
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Fermer"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -2819,6 +2746,42 @@ msgstr "Paramètres de l'instance (thème sombre)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Navigateur et téléchargeur de modpacks (thème sombre)"
+
+#, c-format
+#~ msgid "Switched %u item to CurseForge."
+#~ msgid_plural "Switched %u items to CurseForge."
+#~ msgstr[0] "%u élément basculé vers CurseForge."
+#~ msgstr[1] "%u éléments basculés vers CurseForge."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to CurseForge.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on CurseForge:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "%u élément(s) basculé(s) vers CurseForge.\n"
+#~ "\n"
+#~ "Impossible de trouver %u élément(s) sur CurseForge :\n"
+#~ "%s"
+
+#, c-format
+#~ msgid "Switched %u item to Modrinth."
+#~ msgid_plural "Switched %u items to Modrinth."
+#~ msgstr[0] "%u élément basculé vers Modrinth."
+#~ msgstr[1] "%u éléments basculés vers Modrinth."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to Modrinth.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on Modrinth:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "%u élément(s) basculé(s) vers Modrinth.\n"
+#~ "\n"
+#~ "Impossible de trouver %u élément(s) sur Modrinth :\n"
+#~ "%s"
 
 #, c-format
 #~ msgid "Conflicts with %s"

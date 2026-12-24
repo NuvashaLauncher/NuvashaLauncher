@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:54-0300\n"
+"POT-Creation-Date: 2026-12-24 17:57-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -148,77 +148,6 @@ msgid "Disable All"
 msgstr "Nonaktifkan Semua"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan CurseForge"
-msgstr "Tidak dapat memindai CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to CurseForge."
-msgid_plural "Switched %u items to CurseForge."
-msgstr[0] "Mengubah %u item ke CurseForge."
-msgstr[1] "Mengubah %u item ke CurseForge."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to CurseForge.\n"
-"\n"
-"Could not find %u item(s) on CurseForge:\n"
-"%s"
-msgstr ""
-"Mengubah %u item ke CurseForge.\n"
-"\n"
-"Tidak dapat menemukan %u item di CurseForge:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "CurseForge Provider Scan"
-msgstr "Pemindaian Penyedia CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "Menutup"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on CurseForge."
-msgstr "Semua item sudah ada di CurseForge."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan Modrinth"
-msgstr "Tidak dapat memindai Modrinth"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to Modrinth."
-msgid_plural "Switched %u items to Modrinth."
-msgstr[0] "Mengubah %u item ke Modrinth."
-msgstr[1] "Mengubah %u item ke Modrinth."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to Modrinth.\n"
-"\n"
-"Could not find %u item(s) on Modrinth:\n"
-"%s"
-msgstr ""
-"Mengubah %u item ke Modrinth.\n"
-"\n"
-"Tidak dapat menemukan %u item di Modrinth:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Modrinth Provider Scan"
-msgstr "Pemindaian Penyedia Modrinth"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on Modrinth."
-msgstr "Semua item sudah ada di Modrinth."
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Add from File…"
 msgstr "Tambah dari File…"
 
@@ -236,14 +165,6 @@ msgstr "Segarkan"
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
 msgstr "Periksa pembaruan"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to CurseForge"
-msgstr "Ubah Penyedia ke CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to Modrinth"
-msgstr "Ubah Penyedia ke Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Installed actions"
@@ -509,6 +430,12 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
 msgstr "Unduhan Manual Diperlukan"
+
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Menutup"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -2775,6 +2702,42 @@ msgstr "Pengaturan instans (tema gelap)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Peramban dan pengunduh modpack (tema gelap)"
+
+#, c-format
+#~ msgid "Switched %u item to CurseForge."
+#~ msgid_plural "Switched %u items to CurseForge."
+#~ msgstr[0] "Mengubah %u item ke CurseForge."
+#~ msgstr[1] "Mengubah %u item ke CurseForge."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to CurseForge.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on CurseForge:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "Mengubah %u item ke CurseForge.\n"
+#~ "\n"
+#~ "Tidak dapat menemukan %u item di CurseForge:\n"
+#~ "%s"
+
+#, c-format
+#~ msgid "Switched %u item to Modrinth."
+#~ msgid_plural "Switched %u items to Modrinth."
+#~ msgstr[0] "Mengubah %u item ke Modrinth."
+#~ msgstr[1] "Mengubah %u item ke Modrinth."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to Modrinth.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on Modrinth:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "Mengubah %u item ke Modrinth.\n"
+#~ "\n"
+#~ "Tidak dapat menemukan %u item di Modrinth:\n"
+#~ "%s"
 
 #, c-format
 #~ msgid "Conflicts with %s"

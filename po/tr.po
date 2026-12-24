@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:54-0300\n"
+"POT-Creation-Date: 2026-12-24 17:57-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -148,77 +148,6 @@ msgid "Disable All"
 msgstr "Tümünü Devre Dışı Bırak"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan CurseForge"
-msgstr "CurseForge taranamadı"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to CurseForge."
-msgid_plural "Switched %u items to CurseForge."
-msgstr[0] "%u öğe CurseForge'a geçirildi."
-msgstr[1] "%u öğe CurseForge'a geçirildi."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to CurseForge.\n"
-"\n"
-"Could not find %u item(s) on CurseForge:\n"
-"%s"
-msgstr ""
-"%u öğe CurseForge'a geçirildi.\n"
-"\n"
-"CurseForge üzerinde %u öğe bulunamadı:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "CurseForge Provider Scan"
-msgstr "CurseForge Sağlayıcı Taraması"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "Kapat"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on CurseForge."
-msgstr "Tüm öğeler zaten CurseForge üzerinde."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan Modrinth"
-msgstr "Modrinth taranamadı"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to Modrinth."
-msgid_plural "Switched %u items to Modrinth."
-msgstr[0] "%u öğe Modrinth'e geçirildi."
-msgstr[1] "%u öğe Modrinth'e geçirildi."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to Modrinth.\n"
-"\n"
-"Could not find %u item(s) on Modrinth:\n"
-"%s"
-msgstr ""
-"%u öğe Modrinth'e geçirildi.\n"
-"\n"
-"Modrinth üzerinde %u öğe bulunamadı:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Modrinth Provider Scan"
-msgstr "Modrinth Sağlayıcı Taraması"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on Modrinth."
-msgstr "Tüm öğeler zaten Modrinth üzerinde."
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Add from File…"
 msgstr "Dosyadan Ekle…"
 
@@ -236,14 +165,6 @@ msgstr "Yenile"
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
 msgstr "Güncellemeleri denetle"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to CurseForge"
-msgstr "Sağlayıcıyı CurseForge Yap"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to Modrinth"
-msgstr "Sağlayıcıyı Modrinth Yap"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Installed actions"
@@ -509,6 +430,12 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
 msgstr "Manuel İndirme Gerekli"
+
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "Kapat"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -2793,6 +2720,42 @@ msgstr "Örnek ayarları (koyu tema)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Mod paketi tarayıcısı ve indiricisi (koyu tema)"
+
+#, c-format
+#~ msgid "Switched %u item to CurseForge."
+#~ msgid_plural "Switched %u items to CurseForge."
+#~ msgstr[0] "%u öğe CurseForge'a geçirildi."
+#~ msgstr[1] "%u öğe CurseForge'a geçirildi."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to CurseForge.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on CurseForge:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "%u öğe CurseForge'a geçirildi.\n"
+#~ "\n"
+#~ "CurseForge üzerinde %u öğe bulunamadı:\n"
+#~ "%s"
+
+#, c-format
+#~ msgid "Switched %u item to Modrinth."
+#~ msgid_plural "Switched %u items to Modrinth."
+#~ msgstr[0] "%u öğe Modrinth'e geçirildi."
+#~ msgstr[1] "%u öğe Modrinth'e geçirildi."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to Modrinth.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on Modrinth:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "%u öğe Modrinth'e geçirildi.\n"
+#~ "\n"
+#~ "Modrinth üzerinde %u öğe bulunamadı:\n"
+#~ "%s"
 
 #, c-format
 #~ msgid "Conflicts with %s"

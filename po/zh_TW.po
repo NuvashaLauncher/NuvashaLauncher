@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:54-0300\n"
+"POT-Creation-Date: 2026-12-24 17:57-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -145,77 +145,6 @@ msgid "Disable All"
 msgstr "全部停用"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan CurseForge"
-msgstr "無法掃描 CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to CurseForge."
-msgid_plural "Switched %u items to CurseForge."
-msgstr[0] "已將 %u 個項目切換為 CurseForge。"
-msgstr[1] "已將 %u 個項目切換為 CurseForge。"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to CurseForge.\n"
-"\n"
-"Could not find %u item(s) on CurseForge:\n"
-"%s"
-msgstr ""
-"已將 %u 個項目切換為 CurseForge。\n"
-"\n"
-"在 CurseForge 上找不到 %u 個項目：\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "CurseForge Provider Scan"
-msgstr "CurseForge 來源掃描"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "關閉"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on CurseForge."
-msgstr "所有項目皆已在 CurseForge 上。"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan Modrinth"
-msgstr "無法掃描 Modrinth"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to Modrinth."
-msgid_plural "Switched %u items to Modrinth."
-msgstr[0] "已將 %u 個項目切換為 Modrinth。"
-msgstr[1] "已將 %u 個項目切換為 Modrinth。"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to Modrinth.\n"
-"\n"
-"Could not find %u item(s) on Modrinth:\n"
-"%s"
-msgstr ""
-"已將 %u 個項目切換為 Modrinth。\n"
-"\n"
-"在 Modrinth 上找不到 %u 個項目：\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Modrinth Provider Scan"
-msgstr "Modrinth 來源掃描"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on Modrinth."
-msgstr "所有項目皆已在 Modrinth 上。"
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Add from File…"
 msgstr "從檔案新增…"
 
@@ -233,14 +162,6 @@ msgstr "重新整理"
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
 msgstr "檢查更新"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to CurseForge"
-msgstr "將來源切換為 CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to Modrinth"
-msgstr "將來源切換為 Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Installed actions"
@@ -506,6 +427,12 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
 msgstr "需要手動下載"
+
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "關閉"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -2737,6 +2664,42 @@ msgstr "執行個體設定（深色主題）"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "模組包瀏覽與下載器（深色主題）"
+
+#, c-format
+#~ msgid "Switched %u item to CurseForge."
+#~ msgid_plural "Switched %u items to CurseForge."
+#~ msgstr[0] "已將 %u 個項目切換為 CurseForge。"
+#~ msgstr[1] "已將 %u 個項目切換為 CurseForge。"
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to CurseForge.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on CurseForge:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "已將 %u 個項目切換為 CurseForge。\n"
+#~ "\n"
+#~ "在 CurseForge 上找不到 %u 個項目：\n"
+#~ "%s"
+
+#, c-format
+#~ msgid "Switched %u item to Modrinth."
+#~ msgid_plural "Switched %u items to Modrinth."
+#~ msgstr[0] "已將 %u 個項目切換為 Modrinth。"
+#~ msgstr[1] "已將 %u 個項目切換為 Modrinth。"
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to Modrinth.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on Modrinth:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "已將 %u 個項目切換為 Modrinth。\n"
+#~ "\n"
+#~ "在 Modrinth 上找不到 %u 個項目：\n"
+#~ "%s"
 
 #, c-format
 #~ msgid "Conflicts with %s"

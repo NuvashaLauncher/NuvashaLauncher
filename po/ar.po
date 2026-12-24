@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:54-0300\n"
+"POT-Creation-Date: 2026-12-24 17:57-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -150,85 +150,6 @@ msgid "Disable All"
 msgstr "تعطيل الكل"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan CurseForge"
-msgstr "تعذر فحص CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to CurseForge."
-msgid_plural "Switched %u items to CurseForge."
-msgstr[0] "تم تبديل %u عنصر إلى CurseForge."
-msgstr[1] "تم تبديل %u عنصر إلى CurseForge."
-msgstr[2] "تم تبديل %u عنصر إلى CurseForge."
-msgstr[3] "تم تبديل %u عنصر إلى CurseForge."
-msgstr[4] "تم تبديل %u عنصر إلى CurseForge."
-msgstr[5] "تم تبديل %u عنصر إلى CurseForge."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to CurseForge.\n"
-"\n"
-"Could not find %u item(s) on CurseForge:\n"
-"%s"
-msgstr ""
-"تم تبديل %u عنصر إلى CurseForge.\n"
-"\n"
-"تعذر العثور على %u عنصر على CurseForge:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "CurseForge Provider Scan"
-msgstr "فحص مزود CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "يغلق"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on CurseForge."
-msgstr "جميع العناصر موجودة بالفعل على CurseForge."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan Modrinth"
-msgstr "تعذر فحص Modrinth"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to Modrinth."
-msgid_plural "Switched %u items to Modrinth."
-msgstr[0] "تم تبديل %u عنصر إلى Modrinth."
-msgstr[1] "تم تبديل %u عنصر إلى Modrinth."
-msgstr[2] "تم تبديل %u عنصر إلى Modrinth."
-msgstr[3] "تم تبديل %u عنصر إلى Modrinth."
-msgstr[4] "تم تبديل %u عنصر إلى Modrinth."
-msgstr[5] "تم تبديل %u عنصر إلى Modrinth."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to Modrinth.\n"
-"\n"
-"Could not find %u item(s) on Modrinth:\n"
-"%s"
-msgstr ""
-"تم تبديل %u عنصر إلى Modrinth.\n"
-"\n"
-"تعذر العثور على %u عنصر على Modrinth:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Modrinth Provider Scan"
-msgstr "فحص مزود Modrinth"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on Modrinth."
-msgstr "جميع العناصر موجودة بالفعل على Modrinth."
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Add from File…"
 msgstr "إضافة من ملف…"
 
@@ -246,14 +167,6 @@ msgstr "تحديث"
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
 msgstr "التحقق من التحديثات"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to CurseForge"
-msgstr "تبديل المزود إلى CurseForge"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to Modrinth"
-msgstr "تبديل المزود إلى Modrinth"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Installed actions"
@@ -579,6 +492,12 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
 msgstr "يلزم التنزيل اليدوي"
+
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "يغلق"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -2860,6 +2779,50 @@ msgstr "إعدادات النسخة (السمة الداكنة)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "متصفح ومنزّل حزم التعديلات (السمة الداكنة)"
+
+#, c-format
+#~ msgid "Switched %u item to CurseForge."
+#~ msgid_plural "Switched %u items to CurseForge."
+#~ msgstr[0] "تم تبديل %u عنصر إلى CurseForge."
+#~ msgstr[1] "تم تبديل %u عنصر إلى CurseForge."
+#~ msgstr[2] "تم تبديل %u عنصر إلى CurseForge."
+#~ msgstr[3] "تم تبديل %u عنصر إلى CurseForge."
+#~ msgstr[4] "تم تبديل %u عنصر إلى CurseForge."
+#~ msgstr[5] "تم تبديل %u عنصر إلى CurseForge."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to CurseForge.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on CurseForge:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "تم تبديل %u عنصر إلى CurseForge.\n"
+#~ "\n"
+#~ "تعذر العثور على %u عنصر على CurseForge:\n"
+#~ "%s"
+
+#, c-format
+#~ msgid "Switched %u item to Modrinth."
+#~ msgid_plural "Switched %u items to Modrinth."
+#~ msgstr[0] "تم تبديل %u عنصر إلى Modrinth."
+#~ msgstr[1] "تم تبديل %u عنصر إلى Modrinth."
+#~ msgstr[2] "تم تبديل %u عنصر إلى Modrinth."
+#~ msgstr[3] "تم تبديل %u عنصر إلى Modrinth."
+#~ msgstr[4] "تم تبديل %u عنصر إلى Modrinth."
+#~ msgstr[5] "تم تبديل %u عنصر إلى Modrinth."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to Modrinth.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on Modrinth:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "تم تبديل %u عنصر إلى Modrinth.\n"
+#~ "\n"
+#~ "تعذر العثور على %u عنصر على Modrinth:\n"
+#~ "%s"
 
 #, c-format
 #~ msgid "Conflicts with %s"

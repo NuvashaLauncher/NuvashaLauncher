@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:54-0300\n"
+"POT-Creation-Date: 2026-12-24 17:57-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -148,75 +148,6 @@ msgid "Disable All"
 msgstr "모두 비활성화"
 
 #: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan CurseForge"
-msgstr "CurseForge를 스캔할 수 없습니다"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to CurseForge."
-msgid_plural "Switched %u items to CurseForge."
-msgstr[0] "%u개 항목을 CurseForge로 전환했습니다."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to CurseForge.\n"
-"\n"
-"Could not find %u item(s) on CurseForge:\n"
-"%s"
-msgstr ""
-"%u개 항목을 CurseForge로 전환했습니다.\n"
-"\n"
-"CurseForge에서 찾을 수 없는 항목(%u개):\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "CurseForge Provider Scan"
-msgstr "CurseForge 제공자 스캔"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-msgid "Close"
-msgstr "닫기"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on CurseForge."
-msgstr "모든 항목이 이미 CurseForge에 있습니다."
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Could not scan Modrinth"
-msgstr "Modrinth를 스캔할 수 없습니다"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid "Switched %u item to Modrinth."
-msgid_plural "Switched %u items to Modrinth."
-msgstr[0] "%u개 항목을 Modrinth로 전환했습니다."
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format
-msgid ""
-"Switched %u item(s) to Modrinth.\n"
-"\n"
-"Could not find %u item(s) on Modrinth:\n"
-"%s"
-msgstr ""
-"%u개 항목을 Modrinth로 전환했습니다.\n"
-"\n"
-"Modrinth에서 찾을 수 없는 항목(%u개):\n"
-"%s"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Modrinth Provider Scan"
-msgstr "Modrinth 제공자 스캔"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "All items are already on Modrinth."
-msgstr "모든 항목이 이미 Modrinth에 있습니다."
-
-#: src/ui/pages/content/content-page-actions.c
 msgid "Add from File…"
 msgstr "파일에서 추가…"
 
@@ -234,14 +165,6 @@ msgstr "새로 고침"
 #: src/ui/pages/content/content-page-actions.c
 msgid "Check for Updates"
 msgstr "업데이트 확인"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to CurseForge"
-msgstr "제공자를 CurseForge로 전환"
-
-#: src/ui/pages/content/content-page-actions.c
-msgid "Switch Provider to Modrinth"
-msgstr "제공자를 Modrinth로 전환"
 
 #: src/ui/pages/content/content-page-actions.c
 msgid "Installed actions"
@@ -492,6 +415,12 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
 msgstr "수동 다운로드 필요"
+
+#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
+#: resources/ui/instance-page.ui
+msgid "Close"
+msgstr "닫기"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Content"
@@ -2752,6 +2681,40 @@ msgstr "인스턴스 설정 (다크 테마)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "모드팩 브라우저 및 다운로더 (다크 테마)"
+
+#, c-format
+#~ msgid "Switched %u item to CurseForge."
+#~ msgid_plural "Switched %u items to CurseForge."
+#~ msgstr[0] "%u개 항목을 CurseForge로 전환했습니다."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to CurseForge.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on CurseForge:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "%u개 항목을 CurseForge로 전환했습니다.\n"
+#~ "\n"
+#~ "CurseForge에서 찾을 수 없는 항목(%u개):\n"
+#~ "%s"
+
+#, c-format
+#~ msgid "Switched %u item to Modrinth."
+#~ msgid_plural "Switched %u items to Modrinth."
+#~ msgstr[0] "%u개 항목을 Modrinth로 전환했습니다."
+
+#, c-format
+#~ msgid ""
+#~ "Switched %u item(s) to Modrinth.\n"
+#~ "\n"
+#~ "Could not find %u item(s) on Modrinth:\n"
+#~ "%s"
+#~ msgstr ""
+#~ "%u개 항목을 Modrinth로 전환했습니다.\n"
+#~ "\n"
+#~ "Modrinth에서 찾을 수 없는 항목(%u개):\n"
+#~ "%s"
 
 #, c-format
 #~ msgid "Conflicts with %s"
