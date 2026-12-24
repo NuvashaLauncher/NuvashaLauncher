@@ -16,8 +16,11 @@ typedef struct {
   char *level_dat_path;
   char *icon_path;
   char *name;
+  char *mc_version;
   char *search_key;
   gint32 game_type;
+  gboolean hardcore;
+  gboolean allow_commands;
   gint64 last_played;
   gint64 seed;
   gboolean has_seed;

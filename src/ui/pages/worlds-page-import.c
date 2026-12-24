@@ -82,7 +82,17 @@ worlds_page_read_world_entry (const char *saves_dir, const char *folder_name)
       const char *lvl = nuvashalauncher_nbt_compound_get_string (data, "LevelName");
       w->name = g_strdup (lvl != NULL && *lvl != '\0' ? lvl : folder_name);
       w->game_type = nuvashalauncher_nbt_compound_get_int (data, "GameType", -1);
+      w->hardcore = nuvashalauncher_nbt_compound_get_byte (data, "hardcore", 0) != 0;
+      w->allow_commands = nuvashalauncher_nbt_compound_get_byte (data, "allowCommands", 0) != 0;
       w->last_played = nuvashalauncher_nbt_compound_get_long (data, "LastPlayed", 0);
+
+      NuvashaLauncherNbtTag *ver = nuvashalauncher_nbt_compound_get (data, "Version");
+      if (ver != NULL)
+        {
+          const char *vname = nuvashalauncher_nbt_compound_get_string (ver, "Name");
+          if (vname != NULL && *vname != '\0')
+            w->mc_version = g_strdup (vname);
+        }
 
       NuvashaLauncherNbtTag *wgs =
         nuvashalauncher_nbt_compound_get (data, "WorldGenSettings");

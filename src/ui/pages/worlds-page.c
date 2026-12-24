@@ -16,6 +16,7 @@ worlds_page_world_entry_free (WorldEntry *w)
   g_free (w->level_dat_path);
   g_free (w->icon_path);
   g_free (w->name);
+  g_free (w->mc_version);
   g_free (w->search_key);
   g_free (w);
 }

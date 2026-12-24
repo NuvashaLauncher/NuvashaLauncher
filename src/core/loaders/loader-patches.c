@@ -326,39 +326,59 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
       json_object_set_object_member (normalized, "arguments", g_steal_pointer (&args_obj));
     }
 
-  /* Libraries: normalize Prism maven/local entries and record local_paths. */
+  /* Libraries: normalize Prism libraries, mavenFiles, and mainJar entries. */
   g_autoptr (GHashTable) local_paths =
     g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
+  g_autoptr (JsonArray) libs_out = json_array_new ();
 
-  if (json_object_has_member (src, "libraries"))
+  static const char * const lib_arrays[] = { "libraries", "mavenFiles" };
+  for (gsize aidx = 0; aidx < G_N_ELEMENTS (lib_arrays); aidx++)
     {
-      JsonNode *libs_node = json_object_get_member (src, "libraries");
-      if (libs_node != NULL && JSON_NODE_HOLDS_ARRAY (libs_node))
+      if (!json_object_has_member (src, lib_arrays[aidx]))
+        continue;
+      JsonNode *libs_node = json_object_get_member (src, lib_arrays[aidx]);
+      if (libs_node == NULL || !JSON_NODE_HOLDS_ARRAY (libs_node))
+        continue;
+      JsonArray *libs_src = json_node_get_array (libs_node);
+      for (guint i = 0; i < json_array_get_length (libs_src); i++)
         {
-          JsonArray *libs_src = json_node_get_array (libs_node);
-          g_autoptr (JsonArray) libs_out = json_array_new ();
+          JsonNode *elem = json_array_get_element (libs_src, i);
+          if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
+            continue;
 
-          for (guint i = 0; i < json_array_get_length (libs_src); i++)
+          char *local_path = NULL;
+          JsonNode *norm_lib =
+            normalize_library_node (json_node_get_object (elem), instance_dir, &local_path);
+          if (norm_lib != NULL)
             {
-              JsonNode *elem = json_array_get_element (libs_src, i);
-              if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
-                continue;
-
-              char *local_path = NULL;
-              JsonNode *norm_lib =
-                normalize_library_node (json_node_get_object (elem), instance_dir, &local_path);
-              if (norm_lib != NULL)
-                {
-                  guint out_idx = json_array_get_length (libs_out);
-                  json_array_add_element (libs_out, norm_lib);
-                  if (local_path != NULL)
-                    g_hash_table_insert (local_paths, GUINT_TO_POINTER (out_idx), local_path);
-                }
+              guint out_idx = json_array_get_length (libs_out);
+              json_array_add_element (libs_out, norm_lib);
+              if (local_path != NULL)
+                g_hash_table_insert (local_paths, GUINT_TO_POINTER (out_idx), local_path);
             }
-
-          json_object_set_array_member (normalized, "libraries", g_steal_pointer (&libs_out));
         }
     }
+
+  if (json_object_has_member (src, "mainJar"))
+    {
+      JsonNode *mj = json_object_get_member (src, "mainJar");
+      if (mj != NULL && JSON_NODE_HOLDS_OBJECT (mj))
+        {
+          char *local_path = NULL;
+          JsonNode *norm_lib =
+            normalize_library_node (json_node_get_object (mj), instance_dir, &local_path);
+          if (norm_lib != NULL)
+            {
+              guint out_idx = json_array_get_length (libs_out);
+              json_array_add_element (libs_out, norm_lib);
+              if (local_path != NULL)
+                g_hash_table_insert (local_paths, GUINT_TO_POINTER (out_idx), local_path);
+            }
+        }
+    }
+
+  if (json_array_get_length (libs_out) > 0)
+    json_object_set_array_member (normalized, "libraries", g_steal_pointer (&libs_out));
 
   g_autoptr (JsonNode) norm_root = json_node_new (JSON_NODE_OBJECT);
   json_node_take_object (norm_root, g_steal_pointer (&normalized));

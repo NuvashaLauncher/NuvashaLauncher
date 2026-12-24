@@ -174,7 +174,7 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
     _("Modrinth & mod loaders"),
     NULL,
     GTK_LICENSE_CUSTOM,
-    _("Modpacks, mods, resource packs, and shaders are hosted by Modrinth and created by their respective authors.\n\n"
+    _("Modpacks, mods, resource packs, and shaders are hosted by Modrinth and CurseForge and created by their respective authors.\n\n"
       "Mod loaders are developed independently by the Fabric, Quilt, Forge, and NeoForge projects."));
 
   adw_dialog_set_title (dialog, _("About Nuvasha Launcher"));

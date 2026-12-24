@@ -460,7 +460,12 @@ world_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->item = g_object_ref (item);
   gtk_label_set_text (rw->title, w->name != NULL ? w->name : "");
 
-  g_autoptr (GString) sub = g_string_new (worlds_page_game_type_label (w->game_type));
+  g_autoptr (GString) sub = g_string_new (
+    w->hardcore ? _("Hardcore") : worlds_page_game_type_label (w->game_type));
+  if (w->allow_commands)
+    g_string_append_printf (sub, "  ·  %s", _("Cheats"));
+  if (w->mc_version != NULL && *w->mc_version != '\0')
+    g_string_append_printf (sub, "  ·  %s", w->mc_version);
   if (w->last_played > 0)
     {
       g_autoptr (GDateTime) dt =

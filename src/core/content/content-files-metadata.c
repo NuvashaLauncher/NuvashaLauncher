@@ -1224,8 +1224,149 @@ extract_pack_description (JsonNode *description)
   return clean->str[0] != '\0' ? g_strdup (clean->str) : NULL;
 }
 
+static const char *
+pack_format_mc_version (NuvashaLauncherContentType type, gint fmt, gboolean upper)
+{
+  if (type == NUVASHALAUNCHER_CONTENT_DATAPACK)
+    {
+      switch (fmt)
+        {
+        case 4:  return upper ? "1.14.4" : "1.13";
+        case 5:  return upper ? "1.16.1" : "1.15";
+        case 6:  return upper ? "1.16.5" : "1.16.2";
+        case 7:  return upper ? "1.17.1" : "1.17";
+        case 8:  return upper ? "1.18.1" : "1.18";
+        case 9:  return "1.18.2";
+        case 10: return upper ? "1.19.3" : "1.19";
+        case 12: return "1.19.4";
+        case 15: return upper ? "1.20.1" : "1.20";
+        case 18: return "1.20.2";
+        case 26: return upper ? "1.20.4" : "1.20.3";
+        case 41: return upper ? "1.20.6" : "1.20.5";
+        case 48: return upper ? "1.21.1" : "1.21";
+        case 57: return upper ? "1.21.3" : "1.21.2";
+        case 61: return "1.21.4";
+        case 71: return "1.21.5";
+        default: return NULL;
+        }
+    }
+
+  switch (fmt)
+    {
+    case 1:  return upper ? "1.8.9" : "1.6.1";
+    case 2:  return upper ? "1.10.2" : "1.9";
+    case 3:  return upper ? "1.12.2" : "1.11";
+    case 4:  return upper ? "1.14.4" : "1.13";
+    case 5:  return upper ? "1.16.1" : "1.15";
+    case 6:  return upper ? "1.16.5" : "1.16.2";
+    case 7:  return upper ? "1.17.1" : "1.17";
+    case 8:  return upper ? "1.18.2" : "1.18";
+    case 9:  return upper ? "1.19.2" : "1.19";
+    case 12: return "1.19.3";
+    case 13: return "1.19.4";
+    case 15: return upper ? "1.20.1" : "1.20";
+    case 18: return "1.20.2";
+    case 22: return upper ? "1.20.4" : "1.20.3";
+    case 32: return upper ? "1.20.6" : "1.20.5";
+    case 34: return upper ? "1.21.1" : "1.21";
+    case 42: return upper ? "1.21.3" : "1.21.2";
+    case 46: return "1.21.4";
+    case 55: return "1.21.5";
+    default: return NULL;
+    }
+}
+
+static gint
+read_pack_format_int (JsonNode *node)
+{
+  if (node == NULL)
+    return 0;
+  if (JSON_NODE_HOLDS_VALUE (node) && json_node_get_value_type (node) == G_TYPE_INT64)
+    return (gint) json_node_get_int (node);
+  if (JSON_NODE_HOLDS_ARRAY (node) && json_array_get_length (json_node_get_array (node)) > 0)
+    {
+      JsonNode *first = json_array_get_element (json_node_get_array (node), 0);
+      if (first != NULL && JSON_NODE_HOLDS_VALUE (first) &&
+          json_node_get_value_type (first) == G_TYPE_INT64)
+        return (gint) json_node_get_int (first);
+    }
+  return 0;
+}
+
 static void
-apply_resource_metadata (NuvashaLauncherContentFile *file)
+apply_pack_mcmeta_object (NuvashaLauncherContentFile *file,
+                          NuvashaLauncherContentType  type,
+                          JsonObject                 *pack)
+{
+  if (pack == NULL)
+    return;
+
+  JsonNode *description = json_object_get_member (pack, "description");
+  if (description != NULL)
+    {
+      char *parsed = extract_pack_description (description);
+      if (parsed != NULL)
+        {
+          g_free (file->description);
+          file->description = parsed;
+        }
+    }
+
+  gint min_fmt = 0;
+  gint max_fmt = 0;
+  gint base_fmt = read_pack_format_int (json_object_get_member (pack, "pack_format"));
+  min_fmt = max_fmt = base_fmt;
+
+  JsonNode *sup = json_object_get_member (pack, "supported_formats");
+  if (sup != NULL)
+    {
+      if (JSON_NODE_HOLDS_VALUE (sup) && json_node_get_value_type (sup) == G_TYPE_INT64)
+        min_fmt = max_fmt = (gint) json_node_get_int (sup);
+      else if (JSON_NODE_HOLDS_ARRAY (sup) && json_array_get_length (json_node_get_array (sup)) >= 2)
+        {
+          JsonArray *arr = json_node_get_array (sup);
+          min_fmt = read_pack_format_int (json_array_get_element (arr, 0));
+          max_fmt = read_pack_format_int (json_array_get_element (arr, 1));
+        }
+      else if (JSON_NODE_HOLDS_OBJECT (sup))
+        {
+          JsonObject *so = json_node_get_object (sup);
+          gint lo = read_pack_format_int (json_object_get_member (so, "min_inclusive"));
+          gint hi = read_pack_format_int (json_object_get_member (so, "max_inclusive"));
+          if (lo > 0)
+            min_fmt = lo;
+          if (hi > 0)
+            max_fmt = hi;
+        }
+    }
+
+  gint mf = read_pack_format_int (json_object_get_member (pack, "min_format"));
+  gint xf = read_pack_format_int (json_object_get_member (pack, "max_format"));
+  if (mf > 0)
+    min_fmt = mf;
+  if (xf > 0)
+    max_fmt = xf;
+
+  if (min_fmt > 0 && (file->version_name == NULL || file->version_name[0] == '\0'))
+    {
+      if (max_fmt < min_fmt)
+        max_fmt = min_fmt;
+      const char *lo_mc = pack_format_mc_version (type, min_fmt, FALSE);
+      const char *hi_mc = pack_format_mc_version (type, max_fmt, TRUE);
+      g_free (file->version_name);
+      if (lo_mc != NULL && hi_mc != NULL)
+        file->version_name = g_strcmp0 (lo_mc, hi_mc) == 0
+          ? g_strdup_printf ("MC %s (format %d)", lo_mc, min_fmt)
+          : g_strdup_printf ("MC %s–%s (format %d–%d)", lo_mc, hi_mc, min_fmt, max_fmt);
+      else if (min_fmt == max_fmt)
+        file->version_name = g_strdup_printf ("Format %d", min_fmt);
+      else
+        file->version_name = g_strdup_printf ("Format %d–%d", min_fmt, max_fmt);
+    }
+}
+
+static void
+apply_resource_metadata (NuvashaLauncherContentFile *file, NuvashaLauncherContentType type)
 {
   if (file->path != NULL && g_file_test (file->path, G_FILE_TEST_IS_DIR))
     {
@@ -1246,19 +1387,8 @@ apply_resource_metadata (NuvashaLauncherContentFile *file)
               JsonNode *pack = root != NULL && JSON_NODE_HOLDS_OBJECT (root)
                                  ? json_object_get_member (
                                      json_node_get_object (root), "pack") : NULL;
-              JsonNode *description = pack != NULL && JSON_NODE_HOLDS_OBJECT (pack)
-                                        ? json_object_get_member (
-                                            json_node_get_object (pack), "description")
-                                        : NULL;
-              if (description != NULL)
-                {
-                  char *parsed = extract_pack_description (description);
-                  if (parsed != NULL)
-                    {
-                      g_free (file->description);
-                      file->description = parsed;
-                    }
-                }
+              if (pack != NULL && JSON_NODE_HOLDS_OBJECT (pack))
+                apply_pack_mcmeta_object (file, type, json_node_get_object (pack));
             }
         }
 
@@ -1304,19 +1434,8 @@ apply_resource_metadata (NuvashaLauncherContentFile *file)
           JsonNode *pack = root != NULL && JSON_NODE_HOLDS_OBJECT (root)
                              ? json_object_get_member (
                                  json_node_get_object (root), "pack") : NULL;
-          JsonNode *description = pack != NULL && JSON_NODE_HOLDS_OBJECT (pack)
-                                    ? json_object_get_member (
-                                        json_node_get_object (pack), "description")
-                                    : NULL;
-          if (description != NULL)
-            {
-              char *parsed = extract_pack_description (description);
-              if (parsed != NULL)
-                {
-                  g_free (file->description);
-                  file->description = parsed;
-                }
-            }
+          if (pack != NULL && JSON_NODE_HOLDS_OBJECT (pack))
+            apply_pack_mcmeta_object (file, type, json_node_get_object (pack));
         }
     }
   if (icon != NULL && file->sha1 != NULL && file->local_icon_path == NULL)
@@ -1346,7 +1465,7 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
   if (type == NUVASHALAUNCHER_CONTENT_RESOURCE_PACK ||
       type == NUVASHALAUNCHER_CONTENT_DATAPACK)
     {
-      apply_resource_metadata (file);
+      apply_resource_metadata (file, type);
       return;
     }
   if (type == NUVASHALAUNCHER_CONTENT_SHADER_PACK)
