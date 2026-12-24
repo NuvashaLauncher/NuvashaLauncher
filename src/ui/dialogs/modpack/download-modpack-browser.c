@@ -632,8 +632,6 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
     {
       const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
         ? g_ptr_array_index (self->filter_versions, 0) : NULL;
-      const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len > 0)
-        ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
       guint sort_field = 6; /* TotalDownloads */
       if (g_strcmp0 (self->sort, "relevance") == 0)
         sort_field = 1;
@@ -648,7 +646,7 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
         .type = NUVASHALAUNCHER_CONTENT_MODPACK,
         .query = query != NULL ? query : "",
         .minecraft_version = mc_ver,
-        .loader = loader,
+        .loaders = self->filter_loaders,
         .category_ids = self->filter_categories,
         .sort_field = sort_field,
         .index = self->offset,

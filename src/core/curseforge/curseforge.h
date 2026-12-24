@@ -179,6 +179,7 @@ typedef struct {
   const char *query;
   const char *minecraft_version;
   const char *loader;
+  GPtrArray  *loaders;      /* const char* loader names, optional (overrides @loader when non-NULL) */
   GPtrArray  *category_ids; /* const char* numeric IDs, optional */
   guint       sort_field;   /* 1=Featured, 2=Popularity, 3=LastUpdated, 6=TotalDownloads */
   guint       index;

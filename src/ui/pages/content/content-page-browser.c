@@ -417,16 +417,12 @@ nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gbool
     watch->generation = ++self->browse.search_generation;
     if (self->browse.use_curseforge)
       {
-        const char *cf_loader = self->loader;
-        if (self->type == NUVASHALAUNCHER_CONTENT_MOD &&
-            self->browse.loaders != NULL && self->browse.loaders->len > 0)
-          cf_loader = g_ptr_array_index (self->browse.loaders, 0);
-
         NuvashaLauncherCurseforgeSearchQuery cf_query = {
           .type = self->type,
           .query = search->query,
           .minecraft_version = self->minecraft_version,
-          .loader = cf_loader,
+          .loader = self->loader,
+          .loaders = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->browse.loaders : NULL,
           .category_ids = self->browse.model->categories,
           .sort_field = cf_sort_field_from_string (self->browse.sort),
           .index = search->offset,
