@@ -40,6 +40,10 @@ typedef struct {
   char *project_name;
   char *search_key;  /* casefolded title and filename for installed search */
   char *description;
+  char *authors;
+  char *homepage;
+  char *license;
+  gboolean update_locked;
   gboolean local_metadata;
   gboolean metadata_checked;
   gboolean metadata_dirty;

@@ -27,6 +27,7 @@
 G_BEGIN_DECLS
 
 #define NUVASHALAUNCHER_MODPACK_ERROR (nuvashalauncher_modpack_error_quark ())
+#define NUVASHALAUNCHER_MODPACK_INVENTORY_FILE ".nuvasha-modpack"
 
 typedef enum {
   NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,     /* the index is not what the format says */

@@ -612,6 +612,9 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button G_GNUC_UNU
           NuvashaLauncherContentFile *file =
             g_ptr_array_index (self->installed.files, i);
 
+          if (file->update_locked)
+            continue;
+
           gint64 cf_pid = 0;
           gint64 cf_fid = 0;
           gboolean is_cf = FALSE;

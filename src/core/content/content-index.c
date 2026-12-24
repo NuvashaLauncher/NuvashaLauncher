@@ -70,6 +70,10 @@ entry_deep_copy (const NuvashaLauncherContentIndexEntry *src)
   copy->local_version = g_strdup (src->local_version);
   copy->project_name = g_strdup (src->project_name);
   copy->description = g_strdup (src->description);
+  copy->authors = g_strdup (src->authors);
+  copy->homepage = g_strdup (src->homepage);
+  copy->license = g_strdup (src->license);
+  copy->update_locked = src->update_locked;
   copy->icon_url = g_strdup (src->icon_url);
   copy->metadata_checked = src->metadata_checked;
   copy->local_icon_member = g_strdup (src->local_icon_member);
@@ -101,6 +105,9 @@ nuvashalauncher_content_index_entry_free (NuvashaLauncherContentIndexEntry *entr
   g_free (entry->local_version);
   g_free (entry->project_name);
   g_free (entry->description);
+  g_free (entry->authors);
+  g_free (entry->homepage);
+  g_free (entry->license);
   g_free (entry->icon_url);
   g_free (entry->local_icon_member);
   g_free (entry->local_icon_path);
@@ -204,6 +211,14 @@ entry_from_object (JsonObject *object, GError **error)
     object, "icon_url", ""));
   entry->description = g_strdup (json_object_get_string_member_with_default (
     object, "description", NULL));
+  entry->authors = g_strdup (json_object_get_string_member_with_default (
+    object, "authors", ""));
+  entry->homepage = g_strdup (json_object_get_string_member_with_default (
+    object, "homepage", ""));
+  entry->license = g_strdup (json_object_get_string_member_with_default (
+    object, "license", ""));
+  entry->update_locked = json_object_get_boolean_member_with_default (
+    object, "update_locked", FALSE);
   /* Older entries omitted descriptions even after reading local metadata. */
   /* Re-read older manifests once to pick up manifest-derived IDs and TOML dependencies. */
   gboolean current_ids = json_object_get_int_member_with_default (object, "manifest_version", 0) >= 7;
@@ -261,6 +276,17 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
   ADD_STRING ("project_name", entry->project_name);
   if (entry->metadata_checked || entry->description != NULL)
     ADD_STRING ("description", entry->description);
+  if (entry->authors != NULL && *entry->authors != '\0')
+    ADD_STRING ("authors", entry->authors);
+  if (entry->homepage != NULL && *entry->homepage != '\0')
+    ADD_STRING ("homepage", entry->homepage);
+  if (entry->license != NULL && *entry->license != '\0')
+    ADD_STRING ("license", entry->license);
+  if (entry->update_locked)
+    {
+      json_builder_set_member_name (builder, "update_locked");
+      json_builder_add_boolean_value (builder, TRUE);
+    }
   ADD_STRING ("icon_url", entry->icon_url);
   json_builder_set_member_name (builder, "manifest_version");
   json_builder_add_int_value (builder, entry->metadata_checked ? 7 : 0);

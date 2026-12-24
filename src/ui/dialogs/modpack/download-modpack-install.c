@@ -664,6 +664,10 @@ typedef struct {
   char *pack_path;
   char *instance_name;
   char *icon_url;
+  char *project_id;
+  char *version_id;
+  char *version_name;
+  char *summary;
   ModpackInstallFinishedFunc on_finished;
   gpointer user_data;
   GDestroyNotify destroy_data;
@@ -703,6 +707,10 @@ direct_modpack_job_finish (DirectModpackJob *job, gboolean success)
   g_clear_object (&job->manager);
   g_free (job->instance_name);
   g_free (job->icon_url);
+  g_free (job->project_id);
+  g_free (job->version_id);
+  g_free (job->version_name);
+  g_free (job->summary);
   g_free (job);
 }
 
@@ -863,6 +871,17 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
   g_autofree char *dest_dir = NULL;
   g_object_get (instance, "directory", &dest_dir, NULL);
 
+  /* Store modpack metadata on the instance so export & details show it. */
+  g_object_set (instance,
+                "modpack-name",
+                (st->pack->name != NULL && *st->pack->name != '\0') ? st->pack->name : st->final_name,
+                "modpack-summary", job->summary,
+                "modpack-version-id",
+                (st->pack->version != NULL && *st->pack->version != '\0')
+                  ? st->pack->version : job->version_name,
+                NULL);
+  nuvashalauncher_instance_manager_save (job->manager, NULL);
+
   /* Move staged files into the newly created instance directory. */
   {
     g_autoptr (GFile) src = g_file_new_for_path (st->staging_dir);
@@ -870,6 +889,23 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
     nuvashalauncher_fs_copy_tree (src, dst, NULL, NULL);
   }
   nuvashalauncher_fs_remove_tree (st->staging_dir);
+
+  /* Write managed modpack inventory for CurseForge modpack updates. */
+  if (job->project_id != NULL && *job->project_id != '\0' &&
+      job->version_id != NULL && *job->version_id != '\0')
+    {
+      g_autoptr (GKeyFile) record = g_key_file_new ();
+      g_key_file_set_string (record, "Modpack", "provider", "CurseForge");
+      g_key_file_set_string (record, "Modpack", "project-id", job->project_id);
+      g_key_file_set_string (record, "Modpack", "publication-id", job->version_id);
+      if (job->version_name != NULL && *job->version_name != '\0')
+        g_key_file_set_string (record, "Modpack", "publication-version", job->version_name);
+      else if (st->pack->version != NULL && *st->pack->version != '\0')
+        g_key_file_set_string (record, "Modpack", "publication-version", st->pack->version);
+      g_autofree char *inv_path =
+        g_build_filename (dest_dir, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
+      g_key_file_save_to_file (record, inv_path, NULL);
+    }
 
   /* Persist CurseForge provider, project_id, version_id, and required
    * dependencies into mods/.index.json for Check Dependencies & Export. */
@@ -1142,6 +1178,13 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
   job->pack_path = g_steal_pointer (&template);
   job->instance_name = g_strdup (name);
   job->icon_url = project != NULL ? g_strdup (project->icon_url) : NULL;
+  job->project_id = version->project_id != NULL
+    ? g_strdup (version->project_id)
+    : (project != NULL ? g_strdup (project->project_id) : NULL);
+  job->version_id = g_strdup (version->version_id);
+  job->version_name = g_strdup (version->version_number != NULL && *version->version_number != '\0'
+                                  ? version->version_number : version->name);
+  job->summary = project != NULL ? g_strdup (project->description) : NULL;
   job->on_finished = on_finished;
   job->user_data = user_data;
   job->destroy_data = destroy_data;

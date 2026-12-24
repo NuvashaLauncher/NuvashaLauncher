@@ -40,6 +40,9 @@ nuvashalauncher_content_file_free (NuvashaLauncherContentFile *file)
   g_free (file->project_name);
   g_free (file->search_key);
   g_free (file->description);
+  g_free (file->authors);
+  g_free (file->homepage);
+  g_free (file->license);
   g_free (file->icon_url);
   g_free (file->local_icon_member);
   g_free (file->local_icon_path);
@@ -571,6 +574,13 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
     file->icon_url = g_strdup (entry->icon_url);
   if (entry->description != NULL && *entry->description != '\0')
     file->description = g_strdup (entry->description);
+  if (entry->authors != NULL && *entry->authors != '\0')
+    file->authors = g_strdup (entry->authors);
+  if (entry->homepage != NULL && *entry->homepage != '\0')
+    file->homepage = g_strdup (entry->homepage);
+  if (entry->license != NULL && *entry->license != '\0')
+    file->license = g_strdup (entry->license);
+  file->update_locked = entry->update_locked;
   file->metadata_checked = entry->metadata_checked;
   if (entry->local_icon_member != NULL && *entry->local_icon_member != '\0')
     file->local_icon_member = g_strdup (entry->local_icon_member);

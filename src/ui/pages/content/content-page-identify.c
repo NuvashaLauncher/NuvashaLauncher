@@ -150,6 +150,10 @@ persist_identified_file (NuvashaLauncherContentPage *self, NuvashaLauncherConten
   entry.local_version = file->local_version;
   entry.project_name = file->project_name;
   entry.description = file->description;
+  entry.authors = file->authors;
+  entry.homepage = file->homepage;
+  entry.license = file->license;
+  entry.update_locked = file->update_locked;
   entry.icon_url = file->icon_url;
   entry.metadata_checked = file->metadata_checked;
   entry.local_icon_member = file->local_icon_member;

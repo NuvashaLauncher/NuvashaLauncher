@@ -653,6 +653,58 @@ read_declared_jars (NuvashaLauncherContentFile *file, JsonObject *object, const 
       }
 }
 
+static char *
+json_authors_string (JsonObject *object, const char *member)
+{
+  JsonNode *node = json_object_get_member (object, member);
+  if (node == NULL)
+    return NULL;
+  if (JSON_NODE_HOLDS_VALUE (node) && json_node_get_value_type (node) == G_TYPE_STRING)
+    return json_node_dup_string (node);
+  if (JSON_NODE_HOLDS_ARRAY (node))
+    {
+      JsonArray *arr = json_node_get_array (node);
+      g_autoptr (GString) out = g_string_new (NULL);
+      for (guint i = 0; i < json_array_get_length (arr); i++)
+        {
+          JsonNode *item = json_array_get_element (arr, i);
+          const char *name = NULL;
+          if (item == NULL)
+            continue;
+          if (JSON_NODE_HOLDS_VALUE (item) && json_node_get_value_type (item) == G_TYPE_STRING)
+            name = json_node_get_string (item);
+          else if (JSON_NODE_HOLDS_OBJECT (item))
+            name = json_object_get_string_member_with_default (json_node_get_object (item), "name", NULL);
+          if (name != NULL && *name != '\0')
+            {
+              if (out->len > 0)
+                g_string_append (out, ", ");
+              g_string_append (out, name);
+            }
+        }
+      return out->len > 0 ? g_string_free (g_steal_pointer (&out), FALSE) : NULL;
+    }
+  if (JSON_NODE_HOLDS_OBJECT (node))
+    {
+      /* Quilt contributors map: { "AuthorName": "Role", ... } */
+      GList *members = json_object_get_members (json_node_get_object (node));
+      g_autoptr (GString) out = g_string_new (NULL);
+      for (GList *l = members; l != NULL; l = l->next)
+        {
+          const char *name = l->data;
+          if (name != NULL && *name != '\0')
+            {
+              if (out->len > 0)
+                g_string_append (out, ", ");
+              g_string_append (out, name);
+            }
+        }
+      g_list_free (members);
+      return out->len > 0 ? g_string_free (g_steal_pointer (&out), FALSE) : NULL;
+    }
+  return NULL;
+}
+
 static void
 apply_local_json (NuvashaLauncherContentFile *file, const char *name,
                   const guint8 *data, gsize length, char **icon_member)
@@ -709,6 +761,18 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
               g_free (metadata_name);
             g_free (file->description);
             file->description = description;
+            g_free (file->authors);
+            file->authors = json_authors_string (metadata, "contributors");
+            g_free (file->license);
+            file->license = json_authors_string (metadata, "license");
+            JsonObject *contact = json_object_member (metadata, "contact");
+            if (contact != NULL)
+              {
+                g_free (file->homepage);
+                file->homepage = json_string_member (contact, "homepage");
+                if (file->homepage == NULL)
+                  file->homepage = json_string_member (contact, "sources");
+              }
             g_free (*icon_member);
             *icon_member = json_icon_member (metadata);
           }
@@ -730,6 +794,20 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
   file->local_id = json_string_member (object, "id");
   file->description = json_string_member (object, "description");
   file->version_name = json_string_member (object, "version");
+  g_free (file->authors);
+  file->authors = json_authors_string (object, "authors");
+  g_free (file->license);
+  file->license = json_authors_string (object, "license");
+  {
+    JsonObject *contact = json_object_member (object, "contact");
+    if (contact != NULL)
+      {
+        g_free (file->homepage);
+        file->homepage = json_string_member (contact, "homepage");
+        if (file->homepage == NULL)
+          file->homepage = json_string_member (contact, "sources");
+      }
+  }
   *icon_member = json_icon_member (object);
   local_dependency_node (object, "depends", file->required_dependencies);
   local_provided_ids_from_json (object, file->provided_ids);
@@ -838,8 +916,39 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
   file->local_id = json_string_member (object, "modid");
   file->description = json_string_member (object, "description");
   file->version_name = json_string_member (object, "version");
+  g_free (file->authors);
+  file->authors = json_authors_string (object, "authorList");
+  if (file->authors == NULL)
+    file->authors = json_authors_string (object, "authors");
+  g_free (file->homepage);
+  file->homepage = json_string_member (object, "url");
   *icon_member = json_string_member (object, "logoFile");
   file->local_metadata = TRUE;
+}
+
+static void
+apply_local_litemod (NuvashaLauncherContentFile *file, const guint8 *data, gsize length)
+{
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, (const char *) data, length, NULL))
+    return;
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    return;
+  JsonObject *object = json_node_get_object (root);
+  g_free (file->project_name);
+  g_free (file->local_id);
+  g_free (file->description);
+  g_free (file->version_name);
+  g_free (file->authors);
+  g_free (file->homepage);
+  file->project_name = json_string_member (object, "name");
+  file->local_id = json_string_member (object, "name");
+  file->description = json_string_member (object, "description");
+  file->version_name = json_string_member (object, "version");
+  file->authors = json_string_member (object, "author");
+  file->homepage = json_string_member (object, "url");
+  file->local_metadata = file->project_name != NULL;
 }
 
 static char *
@@ -996,9 +1105,29 @@ apply_local_toml (NuvashaLauncherContentFile *file, const guint8 *data, gsize le
         }
     }
   description = toml_string (lookup, "description");
+  g_autofree char *authors = toml_string (lookup, "authors");
+  g_autofree char *homepage = toml_string (lookup, "displayURL");
+  if (homepage == NULL)
+    homepage = toml_string (contents, "issueTrackerURL");
+  g_autofree char *license = toml_string (contents, "license");
   /* Forge often puts logoFile before the [[mods]] table, while the name
    * fields live inside it. */
   icon = toml_string (contents, "logoFile");
+  if (authors != NULL)
+    {
+      g_free (file->authors);
+      file->authors = g_steal_pointer (&authors);
+    }
+  if (homepage != NULL)
+    {
+      g_free (file->homepage);
+      file->homepage = g_steal_pointer (&homepage);
+    }
+  if (license != NULL)
+    {
+      g_free (file->license);
+      file->license = g_steal_pointer (&license);
+    }
   g_free (file->local_id);
   file->local_id = g_strdup (id);
   local_dependencies_from_toml (contents, file->local_id,
@@ -1233,6 +1362,7 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
     "mcmod.info",
     "META-INF/MANIFEST.MF",
     "META-INF/jarjar/metadata.json",
+    "litemod.json",
   };
   GByteArray *results[G_N_ELEMENTS (mod_members)] = { NULL };
   char *icon_member = NULL;
@@ -1253,6 +1383,8 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
     apply_local_toml (file, results[3]->data, results[3]->len, results[5], &icon_member);
   else if (results[4] != NULL)
     apply_local_mcmod (file, results[4]->data, results[4]->len, &icon_member);
+  else if (results[7] != NULL)
+    apply_local_litemod (file, results[7]->data, results[7]->len);
 
   if (results[6] != NULL)
     {

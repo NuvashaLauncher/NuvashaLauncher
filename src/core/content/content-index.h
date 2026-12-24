@@ -33,6 +33,10 @@ typedef struct {
   char *local_version;
   char *project_name;
   char *description;
+  char *authors;
+  char *homepage;
+  char *license;
+  gboolean update_locked;
   char *icon_url;
   gboolean metadata_checked;
   char *local_icon_member;

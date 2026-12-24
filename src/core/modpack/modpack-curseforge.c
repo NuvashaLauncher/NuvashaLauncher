@@ -448,6 +448,7 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
   g_autofree char *mc_version = NULL;
   g_autofree char *loader_version = NULL;
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
+  guint memory_mib = 0;
 
   g_object_get (instance,
                 "name", &name,
@@ -455,6 +456,7 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
                 "minecraft-version", &mc_version,
                 "loader", &loader,
                 "loader-version", &loader_version,
+                "memory-mib", &memory_mib,
                 NULL);
 
   g_autoptr (GHashTable) indexed_cf_files =
@@ -497,6 +499,11 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
         }
     }
   json_builder_end_array (b);
+  if (memory_mib > 0)
+    {
+      json_builder_set_member_name (b, "recommendedRam");
+      json_builder_add_int_value (b, (gint64) memory_mib);
+    }
   json_builder_end_object (b);
 
   json_builder_set_member_name (b, "manifestType");

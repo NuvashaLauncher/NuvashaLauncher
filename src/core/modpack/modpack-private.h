@@ -8,7 +8,6 @@
 #include "modpack.h"
 
 #define NUVASHALAUNCHER_MODPACK_FORMAT_VERSION 1
-#define NUVASHALAUNCHER_MODPACK_INVENTORY_FILE ".nuvasha-modpack"
 #define NUVASHALAUNCHER_MODPACK_RECOVERY_FILE ".nuvasha-modpack-pending"
 
 NuvashaLauncherTaskScope *extract_overrides_async (const char *archive_path,

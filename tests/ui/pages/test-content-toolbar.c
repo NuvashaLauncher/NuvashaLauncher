@@ -79,8 +79,13 @@ main (int argc, char **argv)
 
       g_assert_true (gtk_widget_is_ancestor (menu, page->installed.search_bar));
       g_assert_cmpint (g_menu_model_get_n_items (model), ==, mods ? 3 : 2);
-      const char *actions[] = { "add", "open-folder", "refresh", "update",
-                                "check-dependencies", "enable", "disable" };
+      const char *mod_actions[] = { "add", "open-folder", "refresh", "update",
+                                    "check-dependencies", "switch-curseforge", "switch-modrinth",
+                                    "enable", "disable" };
+      const char *other_actions[] = { "add", "open-folder", "refresh", "update",
+                                      "switch-curseforge", "switch-modrinth" };
+      const char **actions = mods ? mod_actions : other_actions;
+      guint expected_count = mods ? G_N_ELEMENTS (mod_actions) : G_N_ELEMENTS (other_actions);
       guint index = 0;
       for (int j = 0; j < g_menu_model_get_n_items (model); j++)
         {
@@ -89,7 +94,7 @@ main (int argc, char **argv)
           for (int k = 0; k < g_menu_model_get_n_items (section); k++)
             {
               g_autofree char *name = NULL;
-              g_assert_cmpuint (index, <, G_N_ELEMENTS (actions));
+              g_assert_cmpuint (index, <, expected_count);
               g_autofree char *expected = g_strconcat ("installed.", actions[index], NULL);
               g_assert_true (g_menu_model_get_item_attribute (section, k, G_MENU_ATTRIBUTE_ACTION,
                                                               "s", &name));
@@ -99,7 +104,7 @@ main (int argc, char **argv)
               index++;
             }
         }
-      g_assert_cmpuint (index, ==, mods ? 7 : 4);
+      g_assert_cmpuint (index, ==, expected_count);
       g_assert_nonnull (search);
       g_assert_true (gtk_widget_get_parent (search) == GTK_WIDGET (page->bar));
       nuvashalauncher_content_page_attach_header (page, header);

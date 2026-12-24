@@ -7,6 +7,7 @@
 #include "modpack-prism.h"
 
 #include "modpack.h"
+#include "content/content-index.h"
 #include "util/fs.h"
 
 #include <archive.h>
@@ -127,24 +128,251 @@ nuvashalauncher_modpack_is_prism_zip (const char *zip_path)
   return find_mmc_pack_prefix (zip_path, NULL);
 }
 
-static char *
-parse_instance_cfg_name (const char *cfg_text)
+typedef struct {
+  char *name;
+  gboolean override_memory;
+  guint max_mem_alloc;
+  gboolean override_java_args;
+  char *jvm_args;
+  char *managed_pack_type;
+  char *managed_pack_id;
+  char *managed_pack_name;
+  char *managed_pack_version_id;
+  char *managed_pack_version_name;
+} PrismCfgMeta;
+
+static void
+prism_cfg_meta_clear (PrismCfgMeta *m)
 {
+  g_free (m->name);
+  g_free (m->jvm_args);
+  g_free (m->managed_pack_type);
+  g_free (m->managed_pack_id);
+  g_free (m->managed_pack_name);
+  g_free (m->managed_pack_version_id);
+  g_free (m->managed_pack_version_name);
+}
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (PrismCfgMeta, prism_cfg_meta_clear)
+
+static void
+parse_instance_cfg (const char *cfg_text, PrismCfgMeta *out)
+{
+  memset (out, 0, sizeof (*out));
   if (cfg_text == NULL)
-    return NULL;
+    return;
 
   g_auto (GStrv) lines = g_strsplit (cfg_text, "\n", -1);
   for (guint i = 0; lines[i] != NULL; i++)
     {
       char *line = g_strstrip (lines[i]);
-      if (g_str_has_prefix (line, "name="))
+      const char *eq = strchr (line, '=');
+      if (eq == NULL || eq == line)
+        continue;
+      g_autofree char *key = g_strndup (line, (gsize) (eq - line));
+      const char *val = eq + 1;
+      if (val[0] == '\0')
+        continue;
+
+      if (g_str_equal (key, "name"))
         {
-          const char *val = line + 5;
-          if (val[0] != '\0')
-            return g_strdup (val);
+          g_free (out->name);
+          out->name = g_strdup (val);
+        }
+      else if (g_str_equal (key, "OverrideMemory"))
+        out->override_memory = g_ascii_strcasecmp (val, "true") == 0;
+      else if (g_str_equal (key, "MaxMemAlloc"))
+        {
+          gint64 v = g_ascii_strtoll (val, NULL, 10);
+          if (v > 0 && v <= G_MAXUINT)
+            out->max_mem_alloc = (guint) v;
+        }
+      else if (g_str_equal (key, "OverrideJavaArgs"))
+        out->override_java_args = g_ascii_strcasecmp (val, "true") == 0;
+      else if (g_str_equal (key, "JvmArgs"))
+        {
+          g_free (out->jvm_args);
+          out->jvm_args = g_strdup (val);
+        }
+      else if (g_str_equal (key, "ManagedPackType"))
+        {
+          g_free (out->managed_pack_type);
+          out->managed_pack_type = g_strdup (val);
+        }
+      else if (g_str_equal (key, "ManagedPackID"))
+        {
+          g_free (out->managed_pack_id);
+          out->managed_pack_id = g_strdup (val);
+        }
+      else if (g_str_equal (key, "ManagedPackName"))
+        {
+          g_free (out->managed_pack_name);
+          out->managed_pack_name = g_strdup (val);
+        }
+      else if (g_str_equal (key, "ManagedPackVersionID"))
+        {
+          g_free (out->managed_pack_version_id);
+          out->managed_pack_version_id = g_strdup (val);
+        }
+      else if (g_str_equal (key, "ManagedPackVersionName"))
+        {
+          g_free (out->managed_pack_version_name);
+          out->managed_pack_version_name = g_strdup (val);
         }
     }
-  return NULL;
+}
+
+static char *
+parse_toml_string_val (const char *val)
+{
+  if (val == NULL)
+    return NULL;
+  while (*val == ' ' || *val == '\t')
+    val++;
+  if (*val == '\'' || *val == '"')
+    {
+      char q = *val++;
+      const char *end = strrchr (val, q);
+      if (end != NULL && end >= val)
+        return g_strndup (val, (gsize) (end - val));
+    }
+  return g_strstrip (g_strdup (val));
+}
+
+static void
+import_packwiz_index_folder (const char *dest_dir,
+                             NuvashaLauncherContentType type,
+                             const char *folder_name)
+{
+  g_autofree char *index_dir = g_build_filename (dest_dir, folder_name, ".index", NULL);
+  g_autoptr (GDir) dir = g_dir_open (index_dir, 0, NULL);
+  if (dir == NULL)
+    return;
+
+  const char *fname = NULL;
+  while ((fname = g_dir_read_name (dir)) != NULL)
+    {
+      if (!g_str_has_suffix (fname, ".pw.toml"))
+        continue;
+      g_autofree char *toml_path = g_build_filename (index_dir, fname, NULL);
+      g_autofree char *contents = NULL;
+      if (!g_file_get_contents (toml_path, &contents, NULL, NULL))
+        continue;
+
+      g_autofree char *filename = NULL;
+      g_autofree char *name = NULL;
+      g_autofree char *url = NULL;
+      g_autofree char *hash_format = NULL;
+      g_autofree char *hash = NULL;
+      g_autofree char *provider = NULL;
+      g_autofree char *project_id = NULL;
+      g_autofree char *version_id = NULL;
+      g_autofree char *version_name = NULL;
+      g_autofree char *section = g_strdup ("");
+
+      g_auto (GStrv) lines = g_strsplit (contents, "\n", -1);
+      for (guint i = 0; lines[i] != NULL; i++)
+        {
+          char *line = g_strstrip (lines[i]);
+          if (line[0] == '\0' || line[0] == '#')
+            continue;
+          if (line[0] == '[')
+            {
+              char *close = strchr (line, ']');
+              if (close != NULL)
+                {
+                  g_free (section);
+                  section = g_strndup (line + 1, (gsize) (close - line - 1));
+                }
+              continue;
+            }
+          char *eq = strchr (line, '=');
+          if (eq == NULL)
+            continue;
+          g_autofree char *key = g_strstrip (g_strndup (line, (gsize) (eq - line)));
+          g_autofree char *val = parse_toml_string_val (eq + 1);
+          if (val == NULL || val[0] == '\0')
+            continue;
+
+          if (section[0] == '\0')
+            {
+              if (g_str_equal (key, "filename"))
+                { g_free (filename); filename = g_steal_pointer (&val); }
+              else if (g_str_equal (key, "name"))
+                { g_free (name); name = g_steal_pointer (&val); }
+              else if (g_str_equal (key, "x-prismlauncher-version-number"))
+                { g_free (version_name); version_name = g_steal_pointer (&val); }
+            }
+          else if (g_str_equal (section, "download"))
+            {
+              if (g_str_equal (key, "url"))
+                { g_free (url); url = g_steal_pointer (&val); }
+              else if (g_str_equal (key, "hash-format"))
+                { g_free (hash_format); hash_format = g_steal_pointer (&val); }
+              else if (g_str_equal (key, "hash"))
+                { g_free (hash); hash = g_steal_pointer (&val); }
+            }
+          else if (g_str_equal (section, "update.curseforge"))
+            {
+              g_free (provider);
+              provider = g_strdup ("CurseForge");
+              if (g_str_equal (key, "project-id"))
+                { g_free (project_id); project_id = g_steal_pointer (&val); }
+              else if (g_str_equal (key, "file-id"))
+                { g_free (version_id); version_id = g_steal_pointer (&val); }
+            }
+          else if (g_str_equal (section, "update.modrinth"))
+            {
+              g_free (provider);
+              provider = g_strdup ("Modrinth");
+              if (g_str_equal (key, "mod-id"))
+                { g_free (project_id); project_id = g_steal_pointer (&val); }
+              else if (g_str_equal (key, "version"))
+                { g_free (version_id); version_id = g_steal_pointer (&val); }
+            }
+        }
+
+      if (filename == NULL || filename[0] == '\0')
+        continue;
+
+      g_autofree char *item_path = g_build_filename (dest_dir, folder_name, filename, NULL);
+      if (!g_file_test (item_path, G_FILE_TEST_IS_REGULAR))
+        {
+          g_autofree char *dis = g_strconcat (item_path, ".disabled", NULL);
+          if (g_file_test (dis, G_FILE_TEST_IS_REGULAR))
+            {
+              g_free (item_path);
+              item_path = g_steal_pointer (&dis);
+            }
+        }
+      g_autoptr (GFile) gfile = g_file_new_for_path (item_path);
+      g_autoptr (GFileInfo) info = g_file_query_info (
+        gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
+        G_FILE_QUERY_INFO_NONE, NULL, NULL);
+
+      NuvashaLauncherContentIndexEntry entry = { 0 };
+      entry.filename = filename;
+      if (info != NULL)
+        {
+          entry.size = (guint64) g_file_info_get_size (info);
+          g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (info);
+          if (dt != NULL)
+            entry.mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+                               g_date_time_get_microsecond (dt);
+        }
+      if (g_strcmp0 (hash_format, "sha512") == 0)
+        entry.hash512 = hash;
+      else if (g_strcmp0 (hash_format, "sha1") == 0)
+        entry.hash = hash;
+      entry.download_url = url;
+      entry.provider = provider != NULL ? provider : "Modrinth";
+      entry.project_id = project_id;
+      entry.project_name = name;
+      entry.version_id = version_id;
+      entry.version_name = version_name;
+
+      nuvashalauncher_task_scope_unref_when_done (
+        nuvashalauncher_content_index_update_async (dest_dir, type, &entry, NULL, NULL));
+    }
 }
 
 static gboolean
@@ -323,7 +551,10 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
                                 &loader_version, has_patches, error))
     return NULL;
 
-  g_autofree char *name = parse_instance_cfg_name (instance_cfg_text);
+  g_auto (PrismCfgMeta) cfg = { 0 };
+  parse_instance_cfg (instance_cfg_text, &cfg);
+
+  g_autofree char *name = g_strdup (cfg.name);
   if (name == NULL)
     {
       g_autofree char *base = g_path_get_basename (zip_path);
@@ -337,6 +568,31 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
                                              mc_version, loader, loader_version, error);
   if (instance == NULL)
     return NULL;
+
+  /* Apply optional memory, JVM args, and managed pack metadata from instance.cfg. */
+  gboolean meta_changed = FALSE;
+  if (cfg.override_memory && cfg.max_mem_alloc > 0)
+    {
+      g_object_set (instance, "memory-mib", cfg.max_mem_alloc, NULL);
+      meta_changed = TRUE;
+    }
+  if (cfg.override_java_args && cfg.jvm_args != NULL && cfg.jvm_args[0] != '\0')
+    {
+      g_object_set (instance, "jvm-args", cfg.jvm_args, NULL);
+      meta_changed = TRUE;
+    }
+  if (cfg.managed_pack_name != NULL && cfg.managed_pack_name[0] != '\0')
+    {
+      g_object_set (instance, "modpack-name", cfg.managed_pack_name, NULL);
+      meta_changed = TRUE;
+    }
+  if (cfg.managed_pack_version_name != NULL && cfg.managed_pack_version_name[0] != '\0')
+    {
+      g_object_set (instance, "modpack-version-id", cfg.managed_pack_version_name, NULL);
+      meta_changed = TRUE;
+    }
+  if (meta_changed)
+    nuvashalauncher_instance_manager_save (manager, NULL);
 
   g_autofree char *dest_dir = NULL;
   g_object_get (instance, "directory", &dest_dir, NULL);
@@ -429,5 +685,30 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
     }
 
   archive_read_free (a);
+
+  /* Convert Prism's .index pw.toml files into Nuvasha's .index.json. */
+  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_MOD, "mods");
+  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resourcepacks");
+  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_SHADER_PACK, "shaderpacks");
+
+  /* Preserve Prism ManagedPack info in .nuvashalauncher-modpack.ini when supported. */
+  if (cfg.managed_pack_type != NULL &&
+      cfg.managed_pack_id != NULL && cfg.managed_pack_id[0] != '\0' &&
+      cfg.managed_pack_version_id != NULL && cfg.managed_pack_version_id[0] != '\0' &&
+      (g_str_equal (cfg.managed_pack_type, "flame") ||
+       g_str_equal (cfg.managed_pack_type, "modrinth")))
+    {
+      g_autoptr (GKeyFile) record = g_key_file_new ();
+      g_key_file_set_string (record, "Modpack", "provider",
+                             g_str_equal (cfg.managed_pack_type, "flame") ? "CurseForge" : "Modrinth");
+      g_key_file_set_string (record, "Modpack", "project-id", cfg.managed_pack_id);
+      g_key_file_set_string (record, "Modpack", "publication-id", cfg.managed_pack_version_id);
+      if (cfg.managed_pack_version_name != NULL && cfg.managed_pack_version_name[0] != '\0')
+        g_key_file_set_string (record, "Modpack", "publication-version", cfg.managed_pack_version_name);
+      g_autofree char *inv_path =
+        g_build_filename (dest_dir, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
+      g_key_file_save_to_file (record, inv_path, NULL);
+    }
+
   return g_steal_pointer (&instance);
 }
