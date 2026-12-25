@@ -137,7 +137,13 @@ cli_list_instances (CliListFormat format)
           g_autofree char *mc_version = NULL;
           g_autofree char *loader_version = NULL;
           g_autofree char *directory = NULL;
+          g_autofree char *account_id = NULL;
           NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
+          guint memory_mib = 0;
+          guint min_memory_mib = 0;
+          guint permgen_mib = 0;
+          guint64 play_time = 0;
+          gint64 last_played = 0;
 
           g_object_get (instance,
                         "name", &name,
@@ -145,6 +151,12 @@ cli_list_instances (CliListFormat format)
                         "loader", &loader,
                         "loader-version", &loader_version,
                         "directory", &directory,
+                        "account-id", &account_id,
+                        "memory-mib", &memory_mib,
+                        "min-memory-mib", &min_memory_mib,
+                        "permgen-mib", &permgen_mib,
+                        "play-time-seconds", &play_time,
+                        "last-played", &last_played,
                         NULL);
 
           json_builder_begin_object (builder);
@@ -163,6 +175,24 @@ cli_list_instances (CliListFormat format)
             }
           json_builder_set_member_name (builder, "directory");
           json_builder_add_string_value (builder, directory != NULL ? directory : "");
+          if (account_id != NULL && account_id[0] != '\0')
+            {
+              json_builder_set_member_name (builder, "account_id");
+              json_builder_add_string_value (builder, account_id);
+            }
+          json_builder_set_member_name (builder, "memory_mib");
+          json_builder_add_int_value (builder, (gint64) memory_mib);
+          json_builder_set_member_name (builder, "min_memory_mib");
+          json_builder_add_int_value (builder, (gint64) min_memory_mib);
+          json_builder_set_member_name (builder, "permgen_mib");
+          json_builder_add_int_value (builder, (gint64) permgen_mib);
+          json_builder_set_member_name (builder, "play_time_seconds");
+          json_builder_add_int_value (builder, (gint64) play_time);
+          if (last_played > 0)
+            {
+              json_builder_set_member_name (builder, "last_played");
+              json_builder_add_int_value (builder, last_played);
+            }
           json_builder_end_object (builder);
         }
       json_builder_end_array (builder);

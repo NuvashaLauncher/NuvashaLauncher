@@ -76,7 +76,7 @@ int cli_export_instance (const char *key, const char *output_path, const char *f
 int cli_clear_cache (void);
 
 /* cli-import.c */
-int cli_import_modpack (const char *archive_path, gboolean json_output);
+int cli_import_modpack (const char *archive_path, const char *custom_name, gboolean json_output);
 
 /* cli-headless.c */
 int cli_sign_in_microsoft (void);

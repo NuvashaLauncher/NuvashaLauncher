@@ -111,7 +111,7 @@ static const GOptionEntry cli_option_templates[] = {
   { "create-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Create a new instance", "NAME" },
   { "duplicate-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Duplicate an instance by UUID or name", "INSTANCE" },
   { "create-shortcut", 0, 0, G_OPTION_ARG_STRING, NULL, "Create a .desktop shortcut for an instance", "INSTANCE" },
-  { "name", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom name for --duplicate-instance or --create-shortcut", "NAME" },
+  { "name", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom name for --duplicate-instance, --create-shortcut, or --import", "NAME" },
   { "desktop", 0, 0, G_OPTION_ARG_NONE, NULL, "Also create the shortcut on the Desktop when using --create-shortcut", NULL },
   { "mc-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Minecraft version for --create-instance", "VERSION" },
   { "loader", 0, 0, G_OPTION_ARG_STRING, NULL, "Mod loader for --create-instance (vanilla, fabric, forge, neoforge, quilt, custom)", "LOADER" },
@@ -409,8 +409,9 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   else if (opts.server_address != NULL && opts.world_name != NULL)
     err_msg = "--server and --world cannot be used together";
   else if (opts.custom_name != NULL &&
-           opts.duplicate_instance == NULL && opts.create_shortcut == NULL)
-    err_msg = "--name can only be used with --duplicate-instance or --create-shortcut";
+           opts.duplicate_instance == NULL && opts.create_shortcut == NULL &&
+           opts.import_path == NULL)
+    err_msg = "--name can only be used with --duplicate-instance, --create-shortcut, or --import";
   else if (opts.shortcut_desktop && opts.create_shortcut == NULL)
     err_msg = "--desktop can only be used with --create-shortcut";
   else if (opts.keep_files && opts.remove_instance == NULL)
@@ -434,6 +435,8 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   else if (opts.min_ram != NULL &&
            !g_ascii_string_to_signed (opts.min_ram, 10, 1, G_MAXINT, &min_ram_mib, NULL))
     err_msg = "--min-ram must be a positive number of MiB";
+  else if (ram_mib > 0 && min_ram_mib > 0 && min_ram_mib > ram_mib)
+    err_msg = "--min-ram cannot exceed --ram";
   else if (opts.output_path != NULL && opts.export_instance == NULL)
     err_msg = "--output can only be used with --export-instance";
   else if (opts.export_format != NULL && opts.export_instance == NULL)
@@ -503,7 +506,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
                                       opts.offline, opts.offline_username,
                                       opts.shortcut_desktop, opts.json_output);
   else if (opts.import_path != NULL)
-    *exit_code = cli_import_modpack (opts.import_path, opts.json_output);
+    *exit_code = cli_import_modpack (opts.import_path, opts.custom_name, opts.json_output);
   else if (opts.remove_instance != NULL)
     *exit_code = cli_remove_instance (opts.remove_instance, opts.keep_files);
   else if (opts.export_instance != NULL)

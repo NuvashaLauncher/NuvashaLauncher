@@ -358,6 +358,24 @@ on_open (GApplication *app,
   g_application_activate (app);
 }
 
+static gboolean
+main_username_is_valid (const char *name)
+{
+  if (name == NULL || name[0] == '\0')
+    return FALSE;
+  g_autofree char *copy = g_strdup (name);
+  g_strstrip (copy);
+  gsize len = strlen (copy);
+  if (len == 0 || len > 16)
+    return FALSE;
+  for (gsize i = 0; i < len; i++)
+    {
+      if (!g_ascii_isalnum (copy[i]) && copy[i] != '_')
+        return FALSE;
+    }
+  return TRUE;
+}
+
 static int
 on_command_line (GApplication *app, GApplicationCommandLine *command_line,
                  gpointer user_data)
@@ -401,6 +419,7 @@ on_command_line (GApplication *app, GApplicationCommandLine *command_line,
         (account_id != NULL && launch_id == NULL) ||
         ((offline || offline_username != NULL) && launch_id == NULL) ||
         (account_id != NULL && (offline || offline_username != NULL)) ||
+        (offline_username != NULL && !main_username_is_valid (offline_username)) ||
         ((server_address != NULL || world_name != NULL) && launch_id == NULL) ||
         (server_address != NULL && world_name != NULL))
       {

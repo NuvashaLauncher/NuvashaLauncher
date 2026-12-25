@@ -264,6 +264,7 @@ test_extended_cli_commands (void)
                                         "--loader", "custom", "--loader-version", "1.0", NULL };
     const char *name_alone[] = { "--name", "Foo", NULL };
     const char *desktop_alone[] = { "--desktop", NULL };
+    const char *min_gt_max_ram[] = { "--launch", "Inst", "--ram", "1024", "--min-ram", "2048", NULL };
 
     CliBatchItem batch[] = {
       { .args = help_args },
@@ -287,6 +288,7 @@ test_extended_cli_commands (void)
       { .args = custom_loader_ver },
       { .args = name_alone },
       { .args = desktop_alone },
+      { .args = min_gt_max_ram },
     };
     run_cli_batch (batch, G_N_ELEMENTS (batch));
 
@@ -320,6 +322,7 @@ test_extended_cli_commands (void)
     g_assert_true (batch[18].exited && batch[18].exit_status == 2);
     g_assert_true (batch[19].exited && batch[19].exit_status == 2);
     g_assert_true (batch[20].exited && batch[20].exit_status == 2);
+    g_assert_true (batch[21].exited && batch[21].exit_status == 2);
 
     for (size_t i = 0; i < G_N_ELEMENTS (batch); i++)
       g_free (batch[i].stdout_buf);
@@ -409,6 +412,10 @@ test_extended_cli_commands (void)
     JsonObject *obj = json_array_get_object_element (arr, 0);
     g_assert_cmpstr (json_object_get_string_member (obj, "name"), ==, "CliPack");
     g_assert_cmpstr (json_object_get_string_member (obj, "loader"), ==, "fabric");
+    g_assert_true (json_object_has_member (obj, "memory_mib"));
+    g_assert_true (json_object_has_member (obj, "min_memory_mib"));
+    g_assert_true (json_object_has_member (obj, "permgen_mib"));
+    g_assert_true (json_object_has_member (obj, "play_time_seconds"));
     g_clear_pointer (&output, g_free);
   }
 
@@ -454,16 +461,16 @@ test_extended_cli_commands (void)
     g_assert_true (g_file_test (zip_path, G_FILE_TEST_EXISTS));
     g_clear_pointer (&output, g_free);
 
-    const char *imp_mrpack[] = { "--import", mrpack_path, "--json", NULL };
+    const char *imp_mrpack[] = { "--import", mrpack_path, "--name", "Imported Mrpack", "--json", NULL };
     output = run_cli_v (imp_mrpack, &status);
     g_assert_cmpint (status, ==, 0);
-    g_assert_nonnull (strstr (output, "\"name\""));
+    g_assert_nonnull (strstr (output, "\"name\" : \"Imported Mrpack\""));
     g_clear_pointer (&output, g_free);
 
-    const char *imp_zip[] = { "--import", zip_path, "--json", NULL };
+    const char *imp_zip[] = { "--import", zip_path, "--name", "Imported Zip", "--json", NULL };
     output = run_cli_v (imp_zip, &status);
     g_assert_cmpint (status, ==, 0);
-    g_assert_nonnull (strstr (output, "\"name\""));
+    g_assert_nonnull (strstr (output, "\"name\" : \"Imported Zip\""));
     g_clear_pointer (&output, g_free);
   }
 
