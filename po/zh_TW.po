@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:20-0300\n"
+"POT-Creation-Date: 2026-12-25 15:34-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -253,14 +253,9 @@ msgid "Other"
 msgstr "其他"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Could not load categories"
 msgstr "无法加载分类"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/core/modrinth/modrinth-categories.c
-msgid "Categories"
-msgstr "類別"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
@@ -270,6 +265,12 @@ msgstr "類別"
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "重試"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/modrinth/modrinth-categories.c
+msgid "Categories"
+msgstr "類別"
 
 #: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
@@ -433,10 +434,14 @@ msgstr ""
 "並將檔案放入執行個體資料夾。"
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Manual Download Required"
 msgstr "需要手動下載"
 
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
 msgid "Close"
@@ -597,6 +602,15 @@ msgstr[0] "更新了 %u 項"
 msgstr[1] "更新了 %u 項"
 
 #: src/ui/pages/content/content-page-updates.c
+msgid ""
+"Configure a CurseForge API key in Preferences to check CurseForge updates."
+msgstr "請在偏好設定中設定 CurseForge API 金鑰以檢查 CurseForge 更新。"
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Updates are available on CurseForge but require manual download."
+msgstr "CurseForge 上有可用更新，但需要手動下載。"
+
+#: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "一切都是最新的"
 
@@ -708,6 +722,13 @@ msgstr "篩選模組包"
 msgid "Browse modpacks"
 msgstr "浏览模组包"
 
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
+msgstr "「%s」的作者已在 CurseForge 上停用第三方下載。請從 CurseForge 手動下載模組包 ZIP 檔案並在 Nuvasha Launcher 中匯入。"
+
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr "找不到要求的檔案、專案或相容版本。"
@@ -772,6 +793,17 @@ msgstr "该项目未发布任何 Nuvasha Launcher 可安装的包文件。"
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "下載模組包"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, c-format
+msgid ""
+"%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgid_plural ""
+"%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgstr[0] "「%2$s」中有 %1$u 個模組在 CurseForge 上停用了第三方下載，必須手動下載。"
+msgstr[1] "「%2$s」中有 %1$u 個模組在 CurseForge 上停用了第三方下載，必須手動下載。"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1829,6 +1861,10 @@ msgstr "版本"
 msgid "View project details"
 msgstr "檢視專案詳細資訊"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Manual download"
+msgstr "手動下載"
+
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
 msgstr "在 YouTube 上觀看"
@@ -2861,3 +2897,4 @@ msgstr "執行個體設定（深色主題）"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "模組包瀏覽與下載器（深色主題）"
+

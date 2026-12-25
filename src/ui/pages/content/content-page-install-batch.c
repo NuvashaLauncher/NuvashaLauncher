@@ -13,11 +13,55 @@
  * ---------------------------------------------------------- */
 
 typedef struct {
+  NuvashaLauncherModrinthDependency *dep;
+  gboolean is_curseforge;
+} BatchQueuedDep;
+
+static void
+batch_queued_dep_free (BatchQueuedDep *q)
+{
+  if (q == NULL)
+    return;
+  nuvashalauncher_modrinth_dependency_free (q->dep);
+  g_free (q);
+}
+
+static BatchQueuedDep *
+batch_queued_dep_new (NuvashaLauncherModrinthDependency *dep, gboolean is_curseforge)
+{
+  BatchQueuedDep *q = g_new0 (BatchQueuedDep, 1);
+  q->dep = nuvashalauncher_modrinth_dependency_copy (dep);
+  q->is_curseforge = is_curseforge;
+  return q;
+}
+
+static NuvashaLauncherModrinthVersion *
+pick_best_version (GPtrArray *versions)
+{
+  if (versions == NULL || versions->len == 0)
+    return NULL;
+  NuvashaLauncherModrinthVersion *best_dl = NULL;
+  for (guint i = 0; i < versions->len; i++)
+    {
+      NuvashaLauncherModrinthVersion *cand = g_ptr_array_index (versions, i);
+      NuvashaLauncherModrinthFile *pf = nuvashalauncher_modrinth_version_primary_file (cand);
+      if (pf != NULL && pf->url != NULL && pf->url[0] != '\0')
+        {
+          if (best_dl == NULL)
+            best_dl = cand;
+          if (g_strcmp0 (cand->version_type, "release") == 0)
+            return cand;
+        }
+    }
+  return best_dl != NULL ? best_dl : g_ptr_array_index (versions, 0);
+}
+
+typedef struct {
   NuvashaLauncherContentPage *page;
   GPtrArray *pending_projects;  /* NuvashaLauncherModrinthProject* */
   GPtrArray *selected_titles;   /* char* */
   GPtrArray *files;             /* InstallFile* (all files to install) */
-  GPtrArray *queue;             /* NuvashaLauncherModrinthDependency* */
+  GPtrArray *queue;             /* BatchQueuedDep* */
   GPtrArray *dependency_titles; /* char* */
   GHashTable *seen;             /* project_id -> TRUE */
   GCancellable *cancellable;
@@ -25,23 +69,12 @@ typedef struct {
   gulong cancel_handler;
   guint in_flight;
   gboolean skip_confirm;
-  gboolean use_curseforge;
 } BatchPlanRun;
 
 typedef struct {
   BatchPlanRun *batch;
   gboolean use_curseforge;
 } BatchDepOp;
-
-static gboolean
-project_id_is_numeric (const char *id)
-{
-  if (id == NULL || id[0] == '\0')
-    return FALSE;
-  char *end = NULL;
-  gint64 val = g_ascii_strtoll (id, &end, 10);
-  return end != id && *end == '\0' && val > 0;
-}
 
 typedef struct {
   BatchPlanRun *batch;
@@ -110,7 +143,7 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
 
   if (versions != NULL && versions->len > 0)
     {
-      NuvashaLauncherModrinthVersion *version = g_ptr_array_index (versions, 0);
+      NuvashaLauncherModrinthVersion *version = pick_best_version (versions);
       const char *title = current->title != NULL ? current->title : version->name;
 
       g_ptr_array_add (batch->selected_titles, g_strdup (title));
@@ -132,7 +165,7 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
                   !g_hash_table_contains (batch->seen, dep->project_id))
                 {
                   g_hash_table_add (batch->seen, g_strdup (dep->project_id));
-                  g_ptr_array_add (batch->queue, nuvashalauncher_modrinth_dependency_copy (dep));
+                  g_ptr_array_add (batch->queue, batch_queued_dep_new (dep, FALSE));
                 }
             }
         }
@@ -210,7 +243,7 @@ on_batch_cf_project_versions_ready (GObject *source G_GNUC_UNUSED,
                   !g_hash_table_contains (batch->seen, dep->project_id))
                 {
                   g_hash_table_add (batch->seen, g_strdup (dep->project_id));
-                  g_ptr_array_add (batch->queue, nuvashalauncher_modrinth_dependency_copy (dep));
+                  g_ptr_array_add (batch->queue, batch_queued_dep_new (dep, TRUE));
                 }
             }
         }
@@ -254,7 +287,7 @@ batch_plan_resolve_projects (BatchPlanRun *batch)
       op->project = p;
       batch->in_flight++;
 
-      if (batch->use_curseforge)
+      if (p->is_curseforge)
         {
           guint mod_id = (guint) g_ascii_strtoull (p->project_id, NULL, 10);
           const char *cf_loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL;
@@ -319,7 +352,7 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
 
   if (versions != NULL && versions->len > 0)
     {
-      NuvashaLauncherModrinthVersion *version = g_ptr_array_index (versions, 0);
+      NuvashaLauncherModrinthVersion *version = pick_best_version (versions);
       const char *title = version->name != NULL ? version->name : version->project_id;
       NuvashaLauncherContentFile *installed =
         installed_project_file (self, version->project_id);
@@ -352,7 +385,7 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
                   !g_hash_table_contains (batch->seen, dep->project_id))
                 {
                   g_hash_table_add (batch->seen, g_strdup (dep->project_id));
-                  g_ptr_array_add (batch->queue, nuvashalauncher_modrinth_dependency_copy (dep));
+                  g_ptr_array_add (batch->queue, batch_queued_dep_new (dep, use_curseforge));
                 }
             }
         }
@@ -376,13 +409,14 @@ batch_plan_resolve_dependencies (BatchPlanRun *batch)
   /* Drain all queued dependencies in parallel. */
   while (batch->queue->len > 0)
     {
-      NuvashaLauncherModrinthDependency *dep = g_ptr_array_steal_index (batch->queue, 0);
-      g_autofree char *project_id = g_strdup (dep->project_id);
-      nuvashalauncher_modrinth_dependency_free (dep);
+      BatchQueuedDep *q = g_ptr_array_steal_index (batch->queue, 0);
+      g_autofree char *project_id = g_strdup (q->dep->project_id);
+      gboolean use_cf = q->is_curseforge;
+      batch_queued_dep_free (q);
 
       BatchDepOp *dep_op = g_new0 (BatchDepOp, 1);
       dep_op->batch = batch;
-      dep_op->use_curseforge = batch->use_curseforge || project_id_is_numeric (project_id);
+      dep_op->use_curseforge = use_cf;
 
       batch->in_flight++;
       if (dep_op->use_curseforge)
@@ -552,12 +586,11 @@ nuvashalauncher_content_page_start_batch_plan (NuvashaLauncherContentPage *self,
 
   BatchPlanRun *batch = g_new0 (BatchPlanRun, 1);
   batch->page = self;
-  batch->use_curseforge = self->browse.use_curseforge;
   g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &batch->page);
   batch->pending_projects = projects;
   batch->selected_titles = g_ptr_array_new_with_free_func (g_free);
   batch->files = g_ptr_array_new_with_free_func ((GDestroyNotify) content_install_file_free);
-  batch->queue = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+  batch->queue = g_ptr_array_new_with_free_func ((GDestroyNotify) batch_queued_dep_free);
   batch->dependency_titles = g_ptr_array_new_with_free_func (g_free);
   batch->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   batch->children_cancellable = g_cancellable_new ();
@@ -587,7 +620,7 @@ nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *sel
   batch->page = g_object_ref (self);
   batch->selected_titles = g_ptr_array_new_with_free_func (g_free);
   batch->files = g_ptr_array_new_with_free_func ((GDestroyNotify) content_install_file_free);
-  batch->queue = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+  batch->queue = g_ptr_array_new_with_free_func ((GDestroyNotify) batch_queued_dep_free);
   batch->dependency_titles = g_ptr_array_new_with_free_func (g_free);
   batch->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   batch->skip_confirm = TRUE;
@@ -633,7 +666,7 @@ nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *sel
                   installed_project_file (self, dep->project_id) == NULL)
                 {
                   g_hash_table_add (batch->seen, g_strdup (dep->project_id));
-                  g_ptr_array_add (batch->queue, nuvashalauncher_modrinth_dependency_copy (dep));
+                  g_ptr_array_add (batch->queue, batch_queued_dep_new (dep, item->version->is_curseforge));
                 }
             }
         }

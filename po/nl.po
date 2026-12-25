@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:20-0300\n"
+"POT-Creation-Date: 2026-12-25 15:34-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -257,14 +257,9 @@ msgid "Other"
 msgstr "Overig"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Could not load categories"
 msgstr "Categorieën konden niet worden geladen"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/core/modrinth/modrinth-categories.c
-msgid "Categories"
-msgstr "Categorieën"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
@@ -274,6 +269,12 @@ msgstr "Categorieën"
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Opnieuw proberen"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/modrinth/modrinth-categories.c
+msgid "Categories"
+msgstr "Categorieën"
 
 #: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
@@ -441,10 +442,14 @@ msgstr ""
 "bestanden in je instantiemap."
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Manual Download Required"
 msgstr "Handmatige download vereist"
 
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
 msgid "Close"
@@ -605,6 +610,15 @@ msgstr[0] "%u item bijgewerkt"
 msgstr[1] "%u items bijgewerkt"
 
 #: src/ui/pages/content/content-page-updates.c
+msgid ""
+"Configure a CurseForge API key in Preferences to check CurseForge updates."
+msgstr "Configureer een CurseForge API-sleutel in Voorkeuren om te controleren op CurseForge-updates."
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Updates are available on CurseForge but require manual download."
+msgstr "Er zijn updates beschikbaar op CurseForge, maar deze vereisen een handmatige download."
+
+#: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Alles is up-to-date"
 
@@ -716,6 +730,13 @@ msgstr "Modpacks filteren"
 msgid "Browse modpacks"
 msgstr "Modpacks bekijken"
 
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
+msgstr "De auteur van \"%s\" heeft downloads door derden uitgeschakeld op CurseForge. Download het modpack-zipbestand handmatig van CurseForge en importeer het in Nuvasha Launcher."
+
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr ""
@@ -782,6 +803,17 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Modpack downloaden"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, c-format
+msgid ""
+"%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgid_plural ""
+"%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgstr[0] "%u mod in \"%s\" heeft downloads door derden uitgeschakeld op CurseForge en moet handmatig worden gedownload."
+msgstr[1] "%u mods in \"%s\" hebben downloads door derden uitgeschakeld op CurseForge en moeten handmatig worden gedownload."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1887,6 +1919,10 @@ msgstr "Versies"
 msgid "View project details"
 msgstr "Projectdetails bekijken"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Manual download"
+msgstr "Handmatige download"
+
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
 msgstr "Bekijken op YouTube"
@@ -2947,3 +2983,4 @@ msgstr "Instantie-instellingen (donker thema)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modpack-browser en downloader (donker thema)"
+

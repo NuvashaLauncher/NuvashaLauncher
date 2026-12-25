@@ -31,6 +31,10 @@ G_BEGIN_DECLS
 /* The Modrinth API v2. */
 #define NUVASHALAUNCHER_MODRINTH_URL "https://api.modrinth.com/v2"
 
+/* Override base URL for tests; NULL resets to NUVASHALAUNCHER_MODRINTH_URL. */
+void        nuvashalauncher_modrinth_set_base_url (const char *base_url);
+const char *nuvashalauncher_modrinth_get_base_url (void);
+
 /* Modrinth asks every client to name itself, and to carry an address its
  * operators can reach it at if they need to. */
 #define NUVASHALAUNCHER_MODRINTH_USER_AGENT \
@@ -93,6 +97,7 @@ typedef struct {
   char *icon_url;
   guint64 downloads;
   guint64 followers;
+  gboolean is_curseforge;
 
   /* What the /search answer also said: every Minecraft version the
    * project lists itself for, and what it tags itself with. */
@@ -276,6 +281,7 @@ typedef struct {
   gint64 published_usec;
   gboolean has_published_usec;
   guint64 downloads;
+  gboolean is_curseforge;
   GPtrArray *game_versions;  /* const char* */
   GPtrArray *loaders;        /* const char* */
   GPtrArray *files;          /* NuvashaLauncherModrinthFile* */

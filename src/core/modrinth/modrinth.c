@@ -34,6 +34,23 @@
 #include "util/i18n.h"
 #include "util/json.h"
 
+static char *modrinth_custom_base_url = NULL;
+
+void
+nuvashalauncher_modrinth_set_base_url (const char *base_url)
+{
+  g_free (modrinth_custom_base_url);
+  modrinth_custom_base_url = (base_url != NULL && base_url[0] != '\0')
+    ? g_strdup (base_url) : NULL;
+}
+
+const char *
+nuvashalauncher_modrinth_get_base_url (void)
+{
+  return modrinth_custom_base_url != NULL
+    ? modrinth_custom_base_url : NUVASHALAUNCHER_MODRINTH_URL;
+}
+
 #include <json-glib/json-glib.h>
 #include <string.h>
 
@@ -110,7 +127,7 @@ nuvashalauncher_modrinth_details_async (const char *project_id, GAsyncReadyCallb
     g_autofree char *escaped_id =
       g_uri_escape_string (project_id, NULL, FALSE);
 
-    url = g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/project/%s", escaped_id);
+    url = g_strdup_printf ("%s/project/%s", nuvashalauncher_modrinth_get_base_url (), escaped_id);
   }
   return nuvashalauncher_modrinth_get_async (url, callback, user_data, details_answer,
                     NUVASHALAUNCHER_NOT_FOUND_IS_ERROR);
@@ -223,12 +240,12 @@ nuvashalauncher_modrinth_versions_async (const char *project_id, NuvashaLauncher
 
   if (escaped_loaders != NULL)
     url = g_strdup_printf (
-        NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version?game_versions=%s&loaders=%s",
-        escaped_id, escaped_game, escaped_loaders);
+        "%s/project/%s/version?game_versions=%s&loaders=%s",
+        nuvashalauncher_modrinth_get_base_url (), escaped_id, escaped_game, escaped_loaders);
   else
     url = g_strdup_printf (
-        NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version?game_versions=%s",
-        escaped_id, escaped_game);
+        "%s/project/%s/version?game_versions=%s",
+        nuvashalauncher_modrinth_get_base_url (), escaped_id, escaped_game);
 
   return nuvashalauncher_modrinth_get_with_data_async (
     url, callback, user_data, versions_answer,
@@ -362,7 +379,7 @@ nuvashalauncher_modrinth_categories_async (const char        *project_type,
       return g_steal_pointer (&scope);
     }
 
-  g_autofree char *url = g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/tag/category");
+  g_autofree char *url = g_strdup_printf ("%s/tag/category", nuvashalauncher_modrinth_get_base_url ());
 
   return nuvashalauncher_modrinth_get_with_data_async (
     url, callback, user_data, categories_answer,
@@ -412,8 +429,8 @@ nuvashalauncher_modrinth_version_by_hash_async (const char *sha1,
     g_autofree char *escaped_sha1 =
       g_uri_escape_string (sha1, NULL, FALSE);
 
-    url = g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/version_file/%s?algorithm=sha1",
-                           escaped_sha1);
+    url = g_strdup_printf ("%s/version_file/%s?algorithm=sha1",
+                           nuvashalauncher_modrinth_get_base_url (), escaped_sha1);
   }
   return nuvashalauncher_modrinth_get_async (url, callback, user_data, version_answer,
                     NUVASHALAUNCHER_NOT_FOUND_IS_ERROR);
@@ -433,8 +450,8 @@ nuvashalauncher_modrinth_version_by_id_async (const char *version_id,
                                   gpointer user_data)
 {
   g_autofree char *escaped = g_uri_escape_string (version_id, NULL, FALSE);
-  g_autofree char *url = g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/version/%s",
-                                          escaped);
+  g_autofree char *url = g_strdup_printf ("%s/version/%s",
+                                          nuvashalauncher_modrinth_get_base_url (), escaped);
 
   return nuvashalauncher_modrinth_get_async (url, callback, user_data, version_answer,
                     NUVASHALAUNCHER_NOT_FOUND_IS_ERROR);
@@ -470,7 +487,8 @@ nuvashalauncher_modrinth_modpack_versions_async (const char *project_id,
                                                gpointer user_data)
 {
   g_autofree char *escaped = g_uri_escape_string (project_id, NULL, FALSE);
-  g_autofree char *url = g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version", escaped);
+  g_autofree char *url = g_strdup_printf ("%s/project/%s/version",
+                                          nuvashalauncher_modrinth_get_base_url (), escaped);
 
   return nuvashalauncher_modrinth_get_async (url, callback, user_data, modpack_versions_answer,
                                            NUVASHALAUNCHER_NOT_FOUND_IS_ERROR);
@@ -762,7 +780,9 @@ nuvashalauncher_modrinth_channel_updates_async (
   NuvashaLauncherContentType type, GPtrArray *hashes, const char *minecraft_version,
   const char *loader, const char *channel, GAsyncReadyCallback callback, gpointer user_data)
 {
-  return updates_by_hashes_url_async (NUVASHALAUNCHER_MODRINTH_URL "/version_files/update",
+  g_autofree char *url = g_strdup_printf ("%s/version_files/update",
+                                          nuvashalauncher_modrinth_get_base_url ());
+  return updates_by_hashes_url_async (url,
                                      type, hashes, minecraft_version, loader,
                                      channel, callback, user_data);
 }
@@ -868,10 +888,12 @@ nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
 
   body = build_batch_hashes_body (hashes);
 
+  g_autofree char *vf_url = g_strdup_printf ("%s/version_files",
+                                             nuvashalauncher_modrinth_get_base_url ());
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_json_post_cached_async (
       nuvashalauncher_downloads_get_service (),
-      NUVASHALAUNCHER_MODRINTH_URL "/version_files", body,
+      vf_url, body,
       NUVASHALAUNCHER_MODRINTH_USER_AGENT,
       modrinth_post_json_ready,
       g_object_ref (nuvashalauncher_task_scope_task (scope))),
@@ -993,7 +1015,8 @@ nuvashalauncher_modrinth_projects_by_ids_async (GPtrArray          *project_ids,
   root = json_builder_get_root (builder);
   ids_json = json_to_string (root, FALSE);
   escaped = g_uri_escape_string (ids_json, NULL, FALSE);
-  url = g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/projects?ids=%s", escaped);
+  url = g_strdup_printf ("%s/projects?ids=%s",
+                         nuvashalauncher_modrinth_get_base_url (), escaped);
 
   return nuvashalauncher_modrinth_get_async (url, callback, user_data,
                                              projects_by_ids_answer,

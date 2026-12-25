@@ -193,6 +193,24 @@ on_modpack_picker_install (GtkButton *button, NuvashaLauncherModrinthVersion *ve
       return;
     }
 
+  if (version->is_curseforge)
+    {
+      NuvashaLauncherModrinthFile *pf = nuvashalauncher_modrinth_version_primary_file (version);
+      if (pf == NULL || pf->url == NULL || pf->url[0] == '\0')
+        {
+          const char *title = state->project->title != NULL ? state->project->title : version->name;
+          g_autofree char *body = g_strdup_printf (
+            _("The author of \"%s\" disabled third-party downloads on CurseForge. "
+              "Download the modpack zip manually from CurseForge and import it in Nuvasha Launcher."),
+            title != NULL ? title : "");
+          AdwDialog *alert = adw_alert_dialog_new (_("Manual Download Required"), body);
+          adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
+          adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
+          adw_dialog_present (alert, GTK_WIDGET (state->picker));
+          return;
+        }
+    }
+
   nuvashalauncher_modrinth_version_picker_set_working (state->picker, TRUE);
   ModpackPickerDownloadJob *job = g_new0 (ModpackPickerDownloadJob, 1);
   job->version_id = g_strdup (id);
@@ -236,9 +254,18 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
           versions = g_ptr_array_new_with_free_func (
             (GDestroyNotify) nuvashalauncher_modrinth_version_free);
           for (guint i = 0; i < cf_files->len; i++)
-            g_ptr_array_add (versions,
-                             nuvashalauncher_curseforge_file_to_modrinth_version (
-                               g_ptr_array_index (cf_files, i)));
+            {
+              NuvashaLauncherModrinthVersion *v =
+                nuvashalauncher_curseforge_file_to_modrinth_version (
+                  g_ptr_array_index (cf_files, i));
+              if (self->filter_loaders != NULL && self->filter_loaders->len > 1 &&
+                  !version_matches_filter_list (v->loaders, self->filter_loaders))
+                {
+                  nuvashalauncher_modrinth_version_free (v);
+                  continue;
+                }
+              g_ptr_array_add (versions, v);
+            }
         }
     }
   else
@@ -313,14 +340,14 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
   fetch->project = nuvashalauncher_modrinth_project_copy (project);
   fetch->picker = g_object_ref (picker);
   fetch->cancellable = g_object_ref (cancellable);
-  fetch->use_curseforge = self->use_curseforge;
+  fetch->use_curseforge = project->is_curseforge;
 
-  if (self->use_curseforge)
+  if (project->is_curseforge)
     {
       guint mod_id = (guint) g_ascii_strtoull (project->project_id, NULL, 10);
       const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
         ? g_ptr_array_index (self->filter_versions, 0) : NULL;
-      const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len > 0)
+      const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len == 1)
         ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
       nuvashalauncher_task_scope_release_when_done (
         nuvashalauncher_curseforge_files_async (
@@ -367,6 +394,13 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
           for (guint i = 0; i < cf_files->len; i++)
             {
               NuvashaLauncherCurseforgeFile *cand = g_ptr_array_index (cf_files, i);
+              if (fetch->filter_loaders != NULL && fetch->filter_loaders->len > 1)
+                {
+                  g_autoptr (NuvashaLauncherModrinthVersion) v =
+                    nuvashalauncher_curseforge_file_to_modrinth_version (cand);
+                  if (!version_matches_filter_list (v->loaders, fetch->filter_loaders))
+                    continue;
+                }
               if (cand->download_url != NULL && cand->download_url[0] != '\0')
                 {
                   if (any_dl == NULL)
@@ -460,14 +494,14 @@ on_modpack_batch_confirmed (GObject *source, GAsyncResult *result, gpointer user
           if (self->filter_versions != NULL)
             fetch->filter_versions = g_ptr_array_ref (self->filter_versions);
           fetch->project = nuvashalauncher_modrinth_project_copy (p);
-          fetch->use_curseforge = self->use_curseforge;
+          fetch->use_curseforge = p->is_curseforge;
 
-          if (self->use_curseforge)
+          if (p->is_curseforge)
             {
               guint mod_id = (guint) g_ascii_strtoull (p->project_id, NULL, 10);
               const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
                 ? g_ptr_array_index (self->filter_versions, 0) : NULL;
-              const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len > 0)
+              const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len == 1)
                 ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
               nuvashalauncher_task_scope_release_when_done (
                 nuvashalauncher_curseforge_files_async (

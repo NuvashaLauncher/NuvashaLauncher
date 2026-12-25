@@ -74,6 +74,7 @@ entry_deep_copy (const NuvashaLauncherContentIndexEntry *src)
   copy->homepage = g_strdup (src->homepage);
   copy->license = g_strdup (src->license);
   copy->update_locked = src->update_locked;
+  copy->murmur2 = src->murmur2;
   copy->icon_url = g_strdup (src->icon_url);
   copy->metadata_checked = src->metadata_checked;
   copy->local_icon_member = g_strdup (src->local_icon_member);
@@ -176,6 +177,14 @@ entry_from_object (JsonObject *object, GError **error)
     if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
         json_node_get_value_type (node) == G_TYPE_INT64)
       entry->mtime_usec = json_node_get_int (node);
+    node = json_object_get_member (object, "murmur2");
+    if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
+        json_node_get_value_type (node) == G_TYPE_INT64)
+      {
+        gint64 fp = json_node_get_int (node);
+        if (fp > 0 && fp <= G_MAXUINT32)
+          entry->murmur2 = (guint32) fp;
+      }
   }
   entry->hash = g_strdup (json_object_get_string_member_with_default (
     object, "hash", ""));
@@ -197,10 +206,17 @@ entry_from_object (JsonObject *object, GError **error)
       g_free (entry->env_server);
       entry->env_server = g_strdup ("required");
     }
-  entry->provider = g_strdup (json_object_get_string_member_with_default (
-    object, "provider", INDEX_PROVIDER));
   entry->project_id = g_strdup (json_object_get_string_member_with_default (
     object, "project_id", ""));
+  {
+    const char *prov = json_object_get_string_member_with_default (object, "provider", "");
+    if (*prov != '\0')
+      entry->provider = g_strdup (prov);
+    else if (entry->project_id != NULL && *entry->project_id != '\0')
+      entry->provider = g_strdup (INDEX_PROVIDER);
+    else
+      entry->provider = g_strdup ("");
+  }
   entry->local_id = g_strdup (json_object_get_string_member_with_default (
     object, "local_id", ""));
   entry->local_version = g_strdup (json_object_get_string_member_with_default (
@@ -262,6 +278,11 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
   json_builder_add_int_value (builder, (gint64) entry->size);
   json_builder_set_member_name (builder, "mtime_usec");
   json_builder_add_int_value (builder, entry->mtime_usec);
+  if (entry->murmur2 != 0)
+    {
+      json_builder_set_member_name (builder, "murmur2");
+      json_builder_add_int_value (builder, (gint64) entry->murmur2);
+    }
   ADD_STRING ("hash", entry->hash);
   ADD_STRING ("hash512", entry->hash512);
   ADD_STRING ("download_url", entry->download_url);
@@ -269,7 +290,10 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
                               ? entry->env_client : "required");
   ADD_STRING ("env_server", (entry->env_server != NULL && *entry->env_server != '\0')
                               ? entry->env_server : "required");
-  ADD_STRING ("provider", entry->provider != NULL ? entry->provider : INDEX_PROVIDER);
+  ADD_STRING ("provider", (entry->provider != NULL && *entry->provider != '\0')
+                            ? entry->provider
+                            : ((entry->project_id != NULL && *entry->project_id != '\0')
+                                 ? INDEX_PROVIDER : ""));
   ADD_STRING ("project_id", entry->project_id);
   ADD_STRING ("local_id", entry->local_id);
   ADD_STRING ("local_version", entry->local_version);

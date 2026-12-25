@@ -25,6 +25,7 @@ typedef struct {
   char *label;
   char *replaces;
   gboolean required; /* required dependency, not the requested project */
+  gboolean is_curseforge;
 } InstallFile;
 
 void content_install_file_free (InstallFile *file);

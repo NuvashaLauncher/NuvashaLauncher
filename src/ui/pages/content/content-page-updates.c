@@ -46,6 +46,8 @@ typedef struct {
   gboolean allow_unstable;
   GCancellable *cancellable;
   gboolean had_error;
+  guint skipped_cf_no_key;
+  guint blocked_cf_updates;
   GPtrArray *candidates;    /* UpdateCandidate* */
   GPtrArray *cf_candidates; /* CfUpdateCandidate* */
   GPtrArray *items;         /* UpdateItem* */
@@ -260,10 +262,14 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
   if (run->items->len == 0)
     {
       remove_sidebar_spinner (self);
-      if (!run->had_error)
-        show_toast (self, _("Everything is up to date"));
-      else
+      if (run->had_error)
         show_toast (self, _("Could not load versions. Try again."));
+      else if (run->skipped_cf_no_key > 0)
+        show_toast (self, _("Configure a CurseForge API key in Preferences to check CurseForge updates."));
+      else if (run->blocked_cf_updates > 0)
+        show_toast (self, _("Updates are available on CurseForge but require manual download."));
+      else
+        show_toast (self, _("Everything is up to date"));
       update_run_free (run);
       return;
     }
@@ -486,16 +492,20 @@ on_cf_update_files_ready (GObject *source G_GNUC_UNUSED,
         {
           CfUpdateCandidate *cand = lookup->candidate;
           NuvashaLauncherCurseforgeFile *best = NULL;
+          gboolean has_blocked_newer = FALSE;
 
           for (guint i = 0; i < files->len; i++)
             {
               NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (files, i);
-              if (f->download_url == NULL || f->download_url[0] == '\0')
-                continue;
               if (!run->allow_unstable && f->release_type != 1)
                 continue;
               if (f->file_id <= cand->file_id)
                 continue;
+              if (f->download_url == NULL || f->download_url[0] == '\0')
+                {
+                  has_blocked_newer = TRUE;
+                  continue;
+                }
               if (best == NULL || f->file_id > best->file_id)
                 best = f;
             }
@@ -508,6 +518,10 @@ on_cf_update_files_ready (GObject *source G_GNUC_UNUSED,
               item->path = g_strdup (cand->path);
               item->disabled = !cand->enabled;
               g_ptr_array_add (run->items, item);
+            }
+          else if (has_blocked_newer)
+            {
+              run->blocked_cf_updates++;
             }
         }
 
@@ -646,6 +660,10 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button G_GNUC_UNU
                   cand->path = g_strdup (file->path);
                   cand->enabled = file->enabled;
                   g_ptr_array_add (run->cf_candidates, cand);
+                }
+              else
+                {
+                  run->skipped_cf_no_key++;
                 }
               continue;
             }

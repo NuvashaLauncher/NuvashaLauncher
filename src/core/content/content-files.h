@@ -24,6 +24,7 @@ typedef struct {
   char *filename;  /* without the suffix, which is what a row shows */
   guint64 size;    /* size used by the content-index fingerprint */
   gint64 mtime_usec; /* modification time used by the fingerprint */
+  guint32 murmur2; /* CurseForge Murmur2 fingerprint when cached */
   char *sha1;      /* the hash of the bytes, or NULL while unknown */
   char *sha512;    /* Modrinth hash when the index knows it */
   char *download_url; /* Modrinth source URL when the index knows it */

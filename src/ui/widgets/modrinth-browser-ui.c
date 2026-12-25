@@ -531,9 +531,10 @@ nuvashalauncher_modrinth_modpack_version_title (const NuvashaLauncherModrinthVer
   const char *name = version->version_number != NULL ? version->version_number : version->name;
   const char *game = version->game_versions != NULL && version->game_versions->len > 0
     ? g_ptr_array_index (version->game_versions, 0) : "?";
-  const char *loader = version->loaders != NULL && version->loaders->len > 0
-    ? g_ptr_array_index (version->loaders, 0) : "vanilla";
-  return g_strdup_printf ("%s · %s · %s", name, game, loader);
+  if (version->loaders != NULL && version->loaders->len > 0)
+    return g_strdup_printf ("%s · %s · %s", name, game,
+                            (const char *) g_ptr_array_index (version->loaders, 0));
+  return g_strdup_printf ("%s · %s", name, game);
 }
 
 static GtkWidget *
@@ -750,9 +751,21 @@ version_picker_append_batch (VersionPickerState *state)
       nuvashalauncher_ui_compact_version_row (ADW_ACTION_ROW (row));
       GtkWidget *installed = gtk_label_new (_("Installed"));
       gtk_widget_add_css_class (installed, "dim-label");
-      gtk_widget_set_visible (installed, g_hash_table_contains (state->installed, version->version_id));
+      gboolean is_installed = g_hash_table_contains (state->installed, version->version_id);
+      gtk_widget_set_visible (installed, is_installed);
       adw_action_row_add_suffix (ADW_ACTION_ROW (row), installed);
       g_object_set_data (G_OBJECT (row), "installed-label", installed);
+      if (version->is_curseforge)
+        {
+          NuvashaLauncherModrinthFile *pf = nuvashalauncher_modrinth_version_primary_file (version);
+          if (pf == NULL || pf->url == NULL || pf->url[0] == '\0')
+            {
+              GtkWidget *manual = gtk_label_new (_("Manual download"));
+              gtk_widget_add_css_class (manual, "dim-label");
+              gtk_widget_set_visible (manual, !is_installed);
+              adw_action_row_add_suffix (ADW_ACTION_ROW (row), manual);
+            }
+        }
       gtk_list_box_append (state->list, row);
     }
   state->appending = FALSE;

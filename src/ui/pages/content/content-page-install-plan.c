@@ -497,11 +497,44 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (exact != NULL && *exact->project_id != '\0' && g_strcmp0 (exact->version_id, required) == 0 &&
       nuvashalauncher_modrinth_version_fits (exact, self->type, self->minecraft_version, self->loader))
     version = g_steal_pointer (&exact);
-  for (guint i = 0; version == NULL && versions != NULL && i < versions->len; i++)
+  if (version == NULL && versions != NULL && versions->len > 0)
     {
-      NuvashaLauncherModrinthVersion *candidate = g_ptr_array_index (versions, i);
-      if (required == NULL || g_strcmp0 (candidate->version_id, required) == 0)
-        version = g_ptr_array_steal_index (versions, i);
+      if (required != NULL)
+        {
+          for (guint i = 0; i < versions->len; i++)
+            {
+              NuvashaLauncherModrinthVersion *candidate = g_ptr_array_index (versions, i);
+              if (g_strcmp0 (candidate->version_id, required) == 0)
+                {
+                  version = g_ptr_array_steal_index (versions, i);
+                  break;
+                }
+            }
+        }
+      else
+        {
+          gint best_release = -1;
+          gint best_dl = -1;
+          for (guint i = 0; i < versions->len; i++)
+            {
+              NuvashaLauncherModrinthVersion *cand = g_ptr_array_index (versions, i);
+              NuvashaLauncherModrinthFile *pf = nuvashalauncher_modrinth_version_primary_file (cand);
+              gboolean has_url = (pf != NULL && pf->url != NULL && pf->url[0] != '\0');
+              if (has_url)
+                {
+                  if (best_dl < 0)
+                    best_dl = (gint) i;
+                  if (g_strcmp0 (cand->version_type, "release") == 0)
+                    {
+                      best_release = (gint) i;
+                      break;
+                    }
+                }
+            }
+          guint pick = best_release >= 0 ? (guint) best_release
+                     : (best_dl >= 0 ? (guint) best_dl : 0);
+          version = g_ptr_array_steal_index (versions, pick);
+        }
     }
 
   if (version == NULL)
@@ -623,7 +656,7 @@ start_plan_internal (NuvashaLauncherContentPage *self,
   plan->replaces = replaces != NULL ? g_strdup (replaces) : NULL;
   plan->stays_disabled = disabled;
   plan->skip_confirm = skip_confirm;
-  plan->use_curseforge = self->browse.use_curseforge;
+  plan->use_curseforge = version->is_curseforge;
   plan->on_finished = on_finished;
   plan->on_finished_data = user_data;
   plan->on_finished_destroy = destroy_data;

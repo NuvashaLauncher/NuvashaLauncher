@@ -588,10 +588,28 @@ test_batch_updates_from_json (void)
   g_print ("ok - batch hash update responses parse into a hash table\n");
 }
 
+static void
+test_base_url_override (void)
+{
+  g_assert_cmpstr (nuvashalauncher_modrinth_get_base_url (), ==, NUVASHALAUNCHER_MODRINTH_URL);
+
+  nuvashalauncher_modrinth_set_base_url ("http://127.0.0.1:18080/v2");
+  g_assert_cmpstr (nuvashalauncher_modrinth_get_base_url (), ==, "http://127.0.0.1:18080/v2");
+
+  g_autoptr (NuvashaLauncherModrinthSearch) search =
+    search_new (NUVASHALAUNCHER_CONTENT_MOD, "sodium", "1.20.1", "fabric");
+  g_autofree char *url = nuvashalauncher_modrinth_search_url (search);
+  g_assert_true (g_str_has_prefix (url, "http://127.0.0.1:18080/v2/search?"));
+
+  nuvashalauncher_modrinth_set_base_url (NULL);
+  g_assert_cmpstr (nuvashalauncher_modrinth_get_base_url (), ==, NUVASHALAUNCHER_MODRINTH_URL);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/modrinth/base_url_override", test_base_url_override);
   g_test_add_func ("/modrinth/facets_of_a_mod_search", test_facets_of_a_mod_search);
   g_test_add_func ("/modrinth/facets_of_a_quilt_search", test_facets_of_a_quilt_search);
   g_test_add_func ("/modrinth/facets_of_a_pack_search", test_facets_of_a_pack_search);

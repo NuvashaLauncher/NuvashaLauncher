@@ -570,6 +570,8 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
     return;
   if (file->sha1 == NULL && entry->hash != NULL && *entry->hash != '\0')
     file->sha1 = g_strdup (entry->hash);
+  if (file->murmur2 == 0 && entry->murmur2 != 0)
+    file->murmur2 = entry->murmur2;
   if (entry->provider != NULL && *entry->provider != '\0')
     { g_free (file->provider); file->provider = g_strdup (entry->provider); }
   if (entry->project_id != NULL && *entry->project_id != '\0')

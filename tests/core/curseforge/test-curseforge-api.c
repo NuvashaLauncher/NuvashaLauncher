@@ -4,6 +4,7 @@
 
 #include "curseforge/curseforge.h"
 
+#include <glib/gstdio.h>
 #include <string.h>
 
 static void
@@ -112,28 +113,142 @@ test_legacy_forge_file_filtering_and_blocked_url (void)
     nuvashalauncher_curseforge_parse_files (json, -1, "1.12.2", "forge", &error);
   g_assert_no_error (error);
   g_assert_nonnull (files);
-  /* Accepts untagged 1.12.2 (1001) and Forge 1.12.2 (1003), rejects Fabric (1002). */
+  /* Accepts untagged 1.12.2 (1001) and Forge 1.12.2 (1003), rejects Fabric (1002).
+   * Sorted newest-first (by file_id descending when fileDate is absent). */
   g_assert_cmpuint (files->len, ==, 2);
 
   NuvashaLauncherCurseforgeFile *f0 = g_ptr_array_index (files, 0);
-  g_assert_cmpuint (f0->file_id, ==, 1001);
-  g_assert_cmpstr (f0->sha1, ==, "deadbeef");
-  g_assert_cmpuint (f0->dependencies->len, ==, 1);
+  g_assert_cmpuint (f0->file_id, ==, 1003);
+  g_assert_null (f0->download_url); /* Blocked third-party download preserved as NULL */
 
   NuvashaLauncherCurseforgeFile *f1 = g_ptr_array_index (files, 1);
-  g_assert_cmpuint (f1->file_id, ==, 1003);
-  g_assert_null (f1->download_url); /* Blocked third-party download preserved as NULL */
+  g_assert_cmpuint (f1->file_id, ==, 1001);
+  g_assert_cmpstr (f1->sha1, ==, "deadbeef");
+  g_assert_cmpuint (f1->dependencies->len, ==, 1);
 }
 
 static void
 test_html_sanitization (void)
 {
-  const char *raw = "<p onclick=\"alert(1)\">Hello</p><script>evil()</script><iframe src=\"x\"></iframe>";
+  const char *raw =
+    "<p onclick=\"alert(1)\">Hello</p>"
+    "<a href=\"javascript:alert(1)\">bad</a>"
+    "<svg onload=\"evil()\"></svg>"
+    "<script>evil()</script>"
+    "<iframe src=\"https://evil.example/x\"></iframe>"
+    "<iframe src=\"https://www.youtube.com/embed/dQw4w9WgXcQ\"></iframe>";
   g_autofree char *clean = nuvashalauncher_curseforge_sanitize_html (raw);
   g_assert_null (strstr (clean, "<script"));
-  g_assert_null (strstr (clean, "<iframe"));
+  g_assert_null (strstr (clean, "<svg"));
   g_assert_null (strstr (clean, "onclick"));
+  g_assert_null (strstr (clean, "javascript:"));
+  g_assert_null (strstr (clean, "evil.example"));
   g_assert_nonnull (strstr (clean, "Hello"));
+  /* YouTube embeds are preserved for modrinth-project.c YouTube card rendering. */
+  g_assert_nonnull (strstr (clean, "https://www.youtube.com/embed/dQw4w9WgXcQ"));
+}
+
+static void
+test_streaming_fingerprint_file (void)
+{
+  g_autofree char *tmp_dir = g_dir_make_tmp ("nuvasha-cf-fp-XXXXXX", NULL);
+  g_autofree char *path = g_build_filename (tmp_dir, "big.bin", NULL);
+  /* Larger than the 64 KiB streaming chunk size so multi-chunk streaming is exercised. */
+  gsize len = 150000;
+  g_autofree guint8 *buf = g_malloc (len);
+  for (gsize i = 0; i < len; i++)
+    buf[i] = (guint8) ((i % 7 == 0) ? ' ' : (i % 13 == 0 ? '\n' : ('A' + (i % 26))));
+
+  g_autoptr (GError) error = NULL;
+  g_assert_true (g_file_set_contents (path, (const char *) buf, (gssize) len, &error));
+  g_assert_no_error (error);
+
+  guint32 expected = nuvashalauncher_curseforge_fingerprint_bytes (buf, len);
+  guint32 actual = 0;
+  g_assert_true (nuvashalauncher_curseforge_fingerprint_file (path, &actual, &error));
+  g_assert_no_error (error);
+  g_assert_cmpuint (actual, ==, expected);
+
+  g_remove (path);
+  g_rmdir (tmp_dir);
+}
+
+static void
+test_files_date_sort_and_loader_compat (void)
+{
+  const char *json =
+    "{"
+    "  \"data\": ["
+    "    {"
+    "      \"id\": 3001,"
+    "      \"modId\": 238222,"
+    "      \"displayName\": \"Older Fabric\","
+    "      \"fileName\": \"mod-old.jar\","
+    "      \"fileDate\": \"2024-01-01T00:00:00Z\","
+    "      \"downloadCount\": 10,"
+    "      \"downloadUrl\": \"https://edge.forgecdn.net/old.jar\","
+    "      \"gameVersions\": [\"1.20.1\", \"Fabric\"]"
+    "    },"
+    "    {"
+    "      \"id\": 3002,"
+    "      \"modId\": 238222,"
+    "      \"displayName\": \"Newer Fabric\","
+    "      \"fileName\": \"mod-new.jar\","
+    "      \"fileDate\": \"2025-06-15T12:30:00Z\","
+    "      \"downloadCount\": 500,"
+    "      \"downloadUrl\": \"https://edge.forgecdn.net/new.jar\","
+    "      \"gameVersions\": [\"1.20.1\", \"Fabric\"]"
+    "    },"
+    "    {"
+    "      \"id\": 3003,"
+    "      \"modId\": 238222,"
+    "      \"displayName\": \"Forge 1.20.1\","
+    "      \"fileName\": \"mod-forge.jar\","
+    "      \"fileDate\": \"2025-05-01T00:00:00Z\","
+    "      \"downloadUrl\": \"https://edge.forgecdn.net/forge.jar\","
+    "      \"gameVersions\": [\"1.20.1\", \"Forge\"]"
+    "    },"
+    "    {"
+    "      \"id\": 3004,"
+    "      \"modId\": 238222,"
+    "      \"displayName\": \"Control Char\","
+    "      \"fileName\": \"bad\\nname.jar\","
+    "      \"fileDate\": \"2025-07-01T00:00:00Z\","
+    "      \"downloadUrl\": \"https://edge.forgecdn.net/bad.jar\","
+    "      \"gameVersions\": [\"1.20.1\", \"Fabric\"]"
+    "    }"
+    "  ]"
+    "}";
+
+  g_autoptr (GError) error = NULL;
+  /* Quilt accepts Fabric mods; control-char filename (3004) rejected; newest-first sort puts 3002 before 3001. */
+  g_autoptr (GPtrArray) quilt_files =
+    nuvashalauncher_curseforge_parse_files (json, -1, "1.20.1", "quilt", &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (quilt_files);
+  g_assert_cmpuint (quilt_files->len, ==, 2);
+  NuvashaLauncherCurseforgeFile *f0 = g_ptr_array_index (quilt_files, 0);
+  NuvashaLauncherCurseforgeFile *f1 = g_ptr_array_index (quilt_files, 1);
+  g_assert_cmpuint (f0->file_id, ==, 3002);
+  g_assert_cmpuint (f1->file_id, ==, 3001);
+  g_assert_true (f0->has_published_usec);
+  g_assert_cmpuint (f0->downloads, ==, 500);
+
+  g_autoptr (NuvashaLauncherModrinthVersion) v =
+    nuvashalauncher_curseforge_file_to_modrinth_version (f0);
+  g_assert_true (v->is_curseforge);
+  g_assert_null (v->version_number);
+  g_assert_cmpstr (v->date_published, ==, "2025-06-15T12:30:00Z");
+  g_assert_true (v->has_published_usec);
+  g_assert_cmpuint (v->downloads, ==, 500);
+
+  /* NeoForge on 1.20.1 accepts Forge mods. */
+  g_autoptr (GPtrArray) nf_files =
+    nuvashalauncher_curseforge_parse_files (json, -1, "1.20.1", "neoforge", &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (nf_files);
+  g_assert_cmpuint (nf_files->len, ==, 1);
+  g_assert_cmpuint (((NuvashaLauncherCurseforgeFile *) g_ptr_array_index (nf_files, 0))->file_id, ==, 3003);
 }
 
 static void
@@ -234,6 +349,8 @@ main (int argc, char **argv)
   g_test_add_func ("/curseforge/search-parse", test_search_parse_and_pagination_cap);
   g_test_add_func ("/curseforge/legacy-forge-files", test_legacy_forge_file_filtering_and_blocked_url);
   g_test_add_func ("/curseforge/html-sanitization", test_html_sanitization);
+  g_test_add_func ("/curseforge/streaming-fingerprint", test_streaming_fingerprint_file);
+  g_test_add_func ("/curseforge/date-sort-and-loader-compat", test_files_date_sort_and_loader_compat);
   g_test_add_func ("/curseforge/file-to-modrinth-and-unsafe-filename",
                    test_file_to_modrinth_version_and_unsafe_filename);
   g_test_add_func ("/curseforge/parse-categories", test_parse_categories);

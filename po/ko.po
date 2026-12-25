@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:20-0300\n"
+"POT-Creation-Date: 2026-12-25 15:34-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -251,14 +251,9 @@ msgid "Other"
 msgstr "기타"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Could not load categories"
 msgstr "카테고리를 불러올 수 없습니다"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/core/modrinth/modrinth-categories.c
-msgid "Categories"
-msgstr "카테고리"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
@@ -268,6 +263,12 @@ msgstr "카테고리"
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "다시 시도"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/modrinth/modrinth-categories.c
+msgid "Categories"
+msgstr "카테고리"
 
 #: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
@@ -421,10 +422,14 @@ msgstr ""
 "다: %s. CurseForge에서 수동으로 다운로드하여 인스턴스 폴더에 넣어 주세요."
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Manual Download Required"
 msgstr "수동 다운로드 필요"
 
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
 msgid "Close"
@@ -584,6 +589,15 @@ msgid_plural "Updated %u items"
 msgstr[0] "아이템 %u개 업데이트됨"
 
 #: src/ui/pages/content/content-page-updates.c
+msgid ""
+"Configure a CurseForge API key in Preferences to check CurseForge updates."
+msgstr "CurseForge 업데이트를 확인하려면 환경설정에서 CurseForge API 키를 설정하세요."
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Updates are available on CurseForge but require manual download."
+msgstr "CurseForge에 업데이트가 있지만 수동으로 다운로드해야 합니다."
+
+#: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "모두 최신 상태입니다"
 
@@ -689,6 +703,13 @@ msgstr "모드팩 필터링"
 msgid "Browse modpacks"
 msgstr "모드팩 둘러보기"
 
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
+msgstr "\"%s\"의 제작자가 CurseForge에서 타사 다운로드를 비활성화했습니다. CurseForge에서 모드팩 ZIP 파일을 수동으로 다운로드한 후 Nuvasha Launcher로 가져오세요."
+
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr "요청한 파일, 프로젝트 또는 호환 버전을 찾지 못했습니다."
@@ -753,6 +774,16 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "모드팩 다운로드 중"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, c-format
+msgid ""
+"%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgid_plural ""
+"%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgstr[0] "\"%2$s\"의 모드 %1$u개가 CurseForge에서 타사 다운로드를 비활성화하여 수동으로 다운로드해야 합니다."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1829,6 +1860,10 @@ msgstr "버전"
 msgid "View project details"
 msgstr "프로젝트 세부 정보 보기"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Manual download"
+msgstr "수동 다운로드"
+
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
 msgstr "YouTube에서 보기"
@@ -2882,3 +2917,4 @@ msgstr "인스턴스 설정 (다크 테마)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "모드팩 브라우저 및 다운로더 (다크 테마)"
+

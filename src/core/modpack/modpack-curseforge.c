@@ -4,16 +4,24 @@
 
 /* CurseForge modpack manifest.json parsing and zip detection. */
 
+#define _POSIX_C_SOURCE 200809L
+
 #include "modpack-curseforge.h"
 
 #include "modpack.h"
+#include "modpack-private.h"
 #include "content/content-index.h"
 #include "util/fs.h"
 
 #include <archive.h>
 #include <archive_entry.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #define MAX_MANIFEST_BYTES (4 * 1024 * 1024)
 
@@ -210,7 +218,7 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
 }
 
 static char *
-read_manifest_from_zip (const char *zip_path)
+read_manifest_from_zip (const char *zip_path, GError **error)
 {
   struct archive *a = archive_read_new ();
   struct archive_entry *entry = NULL;
@@ -219,6 +227,8 @@ read_manifest_from_zip (const char *zip_path)
   archive_read_support_format_zip (a);
   if (archive_read_open_filename (a, zip_path, 16384) != ARCHIVE_OK)
     {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                   "cannot open archive: %s", archive_error_string (a));
       archive_read_free (a);
       return NULL;
     }
@@ -235,13 +245,29 @@ read_manifest_from_zip (const char *zip_path)
           g_autoptr (GByteArray) buf = g_byte_array_new ();
           guint8 chunk[8192];
           la_ssize_t n;
+          gboolean too_large = FALSE;
           while ((n = archive_read_data (a, chunk, sizeof (chunk))) > 0)
             {
               if (buf->len + (gsize) n > MAX_MANIFEST_BYTES)
-                break;
+                {
+                  too_large = TRUE;
+                  break;
+                }
               g_byte_array_append (buf, chunk, (guint) n);
             }
-          if (n == 0)
+          if (too_large)
+            {
+              g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                                   NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
+                                   "CurseForge manifest.json exceeds maximum allowed size");
+            }
+          else if (n < 0)
+            {
+              g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                           NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                           "corrupted manifest.json entry: %s", archive_error_string (a));
+            }
+          else
             {
               guint8 nul = 0;
               g_byte_array_append (buf, &nul, 1);
@@ -261,7 +287,7 @@ nuvashalauncher_modpack_is_curseforge_zip (const char *zip_path)
   if (zip_path == NULL || zip_path[0] == '\0')
     return FALSE;
 
-  g_autofree char *manifest = read_manifest_from_zip (zip_path);
+  g_autofree char *manifest = read_manifest_from_zip (zip_path, NULL);
   if (manifest == NULL)
     return FALSE;
 
@@ -276,12 +302,16 @@ nuvashalauncher_cf_modpack_read_zip (const char *zip_path, GError **error)
   g_return_val_if_fail (zip_path != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autofree char *manifest = read_manifest_from_zip (zip_path);
+  g_autoptr (GError) read_err = NULL;
+  g_autofree char *manifest = read_manifest_from_zip (zip_path, &read_err);
   if (manifest == NULL)
     {
-      g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                           NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                           "archive does not contain manifest.json");
+      if (read_err != NULL)
+        g_propagate_error (error, g_steal_pointer (&read_err));
+      else
+        g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                             NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
+                             "archive does not contain manifest.json");
       return NULL;
     }
 
@@ -291,12 +321,37 @@ nuvashalauncher_cf_modpack_read_zip (const char *zip_path, GError **error)
 static gboolean
 cf_path_is_safe (const char *rel)
 {
-  if (rel == NULL || rel[0] == '\0' || rel[0] == '/' || strchr (rel, '\\') != NULL)
+  if (!nuvashalauncher_modpack_path_is_safe (rel))
     return FALSE;
   g_auto (GStrv) parts = g_strsplit (rel, "/", -1);
   for (guint i = 0; parts[i] != NULL; i++)
-    if (parts[i][0] == '\0' || g_str_equal (parts[i], ".") || g_str_equal (parts[i], ".."))
-      return FALSE;
+    {
+      if (g_str_equal (parts[i], ".index.json") ||
+          g_str_equal (parts[i], NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
+          g_str_equal (parts[i], NUVASHALAUNCHER_MODPACK_RECOVERY_FILE))
+        return FALSE;
+    }
+  return TRUE;
+}
+
+static gboolean
+write_all_fd (int fd, const guint8 *buf, gsize len, GError **error)
+{
+  gsize off = 0;
+  while (off < len)
+    {
+      ssize_t w = write (fd, buf + off, len - off);
+      if (w < 0)
+        {
+          if (errno == EINTR)
+            continue;
+          int errsv = errno;
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                       "write failed: %s", g_strerror (errsv));
+          return FALSE;
+        }
+      off += (gsize) w;
+    }
   return TRUE;
 }
 
@@ -313,10 +368,19 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
   const char *ov = (overrides_dir != NULL && overrides_dir[0] != '\0') ? overrides_dir : "overrides";
   while (*ov == '/')
     ov++;
-  if (*ov == '\0')
-    ov = "overrides";
-  g_autofree char *prefix = g_str_has_suffix (ov, "/") ? g_strdup (ov) : g_strconcat (ov, "/", NULL);
+  g_autofree char *ov_clean = g_strdup (*ov != '\0' ? ov : "overrides");
+  gsize ov_len = strlen (ov_clean);
+  while (ov_len > 0 && ov_clean[ov_len - 1] == '/')
+    ov_clean[--ov_len] = '\0';
+  if (ov_len == 0 || !cf_path_is_safe (ov_clean))
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
+                   "unsafe overrides directory '%s'", overrides_dir != NULL ? overrides_dir : "");
+      return FALSE;
+    }
+  g_autofree char *prefix = g_strconcat (ov_clean, "/", NULL);
   gsize prefix_len = strlen (prefix);
+  guint64 content_limit = nuvashalauncher_modpack_get_content_limit ();
 
   struct archive *a = archive_read_new ();
   struct archive_entry *entry = NULL;
@@ -341,20 +405,35 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
           archive_read_free (a);
           return FALSE;
         }
-      if (archive_entry_filetype (entry) != AE_IFREG)
-        continue;
 
-      const char *p = archive_entry_pathname (entry);
-      if (p == NULL)
+      const char *raw_p = archive_entry_pathname (entry);
+      if (raw_p == NULL)
         continue;
+      const char *p = raw_p;
       while (*p == '/')
         p++;
       if (!g_str_has_prefix (p, prefix))
         continue;
 
+      guint32 ftype = archive_entry_filetype (entry);
+      if (ftype == AE_IFDIR)
+        continue;
+      if (ftype != AE_IFREG || archive_entry_hardlink (entry) != NULL)
+        {
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
+                       "archive entry '%s' is not a regular file", raw_p);
+          archive_read_free (a);
+          return FALSE;
+        }
+
       const char *rel = p + prefix_len;
       if (!cf_path_is_safe (rel))
-        continue;
+        {
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
+                       "unsafe override path '%s'", raw_p);
+          archive_read_free (a);
+          return FALSE;
+        }
 
       g_autofree char *full = g_build_filename (dest_dir, rel, NULL);
       g_autofree char *parent = g_path_get_dirname (full);
@@ -364,11 +443,12 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
           return FALSE;
         }
 
-      g_autoptr (GFile) out_file = g_file_new_for_path (full);
-      g_autoptr (GFileOutputStream) out =
-        g_file_replace (out_file, NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION, NULL, error);
-      if (out == NULL)
+      int out_fd = open (full, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0644);
+      if (out_fd < 0)
         {
+          int errsv = errno;
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                       "cannot open '%s' for writing: %s", rel, g_strerror (errsv));
           archive_read_free (a);
           return FALSE;
         }
@@ -378,21 +458,27 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
       while ((n = archive_read_data (a, buf, sizeof (buf))) > 0)
         {
           total_bytes += (guint64) n;
-          if (total_bytes > NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE)
+          if (total_bytes > content_limit)
             {
+              close (out_fd);
+              g_unlink (full);
               g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                                    NUVASHALAUNCHER_MODPACK_ERROR_BOMB, "archive exceeds maximum size");
               archive_read_free (a);
               return FALSE;
             }
-          if (!g_output_stream_write_all (G_OUTPUT_STREAM (out), buf, (gsize) n, NULL, NULL, error))
+          if (!write_all_fd (out_fd, buf, (gsize) n, error))
             {
+              close (out_fd);
+              g_unlink (full);
               archive_read_free (a);
               return FALSE;
             }
         }
+      close (out_fd);
       if (n < 0)
         {
+          g_unlink (full);
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                        "corrupted archive entry: %s", archive_error_string (a));
           archive_read_free (a);
@@ -435,6 +521,8 @@ export_overrides_dir (struct archive *a,
                       const char     *base_dir,
                       const char     *rel_prefix,
                       GHashTable     *indexed_cf_mods,
+                      const char     *skip_path_a,
+                      const char     *skip_path_b,
                       GCancellable   *cancellable)
 {
   if (g_cancellable_is_cancelled (cancellable))
@@ -466,16 +554,23 @@ export_overrides_dir (struct archive *a,
         : g_strdup (name);
       g_autofree char *full = g_build_filename (base_dir, rel, NULL);
 
-      if (g_file_test (full, G_FILE_TEST_IS_SYMLINK))
+      struct stat lst;
+      if (lstat (full, &lst) != 0 || S_ISLNK (lst.st_mode))
         continue;
 
-      if (g_file_test (full, G_FILE_TEST_IS_DIR))
+      if (S_ISDIR (lst.st_mode))
         {
-          if (!export_overrides_dir (a, base_dir, rel, indexed_cf_mods, cancellable))
+          if (!export_overrides_dir (a, base_dir, rel, indexed_cf_mods,
+                                     skip_path_a, skip_path_b, cancellable))
             return FALSE;
         }
-      else if (g_file_test (full, G_FILE_TEST_IS_REGULAR))
+      else if (S_ISREG (lst.st_mode))
         {
+          g_autofree char *canon = g_canonicalize_filename (full, NULL);
+          if ((skip_path_a != NULL && g_strcmp0 (canon, skip_path_a) == 0) ||
+              (skip_path_b != NULL && g_strcmp0 (canon, skip_path_b) == 0))
+            continue;
+
           if (g_hash_table_contains (indexed_cf_mods, rel))
             continue;
           if (g_str_has_suffix (rel, ".disabled"))
@@ -485,33 +580,55 @@ export_overrides_dir (struct archive *a,
                 continue;
             }
 
-          g_autoptr (GFile) in_file = g_file_new_for_path (full);
-          g_autoptr (GFileInfo) finfo = g_file_query_info (
-            in_file, G_FILE_ATTRIBUTE_STANDARD_SIZE, G_FILE_QUERY_INFO_NONE, NULL, NULL);
-          g_autoptr (GFileInputStream) in = g_file_read (in_file, NULL, NULL);
-          if (finfo == NULL || in == NULL)
+          int fd = open (full, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+          if (fd < 0)
             continue;
+          struct stat fst;
+          if (fstat (fd, &fst) != 0 || !S_ISREG (fst.st_mode))
+            {
+              close (fd);
+              continue;
+            }
 
           g_autofree char *entry_name = g_strconcat ("overrides/", rel, NULL);
           struct archive_entry *ae = archive_entry_new ();
           archive_entry_set_pathname (ae, entry_name);
-          archive_entry_set_size (ae, (la_int64_t) g_file_info_get_size (finfo));
+          archive_entry_set_size (ae, (la_int64_t) fst.st_size);
           archive_entry_set_filetype (ae, AE_IFREG);
           archive_entry_set_perm (ae, 0644);
           gboolean hdr_ok = archive_write_header (a, ae) == ARCHIVE_OK;
           archive_entry_free (ae);
           if (!hdr_ok)
-            return FALSE;
+            {
+              close (fd);
+              return FALSE;
+            }
 
           guint8 chunk[16384];
-          gssize r;
-          while ((r = g_input_stream_read (G_INPUT_STREAM (in), chunk, sizeof (chunk), NULL, NULL)) > 0)
+          for (;;)
             {
+              if (g_cancellable_is_cancelled (cancellable))
+                {
+                  close (fd);
+                  return FALSE;
+                }
+              ssize_t r = read (fd, chunk, sizeof (chunk));
+              if (r < 0)
+                {
+                  if (errno == EINTR)
+                    continue;
+                  close (fd);
+                  return FALSE;
+                }
+              if (r == 0)
+                break;
               if (archive_write_data (a, chunk, (size_t) r) < 0)
-                return FALSE;
+                {
+                  close (fd);
+                  return FALSE;
+                }
             }
-          if (r < 0)
-            return FALSE;
+          close (fd);
         }
     }
   return TRUE;
@@ -634,15 +751,21 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
               end_fid == e->version_id || *end_fid != '\0' || fid <= 0)
             continue;
 
-          /* Verify the file still exists on disk (enabled or .disabled). */
+          /* Verify the file still exists on disk (enabled or .disabled) and
+           * matches the recorded size so modified files fall back to overrides/. */
           g_autofree char *enabled_path =
             g_build_filename (directory, cf_folders[fidx].folder, e->filename, NULL);
           g_autofree char *disabled_name = g_strconcat (e->filename, ".disabled", NULL);
           g_autofree char *disabled_path =
             g_build_filename (directory, cf_folders[fidx].folder, disabled_name, NULL);
-          gboolean exists_enabled = g_file_test (enabled_path, G_FILE_TEST_IS_REGULAR);
-          gboolean exists_disabled = !exists_enabled && g_file_test (disabled_path, G_FILE_TEST_IS_REGULAR);
+          struct stat st;
+          gboolean exists_enabled =
+            (lstat (enabled_path, &st) == 0 && S_ISREG (st.st_mode));
+          gboolean exists_disabled =
+            !exists_enabled && (lstat (disabled_path, &st) == 0 && S_ISREG (st.st_mode));
           if (!exists_enabled && !exists_disabled)
+            continue;
+          if (e->size > 0 && (guint64) st.st_size != e->size)
             continue;
 
           json_builder_begin_object (b);
@@ -684,19 +807,36 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   gsize json_len = 0;
   g_autofree char *manifest_json = json_generator_to_data (gen, &json_len);
 
+  g_autofree char *dest_dir = g_path_get_dirname (dest_zip_path);
+  g_autofree char *tmp_path = g_build_filename (dest_dir, ".nuvasha-cf-export-XXXXXX", NULL);
+  int tmp_fd = g_mkstemp (tmp_path);
+  if (tmp_fd < 0)
+    {
+      int errsv = errno;
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                   "cannot create temporary archive: %s", g_strerror (errsv));
+      return FALSE;
+    }
+  close (tmp_fd);
+
+  g_autofree char *skip_dest = g_canonicalize_filename (dest_zip_path, NULL);
+  g_autofree char *skip_tmp = g_canonicalize_filename (tmp_path, NULL);
+
   struct archive *a = archive_write_new ();
   archive_write_set_format_zip (a);
-  if (archive_write_open_filename (a, dest_zip_path) != ARCHIVE_OK)
+  if (archive_write_open_filename (a, tmp_path) != ARCHIVE_OK)
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
                    "cannot create archive: %s", archive_error_string (a));
       archive_write_free (a);
+      nuvashalauncher_fs_unlink (tmp_path, NULL);
       return FALSE;
     }
 
   gboolean ok = write_archive_buffer (a, "manifest.json", manifest_json, json_len) &&
                 write_archive_buffer (a, "modlist.html", modlist_html->str, modlist_html->len) &&
-                export_overrides_dir (a, directory, "", indexed_cf_files, cancellable);
+                export_overrides_dir (a, directory, "", indexed_cf_files,
+                                      skip_dest, skip_tmp, cancellable);
 
   if (archive_write_close (a) != ARCHIVE_OK)
     ok = FALSE;
@@ -704,14 +844,24 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
 
   if (!ok)
     {
-      nuvashalauncher_fs_unlink (dest_zip_path, NULL);
+      nuvashalauncher_fs_unlink (tmp_path, NULL);
       if (g_cancellable_is_cancelled (cancellable))
         g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Export cancelled");
       else
         g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
                              "failed to write CurseForge modpack archive");
+      return FALSE;
     }
-  return ok;
+
+  if (g_rename (tmp_path, dest_zip_path) != 0)
+    {
+      int errsv = errno;
+      nuvashalauncher_fs_unlink (tmp_path, NULL);
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                   "cannot move exported archive into place: %s", g_strerror (errsv));
+      return FALSE;
+    }
+  return TRUE;
 }
 
 gboolean

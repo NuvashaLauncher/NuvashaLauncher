@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:20-0300\n"
+"POT-Creation-Date: 2026-12-25 15:34-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -263,14 +263,9 @@ msgid "Other"
 msgstr "Alte"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Could not load categories"
 msgstr "Nu s-au putut încărca categoriile"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/core/modrinth/modrinth-categories.c
-msgid "Categories"
-msgstr "Categorii"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
@@ -280,6 +275,12 @@ msgstr "Categorii"
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Reîncercați"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/modrinth/modrinth-categories.c
+msgid "Categories"
+msgstr "Categorii"
 
 #: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
@@ -455,10 +456,14 @@ msgstr ""
 "Descarcă-le manual de pe CurseForge și pune fișierele în folderul instanței."
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Manual Download Required"
 msgstr "Descărcare manuală necesară"
 
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
 msgid "Close"
@@ -620,6 +625,15 @@ msgstr[1] "Au fost actualizate %u articole"
 msgstr[2] "Au fost actualizate %u articole"
 
 #: src/ui/pages/content/content-page-updates.c
+msgid ""
+"Configure a CurseForge API key in Preferences to check CurseForge updates."
+msgstr "Configurați o cheie API CurseForge în Preferințe pentru a verifica actualizările CurseForge."
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Updates are available on CurseForge but require manual download."
+msgstr "Există actualizări disponibile pe CurseForge, dar necesită descărcare manuală."
+
+#: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Totul este la zi"
 
@@ -739,6 +753,13 @@ msgstr "Filtrează pachetele de moduri"
 msgid "Browse modpacks"
 msgstr "Răsfoiește pachetele de moduri"
 
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
+msgstr "Autorul „%s” a dezactivat descărcările prin terți pe CurseForge. Descărcați manual arhiva ZIP a modpack-ului de pe CurseForge și importați-o în Nuvasha Launcher."
+
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr ""
@@ -807,6 +828,18 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Descărcarea Modpack"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, c-format
+msgid ""
+"%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgid_plural ""
+"%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgstr[0] "%u mod din „%s” a dezactivat descărcările prin terți pe CurseForge și trebuie descărcat manual."
+msgstr[1] "%u moduri din „%s” au dezactivat descărcările prin terți pe CurseForge și trebuie descărcate manual."
+msgstr[2] "%u de moduri din „%s” au dezactivat descărcările prin terți pe CurseForge și trebuie descărcate manual."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1914,6 +1947,10 @@ msgstr "Versiuni"
 msgid "View project details"
 msgstr "Vezi detaliile proiectului"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Manual download"
+msgstr "Descărcare manuală"
+
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
 msgstr "Vizionează pe YouTube"
@@ -2967,3 +3004,4 @@ msgstr "Setări instanță (temă întunecată)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Browser și descărcător de modpack-uri (temă întunecată)"
+

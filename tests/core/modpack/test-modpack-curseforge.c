@@ -283,6 +283,77 @@ test_prism_zip_import (void)
   remove_recursive (tmp);
 }
 
+static void
+test_cf_hardening_and_atomic_export (void)
+{
+  g_autofree char *tmp = make_tmp_dir ();
+  g_autofree char *zip_path = g_build_filename (tmp, "bad-override.zip", NULL);
+  g_autofree char *extract_dir = g_build_filename (tmp, "ext", NULL);
+  g_autoptr (GError) error = NULL;
+
+  /* Reserved .index.json inside overrides/ must be rejected with ERROR_PATH. */
+  const char *manifest =
+    "{\"manifestType\":\"minecraftModpack\",\"name\":\"Bad\",\"minecraft\":{\"version\":\"1.20.1\"}}";
+  const ZipEntry bad_entries[] = {
+    { "manifest.json", manifest, strlen (manifest), AE_IFREG, NULL },
+    { "overrides/mods/.index.json", "{}", 2, AE_IFREG, NULL },
+  };
+  zip_write (zip_path, bad_entries, G_N_ELEMENTS (bad_entries));
+  g_assert_false (nuvashalauncher_cf_modpack_extract_overrides (zip_path, "overrides", extract_dir, &error));
+  g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH);
+  g_clear_error (&error);
+
+  /* Atomic export preserves existing destination file when cancelled. */
+  g_autofree char *inst_dir = g_build_filename (tmp, "inst", NULL);
+  g_autofree char *mods_dir = g_build_filename (inst_dir, "mods", NULL);
+  g_autofree char *dest_zip = g_build_filename (inst_dir, "existing.zip", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (mods_dir, 0755), ==, 0);
+  g_assert_true (g_file_set_contents (dest_zip, "keep-me", -1, &error));
+
+  g_autoptr (GCancellable) cancel = g_cancellable_new ();
+  g_cancellable_cancel (cancel);
+  NuvashaLauncherCfExportParams params = {
+    .name = "CancelTest",
+    .directory = inst_dir,
+    .mc_version = "1.20.1",
+    .loader = NUVASHALAUNCHER_LOADER_VANILLA,
+  };
+  g_assert_false (nuvashalauncher_cf_modpack_export_zip_params (&params, dest_zip, cancel, &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+  g_clear_error (&error);
+
+  g_autofree char *preserved = NULL;
+  g_assert_true (g_file_get_contents (dest_zip, &preserved, NULL, &error));
+  g_assert_cmpstr (preserved, ==, "keep-me");
+
+  /* Stale .index.json size mismatch falls back to overrides/ instead of manifest.json. */
+  g_autofree char *cf_jar = g_build_filename (mods_dir, "modified.jar", NULL);
+  g_assert_true (g_file_set_contents (cf_jar, "modified-bytes-longer", -1, &error));
+  NuvashaLauncherContentIndexEntry entry = { 0 };
+  entry.filename = (char *) "modified.jar";
+  entry.size = 5; /* does not match on-disk length */
+  entry.provider = (char *) "CurseForge";
+  entry.project_id = (char *) "238222";
+  entry.version_id = (char *) "5101366";
+  g_assert_true (index_update_now (inst_dir, NUVASHALAUNCHER_CONTENT_MOD, &entry, &error));
+
+  g_assert_true (nuvashalauncher_cf_modpack_export_zip_params (&params, dest_zip, NULL, &error));
+  g_assert_no_error (error);
+  g_autoptr (NuvashaLauncherCfModpack) parsed = nuvashalauncher_cf_modpack_read_zip (dest_zip, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (parsed->files->len, ==, 0);
+
+  g_autofree char *ext2 = g_build_filename (tmp, "ext2", NULL);
+  g_assert_true (nuvashalauncher_cf_modpack_extract_overrides (dest_zip, "overrides", ext2, &error));
+  g_autofree char *ext_mod = g_build_filename (ext2, "mods", "modified.jar", NULL);
+  g_autofree char *ext_self = g_build_filename (ext2, "existing.zip", NULL);
+  g_assert_true (g_file_test (ext_mod, G_FILE_TEST_IS_REGULAR));
+  /* Self-inclusion guard: dest_zip inside inst_dir was NOT bundled into overrides/. */
+  g_assert_false (g_file_test (ext_self, G_FILE_TEST_EXISTS));
+
+  remove_recursive (tmp);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -290,6 +361,8 @@ main (int argc, char **argv)
   g_test_add_func ("/modpack/curseforge/manifest-loader-normalization",
                    test_cf_manifest_loader_normalization);
   g_test_add_func ("/modpack/curseforge/export-roundtrip", test_cf_export_roundtrip);
+  g_test_add_func ("/modpack/curseforge/hardening-and-atomic-export",
+                   test_cf_hardening_and_atomic_export);
   g_test_add_func ("/modpack/prism/import-zip", test_prism_zip_import);
   return g_test_run ();
 }

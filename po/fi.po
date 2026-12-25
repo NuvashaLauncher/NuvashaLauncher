@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:20-0300\n"
+"POT-Creation-Date: 2026-12-25 15:34-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -257,14 +257,9 @@ msgid "Other"
 msgstr "Muut"
 
 #: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
 msgid "Could not load categories"
 msgstr "Kategorioita ei voitu ladata"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/core/modrinth/modrinth-categories.c
-msgid "Categories"
-msgstr "Luokat"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
@@ -274,6 +269,12 @@ msgstr "Luokat"
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
 msgid "Retry"
 msgstr "Yritä uudelleen"
+
+#: src/ui/pages/content/content-page-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/modrinth/modrinth-categories.c
+msgid "Categories"
+msgstr "Luokat"
 
 #: src/ui/pages/content/content-page-details.c
 #: src/ui/pages/content/content-page-install-plan.c
@@ -439,10 +440,14 @@ msgstr ""
 "instanssikansioon."
 
 #: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Manual Download Required"
 msgstr "Manuaalinen lataus vaaditaan"
 
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
 msgid "Close"
@@ -603,6 +608,15 @@ msgstr[0] "Päivitetty %u kohdetta"
 msgstr[1] "Päivitetty %u kohdetta"
 
 #: src/ui/pages/content/content-page-updates.c
+msgid ""
+"Configure a CurseForge API key in Preferences to check CurseForge updates."
+msgstr "Määritä CurseForge API-avain Asetuksissa tarkistaaksesi CurseForge-päivitykset."
+
+#: src/ui/pages/content/content-page-updates.c
+msgid "Updates are available on CurseForge but require manual download."
+msgstr "CurseForgessa on saatavilla päivityksiä, mutta ne vaativat manuaalisen latauksen."
+
+#: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
 msgstr "Kaikki on ajan tasalla"
 
@@ -714,6 +728,13 @@ msgstr "Suodata modipaketteja"
 msgid "Browse modpacks"
 msgstr "Selaa modpaketteja"
 
+#: src/ui/dialogs/modpack/download-modpack-details.c
+#, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
+msgstr "Kohteen ”%s” tekijä on poistanut kolmannen osapuolen lataukset käytöstä CurseForgessa. Lataa modipaketin ZIP-tiedosto manuaalisesti CurseForgesta ja tuo se Nuvasha Launcheriin."
+
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
 msgstr "Pyydettyä tiedostoa, projektia tai yhteensopivaa versiota ei löytynyt."
@@ -780,6 +801,17 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Ladataan Modpackia"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+#, c-format
+msgid ""
+"%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgid_plural ""
+"%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
+"downloaded manually."
+msgstr[0] "%u modi paketissa ”%s” on estänyt kolmannen osapuolen lataukset CurseForgessa ja se on ladattava manuaalisesti."
+msgstr[1] "%u modia paketissa ”%s” on estänyt kolmannen osapuolen lataukset CurseForgessa ja ne on ladattava manuaalisesti."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1869,6 +1901,10 @@ msgstr "Versiot"
 msgid "View project details"
 msgstr "Näytä projektin tiedot"
 
+#: src/ui/widgets/modrinth-browser-ui.c
+msgid "Manual download"
+msgstr "Manuaalinen lataus"
+
 #: src/ui/widgets/modrinth-project.c
 msgid "Watch on YouTube"
 msgstr "Katso YouTubessa"
@@ -2918,3 +2954,4 @@ msgstr "Instanssin asetukset (tumma teema)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modipakettiselain ja -lataaja (tumma teema)"
+

@@ -899,7 +899,8 @@ cf_pack_finalize_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       return;
     }
 
-  /* Write managed modpack inventory for CurseForge modpack updates. */
+  /* Write managed modpack inventory for CurseForge modpack updates, including
+   * the list of pack-managed mod files so updates only prune pack-owned files. */
   if (job->project_id != NULL && *job->project_id != '\0' &&
       job->version_id != NULL && *job->version_id != '\0')
     {
@@ -911,6 +912,19 @@ cf_pack_finalize_thread (GTask *task, gpointer source G_GNUC_UNUSED,
         g_key_file_set_string (record, "Modpack", "publication-version", job->version_name);
       else if (st->pack->version != NULL && *st->pack->version != '\0')
         g_key_file_set_string (record, "Modpack", "publication-version", st->pack->version);
+      if (st->resolved_files != NULL && st->resolved_files->len > 0)
+        {
+          g_autoptr (GPtrArray) pack_files = g_ptr_array_new_with_free_func (g_free);
+          for (guint i = 0; i < st->resolved_files->len; i++)
+            {
+              NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (st->resolved_files, i);
+              if (f->file_name != NULL && f->file_name[0] != '\0')
+                g_ptr_array_add (pack_files, g_strconcat ("mods/", f->file_name, NULL));
+            }
+          if (pack_files->len > 0)
+            g_key_file_set_string_list (record, "Modpack", "files",
+                                        (const char *const *) pack_files->pdata, pack_files->len);
+        }
       g_autofree char *inv_path =
         g_build_filename (w->dest_dir, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
       g_key_file_save_to_file (record, inv_path, NULL);
@@ -1005,8 +1019,24 @@ on_cf_pack_finalize_done (GObject *source G_GNUC_UNUSED,
     }
 
   if (st->blocked_count > 0)
-    g_warning ("%u mod(s) in \"%s\" disabled third-party downloads on CurseForge and must be downloaded manually.",
-               st->blocked_count, st->final_name != NULL ? st->final_name : "modpack");
+    {
+      g_autofree char *body = g_strdup_printf (
+        ngettext ("%u mod in \"%s\" disabled third-party downloads on CurseForge and must be downloaded manually.",
+                  "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be downloaded manually.",
+                  st->blocked_count),
+        st->blocked_count, st->final_name != NULL ? st->final_name : "modpack");
+      g_warning ("%s", body);
+      GApplication *app = g_application_get_default ();
+      GtkWindow *win = GTK_IS_APPLICATION (app)
+        ? gtk_application_get_active_window (GTK_APPLICATION (app)) : NULL;
+      if (win != NULL)
+        {
+          AdwDialog *alert = adw_alert_dialog_new (_("Manual Download Required"), body);
+          adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
+          adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
+          adw_dialog_present (alert, GTK_WIDGET (win));
+        }
+    }
 
   if (job->icon_url != NULL && *job->icon_url != '\0')
     {

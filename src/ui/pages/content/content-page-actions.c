@@ -177,7 +177,10 @@ sync_actions (GtkWidget *popover G_GNUC_UNUSED, gpointer user_data)
   for (guint i = 0; self->installed.files != NULL && i < self->installed.files->len; i++)
     {
       NuvashaLauncherContentFile *file = g_ptr_array_index (self->installed.files, i);
-      if (file->sha1 != NULL && *file->sha1 != '\0')
+      if ((file->sha1 != NULL && *file->sha1 != '\0') ||
+          (g_strcmp0 (file->provider, "CurseForge") == 0 &&
+           file->project_id != NULL && *file->project_id != '\0' &&
+           file->version_id != NULL && *file->version_id != '\0'))
         can_update = TRUE;
       if (file->enabled)
         any_enabled = TRUE;

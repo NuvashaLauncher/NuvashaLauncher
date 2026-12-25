@@ -148,23 +148,60 @@ on_modpack_category_toggled (GtkCheckButton *button, gpointer user_data)
   on_modpack_filter_changed (NULL, self);
 }
 
+static void on_modpack_filter_popover_show (GtkWidget *widget, gpointer user_data);
+
+static void
+show_modpack_categories_error (NuvashaLauncherDownloadModpackDialog *self, const GError *error)
+{
+  if (self->filter_categories_box == NULL)
+    return;
+  GtkWidget *child;
+  while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
+    gtk_box_remove (self->filter_categories_box, child);
+
+  GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
+  GtkLabel *label = GTK_LABEL (gtk_label_new (
+    error != NULL ? nuvashalauncher_error_message (error) : _("Could not load categories")));
+  gtk_label_set_wrap (label, TRUE);
+  gtk_widget_add_css_class (GTK_WIDGET (label), "dim-label");
+  gtk_widget_set_size_request (GTK_WIDGET (box), 220, -1);
+  gtk_widget_set_margin_top (GTK_WIDGET (box), 6);
+  GtkButton *retry = GTK_BUTTON (gtk_button_new_with_label (_("Retry")));
+  gtk_box_append (box, GTK_WIDGET (label));
+  gtk_box_append (box, GTK_WIDGET (retry));
+  gtk_box_append (self->filter_categories_box, GTK_WIDGET (box));
+  g_signal_connect_object (retry, "clicked",
+                           G_CALLBACK (on_modpack_filter_popover_show), self, 0);
+}
+
 static void
 on_modpack_categories_ready (GObject *source G_GNUC_UNUSED,
                              GAsyncResult *result,
                              gpointer user_data)
 {
   g_autoptr (NuvashaLauncherDownloadModpackDialog) self = user_data;
+  g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) categories =
-    nuvashalauncher_modrinth_categories_finish (result, NULL);
+    nuvashalauncher_modrinth_categories_finish (result, &error);
 
   if (self->use_curseforge)
     return;
 
   g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
-  if (categories == NULL || self->filter_categories_box == NULL)
+  if (self->filter_categories_box == NULL)
     return;
+  if (categories == NULL)
+    {
+      self->categories_loaded = FALSE;
+      if (!nuvashalauncher_error_is_cancelled (error))
+        show_modpack_categories_error (self, error);
+      return;
+    }
 
   self->categories_loaded = TRUE;
+  GtkWidget *child;
+  while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
+    gtk_box_remove (self->filter_categories_box, child);
   g_autofree char *current = NULL;
   for (guint i = 0; i < categories->len; i++)
     {
@@ -205,15 +242,23 @@ on_modpack_cf_categories_ready (GObject *source G_GNUC_UNUSED,
                                 gpointer user_data)
 {
   g_autoptr (NuvashaLauncherDownloadModpackDialog) self = user_data;
+  g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) cats =
-    nuvashalauncher_curseforge_categories_finish (result, NULL);
+    nuvashalauncher_curseforge_categories_finish (result, &error);
 
   if (!self->use_curseforge)
     return;
 
   g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
-  if (cats == NULL || self->filter_categories_box == NULL)
+  if (self->filter_categories_box == NULL)
     return;
+  if (cats == NULL)
+    {
+      self->categories_loaded = FALSE;
+      if (!nuvashalauncher_error_is_cancelled (error))
+        show_modpack_categories_error (self, error);
+      return;
+    }
 
   self->categories_loaded = TRUE;
   GtkWidget *child;
@@ -644,8 +689,10 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
     {
       const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
         ? g_ptr_array_index (self->filter_versions, 0) : NULL;
-      guint sort_field = 6; /* TotalDownloads */
-      if (g_strcmp0 (self->sort, "relevance") == 0)
+      guint sort_field = (query != NULL && *query != '\0') ? 1 : 6; /* Featured or TotalDownloads */
+      if (g_strcmp0 (self->sort, "downloads") == 0)
+        sort_field = 6;
+      else if (g_strcmp0 (self->sort, "relevance") == 0)
         sort_field = 1;
       else if (g_strcmp0 (self->sort, "updated") == 0)
         sort_field = 3;
@@ -716,13 +763,22 @@ on_search_done (GObject *source G_GNUC_UNUSED,
           if (!nuvashalauncher_error_is_cancelled (error))
             {
               self->loading_page = FALSE;
-              g_autofree char *escaped =
-                g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-              adw_status_page_set_child (self->error_status, make_search_retry_button (self));
-              adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
-                                         _("Could not search CurseForge"));
-              adw_status_page_set_description (ADW_STATUS_PAGE (self->error_status), escaped);
-              adw_view_stack_set_visible_child_name (self->results_stack, "error");
+              if (self->append)
+                {
+                  nuvashalauncher_ui_error_label (self->retry_label, error);
+                  gtk_widget_set_visible (GTK_WIDGET (self->loading_more), FALSE);
+                  gtk_widget_set_visible (GTK_WIDGET (self->retry_row), TRUE);
+                }
+              else
+                {
+                  g_autofree char *escaped =
+                    g_markup_escape_text (nuvashalauncher_error_message (error), -1);
+                  adw_status_page_set_child (self->error_status, make_search_retry_button (self));
+                  adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
+                                             _("Could not search CurseForge"));
+                  adw_status_page_set_description (ADW_STATUS_PAGE (self->error_status), escaped);
+                  adw_view_stack_set_visible_child_name (self->results_stack, "error");
+                }
             }
           g_object_unref (self);
           g_free (ask);

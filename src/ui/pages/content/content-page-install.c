@@ -59,6 +59,7 @@ content_install_file_of (NuvashaLauncherModrinthVersion *version, const char *re
   install->project_name = g_strdup (project_name);
   install->version_id = g_strdup (version->version_id);
   install->version_name = g_strdup (version->name);
+  install->is_curseforge = version->is_curseforge;
   install->required_dependencies = g_ptr_array_new_with_free_func (g_free);
   install->optional_dependencies = g_ptr_array_new_with_free_func (g_free);
   install->incompatible_dependencies = g_ptr_array_new_with_free_func (g_free);
@@ -373,14 +374,7 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         entry.env_client = "required";
         entry.env_server = run->page->type == NUVASHALAUNCHER_CONTENT_MOD
                              ? "required" : "unsupported";
-        gboolean is_cf = run->page->browse.use_curseforge;
-        if (file->project_id != NULL && file->project_id[0] != '\0')
-          {
-            char *end = NULL;
-            gint64 pid = g_ascii_strtoll (file->project_id, &end, 10);
-            is_cf = (end != file->project_id && *end == '\0' && pid > 0);
-          }
-        entry.provider = is_cf ? "CurseForge" : "Modrinth";
+        entry.provider = file->is_curseforge ? "CurseForge" : "Modrinth";
         entry.project_id = file->project_id;
         entry.project_name = file->project_name;
         entry.icon_url = file->project_id != NULL && run->page->browse.model != NULL
@@ -536,7 +530,11 @@ fetch_start_all (FetchRun *run)
     }
 
   if (run->in_flight == 0)
-    fetch_finish_all (run);
+    {
+      if (blocked_names->len > 0)
+        run->failed = TRUE;
+      fetch_finish_all (run);
+    }
 }
 
 static NuvashaLauncherDownloadKind

@@ -5,9 +5,14 @@
 /* CurseForge Murmur2 (32-bit, seed 1) fingerprinting with whitespace stripping
  * (bytes 9, 10, 13, 32 ignored), matching CurseForge's official algorithm. */
 
+#define _POSIX_C_SOURCE 200809L
+
 #include "curseforge.h"
 
+#include <errno.h>
+#include <fcntl.h>
 #include <string.h>
+#include <unistd.h>
 
 static inline gboolean
 is_cf_whitespace (guint8 b)
@@ -77,12 +82,108 @@ nuvashalauncher_curseforge_fingerprint_file (const char *path,
   g_return_val_if_fail (out_fingerprint != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  g_autofree char *contents = NULL;
-  gsize length = 0;
-  if (!g_file_get_contents (path, &contents, &length, error))
-    return FALSE;
+  int fd = open (path, O_RDONLY | O_CLOEXEC);
+  if (fd < 0)
+    {
+      int saved = errno;
+      g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved),
+                   "Failed to open \"%s\": %s", path, g_strerror (saved));
+      return FALSE;
+    }
 
-  *out_fingerprint =
-    nuvashalauncher_curseforge_fingerprint_bytes ((const guint8 *) contents, length);
+  guint8 buf[65536];
+  gsize normalized_len = 0;
+
+  /* Pass 1: count non-whitespace bytes without loading the file into RAM. */
+  for (;;)
+    {
+      ssize_t n = read (fd, buf, sizeof (buf));
+      if (n < 0)
+        {
+          if (errno == EINTR)
+            continue;
+          int saved = errno;
+          close (fd);
+          g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved),
+                       "Failed to read \"%s\": %s", path, g_strerror (saved));
+          return FALSE;
+        }
+      if (n == 0)
+        break;
+      for (ssize_t i = 0; i < n; i++)
+        {
+          if (!is_cf_whitespace (buf[i]))
+            normalized_len++;
+        }
+    }
+
+  if (lseek (fd, 0, SEEK_SET) < 0)
+    {
+      int saved = errno;
+      close (fd);
+      g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved),
+                   "Failed to rewind \"%s\": %s", path, g_strerror (saved));
+      return FALSE;
+    }
+
+  /* Pass 2: stream Murmur2 incrementally in 64 KiB chunks. */
+  const guint32 m = 0x5bd1e995U;
+  const guint32 r = 24U;
+  guint32 h = 1U ^ (guint32) normalized_len;
+  guint32 k = 0;
+  guint shift = 0;
+
+  for (;;)
+    {
+      ssize_t n = read (fd, buf, sizeof (buf));
+      if (n < 0)
+        {
+          if (errno == EINTR)
+            continue;
+          int saved = errno;
+          close (fd);
+          g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved),
+                       "Failed to read \"%s\": %s", path, g_strerror (saved));
+          return FALSE;
+        }
+      if (n == 0)
+        break;
+      for (ssize_t i = 0; i < n; i++)
+        {
+          guint8 b = buf[i];
+          if (is_cf_whitespace (b))
+            continue;
+
+          k |= ((guint32) b) << shift;
+          shift += 8;
+
+          if (shift == 32)
+            {
+              k *= m;
+              k ^= k >> r;
+              k *= m;
+
+              h *= m;
+              h ^= k;
+
+              k = 0;
+              shift = 0;
+            }
+        }
+    }
+
+  close (fd);
+
+  if (shift > 0)
+    {
+      h ^= k;
+      h *= m;
+    }
+
+  h ^= h >> 13;
+  h *= m;
+  h ^= h >> 15;
+
+  *out_fingerprint = h;
   return TRUE;
 }

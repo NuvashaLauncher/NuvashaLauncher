@@ -87,6 +87,10 @@ typedef struct {
   char *file_name;
   char *download_url; /* NULL when third-party distribution is disabled */
   char *sha1;
+  char *date_published;
+  gint64 published_usec;
+  gboolean has_published_usec;
+  guint64 downloads;
   guint64 file_length;
   guint32 murmur2;
   guint release_type; /* 1=Release, 2=Beta, 3=Alpha */
@@ -99,12 +103,16 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCurseforgeFile, nuvashalauncher_cu
 
 typedef struct {
   guint mod_id;
+  guint class_id;
   char *slug;
   char *name;
   char *summary;
   char *author;
   char *icon_url;
   char *website_url;
+  char *source_url;
+  char *issues_url;
+  char *wiki_url;
   guint64 downloads;
   GPtrArray *categories; /* char* */
 } NuvashaLauncherCurseforgeProject;

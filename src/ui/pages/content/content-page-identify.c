@@ -76,10 +76,12 @@ cf_fingerprint_thread (GTask *task, gpointer source G_GNUC_UNUSED,
                        gpointer task_data, GCancellable *cancellable)
 {
   CfFingerprintWork *w = task_data;
-  w->fps = g_array_new (FALSE, FALSE, sizeof (guint32));
-  w->map = g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
+  if (w->fps == NULL)
+    w->fps = g_array_new (FALSE, FALSE, sizeof (guint32));
+  if (w->map == NULL)
+    w->map = g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
 
-  for (guint i = 0; i < w->paths->len; i++)
+  for (guint i = 0; w->paths != NULL && i < w->paths->len; i++)
     {
       if (g_cancellable_is_cancelled (cancellable))
         break;
@@ -181,13 +183,16 @@ persist_identified_file (NuvashaLauncherContentPage *self, NuvashaLauncherConten
   entry.mtime_usec = file->mtime_usec;
   entry.hash = file->sha1;
   entry.hash512 = file->sha512;
+  entry.murmur2 = file->murmur2;
   entry.download_url = file->download_url;
   entry.env_client = "required";
   entry.env_server = self->type == NUVASHALAUNCHER_CONTENT_MOD ? "required"
                                                     : "unsupported";
   entry.provider = (file->provider != NULL && file->provider[0] != '\0')
                      ? file->provider
-                     : "Modrinth";
+                     : ((file->project_id != NULL && file->project_id[0] != '\0')
+                          ? "Modrinth"
+                          : NULL);
   entry.project_id = file->project_id;
   entry.local_id = file->local_id;
   entry.local_version = file->local_version;
@@ -676,6 +681,8 @@ apply_identified_version (NuvashaLauncherContentPage     *self,
                           NuvashaLauncherModrinthVersion *version,
                           GPtrArray                      *missing_projects)
 {
+  g_free (file->provider);
+  file->provider = g_strdup ("Modrinth");
   file->project_id = g_strdup (version->project_id);
   {
     const char *known_name = g_hash_table_lookup (self->browse.model->project_titles,
@@ -1008,6 +1015,9 @@ identify_start (IdentifyRun *run)
         {
           run->cf_done = TRUE;
           g_autoptr (GPtrArray) paths = g_ptr_array_new_with_free_func (g_free);
+          g_autoptr (GArray) cached_fps = g_array_new (FALSE, FALSE, sizeof (guint32));
+          g_autoptr (GHashTable) cached_map =
+            g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
 
           for (guint i = 0; i < self->installed.files->len; i++)
             {
@@ -1018,10 +1028,19 @@ identify_start (IdentifyRun *run)
               if (self->installed.items == NULL ||
                   !g_hash_table_contains (self->installed.items, file->path))
                 continue;
-              g_ptr_array_add (paths, g_strdup (file->path));
+              if (file->murmur2 != 0)
+                {
+                  g_array_append_val (cached_fps, file->murmur2);
+                  g_hash_table_replace (cached_map, GUINT_TO_POINTER (file->murmur2),
+                                        g_strdup (file->path));
+                }
+              else
+                {
+                  g_ptr_array_add (paths, g_strdup (file->path));
+                }
             }
 
-          if (paths->len > 0)
+          if (paths->len > 0 || cached_fps->len > 0)
             {
               IdentifyRequest *request = g_new0 (IdentifyRequest, 1);
               request->run = run;
@@ -1029,6 +1048,8 @@ identify_start (IdentifyRun *run)
 
               CfFingerprintWork *work = g_new0 (CfFingerprintWork, 1);
               work->paths = g_steal_pointer (&paths);
+              work->fps = g_steal_pointer (&cached_fps);
+              work->map = g_steal_pointer (&cached_map);
               g_autoptr (GTask) task = g_task_new (NULL, run->cancellable,
                                                    on_cf_fingerprint_work_ready, request);
               g_task_set_task_data (task, work, cf_fingerprint_work_free);
@@ -1061,6 +1082,33 @@ on_cf_fingerprint_work_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *resul
 
   if (w != NULL && w->fps != NULL && w->fps->len > 0)
     {
+      /* Persist newly computed Murmur2 fingerprints into .index.json so
+       * reopening the instance skips re-hashing. */
+      if (self->installed.files != NULL && w->map != NULL)
+        {
+          GHashTableIter iter;
+          gpointer k, v;
+          g_hash_table_iter_init (&iter, w->map);
+          while (g_hash_table_iter_next (&iter, &k, &v))
+            {
+              guint32 fp = GPOINTER_TO_UINT (k);
+              const char *path = v;
+              for (guint j = 0; j < self->installed.files->len; j++)
+                {
+                  NuvashaLauncherContentFile *f = g_ptr_array_index (self->installed.files, j);
+                  if (f != NULL && g_strcmp0 (f->path, path) == 0)
+                    {
+                      if (f->murmur2 != fp)
+                        {
+                          f->murmur2 = fp;
+                          queue_persist_identified_file (self, f);
+                        }
+                      break;
+                    }
+                }
+            }
+        }
+
       g_clear_pointer (&run->cf_fp_map, g_hash_table_unref);
       run->cf_fp_map = g_steal_pointer (&w->map);
 

@@ -22,6 +22,7 @@ typedef struct {
   char *filename;
   guint64 size;
   gint64 mtime_usec;
+  guint32 murmur2;
   char *hash;
   char *hash512;
   char *download_url;

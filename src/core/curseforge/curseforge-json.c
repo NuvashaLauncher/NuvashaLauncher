@@ -82,6 +82,7 @@ nuvashalauncher_curseforge_file_free (NuvashaLauncherCurseforgeFile *file)
   g_free (file->file_name);
   g_free (file->download_url);
   g_free (file->sha1);
+  g_free (file->date_published);
   g_clear_pointer (&file->game_versions, g_ptr_array_unref);
   g_clear_pointer (&file->dependencies, g_ptr_array_unref);
   g_free (file);
@@ -98,6 +99,9 @@ nuvashalauncher_curseforge_project_free (NuvashaLauncherCurseforgeProject *proje
   g_free (project->author);
   g_free (project->icon_url);
   g_free (project->website_url);
+  g_free (project->source_url);
+  g_free (project->issues_url);
+  g_free (project->wiki_url);
   g_clear_pointer (&project->categories, g_ptr_array_unref);
   g_free (project);
 }
@@ -116,6 +120,7 @@ nuvashalauncher_curseforge_project_to_modrinth (const NuvashaLauncherCurseforgeP
   out->icon_url = g_strdup (project->icon_url);
   out->downloads = project->downloads;
   out->followers = 0;
+  out->is_curseforge = TRUE;
   out->versions = g_ptr_array_new_with_free_func (g_free);
   out->categories = g_ptr_array_new_with_free_func (g_free);
 
@@ -137,10 +142,15 @@ nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCursef
   v->version_id = g_strdup_printf ("%u", file->file_id);
   v->project_id = g_strdup_printf ("%u", file->mod_id);
   v->name = g_strdup (file->display_name != NULL ? file->display_name : file->file_name);
-  v->version_number = g_strdup_printf ("%u", file->file_id);
+  v->version_number = NULL;
   v->version_type = g_strdup (file->release_type == 1 ? "release"
                             : file->release_type == 2 ? "beta"
                                                       : "alpha");
+  v->date_published = g_strdup (file->date_published);
+  v->published_usec = file->published_usec;
+  v->has_published_usec = file->has_published_usec;
+  v->downloads = file->downloads;
+  v->is_curseforge = TRUE;
   v->game_versions = g_ptr_array_new_with_free_func (g_free);
   v->loaders = g_ptr_array_new_with_free_func (g_free);
   v->files = g_ptr_array_new_with_free_func (
@@ -252,6 +262,7 @@ parse_project_object (JsonObject *obj)
 
   NuvashaLauncherCurseforgeProject *p = g_new0 (NuvashaLauncherCurseforgeProject, 1);
   p->mod_id = (guint) id;
+  p->class_id = (guint) MAX (0, opt_int (obj, "classId", 0));
   p->slug = g_strdup (opt_str (obj, "slug"));
   p->name = g_strdup (opt_str (obj, "name"));
   p->summary = g_strdup (opt_str (obj, "summary"));
@@ -288,7 +299,13 @@ parse_project_object (JsonObject *obj)
     {
       JsonNode *ln = json_object_get_member (obj, "links");
       if (ln != NULL && JSON_NODE_HOLDS_OBJECT (ln))
-        p->website_url = g_strdup (opt_str (json_node_get_object (ln), "websiteUrl"));
+        {
+          JsonObject *lo = json_node_get_object (ln);
+          p->website_url = g_strdup (opt_str (lo, "websiteUrl"));
+          p->source_url = g_strdup (opt_str (lo, "sourceUrl"));
+          p->issues_url = g_strdup (opt_str (lo, "issuesUrl"));
+          p->wiki_url = g_strdup (opt_str (lo, "wikiUrl"));
+        }
     }
 
   if (json_object_has_member (obj, "categories"))
@@ -320,8 +337,11 @@ cf_filename_is_safe (const char *name)
     return FALSE;
   if (g_str_equal (name, ".") || g_str_equal (name, ".."))
     return FALSE;
-  if (strchr (name, '/') != NULL || strchr (name, '\\') != NULL)
-    return FALSE;
+  for (const unsigned char *p = (const unsigned char *) name; *p != '\0'; p++)
+    {
+      if (*p < 0x20 || *p == 0x7f || *p == '/' || *p == '\\')
+        return FALSE;
+    }
   return TRUE;
 }
 
@@ -342,6 +362,17 @@ parse_file_object (JsonObject *obj)
   f->display_name = g_strdup (opt_str (obj, "displayName"));
   f->file_name = g_strdup (raw_name);
   f->download_url = g_strdup (opt_str (obj, "downloadUrl")); /* NULL when blocked */
+  f->date_published = g_strdup (opt_str (obj, "fileDate"));
+  if (f->date_published != NULL && f->date_published[0] != '\0')
+    {
+      g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (f->date_published, NULL);
+      if (dt != NULL)
+        {
+          f->published_usec = g_date_time_to_unix_usec (dt);
+          f->has_published_usec = TRUE;
+        }
+    }
+  f->downloads = (guint64) MAX (0, opt_int (obj, "downloadCount", 0));
   f->file_length = (guint64) MAX (0, opt_int (obj, "fileLength", 0));
   f->murmur2 = (guint32) MAX (0, opt_int (obj, "fileFingerprint", 0));
   f->release_type = (guint) MAX (1, opt_int (obj, "releaseType", 1));
@@ -461,13 +492,20 @@ file_matches_mc_and_loader (const NuvashaLauncherCurseforgeFile *file,
   gboolean has_matching_loader = FALSE;
   gboolean has_any_loader = FALSE;
 
+  gboolean quilt_accepts_fabric = (g_ascii_strcasecmp (loader, "quilt") == 0);
+  gboolean neoforge_1201_accepts_forge =
+    (g_ascii_strcasecmp (loader, "neoforge") == 0 &&
+     g_strcmp0 (mc_version, "1.20.1") == 0);
+
   for (guint i = 0; i < file->game_versions->len; i++)
     {
       const char *tag = g_ptr_array_index (file->game_versions, i);
       if (is_known_loader_tag (tag))
         {
           has_any_loader = TRUE;
-          if (g_ascii_strcasecmp (tag, loader) == 0)
+          if (g_ascii_strcasecmp (tag, loader) == 0 ||
+              (quilt_accepts_fabric && g_ascii_strcasecmp (tag, "Fabric") == 0) ||
+              (neoforge_1201_accepts_forge && g_ascii_strcasecmp (tag, "Forge") == 0))
             has_matching_loader = TRUE;
         }
     }
@@ -545,6 +583,23 @@ nuvashalauncher_curseforge_parse_search (const char *json, gssize length, GError
   return g_steal_pointer (&res);
 }
 
+static gint
+compare_files_newest_first (gconstpointer a, gconstpointer b)
+{
+  const NuvashaLauncherCurseforgeFile *fa =
+    *(const NuvashaLauncherCurseforgeFile *const *) a;
+  const NuvashaLauncherCurseforgeFile *fb =
+    *(const NuvashaLauncherCurseforgeFile *const *) b;
+  if (fa->has_published_usec && fb->has_published_usec &&
+      fa->published_usec != fb->published_usec)
+    return fa->published_usec > fb->published_usec ? -1 : 1;
+  if (fa->has_published_usec != fb->has_published_usec)
+    return fa->has_published_usec ? -1 : 1;
+  if (fa->file_id != fb->file_id)
+    return fa->file_id > fb->file_id ? -1 : 1;
+  return 0;
+}
+
 GPtrArray *
 nuvashalauncher_curseforge_parse_files (const char *json,
                                         gssize      length,
@@ -592,6 +647,7 @@ nuvashalauncher_curseforge_parse_files (const char *json,
         }
     }
 
+  g_ptr_array_sort (files, compare_files_newest_first);
   return g_steal_pointer (&files);
 }
 
@@ -743,23 +799,40 @@ nuvashalauncher_curseforge_sanitize_html (const char *html)
   if (html == NULL)
     return g_strdup ("");
 
+  /* Strip script, style, svg, object, embed, and non-YouTube iframe blocks.
+   * Safe YouTube embed iframes are preserved so modrinth-project.c can render
+   * native thumbnail preview cards (it strictly validates the embed URL). */
   g_autoptr (GRegex) unsafe_blocks =
-    g_regex_new ("<(script|style|iframe|object|embed)\\b[^>]*>.*?</\\1>",
+    g_regex_new ("<(script|style|svg|object|embed)\\b[^>]*>.*?</\\1>",
                  G_REGEX_CASELESS | G_REGEX_DOTALL, 0, NULL);
   g_autofree char *step1 =
     g_regex_replace_literal (unsafe_blocks, html, -1, 0, "", 0, NULL);
   const char *s1 = step1 != NULL ? step1 : html;
 
+  g_autoptr (GRegex) unsafe_iframes =
+    g_regex_new ("<iframe\\b(?![^>]*\\bsrc\\s*=\\s*[\"']https?://(?:www\\.)?youtube(?:-nocookie)?\\.com/embed/[A-Za-z0-9_-]{11})[^>]*>(?:.*?</iframe>)?",
+                 G_REGEX_CASELESS | G_REGEX_DOTALL, 0, NULL);
+  g_autofree char *step1b =
+    g_regex_replace_literal (unsafe_iframes, s1, -1, 0, "", 0, NULL);
+  const char *s1b = step1b != NULL ? step1b : s1;
+
   g_autoptr (GRegex) unsafe_void =
-    g_regex_new ("</?(script|style|iframe|object|embed)\\b[^>]*>",
+    g_regex_new ("</?(script|style|svg|object|embed)\\b[^>]*>",
                  G_REGEX_CASELESS, 0, NULL);
   g_autofree char *step2 =
-    g_regex_replace_literal (unsafe_void, s1, -1, 0, "", 0, NULL);
-  const char *s2 = step2 != NULL ? step2 : s1;
+    g_regex_replace_literal (unsafe_void, s1b, -1, 0, "", 0, NULL);
+  const char *s2 = step2 != NULL ? step2 : s1b;
 
   g_autoptr (GRegex) event_attrs =
     g_regex_new ("\\son[a-z]+\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s>]+)",
                  G_REGEX_CASELESS, 0, NULL);
-  char *step3 = g_regex_replace_literal (event_attrs, s2, -1, 0, "", 0, NULL);
-  return step3 != NULL ? step3 : g_strdup (s2);
+  g_autofree char *step3 =
+    g_regex_replace_literal (event_attrs, s2, -1, 0, "", 0, NULL);
+  const char *s3 = step3 != NULL ? step3 : s2;
+
+  g_autoptr (GRegex) unsafe_uris =
+    g_regex_new ("\\b(href|src)\\s*=\\s*(\"\\s*(?:javascript|data|vbscript):[^\"]*\"|'\\s*(?:javascript|data|vbscript):[^']*')",
+                 G_REGEX_CASELESS, 0, NULL);
+  char *step4 = g_regex_replace_literal (unsafe_uris, s3, -1, 0, "", 0, NULL);
+  return step4 != NULL ? step4 : g_strdup (s3);
 }

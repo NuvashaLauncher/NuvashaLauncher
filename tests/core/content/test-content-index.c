@@ -271,6 +271,40 @@ test_legacy_timestamp_verifies_hash (void)
   test_remove_tree (root);
 }
 
+static void
+test_murmur2_and_empty_provider_persistence (void)
+{
+  g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-content-m2-XXXXXX", NULL);
+  g_autofree char *mods = g_build_filename (root, "mods", NULL);
+  g_autoptr (GError) error = NULL;
+  g_assert_cmpint (g_mkdir (mods, 0755), ==, 0);
+
+  NuvashaLauncherContentIndexEntry local = {
+    .filename = "local-only.jar",
+    .size = 42,
+    .murmur2 = 0x12345678u,
+    .metadata_checked = TRUE,
+  };
+  g_autoptr (GPtrArray) batch = g_ptr_array_new ();
+  g_ptr_array_add (batch, &local);
+  g_assert_true (nuvashalauncher_content_index_update_batch_sync (
+    root, NUVASHALAUNCHER_CONTENT_MOD, batch, &error));
+  g_assert_no_error (error);
+
+  g_autoptr (GPtrArray) loaded =
+    nuvashalauncher_content_index_load_sync (root, NUVASHALAUNCHER_CONTENT_MOD, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (loaded);
+  g_assert_cmpuint (loaded->len, ==, 1);
+
+  NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (loaded, 0);
+  g_assert_cmpuint (e->murmur2, ==, 0x12345678u);
+  /* Local file without project_id must NOT be labeled "Modrinth". */
+  g_assert_true (e->provider == NULL || e->provider[0] == '\0');
+
+  test_remove_tree (root);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -280,5 +314,7 @@ main (int argc, char **argv)
                    test_concurrent_updates_are_serialized);
   g_test_add_func ("/content-index/invalid-entry",
                    test_invalid_entry_fails_without_partial_results);
+  g_test_add_func ("/content-index/murmur2-and-empty-provider",
+                   test_murmur2_and_empty_provider_persistence);
   return g_test_run ();
 }

@@ -542,12 +542,14 @@ nuvashalauncher_modrinth_search_url (const NuvashaLauncherModrinthSearch *search
       g_autofree char *sort_escaped =
         g_uri_escape_string (search->sort, NULL, FALSE);
       return g_strdup_printf (
-          NUVASHALAUNCHER_MODRINTH_URL "/search?query=%s&facets=%s&index=%s&offset=%u&limit=%u", query,
+          "%s/search?query=%s&facets=%s&index=%s&offset=%u&limit=%u",
+          nuvashalauncher_modrinth_get_base_url (), query,
           escaped, sort_escaped, search->offset, limit);
     }
 
   return g_strdup_printf (
-      NUVASHALAUNCHER_MODRINTH_URL "/search?query=%s&facets=%s&offset=%u&limit=%u", query,
+      "%s/search?query=%s&facets=%s&offset=%u&limit=%u",
+      nuvashalauncher_modrinth_get_base_url (), query,
       escaped, search->offset, limit);
 }
 

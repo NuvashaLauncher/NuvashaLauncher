@@ -867,13 +867,13 @@ nuvashalauncher_modpack_export_async (NuvashaLauncherInstance *instance, const c
           g_free (run->icon_path);
           run->icon_path = real_icon;
         }
-    }
-  else if (run->icon_path != NULL)
-    {
-      g_autofree char *canonical_icon =
-        g_canonicalize_filename (run->icon_path, NULL);
-      g_free (run->icon_path);
-      run->icon_path = g_steal_pointer (&canonical_icon);
+      else
+        {
+          g_autofree char *canonical_icon =
+            g_canonicalize_filename (run->icon_path, NULL);
+          g_free (run->icon_path);
+          run->icon_path = g_steal_pointer (&canonical_icon);
+        }
     }
   run->manifest = export_manifest (instance, pack_name, summary, version_id,
                                    &error);

@@ -113,6 +113,7 @@ nuvashalauncher_modrinth_project_copy (NuvashaLauncherModrinthProject *project)
   copy->icon_url = g_strdup (project->icon_url);
   copy->downloads = project->downloads;
   copy->followers = project->followers;
+  copy->is_curseforge = project->is_curseforge;
 
   copy->versions = g_ptr_array_new_with_free_func (g_free);
 
@@ -176,6 +177,7 @@ nuvashalauncher_modrinth_version_copy (NuvashaLauncherModrinthVersion *version)
   copy->published_usec = version->published_usec;
   copy->has_published_usec = version->has_published_usec;
   copy->downloads = version->downloads;
+  copy->is_curseforge = version->is_curseforge;
   copy->game_versions = g_ptr_array_new_with_free_func (g_free);
   copy->loaders = g_ptr_array_new_with_free_func (g_free);
   copy->files = g_ptr_array_new_with_free_func (
