@@ -76,7 +76,7 @@ _nuvashalauncher()
             break
         fi
         case $word in
-            -l|--launch|--loader|--mc-version)
+            -l|--launch|--create-shortcut|--loader|--mc-version)
                 value=${words[i+1]-}
                 if [[ $value == = ]]; then
                     value=${words[i+2]-}
@@ -84,7 +84,7 @@ _nuvashalauncher()
                 fi
                 ((i+=1))
                 ;;
-            --launch=*|--loader=*|--mc-version=*)
+            --launch=*|--create-shortcut=*|--loader=*|--mc-version=*)
                 value=${word#*=}
                 word=${word%%=*}
                 ;;
@@ -96,7 +96,7 @@ _nuvashalauncher()
         esac
         _nuvashalauncher_dequote "$value"
         case $word in
-            -l|--launch) launch=$REPLY ;;
+            -l|--launch|--create-shortcut) launch=$REPLY ;;
             --loader) loader=$REPLY ;;
             --mc-version) minecraft=$REPLY ;;
         esac
@@ -109,7 +109,7 @@ _nuvashalauncher()
     fi
 
     case $option in
-        -l|--launch|--list-worlds|--list-servers|--remove-instance|--export-instance|--mc-version|--loader-version)
+        -l|--launch|--list-worlds|--list-servers|--remove-instance|--duplicate-instance|--create-shortcut|--export-instance|--mc-version|--loader-version)
             if [[ $option == --mc-version ]]; then
                 mapfile -d '' -t candidates < <("$command_name" --completion-catalog=minecraft 2>/dev/null)
             elif [[ $option == --loader-version && -n $loader && -n $minecraft ]]; then
@@ -143,7 +143,7 @@ _nuvashalauncher()
             mapfile -d '' -t candidates < <("$command_name" "$list=$launch" --completion-values 2>/dev/null)
             ;;
         --loader)
-            candidates=(vanilla fabric forge neoforge quilt)
+            candidates=(vanilla fabric forge neoforge quilt custom)
             ;;
         --format)
             candidates=(mrpack zip)
@@ -154,7 +154,7 @@ _nuvashalauncher()
                 candidates=(8 11 17 21 25)
             fi
             ;;
-        --ram|--jvm-args|--username|--add-offline-account|--create-instance)
+        --ram|--min-ram|--jvm-args|--username|--name|--add-offline-account|--create-instance)
             return 0
             ;;
         -i|--import|-o|--output)
@@ -162,10 +162,11 @@ _nuvashalauncher()
         *)
             if [[ $cur == -* && $positional_only == false ]]; then
                 mapfile -t candidates < <(compgen -W '
-                    -h -? --help -v --version -i --import -l --launch -a --account --offline --username -s --server --world --ram --jvm-args -q --quiet
+                    -h -? --help -v --version -i --import -l --launch -a --account --offline --username -s --server --world --ram --min-ram --jvm-args -q --quiet
                     --list-instances --list-accounts --list-worlds --list-servers --list-java
                     --download-java -j --json --sign-in --switch-account --remove-account
-                    --add-offline-account --create-instance --mc-version --loader
+                    --add-offline-account --create-instance --duplicate-instance --create-shortcut
+                    --name --desktop --mc-version --loader
                     --loader-version --remove-instance --keep-files --export-instance
                     --format -o --output --clear-cache' -- "$cur")
             elif [[ -z $prefix ]]; then

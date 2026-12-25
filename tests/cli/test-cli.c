@@ -258,6 +258,12 @@ test_extended_cli_commands (void)
     const char *acct_and_offline[] = { "--launch", "Inst", "--account", "Alex", "--offline", NULL };
     const char *bad_user_spaces[] = { "--launch", "Inst", "--offline", "--username", "Bad Name", NULL };
     const char *bad_user_long[] = { "--launch", "Inst", "--offline", "--username", "ThisNameIsWayTooLong", NULL };
+    const char *min_ram_no_launch[] = { "--min-ram", "512", NULL };
+    const char *zero_min_ram[] = { "--launch", "Inst", "--min-ram", "0", NULL };
+    const char *custom_loader_ver[] = { "--create-instance", "C", "--mc-version", "1.20.4",
+                                        "--loader", "custom", "--loader-version", "1.0", NULL };
+    const char *name_alone[] = { "--name", "Foo", NULL };
+    const char *desktop_alone[] = { "--desktop", NULL };
 
     CliBatchItem batch[] = {
       { .args = help_args },
@@ -276,6 +282,11 @@ test_extended_cli_commands (void)
       { .args = acct_and_offline },
       { .args = bad_user_spaces },
       { .args = bad_user_long },
+      { .args = min_ram_no_launch },
+      { .args = zero_min_ram },
+      { .args = custom_loader_ver },
+      { .args = name_alone },
+      { .args = desktop_alone },
     };
     run_cli_batch (batch, G_N_ELEMENTS (batch));
 
@@ -304,6 +315,11 @@ test_extended_cli_commands (void)
     g_assert_true (batch[13].exited && batch[13].exit_status == 2);
     g_assert_true (batch[14].exited && batch[14].exit_status == 2);
     g_assert_true (batch[15].exited && batch[15].exit_status == 2);
+    g_assert_true (batch[16].exited && batch[16].exit_status == 2);
+    g_assert_true (batch[17].exited && batch[17].exit_status == 2);
+    g_assert_true (batch[18].exited && batch[18].exit_status == 2);
+    g_assert_true (batch[19].exited && batch[19].exit_status == 2);
+    g_assert_true (batch[20].exited && batch[20].exit_status == 2);
 
     for (size_t i = 0; i < G_N_ELEMENTS (batch); i++)
       g_free (batch[i].stdout_buf);
@@ -427,7 +443,8 @@ test_extended_cli_commands (void)
     g_clear_pointer (&output, g_free);
   }
 
-  /* --format zip exports in the CurseForge format. */
+  /* --format zip exports in the CurseForge format, and headless --import
+   * re-imports both .mrpack and CurseForge .zip archives. */
   {
     g_autofree char *zip_path = g_build_filename (data_home, "exported.zip", NULL);
     const char *args[] = { "--export-instance", "CliPack", "--format", "zip",
@@ -435,6 +452,43 @@ test_extended_cli_commands (void)
     output = run_cli_v (args, &status);
     g_assert_cmpint (status, ==, 0);
     g_assert_true (g_file_test (zip_path, G_FILE_TEST_EXISTS));
+    g_clear_pointer (&output, g_free);
+
+    const char *imp_mrpack[] = { "--import", mrpack_path, "--json", NULL };
+    output = run_cli_v (imp_mrpack, &status);
+    g_assert_cmpint (status, ==, 0);
+    g_assert_nonnull (strstr (output, "\"name\""));
+    g_clear_pointer (&output, g_free);
+
+    const char *imp_zip[] = { "--import", zip_path, "--json", NULL };
+    output = run_cli_v (imp_zip, &status);
+    g_assert_cmpint (status, ==, 0);
+    g_assert_nonnull (strstr (output, "\"name\""));
+    g_clear_pointer (&output, g_free);
+  }
+
+  /* --duplicate-instance and --create-shortcut work headlessly. */
+  {
+    const char *dup_args[] = { "--duplicate-instance", "CliPack",
+                               "--name", "CliPack Clone", "--json", NULL };
+    output = run_cli_v (dup_args, &status);
+    g_assert_cmpint (status, ==, 0);
+    g_assert_nonnull (strstr (output, "\"name\" : \"CliPack Clone\""));
+    g_clear_pointer (&output, g_free);
+
+    const char *rm_clone[] = { "--remove-instance", "CliPack Clone", NULL };
+    output = run_cli_v (rm_clone, &status);
+    g_assert_cmpint (status, ==, 0);
+    g_clear_pointer (&output, g_free);
+
+    const char *sc_args[] = { "--create-shortcut", "CliPack",
+                              "--name", "Play CliPack",
+                              "--world", "MyWorld",
+                              "--offline", "--username", "Steve",
+                              "--json", NULL };
+    output = run_cli_v (sc_args, &status);
+    g_assert_cmpint (status, ==, 0);
+    g_assert_nonnull (strstr (output, ".desktop"));
     g_clear_pointer (&output, g_free);
   }
 

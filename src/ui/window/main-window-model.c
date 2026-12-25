@@ -267,10 +267,12 @@ nuvashalauncher_main_window_model_drop_removed_launchers (NuvashaLauncherMainWin
 }
 
 gboolean
-nuvashalauncher_main_window_model_launch_instance_with_options (
+nuvashalauncher_main_window_model_launch_instance_full (
   NuvashaLauncherMainWindowModel *model,
   const char                     *instance_id,
   const char                     *account_id,
+  gboolean                        offline,
+  const char                     *offline_username,
   const char                     *world_name,
   const char                     *server_address,
   GError                        **error)
@@ -304,8 +306,17 @@ nuvashalauncher_main_window_model_launch_instance_with_options (
       return FALSE;
     }
 
-  if (account_id != NULL &&
-      !nuvashalauncher_launcher_set_account (launcher, account_id, error))
+  if (offline || offline_username != NULL)
+    {
+      g_autofree char *trimmed = offline_username != NULL ? g_strdup (offline_username) : NULL;
+      if (trimmed != NULL)
+        g_strstrip (trimmed);
+      const char *uname = (trimmed != NULL && trimmed[0] != '\0')
+        ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
+      nuvashalauncher_launcher_set_offline_username (launcher, uname);
+    }
+  else if (account_id != NULL &&
+           !nuvashalauncher_launcher_set_account (launcher, account_id, error))
     return FALSE;
 
   if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)))
@@ -320,4 +331,17 @@ nuvashalauncher_main_window_model_launch_instance_with_options (
 
   nuvashalauncher_launcher_start (launcher);
   return TRUE;
+}
+
+gboolean
+nuvashalauncher_main_window_model_launch_instance_with_options (
+  NuvashaLauncherMainWindowModel *model,
+  const char                     *instance_id,
+  const char                     *account_id,
+  const char                     *world_name,
+  const char                     *server_address,
+  GError                        **error)
+{
+  return nuvashalauncher_main_window_model_launch_instance_full (
+    model, instance_id, account_id, FALSE, NULL, world_name, server_address, error);
 }

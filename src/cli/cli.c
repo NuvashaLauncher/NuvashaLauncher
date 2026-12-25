@@ -21,8 +21,10 @@ typedef struct {
   gboolean clear_cache;
   gboolean quiet;
   gboolean offline;
+  gboolean shortcut_desktop;
   char *offline_username;
   char *ram;
+  char *min_ram;
   char *import_path;
   char *launch_key;
   char *account_key;
@@ -36,6 +38,9 @@ typedef struct {
   char *add_offline_account;
   char *remove_instance;
   char *create_instance;
+  char *duplicate_instance;
+  char *create_shortcut;
+  char *custom_name;
   char *mc_version;
   char *loader_name;
   char *loader_version;
@@ -57,6 +62,7 @@ cli_options_clear (CliOptions *opts)
   g_free (opts->world_name);
   g_free (opts->offline_username);
   g_free (opts->ram);
+  g_free (opts->min_ram);
   g_free (opts->jvm_args);
   g_free (opts->list_worlds);
   g_free (opts->list_servers);
@@ -65,6 +71,9 @@ cli_options_clear (CliOptions *opts)
   g_free (opts->add_offline_account);
   g_free (opts->remove_instance);
   g_free (opts->create_instance);
+  g_free (opts->duplicate_instance);
+  g_free (opts->create_shortcut);
+  g_free (opts->custom_name);
   g_free (opts->mc_version);
   g_free (opts->loader_name);
   g_free (opts->loader_version);
@@ -85,6 +94,7 @@ static const GOptionEntry cli_option_templates[] = {
   { "server", 's', 0, G_OPTION_ARG_STRING, NULL, "Join a server directly when using --launch", "ADDRESS" },
   { "world", 0, 0, G_OPTION_ARG_STRING, NULL, "Join a singleplayer world directly when using --launch", "WORLD" },
   { "ram", 0, 0, G_OPTION_ARG_STRING, NULL, "Maximum RAM in MiB for --launch", "MIB" },
+  { "min-ram", 0, 0, G_OPTION_ARG_STRING, NULL, "Minimum RAM in MiB for --launch", "MIB" },
   { "jvm-args", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom JVM arguments for --launch", "ARGS" },
   { "quiet", 'q', 0, G_OPTION_ARG_NONE, NULL, "Suppress game log output when using --launch", NULL },
   { "list-instances", 0, 0, G_OPTION_ARG_NONE, NULL, "List instances", NULL },
@@ -99,8 +109,12 @@ static const GOptionEntry cli_option_templates[] = {
   { "remove-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Remove an account by UUID or name", "ACCOUNT" },
   { "add-offline-account", 0, 0, G_OPTION_ARG_STRING, NULL, "Create and activate an offline account", "NAME" },
   { "create-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Create a new instance", "NAME" },
+  { "duplicate-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Duplicate an instance by UUID or name", "INSTANCE" },
+  { "create-shortcut", 0, 0, G_OPTION_ARG_STRING, NULL, "Create a .desktop shortcut for an instance", "INSTANCE" },
+  { "name", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom name for --duplicate-instance or --create-shortcut", "NAME" },
+  { "desktop", 0, 0, G_OPTION_ARG_NONE, NULL, "Also create the shortcut on the Desktop when using --create-shortcut", NULL },
   { "mc-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Minecraft version for --create-instance", "VERSION" },
-  { "loader", 0, 0, G_OPTION_ARG_STRING, NULL, "Mod loader for --create-instance (vanilla, fabric, forge, neoforge, quilt)", "LOADER" },
+  { "loader", 0, 0, G_OPTION_ARG_STRING, NULL, "Mod loader for --create-instance (vanilla, fabric, forge, neoforge, quilt, custom)", "LOADER" },
   { "loader-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Loader version for --create-instance", "VERSION" },
   { "remove-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Remove an instance by UUID or name", "INSTANCE" },
   { "keep-files", 0, 0, G_OPTION_ARG_NONE, NULL, "Keep instance files on disk when using --remove-instance", NULL },
@@ -127,6 +141,7 @@ build_option_context (CliOptions *opts)
     &opts->server_address,
     &opts->world_name,
     &opts->ram,
+    &opts->min_ram,
     &opts->jvm_args,
     &opts->quiet,
     &opts->show_instances,
@@ -141,6 +156,10 @@ build_option_context (CliOptions *opts)
     &opts->remove_account,
     &opts->add_offline_account,
     &opts->create_instance,
+    &opts->duplicate_instance,
+    &opts->create_shortcut,
+    &opts->custom_name,
+    &opts->shortcut_desktop,
     &opts->mc_version,
     &opts->loader_name,
     &opts->loader_version,
@@ -284,6 +303,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
 {
   CliOptions opts = { 0 };
   gint64 ram_mib = -1;
+  gint64 min_ram_mib = -1;
   g_autoptr (GOptionContext) ctx = build_option_context (&opts);
   g_autoptr (GError) error = NULL;
 
@@ -360,6 +380,8 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
                   (opts.add_offline_account != NULL ? 1u : 0u) +
                   (opts.remove_instance != NULL ? 1u : 0u) +
                   (opts.create_instance != NULL ? 1u : 0u) +
+                  (opts.duplicate_instance != NULL ? 1u : 0u) +
+                  (opts.create_shortcut != NULL ? 1u : 0u) +
                   (opts.export_instance != NULL ? 1u : 0u) +
                   (opts.clear_cache ? 1u : 0u) +
                   (opts.launch_key != NULL ? 1u : 0u) +
@@ -373,17 +395,24 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "multiple conflicting actions specified";
   else if (opts.account_key != NULL && opts.launch_key == NULL)
     err_msg = "--account can only be used with --launch";
-  else if ((opts.offline || opts.offline_username != NULL) && opts.launch_key == NULL)
-    err_msg = "--offline and --username can only be used with --launch";
+  else if ((opts.offline || opts.offline_username != NULL) &&
+           opts.launch_key == NULL && opts.create_shortcut == NULL)
+    err_msg = "--offline and --username can only be used with --launch or --create-shortcut";
   else if (opts.account_key != NULL && (opts.offline || opts.offline_username != NULL))
     err_msg = "--account cannot be used with --offline or --username";
   else if (opts.offline_username != NULL &&
            !cli_username_is_valid (g_strstrip (opts.offline_username)))
     err_msg = "--username must be 1-16 characters (letters, numbers, and underscores only)";
-  else if ((opts.server_address != NULL || opts.world_name != NULL) && opts.launch_key == NULL)
-    err_msg = "--server and --world can only be used with --launch";
+  else if ((opts.server_address != NULL || opts.world_name != NULL) &&
+           opts.launch_key == NULL && opts.create_shortcut == NULL)
+    err_msg = "--server and --world can only be used with --launch or --create-shortcut";
   else if (opts.server_address != NULL && opts.world_name != NULL)
     err_msg = "--server and --world cannot be used together";
+  else if (opts.custom_name != NULL &&
+           opts.duplicate_instance == NULL && opts.create_shortcut == NULL)
+    err_msg = "--name can only be used with --duplicate-instance or --create-shortcut";
+  else if (opts.shortcut_desktop && opts.create_shortcut == NULL)
+    err_msg = "--desktop can only be used with --create-shortcut";
   else if (opts.keep_files && opts.remove_instance == NULL)
     err_msg = "--keep-files can only be used with --remove-instance";
   else if ((opts.mc_version != NULL || opts.loader_name != NULL || opts.loader_version != NULL) &&
@@ -393,13 +422,18 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "--create-instance requires --mc-version";
   else if (opts.loader_version != NULL &&
            (opts.loader_name == NULL ||
-            g_ascii_strcasecmp (opts.loader_name, "vanilla") == 0))
-    err_msg = "--loader-version cannot be used with vanilla loader";
-  else if ((opts.ram != NULL || opts.jvm_args != NULL || opts.quiet) && opts.launch_key == NULL)
-    err_msg = "--ram, --jvm-args, and --quiet can only be used with --launch";
+            g_ascii_strcasecmp (opts.loader_name, "vanilla") == 0 ||
+            g_ascii_strcasecmp (opts.loader_name, "custom") == 0))
+    err_msg = "--loader-version cannot be used with vanilla or custom loader";
+  else if ((opts.ram != NULL || opts.min_ram != NULL || opts.jvm_args != NULL || opts.quiet) &&
+           opts.launch_key == NULL)
+    err_msg = "--ram, --min-ram, --jvm-args, and --quiet can only be used with --launch";
   else if (opts.ram != NULL &&
            !g_ascii_string_to_signed (opts.ram, 10, 1, G_MAXINT, &ram_mib, NULL))
     err_msg = "--ram must be a positive number of MiB";
+  else if (opts.min_ram != NULL &&
+           !g_ascii_string_to_signed (opts.min_ram, 10, 1, G_MAXINT, &min_ram_mib, NULL))
+    err_msg = "--min-ram must be a positive number of MiB";
   else if (opts.output_path != NULL && opts.export_instance == NULL)
     err_msg = "--output can only be used with --export-instance";
   else if (opts.export_format != NULL && opts.export_instance == NULL)
@@ -411,8 +445,9 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "--export-instance requires --format (mrpack or zip)";
   else if (opts.json_output && !opts.show_instances && !opts.show_accounts &&
            opts.list_worlds == NULL && opts.list_servers == NULL && !opts.list_java &&
-           opts.create_instance == NULL)
-    err_msg = "--json can only be used with --list-* or --create-instance";
+           opts.create_instance == NULL && opts.duplicate_instance == NULL &&
+           opts.create_shortcut == NULL && opts.import_path == NULL)
+    err_msg = "--json can only be used with --list-*, --create-instance, --duplicate-instance, --create-shortcut, or --import";
   else if (opts.completion_values && opts.json_output)
     err_msg = "--completion-values cannot be used with --json";
   else if (opts.completion_values && !opts.show_instances && !opts.show_accounts &&
@@ -459,6 +494,16 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     *exit_code = cli_create_instance (opts.create_instance, opts.mc_version,
                                   opts.loader_name, opts.loader_version,
                                   opts.json_output);
+  else if (opts.duplicate_instance != NULL)
+    *exit_code = cli_duplicate_instance (opts.duplicate_instance, opts.custom_name,
+                                         opts.json_output);
+  else if (opts.create_shortcut != NULL)
+    *exit_code = cli_create_shortcut (opts.create_shortcut, opts.custom_name,
+                                      opts.world_name, opts.server_address,
+                                      opts.offline, opts.offline_username,
+                                      opts.shortcut_desktop, opts.json_output);
+  else if (opts.import_path != NULL)
+    *exit_code = cli_import_modpack (opts.import_path, opts.json_output);
   else if (opts.remove_instance != NULL)
     *exit_code = cli_remove_instance (opts.remove_instance, opts.keep_files);
   else if (opts.export_instance != NULL)
@@ -469,7 +514,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     *exit_code = cli_launch_headless (opts.launch_key, opts.account_key,
                                   opts.offline, opts.offline_username,
                                   opts.world_name, opts.server_address,
-                                  (int) ram_mib, opts.jvm_args, opts.quiet);
+                                  (int) ram_mib, (int) min_ram_mib, opts.jvm_args, opts.quiet);
   else
     {
       cli_options_clear (&opts);

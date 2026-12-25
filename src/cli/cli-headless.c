@@ -312,6 +312,14 @@ cli_download_java_headless (const char *major_str)
 
 typedef struct {
   GMainLoop *loop;
+  NuvashaLauncherInstanceManager *manager;
+  NuvashaLauncherInstance *instance;
+  gboolean overrides_applied;
+  guint orig_ram_mib;
+  guint orig_min_ram_mib;
+  char *orig_jvm_args;
+  gboolean launched;
+  gint64 play_start_us;
   CliProgressBar progress;
   gboolean color_out;
   gboolean color_err;
@@ -319,6 +327,19 @@ typedef struct {
   gboolean finished;
   int exit_code;
 } HeadlessLaunchData;
+
+static void
+restore_instance_overrides (HeadlessLaunchData *data)
+{
+  if (!data->overrides_applied || data->instance == NULL)
+    return;
+  data->overrides_applied = FALSE;
+  g_object_set (data->instance,
+                "memory-mib", data->orig_ram_mib,
+                "min-memory-mib", data->orig_min_ram_mib,
+                "jvm-args", data->orig_jvm_args != NULL ? data->orig_jvm_args : "",
+                NULL);
+}
 
 typedef struct {
   NuvashaLauncher *launcher;
@@ -456,9 +477,25 @@ on_launch_state (NuvashaLauncher *launcher,
     {
     case NUVASHALAUNCHER_LAUNCH_RUNNING:
       cli_progress_finish (&data->progress);
+      if (!data->launched)
+        {
+          data->launched = TRUE;
+          data->play_start_us = g_get_monotonic_time ();
+          restore_instance_overrides (data);
+          if (data->manager != NULL && data->instance != NULL)
+            nuvashalauncher_instance_manager_record_launch (
+              data->manager, data->instance, NULL);
+        }
       break;
     case NUVASHALAUNCHER_LAUNCH_STOPPED:
       cli_progress_finish (&data->progress);
+      restore_instance_overrides (data);
+      if (data->launched && data->manager != NULL && data->instance != NULL)
+        {
+          guint64 elapsed = (guint64) ((g_get_monotonic_time () - data->play_start_us) / G_USEC_PER_SEC);
+          nuvashalauncher_instance_manager_finish_session (
+            data->manager, data->instance, elapsed, FALSE, NULL);
+        }
       data->exit_code = 0;
       data->finished = TRUE;
       g_main_loop_quit (data->loop);
@@ -467,6 +504,17 @@ on_launch_state (NuvashaLauncher *launcher,
     case NUVASHALAUNCHER_LAUNCH_FAILED:
     case NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN:
       cli_progress_finish (&data->progress);
+      restore_instance_overrides (data);
+      if ((data->launched || state == NUVASHALAUNCHER_LAUNCH_CRASHED) &&
+          data->manager != NULL && data->instance != NULL)
+        {
+          guint64 elapsed = data->launched
+            ? (guint64) ((g_get_monotonic_time () - data->play_start_us) / G_USEC_PER_SEC)
+            : 0;
+          nuvashalauncher_instance_manager_finish_session (
+            data->manager, data->instance, elapsed,
+            state == NUVASHALAUNCHER_LAUNCH_CRASHED, NULL);
+        }
       /* Terminal failures are logged before the state signal. Quiet launches
        * skip the output subscription, so replay just that sanitized line. */
       if (data->quiet)
@@ -510,6 +558,7 @@ cli_launch_headless (const char *key,
                  const char *world_name,
                  const char *server_address,
                  int ram_mib,
+                 int min_ram_mib,
                  const char *jvm_args,
                  gboolean quiet)
 {
@@ -539,10 +588,25 @@ cli_launch_headless (const char *key,
       print_launch_error (nuvashalauncher_error_message (accounts_error));
       return 1;
     }
-  if (ram_mib > 0)
-    g_object_set (instance, "memory-mib", (guint) ram_mib, NULL);
-  if (jvm_args != NULL)
-    g_object_set (instance, "jvm-args", jvm_args, NULL);
+
+  guint orig_ram_mib = 0;
+  guint orig_min_ram_mib = 0;
+  g_autofree char *orig_jvm_args = NULL;
+  gboolean overrides_applied = (ram_mib > 0 || min_ram_mib > 0 || jvm_args != NULL);
+  if (overrides_applied)
+    {
+      g_object_get (instance,
+                    "memory-mib", &orig_ram_mib,
+                    "min-memory-mib", &orig_min_ram_mib,
+                    "jvm-args", &orig_jvm_args,
+                    NULL);
+      if (ram_mib > 0)
+        g_object_set (instance, "memory-mib", (guint) ram_mib, NULL);
+      if (min_ram_mib > 0)
+        g_object_set (instance, "min-memory-mib", (guint) min_ram_mib, NULL);
+      if (jvm_args != NULL)
+        g_object_set (instance, "jvm-args", jvm_args, NULL);
+    }
 
   g_autoptr (NuvashaLauncher) launcher =
     nuvashalauncher_launcher_new (instance, settings, accounts);
@@ -568,8 +632,17 @@ cli_launch_headless (const char *key,
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   HeadlessLaunchData data = {
-    .loop = loop, .quiet = quiet, .exit_code = 1,
-    .color_out = use_color (STDOUT_FILENO), .color_err = use_color (STDERR_FILENO)
+    .loop = loop,
+    .manager = manager,
+    .instance = instance,
+    .overrides_applied = overrides_applied,
+    .orig_ram_mib = orig_ram_mib,
+    .orig_min_ram_mib = orig_min_ram_mib,
+    .orig_jvm_args = orig_jvm_args,
+    .quiet = quiet,
+    .exit_code = 1,
+    .color_out = use_color (STDOUT_FILENO),
+    .color_err = use_color (STDERR_FILENO)
   };
   cli_progress_init (&data.progress);
   LaunchSignalWatch sigint_watch = { launcher, 0, SIGINT, 0 };

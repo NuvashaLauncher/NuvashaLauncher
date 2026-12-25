@@ -62,9 +62,21 @@ int cli_add_offline_account (const char *name);
 int cli_create_instance (const char *name, const char *mc_version,
                          const char *loader_name, const char *loader_version,
                          gboolean json_output);
+int cli_duplicate_instance (const char *key, const char *new_name, gboolean json_output);
+int cli_create_shortcut (const char *key,
+                         const char *shortcut_name,
+                         const char *world_name,
+                         const char *server_address,
+                         gboolean offline,
+                         const char *offline_username,
+                         gboolean desktop,
+                         gboolean json_output);
 int cli_remove_instance (const char *key, gboolean keep_files);
 int cli_export_instance (const char *key, const char *output_path, const char *format);
 int cli_clear_cache (void);
+
+/* cli-import.c */
+int cli_import_modpack (const char *archive_path, gboolean json_output);
 
 /* cli-headless.c */
 int cli_sign_in_microsoft (void);
@@ -76,6 +88,7 @@ int cli_launch_headless (const char *key,
                          const char *world_name,
                          const char *server_address,
                          int ram_mib,
+                         int min_ram_mib,
                          const char *jvm_args,
                          gboolean quiet);
 

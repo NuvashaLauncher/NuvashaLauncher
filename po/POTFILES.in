@@ -6,6 +6,7 @@ src/core/accounts/auth-microsoft-xbox.c
 src/core/accounts/auth-microsoft.c
 src/core/download/cache.c
 src/cli/cli-headless.c
+src/cli/cli-import.c
 src/cli/cli-manage.c
 src/cli/cli-queries.c
 src/cli/cli.c

@@ -369,6 +369,8 @@ on_command_line (GApplication *app, GApplicationCommandLine *command_line,
   const char *file_path = NULL;
   const char *launch_id = NULL;
   const char *account_id = NULL;
+  const char *offline_username = NULL;
+  gboolean offline = FALSE;
   const char *server_address = NULL;
   const char *world_name = NULL;
   g_auto (GStrv) arguments = NULL;
@@ -378,6 +380,8 @@ on_command_line (GApplication *app, GApplicationCommandLine *command_line,
   g_variant_dict_lookup (options, "import", "&s", &import_path);
   g_variant_dict_lookup (options, "launch", "&s", &launch_id);
   g_variant_dict_lookup (options, "account", "&s", &account_id);
+  g_variant_dict_lookup (options, "offline", "b", &offline);
+  g_variant_dict_lookup (options, "username", "&s", &offline_username);
   g_variant_dict_lookup (options, "server", "&s", &server_address);
   g_variant_dict_lookup (options, "world", "&s", &world_name);
 
@@ -395,6 +399,8 @@ on_command_line (GApplication *app, GApplicationCommandLine *command_line,
 
     if (actions > 1 ||
         (account_id != NULL && launch_id == NULL) ||
+        ((offline || offline_username != NULL) && launch_id == NULL) ||
+        (account_id != NULL && (offline || offline_username != NULL)) ||
         ((server_address != NULL || world_name != NULL) && launch_id == NULL) ||
         (server_address != NULL && world_name != NULL))
       {
@@ -413,8 +419,9 @@ on_command_line (GApplication *app, GApplicationCommandLine *command_line,
       while (state->model->accounts != NULL && !state->model->accounts_loaded)
         g_main_context_iteration (NULL, TRUE);
 
-      if (!nuvashalauncher_main_window_model_launch_instance_with_options (
-            state->model, launch_id, account_id, world_name, server_address, &error))
+      if (!nuvashalauncher_main_window_model_launch_instance_full (
+            state->model, launch_id, account_id, offline, offline_username,
+            world_name, server_address, &error))
         {
           g_application_command_line_printerr (command_line, "%s\n",
                                                nuvashalauncher_error_message (error));

@@ -31,11 +31,14 @@ Show the list of options.
 Print the version and exit.
 .TP
 .B \-j, \-\-json
-Format the output of the
-.B \-\-list\-*
+Format the output of
+.BR \-\-list\-* ,
+.BR \-\-create\-instance ,
+.BR \-\-duplicate\-instance ,
+.BR \-\-create\-shortcut ,
 and
-.B \-\-create\-instance
-options as JSON.
+.B \-\-import
+as JSON.
 .SS Launching
 .TP
 .BR \-l ", " \-\-launch =\fIINSTANCE\fR
@@ -69,6 +72,10 @@ Cannot be combined with
 Maximum RAM in MiB for
 .BR \-\-launch .
 .TP
+.BI \-\-min\-ram= MIB
+Minimum RAM in MiB for
+.BR \-\-launch .
+.TP
 .BI \-\-jvm\-args= ARGS
 Custom JVM arguments for
 .BR \-\-launch .
@@ -84,12 +91,35 @@ to disable color. Redirected progress is printed at intervals.
 .SS Instances
 .TP
 .BR \-i ", " \-\-import =\fIFILE\fR
-Import a local modpack (\&.mrpack or \&.zip).
+Import a local modpack headlessly (\&.mrpack, CurseForge \&.zip, or PrismLauncher/MultiMC \&.zip).
 .TP
 .BI \-\-create\-instance= NAME
 Create a new instance.
 Requires
 .BR \-\-mc\-version .
+.TP
+.BI \-\-duplicate\-instance= INSTANCE
+Duplicate an instance, given by its UUID or name.
+.TP
+.BI \-\-create\-shortcut= INSTANCE
+Create a Freedesktop \&.desktop shortcut for an instance (supports
+.BR \-\-world ,
+.BR \-\-server ,
+.BR \-\-offline ,
+.BR \-\-username ,
+.BR \-\-name ,
+and
+.BR \-\-desktop ).
+.TP
+.BI \-\-name= NAME
+Custom name for
+.B \-\-duplicate\-instance
+or
+.BR \-\-create\-shortcut .
+.TP
+.B \-\-desktop
+Also place the shortcut on the Desktop when using
+.BR \-\-create\-shortcut .
 .TP
 .BI \-\-mc\-version= VERSION
 Minecraft version for
@@ -101,9 +131,10 @@ Mod loader for
 .BR vanilla ,
 .BR fabric ,
 .BR forge ,
-.B neoforge
+.BR neoforge ,
+.B quilt
 or
-.BR quilt .
+.BR custom .
 .TP
 .BI \-\-loader\-version= VERSION
 Loader version for

@@ -49,6 +49,15 @@ gboolean nuvashalauncher_main_window_model_launch_instance_with_options (
   const char                     *world_name,
   const char                     *server_address,
   GError                        **error);
+gboolean nuvashalauncher_main_window_model_launch_instance_full (
+  NuvashaLauncherMainWindowModel *model,
+  const char                     *instance_id,
+  const char                     *account_id,
+  gboolean                        offline,
+  const char                     *offline_username,
+  const char                     *world_name,
+  const char                     *server_address,
+  GError                        **error);
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherMainWindowModel,
                                nuvashalauncher_main_window_model_unref)
