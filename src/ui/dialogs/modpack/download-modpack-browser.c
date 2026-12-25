@@ -157,6 +157,9 @@ on_modpack_categories_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (GPtrArray) categories =
     nuvashalauncher_modrinth_categories_finish (result, NULL);
 
+  if (self->use_curseforge)
+    return;
+
   g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
   if (categories == NULL || self->filter_categories_box == NULL)
     return;
@@ -204,6 +207,9 @@ on_modpack_cf_categories_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (NuvashaLauncherDownloadModpackDialog) self = user_data;
   g_autoptr (GPtrArray) cats =
     nuvashalauncher_curseforge_categories_finish (result, NULL);
+
+  if (!self->use_curseforge)
+    return;
 
   g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
   if (cats == NULL || self->filter_categories_box == NULL)
@@ -284,7 +290,6 @@ on_modpack_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
         gtk_box_remove (self->filter_categories_box, child);
     }
 
-  on_modpack_filter_popover_show (NULL, self);
   run_search (self, FALSE);
 }
 
@@ -575,6 +580,7 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
   typedef struct {
     NuvashaLauncherDownloadModpackDialog *dialog;
     guint generation;
+    gboolean use_curseforge;
   } SearchAsk;
   SearchAsk *ask = NULL;
 
@@ -601,6 +607,7 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
   ask = g_new0 (SearchAsk, 1);
   ask->dialog = g_object_ref (self);
   ask->generation = ++self->search_generation;
+  ask->use_curseforge = self->use_curseforge;
 
   /* Show the full loading state for the first page and an inline spinner for
      subsequent pages. */
@@ -682,6 +689,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
   typedef struct {
     NuvashaLauncherDownloadModpackDialog *dialog;
     guint generation;
+    gboolean use_curseforge;
   } SearchAsk;
   SearchAsk *ask = user_data;
   NuvashaLauncherDownloadModpackDialog *self = ask->dialog;
@@ -689,7 +697,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
   g_autoptr (JsonParser) parser = NULL;
   g_autoptr (NuvashaLauncherModrinthResults) results = NULL;
 
-  if (self->use_curseforge)
+  if (ask->use_curseforge)
     {
       g_autoptr (NuvashaLauncherCurseforgeSearchResult) cf_res =
         nuvashalauncher_curseforge_search_finish (result, &error);
@@ -702,7 +710,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
         }
       if (cf_res == NULL)
         {
-          if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+          if (!nuvashalauncher_error_is_cancelled (error))
             {
               self->loading_page = FALSE;
               g_autofree char *escaped =
@@ -739,7 +747,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (!self->use_curseforge && parser == NULL)
+  if (!ask->use_curseforge && parser == NULL)
     {
       if (!g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
                             NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED))

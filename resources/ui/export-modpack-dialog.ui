@@ -46,13 +46,13 @@
                         </style>
                         <child>
                           <object class="GtkToggleButton" id="format_mrpack_btn">
-                            <property name="label">.mrpack</property>
+                            <property name="label">Modrinth (.mrpack)</property>
                             <property name="active">true</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkToggleButton" id="format_zip_btn">
-                            <property name="label">.zip</property>
+                            <property name="label">CurseForge (.zip)</property>
                             <property name="group">format_mrpack_btn</property>
                           </object>
                         </child>

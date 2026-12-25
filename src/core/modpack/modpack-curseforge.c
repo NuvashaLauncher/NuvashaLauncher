@@ -96,37 +96,51 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
               if (ln != NULL && JSON_NODE_HOLDS_ARRAY (ln))
                 {
                   JsonArray *la = json_node_get_array (ln);
+                  gboolean have_primary = FALSE;
                   for (guint i = 0; i < json_array_get_length (la); i++)
                     {
                       JsonNode *elem = json_array_get_element (la, i);
                       if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
                         continue;
-                      const char *id = opt_str (json_node_get_object (elem), "id");
+                      JsonObject *lo = json_node_get_object (elem);
+                      const char *id = opt_str (lo, "id");
                       if (id == NULL)
                         continue;
+                      gboolean primary = json_object_get_boolean_member_with_default (lo, "primary", FALSE);
+                      if (have_primary && !primary)
+                        continue;
+                      if (!primary && pack->loader != NUVASHALAUNCHER_LOADER_VANILLA)
+                        continue;
+
+                      NuvashaLauncherLoader parsed_loader = NUVASHALAUNCHER_LOADER_VANILLA;
+                      const char *parsed_ver = NULL;
                       if (g_str_has_prefix (id, "forge-"))
                         {
-                          pack->loader = NUVASHALAUNCHER_LOADER_FORGE;
-                          g_free (pack->loader_version);
-                          pack->loader_version = g_strdup (id + 6);
+                          parsed_loader = NUVASHALAUNCHER_LOADER_FORGE;
+                          parsed_ver = id + 6;
                         }
                       else if (g_str_has_prefix (id, "fabric-"))
                         {
-                          pack->loader = NUVASHALAUNCHER_LOADER_FABRIC;
-                          g_free (pack->loader_version);
-                          pack->loader_version = g_strdup (id + 7);
+                          parsed_loader = NUVASHALAUNCHER_LOADER_FABRIC;
+                          parsed_ver = id + 7;
                         }
                       else if (g_str_has_prefix (id, "quilt-"))
                         {
-                          pack->loader = NUVASHALAUNCHER_LOADER_QUILT;
-                          g_free (pack->loader_version);
-                          pack->loader_version = g_strdup (id + 6);
+                          parsed_loader = NUVASHALAUNCHER_LOADER_QUILT;
+                          parsed_ver = id + 6;
                         }
                       else if (g_str_has_prefix (id, "neoforge-"))
                         {
-                          pack->loader = NUVASHALAUNCHER_LOADER_NEOFORGE;
+                          parsed_loader = NUVASHALAUNCHER_LOADER_NEOFORGE;
+                          parsed_ver = id + 9;
+                        }
+                      if (parsed_loader != NUVASHALAUNCHER_LOADER_VANILLA)
+                        {
+                          pack->loader = parsed_loader;
                           g_free (pack->loader_version);
-                          pack->loader_version = g_strdup (id + 9);
+                          pack->loader_version = g_strdup (parsed_ver);
+                          if (primary)
+                            have_primary = TRUE;
                         }
                     }
                 }
@@ -274,6 +288,10 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
   const char *ov = (overrides_dir != NULL && overrides_dir[0] != '\0') ? overrides_dir : "overrides";
+  while (*ov == '/')
+    ov++;
+  if (*ov == '\0')
+    ov = "overrides";
   g_autofree char *prefix = g_str_has_suffix (ov, "/") ? g_strdup (ov) : g_strconcat (ov, "/", NULL);
   gsize prefix_len = strlen (prefix);
 
@@ -290,7 +308,8 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
 
   guint entries = 0;
   guint64 total_bytes = 0;
-  while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
+  int hdr_status = ARCHIVE_OK;
+  while ((hdr_status = archive_read_next_header (a, &entry)) == ARCHIVE_OK)
     {
       if (++entries > NUVASHALAUNCHER_MODPACK_MAX_ENTRIES)
         {
@@ -349,6 +368,21 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
               return FALSE;
             }
         }
+      if (n < 0)
+        {
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                       "corrupted archive entry: %s", archive_error_string (a));
+          archive_read_free (a);
+          return FALSE;
+        }
+    }
+
+  if (hdr_status != ARCHIVE_EOF)
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                   "corrupted archive: %s", archive_error_string (a));
+      archive_read_free (a);
+      return FALSE;
     }
 
   archive_read_free (a);
@@ -403,6 +437,9 @@ export_overrides_dir (struct archive *a,
         : g_strdup (name);
       g_autofree char *full = g_build_filename (base_dir, rel, NULL);
 
+      if (g_file_test (full, G_FILE_TEST_IS_SYMLINK))
+        continue;
+
       if (g_file_test (full, G_FILE_TEST_IS_DIR))
         {
           if (!export_overrides_dir (a, base_dir, rel, indexed_cf_mods))
@@ -419,13 +456,32 @@ export_overrides_dir (struct archive *a,
                 continue;
             }
 
-          g_autofree char *contents = NULL;
-          gsize len = 0;
-          if (!g_file_get_contents (full, &contents, &len, NULL))
+          g_autoptr (GFile) in_file = g_file_new_for_path (full);
+          g_autoptr (GFileInfo) finfo = g_file_query_info (
+            in_file, G_FILE_ATTRIBUTE_STANDARD_SIZE, G_FILE_QUERY_INFO_NONE, NULL, NULL);
+          g_autoptr (GFileInputStream) in = g_file_read (in_file, NULL, NULL);
+          if (finfo == NULL || in == NULL)
             continue;
 
           g_autofree char *entry_name = g_strconcat ("overrides/", rel, NULL);
-          if (!write_archive_buffer (a, entry_name, contents, len))
+          struct archive_entry *ae = archive_entry_new ();
+          archive_entry_set_pathname (ae, entry_name);
+          archive_entry_set_size (ae, (la_int64_t) g_file_info_get_size (finfo));
+          archive_entry_set_filetype (ae, AE_IFREG);
+          archive_entry_set_perm (ae, 0644);
+          gboolean hdr_ok = archive_write_header (a, ae) == ARCHIVE_OK;
+          archive_entry_free (ae);
+          if (!hdr_ok)
+            return FALSE;
+
+          guint8 chunk[16384];
+          gssize r;
+          while ((r = g_input_stream_read (G_INPUT_STREAM (in), chunk, sizeof (chunk), NULL, NULL)) > 0)
+            {
+              if (archive_write_data (a, chunk, (size_t) r) < 0)
+                return FALSE;
+            }
+          if (r < 0)
             return FALSE;
         }
     }
@@ -477,16 +533,26 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
       loader_version != NULL && loader_version[0] != '\0')
     {
       g_autofree char *lid = NULL;
+      g_autofree char *mc_dash = (mc_version != NULL && mc_version[0] != '\0')
+        ? g_strconcat (mc_version, "-", NULL) : NULL;
       if (loader == NUVASHALAUNCHER_LOADER_FORGE)
-        lid = g_strconcat ("forge-", loader_version, NULL);
+        {
+          const char *bare = (mc_dash != NULL && g_str_has_prefix (loader_version, mc_dash))
+            ? loader_version + strlen (mc_dash) : loader_version;
+          lid = g_strconcat ("forge-", bare, NULL);
+        }
       else if (loader == NUVASHALAUNCHER_LOADER_FABRIC)
         lid = g_strconcat ("fabric-", loader_version, NULL);
       else if (loader == NUVASHALAUNCHER_LOADER_QUILT)
         lid = g_strconcat ("quilt-", loader_version, NULL);
       else if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
-        lid = g_strcmp0 (mc_version, "1.20.1") == 0
-          ? g_strconcat ("neoforge-1.20.1-", loader_version, NULL)
-          : g_strconcat ("neoforge-", loader_version, NULL);
+        {
+          if (g_strcmp0 (mc_version, "1.20.1") == 0 &&
+              !g_str_has_prefix (loader_version, "1.20.1-"))
+            lid = g_strconcat ("neoforge-1.20.1-", loader_version, NULL);
+          else
+            lid = g_strconcat ("neoforge-", loader_version, NULL);
+        }
 
       if (lid != NULL)
         {
@@ -537,6 +603,7 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
         {
           NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (entries, i);
           if (e->filename == NULL || e->filename[0] == '\0' ||
+              e->provider == NULL || g_ascii_strcasecmp (e->provider, "CurseForge") != 0 ||
               e->project_id == NULL || e->version_id == NULL ||
               e->project_id[0] == '\0' || e->version_id[0] == '\0')
             continue;

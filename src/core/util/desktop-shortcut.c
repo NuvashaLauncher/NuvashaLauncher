@@ -14,6 +14,8 @@ desktop_exec_quote (const char *arg)
   GString *out = g_string_new ("\"");
   for (const char *p = arg; p != NULL && *p != '\0'; p++)
     {
+      if (*p == '\n' || *p == '\r')
+        continue;
       if (*p == '"' || *p == '`' || *p == '$' || *p == '\\')
         g_string_append_c (out, '\\');
       else if (*p == '%')
@@ -25,7 +27,7 @@ desktop_exec_quote (const char *arg)
 }
 
 static char *
-desktop_value_escape (const char *value)
+desktop_single_line (const char *value)
 {
   GString *out = g_string_new (NULL);
   for (const char *p = value; p != NULL && *p != '\0'; p++)
@@ -68,7 +70,7 @@ nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
 
   const char *display_name = (shortcut_name != NULL && shortcut_name[0] != '\0')
     ? shortcut_name
-    : (inst_name != NULL ? inst_name : "Minecraft");
+    : (inst_name != NULL && inst_name[0] != '\0' ? inst_name : "Minecraft");
 
   g_autofree char *exec_prefix = resolve_launcher_exec_prefix ();
   g_autofree char *q_id = desktop_exec_quote (id != NULL ? id : "");
@@ -92,23 +94,25 @@ nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
       g_string_append_printf (exec_line, " --offline --username %s", q_user);
     }
 
-  g_autofree char *safe_name = desktop_value_escape (display_name);
+  g_autofree char *safe_name = desktop_single_line (display_name);
+  g_autofree char *comment = g_strdup_printf ("Launch %s with Nuvasha Launcher", safe_name);
   const char *icon_value = (icon != NULL && icon[0] != '\0')
     ? icon : "io.github.nuvashalauncher.nuvashalauncher";
-  g_autofree char *safe_icon = desktop_value_escape (icon_value);
+  g_autofree char *safe_icon = desktop_single_line (icon_value);
 
-  return g_strdup_printf (
-    "[Desktop Entry]\n"
-    "Type=Application\n"
-    "Version=1.0\n"
-    "Name=%s\n"
-    "Comment=Launch %s with Nuvasha Launcher\n"
-    "Exec=%s\n"
-    "Icon=%s\n"
-    "Terminal=false\n"
-    "Categories=Game;\n"
-    "StartupNotify=true\n",
-    safe_name, safe_name, exec_line->str, safe_icon);
+  g_autoptr (GKeyFile) kf = g_key_file_new ();
+  g_key_file_set_string (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_TYPE,
+                         G_KEY_FILE_DESKTOP_TYPE_APPLICATION);
+  g_key_file_set_string (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_VERSION, "1.0");
+  g_key_file_set_string (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_NAME, safe_name);
+  g_key_file_set_string (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_COMMENT, comment);
+  g_key_file_set_string (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_EXEC, exec_line->str);
+  g_key_file_set_string (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_ICON, safe_icon);
+  g_key_file_set_boolean (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_TERMINAL, FALSE);
+  g_key_file_set_string (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_CATEGORIES, "Game;");
+  g_key_file_set_boolean (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_STARTUP_NOTIFY, TRUE);
+
+  return g_key_file_to_data (kf, NULL, NULL);
 }
 
 static char *
@@ -172,18 +176,29 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance      *instance,
   if (contents == NULL)
     return FALSE;
 
+  g_autofree char *inst_name = NULL;
+  g_object_get (instance, "name", &inst_name, NULL);
+  const char *file_base = (shortcut_name != NULL && shortcut_name[0] != '\0')
+    ? shortcut_name
+    : (inst_name != NULL && inst_name[0] != '\0' ? inst_name : "instance");
+
   g_autofree char *filename = make_shortcut_filename (
-    shortcut_name, nuvashalauncher_instance_get_id (instance));
+    file_base, nuvashalauncher_instance_get_id (instance));
 
   if (out_path != NULL)
     *out_path = NULL;
 
   if ((targets & NUVASHALAUNCHER_SHORTCUT_APP_MENU) != 0)
     {
-      g_autofree char *apps_dir =
-        g_build_filename (g_get_user_data_dir (), "applications", NULL);
+      g_autofree char *apps_dir = g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS)
+        ? g_build_filename (g_get_home_dir (), ".local", "share", "applications", NULL)
+        : g_build_filename (g_get_user_data_dir (), "applications", NULL);
       if (!write_desktop_file (apps_dir, filename, contents, FALSE, out_path, error))
-        return FALSE;
+        {
+          if (out_path != NULL)
+            g_clear_pointer (out_path, g_free);
+          return FALSE;
+        }
     }
 
   if ((targets & NUVASHALAUNCHER_SHORTCUT_DESKTOP) != 0)
@@ -196,7 +211,11 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance      *instance,
           desktop_dir = fallback;
         }
       if (!write_desktop_file (desktop_dir, filename, contents, TRUE, out_path, error))
-        return FALSE;
+        {
+          if (out_path != NULL)
+            g_clear_pointer (out_path, g_free);
+          return FALSE;
+        }
     }
 
   return TRUE;

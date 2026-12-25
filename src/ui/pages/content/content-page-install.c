@@ -479,28 +479,21 @@ fetch_start_all (FetchRun *run)
         run->children_cancellable, NULL);
     }
 
+  g_autoptr (GPtrArray) blocked_names = g_ptr_array_new ();
+
   for (guint i = 0; i < run->files->len; i++)
     {
       InstallFile *file = g_ptr_array_index (run->files, i);
       g_autofree char *path = g_build_filename (run->folder, file->filename, NULL);
-      FetchFileOp *op = g_new0 (FetchFileOp, 1);
 
       if (file->url == NULL || file->url[0] == '\0')
         {
-          if (run->page != NULL)
-            {
-              g_autofree char *body = g_strdup_printf (
-                _("The author of \"%s\" disabled third-party downloads on CurseForge. "
-                  "Download it manually from CurseForge and drop the file into your instance folder."),
-                file->project_name != NULL ? file->project_name : file->filename);
-              AdwDialog *alert = adw_alert_dialog_new (_("Manual Download Required"), body);
-              adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
-              adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
-              adw_dialog_present (alert, GTK_WIDGET (run->page));
-            }
+          g_ptr_array_add (blocked_names,
+                           file->project_name != NULL ? file->project_name : file->filename);
           continue;
         }
 
+      FetchFileOp *op = g_new0 (FetchFileOp, 1);
       op->run = run;
       op->file = file;
       run->in_flight++;
@@ -511,6 +504,39 @@ fetch_start_all (FetchRun *run)
           file->sha1, G_CHECKSUM_SHA1, NULL, fetch_ready, op),
         run->children_cancellable);
     }
+
+  if (blocked_names->len > 0 && run->page != NULL)
+    {
+      g_autofree char *body = NULL;
+      if (blocked_names->len == 1)
+        {
+          body = g_strdup_printf (
+            _("The author of \"%s\" disabled third-party downloads on CurseForge. "
+              "Download it manually from CurseForge and drop the file into your instance folder."),
+            (const char *) g_ptr_array_index (blocked_names, 0));
+        }
+      else
+        {
+          g_autoptr (GString) list = g_string_new (NULL);
+          for (guint i = 0; i < blocked_names->len; i++)
+            {
+              if (i > 0)
+                g_string_append (list, ", ");
+              g_string_append (list, g_ptr_array_index (blocked_names, i));
+            }
+          body = g_strdup_printf (
+            _("The authors of these projects disabled third-party downloads on CurseForge: %s. "
+              "Download them manually from CurseForge and drop the files into your instance folder."),
+            list->str);
+        }
+      AdwDialog *alert = adw_alert_dialog_new (_("Manual Download Required"), body);
+      adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
+      adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
+      adw_dialog_present (alert, GTK_WIDGET (run->page));
+    }
+
+  if (run->in_flight == 0)
+    fetch_finish_all (run);
 }
 
 static NuvashaLauncherDownloadKind

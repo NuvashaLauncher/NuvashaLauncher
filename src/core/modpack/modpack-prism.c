@@ -238,11 +238,31 @@ parse_toml_string_val (const char *val)
   if (*val == '\'' || *val == '"')
     {
       char q = *val++;
-      const char *end = strrchr (val, q);
-      if (end != NULL && end >= val)
-        return g_strndup (val, (gsize) (end - val));
+      g_autoptr (GString) out = g_string_new (NULL);
+      for (const char *p = val; *p != '\0'; p++)
+        {
+          if (q == '"' && *p == '\\' && p[1] != '\0')
+            {
+              p++;
+              if (*p == 'n')
+                g_string_append_c (out, '\n');
+              else if (*p == 't')
+                g_string_append_c (out, '\t');
+              else if (*p == 'r')
+                g_string_append_c (out, '\r');
+              else
+                g_string_append_c (out, *p);
+              continue;
+            }
+          if (*p == q)
+            return g_string_free (g_steal_pointer (&out), FALSE);
+          g_string_append_c (out, *p);
+        }
+      return g_string_free (g_steal_pointer (&out), FALSE);
     }
-  return g_strstrip (g_strdup (val));
+  const char *hash = strchr (val, '#');
+  char *raw = hash != NULL ? g_strndup (val, (gsize) (hash - val)) : g_strdup (val);
+  return g_strstrip (raw);
 }
 
 static void
@@ -254,6 +274,9 @@ import_packwiz_index_folder (const char *dest_dir,
   g_autoptr (GDir) dir = g_dir_open (index_dir, 0, NULL);
   if (dir == NULL)
     return;
+
+  g_autoptr (GPtrArray) batch = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_content_index_entry_free);
 
   const char *fname = NULL;
   while ((fname = g_dir_read_name (dir)) != NULL)
@@ -356,30 +379,32 @@ import_packwiz_index_folder (const char *dest_dir,
         gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
         G_FILE_QUERY_INFO_NONE, NULL, NULL);
 
-      NuvashaLauncherContentIndexEntry entry = { 0 };
-      entry.filename = filename;
+      NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
+      entry->filename = g_steal_pointer (&filename);
       if (info != NULL)
         {
-          entry.size = (guint64) g_file_info_get_size (info);
+          entry->size = (guint64) g_file_info_get_size (info);
           g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (info);
           if (dt != NULL)
-            entry.mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
-                               g_date_time_get_microsecond (dt);
+            entry->mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+                                g_date_time_get_microsecond (dt);
         }
       if (g_strcmp0 (hash_format, "sha512") == 0)
-        entry.hash512 = hash;
+        entry->hash512 = g_steal_pointer (&hash);
       else if (g_strcmp0 (hash_format, "sha1") == 0)
-        entry.hash = hash;
-      entry.download_url = url;
-      entry.provider = provider != NULL ? provider : "Modrinth";
-      entry.project_id = project_id;
-      entry.project_name = name;
-      entry.version_id = version_id;
-      entry.version_name = version_name;
+        entry->hash = g_steal_pointer (&hash);
+      entry->download_url = g_steal_pointer (&url);
+      entry->provider = g_steal_pointer (&provider);
+      entry->project_id = g_steal_pointer (&project_id);
+      entry->project_name = g_steal_pointer (&name);
+      entry->version_id = g_steal_pointer (&version_id);
+      entry->version_name = g_steal_pointer (&version_name);
 
-      nuvashalauncher_task_scope_unref_when_done (
-        nuvashalauncher_content_index_update_async (dest_dir, type, &entry, NULL, NULL));
+      g_ptr_array_add (batch, entry);
     }
+
+  if (batch->len > 0)
+    nuvashalauncher_content_index_update_batch_sync (dest_dir, type, batch, NULL);
 }
 
 static gboolean
@@ -482,6 +507,23 @@ parse_mmc_pack_metadata (const char             *json_text,
       loader = NUVASHALAUNCHER_LOADER_CUSTOM;
       g_clear_pointer (&loader_version, g_free);
     }
+  else if (loader_version != NULL && loader_version[0] != '\0')
+    {
+      /* NuvashaLauncher expects <mc_version>- prefixed versions for Forge and NeoForge 1.20.1. */
+      gboolean needs_prefix = (loader == NUVASHALAUNCHER_LOADER_FORGE) ||
+                              (loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+                               g_strcmp0 (mc_version, "1.20.1") == 0);
+      if (needs_prefix)
+        {
+          g_autofree char *mc_dash = g_strconcat (mc_version, "-", NULL);
+          if (!g_str_has_prefix (loader_version, mc_dash))
+            {
+              char *prefixed = g_strconcat (mc_dash, loader_version, NULL);
+              g_free (loader_version);
+              loader_version = prefixed;
+            }
+        }
+    }
 
   *out_mc_version = g_steal_pointer (&mc_version);
   *out_loader = loader;
@@ -509,6 +551,22 @@ rel_matches_prism_icon (const char *rel, const char *icon_key)
   return g_ascii_strcasecmp (rel, "icon.png") == 0;
 }
 
+static void
+cleanup_failed_prism_instance (NuvashaLauncherInstanceManager *manager,
+                               NuvashaLauncherInstance        *instance,
+                               const char                     *dest_dir)
+{
+  if (dest_dir != NULL && dest_dir[0] != '\0')
+    nuvashalauncher_fs_remove_tree (dest_dir);
+  GListStore *store = nuvashalauncher_instance_manager_get_instances (manager);
+  guint pos = 0;
+  if (store != NULL && g_list_store_find (store, instance, &pos))
+    {
+      g_list_store_remove (store, pos);
+      nuvashalauncher_instance_manager_save (manager, NULL);
+    }
+}
+
 NuvashaLauncherInstance *
 nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manager,
                                           const char                     *zip_path,
@@ -519,19 +577,13 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   g_return_val_if_fail (zip_path != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
+  /* Pass 1: discover optional top-level prefix and read mmc-pack.json,
+   * optional instance.cfg, and check for patches/ in a single scan. */
   g_autofree char *prefix = NULL;
-  if (!find_mmc_pack_prefix (zip_path, &prefix))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                           NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                           "archive does not contain mmc-pack.json");
-      return NULL;
-    }
-
-  /* Pass 1: read mmc-pack.json, optional instance.cfg, and check for patches/. */
   g_autofree char *mmc_pack_text = NULL;
   g_autofree char *instance_cfg_text = NULL;
   gboolean has_patches = FALSE;
+  gboolean found_mmc_pack = FALSE;
 
   {
     struct archive *a = archive_read_new ();
@@ -548,20 +600,74 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
 
     while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
       {
-        const char *rel = strip_prefix (archive_entry_pathname (entry), prefix);
+        const char *p = archive_entry_pathname (entry);
+        if (p == NULL)
+          continue;
+        while (*p == '/')
+          p++;
+
+        if (!found_mmc_pack)
+          {
+            if (g_str_equal (p, "mmc-pack.json"))
+              {
+                prefix = g_strdup ("");
+                found_mmc_pack = TRUE;
+                g_free (mmc_pack_text);
+                mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
+                continue;
+              }
+            if (g_str_has_suffix (p, "/mmc-pack.json"))
+              {
+                const char *slash = strchr (p, '/');
+                if (slash != NULL && g_str_equal (slash + 1, "mmc-pack.json"))
+                  {
+                    prefix = g_strndup (p, (gsize) (slash - p + 1));
+                    found_mmc_pack = TRUE;
+                    g_free (mmc_pack_text);
+                    mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
+                    continue;
+                  }
+              }
+          }
+
+        const char *rel = found_mmc_pack ? strip_prefix (p, prefix) : p;
         if (rel == NULL || rel[0] == '\0')
           continue;
 
-        if (g_str_equal (rel, "mmc-pack.json"))
-          mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-        else if (g_str_equal (rel, "instance.cfg"))
-          instance_cfg_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-        else if (g_str_has_prefix (rel, "patches/") && g_str_has_suffix (rel, ".json"))
+        /* Also capture top-level or single-dir instance.cfg / patches/ even if
+         * they appeared before mmc-pack.json in the ZIP central directory. */
+        const char *check = rel;
+        if (!found_mmc_pack)
+          {
+            const char *slash = strchr (p, '/');
+            if (slash != NULL)
+              check = slash + 1;
+          }
+
+        if (g_str_equal (check, "mmc-pack.json"))
+          {
+            g_free (mmc_pack_text);
+            mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
+          }
+        else if (g_str_equal (check, "instance.cfg"))
+          {
+            g_free (instance_cfg_text);
+            instance_cfg_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
+          }
+        else if (g_str_has_prefix (check, "patches/") && g_str_has_suffix (check, ".json"))
           has_patches = TRUE;
       }
 
     archive_read_free (a);
   }
+
+  if (!found_mmc_pack)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                           NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
+                           "archive does not contain mmc-pack.json");
+      return NULL;
+    }
 
   if (mmc_pack_text == NULL)
     {
@@ -634,14 +740,16 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
                    NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "cannot reopen archive: %s", archive_error_string (a));
       archive_read_free (a);
+      cleanup_failed_prism_instance (manager, instance, dest_dir);
       return NULL;
     }
 
   guint entries = 0;
   guint64 total_bytes = 0;
-  gboolean extracted_icon = FALSE;
+  g_autofree char *extracted_icon_rel = NULL;
+  int hdr_status = ARCHIVE_OK;
 
-  while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
+  while ((hdr_status = archive_read_next_header (a, &entry)) == ARCHIVE_OK)
     {
       if (++entries > NUVASHALAUNCHER_MODPACK_MAX_ENTRIES)
         {
@@ -649,6 +757,7 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
                                NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
                                "archive has too many entries");
           archive_read_free (a);
+          cleanup_failed_prism_instance (manager, instance, dest_dir);
           return NULL;
         }
 
@@ -659,6 +768,7 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
       if (rel == NULL || rel[0] == '\0')
         continue;
 
+      g_autofree char *icon_target = NULL;
       const char *target_rel = NULL;
       if (g_str_equal (rel, "mmc-pack.json") ||
           g_str_has_prefix (rel, "patches/") ||
@@ -670,8 +780,12 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
         target_rel = rel + strlen (".minecraft/");
       else if (rel_matches_prism_icon (rel, cfg.icon_key))
         {
-          target_rel = "icon.png";
-          extracted_icon = TRUE;
+          const char *dot = strrchr (rel, '.');
+          g_autofree char *ext = dot != NULL ? g_ascii_strdown (dot, -1) : g_strdup (".png");
+          icon_target = g_strconcat ("icon", ext, NULL);
+          target_rel = icon_target;
+          g_free (extracted_icon_rel);
+          extracted_icon_rel = g_strdup (icon_target);
         }
       else
         continue;
@@ -684,6 +798,7 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
       if (!nuvashalauncher_fs_make_directory (parent, 0755, error))
         {
           archive_read_free (a);
+          cleanup_failed_prism_instance (manager, instance, dest_dir);
           return NULL;
         }
 
@@ -693,6 +808,7 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
       if (out == NULL)
         {
           archive_read_free (a);
+          cleanup_failed_prism_instance (manager, instance, dest_dir);
           return NULL;
         }
 
@@ -707,21 +823,42 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
                                    NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
                                    "archive exceeds maximum size");
               archive_read_free (a);
+              cleanup_failed_prism_instance (manager, instance, dest_dir);
               return NULL;
             }
           if (!g_output_stream_write_all (G_OUTPUT_STREAM (out), buf, (gsize) n, NULL, NULL, error))
             {
               archive_read_free (a);
+              cleanup_failed_prism_instance (manager, instance, dest_dir);
               return NULL;
             }
         }
+      if (n < 0)
+        {
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                       NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                       "corrupted archive entry: %s", archive_error_string (a));
+          archive_read_free (a);
+          cleanup_failed_prism_instance (manager, instance, dest_dir);
+          return NULL;
+        }
+    }
+
+  if (hdr_status != ARCHIVE_EOF)
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                   NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                   "corrupted archive: %s", archive_error_string (a));
+      archive_read_free (a);
+      cleanup_failed_prism_instance (manager, instance, dest_dir);
+      return NULL;
     }
 
   archive_read_free (a);
 
-  if (extracted_icon)
+  if (extracted_icon_rel != NULL)
     {
-      g_autofree char *icon_path = g_build_filename (dest_dir, "icon.png", NULL);
+      g_autofree char *icon_path = g_build_filename (dest_dir, extracted_icon_rel, NULL);
       g_object_set (instance, "icon", icon_path, NULL);
       nuvashalauncher_instance_manager_save (manager, NULL);
     }

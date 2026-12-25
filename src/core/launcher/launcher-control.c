@@ -181,6 +181,17 @@ account_for_launch (NuvashaLauncher *self)
   if (self->active_offline_username != NULL)
     return TRUE;
 
+  if (self->account_id_override == NULL && self->instance != NULL)
+    {
+      g_autofree char *bound_id = NULL;
+      g_object_get (self->instance, "account-id", &bound_id, NULL);
+      if (bound_id != NULL && bound_id[0] != '\0' &&
+          nuvashalauncher_accounts_find (self->accounts, bound_id) == NULL)
+        log_line (self, TAG_STATE,
+                  "[WARN] Instance-bound account \"%s\" no longer exists; using active account.",
+                  bound_id);
+    }
+
   if (account == NULL)
     {
       if (self->account_id_override != NULL)

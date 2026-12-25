@@ -547,10 +547,13 @@ cli_launch_headless (const char *key,
   g_autoptr (NuvashaLauncher) launcher =
     nuvashalauncher_launcher_new (instance, settings, accounts);
 
-  if (offline || (offline_username != NULL && offline_username[0] != '\0'))
+  if (offline || offline_username != NULL)
     {
-      const char *uname = (offline_username != NULL && offline_username[0] != '\0')
-        ? offline_username : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
+      g_autofree char *trimmed = offline_username != NULL ? g_strdup (offline_username) : NULL;
+      if (trimmed != NULL)
+        g_strstrip (trimmed);
+      const char *uname = (trimmed != NULL && trimmed[0] != '\0')
+        ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
       nuvashalauncher_launcher_set_offline_username (launcher, uname);
     }
   else if (account_key != NULL &&

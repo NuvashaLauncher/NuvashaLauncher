@@ -168,6 +168,53 @@ update_window_size_limits (GtkWidget *widget, WindowOverrideControls *ctrl)
   ctrl->syncing = FALSE;
 }
 
+static void
+rebuild_account_row (NuvashaLauncherInstancePage *self)
+{
+  if (self->account_row == NULL || self->instance == NULL)
+    return;
+
+  NuvashaLauncherAccounts *accounts =
+    self->launcher != NULL ? nuvashalauncher_launcher_get_accounts (self->launcher) : NULL;
+  g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);
+  GPtrArray *ids = g_ptr_array_new_with_free_func (g_free);
+  g_autofree char *bound_id = instance_string (self->instance, "account-id");
+  guint selected = 0;
+
+  gtk_string_list_append (model, _("Use active account"));
+
+  if (accounts != NULL)
+    {
+      GPtrArray *list = nuvashalauncher_accounts_list (accounts);
+      for (guint i = 0; list != NULL && i < list->len; i++)
+        {
+          NuvashaLauncherAccount *acc = g_ptr_array_index (list, i);
+          g_autofree char *label = g_strdup_printf (
+            "%s (%s)",
+            acc->name != NULL ? acc->name : "",
+            acc->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT ? _("Microsoft") : _("Offline"));
+          gtk_string_list_append (model, label);
+          g_ptr_array_add (ids, g_strdup (acc->id));
+          if (bound_id != NULL && g_strcmp0 (bound_id, acc->id) == 0)
+            selected = ids->len;
+        }
+    }
+
+  self->account_row_syncing = TRUE;
+  g_object_set_data_full (G_OBJECT (self->account_row), "nuvashalauncher-account-ids",
+                          ids, (GDestroyNotify) g_ptr_array_unref);
+  adw_combo_row_set_model (self->account_row, G_LIST_MODEL (model));
+  adw_combo_row_set_selected (self->account_row, selected);
+  self->account_row_syncing = FALSE;
+}
+
+static void
+on_accounts_changed_for_settings (NuvashaLauncherAccounts *accounts G_GNUC_UNUSED,
+                                  gpointer user_data)
+{
+  rebuild_account_row (NUVASHALAUNCHER_INSTANCE_PAGE (user_data));
+}
+
 GtkWidget *
 create_settings_page (NuvashaLauncherInstancePage *self)
 {
@@ -257,39 +304,17 @@ create_settings_page (NuvashaLauncherInstancePage *self)
     NuvashaLauncherAccounts *accounts =
       self->launcher != NULL ? nuvashalauncher_launcher_get_accounts (self->launcher) : NULL;
     AdwComboRow *account_row = ADW_COMBO_ROW (adw_combo_row_new ());
-    g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);
-    GPtrArray *ids = g_ptr_array_new_with_free_func (g_free);
-    g_autofree char *bound_id = instance_string (self->instance, "account-id");
-    guint selected = 0;
 
     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (account_row), _("Account"));
     adw_action_row_set_subtitle (ADW_ACTION_ROW (account_row),
                                  _("Account used when launching this instance"));
-    gtk_string_list_append (model, _("Use active account"));
-
-    if (accounts != NULL)
-      {
-        GPtrArray *list = nuvashalauncher_accounts_list (accounts);
-        for (guint i = 0; list != NULL && i < list->len; i++)
-          {
-            NuvashaLauncherAccount *acc = g_ptr_array_index (list, i);
-            g_autofree char *label = g_strdup_printf (
-              "%s (%s)",
-              acc->name != NULL ? acc->name : "",
-              acc->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT ? _("Microsoft") : _("Offline"));
-            gtk_string_list_append (model, label);
-            g_ptr_array_add (ids, g_strdup (acc->id));
-            if (bound_id != NULL && g_strcmp0 (bound_id, acc->id) == 0)
-              selected = ids->len;
-          }
-      }
-
-    adw_combo_row_set_model (account_row, G_LIST_MODEL (model));
-    adw_combo_row_set_selected (account_row, selected);
-    g_object_set_data_full (G_OBJECT (account_row), "nuvashalauncher-account-ids",
-                            ids, (GDestroyNotify) g_ptr_array_unref);
+    self->account_row = account_row;
+    rebuild_account_row (self);
     g_signal_connect_object (account_row, "notify::selected",
                              G_CALLBACK (instance_settings_on_account_selected), self, 0);
+    if (accounts != NULL)
+      g_signal_connect_object (accounts, "changed",
+                               G_CALLBACK (on_accounts_changed_for_settings), self, 0);
     adw_preferences_group_add (general, GTK_WIDGET (account_row));
     nuvashalauncher_preferences_search_add_row (general_group, GTK_WIDGET (account_row));
   }
@@ -413,9 +438,12 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   g_object_get (self->instance, "min-memory-mib", &min_memory_mib, NULL);
   if (min_memory_mib == 0)
     min_memory_mib = nuvashalauncher_settings_get_default_min_memory_mib (self->settings);
+  if (min_memory_mib > memory_mib)
+    min_memory_mib = memory_mib;
   GtkAdjustment *min_memory =
     GTK_ADJUSTMENT (gtk_builder_get_object (builder, "min_memory_adjustment"));
-  gtk_adjustment_set_upper (min_memory, nuvashalauncher_settings_get_max_memory_mib ());
+  self->min_memory_adjustment = min_memory;
+  gtk_adjustment_set_upper (min_memory, memory_mib);
   gtk_adjustment_set_value (min_memory, min_memory_mib);
   AdwSpinRow *min_memory_row =
     ADW_SPIN_ROW (gtk_builder_get_object (builder, "min_memory_row"));
@@ -433,6 +461,9 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   gtk_adjustment_set_value (permgen, permgen_mib);
   AdwSpinRow *permgen_row =
     ADW_SPIN_ROW (gtk_builder_get_object (builder, "permgen_row"));
+  self->permgen_row = GTK_WIDGET (permgen_row);
+  if (self->required_java > 8)
+    gtk_widget_set_visible (self->permgen_row, FALSE);
   g_signal_connect_object (permgen, "value-changed",
                            G_CALLBACK (instance_settings_on_permgen_changed), self, 0);
   adw_preferences_group_add (java, GTK_WIDGET (permgen_row));

@@ -425,15 +425,30 @@ on_paste_upload_finished (GObject      *source,
   g_autoptr (NuvashaLauncherLogsPage) self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
   g_autofree char *service = g_steal_pointer (&self->upload_service);
   g_autoptr (GError) error = NULL;
+  SoupMessage *soup_msg = soup_session_get_async_result_message (SOUP_SESSION (source), result);
+  guint status = soup_msg != NULL ? soup_message_get_status (soup_msg) : 0;
   g_autoptr (GBytes) body =
     soup_session_send_and_read_finish (SOUP_SESSION (source), result, &error);
 
   g_clear_object (&self->upload_cancellable);
 
+  if (self->buffer == NULL || gtk_widget_get_root (GTK_WIDGET (self)) == NULL)
+    return;
+
   if (body == NULL)
     {
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (!nuvashalauncher_error_is_cancelled (error))
         nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
+      return;
+    }
+
+  if (status >= 400)
+    {
+      g_autoptr (GError) http_err = g_error_new (
+        G_IO_ERROR, G_IO_ERROR_FAILED,
+        "HTTP %u: %s", status,
+        soup_status_get_phrase (status) != NULL ? soup_status_get_phrase (status) : "Error");
+      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), http_err);
       return;
     }
 
@@ -524,9 +539,35 @@ start_log_upload (NuvashaLauncherLogsPage *self, const char *service)
   if (gtk_text_iter_equal (&start, &end))
     return;
 
-  g_autofree char *content = gtk_text_buffer_get_text (self->buffer, &start, &end, FALSE);
-  if (content == NULL || *content == '\0')
+  g_autofree char *raw_content = gtk_text_buffer_get_text (self->buffer, &start, &end, FALSE);
+  if (raw_content == NULL || *raw_content == '\0')
     return;
+
+  /* Cap upload size to the tail of the log so huge logs don't stall or hit HTTP 413. */
+  gsize max_bytes = (g_strcmp0 (service, "dpaste") == 0) ? (900 * 1024) : (5 * 1024 * 1024);
+  gsize raw_len = strlen (raw_content);
+  const char *slice = raw_content;
+  if (raw_len > max_bytes)
+    {
+      slice = raw_content + (raw_len - max_bytes);
+      const char *nl = strchr (slice, '\n');
+      if (nl != NULL && nl[1] != '\0')
+        slice = nl + 1;
+    }
+
+  /* Redact home directory path when uploading to generic public paste services. */
+  g_autofree char *content = NULL;
+  if (g_strcmp0 (service, "0x0st") == 0 || g_strcmp0 (service, "dpaste") == 0)
+    {
+      const char *home = g_get_home_dir ();
+      if (home != NULL && home[0] != '\0')
+        {
+          g_auto (GStrv) parts = g_strsplit (slice, home, -1);
+          content = g_strjoinv ("~", parts);
+        }
+    }
+  if (content == NULL)
+    content = g_strdup (slice);
 
   g_autoptr (SoupSession) session = nuvashalauncher_http_session_new (30, 2, 2);
   g_autoptr (SoupMessage) message = NULL;
@@ -653,11 +694,6 @@ on_first_map (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
 
   logs_page_scroll_to_end (self);
   logs_page_schedule_scroll_to_end (self);
-  if (self->upload_cancellable != NULL)
-    {
-      g_cancellable_cancel (self->upload_cancellable);
-      g_clear_object (&self->upload_cancellable);
-    }
 
   if (self->first_map_handler != 0)
     {

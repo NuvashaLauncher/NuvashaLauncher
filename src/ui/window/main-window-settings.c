@@ -329,22 +329,46 @@ on_paste_service_selected (GObject *object,
   AdwComboRow *row = ADW_COMBO_ROW (object);
   static const char *const ids[] = { "mclogs", "0x0st", "dpaste" };
   guint selected = adw_combo_row_get_selected (row);
+  g_autoptr (GError) error = NULL;
+
   if (self->model == NULL || self->model->settings == NULL || selected >= G_N_ELEMENTS (ids))
     return;
-  nuvashalauncher_settings_set_log_paste_service (self->model->settings, ids[selected], NULL);
+  if (!nuvashalauncher_settings_set_log_paste_service (self->model->settings, ids[selected], &error))
+    {
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Could not save setting"), error);
+      const char *cur = nuvashalauncher_settings_get_log_paste_service (self->model->settings);
+      for (guint i = 0; i < G_N_ELEMENTS (ids); i++)
+        if (g_strcmp0 (cur, ids[i]) == 0)
+          adw_combo_row_set_selected (row, i);
+    }
 }
 
 static void
 on_curseforge_api_key_apply (AdwEntryRow *row, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+  if (self->model == NULL || self->model->settings == NULL)
+    return;
+
   const char *key = gtk_editable_get_text (GTK_EDITABLE (row));
   g_autoptr (GError) error = NULL;
 
-  nuvashalauncher_settings_set_curseforge_api_key (self->model->settings, key, &error);
-  if (error != NULL)
-    nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
-                                    GTK_WIDGET (self->ui.toast_overlay), error);
+  if (!nuvashalauncher_settings_set_curseforge_api_key (self->model->settings, key, &error))
+    {
+      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Could not save API key"), error);
+      gtk_editable_set_text (GTK_EDITABLE (row),
+                             nuvashalauncher_settings_get_curseforge_api_key (self->model->settings));
+    }
+}
+
+static void
+on_prefs_ram_changed (GtkAdjustment *ram_adj, gpointer user_data)
+{
+  GtkAdjustment *min_adj = GTK_ADJUSTMENT (user_data);
+  double max_val = gtk_adjustment_get_value (ram_adj);
+  gtk_adjustment_set_upper (min_adj, max_val);
+  if (gtk_adjustment_get_value (min_adj) > max_val)
+    gtk_adjustment_set_value (min_adj, max_val);
 }
 
 AdwDialog *
@@ -364,7 +388,10 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     guint max_width = 0, max_height = 0;
 
     gtk_adjustment_set_upper (prefs->ram_adjustment, nuvashalauncher_settings_get_max_memory_mib ());
-    gtk_adjustment_set_upper (prefs->min_ram_adjustment, nuvashalauncher_settings_get_max_memory_mib ());
+    gtk_adjustment_set_upper (prefs->min_ram_adjustment,
+                              nuvashalauncher_settings_get_default_memory_mib (settings));
+    g_signal_connect_object (prefs->ram_adjustment, "value-changed",
+                             G_CALLBACK (on_prefs_ram_changed), prefs->min_ram_adjustment, 0);
     nuvashalauncher_settings_window_limits (GTK_WIDGET (self), &max_width, &max_height);
     gtk_adjustment_set_upper (prefs->width_adjustment, max_width);
     gtk_adjustment_set_upper (prefs->height_adjustment, max_height);

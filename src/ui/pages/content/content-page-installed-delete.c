@@ -197,7 +197,7 @@ on_delete_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
                                         self);
 }
 
-/* The trash button asks first, then deletes the file for good. */
+/* Asks first, then deletes the file for good. */
 void
 nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
                                           NuvashaLauncherContentFile *file)

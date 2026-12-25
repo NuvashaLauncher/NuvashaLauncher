@@ -86,6 +86,14 @@ instance_settings_on_memory_changed (GtkAdjustment *adjustment, gpointer user_da
                          : nuvashalauncher_settings_get_default_memory_mib (self->settings);
       instance_page_show_error (self, error);
       gtk_adjustment_set_value (adjustment, fallback);
+      return;
+    }
+
+  if (self->min_memory_adjustment != NULL)
+    {
+      gtk_adjustment_set_upper (self->min_memory_adjustment, value);
+      if (gtk_adjustment_get_value (self->min_memory_adjustment) > value)
+        gtk_adjustment_set_value (self->min_memory_adjustment, value);
     }
 }
 
@@ -104,8 +112,11 @@ instance_settings_on_min_memory_changed (GtkAdjustment *adjustment, gpointer use
   if (!nuvashalauncher_instance_manager_set_min_memory_mib (self->manager, self->instance,
                                                             value, &error))
     {
+      guint fallback = current > 0
+                         ? current
+                         : nuvashalauncher_settings_get_default_min_memory_mib (self->settings);
       instance_page_show_error (self, error);
-      gtk_adjustment_set_value (adjustment, current);
+      gtk_adjustment_set_value (adjustment, fallback);
     }
 }
 
@@ -124,8 +135,11 @@ instance_settings_on_permgen_changed (GtkAdjustment *adjustment, gpointer user_d
   if (!nuvashalauncher_instance_manager_set_permgen_mib (self->manager, self->instance,
                                                          value, &error))
     {
+      guint fallback = current > 0
+                         ? current
+                         : nuvashalauncher_settings_get_default_permgen_mib (self->settings);
       instance_page_show_error (self, error);
-      gtk_adjustment_set_value (adjustment, current);
+      gtk_adjustment_set_value (adjustment, fallback);
     }
 }
 
@@ -135,6 +149,9 @@ instance_settings_on_account_selected (GObject *object,
                                        gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  if (self->account_row_syncing)
+    return;
+
   AdwComboRow *row = ADW_COMBO_ROW (object);
   GPtrArray *ids = g_object_get_data (G_OBJECT (row), "nuvashalauncher-account-ids");
   guint selected = adw_combo_row_get_selected (row);
@@ -151,7 +168,22 @@ instance_settings_on_account_selected (GObject *object,
 
   if (!nuvashalauncher_instance_manager_set_string (self->manager, self->instance,
                                                     "account-id", next_id, &error))
-    instance_page_show_error (self, error);
+    {
+      instance_page_show_error (self, error);
+      guint revert = 0;
+      if (current != NULL && ids != NULL)
+        {
+          for (guint i = 0; i < ids->len; i++)
+            if (g_strcmp0 (g_ptr_array_index (ids, i), current) == 0)
+              {
+                revert = i + 1;
+                break;
+              }
+        }
+      self->account_row_syncing = TRUE;
+      adw_combo_row_set_selected (row, revert);
+      self->account_row_syncing = FALSE;
+    }
 }
 
 static void
@@ -379,6 +411,9 @@ instance_settings_java_status_refresh (NuvashaLauncherInstancePage *self)
      and that same runtime is taken out of the list below so it is not
      shown twice. */
   nuvashalauncher_java_row_set_required_major (row, self->required_java);
+  if (self->permgen_row != NULL)
+    gtk_widget_set_visible (self->permgen_row,
+                            self->required_java <= 0 || self->required_java <= 8);
   selected_path = nuvashalauncher_java_row_get_selected_path (row);
 
    if (message == NULL && self->required_java > 0)

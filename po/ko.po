@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -344,7 +344,6 @@ msgstr[0] "다음 항목을 설치할까요?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "종속 항목:"
 
@@ -411,6 +410,14 @@ msgid ""
 msgstr ""
 "\"%s\"의 제작자가 CurseForge에서 타사 다운로드를 비활성화했습니다. CurseForge"
 "에서 수동으로 다운로드하여 인스턴스 폴더에 넣으세요."
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "다음 프로젝트의 제작자가 CurseForge에서 서드파티 다운로드를 비활성화했습니다: %s. CurseForge에서 수동으로 다운로드하여 인스턴스 폴더에 넣어 주세요."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -533,6 +540,10 @@ msgstr "설명"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "파일"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "종속성"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -737,6 +748,10 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "모드팩 다운로드 중"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "인스턴스 마무리 중"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1208,12 +1223,12 @@ msgid "Modpack exported"
 msgstr "모드팩을 내보냈습니다"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "내보내기 위치가 로컬 파일이 아닙니다"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "CurseForge 모드팩을 내보냈습니다."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "내보내기 위치가 로컬 파일이 아닙니다"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1328,6 +1343,16 @@ msgid "This instance is already running"
 msgstr "이 인스턴스는 이미 실행 중입니다"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "사용자 이름은 1~16자(영문자, 숫자, 밑줄만 가능)여야 합니다."
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "플레이하려면 Microsoft 계정으로 로그인하세요."
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "오프라인으로 실행"
 
@@ -1345,8 +1370,8 @@ msgstr "실행"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
-msgstr "바탕 화면 바로 가기가 생성되었습니다"
+msgid "Shortcut created"
+msgstr "바로 가기가 생성되었습니다"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1464,6 +1489,10 @@ msgid "Remove Patch"
 msgstr "패치 제거"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "활성 계정 사용"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "폴더 변경"
 
@@ -1474,10 +1503,6 @@ msgstr "계정"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "이 인스턴스를 실행할 때 사용할 계정"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "활성 계정 사용"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1688,10 +1713,6 @@ msgstr "Java 런타임 추가"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Java 런타임"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "플레이하려면 Microsoft 계정으로 로그인하세요."
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -2008,6 +2029,14 @@ msgstr "압축 해제 한도(GiB)"
 #: src/ui/window/main-window-settings.c
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ".mrpack 아카이브에서 압축을 푼 파일의 최대 총 크기입니다."
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "설정을 저장할 수 없습니다"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "API 키를 저장할 수 없습니다"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2575,19 +2604,19 @@ msgstr "최대 RAM (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "최소 RAM (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "초기 힙 할당(-Xms). 생략하려면 0으로 설정하세요."
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "초기 힙 할당 (-Xms). 0으로 설정하면 전역 기본값을 사용합니다."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "구버전 Java 7/8 PermGen 크기(-XX:MaxPermSize). 비활성화하려면 0으로 설정하세요."
-"구버전 Java 7/8 PermGen 크기(-XX:MaxPermSize). 비활성화하려면 0으로 설정하세"
-"요."
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "구버전 Java 7/8 PermGen 크기 (-XX:MaxPermSize). 0으로 설정하면 전역 기본값을 사용합니다."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2693,6 +2722,17 @@ msgstr "게임 실행 중 런처 숨기기"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Java 다운로드 공급자"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "초기 힙 할당(-Xms). 생략하려면 0으로 설정하세요."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"구버전 Java 7/8 PermGen 크기(-XX:MaxPermSize). 비활성화하려면 0으로 설정하세"
+"요.구버전 Java 7/8 PermGen 크기(-XX:MaxPermSize). 비활성화하려면 0으로 설정하"
+"세요."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2824,47 +2864,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "모드팩 브라우저 및 다운로더 (다크 테마)"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "%u개 항목을 CurseForge로 전환했습니다."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "%u개 항목을 CurseForge로 전환했습니다.\n"
-#~ "\n"
-#~ "CurseForge에서 찾을 수 없는 항목(%u개):\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "%u개 항목을 Modrinth로 전환했습니다."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "%u개 항목을 Modrinth로 전환했습니다.\n"
-#~ "\n"
-#~ "Modrinth에서 찾을 수 없는 항목(%u개):\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "%s와(과) 충돌함"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "%s 필요, 설치됨 %s (%s에서 필요함)"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "%s에서 필요함"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -359,7 +359,6 @@ msgstr[1] "Aşağıdaki öğeler yüklensin mi?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "Bağımlılıklar:"
 
@@ -426,6 +425,14 @@ msgid ""
 msgstr ""
 "\"%s\" yazarı CurseForge üzerinde üçüncü taraf indirmelerini devre dışı "
 "bıraktı. CurseForge'dan manuel olarak indirip örnek klasörünüze bırakın."
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "Bu projelerin yazarları CurseForge’da üçüncü taraf indirmelerini devre dışı bıraktı: %s. Bunları CurseForge’dan manuel olarak indirip dosyaları örnek klasörüne bırakın."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -548,6 +555,10 @@ msgstr "Açıklama"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Dosya"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "Bağımlılıklar"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -761,6 +772,10 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Mod paketi indiriliyor"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "Örnek tamamlanıyor"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1241,12 +1256,12 @@ msgid "Modpack exported"
 msgstr "Mod paketi dışa aktarıldı"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "Dışa aktarma konumu yerel bir dosya değil"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "CurseForge mod paketi dışa aktarıldı."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "Dışa aktarma konumu yerel bir dosya değil"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1363,6 +1378,16 @@ msgid "This instance is already running"
 msgstr "Bu örnek zaten çalışıyor"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "Kullanıcı adı 1–16 karakter olmalıdır (yalnızca harf, rakam ve alt çizgi)."
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "Oynamak için bir Microsoft hesabıyla oturum açın."
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "Çevrimdışı başlat"
 
@@ -1380,8 +1405,8 @@ msgstr "Başlat"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
-msgstr "Masaüstü kısayolu oluşturuldu"
+msgid "Shortcut created"
+msgstr "Kısayol oluşturuldu"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1501,6 +1526,10 @@ msgid "Remove Patch"
 msgstr "Yamayı Kaldır"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Etkin hesabı kullan"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Klasörü değiştir"
 
@@ -1511,10 +1540,6 @@ msgstr "Hesap"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "Bu örnek başlatılırken kullanılacak hesap"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "Etkin hesabı kullan"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1725,10 +1750,6 @@ msgstr "Java çalışma zamanı ekle"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Java çalışma zamanı"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "Oynamak için bir Microsoft hesabıyla oturum açın."
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -2045,6 +2066,14 @@ msgstr "Arşiv çıkarma sınırı (GiB)"
 #: src/ui/window/main-window-settings.c
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ".mrpack arşivinden çıkarılan dosyaların toplam boyut sınırı."
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "Ayar kaydedilemedi"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "API anahtarı kaydedilemedi"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2614,19 +2643,19 @@ msgstr "Maksimum RAM (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "Minimum RAM (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "Başlangıç yığın ayırma (-Xms). Atlamak için 0 yapın."
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "Başlangıç yığın ayırma (-Xms). Genel varsayılanı kullanmak için 0 yapın."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "Eski Java 7/8 PermGen boyutu (-XX:MaxPermSize). Devre dışı bırakmak için 0 yapın."
-"Eski Java 7/8 PermGen boyutu (-XX:MaxPermSize). Devre dışı bırakmak için 0 "
-"yapın."
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "Eski Java 7/8 PermGen boyutu (-XX:MaxPermSize). Genel varsayılan için 0 yapın."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2732,6 +2761,17 @@ msgstr "Oyun çalışırken başlatıcıyı gizle"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Java indirme kaynağı"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Başlangıç yığın ayırma (-Xms). Atlamak için 0 yapın."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"Eski Java 7/8 PermGen boyutu (-XX:MaxPermSize). Devre dışı bırakmak için 0 "
+"yapın.Eski Java 7/8 PermGen boyutu (-XX:MaxPermSize). Devre dışı bırakmak "
+"için 0 yapın."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2863,49 +2903,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "Mod paketi tarayıcısı ve indiricisi (koyu tema)"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "%u öğe CurseForge'a geçirildi."
-#~ msgstr[1] "%u öğe CurseForge'a geçirildi."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "%u öğe CurseForge'a geçirildi.\n"
-#~ "\n"
-#~ "CurseForge üzerinde %u öğe bulunamadı:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "%u öğe Modrinth'e geçirildi."
-#~ msgstr[1] "%u öğe Modrinth'e geçirildi."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "%u öğe Modrinth'e geçirildi.\n"
-#~ "\n"
-#~ "Modrinth üzerinde %u öğe bulunamadı:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "%s ile çakışıyor"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "%s gerekli, kurulu %s (%s tarafından gereklidir)"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "%s tarafından gereklidir"

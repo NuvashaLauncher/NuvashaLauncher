@@ -25,7 +25,23 @@ typedef struct {
   gulong cancel_handler;
   guint in_flight;
   gboolean skip_confirm;
+  gboolean use_curseforge;
 } BatchPlanRun;
+
+typedef struct {
+  BatchPlanRun *batch;
+  gboolean use_curseforge;
+} BatchDepOp;
+
+static gboolean
+project_id_is_numeric (const char *id)
+{
+  if (id == NULL || id[0] == '\0')
+    return FALSE;
+  char *end = NULL;
+  gint64 val = g_ascii_strtoll (id, &end, 10);
+  return end != id && *end == '\0' && val > 0;
+}
 
 typedef struct {
   BatchPlanRun *batch;
@@ -79,24 +95,7 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (self != NULL && self->browse.use_curseforge)
-    {
-      g_autoptr (GPtrArray) cf_files =
-        nuvashalauncher_curseforge_files_finish (result, &error);
-      if (cf_files != NULL)
-        {
-          versions = g_ptr_array_new_with_free_func (
-            (GDestroyNotify) nuvashalauncher_modrinth_version_free);
-          for (guint i = 0; i < cf_files->len; i++)
-            g_ptr_array_add (versions,
-                             nuvashalauncher_curseforge_file_to_modrinth_version (
-                               g_ptr_array_index (cf_files, i)));
-        }
-    }
-  else
-    {
-      versions = nuvashalauncher_modrinth_versions_finish (result, &error);
-    }
+  versions = nuvashalauncher_modrinth_versions_finish (result, &error);
 
   g_free (op);
   batch->in_flight--;
@@ -237,12 +236,13 @@ batch_plan_resolve_projects (BatchPlanRun *batch)
       op->project = p;
       batch->in_flight++;
 
-      if (self->browse.use_curseforge)
+      if (batch->use_curseforge)
         {
           guint mod_id = (guint) g_ascii_strtoull (p->project_id, NULL, 10);
+          const char *cf_loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL;
           nuvashalauncher_task_scope_release_when_done (
             nuvashalauncher_curseforge_files_async (
-              mod_id, self->minecraft_version, self->loader,
+              mod_id, self->minecraft_version, cf_loader,
               on_batch_cf_project_versions_ready, op),
             batch->children_cancellable);
         }
@@ -262,12 +262,15 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
                                     GAsyncResult *result,
                                     gpointer user_data)
 {
-  BatchPlanRun *batch = user_data;
+  BatchDepOp *dep_op = user_data;
+  BatchPlanRun *batch = dep_op->batch;
+  gboolean use_curseforge = dep_op->use_curseforge;
+  g_free (dep_op);
   NuvashaLauncherContentPage *self = batch->page;
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (self != NULL && self->browse.use_curseforge)
+  if (use_curseforge)
     {
       g_autoptr (GPtrArray) cf_files =
         nuvashalauncher_curseforge_files_finish (result, &error);
@@ -359,14 +362,19 @@ batch_plan_resolve_dependencies (BatchPlanRun *batch)
       g_autofree char *project_id = g_strdup (dep->project_id);
       nuvashalauncher_modrinth_dependency_free (dep);
 
+      BatchDepOp *dep_op = g_new0 (BatchDepOp, 1);
+      dep_op->batch = batch;
+      dep_op->use_curseforge = batch->use_curseforge || project_id_is_numeric (project_id);
+
       batch->in_flight++;
-      if (self->browse.use_curseforge)
+      if (dep_op->use_curseforge)
         {
           guint dep_mod_id = (guint) g_ascii_strtoull (project_id, NULL, 10);
+          const char *cf_loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL;
           nuvashalauncher_task_scope_release_when_done (
             nuvashalauncher_curseforge_files_async (
-              dep_mod_id, self->minecraft_version, self->loader,
-              on_batch_dependency_versions_ready, batch),
+              dep_mod_id, self->minecraft_version, cf_loader,
+              on_batch_dependency_versions_ready, dep_op),
             batch->children_cancellable);
         }
       else
@@ -374,7 +382,7 @@ batch_plan_resolve_dependencies (BatchPlanRun *batch)
           nuvashalauncher_task_scope_release_when_done (
             nuvashalauncher_modrinth_dependency_versions_async (
               project_id, self->type, self->minecraft_version, self->loader,
-              on_batch_dependency_versions_ready, batch),
+              on_batch_dependency_versions_ready, dep_op),
             batch->children_cancellable);
         }
     }
@@ -526,6 +534,7 @@ nuvashalauncher_content_page_start_batch_plan (NuvashaLauncherContentPage *self,
 
   BatchPlanRun *batch = g_new0 (BatchPlanRun, 1);
   batch->page = self;
+  batch->use_curseforge = self->browse.use_curseforge;
   g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &batch->page);
   batch->pending_projects = projects;
   batch->selected_titles = g_ptr_array_new_with_free_func (g_free);

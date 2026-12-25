@@ -79,7 +79,7 @@ static const GOptionEntry cli_option_templates[] = {
   { "launch", 'l', 0, G_OPTION_ARG_STRING, NULL, "Launch an instance by UUID or name", "INSTANCE" },
   { "account", 'a', 0, G_OPTION_ARG_STRING, NULL, "Use this account for --launch", "ACCOUNT" },
   { "offline", 0, 0, G_OPTION_ARG_NONE, NULL, "Launch offline with a one-shot username when using --launch", NULL },
-  { "username", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom offline username for --launch --offline", "NAME" },
+  { "username", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom offline username for --launch (implies --offline)", "NAME" },
   { "server", 's', 0, G_OPTION_ARG_STRING, NULL, "Join a server directly when using --launch", "ADDRESS" },
   { "world", 0, 0, G_OPTION_ARG_STRING, NULL, "Join a singleplayer world directly when using --launch", "WORLD" },
   { "ram", 0, 0, G_OPTION_ARG_STRING, NULL, "Maximum RAM in MiB for --launch", "MIB" },
@@ -354,6 +354,9 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "--offline and --username can only be used with --launch";
   else if (opts.account_key != NULL && (opts.offline || opts.offline_username != NULL))
     err_msg = "--account cannot be used with --offline or --username";
+  else if (opts.offline_username != NULL &&
+           g_strstrip (opts.offline_username)[0] == '\0')
+    err_msg = "--username cannot be empty";
   else if ((opts.server_address != NULL || opts.world_name != NULL) && opts.launch_key == NULL)
     err_msg = "--server and --world can only be used with --launch";
   else if (opts.server_address != NULL && opts.world_name != NULL)

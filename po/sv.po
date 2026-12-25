@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -360,7 +360,6 @@ msgstr[1] "Installera följande objekt?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "Beroenden:"
 
@@ -430,6 +429,14 @@ msgstr ""
 "Författaren av \"%s\" har inaktiverat tredjepartsnedladdningar på "
 "CurseForge. Ladda ned manuellt från CurseForge och lägg filen i din "
 "instansmapp."
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "Skaparna av dessa projekt har inaktiverat tredjepartsnedladdningar på CurseForge: %s. Ladda ner dem manuellt från CurseForge och lägg filerna i instansmappen."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -552,6 +559,10 @@ msgstr "Beskrivning"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Fil"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "Beroenden"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -765,6 +776,10 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Laddar ner Modpack"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "Slutför instans"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1245,12 +1260,12 @@ msgid "Modpack exported"
 msgstr "Modpack exporteras"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "Exportplatsen är inte en lokal fil"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "CurseForge-modpack exporterat."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "Exportplatsen är inte en lokal fil"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1366,6 +1381,16 @@ msgid "This instance is already running"
 msgstr "Den här instansen körs redan"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "Användarnamnet måste vara 1–16 tecken (endast bokstäver, siffror och understreck)."
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "Logga in med ett Microsoft-konto för att spela."
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "Starta offline"
 
@@ -1383,7 +1408,7 @@ msgstr "Starta"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
+msgid "Shortcut created"
 msgstr "Genväg skapad"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1503,6 +1528,10 @@ msgid "Remove Patch"
 msgstr "Ta bort patch"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Använd aktivt konto"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Ändra katalogen"
 
@@ -1513,10 +1542,6 @@ msgstr "Konto"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "Konto som används när den här instansen startas"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "Använd aktivt konto"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1727,10 +1752,6 @@ msgstr "Lägg till Java Runtime"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Java-körningsmiljö"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "Logga in med ett Microsoft-konto för att spela."
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -2046,6 +2067,14 @@ msgstr "Uppackningsgräns (GiB)"
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ""
 "Maximal sammanlagd storlek för filer som packas upp ur .mrpack-arkivet."
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "Kunde inte spara inställningen"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "Kunde inte spara API-nyckeln"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2609,19 +2638,19 @@ msgstr "Maximal RAM (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "Minimal RAM (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "Initial heap-allokering (-Xms). Sätt till 0 för att utelämna."
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "Initial heap-allokering (-Xms). Sätt till 0 för att använda global standard."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "Äldre Java 7/8 PermGen-storlek (-XX:MaxPermSize). Sätt till 0 för att inaktivera."
-"Äldre Java 7/8 PermGen-storlek (-XX:MaxPermSize). Sätt till 0 för att "
-"inaktivera."
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "PermGen-storlek för äldre Java 7/8 (-XX:MaxPermSize). Sätt till 0 för global standard."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2727,6 +2756,17 @@ msgstr "Dölj startaren medan spelet körs"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Källa för Java-hämtningar"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Initial heap-allokering (-Xms). Sätt till 0 för att utelämna."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"Äldre Java 7/8 PermGen-storlek (-XX:MaxPermSize). Sätt till 0 för att "
+"inaktivera.Äldre Java 7/8 PermGen-storlek (-XX:MaxPermSize). Sätt till 0 för "
+"att inaktivera."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2858,49 +2898,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modpack-bläddrare och nedladdare (mörkt tema)"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "Bytte %u objekt till CurseForge."
-#~ msgstr[1] "Bytte %u objekt till CurseForge."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Bytte %u objekt till CurseForge.\n"
-#~ "\n"
-#~ "Kunde inte hitta %u objekt på CurseForge:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "Bytte %u objekt till Modrinth."
-#~ msgstr[1] "Bytte %u objekt till Modrinth."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Bytte %u objekt till Modrinth.\n"
-#~ "\n"
-#~ "Kunde inte hitta %u objekt på Modrinth:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "I konflikt med %s"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "Kräver %s, installerad %s (krävs av %s)"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "Krävs av %s"

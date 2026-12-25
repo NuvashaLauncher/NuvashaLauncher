@@ -317,7 +317,7 @@ cf_search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (cf_res == NULL)
     {
       append = nuvashalauncher_content_browser_model_fail_page (self->browse.model);
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (!nuvashalauncher_error_is_cancelled (error))
         {
           if (append)
             {
@@ -808,7 +808,7 @@ cf_categories_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
 
   cf_cats = nuvashalauncher_curseforge_categories_finish (result, &error);
-  if (self->browse.filter_box == NULL)
+  if (!self->browse.use_curseforge || self->browse.filter_box == NULL)
     {
       page_watch_free (watch);
       return;
@@ -879,7 +879,7 @@ categories_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   categories = nuvashalauncher_modrinth_categories_finish (result, &error);
 
-  if (self->browse.filter_box == NULL)
+  if (self->browse.use_curseforge || self->browse.filter_box == NULL)
     {
       page_watch_free (watch);
       return;
@@ -889,15 +889,9 @@ categories_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
    * of check buttons reads as "no categories", not as a failure. */
   if (categories == NULL)
     {
-      GtkWidget *child = gtk_widget_get_first_child (GTK_WIDGET (self->browse.filter_box));
-
-      while (child != NULL)
-        {
-          GtkWidget *next = gtk_widget_get_next_sibling (child);
-
-          gtk_box_remove (GTK_BOX (self->browse.filter_box), child);
-          child = next;
-        }
+      /* Still render the provider + sort dropdowns so the user can switch providers. */
+      g_autoptr (GPtrArray) empty = g_ptr_array_new ();
+      fill_categories (self, empty);
 
       {
         GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));

@@ -479,7 +479,7 @@ on_cf_update_files_ready (GObject *source G_GNUC_UNUSED,
 
       if (files == NULL)
         {
-          if (error != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+          if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
             run->had_error = TRUE;
         }
       else
@@ -538,9 +538,10 @@ update_check_cf_next (UpdateRun *run)
       lookup->candidate = cand;
       run->cf_in_flight++;
 
+      const char *cf_loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL;
       nuvashalauncher_task_scope_release_when_done (
         nuvashalauncher_curseforge_files_async (
-          cand->mod_id, self->minecraft_version, self->loader,
+          cand->mod_id, self->minecraft_version, cf_loader,
           on_cf_update_files_ready, lookup),
         run->cancellable);
     }

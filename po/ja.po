@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -345,7 +345,6 @@ msgstr[0] "次のアイテムをインストールしますか？"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "依存関係："
 
@@ -413,6 +412,14 @@ msgstr ""
 "「%s」の作者はCurseForgeでのサードパーティダウンロードを無効にしています。"
 "CurseForgeから手動でダウンロードし、インスタンスフォルダーに配置してくださ"
 "い。"
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "次のプロジェクトの作者はCurseForgeでサードパーティからのダウンロードを無効にしています: %s。CurseForgeから手動でダウンロードし、インスタンスフォルダーに配置してください。"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -535,6 +542,10 @@ msgstr "説明"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "ファイル"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "依存関係"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -741,6 +752,10 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Modpack をダウンロード中"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "インスタンスを完了しています"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1229,12 +1244,12 @@ msgid "Modpack exported"
 msgstr "Modpack をエクスポートしました"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "エクスポート先がローカルファイルではありません"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "CurseForge Modパックをエクスポートしました。"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "エクスポート先がローカルファイルではありません"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1351,6 +1366,16 @@ msgid "This instance is already running"
 msgstr "このインスタンスはすでに実行中です"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "ユーザー名は1〜16文字（英数字とアンダースコアのみ）にしてください。"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "プレイするには Microsoft アカウントでサインインしてください。"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "オフラインで起動"
 
@@ -1368,8 +1393,8 @@ msgstr "起動"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
-msgstr "デスクトップショートカットを作成しました"
+msgid "Shortcut created"
+msgstr "ショートカットを作成しました"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1488,6 +1513,10 @@ msgid "Remove Patch"
 msgstr "パッチを削除"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "アクティブなアカウントを使用"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "フォルダーを変更"
 
@@ -1498,10 +1527,6 @@ msgstr "アカウント"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "このインスタンスの起動に使用するアカウント"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "アクティブなアカウントを使用"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1712,10 +1737,6 @@ msgstr "Java ランタイムを追加"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Java ランタイム"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "プレイするには Microsoft アカウントでサインインしてください。"
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -2032,6 +2053,14 @@ msgstr "展開サイズの上限 (GiB)"
 #: src/ui/window/main-window-settings.c
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ".mrpack アーカイブから展開するファイルの合計サイズの上限。"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "設定を保存できませんでした"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "APIキーを保存できませんでした"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2604,17 +2633,19 @@ msgstr "最大 RAM (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "最小 RAM (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "初期ヒープ割り当て (-Xms)。0 で省略。"
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "初期ヒープ割り当て (-Xms)。0にするとグローバル設定を使用します。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "レガシー Java 7/8 の PermGen サイズ (-XX:MaxPermSize)。0 で無効。"
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "古いJava 7/8用のPermGenサイズ (-XX:MaxPermSize)。0にするとグローバル設定を使用します。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2720,6 +2751,14 @@ msgstr "ゲーム実行中はランチャーを隠す"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Java のダウンロード元"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "初期ヒープ割り当て (-Xms)。0 で省略。"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "レガシー Java 7/8 の PermGen サイズ (-XX:MaxPermSize)。0 で無効。"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2851,47 +2890,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modパックブラウザとダウンローダー (ダークテーマ)"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "%u 件をCurseForgeに切り替えました。"
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "%u 件をCurseForgeに切り替えました。\n"
-#~ "\n"
-#~ "CurseForgeで見つからなかった項目 (%u 件):\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "%u 件をModrinthに切り替えました。"
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "%u 件をModrinthに切り替えました。\n"
-#~ "\n"
-#~ "Modrinthで見つからなかった項目 (%u 件):\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "%s と競合します"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "%s が必要、インストール済み %s（%s に必要）"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "%s に必要"

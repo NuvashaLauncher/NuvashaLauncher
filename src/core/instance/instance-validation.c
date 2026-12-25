@@ -319,7 +319,7 @@ nuvashalauncher_instance_set_string (NuvashaLauncherInstance *self, const char *
 {
   static const char *allowed[] = {
     "minecraft-version", "loader-version", "icon", "java-path", "jvm-args",
-    NULL
+    "account-id", NULL
   };
   g_autofree char *old = NULL;
 

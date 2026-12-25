@@ -316,6 +316,27 @@ merge_local_metadata_on_main (NuvashaLauncherContentFile *dest,
       dest->version_name = g_steal_pointer (&src->version_name);
     }
 
+  if ((dest->authors == NULL || *dest->authors == '\0') &&
+      src->authors != NULL && *src->authors != '\0')
+    {
+      g_free (dest->authors);
+      dest->authors = g_steal_pointer (&src->authors);
+    }
+
+  if ((dest->homepage == NULL || *dest->homepage == '\0') &&
+      src->homepage != NULL && *src->homepage != '\0')
+    {
+      g_free (dest->homepage);
+      dest->homepage = g_steal_pointer (&src->homepage);
+    }
+
+  if ((dest->license == NULL || *dest->license == '\0') &&
+      src->license != NULL && *src->license != '\0')
+    {
+      g_free (dest->license);
+      dest->license = g_steal_pointer (&src->license);
+    }
+
   if (src->local_icon_member != NULL && *src->local_icon_member != '\0')
     {
       g_free (dest->local_icon_member);

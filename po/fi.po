@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -360,7 +360,6 @@ msgstr[1] "Asennetaanko seuraavat kohteet?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "Riippuvuudet:"
 
@@ -428,6 +427,14 @@ msgid ""
 msgstr ""
 "Kohteen \"%s\" tekijä on estänyt kolmannen osapuolen lataukset "
 "CurseForgessa. Lataa se käsin CurseForgesta ja pudota instanssikansioosi."
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "Näiden projektien tekijät ovat estäneet kolmannen osapuolen lataukset CurseForgessa: %s. Lataa ne manuaalisesti CurseForgesta ja pudota tiedostot instanssikansioon."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -550,6 +557,10 @@ msgstr "Kuvaus"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Tiedosto"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "Riippuvuudet"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -763,6 +774,10 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Ladataan Modpackia"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "Viimeistellään instanssia"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1240,12 +1255,12 @@ msgid "Modpack exported"
 msgstr "Modpack vietiin"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "Vientisijainti ei ole paikallinen tiedosto"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "CurseForge-modipaketti viety."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "Vientisijainti ei ole paikallinen tiedosto"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1362,6 +1377,16 @@ msgid "This instance is already running"
 msgstr "Tämä instanssi on jo käynnissä"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "Käyttäjänimen on oltava 1–16 merkkiä (vain kirjaimia, numeroita ja alaviivoja)."
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "Kirjaudu sisään Microsoft-tilillä pelataksesi."
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "Käynnistä offline-tilassa"
 
@@ -1379,7 +1404,7 @@ msgstr "Käynnistä"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
+msgid "Shortcut created"
 msgstr "Pikakuvake luotu"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1500,6 +1525,10 @@ msgid "Remove Patch"
 msgstr "Poista paikka"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Käytä aktiivista tiliä"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Muuta hakemistoa"
 
@@ -1510,10 +1539,6 @@ msgstr "Tili"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "Tämän instanssin käynnistyksessä käytettävä tili"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "Käytä aktiivista tiliä"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1724,10 +1749,6 @@ msgstr "Lisää Java Runtime"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Java-ajoympäristö"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "Kirjaudu sisään Microsoft-tilillä pelataksesi."
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -2045,6 +2066,14 @@ msgstr "Purkuraja (GiB)"
 #: src/ui/window/main-window-settings.c
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ".mrpack-arkistosta purettujen tiedostojen yhteenlaskettu enimmäiskoko."
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "Asetusta ei voitu tallentaa"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "API-avainta ei voitu tallentaa"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2605,19 +2634,19 @@ msgstr "Enimmäis-RAM (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "Vähimmäis-RAM (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "Alkuperäinen keon varaus (-Xms). Aseta 0 jättääksesi pois."
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "Alkuperäinen muistivaraus (-Xms). Aseta 0 käyttääksesi yleistä oletusta."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 poistaaksesi käytöstä."
-"Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 poistaaksesi "
-"käytöstä."
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 käyttääksesi yleistä oletusta."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2723,6 +2752,17 @@ msgstr "Piilota käynnistin pelin ollessa käynnissä"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Javan latauslähde"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Alkuperäinen keon varaus (-Xms). Aseta 0 jättääksesi pois."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 poistaaksesi "
+"käytöstä.Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 "
+"poistaaksesi käytöstä."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2854,49 +2894,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modipakettiselain ja -lataaja (tumma teema)"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "Vaihdettiin %u kohde CurseForgeen."
-#~ msgstr[1] "Vaihdettiin %u kohdetta CurseForgeen."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Vaihdettiin %u kohdetta CurseForgeen.\n"
-#~ "\n"
-#~ "%u kohdetta ei löytynyt CurseForgesta:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "Vaihdettiin %u kohde Modrinthiin."
-#~ msgstr[1] "Vaihdettiin %u kohdetta Modrinthiin."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Vaihdettiin %u kohdetta Modrinthiin.\n"
-#~ "\n"
-#~ "%u kohdetta ei löytynyt Modrinthistä:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "Ristiriidassa kohteen %s kanssa"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "Vaatii %s, asennettu %s (vaatii: %s)"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "Vaatii: %s"

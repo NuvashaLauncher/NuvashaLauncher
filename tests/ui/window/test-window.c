@@ -503,7 +503,8 @@ test_settings_controls (NuvashaLauncherMainWindow *window)
   } launch_rows[] = {
     { "Java download provider", "Java" },
     { "Java Downloader", "Java" },
-    { "RAM (MiB)", "Java" },
+    { "Maximum RAM (MiB)", "Java" },
+    { "Minimum RAM (MiB)", "Java" },
     { "JVM Arguments", "Java" },
     { "Window width", "Window" },
     { "Window height", "Window" },
@@ -538,7 +539,7 @@ test_settings_controls (NuvashaLauncherMainWindow *window)
 
   GtkWidget *file = find_preferences_row (GTK_WIDGET (page), "Per-file limit (GiB)");
   GtkWidget *total = find_preferences_row (GTK_WIDGET (page), "Extraction limit (GiB)");
-  GtkWidget *ram = find_preferences_row (GTK_WIDGET (page), "RAM (MiB)");
+  GtkWidget *ram = find_preferences_row (GTK_WIDGET (page), "Maximum RAM (MiB)");
   GtkWidget *width = find_preferences_row (GTK_WIDGET (page), "Window width");
   GtkWidget *height = find_preferences_row (GTK_WIDGET (page), "Window height");
   GtkWidget *logs = find_preferences_row (GTK_WIDGET (page), "Line limit");

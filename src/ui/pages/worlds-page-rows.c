@@ -358,13 +358,13 @@ on_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   g_autofree char *inst_name = NULL;
   g_object_get (rw->page->instance, "name", &inst_name, NULL);
   g_autofree char *label = g_strdup_printf ("%s — %s",
-                                            w->name != NULL ? w->name : w->folder_name,
+                                            (w->name != NULL && w->name[0] != '\0') ? w->name : w->folder_name,
                                             inst_name != NULL ? inst_name : "Minecraft");
   g_autoptr (GError) error = NULL;
   if (nuvashalauncher_desktop_shortcut_create (
         rw->page->instance, label, w->folder_name, NULL, NULL,
         NUVASHALAUNCHER_SHORTCUT_APP_MENU, NULL, &error))
-    worlds_page_show_toast (rw->page, _("Desktop shortcut created"));
+    worlds_page_show_toast (rw->page, _("Shortcut created"));
   else
     nuvashalauncher_ui_error_toast (GTK_WIDGET (rw->page),
                                     GTK_WIDGET (rw->page->toasts), error);

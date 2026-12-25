@@ -148,11 +148,13 @@ nuvashalauncher_instance_manager_set_memory_mib (NuvashaLauncherInstanceManager 
       return FALSE;
     }
 
-  g_object_get (instance, "memory-mib", &old, NULL);
-  g_object_set (instance, "memory-mib", memory_mib, NULL);
+  guint old_min = 0;
+  g_object_get (instance, "memory-mib", &old, "min-memory-mib", &old_min, NULL);
+  guint new_min = (memory_mib > 0 && old_min > memory_mib) ? memory_mib : old_min;
+  g_object_set (instance, "memory-mib", memory_mib, "min-memory-mib", new_min, NULL);
   if (!nuvashalauncher_instance_manager_save (self, error))
     {
-      g_object_set (instance, "memory-mib", old, NULL);
+      g_object_set (instance, "memory-mib", old, "min-memory-mib", old_min, NULL);
       return FALSE;
     }
   return TRUE;
@@ -165,6 +167,7 @@ nuvashalauncher_instance_manager_set_min_memory_mib (NuvashaLauncherInstanceMana
                                                      GError **error)
 {
   guint old = 0;
+  guint max_inst = 0;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
@@ -179,9 +182,22 @@ nuvashalauncher_instance_manager_set_min_memory_mib (NuvashaLauncherInstanceMana
     }
 
   if (min_memory_mib > nuvashalauncher_settings_get_max_memory_mib ())
-    min_memory_mib = nuvashalauncher_settings_get_max_memory_mib ();
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                           "the configured minimum RAM exceeds the system limit");
+      return FALSE;
+    }
 
-  g_object_get (instance, "min-memory-mib", &old, NULL);
+  g_object_get (instance, "min-memory-mib", &old, "memory-mib", &max_inst, NULL);
+  if (max_inst > 0 && min_memory_mib > max_inst)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                           "the minimum RAM cannot exceed the maximum RAM");
+      return FALSE;
+    }
+
   g_object_set (instance, "min-memory-mib", min_memory_mib, NULL);
   if (!nuvashalauncher_instance_manager_save (self, error))
     {
@@ -212,7 +228,12 @@ nuvashalauncher_instance_manager_set_permgen_mib (NuvashaLauncherInstanceManager
     }
 
   if (permgen_mib > 4096)
-    permgen_mib = 4096;
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                           "the configured PermGen size exceeds the 4096 MiB limit");
+      return FALSE;
+    }
 
   g_object_get (instance, "permgen-mib", &old, NULL);
   g_object_set (instance, "permgen-mib", permgen_mib, NULL);

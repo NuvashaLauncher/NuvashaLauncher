@@ -46,6 +46,7 @@ typedef struct {
 typedef struct {
   PlanRun *plan;
   NuvashaLauncherModrinthDependency *dependency;
+  gboolean use_curseforge;
 } DependencyRequest;
 
 static void plan_free (PlanRun *plan);
@@ -104,15 +105,17 @@ plan_next (PlanRun *plan)
       DependencyRequest *request = g_new0 (DependencyRequest, 1);
       request->plan = plan;
       request->dependency = g_ptr_array_steal_index (plan->queue, 0);
+      request->use_curseforge = self->browse.use_curseforge;
       const NuvashaLauncherModrinthDependency *dependency = request->dependency;
 
       plan->in_flight++;
       NuvashaLauncherTaskScope *scope = NULL;
-      if (self->browse.use_curseforge && dependency->project_id != NULL)
+      if (request->use_curseforge && dependency->project_id != NULL)
         {
           guint dep_mod_id = (guint) g_ascii_strtoull (dependency->project_id, NULL, 10);
+          const char *cf_loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL;
           scope = nuvashalauncher_curseforge_files_async (
-            dep_mod_id, self->minecraft_version, self->loader,
+            dep_mod_id, self->minecraft_version, cf_loader,
             plan_versions_ready, request);
         }
       else
@@ -445,8 +448,9 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   NuvashaLauncherModrinthVersion *version = NULL;
   InstallFile *file = NULL;
 
+  gboolean use_curseforge = request->use_curseforge;
   g_free (request);
-  if (self != NULL && self->browse.use_curseforge && dependency->project_id != NULL)
+  if (use_curseforge && dependency->project_id != NULL)
     {
       g_autoptr (GPtrArray) cf_files =
         nuvashalauncher_curseforge_files_finish (result, &error);

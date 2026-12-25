@@ -18,6 +18,8 @@
 
 static void metadata_ready (GObject *source, GAsyncResult *result,
                             gpointer user_data);
+static void on_cf_fingerprint_work_ready (GObject *source, GAsyncResult *result,
+                                          gpointer user_data);
 
 /* Ask Modrinth several hashes at once, while keeping the request burst
  * bounded for large content folders. */
@@ -47,9 +49,50 @@ struct _IdentifyRun {
   gboolean batch_done;
   gboolean batch_succeeded;
   gboolean cf_done;
-  GHashTable *cf_fp_map; /* GUINT_TO_POINTER(fp) -> NuvashaLauncherContentFile* (borrowed) */
+  GHashTable *cf_fp_map; /* GUINT_TO_POINTER(fp) -> owned char* path */
   gboolean finished;
 };
+
+typedef struct {
+  GPtrArray *paths; /* owned char* */
+  GArray *fps;      /* guint32 */
+  GHashTable *map;  /* GUINT_TO_POINTER(fp) -> owned char* path */
+} CfFingerprintWork;
+
+static void
+cf_fingerprint_work_free (gpointer data)
+{
+  CfFingerprintWork *w = data;
+  if (w == NULL)
+    return;
+  g_clear_pointer (&w->paths, g_ptr_array_unref);
+  g_clear_pointer (&w->fps, g_array_unref);
+  g_clear_pointer (&w->map, g_hash_table_unref);
+  g_free (w);
+}
+
+static void
+cf_fingerprint_thread (GTask *task, gpointer source G_GNUC_UNUSED,
+                       gpointer task_data, GCancellable *cancellable)
+{
+  CfFingerprintWork *w = task_data;
+  w->fps = g_array_new (FALSE, FALSE, sizeof (guint32));
+  w->map = g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
+
+  for (guint i = 0; i < w->paths->len; i++)
+    {
+      if (g_cancellable_is_cancelled (cancellable))
+        break;
+      const char *path = g_ptr_array_index (w->paths, i);
+      guint32 fp = 0;
+      if (nuvashalauncher_curseforge_fingerprint_file (path, &fp, NULL) && fp != 0)
+        {
+          g_array_append_val (w->fps, fp);
+          g_hash_table_replace (w->map, GUINT_TO_POINTER (fp), g_strdup (path));
+        }
+    }
+  g_task_return_boolean (task, TRUE);
+}
 
 static gboolean
 is_curseforge_project_id (const char *project_id)
@@ -571,12 +614,24 @@ identify_cf_fingerprints_ready (GObject *source G_GNUC_UNUSED,
       for (guint i = 0; i < matches->len; i++)
         {
           NuvashaLauncherCurseforgeFingerprintMatch *m = g_ptr_array_index (matches, i);
-          NuvashaLauncherContentFile *file =
+          const char *path =
             g_hash_table_lookup (run->cf_fp_map, GUINT_TO_POINTER (m->fingerprint));
-          if (file == NULL || m->file == NULL)
+          if (path == NULL || m->file == NULL)
             continue;
-          if (self->installed.items == NULL || file->path == NULL ||
-              !g_hash_table_contains (self->installed.items, file->path))
+          if (self->installed.items == NULL ||
+              !g_hash_table_contains (self->installed.items, path))
+            continue;
+          NuvashaLauncherContentFile *file = NULL;
+          for (guint j = 0; self->installed.files != NULL && j < self->installed.files->len; j++)
+            {
+              NuvashaLauncherContentFile *cand = g_ptr_array_index (self->installed.files, j);
+              if (cand != NULL && g_strcmp0 (cand->path, path) == 0)
+                {
+                  file = cand;
+                  break;
+                }
+            }
+          if (file == NULL)
             continue;
           if (file->version_id != NULL && *file->version_id != '\0')
             continue;
@@ -946,8 +1001,7 @@ identify_start (IdentifyRun *run)
       if (!run->cf_done && nuvashalauncher_curseforge_has_api_key ())
         {
           run->cf_done = TRUE;
-          g_autoptr (GArray) fps = g_array_new (FALSE, FALSE, sizeof (guint32));
-          run->cf_fp_map = g_hash_table_new (g_direct_hash, g_direct_equal);
+          g_autoptr (GPtrArray) paths = g_ptr_array_new_with_free_func (g_free);
 
           for (guint i = 0; i < self->installed.files->len; i++)
             {
@@ -958,30 +1012,69 @@ identify_start (IdentifyRun *run)
               if (self->installed.items == NULL ||
                   !g_hash_table_contains (self->installed.items, file->path))
                 continue;
-              guint32 fp = 0;
-              if (nuvashalauncher_curseforge_fingerprint_file (file->path, &fp, NULL) && fp != 0)
-                {
-                  g_array_append_val (fps, fp);
-                  g_hash_table_insert (run->cf_fp_map, GUINT_TO_POINTER (fp), file);
-                }
+              g_ptr_array_add (paths, g_strdup (file->path));
             }
 
-          if (fps->len > 0)
+          if (paths->len > 0)
             {
               IdentifyRequest *request = g_new0 (IdentifyRequest, 1);
               request->run = run;
               run->in_flight++;
-              request->operation = nuvashalauncher_curseforge_fingerprints_async (
-                (const guint32 *) fps->data, fps->len,
-                identify_cf_fingerprints_ready, request);
-              if (run->cancellable != NULL)
-                nuvashalauncher_task_scope_follow_cancellable (request->operation,
-                                                               run->cancellable);
+
+              CfFingerprintWork *work = g_new0 (CfFingerprintWork, 1);
+              work->paths = g_steal_pointer (&paths);
+              g_autoptr (GTask) task = g_task_new (NULL, run->cancellable,
+                                                   on_cf_fingerprint_work_ready, request);
+              g_task_set_task_data (task, work, cf_fingerprint_work_free);
+              g_task_run_in_thread (task, cf_fingerprint_thread);
               return;
             }
         }
       identify_complete (run);
     }
+}
+
+static void
+on_cf_fingerprint_work_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                              gpointer user_data)
+{
+  IdentifyRequest *request = user_data;
+  IdentifyRun *run = request->run;
+  NuvashaLauncherContentPage *self = run->page;
+  CfFingerprintWork *w = g_task_get_task_data (G_TASK (result));
+
+  g_task_propagate_boolean (G_TASK (result), NULL);
+
+  if (self == NULL || run->finished ||
+      (run->cancellable != NULL && g_cancellable_is_cancelled (run->cancellable)))
+    {
+      run->finished = TRUE;
+      identify_request_free (request);
+      return;
+    }
+
+  if (w != NULL && w->fps != NULL && w->fps->len > 0)
+    {
+      g_clear_pointer (&run->cf_fp_map, g_hash_table_unref);
+      run->cf_fp_map = g_steal_pointer (&w->map);
+
+      IdentifyRequest *net_req = g_new0 (IdentifyRequest, 1);
+      net_req->run = run;
+      run->in_flight++;
+      net_req->operation = nuvashalauncher_curseforge_fingerprints_async (
+        (const guint32 *) w->fps->data, w->fps->len,
+        identify_cf_fingerprints_ready, net_req);
+      if (run->cancellable != NULL)
+        nuvashalauncher_task_scope_follow_cancellable (net_req->operation, run->cancellable);
+
+      identify_request_free (request);
+      return;
+    }
+
+  gboolean finished = run->finished;
+  identify_request_free (request);
+  if (!finished)
+    identify_start (run);
 }
 
 static void

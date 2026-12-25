@@ -160,8 +160,13 @@ nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *s
         nuvashalauncher_settings_get_show_logs_on_crash (self->model->settings);
       if (show_logs)
         {
-          gtk_widget_set_visible (GTK_WIDGET (self), TRUE);
-          gtk_window_present (GTK_WINDOW (self));
+          if (self->hidden_for_game)
+            restore_hidden_window (self);
+          else
+            {
+              gtk_widget_set_visible (GTK_WIDGET (self), TRUE);
+              gtk_window_present (GTK_WINDOW (self));
+            }
           nuvashalauncher_main_window_show_crash_logs (self, launcher);
         }
     }
@@ -370,6 +375,14 @@ static void
 nuvashalauncher_main_window_dispose (GObject *object)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (object);
+
+  if (self->hidden_for_game)
+    {
+      self->hidden_for_game = FALSE;
+      GtkApplication *app = gtk_window_get_application (GTK_WINDOW (self));
+      if (app != NULL)
+        g_application_release (G_APPLICATION (app));
+    }
 
   self->downloads.popover = NULL;
   self->ui.instances = NULL;

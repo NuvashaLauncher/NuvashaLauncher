@@ -55,6 +55,10 @@ struct _NuvashaLauncherInstancePage
 
   /* Java picker and required major version. */
   NuvashaLauncherJavaRow *java_row;
+  GtkAdjustment *min_memory_adjustment;
+  GtkWidget *permgen_row;
+  AdwComboRow *account_row;
+  gboolean account_row_syncing;
   int required_java;
 
   /* The manifest and version-document reads the Java warning is built

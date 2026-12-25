@@ -83,6 +83,11 @@ NuvashaLauncherTaskScope *nuvashalauncher_content_index_remove_async (const char
                                               GAsyncReadyCallback callback,
                                               gpointer user_data);
 
+gboolean nuvashalauncher_content_index_update_batch_sync (const char *instance_directory,
+                                                          NuvashaLauncherContentType type,
+                                                          GPtrArray *entries,
+                                                          GError **error);
+
 /* Completes update_async() and remove_async(). */
 gboolean nuvashalauncher_content_index_modify_finish (GAsyncResult *result,
                                           GError **error);

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -375,7 +375,6 @@ msgstr[2] "Nainstalovat následující položky?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "Závislosti:"
 
@@ -442,6 +441,14 @@ msgid ""
 msgstr ""
 "Autor \"%s\" zakázal stahování třetími stranami na CurseForge. Stáhněte jej "
 "ručně z CurseForge a vložte do složky instance."
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "Autoři těchto projektů zakázali stahování třetími stranami na CurseForge: %s. Stáhněte je ručně z CurseForge a vložte soubory do složky instance."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -564,6 +571,10 @@ msgstr "Popis"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Soubor"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "Závislosti"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -785,6 +796,10 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Stahování Modpacku"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "Dokončování instance"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1260,12 +1275,12 @@ msgid "Modpack exported"
 msgstr "Modpack exportován"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "Místo exportu není místní soubor"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "Modpack CurseForge byl exportován."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "Místo exportu není místní soubor"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1382,6 +1397,16 @@ msgid "This instance is already running"
 msgstr "Tato instance již běží"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "Uživatelské jméno musí mít 1–16 znaků (pouze písmena, číslice a podtržítka)."
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "Pro hraní se přihlaste účtem Microsoft."
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "Spustit offline"
 
@@ -1399,7 +1424,7 @@ msgstr "Spustit"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
+msgid "Shortcut created"
 msgstr "Zástupce vytvořen"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1521,6 +1546,10 @@ msgid "Remove Patch"
 msgstr "Odstranit záplatu"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Použít aktivní účet"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Změňte adresář"
 
@@ -1531,10 +1560,6 @@ msgstr "Účet"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "Účet použitý při spuštění této instance"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "Použít aktivní účet"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1745,10 +1770,6 @@ msgstr "Přidat Java Runtime"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Java Runtime"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "Pro hraní se přihlaste účtem Microsoft."
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -2063,6 +2084,14 @@ msgstr "Limit rozbalení (GiB)"
 #: src/ui/window/main-window-settings.c
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "Maximální celková velikost souborů rozbalených z archivu .mrpack."
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "Nastavení se nepodařilo uložit"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "Klíč API se nepodařilo uložit"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2621,19 +2650,19 @@ msgstr "Maximální RAM (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "Minimální RAM (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "Počáteční alokace haldy (-Xms). Nastavte na 0 pro vynechání."
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "Počáteční alokace paměti (-Xms). Nastavte 0 pro použití globálního výchozího nastavení."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "Velikost PermGen pro starší Java 7/8 (-XX:MaxPermSize). Nastavte na 0 pro vypnutí."
-"Velikost PermGen pro starší Java 7/8 (-XX:MaxPermSize). Nastavte na 0 pro "
-"vypnutí."
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "Velikost PermGen pro starší Java 7/8 (-XX:MaxPermSize). Nastavte 0 pro globální výchozí hodnotu."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2739,6 +2768,17 @@ msgstr "Skrýt spouštěč při spuštěné hře"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Zdroj pro stažení Javy"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Počáteční alokace haldy (-Xms). Nastavte na 0 pro vynechání."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"Velikost PermGen pro starší Java 7/8 (-XX:MaxPermSize). Nastavte na 0 pro "
+"vypnutí.Velikost PermGen pro starší Java 7/8 (-XX:MaxPermSize). Nastavte na "
+"0 pro vypnutí."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2870,51 +2910,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "Prohlížeč a stahovač modpacků (tmavý motiv)"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "Přepnuta %u položka na CurseForge."
-#~ msgstr[1] "Přepnuty %u položky na CurseForge."
-#~ msgstr[2] "Přepnuto %u položek na CurseForge."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Přepnuto položek na CurseForge: %u.\n"
-#~ "\n"
-#~ "Nepodařilo se najít %u položek na CurseForge:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "Přepnuta %u položka na Modrinth."
-#~ msgstr[1] "Přepnuty %u položky na Modrinth."
-#~ msgstr[2] "Přepnuto %u položek na Modrinth."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Přepnuto položek na Modrinth: %u.\n"
-#~ "\n"
-#~ "Nepodařilo se najít %u položek na Modrinth:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "Koliduje s %s"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "Vyžaduje %s, nainstalováno %s (vyžadováno: %s)"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "Vyžadováno: %s"

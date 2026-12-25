@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -360,7 +360,6 @@ msgstr[1] "Zainstalować następujące elementy?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "Zależności:"
 
@@ -427,6 +426,14 @@ msgid ""
 msgstr ""
 "Autor „%s” wyłączył pobieranie przez aplikacje trzecie na CurseForge. "
 "Pobierz plik ręcznie z CurseForge i umieść go w folderze instancji."
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "Autorzy tych projektów wyłączyli pobieranie przez aplikacje firm trzecich na CurseForge: %s. Pobierz je ręcznie z CurseForge i umieść pliki w folderze instancji."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -549,6 +556,10 @@ msgstr "Opis"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Plik"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "Zależności"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -762,6 +773,10 @@ msgstr ""
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "Pobieranie modpacka"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "Finalizowanie instancji"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1251,12 +1266,12 @@ msgid "Modpack exported"
 msgstr "Wyeksportowano modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "Lokalizacja eksportu nie jest plikiem lokalnym"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "Wyeksportowano paczkę CurseForge."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "Lokalizacja eksportu nie jest plikiem lokalnym"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1373,6 +1388,16 @@ msgid "This instance is already running"
 msgstr "Ta instancja jest już uruchomiona"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "Nazwa użytkownika musi mieć 1–16 znaków (tylko litery, cyfry i podkreślenia)."
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "Zaloguj się na konto Microsoft, aby zagrać."
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "Uruchom offline"
 
@@ -1390,7 +1415,7 @@ msgstr "Uruchom"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
+msgid "Shortcut created"
 msgstr "Utworzono skrót"
 
 #: src/ui/pages/instance/instance-page-operations.c
@@ -1510,6 +1535,10 @@ msgid "Remove Patch"
 msgstr "Usuń łatkę"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Użyj aktywnego konta"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "Zmień katalog"
 
@@ -1520,10 +1549,6 @@ msgstr "Konto"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "Konto używane podczas uruchamiania tej instancji"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "Użyj aktywnego konta"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1734,10 +1759,6 @@ msgstr "Dodaj środowisko uruchomieniowe Java"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Środowisko uruchomieniowe Java"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "Zaloguj się na konto Microsoft, aby zagrać."
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -2057,6 +2078,14 @@ msgstr "Limit rozpakowywania (GiB)"
 #: src/ui/window/main-window-settings.c
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "Maksymalny łączny rozmiar plików wypakowanych z archiwum .mrpack."
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "Nie udało się zapisać ustawienia"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "Nie udało się zapisać klucza API"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2623,19 +2652,19 @@ msgstr "Maksymalny RAM (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "Minimalny RAM (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "Początkowa alokacja sterty (-Xms). Ustaw 0, aby pominąć."
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "Początkowa alokacja sterty (-Xms). Ustaw 0, aby użyć globalnego ustawienia domyślnego."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "Rozmiar PermGen dla starszej Javy 7/8 (-XX:MaxPermSize). Ustaw 0, aby wyłączyć."
-"Rozmiar PermGen dla starszej Javy 7/8 (-XX:MaxPermSize). Ustaw 0, aby "
-"wyłączyć."
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "Rozmiar PermGen dla starszej Javy 7/8 (-XX:MaxPermSize). Ustaw 0, aby użyć globalnego ustawienia."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2741,6 +2770,17 @@ msgstr "Ukryj launcher podczas działania gry"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Źródło pobierania Javy"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Początkowa alokacja sterty (-Xms). Ustaw 0, aby pominąć."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"Rozmiar PermGen dla starszej Javy 7/8 (-XX:MaxPermSize). Ustaw 0, aby "
+"wyłączyć.Rozmiar PermGen dla starszej Javy 7/8 (-XX:MaxPermSize). Ustaw 0, "
+"aby wyłączyć."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2872,49 +2912,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "Przeglądarka i pobieranie paczek modów (ciemny motyw)"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "Przełączono %u element na CurseForge."
-#~ msgstr[1] "Przełączono %u elementów na CurseForge."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Przełączono %u element(ów) na CurseForge.\n"
-#~ "\n"
-#~ "Nie znaleziono %u element(ów) na CurseForge:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "Przełączono %u element na Modrinth."
-#~ msgstr[1] "Przełączono %u elementów na Modrinth."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "Przełączono %u element(ów) na Modrinth.\n"
-#~ "\n"
-#~ "Nie znaleziono %u element(ów) na Modrinth:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "Konflikt z %s"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "Wymaga %s, zainstalowano %s (wymagane przez %s)"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "Wymagane przez %s"

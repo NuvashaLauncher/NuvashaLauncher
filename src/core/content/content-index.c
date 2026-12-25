@@ -579,6 +579,55 @@ nuvashalauncher_content_index_load_sync (const char *instance_directory,
   return load_entries_sync (instance_directory, type, error);
 }
 
+gboolean
+nuvashalauncher_content_index_update_batch_sync (const char *instance_directory,
+                                                 NuvashaLauncherContentType type,
+                                                 GPtrArray *entries,
+                                                 GError **error)
+{
+  g_return_val_if_fail (instance_directory != NULL, FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  if (entries == NULL || entries->len == 0)
+    return TRUE;
+
+  g_autofree char *folder = nuvashalauncher_content_folder_path (instance_directory, type);
+  g_autoptr (GHashTable) map = NULL;
+  g_autoptr (GError) local_error = NULL;
+
+  g_mutex_lock (&index_io_mutex);
+  if (!load_folder_map_locked (folder, &map, &local_error))
+    {
+      if (g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) ||
+          local_error->domain == JSON_PARSER_ERROR ||
+          g_error_matches (local_error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
+                           NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID))
+        {
+          g_clear_error (&local_error);
+          map = g_hash_table_new_full (
+            g_str_hash, g_str_equal, g_free,
+            (GDestroyNotify) nuvashalauncher_content_index_entry_free);
+        }
+      else
+        {
+          g_mutex_unlock (&index_io_mutex);
+          g_propagate_error (error, g_steal_pointer (&local_error));
+          return FALSE;
+        }
+    }
+
+  for (guint i = 0; i < entries->len; i++)
+    {
+      NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (entries, i);
+      if (e != NULL && e->filename != NULL && e->filename[0] != '\0')
+        g_hash_table_replace (map, g_strdup (e->filename), entry_deep_copy (e));
+    }
+
+  gboolean ok = write_map_sync (folder, map, error);
+  g_mutex_unlock (&index_io_mutex);
+  return ok;
+}
+
 /* ---------------------------------------------------------- *
  * Coalesced, serialized per-folder batch writer
  * ---------------------------------------------------------- */

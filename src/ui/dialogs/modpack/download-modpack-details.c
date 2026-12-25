@@ -115,6 +115,7 @@ typedef struct {
   NuvashaLauncherModrinthProject *project;
   AdwDialog *picker;
   GCancellable *cancellable;
+  gboolean use_curseforge;
 } ModpackVersionFetch;
 
 static void
@@ -226,7 +227,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (JsonParser) parser = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (self != NULL && self->use_curseforge)
+  if (fetch->use_curseforge)
     {
       g_autoptr (GPtrArray) cf_files =
         nuvashalauncher_curseforge_files_finish (result, &error);
@@ -312,6 +313,7 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
   fetch->project = nuvashalauncher_modrinth_project_copy (project);
   fetch->picker = g_object_ref (picker);
   fetch->cancellable = g_object_ref (cancellable);
+  fetch->use_curseforge = self->use_curseforge;
 
   if (self->use_curseforge)
     {

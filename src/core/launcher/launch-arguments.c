@@ -269,7 +269,7 @@ nuvashalauncher_launch_build_arguments_internal (
     return NULL;
 
   /* Add -Xms / -Xmx / -XX:MaxPermSize only when not already specified in jvm_args. */
-  if (permgen_mib > 0 && (java_major_version <= 0 || java_major_version <= 8))
+  if (permgen_mib > 0 && java_major_version > 0 && java_major_version <= 8)
     {
       gboolean has_user_permgen = FALSE;
       for (guint i = user_args_start; i < argv->len; i++)
@@ -286,24 +286,22 @@ nuvashalauncher_launch_build_arguments_internal (
                             g_strdup_printf ("-XX:MaxPermSize=%um", permgen_mib));
     }
 
-  if (memory_mib > 0)
+  gboolean has_user_xmx = FALSE;
+  for (guint i = user_args_start; i < argv->len; i++)
     {
-      gboolean has_user_xmx = FALSE;
-      for (guint i = user_args_start; i < argv->len; i++)
+      const char *arg = g_ptr_array_index (argv, i);
+      if (g_str_has_prefix (arg, "-Xmx"))
         {
-          const char *arg = g_ptr_array_index (argv, i);
-          if (g_str_has_prefix (arg, "-Xmx"))
-            {
-              has_user_xmx = TRUE;
-              break;
-            }
+          has_user_xmx = TRUE;
+          break;
         }
-      if (!has_user_xmx)
-        g_ptr_array_insert (argv, (gint) user_args_start,
-                            g_strdup_printf ("-Xmx%uM", memory_mib));
     }
 
-  if (min_memory_mib > 0)
+  if (memory_mib > 0 && !has_user_xmx)
+    g_ptr_array_insert (argv, (gint) user_args_start,
+                        g_strdup_printf ("-Xmx%uM", memory_mib));
+
+  if (min_memory_mib > 0 && !has_user_xmx)
     {
       guint effective_min = (memory_mib > 0 && min_memory_mib > memory_mib)
         ? memory_mib : min_memory_mib;

@@ -20,10 +20,19 @@ static const char *default_api_key = NULL;
 static char *custom_api_key = NULL;
 static char *custom_base_url = NULL;
 static SoupSession *cf_session = NULL;
+static GHashTable *cf_get_cache = NULL;
+
+static void
+cf_cache_clear (void)
+{
+  if (cf_get_cache != NULL)
+    g_hash_table_remove_all (cf_get_cache);
+}
 
 void
 nuvashalauncher_curseforge_set_api_key (const char *api_key)
 {
+  cf_cache_clear ();
   g_clear_pointer (&custom_api_key, g_free);
   if (api_key == NULL)
     return;
@@ -60,6 +69,7 @@ nuvashalauncher_curseforge_has_api_key (void)
 void
 nuvashalauncher_curseforge_set_base_url (const char *base_url)
 {
+  cf_cache_clear ();
   g_free (custom_base_url);
   custom_base_url = (base_url != NULL && base_url[0] != '\0') ? g_strdup (base_url) : NULL;
 }
@@ -77,8 +87,6 @@ typedef struct {
   GBytes *body;
   gint64 stored_usec;
 } CfCacheEntry;
-
-static GHashTable *cf_get_cache = NULL;
 
 static void
 cf_cache_entry_free (gpointer data)
@@ -309,7 +317,19 @@ nuvashalauncher_curseforge_search_async (const NuvashaLauncherCurseforgeSearchQu
   guint page_size = query->page_size > 0 ? MIN (query->page_size, 50U) : 20U;
   guint index = query->index;
   if (index >= NUVASHALAUNCHER_CURSEFORGE_MAX_RESULTS)
-    index = NUVASHALAUNCHER_CURSEFORGE_MAX_RESULTS - 1;
+    {
+      NuvashaLauncherTaskScope *scope =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      NuvashaLauncherCurseforgeSearchResult *empty =
+        g_new0 (NuvashaLauncherCurseforgeSearchResult, 1);
+      empty->projects = g_ptr_array_new_with_free_func (
+        (GDestroyNotify) nuvashalauncher_curseforge_project_free);
+      empty->index = index;
+      empty->page_size = page_size;
+      nuvashalauncher_task_scope_return_pointer_deferred (
+        scope, empty, (GDestroyNotify) nuvashalauncher_curseforge_search_result_free);
+      return scope;
+    }
   if (index + page_size > NUVASHALAUNCHER_CURSEFORGE_MAX_RESULTS)
     page_size = NUVASHALAUNCHER_CURSEFORGE_MAX_RESULTS - index;
 
@@ -336,30 +356,38 @@ nuvashalauncher_curseforge_search_async (const NuvashaLauncherCurseforgeSearchQu
    * older Forge mods are untagged in CurseForge metadata. */
   if (query->loaders != NULL)
     {
+      gboolean legacy = nuvashalauncher_curseforge_mc_version_is_legacy (query->minecraft_version);
+      gboolean has_legacy_forge = FALSE;
       g_autoptr (GArray) ids = g_array_new (FALSE, FALSE, sizeof (guint));
       for (guint i = 0; i < query->loaders->len; i++)
         {
           guint lt = nuvashalauncher_curseforge_loader_type_from_string (
             g_ptr_array_index (query->loaders, i));
-          if (lt > 0 &&
-              !(lt == 1 &&
-                nuvashalauncher_curseforge_mc_version_is_legacy (query->minecraft_version)))
+          if (lt == 1 && legacy)
+            {
+              has_legacy_forge = TRUE;
+              break;
+            }
+          if (lt > 0)
             g_array_append_val (ids, lt);
         }
-      if (ids->len == 1)
+      if (!has_legacy_forge)
         {
-          g_string_append_printf (url, "&modLoaderType=%u", g_array_index (ids, guint, 0));
-        }
-      else if (ids->len > 1)
-        {
-          g_string_append (url, "&modLoaderTypes=%5B");
-          for (guint i = 0; i < ids->len; i++)
+          if (ids->len == 1)
             {
-              if (i > 0)
-                g_string_append_c (url, ',');
-              g_string_append_printf (url, "%u", g_array_index (ids, guint, i));
+              g_string_append_printf (url, "&modLoaderType=%u", g_array_index (ids, guint, 0));
             }
-          g_string_append (url, "%5D");
+          else if (ids->len > 1)
+            {
+              g_string_append (url, "&modLoaderTypes=%5B");
+              for (guint i = 0; i < ids->len; i++)
+                {
+                  if (i > 0)
+                    g_string_append_c (url, ',');
+                  g_string_append_printf (url, "%u", g_array_index (ids, guint, i));
+                }
+              g_string_append (url, "%5D");
+            }
         }
     }
   else
@@ -498,6 +526,19 @@ nuvashalauncher_curseforge_fingerprints_async (const guint32      *fingerprints,
                                                GAsyncReadyCallback callback,
                                                gpointer            user_data)
 {
+  g_return_val_if_fail (count == 0 || fingerprints != NULL, NULL);
+
+  if (count == 0)
+    {
+      NuvashaLauncherTaskScope *scope =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      GPtrArray *empty = g_ptr_array_new_with_free_func (
+        (GDestroyNotify) nuvashalauncher_curseforge_fingerprint_match_free);
+      nuvashalauncher_task_scope_return_pointer_deferred (
+        scope, empty, (GDestroyNotify) g_ptr_array_unref);
+      return scope;
+    }
+
   g_autofree char *url = g_strdup_printf ("%s/fingerprints/%u",
                                           nuvashalauncher_curseforge_get_base_url (),
                                           NUVASHALAUNCHER_CURSEFORGE_GAME_ID);
@@ -527,6 +568,19 @@ nuvashalauncher_curseforge_get_files_batch_async (const guint        *file_ids,
                                                   GAsyncReadyCallback callback,
                                                   gpointer            user_data)
 {
+  g_return_val_if_fail (count == 0 || file_ids != NULL, NULL);
+
+  if (count == 0)
+    {
+      NuvashaLauncherTaskScope *scope =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      GPtrArray *empty = g_ptr_array_new_with_free_func (
+        (GDestroyNotify) nuvashalauncher_curseforge_file_free);
+      nuvashalauncher_task_scope_return_pointer_deferred (
+        scope, empty, (GDestroyNotify) g_ptr_array_unref);
+      return scope;
+    }
+
   g_autofree char *url = g_strdup_printf ("%s/mods/files",
                                           nuvashalauncher_curseforge_get_base_url ());
   g_autoptr (GString) body = g_string_new ("{\"fileIds\":[");
@@ -565,6 +619,19 @@ nuvashalauncher_curseforge_mods_by_ids_async (const guint        *mod_ids,
                                               GAsyncReadyCallback callback,
                                               gpointer            user_data)
 {
+  g_return_val_if_fail (count == 0 || mod_ids != NULL, NULL);
+
+  if (count == 0)
+    {
+      NuvashaLauncherTaskScope *scope =
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+      GPtrArray *empty = g_ptr_array_new_with_free_func (
+        (GDestroyNotify) nuvashalauncher_curseforge_project_free);
+      nuvashalauncher_task_scope_return_pointer_deferred (
+        scope, empty, (GDestroyNotify) g_ptr_array_unref);
+      return scope;
+    }
+
   g_autofree char *url = g_strdup_printf ("%s/mods",
                                           nuvashalauncher_curseforge_get_base_url ());
   g_autoptr (GString) body = g_string_new ("{\"modIds\":[");

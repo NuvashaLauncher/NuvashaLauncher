@@ -326,53 +326,34 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
       json_object_set_object_member (normalized, "arguments", g_steal_pointer (&args_obj));
     }
 
-  /* Libraries: normalize Prism libraries, mavenFiles, and mainJar entries. */
+  /* Libraries: normalize Prism runtime libraries (skip installer-only mavenFiles
+   * and mainJar which duplicates the base Minecraft client JAR). */
   g_autoptr (GHashTable) local_paths =
     g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
   g_autoptr (JsonArray) libs_out = json_array_new ();
 
-  static const char * const lib_arrays[] = { "libraries", "mavenFiles" };
-  for (gsize aidx = 0; aidx < G_N_ELEMENTS (lib_arrays); aidx++)
+  if (json_object_has_member (src, "libraries"))
     {
-      if (!json_object_has_member (src, lib_arrays[aidx]))
-        continue;
-      JsonNode *libs_node = json_object_get_member (src, lib_arrays[aidx]);
-      if (libs_node == NULL || !JSON_NODE_HOLDS_ARRAY (libs_node))
-        continue;
-      JsonArray *libs_src = json_node_get_array (libs_node);
-      for (guint i = 0; i < json_array_get_length (libs_src); i++)
+      JsonNode *libs_node = json_object_get_member (src, "libraries");
+      if (libs_node != NULL && JSON_NODE_HOLDS_ARRAY (libs_node))
         {
-          JsonNode *elem = json_array_get_element (libs_src, i);
-          if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
-            continue;
-
-          char *local_path = NULL;
-          JsonNode *norm_lib =
-            normalize_library_node (json_node_get_object (elem), instance_dir, &local_path);
-          if (norm_lib != NULL)
+          JsonArray *libs_src = json_node_get_array (libs_node);
+          for (guint i = 0; i < json_array_get_length (libs_src); i++)
             {
-              guint out_idx = json_array_get_length (libs_out);
-              json_array_add_element (libs_out, norm_lib);
-              if (local_path != NULL)
-                g_hash_table_insert (local_paths, GUINT_TO_POINTER (out_idx), local_path);
-            }
-        }
-    }
+              JsonNode *elem = json_array_get_element (libs_src, i);
+              if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
+                continue;
 
-  if (json_object_has_member (src, "mainJar"))
-    {
-      JsonNode *mj = json_object_get_member (src, "mainJar");
-      if (mj != NULL && JSON_NODE_HOLDS_OBJECT (mj))
-        {
-          char *local_path = NULL;
-          JsonNode *norm_lib =
-            normalize_library_node (json_node_get_object (mj), instance_dir, &local_path);
-          if (norm_lib != NULL)
-            {
-              guint out_idx = json_array_get_length (libs_out);
-              json_array_add_element (libs_out, norm_lib);
-              if (local_path != NULL)
-                g_hash_table_insert (local_paths, GUINT_TO_POINTER (out_idx), local_path);
+              char *local_path = NULL;
+              JsonNode *norm_lib =
+                normalize_library_node (json_node_get_object (elem), instance_dir, &local_path);
+              if (norm_lib != NULL)
+                {
+                  guint out_idx = json_array_get_length (libs_out);
+                  json_array_add_element (libs_out, norm_lib);
+                  if (local_path != NULL)
+                    g_hash_table_insert (local_paths, GUINT_TO_POINTER (out_idx), local_path);
+                }
             }
         }
     }

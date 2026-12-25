@@ -289,8 +289,9 @@ nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
   if (self->browse.use_curseforge)
     {
       guint mod_id = (guint) g_ascii_strtoull (project->project_id, NULL, 10);
+      const char *cf_loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL;
       fetch->operation = nuvashalauncher_curseforge_files_async (
-        mod_id, self->minecraft_version, self->loader,
+        mod_id, self->minecraft_version, cf_loader,
         on_choose_cf_versions_ready, fetch);
     }
   else

@@ -151,8 +151,24 @@ nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCursef
   if (file->game_versions != NULL)
     {
       for (guint i = 0; i < file->game_versions->len; i++)
-        g_ptr_array_add (v->game_versions,
-                         g_strdup (g_ptr_array_index (file->game_versions, i)));
+        {
+          const char *gv = g_ptr_array_index (file->game_versions, i);
+          if (gv == NULL || gv[0] == '\0')
+            continue;
+          if (g_ascii_strcasecmp (gv, "Client") == 0 ||
+              g_ascii_strcasecmp (gv, "Server") == 0)
+            continue;
+          if (g_ascii_strcasecmp (gv, "Forge") == 0 ||
+              g_ascii_strcasecmp (gv, "Fabric") == 0 ||
+              g_ascii_strcasecmp (gv, "Quilt") == 0 ||
+              g_ascii_strcasecmp (gv, "NeoForge") == 0 ||
+              g_ascii_strcasecmp (gv, "LiteLoader") == 0 ||
+              g_ascii_strcasecmp (gv, "Rift") == 0 ||
+              g_ascii_strcasecmp (gv, "Cauldron") == 0)
+            g_ptr_array_add (v->loaders, g_ascii_strdown (gv, -1));
+          else
+            g_ptr_array_add (v->game_versions, g_strdup (gv));
+        }
     }
 
   NuvashaLauncherModrinthFile *mf = g_new0 (NuvashaLauncherModrinthFile, 1);
@@ -715,9 +731,18 @@ nuvashalauncher_curseforge_sanitize_html (const char *html)
                  G_REGEX_CASELESS | G_REGEX_DOTALL, 0, NULL);
   g_autofree char *step1 =
     g_regex_replace_literal (unsafe_blocks, html, -1, 0, "", 0, NULL);
+  const char *s1 = step1 != NULL ? step1 : html;
+
+  g_autoptr (GRegex) unsafe_void =
+    g_regex_new ("</?(script|style|iframe|object|embed)\\b[^>]*>",
+                 G_REGEX_CASELESS, 0, NULL);
+  g_autofree char *step2 =
+    g_regex_replace_literal (unsafe_void, s1, -1, 0, "", 0, NULL);
+  const char *s2 = step2 != NULL ? step2 : s1;
 
   g_autoptr (GRegex) event_attrs =
     g_regex_new ("\\son[a-z]+\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s>]+)",
                  G_REGEX_CASELESS, 0, NULL);
-  return g_regex_replace_literal (event_attrs, step1 != NULL ? step1 : html, -1, 0, "", 0, NULL);
+  char *step3 = g_regex_replace_literal (event_attrs, s2, -1, 0, "", 0, NULL);
+  return step3 != NULL ? step3 : g_strdup (s2);
 }

@@ -307,9 +307,14 @@ nuvashalauncher_launcher_set_offline_username (NuvashaLauncher *self,
                                                const char *username)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self));
-  g_free (self->pending_offline_username);
-  self->pending_offline_username = (username != NULL && username[0] != '\0')
-    ? g_strdup (username) : NULL;
+  g_clear_pointer (&self->pending_offline_username, g_free);
+  if (username != NULL)
+    {
+      g_autofree char *trimmed = g_strdup (username);
+      g_strstrip (trimmed);
+      if (trimmed[0] != '\0')
+        self->pending_offline_username = g_steal_pointer (&trimmed);
+    }
 }
 
 static void

@@ -266,9 +266,20 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
         {
           while (*rel == G_DIR_SEPARATOR)
             rel++;
-          g_autofree char *new_icon = g_build_filename (directory, rel, NULL);
-          g_free (icon);
-          icon = g_steal_pointer (&new_icon);
+          const char *slash = strchr (rel, G_DIR_SEPARATOR);
+          g_autofree char *top = slash != NULL
+            ? g_strndup (rel, (gsize) (slash - rel))
+            : g_strdup (rel);
+          if (duplicate_copy_filter (top, 0, GUINT_TO_POINTER ((guint) flags)))
+            {
+              g_autofree char *new_icon = g_build_filename (directory, rel, NULL);
+              g_free (icon);
+              icon = g_steal_pointer (&new_icon);
+            }
+          else
+            {
+              g_clear_pointer (&icon, g_free);
+            }
         }
     }
 
@@ -331,9 +342,12 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
   g_autoptr (GFile) source_file = g_file_new_for_path (source_directory);
   g_autoptr (GFile) copy_file = g_file_new_build_filename (stage, "instance", NULL);
 
+  gboolean copy_all_files =
+    (flags & ~NUVASHALAUNCHER_DUPLICATE_STATS) ==
+    (NUVASHALAUNCHER_DUPLICATE_ALL & ~NUVASHALAUNCHER_DUPLICATE_STATS);
   data->copy_scope = nuvashalauncher_fs_copy_tree_filtered_async (
     source_file, copy_file,
-    flags == NUVASHALAUNCHER_DUPLICATE_ALL ? NULL : duplicate_copy_filter,
+    copy_all_files ? NULL : duplicate_copy_filter,
     GUINT_TO_POINTER ((guint) flags), NULL,
     duplicate_copy_ready, data);
   nuvashalauncher_task_scope_follow_cancellable (

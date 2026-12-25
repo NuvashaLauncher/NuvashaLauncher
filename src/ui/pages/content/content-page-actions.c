@@ -3,10 +3,6 @@
  */
 
 #include "content-page-private.h"
-#include "curseforge/curseforge.h"
-#include "content/content-files-private.h"
-#include "util/json.h"
-#include <json-glib/json-glib.h>
 #include "widgets/filter-entry.h"
 #include "util/fs.h"
 #include "util/i18n.h"

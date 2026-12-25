@@ -708,6 +708,25 @@ json_authors_string (JsonObject *object, const char *member)
   return NULL;
 }
 
+static char *
+json_license_string (JsonObject *object, const char *member)
+{
+  if (object == NULL || !json_object_has_member (object, member))
+    return NULL;
+  JsonNode *node = json_object_get_member (object, member);
+  if (node == NULL)
+    return NULL;
+  if (JSON_NODE_HOLDS_OBJECT (node))
+    {
+      JsonObject *lo = json_node_get_object (node);
+      char *name = json_string_member (lo, "name");
+      if (name != NULL)
+        return name;
+      return json_string_member (lo, "id");
+    }
+  return json_authors_string (object, member);
+}
+
 static void
 apply_local_json (NuvashaLauncherContentFile *file, const char *name,
                   const guint8 *data, gsize length, char **icon_member)
@@ -767,7 +786,7 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
             g_free (file->authors);
             file->authors = json_authors_string (metadata, "contributors");
             g_free (file->license);
-            file->license = json_authors_string (metadata, "license");
+            file->license = json_license_string (metadata, "license");
             JsonObject *contact = json_object_member (metadata, "contact");
             if (contact != NULL)
               {
@@ -890,12 +909,17 @@ parse_mcmod_dep_list (JsonObject *object, const char *member,
       if (raw == NULL || *raw == '\0')
         continue;
 
-      /* Handle Forge ordering prefixes: skip optional after:/before:, strip required-*:. */
+      /* Handle Forge ordering prefixes: strip required-*: always;
+       * for optional lists also accept after:/before:, otherwise skip them. */
       const char *colon = strchr (raw, ':');
       if (colon != NULL)
         {
           if (g_str_has_prefix (raw, "required-after:") ||
               g_str_has_prefix (raw, "required-before:"))
+            raw = colon + 1;
+          else if (!g_str_equal (member, "requiredMods") &&
+                   (g_str_has_prefix (raw, "after:") ||
+                    g_str_has_prefix (raw, "before:")))
             raw = colon + 1;
           else
             continue;
@@ -945,6 +969,8 @@ apply_local_mcmod (NuvashaLauncherContentFile *file, const guint8 *data, gsize l
         return;
     }
   root = json_parser_get_root (parser);
+  if (root == NULL)
+    return;
   if (JSON_NODE_HOLDS_ARRAY (root) &&
       json_array_get_length (json_node_get_array (root)) > 0)
     {
@@ -1589,12 +1615,12 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
   else if (results[1] != NULL)
     apply_local_json (file, "quilt.mod.json", results[1]->data, results[1]->len,
                       &icon_member);
-  else if (results[4] != NULL)
-    apply_local_mcmod (file, results[4]->data, results[4]->len, &icon_member);
   else if (results[2] != NULL)
     apply_local_toml (file, results[2]->data, results[2]->len, results[5], &icon_member);
   else if (results[3] != NULL)
     apply_local_toml (file, results[3]->data, results[3]->len, results[5], &icon_member);
+  else if (results[4] != NULL)
+    apply_local_mcmod (file, results[4]->data, results[4]->len, &icon_member);
   else if (results[7] != NULL)
     apply_local_litemod (file, results[7]->data, results[7]->len);
 

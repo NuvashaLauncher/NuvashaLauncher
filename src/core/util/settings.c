@@ -30,6 +30,16 @@
 #define HIDE_ON_LAUNCH_KEY "hide-on-launch"
 #define SHOW_LOGS_ON_CRASH_KEY "show-logs-on-crash"
 #define LOG_PASTE_SERVICE_KEY "log-paste-service"
+#define CURSEFORGE_API_KEY "curseforge-api-key"
+#define CONTENT_PROVIDER_KEY "content-provider"
+
+static gboolean
+log_paste_service_is_valid (const char *value)
+{
+  return g_strcmp0 (value, "mclogs") == 0 ||
+         g_strcmp0 (value, "0x0st") == 0 ||
+         g_strcmp0 (value, "dpaste") == 0;
+}
 
 /* A stored limit below this is not a number a log can be trimmed to. */
 #define LOG_LINE_LIMIT_FLOOR 1
@@ -198,8 +208,16 @@ load (NuvashaLauncherSettings *self)
     self->show_logs_on_crash = g_settings_get_boolean (self->desktop_settings, SHOW_LOGS_ON_CRASH_KEY);
   if (has_schema_key (self, LOG_PASTE_SERVICE_KEY))
     {
+      g_autofree char *svc = g_settings_get_string (self->desktop_settings, LOG_PASTE_SERVICE_KEY);
       g_free (self->log_paste_service);
-      self->log_paste_service = g_settings_get_string (self->desktop_settings, LOG_PASTE_SERVICE_KEY);
+      self->log_paste_service = g_strdup (log_paste_service_is_valid (svc) ? svc : "mclogs");
+    }
+  if (has_schema_key (self, CURSEFORGE_API_KEY))
+    {
+      g_free (self->curseforge_api_key);
+      self->curseforge_api_key = g_settings_get_string (self->desktop_settings, CURSEFORGE_API_KEY);
+      if (self->curseforge_api_key != NULL && self->curseforge_api_key[0] != '\0')
+        nuvashalauncher_curseforge_set_api_key (self->curseforge_api_key);
     }
 }
 
@@ -535,6 +553,8 @@ nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
     {
       if (previous != value)
         g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_MEMORY_MIB]);
+      if (self->default_min_memory_mib > value)
+        nuvashalauncher_settings_set_default_min_memory_mib (self, value, NULL);
       return TRUE;
     }
 
@@ -711,7 +731,19 @@ nuvashalauncher_settings_set_default_min_memory_mib (NuvashaLauncherSettings *se
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
   guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
   if (value > max_mem)
-    value = max_mem;
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                           "the default minimum RAM exceeds the system limit");
+      return FALSE;
+    }
+  if (value > self->default_memory_mib)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                           "the default minimum RAM cannot exceed the default maximum RAM");
+      return FALSE;
+    }
   return set_uint_setting (self, &self->default_min_memory_mib,
                            DEFAULT_MIN_MEMORY_MIB_KEY,
                            PROP_DEFAULT_MIN_MEMORY_MIB, value, error);
@@ -732,7 +764,12 @@ nuvashalauncher_settings_set_default_permgen_mib (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
   if (value > 4096)
-    value = 4096;
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                           "the default PermGen size exceeds the 4096 MiB limit");
+      return FALSE;
+    }
   return set_uint_setting (self, &self->default_permgen_mib,
                            DEFAULT_PERMGEN_MIB_KEY,
                            PROP_DEFAULT_PERMGEN_MIB, value, error);
@@ -788,6 +825,12 @@ nuvashalauncher_settings_set_log_paste_service (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
   const char *next = (value != NULL && value[0] != '\0') ? value : "mclogs";
+  if (!log_paste_service_is_valid (next))
+    {
+      g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                   "unsupported log paste service \"%s\"", next);
+      return FALSE;
+    }
   if (g_strcmp0 (self->log_paste_service, next) == 0)
     return TRUE;
   if (!save_string (self, LOG_PASTE_SERVICE_KEY, next, error))
@@ -1086,13 +1129,6 @@ nuvashalauncher_settings_init (NuvashaLauncherSettings *self)
 
   if (self->desktop_settings != NULL)
     load (self);
-
-  if (has_schema_key (self, "curseforge-api-key"))
-    {
-      self->curseforge_api_key = g_settings_get_string (self->desktop_settings, "curseforge-api-key");
-      if (self->curseforge_api_key != NULL && self->curseforge_api_key[0] != '\0')
-        nuvashalauncher_curseforge_set_api_key (self->curseforge_api_key);
-    }
 }
 
 const char *
@@ -1111,22 +1147,23 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
   const char *next = value != NULL ? value : "";
+  if (!save_string (self, CURSEFORGE_API_KEY, next, error))
+    return FALSE;
+
   g_free (self->curseforge_api_key);
   self->curseforge_api_key = g_strdup (next);
   nuvashalauncher_curseforge_set_api_key (next);
-
-  if (has_schema_key (self, "curseforge-api-key"))
-    g_settings_set_string (self->desktop_settings, "curseforge-api-key", next);
-
   return TRUE;
 }
 
+static GMutex prefer_curseforge_mutex;
 static gboolean cached_prefer_curseforge = FALSE;
 static gboolean cached_prefer_curseforge_loaded = FALSE;
 
 gboolean
 nuvashalauncher_settings_get_prefer_curseforge (void)
 {
+  g_mutex_lock (&prefer_curseforge_mutex);
   if (!cached_prefer_curseforge_loaded)
     {
       cached_prefer_curseforge_loaded = TRUE;
@@ -1135,29 +1172,33 @@ nuvashalauncher_settings_get_prefer_curseforge (void)
         {
           g_autoptr (GSettingsSchema) schema = NULL;
           g_object_get (gs, "settings-schema", &schema, NULL);
-          if (schema != NULL && g_settings_schema_has_key (schema, "content-provider"))
+          if (schema != NULL && g_settings_schema_has_key (schema, CONTENT_PROVIDER_KEY))
             {
-              g_autofree char *val = g_settings_get_string (gs, "content-provider");
+              g_autofree char *val = g_settings_get_string (gs, CONTENT_PROVIDER_KEY);
               cached_prefer_curseforge = (g_strcmp0 (val, "curseforge") == 0);
             }
         }
     }
-  return cached_prefer_curseforge;
+  gboolean result = cached_prefer_curseforge;
+  g_mutex_unlock (&prefer_curseforge_mutex);
+  return result;
 }
 
 void
 nuvashalauncher_settings_set_prefer_curseforge (gboolean use_curseforge)
 {
+  g_mutex_lock (&prefer_curseforge_mutex);
   cached_prefer_curseforge = use_curseforge ? TRUE : FALSE;
   cached_prefer_curseforge_loaded = TRUE;
+  g_mutex_unlock (&prefer_curseforge_mutex);
 
   g_autoptr (GSettings) gs = nuvashalauncher_settings_open_gsettings ();
   if (gs != NULL)
     {
       g_autoptr (GSettingsSchema) schema = NULL;
       g_object_get (gs, "settings-schema", &schema, NULL);
-      if (schema != NULL && g_settings_schema_has_key (schema, "content-provider"))
-        g_settings_set_string (gs, "content-provider",
+      if (schema != NULL && g_settings_schema_has_key (schema, CONTENT_PROVIDER_KEY))
+        g_settings_set_string (gs, CONTENT_PROVIDER_KEY,
                                use_curseforge ? "curseforge" : "modrinth");
     }
 }

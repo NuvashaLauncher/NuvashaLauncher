@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -421,7 +421,6 @@ msgstr[5] "تثبيت العناصر التالية؟"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "التبعيات:"
 
@@ -488,6 +487,14 @@ msgid ""
 msgstr ""
 "عطّل مؤلف \"%s\" التنزيلات الخارجية على CurseForge. نزّله يدويًا من CurseForge "
 "وضعه في مجلد نسختك."
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "عطّل مؤلفو هذه المشاريع التنزيلات من جهات خارجية على CurseForge: %s. نزّلها يدويًا من CurseForge وضع الملفات في مجلد النسخة."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -610,6 +617,10 @@ msgstr "الوصف"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "الملف"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "التبعيات"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -853,6 +864,10 @@ msgstr "لا ينشر هذا المشروع أي ملف حزمة يمكن لـ N
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "تحميل مودباك"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "إنهاء إعداد النسخة"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1313,12 +1328,12 @@ msgid "Modpack exported"
 msgstr "تم تصدير Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "موقع التصدير ليس ملفًا محليًا"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "تم تصدير حزمة CurseForge."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "موقع التصدير ليس ملفًا محليًا"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1433,6 +1448,16 @@ msgid "This instance is already running"
 msgstr "هذه النسخة قيد التشغيل بالفعل"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "يجب أن يتكون اسم المستخدم من 1 إلى 16 حرفًا (أحرف وأرقام وشرطة سفلية فقط)."
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "سجّل الدخول بحساب Microsoft للعب."
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "تشغيل دون اتصال"
 
@@ -1450,8 +1475,8 @@ msgstr "تشغيل"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
-msgstr "تم إنشاء اختصار سطح المكتب"
+msgid "Shortcut created"
+msgstr "تم إنشاء الاختصار"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1574,6 +1599,10 @@ msgid "Remove Patch"
 msgstr "إزالة الرقعة"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "استخدام الحساب النشط"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "تغيير الدليل"
 
@@ -1584,10 +1613,6 @@ msgstr "الحساب"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "الحساب المستخدم عند تشغيل هذه النسخة"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "استخدام الحساب النشط"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1798,10 +1823,6 @@ msgstr "أضف وقت تشغيل جافا"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "جافا وقت التشغيل"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "سجّل الدخول بحساب Microsoft للعب."
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -2115,6 +2136,14 @@ msgstr "حد فك الضغط (GiB)"
 #: src/ui/window/main-window-settings.c
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "الحد الأقصى للحجم الإجمالي للملفات المستخرجة من أرشيف .mrpack."
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "تعذر حفظ الإعداد"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "تعذر حفظ مفتاح API"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2675,18 +2704,19 @@ msgstr "الحد الأقصى للذاكرة (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "الحد الأدنى للذاكرة (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "التخصيص الأولي للذاكرة (-Xms). اضبطه على 0 للتجاهل."
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "تخصيص الذاكرة الأولي (-Xms). اضبطه على 0 لاستخدام الإعداد العام الافتراضي."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "حجم PermGen لإصدارات Java 7/8 القديمة (-XX:MaxPermSize). اضبطه على 0 للتعطيل."
-"حجم PermGen لإصدارات Java 7/8 القديمة (-XX:MaxPermSize). اضبطه على 0 للتعطيل."
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "حجم PermGen لـ Java 7/8 القديم (-XX:MaxPermSize). اضبطه على 0 لاستخدام الإعداد العام الافتراضي."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2792,6 +2822,17 @@ msgstr "إخفاء المشغّل أثناء تشغيل اللعبة"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "مزود تنزيلات Java"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "التخصيص الأولي للذاكرة (-Xms). اضبطه على 0 للتجاهل."
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"حجم PermGen لإصدارات Java 7/8 القديمة (-XX:MaxPermSize). اضبطه على 0 "
+"للتعطيل.حجم PermGen لإصدارات Java 7/8 القديمة (-XX:MaxPermSize). اضبطه على 0 "
+"للتعطيل."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2921,57 +2962,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "متصفح ومنزّل حزم التعديلات (السمة الداكنة)"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "تم تبديل %u عنصر إلى CurseForge."
-#~ msgstr[1] "تم تبديل %u عنصر إلى CurseForge."
-#~ msgstr[2] "تم تبديل %u عنصر إلى CurseForge."
-#~ msgstr[3] "تم تبديل %u عنصر إلى CurseForge."
-#~ msgstr[4] "تم تبديل %u عنصر إلى CurseForge."
-#~ msgstr[5] "تم تبديل %u عنصر إلى CurseForge."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "تم تبديل %u عنصر إلى CurseForge.\n"
-#~ "\n"
-#~ "تعذر العثور على %u عنصر على CurseForge:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "تم تبديل %u عنصر إلى Modrinth."
-#~ msgstr[1] "تم تبديل %u عنصر إلى Modrinth."
-#~ msgstr[2] "تم تبديل %u عنصر إلى Modrinth."
-#~ msgstr[3] "تم تبديل %u عنصر إلى Modrinth."
-#~ msgstr[4] "تم تبديل %u عنصر إلى Modrinth."
-#~ msgstr[5] "تم تبديل %u عنصر إلى Modrinth."
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "تم تبديل %u عنصر إلى Modrinth.\n"
-#~ "\n"
-#~ "تعذر العثور على %u عنصر على Modrinth:\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "يتعارض مع %s"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "يتطلب %s، المثبت %s (مطلوب بواسطة %s)"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "مطلوب بواسطة %s"

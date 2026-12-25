@@ -641,12 +641,22 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
   g_signal_connect (lock_row, "notify::active", G_CALLBACK (on_details_update_lock_changed), d);
   adw_preferences_group_add (actions_group, GTK_WIDGET (lock_row));
 
+  gboolean is_cf = FALSE;
+  if (file->provider != NULL && *file->provider != '\0')
+    is_cf = (g_ascii_strcasecmp (file->provider, "CurseForge") == 0);
+  else if (file->project_id != NULL && *file->project_id != '\0')
+    {
+      char *end = NULL;
+      gint64 pid = g_ascii_strtoll (file->project_id, &end, 10);
+      is_cf = (end != file->project_id && *end == '\0' && pid > 0);
+    }
+
   g_autofree char *url = NULL;
   if (file->homepage != NULL && *file->homepage != '\0')
     url = g_strdup (file->homepage);
   else if (file->project_id != NULL && *file->project_id != '\0')
     {
-      if (g_strcmp0 (file->provider, "CurseForge") == 0)
+      if (is_cf)
         url = g_strconcat ("https://www.curseforge.com/projects/", file->project_id, NULL);
       else
         url = g_strconcat ("https://modrinth.com/project/", file->project_id, NULL);
@@ -659,7 +669,7 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
       adw_preferences_row_set_title (ADW_PREFERENCES_ROW (link_row), _("Project Page"));
       adw_action_row_set_subtitle (link_row, url);
       gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (link_row), TRUE);
-      adw_action_row_add_suffix (link_row, gtk_image_new_from_icon_name ("adw-external-link-symbolic"));
+      adw_action_row_add_suffix (link_row, gtk_image_new_from_icon_name ("external-link-symbolic"));
       g_object_set_data_full (G_OBJECT (link_row), "nuvasha-url", g_steal_pointer (&url), g_free);
       g_signal_connect (link_row, "activated", G_CALLBACK (on_details_open_url_activated), NULL);
       adw_preferences_group_add (actions_group, GTK_WIDGET (link_row));
@@ -682,7 +692,7 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
   const char *provider = (file->provider != NULL && *file->provider != '\0')
                            ? file->provider
                            : (file->project_id != NULL && *file->project_id != '\0'
-                                ? "Modrinth" : _("Local"));
+                                ? (is_cf ? "CurseForge" : "Modrinth") : _("Local"));
   add_detail_info_row (info_group, _("Provider"), provider);
   add_detail_info_row (info_group, _("Version"),
                        (file->version_name != NULL && *file->version_name != '\0')
@@ -717,7 +727,7 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
           g_string_append (deps, dep_id);
         }
       if (deps->len > 0)
-        add_detail_info_row (info_group, _("Dependencies:"), deps->str);
+        add_detail_info_row (info_group, _("Dependencies"), deps->str);
     }
 
   /* Destructive delete group at the bottom. */

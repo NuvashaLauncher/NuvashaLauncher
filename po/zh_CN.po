@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:00-0300\n"
+"POT-Creation-Date: 2026-12-25 10:12-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -341,7 +341,6 @@ msgstr[0] "安装以下项目？"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies:"
 msgstr "依赖项："
 
@@ -408,6 +407,14 @@ msgid ""
 msgstr ""
 "“%s”的作者已在 CurseForge 上禁用第三方下载。请从 CurseForge 手动下载并将文件"
 "放入实例文件夹。"
+
+#: src/ui/pages/content/content-page-install.c
+#, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr "这些项目的作者在 CurseForge 上禁用了第三方下载：%s。请从 CurseForge 手动下载并将文件放入实例文件夹。"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -530,6 +537,10 @@ msgstr "简介"
 #: src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "文件"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Dependencies"
+msgstr "依赖项"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/pages/instance/instance-page-settings-search.c
@@ -733,6 +744,10 @@ msgstr "该项目未发布任何 Nuvasha Launcher 可安装的包文件。"
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Downloading modpack"
 msgstr "正在下载整合包"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c
+msgid "Finalizing instance"
+msgstr "正在完成实例配置"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1191,12 +1206,12 @@ msgid "Modpack exported"
 msgstr "Modpack 已导出"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "The export location is not a local file"
-msgstr "导出位置不是本地文件"
-
-#: src/ui/pages/instance/instance-page-operations.c
 msgid "CurseForge modpack exported."
 msgstr "CurseForge 整合包已导出。"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "The export location is not a local file"
+msgstr "导出位置不是本地文件"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "Modpack export"
@@ -1311,6 +1326,16 @@ msgid "This instance is already running"
 msgstr "此实例已在运行中"
 
 #: src/ui/pages/instance/instance-page-operations.c
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "用户名必须为 1–16 个字符（仅限字母、数字和下划线）。"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+msgid "Sign in with a Microsoft account to play."
+msgstr "请使用 Microsoft 账户登录以开始游戏。"
+
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Launch Offline"
 msgstr "离线启动"
 
@@ -1328,8 +1353,8 @@ msgstr "启动"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-msgid "Desktop shortcut created"
-msgstr "已创建桌面快捷方式"
+msgid "Shortcut created"
+msgstr "已创建快捷方式"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
@@ -1445,6 +1470,10 @@ msgid "Remove Patch"
 msgstr "移除补丁"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "使用当前活动账号"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Change the Directory"
 msgstr "更改文件夹"
 
@@ -1455,10 +1484,6 @@ msgstr "账号"
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Account used when launching this instance"
 msgstr "启动此实例时使用的账号"
-
-#: src/ui/pages/instance/instance-page-settings.c
-msgid "Use active account"
-msgstr "使用当前活动账号"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
@@ -1669,10 +1694,6 @@ msgstr "添加 Java 运行时"
 #: src/ui/widgets/java-row.c
 msgid "Java runtime"
 msgstr "Java 运行时"
-
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-msgid "Sign in with a Microsoft account to play."
-msgstr "请使用 Microsoft 账户登录以开始游戏。"
 
 #: src/core/launcher/launcher-finish.c
 msgid "A new crash report was created. Open the logs for details."
@@ -1985,6 +2006,14 @@ msgstr "解压大小上限（GiB）"
 #: src/ui/window/main-window-settings.c
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "从 .mrpack 归档中解压的文件总大小上限。"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save setting"
+msgstr "无法保存设置"
+
+#: src/ui/window/main-window-settings.c
+msgid "Could not save API key"
+msgstr "无法保存 API 密钥"
 
 #: src/ui/window/main-window-settings.c
 msgid "Mods & modpacks"
@@ -2547,17 +2576,19 @@ msgstr "最大内存 (MiB)"
 msgid "Minimum RAM (MiB)"
 msgstr "最小内存 (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "初始堆内存分配 (-Xms)。设为 0 表示省略。"
+#: resources/ui/instance-settings-page.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "初始堆内存分配 (-Xms)。设为 0 以使用全局默认值。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "旧版 Java 7/8 PermGen 大小 (-XX:MaxPermSize)。设为 0 以禁用。"
+#: resources/ui/instance-settings-page.ui
+msgid ""
+"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
+"default."
+msgstr "旧版 Java 7/8 PermGen 大小 (-XX:MaxPermSize)。设为 0 以使用全局默认值。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2663,6 +2694,14 @@ msgstr "游戏运行时隐藏启动器"
 #: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Java 下载来源"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "初始堆内存分配 (-Xms)。设为 0 表示省略。"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "旧版 Java 7/8 PermGen 大小 (-XX:MaxPermSize)。设为 0 以禁用。"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
@@ -2792,47 +2831,15 @@ msgid "Modpack browser and downloader (dark theme)"
 msgstr "整合包浏览与下载器（深色主题）"
 
 #, c-format
-#~ msgid "Switched %u item to CurseForge."
-#~ msgid_plural "Switched %u items to CurseForge."
-#~ msgstr[0] "已将 %u 项切换为 CurseForge。"
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to CurseForge.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on CurseForge:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "已将 %u 项切换为 CurseForge。\n"
-#~ "\n"
-#~ "在 CurseForge 上未找到 %u 项：\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Switched %u item to Modrinth."
-#~ msgid_plural "Switched %u items to Modrinth."
-#~ msgstr[0] "已将 %u 项切换为 Modrinth。"
 
 #, c-format
-#~ msgid ""
-#~ "Switched %u item(s) to Modrinth.\n"
-#~ "\n"
-#~ "Could not find %u item(s) on Modrinth:\n"
-#~ "%s"
-#~ msgstr ""
-#~ "已将 %u 项切换为 Modrinth。\n"
-#~ "\n"
-#~ "在 Modrinth 上未找到 %u 项：\n"
-#~ "%s"
 
 #, c-format
-#~ msgid "Conflicts with %s"
-#~ msgstr "与 %s 冲突"
 
 #, c-format
-#~ msgid "Needs %s, installed %s (required by %s)"
-#~ msgstr "需要 %s，已安装 %s（被 %s 需要）"
 
 #, c-format
-#~ msgid "Required by %s"
-#~ msgstr "被 %s 需要"

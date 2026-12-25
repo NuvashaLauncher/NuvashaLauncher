@@ -388,7 +388,7 @@ on_server_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_d
         NUVASHALAUNCHER_SHORTCUT_APP_MENU, NULL, &error))
     nuvashalauncher_ui_show_toast (GTK_WIDGET (rw->page),
                                    GTK_WIDGET (rw->page->toasts),
-                                   _("Desktop shortcut created"));
+                                   _("Shortcut created"));
   else
     nuvashalauncher_ui_error_toast (GTK_WIDGET (rw->page),
                                     GTK_WIDGET (rw->page->toasts), error);
