@@ -7,7 +7,7 @@
 
 #include "loaders.h"
 #include <json-glib/json-glib.h>
-#include "util/task-private.h"
+#include "util/task.h"
 
 const char *loader_meta (NuvashaLauncherLoader loader);
 const char *loader_maven (NuvashaLauncherLoader loader, const char **coordinate);

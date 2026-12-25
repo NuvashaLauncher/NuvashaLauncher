@@ -21,11 +21,6 @@ gboolean nuvashalauncher_content_write_cached_local_icon (const char *sha1,
                                                           gsize len,
                                                           char **out_path,
                                                           GError **error);
-NuvashaLauncherTaskScope *nuvashalauncher_content_load_local_icon_async (NuvashaLauncherContentFile *file,
-                                                GAsyncReadyCallback callback,
-                                                gpointer user_data);
-char *nuvashalauncher_content_load_local_icon_finish (GAsyncResult *result,
-                                          GError **error);
 void nuvashalauncher_content_merge_dependencies (GPtrArray **destination,
                                      GPtrArray *source);
 gboolean nuvashalauncher_content_version_satisfies (const char *version,

@@ -5,7 +5,7 @@
 #include "content-page-private.h"
 #include "content/content-index.h"
 #include "content/content-format.h"
-#include "content/content-files-private.h"
+#include "content/content-files.h"
 #include "util/task.h"
 #include "widgets/icons.h"
 #include "util/settings.h"

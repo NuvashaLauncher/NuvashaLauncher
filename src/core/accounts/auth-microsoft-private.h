@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_AUTH_MICROSOFT_PRIVATE_H
 
 #include "auth-microsoft.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include <libsoup/soup.h>
 

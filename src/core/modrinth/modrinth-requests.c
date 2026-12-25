@@ -6,7 +6,7 @@
 
 #include "modrinth.h"
 #include "modrinth-private.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "download/download.h"
 #include "download/downloads.h"
 #include "util/i18n.h"

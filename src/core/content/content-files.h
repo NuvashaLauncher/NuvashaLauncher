@@ -109,6 +109,13 @@ NuvashaLauncherTaskScope *nuvashalauncher_content_metadata_async (GPtrArray     
                                                                   gpointer                   user_data);
 gboolean nuvashalauncher_content_metadata_finish (GAsyncResult *result, GError **error);
 
+NuvashaLauncherTaskScope *nuvashalauncher_content_load_local_icon_async (
+  NuvashaLauncherContentFile *file,
+  GAsyncReadyCallback         callback,
+  gpointer                    user_data);
+char *nuvashalauncher_content_load_local_icon_finish (GAsyncResult *result,
+                                                      GError      **error);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CONTENT_FILES_H */

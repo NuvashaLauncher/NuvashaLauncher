@@ -4,7 +4,6 @@
 
 #include "downloads.h"
 #include "download.h"
-#include "modpack/modpack.h"
 #include "util/i18n.h"
 
 struct _NuvashaLauncherDownload
@@ -53,6 +52,7 @@ struct _NuvashaLauncherDownloads
 G_DEFINE_FINAL_TYPE (NuvashaLauncherDownloads, nuvashalauncher_downloads, G_TYPE_OBJECT)
 
 static NuvashaLauncherDownloads *default_downloads = NULL;
+static NuvashaLauncherDownloadRedirectFunc default_redirect_validator = NULL;
 
 NuvashaLauncherDownloads *
 nuvashalauncher_downloads_get_default (void)
@@ -63,16 +63,13 @@ nuvashalauncher_downloads_get_default (void)
   return default_downloads;
 }
 
-static gboolean
-downloads_redirect_allowed (const char *original,
-                            const char *redirected)
+void
+nuvashalauncher_downloads_set_redirect_validator (NuvashaLauncherDownloadRedirectFunc validator)
 {
-  /* The shared download service also serves Mojang/Adoptium/Maven requests, so
-   * only enforce modpack redirect rules when the initial URL is a modpack URL. */
-  if (!nuvashalauncher_modpack_download_url_allowed (original))
-    return TRUE;
-
-  return nuvashalauncher_modpack_redirect_allowed (original, redirected);
+  default_redirect_validator = validator;
+  if (default_downloads != NULL && default_downloads->service != NULL)
+    nuvashalauncher_download_service_set_redirect_validator (
+      default_downloads->service, validator);
 }
 
 NuvashaLauncherDownloadService *
@@ -83,8 +80,9 @@ nuvashalauncher_downloads_get_service (void)
   if (self->service == NULL)
     {
       self->service = nuvashalauncher_download_service_new ();
-      nuvashalauncher_download_service_set_redirect_validator (
-        self->service, downloads_redirect_allowed);
+      if (default_redirect_validator != NULL)
+        nuvashalauncher_download_service_set_redirect_validator (
+          self->service, default_redirect_validator);
     }
   return self->service;
 }

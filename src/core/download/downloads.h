@@ -16,10 +16,9 @@
 #ifndef NUVASHALAUNCHER_DOWNLOADS_H
 #define NUVASHALAUNCHER_DOWNLOADS_H
 
+#include "download.h"
 #include <gio/gio.h>
 #include <glib-object.h>
-
-typedef struct _NuvashaLauncherDownloadService NuvashaLauncherDownloadService;
 
 G_BEGIN_DECLS
 
@@ -51,6 +50,7 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherDownloads, nuvashalauncher_downloads, NUVAS
 /* Process-wide download manager. */
 NuvashaLauncherDownloads *nuvashalauncher_downloads_get_default (void);
 NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_service (void);
+void nuvashalauncher_downloads_set_redirect_validator (NuvashaLauncherDownloadRedirectFunc validator);
 
 /* Active UI-operation key tracking (e.g. "java:<dir>", "modpack:<id>",
  * "content:<id>") owned by the download manager rather than file-scoped

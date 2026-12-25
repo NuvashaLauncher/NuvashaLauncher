@@ -6,7 +6,7 @@
 #include "modpack-install-private.h"
 #include "curseforge/curseforge.h"
 #include "instance/instance-components.h"
-#include "instance/instance-manager-private.h"
+#include "instance/instance-manager.h"
 #include "util/fs.h"
 #include "util/json.h"
 
@@ -603,7 +603,7 @@ nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,
   if (updated)
     {
       updated = nuvashalauncher_instance_manager_save (manager, error) &&
-                instance_manager_flush_sync (manager, error);
+                nuvashalauncher_instance_manager_flush_sync (manager, error);
     }
   if (!updated)
     {

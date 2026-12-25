@@ -4,7 +4,7 @@
 
 /* Task sequence implementation. */
 
-#include "task-private.h"
+#include "task.h"
 
 struct _NuvashaLauncherTaskSequence
 {

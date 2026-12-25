@@ -25,7 +25,7 @@
 
 #include "content-page-private.h"
 #include "util/settings.h"
-#include "content/content-files-private.h"
+#include "content/content-files.h"
 #include "util/task.h"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherContentPage, nuvashalauncher_content_page, GTK_TYPE_BOX)

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "task-private.h"
+#include "task.h"
 
 /* A cancellable followed by a task scope without taking ownership. The
  * signal handler is disconnected before the scope is destroyed. */

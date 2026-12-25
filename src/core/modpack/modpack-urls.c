@@ -74,3 +74,15 @@ nuvashalauncher_modpack_redirect_allowed (const char *original,
 
   return FALSE;
 }
+
+gboolean
+nuvashalauncher_modpack_service_redirect_allowed (const char *original,
+                                                  const char *redirected)
+{
+  /* The shared download service also serves Mojang/Adoptium/Maven requests, so
+   * only enforce modpack redirect rules when the initial URL is a modpack URL. */
+  if (!nuvashalauncher_modpack_download_url_allowed (original))
+    return TRUE;
+
+  return nuvashalauncher_modpack_redirect_allowed (original, redirected);
+}

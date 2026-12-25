@@ -132,6 +132,13 @@ NuvashaLauncherTaskScope *nuvashalauncher_java_detect_list_async (char **roots,
  * ~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher/java;
  * otherwise ~/.local/share/nuvashalauncher/java. */
 char *nuvashalauncher_java_get_dir (void);
+char *nuvashalauncher_java_default_dir_path (void);
+
+typedef struct _NuvashaLauncherJavaProbeCache NuvashaLauncherJavaProbeCache;
+
+NuvashaLauncherJavaProbeCache *nuvashalauncher_java_probe_cache_new (void);
+void nuvashalauncher_java_probe_cache_free (NuvashaLauncherJavaProbeCache *cache);
+NuvashaLauncherJavaProbeCache *nuvashalauncher_java_probe_cache_get_default (void);
 
 G_END_DECLS
 

@@ -27,7 +27,7 @@
 
 #include "cache.h"
 #include "util/fs.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include <errno.h>
 #include <fcntl.h>

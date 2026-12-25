@@ -11,7 +11,7 @@
 #include "modpack-private.h"
 #include "download/download.h"
 #include "util/fs.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include <archive.h>
 #include <fcntl.h>

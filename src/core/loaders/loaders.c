@@ -7,7 +7,7 @@
 #include "loaders.h"
 #include "util/errors.h"
 #include "loaders-private.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "util/fs.h"
 #include "util/json.h"
 

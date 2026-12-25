@@ -17,7 +17,7 @@
  * a disk or for a jar in the main loop. */
 
 #include "minecraft-resolve-private.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include "download/download.h"
 #include "download/downloads.h"

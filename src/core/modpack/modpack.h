@@ -167,6 +167,8 @@ guint64 nuvashalauncher_modpack_get_content_limit (void);
 gboolean nuvashalauncher_modpack_download_url_allowed (const char *url);
 gboolean nuvashalauncher_modpack_redirect_allowed (const char *original,
                                                    const char *redirected);
+gboolean nuvashalauncher_modpack_service_redirect_allowed (const char *original,
+                                                           const char *redirected);
 
 /* Progress reported between files during installation. */
 typedef void (*NuvashaLauncherModpackProgressFunc) (guint files_done,

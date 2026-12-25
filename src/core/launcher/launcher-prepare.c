@@ -4,7 +4,7 @@
 
 #include "launcher-private.h"
 #include "util/errors.h"
-#include "accounts/accounts-private.h"
+#include "accounts/accounts.h"
 #include "accounts/auth-microsoft.h"
 #include "instance/instance-components.h"
 #include "util/i18n.h"

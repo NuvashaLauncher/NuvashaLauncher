@@ -4,7 +4,7 @@
 
 #include "content-page-private.h"
 #include "content/content-index.h"
-#include "content/content-files-private.h"
+#include "content/content-files.h"
 #include "util/task.h"
 #include "util/settings.h"
 #include "util/i18n.h"

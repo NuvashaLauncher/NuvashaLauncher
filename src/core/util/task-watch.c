@@ -4,7 +4,7 @@
 
 /* Cancellation-to-main-loop source bridge. */
 
-#include "task-private.h"
+#include "task.h"
 
 /* The state behind nuvashalauncher_cancellable_watch(). It lives as long as
  * the source does, and the source's destroy notify tears it down. */

@@ -1,15 +1,14 @@
-#define _GNU_SOURCE
-
 /* Copyright (C) 2026 aKpobzwviq
  * SPDX-License-Identifier: GPL-3.0-only
  */
+
+#define _GNU_SOURCE
 
 /* Archive and jar utilities used by loader installation. */
 
 #include "loaders.h"
 #include "loaders-private.h"
 #include "util/fs.h"
-#include "modpack/modpack.h"
 
 #include <archive.h>
 #include <fcntl.h>
@@ -555,7 +554,7 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
         }
 
       if (name_to_check == NULL ||
-          !nuvashalauncher_modpack_path_is_safe (name_to_check) ||
+          !nuvashalauncher_fs_relative_path_is_safe (name_to_check) ||
           archive_entry_filetype (header) == AE_IFLNK ||
           archive_entry_symlink (header) != NULL ||
           archive_entry_hardlink (header) != NULL)

@@ -38,7 +38,7 @@ nuvashalauncher_launch_error_quark (void)
  * ---------------------------------------------------------- */
 
 #include "launcher-private.h"
-#include "accounts/accounts-private.h"
+#include "accounts/accounts.h"
 #include "util/errors.h"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncher, nuvashalauncher_launcher, G_TYPE_OBJECT)

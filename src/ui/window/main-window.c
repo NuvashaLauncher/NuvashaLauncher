@@ -20,7 +20,7 @@
 #include "util/i18n.h"
 #include "launcher/launcher.h"
 #include "util/settings.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "users/users-popover.h"
 #include "widgets/ui-feedback.h"
 

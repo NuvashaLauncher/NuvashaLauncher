@@ -6,7 +6,7 @@
 #define NUVASHALAUNCHER_MODPACK_INSTALL_PRIVATE_H
 
 #include "modpack-private.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #define MODPACK_DOWNLOAD_CONCURRENCY 16
 #define MODPACK_DOWNLOAD_MAX_TOTAL_SIZE (64 * G_GINT64_CONSTANT (1024 * 1024 * 1024))

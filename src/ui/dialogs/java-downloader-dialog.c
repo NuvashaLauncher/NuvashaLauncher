@@ -10,7 +10,7 @@
 #include "java/java-download.h"
 #include "widgets/ui-feedback.h"
 #include "window/main-window.h"
-#include "java/java-private.h"
+#include "java/java.h"
 #include "util/fs.h"
 
 #define JAVA_DOWNLOADER_DIALOG_RESOURCE \

@@ -3,7 +3,7 @@
  */
 
 #include "launcher/launcher-private.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>

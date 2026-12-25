@@ -10,7 +10,7 @@
 #include "download/downloads.h"
 #include "util/fs.h"
 #include "minecraft/minecraft-resolve.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include <fcntl.h>
 #include <json-glib/json-glib.h>
 #include <string.h>

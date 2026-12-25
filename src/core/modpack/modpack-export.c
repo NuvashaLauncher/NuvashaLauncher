@@ -13,7 +13,7 @@
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "util/json.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include <archive.h>
 #include <archive_entry.h>

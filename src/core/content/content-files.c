@@ -10,7 +10,7 @@
 #include "content-files-private.h"
 #include "content-index.h"
 #include "download/download.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "util/fs.h"
 
 #include <archive.h>

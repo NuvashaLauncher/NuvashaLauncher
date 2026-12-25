@@ -7,7 +7,7 @@
 /* Safe asynchronous extraction of native libraries from Minecraft JARs. */
 
 #include "minecraft-resolve-private.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "util/fs.h"
 
 #include <archive.h>

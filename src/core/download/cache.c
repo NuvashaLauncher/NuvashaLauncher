@@ -6,7 +6,7 @@
 
 #include "cache.h"
 #include "util/fs.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include <glib/gstdio.h>
 #include <sys/stat.h>

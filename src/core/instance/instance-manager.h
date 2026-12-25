@@ -39,6 +39,19 @@ enum {
 
 GQuark nuvashalauncher_instance_manager_error_quark (void);
 
+typedef gboolean (*NuvashaLauncherInstanceRecoveryFunc) (
+  NuvashaLauncherInstance  *instance,
+  gboolean                 *recovered,
+  GError                  **error);
+typedef void (*NuvashaLauncherInstanceRecoveryClearFunc) (
+  NuvashaLauncherInstance *instance);
+
+/* Optional recovery hooks invoked when loading instances (used by modpack
+ * update recovery without coupling instance-manager to modpack). */
+void nuvashalauncher_instance_manager_set_recovery_hooks (
+  NuvashaLauncherInstanceRecoveryFunc      recover_func,
+  NuvashaLauncherInstanceRecoveryClearFunc clear_func);
+
 /* @data_dir is the directory holding external-instances.json and the "instances"
  * subdirectory; NULL means g_get_user_data_dir()/nuvashalauncher. Nothing is read
  * yet: call nuvashalauncher_instance_manager_load() to fill the list. */
@@ -62,6 +75,8 @@ gboolean nuvashalauncher_instance_manager_load_finish (NuvashaLauncherInstanceMa
  * atomically so a failed or interrupted save cannot corrupt them. */
 gboolean nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self,
                                     GError **error);
+gboolean nuvashalauncher_instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
+                                                      GError **error);
 
 /* When enabled, saves are validated synchronously and flushed off-thread
  * on a short debounce timer instead of blocking the main thread. */

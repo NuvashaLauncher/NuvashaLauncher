@@ -26,9 +26,8 @@ endif
 $(foreach source,$(TESTSRCS),$(eval test_source_$(basename $(notdir $(source))) := $(source)))
 # Pure core/project tests link ONLY against libnuvasha-core.a + CORE_PKG_LIBS
 # (no GTK, libadwaita, or epoxy), enforcing link-time core isolation.
-UI_CORE_TEST_EXCEPTIONS := test-errors test-modpack-export
 CORE_TESTSRCS := $(filter tests/core/% tests/project/%,$(TESTSRCS))
-CORE_TESTNAMES := $(filter-out $(UI_CORE_TEST_EXCEPTIONS),$(basename $(sort $(notdir $(CORE_TESTSRCS)))))
+CORE_TESTNAMES := $(basename $(sort $(notdir $(CORE_TESTSRCS))))
 UI_TESTNAMES := $(filter-out $(CORE_TESTNAMES),$(TESTNAMES))
 CORE_TESTBINS := $(addprefix build/tests/,$(CORE_TESTNAMES))
 UI_TESTBINS := $(addprefix build/tests/,$(UI_TESTNAMES))

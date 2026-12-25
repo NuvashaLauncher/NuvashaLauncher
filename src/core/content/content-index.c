@@ -3,7 +3,7 @@
  */
 
 #include "content-index.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "util/fs.h"
 #include "content-files.h"
 

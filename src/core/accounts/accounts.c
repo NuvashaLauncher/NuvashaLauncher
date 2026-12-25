@@ -9,7 +9,7 @@
 #include "auth-microsoft.h"
 #include "util/i18n.h"
 #include "secret-store.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include <string.h>
 

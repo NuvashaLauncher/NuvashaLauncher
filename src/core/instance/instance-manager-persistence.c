@@ -4,7 +4,6 @@
 
 /* Per-instance <dir>/instance.json persistence and discovery. */
 #include "instance-manager-private.h"
-#include "modpack/modpack.h"
 #include "util/i18n.h"
 #include "util/fs.h"
 #include <glib/gstdio.h>
@@ -467,6 +466,16 @@ nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self, GEr
   return ok;
 }
 
+gboolean
+nuvashalauncher_instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
+                                             GError **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  return instance_manager_flush_sync (self, error);
+}
+
 /* Preserve an unreadable file for recovery or reporting. */
 static void
 quarantine_corrupt_file (const char *path)
@@ -733,6 +742,18 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
   return TRUE;
 }
 
+static NuvashaLauncherInstanceRecoveryFunc instance_recovery_func = NULL;
+static NuvashaLauncherInstanceRecoveryClearFunc instance_recovery_clear_func = NULL;
+
+void
+nuvashalauncher_instance_manager_set_recovery_hooks (
+  NuvashaLauncherInstanceRecoveryFunc      recover_func,
+  NuvashaLauncherInstanceRecoveryClearFunc clear_func)
+{
+  instance_recovery_func = recover_func;
+  instance_recovery_clear_func = clear_func;
+}
+
 static void
 apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult *res)
 {
@@ -740,18 +761,21 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
     return;
 
   g_autoptr (GPtrArray) recovered = g_ptr_array_new ();
-  for (guint i = 0; res->instances != NULL && i < res->instances->len; i++)
+  if (instance_recovery_func != NULL)
     {
-      NuvashaLauncherInstance *instance = g_ptr_array_index (res->instances, i);
-      g_autoptr (GError) error = NULL;
-      gboolean changed;
-      if (!nuvashalauncher_modpack_recover_update (instance, &changed, &error))
+      for (guint i = 0; res->instances != NULL && i < res->instances->len; i++)
         {
-          g_warning ("Could not recover modpack update: %s", error->message);
-          nuvashalauncher_instance_set_updating_modpack (instance, TRUE);
+          NuvashaLauncherInstance *instance = g_ptr_array_index (res->instances, i);
+          g_autoptr (GError) error = NULL;
+          gboolean changed = FALSE;
+          if (!instance_recovery_func (instance, &changed, &error))
+            {
+              g_warning ("Could not recover modpack update: %s", error->message);
+              nuvashalauncher_instance_set_updating_modpack (instance, TRUE);
+            }
+          else if (changed)
+            g_ptr_array_add (recovered, instance);
         }
-      else if (changed)
-        g_ptr_array_add (recovered, instance);
     }
 
   guint existing = g_list_model_get_n_items (G_LIST_MODEL (self->instances));
@@ -773,9 +797,9 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
       if (!nuvashalauncher_instance_manager_save (self, &resave_error) ||
           (recovered->len > 0 && !instance_manager_flush_sync (self, &resave_error)))
         g_warning ("Could not resave instances: %s", resave_error->message);
-      else
+      else if (instance_recovery_clear_func != NULL)
         for (guint i = 0; i < recovered->len; i++)
-          nuvashalauncher_modpack_clear_recovery (g_ptr_array_index (recovered, i));
+          instance_recovery_clear_func (g_ptr_array_index (recovered, i));
     }
 }
 

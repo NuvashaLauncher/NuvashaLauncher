@@ -80,6 +80,7 @@ typedef struct {
 } NuvashaLauncherAccount;
 
 void nuvashalauncher_account_free (NuvashaLauncherAccount *account);
+void nuvashalauncher_secure_clear_string (char **str_ptr);
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherAccount, nuvashalauncher_account_free)
 

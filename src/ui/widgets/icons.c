@@ -10,7 +10,7 @@
 
 #include "download/download.h"
 #include "download/downloads.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "util/fs.h"
 #include "util/errors.h"
 

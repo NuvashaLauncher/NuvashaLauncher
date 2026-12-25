@@ -4,7 +4,7 @@
 
 #include "launcher/launcher-private.h"
 #include "launcher/launcher.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "java/java.h"
 #include "instance/instance.h"
 #include "minecraft/minecraft-resolve.h"

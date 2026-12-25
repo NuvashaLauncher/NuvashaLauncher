@@ -7,7 +7,7 @@
 #include "curseforge.h"
 #include "util/errors.h"
 #include "download/http-client.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include <libsoup/soup.h>
 #include <string.h>

@@ -3,7 +3,7 @@
  */
 
 #include "loaders.h"
-#include "util/task-private.h"
+#include "util/task.h"
 #include "loaders-private.h"
 
 #include "download/download.h"

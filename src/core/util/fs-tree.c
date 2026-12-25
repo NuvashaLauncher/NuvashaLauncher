@@ -6,7 +6,7 @@
 #define _GNU_SOURCE
 
 #include "fs.h"
-#include "task-private.h"
+#include "task.h"
 
 #include <dirent.h>
 #include <errno.h>

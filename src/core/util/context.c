@@ -4,7 +4,8 @@
 
 #include "context.h"
 
-#include "java/java-private.h"
+#include "java/java.h"
+#include "modpack/modpack.h"
 
 struct _NuvashaLauncherContext
 {
@@ -61,7 +62,12 @@ nuvashalauncher_context_new (void)
 
   self->settings = nuvashalauncher_settings_new ();
   self->accounts = nuvashalauncher_accounts_new ();
+  nuvashalauncher_instance_manager_set_recovery_hooks (
+    nuvashalauncher_modpack_recover_update,
+    nuvashalauncher_modpack_clear_recovery);
   self->instances = nuvashalauncher_instance_manager_new (NULL);
+  nuvashalauncher_downloads_set_redirect_validator (
+    nuvashalauncher_modpack_service_redirect_allowed);
   self->downloads = g_object_ref (nuvashalauncher_downloads_get_default ());
   self->download_service = nuvashalauncher_downloads_get_service ();
   nuvashalauncher_download_set_cache_settings (self->download_service, self->settings);
@@ -79,7 +85,12 @@ nuvashalauncher_context_new_with_paths (const char *instances_dir)
 
   self->settings = nuvashalauncher_settings_new ();
   self->accounts = nuvashalauncher_accounts_new ();
+  nuvashalauncher_instance_manager_set_recovery_hooks (
+    nuvashalauncher_modpack_recover_update,
+    nuvashalauncher_modpack_clear_recovery);
   self->instances = nuvashalauncher_instance_manager_new (instances_dir);
+  nuvashalauncher_downloads_set_redirect_validator (
+    nuvashalauncher_modpack_service_redirect_allowed);
   self->downloads = g_object_ref (nuvashalauncher_downloads_get_default ());
   self->download_service = nuvashalauncher_downloads_get_service ();
   nuvashalauncher_download_set_cache_settings (self->download_service, self->settings);

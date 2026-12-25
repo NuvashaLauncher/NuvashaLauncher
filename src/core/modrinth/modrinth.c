@@ -27,7 +27,7 @@
 #include "modrinth-private.h"
 #include "loaders/loaders.h"
 #include "modrinth-json-private.h"
-#include "util/task-private.h"
+#include "util/task.h"
 
 #include "download/download.h"
 #include "download/downloads.h"
