@@ -30,6 +30,10 @@ gboolean nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *insta
                                                   char                   **out_path,
                                                   GError                 **error);
 
+/* Remove all Nuvasha .desktop shortcuts in the user's application menu that
+ * target @instance_id. Returns the number of shortcuts removed. */
+guint nuvashalauncher_desktop_shortcut_remove_for_instance (const char *instance_id);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_DESKTOP_SHORTCUT_H */

@@ -10,6 +10,7 @@
 #define _GNU_SOURCE
 
 #include "instance-manager-private.h"
+#include "util/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "util/fs.h"
 #include "util/task-private.h"
@@ -763,6 +764,7 @@ remove_instance_and_save (NuvashaLauncherInstanceManager *self,
     }
 
   g_autofree char *dir = instance_directory (instance);
+  g_autofree char *id = g_strdup (nuvashalauncher_instance_get_id (instance));
   g_list_store_remove (self->instances, position);
 
   if (!nuvashalauncher_instance_manager_save (self, error))
@@ -776,6 +778,8 @@ remove_instance_and_save (NuvashaLauncherInstanceManager *self,
       g_autofree char *inst_json = g_build_filename (dir, "instance.json", NULL);
       nuvashalauncher_fs_unlink (inst_json, NULL);
     }
+
+  nuvashalauncher_desktop_shortcut_remove_for_instance (id);
 
   return TRUE;
 }

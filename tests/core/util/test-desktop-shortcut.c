@@ -143,6 +143,22 @@ test_create_and_deduplication (void)
   g_assert_nonnull (path_b);
   g_assert_true (g_file_test (path_b, G_FILE_TEST_IS_REGULAR));
   g_assert_cmpstr (path_a, !=, path_b);
+
+  /* Another instance's shortcut must remain untouched when removing for inst. */
+  g_autoptr (NuvashaLauncherInstance) other =
+    make_test_instance ("99999999-1234-1234-1234-123456789abc", "Other Pack", NULL);
+  g_autofree char *other_path = NULL;
+  g_assert_true (nuvashalauncher_desktop_shortcut_create (
+    other, "Other Pack", NULL, NULL, NULL, &other_path, &error));
+  g_assert_no_error (error);
+  g_assert_true (g_file_test (other_path, G_FILE_TEST_IS_REGULAR));
+
+  guint removed = nuvashalauncher_desktop_shortcut_remove_for_instance (
+    nuvashalauncher_instance_get_id (inst));
+  g_assert_cmpuint (removed, ==, 2);
+  g_assert_false (g_file_test (path_a, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (path_b, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (other_path, G_FILE_TEST_IS_REGULAR));
 }
 
 int

@@ -167,6 +167,14 @@ write_desktop_file (const char *dir,
   return TRUE;
 }
 
+static char *
+applications_directory (void)
+{
+  if (g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
+    return g_build_filename (g_get_home_dir (), ".local", "share", "applications", NULL);
+  return g_build_filename (g_get_user_data_dir (), "applications", NULL);
+}
+
 gboolean
 nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,
                                          const char              *shortcut_name,
@@ -197,9 +205,7 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,
   if (out_path != NULL)
     *out_path = NULL;
 
-  g_autofree char *apps_dir = g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS)
-    ? g_build_filename (g_get_home_dir (), ".local", "share", "applications", NULL)
-    : g_build_filename (g_get_user_data_dir (), "applications", NULL);
+  g_autofree char *apps_dir = applications_directory ();
   if (!write_desktop_file (apps_dir, filename, contents, out_path, error))
     {
       if (out_path != NULL)
@@ -208,4 +214,55 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,
     }
 
   return TRUE;
+}
+
+guint
+nuvashalauncher_desktop_shortcut_remove_for_instance (const char *instance_id)
+{
+  if (instance_id == NULL || instance_id[0] == '\0')
+    return 0;
+
+  g_autofree char *apps_dir = applications_directory ();
+  g_autoptr (GDir) dir = g_dir_open (apps_dir, 0, NULL);
+  if (dir == NULL)
+    return 0;
+
+  g_autofree char *quoted = desktop_exec_quote (instance_id);
+  g_autofree char *needle = g_strdup_printf ("--launch %s", quoted);
+  gsize needle_len = strlen (needle);
+  guint removed = 0;
+
+  const char *name = NULL;
+  while ((name = g_dir_read_name (dir)) != NULL)
+    {
+      if (!g_str_has_prefix (name, "nuvashalauncher-") ||
+          !g_str_has_suffix (name, ".desktop"))
+        continue;
+
+      g_autofree char *path = g_build_filename (apps_dir, name, NULL);
+      g_autoptr (GFile) file = g_file_new_for_path (path);
+      if (g_file_query_file_type (file, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL) != G_FILE_TYPE_REGULAR)
+        continue;
+
+      g_autoptr (GKeyFile) kf = g_key_file_new ();
+      if (!g_key_file_load_from_file (kf, path, G_KEY_FILE_NONE, NULL))
+        continue;
+
+      g_autofree char *exec = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                     G_KEY_FILE_DESKTOP_KEY_EXEC, NULL);
+      if (exec == NULL)
+        continue;
+
+      const char *match = strstr (exec, needle);
+      if (match == NULL)
+        continue;
+      char after = match[needle_len];
+      if (after != '\0' && after != ' ')
+        continue;
+
+      if (g_unlink (path) == 0)
+        removed++;
+    }
+
+  return removed;
 }
