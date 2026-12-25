@@ -830,11 +830,7 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
       return;
     }
 
-  if (self->upload_retry_source != 0)
-    {
-      g_source_remove (self->upload_retry_source);
-      self->upload_retry_source = 0;
-    }
+  g_clear_handle_id (&self->upload_retry_source, g_source_remove);
 
   {
     g_autofree char *url = g_steal_pointer (&self->pending_upload_url);
@@ -910,8 +906,7 @@ retry_pending_skin_upload (gpointer user_data)
 static void
 schedule_pending_skin_upload (NuvashaLauncherSkinService *self, guint delay)
 {
-  if (self->upload_retry_source != 0)
-    g_source_remove (self->upload_retry_source);
+  g_clear_handle_id (&self->upload_retry_source, g_source_remove);
   self->upload_retry_source = g_timeout_add_seconds_full (
     G_PRIORITY_DEFAULT, MAX (1u, delay), retry_pending_skin_upload,
     g_object_ref (self), g_object_unref);

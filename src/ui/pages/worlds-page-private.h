@@ -8,8 +8,6 @@
 #include "worlds-page.h"
 #include "pages/content/content-page.h"
 
-G_BEGIN_DECLS
-
 typedef struct {
   char *folder_name;
   char *path;
@@ -82,7 +80,5 @@ GtkListView *worlds_page_create_list_view (NuvashaLauncherWorldsPage *self);
 void worlds_page_clear_items (NuvashaLauncherWorldsPage *self);
 void worlds_page_filter_rows (NuvashaLauncherWorldsPage *self);
 void worlds_page_rebuild_rows (NuvashaLauncherWorldsPage *self);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_WORLDS_PAGE_PRIVATE_H */

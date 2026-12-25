@@ -3,6 +3,7 @@
  */
 
 #include "sign-in-dialog.h"
+#include "util/errors.h"
 #include "dialogs.h"
 #include "widgets/ui-feedback.h"
 #include "util/i18n.h"
@@ -123,7 +124,7 @@ on_open_page_finished (GObject      *source,
 
   if (!gtk_uri_launcher_launch_finish (GTK_URI_LAUNCHER (source), result, &error))
     {
-      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) ||
+      if (nuvashalauncher_error_is_cancelled (error) ||
           g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
         return;
       gtk_label_set_text (
@@ -178,7 +179,7 @@ on_code_ready (GObject      *source G_GNUC_UNUSED,
   if (code == NULL)
     {
       if (error != NULL &&
-          g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+          nuvashalauncher_error_is_cancelled (error))
         return;
 
       show_error (self, error, NULL);
@@ -225,7 +226,7 @@ finish_sign_in (GObject      *source G_GNUC_UNUSED,
     {
 
       if (error != NULL &&
-          g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+          nuvashalauncher_error_is_cancelled (error))
         return;
 
       show_error (self, error, NULL);

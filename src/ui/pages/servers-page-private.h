@@ -9,8 +9,6 @@
 #include "widgets/texture-lru.h"
 #include "minecraft/nbt.h"
 
-G_BEGIN_DECLS
-
 typedef struct {
   char *name;
   char *ip;
@@ -74,7 +72,5 @@ void servers_page_notify_item_changed (NuvashaLauncherServersPage *self,
                                      guint index);
 void servers_page_filter_rows (NuvashaLauncherServersPage *self);
 void servers_page_rebuild_rows (NuvashaLauncherServersPage *self);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_SERVERS_PAGE_PRIVATE_H */

@@ -3,6 +3,7 @@
  */
 
 #include "launcher-private.h"
+#include "util/errors.h"
 #include "accounts/auth-microsoft.h"
 #include "instance/instance-components.h"
 #include "util/i18n.h"
@@ -134,7 +135,7 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
   if (!refreshed)
     {
       if (error != NULL &&
-          g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+          nuvashalauncher_error_is_cancelled (error))
         {
           log_line (self, TAG_STATE,
                     "Launch cancelled.");

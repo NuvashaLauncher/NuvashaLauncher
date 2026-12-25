@@ -8,8 +8,6 @@
 #include "content-page-private.h"
 #include "modrinth/modrinth.h"
 
-G_BEGIN_DECLS
-
 typedef struct {
   char *url;
   char *filename;
@@ -40,7 +38,5 @@ void content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self
                                                 gpointer user_data,
                                                 GDestroyNotify destroy_data);
 void content_install_start_fetch (NuvashaLauncherContentPage *self, GPtrArray *files);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CONTENT_PAGE_INSTALL_PRIVATE_H */

@@ -8,8 +8,6 @@
 #include "modpack-private.h"
 #include "util/task-private.h"
 
-G_BEGIN_DECLS
-
 #define MODPACK_DOWNLOAD_CONCURRENCY 16
 #define MODPACK_DOWNLOAD_MAX_TOTAL_SIZE (64 * G_GINT64_CONSTANT (1024 * 1024 * 1024))
 
@@ -74,7 +72,5 @@ void modpack_install_finish_registration (InstallRun *run);
 /* modpack-install-files.c */
 void modpack_install_seed_manifest_indexes (InstallRun *run);
 void modpack_install_dispatch_download (InstallFileOp *op);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_MODPACK_INSTALL_PRIVATE_H */

@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "modpack-install-private.h"
+#include "util/errors.h"
 #include "util/i18n.h"
 #include "util/fs.h"
 #include "loaders/loaders.h"
@@ -332,9 +333,7 @@ install_loader_versions (GObject *source G_GNUC_UNUSED,
 
   if (versions == NULL)
     {
-      if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED) ||
-          g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (nuvashalauncher_error_is_cancelled (error))
         {
           g_clear_error (&error);
           error = g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,

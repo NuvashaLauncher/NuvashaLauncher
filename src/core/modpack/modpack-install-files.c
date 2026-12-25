@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "modpack-install-private.h"
+#include "util/errors.h"
 #include "content/content-index.h"
 #include "download/download.h"
 #include "download/downloads.h"
@@ -557,9 +558,7 @@ install_file_done (GObject *source G_GNUC_UNUSED,
 
   if (!ok)
     {
-      if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED) ||
-          g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (nuvashalauncher_error_is_cancelled (error))
         {
           run->in_flight--;
           modpack_install_fail (

@@ -5,6 +5,7 @@
 /* Directory, duplicate, delete and export operations for an instance page. */
 
 #include "instance-page-private.h"
+#include "util/errors.h"
 #include "modpack/modpack-curseforge.h"
 #include "util/desktop-shortcut.h"
 #include "util/i18n.h"
@@ -76,7 +77,7 @@ on_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     {
       if (!g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR,
                             NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED) &&
-          !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+          !nuvashalauncher_error_is_cancelled (error))
         instance_page_show_error (self, error);
     }
   else
@@ -530,7 +531,7 @@ on_change_directory_ready (GObject *source, GAsyncResult *result,
       update_directory_row (self);
       invalidate_directory_dependent_tabs (self);
     }
-  else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+  else if (!nuvashalauncher_error_is_cancelled (error))
     {
       instance_page_show_error (self, error);
     }

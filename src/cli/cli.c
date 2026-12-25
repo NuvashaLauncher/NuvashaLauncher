@@ -571,15 +571,15 @@ cli_progress_update (CliProgressBar *bar, const char *label, double fraction)
           g_strlcpy (bar->last_label, text, sizeof (bar->last_label));
           bar->last_milestone = milestone;
           if (percent >= 0)
-            fprintf (stderr, "%s (%d%%)...\n", text, percent);
+            g_printerr ("%s (%d%%)...\n", text, percent);
           else
-            fprintf (stderr, "%s...\n", text);
+            g_printerr ("%s...\n", text);
           fflush (stderr);
         }
       else if (milestone > bar->last_milestone && milestone > 0)
         {
           bar->last_milestone = milestone;
-          fprintf (stderr, "%s (%d%%)...\n", text, milestone);
+          g_printerr ("%s (%d%%)...\n", text, milestone);
           fflush (stderr);
         }
       return;
@@ -598,7 +598,7 @@ cli_progress_update (CliProgressBar *bar, const char *label, double fraction)
 
   if (percent < 0)
     {
-      fprintf (stderr, "\r\033[K%-24.24s [........................]", text);
+      g_printerr ("\r\033[K%-24.24s [........................]", text);
       fflush (stderr);
       return;
     }
@@ -611,7 +611,7 @@ cli_progress_update (CliProgressBar *bar, const char *label, double fraction)
     fill_buf[i] = (i < filled) ? '#' : '-';
   fill_buf[width] = '\0';
 
-  fprintf (stderr, "\r\033[K%-24.24s [%s] %3d%%", text, fill_buf, percent);
+  g_printerr ("\r\033[K%-24.24s [%s] %3d%%", text, fill_buf, percent);
   fflush (stderr);
 }
 
@@ -622,7 +622,7 @@ cli_progress_finish (CliProgressBar *bar)
     return;
 
   /* Erase the transient bar without leaving padding in copied output. */
-  fputs ("\r\033[K", stderr);
+  g_printerr ("\r\033[K");
   fflush (stderr);
   bar->active = FALSE;
   bar->last_percent = -1;

@@ -4,6 +4,7 @@
 
 /* Content-folder scanning and Modrinth identification. */
 #include "content-page-private.h"
+#include "util/errors.h"
 #include "content/content-files-private.h"
 #include "content/content-format.h"
 #include "content/content-index.h"
@@ -1155,8 +1156,7 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       gtk_widget_set_visible (GTK_WIDGET (self->installed.loading), FALSE);
       gtk_widget_set_visible (GTK_WIDGET (self->installed.status),
                               !gtk_widget_get_visible (GTK_WIDGET (self->installed.scroller)));
-      if (error != NULL && !g_error_matches (error, G_IO_ERROR,
-                                             G_IO_ERROR_CANCELLED))
+      if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
          show_error (self, _("The folder cannot be read"), error);
 
       page_watch_free (watch);

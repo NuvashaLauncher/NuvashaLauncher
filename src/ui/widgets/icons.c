@@ -363,7 +363,7 @@ static GQueue pending = G_QUEUE_INIT;
 static guint active = 0;
 
 static gboolean
-save_icon_bytes (const gchar *buffer, gsize count, GError **error,
+save_icon_bytes (const char *buffer, gsize count, GError **error,
                  gpointer user_data)
 {
   int fd = GPOINTER_TO_INT (user_data);

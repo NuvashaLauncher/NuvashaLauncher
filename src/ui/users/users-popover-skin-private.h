@@ -8,8 +8,6 @@
 #include "users-popover-private.h"
 #include "accounts/skin-service.h"
 
-G_BEGIN_DECLS
-
 #define NUVASHALAUNCHER_TYPE_SKIN_ITEM (nuvashalauncher_skin_item_get_type ())
 G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinItem, nuvashalauncher_skin_item,
                       NUVASHALAUNCHER, SKIN_ITEM, GObject)
@@ -103,7 +101,5 @@ void skin_menu_on_open_skins_clicked (GtkButton  *button, gpointer user_data);
 void skin_menu_on_selection_changed  (GObject    *selection,
                                       GParamSpec *pspec,
                                       gpointer    user_data);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_USERS_POPOVER_SKIN_PRIVATE_H */

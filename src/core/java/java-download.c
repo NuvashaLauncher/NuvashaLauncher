@@ -7,12 +7,17 @@
 #include "java-download-private.h"
 #include "java.h"
 #include "java-private.h"
+#include "util/errors.h"
 #include "util/json.h"
 
 #include <string.h>
 #include <sys/utsname.h>
 
-G_DEFINE_QUARK (nuvashalauncher-java-download-error-quark, nuvashalauncher_java_download_error)
+GQuark
+nuvashalauncher_java_download_error_quark (void)
+{
+  return g_quark_from_static_string ("nuvashalauncher-java-download-error");
+}
 
 NuvashaLauncherJavaRelease *
 nuvashalauncher_java_release_copy (const NuvashaLauncherJavaRelease *release)
@@ -371,9 +376,7 @@ on_major_asset_loaded (GObject *source G_GNUC_UNUSED,
         g_ptr_array_add (state->releases, release);
     }
   else if (error != NULL &&
-           !g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                             NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED) &&
-           !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&
+           !nuvashalauncher_error_is_cancelled (error) &&
            state->first_error == NULL)
     {
       /* HTTP 404 simply means this major version has no build for the host arch. */

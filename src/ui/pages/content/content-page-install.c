@@ -3,6 +3,7 @@
  */
 
 #include "content-page-install-private.h"
+#include "util/errors.h"
 #include "content/content-index.h"
 #include "download/download.h"
 #include "download/downloads.h"
@@ -305,7 +306,7 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     {
       gboolean cancelled = g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
                                             NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED) ||
-                           g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+                           nuvashalauncher_error_is_cancelled (error);
 
       if (!run->failed)
         {

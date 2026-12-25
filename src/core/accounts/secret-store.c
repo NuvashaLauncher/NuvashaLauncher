@@ -3,6 +3,7 @@
  */
 
 #include "secret-store.h"
+#include "util/errors.h"
 #include "accounts-private.h"
 
 #include <json-glib/json-glib.h>
@@ -77,7 +78,7 @@ wrap_secret_error (GError *cause)
 
   if (cause != NULL)
     {
-      if (g_error_matches (cause, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (nuvashalauncher_error_is_cancelled (cause))
         return cause;
 
       /* Keep the diagnostic, but identify keyring failures as account errors
@@ -491,7 +492,7 @@ on_retrieve_secret_ready (GObject      *source,
         g_warning ("Ignoring unreadable account payload in Secret Service");
     }
   else if (retrieve_error != NULL &&
-           !g_error_matches (retrieve_error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+           !nuvashalauncher_error_is_cancelled (retrieve_error))
     {
       g_warning ("Failed to retrieve account secret: %s", retrieve_error->message);
     }

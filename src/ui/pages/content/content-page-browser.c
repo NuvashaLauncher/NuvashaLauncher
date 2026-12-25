@@ -3,6 +3,7 @@
  */
 
 #include "content-page-private.h"
+#include "util/errors.h"
 #include "curseforge/curseforge.h"
 #include "util/settings.h"
 #include "content/content-index.h"
@@ -277,7 +278,7 @@ search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), FALSE);
 
           if (error != NULL &&
-              !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+              !nuvashalauncher_error_is_cancelled (error))
             {
               g_autofree char *escaped = g_markup_escape_text (nuvashalauncher_error_message (error), -1);
               adw_status_page_set_title (ADW_STATUS_PAGE (self->browse.results_status),

@@ -11,8 +11,6 @@
 
 #include <json-glib/json-glib.h>
 
-G_BEGIN_DECLS
-
 typedef struct {
   NuvashaLauncherTaskScope **scope;
   guint source_id;
@@ -90,7 +88,5 @@ int cli_launch_headless (const char *key,
                          int min_ram_mib,
                          const char *jvm_args,
                          gboolean quiet);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CLI_PRIVATE_H */

@@ -12,6 +12,7 @@
 #include "content/content-index.h"
 #include "util/fs.h"
 #include "util/i18n.h"
+#include "util/json.h"
 #include "util/task-private.h"
 
 #include <archive.h>
@@ -518,7 +519,7 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
 
   manifest_root = json_parser_get_root (manifest_parser);
   manifest = json_node_get_object (manifest_root);
-  files = json_object_get_array_member (manifest, "files");
+  files = nuvashalauncher_json_object_get_array (manifest, "files");
 
   for (guint folder_index = 0; folder_index < G_N_ELEMENTS (content_folders);
        folder_index++)

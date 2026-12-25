@@ -7,8 +7,6 @@
 
 #include "instance-page-private.h"
 
-G_BEGIN_DECLS
-
 typedef struct {
   NuvashaLauncherInstancePage *page;
   AdwSpinRow *width_row;
@@ -62,7 +60,5 @@ GtkWidget *instance_settings_button_row (AdwPreferencesGroup *group,
                                          const char *icon_name,
                                          GCallback callback,
                                          gpointer user_data);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_INSTANCE_PAGE_SETTINGS_PRIVATE_H */

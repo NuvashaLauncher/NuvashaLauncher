@@ -264,7 +264,7 @@ filename_is_safe (const char *filename)
   if (filename == NULL || *filename == '\0')
     return FALSE;
 
-  if (strcmp (filename, ".") == 0 || strcmp (filename, "..") == 0)
+  if (g_strcmp0 (filename, ".") == 0 || g_strcmp0 (filename, "..") == 0)
     return FALSE;
 
   for (const unsigned char *p = (const unsigned char *) filename; *p != '\0'; p++)

@@ -537,7 +537,7 @@ GPtrArray *
 nuvashalauncher_version_description_legacy_argv (NuvashaLauncherVersionDescription *self)
 {
   GPtrArray *words;
-  gchar **argv = NULL;
+  char **argv = NULL;
   gint argc = 0;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_DESCRIPTION (self), NULL);
@@ -559,7 +559,7 @@ nuvashalauncher_version_description_legacy_argv (NuvashaLauncherVersionDescripti
   /* Not a command line after all. The version that wrote it simply
    * split the words on spaces, and so does this. */
   {
-    gchar **parts = g_strsplit (self->minecraft_arguments, " ", -1);
+    char **parts = g_strsplit (self->minecraft_arguments, " ", -1);
 
     for (guint i = 0; parts[i] != NULL; i++)
       {

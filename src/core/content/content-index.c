@@ -790,8 +790,7 @@ folder_write_queue_free (gpointer data)
   FolderWriteQueue *queue = data;
   if (queue == NULL)
     return;
-  if (queue->idle_id != 0)
-    g_source_remove (queue->idle_id);
+  g_clear_handle_id (&queue->idle_id, g_source_remove);
   g_clear_pointer (&queue->pending, g_ptr_array_unref);
   g_free (queue->folder);
   g_free (queue);

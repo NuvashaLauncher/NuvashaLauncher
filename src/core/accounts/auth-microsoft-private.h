@@ -10,8 +10,6 @@
 
 #include <libsoup/soup.h>
 
-G_BEGIN_DECLS
-
 typedef enum {
   STEP_DEVICE_CODE,
   STEP_TOKEN,
@@ -67,7 +65,5 @@ void auth_xbox_xsts_answered (AuthRequest *self);
 void auth_xbox_minecraft_answered (AuthRequest *self);
 void auth_xbox_entitlements_answered (AuthRequest *self);
 void auth_xbox_profile_answered (AuthRequest *self);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_AUTH_MICROSOFT_PRIVATE_H */

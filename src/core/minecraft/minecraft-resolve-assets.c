@@ -8,6 +8,7 @@
 #include "download/download.h"
 #include "download/downloads.h"
 #include "util/fs.h"
+#include "util/json.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <glib/gstdio.h>
@@ -750,13 +751,7 @@ asset_index_parse_thread (GTask *task,
                     }
                   hash = json_node_get_string (hash_node);
                 }
-              if (json_object_has_member (object, "size"))
-                {
-                  JsonNode *size_node = json_object_get_member (object, "size");
-                  if (JSON_NODE_HOLDS_VALUE (size_node) &&
-                      json_node_get_value_type (size_node) == G_TYPE_INT64)
-                    expected_size = json_object_get_int_member (object, "size");
-                }
+              nuvashalauncher_json_object_try_get_int (object, "size", &expected_size);
               if (json_object_has_member (object, "path"))
                 {
                   JsonNode *path_node = json_object_get_member (object, "path");

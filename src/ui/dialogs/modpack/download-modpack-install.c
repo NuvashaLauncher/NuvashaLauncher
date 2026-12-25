@@ -741,7 +741,7 @@ on_direct_install_done (GObject *source G_GNUC_UNUSED,
       if (error != NULL &&
           !g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR,
                             NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED) &&
-          !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+          !nuvashalauncher_error_is_cancelled (error))
         g_warning ("%s", nuvashalauncher_error_message (error));
 
       direct_modpack_job_finish (job, FALSE);

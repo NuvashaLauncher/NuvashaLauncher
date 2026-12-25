@@ -4,6 +4,7 @@
 
 /* Update discovery and batch installation for the content page. */
 #include "content-page-private.h"
+#include "util/errors.h"
 #include "pages/instance/instance-page-private.h"
 #include "content/content-install-model.h"
 #include "modrinth/modrinth.h"
@@ -423,7 +424,7 @@ on_installed_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result
       if (installed == NULL)
         {
           run->had_error = TRUE;
-          if (error != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+          if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
             show_toast (self, nuvashalauncher_error_message (error));
         }
 

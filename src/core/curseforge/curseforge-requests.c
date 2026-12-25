@@ -5,6 +5,7 @@
 /* CurseForge Core API v1 async HTTP requests (GET & batch POST). */
 
 #include "curseforge.h"
+#include "util/errors.h"
 #include "download/http-client.h"
 #include "util/task-private.h"
 
@@ -216,7 +217,7 @@ cf_complete_request_with_body (CfRequest *req, GBytes *body, GError *err, guint 
 {
   if (body == NULL)
     {
-      if (err != NULL && g_error_matches (err, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (err != NULL && nuvashalauncher_error_is_cancelled (err))
         nuvashalauncher_task_scope_return_error (req->scope, g_error_copy (err));
       else
         nuvashalauncher_task_scope_return_error (
@@ -284,7 +285,7 @@ on_cf_response (GObject *source, GAsyncResult *result, gpointer user_data)
   SoupMessage *msg = soup_session_get_async_result_message (SOUP_SESSION (source), result);
   guint status = (body != NULL && msg != NULL) ? soup_message_get_status (msg) : 0;
 
-  if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+  if (!nuvashalauncher_error_is_cancelled (error))
     {
       guint delay_ms = 0;
       if ((body == NULL || status == 429 || status >= 500) &&
@@ -364,7 +365,7 @@ on_cf_flight_response (GObject *source, GAsyncResult *result, gpointer user_data
   SoupMessage *msg = soup_session_get_async_result_message (SOUP_SESSION (source), result);
   guint status = (body != NULL && msg != NULL) ? soup_message_get_status (msg) : 0;
 
-  if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+  if (!nuvashalauncher_error_is_cancelled (error))
     {
       guint delay_ms = 0;
       if ((body == NULL || status == 429 || status >= 500) &&

@@ -4,6 +4,7 @@
 
 /* Skin import, export, removal, and selection handlers. */
 #include "users-popover-skin-private.h"
+#include "util/errors.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
@@ -86,7 +87,7 @@ on_skin_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
 done:
   if (error != NULL && !menu->closed &&
-      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&
+      !nuvashalauncher_error_is_cancelled (error) &&
       !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_CANCELLED) &&
       !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
     {

@@ -7,8 +7,6 @@
 
 #include "java-download.h"
 
-G_BEGIN_DECLS
-
 #define JAVA_DOWNLOAD_MAX_ARCHIVE_SIZE (G_GINT64_CONSTANT (1024) * 1024 * 1024)
 #define JAVA_DOWNLOAD_MAX_UNPACKED_SIZE (G_GUINT64_CONSTANT (2) * 1024 * 1024 * 1024)
 #define JAVA_DOWNLOAD_MAX_ENTRIES 65536U
@@ -22,7 +20,5 @@ NuvashaLauncherTaskScope *java_mojang_download_async (
   NuvashaLauncherDownloadService *service, const NuvashaLauncherJavaRelease *release,
   const char *dir, NuvashaLauncherDownloadProgressFunc progress,
   GAsyncReadyCallback callback, gpointer user_data);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_JAVA_DOWNLOAD_PRIVATE_H */

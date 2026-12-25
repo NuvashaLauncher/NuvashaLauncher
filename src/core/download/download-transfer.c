@@ -4,6 +4,7 @@
 
 /* HTTP streaming, verification, and retry handling. */
 #include "download-private.h"
+#include "util/errors.h"
 #include "http-client.h"
 #include "cache.h"
 #include "util/fs.h"
@@ -682,7 +683,7 @@ stale_json_parse_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpo
   g_autoptr (GError) parse_error = NULL;
   g_autoptr (JsonParser) parser = g_task_propagate_pointer (G_TASK (result), &parse_error);
 
-  if (g_error_matches (parse_error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+  if (nuvashalauncher_error_is_cancelled (parse_error))
     nuvashalauncher_download_request_fail (request, g_steal_pointer (&parse_error));
   else if (parser != NULL)
     nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&parser));

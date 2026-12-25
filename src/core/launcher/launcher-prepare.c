@@ -3,6 +3,7 @@
  */
 
 #include "launcher-private.h"
+#include "util/errors.h"
 #include "accounts/accounts-private.h"
 #include "accounts/auth-microsoft.h"
 #include "instance/instance-components.h"
@@ -581,7 +582,7 @@ on_resolve_java_detected_cb (GObject *source G_GNUC_UNUSED,
 
   if (resolve->generation != self->launch_generation ||
       self->process.stop_requested ||
-      g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      nuvashalauncher_error_is_cancelled (error))
     {
       launcher_java_resolve_free (resolve);
       return;
@@ -604,7 +605,7 @@ on_resolve_custom_java_probed_cb (GObject *source G_GNUC_UNUSED,
 
   if (resolve->generation != self->launch_generation ||
       self->process.stop_requested ||
-      g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      nuvashalauncher_error_is_cancelled (error))
     {
       launcher_java_resolve_free (resolve);
       return;

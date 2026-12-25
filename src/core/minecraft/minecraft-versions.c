@@ -13,6 +13,7 @@
  * g_get_user_cache_dir()/nuvashalauncher/. */
 
 #include "minecraft-versions.h"
+#include "util/errors.h"
 #include "util/task-private.h"
 
 #include "download/download.h"
@@ -132,7 +133,7 @@ manifest_downloaded (GObject *source G_GNUC_UNUSED,
     {
       /* Offline fallback: if the network fetch failed (and was not cancelled),
        * try loading the last cached manifest from disk. */
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (!nuvashalauncher_error_is_cancelled (error))
         {
           g_autofree char *cache_path = manifest_offline_cache_path ();
           g_autofree char *cached_data = NULL;

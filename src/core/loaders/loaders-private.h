@@ -9,8 +9,6 @@
 #include <json-glib/json-glib.h>
 #include "util/task-private.h"
 
-G_BEGIN_DECLS
-
 const char *loader_meta (NuvashaLauncherLoader loader);
 const char *loader_maven (NuvashaLauncherLoader loader, const char **coordinate);
 gboolean give_libraries_their_downloads (JsonNode *root, GError **error);
@@ -29,8 +27,6 @@ GBytes *nuvashalauncher_loader_read_zip_entry (const char *path, const char *ent
 GHashTable *nuvashalauncher_loader_read_zip_entries (const char *path,
                                                     GPtrArray *entry_names,
                                                     GError **error);
-
-G_END_DECLS
 
 typedef enum {
   FILE_FETCH,

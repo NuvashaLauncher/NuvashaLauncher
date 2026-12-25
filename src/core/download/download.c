@@ -21,6 +21,7 @@
  * from the same main context. */
 
 #include "download.h"
+#include "util/errors.h"
 #include "download-private.h"
 #include "http-client.h"
 
@@ -190,7 +191,7 @@ request_was_cancelled (DownloadRequest *request, GError *error)
     return TRUE;
 
   return error != NULL &&
-         g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+         nuvashalauncher_error_is_cancelled (error);
 }
 
 /* TRUE when libsoup accepts the string as the URL of a request. */

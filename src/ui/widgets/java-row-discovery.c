@@ -6,6 +6,7 @@
  * NuvashaLauncherJavaRow. */
 
 #include "java-row-private.h"
+#include "util/errors.h"
 #include "ui-feedback.h"
 #include "util/i18n.h"
 
@@ -30,7 +31,7 @@ nuvashalauncher_java_row_detect_finished (GObject      *source G_GNUC_UNUSED,
           nuvashalauncher_java_row_fill (self);
         }
       else if (error != NULL &&
-               !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+               !nuvashalauncher_error_is_cancelled (error))
         {
           nuvashalauncher_java_row_show_error (self, nuvashalauncher_error_message (error));
           gtk_widget_set_tooltip_text (GTK_WIDGET (self),
@@ -55,7 +56,7 @@ nuvashalauncher_java_row_custom_loaded (GObject      *source G_GNUC_UNUSED,
    * a row whose state has already been torn down for that cancellation. */
   if (self == NULL || self->disposed || self->operation != ask->operation ||
       (error != NULL &&
-       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)))
+       nuvashalauncher_error_is_cancelled (error)))
     {
       nuvashalauncher_java_free (custom);
       nuvashalauncher_java_row_ask_free (ask);

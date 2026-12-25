@@ -3,6 +3,7 @@
  */
 
 #include "content-page-install-private.h"
+#include "util/errors.h"
 #include "curseforge/curseforge.h"
 #include "download/downloads.h"
 #include "util/i18n.h"
@@ -539,7 +540,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (version == NULL)
     {
-      gboolean cancelled = g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+      gboolean cancelled = nuvashalauncher_error_is_cancelled (error);
 
       plan->failed = TRUE;
       plan->cancelled = cancelled;

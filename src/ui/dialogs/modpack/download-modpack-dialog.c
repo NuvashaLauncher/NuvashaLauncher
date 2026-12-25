@@ -72,11 +72,7 @@ dialog_dispose (GObject *object)
   if (self->version_catalog != NULL)
     nuvashalauncher_task_scope_cancel (self->version_catalog);
 
-  if (self->import_idle != 0)
-    {
-      g_source_remove (self->import_idle);
-      self->import_idle = 0;
-    }
+  g_clear_handle_id (&self->import_idle, g_source_remove);
 
   if (self->scope != NULL)
     {

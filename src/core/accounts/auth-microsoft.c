@@ -5,6 +5,7 @@
 #define _DEFAULT_SOURCE
 
 #include "auth-microsoft-private.h"
+#include "util/errors.h"
 #include "download/http-client.h"
 #include "accounts-private.h"
 #include "util/i18n.h"
@@ -371,7 +372,7 @@ sent (SoupSession  *session,
   /* A request that never came back is not a service that said no. */
   if (self->response_stream == NULL)
     {
-      if (g_error_matches (transport_error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&
+      if (nuvashalauncher_error_is_cancelled (transport_error) &&
           answer_if_cancelled (self))
         return;
 
@@ -408,7 +409,7 @@ auth_read_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 
   if (chunk == NULL)
     {
-      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&
+      if (nuvashalauncher_error_is_cancelled (error) &&
           answer_if_cancelled (self))
         return;
 

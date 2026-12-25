@@ -8,8 +8,6 @@
 #include "skin-view.h"
 #include <epoxy/gl.h>
 
-G_BEGIN_DECLS
-
 typedef struct
 {
   float x, y, z, u, v;
@@ -84,7 +82,5 @@ GdkTexture *nuvashalauncher_skin_view_render_software (
   NuvashaLauncherSkinView *self,
   int                      width,
   int                      height);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_SKIN_VIEW_PRIVATE_H */

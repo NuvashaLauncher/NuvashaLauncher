@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "launcher-private.h"
+#include "util/errors.h"
 #include "util/i18n.h"
 #include "util/line-reader.h"
 
@@ -129,7 +130,7 @@ on_output_done (GError *error, gpointer user_data)
 {
   NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
 
-  if (error != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+  if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
     log_line (self, TAG_STDOUT, "[ERROR] Could not read Minecraft output: %s",
               error->message);
 

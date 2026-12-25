@@ -5,6 +5,7 @@
  */
 
 #include "loaders.h"
+#include "util/errors.h"
 #include "loaders-private.h"
 #include "util/task-private.h"
 #include "util/fs.h"
@@ -534,7 +535,7 @@ stage_profile_thread (GTask        *task,
   if (profile_bytes == NULL)
     {
       /* Remove a corrupt or truncated cached installer so a retry re-downloads it. */
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (!nuvashalauncher_error_is_cancelled (error))
         g_unlink (work->installer);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
@@ -639,7 +640,7 @@ stage_profile_thread (GTask        *task,
     work->installer, json_entry, &error);
   if (document_bytes == NULL)
     {
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (!nuvashalauncher_error_is_cancelled (error))
         g_unlink (work->installer);
       g_task_return_error (task, g_steal_pointer (&error));
       return;

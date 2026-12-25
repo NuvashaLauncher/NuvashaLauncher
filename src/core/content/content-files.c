@@ -6,6 +6,7 @@
  * instance's content folder. This is independent of the page widgets. */
 
 #include "content-files.h"
+#include "util/errors.h"
 #include "content-files-private.h"
 #include "content-index.h"
 #include "download/download.h"
@@ -639,7 +640,7 @@ batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (run->scope)))
     {
-      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      if (!nuvashalauncher_error_is_cancelled (error))
         {
           g_clear_error (&error);
           error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,

@@ -10,8 +10,6 @@
 #include "content/content-browser-model.h"
 #include "content/content-install-model.h"
 
-G_BEGIN_DECLS
-
 typedef struct {
   NuvashaLauncherContentPage *page; /* weak */
 
@@ -147,7 +145,6 @@ void nuvashalauncher_content_page_remove_installed_item (
 void nuvashalauncher_content_page_refresh_file (
   NuvashaLauncherContentPage *self, NuvashaLauncherContentFile *file);
 
-
 /* Internal page-construction callbacks shared with the UI module. */
 void nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_set_installed_search_visible (
@@ -219,7 +216,5 @@ void nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
                                                NuvashaLauncherContentFile *file);
 GPtrArray *nuvashalauncher_content_page_find_dependents (NuvashaLauncherContentPage *self,
                                                          NuvashaLauncherContentFile *target);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CONTENT_PAGE_PRIVATE_H */

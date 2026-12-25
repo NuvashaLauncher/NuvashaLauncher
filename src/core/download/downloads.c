@@ -95,11 +95,7 @@ emit_changed (void)
   if (default_downloads == NULL)
     return;
 
-  if (default_downloads->progress_emit_source != 0)
-    {
-      g_source_remove (default_downloads->progress_emit_source);
-      default_downloads->progress_emit_source = 0;
-    }
+  g_clear_handle_id (&default_downloads->progress_emit_source, g_source_remove);
 
   g_signal_emit (default_downloads, signals[SIGNAL_CHANGED], 0);
 }
@@ -417,14 +413,9 @@ nuvashalauncher_downloads_dispose (GObject *object)
 {
   NuvashaLauncherDownloads *self = NUVASHALAUNCHER_DOWNLOADS (object);
 
-  if (self->progress_emit_source != 0)
-    {
-      g_source_remove (self->progress_emit_source);
-      self->progress_emit_source = 0;
-    }
+  g_clear_handle_id (&self->progress_emit_source, g_source_remove);
 
-  nuvashalauncher_download_service_free (self->service);
-  self->service = NULL;
+  g_clear_pointer (&self->service, nuvashalauncher_download_service_free);
   if (default_downloads == self)
     default_downloads = NULL;
   g_clear_pointer (&self->jobs, g_ptr_array_unref);

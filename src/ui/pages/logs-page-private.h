@@ -7,8 +7,6 @@
 
 #include "logs-page.h"
 
-G_BEGIN_DECLS
-
 /* Use GTK's entry theme for the text and its in-field controls. */
 #define LOG_TYPE_SEARCH_FIELD (log_search_field_get_type ())
 G_DECLARE_FINAL_TYPE (LogSearchField, log_search_field, NUVASHALAUNCHER,
@@ -87,7 +85,5 @@ void     logs_page_clear_query              (GtkButton               *button,
                                              gpointer                 user_data);
 void     logs_page_on_search_button_clicked (GtkButton               *button,
                                              gpointer                 user_data);
-
-G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_LOGS_PAGE_PRIVATE_H */
