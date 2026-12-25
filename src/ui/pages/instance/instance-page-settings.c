@@ -252,6 +252,48 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   nuvashalauncher_preferences_search_add_row (general_group, GTK_WIDGET (self->directory_row));
   update_directory_row (self);
 
+  /* Account binding: default uses the globally active account. */
+  {
+    NuvashaLauncherAccounts *accounts =
+      self->launcher != NULL ? nuvashalauncher_launcher_get_accounts (self->launcher) : NULL;
+    AdwComboRow *account_row = ADW_COMBO_ROW (adw_combo_row_new ());
+    g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);
+    GPtrArray *ids = g_ptr_array_new_with_free_func (g_free);
+    g_autofree char *bound_id = instance_string (self->instance, "account-id");
+    guint selected = 0;
+
+    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (account_row), _("Account"));
+    adw_action_row_set_subtitle (ADW_ACTION_ROW (account_row),
+                                 _("Account used when launching this instance"));
+    gtk_string_list_append (model, _("Use active account"));
+
+    if (accounts != NULL)
+      {
+        GPtrArray *list = nuvashalauncher_accounts_list (accounts);
+        for (guint i = 0; list != NULL && i < list->len; i++)
+          {
+            NuvashaLauncherAccount *acc = g_ptr_array_index (list, i);
+            g_autofree char *label = g_strdup_printf (
+              "%s (%s)",
+              acc->name != NULL ? acc->name : "",
+              acc->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT ? _("Microsoft") : _("Offline"));
+            gtk_string_list_append (model, label);
+            g_ptr_array_add (ids, g_strdup (acc->id));
+            if (bound_id != NULL && g_strcmp0 (bound_id, acc->id) == 0)
+              selected = ids->len;
+          }
+      }
+
+    adw_combo_row_set_model (account_row, G_LIST_MODEL (model));
+    adw_combo_row_set_selected (account_row, selected);
+    g_object_set_data_full (G_OBJECT (account_row), "nuvashalauncher-account-ids",
+                            ids, (GDestroyNotify) g_ptr_array_unref);
+    g_signal_connect_object (account_row, "notify::selected",
+                             G_CALLBACK (instance_settings_on_account_selected), self, 0);
+    adw_preferences_group_add (general, GTK_WIDGET (account_row));
+    nuvashalauncher_preferences_search_add_row (general_group, GTK_WIDGET (account_row));
+  }
+
   /* Minecraft: the list of versions comes from Mojang's manifest,
    * fetched as the page is built. The version this instance runs stays
    * in the list even when the filter would hide its type. */
@@ -366,6 +408,35 @@ create_settings_page (NuvashaLauncherInstancePage *self)
                            G_CALLBACK (instance_settings_on_memory_changed), self, 0);
   adw_preferences_group_add (java, GTK_WIDGET (memory_row));
   nuvashalauncher_preferences_search_add_row (java_group, GTK_WIDGET (memory_row));
+
+  guint min_memory_mib = 0;
+  g_object_get (self->instance, "min-memory-mib", &min_memory_mib, NULL);
+  if (min_memory_mib == 0)
+    min_memory_mib = nuvashalauncher_settings_get_default_min_memory_mib (self->settings);
+  GtkAdjustment *min_memory =
+    GTK_ADJUSTMENT (gtk_builder_get_object (builder, "min_memory_adjustment"));
+  gtk_adjustment_set_upper (min_memory, nuvashalauncher_settings_get_max_memory_mib ());
+  gtk_adjustment_set_value (min_memory, min_memory_mib);
+  AdwSpinRow *min_memory_row =
+    ADW_SPIN_ROW (gtk_builder_get_object (builder, "min_memory_row"));
+  g_signal_connect_object (min_memory, "value-changed",
+                           G_CALLBACK (instance_settings_on_min_memory_changed), self, 0);
+  adw_preferences_group_add (java, GTK_WIDGET (min_memory_row));
+  nuvashalauncher_preferences_search_add_row (java_group, GTK_WIDGET (min_memory_row));
+
+  guint permgen_mib = 0;
+  g_object_get (self->instance, "permgen-mib", &permgen_mib, NULL);
+  if (permgen_mib == 0)
+    permgen_mib = nuvashalauncher_settings_get_default_permgen_mib (self->settings);
+  GtkAdjustment *permgen =
+    GTK_ADJUSTMENT (gtk_builder_get_object (builder, "permgen_adjustment"));
+  gtk_adjustment_set_value (permgen, permgen_mib);
+  AdwSpinRow *permgen_row =
+    ADW_SPIN_ROW (gtk_builder_get_object (builder, "permgen_row"));
+  g_signal_connect_object (permgen, "value-changed",
+                           G_CALLBACK (instance_settings_on_permgen_changed), self, 0);
+  adw_preferences_group_add (java, GTK_WIDGET (permgen_row));
+  nuvashalauncher_preferences_search_add_row (java_group, GTK_WIDGET (permgen_row));
 
   gtk_editable_set_text (GTK_EDITABLE (jvm_args_row), jvm_args);
   g_signal_connect_object (jvm_args_row, "apply", G_CALLBACK (instance_settings_on_jvm_args_apply),
@@ -511,6 +582,14 @@ create_settings_page (NuvashaLauncherInstancePage *self)
       adw_preferences_group_add (actions, modpack_action);
       nuvashalauncher_preferences_search_add_row (actions_group, modpack_action);
     }
+  nuvashalauncher_preferences_search_add_row (actions_group,
+    instance_settings_button_row (actions, _("Launch Offline…"),
+                _("Start once in offline mode with a custom username"),
+                "media-playback-start-symbolic", G_CALLBACK (on_launch_offline_clicked), self));
+  nuvashalauncher_preferences_search_add_row (actions_group,
+    instance_settings_button_row (actions, _("Create Shortcut"),
+                _("Add a .desktop launcher to your application menu or desktop"),
+                "insert-link-symbolic", G_CALLBACK (on_create_shortcut_clicked), self));
   nuvashalauncher_preferences_search_add_row (actions_group,
     instance_settings_button_row (actions, _("Duplicate"), NULL,
                 "edit-copy-symbolic", G_CALLBACK (on_duplicate_clicked), self));

@@ -25,6 +25,11 @@
 #define DEFAULT_USE_DEDICATED_GPU_KEY "default-use-dedicated-gpu"
 #define DEFAULT_USE_GAMEMODE_KEY "default-use-gamemode"
 #define DEFAULT_USE_MANGOHUD_KEY "default-use-mangohud"
+#define DEFAULT_MIN_MEMORY_MIB_KEY "default-min-memory-mib"
+#define DEFAULT_PERMGEN_MIB_KEY "default-permgen-mib"
+#define HIDE_ON_LAUNCH_KEY "hide-on-launch"
+#define SHOW_LOGS_ON_CRASH_KEY "show-logs-on-crash"
+#define LOG_PASTE_SERVICE_KEY "log-paste-service"
 
 /* A stored limit below this is not a number a log can be trimmed to. */
 #define LOG_LINE_LIMIT_FLOOR 1
@@ -41,6 +46,8 @@ struct _NuvashaLauncherSettings
   NuvashaLauncherSettingsCacheExpiration cache_expiration;
   gboolean export_metadata;
   guint default_memory_mib;
+  guint default_min_memory_mib;
+  guint default_permgen_mib;
   char *default_jvm_args;
   guint default_game_width;
   guint default_game_height;
@@ -48,6 +55,9 @@ struct _NuvashaLauncherSettings
   gboolean default_use_dedicated_gpu;
   gboolean default_use_gamemode;
   gboolean default_use_mangohud;
+  gboolean hide_on_launch;
+  gboolean show_logs_on_crash;
+  char *log_paste_service;
   char *curseforge_api_key;
   GSettings *desktop_settings;
   GSettingsSchema *desktop_schema;
@@ -61,12 +71,17 @@ enum {
   PROP_CACHE_MODRINTH_API_RESPONSES,
   PROP_EXPORT_METADATA,
   PROP_DEFAULT_MEMORY_MIB,
+  PROP_DEFAULT_MIN_MEMORY_MIB,
+  PROP_DEFAULT_PERMGEN_MIB,
   PROP_DEFAULT_GAME_WIDTH,
   PROP_DEFAULT_GAME_HEIGHT,
   PROP_DEFAULT_GAME_FULLSCREEN,
   PROP_DEFAULT_USE_DEDICATED_GPU,
   PROP_DEFAULT_USE_GAMEMODE,
   PROP_DEFAULT_USE_MANGOHUD,
+  PROP_HIDE_ON_LAUNCH,
+  PROP_SHOW_LOGS_ON_CRASH,
+  PROP_LOG_PASTE_SERVICE,
   PROP_LANGUAGE,
   PROP_CACHE_EXPIRATION,
   PROP_DEFAULT_JVM_ARGS,
@@ -166,6 +181,26 @@ load (NuvashaLauncherSettings *self)
   if (has_schema_key (self, DEFAULT_USE_MANGOHUD_KEY))
     self->default_use_mangohud = g_settings_get_boolean (
       self->desktop_settings, DEFAULT_USE_MANGOHUD_KEY);
+  if (has_schema_key (self, DEFAULT_MIN_MEMORY_MIB_KEY))
+    {
+      guint min_mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MIN_MEMORY_MIB_KEY);
+      guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
+      self->default_min_memory_mib = min_mem <= max_mem ? min_mem : NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB;
+    }
+  if (has_schema_key (self, DEFAULT_PERMGEN_MIB_KEY))
+    {
+      guint perm = g_settings_get_uint (self->desktop_settings, DEFAULT_PERMGEN_MIB_KEY);
+      self->default_permgen_mib = perm <= 4096 ? perm : 0;
+    }
+  if (has_schema_key (self, HIDE_ON_LAUNCH_KEY))
+    self->hide_on_launch = g_settings_get_boolean (self->desktop_settings, HIDE_ON_LAUNCH_KEY);
+  if (has_schema_key (self, SHOW_LOGS_ON_CRASH_KEY))
+    self->show_logs_on_crash = g_settings_get_boolean (self->desktop_settings, SHOW_LOGS_ON_CRASH_KEY);
+  if (has_schema_key (self, LOG_PASTE_SERVICE_KEY))
+    {
+      g_free (self->log_paste_service);
+      self->log_paste_service = g_settings_get_string (self->desktop_settings, LOG_PASTE_SERVICE_KEY);
+    }
 }
 
 static gboolean
@@ -660,6 +695,109 @@ nuvashalauncher_settings_set_default_use_mangohud (NuvashaLauncherSettings *self
                               PROP_DEFAULT_USE_MANGOHUD, value, error);
 }
 
+guint
+nuvashalauncher_settings_get_default_min_memory_mib (NuvashaLauncherSettings *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB);
+  return self->default_min_memory_mib;
+}
+
+gboolean
+nuvashalauncher_settings_set_default_min_memory_mib (NuvashaLauncherSettings *self,
+                                                     guint value,
+                                                     GError **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+  guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
+  if (value > max_mem)
+    value = max_mem;
+  return set_uint_setting (self, &self->default_min_memory_mib,
+                           DEFAULT_MIN_MEMORY_MIB_KEY,
+                           PROP_DEFAULT_MIN_MEMORY_MIB, value, error);
+}
+
+guint
+nuvashalauncher_settings_get_default_permgen_mib (NuvashaLauncherSettings *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), 0);
+  return self->default_permgen_mib;
+}
+
+gboolean
+nuvashalauncher_settings_set_default_permgen_mib (NuvashaLauncherSettings *self,
+                                                  guint value,
+                                                  GError **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+  if (value > 4096)
+    value = 4096;
+  return set_uint_setting (self, &self->default_permgen_mib,
+                           DEFAULT_PERMGEN_MIB_KEY,
+                           PROP_DEFAULT_PERMGEN_MIB, value, error);
+}
+
+gboolean
+nuvashalauncher_settings_get_hide_on_launch (NuvashaLauncherSettings *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
+  return self->hide_on_launch;
+}
+
+gboolean
+nuvashalauncher_settings_set_hide_on_launch (NuvashaLauncherSettings *self,
+                                             gboolean value,
+                                             GError **error)
+{
+  return set_boolean_setting (self, &self->hide_on_launch,
+                              HIDE_ON_LAUNCH_KEY,
+                              PROP_HIDE_ON_LAUNCH, value, error);
+}
+
+gboolean
+nuvashalauncher_settings_get_show_logs_on_crash (NuvashaLauncherSettings *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), TRUE);
+  return self->show_logs_on_crash;
+}
+
+gboolean
+nuvashalauncher_settings_set_show_logs_on_crash (NuvashaLauncherSettings *self,
+                                                 gboolean value,
+                                                 GError **error)
+{
+  return set_boolean_setting (self, &self->show_logs_on_crash,
+                              SHOW_LOGS_ON_CRASH_KEY,
+                              PROP_SHOW_LOGS_ON_CRASH, value, error);
+}
+
+const char *
+nuvashalauncher_settings_get_log_paste_service (NuvashaLauncherSettings *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), "mclogs");
+  return (self->log_paste_service != NULL && self->log_paste_service[0] != '\0')
+    ? self->log_paste_service : "mclogs";
+}
+
+gboolean
+nuvashalauncher_settings_set_log_paste_service (NuvashaLauncherSettings *self,
+                                                const char *value,
+                                                GError **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+  const char *next = (value != NULL && value[0] != '\0') ? value : "mclogs";
+  if (g_strcmp0 (self->log_paste_service, next) == 0)
+    return TRUE;
+  if (!save_string (self, LOG_PASTE_SERVICE_KEY, next, error))
+    return FALSE;
+  g_free (self->log_paste_service);
+  self->log_paste_service = g_strdup (next);
+  g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_LOG_PASTE_SERVICE]);
+  return TRUE;
+}
+
 static void
 nuvashalauncher_settings_get_property (GObject    *object,
                                        guint       prop_id,
@@ -688,6 +826,12 @@ nuvashalauncher_settings_get_property (GObject    *object,
     case PROP_DEFAULT_MEMORY_MIB:
       g_value_set_uint (value, self->default_memory_mib);
       break;
+    case PROP_DEFAULT_MIN_MEMORY_MIB:
+      g_value_set_uint (value, self->default_min_memory_mib);
+      break;
+    case PROP_DEFAULT_PERMGEN_MIB:
+      g_value_set_uint (value, self->default_permgen_mib);
+      break;
     case PROP_DEFAULT_GAME_WIDTH:
       g_value_set_uint (value, self->default_game_width);
       break;
@@ -705,6 +849,15 @@ nuvashalauncher_settings_get_property (GObject    *object,
       break;
     case PROP_DEFAULT_USE_MANGOHUD:
       g_value_set_boolean (value, self->default_use_mangohud);
+      break;
+    case PROP_HIDE_ON_LAUNCH:
+      g_value_set_boolean (value, self->hide_on_launch);
+      break;
+    case PROP_SHOW_LOGS_ON_CRASH:
+      g_value_set_boolean (value, self->show_logs_on_crash);
+      break;
+    case PROP_LOG_PASTE_SERVICE:
+      g_value_set_string (value, nuvashalauncher_settings_get_log_paste_service (self));
       break;
     case PROP_LANGUAGE:
       g_value_set_string (value, self->language);
@@ -749,6 +902,12 @@ nuvashalauncher_settings_set_property (GObject      *object,
     case PROP_DEFAULT_MEMORY_MIB:
       nuvashalauncher_settings_set_default_memory_mib (self, g_value_get_uint (value), NULL);
       break;
+    case PROP_DEFAULT_MIN_MEMORY_MIB:
+      nuvashalauncher_settings_set_default_min_memory_mib (self, g_value_get_uint (value), NULL);
+      break;
+    case PROP_DEFAULT_PERMGEN_MIB:
+      nuvashalauncher_settings_set_default_permgen_mib (self, g_value_get_uint (value), NULL);
+      break;
     case PROP_DEFAULT_GAME_WIDTH:
       nuvashalauncher_settings_set_default_game_width (self, g_value_get_uint (value), NULL);
       break;
@@ -766,6 +925,15 @@ nuvashalauncher_settings_set_property (GObject      *object,
       break;
     case PROP_DEFAULT_USE_MANGOHUD:
       nuvashalauncher_settings_set_default_use_mangohud (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_HIDE_ON_LAUNCH:
+      nuvashalauncher_settings_set_hide_on_launch (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_SHOW_LOGS_ON_CRASH:
+      nuvashalauncher_settings_set_show_logs_on_crash (self, g_value_get_boolean (value), NULL);
+      break;
+    case PROP_LOG_PASTE_SERVICE:
+      nuvashalauncher_settings_set_log_paste_service (self, g_value_get_string (value), NULL);
       break;
     case PROP_LANGUAGE:
       nuvashalauncher_settings_set_language (self, g_value_get_string (value), NULL);
@@ -801,6 +969,8 @@ nuvashalauncher_settings_finalize (GObject *object)
 
   g_clear_pointer (&self->language, g_free);
   g_clear_pointer (&self->default_jvm_args, g_free);
+  g_clear_pointer (&self->curseforge_api_key, g_free);
+  g_clear_pointer (&self->log_paste_service, g_free);
 
   G_OBJECT_CLASS (nuvashalauncher_settings_parent_class)->finalize (object);
 }
@@ -816,14 +986,14 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
   object_class->finalize = nuvashalauncher_settings_finalize;
 
   settings_props[PROP_SHOW_UNSTABLE_VERSIONS] = g_param_spec_boolean (
-    SHOW_UNSTABLE_VERSIONS_KEY, NULL, NULL, FALSE,
+    SHOW_UNSTABLE_VERSIONS_KEY, NULL, NULL, TRUE,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_LOG_LINE_LIMIT] = g_param_spec_uint (
     LOG_LINE_LIMIT_KEY, NULL, NULL, LOG_LINE_LIMIT_FLOOR, G_MAXUINT,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_SHOW_UNSTABLE_LOADERS] = g_param_spec_boolean (
-    SHOW_UNSTABLE_LOADERS_KEY, NULL, NULL, FALSE,
+    SHOW_UNSTABLE_LOADERS_KEY, NULL, NULL, TRUE,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_CACHE_MODRINTH_API_RESPONSES] = g_param_spec_boolean (
     CACHE_MODRINTH_API_RESPONSES_KEY, NULL, NULL, TRUE,
@@ -834,6 +1004,14 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
   settings_props[PROP_DEFAULT_MEMORY_MIB] = g_param_spec_uint (
     DEFAULT_MEMORY_MIB_KEY, NULL, NULL, 512, G_MAXUINT,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB,
+    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_MIN_MEMORY_MIB] = g_param_spec_uint (
+    DEFAULT_MIN_MEMORY_MIB_KEY, NULL, NULL, 0, G_MAXUINT,
+    NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB,
+    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_DEFAULT_PERMGEN_MIB] = g_param_spec_uint (
+    DEFAULT_PERMGEN_MIB_KEY, NULL, NULL, 0, 4096,
+    NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_GAME_WIDTH] = g_param_spec_uint (
     DEFAULT_GAME_WIDTH_KEY, NULL, NULL, 320, G_MAXUINT,
@@ -854,6 +1032,15 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_USE_MANGOHUD] = g_param_spec_boolean (
     DEFAULT_USE_MANGOHUD_KEY, NULL, NULL, FALSE,
+    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_HIDE_ON_LAUNCH] = g_param_spec_boolean (
+    HIDE_ON_LAUNCH_KEY, NULL, NULL, FALSE,
+    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_SHOW_LOGS_ON_CRASH] = g_param_spec_boolean (
+    SHOW_LOGS_ON_CRASH_KEY, NULL, NULL, TRUE,
+    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_LOG_PASTE_SERVICE] = g_param_spec_string (
+    LOG_PASTE_SERVICE_KEY, NULL, NULL, "mclogs",
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_LANGUAGE] = g_param_spec_string (
     LANGUAGE_KEY, NULL, NULL, "",
@@ -876,14 +1063,16 @@ nuvashalauncher_settings_init (NuvashaLauncherSettings *self)
   if (self->desktop_settings != NULL)
     g_object_get (self->desktop_settings, "settings-schema", &self->desktop_schema, NULL);
 
-  self->show_unstable_versions = FALSE;
+  self->show_unstable_versions = TRUE;
   self->log_line_limit = NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT;
-  self->show_unstable_loaders = FALSE;
+  self->show_unstable_loaders = TRUE;
   self->language = g_strdup ("");
   self->cache_modrinth_api_responses = TRUE;
   self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
   self->export_metadata = FALSE;
   self->default_memory_mib = NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB;
+  self->default_min_memory_mib = NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB;
+  self->default_permgen_mib = NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB;
   self->default_jvm_args = g_strdup ("");
   self->default_game_width = NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH;
   self->default_game_height = NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT;
@@ -891,6 +1080,9 @@ nuvashalauncher_settings_init (NuvashaLauncherSettings *self)
   self->default_use_dedicated_gpu = FALSE;
   self->default_use_gamemode = FALSE;
   self->default_use_mangohud = FALSE;
+  self->hide_on_launch = FALSE;
+  self->show_logs_on_crash = TRUE;
+  self->log_paste_service = g_strdup ("mclogs");
 
   if (self->desktop_settings != NULL)
     load (self);

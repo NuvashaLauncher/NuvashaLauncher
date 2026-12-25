@@ -151,7 +151,7 @@ _nuvashalauncher()
                 candidates=(8 11 17 21 25)
             fi
             ;;
-        --ram|--jvm-args|--add-offline-account|--create-instance)
+        --ram|--jvm-args|--username|--add-offline-account|--create-instance)
             return 0
             ;;
         -i|--import|-o|--output)
@@ -159,7 +159,7 @@ _nuvashalauncher()
         *)
             if [[ $cur == -* && $positional_only == false ]]; then
                 mapfile -t candidates < <(compgen -W '
-                    -h -? --help -v --version -i --import -l --launch -a --account -s --server --world --ram --jvm-args -q --quiet
+                    -h -? --help -v --version -i --import -l --launch -a --account --offline --username -s --server --world --ram --jvm-args -q --quiet
                     --list-instances --list-accounts --list-worlds --list-servers --list-java
                     --download-java -j --json --sign-in --switch-account --remove-account
                     --add-offline-account --create-instance --mc-version --loader

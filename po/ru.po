@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "В автономном режиме"
 
@@ -667,6 +667,7 @@ msgid "Name"
 msgstr "Название"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "Создать"
 
@@ -1222,6 +1223,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Копия %s"
@@ -1317,14 +1319,99 @@ msgstr "Создана копия в “%s”"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "Дублировать «%s»?"
+msgid "Duplicate “%s”"
+msgstr "Дублировать «%s»"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "Имя нового экземпляра"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "Миры (сохранения)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "Скриншоты"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "Моды"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Пакеты ресурсов"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "Шейдерпаки"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "Конфиги и настройки игры"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "Логи и отчёты о сбоях"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "Время игры и статистика"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Дублировать"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "Этот экземпляр уже запущен"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "Запустить офлайн"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "Введите одноразовое офлайн-имя пользователя для этой сессии."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "Запустить"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "Ярлык создан"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "Создать ярлык"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "Имя ярлыка"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "Необязательное офлайн-имя пользователя"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "Добавить в меню приложений"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "Добавить на рабочий стол"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1427,6 +1514,18 @@ msgid "Change the Directory"
 msgstr "Изменить папку"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "Аккаунт"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "Аккаунт для запуска этого экземпляра"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Использовать активный аккаунт"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "Пользовательские патчи"
 
@@ -1438,6 +1537,18 @@ msgstr "Открыть папку патчей"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Не установлено"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "Запустить офлайн…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "Запустить один раз офлайн с произвольным именем пользователя"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "Добавить ярлык .desktop в меню приложений или на рабочий стол"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1517,10 +1628,6 @@ msgstr "Пакеты ресурсов"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "Наборы шейдеров"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "Моды"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1784,6 +1891,10 @@ msgid "Upload Failed"
 msgstr "Ошибка загрузки"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "Сервис отклонил загрузку лога."
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs отклонил загрузку журнала."
 
@@ -1810,8 +1921,12 @@ msgid "Copy"
 msgstr "Копировать"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "Загрузить на mclo.gs"
+msgid "Upload Log"
+msgstr "Загрузить лог"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "Загрузить на…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2500,8 +2615,26 @@ msgid "Show Sidebar"
 msgstr "Показать боковую панель"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "ОЗУ (МиБ)"
+msgid "Maximum RAM (MiB)"
+msgstr "Максимум ОЗУ (МиБ)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "Минимум ОЗУ (МиБ)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Начальный объём кучи (-Xms). Укажите 0, чтобы не передавать."
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (МиБ)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "Размер PermGen для старых Java 7/8 (-XX:MaxPermSize). Укажите 0 для отключения."
+"Размер PermGen для старых Java 7/8 (-XX:MaxPermSize). Укажите 0 для "
+"отключения."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2601,6 +2734,10 @@ msgid "Interface language"
 msgstr "Язык интерфейса"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "Скрывать лаунчер во время работы игры"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Источник загрузки Java"
 
@@ -2629,6 +2766,14 @@ msgid "Line limit"
 msgstr "Ограничение строк"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "Показывать логи при сбое"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "Сервис загрузки логов"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "Кэш"
 
@@ -2647,10 +2792,6 @@ msgstr "Сохранить"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "Адрес"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Пакеты ресурсов"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"

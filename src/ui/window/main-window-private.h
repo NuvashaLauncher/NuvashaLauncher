@@ -21,6 +21,7 @@ struct _NuvashaLauncherMainWindow
   GSettings *window_settings;
   GHashTable *instance_dialogs;
   gboolean loading;
+  gboolean hidden_for_game;
 
   /* Core window UI state. */
   struct {

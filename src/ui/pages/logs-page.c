@@ -418,11 +418,12 @@ on_upload_dialog_response (AdwAlertDialog *dialog G_GNUC_UNUSED,
 }
 
 static void
-on_mclogs_upload_finished (GObject      *source,
-                           GAsyncResult *result,
-                           gpointer      user_data)
+on_paste_upload_finished (GObject      *source,
+                          GAsyncResult *result,
+                          gpointer      user_data)
 {
   g_autoptr (NuvashaLauncherLogsPage) self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+  g_autofree char *service = g_steal_pointer (&self->upload_service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) body =
     soup_session_send_and_read_finish (SOUP_SESSION (source), result, &error);
@@ -438,33 +439,54 @@ on_mclogs_upload_finished (GObject      *source,
 
   gsize len = 0;
   const char *data = g_bytes_get_data (body, &len);
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, data, (gssize) len, &error))
+  g_autofree char *url_owned = NULL;
+
+  if (g_strcmp0 (service, "0x0st") == 0 || g_strcmp0 (service, "dpaste") == 0)
     {
-      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
-      return;
+      g_autofree char *raw = g_strndup (data != NULL ? data : "", len);
+      g_strstrip (raw);
+      if (g_str_has_prefix (raw, "http://") || g_str_has_prefix (raw, "https://"))
+        url_owned = g_steal_pointer (&raw);
+      else
+        {
+          g_autoptr (GError) api_error = g_error_new (
+            G_IO_ERROR, G_IO_ERROR_FAILED,
+            "%s", raw[0] != '\0' ? raw : _("The paste service rejected the log upload."));
+          nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), api_error);
+          return;
+        }
     }
-
-  JsonNode *root = json_parser_get_root (parser);
-  JsonObject *obj = (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
-                      ? json_node_get_object (root)
-                      : NULL;
-  gboolean success = obj != NULL &&
-                     json_object_get_boolean_member_with_default (obj, "success", FALSE);
-  const char *url = obj != NULL
-                      ? json_object_get_string_member_with_default (obj, "url", NULL)
-                      : NULL;
-
-  if (!success || url == NULL || *url == '\0')
+  else
     {
-      const char *api_err = obj != NULL
-                              ? json_object_get_string_member_with_default (obj, "error", NULL)
-                              : NULL;
-      g_autoptr (GError) api_error = g_error_new_literal (
-        G_IO_ERROR, G_IO_ERROR_FAILED,
-        api_err != NULL && *api_err != '\0' ? api_err : _("mclo.gs rejected the log upload."));
-      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), api_error);
-      return;
+      g_autoptr (JsonParser) parser = json_parser_new ();
+      if (!json_parser_load_from_data (parser, data, (gssize) len, &error))
+        {
+          nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
+          return;
+        }
+
+      JsonNode *root = json_parser_get_root (parser);
+      JsonObject *obj = (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
+                          ? json_node_get_object (root)
+                          : NULL;
+      gboolean success = obj != NULL &&
+                         json_object_get_boolean_member_with_default (obj, "success", FALSE);
+      const char *url = obj != NULL
+                          ? json_object_get_string_member_with_default (obj, "url", NULL)
+                          : NULL;
+
+      if (!success || url == NULL || *url == '\0')
+        {
+          const char *api_err = obj != NULL
+                                  ? json_object_get_string_member_with_default (obj, "error", NULL)
+                                  : NULL;
+          g_autoptr (GError) api_error = g_error_new_literal (
+            G_IO_ERROR, G_IO_ERROR_FAILED,
+            api_err != NULL && *api_err != '\0' ? api_err : _("mclo.gs rejected the log upload."));
+          nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), api_error);
+          return;
+        }
+      url_owned = g_strdup (url);
     }
 
   GdkDisplay *display = gtk_widget_get_display (GTK_WIDGET (self));
@@ -472,11 +494,11 @@ on_mclogs_upload_finished (GObject      *source,
     {
       GdkClipboard *clipboard = gdk_display_get_clipboard (display);
       if (clipboard != NULL)
-        gdk_clipboard_set_text (clipboard, url);
+        gdk_clipboard_set_text (clipboard, url_owned);
     }
 
   g_autofree char *msg =
-    g_strdup_printf (_("The link has been copied to your clipboard:\n%s"), url);
+    g_strdup_printf (_("The link has been copied to your clipboard:\n%s"), url_owned);
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_("Log Uploaded"), msg));
   adw_alert_dialog_add_responses (dialog,
                                   "close", _("Close"),
@@ -486,16 +508,13 @@ on_mclogs_upload_finished (GObject      *source,
   adw_alert_dialog_set_close_response (dialog, "close");
   g_signal_connect_data (dialog, "response",
                          G_CALLBACK (on_upload_dialog_response),
-                         g_strdup (url), free_upload_url, 0);
+                         g_steal_pointer (&url_owned), free_upload_url, 0);
   adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
 }
 
 static void
-on_upload_action (GSimpleAction *action G_GNUC_UNUSED,
-                  GVariant      *parameter G_GNUC_UNUSED,
-                  gpointer       user_data)
+start_log_upload (NuvashaLauncherLogsPage *self, const char *service)
 {
-  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
   GtkTextIter start, end;
 
   if (self->buffer == NULL || self->upload_cancellable != NULL)
@@ -509,18 +528,75 @@ on_upload_action (GSimpleAction *action G_GNUC_UNUSED,
   if (content == NULL || *content == '\0')
     return;
 
-  g_autofree char *form = soup_form_encode ("content", content, NULL);
-  gsize form_len = strlen (form);
-  g_autoptr (GBytes) payload = g_bytes_new_take (g_steal_pointer (&form), form_len);
   g_autoptr (SoupSession) session = nuvashalauncher_http_session_new (30, 2, 2);
-  g_autoptr (SoupMessage) message = soup_message_new ("POST", "https://api.mclo.gs/1/log");
+  g_autoptr (SoupMessage) message = NULL;
 
-  soup_message_set_request_body_from_bytes (message, "application/x-www-form-urlencoded", payload);
+  if (g_strcmp0 (service, "0x0st") == 0)
+    {
+      g_autoptr (SoupMultipart) mp = soup_multipart_new (SOUP_FORM_MIME_TYPE_MULTIPART);
+      g_autoptr (GBytes) file_bytes = g_bytes_new (content, strlen (content));
+      soup_multipart_append_form_file (mp, "file", "minecraft.log", "text/plain", file_bytes);
+      message = soup_message_new_from_multipart ("https://0x0.st", mp);
+    }
+  else if (g_strcmp0 (service, "dpaste") == 0)
+    {
+      g_autofree char *form = soup_form_encode ("content", content, "format", "url",
+                                                "lexer", "text", NULL);
+      gsize form_len = strlen (form);
+      g_autoptr (GBytes) payload = g_bytes_new_take (g_steal_pointer (&form), form_len);
+      message = soup_message_new ("POST", "https://dpaste.org/api/");
+      soup_message_set_request_body_from_bytes (message, "application/x-www-form-urlencoded", payload);
+    }
+  else
+    {
+      g_autofree char *form = soup_form_encode ("content", content, NULL);
+      gsize form_len = strlen (form);
+      g_autoptr (GBytes) payload = g_bytes_new_take (g_steal_pointer (&form), form_len);
+      message = soup_message_new ("POST", "https://api.mclo.gs/1/log");
+      soup_message_set_request_body_from_bytes (message, "application/x-www-form-urlencoded", payload);
+    }
+
+  g_free (self->upload_service);
+  self->upload_service = g_strdup (service != NULL ? service : "mclogs");
   self->upload_cancellable = g_cancellable_new ();
   soup_session_send_and_read_async (session, message, G_PRIORITY_DEFAULT,
                                     self->upload_cancellable,
-                                    on_mclogs_upload_finished,
+                                    on_paste_upload_finished,
                                     g_object_ref (self));
+}
+
+static void
+on_upload_action (GSimpleAction *action G_GNUC_UNUSED,
+                  GVariant      *parameter G_GNUC_UNUSED,
+                  gpointer       user_data)
+{
+  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
+  g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
+  start_log_upload (self, nuvashalauncher_settings_get_log_paste_service (settings));
+}
+
+static void
+on_upload_mclogs_action (GSimpleAction *action G_GNUC_UNUSED,
+                         GVariant      *parameter G_GNUC_UNUSED,
+                         gpointer       user_data)
+{
+  start_log_upload (NUVASHALAUNCHER_LOGS_PAGE (user_data), "mclogs");
+}
+
+static void
+on_upload_0x0st_action (GSimpleAction *action G_GNUC_UNUSED,
+                        GVariant      *parameter G_GNUC_UNUSED,
+                        gpointer       user_data)
+{
+  start_log_upload (NUVASHALAUNCHER_LOGS_PAGE (user_data), "0x0st");
+}
+
+static void
+on_upload_dpaste_action (GSimpleAction *action G_GNUC_UNUSED,
+                         GVariant      *parameter G_GNUC_UNUSED,
+                         gpointer       user_data)
+{
+  start_log_upload (NUVASHALAUNCHER_LOGS_PAGE (user_data), "dpaste");
 }
 
 /* ---------------------------------------------------------- *
@@ -614,15 +690,19 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
 
   {
     static const GActionEntry actions[] = {
-      { "copy",        on_copy_action,        NULL, NULL, NULL, { 0 } },
-      { "clear",       on_clear_action,       NULL, NULL, NULL, { 0 } },
-      { "upload",      on_upload_action,      NULL, NULL, NULL, { 0 } },
-      { "open-folder", on_open_folder_action, NULL, NULL, NULL, { 0 } },
+      { "copy",          on_copy_action,          NULL, NULL, NULL, { 0 } },
+      { "clear",         on_clear_action,         NULL, NULL, NULL, { 0 } },
+      { "upload",        on_upload_action,        NULL, NULL, NULL, { 0 } },
+      { "upload-mclogs", on_upload_mclogs_action, NULL, NULL, NULL, { 0 } },
+      { "upload-0x0st",  on_upload_0x0st_action,  NULL, NULL, NULL, { 0 } },
+      { "upload-dpaste", on_upload_dpaste_action, NULL, NULL, NULL, { 0 } },
+      { "open-folder",   on_open_folder_action,   NULL, NULL, NULL, { 0 } },
     };
     g_autoptr (GSimpleActionGroup) group = g_simple_action_group_new ();
     g_autoptr (GMenu) menu = g_menu_new ();
     g_autoptr (GMenu) edit_section = g_menu_new ();
     g_autoptr (GMenu) share_section = g_menu_new ();
+    g_autoptr (GMenu) upload_submenu = g_menu_new ();
 
     g_action_map_add_action_entries (G_ACTION_MAP (group), actions,
                                      G_N_ELEMENTS (actions), self);
@@ -633,7 +713,11 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
     g_menu_append (edit_section, _("Clear"), "logs.clear");
     g_menu_append_section (menu, NULL, G_MENU_MODEL (edit_section));
 
-    g_menu_append (share_section, _("Upload to mclo.gs"), "logs.upload");
+    g_menu_append (share_section, _("Upload Log"), "logs.upload");
+    g_menu_append (upload_submenu, "mclo.gs", "logs.upload-mclogs");
+    g_menu_append (upload_submenu, "0x0.st", "logs.upload-0x0st");
+    g_menu_append (upload_submenu, "dpaste.org", "logs.upload-dpaste");
+    g_menu_append_submenu (share_section, _("Upload to…"), G_MENU_MODEL (upload_submenu));
     g_menu_append (share_section, _("Open Folder"), "logs.open-folder");
     g_menu_append_section (menu, NULL, G_MENU_MODEL (share_section));
 
@@ -782,6 +866,7 @@ nuvashalauncher_logs_page_finalize (GObject *object)
   g_clear_object (&self->launcher);
   g_clear_pointer (&self->search_query, g_free);
   g_clear_pointer (&self->matches, g_array_unref);
+  g_clear_pointer (&self->upload_service, g_free);
 
   G_OBJECT_CLASS (nuvashalauncher_logs_page_parent_class)->finalize (object);
 }

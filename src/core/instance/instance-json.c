@@ -236,6 +236,17 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
         }
     }
 
+  guint min_memory_mib = get_nonneg_uint (object, "min_memory_mib");
+  if (min_memory_mib > 1048576)
+    min_memory_mib = 0;
+  guint permgen_mib = get_nonneg_uint (object, "permgen_mib");
+  if (permgen_mib > 4096)
+    permgen_mib = 0;
+
+  const char *account_id = NULL;
+  if (!get_optional_string (object, "account_id", &account_id, error))
+    return NULL;
+
   guint game_width = get_nonneg_uint (object, "game_width");
   if (game_width > 7680)
     game_width = 0;
@@ -278,6 +289,9 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
                  "java-path", java_path,
                  "jvm-args", jvm_args,
                  "memory-mib", memory_mib,
+                 "min-memory-mib", min_memory_mib,
+                 "permgen-mib", permgen_mib,
+                 "account-id", account_id,
                  "game-width", game_width,
                  "game-height", game_height,
                  "game-fullscreen", game_fullscreen,
@@ -365,6 +379,10 @@ nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self)
 
   add_optional_member (builder, "jvm_args", self->jvm_args);
   add_positive_int64 (builder, "memory_mib", (gint64) self->memory_mib);
+  add_positive_int64 (builder, "min_memory_mib", (gint64) self->min_memory_mib);
+  add_positive_int64 (builder, "permgen_mib", (gint64) self->permgen_mib);
+  if (self->account_id != NULL && self->account_id[0] != '\0')
+    add_optional_member (builder, "account_id", self->account_id);
   add_positive_int64 (builder, "game_width", (gint64) self->game_width);
   add_positive_int64 (builder, "game_height", (gint64) self->game_height);
   if (self->game_fullscreen >= 0)

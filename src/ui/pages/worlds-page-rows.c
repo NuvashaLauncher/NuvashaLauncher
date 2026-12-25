@@ -3,6 +3,7 @@
  */
 
 #include "worlds-page-private.h"
+#include "util/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "widgets/icons.h"
 #include "minecraft/nbt.h"
@@ -345,6 +346,31 @@ on_row_copy_seed_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+on_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  WorldRowWidgets *rw = user_data;
+  if (rw->popover != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->popover));
+  if (rw->page == NULL || rw->item == NULL || rw->item->world == NULL || rw->page->instance == NULL)
+    return;
+
+  WorldEntry *w = rw->item->world;
+  g_autofree char *inst_name = NULL;
+  g_object_get (rw->page->instance, "name", &inst_name, NULL);
+  g_autofree char *label = g_strdup_printf ("%s — %s",
+                                            w->name != NULL ? w->name : w->folder_name,
+                                            inst_name != NULL ? inst_name : "Minecraft");
+  g_autoptr (GError) error = NULL;
+  if (nuvashalauncher_desktop_shortcut_create (
+        rw->page->instance, label, w->folder_name, NULL, NULL,
+        NUVASHALAUNCHER_SHORTCUT_APP_MENU, NULL, &error))
+    worlds_page_show_toast (rw->page, _("Desktop shortcut created"));
+  else
+    nuvashalauncher_ui_error_toast (GTK_WIDGET (rw->page),
+                                    GTK_WIDGET (rw->page->toasts), error);
+}
+
+static void
 on_row_delete_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   WorldRowWidgets *rw = user_data;
@@ -414,6 +440,7 @@ world_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->duplicate_btn = popover_menu_button (_("Duplicate"), G_CALLBACK (on_row_duplicate_clicked), rw);
   rw->datapacks_btn = popover_menu_button (_("Datapacks"), G_CALLBACK (on_row_datapacks_clicked), rw);
   rw->copy_seed_btn = popover_menu_button (_("Copy seed"), G_CALLBACK (on_row_copy_seed_clicked), rw);
+  GtkWidget *shortcut_btn = popover_menu_button (_("Create Shortcut"), G_CALLBACK (on_row_shortcut_clicked), rw);
   rw->delete_btn = popover_menu_button (_("Delete"), G_CALLBACK (on_row_delete_clicked), rw);
   gtk_widget_add_css_class (rw->delete_btn, "destructive-action");
 
@@ -421,6 +448,7 @@ world_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_box_append (box, rw->duplicate_btn);
   gtk_box_append (box, rw->datapacks_btn);
   gtk_box_append (box, rw->copy_seed_btn);
+  gtk_box_append (box, shortcut_btn);
   gtk_box_append (box, rw->delete_btn);
   gtk_popover_set_child (GTK_POPOVER (rw->popover), GTK_WIDGET (box));
   gtk_menu_button_set_popover (GTK_MENU_BUTTON (menu_btn), rw->popover);

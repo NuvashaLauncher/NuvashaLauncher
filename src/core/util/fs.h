@@ -103,10 +103,21 @@ NuvashaLauncherTaskScope *nuvashalauncher_fs_remove_tree_async (const char *path
                                         gpointer user_data);
 gboolean nuvashalauncher_fs_remove_tree_finish (GAsyncResult *result, GError **error);
 
+typedef gboolean (*NuvashaLauncherFsCopyFilter) (const char *name,
+                                                 guint       depth,
+                                                 gpointer    user_data);
+
 gboolean nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination,
                                       GCancellable *cancellable, GError **error);
 
 NuvashaLauncherTaskScope *nuvashalauncher_fs_copy_tree_async (GFile *source, GFile *destination,
+                                      GAsyncReadyCallback callback,
+                                      gpointer user_data);
+NuvashaLauncherTaskScope *nuvashalauncher_fs_copy_tree_filtered_async (
+                                      GFile *source, GFile *destination,
+                                      NuvashaLauncherFsCopyFilter filter,
+                                      gpointer filter_data,
+                                      GDestroyNotify filter_destroy,
                                       GAsyncReadyCallback callback,
                                       gpointer user_data);
 gboolean nuvashalauncher_fs_copy_tree_finish (GAsyncResult *result, GError **error);

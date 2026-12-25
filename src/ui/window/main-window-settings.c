@@ -23,12 +23,17 @@ struct _NuvashaLauncherPreferencesDialog
   AdwPreferencesDialog parent_instance;
 
   GtkAdjustment *ram_adjustment;
+  GtkAdjustment *min_ram_adjustment;
+  GtkAdjustment *permgen_adjustment;
   GtkAdjustment *width_adjustment;
   GtkAdjustment *height_adjustment;
   AdwPreferencesGroup *mods_group;
   AdwComboRow *language_row;
   AdwComboRow *cache_expiration_row;
+  AdwComboRow *paste_service_row;
   AdwEntryRow *jvm_row;
+  AdwSwitchRow *hide_on_launch_row;
+  AdwSwitchRow *show_logs_on_crash_row;
   AdwSwitchRow *unstable_versions_row;
   AdwSwitchRow *unstable_loaders_row;
   AdwSwitchRow *unstable_updates_row;
@@ -40,6 +45,8 @@ struct _NuvashaLauncherPreferencesDialog
   AdwSwitchRow *mangohud_row;
   AdwSpinRow *limit_row;
   AdwSpinRow *ram_row;
+  AdwSpinRow *min_ram_row;
+  AdwSpinRow *permgen_row;
   AdwSpinRow *width_row;
   AdwSpinRow *height_row;
   GtkButton *clear_cache_button;
@@ -69,12 +76,17 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   gtk_widget_class_set_template_from_resource (
     widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/preferences-dialog.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, ram_adjustment);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, min_ram_adjustment);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, permgen_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, width_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, height_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, mods_group);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, language_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, cache_expiration_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, paste_service_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, jvm_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, hide_on_launch_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, show_logs_on_crash_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_versions_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_loaders_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, unstable_updates_row);
@@ -86,6 +98,8 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, mangohud_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, limit_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, ram_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, min_ram_row);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, permgen_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, width_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, height_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, clear_cache_button);
@@ -307,6 +321,20 @@ configure_optional_tool_row (AdwSwitchRow *row,
 }
 
 static void
+on_paste_service_selected (GObject *object,
+                           GParamSpec *pspec G_GNUC_UNUSED,
+                           gpointer user_data)
+{
+  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+  AdwComboRow *row = ADW_COMBO_ROW (object);
+  static const char *const ids[] = { "mclogs", "0x0st", "dpaste" };
+  guint selected = adw_combo_row_get_selected (row);
+  if (self->model == NULL || self->model->settings == NULL || selected >= G_N_ELEMENTS (ids))
+    return;
+  nuvashalauncher_settings_set_log_paste_service (self->model->settings, ids[selected], NULL);
+}
+
+static void
 on_curseforge_api_key_apply (AdwEntryRow *row, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
@@ -336,6 +364,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     guint max_width = 0, max_height = 0;
 
     gtk_adjustment_set_upper (prefs->ram_adjustment, nuvashalauncher_settings_get_max_memory_mib ());
+    gtk_adjustment_set_upper (prefs->min_ram_adjustment, nuvashalauncher_settings_get_max_memory_mib ());
     nuvashalauncher_settings_window_limits (GTK_WIDGET (self), &max_width, &max_height);
     gtk_adjustment_set_upper (prefs->width_adjustment, max_width);
     gtk_adjustment_set_upper (prefs->height_adjustment, max_height);
@@ -346,6 +375,8 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     gpointer row;
     const char *target_prop;
   } bindings[] = {
+    { "hide-on-launch", prefs->hide_on_launch_row, "active" },
+    { "show-logs-on-crash", prefs->show_logs_on_crash_row, "active" },
     { "show-unstable-versions", prefs->unstable_versions_row, "active" },
     { "show-unstable-loaders", prefs->unstable_loaders_row, "active" },
     { "export-metadata", prefs->export_metadata_row, "active" },
@@ -356,6 +387,8 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     { "default-use-mangohud", prefs->mangohud_row, "active" },
     { "log-line-limit", prefs->limit_row, "value" },
     { "default-memory-mib", prefs->ram_row, "value" },
+    { "default-min-memory-mib", prefs->min_ram_row, "value" },
+    { "default-permgen-mib", prefs->permgen_row, "value" },
     { "default-game-width", prefs->width_row, "value" },
     { "default-game-height", prefs->height_row, "value" },
   };
@@ -430,6 +463,18 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     adw_combo_row_set_selected (prefs->cache_expiration_row, selected);
     g_signal_connect_object (prefs->cache_expiration_row, "notify::selected",
                              G_CALLBACK (on_cache_expiration_selected), self, 0);
+  }
+
+  {
+    static const char *const ids[] = { "mclogs", "0x0st", "dpaste" };
+    const char *cur = nuvashalauncher_settings_get_log_paste_service (settings);
+    guint selected = 0;
+    for (guint i = 0; i < G_N_ELEMENTS (ids); i++)
+      if (g_strcmp0 (cur, ids[i]) == 0)
+        selected = i;
+    adw_combo_row_set_selected (prefs->paste_service_row, selected);
+    g_signal_connect_object (prefs->paste_service_row, "notify::selected",
+                             G_CALLBACK (on_paste_service_selected), self, 0);
   }
 
   gtk_editable_set_text (

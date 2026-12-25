@@ -81,6 +81,7 @@ nuvashalauncher_instance_manager_set_string (NuvashaLauncherInstanceManager *sel
 {
   static const char *allowed[] = {
     "minecraft-version", "loader-version", "icon", "java-path", "jvm-args",
+    "account-id",
     NULL
   };
   g_autofree char *old = NULL;
@@ -152,6 +153,72 @@ nuvashalauncher_instance_manager_set_memory_mib (NuvashaLauncherInstanceManager 
   if (!nuvashalauncher_instance_manager_save (self, error))
     {
       g_object_set (instance, "memory-mib", old, NULL);
+      return FALSE;
+    }
+  return TRUE;
+}
+
+gboolean
+nuvashalauncher_instance_manager_set_min_memory_mib (NuvashaLauncherInstanceManager *self,
+                                                     NuvashaLauncherInstance *instance,
+                                                     guint min_memory_mib,
+                                                     GError **error)
+{
+  guint old = 0;
+
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  if (!g_list_store_find (self->instances, instance, NULL))
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
+                           "the instance is not registered");
+      return FALSE;
+    }
+
+  if (min_memory_mib > nuvashalauncher_settings_get_max_memory_mib ())
+    min_memory_mib = nuvashalauncher_settings_get_max_memory_mib ();
+
+  g_object_get (instance, "min-memory-mib", &old, NULL);
+  g_object_set (instance, "min-memory-mib", min_memory_mib, NULL);
+  if (!nuvashalauncher_instance_manager_save (self, error))
+    {
+      g_object_set (instance, "min-memory-mib", old, NULL);
+      return FALSE;
+    }
+  return TRUE;
+}
+
+gboolean
+nuvashalauncher_instance_manager_set_permgen_mib (NuvashaLauncherInstanceManager *self,
+                                                  NuvashaLauncherInstance *instance,
+                                                  guint permgen_mib,
+                                                  GError **error)
+{
+  guint old = 0;
+
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  if (!g_list_store_find (self->instances, instance, NULL))
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
+                           "the instance is not registered");
+      return FALSE;
+    }
+
+  if (permgen_mib > 4096)
+    permgen_mib = 4096;
+
+  g_object_get (instance, "permgen-mib", &old, NULL);
+  g_object_set (instance, "permgen-mib", permgen_mib, NULL);
+  if (!nuvashalauncher_instance_manager_save (self, error))
+    {
+      g_object_set (instance, "permgen-mib", old, NULL);
       return FALSE;
     }
   return TRUE;

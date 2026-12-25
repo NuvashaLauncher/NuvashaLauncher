@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "Offline"
 
@@ -666,6 +666,7 @@ msgid "Name"
 msgstr "Nimi"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "Luoda"
 
@@ -1213,6 +1214,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Kopio %s:sta"
@@ -1308,14 +1310,99 @@ msgstr "Kopioitu kohteeseen “%s”"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "Monistetaanko ”%s”?"
+msgid "Duplicate “%s”"
+msgstr "Monista ”%s”"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "Uuden instanssin nimi"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "Maailmat (tallennukset)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "Kuvakaappaukset"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "Modit"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Resurssipaketit"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "Varjostinpaketit"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "Asetukset ja peliasetukset"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "Lokit ja kaatumisraportit"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "Peliaika ja tilastot"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Kopioi"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "Tämä instanssi on jo käynnissä"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "Käynnistä offline-tilassa"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "Syötä kertaluonteinen offline-käyttäjänimi tälle istunnolle."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "Käyttäjänimi"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "Käynnistä"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "Pikakuvake luotu"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "Luo pikakuvake"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "Pikakuvakkeen nimi"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "Valinnainen offline-käyttäjänimi"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "Lisää sovellusvalikkoon"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "Lisää työpöydälle"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1417,6 +1504,18 @@ msgid "Change the Directory"
 msgstr "Muuta hakemistoa"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "Tili"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "Tämän instanssin käynnistyksessä käytettävä tili"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Käytä aktiivista tiliä"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "Mukautetut paikat"
 
@@ -1428,6 +1527,18 @@ msgstr "Avaa paikkakansio"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Ei asennettu"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "Käynnistä offline-tilassa…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "Käynnistä kerran offline-tilassa mukautetulla käyttäjänimellä"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "Lisää .desktop-käynnistin sovellusvalikkoon tai työpöydälle"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1507,10 +1618,6 @@ msgstr "Resurssipaketit"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "Shader-paketit"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "Modit"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1774,6 +1881,10 @@ msgid "Upload Failed"
 msgstr "Lähetys epäonnistui"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "Jakopalvelu hylkäsi lokin latauksen."
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs hylkäsi lokin lähetyksen."
 
@@ -1800,8 +1911,12 @@ msgid "Copy"
 msgstr "Kopioi"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "Lähetä palveluun mclo.gs"
+msgid "Upload Log"
+msgstr "Lataa loki"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "Lataa palveluun…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2483,8 +2598,26 @@ msgid "Show Sidebar"
 msgstr "Näytä sivupalkki"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
+msgid "Maximum RAM (MiB)"
+msgstr "Enimmäis-RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "Vähimmäis-RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Alkuperäinen keon varaus (-Xms). Aseta 0 jättääksesi pois."
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 poistaaksesi käytöstä."
+"Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 poistaaksesi "
+"käytöstä."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2584,6 +2717,10 @@ msgid "Interface language"
 msgstr "Käyttöliittymän kieli"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "Piilota käynnistin pelin ollessa käynnissä"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Javan latauslähde"
 
@@ -2612,6 +2749,14 @@ msgid "Line limit"
 msgstr "Linjarajoitus"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "Näytä lokit kaatumisen yhteydessä"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "Lokin jakopalvelu"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "Välimuisti"
 
@@ -2630,10 +2775,6 @@ msgstr "Tallenna"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "Osoite"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Resurssipaketit"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"

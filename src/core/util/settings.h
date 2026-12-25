@@ -54,6 +54,8 @@ GQuark nuvashalauncher_settings_error_quark (void);
 #define NUVASHALAUNCHER_SETTINGS_MAX_MODPACK_FILE_LIMIT_GIB 32U
 #define NUVASHALAUNCHER_SETTINGS_MAX_MODPACK_EXTRACTION_LIMIT_GIB 256U
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB 2048U
+#define NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB 512U
+#define NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB 0U
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH 854U
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT 480U
 
@@ -166,6 +168,31 @@ gboolean nuvashalauncher_settings_get_default_use_mangohud (NuvashaLauncherSetti
 gboolean nuvashalauncher_settings_set_default_use_mangohud (NuvashaLauncherSettings *self,
                                                             gboolean value,
                                                             GError **error);
+
+guint nuvashalauncher_settings_get_default_min_memory_mib (NuvashaLauncherSettings *self);
+gboolean nuvashalauncher_settings_set_default_min_memory_mib (NuvashaLauncherSettings *self,
+                                                              guint value,
+                                                              GError **error);
+
+guint nuvashalauncher_settings_get_default_permgen_mib (NuvashaLauncherSettings *self);
+gboolean nuvashalauncher_settings_set_default_permgen_mib (NuvashaLauncherSettings *self,
+                                                           guint value,
+                                                           GError **error);
+
+gboolean nuvashalauncher_settings_get_hide_on_launch (NuvashaLauncherSettings *self);
+gboolean nuvashalauncher_settings_set_hide_on_launch (NuvashaLauncherSettings *self,
+                                                      gboolean value,
+                                                      GError **error);
+
+gboolean nuvashalauncher_settings_get_show_logs_on_crash (NuvashaLauncherSettings *self);
+gboolean nuvashalauncher_settings_set_show_logs_on_crash (NuvashaLauncherSettings *self,
+                                                          gboolean value,
+                                                          GError **error);
+
+const char *nuvashalauncher_settings_get_log_paste_service (NuvashaLauncherSettings *self);
+gboolean nuvashalauncher_settings_set_log_paste_service (NuvashaLauncherSettings *self,
+                                                         const char *value,
+                                                         GError **error);
 
 G_END_DECLS
 

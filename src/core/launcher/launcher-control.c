@@ -37,9 +37,12 @@ start_preparing (NuvashaLauncher *self)
   g_object_get (self->instance, "loader", &loader, NULL);
 
   g_free (self->log_player);
-  self->log_player = account ? g_strdup (account->name) : NULL;
+  self->log_player = self->active_offline_username != NULL
+    ? g_strdup (self->active_offline_username)
+    : (account ? g_strdup (account->name) : NULL);
   log_line (self, TAG_STATE, "Nuvasha Launcher %s", NUVASHALAUNCHER_LAUNCHER_VERSION);
   log_line (self, TAG_STATE, "Mode: %s",
+            self->active_offline_username == NULL &&
             account && account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT ? "online" : "offline");
   log_section (self, "Minecraft folder");
   log_line (self, TAG_STATE, "  %s", self->game_directory);
@@ -175,6 +178,9 @@ account_for_launch (NuvashaLauncher *self)
       return FALSE;
     }
 
+  if (self->active_offline_username != NULL)
+    return TRUE;
+
   if (account == NULL)
     {
       if (self->account_id_override != NULL)
@@ -268,8 +274,10 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
   self->launch_generation++;
   g_free (self->active_quick_play_world);
   g_free (self->active_quick_play_server);
+  g_free (self->active_offline_username);
   self->active_quick_play_world = g_steal_pointer (&self->pending_quick_play_world);
   self->active_quick_play_server = g_steal_pointer (&self->pending_quick_play_server);
+  self->active_offline_username = g_steal_pointer (&self->pending_offline_username);
 
   version = nuvashalauncher_instance_component_get_version (
     self->instance, NUVASHALAUNCHER_COMPONENT_MINECRAFT);

@@ -89,6 +89,71 @@ instance_settings_on_memory_changed (GtkAdjustment *adjustment, gpointer user_da
     }
 }
 
+void
+instance_settings_on_min_memory_changed (GtkAdjustment *adjustment, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  guint value = (guint) gtk_adjustment_get_value (adjustment);
+  guint current = 0;
+  g_autoptr (GError) error = NULL;
+
+  g_object_get (self->instance, "min-memory-mib", &current, NULL);
+  if (value == current)
+    return;
+
+  if (!nuvashalauncher_instance_manager_set_min_memory_mib (self->manager, self->instance,
+                                                            value, &error))
+    {
+      instance_page_show_error (self, error);
+      gtk_adjustment_set_value (adjustment, current);
+    }
+}
+
+void
+instance_settings_on_permgen_changed (GtkAdjustment *adjustment, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  guint value = (guint) gtk_adjustment_get_value (adjustment);
+  guint current = 0;
+  g_autoptr (GError) error = NULL;
+
+  g_object_get (self->instance, "permgen-mib", &current, NULL);
+  if (value == current)
+    return;
+
+  if (!nuvashalauncher_instance_manager_set_permgen_mib (self->manager, self->instance,
+                                                         value, &error))
+    {
+      instance_page_show_error (self, error);
+      gtk_adjustment_set_value (adjustment, current);
+    }
+}
+
+void
+instance_settings_on_account_selected (GObject *object,
+                                       GParamSpec *pspec G_GNUC_UNUSED,
+                                       gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  AdwComboRow *row = ADW_COMBO_ROW (object);
+  GPtrArray *ids = g_object_get_data (G_OBJECT (row), "nuvashalauncher-account-ids");
+  guint selected = adw_combo_row_get_selected (row);
+  const char *next_id = NULL;
+  g_autofree char *current = NULL;
+  g_autoptr (GError) error = NULL;
+
+  if (ids != NULL && selected > 0 && selected - 1 < ids->len)
+    next_id = g_ptr_array_index (ids, selected - 1);
+
+  g_object_get (self->instance, "account-id", &current, NULL);
+  if (g_strcmp0 (current, next_id) == 0)
+    return;
+
+  if (!nuvashalauncher_instance_manager_set_string (self->manager, self->instance,
+                                                    "account-id", next_id, &error))
+    instance_page_show_error (self, error);
+}
+
 static void
 window_override_controls_save (WindowOverrideControls *ctrl)
 {

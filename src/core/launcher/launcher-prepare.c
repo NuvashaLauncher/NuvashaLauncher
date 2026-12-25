@@ -122,6 +122,8 @@ typedef struct {
   GPtrArray *mods;
   char *jvm_args;
   guint memory_mib;
+  guint min_memory_mib;
+  guint permgen_mib;
   guint effective_width;
   guint effective_height;
   gboolean effective_fullscreen;
@@ -156,6 +158,8 @@ static void
 finish_run_the_game (NuvashaLauncher *self,
                      const char      *effective_jvm_args,
                      guint            memory_mib,
+                     guint            min_memory_mib,
+                     guint            permgen_mib,
                      guint            effective_width,
                      guint            effective_height,
                      gboolean         effective_fullscreen,
@@ -182,7 +186,15 @@ finish_run_the_game (NuvashaLauncher *self,
       return;
     }
 
-  if (account != NULL)
+  if (self->active_offline_username != NULL)
+    {
+      offline_uuid = nuvashalauncher_account_offline_uuid (self->active_offline_username);
+      session.name = self->active_offline_username;
+      session.uuid = offline_uuid;
+      session.user_type = NUVASHALAUNCHER_LAUNCH_OFFLINE_USER_TYPE;
+      session.access_token = NUVASHALAUNCHER_LAUNCH_OFFLINE_TOKEN;
+    }
+  else if (account != NULL)
     session = nuvashalauncher_launch_session_for (account);
   else
     {
@@ -202,7 +214,9 @@ finish_run_the_game (NuvashaLauncher *self,
     self->preparation.resolved, &session,
     self->preparation.java_executable,
     self->game_directory, effective_jvm_args,
-    memory_mib, FALSE, has_xrandr, &main_class_index, &error);
+    memory_mib, min_memory_mib, permgen_mib,
+    self->preparation.java_major_version,
+    FALSE, has_xrandr, &main_class_index, &error);
 
   if (argv == NULL)
     {
@@ -408,6 +422,7 @@ on_launch_tools_ready (GObject      *source G_GNUC_UNUSED,
   self->preparation.use_gamemode = plan->find_gamemode && plan->gamemode_bin == NULL;
 
   finish_run_the_game (self, plan->jvm_args, plan->memory_mib,
+                       plan->min_memory_mib, plan->permgen_mib,
                        plan->effective_width, plan->effective_height,
                        plan->effective_fullscreen, plan->has_xrandr,
                        plan->mangohud_bin, plan->gamemode_bin,
@@ -426,6 +441,8 @@ run_the_game (NuvashaLauncher *self)
     return;
 
   guint memory_mib = 0;
+  guint min_memory_mib = 0;
+  guint permgen_mib = 0;
   guint game_width = 0;
   guint game_height = 0;
   gint game_fullscreen = -1;
@@ -446,6 +463,8 @@ run_the_game (NuvashaLauncher *self)
   g_object_get (self->instance,
                 "jvm-args", &jvm_args,
                 "memory-mib", &memory_mib,
+                "min-memory-mib", &min_memory_mib,
+                "permgen-mib", &permgen_mib,
                 "game-width", &game_width,
                 "game-height", &game_height,
                 "game-fullscreen", &game_fullscreen,
@@ -456,6 +475,10 @@ run_the_game (NuvashaLauncher *self)
 
   if (memory_mib == 0)
     memory_mib = nuvashalauncher_settings_get_default_memory_mib (settings);
+  if (min_memory_mib == 0)
+    min_memory_mib = nuvashalauncher_settings_get_default_min_memory_mib (settings);
+  if (permgen_mib == 0)
+    permgen_mib = nuvashalauncher_settings_get_default_permgen_mib (settings);
 
   guint max_memory_mib = nuvashalauncher_settings_get_max_memory_mib ();
   if (memory_mib > max_memory_mib)
@@ -506,6 +529,8 @@ run_the_game (NuvashaLauncher *self)
   plan->generation = self->launch_generation;
   plan->jvm_args = g_strdup (effective_jvm_args);
   plan->memory_mib = memory_mib;
+  plan->min_memory_mib = min_memory_mib;
+  plan->permgen_mib = permgen_mib;
   plan->effective_width = effective_width;
   plan->effective_height = effective_height;
   plan->effective_fullscreen = effective_fullscreen;

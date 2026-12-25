@@ -59,6 +59,7 @@ struct _NuvashaLauncherLogsPage
   guint scroll_idle;
   gulong first_map_handler;
   GCancellable *upload_cancellable;
+  char *upload_service;
 };
 
 /* logs-page.c */

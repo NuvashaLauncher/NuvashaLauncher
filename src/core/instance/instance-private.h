@@ -20,6 +20,9 @@ struct _NuvashaLauncherInstance
   char *java_path;
   char *jvm_args;
   guint memory_mib;
+  guint min_memory_mib;
+  guint permgen_mib;
+  char *account_id;
   guint game_width;
   guint game_height;
   gint game_fullscreen; /* -1 = global default, 0 = windowed, 1 = fullscreen */

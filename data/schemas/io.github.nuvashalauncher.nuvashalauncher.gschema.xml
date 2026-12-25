@@ -2,7 +2,7 @@
 <schemalist>
   <schema id="io.github.nuvashalauncher.nuvashalauncher" path="/io/github/nuvashalauncher/nuvashalauncher/">
     <key name="show-unstable-versions" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Show snapshot and pre-release Minecraft versions</summary>
     </key>
     <key name="log-line-limit" type="u">
@@ -10,7 +10,7 @@
       <summary>Maximum number of lines retained in the instance log view</summary>
     </key>
     <key name="show-unstable-loaders" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Show beta and unstable mod loader versions</summary>
     </key>
     <key name="allow-unstable-content-updates" type="b">
@@ -103,6 +103,26 @@
     <key name="content-provider" type="s">
       <default>'modrinth'</default>
       <summary>Last selected content provider (modrinth or curseforge)</summary>
+    </key>
+    <key name="default-min-memory-mib" type="u">
+      <default>512</default>
+      <summary>Default minimum JVM heap memory (-Xms) in MiB (0 disables -Xms)</summary>
+    </key>
+    <key name="default-permgen-mib" type="u">
+      <default>0</default>
+      <summary>Default JVM PermGen size (-XX:MaxPermSize) in MiB for older Java versions (0 disables)</summary>
+    </key>
+    <key name="hide-on-launch" type="b">
+      <default>false</default>
+      <summary>Hide the launcher window while Minecraft is running</summary>
+    </key>
+    <key name="show-logs-on-crash" type="b">
+      <default>true</default>
+      <summary>Automatically open the instance Logs tab when Minecraft crashes</summary>
+    </key>
+    <key name="log-paste-service" type="s">
+      <default>'mclogs'</default>
+      <summary>Paste service used to upload logs (mclogs, 0x0st, dpaste)</summary>
     </key>
   </schema>
 </schemalist>

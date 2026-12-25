@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "Offline"
 
@@ -673,6 +673,7 @@ msgid "Name"
 msgstr "Name"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "Erstellen"
 
@@ -1244,6 +1245,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Kopie von %s"
@@ -1339,14 +1341,99 @@ msgstr "Nach “%s” dupliziert"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "„%s“ duplizieren?"
+msgid "Duplicate “%s”"
+msgstr "„%s“ duplizieren"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "Neuer Instanzname"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "Welten (Spielstände)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "Screenshots"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "Mods"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Ressourcenpacks"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "Shader-Pakete"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "Konfigurationen und Spieleinstellungen"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "Protokolle und Absturzberichte"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "Spielzeit und Statistiken"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplizieren"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "Diese Instanz läuft bereits"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "Offline starten"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "Gib einen einmaligen Offline-Benutzernamen für diese Sitzung ein."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "Benutzername"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "Starten"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "Verknüpfung erstellt"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "Verknüpfung erstellen"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "Verknüpfungsname"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "Optionaler Offline-Benutzername"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "Zum Anwendungsmenü hinzufügen"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "Zum Desktop hinzufügen"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1449,6 +1536,18 @@ msgid "Change the Directory"
 msgstr "Ordner ändern"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "Konto"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "Konto zum Starten dieser Instanz"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Aktives Konto verwenden"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "Benutzerdefinierte Patches"
 
@@ -1460,6 +1559,18 @@ msgstr "Patches-Ordner öffnen"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Nicht installiert"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "Offline starten…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "Einmalig im Offline-Modus mit eigenem Benutzernamen starten"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "Einen .desktop-Starter zum Anwendungsmenü oder Desktop hinzufügen"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1539,10 +1650,6 @@ msgstr "Ressourcenpacks"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "Shader-Pakete"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "Mods"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1808,6 +1915,10 @@ msgid "Upload Failed"
 msgstr "Upload fehlgeschlagen"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "Der Upload-Dienst hat das Protokoll abgelehnt."
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs hat den Protokoll-Upload abgelehnt."
 
@@ -1834,8 +1945,12 @@ msgid "Copy"
 msgstr "Kopieren"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "Auf mclo.gs hochladen"
+msgid "Upload Log"
+msgstr "Protokoll hochladen"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "Hochladen auf…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2533,8 +2648,26 @@ msgid "Show Sidebar"
 msgstr "Seitenleiste anzeigen"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
+msgid "Maximum RAM (MiB)"
+msgstr "Maximaler RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "Minimaler RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Anfängliche Heap-Zuweisung (-Xms). Auf 0 setzen zum Weglassen."
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "PermGen-Größe für älteres Java 7/8 (-XX:MaxPermSize). Auf 0 setzen zum Deaktivieren."
+"PermGen-Größe für älteres Java 7/8 (-XX:MaxPermSize). Auf 0 setzen zum "
+"Deaktivieren."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2634,6 +2767,10 @@ msgid "Interface language"
 msgstr "Sprache der Oberfläche"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "Launcher ausblenden, während das Spiel läuft"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Anbieter für Java-Downloads"
 
@@ -2662,6 +2799,14 @@ msgid "Line limit"
 msgstr "Zeilenlimit"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "Protokolle bei Absturz anzeigen"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "Protokoll-Upload-Dienst"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "Cache"
 
@@ -2680,10 +2825,6 @@ msgstr "Speichern"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "Adresse"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Ressourcenpacks"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"

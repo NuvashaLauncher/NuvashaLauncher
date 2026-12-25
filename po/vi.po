@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "Ngoại tuyến"
 
@@ -665,6 +665,7 @@ msgid "Name"
 msgstr "Tên"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "Tạo nên"
 
@@ -1203,6 +1204,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Bản sao của %s"
@@ -1298,14 +1300,99 @@ msgstr "Đã sao chép vào “%s”"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "Nhân bản “%s”?"
+msgid "Duplicate “%s”"
+msgstr "Nhân bản “%s”"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "Tên phiên bản mới"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "Thế giới (bản lưu)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "Ảnh chụp màn hình"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "mod"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Gói tài nguyên"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "Gói shader"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "Cấu hình và cài đặt trò chơi"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "Nhật ký và báo cáo sự cố"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "Thời gian chơi và thống kê"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Nhân bản"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "Phiên bản này đang chạy"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "Chạy ngoại tuyến"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "Nhập tên người dùng ngoại tuyến dùng một lần cho phiên này."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "Tên người dùng"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "Khởi chạy"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "Đã tạo lối tắt"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "Tạo lối tắt"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "Tên lối tắt"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "Tên người dùng ngoại tuyến (tùy chọn)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "Thêm vào menu ứng dụng"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "Thêm vào màn hình nền"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1407,6 +1494,18 @@ msgid "Change the Directory"
 msgstr "Thay đổi thư mục"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "Tài khoản"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "Tài khoản dùng khi khởi chạy phiên bản này"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Dùng tài khoản đang hoạt động"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "Bản vá tùy chỉnh"
 
@@ -1418,6 +1517,18 @@ msgstr "Mở thư mục bản vá"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Chưa cài đặt"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "Chạy ngoại tuyến…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "Chạy một lần ở chế độ ngoại tuyến với tên người dùng tùy chỉnh"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "Thêm tệp khởi chạy .desktop vào menu ứng dụng hoặc màn hình nền"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1497,10 +1608,6 @@ msgstr "Gói tài nguyên"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "Gói đổ bóng"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "mod"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1764,6 +1871,10 @@ msgid "Upload Failed"
 msgstr "Tải lên thất bại"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "Dịch vụ đã từ chối tải lên nhật ký."
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs đã từ chối tải nhật ký lên."
 
@@ -1790,8 +1901,12 @@ msgid "Copy"
 msgstr "Sao chép"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "Tải lên mclo.gs"
+msgid "Upload Log"
+msgstr "Tải lên nhật ký"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "Tải lên…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2470,8 +2585,24 @@ msgid "Show Sidebar"
 msgstr "Hiện thanh bên"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
+msgid "Maximum RAM (MiB)"
+msgstr "RAM tối đa (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "RAM tối thiểu (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Phân bổ heap ban đầu (-Xms). Đặt 0 để bỏ qua."
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "Kích thước PermGen cho Java 7/8 cũ (-XX:MaxPermSize). Đặt 0 để tắt."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2571,6 +2702,10 @@ msgid "Interface language"
 msgstr "Ngôn ngữ giao diện"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "Ẩn trình khởi chạy khi trò chơi đang chạy"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Nguồn tải Java"
 
@@ -2599,6 +2734,14 @@ msgid "Line limit"
 msgstr "Giới hạn dòng"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "Hiển thị nhật ký khi gặp sự cố"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "Dịch vụ tải lên nhật ký"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "Bộ nhớ đệm"
 
@@ -2617,10 +2760,6 @@ msgstr "Lưu"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "Địa chỉ"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Gói tài nguyên"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"

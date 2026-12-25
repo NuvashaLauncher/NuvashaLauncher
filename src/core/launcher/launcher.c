@@ -52,6 +52,9 @@ guint nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_N_SIGNALS];
  NuvashaLauncherAccount *
 active_account (NuvashaLauncher *self)
 {
+  if (self->active_offline_username != NULL)
+    return NULL;
+
   if (self->accounts == NULL)
     return NULL;
 
@@ -60,6 +63,19 @@ active_account (NuvashaLauncher *self)
 
   if (self->account_id_override != NULL)
     return nuvashalauncher_accounts_find (self->accounts, self->account_id_override);
+
+  if (self->instance != NULL)
+    {
+      g_autofree char *instance_account_id = NULL;
+      g_object_get (self->instance, "account-id", &instance_account_id, NULL);
+      if (instance_account_id != NULL && instance_account_id[0] != '\0')
+        {
+          NuvashaLauncherAccount *bound =
+            nuvashalauncher_accounts_find (self->accounts, instance_account_id);
+          if (bound != NULL)
+            return bound;
+        }
+    }
 
   return nuvashalauncher_accounts_get_active (self->accounts);
 }
@@ -110,6 +126,7 @@ set_state (NuvashaLauncher *self,
       release_playing_account (self);
       g_clear_pointer (&self->active_quick_play_world, g_free);
       g_clear_pointer (&self->active_quick_play_server, g_free);
+      g_clear_pointer (&self->active_offline_username, g_free);
       flush_log_batch (self);
     }
 
@@ -285,6 +302,16 @@ nuvashalauncher_launcher_set_account (NuvashaLauncher *self, const char *account
   return TRUE;
 }
 
+void
+nuvashalauncher_launcher_set_offline_username (NuvashaLauncher *self,
+                                               const char *username)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self));
+  g_free (self->pending_offline_username);
+  self->pending_offline_username = (username != NULL && username[0] != '\0')
+    ? g_strdup (username) : NULL;
+}
+
 static void
 nuvashalauncher_launcher_dispose (GObject *object)
 {
@@ -336,6 +363,8 @@ nuvashalauncher_launcher_finalize (GObject *object)
   g_free (self->pending_quick_play_server);
   g_free (self->active_quick_play_world);
   g_free (self->active_quick_play_server);
+  g_free (self->pending_offline_username);
+  g_free (self->active_offline_username);
   g_free (self->detail);
   nuvashalauncher_secure_clear_string (&self->log_access_token);
   nuvashalauncher_secure_clear_string (&self->log_session);

@@ -35,7 +35,7 @@ test_defaults (void)
 {
   g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
 
-  g_assert_false (nuvashalauncher_settings_get_show_unstable_versions (settings));
+  g_assert_true (nuvashalauncher_settings_get_show_unstable_versions (settings));
   g_assert_true (nuvashalauncher_settings_get_cache_modrinth_api_responses (settings));
   g_assert_cmpint (nuvashalauncher_settings_get_cache_expiration (settings), ==,
                    NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR);
@@ -133,7 +133,7 @@ test_missing_schema_fallback (void)
 {
   g_autoptr (NuvashaLauncherSettings) settings = g_object_new (NUVASHALAUNCHER_TYPE_SETTINGS, NULL);
   g_assert_nonnull (settings);
-  g_assert_false (nuvashalauncher_settings_get_show_unstable_versions (settings));
+  g_assert_true (nuvashalauncher_settings_get_show_unstable_versions (settings));
   g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 5000);
   g_assert_cmpstr (nuvashalauncher_settings_get_language (settings), ==, "system");
 
@@ -168,13 +168,13 @@ test_settings_all_properties (void)
   g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 5000);
 
   /* Unstable loaders */
-  g_assert_false (nuvashalauncher_settings_get_show_unstable_loaders (settings));
-  g_assert_true (nuvashalauncher_settings_set_show_unstable_loaders (settings, TRUE, &error));
-  g_assert_no_error (error);
   g_assert_true (nuvashalauncher_settings_get_show_unstable_loaders (settings));
   g_assert_true (nuvashalauncher_settings_set_show_unstable_loaders (settings, FALSE, &error));
   g_assert_no_error (error);
   g_assert_false (nuvashalauncher_settings_get_show_unstable_loaders (settings));
+  g_assert_true (nuvashalauncher_settings_set_show_unstable_loaders (settings, TRUE, &error));
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_settings_get_show_unstable_loaders (settings));
 
   /* Language */
   g_autofree char *orig_lang = g_strdup (nuvashalauncher_settings_get_language (settings));

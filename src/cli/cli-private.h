@@ -71,6 +71,8 @@ int cli_sign_in_microsoft (void);
 int cli_download_java_headless (const char *major_str);
 int cli_launch_headless (const char *key,
                          const char *account_key,
+                         gboolean offline,
+                         const char *offline_username,
                          const char *world_name,
                          const char *server_address,
                          int ram_mib,

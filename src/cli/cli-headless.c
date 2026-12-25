@@ -505,6 +505,8 @@ on_launch_state (NuvashaLauncher *launcher,
 int
 cli_launch_headless (const char *key,
                  const char *account_key,
+                 gboolean offline,
+                 const char *offline_username,
                  const char *world_name,
                  const char *server_address,
                  int ram_mib,
@@ -545,8 +547,14 @@ cli_launch_headless (const char *key,
   g_autoptr (NuvashaLauncher) launcher =
     nuvashalauncher_launcher_new (instance, settings, accounts);
 
-  if (account_key != NULL &&
-      !nuvashalauncher_launcher_set_account (launcher, account_key, &error))
+  if (offline || (offline_username != NULL && offline_username[0] != '\0'))
+    {
+      const char *uname = (offline_username != NULL && offline_username[0] != '\0')
+        ? offline_username : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
+      nuvashalauncher_launcher_set_offline_username (launcher, uname);
+    }
+  else if (account_key != NULL &&
+           !nuvashalauncher_launcher_set_account (launcher, account_key, &error))
     {
       print_launch_error (nuvashalauncher_error_message (error));
       return 1;

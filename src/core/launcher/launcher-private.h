@@ -33,6 +33,8 @@ struct _NuvashaLauncher
   char *pending_quick_play_server;
   char *active_quick_play_world;
   char *active_quick_play_server;
+  char *pending_offline_username;
+  char *active_offline_username;
 
   /* Per-launch values that must not appear in game output or launcher logs. */
   char *log_access_token;
@@ -146,6 +148,9 @@ GPtrArray *nuvashalauncher_launch_build_arguments_internal (
   const char                           *game_directory,
   const char                           *jvm_args,
   guint                                 memory_mib,
+  guint                                 min_memory_mib,
+  guint                                 permgen_mib,
+  int                                   java_major_version,
   gboolean                              check_xrandr,
   gboolean                              has_xrandr,
   guint                                *main_class_index,

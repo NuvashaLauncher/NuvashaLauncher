@@ -38,6 +38,9 @@ enum
   PROP_JAVA_PATH,
   PROP_JVM_ARGS,
   PROP_MEMORY_MIB,
+  PROP_MIN_MEMORY_MIB,
+  PROP_PERMGEN_MIB,
+  PROP_ACCOUNT_ID,
   PROP_GAME_WIDTH,
   PROP_GAME_HEIGHT,
   PROP_GAME_FULLSCREEN,
@@ -263,6 +266,19 @@ nuvashalauncher_instance_set_property (GObject      *object,
       self->memory_mib = g_value_get_uint (value);
       break;
 
+    case PROP_MIN_MEMORY_MIB:
+      self->min_memory_mib = g_value_get_uint (value);
+      break;
+
+    case PROP_PERMGEN_MIB:
+      self->permgen_mib = g_value_get_uint (value);
+      break;
+
+    case PROP_ACCOUNT_ID:
+      g_free (self->account_id);
+      self->account_id = optional_string (g_value_get_string (value));
+      break;
+
     case PROP_GAME_WIDTH:
       self->game_width = g_value_get_uint (value);
       break;
@@ -378,6 +394,18 @@ nuvashalauncher_instance_get_property (GObject    *object,
       g_value_set_uint (value, self->memory_mib);
       break;
 
+    case PROP_MIN_MEMORY_MIB:
+      g_value_set_uint (value, self->min_memory_mib);
+      break;
+
+    case PROP_PERMGEN_MIB:
+      g_value_set_uint (value, self->permgen_mib);
+      break;
+
+    case PROP_ACCOUNT_ID:
+      g_value_set_string (value, self->account_id);
+      break;
+
     case PROP_GAME_WIDTH:
       g_value_set_uint (value, self->game_width);
       break;
@@ -457,6 +485,7 @@ nuvashalauncher_instance_finalize (GObject *object)
   g_free (self->icon);
   g_free (self->java_path);
   g_free (self->jvm_args);
+  g_free (self->account_id);
   g_free (self->modpack_name);
   g_free (self->modpack_summary);
   g_free (self->modpack_version_id);
@@ -534,6 +563,24 @@ nuvashalauncher_instance_class_init (NuvashaLauncherInstanceClass *klass)
                        "Maximum JVM heap memory in MiB (0 for global default)",
                        0, 1048576, 0,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+
+  properties[PROP_MIN_MEMORY_MIB] =
+    g_param_spec_uint ("min-memory-mib", "Minimum memory (MiB)",
+                       "Minimum JVM heap memory (-Xms) in MiB (0 for global default)",
+                       0, 1048576, 0,
+                       G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+
+  properties[PROP_PERMGEN_MIB] =
+    g_param_spec_uint ("permgen-mib", "PermGen (MiB)",
+                       "JVM PermGen size (-XX:MaxPermSize) in MiB (0 for global default)",
+                       0, 4096, 0,
+                       G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+
+  properties[PROP_ACCOUNT_ID] =
+    g_param_spec_string ("account-id", "Account ID",
+                         "Bound account ID for this instance, or NULL to use the active account",
+                         NULL,
+                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   properties[PROP_GAME_WIDTH] =
     g_param_spec_uint ("game-width", "Game window width",

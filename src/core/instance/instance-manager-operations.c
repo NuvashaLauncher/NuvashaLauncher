@@ -117,9 +117,40 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
   duplicate_data_free (data);
 }
 
+static gboolean
+duplicate_copy_filter (const char *name, guint depth, gpointer user_data)
+{
+  NuvashaLauncherDuplicateFlags flags = (NuvashaLauncherDuplicateFlags) GPOINTER_TO_UINT (user_data);
+
+  if (depth != 0 || name == NULL)
+    return TRUE;
+
+  if (g_strcmp0 (name, "saves") == 0)
+    return (flags & NUVASHALAUNCHER_DUPLICATE_SAVES) != 0;
+  if (g_strcmp0 (name, "screenshots") == 0)
+    return (flags & NUVASHALAUNCHER_DUPLICATE_SCREENSHOTS) != 0;
+  if (g_strcmp0 (name, "mods") == 0)
+    return (flags & NUVASHALAUNCHER_DUPLICATE_MODS) != 0;
+  if (g_strcmp0 (name, "resourcepacks") == 0 || g_strcmp0 (name, "texturepacks") == 0)
+    return (flags & NUVASHALAUNCHER_DUPLICATE_RESOURCEPACKS) != 0;
+  if (g_strcmp0 (name, "shaderpacks") == 0)
+    return (flags & NUVASHALAUNCHER_DUPLICATE_SHADERPACKS) != 0;
+  if (g_strcmp0 (name, "config") == 0 || g_strcmp0 (name, "defaultconfigs") == 0 ||
+      g_strcmp0 (name, "options.txt") == 0 || g_strcmp0 (name, "optionsof.txt") == 0 ||
+      g_strcmp0 (name, "optionsshaders.txt") == 0 || g_strcmp0 (name, "servers.dat") == 0)
+    return (flags & NUVASHALAUNCHER_DUPLICATE_CONFIGS) != 0;
+  if (g_strcmp0 (name, "logs") == 0 || g_strcmp0 (name, "crash-reports") == 0)
+    return (flags & NUVASHALAUNCHER_DUPLICATE_LOGS) != 0;
+
+  return TRUE;
+}
+
 NuvashaLauncherTaskScope *
-nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager *self,
+nuvashalauncher_instance_manager_duplicate_with_options_async (
+                                      NuvashaLauncherInstanceManager *self,
                                       NuvashaLauncherInstance *source_instance,
+                                      const char *new_name,
+                                      NuvashaLauncherDuplicateFlags flags,
                                       GAsyncReadyCallback callback,
                                       gpointer user_data)
 {
@@ -154,10 +185,17 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
   g_autofree char *icon = NULL;
   g_autofree char *java_path = NULL;
   g_autofree char *jvm_args = NULL;
+  g_autofree char *account_id = NULL;
   g_autofree char *modpack_name = NULL;
   g_autofree char *modpack_summary = NULL;
   g_autofree char *modpack_version_id = NULL;
   guint memory_mib = 0;
+  guint min_memory_mib = 0;
+  guint permgen_mib = 0;
+  guint64 play_seconds = 0;
+  gint64 last_played_at = 0;
+  guint launch_count = 0;
+  guint crash_count = 0;
   guint game_width = 0;
   guint game_height = 0;
   gint game_fullscreen = -1;
@@ -174,19 +212,28 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
                 "java-path", &java_path,
                 "jvm-args", &jvm_args,
                 "memory-mib", &memory_mib,
+                "min-memory-mib", &min_memory_mib,
+                "permgen-mib", &permgen_mib,
+                "account-id", &account_id,
                 "game-width", &game_width,
                 "game-height", &game_height,
                 "game-fullscreen", &game_fullscreen,
                 "use-dedicated-gpu", &use_dedicated_gpu,
                 "use-gamemode", &use_gamemode,
                 "use-mangohud", &use_mangohud,
+                "play-seconds", &play_seconds,
+                "last-played-at", &last_played_at,
+                "launch-count", &launch_count,
+                "crash-count", &crash_count,
                 "modpack-name", &modpack_name,
                 "modpack-summary", &modpack_summary,
                 "modpack-version-id", &modpack_version_id,
                 NULL);
 
   g_autofree char *id = g_uuid_string_random ();
-  g_autofree char *raw_name = g_strdup_printf (_("Copy of %s"), source_name);
+  g_autofree char *raw_name = (new_name != NULL && new_name[0] != '\0')
+    ? g_strdup (new_name)
+    : g_strdup_printf (_("Copy of %s"), source_name);
   g_autofree char *name = nuvashalauncher_instance_sanitize_name (raw_name);
   g_autofree char *unique_name = unique_instance_name (self, name);
   g_autofree char *directory = unused_instance_directory (self, unique_name);
@@ -231,6 +278,9 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
                 "java-path", java_path,
                 "jvm-args", jvm_args,
                 "memory-mib", memory_mib,
+                "min-memory-mib", min_memory_mib,
+                "permgen-mib", permgen_mib,
+                "account-id", account_id,
                 "game-width", game_width,
                 "game-height", game_height,
                 "game-fullscreen", game_fullscreen,
@@ -242,6 +292,13 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
                 "modpack-summary", modpack_summary,
                 "modpack-version-id", modpack_version_id,
                 NULL);
+  if ((flags & NUVASHALAUNCHER_DUPLICATE_STATS) != 0)
+    g_object_set (copy,
+                  "play-seconds", play_seconds,
+                  "last-played-at", last_played_at,
+                  "launch-count", launch_count,
+                  "crash-count", crash_count,
+                  NULL);
 
   g_autoptr (GError) instances_error = NULL;
   if (!nuvashalauncher_fs_make_directory (self->instances_dir, 0755,
@@ -274,11 +331,26 @@ nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager
   g_autoptr (GFile) source_file = g_file_new_for_path (source_directory);
   g_autoptr (GFile) copy_file = g_file_new_build_filename (stage, "instance", NULL);
 
-  data->copy_scope = copy_tree_async (source_file, copy_file,
-                                      duplicate_copy_ready, data);
+  data->copy_scope = nuvashalauncher_fs_copy_tree_filtered_async (
+    source_file, copy_file,
+    flags == NUVASHALAUNCHER_DUPLICATE_ALL ? NULL : duplicate_copy_filter,
+    GUINT_TO_POINTER ((guint) flags), NULL,
+    duplicate_copy_ready, data);
   nuvashalauncher_task_scope_follow_cancellable (
     data->copy_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));
   return nuvashalauncher_task_scope_ref (task_scope);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager *self,
+                                      NuvashaLauncherInstance *source_instance,
+                                      GAsyncReadyCallback callback,
+                                      gpointer user_data)
+{
+  return nuvashalauncher_instance_manager_duplicate_with_options_async (
+    self, source_instance, NULL,
+    NUVASHALAUNCHER_DUPLICATE_ALL & ~NUVASHALAUNCHER_DUPLICATE_STATS,
+    callback, user_data);
 }
 
 NuvashaLauncherInstance *

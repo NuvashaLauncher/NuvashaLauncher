@@ -6,6 +6,7 @@
 
 #include "instance-page-private.h"
 #include "modpack/modpack-curseforge.h"
+#include "util/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "download/download.h"
 #include "download/downloads.h"
@@ -584,19 +585,63 @@ on_duplicate_ready (GObject *source, GAsyncResult *result, gpointer user_data)
   g_free (wait);
 }
 
+typedef struct {
+  NuvashaLauncherInstancePage *page;
+  GtkWidget *name_entry;
+  GtkWidget *saves_check;
+  GtkWidget *screenshots_check;
+  GtkWidget *mods_check;
+  GtkWidget *resourcepacks_check;
+  GtkWidget *shaderpacks_check;
+  GtkWidget *configs_check;
+  GtkWidget *logs_check;
+  GtkWidget *stats_check;
+} DuplicateDialogData;
+
+static void
+duplicate_dialog_data_free (DuplicateDialogData *data)
+{
+  g_clear_object (&data->page);
+  g_free (data);
+}
+
 static void
 on_duplicate_response (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  g_autoptr (NuvashaLauncherInstancePage) self = user_data;
+  DuplicateDialogData *data = user_data;
   const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (g_strcmp0 (response, "duplicate") != 0)
-    return;
+  if (g_strcmp0 (response, "duplicate") == 0 && data->page != NULL)
+    {
+      const char *raw_name = gtk_editable_get_text (GTK_EDITABLE (data->name_entry));
+      g_autofree char *name = g_strstrip (g_strdup (raw_name != NULL ? raw_name : ""));
+      NuvashaLauncherDuplicateFlags flags = 0;
 
-  ChangeDirectoryWait *wait = g_new0 (ChangeDirectoryWait, 1);
-  wait->page = g_object_ref (self);
-  wait->operation = nuvashalauncher_instance_manager_duplicate_async (
-    self->manager, self->instance, on_duplicate_ready, wait);
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->saves_check)))
+        flags |= NUVASHALAUNCHER_DUPLICATE_SAVES;
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->screenshots_check)))
+        flags |= NUVASHALAUNCHER_DUPLICATE_SCREENSHOTS;
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->mods_check)))
+        flags |= NUVASHALAUNCHER_DUPLICATE_MODS;
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->resourcepacks_check)))
+        flags |= NUVASHALAUNCHER_DUPLICATE_RESOURCEPACKS;
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->shaderpacks_check)))
+        flags |= NUVASHALAUNCHER_DUPLICATE_SHADERPACKS;
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->configs_check)))
+        flags |= NUVASHALAUNCHER_DUPLICATE_CONFIGS;
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->logs_check)))
+        flags |= NUVASHALAUNCHER_DUPLICATE_LOGS;
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->stats_check)))
+        flags |= NUVASHALAUNCHER_DUPLICATE_STATS;
+
+      ChangeDirectoryWait *wait = g_new0 (ChangeDirectoryWait, 1);
+      wait->page = g_object_ref (data->page);
+      wait->operation = nuvashalauncher_instance_manager_duplicate_with_options_async (
+        data->page->manager, data->page->instance,
+        name[0] != '\0' ? name : NULL, flags, on_duplicate_ready, wait);
+    }
+
+  duplicate_dialog_data_free (data);
 }
 
 void
@@ -604,17 +649,70 @@ on_duplicate_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   g_autofree char *name = instance_string (self->instance, "name");
-  g_autofree char *heading = g_strdup_printf (_("Duplicate “%s”?"), name);
+  g_autofree char *heading = g_strdup_printf (_("Duplicate “%s”"), name);
+  g_autofree char *default_copy_name = g_strdup_printf (_("Copy of %s"), name);
   AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, NULL));
 
+  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+  GtkWidget *name_entry = gtk_entry_new ();
+  gtk_entry_set_placeholder_text (GTK_ENTRY (name_entry), _("New instance name"));
+  gtk_editable_set_text (GTK_EDITABLE (name_entry), default_copy_name);
+  gtk_box_append (GTK_BOX (box), name_entry);
+
+  GtkWidget *saves_check = gtk_check_button_new_with_label (_("Worlds (saves)"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (saves_check), TRUE);
+  gtk_box_append (GTK_BOX (box), saves_check);
+
+  GtkWidget *screenshots_check = gtk_check_button_new_with_label (_("Screenshots"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (screenshots_check), TRUE);
+  gtk_box_append (GTK_BOX (box), screenshots_check);
+
+  GtkWidget *mods_check = gtk_check_button_new_with_label (_("Mods"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (mods_check), TRUE);
+  gtk_box_append (GTK_BOX (box), mods_check);
+
+  GtkWidget *resourcepacks_check = gtk_check_button_new_with_label (_("Resource packs"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (resourcepacks_check), TRUE);
+  gtk_box_append (GTK_BOX (box), resourcepacks_check);
+
+  GtkWidget *shaderpacks_check = gtk_check_button_new_with_label (_("Shader packs"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (shaderpacks_check), TRUE);
+  gtk_box_append (GTK_BOX (box), shaderpacks_check);
+
+  GtkWidget *configs_check = gtk_check_button_new_with_label (_("Configs and game settings"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (configs_check), TRUE);
+  gtk_box_append (GTK_BOX (box), configs_check);
+
+  GtkWidget *logs_check = gtk_check_button_new_with_label (_("Logs and crash reports"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (logs_check), FALSE);
+  gtk_box_append (GTK_BOX (box), logs_check);
+
+  GtkWidget *stats_check = gtk_check_button_new_with_label (_("Playtime and statistics"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (stats_check), FALSE);
+  gtk_box_append (GTK_BOX (box), stats_check);
+
+  adw_alert_dialog_set_extra_child (alert, box);
   adw_alert_dialog_set_heading_use_markup (alert, FALSE);
   adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"),
                                   "duplicate", _("Duplicate"), NULL);
   adw_alert_dialog_set_response_appearance (alert, "duplicate", ADW_RESPONSE_SUGGESTED);
-  adw_alert_dialog_set_default_response (alert, "cancel");
+  adw_alert_dialog_set_default_response (alert, "duplicate");
   adw_alert_dialog_set_close_response (alert, "cancel");
+
+  DuplicateDialogData *data = g_new0 (DuplicateDialogData, 1);
+  data->page = g_object_ref (self);
+  data->name_entry = name_entry;
+  data->saves_check = saves_check;
+  data->screenshots_check = screenshots_check;
+  data->mods_check = mods_check;
+  data->resourcepacks_check = resourcepacks_check;
+  data->shaderpacks_check = shaderpacks_check;
+  data->configs_check = configs_check;
+  data->logs_check = logs_check;
+  data->stats_check = stats_check;
+
   adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL,
-                           on_duplicate_response, g_object_ref (self));
+                           on_duplicate_response, data);
 }
 
 static void
@@ -683,4 +781,184 @@ on_delete_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
   adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
                            on_delete_chosen, g_object_ref (self));
+}
+
+/* ---------------------------------------------------------- *
+ * Launch Offline with Custom Username
+ * ---------------------------------------------------------- */
+
+typedef struct {
+  NuvashaLauncherInstancePage *page;
+  GtkWidget *entry;
+} LaunchOfflineDialogData;
+
+static void
+launch_offline_dialog_data_free (LaunchOfflineDialogData *data)
+{
+  g_clear_object (&data->page);
+  g_free (data);
+}
+
+static void
+on_launch_offline_response (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  LaunchOfflineDialogData *data = user_data;
+  const char *response =
+    adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+
+  if (g_strcmp0 (response, "launch") == 0 && data->page != NULL && data->page->launcher != NULL)
+    {
+      const char *raw = gtk_editable_get_text (GTK_EDITABLE (data->entry));
+      g_autofree char *trimmed = g_strstrip (g_strdup (raw != NULL ? raw : ""));
+      const char *username = trimmed[0] != '\0' ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
+
+      nuvashalauncher_launcher_set_offline_username (data->page->launcher, username);
+      nuvashalauncher_launcher_start (data->page->launcher);
+    }
+
+  launch_offline_dialog_data_free (data);
+}
+
+void
+on_launch_offline_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  if (self->launcher == NULL)
+    return;
+
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
+    {
+      instance_page_show_toast (self, _("This instance is already running"));
+      return;
+    }
+
+  AdwAlertDialog *alert = ADW_ALERT_DIALOG (
+    adw_alert_dialog_new (_("Launch Offline"),
+                          _("Enter a one-shot offline username for this session.")));
+
+  GtkWidget *entry = gtk_entry_new ();
+  gtk_entry_set_placeholder_text (GTK_ENTRY (entry), _("Username"));
+  NuvashaLauncherAccounts *accounts = nuvashalauncher_launcher_get_accounts (self->launcher);
+  NuvashaLauncherAccount *active = accounts != NULL ? nuvashalauncher_accounts_get_active (accounts) : NULL;
+  gtk_editable_set_text (GTK_EDITABLE (entry),
+                         (active != NULL && active->name != NULL && active->name[0] != '\0')
+                           ? active->name
+                           : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME);
+  adw_alert_dialog_set_extra_child (alert, entry);
+
+  adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"),
+                                  "launch", _("Launch"), NULL);
+  adw_alert_dialog_set_response_appearance (alert, "launch", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_default_response (alert, "launch");
+  adw_alert_dialog_set_close_response (alert, "cancel");
+
+  LaunchOfflineDialogData *data = g_new0 (LaunchOfflineDialogData, 1);
+  data->page = g_object_ref (self);
+  data->entry = entry;
+
+  adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
+                           on_launch_offline_response, data);
+}
+
+/* ---------------------------------------------------------- *
+ * Create .desktop Shortcut
+ * ---------------------------------------------------------- */
+
+typedef struct {
+  NuvashaLauncherInstancePage *page;
+  GtkWidget *name_entry;
+  GtkWidget *offline_entry;
+  GtkWidget *app_menu_check;
+  GtkWidget *desktop_check;
+} ShortcutDialogData;
+
+static void
+shortcut_dialog_data_free (ShortcutDialogData *data)
+{
+  g_clear_object (&data->page);
+  g_free (data);
+}
+
+static void
+on_create_shortcut_response (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  ShortcutDialogData *data = user_data;
+  const char *response =
+    adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+
+  if (g_strcmp0 (response, "create") == 0 && data->page != NULL && data->page->instance != NULL)
+    {
+      const char *name = gtk_editable_get_text (GTK_EDITABLE (data->name_entry));
+      const char *offline_raw = gtk_editable_get_text (GTK_EDITABLE (data->offline_entry));
+      g_autofree char *offline_user = g_strstrip (g_strdup (offline_raw != NULL ? offline_raw : ""));
+      NuvashaLauncherShortcutTarget targets = 0;
+
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->app_menu_check)))
+        targets |= NUVASHALAUNCHER_SHORTCUT_APP_MENU;
+      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->desktop_check)))
+        targets |= NUVASHALAUNCHER_SHORTCUT_DESKTOP;
+
+      if (targets == 0)
+        targets = NUVASHALAUNCHER_SHORTCUT_APP_MENU;
+
+      g_autoptr (GError) error = NULL;
+      g_autofree char *created_path = NULL;
+      if (nuvashalauncher_desktop_shortcut_create (
+            data->page->instance, name, NULL, NULL,
+            offline_user[0] != '\0' ? offline_user : NULL,
+            targets, &created_path, &error))
+        instance_page_show_toast (data->page, _("Desktop shortcut created"));
+      else
+        instance_page_show_error (data->page, error);
+    }
+
+  shortcut_dialog_data_free (data);
+}
+
+void
+on_create_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  if (self->instance == NULL)
+    return;
+
+  g_autofree char *inst_name = instance_string (self->instance, "name");
+  AdwAlertDialog *alert = ADW_ALERT_DIALOG (
+    adw_alert_dialog_new (_("Create Shortcut"), NULL));
+
+  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
+
+  GtkWidget *name_entry = gtk_entry_new ();
+  gtk_entry_set_placeholder_text (GTK_ENTRY (name_entry), _("Shortcut name"));
+  gtk_editable_set_text (GTK_EDITABLE (name_entry), inst_name != NULL ? inst_name : "");
+  gtk_box_append (GTK_BOX (box), name_entry);
+
+  GtkWidget *offline_entry = gtk_entry_new ();
+  gtk_entry_set_placeholder_text (GTK_ENTRY (offline_entry), _("Optional offline username"));
+  gtk_box_append (GTK_BOX (box), offline_entry);
+
+  GtkWidget *app_menu_check = gtk_check_button_new_with_label (_("Add to application menu"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (app_menu_check), TRUE);
+  gtk_box_append (GTK_BOX (box), app_menu_check);
+
+  GtkWidget *desktop_check = gtk_check_button_new_with_label (_("Add to desktop"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (desktop_check), FALSE);
+  gtk_box_append (GTK_BOX (box), desktop_check);
+
+  adw_alert_dialog_set_extra_child (alert, box);
+  adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"),
+                                  "create", _("Create"), NULL);
+  adw_alert_dialog_set_response_appearance (alert, "create", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_default_response (alert, "create");
+  adw_alert_dialog_set_close_response (alert, "cancel");
+
+  ShortcutDialogData *data = g_new0 (ShortcutDialogData, 1);
+  data->page = g_object_ref (self);
+  data->name_entry = name_entry;
+  data->offline_entry = offline_entry;
+  data->app_menu_check = app_menu_check;
+  data->desktop_check = desktop_check;
+
+  adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
+                           on_create_shortcut_response, data);
 }

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "Offline"
 
@@ -666,6 +666,7 @@ msgid "Name"
 msgstr "Navn"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "Skabe"
 
@@ -1213,6 +1214,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Kopi af %s"
@@ -1308,14 +1310,99 @@ msgstr "Duplikeret til “%s”"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "Duplikér »%s«?"
+msgid "Duplicate “%s”"
+msgstr "Duplikér “%s”"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "Nyt instansnavn"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "Verdener (gemte spil)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "Skærmbilleder"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "Mods"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Ressourcepakker"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "Shader-pakker"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "Konfigurationer og spilindstillinger"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "Logs og nedbrudsrapporter"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "Spilletid og statistik"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplikere"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "Denne instans kører allerede"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "Start offline"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "Indtast et engangs-offlinebrugernavn til denne session."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "Brugernavn"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "Start"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "Genvej oprettet"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "Opret genvej"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "Genvejsnavn"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "Valgfrit offline-brugernavn"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "Tilføj til programmenu"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "Tilføj til skrivebord"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1418,6 +1505,18 @@ msgid "Change the Directory"
 msgstr "Skift mappen"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "Konto"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "Konto brugt ved start af denne instans"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Brug aktiv konto"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "Tilpassede patches"
 
@@ -1429,6 +1528,18 @@ msgstr "Åbn patches-mappe"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Ikke installeret"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "Start offline…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "Start én gang i offline-tilstand med et brugerdefineret brugernavn"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "Tilføj en .desktop-genvej til din programmenu eller dit skrivebord"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1508,10 +1619,6 @@ msgstr "Ressourcepakker"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "Shader-pakker"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "Mods"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1775,6 +1882,10 @@ msgid "Upload Failed"
 msgstr "Upload mislykkedes"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "Uploadtjenesten afviste loguploaden."
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs afviste upload af loggen."
 
@@ -1801,8 +1912,12 @@ msgid "Copy"
 msgstr "Kopiér"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "Upload til mclo.gs"
+msgid "Upload Log"
+msgstr "Upload log"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "Upload til…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2484,8 +2599,26 @@ msgid "Show Sidebar"
 msgstr "Vis sidepanel"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
+msgid "Maximum RAM (MiB)"
+msgstr "Maksimal RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "Minimal RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Indledende heap-allokering (-Xms). Sæt til 0 for at udelade."
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "Ældre Java 7/8 PermGen-størrelse (-XX:MaxPermSize). Sæt til 0 for at deaktivere."
+"Ældre Java 7/8 PermGen-størrelse (-XX:MaxPermSize). Sæt til 0 for at "
+"deaktivere."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2585,6 +2718,10 @@ msgid "Interface language"
 msgstr "Interface sprog"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "Skjul launcher mens spillet kører"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Kilde til Java-downloads"
 
@@ -2613,6 +2750,14 @@ msgid "Line limit"
 msgstr "Linjegrænse"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "Vis logs ved nedbrud"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "Log-uploadtjeneste"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "Cache"
 
@@ -2631,10 +2776,6 @@ msgstr "Gem"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "Adresse"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Ressourcepakker"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"

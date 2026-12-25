@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "Offline"
 
@@ -686,6 +686,7 @@ msgid "Name"
 msgstr "Jméno"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "Vytvořit"
 
@@ -1233,6 +1234,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "Kopie %s"
@@ -1328,14 +1330,99 @@ msgstr "Duplikováno do „%s“"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "Duplikovat „%s“?"
+msgid "Duplicate “%s”"
+msgstr "Duplikovat „%s“"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "Název nové instance"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "Světy (uložené hry)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "Snímky obrazovky"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "Modifikace"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "Balíčky zdrojů"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "Shader packy"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "Konfigurace a nastavení hry"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "Protokoly a hlášení o pádech"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "Herní čas a statistiky"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "Duplikát"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "Tato instance již běží"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "Spustit offline"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "Zadejte jednorázové offline uživatelské jméno pro tuto relaci."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "Uživatelské jméno"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "Spustit"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "Zástupce vytvořen"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "Vytvořit zástupce"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "Název zástupce"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "Volitelné offline uživatelské jméno"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "Přidat do nabídky aplikací"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "Přidat na plochu"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1438,6 +1525,18 @@ msgid "Change the Directory"
 msgstr "Změňte adresář"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "Účet"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "Účet použitý při spuštění této instance"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "Použít aktivní účet"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "Vlastní záplaty"
 
@@ -1449,6 +1548,18 @@ msgstr "Otevřít složku záplat"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "Není nainstalováno"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "Spustit offline…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "Spustit jednou v offline režimu s vlastním jménem"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "Přidat spouštěč .desktop do nabídky aplikací nebo na plochu"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1528,10 +1639,6 @@ msgstr "Balíčky zdrojů"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "Balíčky shaderů"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "Modifikace"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1795,6 +1902,10 @@ msgid "Upload Failed"
 msgstr "Nahrání selhalo"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "Služba odmítla nahrání protokolu."
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs odmítl nahrání protokolu."
 
@@ -1821,8 +1932,12 @@ msgid "Copy"
 msgstr "Kopírovat"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "Nahrát na mclo.gs"
+msgid "Upload Log"
+msgstr "Nahrát protokol"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "Nahrát na…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2499,8 +2614,26 @@ msgid "Show Sidebar"
 msgstr "Zobrazit postranní panel"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
+msgid "Maximum RAM (MiB)"
+msgstr "Maximální RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "Minimální RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Počáteční alokace haldy (-Xms). Nastavte na 0 pro vynechání."
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "Velikost PermGen pro starší Java 7/8 (-XX:MaxPermSize). Nastavte na 0 pro vypnutí."
+"Velikost PermGen pro starší Java 7/8 (-XX:MaxPermSize). Nastavte na 0 pro "
+"vypnutí."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2600,6 +2733,10 @@ msgid "Interface language"
 msgstr "Jazyk rozhraní"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "Skrýt spouštěč při spuštěné hře"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Zdroj pro stažení Javy"
 
@@ -2628,6 +2765,14 @@ msgid "Line limit"
 msgstr "Limit linky"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "Zobrazit protokoly při pádu"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "Služba pro nahrávání protokolů"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "Cache"
 
@@ -2646,10 +2791,6 @@ msgstr "Uložit"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "Adresa"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "Balíčky zdrojů"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"

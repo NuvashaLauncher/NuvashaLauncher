@@ -45,6 +45,7 @@ src/core/download/download.c
 src/core/download/downloads.c
 src/core/download/http-client.c
 src/core/util/context.c
+src/core/util/desktop-shortcut.c
 src/core/util/errors.c
 src/ui/widgets/download-row.c
 src/ui/widgets/filter-entry.c

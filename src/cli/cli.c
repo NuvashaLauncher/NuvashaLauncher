@@ -20,6 +20,8 @@ typedef struct {
   gboolean keep_files;
   gboolean clear_cache;
   gboolean quiet;
+  gboolean offline;
+  char *offline_username;
   char *ram;
   char *import_path;
   char *launch_key;
@@ -52,6 +54,7 @@ cli_options_clear (CliOptions *opts)
   g_free (opts->account_key);
   g_free (opts->server_address);
   g_free (opts->world_name);
+  g_free (opts->offline_username);
   g_free (opts->ram);
   g_free (opts->jvm_args);
   g_free (opts->list_worlds);
@@ -75,6 +78,8 @@ static const GOptionEntry cli_option_templates[] = {
   { "import", 'i', 0, G_OPTION_ARG_FILENAME, NULL, "Import a local .mrpack", "FILE" },
   { "launch", 'l', 0, G_OPTION_ARG_STRING, NULL, "Launch an instance by UUID or name", "INSTANCE" },
   { "account", 'a', 0, G_OPTION_ARG_STRING, NULL, "Use this account for --launch", "ACCOUNT" },
+  { "offline", 0, 0, G_OPTION_ARG_NONE, NULL, "Launch offline with a one-shot username when using --launch", NULL },
+  { "username", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom offline username for --launch --offline", "NAME" },
   { "server", 's', 0, G_OPTION_ARG_STRING, NULL, "Join a server directly when using --launch", "ADDRESS" },
   { "world", 0, 0, G_OPTION_ARG_STRING, NULL, "Join a singleplayer world directly when using --launch", "WORLD" },
   { "ram", 0, 0, G_OPTION_ARG_STRING, NULL, "Maximum RAM in MiB for --launch", "MIB" },
@@ -114,6 +119,8 @@ build_option_context (CliOptions *opts)
     &opts->import_path,
     &opts->launch_key,
     &opts->account_key,
+    &opts->offline,
+    &opts->offline_username,
     &opts->server_address,
     &opts->world_name,
     &opts->ram,
@@ -210,7 +217,7 @@ option_takes_value (const char *arg)
   static const char *const value_opts[] = {
     "--launch", "--create-instance", "--delete-instance", "--rename-instance",
     "--duplicate-instance", "--set-instance", "--import", "--export",
-    "--account", "--loader", "--loader-version", "--version-mc",
+    "--account", "--username", "--loader", "--loader-version", "--version-mc",
     "--memory", "--width", "--height", "--java", "--jvm-args",
     "--download-java", "--completion-values", "--list-instances",
     "--list-accounts", "--info",
@@ -343,6 +350,10 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "multiple conflicting actions specified";
   else if (opts.account_key != NULL && opts.launch_key == NULL)
     err_msg = "--account can only be used with --launch";
+  else if ((opts.offline || opts.offline_username != NULL) && opts.launch_key == NULL)
+    err_msg = "--offline and --username can only be used with --launch";
+  else if (opts.account_key != NULL && (opts.offline || opts.offline_username != NULL))
+    err_msg = "--account cannot be used with --offline or --username";
   else if ((opts.server_address != NULL || opts.world_name != NULL) && opts.launch_key == NULL)
     err_msg = "--server and --world can only be used with --launch";
   else if (opts.server_address != NULL && opts.world_name != NULL)
@@ -423,6 +434,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     *exit_code = cli_clear_cache ();
   else if (opts.launch_key != NULL)
     *exit_code = cli_launch_headless (opts.launch_key, opts.account_key,
+                                  opts.offline, opts.offline_username,
                                   opts.world_name, opts.server_address,
                                   (int) ram_mib, opts.jvm_args, opts.quiet);
   else

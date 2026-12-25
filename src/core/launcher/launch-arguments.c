@@ -164,6 +164,9 @@ nuvashalauncher_launch_build_arguments_internal (
   const char                           *game_directory,
   const char                           *jvm_args,
   guint                                 memory_mib,
+  guint                                 min_memory_mib,
+  guint                                 permgen_mib,
+  int                                   java_major_version,
   gboolean                              check_xrandr,
   gboolean                              has_xrandr,
   guint                                *main_class_index,
@@ -265,7 +268,24 @@ nuvashalauncher_launch_build_arguments_internal (
   if (!add_shell_words (argv, jvm_args, error))
     return NULL;
 
-  /* Add -Xmx<memory_mib>M only when the user did not specify -Xmx in jvm_args. */
+  /* Add -Xms / -Xmx / -XX:MaxPermSize only when not already specified in jvm_args. */
+  if (permgen_mib > 0 && (java_major_version <= 0 || java_major_version <= 8))
+    {
+      gboolean has_user_permgen = FALSE;
+      for (guint i = user_args_start; i < argv->len; i++)
+        {
+          const char *arg = g_ptr_array_index (argv, i);
+          if (g_str_has_prefix (arg, "-XX:MaxPermSize="))
+            {
+              has_user_permgen = TRUE;
+              break;
+            }
+        }
+      if (!has_user_permgen)
+        g_ptr_array_insert (argv, (gint) user_args_start,
+                            g_strdup_printf ("-XX:MaxPermSize=%um", permgen_mib));
+    }
+
   if (memory_mib > 0)
     {
       gboolean has_user_xmx = FALSE;
@@ -281,6 +301,25 @@ nuvashalauncher_launch_build_arguments_internal (
       if (!has_user_xmx)
         g_ptr_array_insert (argv, (gint) user_args_start,
                             g_strdup_printf ("-Xmx%uM", memory_mib));
+    }
+
+  if (min_memory_mib > 0)
+    {
+      guint effective_min = (memory_mib > 0 && min_memory_mib > memory_mib)
+        ? memory_mib : min_memory_mib;
+      gboolean has_user_xms = FALSE;
+      for (guint i = user_args_start; i < argv->len; i++)
+        {
+          const char *arg = g_ptr_array_index (argv, i);
+          if (g_str_has_prefix (arg, "-Xms"))
+            {
+              has_user_xms = TRUE;
+              break;
+            }
+        }
+      if (!has_user_xms)
+        g_ptr_array_insert (argv, (gint) user_args_start,
+                            g_strdup_printf ("-Xms%uM", effective_min));
     }
 
   /* LWJGL 2 tries to execute xrandr without checking whether it exists. This
@@ -349,7 +388,26 @@ nuvashalauncher_launch_build_arguments_with_memory (
   GError                              **error)
 {
   return nuvashalauncher_launch_build_arguments_internal (
-    resolved, session, java_executable, game_directory, jvm_args, memory_mib,
+    resolved, session, java_executable, game_directory, jvm_args,
+    memory_mib, 0, 0, 0, TRUE, FALSE, NULL, error);
+}
+
+GPtrArray *
+nuvashalauncher_launch_build_arguments_with_memory_opts (
+  const NuvashaLauncherResolvedVersion *resolved,
+  const NuvashaLauncherLaunchSession   *session,
+  const char                           *java_executable,
+  const char                           *game_directory,
+  const char                           *jvm_args,
+  guint                                 memory_mib,
+  guint                                 min_memory_mib,
+  guint                                 permgen_mib,
+  int                                   java_major_version,
+  GError                              **error)
+{
+  return nuvashalauncher_launch_build_arguments_internal (
+    resolved, session, java_executable, game_directory, jvm_args,
+    memory_mib, min_memory_mib, permgen_mib, java_major_version,
     TRUE, FALSE, NULL, error);
 }
 

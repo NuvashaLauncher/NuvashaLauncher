@@ -17,6 +17,20 @@
     <property name="page-increment">1024</property>
   </object>
 
+  <object class="GtkAdjustment" id="min_ram_adjustment">
+    <property name="lower">0</property>
+    <property name="upper">16384</property>
+    <property name="step-increment">128</property>
+    <property name="page-increment">1024</property>
+  </object>
+
+  <object class="GtkAdjustment" id="permgen_adjustment">
+    <property name="lower">0</property>
+    <property name="upper">4096</property>
+    <property name="step-increment">64</property>
+    <property name="page-increment">256</property>
+  </object>
+
   <object class="GtkAdjustment" id="width_adjustment">
     <property name="lower">320</property>
     <property name="upper">3840</property>
@@ -46,6 +60,12 @@
             <child>
               <object class="AdwComboRow" id="language_row">
                 <property name="title" translatable="yes">Interface language</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="hide_on_launch_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Hide launcher while game is running</property>
               </object>
             </child>
           </object>
@@ -83,8 +103,30 @@
             <child>
               <object class="AdwSpinRow" id="ram_row">
                 <property name="use-markup">false</property>
-                <property name="title" translatable="yes">RAM (MiB)</property>
+                <property name="title" translatable="yes">Maximum RAM (MiB)</property>
                 <property name="adjustment">ram_adjustment</property>
+                <property name="digits">0</property>
+                <property name="numeric">true</property>
+                <property name="update-policy">if-valid</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="min_ram_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Minimum RAM (MiB)</property>
+                <property name="subtitle" translatable="yes">Initial heap allocation (-Xms). Set to 0 to omit.</property>
+                <property name="adjustment">min_ram_adjustment</property>
+                <property name="digits">0</property>
+                <property name="numeric">true</property>
+                <property name="update-policy">if-valid</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="permgen_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">PermGen (MiB)</property>
+                <property name="subtitle" translatable="yes">Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable.</property>
+                <property name="adjustment">permgen_adjustment</property>
                 <property name="digits">0</property>
                 <property name="numeric">true</property>
                 <property name="update-policy">if-valid</property>
@@ -200,6 +242,27 @@
                 <property name="adjustment">log_limit_adjustment</property>
                 <property name="digits">0</property>
                 <property name="numeric">true</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="show_logs_on_crash_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Show logs on crash</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="paste_service_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Log paste service</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item>mclo.gs</item>
+                      <item>0x0.st</item>
+                      <item>dpaste.org</item>
+                    </items>
+                  </object>
+                </property>
               </object>
             </child>
           </object>

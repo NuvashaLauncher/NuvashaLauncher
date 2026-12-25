@@ -132,6 +132,14 @@ gboolean nuvashalauncher_instance_manager_set_memory_mib (NuvashaLauncherInstanc
                                               NuvashaLauncherInstance *instance,
                                               guint memory_mib,
                                               GError **error);
+gboolean nuvashalauncher_instance_manager_set_min_memory_mib (NuvashaLauncherInstanceManager *self,
+                                                              NuvashaLauncherInstance *instance,
+                                                              guint min_memory_mib,
+                                                              GError **error);
+gboolean nuvashalauncher_instance_manager_set_permgen_mib (NuvashaLauncherInstanceManager *self,
+                                                           NuvashaLauncherInstance *instance,
+                                                           guint permgen_mib,
+                                                           GError **error);
 gboolean nuvashalauncher_instance_manager_set_window_settings (NuvashaLauncherInstanceManager *self,
                                                                NuvashaLauncherInstance *instance,
                                                                guint game_width,
@@ -194,11 +202,31 @@ gboolean nuvashalauncher_instance_manager_change_directory_finish (NuvashaLaunch
                                                         GAsyncResult *result,
                                                         GError **error);
 
+typedef enum {
+  NUVASHALAUNCHER_DUPLICATE_SAVES         = 1 << 0,
+  NUVASHALAUNCHER_DUPLICATE_SCREENSHOTS   = 1 << 1,
+  NUVASHALAUNCHER_DUPLICATE_MODS          = 1 << 2,
+  NUVASHALAUNCHER_DUPLICATE_RESOURCEPACKS = 1 << 3,
+  NUVASHALAUNCHER_DUPLICATE_SHADERPACKS   = 1 << 4,
+  NUVASHALAUNCHER_DUPLICATE_CONFIGS       = 1 << 5,
+  NUVASHALAUNCHER_DUPLICATE_LOGS          = 1 << 6,
+  NUVASHALAUNCHER_DUPLICATE_STATS         = 1 << 7,
+  NUVASHALAUNCHER_DUPLICATE_ALL           = 0xFF
+} NuvashaLauncherDuplicateFlags;
+
 /* Copies the files of @source into a fresh directory, registers the
  * copy as "Copy of <name>" with a new id and saves. The copy appears in
  * the list only after its files were copied. */
 NuvashaLauncherTaskScope *nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager *self,
                                                      NuvashaLauncherInstance *source,
+                                                     GAsyncReadyCallback callback,
+                                                     gpointer user_data);
+
+NuvashaLauncherTaskScope *nuvashalauncher_instance_manager_duplicate_with_options_async (
+                                                     NuvashaLauncherInstanceManager *self,
+                                                     NuvashaLauncherInstance *source,
+                                                     const char *new_name,
+                                                     NuvashaLauncherDuplicateFlags flags,
                                                      GAsyncReadyCallback callback,
                                                      gpointer user_data);
 

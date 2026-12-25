@@ -169,6 +169,18 @@ GPtrArray *nuvashalauncher_launch_build_arguments_with_memory (
                                       guint                   memory_mib,
                                       GError                **error);
 
+GPtrArray *nuvashalauncher_launch_build_arguments_with_memory_opts (
+                                      const NuvashaLauncherResolvedVersion *resolved,
+                                      const NuvashaLauncherLaunchSession   *session,
+                                      const char             *java_executable,
+                                      const char             *game_directory,
+                                      const char             *jvm_args,
+                                      guint                   memory_mib,
+                                      guint                   min_memory_mib,
+                                      guint                   permgen_mib,
+                                      int                     java_major_version,
+                                      GError                **error);
+
 /* Shell-quoted arguments with credentials and player identifiers masked.
  * The returned display string is owned by the caller. */
 char *nuvashalauncher_launch_redact (GPtrArray *argv);
@@ -213,6 +225,10 @@ NuvashaLauncherAccounts *nuvashalauncher_launcher_get_accounts (NuvashaLauncher 
 gboolean nuvashalauncher_launcher_set_account (NuvashaLauncher *self,
                                        const char *account_id,
                                        GError **error);
+
+/* Launch the next run in offline mode with a custom one-shot username. */
+void nuvashalauncher_launcher_set_offline_username (NuvashaLauncher *self,
+                                                    const char *username);
 
 /* The instance this launcher belongs to. Borrowed. */
 NuvashaLauncherInstance *nuvashalauncher_launcher_get_instance (NuvashaLauncher *self);

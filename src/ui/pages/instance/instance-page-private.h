@@ -98,6 +98,8 @@ void instance_page_show_toast (NuvashaLauncherInstancePage *self, const char *me
 void update_directory_row (NuvashaLauncherInstancePage *self);
 void on_change_directory_clicked (GtkButton *, gpointer);
 void on_duplicate_clicked (GtkButton *, gpointer);
+void on_launch_offline_clicked (GtkButton *, gpointer);
+void on_create_shortcut_clicked (GtkButton *, gpointer);
 void on_open_folder_clicked (GtkButton *, gpointer);
 void on_export_clicked (GtkButton *, gpointer);
 void on_delete_clicked (GtkButton *, gpointer);

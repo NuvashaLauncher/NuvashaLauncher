@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "オフライン"
 
@@ -645,6 +645,7 @@ msgid "Name"
 msgstr "名前"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "作成"
 
@@ -1202,6 +1203,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "%sのコピー"
@@ -1297,14 +1299,99 @@ msgstr "「%s」に複製しました"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "「%s」を複製しますか？"
+msgid "Duplicate “%s”"
+msgstr "「%s」を複製"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "新しいインスタンス名"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "ワールド (セーブ)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "スクリーンショット"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "Mod"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "リソースパック"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "シェーダーパック"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "設定とゲーム構成"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "ログとクラッシュレポート"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "プレイ時間と統計"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "複製"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "このインスタンスはすでに実行中です"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "オフラインで起動"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "このセッション用のオフラインユーザー名を入力してください。"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "ユーザー名"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "起動"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "デスクトップショートカットを作成しました"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "ショートカットを作成"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "ショートカット名"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "任意のオフラインユーザー名"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "アプリケーションメニューに追加"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "デスクトップに追加"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1405,6 +1492,18 @@ msgid "Change the Directory"
 msgstr "フォルダーを変更"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "アカウント"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "このインスタンスの起動に使用するアカウント"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "アクティブなアカウントを使用"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "カスタムパッチ"
 
@@ -1416,6 +1515,18 @@ msgstr "パッチフォルダーを開く"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "未インストール"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "オフラインで起動…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "カスタムユーザー名で一度だけオフライン起動"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "アプリケーションメニューまたはデスクトップに .desktop ランチャーを追加"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1495,10 +1606,6 @@ msgstr "リソースパック"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "シェーダーパック"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "Mod"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1764,6 +1871,10 @@ msgid "Upload Failed"
 msgstr "アップロードに失敗しました"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "サービスがログのアップロードを拒否しました。"
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gsがログのアップロードを拒否しました。"
 
@@ -1790,8 +1901,12 @@ msgid "Copy"
 msgstr "コピー"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "mclo.gsにアップロード"
+msgid "Upload Log"
+msgstr "ログをアップロード"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "アップロード先…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2482,8 +2597,24 @@ msgid "Show Sidebar"
 msgstr "サイドバーを表示"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
+msgid "Maximum RAM (MiB)"
+msgstr "最大 RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "最小 RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "初期ヒープ割り当て (-Xms)。0 で省略。"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "レガシー Java 7/8 の PermGen サイズ (-XX:MaxPermSize)。0 で無効。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2583,6 +2714,10 @@ msgid "Interface language"
 msgstr "インターフェース言語"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "ゲーム実行中はランチャーを隠す"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Java のダウンロード元"
 
@@ -2611,6 +2746,14 @@ msgid "Line limit"
 msgstr "行数の上限"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "クラッシュ時にログを表示"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "ログアップロードサービス"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "キャッシュ"
 
@@ -2629,10 +2772,6 @@ msgstr "保存"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "アドレス"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "リソースパック"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"

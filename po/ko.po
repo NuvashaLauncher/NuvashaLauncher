@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "오프라인"
 
@@ -643,6 +643,7 @@ msgid "Name"
 msgstr "이름"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "생성"
 
@@ -1181,6 +1182,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "%s 의 복사"
@@ -1274,14 +1276,99 @@ msgstr "“%s”(으)로 복제됨"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "“%s”을(를) 복제하시겠습니까?"
+msgid "Duplicate “%s”"
+msgstr "“%s” 복제"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "새 인스턴스 이름"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "월드(저장 데이터)"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "스크린샷"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "모드"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "자원 팩"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "셰이더 팩"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "구성 및 게임 설정"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "로그 및 충돌 보고서"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "플레이 시간 및 통계"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "복제"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "이 인스턴스는 이미 실행 중입니다"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "오프라인으로 실행"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "이 세션에서 사용할 일회성 오프라인 사용자 이름을 입력하세요."
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "사용자 이름"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "실행"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "바탕 화면 바로 가기가 생성되었습니다"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "바로 가기 만들기"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "바로 가기 이름"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "선택적 오프라인 사용자 이름"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "애플리케이션 메뉴에 추가"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "바탕 화면에 추가"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1381,6 +1468,18 @@ msgid "Change the Directory"
 msgstr "폴더 변경"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "계정"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "이 인스턴스를 실행할 때 사용할 계정"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "활성 계정 사용"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "사용자 지정 패치"
 
@@ -1392,6 +1491,18 @@ msgstr "패치 폴더 열기"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "설치되지 않음"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "오프라인으로 실행…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "사용자 지정 이름으로 한 번 오프라인 실행"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "애플리케이션 메뉴나 바탕 화면에 .desktop 실행기 추가"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1471,10 +1582,6 @@ msgstr "자원 팩"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "셰이더 팩"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "모드"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1738,6 +1845,10 @@ msgid "Upload Failed"
 msgstr "업로드 실패"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "서비스가 로그 업로드를 거부했습니다."
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs가 로그 업로드를 거부했습니다."
 
@@ -1764,8 +1875,12 @@ msgid "Copy"
 msgstr "복사"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "mclo.gs에 업로드"
+msgid "Upload Log"
+msgstr "로그 업로드"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "업로드 대상…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2453,8 +2568,26 @@ msgid "Show Sidebar"
 msgstr "사이드바 표시"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "RAM (MiB)"
+msgid "Maximum RAM (MiB)"
+msgstr "최대 RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "최소 RAM (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "초기 힙 할당(-Xms). 생략하려면 0으로 설정하세요."
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "구버전 Java 7/8 PermGen 크기(-XX:MaxPermSize). 비활성화하려면 0으로 설정하세요."
+"구버전 Java 7/8 PermGen 크기(-XX:MaxPermSize). 비활성화하려면 0으로 설정하세"
+"요."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2554,6 +2687,10 @@ msgid "Interface language"
 msgstr "인터페이스 언어"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "게임 실행 중 런처 숨기기"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Java 다운로드 공급자"
 
@@ -2582,6 +2719,14 @@ msgid "Line limit"
 msgstr "줄 수 제한"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "충돌 시 로그 표시"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "로그 업로드 서비스"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "캐시"
 
@@ -2600,10 +2745,6 @@ msgstr "저장"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "주소"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "자원 팩"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"

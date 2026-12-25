@@ -3,6 +3,7 @@
  */
 
 #include "servers-page-private.h"
+#include "util/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "widgets/icons.h"
 #include "widgets/texture-lru.h"
@@ -367,6 +368,33 @@ on_server_row_edit_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+on_server_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  ServerRowWidgets *rw = user_data;
+  if (rw->popover != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->popover));
+  if (rw->page == NULL || rw->item == NULL || rw->item->entry == NULL || rw->page->instance == NULL)
+    return;
+
+  ServerEntry *s = rw->item->entry;
+  g_autofree char *inst_name = NULL;
+  g_object_get (rw->page->instance, "name", &inst_name, NULL);
+  g_autofree char *label = g_strdup_printf ("%s — %s",
+                                            (s->name != NULL && s->name[0] != '\0') ? s->name : s->ip,
+                                            inst_name != NULL ? inst_name : "Minecraft");
+  g_autoptr (GError) error = NULL;
+  if (nuvashalauncher_desktop_shortcut_create (
+        rw->page->instance, label, NULL, s->ip, NULL,
+        NUVASHALAUNCHER_SHORTCUT_APP_MENU, NULL, &error))
+    nuvashalauncher_ui_show_toast (GTK_WIDGET (rw->page),
+                                   GTK_WIDGET (rw->page->toasts),
+                                   _("Desktop shortcut created"));
+  else
+    nuvashalauncher_ui_error_toast (GTK_WIDGET (rw->page),
+                                    GTK_WIDGET (rw->page->toasts), error);
+}
+
+static void
 on_server_row_delete_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   ServerRowWidgets *rw = user_data;
@@ -436,9 +464,11 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->popover = gtk_popover_new ();
   GtkBox *menu_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
   rw->edit_btn = server_popover_menu_button (_("Edit"), G_CALLBACK (on_server_row_edit_clicked), rw);
+  GtkWidget *shortcut_btn = server_popover_menu_button (_("Create Shortcut"), G_CALLBACK (on_server_row_shortcut_clicked), rw);
   rw->del_btn = server_popover_menu_button (_("Delete"), G_CALLBACK (on_server_row_delete_clicked), rw);
   gtk_widget_add_css_class (rw->del_btn, "destructive-action");
   gtk_box_append (menu_box, rw->edit_btn);
+  gtk_box_append (menu_box, shortcut_btn);
   gtk_box_append (menu_box, rw->del_btn);
   gtk_popover_set_child (GTK_POPOVER (rw->popover), GTK_WIDGET (menu_box));
   gtk_menu_button_set_popover (GTK_MENU_BUTTON (menu_btn), rw->popover);

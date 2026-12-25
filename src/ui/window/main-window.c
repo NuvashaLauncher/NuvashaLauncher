@@ -70,6 +70,36 @@ nuvashalauncher_main_window_import_file (NuvashaLauncherMainWindow *self, const 
   nuvashalauncher_download_modpack_dialog_import_file (self->model->manager, path);
 }
 
+static gboolean
+any_launcher_running (NuvashaLauncherMainWindow *self)
+{
+  if (self->model == NULL || self->model->launchers == NULL)
+    return FALSE;
+  GHashTableIter iter;
+  gpointer value = NULL;
+  g_hash_table_iter_init (&iter, self->model->launchers);
+  while (g_hash_table_iter_next (&iter, NULL, &value))
+    {
+      if (nuvashalauncher_launcher_get_state (NUVASHALAUNCHER_LAUNCHER (value)) ==
+          NUVASHALAUNCHER_LAUNCH_RUNNING)
+        return TRUE;
+    }
+  return FALSE;
+}
+
+static void
+restore_hidden_window (NuvashaLauncherMainWindow *self)
+{
+  if (!self->hidden_for_game)
+    return;
+  self->hidden_for_game = FALSE;
+  gtk_widget_set_visible (GTK_WIDGET (self), TRUE);
+  gtk_window_present (GTK_WINDOW (self));
+  GtkApplication *app = gtk_window_get_application (GTK_WINDOW (self));
+  if (app != NULL)
+    g_application_release (G_APPLICATION (app));
+}
+
 /* Keep launch failures in the window toast and open crash logs on crash. */
 void
 nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *self,
@@ -82,6 +112,29 @@ nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *s
 
   g_return_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW (self));
   g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (launcher));
+
+  if (state == NUVASHALAUNCHER_LAUNCH_RUNNING)
+    {
+      if (self->model != NULL && self->model->settings != NULL &&
+          nuvashalauncher_settings_get_hide_on_launch (self->model->settings) &&
+          !self->hidden_for_game)
+        {
+          GtkApplication *app = gtk_window_get_application (GTK_WINDOW (self));
+          if (app != NULL)
+            g_application_hold (G_APPLICATION (app));
+          self->hidden_for_game = TRUE;
+          gtk_widget_set_visible (GTK_WIDGET (self), FALSE);
+        }
+      return;
+    }
+
+  if (state == NUVASHALAUNCHER_LAUNCH_STOPPED ||
+      state == NUVASHALAUNCHER_LAUNCH_CRASHED ||
+      state == NUVASHALAUNCHER_LAUNCH_FAILED)
+    {
+      if (self->hidden_for_game && !any_launcher_running (self))
+        restore_hidden_window (self);
+    }
 
   switch (state)
     {
@@ -103,9 +156,14 @@ nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *s
 
   if (state == NUVASHALAUNCHER_LAUNCH_CRASHED)
     {
-      gtk_widget_set_visible (GTK_WIDGET (self), TRUE);
-      gtk_window_present (GTK_WINDOW (self));
-      nuvashalauncher_main_window_show_crash_logs (self, launcher);
+      gboolean show_logs = (self->model == NULL || self->model->settings == NULL) ||
+        nuvashalauncher_settings_get_show_logs_on_crash (self->model->settings);
+      if (show_logs)
+        {
+          gtk_widget_set_visible (GTK_WIDGET (self), TRUE);
+          gtk_window_present (GTK_WINDOW (self));
+          nuvashalauncher_main_window_show_crash_logs (self, launcher);
+        }
     }
 
   if (state == NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN)

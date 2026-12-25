@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57-0300\n"
+"POT-Creation-Date: 2026-12-24 18:00-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
 msgstr "离线"
 
@@ -661,6 +661,7 @@ msgid "Name"
 msgstr "姓名"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
+#: src/ui/pages/instance/instance-page-operations.c
 msgid "Create"
 msgstr "創造"
 
@@ -1183,6 +1184,7 @@ msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
+#: src/ui/pages/instance/instance-page-operations.c
 #, c-format
 msgid "Copy of %s"
 msgstr "%s 的副本"
@@ -1276,14 +1278,99 @@ msgstr "複製到“%s”"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #, c-format
-msgid "Duplicate “%s”?"
-msgstr "複製「%s」？"
+msgid "Duplicate “%s”"
+msgstr "複製「%s」"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "New instance name"
+msgstr "新執行個體名稱"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Worlds (saves)"
+msgstr "世界（存檔）"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Screenshots"
+msgstr "螢幕擷取畫面"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page.c
+msgid "Mods"
+msgstr "模組"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/server-dialog.ui
+msgid "Resource packs"
+msgstr "資源包"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shader packs"
+msgstr "光影包"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Configs and game settings"
+msgstr "設定檔與遊戲設定"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Logs and crash reports"
+msgstr "日誌與當機報告"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Playtime and statistics"
+msgstr "遊玩時間與統計資料"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
 msgid "Duplicate"
 msgstr "複製"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "This instance is already running"
+msgstr "此執行個體已在執行中"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch Offline"
+msgstr "離線啟動"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Enter a one-shot offline username for this session."
+msgstr "輸入本次工作階段的一次性離線使用者名稱。"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Username"
+msgstr "使用者名稱"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Launch"
+msgstr "啟動"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Desktop shortcut created"
+msgstr "已建立桌面捷徑"
+
+#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+msgid "Create Shortcut"
+msgstr "建立捷徑"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Shortcut name"
+msgstr "捷徑名稱"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Optional offline username"
+msgstr "選用的離線使用者名稱"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to application menu"
+msgstr "新增至應用程式選單"
+
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Add to desktop"
+msgstr "新增至桌面"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
@@ -1382,6 +1469,18 @@ msgid "Change the Directory"
 msgstr "更改目錄"
 
 #: src/ui/pages/instance/instance-page-settings.c
+msgid "Account"
+msgstr "帳號"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Account used when launching this instance"
+msgstr "啟動此執行個體時使用的帳號"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Use active account"
+msgstr "使用目前作用中帳號"
+
+#: src/ui/pages/instance/instance-page-settings.c
 msgid "Custom Patches"
 msgstr "自訂修補檔"
 
@@ -1393,6 +1492,18 @@ msgstr "開啟修補檔資料夾"
 #: src/ui/window/main-window-settings.c
 msgid "Not installed"
 msgstr "未安裝"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Launch Offline…"
+msgstr "離線啟動…"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Start once in offline mode with a custom username"
+msgstr "使用自訂使用者名稱以離線模式啟動一次"
+
+#: src/ui/pages/instance/instance-page-settings.c
+msgid "Add a .desktop launcher to your application menu or desktop"
+msgstr "將 .desktop 啟動器新增至應用程式選單或桌面"
 
 #: src/ui/pages/instance/instance-page-settings.c
 msgid "Delete Instance"
@@ -1472,10 +1583,6 @@ msgstr "資源包"
 #: src/ui/pages/instance/instance-page.c
 msgid "Shader Packs"
 msgstr "著色器包"
-
-#: src/ui/pages/instance/instance-page.c
-msgid "Mods"
-msgstr "模組"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
 msgid "Worlds"
@@ -1739,6 +1846,10 @@ msgid "Upload Failed"
 msgstr "上傳失敗"
 
 #: src/ui/pages/logs-page.c
+msgid "The paste service rejected the log upload."
+msgstr "日誌服務拒絕了本次上傳。"
+
+#: src/ui/pages/logs-page.c
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs 拒絕了日誌上傳。"
 
@@ -1765,8 +1876,12 @@ msgid "Copy"
 msgstr "複製"
 
 #: src/ui/pages/logs-page.c
-msgid "Upload to mclo.gs"
-msgstr "上傳至 mclo.gs"
+msgid "Upload Log"
+msgstr "上傳日誌"
+
+#: src/ui/pages/logs-page.c
+msgid "Upload to…"
+msgstr "上傳至…"
 
 #: src/ui/pages/logs-page.c
 msgid "Log Actions"
@@ -2438,8 +2553,24 @@ msgid "Show Sidebar"
 msgstr "顯示側邊欄"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-msgid "RAM (MiB)"
-msgstr "記憶體 (MiB)"
+msgid "Maximum RAM (MiB)"
+msgstr "最大記憶體 (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Minimum RAM (MiB)"
+msgstr "最小記憶體 (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "初始堆積記憶體配置 (-Xms)。設為 0 以省略。"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr "舊版 Java 7/8 PermGen 大小 (-XX:MaxPermSize)。設為 0 以停用。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2539,6 +2670,10 @@ msgid "Interface language"
 msgstr "介面語言"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Hide launcher while game is running"
+msgstr "遊戲執行時隱藏啟動器"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Java download provider"
 msgstr "Java 下載來源"
 
@@ -2567,6 +2702,14 @@ msgid "Line limit"
 msgstr "線路限制"
 
 #: resources/ui/preferences-dialog.ui
+msgid "Show logs on crash"
+msgstr "當機時顯示日誌"
+
+#: resources/ui/preferences-dialog.ui
+msgid "Log paste service"
+msgstr "日誌上傳服務"
+
+#: resources/ui/preferences-dialog.ui
 msgid "Cache"
 msgstr "快取"
 
@@ -2585,10 +2728,6 @@ msgstr "儲存"
 #: resources/ui/server-dialog.ui
 msgid "Address"
 msgstr "位址"
-
-#: resources/ui/server-dialog.ui
-msgid "Resource packs"
-msgstr "資源包"
 
 #: resources/ui/servers-page.ui
 msgid "No servers"
