@@ -313,6 +313,18 @@ parse_project_object (JsonObject *obj)
   return p;
 }
 
+static gboolean
+cf_filename_is_safe (const char *name)
+{
+  if (name == NULL || name[0] == '\0')
+    return FALSE;
+  if (g_str_equal (name, ".") || g_str_equal (name, ".."))
+    return FALSE;
+  if (strchr (name, '/') != NULL || strchr (name, '\\') != NULL)
+    return FALSE;
+  return TRUE;
+}
+
 static NuvashaLauncherCurseforgeFile *
 parse_file_object (JsonObject *obj)
 {
@@ -320,11 +332,12 @@ parse_file_object (JsonObject *obj)
   if (id <= 0)
     return NULL;
 
+  const char *raw_name = opt_str (obj, "fileName");
   NuvashaLauncherCurseforgeFile *f = g_new0 (NuvashaLauncherCurseforgeFile, 1);
   f->file_id = (guint) id;
   f->mod_id = (guint) MAX (0, opt_int (obj, "modId", 0));
   f->display_name = g_strdup (opt_str (obj, "displayName"));
-  f->file_name = g_strdup (opt_str (obj, "fileName"));
+  f->file_name = cf_filename_is_safe (raw_name) ? g_strdup (raw_name) : NULL;
   f->download_url = g_strdup (opt_str (obj, "downloadUrl")); /* NULL when blocked */
   f->file_length = (guint64) MAX (0, opt_int (obj, "fileLength", 0));
   f->murmur2 = (guint32) MAX (0, opt_int (obj, "fileFingerprint", 0));
@@ -412,7 +425,8 @@ is_known_loader_tag (const char *tag)
          g_ascii_strcasecmp (tag, "Quilt") == 0 ||
          g_ascii_strcasecmp (tag, "NeoForge") == 0 ||
          g_ascii_strcasecmp (tag, "Rift") == 0 ||
-         g_ascii_strcasecmp (tag, "LiteLoader") == 0;
+         g_ascii_strcasecmp (tag, "LiteLoader") == 0 ||
+         g_ascii_strcasecmp (tag, "Cauldron") == 0;
 }
 
 /* Matches CurseForge file compatibility, including PrismLauncher's < 1.14

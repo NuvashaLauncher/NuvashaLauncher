@@ -269,7 +269,7 @@ nuvashalauncher_launch_build_arguments_internal (
     return NULL;
 
   /* Add -Xms / -Xmx / -XX:MaxPermSize only when not already specified in jvm_args. */
-  if (permgen_mib > 0 && java_major_version > 0 && java_major_version <= 8)
+  if (permgen_mib > 0 && java_major_version > 0 && java_major_version < 8)
     {
       gboolean has_user_permgen = FALSE;
       for (guint i = user_args_start; i < argv->len; i++)

@@ -834,6 +834,7 @@ typedef struct {
   guint in_flight;
   gboolean cancelled;
   guint failed_count;
+  guint blocked_count;
 } CfPackDownloadState;
 
 static void
@@ -984,10 +985,26 @@ on_cf_pack_finalize_done (GObject *source G_GNUC_UNUSED,
     {
       if (error != NULL)
         g_warning ("%s", nuvashalauncher_error_message (error));
+      if (w->dest_dir != NULL)
+        nuvashalauncher_fs_remove_tree (w->dest_dir);
+      if (job->manager != NULL && w->instance != NULL)
+        {
+          GListStore *store = nuvashalauncher_instance_manager_get_instances (job->manager);
+          guint pos = 0;
+          if (store != NULL && g_list_store_find (store, w->instance, &pos))
+            {
+              g_list_store_remove (store, pos);
+              nuvashalauncher_instance_manager_save (job->manager, NULL);
+            }
+        }
       cf_pack_download_state_free (st);
       direct_modpack_job_finish (job, FALSE);
       return;
     }
+
+  if (st->blocked_count > 0)
+    g_warning ("%u mod(s) in \"%s\" disabled third-party downloads on CurseForge and must be downloaded manually.",
+               st->blocked_count, st->final_name != NULL ? st->final_name : "modpack");
 
   if (job->icon_url != NULL && *job->icon_url != '\0')
     {
@@ -1024,7 +1041,7 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
   g_autofree char *dest_dir = NULL;
   g_object_get (instance, "directory", &dest_dir, NULL);
 
-  /* Store modpack metadata on the instance so export & details show it. */
+  /* Store modpack metadata (and optional recommendedRam) on the instance. */
   g_object_set (instance,
                 "modpack-name",
                 (st->pack->name != NULL && *st->pack->name != '\0') ? st->pack->name : st->final_name,
@@ -1033,6 +1050,12 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
                 (st->pack->version != NULL && *st->pack->version != '\0')
                   ? st->pack->version : job->version_name,
                 NULL);
+  if (st->pack->recommended_ram > 0)
+    {
+      guint rec = MIN (st->pack->recommended_ram, nuvashalauncher_settings_get_max_memory_mib ());
+      if (rec >= 512)
+        g_object_set (instance, "memory-mib", rec, NULL);
+    }
   nuvashalauncher_instance_manager_save (job->manager, NULL);
 
   if (job->download != NULL)
@@ -1100,6 +1123,8 @@ cf_pack_pump (CfPackDownloadState *st)
       if (f->download_url == NULL || f->download_url[0] == '\0' ||
           f->file_name == NULL || f->file_name[0] == '\0')
         {
+          if (f->download_url == NULL || f->download_url[0] == '\0')
+            st->blocked_count++;
           st->done++;
           continue;
         }
@@ -1119,8 +1144,13 @@ cf_pack_pump (CfPackDownloadState *st)
   if (st->in_flight == 0 &&
       (st->resolved_files == NULL || st->next_index >= st->resolved_files->len))
     {
-      if (st->cancelled)
-        cf_pack_abort (st);
+      if (st->cancelled || st->failed_count > 0)
+        {
+          if (st->failed_count > 0)
+            g_warning ("CurseForge modpack install aborted: %u mod download(s) failed.",
+                       st->failed_count);
+          cf_pack_abort (st);
+        }
       else
         cf_pack_finalize_instance (st);
     }

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:12-0300\n"
+"POT-Creation-Date: 2026-12-25 10:46-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -774,6 +774,7 @@ msgid "Downloading modpack"
 msgstr "Đang tải xuống Modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Finalizing instance"
 msgstr "Đang hoàn tất phiên bản"
 
@@ -1444,6 +1445,11 @@ msgstr "Đang cập nhật…"
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "Update"
 msgstr "Cập nhật"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, c-format
+msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
+msgstr "Đã cập nhật modpack (%u mod cần tải thủ công từ CurseForge)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2876,17 +2882,3 @@ msgstr "Cài đặt phiên bản (giao diện tối)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Trình duyệt và tải gói mod (giao diện tối)"
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format

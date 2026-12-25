@@ -276,6 +276,7 @@ on_modpack_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
 
   self->use_curseforge = want_cf;
   nuvashalauncher_settings_set_prefer_curseforge (want_cf);
+  modpack_dialog_clear_selection (self);
   g_ptr_array_set_size (self->filter_categories, 0);
   self->categories_loaded = FALSE;
   if (self->categories_op != NULL)
@@ -288,6 +289,8 @@ on_modpack_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
       GtkWidget *child;
       while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
         gtk_box_remove (self->filter_categories_box, child);
+      if (gtk_widget_get_mapped (GTK_WIDGET (self->filter_categories_box)))
+        on_modpack_filter_popover_show (NULL, self);
     }
 
   run_search (self, FALSE);
@@ -713,12 +716,11 @@ on_search_done (GObject *source G_GNUC_UNUSED,
           if (!nuvashalauncher_error_is_cancelled (error))
             {
               self->loading_page = FALSE;
-              g_autofree char *escaped =
-                g_markup_escape_text (nuvashalauncher_error_message (error), -1);
               adw_status_page_set_child (self->error_status, make_search_retry_button (self));
               adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
                                          _("Could not search CurseForge"));
-              adw_status_page_set_description (ADW_STATUS_PAGE (self->error_status), escaped);
+              adw_status_page_set_description (ADW_STATUS_PAGE (self->error_status),
+                                               nuvashalauncher_error_message (error));
               adw_view_stack_set_visible_child_name (self->results_stack, "error");
             }
           g_object_unref (self);

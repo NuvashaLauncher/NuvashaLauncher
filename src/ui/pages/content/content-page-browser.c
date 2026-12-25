@@ -332,10 +332,9 @@ cf_search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
               gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), TRUE);
               adw_status_page_set_title (ADW_STATUS_PAGE (self->browse.results_status),
                                          _("Could not search CurseForge"));
-              g_autofree char *escaped = g_markup_escape_text (nuvashalauncher_error_message (error), -1);
               show_error (self, _("Could not search CurseForge"), error);
               adw_status_page_set_description (ADW_STATUS_PAGE (self->browse.results_status),
-                                               escaped);
+                                               nuvashalauncher_error_message (error));
             }
         }
       page_watch_free (watch);
@@ -614,6 +613,7 @@ on_content_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
 
   self->browse.use_curseforge = want_cf;
   nuvashalauncher_settings_set_prefer_curseforge (want_cf);
+  nuvashalauncher_content_page_clear_selection (self);
   g_ptr_array_set_size (self->browse.model->categories, 0);
   self->browse.model->categories_loaded = FALSE;
   self->browse.model->offset = 0;

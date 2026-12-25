@@ -1466,9 +1466,14 @@ apply_pack_mcmeta_object (NuvashaLauncherContentFile *file,
       const char *hi_mc = pack_format_mc_version (type, max_fmt, TRUE);
       g_free (file->version_name);
       if (lo_mc != NULL && hi_mc != NULL)
-        file->version_name = g_strcmp0 (lo_mc, hi_mc) == 0
-          ? g_strdup_printf ("MC %s (format %d)", lo_mc, min_fmt)
-          : g_strdup_printf ("MC %s–%s (format %d–%d)", lo_mc, hi_mc, min_fmt, max_fmt);
+        {
+          if (g_strcmp0 (lo_mc, hi_mc) == 0)
+            file->version_name = g_strdup_printf ("MC %s (format %d)", lo_mc, min_fmt);
+          else if (min_fmt == max_fmt)
+            file->version_name = g_strdup_printf ("MC %s–%s (format %d)", lo_mc, hi_mc, min_fmt);
+          else
+            file->version_name = g_strdup_printf ("MC %s–%s (format %d–%d)", lo_mc, hi_mc, min_fmt, max_fmt);
+        }
       else if (min_fmt == max_fmt)
         file->version_name = g_strdup_printf ("Format %d", min_fmt);
       else

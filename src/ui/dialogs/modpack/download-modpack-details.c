@@ -262,7 +262,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (versions == NULL)
+  if (!fetch->use_curseforge && versions == NULL && parser != NULL)
     versions = versions_of_answer (json_parser_get_root (parser),
                                    self->filter_loaders, self->filter_versions, &error);
   if (versions == NULL)

@@ -38,6 +38,7 @@ typedef struct {
   GError *first_error;
 
   gboolean skip_confirm;
+  gboolean use_curseforge;
   ContentInstallFinishedFunc on_finished;
   gpointer on_finished_data;
   GDestroyNotify on_finished_destroy;
@@ -105,7 +106,7 @@ plan_next (PlanRun *plan)
       DependencyRequest *request = g_new0 (DependencyRequest, 1);
       request->plan = plan;
       request->dependency = g_ptr_array_steal_index (plan->queue, 0);
-      request->use_curseforge = self->browse.use_curseforge;
+      request->use_curseforge = plan->use_curseforge;
       const NuvashaLauncherModrinthDependency *dependency = request->dependency;
 
       plan->in_flight++;
@@ -622,6 +623,7 @@ start_plan_internal (NuvashaLauncherContentPage *self,
   plan->replaces = replaces != NULL ? g_strdup (replaces) : NULL;
   plan->stays_disabled = disabled;
   plan->skip_confirm = skip_confirm;
+  plan->use_curseforge = self->browse.use_curseforge;
   plan->on_finished = on_finished;
   plan->on_finished_data = user_data;
   plan->on_finished_destroy = destroy_data;

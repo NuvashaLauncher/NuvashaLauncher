@@ -402,10 +402,13 @@ on_project_titles_batch_ready (GObject *source G_GNUC_UNUSED,
         {
           NuvashaLauncherModrinthDetails *details = val;
 
-          nuvashalauncher_content_browser_model_set_project_title (
-            self->browse.model, details->project_id, details->title);
-          nuvashalauncher_content_browser_model_set_project_icon (
-            self->browse.model, details->project_id, details->icon_url);
+          if (self->browse.model != NULL)
+            {
+              nuvashalauncher_content_browser_model_set_project_title (
+                self->browse.model, details->project_id, details->title);
+              nuvashalauncher_content_browser_model_set_project_icon (
+                self->browse.model, details->project_id, details->icon_url);
+            }
         }
 
       for (guint i = 0; self->installed.files != NULL &&
@@ -505,10 +508,13 @@ on_cf_project_titles_ready (GObject *source G_GNUC_UNUSED,
           NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (projects, i);
           g_autofree char *pid = g_strdup_printf ("%u", p->mod_id);
           g_hash_table_insert (by_id, g_strdup (pid), p);
-          nuvashalauncher_content_browser_model_set_project_title (
-            self->browse.model, pid, p->name);
-          nuvashalauncher_content_browser_model_set_project_icon (
-            self->browse.model, pid, p->icon_url);
+          if (self->browse.model != NULL)
+            {
+              nuvashalauncher_content_browser_model_set_project_title (
+                self->browse.model, pid, p->name);
+              nuvashalauncher_content_browser_model_set_project_icon (
+                self->browse.model, pid, p->icon_url);
+            }
         }
 
       for (guint i = 0; self->installed.files != NULL &&

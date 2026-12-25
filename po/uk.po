@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:12-0300\n"
+"POT-Creation-Date: 2026-12-25 10:46-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -776,6 +776,7 @@ msgid "Downloading modpack"
 msgstr "Завантаження модпака"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Finalizing instance"
 msgstr "Завершення налаштування екземпляра"
 
@@ -1461,6 +1462,11 @@ msgstr "Оновлення…"
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "Update"
 msgstr "Оновити"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, c-format
+msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
+msgstr "Збірку оновлено (%u мод(ів) потребують ручного завантаження з CurseForge)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2912,17 +2918,3 @@ msgstr "Налаштування екземпляра (темна тема)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Оглядач і завантажувач збірок (темна тема)"
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format

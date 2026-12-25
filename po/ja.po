@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:12-0300\n"
+"POT-Creation-Date: 2026-12-25 10:46-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -754,6 +754,7 @@ msgid "Downloading modpack"
 msgstr "Modpack をダウンロード中"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Finalizing instance"
 msgstr "インスタンスを完了しています"
 
@@ -1443,6 +1444,11 @@ msgstr "更新中…"
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "Update"
 msgstr "更新"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, c-format
+msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
+msgstr "Modpackを更新しました（%u個のModはCurseForgeから手動ダウンロードが必要です）"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2888,17 +2894,3 @@ msgstr "インスタンス設定 (ダークテーマ)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modパックブラウザとダウンローダー (ダークテーマ)"
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format

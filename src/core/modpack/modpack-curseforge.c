@@ -89,6 +89,9 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
         {
           JsonObject *mc = json_node_get_object (mn);
           pack->minecraft_version = g_strdup (opt_str (mc, "version"));
+          gint64 rec_ram = json_object_get_int_member_with_default (mc, "recommendedRam", 0);
+          if (rec_ram > 0 && rec_ram <= G_MAXUINT)
+            pack->recommended_ram = (guint) rec_ram;
 
           if (json_object_has_member (mc, "modLoaders"))
             {
@@ -134,7 +137,8 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
                           parsed_loader = NUVASHALAUNCHER_LOADER_NEOFORGE;
                           parsed_ver = id + 9;
                         }
-                      if (parsed_loader != NUVASHALAUNCHER_LOADER_VANILLA)
+                      if (parsed_loader != NUVASHALAUNCHER_LOADER_VANILLA &&
+                          parsed_ver != NULL && parsed_ver[0] != '\0')
                         {
                           pack->loader = parsed_loader;
                           g_free (pack->loader_version);
@@ -154,6 +158,25 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
                            NUVASHALAUNCHER_MODPACK_ERROR_LOADER,
                            "CurseForge manifest.json is missing minecraft.version");
       return NULL;
+    }
+
+  /* NuvashaLauncher stores Forge and NeoForge 1.20.1 loader versions with
+   * the <mc_version>- prefix (e.g. "1.20.1-47.2.0"). */
+  if (pack->loader_version != NULL && pack->loader_version[0] != '\0')
+    {
+      gboolean needs_prefix = (pack->loader == NUVASHALAUNCHER_LOADER_FORGE) ||
+                              (pack->loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+                               g_strcmp0 (pack->minecraft_version, "1.20.1") == 0);
+      if (needs_prefix)
+        {
+          g_autofree char *mc_dash = g_strconcat (pack->minecraft_version, "-", NULL);
+          if (!g_str_has_prefix (pack->loader_version, mc_dash))
+            {
+              char *prefixed = g_strconcat (mc_dash, pack->loader_version, NULL);
+              g_free (pack->loader_version);
+              pack->loader_version = prefixed;
+            }
+        }
     }
 
   if (json_object_has_member (obj, "files"))
@@ -411,8 +434,12 @@ static gboolean
 export_overrides_dir (struct archive *a,
                       const char     *base_dir,
                       const char     *rel_prefix,
-                      GHashTable     *indexed_cf_mods)
+                      GHashTable     *indexed_cf_mods,
+                      GCancellable   *cancellable)
 {
+  if (g_cancellable_is_cancelled (cancellable))
+    return FALSE;
+
   g_autofree char *dir_path = rel_prefix[0] != '\0'
     ? g_build_filename (base_dir, rel_prefix, NULL)
     : g_strdup (base_dir);
@@ -423,6 +450,8 @@ export_overrides_dir (struct archive *a,
   const char *name = NULL;
   while ((name = g_dir_read_name (dir)) != NULL)
     {
+      if (g_cancellable_is_cancelled (cancellable))
+        return FALSE;
       if (name[0] == '.')
         continue;
       if (rel_prefix[0] == '\0' &&
@@ -442,7 +471,7 @@ export_overrides_dir (struct archive *a,
 
       if (g_file_test (full, G_FILE_TEST_IS_DIR))
         {
-          if (!export_overrides_dir (a, base_dir, rel, indexed_cf_mods))
+          if (!export_overrides_dir (a, base_dir, rel, indexed_cf_mods, cancellable))
             return FALSE;
         }
       else if (g_file_test (full, G_FILE_TEST_IS_REGULAR))
@@ -489,31 +518,23 @@ export_overrides_dir (struct archive *a,
 }
 
 gboolean
-nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
-                                       const char              *dest_zip_path,
-                                       const char              *pack_version,
-                                       const char              *author,
-                                       GError                 **error)
+nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParams *params,
+                                              const char                          *dest_zip_path,
+                                              GCancellable                        *cancellable,
+                                              GError                             **error)
 {
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
+  g_return_val_if_fail (params != NULL, FALSE);
   g_return_val_if_fail (dest_zip_path != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  g_autofree char *name = NULL;
-  g_autofree char *directory = NULL;
-  g_autofree char *mc_version = NULL;
-  g_autofree char *loader_version = NULL;
-  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
-  guint memory_mib = 0;
-
-  g_object_get (instance,
-                "name", &name,
-                "directory", &directory,
-                "minecraft-version", &mc_version,
-                "loader", &loader,
-                "loader-version", &loader_version,
-                "memory-mib", &memory_mib,
-                NULL);
+  const char *name = params->name;
+  const char *directory = params->directory;
+  const char *mc_version = params->mc_version;
+  const char *loader_version = params->loader_version;
+  NuvashaLauncherLoader loader = params->loader;
+  guint memory_mib = params->memory_mib;
+  const char *pack_version = params->pack_version;
+  const char *author = params->author;
 
   g_autoptr (GHashTable) indexed_cf_files =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
@@ -547,11 +568,9 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
         lid = g_strconcat ("quilt-", loader_version, NULL);
       else if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
         {
-          if (g_strcmp0 (mc_version, "1.20.1") == 0 &&
-              !g_str_has_prefix (loader_version, "1.20.1-"))
-            lid = g_strconcat ("neoforge-1.20.1-", loader_version, NULL);
-          else
-            lid = g_strconcat ("neoforge-", loader_version, NULL);
+          const char *bare = (mc_dash != NULL && g_str_has_prefix (loader_version, mc_dash))
+            ? loader_version + strlen (mc_dash) : loader_version;
+          lid = g_strconcat ("neoforge-", bare, NULL);
         }
 
       if (lid != NULL)
@@ -677,14 +696,60 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
 
   gboolean ok = write_archive_buffer (a, "manifest.json", manifest_json, json_len) &&
                 write_archive_buffer (a, "modlist.html", modlist_html->str, modlist_html->len) &&
-                export_overrides_dir (a, directory, "", indexed_cf_files);
+                export_overrides_dir (a, directory, "", indexed_cf_files, cancellable);
 
   if (archive_write_close (a) != ARCHIVE_OK)
     ok = FALSE;
   archive_write_free (a);
 
   if (!ok)
-    g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                         "failed to write CurseForge modpack archive");
+    {
+      nuvashalauncher_fs_unlink (dest_zip_path, NULL);
+      if (g_cancellable_is_cancelled (cancellable))
+        g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Export cancelled");
+      else
+        g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                             "failed to write CurseForge modpack archive");
+    }
   return ok;
+}
+
+gboolean
+nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
+                                       const char              *dest_zip_path,
+                                       const char              *pack_version,
+                                       const char              *author,
+                                       GError                 **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
+  g_return_val_if_fail (dest_zip_path != NULL, FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  g_autofree char *name = NULL;
+  g_autofree char *directory = NULL;
+  g_autofree char *mc_version = NULL;
+  g_autofree char *loader_version = NULL;
+  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
+  guint memory_mib = 0;
+
+  g_object_get (instance,
+                "name", &name,
+                "directory", &directory,
+                "minecraft-version", &mc_version,
+                "loader", &loader,
+                "loader-version", &loader_version,
+                "memory-mib", &memory_mib,
+                NULL);
+
+  NuvashaLauncherCfExportParams params = {
+    .name = name,
+    .directory = directory,
+    .mc_version = mc_version,
+    .loader = loader,
+    .loader_version = loader_version,
+    .memory_mib = memory_mib,
+    .pack_version = pack_version,
+    .author = author,
+  };
+  return nuvashalauncher_cf_modpack_export_zip_params (&params, dest_zip_path, NULL, error);
 }

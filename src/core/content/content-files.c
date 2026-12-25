@@ -611,12 +611,15 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
     file->version_id = g_strdup (entry->version_id);
   if (entry->version_name != NULL && *entry->version_name != '\0')
     file->version_name = g_strdup (entry->version_name);
-  nuvashalauncher_content_merge_dependencies (&file->required_dependencies,
-                      entry->required_dependencies);
-  nuvashalauncher_content_merge_dependencies (&file->optional_dependencies,
-                      entry->optional_dependencies);
-  nuvashalauncher_content_merge_dependencies (&file->incompatible_dependencies,
-                      entry->incompatible_dependencies);
+  if (entry->metadata_checked)
+    {
+      nuvashalauncher_content_merge_dependencies (&file->required_dependencies,
+                          entry->required_dependencies);
+      nuvashalauncher_content_merge_dependencies (&file->optional_dependencies,
+                          entry->optional_dependencies);
+      nuvashalauncher_content_merge_dependencies (&file->incompatible_dependencies,
+                          entry->incompatible_dependencies);
+    }
 }
 
 /* One batch of the folder, then the next, so that a folder with a

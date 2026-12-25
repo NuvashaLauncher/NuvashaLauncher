@@ -652,7 +652,9 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
     }
 
   g_autofree char *url = NULL;
-  if (file->homepage != NULL && *file->homepage != '\0')
+  if (file->homepage != NULL &&
+      (g_str_has_prefix (file->homepage, "https://") ||
+       g_str_has_prefix (file->homepage, "http://")))
     url = g_strdup (file->homepage);
   else if (file->project_id != NULL && *file->project_id != '\0')
     {

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:12-0300\n"
+"POT-Creation-Date: 2026-12-25 10:46-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -866,6 +866,7 @@ msgid "Downloading modpack"
 msgstr "تحميل مودباك"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/pages/instance/instance-page-modpack.c
 msgid "Finalizing instance"
 msgstr "إنهاء إعداد النسخة"
 
@@ -1525,6 +1526,11 @@ msgstr "جارٍ التحديث…"
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "Update"
 msgstr "تحديث"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, c-format
+msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
+msgstr "تم تحديث حزمة التعديلات (%u تعديل(ات) يتطلب تنزيلًا يدويًا من CurseForge)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2960,17 +2966,3 @@ msgstr "إعدادات النسخة (السمة الداكنة)"
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "متصفح ومنزّل حزم التعديلات (السمة الداكنة)"
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format
-
-#, c-format

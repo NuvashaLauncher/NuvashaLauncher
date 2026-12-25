@@ -331,7 +331,8 @@ has_mrpack_suffix (const char *path)
   if (path == NULL)
     return FALSE;
   len = strlen (path);
-  return len >= 7 && g_ascii_strcasecmp (path + len - 7, ".mrpack") == 0;
+  return (len >= 7 && g_ascii_strcasecmp (path + len - 7, ".mrpack") == 0) ||
+         (len >= 4 && g_ascii_strcasecmp (path + len - 4, ".zip") == 0);
 }
 
 static void

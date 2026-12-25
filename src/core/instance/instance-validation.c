@@ -303,6 +303,9 @@ nuvashalauncher_instance_validate (NuvashaLauncherInstance *self, GError **error
   if (!validate_text (self->java_path, "Java path", TRUE, error))
     return FALSE;
 
+  if (!validate_text (self->account_id, "account ID", TRUE, error))
+    return FALSE;
+
   /* JVM arguments are the one free text field that may be empty: empty is
    * what an instance has when the user has not written anything, and the
    * launcher then adds nothing of its own. */

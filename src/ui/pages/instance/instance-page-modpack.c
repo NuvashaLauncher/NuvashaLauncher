@@ -377,6 +377,7 @@ typedef struct {
   NuvashaLauncherDownload *download;
   int lock_fd;
   char *directory;
+  char *staging_dir;
   char *archive_path;
   char *project_id;
   char *version_id;
@@ -387,8 +388,28 @@ typedef struct {
   guint in_flight;
   guint completed;
   guint total;
+  guint blocked_count;
   GError *first_error;
 } CfModpackUpdate;
+
+static gboolean
+file_matches_sha1 (const char *path, const char *expected_sha1)
+{
+  if (expected_sha1 == NULL || expected_sha1[0] == '\0')
+    return g_file_test (path, G_FILE_TEST_IS_REGULAR);
+  g_autoptr (GFile) f = g_file_new_for_path (path);
+  g_autoptr (GFileInputStream) in = g_file_read (f, NULL, NULL);
+  if (in == NULL)
+    return FALSE;
+  g_autoptr (GChecksum) cs = g_checksum_new (G_CHECKSUM_SHA1);
+  guint8 buf[16384];
+  gssize n;
+  while ((n = g_input_stream_read (G_INPUT_STREAM (in), buf, sizeof (buf), NULL, NULL)) > 0)
+    g_checksum_update (cs, buf, (gssize) n);
+  if (n < 0)
+    return FALSE;
+  return g_ascii_strcasecmp (g_checksum_get_string (cs), expected_sha1) == 0;
+}
 
 static void
 cf_modpack_update_finish (CfModpackUpdate *up, GError *error)
@@ -403,8 +424,18 @@ cf_modpack_update_finish (CfModpackUpdate *up, GError *error)
     {
       instance_page_reload_pack_components (up->page);
       invalidate_directory_dependent_tabs (up->page);
-      instance_page_show_toast (up->page, _("Modpack updated"));
+      if (up->blocked_count > 0)
+        {
+          g_autofree char *msg = g_strdup_printf (
+            _("Modpack updated (%u mod(s) require manual download from CurseForge)"),
+            up->blocked_count);
+          instance_page_show_toast (up->page, msg);
+        }
+      else
+        instance_page_show_toast (up->page, _("Modpack updated"));
     }
+  if (up->staging_dir != NULL)
+    nuvashalauncher_fs_remove_tree (up->staging_dir);
   if (up->archive_path != NULL)
     nuvashalauncher_fs_unlink (up->archive_path, NULL);
   g_clear_fd (&up->lock_fd, NULL);
@@ -417,6 +448,7 @@ cf_modpack_update_finish (CfModpackUpdate *up, GError *error)
   g_clear_pointer (&up->resolved_files, g_ptr_array_unref);
   g_clear_error (&up->first_error);
   g_free (up->directory);
+  g_free (up->staging_dir);
   g_free (up->archive_path);
   g_free (up->project_id);
   g_free (up->version_id);
@@ -427,21 +459,27 @@ cf_modpack_update_finish (CfModpackUpdate *up, GError *error)
 static void cf_modpack_update_pump (CfModpackUpdate *up);
 
 static void
-cf_modpack_update_finalize (CfModpackUpdate *up)
+cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
+                        gpointer task_data, GCancellable *cancellable G_GNUC_UNUSED)
 {
-  g_object_set (up->page->instance,
-                "minecraft-version", up->pack->minecraft_version,
-                "loader", up->pack->loader,
-                "loader-version", up->pack->loader_version,
-                "modpack-name",
-                (up->pack->name != NULL && *up->pack->name != '\0') ? up->pack->name : NULL,
-                "modpack-version-id",
-                (up->pack->version != NULL && *up->pack->version != '\0')
-                  ? up->pack->version : up->version_name,
-                NULL);
-  nuvashalauncher_instance_manager_save (up->page->manager, NULL);
+  CfModpackUpdate *up = task_data;
+  g_autoptr (GError) error = NULL;
 
-  /* Remove obsolete CurseForge-managed mods from the previous pack version. */
+  /* Merge staged overrides and newly downloaded mods into the live instance directory. */
+  if (up->staging_dir != NULL)
+    {
+      g_autoptr (GFile) src = g_file_new_for_path (up->staging_dir);
+      g_autoptr (GFile) dst = g_file_new_for_path (up->directory);
+      if (!nuvashalauncher_fs_copy_tree (src, dst, NULL, &error))
+        {
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
+      nuvashalauncher_fs_remove_tree (up->staging_dir);
+      g_clear_pointer (&up->staging_dir, g_free);
+    }
+
+  /* Atomically remove obsolete CurseForge-managed mods and upsert new entries. */
   if (up->resolved_files != NULL)
     {
       g_autoptr (GHashTable) keep_names =
@@ -453,6 +491,7 @@ cf_modpack_update_finalize (CfModpackUpdate *up)
             g_hash_table_add (keep_names, g_strdup (f->file_name));
         }
 
+      g_autoptr (GPtrArray) remove_names = g_ptr_array_new_with_free_func (g_free);
       g_autoptr (GPtrArray) old_entries =
         nuvashalauncher_content_index_load_sync (up->directory, NUVASHALAUNCHER_CONTENT_MOD, NULL);
       if (old_entries != NULL)
@@ -468,9 +507,7 @@ cf_modpack_update_finalize (CfModpackUpdate *up)
                   g_autofree char *old_path =
                     g_build_filename (up->directory, "mods", oe->filename, NULL);
                   nuvashalauncher_fs_unlink (old_path, NULL);
-                  nuvashalauncher_task_scope_unref_when_done (
-                    nuvashalauncher_content_index_remove_async (
-                      up->directory, NUVASHALAUNCHER_CONTENT_MOD, oe->filename, NULL, NULL));
+                  g_ptr_array_add (remove_names, g_strdup (oe->filename));
                 }
             }
         }
@@ -515,9 +552,8 @@ cf_modpack_update_finalize (CfModpackUpdate *up)
             }
           g_ptr_array_add (batch, entry);
         }
-      if (batch->len > 0)
-        nuvashalauncher_content_index_update_batch_sync (
-          up->directory, NUVASHALAUNCHER_CONTENT_MOD, batch, NULL);
+      nuvashalauncher_content_index_apply_batch_sync (
+        up->directory, NUVASHALAUNCHER_CONTENT_MOD, remove_names, batch, NULL);
     }
 
   g_autoptr (GKeyFile) record = g_key_file_new ();
@@ -530,7 +566,43 @@ cf_modpack_update_finalize (CfModpackUpdate *up)
     g_build_filename (up->directory, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
   g_key_file_save_to_file (record, inv_path, NULL);
 
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+on_cf_update_apply_done (GObject *source G_GNUC_UNUSED,
+                         GAsyncResult *result, gpointer user_data)
+{
+  CfModpackUpdate *up = user_data;
+  g_autoptr (GError) error = NULL;
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
+    {
+      cf_modpack_update_finish (up, error);
+      return;
+    }
+
+  g_object_set (up->page->instance,
+                "minecraft-version", up->pack->minecraft_version,
+                "loader", up->pack->loader,
+                "loader-version", up->pack->loader_version,
+                "modpack-name",
+                (up->pack->name != NULL && *up->pack->name != '\0') ? up->pack->name : NULL,
+                "modpack-version-id",
+                (up->pack->version != NULL && *up->pack->version != '\0')
+                  ? up->pack->version : up->version_name,
+                NULL);
+  nuvashalauncher_instance_manager_save (up->page->manager, NULL);
+
   cf_modpack_update_finish (up, NULL);
+}
+
+static void
+cf_modpack_update_finalize (CfModpackUpdate *up)
+{
+  nuvashalauncher_download_set_detail (up->download, _("Finalizing instance"));
+  g_autoptr (GTask) task = g_task_new (NULL, NULL, on_cf_update_apply_done, up);
+  g_task_set_task_data (task, up, NULL);
+  g_task_run_in_thread (task, cf_update_apply_thread);
 }
 
 static void
@@ -570,8 +642,8 @@ cf_modpack_update_pump (CfModpackUpdate *up)
       return;
     }
 
-  g_autofree char *mods_dir = g_build_filename (up->directory, "mods", NULL);
-  g_mkdir_with_parents (mods_dir, 0755);
+  g_autofree char *staged_mods_dir = g_build_filename (up->staging_dir, "mods", NULL);
+  g_mkdir_with_parents (staged_mods_dir, 0755);
 
   while (up->in_flight < 8 && up->resolved_files != NULL &&
          up->next_index < up->resolved_files->len)
@@ -580,15 +652,19 @@ cf_modpack_update_pump (CfModpackUpdate *up)
       if (f->download_url == NULL || f->download_url[0] == '\0' ||
           f->file_name == NULL || f->file_name[0] == '\0')
         {
+          if (f->download_url == NULL || f->download_url[0] == '\0')
+            up->blocked_count++;
           up->completed++;
           continue;
         }
-      g_autofree char *dest = g_build_filename (mods_dir, f->file_name, NULL);
-      if (g_file_test (dest, G_FILE_TEST_IS_REGULAR))
+      g_autofree char *existing = g_build_filename (up->directory, "mods", f->file_name, NULL);
+      if (g_file_test (existing, G_FILE_TEST_IS_REGULAR) &&
+          file_matches_sha1 (existing, f->sha1))
         {
           up->completed++;
           continue;
         }
+      g_autofree char *dest = g_build_filename (staged_mods_dir, f->file_name, NULL);
       up->in_flight++;
       nuvashalauncher_task_scope_release_when_done (
         nuvashalauncher_download_file_async (
@@ -622,10 +698,16 @@ on_cf_update_files_resolved (GObject *source G_GNUC_UNUSED,
 
 static void
 cf_update_extract_thread (GTask *task, gpointer source G_GNUC_UNUSED,
-                          gpointer task_data, GCancellable *cancellable G_GNUC_UNUSED)
+                          gpointer task_data, GCancellable *cancellable)
 {
   CfModpackUpdate *up = task_data;
   g_autoptr (GError) error = NULL;
+
+  if (g_cancellable_is_cancelled (cancellable))
+    {
+      g_task_return_error (task, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "Cancelled"));
+      return;
+    }
 
   up->pack = nuvashalauncher_cf_modpack_read_zip (up->archive_path, &error);
   if (up->pack == NULL)
@@ -634,8 +716,15 @@ cf_update_extract_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       return;
     }
 
+  up->staging_dir = g_dir_make_tmp ("nuvasha-cfupdate-XXXXXX", &error);
+  if (up->staging_dir == NULL)
+    {
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
+
   if (!nuvashalauncher_cf_modpack_extract_overrides (
-        up->archive_path, up->pack->overrides_dir, up->directory, &error))
+        up->archive_path, up->pack->overrides_dir, up->staging_dir, &error))
     {
       g_task_return_error (task, g_steal_pointer (&error));
       return;

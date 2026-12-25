@@ -75,7 +75,7 @@ cli_options_clear (CliOptions *opts)
 
 static const GOptionEntry cli_option_templates[] = {
   { "version", 'v', 0, G_OPTION_ARG_NONE, NULL, "Show the version", NULL },
-  { "import", 'i', 0, G_OPTION_ARG_FILENAME, NULL, "Import a local .mrpack", "FILE" },
+  { "import", 'i', 0, G_OPTION_ARG_FILENAME, NULL, "Import a local modpack (.mrpack or .zip)", "FILE" },
   { "launch", 'l', 0, G_OPTION_ARG_STRING, NULL, "Launch an instance by UUID or name", "INSTANCE" },
   { "account", 'a', 0, G_OPTION_ARG_STRING, NULL, "Use this account for --launch", "ACCOUNT" },
   { "offline", 0, 0, G_OPTION_ARG_NONE, NULL, "Launch offline with a one-shot username when using --launch", NULL },
@@ -214,20 +214,38 @@ cli_run_scope_loop (GMainLoop *loop, NuvashaLauncherTaskScope **scope)
 static gboolean
 option_takes_value (const char *arg)
 {
-  static const char *const value_opts[] = {
-    "--launch", "--create-instance", "--delete-instance", "--rename-instance",
-    "--duplicate-instance", "--set-instance", "--import", "--export",
-    "--account", "--username", "--loader", "--loader-version", "--version-mc",
-    "--memory", "--width", "--height", "--java", "--jvm-args",
-    "--download-java", "--completion-values", "--list-instances",
-    "--list-accounts", "--info",
-  };
-  for (gsize i = 0; i < G_N_ELEMENTS (value_opts); i++)
+  if (arg == NULL || arg[0] != '-')
+    return FALSE;
+
+  for (gsize i = 0; cli_option_templates[i].long_name != NULL; i++)
     {
-      if (g_strcmp0 (arg, value_opts[i]) == 0)
+      if (cli_option_templates[i].arg == G_OPTION_ARG_NONE)
+        continue;
+      if (arg[1] == '-' && g_strcmp0 (arg + 2, cli_option_templates[i].long_name) == 0)
+        return TRUE;
+      if (arg[1] != '-' && arg[1] != '\0' && arg[2] == '\0' &&
+          cli_option_templates[i].short_name != 0 &&
+          arg[1] == cli_option_templates[i].short_name)
         return TRUE;
     }
   return FALSE;
+}
+
+static gboolean
+cli_username_is_valid (const char *name)
+{
+  if (name == NULL || name[0] == '\0')
+    return FALSE;
+  gsize len = strlen (name);
+  if (len > 16)
+    return FALSE;
+  for (gsize i = 0; i < len; i++)
+    {
+      char c = name[i];
+      if (!g_ascii_isalnum (c) && c != '_')
+        return FALSE;
+    }
+  return TRUE;
 }
 
 static gboolean
@@ -253,7 +271,8 @@ has_mrpack_suffix (const char *path)
   if (path == NULL)
     return FALSE;
   gsize len = strlen (path);
-  return len >= 7 && g_ascii_strcasecmp (path + len - 7, ".mrpack") == 0;
+  return (len >= 7 && g_ascii_strcasecmp (path + len - 7, ".mrpack") == 0) ||
+         (len >= 4 && g_ascii_strcasecmp (path + len - 4, ".zip") == 0);
 }
 
 gboolean
@@ -355,8 +374,8 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   else if (opts.account_key != NULL && (opts.offline || opts.offline_username != NULL))
     err_msg = "--account cannot be used with --offline or --username";
   else if (opts.offline_username != NULL &&
-           g_strstrip (opts.offline_username)[0] == '\0')
-    err_msg = "--username cannot be empty";
+           !cli_username_is_valid (g_strstrip (opts.offline_username)))
+    err_msg = "--username must be 1-16 characters (letters, numbers, and underscores only)";
   else if ((opts.server_address != NULL || opts.world_name != NULL) && opts.launch_key == NULL)
     err_msg = "--server and --world can only be used with --launch";
   else if (opts.server_address != NULL && opts.world_name != NULL)

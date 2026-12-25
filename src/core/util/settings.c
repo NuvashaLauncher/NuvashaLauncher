@@ -196,6 +196,8 @@ load (NuvashaLauncherSettings *self)
       guint min_mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MIN_MEMORY_MIB_KEY);
       guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
       self->default_min_memory_mib = min_mem <= max_mem ? min_mem : NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB;
+      if (self->default_min_memory_mib > self->default_memory_mib)
+        self->default_min_memory_mib = self->default_memory_mib;
     }
   if (has_schema_key (self, DEFAULT_PERMGEN_MIB_KEY))
     {
@@ -214,10 +216,26 @@ load (NuvashaLauncherSettings *self)
     }
   if (has_schema_key (self, CURSEFORGE_API_KEY))
     {
-      g_free (self->curseforge_api_key);
-      self->curseforge_api_key = g_settings_get_string (self->desktop_settings, CURSEFORGE_API_KEY);
-      if (self->curseforge_api_key != NULL && self->curseforge_api_key[0] != '\0')
-        nuvashalauncher_curseforge_set_api_key (self->curseforge_api_key);
+      g_autofree char *raw = g_settings_get_string (self->desktop_settings, CURSEFORGE_API_KEY);
+      g_clear_pointer (&self->curseforge_api_key, g_free);
+      if (raw != NULL)
+        {
+          g_strstrip (raw);
+          gboolean valid = TRUE;
+          for (const unsigned char *p = (const unsigned char *) raw; *p != '\0'; p++)
+            {
+              if (*p < 0x20 || *p == 0x7f)
+                {
+                  valid = FALSE;
+                  break;
+                }
+            }
+          if (valid && raw[0] != '\0')
+            {
+              self->curseforge_api_key = g_steal_pointer (&raw);
+              nuvashalauncher_curseforge_set_api_key (self->curseforge_api_key);
+            }
+        }
     }
 }
 
@@ -1146,13 +1164,25 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  const char *next = value != NULL ? value : "";
-  if (!save_string (self, CURSEFORGE_API_KEY, next, error))
+  g_autofree char *trimmed = g_strdup (value != NULL ? value : "");
+  g_strstrip (trimmed);
+  for (const unsigned char *p = (const unsigned char *) trimmed; *p != '\0'; p++)
+    {
+      if (*p < 0x20 || *p == 0x7f)
+        {
+          g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                               NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                               "the CurseForge API key contains invalid control characters");
+          return FALSE;
+        }
+    }
+
+  if (!save_string (self, CURSEFORGE_API_KEY, trimmed, error))
     return FALSE;
 
   g_free (self->curseforge_api_key);
-  self->curseforge_api_key = g_strdup (next);
-  nuvashalauncher_curseforge_set_api_key (next);
+  self->curseforge_api_key = g_steal_pointer (&trimmed);
+  nuvashalauncher_curseforge_set_api_key (self->curseforge_api_key);
   return TRUE;
 }
 

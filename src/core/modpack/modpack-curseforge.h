@@ -26,6 +26,7 @@ typedef struct {
   char *minecraft_version;
   NuvashaLauncherLoader loader;
   char *loader_version;
+  guint recommended_ram;
   char *overrides_dir; /* usually "overrides" */
   GPtrArray *files;    /* NuvashaLauncherCfModpackFile* */
 } NuvashaLauncherCfModpack;
@@ -50,6 +51,22 @@ gboolean nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
 /* Exports an instance as a CurseForge-compatible .zip (manifest.json +
  * overrides/), referencing CurseForge-indexed mods by projectID/fileID
  * and bundling all other files under overrides/. */
+typedef struct {
+  const char *name;
+  const char *directory;
+  const char *mc_version;
+  NuvashaLauncherLoader loader;
+  const char *loader_version;
+  guint memory_mib;
+  const char *pack_version;
+  const char *author;
+} NuvashaLauncherCfExportParams;
+
+gboolean nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParams *params,
+                                                       const char                          *dest_zip_path,
+                                                       GCancellable                        *cancellable,
+                                                       GError                             **error);
+
 gboolean nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
                                                 const char              *dest_zip_path,
                                                 const char              *pack_version,

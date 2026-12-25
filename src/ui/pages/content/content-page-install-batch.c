@@ -168,7 +168,25 @@ on_batch_cf_project_versions_ready (GObject *source G_GNUC_UNUSED,
 
   if (cf_files != NULL && cf_files->len > 0)
     {
-      NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (cf_files, 0);
+      /* Prefer the newest downloadable release, falling back to any downloadable file. */
+      NuvashaLauncherCurseforgeFile *cf = NULL;
+      NuvashaLauncherCurseforgeFile *any_dl = NULL;
+      for (guint i = 0; i < cf_files->len; i++)
+        {
+          NuvashaLauncherCurseforgeFile *cand = g_ptr_array_index (cf_files, i);
+          if (cand->download_url != NULL && cand->download_url[0] != '\0')
+            {
+              if (any_dl == NULL)
+                any_dl = cand;
+              if (cand->release_type == 1)
+                {
+                  cf = cand;
+                  break;
+                }
+            }
+        }
+      if (cf == NULL)
+        cf = any_dl != NULL ? any_dl : g_ptr_array_index (cf_files, 0);
       g_autoptr (NuvashaLauncherModrinthVersion) version =
         nuvashalauncher_curseforge_file_to_modrinth_version (cf);
       const char *title = current->title != NULL ? current->title : version->name;

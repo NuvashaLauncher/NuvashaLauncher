@@ -116,7 +116,11 @@ nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
 }
 
 static char *
-make_shortcut_filename (const char *shortcut_name, const char *instance_id)
+make_shortcut_filename (const char *shortcut_name,
+                        const char *instance_id,
+                        const char *target_world,
+                        const char *target_server,
+                        const char *offline_username)
 {
   g_autofree char *clean = nuvashalauncher_instance_sanitize_name (
     (shortcut_name != NULL && shortcut_name[0] != '\0') ? shortcut_name : "instance");
@@ -126,7 +130,19 @@ make_shortcut_filename (const char *shortcut_name, const char *instance_id)
         *p = '-';
     }
   g_autofree char *short_id = g_strndup (instance_id != NULL ? instance_id : "id", 8);
-  return g_strdup_printf ("nuvashalauncher-%s-%s.desktop", clean, short_id);
+
+  g_autoptr (GChecksum) cs = g_checksum_new (G_CHECKSUM_SHA256);
+  const char *fields[] = {
+    shortcut_name != NULL ? shortcut_name : "",
+    target_world != NULL ? target_world : "",
+    target_server != NULL ? target_server : "",
+    offline_username != NULL ? offline_username : "",
+  };
+  for (gsize i = 0; i < G_N_ELEMENTS (fields); i++)
+    g_checksum_update (cs, (const guchar *) fields[i], (gssize) strlen (fields[i]) + 1);
+  g_autofree char *tag = g_strndup (g_checksum_get_string (cs), 8);
+
+  return g_strdup_printf ("nuvashalauncher-%s-%s-%s.desktop", clean, short_id, tag);
 }
 
 static gboolean
@@ -183,7 +199,8 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance      *instance,
     : (inst_name != NULL && inst_name[0] != '\0' ? inst_name : "instance");
 
   g_autofree char *filename = make_shortcut_filename (
-    file_base, nuvashalauncher_instance_get_id (instance));
+    file_base, nuvashalauncher_instance_get_id (instance),
+    target_world, target_server, offline_username);
 
   if (out_path != NULL)
     *out_path = NULL;

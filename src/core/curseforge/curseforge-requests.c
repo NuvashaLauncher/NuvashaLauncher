@@ -669,7 +669,12 @@ parse_description_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSE
   if (!json_object_has_member (obj, "data"))
     return g_strdup ("");
 
-  const char *html = json_object_get_string_member_with_default (obj, "data", "");
+  JsonNode *data_node = json_object_get_member (obj, "data");
+  if (data_node == NULL || !JSON_NODE_HOLDS_VALUE (data_node) ||
+      json_node_get_value_type (data_node) != G_TYPE_STRING)
+    return g_strdup ("");
+
+  const char *html = json_node_get_string (data_node);
   return nuvashalauncher_curseforge_sanitize_html (html);
 }
 

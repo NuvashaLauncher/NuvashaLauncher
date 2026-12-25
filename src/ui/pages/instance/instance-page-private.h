@@ -71,6 +71,7 @@ struct _NuvashaLauncherInstancePage
   char *export_summary;
   char *export_version;
   gboolean export_as_zip;
+  gboolean export_zip_in_flight;
 
   /* Loader controls and current persisted values for rollback. */
   GtkWidget *minecraft_version_row;

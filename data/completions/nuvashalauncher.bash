@@ -188,7 +188,7 @@ _nuvashalauncher()
                 shopt -u nullglob
             fi
             for candidate in "${files[@]}"; do
-                if [[ -d $candidate || $option == -o || $option == --output || $candidate == *.mrpack ]]; then
+                if [[ -d $candidate || $option == -o || $option == --output || $candidate == *.mrpack || $candidate == *.zip ]]; then
                     if [[ $file_prefix != "$cur" ]]; then
                         candidate="~/${candidate#"$HOME/"}"
                     fi

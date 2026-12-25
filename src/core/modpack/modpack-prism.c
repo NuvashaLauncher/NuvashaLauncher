@@ -361,7 +361,9 @@ import_packwiz_index_folder (const char *dest_dir,
             }
         }
 
-      if (filename == NULL || filename[0] == '\0')
+      if (filename == NULL || filename[0] == '\0' ||
+          g_str_equal (filename, ".") || g_str_equal (filename, "..") ||
+          strchr (filename, '/') != NULL || strchr (filename, '\\') != NULL)
         continue;
 
       g_autofree char *item_path = g_build_filename (dest_dir, folder_name, filename, NULL);
@@ -373,11 +375,15 @@ import_packwiz_index_folder (const char *dest_dir,
               g_free (item_path);
               item_path = g_steal_pointer (&dis);
             }
+          else
+            continue;
         }
       g_autoptr (GFile) gfile = g_file_new_for_path (item_path);
       g_autoptr (GFileInfo) info = g_file_query_info (
         gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
         G_FILE_QUERY_INFO_NONE, NULL, NULL);
+      if (info == NULL)
+        continue;
 
       NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
       entry->filename = g_steal_pointer (&filename);
@@ -634,11 +640,13 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
         if (rel == NULL || rel[0] == '\0')
           continue;
 
-        /* Also capture top-level or single-dir instance.cfg / patches/ even if
-         * they appeared before mmc-pack.json in the ZIP central directory. */
+        /* Only inspect candidate instance.cfg / patches/ at the same level
+         * when mmc-pack.json hasn't been seen yet (never strip minecraft/). */
         const char *check = rel;
         if (!found_mmc_pack)
           {
+            if (g_str_has_prefix (p, "minecraft/") || g_str_has_prefix (p, ".minecraft/"))
+              continue;
             const char *slash = strchr (p, '/');
             if (slash != NULL)
               check = slash + 1;
@@ -687,9 +695,11 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   g_auto (PrismCfgMeta) cfg = { 0 };
   parse_instance_cfg (instance_cfg_text, &cfg);
 
-  g_autofree char *name = g_strdup (cfg.name);
-  if (name == NULL)
+  g_autofree char *name = (cfg.name != NULL && cfg.name[0] != '\0')
+    ? nuvashalauncher_instance_sanitize_name (cfg.name) : NULL;
+  if (name == NULL || name[0] == '\0')
     {
+      g_clear_pointer (&name, g_free);
       g_autofree char *base = g_path_get_basename (zip_path);
       if (g_str_has_suffix (base, ".zip"))
         base[strlen (base) - 4] = '\0';

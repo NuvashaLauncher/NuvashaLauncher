@@ -409,9 +409,7 @@ load_folder_map_locked (const char *folder,
                                                  NUVASHALAUNCHER_FS_MAX_CONTENT_INDEX_SIZE,
                                                  &contents, &length, &local_error))
       {
-        g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                     NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                     "%s", local_error->message);
+        g_propagate_error (error, g_steal_pointer (&local_error));
         return FALSE;
       }
 
@@ -580,15 +578,18 @@ nuvashalauncher_content_index_load_sync (const char *instance_directory,
 }
 
 gboolean
-nuvashalauncher_content_index_update_batch_sync (const char *instance_directory,
-                                                 NuvashaLauncherContentType type,
-                                                 GPtrArray *entries,
-                                                 GError **error)
+nuvashalauncher_content_index_apply_batch_sync (const char *instance_directory,
+                                                NuvashaLauncherContentType type,
+                                                GPtrArray *remove_filenames,
+                                                GPtrArray *upsert_entries,
+                                                GError **error)
 {
   g_return_val_if_fail (instance_directory != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (entries == NULL || entries->len == 0)
+  gboolean has_removes = remove_filenames != NULL && remove_filenames->len > 0;
+  gboolean has_upserts = upsert_entries != NULL && upsert_entries->len > 0;
+  if (!has_removes && !has_upserts)
     return TRUE;
 
   g_autofree char *folder = nuvashalauncher_content_folder_path (instance_directory, type);
@@ -616,16 +617,39 @@ nuvashalauncher_content_index_update_batch_sync (const char *instance_directory,
         }
     }
 
-  for (guint i = 0; i < entries->len; i++)
+  if (has_removes)
     {
-      NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (entries, i);
-      if (e != NULL && e->filename != NULL && e->filename[0] != '\0')
-        g_hash_table_replace (map, g_strdup (e->filename), entry_deep_copy (e));
+      for (guint i = 0; i < remove_filenames->len; i++)
+        {
+          const char *fname = g_ptr_array_index (remove_filenames, i);
+          if (fname != NULL && fname[0] != '\0')
+            g_hash_table_remove (map, fname);
+        }
+    }
+
+  if (has_upserts)
+    {
+      for (guint i = 0; i < upsert_entries->len; i++)
+        {
+          NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (upsert_entries, i);
+          if (e != NULL && e->filename != NULL && e->filename[0] != '\0')
+            g_hash_table_replace (map, g_strdup (e->filename), entry_deep_copy (e));
+        }
     }
 
   gboolean ok = write_map_sync (folder, map, error);
   g_mutex_unlock (&index_io_mutex);
   return ok;
+}
+
+gboolean
+nuvashalauncher_content_index_update_batch_sync (const char *instance_directory,
+                                                 NuvashaLauncherContentType type,
+                                                 GPtrArray *entries,
+                                                 GError **error)
+{
+  return nuvashalauncher_content_index_apply_batch_sync (
+    instance_directory, type, NULL, entries, error);
 }
 
 /* ---------------------------------------------------------- *
@@ -719,6 +743,7 @@ folder_batch_write_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       else
         {
           g_mutex_unlock (&index_io_mutex);
+          run->error = g_error_copy (error);
           g_task_return_error (task, g_steal_pointer (&error));
           return;
         }
