@@ -26,7 +26,7 @@ Add the page, dialog or row under `src/ui/`, with the `.ui` file in `resources/u
 
 ## 5. Add it to the CLI if it is useful headless
 
-`src/cli/cli.c` registers options, `cli-manage.c` and `cli-queries.c` implement instance/account/content operations, and `cli-headless.c` runs launches. Update `data/man/nuvashalauncher.1` and `data/completions/nuvashalauncher.bash`.
+`src/cli/cli.c` registers options, `cli-manage.c`, `cli-import.c`, and `cli-queries.c` implement instance/account/modpack operations, and `cli-headless.c` runs launches. Update `data/man/nuvashalauncher.1` and `data/completions/nuvashalauncher.bash`.
 
 ## 6. Translate it
 

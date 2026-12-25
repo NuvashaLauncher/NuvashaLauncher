@@ -31,13 +31,15 @@ Desktop shortcuts created via **Create shortcut** are written to `~/.local/share
 
 ## Command line
 
-List instances, start one by name or ID, launch offline with a custom username, or import a `.mrpack` / `.zip` modpack:
+List instances, launch one (optionally offline), import/export modpacks, or create a desktop shortcut:
 
 ```sh
 nuvashalauncher --list-instances
-nuvashalauncher --launch 'My instance'
+nuvashalauncher --launch 'My instance' --min-ram 1024 --ram 4096
 nuvashalauncher --launch 'My instance' --offline --username Steve
-nuvashalauncher --import path/to/modpack.zip
+nuvashalauncher --import path/to/modpack.zip --name 'My Modpack'
+nuvashalauncher --export-instance 'My instance' --format zip
+nuvashalauncher --create-shortcut 'My instance' --desktop
 ```
 
 Use `--quiet` to hide game output and progress. Launch failures still appear on standard error.
