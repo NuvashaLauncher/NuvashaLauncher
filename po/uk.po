@@ -1474,10 +1474,6 @@ msgstr "Створити ярлик"
 msgid "Shortcut name"
 msgstr "Назва ярлика"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Необов’язкове офлайн-ім’я користувача"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Збірку модів оновлено"

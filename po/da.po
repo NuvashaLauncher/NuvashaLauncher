@@ -1470,10 +1470,6 @@ msgstr "Opret genvej"
 msgid "Shortcut name"
 msgstr "Genvejsnavn"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Valgfrit offline-brugernavn"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpakken er opdateret"

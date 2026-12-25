@@ -1459,10 +1459,6 @@ msgstr "Buat Pintasan"
 msgid "Shortcut name"
 msgstr "Nama pintasan"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Nama pengguna offline opsional"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpack telah diperbarui"

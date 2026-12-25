@@ -1408,10 +1408,6 @@ msgstr "创建快捷方式"
 msgid "Shortcut name"
 msgstr "快捷方式名称"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "可选的离线用户名"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "整合包已更新"

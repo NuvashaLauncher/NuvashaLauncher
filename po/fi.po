@@ -1471,10 +1471,6 @@ msgstr "Luo pikakuvake"
 msgid "Shortcut name"
 msgstr "Pikakuvakkeen nimi"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Valinnainen offline-käyttäjänimi"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modipaketti päivitetty"

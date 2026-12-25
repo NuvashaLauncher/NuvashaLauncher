@@ -1454,10 +1454,6 @@ msgstr "ショートカットを作成"
 msgid "Shortcut name"
 msgstr "ショートカット名"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "任意のオフラインユーザー名"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modパックを更新しました"

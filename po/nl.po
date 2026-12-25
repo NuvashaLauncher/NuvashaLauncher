@@ -1485,10 +1485,6 @@ msgstr "Snelkoppeling maken"
 msgid "Shortcut name"
 msgstr "Naam snelkoppeling"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Optionele offline gebruikersnaam"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpack bijgewerkt"

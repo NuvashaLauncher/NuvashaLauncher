@@ -1469,10 +1469,6 @@ msgstr "Kısayol Oluştur"
 msgid "Shortcut name"
 msgstr "Kısayol adı"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "İsteğe bağlı çevrimdışı kullanıcı adı"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Mod paketi güncellendi"

@@ -1489,10 +1489,6 @@ msgstr "Vytvořit zástupce"
 msgid "Shortcut name"
 msgstr "Název zástupce"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Volitelné offline uživatelské jméno"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Balíček modů byl aktualizován"

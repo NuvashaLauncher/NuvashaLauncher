@@ -1455,10 +1455,6 @@ msgstr "Tạo lối tắt"
 msgid "Shortcut name"
 msgstr "Tên lối tắt"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Tên người dùng ngoại tuyến (tùy chọn)"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Đã cập nhật gói mod"

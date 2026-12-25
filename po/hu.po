@@ -1482,10 +1482,6 @@ msgstr "Parancsikon létrehozása"
 msgid "Shortcut name"
 msgstr "Parancsikon neve"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Opcionális offline felhasználónév"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "A modcsomag frissítve"

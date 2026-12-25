@@ -1427,10 +1427,6 @@ msgstr "바로 가기 만들기"
 msgid "Shortcut name"
 msgstr "바로 가기 이름"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "선택적 오프라인 사용자 이름"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "모드팩이 업데이트되었습니다"

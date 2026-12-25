@@ -1490,10 +1490,6 @@ msgstr "Crear acceso directo"
 msgid "Shortcut name"
 msgstr "Nombre del acceso directo"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Nombre de usuario sin conexión (opcional)"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpack actualizado"

@@ -1490,10 +1490,6 @@ msgstr "Créer un raccourci"
 msgid "Shortcut name"
 msgstr "Nom du raccourci"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Nom d’utilisateur hors ligne (facultatif)"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpack mis à jour"

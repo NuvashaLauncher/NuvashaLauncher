@@ -987,29 +987,8 @@ on_launch_offline_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
 typedef struct {
   NuvashaLauncherInstancePage *page;
-  AdwAlertDialog *alert;
   GtkWidget *name_entry;
-  GtkWidget *offline_entry;
 } ShortcutDialogData;
-
-static void
-update_shortcut_create_enabled (ShortcutDialogData *data)
-{
-  const char *raw = gtk_editable_get_text (GTK_EDITABLE (data->offline_entry));
-  g_autofree char *trimmed = g_strstrip (g_strdup (raw != NULL ? raw : ""));
-  gboolean user_ok = (trimmed[0] == '\0') || offline_username_is_valid (trimmed);
-  if (user_ok)
-    gtk_widget_remove_css_class (data->offline_entry, "error");
-  else
-    gtk_widget_add_css_class (data->offline_entry, "error");
-  adw_alert_dialog_set_response_enabled (data->alert, "create", user_ok);
-}
-
-static void
-on_shortcut_offline_changed (GtkEditable *editable G_GNUC_UNUSED, gpointer user_data)
-{
-  update_shortcut_create_enabled (user_data);
-}
 
 static void
 shortcut_dialog_data_free (ShortcutDialogData *data)
@@ -1028,27 +1007,14 @@ on_create_shortcut_response (GObject *source, GAsyncResult *result, gpointer use
   if (g_strcmp0 (response, "create") == 0 && data->page != NULL && data->page->instance != NULL)
     {
       const char *name = gtk_editable_get_text (GTK_EDITABLE (data->name_entry));
-      const char *offline_raw = gtk_editable_get_text (GTK_EDITABLE (data->offline_entry));
-      g_autofree char *offline_user = g_strstrip (g_strdup (offline_raw != NULL ? offline_raw : ""));
-
-      if (offline_user[0] != '\0' && !offline_username_is_valid (offline_user))
-        {
-          instance_page_show_toast (
-            data->page,
-            _("Username must be 1–16 characters (letters, numbers, and underscores only)."));
-        }
+      g_autoptr (GError) error = NULL;
+      g_autofree char *created_path = NULL;
+      if (nuvashalauncher_desktop_shortcut_create (
+            data->page->instance, name, NULL, NULL, NULL,
+            &created_path, &error))
+        instance_page_show_toast (data->page, _("Shortcut created"));
       else
-        {
-          g_autoptr (GError) error = NULL;
-          g_autofree char *created_path = NULL;
-          if (nuvashalauncher_desktop_shortcut_create (
-                data->page->instance, name, NULL, NULL,
-                offline_user[0] != '\0' ? offline_user : NULL,
-                &created_path, &error))
-            instance_page_show_toast (data->page, _("Shortcut created"));
-          else
-            instance_page_show_error (data->page, error);
-        }
+        instance_page_show_error (data->page, error);
     }
 }
 
@@ -1063,21 +1029,12 @@ on_create_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   AdwAlertDialog *alert = ADW_ALERT_DIALOG (
     adw_alert_dialog_new (_("Create Shortcut"), NULL));
 
-  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
-
   GtkWidget *name_entry = gtk_entry_new ();
   gtk_entry_set_placeholder_text (GTK_ENTRY (name_entry), _("Shortcut name"));
   gtk_entry_set_activates_default (GTK_ENTRY (name_entry), TRUE);
   gtk_editable_set_text (GTK_EDITABLE (name_entry), inst_name != NULL ? inst_name : "");
-  gtk_box_append (GTK_BOX (box), name_entry);
 
-  GtkWidget *offline_entry = gtk_entry_new ();
-  gtk_entry_set_placeholder_text (GTK_ENTRY (offline_entry), _("Optional offline username"));
-  gtk_entry_set_max_length (GTK_ENTRY (offline_entry), 16);
-  gtk_entry_set_activates_default (GTK_ENTRY (offline_entry), TRUE);
-  gtk_box_append (GTK_BOX (box), offline_entry);
-
-  adw_alert_dialog_set_extra_child (alert, box);
+  adw_alert_dialog_set_extra_child (alert, name_entry);
   adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"),
                                   "create", _("Create"), NULL);
   adw_alert_dialog_set_response_appearance (alert, "create", ADW_RESPONSE_SUGGESTED);
@@ -1086,13 +1043,9 @@ on_create_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
   ShortcutDialogData *data = g_new0 (ShortcutDialogData, 1);
   data->page = g_object_ref (self);
-  data->alert = alert;
   data->name_entry = name_entry;
-  data->offline_entry = offline_entry;
   g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-shortcut-data",
                           data, (GDestroyNotify) shortcut_dialog_data_free);
-
-  g_signal_connect (offline_entry, "changed", G_CALLBACK (on_shortcut_offline_changed), data);
 
   adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
                            on_create_shortcut_response, data);

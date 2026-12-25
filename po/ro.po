@@ -1509,10 +1509,6 @@ msgstr "Creează scurtătură"
 msgid "Shortcut name"
 msgstr "Nume scurtătură"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Optional offline username"
-msgstr "Nume de utilizator offline opțional"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Pachetul de moduri a fost actualizat"
