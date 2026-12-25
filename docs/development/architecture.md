@@ -4,7 +4,7 @@ Public headers under `src/` document the APIs. This guide explains how the launc
 
 ## Overview
 
-Nuvasha Launcher is a single-binary GTK 4 / libadwaita desktop application for Linux. It manages Minecraft instances, downloads Minecraft and Modrinth content, selects a compatible Java runtime, and spawns one game process per instance without a background daemon.
+Nuvasha Launcher is a single-binary GTK 4 / libadwaita desktop application for Linux. It manages Minecraft instances, downloads Minecraft, Modrinth, and CurseForge content, selects a compatible Java runtime, and spawns one game process per instance without a background daemon.
 
 Long-running network, filesystem, and subprocess operations expose GIO-style async APIs that return results on the thread-default main context (normally the GTK main loop). UI widgets trigger operations and react to signals. Some tasks belong to the page, while managers, `NuvashaLauncherMainWindowModel`, and launchers own longer-lived session work. Closing the main window destroys the GTK widget tree; if a game launch, download, skin upload, or pending save is still active, `src/main.c` holds `GApplication` until background work finishes, and recreates the main window on activation or when a game crashes (opening the crashed instance's Logs tab).
 
@@ -13,7 +13,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | Path | Contents |
 | --- | --- |
 | `src/main.c` | Process entry point. |
-| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `download/` (including `http-client`), `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (context, errors, fs, fs-tree, i18n, json, line-reader, settings, task, task-sequence, task-watch). |
+| `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `curseforge/`, `download/` (including `http-client`), `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (context, desktop-shortcut, errors, fs, fs-tree, i18n, json, line-reader, settings, task, task-sequence, task-watch). |
 | `src/ui/` | GTK 4 / libadwaita widgets, grouped into `window/`, `pages/`, `dialogs/`, `users/`, and `widgets/`. |
 | `src/cli/` | Command-line handling (`cli*.c`). |
 | `resources/` | Files compiled into the binary as a GResource: UI templates, stylesheet, fallback icon. |
@@ -52,11 +52,12 @@ API JSON responses are cached in the raw-body `NLC1` format (header line with ti
 - Metadata and resolution (`minecraft-versions.c`, `minecraft-resolve.c`) evaluate OS/feature rules, resolve `inheritsFrom` chains (with cycle detection), download and verify client JARs, libraries, logging configs, and assets (parallelizing asset SHA-1 checks across a `GThreadPool`), extract Linux native JARs safely, and assemble the classpath and arguments. Shared client artifacts live under `<user data>/nuvashalauncher/` and are reused across instances.
 - Loaders (`loaders.c`) support Vanilla, Fabric, Quilt, Forge, and NeoForge. Fabric and Quilt merge version profiles directly; Forge and NeoForge download the installer JAR, run client processors with Java, and store the result in the shared data directory. Failed installers never register partial loaders.
 
-### Modrinth Content & Modpacks
+### Modrinth & CurseForge Content & Modpacks
 
-- Content (`modrinth.c`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Instances, Content, Modpack Browser, Worlds, Servers, Skin, and Logs lists use virtualized `GtkListView` models backed by a 256-entry LRU icon texture cache (`icons.c`) with off-main-thread decoding and cancellation on row recycle; `logs-page.c` appends filtered log lines incrementally. Browser rows support batch multi-select installs and per-row version downloads, with parallel content installs, dependency resolution, and batch updates. A consolidated per-folder `.index.json` (with coalesced writes) tracks hashes, sizes, `mtime_usec`, IDs, provided aliases/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files and transitive dependent checks work offline.
-- Modpacks (`modpack*.c`) validate `modrinth.index.json`, resolve Minecraft and loader dependencies, enforce path/link/host/hash/size checks, reuse matching `sha1` entries from the global download cache, install up to 16 files concurrently into a fresh directory, and then register the instance. Local `.mrpack` imports run in the background via the header downloads indicator.
-- Java discovery, worlds, and servers (`java-discovery.c`, `java-download.c`, `worlds-page.c`, `servers-page.c`, `server-ping.c`) cache Java probe metadata in `<user cache>/nuvashalauncher/java-cache.json`, verify Mojang manifests and files with SHA-1 or Temurin archives with SHA-256, lazy-load Worlds and Servers tabs on first view, reorder rows via native GTK4 drag-and-drop, read/write `servers.dat` asynchronously, and ping servers over SLP with bounded concurrency (`6` in flight).
+- Content (`modrinth.c`, `curseforge/`, `content-index.c`, `content-page-install.c`, `content-page-updates.c`) supports both Modrinth and CurseForge (with Murmur2 fingerprinting for CurseForge identification and in-memory GET caching). It filters mods by Minecraft version and loader, resource/shader packs by Minecraft version, and per-world datapacks by Minecraft version and the `datapack` loader (`<world>/datapacks`). Instances, Content, Modpack Browser, Worlds, Servers, Skin, and Logs lists use virtualized `GtkListView` models backed by a 256-entry LRU icon texture cache (`icons.c`) with off-main-thread decoding and cancellation on row recycle; `logs-page.c` appends filtered log lines incrementally, reads saved `.log`/`.log.gz`/crash-report history, and uploads logs to `mclo.gs`, `0x0.st`, or `dpaste`. Browser rows support batch multi-select installs and per-row version downloads, with parallel content installs, install-time dependency resolution, and batch updates. A consolidated per-folder `.index.json` (with atomic batch writes) tracks provider, hashes, sizes, `mtime_usec`, IDs, metadata, update-lock state, provided aliases/Jar-in-Jar IDs, and dependencies so scans avoid re-hashing unchanged files.
+- Modpacks (`modpack*.c`, `modpack-curseforge.c`, `modpack-prism.c`) support Modrinth `.mrpack` (`modrinth.index.json`), CurseForge `.zip` (`manifest.json` + `overrides/` + `modlist.html`), and PrismLauncher / MultiMC `.zip` (`mmc-pack.json`, `instance.cfg`, `.pw.toml`, `patches/`, `libraries/`). Imports validate manifests and archive paths/links/hosts/hashes/sizes, reuse matching cached files, stage downloads in parallel before registering the instance, and run in the background via the header downloads indicator. Both Modrinth and CurseForge modpacks support version switching/updates and `.mrpack`/`.zip` export.
+- Desktop shortcuts (`desktop-shortcut.c`) generate escaped Freedesktop `.desktop` entries with SHA-256 deduplicated filenames for instances, worlds, servers, and offline usernames.
+- Java discovery, worlds, and servers (`java-discovery.c`, `java-download.c`, `worlds-page.c`, `servers-page.c`) cache Java probe metadata in `<user cache>/nuvashalauncher/java-cache.json`, verify Mojang manifests and files with SHA-1 or Temurin archives with SHA-256, lazy-load Worlds and Servers tabs on first view, reorder rows via native GTK4 drag-and-drop, and read/write `servers.dat` asynchronously.
 
 ## Launch Pipeline
 
@@ -74,7 +75,7 @@ sequenceDiagram
     participant P as Game process
 
     Caller->>L: start()
-    L->>A: check MS account & refresh token
+    L->>A: resolve account (instance / override / active) & refresh token
     L->>V: fetch manifest & version JSON
     alt Forge / NeoForge
         L->>J: probe/detect compatible Java
@@ -82,12 +83,12 @@ sequenceDiagram
     else Fabric / Quilt
         L->>M: fetch loader profile & merge version JSON
         L->>J: probe/detect compatible Java
-    else Vanilla
+    else Vanilla / Custom
         L->>J: probe/detect compatible Java
     end
     L->>R: download & verify game files
     R-->>L: resolved version
-    L->>L: build & redact argv
+    L->>L: build argv (-Xms/-Xmx/PermGen<8) & redact
     L->>P: spawn
     P-->>L: stdout/stderr lines
     P-->>L: exit status or signal

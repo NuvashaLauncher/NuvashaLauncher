@@ -4,7 +4,7 @@ Start with the symptom you see. For a launch problem, open the instance’s **Lo
 
 ## Find the log
 
-The **Logs** tab shows launcher messages and game output. Use **Search** to find a message, **Copy** to save the relevant lines, or **Open folder** to find Minecraft’s `latest.log`. Minecraft writes crash reports in the instance’s `crash-reports/` folder. See [data locations](reference.md#data-locations) for native and Flatpak paths.
+The **Logs** tab shows launcher messages and game output, and lets you switch to saved log files (`logs/*.log.gz`, `latest.log`) and crash reports (`crash-reports/*.txt`) from the history dropdown. Use **Search** to find a message, **Copy** to save the relevant lines, **Upload** to share via your chosen paste service (`mclo.gs`, `0x0.st`, or `dpaste`, configurable in **Preferences**), or **Open folder** to open the logs directory. See [data locations](reference.md#data-locations) for native and Flatpak paths.
 
 Before sharing a log or crash report, remove credentials, personal information, and any paths you want to keep private.
 
@@ -99,27 +99,33 @@ The separate **Extraction limit** applies to unpacked archive contents and defau
 
 ### “Pack could not be fetched”
 
-**Cause:** the `.mrpack` or one of its files could not be downloaded.
+**Cause:** the modpack archive (`.mrpack` or `.zip`) or one of its files could not be downloaded.
 
 **Fix:** retry, check the connection, or import a local copy of the pack.
 
 ### “Invalid pack”
 
-**Cause:** the `.mrpack` is not a readable Modrinth pack: bad index, unsafe path, oversized archive, or a missing manifest.
+**Cause:** the archive is not a readable Modrinth `.mrpack`, CurseForge `.zip`, or PrismLauncher/MultiMC `.zip`: bad index/manifest, unsafe path, oversized archive, or missing required fields.
 
 **Fix:** download it again from a trusted source, or export it again. The launcher rejects packs whose paths would escape the instance directory.
 
 ### “Could not load versions. Try again.”
 
-**Cause:** the Modrinth version list for the project could not be fetched or parsed.
+**Cause:** the Modrinth or CurseForge version list for the project could not be fetched or parsed.
 
-**Fix:** retry later; this is usually Modrinth or the network.
+**Fix:** retry later; if using CurseForge, confirm your API key is valid in **Preferences → Mods & modpacks**.
 
 ### “This version has no pack file”
 
-**Cause:** the selected Modrinth version does not provide a `.mrpack` download.
+**Cause:** the selected version does not provide a downloadable pack file.
 
 **Fix:** choose another version of the pack.
+
+### CurseForge API key and blocked third-party downloads
+
+**Cause:** CurseForge requires an API key for browsing and downloading, and some mod authors disable third-party API distribution for their files.
+
+**Fix:** enter a valid CurseForge API key in **Preferences → Mods & modpacks**. When a mod or modpack includes files with third-party distribution disabled, Nuvasha notifies you which mods require manual download — download those files directly from CurseForge and drop them into the instance’s `mods/` folder.
 
 ## Sign-in and accounts
 
@@ -192,7 +198,7 @@ These are shown by the launcher after Xbox Live or XSTS refuses the account:
 
 ### Offline accounts
 
-An offline account can only be created after at least one Microsoft account is stored, and launching still requires a stored Microsoft account. If the offline option is unavailable, add a Microsoft account first. Switch with `nuvashalauncher --switch-account=ACCOUNT`.
+An offline account can only be created after at least one Microsoft account is stored, and launching still requires a stored Microsoft account. If the offline option is unavailable, add a Microsoft account first. Switch accounts with `nuvashalauncher --switch-account=ACCOUNT`, bind an account per instance in **Instance Settings**, or launch offline with a one-shot username via **Launch offline** or `nuvashalauncher --launch=INSTANCE --offline --username=NAME`.
 
 ## Downloads, updates and network
 
@@ -203,7 +209,7 @@ These messages come from the shared download layer and are reused by instance cr
 | The connection failed. Check your internet connection and try again. | DNS, TLS, refused or closed connection, or timeout. |
 | The service returned an invalid response. Try again later. | The server answered with something the launcher cannot parse. |
 | The service rejected the request. Try again later. | A non-success HTTP status. |
-| Too many requests. Wait a moment and try again. | HTTP 429 from Modrinth, Mojang, Adoptium or another service. |
+| Too many requests. Wait a moment and try again. | HTTP 429 from Modrinth, CurseForge, Mojang, Adoptium or another service. |
 | The downloaded file failed verification. It was not installed. Try downloading it again. | The checksum did not match. A download is retried once, then reported. |
 | The archive is invalid or unsafe. Download it again from a trusted source. | A ZIP, `.mrpack` or Java archive could not be read safely. |
 | Could not read or write files. Check the location, permissions, and free disk space. | A local filesystem failure. |
@@ -256,9 +262,9 @@ These messages come from the shared download layer and are reused by instance cr
 
 ### “The requested file, project, or compatible version was not found.”
 
-**Cause:** Modrinth has no such project, version, or file for the selected filters.
+**Cause:** Modrinth or CurseForge has no such project, version, or file for the selected filters.
 
-**Fix:** clear filters, choose another Minecraft version or loader, or open the project on Modrinth to confirm it still exists.
+**Fix:** clear filters, choose another Minecraft version or loader, or open the project page to confirm it still exists.
 
 ## Reporting a bug
 

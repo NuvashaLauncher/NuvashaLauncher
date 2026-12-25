@@ -5,21 +5,21 @@
 .\" VERSION file, and "nuvashalauncher --version" prints it.
 .TH NUVASHALAUNCHER 1 "" "Nuvasha Launcher"
 .SH NAME
-nuvashalauncher \- Minecraft launcher with instances, mod loaders and Modrinth support
+nuvashalauncher \- Minecraft launcher with instances, mod loaders, Modrinth and CurseForge support
 .SH SYNOPSIS
 .B nuvashalauncher
 .RI [ OPTION ]...\&
-.RI [ FILE.mrpack ]
+.RI [ FILE ]
 .SH DESCRIPTION
-Nuvasha Launcher manages Minecraft instances, downloads Minecraft and
-Modrinth content, picks a compatible Java runtime, and starts the game.
+Nuvasha Launcher manages Minecraft instances, downloads Minecraft, Modrinth,
+and CurseForge content, picks a compatible Java runtime, and starts the game.
 Started without options it opens the graphical interface.
 Most actions are also available from the command line, either to drive the
 interface (for example, importing a modpack) or headlessly without opening a window.
 .PP
 A single
-.I FILE.mrpack
-argument is the same as
+.I FILE
+(\&.mrpack or \&.zip) argument is the same as
 .BR \-\-import .
 .SH OPTIONS
 .SS General

@@ -23,16 +23,21 @@ Preferences use GSettings. They are separate from `instances.json` and are not i
 | Inside an instance | Contents |
 | --- | --- |
 | `saves/` | Singleplayer worlds, including each world’s datapacks |
-| `mods/`, `resourcepacks/`, `shaderpacks/` | Installed game content |
+| `mods/`, `resourcepacks/`, `shaderpacks/` | Installed game content and `.index.json` metadata |
+| `patches/`, `libraries/` | Custom PrismLauncher/MultiMC JSON patches and local JARs |
 | `logs/`, `crash-reports/` | Game logs and crash reports |
+
+Desktop shortcuts created via **Create shortcut** are written to `~/.local/share/applications/` (application menu) and/or your XDG Desktop directory (`~/Desktop`).
 
 ## Command line
 
-List instances or start one by name or ID:
+List instances, start one by name or ID, launch offline with a custom username, or import a `.mrpack` / `.zip` modpack:
 
 ```sh
 nuvashalauncher --list-instances
 nuvashalauncher --launch 'My instance'
+nuvashalauncher --launch 'My instance' --offline --username Steve
+nuvashalauncher --import path/to/modpack.zip
 ```
 
 Use `--quiet` to hide game output and progress. Launch failures still appear on standard error.

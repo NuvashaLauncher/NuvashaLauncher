@@ -55,4 +55,6 @@ NuvashaLauncher supports standard Mojang version JSON fields as well as Prism/Mu
 | `+tweakers` | Array of tweaker classes appended as `--tweakClass <class>`. |
 | `+jvmArgs` | Array of extra JVM arguments appended to the launch command. |
 | `javaVersion` / `compatibleJavaMajors` | Overrides the required Java major version (e.g. `[21, 22]` for Cleanroom). |
+| `mainJar` | Overrides the main client JAR artifact. |
+| `mavenFiles` | Additional Maven artifacts required by the patch. |
 | `libraries` | Supports Mojang `downloads`, Maven `name` + `url`, and local JARs via `"MMC-hint": "local"` (resolved from `<instance>/libraries/`, with optional `"MMC-filename"`). |
