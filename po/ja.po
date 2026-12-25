@@ -1458,14 +1458,6 @@ msgstr "ショートカット名"
 msgid "Optional offline username"
 msgstr "任意のオフラインユーザー名"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "アプリケーションメニューに追加"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "デスクトップに追加"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modパックを更新しました"

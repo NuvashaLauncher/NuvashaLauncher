@@ -1476,14 +1476,6 @@ msgstr "Snarveisnavn"
 msgid "Optional offline username"
 msgstr "Valgfritt frakoblet brukernavn"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Legg til i programmenyen"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Legg til på skrivebordet"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpakken er oppdatert"

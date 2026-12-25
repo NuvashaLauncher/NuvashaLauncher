@@ -166,7 +166,7 @@ _nuvashalauncher()
                     --list-instances --list-accounts --list-worlds --list-servers --list-java
                     --download-java -j --json --sign-in --switch-account --remove-account
                     --add-offline-account --create-instance --duplicate-instance --create-shortcut
-                    --name --desktop --mc-version --loader
+                    --name --mc-version --loader
                     --loader-version --remove-instance --keep-files --export-instance
                     --format -o --output --clear-cache' -- "$cur")
             elif [[ -z $prefix ]]; then

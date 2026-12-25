@@ -1494,14 +1494,6 @@ msgstr "Nombre del acceso directo"
 msgid "Optional offline username"
 msgstr "Nombre de usuario sin conexión (opcional)"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Agregar al menú de aplicaciones"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Agregar al escritorio"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpack actualizado"

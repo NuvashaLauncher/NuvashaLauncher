@@ -1494,14 +1494,6 @@ msgstr "Nom du raccourci"
 msgid "Optional offline username"
 msgstr "Nom d’utilisateur hors ligne (facultatif)"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Ajouter au menu des applications"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Ajouter au bureau"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpack mis à jour"

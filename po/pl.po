@@ -1484,14 +1484,6 @@ msgstr "Nazwa skrótu"
 msgid "Optional offline username"
 msgstr "Opcjonalna nazwa użytkownika offline"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Dodaj do menu aplikacji"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Dodaj na pulpit"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Zaktualizowano paczkę modów"

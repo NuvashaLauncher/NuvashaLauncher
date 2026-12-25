@@ -21,7 +21,6 @@ typedef struct {
   gboolean clear_cache;
   gboolean quiet;
   gboolean offline;
-  gboolean shortcut_desktop;
   char *offline_username;
   char *ram;
   char *min_ram;
@@ -112,7 +111,6 @@ static const GOptionEntry cli_option_templates[] = {
   { "duplicate-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Duplicate an instance by UUID or name", "INSTANCE" },
   { "create-shortcut", 0, 0, G_OPTION_ARG_STRING, NULL, "Create a .desktop shortcut for an instance", "INSTANCE" },
   { "name", 0, 0, G_OPTION_ARG_STRING, NULL, "Custom name for --duplicate-instance, --create-shortcut, or --import", "NAME" },
-  { "desktop", 0, 0, G_OPTION_ARG_NONE, NULL, "Also create the shortcut on the Desktop when using --create-shortcut", NULL },
   { "mc-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Minecraft version for --create-instance", "VERSION" },
   { "loader", 0, 0, G_OPTION_ARG_STRING, NULL, "Mod loader for --create-instance (vanilla, fabric, forge, neoforge, quilt, custom)", "LOADER" },
   { "loader-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Loader version for --create-instance", "VERSION" },
@@ -159,7 +157,6 @@ build_option_context (CliOptions *opts)
     &opts->duplicate_instance,
     &opts->create_shortcut,
     &opts->custom_name,
-    &opts->shortcut_desktop,
     &opts->mc_version,
     &opts->loader_name,
     &opts->loader_version,
@@ -412,8 +409,6 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
            opts.duplicate_instance == NULL && opts.create_shortcut == NULL &&
            opts.import_path == NULL)
     err_msg = "--name can only be used with --duplicate-instance, --create-shortcut, or --import";
-  else if (opts.shortcut_desktop && opts.create_shortcut == NULL)
-    err_msg = "--desktop can only be used with --create-shortcut";
   else if (opts.keep_files && opts.remove_instance == NULL)
     err_msg = "--keep-files can only be used with --remove-instance";
   else if ((opts.mc_version != NULL || opts.loader_name != NULL || opts.loader_version != NULL) &&
@@ -504,7 +499,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     *exit_code = cli_create_shortcut (opts.create_shortcut, opts.custom_name,
                                       opts.world_name, opts.server_address,
                                       opts.offline, opts.offline_username,
-                                      opts.shortcut_desktop, opts.json_output);
+                                      opts.json_output);
   else if (opts.import_path != NULL)
     *exit_code = cli_import_modpack (opts.import_path, opts.custom_name, opts.json_output);
   else if (opts.remove_instance != NULL)

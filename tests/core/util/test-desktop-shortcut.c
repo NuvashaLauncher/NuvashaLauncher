@@ -119,42 +119,30 @@ test_format_targets_precedence_and_escaping (void)
 }
 
 static void
-test_create_targets_and_deduplication (void)
+test_create_and_deduplication (void)
 {
   g_autoptr (NuvashaLauncherInstance) inst =
     make_test_instance ("12345678-1234-1234-1234-123456789abc", "My Pack", NULL);
   g_autoptr (GError) error = NULL;
 
-  g_autofree char *desktop_path = NULL;
+  g_autofree char *path_a = NULL;
   g_assert_true (nuvashalauncher_desktop_shortcut_create (
-    inst, "My Pack", "WorldA", NULL, NULL,
-    NUVASHALAUNCHER_SHORTCUT_APP_MENU | NUVASHALAUNCHER_SHORTCUT_DESKTOP,
-    &desktop_path, &error));
+    inst, "My Pack", "WorldA", NULL, NULL, &path_a, &error));
   g_assert_no_error (error);
-  g_assert_nonnull (desktop_path);
-  g_assert_true (g_file_test (desktop_path, G_FILE_TEST_IS_REGULAR));
+  g_assert_nonnull (path_a);
+  g_assert_true (g_file_test (path_a, G_FILE_TEST_IS_REGULAR));
 
-  /* Desktop shortcut must be marked executable (0755). */
-  GStatBuf st;
-  g_assert_cmpint (g_stat (desktop_path, &st), ==, 0);
-  g_assert_cmpuint ((guint) (st.st_mode & 0777), ==, 0755);
-
-  /* App menu copy must also exist with the same basename. */
-  g_autofree char *base_a = g_path_get_basename (desktop_path);
-  g_autofree char *app_menu_a = g_build_filename (
-    g_get_user_data_dir (), "applications", base_a, NULL);
-  g_assert_true (g_file_test (app_menu_a, G_FILE_TEST_IS_REGULAR));
+  g_autofree char *apps_dir = g_build_filename (g_get_user_data_dir (), "applications", NULL);
+  g_assert_true (g_str_has_prefix (path_a, apps_dir));
 
   /* Different target for the same instance & shortcut name must produce a distinct filename. */
   g_autofree char *path_b = NULL;
   g_assert_true (nuvashalauncher_desktop_shortcut_create (
-    inst, "My Pack", "WorldB", NULL, NULL,
-    NUVASHALAUNCHER_SHORTCUT_APP_MENU,
-    &path_b, &error));
+    inst, "My Pack", "WorldB", NULL, NULL, &path_b, &error));
   g_assert_no_error (error);
   g_assert_nonnull (path_b);
   g_assert_true (g_file_test (path_b, G_FILE_TEST_IS_REGULAR));
-  g_assert_cmpstr (app_menu_a, !=, path_b);
+  g_assert_cmpstr (path_a, !=, path_b);
 }
 
 int
@@ -166,25 +154,14 @@ main (int argc, char **argv)
   g_assert_nonnull (tmp_root);
 
   g_autofree char *data_home = g_build_filename (tmp_root, "data", NULL);
-  g_autofree char *config_home = g_build_filename (tmp_root, "config", NULL);
-  g_autofree char *desktop_dir = g_build_filename (tmp_root, "Desktop", NULL);
   g_assert_cmpint (g_mkdir_with_parents (data_home, 0755), ==, 0);
-  g_assert_cmpint (g_mkdir_with_parents (config_home, 0755), ==, 0);
-  g_assert_cmpint (g_mkdir_with_parents (desktop_dir, 0755), ==, 0);
-
-  g_autofree char *user_dirs = g_build_filename (config_home, "user-dirs.dirs", NULL);
-  g_autofree char *user_dirs_content = g_strdup_printf ("XDG_DESKTOP_DIR=\"%s\"\n", desktop_dir);
-  g_assert_true (g_file_set_contents (user_dirs, user_dirs_content, -1, NULL));
-
   g_setenv ("XDG_DATA_HOME", data_home, TRUE);
-  g_setenv ("XDG_CONFIG_HOME", config_home, TRUE);
-  g_reload_user_special_dirs_cache ();
 
   g_test_add_func ("/desktop-shortcut/format-basic", test_format_basic_and_default_icon);
   g_test_add_func ("/desktop-shortcut/format-targets-and-escaping",
                    test_format_targets_precedence_and_escaping);
   g_test_add_func ("/desktop-shortcut/create-and-deduplicate",
-                   test_create_targets_and_deduplication);
+                   test_create_and_deduplication);
 
   int ret = g_test_run ();
   nuvashalauncher_fs_remove_tree (tmp_root);

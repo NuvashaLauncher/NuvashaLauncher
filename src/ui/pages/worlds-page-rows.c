@@ -362,8 +362,7 @@ on_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
                                             inst_name != NULL ? inst_name : "Minecraft");
   g_autoptr (GError) error = NULL;
   if (nuvashalauncher_desktop_shortcut_create (
-        rw->page->instance, label, w->folder_name, NULL, NULL,
-        NUVASHALAUNCHER_SHORTCUT_APP_MENU, NULL, &error))
+        rw->page->instance, label, w->folder_name, NULL, NULL, NULL, &error))
     worlds_page_show_toast (rw->page, _("Shortcut created"));
   else
     nuvashalauncher_ui_error_toast (GTK_WIDGET (rw->page),

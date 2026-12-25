@@ -1486,14 +1486,6 @@ msgstr "Parancsikon neve"
 msgid "Optional offline username"
 msgstr "Opcionális offline felhasználónév"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Hozzáadás az alkalmazásmenühöz"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Hozzáadás az asztalhoz"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "A modcsomag frissítve"

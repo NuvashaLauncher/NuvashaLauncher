@@ -29,7 +29,7 @@ Preferences use GSettings. They are separate from per-instance `instance.json` f
 | `patches/`, `libraries/` | Custom PrismLauncher/MultiMC JSON patches and local JARs |
 | `logs/`, `crash-reports/` | Game logs and crash reports |
 
-Desktop shortcuts created via **Create shortcut** are written to `~/.local/share/applications/` (application menu) and/or your XDG Desktop directory (`~/Desktop`).
+Desktop shortcuts created via **Create shortcut** are written to `~/.local/share/applications/` (application menu).
 
 ## Command line
 
@@ -41,7 +41,7 @@ nuvashalauncher --launch 'My instance' --min-ram 1024 --ram 4096
 nuvashalauncher --launch 'My instance' --offline --username Steve
 nuvashalauncher --import path/to/modpack.zip --name 'My Modpack'
 nuvashalauncher --export-instance 'My instance' --format zip
-nuvashalauncher --create-shortcut 'My instance' --desktop
+nuvashalauncher --create-shortcut 'My instance'
 ```
 
 Use `--quiet` to hide game output and progress. Launch failures still appear on standard error.

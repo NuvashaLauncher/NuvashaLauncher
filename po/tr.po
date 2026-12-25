@@ -1473,14 +1473,6 @@ msgstr "Kısayol adı"
 msgid "Optional offline username"
 msgstr "İsteğe bağlı çevrimdışı kullanıcı adı"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Uygulama menüsüne ekle"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Masaüstüne ekle"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Mod paketi güncellendi"

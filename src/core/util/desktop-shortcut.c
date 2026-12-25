@@ -149,7 +149,6 @@ static gboolean
 write_desktop_file (const char *dir,
                     const char *filename,
                     const char *contents,
-                    gboolean    make_executable,
                     char      **out_path,
                     GError    **error)
 {
@@ -160,9 +159,6 @@ write_desktop_file (const char *dir,
   if (!g_file_set_contents (path, contents, -1, error))
     return FALSE;
 
-  if (make_executable)
-    g_chmod (path, 0755);
-
   if (out_path != NULL)
     {
       g_free (*out_path);
@@ -172,20 +168,16 @@ write_desktop_file (const char *dir,
 }
 
 gboolean
-nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance      *instance,
-                                         const char                   *shortcut_name,
-                                         const char                   *target_world,
-                                         const char                   *target_server,
-                                         const char                   *offline_username,
-                                         NuvashaLauncherShortcutTarget targets,
-                                         char                        **out_path,
-                                         GError                      **error)
+nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,
+                                         const char              *shortcut_name,
+                                         const char              *target_world,
+                                         const char              *target_server,
+                                         const char              *offline_username,
+                                         char                   **out_path,
+                                         GError                 **error)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  if (targets == 0)
-    targets = NUVASHALAUNCHER_SHORTCUT_APP_MENU;
 
   g_autofree char *contents = nuvashalauncher_desktop_shortcut_format (
     instance, shortcut_name, target_world, target_server, offline_username);
@@ -205,34 +197,14 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance      *instance,
   if (out_path != NULL)
     *out_path = NULL;
 
-  if ((targets & NUVASHALAUNCHER_SHORTCUT_APP_MENU) != 0)
+  g_autofree char *apps_dir = g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS)
+    ? g_build_filename (g_get_home_dir (), ".local", "share", "applications", NULL)
+    : g_build_filename (g_get_user_data_dir (), "applications", NULL);
+  if (!write_desktop_file (apps_dir, filename, contents, out_path, error))
     {
-      g_autofree char *apps_dir = g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS)
-        ? g_build_filename (g_get_home_dir (), ".local", "share", "applications", NULL)
-        : g_build_filename (g_get_user_data_dir (), "applications", NULL);
-      if (!write_desktop_file (apps_dir, filename, contents, FALSE, out_path, error))
-        {
-          if (out_path != NULL)
-            g_clear_pointer (out_path, g_free);
-          return FALSE;
-        }
-    }
-
-  if ((targets & NUVASHALAUNCHER_SHORTCUT_DESKTOP) != 0)
-    {
-      const char *desktop_dir = g_get_user_special_dir (G_USER_DIRECTORY_DESKTOP);
-      g_autofree char *fallback = NULL;
-      if (desktop_dir == NULL || desktop_dir[0] == '\0')
-        {
-          fallback = g_build_filename (g_get_home_dir (), "Desktop", NULL);
-          desktop_dir = fallback;
-        }
-      if (!write_desktop_file (desktop_dir, filename, contents, TRUE, out_path, error))
-        {
-          if (out_path != NULL)
-            g_clear_pointer (out_path, g_free);
-          return FALSE;
-        }
+      if (out_path != NULL)
+        g_clear_pointer (out_path, g_free);
+      return FALSE;
     }
 
   return TRUE;

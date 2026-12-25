@@ -1480,14 +1480,6 @@ msgstr "Имя ярлыка"
 msgid "Optional offline username"
 msgstr "Необязательное офлайн-имя пользователя"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Добавить в меню приложений"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Добавить на рабочий стол"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Сборка модов обновлена"

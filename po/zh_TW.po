@@ -1433,14 +1433,6 @@ msgstr "捷徑名稱"
 msgid "Optional offline username"
 msgstr "選用的離線使用者名稱"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "新增至應用程式選單"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "新增至桌面"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "模組包已更新"

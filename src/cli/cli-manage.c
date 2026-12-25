@@ -229,7 +229,6 @@ cli_create_shortcut (const char *key,
                      const char *server_address,
                      gboolean offline,
                      const char *offline_username,
-                     gboolean desktop,
                      gboolean json_output)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
@@ -260,14 +259,10 @@ cli_create_shortcut (const char *key,
                           ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME);
     }
 
-  NuvashaLauncherShortcutTarget targets = NUVASHALAUNCHER_SHORTCUT_APP_MENU;
-  if (desktop)
-    targets |= NUVASHALAUNCHER_SHORTCUT_DESKTOP;
-
   g_autofree char *out_path = NULL;
   if (!nuvashalauncher_desktop_shortcut_create (instance, shortcut_name,
                                                 world_name, server_address,
-                                                uname, targets, &out_path, &error))
+                                                uname, &out_path, &error))
     {
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
       return 1;

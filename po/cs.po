@@ -1493,14 +1493,6 @@ msgstr "Název zástupce"
 msgid "Optional offline username"
 msgstr "Volitelné offline uživatelské jméno"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Přidat do nabídky aplikací"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Přidat na plochu"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Balíček modů byl aktualizován"

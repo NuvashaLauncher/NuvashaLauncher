@@ -1479,14 +1479,6 @@ msgstr "Genvägsnamn"
 msgid "Optional offline username"
 msgstr "Valfritt offline-användarnamn"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Lägg till i programmenyn"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Lägg till på skrivbordet"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpaketet har uppdaterats"

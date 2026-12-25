@@ -1489,14 +1489,6 @@ msgstr "Naam snelkoppeling"
 msgid "Optional offline username"
 msgstr "Optionele offline gebruikersnaam"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Toevoegen aan toepassingsmenu"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Toevoegen aan bureaublad"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpack bijgewerkt"

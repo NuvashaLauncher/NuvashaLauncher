@@ -1487,14 +1487,6 @@ msgstr "Nome do atalho"
 msgid "Optional offline username"
 msgstr "Nome de usuário offline opcional"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Adicionar ao menu de aplicativos"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Adicionar à área de trabalho"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpack atualizado"

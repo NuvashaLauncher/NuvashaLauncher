@@ -69,7 +69,6 @@ int cli_create_shortcut (const char *key,
                          const char *server_address,
                          gboolean offline,
                          const char *offline_username,
-                         gboolean desktop,
                          gboolean json_output);
 int cli_remove_instance (const char *key, gboolean keep_files);
 int cli_export_instance (const char *key, const char *output_path, const char *format);

@@ -1474,14 +1474,6 @@ msgstr "Genvejsnavn"
 msgid "Optional offline username"
 msgstr "Valgfrit offline-brugernavn"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Tilføj til programmenu"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Tilføj til skrivebord"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modpakken er opdateret"

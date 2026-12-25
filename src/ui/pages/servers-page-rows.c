@@ -384,8 +384,7 @@ on_server_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_d
                                             inst_name != NULL ? inst_name : "Minecraft");
   g_autoptr (GError) error = NULL;
   if (nuvashalauncher_desktop_shortcut_create (
-        rw->page->instance, label, NULL, s->ip, NULL,
-        NUVASHALAUNCHER_SHORTCUT_APP_MENU, NULL, &error))
+        rw->page->instance, label, NULL, s->ip, NULL, NULL, &error))
     nuvashalauncher_ui_show_toast (GTK_WIDGET (rw->page),
                                    GTK_WIDGET (rw->page->toasts),
                                    _("Shortcut created"));

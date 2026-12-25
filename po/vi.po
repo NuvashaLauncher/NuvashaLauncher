@@ -1459,14 +1459,6 @@ msgstr "Tên lối tắt"
 msgid "Optional offline username"
 msgstr "Tên người dùng ngoại tuyến (tùy chọn)"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Thêm vào menu ứng dụng"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Thêm vào màn hình nền"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Đã cập nhật gói mod"

@@ -1475,14 +1475,6 @@ msgstr "Pikakuvakkeen nimi"
 msgid "Optional offline username"
 msgstr "Valinnainen offline-käyttäjänimi"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "Lisää sovellusvalikkoon"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "Lisää työpöydälle"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "Modipaketti päivitetty"

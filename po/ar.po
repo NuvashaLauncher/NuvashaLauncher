@@ -1552,14 +1552,6 @@ msgstr "اسم الاختصار"
 msgid "Optional offline username"
 msgstr "اسم مستخدم دون اتصال (اختياري)"
 
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to application menu"
-msgstr "إضافة إلى قائمة التطبيقات"
-
-#: src/ui/pages/instance/instance-page-operations.c
-msgid "Add to desktop"
-msgstr "إضافة إلى سطح المكتب"
-
 #: src/ui/pages/instance/instance-page-modpack.c
 msgid "Modpack updated"
 msgstr "تم تحديث حزمة التعديلات"
