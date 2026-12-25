@@ -419,7 +419,8 @@ test_extended_cli_commands (void)
     }
 
   {
-    const char *args[] = { "--export-instance", "CliPack", "--output", mrpack_path, NULL };
+    const char *args[] = { "--export-instance", "CliPack", "--format", "mrpack",
+                           "--output", mrpack_path, NULL };
     output = run_cli_v (args, &status);
     g_assert_cmpint (status, ==, 0);
     g_assert_true (g_file_test (mrpack_path, G_FILE_TEST_EXISTS));
@@ -540,7 +541,8 @@ test_extended_cli_commands (void)
   {
     const char *list_java_args[] = { "--list-java", "--json", NULL };
     const char *bad_java_args[] = { "--download-java", "notanumber", NULL };
-    const char *bad_export_args[] = { "--export-instance", "DoesNotExist", NULL };
+    const char *bad_export_args[] = { "--export-instance", "DoesNotExist", "--format", "mrpack", NULL };
+    const char *missing_format_args[] = { "--export-instance", "CliPack", NULL };
     const char *bad_output_args[] = { "--output", "out.mrpack", NULL };
     const char *bad_format_alone[] = { "--format", "zip", NULL };
     const char *bad_format_val[] = { "--export-instance", "CliPack", "--format", "tar", NULL };
@@ -554,6 +556,7 @@ test_extended_cli_commands (void)
       { .args = help_args },
       { .args = bad_format_alone },
       { .args = bad_format_val },
+      { .args = missing_format_args },
     };
     run_cli_batch (extra, G_N_ELEMENTS (extra));
 
@@ -575,6 +578,9 @@ test_extended_cli_commands (void)
 
     g_assert_true (extra[6].exited && extra[6].exit_status == 2);
     g_free (extra[6].stdout_buf);
+
+    g_assert_true (extra[7].exited && extra[7].exit_status == 2);
+    g_free (extra[7].stdout_buf);
 
     /* Every --flag documented in --help must appear in data/completions/nuvashalauncher.bash
      * and in the man page data/man/nuvashalauncher.1. */

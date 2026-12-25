@@ -404,10 +404,11 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "--output can only be used with --export-instance";
   else if (opts.export_format != NULL && opts.export_instance == NULL)
     err_msg = "--format can only be used with --export-instance";
-  else if (opts.export_format != NULL &&
-           g_ascii_strcasecmp (opts.export_format, "mrpack") != 0 &&
-           g_ascii_strcasecmp (opts.export_format, "zip") != 0)
-    err_msg = "--format must be mrpack or zip";
+  else if (opts.export_instance != NULL &&
+           (opts.export_format == NULL ||
+            (g_ascii_strcasecmp (opts.export_format, "mrpack") != 0 &&
+             g_ascii_strcasecmp (opts.export_format, "zip") != 0)))
+    err_msg = "--export-instance requires --format (mrpack or zip)";
   else if (opts.json_output && !opts.show_instances && !opts.show_accounts &&
            opts.list_worlds == NULL && opts.list_servers == NULL && !opts.list_java &&
            opts.create_instance == NULL)

@@ -118,12 +118,14 @@ Keep the instance files on disk when using
 .TP
 .BI \-\-export\-instance= INSTANCE
 Export an instance as a modpack archive.
+Requires
+.BR \-\-format .
 .TP
 .BI \-\-format= FORMAT
 Export format for
 .BR \-\-export\-instance :
 .B mrpack
-(Modrinth, default) or
+(Modrinth) or
 .B zip
 (CurseForge).
 .TP
@@ -132,10 +134,10 @@ Output path for
 .BR \-\-export\-instance .
 Defaults to
 .I <instance\-name>.mrpack
-(or
+or
 .I <instance\-name>.zip
-with
-.BR \-\-format=zip )
+(matching
+.BR \-\-format )
 in the current directory, or inside
 .I FILE
 when it is an existing directory.
@@ -194,7 +196,7 @@ Create a Fabric instance and export it:
 .RS
 .nf
 $ nuvashalauncher \-\-create\-instance Survival \-\-mc\-version 1.21.1 \-\-loader fabric
-$ nuvashalauncher \-\-export\-instance Survival \-o survival.mrpack
+$ nuvashalauncher \-\-export\-instance Survival \-\-format mrpack \-o survival.mrpack
 .fi
 .RE
 .SH EXIT STATUS
