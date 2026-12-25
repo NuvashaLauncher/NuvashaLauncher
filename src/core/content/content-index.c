@@ -189,9 +189,9 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
       }
   }
   entry->hash = g_strdup (json_object_get_string_member_with_default (
-    object, "hash", ""));
+    object, "sha1", ""));
   entry->hash512 = g_strdup (json_object_get_string_member_with_default (
-    object, "hash512", ""));
+    object, "sha512", ""));
   entry->download_url = g_strdup (json_object_get_string_member_with_default (
     object, "download_url", ""));
   entry->env_client = g_strdup (json_object_get_string_member_with_default (
@@ -297,8 +297,8 @@ entry_to_builder (JsonBuilder *builder, const char *folder,
       json_builder_set_member_name (builder, "murmur2");
       json_builder_add_int_value (builder, (gint64) entry->murmur2);
     }
-  ADD_OPT_STRING ("hash", entry->hash);
-  ADD_OPT_STRING ("hash512", entry->hash512);
+  ADD_OPT_STRING ("sha1", entry->hash);
+  ADD_OPT_STRING ("sha512", entry->hash512);
   ADD_OPT_STRING ("download_url", entry->download_url);
   if (entry->env_client != NULL && *entry->env_client != '\0' &&
       g_strcmp0 (entry->env_client, "required") != 0)

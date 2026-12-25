@@ -62,6 +62,14 @@ dir_is_direct_child_of (const char *dir, const char *parent)
   return g_strcmp0 (dirname, parent) == 0;
 }
 
+static gint
+cmp_str_ptr (gconstpointer a, gconstpointer b)
+{
+  const char *sa = *(const char *const *) a;
+  const char *sb = *(const char *const *) b;
+  return g_strcmp0 (sa, sb);
+}
+
 static SaveBatch *
 build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
 {
@@ -107,6 +115,7 @@ build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
 
   if (external_dirs->len > 0)
     {
+      g_ptr_array_sort (external_dirs, cmp_str_ptr);
       g_autoptr (JsonBuilder) b = json_builder_new ();
       json_builder_begin_object (b);
       json_builder_set_member_name (b, "schema_version");
