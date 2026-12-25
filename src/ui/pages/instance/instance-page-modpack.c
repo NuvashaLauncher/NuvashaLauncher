@@ -642,6 +642,7 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
                                       g_date_time_get_microsecond (dt);
               }
             entry->hash = g_strdup (f->sha1);
+            entry->murmur2 = f->murmur2;
             entry->download_url = g_strdup (f->download_url);
             entry->provider = g_strdup ("CurseForge");
             entry->project_id = g_strdup_printf ("%u", f->mod_id);
