@@ -309,10 +309,10 @@ static void
 nuvashalauncher_export_modpack_dialog_init (NuvashaLauncherExportModpackDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
-  g_signal_connect_swapped (self->cancel_button, "clicked",
-                            G_CALLBACK (adw_dialog_close), self);
-  g_signal_connect (self->format_zip_btn, "toggled",
-                    G_CALLBACK (on_export_format_toggled), self);
+  g_signal_connect_object (self->cancel_button, "clicked",
+                           G_CALLBACK (adw_dialog_close), self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (self->format_zip_btn, "toggled",
+                           G_CALLBACK (on_export_format_toggled), self, 0);
 }
 
 static void
@@ -373,8 +373,8 @@ show_export_metadata (NuvashaLauncherInstancePage *self)
                          stored_summary != NULL ? stored_summary : "");
   gtk_editable_set_text (GTK_EDITABLE (dialog->version_row),
                          stored_version != NULL ? stored_version : "");
-  g_signal_connect (dialog->export_button, "clicked",
-                    G_CALLBACK (on_export_metadata_continue), dialog);
+  g_signal_connect_object (dialog->export_button, "clicked",
+                           G_CALLBACK (on_export_metadata_continue), dialog, 0);
   adw_dialog_present (ADW_DIALOG (dialog), instance_page_dialog_parent (self));
 }
 
@@ -971,7 +971,7 @@ on_launch_offline_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   adw_alert_dialog_set_response_appearance (alert, "launch", ADW_RESPONSE_SUGGESTED);
   adw_alert_dialog_set_default_response (alert, "launch");
   adw_alert_dialog_set_close_response (alert, "cancel");
-  g_signal_connect (entry, "changed", G_CALLBACK (on_launch_offline_entry_changed), alert);
+  g_signal_connect_object (entry, "changed", G_CALLBACK (on_launch_offline_entry_changed), alert, 0);
   on_launch_offline_entry_changed (GTK_EDITABLE (entry), alert);
 
   LaunchOfflineDialogData *data = g_new0 (LaunchOfflineDialogData, 1);

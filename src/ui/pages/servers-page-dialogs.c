@@ -81,8 +81,8 @@ static void
 nuvashalauncher_server_dialog_init (NuvashaLauncherServerDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
-  g_signal_connect_swapped (self->cancel_button, "clicked",
-                            G_CALLBACK (adw_dialog_close), self);
+  g_signal_connect_object (self->cancel_button, "clicked",
+                           G_CALLBACK (adw_dialog_close), self, G_CONNECT_SWAPPED);
 }
 
 static void
@@ -184,9 +184,9 @@ servers_page_present_dialog (NuvashaLauncherServersPage *self,
     sel = existing->accept_textures == 1 ? 1 : 2;
   adw_combo_row_set_selected (d->policy_row, sel);
 
-  g_signal_connect (d->ip_row, "notify::text", G_CALLBACK (on_server_ip_changed), d);
+  g_signal_connect_object (d->ip_row, "notify::text", G_CALLBACK (on_server_ip_changed), d, 0);
   on_server_ip_changed (NULL, NULL, d);
-  g_signal_connect (d->save_button, "clicked", G_CALLBACK (on_server_dialog_save), d);
+  g_signal_connect_object (d->save_button, "clicked", G_CALLBACK (on_server_dialog_save), d, 0);
   adw_dialog_present (ADW_DIALOG (d), GTK_WIDGET (self));
 }
 

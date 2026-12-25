@@ -438,19 +438,19 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   data->slim_model = slim_model;
   data->cancellable = g_cancellable_new ();
   g_object_set_data (G_OBJECT (slim_model), "nuvashalauncher-slim", GINT_TO_POINTER (1));
-  g_signal_connect (import, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data);
-  g_signal_connect (add, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data);
-  g_signal_connect (open_skins, "clicked", G_CALLBACK (skin_menu_on_open_skins_clicked), data);
-  g_signal_connect (remove, "clicked", G_CALLBACK (skin_menu_on_remove_clicked), data);
+  g_signal_connect_object (import, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data, 0);
+  g_signal_connect_object (add, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data, 0);
+  g_signal_connect_object (open_skins, "clicked", G_CALLBACK (skin_menu_on_open_skins_clicked), data, 0);
+  g_signal_connect_object (remove, "clicked", G_CALLBACK (skin_menu_on_remove_clicked), data, 0);
   data->selection_handler =
-    g_signal_connect (data->skin_selection, "notify::selected-item",
-                      G_CALLBACK (skin_menu_on_selection_changed), data);
-  g_signal_connect (default_model, "toggled", G_CALLBACK (skin_menu_on_model_toggled), data);
-  g_signal_connect (slim_model, "toggled", G_CALLBACK (skin_menu_on_model_toggled), data);
-  g_signal_connect (dialog, "close-attempt",
-                    G_CALLBACK (on_skin_dialog_close_attempt), data);
-  g_signal_connect (dialog, "closed",
-                    G_CALLBACK (on_skin_dialog_closed), data);
+    g_signal_connect_object (data->skin_selection, "notify::selected-item",
+                             G_CALLBACK (skin_menu_on_selection_changed), data, 0);
+  g_signal_connect_object (default_model, "toggled", G_CALLBACK (skin_menu_on_model_toggled), data, 0);
+  g_signal_connect_object (slim_model, "toggled", G_CALLBACK (skin_menu_on_model_toggled), data, 0);
+  g_signal_connect_object (dialog, "close-attempt",
+                           G_CALLBACK (on_skin_dialog_close_attempt), data, 0);
+  g_signal_connect_object (dialog, "closed",
+                           G_CALLBACK (on_skin_dialog_closed), data, 0);
 
   gtk_widget_set_size_request (GTK_WIDGET (left), 220, -1);
   gtk_widget_set_hexpand (GTK_WIDGET (right), TRUE);
@@ -514,7 +514,7 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
                       skin_menu_on_local_skin_found, g_object_ref (data),
                       g_object_unref);
   skin_menu_select_saved_skin (data);
-  g_signal_connect (capes, "notify::selected", G_CALLBACK (skin_menu_on_cape_selected), data);
+  g_signal_connect_object (capes, "notify::selected", G_CALLBACK (skin_menu_on_cape_selected), data, 0);
   skin_menu_load_profile_skins (data);
   return dialog;
 }

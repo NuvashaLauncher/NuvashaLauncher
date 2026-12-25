@@ -1045,8 +1045,8 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
   self->retry_row = GTK_BOX (retry_row);
   self->retry_label = GTK_LABEL (retry_label);
 
-  g_signal_connect_swapped (retry_button, "clicked",
-                            G_CALLBACK (on_retry_page), self);
+  g_signal_connect_object (retry_button, "clicked",
+                           G_CALLBACK (on_retry_page), self, G_CONNECT_SWAPPED);
 
   adw_view_stack_add_named (self->results_stack, GTK_WIDGET (results_box), "results");
 
