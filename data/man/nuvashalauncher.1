@@ -117,13 +117,25 @@ Keep the instance files on disk when using
 .BR \-\-remove\-instance .
 .TP
 .BI \-\-export\-instance= INSTANCE
-Export an instance to a .mrpack archive.
+Export an instance as a modpack archive.
+.TP
+.BI \-\-format= FORMAT
+Export format for
+.BR \-\-export\-instance :
+.B mrpack
+(Modrinth, default) or
+.B zip
+(CurseForge).
 .TP
 .BR \-o ", " \-\-output =\fIFILE\fR
-Output .mrpack path for
+Output path for
 .BR \-\-export\-instance .
 Defaults to
 .I <instance\-name>.mrpack
+(or
+.I <instance\-name>.zip
+with
+.BR \-\-format=zip )
 in the current directory, or inside
 .I FILE
 when it is an existing directory.

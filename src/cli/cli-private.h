@@ -63,7 +63,7 @@ int cli_create_instance (const char *name, const char *mc_version,
                          const char *loader_name, const char *loader_version,
                          gboolean json_output);
 int cli_remove_instance (const char *key, gboolean keep_files);
-int cli_export_instance (const char *key, const char *output_path);
+int cli_export_instance (const char *key, const char *output_path, const char *format);
 int cli_clear_cache (void);
 
 /* cli-headless.c */

@@ -8,6 +8,7 @@
 #include "util/errors.h"
 #include "instance/instance-manager.h"
 #include "modpack/modpack.h"
+#include "modpack/modpack-curseforge.h"
 
 #include <glib-unix.h>
 #include <signal.h>
@@ -214,7 +215,7 @@ finish_export (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer use
 }
 
 int
-cli_export_instance (const char *key, const char *output_path)
+cli_export_instance (const char *key, const char *output_path, const char *format)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
@@ -240,7 +241,8 @@ cli_export_instance (const char *key, const char *output_path)
   const char *id = nuvashalauncher_instance_get_id (instance);
   g_autofree char *base = g_strdup (name != NULL && *name != '\0' ? name : id);
   g_strdelimit (base, "/\\", '_');
-  g_autofree char *filename = g_strdup_printf ("%s.mrpack", base);
+  gboolean as_zip = format != NULL && g_ascii_strcasecmp (format, "zip") == 0;
+  g_autofree char *filename = g_strdup_printf (as_zip ? "%s.zip" : "%s.mrpack", base);
 
   if (output_path == NULL || *output_path == '\0')
     {
@@ -255,6 +257,16 @@ cli_export_instance (const char *key, const char *output_path)
           g_free (resolved_path);
           resolved_path = g_steal_pointer (&joined);
         }
+    }
+
+  if (as_zip)
+    {
+      if (!nuvashalauncher_cf_modpack_export_zip (instance, resolved_path, NULL, NULL, &error))
+        {
+          g_printerr ("%s\n", nuvashalauncher_error_message (error));
+          return 1;
+        }
+      return 0;
     }
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);

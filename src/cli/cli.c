@@ -40,6 +40,7 @@ typedef struct {
   char *loader_name;
   char *loader_version;
   char *export_instance;
+  char *export_format;
   char *output_path;
   char *download_java;
   gboolean completion_values;
@@ -68,6 +69,7 @@ cli_options_clear (CliOptions *opts)
   g_free (opts->loader_name);
   g_free (opts->loader_version);
   g_free (opts->export_instance);
+  g_free (opts->export_format);
   g_free (opts->output_path);
   g_free (opts->download_java);
   g_free (opts->completion_catalog);
@@ -102,8 +104,9 @@ static const GOptionEntry cli_option_templates[] = {
   { "loader-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Loader version for --create-instance", "VERSION" },
   { "remove-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Remove an instance by UUID or name", "INSTANCE" },
   { "keep-files", 0, 0, G_OPTION_ARG_NONE, NULL, "Keep instance files on disk when using --remove-instance", NULL },
-  { "export-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Export an instance to a .mrpack archive", "INSTANCE" },
-  { "output", 'o', 0, G_OPTION_ARG_FILENAME, NULL, "Output .mrpack path for --export-instance", "FILE" },
+  { "export-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Export an instance as a modpack (.mrpack or .zip)", "INSTANCE" },
+  { "format", 0, 0, G_OPTION_ARG_STRING, NULL, "Export format for --export-instance (mrpack or zip)", "FORMAT" },
+  { "output", 'o', 0, G_OPTION_ARG_FILENAME, NULL, "Output path for --export-instance", "FILE" },
   { "clear-cache", 0, 0, G_OPTION_ARG_NONE, NULL, "Clear the global download cache", NULL },
   { "completion-catalog", 0, G_OPTION_FLAG_HIDDEN, G_OPTION_ARG_STRING, NULL, NULL, NULL },
   { "completion-values", 0, G_OPTION_FLAG_HIDDEN, G_OPTION_ARG_NONE, NULL, NULL, NULL },
@@ -144,6 +147,7 @@ build_option_context (CliOptions *opts)
     &opts->remove_instance,
     &opts->keep_files,
     &opts->export_instance,
+    &opts->export_format,
     &opts->output_path,
     &opts->clear_cache,
     &opts->completion_catalog,
@@ -155,7 +159,7 @@ build_option_context (CliOptions *opts)
   for (gsize i = 0; i < G_N_ELEMENTS (bindings); i++)
     entries[i].arg_data = bindings[i];
 
-  GOptionContext *ctx = g_option_context_new ("[FILE.mrpack]");
+  GOptionContext *ctx = g_option_context_new ("[FILE]");
   g_option_context_add_main_entries (ctx, entries, NULL);
   g_option_context_set_help_enabled (ctx, FALSE);
   return ctx;
@@ -398,6 +402,12 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     err_msg = "--ram must be a positive number of MiB";
   else if (opts.output_path != NULL && opts.export_instance == NULL)
     err_msg = "--output can only be used with --export-instance";
+  else if (opts.export_format != NULL && opts.export_instance == NULL)
+    err_msg = "--format can only be used with --export-instance";
+  else if (opts.export_format != NULL &&
+           g_ascii_strcasecmp (opts.export_format, "mrpack") != 0 &&
+           g_ascii_strcasecmp (opts.export_format, "zip") != 0)
+    err_msg = "--format must be mrpack or zip";
   else if (opts.json_output && !opts.show_instances && !opts.show_accounts &&
            opts.list_worlds == NULL && opts.list_servers == NULL && !opts.list_java &&
            opts.create_instance == NULL)
@@ -451,7 +461,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   else if (opts.remove_instance != NULL)
     *exit_code = cli_remove_instance (opts.remove_instance, opts.keep_files);
   else if (opts.export_instance != NULL)
-    *exit_code = cli_export_instance (opts.export_instance, opts.output_path);
+    *exit_code = cli_export_instance (opts.export_instance, opts.output_path, opts.export_format);
   else if (opts.clear_cache)
     *exit_code = cli_clear_cache ();
   else if (opts.launch_key != NULL)

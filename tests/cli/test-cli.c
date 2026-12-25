@@ -426,6 +426,17 @@ test_extended_cli_commands (void)
     g_clear_pointer (&output, g_free);
   }
 
+  /* --format zip exports in the CurseForge format. */
+  {
+    g_autofree char *zip_path = g_build_filename (data_home, "exported.zip", NULL);
+    const char *args[] = { "--export-instance", "CliPack", "--format", "zip",
+                           "--output", zip_path, NULL };
+    output = run_cli_v (args, &status);
+    g_assert_cmpint (status, ==, 0);
+    g_assert_true (g_file_test (zip_path, G_FILE_TEST_EXISTS));
+    g_clear_pointer (&output, g_free);
+  }
+
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (manager_path);
   g_autoptr (GError) error = NULL;
@@ -531,6 +542,8 @@ test_extended_cli_commands (void)
     const char *bad_java_args[] = { "--download-java", "notanumber", NULL };
     const char *bad_export_args[] = { "--export-instance", "DoesNotExist", NULL };
     const char *bad_output_args[] = { "--output", "out.mrpack", NULL };
+    const char *bad_format_alone[] = { "--format", "zip", NULL };
+    const char *bad_format_val[] = { "--export-instance", "CliPack", "--format", "tar", NULL };
     const char *help_args[] = { "--help", NULL };
 
     CliBatchItem extra[] = {
@@ -539,6 +552,8 @@ test_extended_cli_commands (void)
       { .args = bad_export_args },
       { .args = bad_output_args },
       { .args = help_args },
+      { .args = bad_format_alone },
+      { .args = bad_format_val },
     };
     run_cli_batch (extra, G_N_ELEMENTS (extra));
 
@@ -554,6 +569,12 @@ test_extended_cli_commands (void)
 
     g_assert_true (extra[3].exited && extra[3].exit_status == 2);
     g_free (extra[3].stdout_buf);
+
+    g_assert_true (extra[5].exited && extra[5].exit_status == 2);
+    g_free (extra[5].stdout_buf);
+
+    g_assert_true (extra[6].exited && extra[6].exit_status == 2);
+    g_free (extra[6].stdout_buf);
 
     /* Every --flag documented in --help must appear in data/completions/nuvashalauncher.bash
      * and in the man page data/man/nuvashalauncher.1. */

@@ -145,6 +145,9 @@ _nuvashalauncher()
         --loader)
             candidates=(vanilla fabric forge neoforge quilt)
             ;;
+        --format)
+            candidates=(mrpack zip)
+            ;;
         --download-java)
             mapfile -d '' -t candidates < <("$command_name" --completion-catalog=java 2>/dev/null)
             if ((${#candidates[@]} == 0)); then
@@ -164,7 +167,7 @@ _nuvashalauncher()
                     --download-java -j --json --sign-in --switch-account --remove-account
                     --add-offline-account --create-instance --mc-version --loader
                     --loader-version --remove-instance --keep-files --export-instance
-                    -o --output --clear-cache' -- "$cur")
+                    --format -o --output --clear-cache' -- "$cur")
             elif [[ -z $prefix ]]; then
                 option=--import
             fi
