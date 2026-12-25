@@ -58,7 +58,7 @@
   <object class="AdwSpinRow" id="permgen_row">
     <property name="use-markup">false</property>
     <property name="title" translatable="yes">PermGen (MiB)</property>
-    <property name="subtitle" translatable="yes">Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global default.</property>
+    <property name="subtitle" translatable="yes">Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default.</property>
     <property name="adjustment">permgen_adjustment</property>
     <property name="digits">0</property>
     <property name="numeric">true</property>

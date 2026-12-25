@@ -462,7 +462,7 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   AdwSpinRow *permgen_row =
     ADW_SPIN_ROW (gtk_builder_get_object (builder, "permgen_row"));
   self->permgen_row = GTK_WIDGET (permgen_row);
-  if (self->required_java > 8)
+  if (self->required_java >= 8)
     gtk_widget_set_visible (self->permgen_row, FALSE);
   g_signal_connect_object (permgen, "value-changed",
                            G_CALLBACK (instance_settings_on_permgen_changed), self, 0);

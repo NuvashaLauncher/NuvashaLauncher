@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:07-0300\n"
+"POT-Creation-Date: 2026-12-25 11:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -153,7 +153,6 @@ msgid "Add from File…"
 msgstr "Lisää tiedostosta…"
 
 #: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -530,8 +529,12 @@ msgid "Skip this item when checking for updates"
 msgstr "Ohita tämä kohde päivityksiä tarkistettaessa"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
+msgid "Project page"
 msgstr "Projektisivu"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Open folder"
+msgstr "Avaa kansio"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -1259,8 +1262,8 @@ msgid "Modpack exported"
 msgstr "Modpack vietiin"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "CurseForge modpack exported."
-msgstr "CurseForge-modipaketti viety."
+msgid "CurseForge modpack exported"
+msgstr "CurseForge-modipaketti viety"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The export location is not a local file"
@@ -1296,10 +1299,12 @@ msgid "Choose the modpack format to export."
 msgstr "Valitse vietävän modipaketin muoto."
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
@@ -1463,15 +1468,17 @@ msgstr "Päivitä"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
-msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr ""
-"Modipaketti päivitetty (%u modi(a) vaatii manuaalisen latauksen "
-"CurseForgesta)"
+msgid "Modpack updated (%u mod requires manual download from CurseForge)"
+msgid_plural ""
+"Modpack updated (%u mods require manual download from CurseForge)"
+msgstr[0] ""
+"Modipaketti päivitetty (%u modi vaatii manuaalisen latauksen CurseForgesta)"
+msgstr[1] ""
+"Modipaketti päivitetty (%u modia vaatii manuaalisen latauksen CurseForgesta)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
 msgid "Checking files"
-msgstr "Tiedostojen purkaminen"
+msgstr "Tarkistetaan tiedostoja"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2098,8 +2105,8 @@ msgid "Mods & modpacks"
 msgstr "Modit ja modipaketit"
 
 #: src/ui/window/main-window-settings.c
-msgid "CurseForge API Key (Optional)"
-msgstr "CurseForge API-avain (valinnainen)"
+msgid "CurseForge API key (optional)"
+msgstr "CurseForge-API-avain (valinnainen)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2663,11 +2670,10 @@ msgstr "PermGen (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid ""
-"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
-"default."
+"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
 msgstr ""
-"Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 käyttääksesi "
-"yleistä oletusta."
+"Vanhan Java 7:n PermGen-koko (-XX:MaxPermSize). Aseta arvoon 0 käyttääksesi "
+"yleistä oletusarvoa."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2779,11 +2785,10 @@ msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr "Alkuperäinen keon varaus (-Xms). Aseta 0 jättääksesi pois."
 
 #: resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr ""
-"Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 poistaaksesi "
-"käytöstä.Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 "
-"poistaaksesi käytöstä."
+"Vanhan Java 7:n PermGen-koko (-XX:MaxPermSize). Aseta arvoon 0 poistaaksesi "
+"käytöstä."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"

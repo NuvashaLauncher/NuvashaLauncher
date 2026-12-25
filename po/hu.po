@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:07-0300\n"
+"POT-Creation-Date: 2026-12-25 11:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -154,7 +154,6 @@ msgid "Add from File…"
 msgstr "Hozzáadás fájlból…"
 
 #: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -532,8 +531,12 @@ msgid "Skip this item when checking for updates"
 msgstr "Elem kihagyása frissítések keresésekor"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
-msgstr "Projekt oldal"
+msgid "Project page"
+msgstr "Projektoldal"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Open folder"
+msgstr "Mappa megnyitása"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -1272,8 +1275,8 @@ msgid "Modpack exported"
 msgstr "Modpack exportálva"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "CurseForge modpack exported."
-msgstr "CurseForge modpack exportálva."
+msgid "CurseForge modpack exported"
+msgstr "CurseForge modpack exportálva"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The export location is not a local file"
@@ -1309,10 +1312,12 @@ msgid "Choose the modpack format to export."
 msgstr "Válassza ki az exportálandó modpack formátumát."
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
@@ -1475,13 +1480,15 @@ msgstr "Frissítés"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
-msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr "Modpack frissítve (%u mod kézi letöltést igényel a CurseForge-ról)"
+msgid "Modpack updated (%u mod requires manual download from CurseForge)"
+msgid_plural ""
+"Modpack updated (%u mods require manual download from CurseForge)"
+msgstr[0] "Modpack frissítve (%u mod kézi letöltést igényel a CurseForge-ról)"
+msgstr[1] "Modpack frissítve (%u mod kézi letöltést igényel a CurseForge-ról)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
 msgid "Checking files"
-msgstr "Fájlok kibontása"
+msgstr "Fájlok ellenőrzése"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2107,7 +2114,7 @@ msgid "Mods & modpacks"
 msgstr "Modok és modcsomagok"
 
 #: src/ui/window/main-window-settings.c
-msgid "CurseForge API Key (Optional)"
+msgid "CurseForge API key (optional)"
 msgstr "CurseForge API-kulcs (opcionális)"
 
 #: src/ui/window/main-window-settings.c
@@ -2674,11 +2681,10 @@ msgstr "PermGen (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid ""
-"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
-"default."
+"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
 msgstr ""
-"Régi Java 7/8 PermGen méret (-XX:MaxPermSize). Állítsd 0-ra a globális "
-"alapértelmezéshez."
+"Régi Java 7 PermGen méret (-XX:MaxPermSize). Állítsa 0-ra a globális "
+"alapértelmezés használatához."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2790,11 +2796,9 @@ msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr "Kezdeti kupacfoglalás (-Xms). Állítsd 0-ra a kihagyáshoz."
 
 #: resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr ""
-"Régi Java 7/8 PermGen méret (-XX:MaxPermSize). Állítsd 0-ra a "
-"kikapcsoláshoz.Régi Java 7/8 PermGen méret (-XX:MaxPermSize). Állítsd 0-ra a "
-"kikapcsoláshoz."
+"Régi Java 7 PermGen méret (-XX:MaxPermSize). A letiltáshoz állítsa 0-ra."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"

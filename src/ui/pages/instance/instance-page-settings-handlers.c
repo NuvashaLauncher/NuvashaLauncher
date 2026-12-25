@@ -413,7 +413,7 @@ instance_settings_java_status_refresh (NuvashaLauncherInstancePage *self)
   nuvashalauncher_java_row_set_required_major (row, self->required_java);
   if (self->permgen_row != NULL)
     gtk_widget_set_visible (self->permgen_row,
-                            self->required_java <= 0 || self->required_java <= 8);
+                            self->required_java <= 0 || self->required_java < 8);
   selected_path = nuvashalauncher_java_row_get_selected_path (row);
 
    if (message == NULL && self->required_java > 0)

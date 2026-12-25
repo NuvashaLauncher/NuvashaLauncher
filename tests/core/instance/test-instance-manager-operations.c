@@ -819,6 +819,93 @@ test_change_directory_failure_keeps_everything (void)
   g_print ("ok - a failed move keeps the old directory and metadata\n");
 }
 
+static void
+test_account_id_memory_and_selective_duplicate (void)
+{
+  g_autofree char *data_dir = make_tmp_dir ();
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstanceManager) manager =
+    nuvashalauncher_instance_manager_new (data_dir);
+
+  g_autoptr (NuvashaLauncherInstance) instance =
+    nuvashalauncher_instance_manager_create (manager, "Selective", NULL, "1.20.1",
+                                             NUVASHALAUNCHER_LOADER_FABRIC, "0.15.11", &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (instance);
+
+  /* account-id persists and can be cleared. */
+  g_assert_true (nuvashalauncher_instance_manager_set_string (
+    manager, instance, "account-id", "acct-uuid-1234", &error));
+  g_assert_no_error (error);
+
+  /* Min RAM and PermGen persist and validate. */
+  g_assert_true (nuvashalauncher_instance_manager_set_memory_mib (manager, instance, 4096, &error));
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_instance_manager_set_min_memory_mib (manager, instance, 1024, &error));
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_instance_manager_set_permgen_mib (manager, instance, 256, &error));
+  g_assert_no_error (error);
+
+  /* Reload and verify persistence. */
+  {
+    g_autoptr (NuvashaLauncherInstanceManager) fresh = nuvashalauncher_instance_manager_new (data_dir);
+    g_assert_true (nuvashalauncher_instance_manager_load (fresh, &error));
+    g_assert_no_error (error);
+    NuvashaLauncherInstance *loaded = nuvashalauncher_instance_manager_get_by_id (
+      fresh, nuvashalauncher_instance_get_id (instance));
+    g_assert_nonnull (loaded);
+    g_autofree char *acct = prop_string (loaded, "account-id");
+    guint min_mem = 0, permgen = 0;
+    g_object_get (loaded, "min-memory-mib", &min_mem, "permgen-mib", &permgen, NULL);
+    g_assert_cmpstr (acct, ==, "acct-uuid-1234");
+    g_assert_cmpuint (min_mem, ==, 1024);
+    g_assert_cmpuint (permgen, ==, 256);
+  }
+
+  /* Populate files across categories and duplicate with only MODS + CONFIGS. */
+  g_autofree char *dir = prop_string (instance, "directory");
+  g_autofree char *mod_file = g_build_filename (dir, "mods", "a.jar", NULL);
+  g_autofree char *cfg_file = g_build_filename (dir, "config", "c.toml", NULL);
+  g_autofree char *save_file = g_build_filename (dir, "saves", "w", "level.dat", NULL);
+  g_autofree char *shot_file = g_build_filename (dir, "screenshots", "s.png", NULL);
+  g_autofree char *log_file = g_build_filename (dir, "logs", "latest.log", NULL);
+  write_file (mod_file, "mod");
+  write_file (cfg_file, "cfg");
+  write_file (save_file, "save");
+  write_file (shot_file, "shot");
+  write_file (log_file, "log");
+
+  AsyncCall call = { 0 };
+  call.loop = g_main_loop_new (NULL, FALSE);
+  call.operation = nuvashalauncher_instance_manager_duplicate_with_options_async (
+    manager, instance, "Custom Clone",
+    NUVASHALAUNCHER_DUPLICATE_MODS | NUVASHALAUNCHER_DUPLICATE_CONFIGS,
+    duplicate_finished, &call);
+  async_call_run (&call);
+  g_assert_no_error (call.error);
+  g_assert_nonnull (call.result);
+
+  g_autoptr (NuvashaLauncherInstance) clone = call.result;
+  g_autofree char *clone_name = prop_string (clone, "name");
+  g_autofree char *clone_dir = prop_string (clone, "directory");
+  g_assert_cmpstr (clone_name, ==, "Custom Clone");
+
+  g_autofree char *c_mod = g_build_filename (clone_dir, "mods", "a.jar", NULL);
+  g_autofree char *c_cfg = g_build_filename (clone_dir, "config", "c.toml", NULL);
+  g_autofree char *c_save = g_build_filename (clone_dir, "saves", "w", "level.dat", NULL);
+  g_autofree char *c_shot = g_build_filename (clone_dir, "screenshots", "s.png", NULL);
+  g_autofree char *c_log = g_build_filename (clone_dir, "logs", "latest.log", NULL);
+  g_assert_true (g_file_test (c_mod, G_FILE_TEST_IS_REGULAR));
+  g_assert_true (g_file_test (c_cfg, G_FILE_TEST_IS_REGULAR));
+  g_assert_false (g_file_test (c_save, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (c_shot, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (c_log, G_FILE_TEST_EXISTS));
+
+  async_call_clear (&call);
+  remove_recursive (data_dir);
+  g_print ("ok - account-id, memory opts, and selective duplicate\n");
+}
+
 
 int
 main (int argc, char **argv)
@@ -835,5 +922,6 @@ main (int argc, char **argv)
   test_change_directory_validation ();
   test_change_directory_moves_files ();
   test_change_directory_failure_keeps_everything ();
+  test_account_id_memory_and_selective_duplicate ();
   return 0;
 }

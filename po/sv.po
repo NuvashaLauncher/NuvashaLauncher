@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:07-0300\n"
+"POT-Creation-Date: 2026-12-25 11:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -153,7 +153,6 @@ msgid "Add from File…"
 msgstr "Lägg till från fil…"
 
 #: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -532,8 +531,12 @@ msgid "Skip this item when checking for updates"
 msgstr "Hoppa över detta objekt vid uppdateringskontroll"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
+msgid "Project page"
 msgstr "Projektsida"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Open folder"
+msgstr "Öppna mapp"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -1264,8 +1267,8 @@ msgid "Modpack exported"
 msgstr "Modpack exporteras"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "CurseForge modpack exported."
-msgstr "CurseForge-modpack exporterat."
+msgid "CurseForge modpack exported"
+msgstr "CurseForge-modpaket exporterat"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The export location is not a local file"
@@ -1301,10 +1304,12 @@ msgid "Choose the modpack format to export."
 msgstr "Välj modpack-format att exportera."
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
@@ -1467,14 +1472,17 @@ msgstr "Uppdatera"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
-msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr ""
-"Modpaket uppdaterat (%u modd(ar) kräver manuell nedladdning från CurseForge)"
+msgid "Modpack updated (%u mod requires manual download from CurseForge)"
+msgid_plural ""
+"Modpack updated (%u mods require manual download from CurseForge)"
+msgstr[0] ""
+"Modpaket uppdaterat (%u mod kräver manuell nedladdning från CurseForge)"
+msgstr[1] ""
+"Modpaket uppdaterat (%u moddar kräver manuell nedladdning från CurseForge)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
 msgid "Checking files"
-msgstr "Extraherar filer"
+msgstr "Kontrollerar filer"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2098,8 +2106,8 @@ msgid "Mods & modpacks"
 msgstr "Moddar och modpaket"
 
 #: src/ui/window/main-window-settings.c
-msgid "CurseForge API Key (Optional)"
-msgstr "CurseForge API-nyckel (valfri)"
+msgid "CurseForge API key (optional)"
+msgstr "CurseForge API-nyckel (valfritt)"
 
 #: src/ui/window/main-window-settings.c
 msgid "1 hour"
@@ -2666,11 +2674,10 @@ msgstr "PermGen (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid ""
-"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
-"default."
+"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
 msgstr ""
-"PermGen-storlek för äldre Java 7/8 (-XX:MaxPermSize). Sätt till 0 för global "
-"standard."
+"Äldre Java 7 PermGen-storlek (-XX:MaxPermSize). Sätt till 0 för att använda "
+"global standard."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2782,11 +2789,10 @@ msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr "Initial heap-allokering (-Xms). Sätt till 0 för att utelämna."
 
 #: resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr ""
-"Äldre Java 7/8 PermGen-storlek (-XX:MaxPermSize). Sätt till 0 för att "
-"inaktivera.Äldre Java 7/8 PermGen-storlek (-XX:MaxPermSize). Sätt till 0 för "
-"att inaktivera."
+"Äldre Java 7 PermGen-storlek (-XX:MaxPermSize). Sätt till 0 för att "
+"inaktivera."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"

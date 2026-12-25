@@ -186,6 +186,49 @@ test_settings_all_properties (void)
     nuvashalauncher_settings_set_language (settings, orig_lang, NULL);
   else
     nuvashalauncher_settings_set_language (settings, "system", NULL);
+
+  /* CurseForge API key: trims whitespace and rejects control characters. */
+  g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (settings, "  $2a$10$testkey  ", &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (nuvashalauncher_settings_get_curseforge_api_key (settings), ==, "$2a$10$testkey");
+  g_assert_false (nuvashalauncher_settings_set_curseforge_api_key (settings, "bad\nkey", &error));
+  g_assert_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID);
+  g_clear_error (&error);
+  g_assert_cmpstr (nuvashalauncher_settings_get_curseforge_api_key (settings), ==, "$2a$10$testkey");
+  g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (settings, "", &error));
+  g_assert_no_error (error);
+
+  /* Min memory, PermGen, hide-on-launch, show-logs-on-crash. */
+  g_assert_true (nuvashalauncher_settings_set_default_min_memory_mib (settings, 1024, &error));
+  g_assert_no_error (error);
+  g_assert_cmpuint (nuvashalauncher_settings_get_default_min_memory_mib (settings), ==, 1024);
+
+  g_assert_true (nuvashalauncher_settings_set_default_permgen_mib (settings, 256, &error));
+  g_assert_no_error (error);
+  g_assert_cmpuint (nuvashalauncher_settings_get_default_permgen_mib (settings), ==, 256);
+
+  g_assert_true (nuvashalauncher_settings_set_hide_on_launch (settings, TRUE, &error));
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_settings_get_hide_on_launch (settings));
+  g_assert_true (nuvashalauncher_settings_set_hide_on_launch (settings, FALSE, &error));
+  g_assert_no_error (error);
+
+  g_assert_true (nuvashalauncher_settings_set_show_logs_on_crash (settings, FALSE, &error));
+  g_assert_no_error (error);
+  g_assert_false (nuvashalauncher_settings_get_show_logs_on_crash (settings));
+  g_assert_true (nuvashalauncher_settings_set_show_logs_on_crash (settings, TRUE, &error));
+  g_assert_no_error (error);
+
+  /* Log paste service accepts known values and rejects unknown ones. */
+  g_assert_true (nuvashalauncher_settings_set_log_paste_service (settings, "0x0st", &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (nuvashalauncher_settings_get_log_paste_service (settings), ==, "0x0st");
+  g_assert_false (nuvashalauncher_settings_set_log_paste_service (settings, "evil.example", &error));
+  g_assert_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID);
+  g_clear_error (&error);
+  g_assert_cmpstr (nuvashalauncher_settings_get_log_paste_service (settings), ==, "0x0st");
+  g_assert_true (nuvashalauncher_settings_set_log_paste_service (settings, "mclogs", &error));
+  g_assert_no_error (error);
 }
 
 int

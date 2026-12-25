@@ -253,6 +253,11 @@ test_extended_cli_commands (void)
     const char *negative_ram[] = { "--ram=-1", "--version", NULL };
     const char *vanilla_loader_ver[] = { "--create-instance", "V", "--mc-version", "1.20.4",
                                          "--loader", "vanilla", "--loader-version", "1.0", NULL };
+    const char *offline_no_launch[] = { "--offline", NULL };
+    const char *user_no_launch[] = { "--username", "Steve", NULL };
+    const char *acct_and_offline[] = { "--launch", "Inst", "--account", "Alex", "--offline", NULL };
+    const char *bad_user_spaces[] = { "--launch", "Inst", "--offline", "--username", "Bad Name", NULL };
+    const char *bad_user_long[] = { "--launch", "Inst", "--offline", "--username", "ThisNameIsWayTooLong", NULL };
 
     CliBatchItem batch[] = {
       { .args = help_args },
@@ -266,6 +271,11 @@ test_extended_cli_commands (void)
       { .args = zero_ram },
       { .args = vanilla_loader_ver },
       { .args = negative_ram },
+      { .args = offline_no_launch },
+      { .args = user_no_launch },
+      { .args = acct_and_offline },
+      { .args = bad_user_spaces },
+      { .args = bad_user_long },
     };
     run_cli_batch (batch, G_N_ELEMENTS (batch));
 
@@ -289,6 +299,11 @@ test_extended_cli_commands (void)
     g_assert_true (batch[8].exited && batch[8].exit_status == 2);
     g_assert_true (batch[9].exited && batch[9].exit_status == 2);
     g_assert_true (batch[10].exited && batch[10].exit_status == 2);
+    g_assert_true (batch[11].exited && batch[11].exit_status == 2);
+    g_assert_true (batch[12].exited && batch[12].exit_status == 2);
+    g_assert_true (batch[13].exited && batch[13].exit_status == 2);
+    g_assert_true (batch[14].exited && batch[14].exit_status == 2);
+    g_assert_true (batch[15].exited && batch[15].exit_status == 2);
 
     for (size_t i = 0; i < G_N_ELEMENTS (batch); i++)
       g_free (batch[i].stdout_buf);

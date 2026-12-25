@@ -583,6 +583,68 @@ test_memory_override (void)
   g_assert_false (argv_contains (with_xmx, "-Xmx2048M"));
 }
 
+static void
+test_memory_opts_min_and_permgen (void)
+{
+  g_autoptr (NuvashaLauncherAccount) account =
+    nuvashalauncher_account_new_offline ("TestUser", NULL);
+  g_autoptr (NuvashaLauncherResolvedVersion) resolved = resolved_new ("1.7.10");
+  g_autoptr (GError) error = NULL;
+  NuvashaLauncherLaunchSession session = nuvashalauncher_launch_session_for (account);
+
+  resolved->jvm_arguments = strings ("-Djava.library.path=${natives_directory}",
+                                     "-cp", "${classpath}", NULL);
+  resolved->game_arguments = strings ("--demo", NULL);
+
+  /* Java 7: emits -Xms, -Xmx, and -XX:MaxPermSize. */
+  g_autoptr (GPtrArray) java7 = nuvashalauncher_launch_build_arguments_with_memory_opts (
+    resolved, &session, "/usr/bin/java", "/home/u/games/one",
+    NULL, 2048, 512, 256, 7, &error);
+  g_assert_no_error (error);
+  g_assert_true (argv_contains (java7, "-Xms512M"));
+  g_assert_true (argv_contains (java7, "-Xmx2048M"));
+  g_assert_true (argv_contains (java7, "-XX:MaxPermSize=256m"));
+
+  /* Min RAM > Max RAM is clamped to Max RAM. */
+  g_autoptr (GPtrArray) clamped = nuvashalauncher_launch_build_arguments_with_memory_opts (
+    resolved, &session, "/usr/bin/java", "/home/u/games/one",
+    NULL, 1024, 4096, 0, 17, &error);
+  g_assert_no_error (error);
+  g_assert_true (argv_contains (clamped, "-Xms1024M"));
+  g_assert_true (argv_contains (clamped, "-Xmx1024M"));
+
+  /* Java 8, Java 17, and unknown (0): never emit -XX:MaxPermSize. */
+  int modern_javas[] = { 0, 8, 17, 21 };
+  for (guint i = 0; i < G_N_ELEMENTS (modern_javas); i++)
+    {
+      g_autoptr (GPtrArray) args = nuvashalauncher_launch_build_arguments_with_memory_opts (
+        resolved, &session, "/usr/bin/java", "/home/u/games/one",
+        NULL, 2048, 512, 256, modern_javas[i], &error);
+      g_assert_no_error (error);
+      g_assert_false (argv_contains (args, "-XX:MaxPermSize=256m"));
+    }
+
+  /* User JVM args containing -Xms, -Xmx, or -XX:MaxPermSize= suppress automatic flags. */
+  g_autoptr (GPtrArray) overridden = nuvashalauncher_launch_build_arguments_with_memory_opts (
+    resolved, &session, "/usr/bin/java", "/home/u/games/one",
+    "-Xms256M -Xmx4G -XX:MaxPermSize=128M", 2048, 512, 256, 7, &error);
+  g_assert_no_error (error);
+  g_assert_true (argv_contains (overridden, "-Xms256M"));
+  g_assert_true (argv_contains (overridden, "-Xmx4G"));
+  g_assert_true (argv_contains (overridden, "-XX:MaxPermSize=128M"));
+  g_assert_false (argv_contains (overridden, "-Xms512M"));
+  g_assert_false (argv_contains (overridden, "-Xmx2048M"));
+  g_assert_false (argv_contains (overridden, "-XX:MaxPermSize=256m"));
+
+  /* When user passes -Xmx without -Xms, auto -Xms is also skipped to avoid -Xms > user -Xmx. */
+  g_autoptr (GPtrArray) user_xmx_only = nuvashalauncher_launch_build_arguments_with_memory_opts (
+    resolved, &session, "/usr/bin/java", "/home/u/games/one",
+    "-Xmx512M", 4096, 1024, 0, 17, &error);
+  g_assert_no_error (error);
+  g_assert_true (argv_contains (user_xmx_only, "-Xmx512M"));
+  g_assert_false (argv_contains (user_xmx_only, "-Xms1024M"));
+}
+
 /* ---------------------------------------------------------- *
  * Redaction
  * ---------------------------------------------------------- */
@@ -663,6 +725,9 @@ main (void)
 
   test_memory_override ();
   g_print ("ok - memory setting adds -Xmx unless overridden in jvm args\n");
+
+  test_memory_opts_min_and_permgen ();
+  g_print ("ok - min memory and java < 8 permgen options behave safely\n");
 
   return EXIT_SUCCESS;
 }

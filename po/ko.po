@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:07-0300\n"
+"POT-Creation-Date: 2026-12-25 11:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -152,7 +152,6 @@ msgid "Add from File…"
 msgstr "파일에서 추가…"
 
 #: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -512,8 +511,12 @@ msgid "Skip this item when checking for updates"
 msgstr "업데이트 확인 시 이 항목 건너뛰기"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
+msgid "Project page"
 msgstr "프로젝트 페이지"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Open folder"
+msgstr "폴더 열기"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -1226,8 +1229,8 @@ msgid "Modpack exported"
 msgstr "모드팩을 내보냈습니다"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "CurseForge modpack exported."
-msgstr "CurseForge 모드팩을 내보냈습니다."
+msgid "CurseForge modpack exported"
+msgstr "CurseForge 모드팩을 내보냈습니다"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The export location is not a local file"
@@ -1263,10 +1266,12 @@ msgid "Choose the modpack format to export."
 msgstr "내보낼 모드팩 형식을 선택하세요."
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
@@ -1426,15 +1431,16 @@ msgstr "업데이트"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
-msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr ""
+msgid "Modpack updated (%u mod requires manual download from CurseForge)"
+msgid_plural ""
+"Modpack updated (%u mods require manual download from CurseForge)"
+msgstr[0] ""
 "모드팩이 업데이트되었습니다 (%u개의 모드는 CurseForge에서 수동 다운로드가 필"
 "요합니다)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
 msgid "Checking files"
-msgstr "파일 압축 해제 중"
+msgstr "파일 확인 중"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2058,7 +2064,7 @@ msgid "Mods & modpacks"
 msgstr "모드 및 모드팩"
 
 #: src/ui/window/main-window-settings.c
-msgid "CurseForge API Key (Optional)"
+msgid "CurseForge API key (optional)"
 msgstr "CurseForge API 키 (선택 사항)"
 
 #: src/ui/window/main-window-settings.c
@@ -2629,11 +2635,10 @@ msgstr "PermGen (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid ""
-"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
-"default."
+"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
 msgstr ""
-"구버전 Java 7/8 PermGen 크기 (-XX:MaxPermSize). 0으로 설정하면 전역 기본값을 "
-"사용합니다."
+"레거시 Java 7 PermGen 크기 (-XX:MaxPermSize). 0으로 설정하면 전역 기본값을 사"
+"용합니다."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
@@ -2745,11 +2750,9 @@ msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr "초기 힙 할당(-Xms). 생략하려면 0으로 설정하세요."
 
 #: resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr ""
-"구버전 Java 7/8 PermGen 크기(-XX:MaxPermSize). 비활성화하려면 0으로 설정하세"
-"요.구버전 Java 7/8 PermGen 크기(-XX:MaxPermSize). 비활성화하려면 0으로 설정하"
-"세요."
+"레거시 Java 7 PermGen 크기 (-XX:MaxPermSize). 0으로 설정하면 비활성화됩니다."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"

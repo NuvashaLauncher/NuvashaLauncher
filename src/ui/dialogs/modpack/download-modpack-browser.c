@@ -716,11 +716,12 @@ on_search_done (GObject *source G_GNUC_UNUSED,
           if (!nuvashalauncher_error_is_cancelled (error))
             {
               self->loading_page = FALSE;
+              g_autofree char *escaped =
+                g_markup_escape_text (nuvashalauncher_error_message (error), -1);
               adw_status_page_set_child (self->error_status, make_search_retry_button (self));
               adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
                                          _("Could not search CurseForge"));
-              adw_status_page_set_description (ADW_STATUS_PAGE (self->error_status),
-                                               nuvashalauncher_error_message (error));
+              adw_status_page_set_description (ADW_STATUS_PAGE (self->error_status), escaped);
               adw_view_stack_set_visible_child_name (self->results_stack, "error");
             }
           g_object_unref (self);

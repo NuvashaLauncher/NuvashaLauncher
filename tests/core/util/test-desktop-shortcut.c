@@ -1,0 +1,193 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#include "instance/instance.h"
+#include "util/desktop-shortcut.h"
+#include "util/fs.h"
+
+#include <glib.h>
+#include <glib/gstdio.h>
+#include <string.h>
+
+static char *tmp_root;
+
+static NuvashaLauncherInstance *
+make_test_instance (const char *id, const char *name, const char *icon)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree char *dir = g_build_filename (tmp_root, "inst", NULL);
+  NuvashaLauncherInstance *inst = nuvashalauncher_instance_new (
+    id, name, dir, "1.20.1", NUVASHALAUNCHER_LOADER_FABRIC, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (inst);
+  if (icon != NULL)
+    g_object_set (inst, "icon", icon, NULL);
+  return inst;
+}
+
+static void
+test_format_basic_and_default_icon (void)
+{
+  g_autoptr (NuvashaLauncherInstance) inst =
+    make_test_instance ("11111111-2222-3333-4444-555555555555", "Survival Pack", NULL);
+
+  g_autofree char *data =
+    nuvashalauncher_desktop_shortcut_format (inst, NULL, NULL, NULL, NULL);
+  g_assert_nonnull (data);
+
+  g_autoptr (GKeyFile) kf = g_key_file_new ();
+  g_autoptr (GError) error = NULL;
+  g_assert_true (g_key_file_load_from_data (kf, data, -1, G_KEY_FILE_NONE, &error));
+  g_assert_no_error (error);
+
+  g_autofree char *type = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                 G_KEY_FILE_DESKTOP_KEY_TYPE, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (type, ==, "Application");
+
+  g_autofree char *name = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                 G_KEY_FILE_DESKTOP_KEY_NAME, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (name, ==, "Survival Pack");
+
+  g_autofree char *icon = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                 G_KEY_FILE_DESKTOP_KEY_ICON, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (icon, ==, "io.github.nuvashalauncher.nuvashalauncher");
+
+  g_autofree char *exec = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                 G_KEY_FILE_DESKTOP_KEY_EXEC, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (strstr (exec, "--launch \"11111111-2222-3333-4444-555555555555\""));
+  g_assert_null (strstr (exec, "--world"));
+  g_assert_null (strstr (exec, "--server"));
+  g_assert_null (strstr (exec, "--offline"));
+}
+
+static void
+test_format_targets_precedence_and_escaping (void)
+{
+  g_autoptr (NuvashaLauncherInstance) inst =
+    make_test_instance ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+                        "Valid Pack", "/tmp/my\nicon.png");
+
+  /* World takes precedence over server; special chars in world and username are escaped. */
+  g_autofree char *data = nuvashalauncher_desktop_shortcut_format (
+    inst,
+    "Line1\nLine2",
+    "World \"100%\" $HOME `cmd` \\dir\n",
+    "play.example.com",
+    "Steve_1");
+  g_assert_nonnull (data);
+
+  g_autoptr (GKeyFile) kf = g_key_file_new ();
+  g_autoptr (GError) error = NULL;
+  g_assert_true (g_key_file_load_from_data (kf, data, -1, G_KEY_FILE_NONE, &error));
+  g_assert_no_error (error);
+
+  g_autofree char *name = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                 G_KEY_FILE_DESKTOP_KEY_NAME, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (name, ==, "Line1 Line2");
+  g_assert_null (strchr (name, '\n'));
+
+  g_autofree char *icon = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                 G_KEY_FILE_DESKTOP_KEY_ICON, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (icon, ==, "/tmp/my icon.png");
+
+  g_autofree char *exec = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                 G_KEY_FILE_DESKTOP_KEY_EXEC, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (strstr (exec, "--world \"World \\\"100%%\\\" \\$HOME \\`cmd\\` \\\\dir\""));
+  g_assert_null (strstr (exec, "--server"));
+  g_assert_nonnull (strstr (exec, "--offline --username \"Steve_1\""));
+
+  /* Server target when world is NULL. */
+  g_autofree char *srv_data = nuvashalauncher_desktop_shortcut_format (
+    inst, "My Server", NULL, "play.example.com:25565", NULL);
+  g_autoptr (GKeyFile) srv_kf = g_key_file_new ();
+  g_assert_true (g_key_file_load_from_data (srv_kf, srv_data, -1, G_KEY_FILE_NONE, &error));
+  g_assert_no_error (error);
+  g_autofree char *srv_exec = g_key_file_get_string (srv_kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                     G_KEY_FILE_DESKTOP_KEY_EXEC, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (strstr (srv_exec, "--server \"play.example.com:25565\""));
+  g_assert_null (strstr (srv_exec, "--world"));
+  g_assert_null (strstr (srv_exec, "--offline"));
+}
+
+static void
+test_create_targets_and_deduplication (void)
+{
+  g_autoptr (NuvashaLauncherInstance) inst =
+    make_test_instance ("12345678-1234-1234-1234-123456789abc", "My Pack", NULL);
+  g_autoptr (GError) error = NULL;
+
+  g_autofree char *desktop_path = NULL;
+  g_assert_true (nuvashalauncher_desktop_shortcut_create (
+    inst, "My Pack", "WorldA", NULL, NULL,
+    NUVASHALAUNCHER_SHORTCUT_APP_MENU | NUVASHALAUNCHER_SHORTCUT_DESKTOP,
+    &desktop_path, &error));
+  g_assert_no_error (error);
+  g_assert_nonnull (desktop_path);
+  g_assert_true (g_file_test (desktop_path, G_FILE_TEST_IS_REGULAR));
+
+  /* Desktop shortcut must be marked executable (0755). */
+  GStatBuf st;
+  g_assert_cmpint (g_stat (desktop_path, &st), ==, 0);
+  g_assert_cmpuint ((guint) (st.st_mode & 0777), ==, 0755);
+
+  /* App menu copy must also exist with the same basename. */
+  g_autofree char *base_a = g_path_get_basename (desktop_path);
+  g_autofree char *app_menu_a = g_build_filename (
+    g_get_user_data_dir (), "applications", base_a, NULL);
+  g_assert_true (g_file_test (app_menu_a, G_FILE_TEST_IS_REGULAR));
+
+  /* Different target for the same instance & shortcut name must produce a distinct filename. */
+  g_autofree char *path_b = NULL;
+  g_assert_true (nuvashalauncher_desktop_shortcut_create (
+    inst, "My Pack", "WorldB", NULL, NULL,
+    NUVASHALAUNCHER_SHORTCUT_APP_MENU,
+    &path_b, &error));
+  g_assert_no_error (error);
+  g_assert_nonnull (path_b);
+  g_assert_true (g_file_test (path_b, G_FILE_TEST_IS_REGULAR));
+  g_assert_cmpstr (app_menu_a, !=, path_b);
+}
+
+int
+main (int argc, char **argv)
+{
+  g_test_init (&argc, &argv, NULL);
+
+  tmp_root = g_dir_make_tmp ("nuvashalauncher-shortcut-XXXXXX", NULL);
+  g_assert_nonnull (tmp_root);
+
+  g_autofree char *data_home = g_build_filename (tmp_root, "data", NULL);
+  g_autofree char *config_home = g_build_filename (tmp_root, "config", NULL);
+  g_autofree char *desktop_dir = g_build_filename (tmp_root, "Desktop", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (data_home, 0755), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (config_home, 0755), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (desktop_dir, 0755), ==, 0);
+
+  g_autofree char *user_dirs = g_build_filename (config_home, "user-dirs.dirs", NULL);
+  g_autofree char *user_dirs_content = g_strdup_printf ("XDG_DESKTOP_DIR=\"%s\"\n", desktop_dir);
+  g_assert_true (g_file_set_contents (user_dirs, user_dirs_content, -1, NULL));
+
+  g_setenv ("XDG_DATA_HOME", data_home, TRUE);
+  g_setenv ("XDG_CONFIG_HOME", config_home, TRUE);
+  g_reload_user_special_dirs_cache ();
+
+  g_test_add_func ("/desktop-shortcut/format-basic", test_format_basic_and_default_icon);
+  g_test_add_func ("/desktop-shortcut/format-targets-and-escaping",
+                   test_format_targets_precedence_and_escaping);
+  g_test_add_func ("/desktop-shortcut/create-and-deduplicate",
+                   test_create_targets_and_deduplication);
+
+  int ret = g_test_run ();
+  nuvashalauncher_fs_remove_tree (tmp_root);
+  g_free (tmp_root);
+  return ret;
+}

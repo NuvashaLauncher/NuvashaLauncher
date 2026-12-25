@@ -280,6 +280,8 @@ search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
               !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
             {
               g_autofree char *escaped = g_markup_escape_text (nuvashalauncher_error_message (error), -1);
+              adw_status_page_set_title (ADW_STATUS_PAGE (self->browse.results_status),
+                                         _("Could not search Modrinth"));
               show_error (self, _("Could not search Modrinth"), error);
 
               adw_status_page_set_description (ADW_STATUS_PAGE (self->browse.results_status),
@@ -321,20 +323,25 @@ cf_search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         {
           if (append)
             {
-              gtk_label_set_text (self->browse.retry_label,
-                                  nuvashalauncher_error_message (error));
+              const char *msg = nuvashalauncher_error_message (error);
+              gtk_label_set_text (self->browse.retry_label, msg);
+              gtk_widget_set_tooltip_text (GTK_WIDGET (self->browse.retry_label), msg);
               gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), TRUE);
             }
           else
             {
-              gtk_widget_set_visible (GTK_WIDGET (self->browse.results_loading), FALSE);
+              g_list_store_remove_all (self->browse.store);
+              if (self->browse.results_loading != NULL)
+                gtk_widget_set_visible (GTK_WIDGET (self->browse.results_loading), FALSE);
               gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), FALSE);
               gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), TRUE);
               adw_status_page_set_title (ADW_STATUS_PAGE (self->browse.results_status),
                                          _("Could not search CurseForge"));
+              g_autofree char *escaped =
+                g_markup_escape_text (nuvashalauncher_error_message (error), -1);
               show_error (self, _("Could not search CurseForge"), error);
               adw_status_page_set_description (ADW_STATUS_PAGE (self->browse.results_status),
-                                               nuvashalauncher_error_message (error));
+                                               escaped);
             }
         }
       page_watch_free (watch);
@@ -421,7 +428,7 @@ nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gbool
           .type = self->type,
           .query = search->query,
           .minecraft_version = self->minecraft_version,
-          .loader = self->loader,
+          .loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL,
           .loaders = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->browse.loaders : NULL,
           .category_ids = self->browse.model->categories,
           .sort_field = cf_sort_field_from_string (self->browse.sort),

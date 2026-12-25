@@ -352,52 +352,57 @@ nuvashalauncher_curseforge_search_async (const NuvashaLauncherCurseforgeSearchQu
       g_string_append_printf (url, "&gameVersion=%s", escaped);
     }
 
-  /* On legacy Minecraft (< 1.14) with Forge, omit modLoaderType because many
+  /* Only mods and modpacks carry modLoaderType tags on CurseForge.
+   * On legacy Minecraft (< 1.14) with Forge, omit modLoaderType because many
    * older Forge mods are untagged in CurseForge metadata. */
-  if (query->loaders != NULL)
+  if (query->type == NUVASHALAUNCHER_CONTENT_MOD ||
+      query->type == NUVASHALAUNCHER_CONTENT_MODPACK)
     {
-      gboolean legacy = nuvashalauncher_curseforge_mc_version_is_legacy (query->minecraft_version);
-      gboolean has_legacy_forge = FALSE;
-      g_autoptr (GArray) ids = g_array_new (FALSE, FALSE, sizeof (guint));
-      for (guint i = 0; i < query->loaders->len; i++)
+      if (query->loaders != NULL)
         {
-          guint lt = nuvashalauncher_curseforge_loader_type_from_string (
-            g_ptr_array_index (query->loaders, i));
-          if (lt == 1 && legacy)
+          gboolean legacy = nuvashalauncher_curseforge_mc_version_is_legacy (query->minecraft_version);
+          gboolean has_legacy_forge = FALSE;
+          g_autoptr (GArray) ids = g_array_new (FALSE, FALSE, sizeof (guint));
+          for (guint i = 0; i < query->loaders->len; i++)
             {
-              has_legacy_forge = TRUE;
-              break;
-            }
-          if (lt > 0)
-            g_array_append_val (ids, lt);
-        }
-      if (!has_legacy_forge)
-        {
-          if (ids->len == 1)
-            {
-              g_string_append_printf (url, "&modLoaderType=%u", g_array_index (ids, guint, 0));
-            }
-          else if (ids->len > 1)
-            {
-              g_string_append (url, "&modLoaderTypes=%5B");
-              for (guint i = 0; i < ids->len; i++)
+              guint lt = nuvashalauncher_curseforge_loader_type_from_string (
+                g_ptr_array_index (query->loaders, i));
+              if (lt == 1 && legacy)
                 {
-                  if (i > 0)
-                    g_string_append_c (url, ',');
-                  g_string_append_printf (url, "%u", g_array_index (ids, guint, i));
+                  has_legacy_forge = TRUE;
+                  break;
                 }
-              g_string_append (url, "%5D");
+              if (lt > 0)
+                g_array_append_val (ids, lt);
+            }
+          if (!has_legacy_forge)
+            {
+              if (ids->len == 1)
+                {
+                  g_string_append_printf (url, "&modLoaderType=%u", g_array_index (ids, guint, 0));
+                }
+              else if (ids->len > 1)
+                {
+                  g_string_append (url, "&modLoaderTypes=%5B");
+                  for (guint i = 0; i < ids->len; i++)
+                    {
+                      if (i > 0)
+                        g_string_append_c (url, ',');
+                      g_string_append_printf (url, "%u", g_array_index (ids, guint, i));
+                    }
+                  g_string_append (url, "%5D");
+                }
             }
         }
-    }
-  else
-    {
-      guint loader_type = nuvashalauncher_curseforge_loader_type_from_string (query->loader);
-      if (loader_type > 0 &&
-          !(loader_type == 1 &&
-            nuvashalauncher_curseforge_mc_version_is_legacy (query->minecraft_version)))
+      else
         {
-          g_string_append_printf (url, "&modLoaderType=%u", loader_type);
+          guint loader_type = nuvashalauncher_curseforge_loader_type_from_string (query->loader);
+          if (loader_type > 0 &&
+              !(loader_type == 1 &&
+                nuvashalauncher_curseforge_mc_version_is_legacy (query->minecraft_version)))
+            {
+              g_string_append_printf (url, "&modLoaderType=%u", loader_type);
+            }
         }
     }
 

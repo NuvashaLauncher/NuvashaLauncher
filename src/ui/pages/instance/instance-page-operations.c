@@ -163,7 +163,7 @@ on_cf_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
     {
       w->page->export_zip_in_flight = FALSE;
       if (ok)
-        instance_page_show_toast (w->page, _("CurseForge modpack exported."));
+        instance_page_show_toast (w->page, _("CurseForge modpack exported"));
       else if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
         instance_page_show_error (w->page, error);
     }
@@ -481,6 +481,7 @@ on_export_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
       adw_alert_dialog_add_response (alert, "zip", _("CurseForge (.zip)"));
       adw_alert_dialog_add_response (alert, "mrpack", _("Modrinth (.mrpack)"));
+      adw_alert_dialog_set_response_appearance (alert, "mrpack", ADW_RESPONSE_SUGGESTED);
       adw_alert_dialog_set_default_response (alert, "mrpack");
       adw_alert_dialog_set_close_response (alert, "cancel");
       adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
@@ -956,6 +957,20 @@ on_launch_offline_response (GObject *source, GAsyncResult *result, gpointer user
   launch_offline_dialog_data_free (data);
 }
 
+static void
+on_launch_offline_entry_changed (GtkEditable *editable, gpointer user_data)
+{
+  AdwAlertDialog *alert = ADW_ALERT_DIALOG (user_data);
+  const char *raw = gtk_editable_get_text (editable);
+  g_autofree char *trimmed = g_strstrip (g_strdup (raw != NULL ? raw : ""));
+  gboolean valid = (trimmed[0] == '\0') || offline_username_is_valid (trimmed);
+  if (valid)
+    gtk_widget_remove_css_class (GTK_WIDGET (editable), "error");
+  else
+    gtk_widget_add_css_class (GTK_WIDGET (editable), "error");
+  adw_alert_dialog_set_response_enabled (alert, "launch", valid);
+}
+
 void
 on_launch_offline_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
@@ -996,6 +1011,8 @@ on_launch_offline_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   adw_alert_dialog_set_response_appearance (alert, "launch", ADW_RESPONSE_SUGGESTED);
   adw_alert_dialog_set_default_response (alert, "launch");
   adw_alert_dialog_set_close_response (alert, "cancel");
+  g_signal_connect (entry, "changed", G_CALLBACK (on_launch_offline_entry_changed), alert);
+  on_launch_offline_entry_changed (GTK_EDITABLE (entry), alert);
 
   LaunchOfflineDialogData *data = g_new0 (LaunchOfflineDialogData, 1);
   data->page = g_object_ref (self);
@@ -1019,13 +1036,31 @@ typedef struct {
 } ShortcutDialogData;
 
 static void
-on_shortcut_target_toggled (GtkCheckButton *button G_GNUC_UNUSED, gpointer user_data)
+update_shortcut_create_enabled (ShortcutDialogData *data)
 {
-  ShortcutDialogData *data = user_data;
-  gboolean any =
+  gboolean any_target =
     gtk_check_button_get_active (GTK_CHECK_BUTTON (data->app_menu_check)) ||
     gtk_check_button_get_active (GTK_CHECK_BUTTON (data->desktop_check));
-  adw_alert_dialog_set_response_enabled (data->alert, "create", any);
+  const char *raw = gtk_editable_get_text (GTK_EDITABLE (data->offline_entry));
+  g_autofree char *trimmed = g_strstrip (g_strdup (raw != NULL ? raw : ""));
+  gboolean user_ok = (trimmed[0] == '\0') || offline_username_is_valid (trimmed);
+  if (user_ok)
+    gtk_widget_remove_css_class (data->offline_entry, "error");
+  else
+    gtk_widget_add_css_class (data->offline_entry, "error");
+  adw_alert_dialog_set_response_enabled (data->alert, "create", any_target && user_ok);
+}
+
+static void
+on_shortcut_target_toggled (GtkCheckButton *button G_GNUC_UNUSED, gpointer user_data)
+{
+  update_shortcut_create_enabled (user_data);
+}
+
+static void
+on_shortcut_offline_changed (GtkEditable *editable G_GNUC_UNUSED, gpointer user_data)
+{
+  update_shortcut_create_enabled (user_data);
 }
 
 static void
@@ -1127,6 +1162,7 @@ on_create_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
   g_signal_connect (app_menu_check, "toggled", G_CALLBACK (on_shortcut_target_toggled), data);
   g_signal_connect (desktop_check, "toggled", G_CALLBACK (on_shortcut_target_toggled), data);
+  g_signal_connect (offline_entry, "changed", G_CALLBACK (on_shortcut_offline_changed), data);
 
   adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
                            on_create_shortcut_response, data);

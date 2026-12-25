@@ -428,7 +428,9 @@ cf_modpack_update_finish (CfModpackUpdate *up, GError *error)
       if (up->blocked_count > 0)
         {
           g_autofree char *msg = g_strdup_printf (
-            _("Modpack updated (%u mod(s) require manual download from CurseForge)"),
+            ngettext ("Modpack updated (%u mod requires manual download from CurseForge)",
+                      "Modpack updated (%u mods require manual download from CurseForge)",
+                      up->blocked_count),
             up->blocked_count);
           instance_page_show_toast (up->page, msg);
         }

@@ -136,6 +136,95 @@ test_html_sanitization (void)
   g_assert_nonnull (strstr (clean, "Hello"));
 }
 
+static void
+test_file_to_modrinth_version_and_unsafe_filename (void)
+{
+  const char *json =
+    "{"
+    "  \"data\": ["
+    "    {"
+    "      \"id\": 2001,"
+    "      \"modId\": 238222,"
+    "      \"displayName\": \"Safe File\","
+    "      \"fileName\": \"safe-mod.jar\","
+    "      \"downloadUrl\": \"https://edge.forgecdn.net/safe.jar\","
+    "      \"releaseType\": 2,"
+    "      \"hashes\": [{ \"algo\": 1, \"value\": \"cafebabe\" }],"
+    "      \"gameVersions\": [\"1.20.1\", \"NeoForge\", \"Forge\"],"
+    "      \"dependencies\": ["
+    "        { \"modId\": 111, \"relationType\": 3 },"
+    "        { \"modId\": 222, \"relationType\": 2 },"
+    "        { \"modId\": 333, \"relationType\": 5 }"
+    "      ]"
+    "    },"
+    "    {"
+    "      \"id\": 2002,"
+    "      \"modId\": 238222,"
+    "      \"displayName\": \"Traversal\","
+    "      \"fileName\": \"../evil.jar\","
+    "      \"downloadUrl\": \"https://edge.forgecdn.net/evil.jar\","
+    "      \"gameVersions\": [\"1.20.1\", \"Forge\"]"
+    "    }"
+    "  ]"
+    "}";
+
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) files =
+    nuvashalauncher_curseforge_parse_files (json, -1, NULL, NULL, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (files);
+  /* Unsafe ../evil.jar must be skipped. */
+  g_assert_cmpuint (files->len, ==, 1);
+
+  NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (files, 0);
+  g_autoptr (NuvashaLauncherModrinthVersion) v =
+    nuvashalauncher_curseforge_file_to_modrinth_version (f);
+  g_assert_nonnull (v);
+  g_assert_cmpstr (v->version_id, ==, "2001");
+  g_assert_cmpstr (v->project_id, ==, "238222");
+  g_assert_cmpstr (v->version_type, ==, "beta");
+  g_assert_cmpuint (v->files->len, ==, 1);
+  NuvashaLauncherModrinthFile *mf = g_ptr_array_index (v->files, 0);
+  g_assert_cmpstr (mf->filename, ==, "safe-mod.jar");
+  g_assert_cmpstr (mf->sha1, ==, "cafebabe");
+
+  /* Loaders routed to loaders[], MC versions routed to game_versions[]. */
+  g_assert_cmpuint (v->game_versions->len, ==, 1);
+  g_assert_cmpstr ((const char *) g_ptr_array_index (v->game_versions, 0), ==, "1.20.1");
+  g_assert_cmpuint (v->loaders->len, ==, 2);
+  g_assert_cmpstr ((const char *) g_ptr_array_index (v->loaders, 0), ==, "neoforge");
+  g_assert_cmpstr ((const char *) g_ptr_array_index (v->loaders, 1), ==, "forge");
+
+  /* Required, optional, incompatible dependencies mapped. */
+  g_assert_cmpuint (v->dependencies->len, ==, 3);
+}
+
+static void
+test_parse_categories (void)
+{
+  const char *json =
+    "{"
+    "  \"data\": ["
+    "    { \"id\": 423, \"name\": \"Technology\", \"slug\": \"technology\", \"classId\": 6 },"
+    "    { \"id\": 423, \"name\": \"Technology Dup\", \"slug\": \"technology\", \"classId\": 6 },"
+    "    { \"id\": 424, \"name\": \"Adventure\", \"slug\": \"adventure\", \"classId\": 6 },"
+    "    { \"id\": 999, \"name\": \"Other\", \"slug\": \"other\", \"classId\": 12 }"
+    "  ]"
+    "}";
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) cats = nuvashalauncher_curseforge_parse_categories (json, -1, 6, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (cats);
+  g_assert_cmpuint (cats->len, ==, 2);
+  /* Sorted alphabetically by name; duplicate IDs and other classIds dropped. */
+  NuvashaLauncherCurseforgeCategory *c0 = g_ptr_array_index (cats, 0);
+  NuvashaLauncherCurseforgeCategory *c1 = g_ptr_array_index (cats, 1);
+  g_assert_cmpuint (c0->id, ==, 424);
+  g_assert_cmpstr (c0->name, ==, "Adventure");
+  g_assert_cmpuint (c1->id, ==, 423);
+  g_assert_cmpstr (c1->name, ==, "Technology");
+}
+
 int
 main (int argc, char **argv)
 {
@@ -145,5 +234,8 @@ main (int argc, char **argv)
   g_test_add_func ("/curseforge/search-parse", test_search_parse_and_pagination_cap);
   g_test_add_func ("/curseforge/legacy-forge-files", test_legacy_forge_file_filtering_and_blocked_url);
   g_test_add_func ("/curseforge/html-sanitization", test_html_sanitization);
+  g_test_add_func ("/curseforge/file-to-modrinth-and-unsafe-filename",
+                   test_file_to_modrinth_version_and_unsafe_filename);
+  g_test_add_func ("/curseforge/parse-categories", test_parse_categories);
   return g_test_run ();
 }

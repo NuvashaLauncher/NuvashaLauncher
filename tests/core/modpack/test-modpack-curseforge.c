@@ -1,0 +1,295 @@
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#include "test-modpack-common.h"
+
+#include "modpack/modpack-curseforge.h"
+#include "modpack/modpack-prism.h"
+#include "util/fs.h"
+
+#include <glib.h>
+#include <string.h>
+
+static void
+test_cf_manifest_loader_normalization (void)
+{
+  g_autoptr (GError) error = NULL;
+
+  /* Forge 1.20.1 gets "<mc>-" prefix for Nuvasha's internal format. */
+  const char *forge_json =
+    "{"
+    "  \"manifestType\": \"minecraftModpack\","
+    "  \"manifestVersion\": 1,"
+    "  \"name\": \"Forge Pack\","
+    "  \"version\": \"2.0\","
+    "  \"author\": \"Alice\","
+    "  \"overrides\": \"custom_overrides\","
+    "  \"minecraft\": {"
+    "    \"version\": \"1.20.1\","
+    "    \"recommendedRam\": 4096,"
+    "    \"modLoaders\": ["
+    "      { \"id\": \"forge-47.1.0\", \"primary\": false },"
+    "      { \"id\": \"forge-47.2.0\", \"primary\": true }"
+    "    ]"
+    "  },"
+    "  \"files\": ["
+    "    { \"projectID\": 238222, \"fileID\": 5101366, \"required\": true },"
+    "    { \"projectID\": 306612, \"fileID\": 5200000, \"required\": false }"
+    "  ]"
+    "}";
+
+  g_autoptr (NuvashaLauncherCfModpack) forge =
+    nuvashalauncher_cf_modpack_parse_manifest (forge_json, -1, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (forge);
+  g_assert_cmpstr (forge->name, ==, "Forge Pack");
+  g_assert_cmpstr (forge->version, ==, "2.0");
+  g_assert_cmpstr (forge->author, ==, "Alice");
+  g_assert_cmpstr (forge->overrides_dir, ==, "custom_overrides");
+  g_assert_cmpstr (forge->minecraft_version, ==, "1.20.1");
+  g_assert_cmpint (forge->loader, ==, NUVASHALAUNCHER_LOADER_FORGE);
+  g_assert_cmpstr (forge->loader_version, ==, "1.20.1-47.2.0");
+  g_assert_cmpuint (forge->recommended_ram, ==, 4096);
+  g_assert_cmpuint (forge->files->len, ==, 2);
+
+  NuvashaLauncherCfModpackFile *f0 = g_ptr_array_index (forge->files, 0);
+  g_assert_cmpuint (f0->project_id, ==, 238222);
+  g_assert_cmpuint (f0->file_id, ==, 5101366);
+  g_assert_true (f0->required);
+  NuvashaLauncherCfModpackFile *f1 = g_ptr_array_index (forge->files, 1);
+  g_assert_false (f1->required);
+
+  /* NeoForge on 1.20.1 gets "1.20.1-" prefix; NeoForge on 1.20.4+ stays unprefixed. */
+  const char *nf_1201 =
+    "{\"manifestType\":\"minecraftModpack\",\"name\":\"NF1\",\"minecraft\":{\"version\":\"1.20.1\","
+    "\"modLoaders\":[{\"id\":\"neoforge-47.1.106\",\"primary\":true}]}}";
+  g_autoptr (NuvashaLauncherCfModpack) p_nf1 =
+    nuvashalauncher_cf_modpack_parse_manifest (nf_1201, -1, &error);
+  g_assert_no_error (error);
+  g_assert_cmpint (p_nf1->loader, ==, NUVASHALAUNCHER_LOADER_NEOFORGE);
+  g_assert_cmpstr (p_nf1->loader_version, ==, "1.20.1-47.1.106");
+
+  const char *nf_121 =
+    "{\"manifestType\":\"minecraftModpack\",\"name\":\"NF2\",\"minecraft\":{\"version\":\"1.21.1\","
+    "\"modLoaders\":[{\"id\":\"neoforge-21.1.72\",\"primary\":true}]}}";
+  g_autoptr (NuvashaLauncherCfModpack) p_nf2 =
+    nuvashalauncher_cf_modpack_parse_manifest (nf_121, -1, &error);
+  g_assert_no_error (error);
+  g_assert_cmpint (p_nf2->loader, ==, NUVASHALAUNCHER_LOADER_NEOFORGE);
+  g_assert_cmpstr (p_nf2->loader_version, ==, "21.1.72");
+
+  /* Fabric, Quilt, and Vanilla. */
+  const char *fabric_json =
+    "{\"manifestType\":\"minecraftModpack\",\"name\":\"Fab\",\"minecraft\":{\"version\":\"1.20.4\","
+    "\"modLoaders\":[{\"id\":\"fabric-0.15.11\",\"primary\":true}]}}";
+  g_autoptr (NuvashaLauncherCfModpack) p_fab =
+    nuvashalauncher_cf_modpack_parse_manifest (fabric_json, -1, &error);
+  g_assert_no_error (error);
+  g_assert_cmpint (p_fab->loader, ==, NUVASHALAUNCHER_LOADER_FABRIC);
+  g_assert_cmpstr (p_fab->loader_version, ==, "0.15.11");
+
+  const char *quilt_json =
+    "{\"manifestType\":\"minecraftModpack\",\"name\":\"Q\",\"minecraft\":{\"version\":\"1.20.1\","
+    "\"modLoaders\":[{\"id\":\"quilt-0.25.0\",\"primary\":true}]}}";
+  g_autoptr (NuvashaLauncherCfModpack) p_q =
+    nuvashalauncher_cf_modpack_parse_manifest (quilt_json, -1, &error);
+  g_assert_no_error (error);
+  g_assert_cmpint (p_q->loader, ==, NUVASHALAUNCHER_LOADER_QUILT);
+  g_assert_cmpstr (p_q->loader_version, ==, "0.25.0");
+
+  /* Missing minecraft.version is rejected. */
+  const char *bad_json =
+    "{\"manifestType\":\"minecraftModpack\",\"name\":\"NoMC\",\"minecraft\":{\"version\":\"\"}}";
+  g_autoptr (NuvashaLauncherCfModpack) p_bad =
+    nuvashalauncher_cf_modpack_parse_manifest (bad_json, -1, &error);
+  g_assert_null (p_bad);
+  g_assert_nonnull (error);
+  g_clear_error (&error);
+}
+
+static void
+test_cf_export_roundtrip (void)
+{
+  g_autofree char *tmp = make_tmp_dir ();
+  g_autofree char *inst_dir = g_build_filename (tmp, "inst", NULL);
+  g_autofree char *mods_dir = g_build_filename (inst_dir, "mods", NULL);
+  g_autofree char *cfg_dir = g_build_filename (inst_dir, "config", NULL);
+  g_autofree char *dest_zip = g_build_filename (tmp, "out.zip", NULL);
+  g_autoptr (GError) error = NULL;
+
+  g_assert_cmpint (g_mkdir_with_parents (mods_dir, 0755), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (cfg_dir, 0755), ==, 0);
+
+  g_autofree char *cf_jar = g_build_filename (mods_dir, "jei.jar", NULL);
+  g_autofree char *local_jar = g_build_filename (mods_dir, "local.jar", NULL);
+  g_autofree char *cfg_file = g_build_filename (cfg_dir, "test.toml", NULL);
+  g_assert_true (g_file_set_contents (cf_jar, "cf-mod-bytes", -1, &error));
+  g_assert_true (g_file_set_contents (local_jar, "local-mod-bytes", -1, &error));
+  g_assert_true (g_file_set_contents (cfg_file, "key = true\n", -1, &error));
+
+  /* Index jei.jar as a CurseForge mod. */
+  NuvashaLauncherContentIndexEntry entry = { 0 };
+  entry.filename = (char *) "jei.jar";
+  entry.provider = (char *) "curseforge";
+  entry.project_id = (char *) "238222";
+  entry.version_id = (char *) "5101366";
+  entry.project_name = (char *) "JEI <Test> & Co";
+  entry.authors = (char *) "mezz";
+  g_assert_true (index_update_now (inst_dir, NUVASHALAUNCHER_CONTENT_MOD, &entry, &error));
+  g_assert_no_error (error);
+
+  NuvashaLauncherCfExportParams params = {
+    .name = "Exported Pack",
+    .directory = inst_dir,
+    .mc_version = "1.20.1",
+    .loader = NUVASHALAUNCHER_LOADER_NEOFORGE,
+    .loader_version = "1.20.1-47.1.106",
+    .memory_mib = 3072,
+    .pack_version = "1.2.3",
+    .author = "Tester",
+  };
+  g_assert_true (nuvashalauncher_cf_modpack_export_zip_params (&params, dest_zip, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_modpack_is_curseforge_zip (dest_zip));
+
+  /* Read back the exported zip manifest. */
+  g_autoptr (NuvashaLauncherCfModpack) parsed =
+    nuvashalauncher_cf_modpack_read_zip (dest_zip, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (parsed);
+  g_assert_cmpstr (parsed->name, ==, "Exported Pack");
+  g_assert_cmpstr (parsed->version, ==, "1.2.3");
+  g_assert_cmpstr (parsed->author, ==, "Tester");
+  g_assert_cmpstr (parsed->minecraft_version, ==, "1.20.1");
+  g_assert_cmpint (parsed->loader, ==, NUVASHALAUNCHER_LOADER_NEOFORGE);
+  g_assert_cmpstr (parsed->loader_version, ==, "1.20.1-47.1.106");
+  g_assert_cmpuint (parsed->recommended_ram, ==, 3072);
+  g_assert_cmpuint (parsed->files->len, ==, 1);
+
+  NuvashaLauncherCfModpackFile *f = g_ptr_array_index (parsed->files, 0);
+  g_assert_cmpuint (f->project_id, ==, 238222);
+  g_assert_cmpuint (f->file_id, ==, 5101366);
+
+  /* Extract overrides and verify local.jar + config/test.toml were bundled, while jei.jar was not. */
+  g_autofree char *extract_dir = g_build_filename (tmp, "extracted", NULL);
+  g_assert_true (nuvashalauncher_cf_modpack_extract_overrides (
+    dest_zip, parsed->overrides_dir, extract_dir, &error));
+  g_assert_no_error (error);
+
+  g_autofree char *ext_local = g_build_filename (extract_dir, "mods", "local.jar", NULL);
+  g_autofree char *ext_jei = g_build_filename (extract_dir, "mods", "jei.jar", NULL);
+  g_autofree char *ext_cfg = g_build_filename (extract_dir, "config", "test.toml", NULL);
+  g_assert_true (g_file_test (ext_local, G_FILE_TEST_IS_REGULAR));
+  g_assert_false (g_file_test (ext_jei, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (ext_cfg, G_FILE_TEST_IS_REGULAR));
+
+  remove_recursive (tmp);
+}
+
+static void
+test_prism_zip_import (void)
+{
+  g_autofree char *tmp = make_tmp_dir ();
+  g_autofree char *data_dir = g_build_filename (tmp, "data", NULL);
+  g_autofree char *instances_root = g_build_filename (data_dir, "instances", NULL);
+  g_autofree char *zip_path = g_build_filename (tmp, "prism-export.zip", NULL);
+  g_autoptr (GError) error = NULL;
+
+  const char *mmc_pack =
+    "{"
+    "  \"formatVersion\": 1,"
+    "  \"components\": ["
+    "    { \"uid\": \"net.minecraft\", \"version\": \"1.20.1\" },"
+    "    { \"uid\": \"net.neoforged\", \"version\": \"47.1.106\" }"
+    "  ]"
+    "}";
+  const char *instance_cfg =
+    "[General]\n"
+    "name=Prism Exported Pack\n"
+    "MaxMemAlloc=9999999\n"
+    "OverrideJavaArgs=true\n"
+    "JvmArgs=-XX:+UseG1GC\n";
+  const char *pw_toml =
+    "name = \"JEI\"\n"
+    "filename = \"jei.jar\"\n"
+    "[download]\n"
+    "url = \"https://edge.forgecdn.net/jei.jar\"\n"
+    "hash-format = \"sha1\"\n"
+    "hash = \"deadbeef\"\n"
+    "[update.curseforge]\n"
+    "project-id = 238222\n"
+    "file-id = 5101366\n";
+
+  const ZipEntry entries[] = {
+    { "MyPack/mmc-pack.json", mmc_pack, strlen (mmc_pack), AE_IFREG, NULL },
+    { "MyPack/instance.cfg", instance_cfg, strlen (instance_cfg), AE_IFREG, NULL },
+    { "MyPack/minecraft/mods/jei.jar", "jarbytes", 8, AE_IFREG, NULL },
+    { "MyPack/minecraft/mods/.index/jei.pw.toml", pw_toml, strlen (pw_toml), AE_IFREG, NULL },
+    { "MyPack/minecraft/options.txt", "fov:80\n", 7, AE_IFREG, NULL },
+  };
+  zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+
+  g_assert_true (nuvashalauncher_modpack_is_prism_zip (zip_path));
+  g_assert_false (nuvashalauncher_modpack_is_curseforge_zip (zip_path));
+
+  g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (data_dir);
+  g_autoptr (NuvashaLauncherInstance) inst =
+    nuvashalauncher_modpack_import_prism_zip (manager, zip_path, instances_root, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (inst);
+
+  g_autofree char *name = NULL;
+  g_autofree char *mc_ver = NULL;
+  g_autofree char *loader_ver = NULL;
+  g_autofree char *jvm_args = NULL;
+  g_autofree char *dir = NULL;
+  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
+  guint mem = 0;
+
+  g_object_get (inst,
+                "name", &name,
+                "minecraft-version", &mc_ver,
+                "loader", &loader,
+                "loader-version", &loader_ver,
+                "memory-mib", &mem,
+                "jvm-args", &jvm_args,
+                "directory", &dir,
+                NULL);
+
+  g_assert_cmpstr (name, ==, "Prism Exported Pack");
+  g_assert_cmpstr (mc_ver, ==, "1.20.1");
+  g_assert_cmpint (loader, ==, NUVASHALAUNCHER_LOADER_NEOFORGE);
+  g_assert_cmpstr (loader_ver, ==, "1.20.1-47.1.106");
+  /* Out-of-range MaxMemAlloc (9999999 > 1048576) must be ignored (stays 0). */
+  g_assert_cmpuint (mem, ==, 0);
+  g_assert_cmpstr (jvm_args, ==, "-XX:+UseG1GC");
+
+  g_autofree char *opt_path = g_build_filename (dir, "options.txt", NULL);
+  g_assert_true (g_file_test (opt_path, G_FILE_TEST_IS_REGULAR));
+
+  /* .pw.toml must have been imported into Nuvasha's .index.json. */
+  g_autoptr (GPtrArray) idx =
+    nuvashalauncher_content_index_load_sync (dir, NUVASHALAUNCHER_CONTENT_MOD, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (idx);
+  g_assert_cmpuint (idx->len, ==, 1);
+  NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (idx, 0);
+  g_assert_cmpstr (e->filename, ==, "jei.jar");
+  g_assert_cmpstr (e->provider, ==, "CurseForge");
+  g_assert_cmpstr (e->project_id, ==, "238222");
+  g_assert_cmpstr (e->version_id, ==, "5101366");
+
+  remove_recursive (tmp);
+}
+
+int
+main (int argc, char **argv)
+{
+  g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/modpack/curseforge/manifest-loader-normalization",
+                   test_cf_manifest_loader_normalization);
+  g_test_add_func ("/modpack/curseforge/export-roundtrip", test_cf_export_roundtrip);
+  g_test_add_func ("/modpack/prism/import-zip", test_prism_zip_import);
+  return g_test_run ();
+}

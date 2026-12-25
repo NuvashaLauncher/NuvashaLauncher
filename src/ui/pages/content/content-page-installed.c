@@ -668,7 +668,7 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
     {
       AdwActionRow *link_row = ADW_ACTION_ROW (adw_action_row_new ());
       adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (link_row), FALSE);
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (link_row), _("Project Page"));
+      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (link_row), _("Project page"));
       adw_action_row_set_subtitle (link_row, url);
       gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (link_row), TRUE);
       adw_action_row_add_suffix (link_row, gtk_image_new_from_icon_name ("external-link-symbolic"));
@@ -679,7 +679,7 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
 
   {
     AdwActionRow *folder_row = ADW_ACTION_ROW (adw_action_row_new ());
-    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (folder_row), _("Open Folder"));
+    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (folder_row), _("Open folder"));
     gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (folder_row), TRUE);
     adw_action_row_add_suffix (folder_row, gtk_image_new_from_icon_name ("folder-symbolic"));
     g_signal_connect (folder_row, "activated", G_CALLBACK (on_details_open_folder_activated), d);

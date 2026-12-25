@@ -2,6 +2,7 @@
 <interface>
   <template class="NuvashaLauncherExportModpackDialog" parent="AdwDialog">
     <property name="title" translatable="yes">Export Modpack Metadata</property>
+    <property name="default-widget">export_button</property>
     <property name="follows-content-size">true</property>
     <property name="content-width">560</property>
     <property name="child">
@@ -46,13 +47,13 @@
                         </style>
                         <child>
                           <object class="GtkToggleButton" id="format_mrpack_btn">
-                            <property name="label">Modrinth (.mrpack)</property>
+                            <property name="label" translatable="yes">Modrinth (.mrpack)</property>
                             <property name="active">true</property>
                           </object>
                         </child>
                         <child>
                           <object class="GtkToggleButton" id="format_zip_btn">
-                            <property name="label">CurseForge (.zip)</property>
+                            <property name="label" translatable="yes">CurseForge (.zip)</property>
                             <property name="group">format_mrpack_btn</property>
                           </object>
                         </child>

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:07-0300\n"
+"POT-Creation-Date: 2026-12-25 11:20-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -154,7 +154,6 @@ msgid "Add from File…"
 msgstr "إضافة من ملف…"
 
 #: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-installed.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
 msgid "Open Folder"
@@ -589,8 +588,12 @@ msgid "Skip this item when checking for updates"
 msgstr "تخطي هذا العنصر عند التحقق من التحديثات"
 
 #: src/ui/pages/content/content-page-installed.c
-msgid "Project Page"
+msgid "Project page"
 msgstr "صفحة المشروع"
+
+#: src/ui/pages/content/content-page-installed.c
+msgid "Open folder"
+msgstr "فتح المجلد"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Local"
@@ -1331,8 +1334,8 @@ msgid "Modpack exported"
 msgstr "تم تصدير Modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
-msgid "CurseForge modpack exported."
-msgstr "تم تصدير حزمة CurseForge."
+msgid "CurseForge modpack exported"
+msgstr "تم تصدير حزمة مودات CurseForge"
 
 #: src/ui/pages/instance/instance-page-operations.c
 msgid "The export location is not a local file"
@@ -1368,10 +1371,12 @@ msgid "Choose the modpack format to export."
 msgstr "اختر تنسيق حزمة التعديلات للتصدير."
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#: resources/ui/export-modpack-dialog.ui
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
@@ -1532,14 +1537,21 @@ msgstr "تحديث"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
-msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr ""
-"تم تحديث حزمة التعديلات (%u تعديل(ات) يتطلب تنزيلًا يدويًا من CurseForge)"
+msgid "Modpack updated (%u mod requires manual download from CurseForge)"
+msgid_plural ""
+"Modpack updated (%u mods require manual download from CurseForge)"
+msgstr[0] "تم تحديث حزمة المودات (%u مود يتطلب التنزيل اليدوي من CurseForge)"
+msgstr[1] ""
+"تم تحديث حزمة المودات (مود واحد (%u) يتطلب التنزيل اليدوي من CurseForge)"
+msgstr[2] ""
+"تم تحديث حزمة المودات (مودان (%u) يتطلبان التنزيل اليدوي من CurseForge)"
+msgstr[3] "تم تحديث حزمة المودات (%u مودات تتطلب التنزيل اليدوي من CurseForge)"
+msgstr[4] "تم تحديث حزمة المودات (%u مودًا يتطلب التنزيل اليدوي من CurseForge)"
+msgstr[5] "تم تحديث حزمة المودات (%u مود يتطلب التنزيل اليدوي من CurseForge)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
 msgid "Checking files"
-msgstr "استخراج الملفات"
+msgstr "جارٍ فحص الملفات"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2165,7 +2177,7 @@ msgid "Mods & modpacks"
 msgstr "التعديلات وحزم التعديلات"
 
 #: src/ui/window/main-window-settings.c
-msgid "CurseForge API Key (Optional)"
+msgid "CurseForge API key (optional)"
 msgstr "مفتاح CurseForge API (اختياري)"
 
 #: src/ui/window/main-window-settings.c
@@ -2730,10 +2742,9 @@ msgstr "PermGen (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid ""
-"Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
-"default."
+"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
 msgstr ""
-"حجم PermGen لـ Java 7/8 القديم (-XX:MaxPermSize). اضبطه على 0 لاستخدام "
+"حجم PermGen لإصدار Java 7 القديم (-XX:MaxPermSize). اضبطه على 0 لاستخدام "
 "الإعداد العام الافتراضي."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
@@ -2846,11 +2857,9 @@ msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr "التخصيص الأولي للذاكرة (-Xms). اضبطه على 0 للتجاهل."
 
 #: resources/ui/preferences-dialog.ui
-msgid "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr ""
-"حجم PermGen لإصدارات Java 7/8 القديمة (-XX:MaxPermSize). اضبطه على 0 "
-"للتعطيل.حجم PermGen لإصدارات Java 7/8 القديمة (-XX:MaxPermSize). اضبطه على 0 "
-"للتعطيل."
+"حجم PermGen لإصدار Java 7 القديم (-XX:MaxPermSize). اضبطه على 0 للتعطيل."
 
 #: resources/ui/preferences-dialog.ui
 msgid "Show unstable Minecraft versions"
