@@ -179,19 +179,30 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
     if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
         json_node_get_value_type (node) == G_TYPE_INT64)
       entry->mtime_usec = json_node_get_int (node);
-    node = json_object_get_member (object, "murmur2");
-    if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-        json_node_get_value_type (node) == G_TYPE_INT64)
+
+    JsonNode *hashes_node = json_object_get_member (object, "hashes");
+    if (hashes_node != NULL && JSON_NODE_HOLDS_OBJECT (hashes_node))
       {
-        gint64 fp = json_node_get_int (node);
-        if (fp > 0 && fp <= G_MAXUINT32)
-          entry->murmur2 = (guint32) fp;
+        JsonObject *hashes = json_node_get_object (hashes_node);
+        entry->hash = g_strdup (json_object_get_string_member_with_default (
+          hashes, "sha1", ""));
+        entry->hash512 = g_strdup (json_object_get_string_member_with_default (
+          hashes, "sha512", ""));
+        node = json_object_get_member (hashes, "murmur2");
+        if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
+            json_node_get_value_type (node) == G_TYPE_INT64)
+          {
+            gint64 fp = json_node_get_int (node);
+            if (fp > 0 && fp <= G_MAXUINT32)
+              entry->murmur2 = (guint32) fp;
+          }
+      }
+    else
+      {
+        entry->hash = g_strdup ("");
+        entry->hash512 = g_strdup ("");
       }
   }
-  entry->hash = g_strdup (json_object_get_string_member_with_default (
-    object, "sha1", ""));
-  entry->hash512 = g_strdup (json_object_get_string_member_with_default (
-    object, "sha512", ""));
   entry->download_url = g_strdup (json_object_get_string_member_with_default (
     object, "download_url", ""));
   entry->env_client = g_strdup (json_object_get_string_member_with_default (
@@ -292,13 +303,24 @@ entry_to_builder (JsonBuilder *builder, const char *folder,
   json_builder_add_int_value (builder, (gint64) entry->size);
   json_builder_set_member_name (builder, "mtime_usec");
   json_builder_add_int_value (builder, entry->mtime_usec);
-  if (entry->murmur2 != 0)
-    {
-      json_builder_set_member_name (builder, "murmur2");
-      json_builder_add_int_value (builder, (gint64) entry->murmur2);
-    }
-  ADD_OPT_STRING ("sha1", entry->hash);
-  ADD_OPT_STRING ("sha512", entry->hash512);
+  {
+    gboolean has_sha1 = entry->hash != NULL && *entry->hash != '\0';
+    gboolean has_sha512 = entry->hash512 != NULL && *entry->hash512 != '\0';
+    gboolean has_murmur2 = entry->murmur2 != 0;
+    if (has_sha1 || has_sha512 || has_murmur2)
+      {
+        json_builder_set_member_name (builder, "hashes");
+        json_builder_begin_object (builder);
+        ADD_OPT_STRING ("sha1", entry->hash);
+        ADD_OPT_STRING ("sha512", entry->hash512);
+        if (has_murmur2)
+          {
+            json_builder_set_member_name (builder, "murmur2");
+            json_builder_add_int_value (builder, (gint64) entry->murmur2);
+          }
+        json_builder_end_object (builder);
+      }
+  }
   ADD_OPT_STRING ("download_url", entry->download_url);
   if (entry->env_client != NULL && *entry->env_client != '\0' &&
       g_strcmp0 (entry->env_client, "required") != 0)

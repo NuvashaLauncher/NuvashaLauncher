@@ -92,7 +92,6 @@ nuvashalauncher_modpack_metadata_read (const char *directory)
   meta->version_id = nuvashalauncher_json_object_dup_string (obj, "version_id");
   meta->version_name = nuvashalauncher_json_object_dup_string (obj, "version_name");
   meta->channel = nuvashalauncher_json_object_dup_string (obj, "channel");
-  meta->archive_sha1 = nuvashalauncher_json_object_dup_string (obj, "archive_sha1");
 
   g_autofree char *pub_at = nuvashalauncher_json_object_dup_string (obj, "published_at");
   if (pub_at != NULL && *pub_at != '\0')
@@ -103,14 +102,20 @@ nuvashalauncher_modpack_metadata_read (const char *directory)
                                g_date_time_get_microsecond (dt);
     }
 
-  if (json_object_has_member (obj, "archive_murmur2"))
+  JsonNode *hashes_node = json_object_get_member (obj, "hashes");
+  if (hashes_node != NULL && JSON_NODE_HOLDS_OBJECT (hashes_node))
     {
-      JsonNode *n = json_object_get_member (obj, "archive_murmur2");
-      if (n != NULL && JSON_NODE_HOLDS_VALUE (n) && json_node_get_value_type (n) == G_TYPE_INT64)
+      JsonObject *hashes = json_node_get_object (hashes_node);
+      meta->archive_sha1 = nuvashalauncher_json_object_dup_string (hashes, "sha1");
+      if (json_object_has_member (hashes, "murmur2"))
         {
-          gint64 v = json_node_get_int (n);
-          if (v > 0 && v <= G_MAXUINT32)
-            meta->archive_murmur2 = (guint32) v;
+          JsonNode *n = json_object_get_member (hashes, "murmur2");
+          if (n != NULL && JSON_NODE_HOLDS_VALUE (n) && json_node_get_value_type (n) == G_TYPE_INT64)
+            {
+              gint64 v = json_node_get_int (n);
+              if (v > 0 && v <= G_MAXUINT32)
+                meta->archive_murmur2 = (guint32) v;
+            }
         }
     }
 
@@ -175,12 +180,22 @@ nuvashalauncher_modpack_metadata_write (const char                           *di
         }
     }
 
-  add_opt_str (b, "archive_sha1", meta->archive_sha1);
-  if (meta->archive_murmur2 != 0)
-    {
-      json_builder_set_member_name (b, "archive_murmur2");
-      json_builder_add_int_value (b, (gint64) meta->archive_murmur2);
-    }
+  {
+    gboolean has_sha1 = meta->archive_sha1 != NULL && *meta->archive_sha1 != '\0';
+    gboolean has_murmur2 = meta->archive_murmur2 != 0;
+    if (has_sha1 || has_murmur2)
+      {
+        json_builder_set_member_name (b, "hashes");
+        json_builder_begin_object (b);
+        add_opt_str (b, "sha1", meta->archive_sha1);
+        if (has_murmur2)
+          {
+            json_builder_set_member_name (b, "murmur2");
+            json_builder_add_int_value (b, (gint64) meta->archive_murmur2);
+          }
+        json_builder_end_object (b);
+      }
+  }
 
   if (meta->files != NULL && meta->files->len > 0)
     {
