@@ -513,10 +513,16 @@ cli_list_java (gboolean json_output)
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_java_detect_async (on_cli_java_detect_ready, &data);
 
-  g_main_loop_run (loop);
-  if (scope != NULL)
-    nuvashalauncher_task_scope_unref (scope);
+  int sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
+  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
   g_main_loop_unref (loop);
+
+  if (sig != 0)
+    {
+      g_clear_error (&data.error);
+      g_clear_pointer (&data.javas, g_ptr_array_unref);
+      return 128 + sig;
+    }
 
   if (data.error != NULL)
     {

@@ -350,9 +350,8 @@ import_curseforge_zip (NuvashaLauncherContext         *ctx,
       return 1;
     }
 
-  g_autofree char *stage_tmpl = g_build_filename (parent_dir, ".nuvasha-cf-import-XXXXXX", NULL);
-  g_autofree char *stage_dir = g_mkdtemp (g_strdup (stage_tmpl));
-  if (stage_dir == NULL)
+  g_autofree char *stage_dir = g_build_filename (parent_dir, ".nuvasha-cf-import-XXXXXX", NULL);
+  if (g_mkdtemp (stage_dir) == NULL)
     {
       g_printerr ("Could not create staging directory for modpack import.\n");
       return 1;
