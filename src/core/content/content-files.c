@@ -571,19 +571,19 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
   if (file->sha1 == NULL && entry->hash != NULL && *entry->hash != '\0')
     file->sha1 = g_strdup (entry->hash);
   if (entry->provider != NULL && *entry->provider != '\0')
-    file->provider = g_strdup (entry->provider);
+    { g_free (file->provider); file->provider = g_strdup (entry->provider); }
   if (entry->project_id != NULL && *entry->project_id != '\0')
-    file->project_id = g_strdup (entry->project_id);
+    { g_free (file->project_id); file->project_id = g_strdup (entry->project_id); }
   if (entry->local_id != NULL && *entry->local_id != '\0')
-    file->local_id = g_strdup (entry->local_id);
+    { g_free (file->local_id); file->local_id = g_strdup (entry->local_id); }
   if (entry->local_version != NULL && *entry->local_version != '\0')
-    file->local_version = g_strdup (entry->local_version);
+    { g_free (file->local_version); file->local_version = g_strdup (entry->local_version); }
   if (entry->metadata_checked)
     nuvashalauncher_content_merge_dependencies (&file->provided_ids, entry->provided_ids);
   if (entry->hash512 != NULL && *entry->hash512 != '\0')
-    file->sha512 = g_strdup (entry->hash512);
+    { g_free (file->sha512); file->sha512 = g_strdup (entry->hash512); }
   if (entry->download_url != NULL && *entry->download_url != '\0')
-    file->download_url = g_strdup (entry->download_url);
+    { g_free (file->download_url); file->download_url = g_strdup (entry->download_url); }
   if (!file->local_metadata && entry->project_name != NULL &&
       *entry->project_name != '\0' &&
       g_strcmp0 (entry->project_name, entry->project_id) != 0)
@@ -592,25 +592,25 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
       file->project_name = g_strdup (entry->project_name);
     }
   if (entry->icon_url != NULL && *entry->icon_url != '\0')
-    file->icon_url = g_strdup (entry->icon_url);
+    { g_free (file->icon_url); file->icon_url = g_strdup (entry->icon_url); }
   if (entry->description != NULL && *entry->description != '\0')
-    file->description = g_strdup (entry->description);
+    { g_free (file->description); file->description = g_strdup (entry->description); }
   if (entry->authors != NULL && *entry->authors != '\0')
-    file->authors = g_strdup (entry->authors);
+    { g_free (file->authors); file->authors = g_strdup (entry->authors); }
   if (entry->homepage != NULL && *entry->homepage != '\0')
-    file->homepage = g_strdup (entry->homepage);
+    { g_free (file->homepage); file->homepage = g_strdup (entry->homepage); }
   if (entry->license != NULL && *entry->license != '\0')
-    file->license = g_strdup (entry->license);
+    { g_free (file->license); file->license = g_strdup (entry->license); }
   file->update_locked = entry->update_locked;
   file->metadata_checked = entry->metadata_checked;
   if (entry->local_icon_member != NULL && *entry->local_icon_member != '\0')
-    file->local_icon_member = g_strdup (entry->local_icon_member);
+    { g_free (file->local_icon_member); file->local_icon_member = g_strdup (entry->local_icon_member); }
   if (entry->local_icon_path != NULL && *entry->local_icon_path != '\0')
-    file->local_icon_path = g_strdup (entry->local_icon_path);
+    { g_free (file->local_icon_path); file->local_icon_path = g_strdup (entry->local_icon_path); }
   if (entry->version_id != NULL && *entry->version_id != '\0')
-    file->version_id = g_strdup (entry->version_id);
+    { g_free (file->version_id); file->version_id = g_strdup (entry->version_id); }
   if (entry->version_name != NULL && *entry->version_name != '\0')
-    file->version_name = g_strdup (entry->version_name);
+    { g_free (file->version_name); file->version_name = g_strdup (entry->version_name); }
   if (entry->metadata_checked)
     {
       nuvashalauncher_content_merge_dependencies (&file->required_dependencies,

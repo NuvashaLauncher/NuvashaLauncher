@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -434,7 +434,9 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Автори цих проєктів вимкнули сторонні завантаження на CurseForge: %s. Завантажте їх вручну з CurseForge і помістіть файли в папку екземпляра."
+msgstr ""
+"Автори цих проєктів вимкнули сторонні завантаження на CurseForge: %s. "
+"Завантажте їх вручну з CurseForge і помістіть файли в папку екземпляра."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1387,7 +1389,9 @@ msgstr "Цей екземпляр уже запущено"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "Ім’я користувача має містити 1–16 символів (лише літери, цифри та підкреслення)."
+msgstr ""
+"Ім’я користувача має містити 1–16 символів (лише літери, цифри та "
+"підкреслення)."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
@@ -1466,7 +1470,13 @@ msgstr "Оновити"
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr "Збірку оновлено (%u мод(ів) потребують ручного завантаження з CurseForge)"
+msgstr ""
+"Збірку оновлено (%u мод(ів) потребують ручного завантаження з CurseForge)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Розпакування файлів"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2662,7 +2672,9 @@ msgstr "Мінімум ОЗП (МіБ)"
 
 #: resources/ui/instance-settings-page.ui
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Початковий обсяг купи (-Xms). Встановіть 0, щоб використовувати глобальне значення за замовчуванням."
+msgstr ""
+"Початковий обсяг купи (-Xms). Встановіть 0, щоб використовувати глобальне "
+"значення за замовчуванням."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
@@ -2672,7 +2684,9 @@ msgstr "PermGen (МіБ)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "Розмір PermGen для старої Java 7/8 (-XX:MaxPermSize). Встановіть 0 для глобального значення."
+msgstr ""
+"Розмір PermGen для старої Java 7/8 (-XX:MaxPermSize). Встановіть 0 для "
+"глобального значення."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

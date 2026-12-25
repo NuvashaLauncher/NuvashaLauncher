@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -436,7 +436,10 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Ezen projektek szerzői letiltották a harmadik féltől származó letöltéseket a CurseForge-on: %s. Töltsd le őket manuálisan a CurseForge-ról, és helyezd a fájlokat a példány mappájába."
+msgstr ""
+"Ezen projektek szerzői letiltották a harmadik féltől származó letöltéseket a "
+"CurseForge-on: %s. Töltsd le őket manuálisan a CurseForge-ról, és helyezd a "
+"fájlokat a példány mappájába."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1393,7 +1396,8 @@ msgstr "Ez a példány már fut"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "A felhasználónév 1–16 karakter lehet (csak betűk, számok és aláhúzások)."
+msgstr ""
+"A felhasználónév 1–16 karakter lehet (csak betűk, számok és aláhúzások)."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
@@ -1473,6 +1477,11 @@ msgstr "Frissítés"
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
 msgstr "Modpack frissítve (%u mod kézi letöltést igényel a CurseForge-ról)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Fájlok kibontása"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2655,7 +2664,9 @@ msgstr "Minimális RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Kezdeti memória-kiosztás (-Xms). Állítsd 0-ra a globális alapértelmezés használatához."
+msgstr ""
+"Kezdeti memória-kiosztás (-Xms). Állítsd 0-ra a globális alapértelmezés "
+"használatához."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
@@ -2665,7 +2676,9 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "Régi Java 7/8 PermGen méret (-XX:MaxPermSize). Állítsd 0-ra a globális alapértelmezéshez."
+msgstr ""
+"Régi Java 7/8 PermGen méret (-XX:MaxPermSize). Állítsd 0-ra a globális "
+"alapértelmezéshez."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

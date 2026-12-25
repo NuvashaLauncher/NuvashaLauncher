@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -419,7 +419,10 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "次のプロジェクトの作者はCurseForgeでサードパーティからのダウンロードを無効にしています: %s。CurseForgeから手動でダウンロードし、インスタンスフォルダーに配置してください。"
+msgstr ""
+"次のプロジェクトの作者はCurseForgeでサードパーティからのダウンロードを無効に"
+"しています: %s。CurseForgeから手動でダウンロードし、インスタンスフォルダーに"
+"配置してください。"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1448,7 +1451,13 @@ msgstr "更新"
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr "Modpackを更新しました（%u個のModはCurseForgeから手動ダウンロードが必要です）"
+msgstr ""
+"Modpackを更新しました（%u個のModはCurseForgeから手動ダウンロードが必要です）"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "ファイルを展開中"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2651,7 +2660,9 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "古いJava 7/8用のPermGenサイズ (-XX:MaxPermSize)。0にするとグローバル設定を使用します。"
+msgstr ""
+"古いJava 7/8用のPermGenサイズ (-XX:MaxPermSize)。0にするとグローバル設定を使"
+"用します。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

@@ -190,7 +190,7 @@ parse_instance_cfg (const char *cfg_text, PrismCfgMeta *out)
       else if (g_str_equal (key, "MaxMemAlloc"))
         {
           gint64 v = g_ascii_strtoll (val, NULL, 10);
-          if (v > 0 && v <= G_MAXUINT)
+          if (v > 0 && v <= 1048576)
             out->max_mem_alloc = (guint) v;
         }
       else if (g_str_equal (key, "OverrideJavaArgs"))

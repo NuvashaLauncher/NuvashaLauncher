@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -432,7 +432,10 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Pembuat proyek ini menonaktifkan unduhan pihak ketiga di CurseForge: %s. Unduh secara manual dari CurseForge dan letakkan berkas ke folder instans Anda."
+msgstr ""
+"Pembuat proyek ini menonaktifkan unduhan pihak ketiga di CurseForge: %s. "
+"Unduh secara manual dari CurseForge dan letakkan berkas ke folder instans "
+"Anda."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1371,7 +1374,8 @@ msgstr "Instans ini sudah berjalan"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "Nama pengguna harus 1–16 karakter (hanya huruf, angka, dan garis bawah)."
+msgstr ""
+"Nama pengguna harus 1–16 karakter (hanya huruf, angka, dan garis bawah)."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
@@ -1451,6 +1455,11 @@ msgstr "Perbarui"
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
 msgstr "Modpack diperbarui (%u mod memerlukan unduhan manual dari CurseForge)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Mengekstrak file"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2643,7 +2652,9 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "Ukuran PermGen Java 7/8 lama (-XX:MaxPermSize). Atur ke 0 untuk bawaan global."
+msgstr ""
+"Ukuran PermGen Java 7/8 lama (-XX:MaxPermSize). Atur ke 0 untuk bawaan "
+"global."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

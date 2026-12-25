@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -414,7 +414,9 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "这些项目的作者在 CurseForge 上禁用了第三方下载：%s。请从 CurseForge 手动下载并将文件放入实例文件夹。"
+msgstr ""
+"这些项目的作者在 CurseForge 上禁用了第三方下载：%s。请从 CurseForge 手动下载"
+"并将文件放入实例文件夹。"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1409,6 +1411,11 @@ msgstr "更新"
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
 msgstr "整合包已更新（%u 个模组需要从 CurseForge 手动下载）"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "正在解压文件"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2594,7 +2601,8 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "旧版 Java 7/8 PermGen 大小 (-XX:MaxPermSize)。设为 0 以使用全局默认值。"
+msgstr ""
+"旧版 Java 7/8 PermGen 大小 (-XX:MaxPermSize)。设为 0 以使用全局默认值。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

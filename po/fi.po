@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -434,7 +434,10 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Näiden projektien tekijät ovat estäneet kolmannen osapuolen lataukset CurseForgessa: %s. Lataa ne manuaalisesti CurseForgesta ja pudota tiedostot instanssikansioon."
+msgstr ""
+"Näiden projektien tekijät ovat estäneet kolmannen osapuolen lataukset "
+"CurseForgessa: %s. Lataa ne manuaalisesti CurseForgesta ja pudota tiedostot "
+"instanssikansioon."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1380,7 +1383,9 @@ msgstr "Tämä instanssi on jo käynnissä"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "Käyttäjänimen on oltava 1–16 merkkiä (vain kirjaimia, numeroita ja alaviivoja)."
+msgstr ""
+"Käyttäjänimen on oltava 1–16 merkkiä (vain kirjaimia, numeroita ja "
+"alaviivoja)."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
@@ -1459,7 +1464,14 @@ msgstr "Päivitä"
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr "Modipaketti päivitetty (%u modi(a) vaatii manuaalisen latauksen CurseForgesta)"
+msgstr ""
+"Modipaketti päivitetty (%u modi(a) vaatii manuaalisen latauksen "
+"CurseForgesta)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Tiedostojen purkaminen"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2642,7 +2654,8 @@ msgstr "Vähimmäis-RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Alkuperäinen muistivaraus (-Xms). Aseta 0 käyttääksesi yleistä oletusta."
+msgstr ""
+"Alkuperäinen muistivaraus (-Xms). Aseta 0 käyttääksesi yleistä oletusta."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
@@ -2652,7 +2665,9 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 käyttääksesi yleistä oletusta."
+msgstr ""
+"Vanhan Java 7/8:n PermGen-koko (-XX:MaxPermSize). Aseta 0 käyttääksesi "
+"yleistä oletusta."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

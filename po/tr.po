@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -432,7 +432,10 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Bu projelerin yazarları CurseForge’da üçüncü taraf indirmelerini devre dışı bıraktı: %s. Bunları CurseForge’dan manuel olarak indirip dosyaları örnek klasörüne bırakın."
+msgstr ""
+"Bu projelerin yazarları CurseForge’da üçüncü taraf indirmelerini devre dışı "
+"bıraktı: %s. Bunları CurseForge’dan manuel olarak indirip dosyaları örnek "
+"klasörüne bırakın."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1381,7 +1384,8 @@ msgstr "Bu örnek zaten çalışıyor"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "Kullanıcı adı 1–16 karakter olmalıdır (yalnızca harf, rakam ve alt çizgi)."
+msgstr ""
+"Kullanıcı adı 1–16 karakter olmalıdır (yalnızca harf, rakam ve alt çizgi)."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
@@ -1460,7 +1464,13 @@ msgstr "Güncelle"
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr "Mod paketi güncellendi (%u mod CurseForge'dan manuel indirme gerektiriyor)"
+msgstr ""
+"Mod paketi güncellendi (%u mod CurseForge'dan manuel indirme gerektiriyor)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Dosyalar çıkarılıyor"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2651,7 +2661,8 @@ msgstr "Minimum RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Başlangıç yığın ayırma (-Xms). Genel varsayılanı kullanmak için 0 yapın."
+msgstr ""
+"Başlangıç yığın ayırma (-Xms). Genel varsayılanı kullanmak için 0 yapın."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
@@ -2661,7 +2672,9 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "Eski Java 7/8 PermGen boyutu (-XX:MaxPermSize). Genel varsayılan için 0 yapın."
+msgstr ""
+"Eski Java 7/8 PermGen boyutu (-XX:MaxPermSize). Genel varsayılan için 0 "
+"yapın."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

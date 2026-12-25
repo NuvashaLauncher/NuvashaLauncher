@@ -333,11 +333,14 @@ parse_file_object (JsonObject *obj)
     return NULL;
 
   const char *raw_name = opt_str (obj, "fileName");
+  if (!cf_filename_is_safe (raw_name))
+    return NULL;
+
   NuvashaLauncherCurseforgeFile *f = g_new0 (NuvashaLauncherCurseforgeFile, 1);
   f->file_id = (guint) id;
   f->mod_id = (guint) MAX (0, opt_int (obj, "modId", 0));
   f->display_name = g_strdup (opt_str (obj, "displayName"));
-  f->file_name = cf_filename_is_safe (raw_name) ? g_strdup (raw_name) : NULL;
+  f->file_name = g_strdup (raw_name);
   f->download_url = g_strdup (opt_str (obj, "downloadUrl")); /* NULL when blocked */
   f->file_length = (guint64) MAX (0, opt_int (obj, "fileLength", 0));
   f->murmur2 = (guint32) MAX (0, opt_int (obj, "fileFingerprint", 0));

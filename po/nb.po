@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -436,7 +436,10 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Forfatterne av disse prosjektene har deaktivert tredjepartsnedlastinger på CurseForge: %s. Last dem ned manuelt fra CurseForge og legg filene i instansmappen."
+msgstr ""
+"Forfatterne av disse prosjektene har deaktivert tredjepartsnedlastinger på "
+"CurseForge: %s. Last dem ned manuelt fra CurseForge og legg filene i "
+"instansmappen."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1463,7 +1466,13 @@ msgstr "Oppdater"
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr "Modpakke oppdatert (%u mod(s) krever manuell nedlasting fra CurseForge)"
+msgstr ""
+"Modpakke oppdatert (%u mod(s) krever manuell nedlasting fra CurseForge)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Trekker ut filer"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2645,7 +2654,8 @@ msgstr "Minimal RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Innledende heap-allokering (-Xms). Sett til 0 for å bruke global standard."
+msgstr ""
+"Innledende heap-allokering (-Xms). Sett til 0 for å bruke global standard."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
@@ -2655,7 +2665,9 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "PermGen-størrelse for eldre Java 7/8 (-XX:MaxPermSize). Sett til 0 for global standard."
+msgstr ""
+"PermGen-størrelse for eldre Java 7/8 (-XX:MaxPermSize). Sett til 0 for "
+"global standard."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

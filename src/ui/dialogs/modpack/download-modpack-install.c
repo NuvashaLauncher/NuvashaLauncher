@@ -855,7 +855,8 @@ cf_pack_abort (CfPackDownloadState *st)
 {
   DirectModpackJob *job = st->job;
   if (st->staging_dir != NULL)
-    nuvashalauncher_fs_remove_tree (st->staging_dir);
+    nuvashalauncher_task_scope_release_when_done (
+      nuvashalauncher_fs_remove_tree_async (st->staging_dir, NULL, NULL), NULL);
   cf_pack_download_state_free (st);
   direct_modpack_job_finish (job, FALSE);
 }
@@ -986,7 +987,8 @@ on_cf_pack_finalize_done (GObject *source G_GNUC_UNUSED,
       if (error != NULL)
         g_warning ("%s", nuvashalauncher_error_message (error));
       if (w->dest_dir != NULL)
-        nuvashalauncher_fs_remove_tree (w->dest_dir);
+        nuvashalauncher_task_scope_release_when_done (
+          nuvashalauncher_fs_remove_tree_async (w->dest_dir, NULL, NULL), NULL);
       if (job->manager != NULL && w->instance != NULL)
         {
           GListStore *store = nuvashalauncher_instance_manager_get_instances (job->manager);
@@ -1258,7 +1260,8 @@ on_cf_pack_extract_done (GObject *source G_GNUC_UNUSED,
       if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
         g_warning ("%s", nuvashalauncher_error_message (error));
       if (w->staging_dir != NULL)
-        nuvashalauncher_fs_remove_tree (w->staging_dir);
+        nuvashalauncher_task_scope_release_when_done (
+          nuvashalauncher_fs_remove_tree_async (w->staging_dir, NULL, NULL), NULL);
       direct_modpack_job_finish (job, FALSE);
       return;
     }

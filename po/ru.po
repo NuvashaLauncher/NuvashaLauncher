@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -435,7 +435,9 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Авторы этих проектов отключили сторонние загрузки на CurseForge: %s. Скачайте их вручную с CurseForge и поместите файлы в папку экземпляра."
+msgstr ""
+"Авторы этих проектов отключили сторонние загрузки на CurseForge: %s. "
+"Скачайте их вручную с CurseForge и поместите файлы в папку экземпляра."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1389,7 +1391,9 @@ msgstr "Этот экземпляр уже запущен"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "Имя пользователя должно содержать 1–16 символов (только буквы, цифры и подчёркивания)."
+msgstr ""
+"Имя пользователя должно содержать 1–16 символов (только буквы, цифры и "
+"подчёркивания)."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
@@ -1469,6 +1473,11 @@ msgstr "Обновить"
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
 msgstr "Сборка обновлена (%u мод(ов) требуют ручной загрузки с CurseForge)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Распаковка файлов"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2659,7 +2668,9 @@ msgstr "Минимум ОЗУ (МиБ)"
 
 #: resources/ui/instance-settings-page.ui
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Начальный объём кучи (-Xms). Укажите 0 для использования глобального значения по умолчанию."
+msgstr ""
+"Начальный объём кучи (-Xms). Укажите 0 для использования глобального "
+"значения по умолчанию."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
@@ -2669,7 +2680,9 @@ msgstr "PermGen (МиБ)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "Размер PermGen для старой Java 7/8 (-XX:MaxPermSize). Укажите 0 для глобального значения по умолчанию."
+msgstr ""
+"Размер PermGen для старой Java 7/8 (-XX:MaxPermSize). Укажите 0 для "
+"глобального значения по умолчанию."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -433,7 +433,10 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Autorzy tych projektów wyłączyli pobieranie przez aplikacje firm trzecich na CurseForge: %s. Pobierz je ręcznie z CurseForge i umieść pliki w folderze instancji."
+msgstr ""
+"Autorzy tych projektów wyłączyli pobieranie przez aplikacje firm trzecich na "
+"CurseForge: %s. Pobierz je ręcznie z CurseForge i umieść pliki w folderze "
+"instancji."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1391,7 +1394,8 @@ msgstr "Ta instancja jest już uruchomiona"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "Nazwa użytkownika musi mieć 1–16 znaków (tylko litery, cyfry i podkreślenia)."
+msgstr ""
+"Nazwa użytkownika musi mieć 1–16 znaków (tylko litery, cyfry i podkreślenia)."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
@@ -1470,7 +1474,14 @@ msgstr "Aktualizuj"
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr "Zaktualizowano paczkę modów (%u mod(ów) wymaga ręcznego pobrania z CurseForge)"
+msgstr ""
+"Zaktualizowano paczkę modów (%u mod(ów) wymaga ręcznego pobrania z "
+"CurseForge)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Rozpakowywanie plików"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2660,7 +2671,9 @@ msgstr "Minimalny RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Początkowa alokacja sterty (-Xms). Ustaw 0, aby użyć globalnego ustawienia domyślnego."
+msgstr ""
+"Początkowa alokacja sterty (-Xms). Ustaw 0, aby użyć globalnego ustawienia "
+"domyślnego."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
@@ -2670,7 +2683,9 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "Rozmiar PermGen dla starszej Javy 7/8 (-XX:MaxPermSize). Ustaw 0, aby użyć globalnego ustawienia."
+msgstr ""
+"Rozmiar PermGen dla starszej Javy 7/8 (-XX:MaxPermSize). Ustaw 0, aby użyć "
+"globalnego ustawienia."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"

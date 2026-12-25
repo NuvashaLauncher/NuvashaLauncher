@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:46-0300\n"
+"POT-Creation-Date: 2026-12-25 11:07-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -451,7 +451,9 @@ msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
 "instance folder."
-msgstr "Autorii acestor proiecte au dezactivat descărcările terțe pe CurseForge: %s. Descarcă-le manual de pe CurseForge și pune fișierele în folderul instanței."
+msgstr ""
+"Autorii acestor proiecte au dezactivat descărcările terțe pe CurseForge: %s. "
+"Descarcă-le manual de pe CurseForge și pune fișierele în folderul instanței."
 
 #: src/ui/pages/content/content-page-install.c
 msgid "Manual Download Required"
@@ -1416,7 +1418,9 @@ msgstr "Această instanță rulează deja"
 #: src/ui/pages/instance/instance-page-operations.c
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "Numele de utilizator trebuie să aibă 1–16 caractere (doar litere, cifre și liniuțe de subliniere)."
+msgstr ""
+"Numele de utilizator trebuie să aibă 1–16 caractere (doar litere, cifre și "
+"liniuțe de subliniere)."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
@@ -1495,7 +1499,13 @@ msgstr "Actualizează"
 #: src/ui/pages/instance/instance-page-modpack.c
 #, c-format
 msgid "Modpack updated (%u mod(s) require manual download from CurseForge)"
-msgstr "Modpack actualizat (%u mod(uri) necesită descărcare manuală de pe CurseForge)"
+msgstr ""
+"Modpack actualizat (%u mod(uri) necesită descărcare manuală de pe CurseForge)"
+
+#: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
+msgid "Checking files"
+msgstr "Extragerea fișierelor"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 msgctxt "modpack version"
@@ -2686,7 +2696,9 @@ msgstr "RAM minim (MiB)"
 
 #: resources/ui/instance-settings-page.ui
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Alocare inițială heap (-Xms). Setează 0 pentru a folosi valoarea globală implicită."
+msgstr ""
+"Alocare inițială heap (-Xms). Setează 0 pentru a folosi valoarea globală "
+"implicită."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "PermGen (MiB)"
@@ -2696,7 +2708,9 @@ msgstr "PermGen (MiB)"
 msgid ""
 "Legacy Java 7/8 PermGen size (-XX:MaxPermSize). Set to 0 to use global "
 "default."
-msgstr "Dimensiune PermGen pentru Java 7/8 vechi (-XX:MaxPermSize). Setează 0 pentru valoarea globală."
+msgstr ""
+"Dimensiune PermGen pentru Java 7/8 vechi (-XX:MaxPermSize). Setează 0 pentru "
+"valoarea globală."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
 msgid "JVM Arguments"
