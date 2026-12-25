@@ -7,6 +7,15 @@
 #include "accounts-private.h"
 #include "util/json.h"
 
+static void
+add_opt_string (JsonBuilder *builder, const char *name, const char *value)
+{
+  if (value == NULL || *value == '\0')
+    return;
+  json_builder_set_member_name (builder, name);
+  json_builder_add_string_value (builder, value);
+}
+
 void
 account_to_json (JsonBuilder *builder, const NuvashaLauncherAccount *account)
 {
@@ -22,35 +31,20 @@ account_to_json (JsonBuilder *builder, const NuvashaLauncherAccount *account)
 
   if (account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT)
     {
-      json_builder_set_member_name (builder, "access-token");
-      if (account->access_token != NULL)
-        json_builder_add_string_value (builder, account->access_token);
-      else
-        json_builder_add_null_value (builder);
-      json_builder_set_member_name (builder, "refresh-token");
-      if (account->refresh_token != NULL)
-        json_builder_add_string_value (builder, account->refresh_token);
-      else
-        json_builder_add_null_value (builder);
-      json_builder_set_member_name (builder, "expires-at");
-      json_builder_add_int_value (builder, account->expires_at);
+      add_opt_string (builder, "access_token", account->access_token);
+      add_opt_string (builder, "refresh_token", account->refresh_token);
+      if (account->expires_at > 0)
+        {
+          json_builder_set_member_name (builder, "expires_at");
+          json_builder_add_int_value (builder, account->expires_at);
+        }
     }
 
-  json_builder_set_member_name (builder, "avatar");
-  account->avatar_url != NULL ? json_builder_add_string_value (builder, account->avatar_url)
-                              : json_builder_add_null_value (builder);
-  json_builder_set_member_name (builder, "skin-model");
-  account->skin_model != NULL ? json_builder_add_string_value (builder, account->skin_model)
-                              : json_builder_add_null_value (builder);
-  json_builder_set_member_name (builder, "cape-id");
-  account->cape_id != NULL ? json_builder_add_string_value (builder, account->cape_id)
-                           : json_builder_add_null_value (builder);
-  json_builder_set_member_name (builder, "cape-alias");
-  account->cape_alias != NULL ? json_builder_add_string_value (builder, account->cape_alias)
-                              : json_builder_add_null_value (builder);
-  json_builder_set_member_name (builder, "cape-url");
-  account->cape_url != NULL ? json_builder_add_string_value (builder, account->cape_url)
-                            : json_builder_add_null_value (builder);
+  add_opt_string (builder, "avatar_url", account->avatar_url);
+  add_opt_string (builder, "skin_model", account->skin_model);
+  add_opt_string (builder, "cape_id", account->cape_id);
+  add_opt_string (builder, "cape_alias", account->cape_alias);
+  add_opt_string (builder, "cape_url", account->cape_url);
   json_builder_end_object (builder);
 }
 
@@ -77,16 +71,16 @@ account_from_json (JsonObject *object)
   account->uuid = g_steal_pointer (&uuid);
   if (account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT)
     {
-      account->access_token = nuvashalauncher_json_object_dup_string (object, "access-token");
-      account->refresh_token = nuvashalauncher_json_object_dup_string (object, "refresh-token");
+      account->access_token = nuvashalauncher_json_object_dup_string (object, "access_token");
+      account->refresh_token = nuvashalauncher_json_object_dup_string (object, "refresh_token");
     }
-  account->avatar_url = nuvashalauncher_json_object_dup_string (object, "avatar");
-  account->skin_model = nuvashalauncher_json_object_dup_string (object, "skin-model");
-  account->cape_id = nuvashalauncher_json_object_dup_string (object, "cape-id");
-  account->cape_alias = nuvashalauncher_json_object_dup_string (object, "cape-alias");
-  account->cape_url = nuvashalauncher_json_object_dup_string (object, "cape-url");
+  account->avatar_url = nuvashalauncher_json_object_dup_string (object, "avatar_url");
+  account->skin_model = nuvashalauncher_json_object_dup_string (object, "skin_model");
+  account->cape_id = nuvashalauncher_json_object_dup_string (object, "cape_id");
+  account->cape_alias = nuvashalauncher_json_object_dup_string (object, "cape_alias");
+  account->cape_url = nuvashalauncher_json_object_dup_string (object, "cape_url");
   {
-    JsonNode *node = json_object_get_member (object, "expires-at");
+    JsonNode *node = json_object_get_member (object, "expires_at");
     if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
         json_node_get_value_type (node) == G_TYPE_INT64)
       account->expires_at = json_node_get_int (node);

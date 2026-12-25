@@ -13,7 +13,7 @@
 
 #define INDEX_FILENAME ".index.json"
 #define INDEX_PROVIDER "Modrinth"
-#define CONTENT_INDEX_FORMAT_VERSION 2
+#define CONTENT_INDEX_SCHEMA_VERSION 1
 
 static GMutex index_io_mutex;
 
@@ -226,7 +226,7 @@ entry_from_object (JsonObject *object, GError **error)
   entry->icon_url = g_strdup (json_object_get_string_member_with_default (
     object, "icon_url", ""));
   entry->description = g_strdup (json_object_get_string_member_with_default (
-    object, "description", NULL));
+    object, "description", ""));
   entry->authors = g_strdup (json_object_get_string_member_with_default (
     object, "authors", ""));
   entry->homepage = g_strdup (json_object_get_string_member_with_default (
@@ -235,11 +235,8 @@ entry_from_object (JsonObject *object, GError **error)
     object, "license", ""));
   entry->update_locked = json_object_get_boolean_member_with_default (
     object, "update_locked", FALSE);
-  /* Older entries omitted descriptions even after reading local metadata. */
-  /* Re-read older manifests once to pick up manifest-derived IDs and mcmod/TOML dependencies. */
-  gboolean current_ids = json_object_get_int_member_with_default (object, "manifest_version", 0) >= 10;
-  entry->metadata_checked = current_ids && entry->description != NULL &&
-    json_object_get_boolean_member_with_default (object, "metadata_checked", FALSE);
+  entry->metadata_checked = json_object_get_boolean_member_with_default (
+    object, "metadata_checked", FALSE);
   entry->local_icon_member = g_strdup (
     json_object_get_string_member_with_default (object, "local_icon_member", ""));
   entry->local_icon_path = g_strdup (
@@ -259,9 +256,11 @@ entry_from_object (JsonObject *object, GError **error)
 static void
 add_string_array (JsonBuilder *builder, const char *name, GPtrArray *values)
 {
+  if (values == NULL || values->len == 0)
+    return;
   json_builder_set_member_name (builder, name);
   json_builder_begin_array (builder);
-  for (guint i = 0; values != NULL && i < values->len; i++)
+  for (guint i = 0; i < values->len; i++)
     json_builder_add_string_value (builder, g_ptr_array_index (values, i));
   json_builder_end_array (builder);
 }
@@ -270,10 +269,17 @@ static void
 entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
 {
   json_builder_begin_object (builder);
-#define ADD_STRING(name, value) \
-  G_STMT_START { json_builder_set_member_name (builder, name); \
-    json_builder_add_string_value (builder, (value) != NULL ? (value) : ""); } G_STMT_END
-  ADD_STRING ("filename", entry->filename);
+#define ADD_OPT_STRING(name, value) \
+  G_STMT_START { \
+    const char *_v = (value); \
+    if (_v != NULL && *_v != '\0') \
+      { \
+        json_builder_set_member_name (builder, name); \
+        json_builder_add_string_value (builder, _v); \
+      } \
+  } G_STMT_END
+  json_builder_set_member_name (builder, "filename");
+  json_builder_add_string_value (builder, entry->filename != NULL ? entry->filename : "");
   json_builder_set_member_name (builder, "size");
   json_builder_add_int_value (builder, (gint64) entry->size);
   json_builder_set_member_name (builder, "mtime_usec");
@@ -283,49 +289,59 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
       json_builder_set_member_name (builder, "murmur2");
       json_builder_add_int_value (builder, (gint64) entry->murmur2);
     }
-  ADD_STRING ("hash", entry->hash);
-  ADD_STRING ("hash512", entry->hash512);
-  ADD_STRING ("download_url", entry->download_url);
-  ADD_STRING ("env_client", (entry->env_client != NULL && *entry->env_client != '\0')
-                              ? entry->env_client : "required");
-  ADD_STRING ("env_server", (entry->env_server != NULL && *entry->env_server != '\0')
-                              ? entry->env_server : "required");
-  ADD_STRING ("provider", (entry->provider != NULL && *entry->provider != '\0')
-                            ? entry->provider
-                            : ((entry->project_id != NULL && *entry->project_id != '\0')
-                                 ? INDEX_PROVIDER : ""));
-  ADD_STRING ("project_id", entry->project_id);
-  ADD_STRING ("local_id", entry->local_id);
-  ADD_STRING ("local_version", entry->local_version);
-  ADD_STRING ("project_name", entry->project_name);
-  if (entry->metadata_checked || entry->description != NULL)
-    ADD_STRING ("description", entry->description);
-  if (entry->authors != NULL && *entry->authors != '\0')
-    ADD_STRING ("authors", entry->authors);
-  if (entry->homepage != NULL && *entry->homepage != '\0')
-    ADD_STRING ("homepage", entry->homepage);
-  if (entry->license != NULL && *entry->license != '\0')
-    ADD_STRING ("license", entry->license);
+  ADD_OPT_STRING ("hash", entry->hash);
+  ADD_OPT_STRING ("hash512", entry->hash512);
+  ADD_OPT_STRING ("download_url", entry->download_url);
+  if (entry->env_client != NULL && *entry->env_client != '\0' &&
+      g_strcmp0 (entry->env_client, "required") != 0)
+    ADD_OPT_STRING ("env_client", entry->env_client);
+  if (entry->env_server != NULL && *entry->env_server != '\0' &&
+      g_strcmp0 (entry->env_server, "required") != 0)
+    ADD_OPT_STRING ("env_server", entry->env_server);
+  {
+    const char *prov = (entry->provider != NULL && *entry->provider != '\0')
+      ? entry->provider
+      : ((entry->project_id != NULL && *entry->project_id != '\0')
+           ? INDEX_PROVIDER : NULL);
+    ADD_OPT_STRING ("provider", prov);
+  }
+  ADD_OPT_STRING ("project_id", entry->project_id);
+  ADD_OPT_STRING ("local_id", entry->local_id);
+  ADD_OPT_STRING ("local_version", entry->local_version);
+  ADD_OPT_STRING ("project_name", entry->project_name);
+  ADD_OPT_STRING ("description", entry->description);
+  ADD_OPT_STRING ("authors", entry->authors);
+  ADD_OPT_STRING ("homepage", entry->homepage);
+  ADD_OPT_STRING ("license", entry->license);
   if (entry->update_locked)
     {
       json_builder_set_member_name (builder, "update_locked");
       json_builder_add_boolean_value (builder, TRUE);
     }
-  ADD_STRING ("icon_url", entry->icon_url);
-  json_builder_set_member_name (builder, "manifest_version");
-  json_builder_add_int_value (builder, entry->metadata_checked ? 10 : 0);
-  json_builder_set_member_name (builder, "metadata_checked");
-  json_builder_add_boolean_value (builder, entry->metadata_checked);
-  ADD_STRING ("local_icon_member", entry->local_icon_member);
-  ADD_STRING ("local_icon_path", entry->local_icon_path);
-  ADD_STRING ("version_id", entry->version_id);
-  ADD_STRING ("version_name", entry->version_name);
-#undef ADD_STRING
+  ADD_OPT_STRING ("icon_url", entry->icon_url);
+  if (entry->metadata_checked)
+    {
+      json_builder_set_member_name (builder, "metadata_checked");
+      json_builder_add_boolean_value (builder, TRUE);
+    }
+  ADD_OPT_STRING ("local_icon_member", entry->local_icon_member);
+  ADD_OPT_STRING ("local_icon_path", entry->local_icon_path);
+  ADD_OPT_STRING ("version_id", entry->version_id);
+  ADD_OPT_STRING ("version_name", entry->version_name);
+#undef ADD_OPT_STRING
   add_string_array (builder, "provided_ids", entry->provided_ids);
   add_string_array (builder, "required_dependencies", entry->required_dependencies);
   add_string_array (builder, "optional_dependencies", entry->optional_dependencies);
   add_string_array (builder, "incompatible_dependencies", entry->incompatible_dependencies);
   json_builder_end_object (builder);
+}
+
+static gint
+compare_filenames (gconstpointer a, gconstpointer b)
+{
+  const char *sa = *(const char *const *) a;
+  const char *sb = *(const char *const *) b;
+  return g_strcmp0 (sa, sb);
 }
 
 static char *
@@ -334,10 +350,11 @@ map_to_json (GHashTable *map, gsize *length)
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   g_autoptr (JsonGenerator) generator = json_generator_new ();
   g_autoptr (JsonNode) root = NULL;
+  g_autoptr (GPtrArray) keys = g_ptr_array_new ();
 
   json_builder_begin_object (builder);
-  json_builder_set_member_name (builder, "version");
-  json_builder_add_int_value (builder, CONTENT_INDEX_FORMAT_VERSION);
+  json_builder_set_member_name (builder, "schema_version");
+  json_builder_add_int_value (builder, CONTENT_INDEX_SCHEMA_VERSION);
   json_builder_set_member_name (builder, "entries");
   json_builder_begin_object (builder);
 
@@ -347,9 +364,16 @@ map_to_json (GHashTable *map, gsize *length)
   g_hash_table_iter_init (&iter, map);
   while (g_hash_table_iter_next (&iter, &key, &value))
     {
-      const char *filename = key;
-      NuvashaLauncherContentIndexEntry *entry = value;
-      if (filename == NULL || entry == NULL)
+      if (key != NULL && value != NULL)
+        g_ptr_array_add (keys, key);
+    }
+  g_ptr_array_sort (keys, compare_filenames);
+
+  for (guint i = 0; i < keys->len; i++)
+    {
+      const char *filename = g_ptr_array_index (keys, i);
+      NuvashaLauncherContentIndexEntry *entry = g_hash_table_lookup (map, filename);
+      if (entry == NULL)
         continue;
       json_builder_set_member_name (builder, filename);
       entry_to_builder (builder, entry);
@@ -358,6 +382,8 @@ map_to_json (GHashTable *map, gsize *length)
   json_builder_end_object (builder);
   json_builder_end_object (builder);
   root = json_builder_get_root (builder);
+  json_generator_set_pretty (generator, TRUE);
+  json_generator_set_indent (generator, 2);
   json_generator_set_root (generator, root);
   return json_generator_to_data (generator, length);
 }
@@ -408,6 +434,17 @@ write_map_sync (const char *folder, GHashTable *map, GError **error)
   return TRUE;
 }
 
+static void
+quarantine_corrupt_index (const char *index_path, const char *reason)
+{
+  g_autofree char *backup = g_strconcat (index_path, ".corrupt", NULL);
+  g_message ("Quarantining corrupt content index \"%s\" (%s) to \"%s\"",
+             index_path, reason != NULL ? reason : "invalid format", backup);
+  g_remove (backup);
+  if (g_rename (index_path, backup) != 0)
+    g_remove (index_path);
+}
+
 static gboolean
 load_folder_map_locked (const char *folder,
                         GHashTable **out_map,
@@ -440,40 +477,36 @@ load_folder_map_locked (const char *folder,
     g_autoptr (JsonParser) parser = json_parser_new ();
     if (!json_parser_load_from_data (parser, contents, (gssize) length, &local_error))
       {
-        g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                     NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                     "%s", local_error->message);
-        return FALSE;
+        quarantine_corrupt_index (index_path, local_error->message);
+        *out_map = g_steal_pointer (&map);
+        return TRUE;
       }
 
     JsonNode *root = json_parser_get_root (parser);
     if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
       {
-        g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                             NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                             "content index is not an object");
-        return FALSE;
+        quarantine_corrupt_index (index_path, "root is not an object");
+        *out_map = g_steal_pointer (&map);
+        return TRUE;
       }
 
     JsonObject *root_obj = json_node_get_object (root);
-    JsonNode *ver = json_object_get_member (root_obj, "version");
+    JsonNode *ver = json_object_get_member (root_obj, "schema_version");
     if (ver == NULL || !JSON_NODE_HOLDS_VALUE (ver) ||
         json_node_get_value_type (ver) != G_TYPE_INT64 ||
-        json_node_get_int (ver) != CONTENT_INDEX_FORMAT_VERSION)
+        json_node_get_int (ver) != CONTENT_INDEX_SCHEMA_VERSION)
       {
-        g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                             NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                             "content index has unsupported format version");
-        return FALSE;
+        quarantine_corrupt_index (index_path, "unsupported schema_version");
+        *out_map = g_steal_pointer (&map);
+        return TRUE;
       }
 
     JsonNode *entries_node = json_object_get_member (root_obj, "entries");
     if (entries_node == NULL || !JSON_NODE_HOLDS_OBJECT (entries_node))
       {
-        g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                             NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                             "content index entries field is not an object");
-        return FALSE;
+        quarantine_corrupt_index (index_path, "entries field is not an object");
+        *out_map = g_steal_pointer (&map);
+        return TRUE;
       }
 
     JsonObject *entries_obj = json_node_get_object (entries_node);
@@ -485,15 +518,22 @@ load_folder_map_locked (const char *folder,
       {
         if (val_node == NULL || !JSON_NODE_HOLDS_OBJECT (val_node))
           {
-            g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                                 NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
-                                 "content metadata entry is not an object");
-            return FALSE;
+            quarantine_corrupt_index (index_path, "entry is not an object");
+            g_hash_table_remove_all (map);
+            *out_map = g_steal_pointer (&map);
+            return TRUE;
           }
+        g_autoptr (GError) entry_err = NULL;
         NuvashaLauncherContentIndexEntry *entry =
-          entry_from_object (json_node_get_object (val_node), error);
+          entry_from_object (json_node_get_object (val_node), &entry_err);
         if (entry == NULL)
-          return FALSE;
+          {
+            quarantine_corrupt_index (index_path,
+                                      entry_err != NULL ? entry_err->message : "invalid entry");
+            g_hash_table_remove_all (map);
+            *out_map = g_steal_pointer (&map);
+            return TRUE;
+          }
         g_hash_table_replace (map, g_strdup (entry->filename), entry);
       }
 

@@ -623,11 +623,65 @@ test_update_preserves_instance_data (void)
   g_assert_no_error (error);
   NuvashaLauncherInstance *reloaded = nuvashalauncher_instance_manager_find (manager, id, &error);
   g_assert_no_error (error);
-  g_autofree char *version = NULL;
   g_autofree char *minecraft = NULL;
-  g_object_get (reloaded, "modpack-version-id", &version, "minecraft-version", &minecraft, NULL);
-  g_assert_cmpstr (version, ==, "1.2");
+  g_object_get (reloaded, "minecraft-version", &minecraft, NULL);
   g_assert_cmpstr (minecraft, ==, "1.21.1");
+  g_autoptr (NuvashaLauncherModpackMetadata) mp =
+    nuvashalauncher_modpack_metadata_read (directory);
+  g_assert_nonnull (mp);
+  g_assert_cmpstr (mp->version_name, ==, "1.2");
+
+  remove_recursive (dir);
+}
+
+static void
+test_modpack_metadata_roundtrip (void)
+{
+  g_autofree char *dir = make_tmp_dir ();
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) files = g_ptr_array_new ();
+  g_ptr_array_add (files, (gpointer) "mods/zeta.jar");
+  g_ptr_array_add (files, (gpointer) "config/alpha.toml");
+
+  NuvashaLauncherModpackMetadata src = {
+    .provider = "CurseForge",
+    .name = "RLCraft",
+    .summary = "Hardcore survival",
+    .project_id = "285109",
+    .version_id = "4612990",
+    .version_name = "v2.9.3",
+    .channel = "release",
+    .published_usec = 1700000000LL * G_USEC_PER_SEC,
+    .archive_sha1 = "deadbeef",
+    .archive_murmur2 = 0x12345678u,
+    .files = files,
+  };
+  g_assert_true (nuvashalauncher_modpack_metadata_write (dir, &src, &error));
+  g_assert_no_error (error);
+
+  g_autofree char *json_path = g_build_filename (dir, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
+  g_autofree char *raw = read_file (json_path);
+  g_assert_nonnull (strstr (raw, "\"schema_version\" : 1"));
+  g_assert_nonnull (strstr (raw, "\"provider\" : \"CurseForge\""));
+  g_assert_nonnull (strstr (raw, "\"published_at\" : \"2023-"));
+
+  g_autoptr (NuvashaLauncherModpackMetadata) dst = nuvashalauncher_modpack_metadata_read (dir);
+  g_assert_nonnull (dst);
+  g_assert_cmpstr (dst->provider, ==, "CurseForge");
+  g_assert_cmpstr (dst->name, ==, "RLCraft");
+  g_assert_cmpstr (dst->summary, ==, "Hardcore survival");
+  g_assert_cmpstr (dst->project_id, ==, "285109");
+  g_assert_cmpstr (dst->version_id, ==, "4612990");
+  g_assert_cmpstr (dst->version_name, ==, "v2.9.3");
+  g_assert_cmpstr (dst->channel, ==, "release");
+  g_assert_cmpint (dst->published_usec, ==, 1700000000LL * G_USEC_PER_SEC);
+  g_assert_cmpstr (dst->archive_sha1, ==, "deadbeef");
+  g_assert_cmpuint (dst->archive_murmur2, ==, 0x12345678u);
+  g_assert_nonnull (dst->files);
+  g_assert_cmpuint (dst->files->len, ==, 2);
+  /* files[] must be sorted alphabetically on write. */
+  g_assert_cmpstr (g_ptr_array_index (dst->files, 0), ==, "config/alpha.toml");
+  g_assert_cmpstr (g_ptr_array_index (dst->files, 1), ==, "mods/zeta.jar");
 
   remove_recursive (dir);
 }
@@ -645,5 +699,6 @@ main (int argc, char **argv)
   g_test_add_func ("/modpack/install-icon-and-remove", test_install_icon_and_remove_archive);
   g_test_add_func ("/modpack/install-cancel", test_install_cancellation_cleans_up);
   g_test_add_func ("/modpack/update-preserves-instance-data", test_update_preserves_instance_data);
+  g_test_add_func ("/modpack/metadata-roundtrip", test_modpack_metadata_roundtrip);
   return g_test_run ();
 }

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* Loading and saving instances.json. */
+/* Per-instance <dir>/instance.json persistence and discovery. */
 #include "instance-manager-private.h"
 #include "modpack/modpack.h"
 #include "util/i18n.h"
@@ -11,23 +11,63 @@
 #include <json-glib/json-glib.h>
 #include <string.h>
 
-#define INSTANCES_FORMAT_VERSION 2
+#define INSTANCE_FILE "instance.json"
+#define INSTANCE_SCHEMA_VERSION 1
 #define CORRUPT_SUFFIX ".corrupt"
 #define SAVE_DEBOUNCE_MS 200
 
-static char *
-build_metadata_json (NuvashaLauncherInstanceManager *self, GError **error)
+typedef struct {
+  char *directory;
+  char *json;
+} InstanceSaveItem;
+
+static void
+instance_save_item_free (InstanceSaveItem *item)
 {
-  g_autoptr (JsonBuilder) builder = json_builder_new ();
+  if (item == NULL)
+    return;
+  g_free (item->directory);
+  g_free (item->json);
+  g_free (item);
+}
+
+typedef struct {
+  char *data_dir;
+  char *external_path;
+  char *external_json; /* NULL when no external instances exist */
+  GPtrArray *items;    /* InstanceSaveItem* */
+  guint64 generation;
+} SaveBatch;
+
+static void
+save_batch_free (gpointer ptr)
+{
+  SaveBatch *batch = ptr;
+  if (batch == NULL)
+    return;
+  g_free (batch->data_dir);
+  g_free (batch->external_path);
+  g_free (batch->external_json);
+  g_clear_pointer (&batch->items, g_ptr_array_unref);
+  g_free (batch);
+}
+
+static gboolean
+dir_is_direct_child_of (const char *dir, const char *parent)
+{
+  if (dir == NULL || parent == NULL)
+    return FALSE;
+  g_autofree char *dirname = g_path_get_dirname (dir);
+  return g_strcmp0 (dirname, parent) == 0;
+}
+
+static SaveBatch *
+build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
+{
   guint n_items = g_list_model_get_n_items (G_LIST_MODEL (self->instances));
-
-  json_builder_begin_object (builder);
-
-  json_builder_set_member_name (builder, "version");
-  json_builder_add_int_value (builder, INSTANCES_FORMAT_VERSION);
-
-  json_builder_set_member_name (builder, "instances");
-  json_builder_begin_array (builder);
+  g_autoptr (GPtrArray) items =
+    g_ptr_array_new_with_free_func ((GDestroyNotify) instance_save_item_free);
+  g_autoptr (GPtrArray) external_dirs = g_ptr_array_new_with_free_func (g_free);
 
   for (guint i = 0; i < n_items; i++)
     {
@@ -37,86 +77,119 @@ build_metadata_json (NuvashaLauncherInstanceManager *self, GError **error)
       if (!nuvashalauncher_instance_validate (instance, error))
         return NULL;
 
-      /* The builder takes ownership of the node. */
-      json_builder_add_value (builder, nuvashalauncher_instance_to_json (instance));
+      g_autofree char *dir = instance_directory (instance);
+      g_autoptr (JsonNode) node = nuvashalauncher_instance_to_json_portable (instance, FALSE);
+      if (node == NULL)
+        return NULL;
+
+      g_autoptr (JsonGenerator) gen = json_generator_new ();
+      json_generator_set_pretty (gen, TRUE);
+      json_generator_set_indent (gen, 2);
+      json_generator_set_root (gen, node);
+
+      InstanceSaveItem *item = g_new0 (InstanceSaveItem, 1);
+      item->directory = g_strdup (dir);
+      item->json = json_generator_to_data (gen, NULL);
+      g_ptr_array_add (items, item);
+
+      if (!dir_is_direct_child_of (dir, self->instances_dir))
+        g_ptr_array_add (external_dirs, g_strdup (dir));
     }
 
-  json_builder_end_array (builder);
-  json_builder_end_object (builder);
+  SaveBatch *batch = g_new0 (SaveBatch, 1);
+  batch->data_dir = g_strdup (self->data_dir);
+  batch->external_path = g_strdup (self->metadata_path);
+  batch->items = g_steal_pointer (&items);
 
-  g_autoptr (JsonNode) root = json_builder_get_root (builder);
-  g_autoptr (JsonGenerator) generator = json_generator_new ();
+  if (external_dirs->len > 0)
+    {
+      g_autoptr (JsonBuilder) b = json_builder_new ();
+      json_builder_begin_object (b);
+      json_builder_set_member_name (b, "schema_version");
+      json_builder_add_int_value (b, 1);
+      json_builder_set_member_name (b, "directories");
+      json_builder_begin_array (b);
+      for (guint i = 0; i < external_dirs->len; i++)
+        json_builder_add_string_value (b, g_ptr_array_index (external_dirs, i));
+      json_builder_end_array (b);
+      json_builder_end_object (b);
 
-  json_generator_set_pretty (generator, TRUE);
-  json_generator_set_root (generator, root);
+      g_autoptr (JsonNode) root = json_builder_get_root (b);
+      g_autoptr (JsonGenerator) gen = json_generator_new ();
+      json_generator_set_pretty (gen, TRUE);
+      json_generator_set_indent (gen, 2);
+      json_generator_set_root (gen, root);
+      batch->external_json = json_generator_to_data (gen, NULL);
+    }
 
-  return json_generator_to_data (generator, NULL);
+  return batch;
 }
 
 static gboolean
-write_metadata_disk (NuvashaLauncherInstanceManager *self,
-                     const char                     *data_dir,
-                     const char                     *metadata_path,
-                     const char                     *json,
-                     guint64                         generation,
-                     GError                        **error)
+write_save_batch_disk (NuvashaLauncherInstanceManager *self,
+                       const SaveBatch                *batch,
+                       GError                        **error)
 {
-  g_autoptr (GError) directory_error = NULL;
   g_autoptr (GError) local_error = NULL;
 
   g_mutex_lock (&self->save_io_mutex);
 
-  /* Skip stale deferred writes superseded by a newer save. */
-  if (generation != 0 && generation < self->save_generation)
+  if (batch->generation != 0 && batch->generation < self->save_generation)
     {
       g_mutex_unlock (&self->save_io_mutex);
       return TRUE;
     }
 
-  if (!nuvashalauncher_fs_make_directory (data_dir, 0700, &directory_error))
+  if (!nuvashalauncher_fs_make_directory (batch->data_dir, 0700, &local_error))
     {
       g_mutex_unlock (&self->save_io_mutex);
       g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                    NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO,
                    "cannot create \"%s\": %s",
-                   data_dir, directory_error->message);
+                   batch->data_dir, local_error->message);
       return FALSE;
     }
 
-  /* The data goes to a temporary file in the same directory, is flushed
-   * and fsynced and then renamed over instances.json, so a save that
-   * fails or is interrupted can never leave a half written file. */
-  if (!nuvashalauncher_fs_replace_contents (metadata_path, json, -1, 0600,
-                                            &local_error))
+  for (guint i = 0; batch->items != NULL && i < batch->items->len; i++)
     {
-      g_mutex_unlock (&self->save_io_mutex);
-      g_prefix_error (&local_error, "cannot save \"%s\": ", metadata_path);
-      g_propagate_error (error, g_steal_pointer (&local_error));
-      return FALSE;
+      InstanceSaveItem *item = g_ptr_array_index (batch->items, i);
+      if (!nuvashalauncher_fs_make_directory (item->directory, 0755, &local_error))
+        {
+          g_mutex_unlock (&self->save_io_mutex);
+          g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO,
+                       "cannot create \"%s\": %s",
+                       item->directory, local_error->message);
+          return FALSE;
+        }
+      g_autofree char *path = g_build_filename (item->directory, INSTANCE_FILE, NULL);
+      if (!nuvashalauncher_fs_replace_contents (path, item->json, -1, 0644, &local_error))
+        {
+          g_mutex_unlock (&self->save_io_mutex);
+          g_prefix_error (&local_error, "cannot save \"%s\": ", path);
+          g_propagate_error (error, g_steal_pointer (&local_error));
+          return FALSE;
+        }
+    }
+
+  if (batch->external_json != NULL)
+    {
+      if (!nuvashalauncher_fs_replace_contents (batch->external_path, batch->external_json,
+                                                -1, 0600, &local_error))
+        {
+          g_mutex_unlock (&self->save_io_mutex);
+          g_prefix_error (&local_error, "cannot save \"%s\": ", batch->external_path);
+          g_propagate_error (error, g_steal_pointer (&local_error));
+          return FALSE;
+        }
+    }
+  else
+    {
+      nuvashalauncher_fs_unlink (batch->external_path, NULL);
     }
 
   g_mutex_unlock (&self->save_io_mutex);
   return TRUE;
-}
-
-typedef struct {
-  char *data_dir;
-  char *metadata_path;
-  char *json;
-  guint64 generation;
-} DeferredSaveData;
-
-static void
-deferred_save_data_free (gpointer ptr)
-{
-  DeferredSaveData *data = ptr;
-
-  if (data == NULL)
-    return;
-  g_free (data->data_dir);
-  g_free (data->metadata_path);
-  g_free (data->json);
-  g_free (data);
 }
 
 static void start_deferred_save_write (NuvashaLauncherInstanceManager *self);
@@ -158,11 +231,10 @@ deferred_save_worker (GTask        *task,
                       GCancellable *cancellable G_GNUC_UNUSED)
 {
   NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (source_object);
-  DeferredSaveData *data = task_data;
+  SaveBatch *batch = task_data;
   GError *error = NULL;
 
-  if (!write_metadata_disk (self, data->data_dir, data->metadata_path,
-                            data->json, data->generation, &error))
+  if (!write_save_batch_disk (self, batch, &error))
     {
       g_task_return_error (task, error);
       return;
@@ -208,18 +280,18 @@ static void
 start_deferred_save_write (NuvashaLauncherInstanceManager *self)
 {
   g_autoptr (GError) error = NULL;
-  g_autofree char *json = NULL;
+  SaveBatch *batch = NULL;
 
   if (self->save_in_flight || !self->save_dirty || self->instances == NULL)
     return;
 
-  json = build_metadata_json (self, &error);
+  batch = build_save_batch (self, &error);
   self->save_dirty = FALSE;
 
-  if (json == NULL)
+  if (batch == NULL)
     {
       if (error != NULL)
-        g_warning ("cannot serialize instances.json: %s", error->message);
+        g_warning ("cannot serialize instance.json: %s", error->message);
       complete_save_flush_tasks (self, error);
       notify_saves_idle_if_done (self);
       return;
@@ -227,16 +299,12 @@ start_deferred_save_write (NuvashaLauncherInstanceManager *self)
 
   self->save_in_flight = TRUE;
 
-  DeferredSaveData *data = g_new0 (DeferredSaveData, 1);
-  data->data_dir = g_strdup (self->data_dir);
-  data->metadata_path = g_strdup (self->metadata_path);
-  data->json = g_steal_pointer (&json);
   g_mutex_lock (&self->save_io_mutex);
-  data->generation = ++self->save_generation;
+  batch->generation = ++self->save_generation;
   g_mutex_unlock (&self->save_io_mutex);
 
   g_autoptr (GTask) task = g_task_new (self, NULL, on_deferred_write_done, NULL);
-  g_task_set_task_data (task, data, deferred_save_data_free);
+  g_task_set_task_data (task, batch, save_batch_free);
   g_task_run_in_thread (task, deferred_save_worker);
 }
 
@@ -318,20 +386,19 @@ instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
   if ((!self->save_dirty && !self->save_in_flight) || self->instances == NULL)
     return TRUE;
 
-  g_autofree char *json = build_metadata_json (self, error);
-  if (json == NULL)
+  SaveBatch *batch = build_save_batch (self, error);
+  if (batch == NULL)
     return FALSE;
 
   g_mutex_lock (&self->save_io_mutex);
-  guint64 gen = ++self->save_generation;
+  batch->generation = ++self->save_generation;
   g_mutex_unlock (&self->save_io_mutex);
 
-  if (!write_metadata_disk (self, self->data_dir, self->metadata_path,
-                            json, gen, error))
-    return FALSE;
-
-  self->save_dirty = FALSE;
-  return TRUE;
+  gboolean ok = write_save_batch_disk (self, batch, error);
+  save_batch_free (batch);
+  if (ok)
+    self->save_dirty = FALSE;
+  return ok;
 }
 
 void
@@ -366,174 +433,17 @@ nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self, GEr
       return TRUE;
     }
 
-  g_autofree char *json = build_metadata_json (self, error);
-
-  if (json == NULL)
+  SaveBatch *batch = build_save_batch (self, error);
+  if (batch == NULL)
     return FALSE;
 
   g_mutex_lock (&self->save_io_mutex);
-  guint64 gen = ++self->save_generation;
+  batch->generation = ++self->save_generation;
   g_mutex_unlock (&self->save_io_mutex);
 
-  return write_metadata_disk (self, self->data_dir, self->metadata_path, json, gen, error);
-}
-
-static gboolean
-get_metadata_version (JsonObject *object, GError **error)
-{
-  JsonNode *node = json_object_get_member (object, "version");
-
-  if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-      json_node_get_value_type (node) == G_TYPE_INT64)
-    {
-      if (json_node_get_int (node) == INSTANCES_FORMAT_VERSION)
-        return TRUE;
-
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,
-                   "unsupported instances.json version %" G_GINT64_FORMAT,
-                   json_node_get_int (node));
-      return FALSE;
-    }
-
-  g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-               NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,
-               "instances.json has no integer \"version\"");
-  return FALSE;
-}
-
-/* Parses the whole file into a list of instances. Any problem fails
- * with a GError and returns NULL: a file is either fully understood or
- * treated as corrupt. */
-static GList *
-parse_instances_json (const char  *instances_dir,
-                      const char  *contents,
-                      gssize       length,
-                      GError     **error)
-{
-  g_autoptr (JsonParser) parser = json_parser_new ();
-
-  if (!json_parser_load_from_data (parser, contents, length, error))
-    return NULL;
-
-  JsonNode *root = json_parser_get_root (parser);
-
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,
-                   "instances.json is not a JSON object");
-      return NULL;
-    }
-
-  JsonObject *object = json_node_get_object (root);
-
-  if (!get_metadata_version (object, error))
-    return NULL;
-
-  JsonNode *array_node = json_object_get_member (object, "instances");
-
-  if (array_node == NULL || !JSON_NODE_HOLDS_ARRAY (array_node))
-    {
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,
-                   "instances.json has no \"instances\" array");
-      return NULL;
-    }
-
-  JsonArray *array = json_node_get_array (array_node);
-  guint n_items = json_array_get_length (array);
-  g_autoptr (GHashTable) seen_ids = g_hash_table_new (g_str_hash, g_str_equal);
-  g_autoptr (GHashTable) seen_keys =
-    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  GList *list = NULL;
-
-  for (guint i = 0; i < n_items; i++)
-    {
-      JsonNode *elem_node = json_array_get_element (array, i);
-      if (elem_node != NULL && JSON_NODE_HOLDS_OBJECT (elem_node))
-        {
-          JsonObject *elem_obj = json_node_get_object (elem_node);
-          const char *dir_val = NULL;
-
-          if (json_object_has_member (elem_obj, "directory"))
-            {
-              JsonNode *dir_node = json_object_get_member (elem_obj, "directory");
-              if (JSON_NODE_HOLDS_VALUE (dir_node) &&
-                  json_node_get_value_type (dir_node) == G_TYPE_STRING)
-                dir_val = json_node_get_string (dir_node);
-            }
-
-          if (dir_val != NULL && !g_path_is_absolute (dir_val))
-            {
-              g_auto (GStrv) parts = g_strsplit (dir_val, "/", -1);
-              gboolean safe_rel = (*dir_val != '\0' && strchr (dir_val, '\\') == NULL);
-
-              for (guint p = 0; safe_rel && parts[p] != NULL; p++)
-                {
-                  if (parts[p][0] == '\0' ||
-                      g_strcmp0 (parts[p], ".") == 0 ||
-                      g_strcmp0 (parts[p], "..") == 0)
-                    safe_rel = FALSE;
-                }
-
-              if (!safe_rel)
-                {
-                  g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                               NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,
-                               "instances.json contains an unsafe relative directory \"%s\"",
-                               dir_val);
-                  g_list_free_full (list, g_object_unref);
-                  return NULL;
-                }
-
-              g_autofree char *abs_path = g_build_filename (instances_dir, dir_val, NULL);
-              json_object_set_string_member (elem_obj, "directory", abs_path);
-            }
-        }
-
-      NuvashaLauncherInstance *instance =
-        nuvashalauncher_instance_new_from_json (elem_node, error);
-
-      if (instance == NULL)
-        {
-          g_list_free_full (list, g_object_unref);
-          return NULL;
-        }
-
-      const char *id = nuvashalauncher_instance_get_id (instance);
-      g_autofree char *instance_name_value = instance_name (instance);
-      g_autofree char *instance_key =
-        instance_name_key (instance_name_value);
-
-      if (g_hash_table_contains (seen_ids, id))
-        {
-          g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,
-                       "instances.json lists the id \"%s\" twice", id);
-          g_object_unref (instance);
-          g_list_free_full (list, g_object_unref);
-          return NULL;
-        }
-
-      if (g_hash_table_contains (seen_keys, instance_key))
-        {
-          g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,
-                       "instances.json lists the normalized name \"%s\" "
-                       "more than once",
-                       instance_name_value);
-          g_object_unref (instance);
-          g_list_free_full (list, g_object_unref);
-          return NULL;
-        }
-
-      g_hash_table_add (seen_ids, (gpointer) id);
-      g_hash_table_add (seen_keys, g_steal_pointer (&instance_key));
-      list = g_list_prepend (list, instance);
-    }
-
-  return g_list_reverse (list);
+  gboolean ok = write_save_batch_disk (self, batch, error);
+  save_batch_free (batch);
+  return ok;
 }
 
 /* Preserve an unreadable file for recovery or reporting. */
@@ -559,6 +469,115 @@ quarantine_corrupt_file (const char *path)
                corrupt_path, rename_error != NULL ? rename_error->message : "unknown error");
 }
 
+static NuvashaLauncherInstance *
+load_single_instance_json (const char *dir, gboolean *corrupt_quarantined)
+{
+  g_autofree char *path = g_build_filename (dir, INSTANCE_FILE, NULL);
+  g_autofree char *contents = NULL;
+  gsize length = 0;
+  g_autoptr (GError) local_error = NULL;
+
+  if (!nuvashalauncher_fs_get_contents_within (path,
+                                               NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
+                                               &contents, &length, &local_error))
+    return NULL;
+
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, contents, (gssize) length, &local_error))
+    {
+      g_message ("corrupt %s: %s", path, local_error->message);
+      quarantine_corrupt_file (path);
+      if (corrupt_quarantined != NULL)
+        *corrupt_quarantined = TRUE;
+      return NULL;
+    }
+
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    {
+      g_message ("invalid %s: root is not an object", path);
+      quarantine_corrupt_file (path);
+      if (corrupt_quarantined != NULL)
+        *corrupt_quarantined = TRUE;
+      return NULL;
+    }
+
+  JsonObject *root_obj = json_node_get_object (root);
+  JsonNode *sv = json_object_get_member (root_obj, "schema_version");
+  if (sv == NULL || !JSON_NODE_HOLDS_VALUE (sv) ||
+      json_node_get_value_type (sv) != G_TYPE_INT64 ||
+      json_node_get_int (sv) != INSTANCE_SCHEMA_VERSION)
+    {
+      g_message ("invalid %s: unsupported schema_version", path);
+      quarantine_corrupt_file (path);
+      if (corrupt_quarantined != NULL)
+        *corrupt_quarantined = TRUE;
+      return NULL;
+    }
+
+  NuvashaLauncherInstance *inst = nuvashalauncher_instance_new_from_json_in_dir (
+    root, dir, &local_error);
+  if (inst == NULL)
+    {
+      g_message ("invalid %s: %s", path, local_error != NULL ? local_error->message : "unknown");
+      quarantine_corrupt_file (path);
+      if (corrupt_quarantined != NULL)
+        *corrupt_quarantined = TRUE;
+      return NULL;
+    }
+
+  return inst;
+}
+
+static void
+collect_external_directories (const char *external_path, GPtrArray *dirs)
+{
+  g_autofree char *contents = NULL;
+  gsize length = 0;
+  if (!nuvashalauncher_fs_get_contents_within (external_path,
+                                               NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
+                                               &contents, &length, NULL))
+    return;
+
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, contents, (gssize) length, NULL))
+    {
+      quarantine_corrupt_file (external_path);
+      return;
+    }
+
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    return;
+  JsonObject *obj = json_node_get_object (root);
+  JsonNode *arr_node = json_object_get_member (obj, "directories");
+  if (arr_node == NULL || !JSON_NODE_HOLDS_ARRAY (arr_node))
+    return;
+
+  JsonArray *arr = json_node_get_array (arr_node);
+  for (guint i = 0; i < json_array_get_length (arr); i++)
+    {
+      const char *p = json_array_get_string_element (arr, i);
+      if (p != NULL && g_path_is_absolute (p))
+        g_ptr_array_add (dirs, g_canonicalize_filename (p, NULL));
+    }
+}
+
+static gint
+compare_instances_stable (gconstpointer a, gconstpointer b)
+{
+  NuvashaLauncherInstance *ia = *(NuvashaLauncherInstance *const *) a;
+  NuvashaLauncherInstance *ib = *(NuvashaLauncherInstance *const *) b;
+  gint64 ca = 0, cb = 0;
+  g_object_get (ia, "created-at", &ca, NULL);
+  g_object_get (ib, "created-at", &cb, NULL);
+  if (ca != cb)
+    return (ca < cb) ? -1 : 1;
+  g_autofree char *na = instance_name (ia);
+  g_autofree char *nb = instance_name (ib);
+  return g_strcmp0 (na, nb);
+}
+
 typedef struct {
   char *metadata_path;
   char *instances_dir;
@@ -581,83 +600,71 @@ load_work_result_free (gpointer ptr)
 }
 
 static gboolean
-perform_load_from_disk (LoadWorkResult *res, GError **error)
+perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
 {
-  g_autofree char *contents = NULL;
-  gsize length = 0;
-  g_autoptr (GError) local_error = NULL;
-
-  if (!nuvashalauncher_fs_get_contents_within (res->metadata_path,
-                                   NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
-                                   &contents, &length, &local_error))
-    {
-      if (g_error_matches (local_error, G_FILE_ERROR, G_FILE_ERROR_NOENT))
-        {
-          res->file_missing = TRUE;
-          return TRUE;
-        }
-
-      g_propagate_error (error, g_steal_pointer (&local_error));
-      return FALSE;
-    }
-
-  GList *list = parse_instances_json (res->instances_dir, contents, (gssize) length, &local_error);
-
-  /* A failure is signalled by the error, not by the list: a file with
-   * an empty "instances" array parses to a NULL list just fine. */
-  if (local_error != NULL)
-    {
-      /* Never delete what we do not understand: keep it as
-       * instances.json.corrupt and start empty. */
-      quarantine_corrupt_file (res->metadata_path);
-
-      g_prefix_error (&local_error, "instances.json is unusable: ");
-      g_propagate_error (error, g_steal_pointer (&local_error));
-      return FALSE;
-    }
-
-  g_autoptr (GHashTable) used_dirs =
+  g_autoptr (GPtrArray) candidate_dirs = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GHashTable) seen_dirs =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  for (GList *l = list; l != NULL; l = l->next)
-    g_hash_table_add (used_dirs, instance_directory (l->data));
+
+  /* 1. Discover every instance under instances/<dir>/instance.json. */
+  g_autoptr (GDir) dir = g_dir_open (res->instances_dir, 0, NULL);
+  if (dir != NULL)
+    {
+      const char *name = NULL;
+      while ((name = g_dir_read_name (dir)) != NULL)
+        {
+          if (name[0] == '.')
+            continue;
+          g_autofree char *sub = g_build_filename (res->instances_dir, name, NULL);
+          if (!g_file_test (sub, G_FILE_TEST_IS_DIR))
+            continue;
+          g_autofree char *canon = g_canonicalize_filename (sub, NULL);
+          if (g_hash_table_add (seen_dirs, g_strdup (canon)))
+            g_ptr_array_add (candidate_dirs, g_steal_pointer (&canon));
+        }
+    }
+
+  /* 2. Add any external instance directories from external-instances.json. */
+  g_autoptr (GPtrArray) external_dirs = g_ptr_array_new_with_free_func (g_free);
+  collect_external_directories (res->metadata_path, external_dirs);
+  for (guint i = 0; i < external_dirs->len; i++)
+    {
+      const char *ext = g_ptr_array_index (external_dirs, i);
+      if (!g_file_test (ext, G_FILE_TEST_IS_DIR))
+        {
+          res->needs_resave = TRUE;
+          continue;
+        }
+      if (g_hash_table_add (seen_dirs, g_strdup (ext)))
+        g_ptr_array_add (candidate_dirs, g_strdup (ext));
+    }
 
   res->instances = g_ptr_array_new_with_free_func (g_object_unref);
-  for (GList *l = list; l != NULL; l = l->next)
+  g_autoptr (GHashTable) seen_ids =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  g_autoptr (GHashTable) seen_keys =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+
+  for (guint i = 0; i < candidate_dirs->len; i++)
     {
-      NuvashaLauncherInstance *instance = l->data;
-      g_autofree char *dir = instance_directory (instance);
-      g_autofree char *java_path = NULL;
+      const char *inst_dir = g_ptr_array_index (candidate_dirs, i);
+      g_autoptr (NuvashaLauncherInstance) instance = load_single_instance_json (inst_dir, NULL);
+      if (instance == NULL)
+        continue;
 
-      if (!g_file_test (dir, G_FILE_TEST_IS_DIR))
+      const char *id = nuvashalauncher_instance_get_id (instance);
+      g_autofree char *name = instance_name (instance);
+      g_autofree char *key = instance_name_key (name);
+
+      if (g_hash_table_contains (seen_ids, id) || g_hash_table_contains (seen_keys, key))
         {
-          g_autofree char *base = g_path_get_basename (dir);
-          g_autofree char *candidate = g_build_filename (res->instances_dir, base, NULL);
-          gboolean candidate_taken =
-            g_strcmp0 (dir, candidate) != 0 && g_hash_table_contains (used_dirs, candidate);
-
-          if (!candidate_taken && g_file_test (candidate, G_FILE_TEST_IS_DIR))
-            {
-              nuvashalauncher_instance_set_directory (instance, candidate, NULL);
-              g_hash_table_add (used_dirs, g_strdup (candidate));
-              res->needs_resave = TRUE;
-            }
-          else
-            {
-              gsize root_len = strlen (res->instances_dir);
-              gboolean managed = g_strcmp0 (dir, res->instances_dir) == 0 ||
-                                 (g_str_has_prefix (dir, res->instances_dir) &&
-                                  dir[root_len] == '/');
-              if (managed)
-                {
-                  /* A managed directory removed while nuvashalauncher was not running
-                   * means the instance was removed outside nuvashalauncher. */
-                  res->needs_resave = TRUE;
-                  g_debug ("removed instance whose directory disappeared: %s", dir);
-                  continue;
-                }
-            }
+          g_warning ("skipping duplicate instance \"%s\" in %s", name, inst_dir);
+          continue;
         }
+      g_hash_table_add (seen_ids, g_strdup (id));
+      g_hash_table_add (seen_keys, g_steal_pointer (&key));
 
+      g_autofree char *java_path = NULL;
       g_object_get (instance, "java-path", &java_path, NULL);
       if (java_path != NULL &&
           !(g_file_test (java_path, G_FILE_TEST_IS_REGULAR) &&
@@ -667,10 +674,10 @@ perform_load_from_disk (LoadWorkResult *res, GError **error)
           res->needs_resave = TRUE;
         }
 
-      g_ptr_array_add (res->instances, g_object_ref (instance));
+      g_ptr_array_add (res->instances, g_steal_pointer (&instance));
     }
 
-  g_list_free_full (list, g_object_unref);
+  g_ptr_array_sort (res->instances, compare_instances_stable);
   return TRUE;
 }
 
@@ -733,11 +740,6 @@ nuvashalauncher_instance_manager_load (NuvashaLauncherInstanceManager *self, GEr
   g_autoptr (GError) local_error = NULL;
   if (!perform_load_from_disk (res, &local_error))
     {
-      if (g_error_matches (local_error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT) ||
-          local_error->domain == NUVASHALAUNCHER_INSTANCE_ERROR ||
-          local_error->domain == JSON_PARSER_ERROR)
-        g_list_store_remove_all (self->instances);
       load_work_result_free (res);
       g_propagate_error (error, g_steal_pointer (&local_error));
       return FALSE;
@@ -781,14 +783,6 @@ on_load_worker_done (GObject      *source,
 
   if (!g_task_propagate_boolean (inner, &error))
     {
-      if (self->instances != NULL &&
-          error != NULL &&
-          (g_error_matches (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                            NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT) ||
-           error->domain == NUVASHALAUNCHER_INSTANCE_ERROR ||
-           error->domain == JSON_PARSER_ERROR))
-        g_list_store_remove_all (self->instances);
-
       g_task_return_error (outer, g_steal_pointer (&error));
       return;
     }

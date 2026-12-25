@@ -22,7 +22,7 @@
 static gboolean assign_default_instance_icon (NuvashaLauncherInstance *instance,
                                               const char *directory);
 
-#define METADATA_FILE "instances.json"
+#define METADATA_FILE "external-instances.json"
 
 G_DEFINE_TYPE (NuvashaLauncherInstanceManager, nuvashalauncher_instance_manager, G_TYPE_OBJECT)
 
@@ -762,6 +762,12 @@ remove_instance_and_save (NuvashaLauncherInstanceManager *self,
       return FALSE;
     }
 
+  g_autofree char *dir = instance_directory (instance);
+  if (dir != NULL)
+    {
+      g_autofree char *inst_json = g_build_filename (dir, "instance.json", NULL);
+      nuvashalauncher_fs_unlink (inst_json, NULL);
+    }
   g_list_store_remove (self->instances, position);
 
   if (!nuvashalauncher_instance_manager_save (self, error))
@@ -816,7 +822,7 @@ check_instance_directories (gpointer user_data)
       if (!path_contains (self->instances_dir, directory))
         continue;
 
-      g_list_store_remove (self->instances, position);
+          g_list_store_remove (self->instances, position);
       changed = TRUE;
       g_debug ("removed instance whose directory disappeared: %s", directory);
     }
@@ -958,7 +964,7 @@ on_dir_check_done (GObject      *source,
               guint position = 0;
               if (g_list_store_find (self->instances, instance, &position))
                 {
-                  g_list_store_remove (self->instances, position);
+                                  g_list_store_remove (self->instances, position);
                   changed = TRUE;
                   g_debug ("removed instance whose directory disappeared: %s",
                            entry->orig_directory);

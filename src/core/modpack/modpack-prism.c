@@ -515,20 +515,9 @@ parse_mmc_pack_metadata (const char             *json_text,
     }
   else if (loader_version != NULL && loader_version[0] != '\0')
     {
-      /* NuvashaLauncher expects <mc_version>- prefixed versions for Forge and NeoForge 1.20.1. */
-      gboolean needs_prefix = (loader == NUVASHALAUNCHER_LOADER_FORGE) ||
-                              (loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
-                               g_strcmp0 (mc_version, "1.20.1") == 0);
-      if (needs_prefix)
-        {
-          g_autofree char *mc_dash = g_strconcat (mc_version, "-", NULL);
-          if (!g_str_has_prefix (loader_version, mc_dash))
-            {
-              char *prefixed = g_strconcat (mc_dash, loader_version, NULL);
-              g_free (loader_version);
-              loader_version = prefixed;
-            }
-        }
+      char *normalized = nuvashalauncher_loader_version_normalize (loader, mc_version, loader_version);
+      g_free (loader_version);
+      loader_version = normalized;
     }
 
   *out_mc_version = g_steal_pointer (&mc_version);
@@ -878,23 +867,21 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resourcepacks");
   import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_SHADER_PACK, "shaderpacks");
 
-  /* Preserve Prism ManagedPack info in .nuvashalauncher-modpack.ini when supported. */
+  /* Preserve Prism ManagedPack info in modpack.json when supported. */
   if (cfg.managed_pack_type != NULL &&
       cfg.managed_pack_id != NULL && cfg.managed_pack_id[0] != '\0' &&
       cfg.managed_pack_version_id != NULL && cfg.managed_pack_version_id[0] != '\0' &&
       (g_str_equal (cfg.managed_pack_type, "flame") ||
        g_str_equal (cfg.managed_pack_type, "modrinth")))
     {
-      g_autoptr (GKeyFile) record = g_key_file_new ();
-      g_key_file_set_string (record, "Modpack", "provider",
-                             g_str_equal (cfg.managed_pack_type, "flame") ? "CurseForge" : "Modrinth");
-      g_key_file_set_string (record, "Modpack", "project-id", cfg.managed_pack_id);
-      g_key_file_set_string (record, "Modpack", "publication-id", cfg.managed_pack_version_id);
-      if (cfg.managed_pack_version_name != NULL && cfg.managed_pack_version_name[0] != '\0')
-        g_key_file_set_string (record, "Modpack", "publication-version", cfg.managed_pack_version_name);
-      g_autofree char *inv_path =
-        g_build_filename (dest_dir, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
-      g_key_file_save_to_file (record, inv_path, NULL);
+      NuvashaLauncherModpackMetadata meta = {
+        .provider = (char *) (g_str_equal (cfg.managed_pack_type, "flame") ? "CurseForge" : "Modrinth"),
+        .name = cfg.managed_pack_name,
+        .project_id = cfg.managed_pack_id,
+        .version_id = cfg.managed_pack_version_id,
+        .version_name = cfg.managed_pack_version_name,
+      };
+      nuvashalauncher_modpack_metadata_write (dest_dir, &meta, NULL);
     }
 
   return g_steal_pointer (&instance);

@@ -299,9 +299,12 @@ test_duplicate_without_directory (void)
   g_autofree char *icon = g_build_filename (directory, "icon.png", NULL);
 
   g_assert_cmpuint (count_entries (instances_root), ==, 1);
-  /* New instances receive the default icon, so remove that generated file
-   * before simulating an externally deleted instance directory. */
+  /* New instances receive the default icon and instance.json, so remove those
+   * generated files before simulating an externally deleted instance directory. */
+  g_autofree char *inst_json = g_build_filename (directory, "instance.json", NULL);
   g_assert_true (nuvashalauncher_fs_unlink (icon, &error));
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_fs_unlink (inst_json, &error));
   g_assert_no_error (error);
   g_assert_cmpint (g_rmdir (directory), ==, 0);
   g_assert_cmpuint (count_entries (instances_root), ==, 0);
@@ -464,7 +467,10 @@ test_open_folder_without_directory (void)
 
   g_autofree char *directory = prop_string (instance, "directory");
   g_autofree char *icon = g_build_filename (directory, "icon.png", NULL);
+  g_autofree char *inst_json = g_build_filename (directory, "instance.json", NULL);
   g_assert_true (nuvashalauncher_fs_unlink (icon, &error));
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_fs_unlink (inst_json, &error));
   g_assert_no_error (error);
   g_assert_cmpint (g_rmdir (directory), ==, 0);
 
@@ -712,14 +718,15 @@ test_change_directory_moves_files (void)
   /* The old directory is gone, so the instance exists in one place. */
   g_assert_false (g_file_test (old_directory, G_FILE_TEST_EXISTS));
 
-  /* And the file that records it says the new path, not the old one. */
+  /* And the per-instance metadata moved with it while external-instances.json points to the new path. */
   {
-    g_autofree char *metadata_path =
-      g_build_filename (data_dir, "instances.json", NULL);
-    g_autofree char *metadata = read_file (metadata_path);
+    g_autofree char *inst_meta = g_build_filename (new_directory, "instance.json", NULL);
+    g_assert_true (g_file_test (inst_meta, G_FILE_TEST_EXISTS));
+    g_autofree char *ext_path = g_build_filename (data_dir, "external-instances.json", NULL);
+    g_autofree char *ext_text = read_file (ext_path);
 
-    g_assert_nonnull (strstr (metadata, new_directory));
-    g_assert_null (strstr (metadata, old_directory));
+    g_assert_nonnull (strstr (ext_text, new_directory));
+    g_assert_null (strstr (ext_text, old_directory));
   }
 
   /* A manager that reads the file back agrees. */
@@ -800,14 +807,12 @@ test_change_directory_failure_keeps_everything (void)
     g_assert_cmpstr (world, ==, "the world");
   }
 
-  /* The metadata on disk never learned about the new path. */
+  /* The metadata on disk never moved to the new path. */
   {
-    g_autofree char *metadata_path =
-      g_build_filename (data_dir, "instances.json", NULL);
-    g_autofree char *metadata = read_file (metadata_path);
-
-    g_assert_null (strstr (metadata, new_directory));
-    g_assert_nonnull (strstr (metadata, old_directory));
+    g_autofree char *old_meta = g_build_filename (old_directory, "instance.json", NULL);
+    g_autofree char *new_meta = g_build_filename (new_directory, "instance.json", NULL);
+    g_assert_true (g_file_test (old_meta, G_FILE_TEST_EXISTS));
+    g_assert_false (g_file_test (new_meta, G_FILE_TEST_EXISTS));
   }
 
   g_assert_false (g_file_test (new_directory, G_FILE_TEST_EXISTS));

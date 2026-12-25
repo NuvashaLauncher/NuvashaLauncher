@@ -9,7 +9,7 @@ These are the default paths. Native installations follow `XDG_DATA_HOME` and `XD
 | Data | `~/.local/share/nuvashalauncher` | `~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher` |
 | Cache | `~/.cache/nuvashalauncher` | `~/.var/app/io.github.nuvashalauncher.nuvashalauncher/cache/nuvashalauncher` |
 
-Back up `instances.json` and the instance directories you want to keep. Instances are usually under `instances/` in the data directory. An instance can have a custom path, which you can find by opening its folder in the launcher. Back up `skins/` if you want to keep your imported skins.
+Each instance stores its own `instance.json` (and `modpack.json` if installed from a modpack) directly inside its folder, so copying an instance directory under `instances/` is self-contained and portable. For instances stored outside `instances/`, back up `external-instances.json` as well. Back up `skins/` if you want to keep your imported skins.
 
 | In the data or cache directory | Contents |
 | --- | --- |
@@ -18,10 +18,12 @@ Back up `instances.json` and the instance directories you want to keep. Instance
 | Data root, `assets/`, `libraries/`, `versions/`, `natives/`, `logging/` | Shared Minecraft files. Keep these for offline play or download them again as needed. |
 | Cache root, `api/`, `files/`, `icons/`, `versions/`, `skins/` | API responses, cached downloads, images, and version metadata |
 
-Preferences use GSettings. They are separate from `instances.json` and are not included in an instance export.
+Preferences use GSettings. They are separate from per-instance `instance.json` files and are not included in an instance export.
 
 | Inside an instance | Contents |
 | --- | --- |
+| `instance.json` | Portable instance settings, loader/component versions, icon path, and playtime |
+| `modpack.json` | Modpack provider, project/version IDs, archive hash/fingerprint, and managed files (for modpack instances) |
 | `saves/` | Singleplayer worlds, including each world’s datapacks |
 | `mods/`, `resourcepacks/`, `shaderpacks/` | Installed game content and `.index.json` metadata |
 | `patches/`, `libraries/` | Custom PrismLauncher/MultiMC JSON patches and local JARs |

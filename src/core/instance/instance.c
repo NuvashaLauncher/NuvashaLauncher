@@ -743,3 +743,42 @@ nuvashalauncher_instance_track_file_change (NuvashaLauncherInstance *self, gbool
   g_object_set_data (G_OBJECT (self), "instance-file-changes",
                      GUINT_TO_POINTER (starting ? count + 1 : count - 1));
 }
+
+char *
+nuvashalauncher_loader_version_normalize (NuvashaLauncherLoader loader,
+                                          const char           *mc_version,
+                                          const char           *loader_version)
+{
+  if (loader_version == NULL || loader_version[0] == '\0')
+    return NULL;
+
+  gboolean needs_prefix = (loader == NUVASHALAUNCHER_LOADER_FORGE) ||
+                          (loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+                           g_strcmp0 (mc_version, "1.20.1") == 0);
+  if (needs_prefix && mc_version != NULL && mc_version[0] != '\0')
+    {
+      g_autofree char *mc_dash = g_strconcat (mc_version, "-", NULL);
+      if (!g_str_has_prefix (loader_version, mc_dash))
+        return g_strconcat (mc_dash, loader_version, NULL);
+    }
+  return g_strdup (loader_version);
+}
+
+const char *
+nuvashalauncher_loader_version_strip_mc (NuvashaLauncherLoader loader,
+                                         const char           *mc_version,
+                                         const char           *loader_version)
+{
+  if (loader_version == NULL || loader_version[0] == '\0' ||
+      mc_version == NULL || mc_version[0] == '\0')
+    return loader_version;
+
+  if (loader == NUVASHALAUNCHER_LOADER_FORGE || loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
+    {
+      gsize mc_len = strlen (mc_version);
+      if (strncmp (loader_version, mc_version, mc_len) == 0 &&
+          loader_version[mc_len] == '-' && loader_version[mc_len + 1] != '\0')
+        return loader_version + mc_len + 1;
+    }
+  return loader_version;
+}

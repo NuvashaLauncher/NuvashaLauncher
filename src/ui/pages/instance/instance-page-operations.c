@@ -349,17 +349,30 @@ show_export_metadata (NuvashaLauncherInstancePage *self)
   NuvashaLauncherExportModpackDialog *dialog =
     g_object_new (NUVASHALAUNCHER_TYPE_EXPORT_MODPACK_DIALOG, NULL);
   g_autofree char *name = instance_string (self->instance, "name");
+  g_autofree char *directory = instance_string (self->instance, "directory");
+  g_autoptr (NuvashaLauncherModpackMetadata) mp =
+    directory != NULL ? nuvashalauncher_modpack_metadata_read (directory) : NULL;
   g_autofree char *stored_name = NULL;
   g_autofree char *stored_summary = NULL;
   g_autofree char *stored_version = NULL;
 
-  g_object_get (self->instance, "modpack-name", &stored_name,
-                "modpack-summary", &stored_summary,
-                "modpack-version-id", &stored_version, NULL);
+  if (mp != NULL)
+    {
+      stored_name = g_strdup (mp->name);
+      stored_summary = g_strdup (mp->summary);
+      stored_version = g_strdup (mp->version_name != NULL && *mp->version_name != '\0'
+                                 ? mp->version_name : mp->version_id);
+    }
+  else
+    {
+      g_object_get (self->instance, "modpack-name", &stored_name,
+                    "modpack-summary", &stored_summary,
+                    "modpack-version-id", &stored_version, NULL);
+    }
 
   dialog->page = g_object_ref (self);
   gtk_editable_set_text (GTK_EDITABLE (dialog->name_row),
-                         stored_name != NULL ? stored_name
+                         stored_name != NULL && *stored_name != '\0' ? stored_name
                          : name != NULL ? name : "");
   gtk_editable_set_text (GTK_EDITABLE (dialog->summary_row),
                          stored_summary != NULL ? stored_summary : "");

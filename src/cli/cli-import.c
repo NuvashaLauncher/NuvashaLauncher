@@ -403,14 +403,17 @@ import_curseforge_zip (NuvashaLauncherContext         *ctx,
   cli_progress_init (&progress);
   cli_progress_update (&progress, "Extracting overrides", -1.0);
 
-  if (!nuvashalauncher_cf_modpack_extract_overrides (zip_path, pack->overrides_dir,
-                                                     stage_dir, &error))
+  g_autoptr (GPtrArray) tracked_files = NULL;
+  if (!nuvashalauncher_cf_modpack_extract_overrides_collect (zip_path, pack->overrides_dir,
+                                                             stage_dir, &tracked_files, &error))
     {
       cli_progress_finish (&progress);
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
       nuvashalauncher_fs_remove_tree (stage_dir);
       return 1;
     }
+  if (tracked_files == NULL)
+    tracked_files = g_ptr_array_new_with_free_func (g_free);
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   int sig = 0;
@@ -564,8 +567,18 @@ import_curseforge_zip (NuvashaLauncherContext         *ctx,
             NUVASHALAUNCHER_CONTENT_SHADER_PACK,
             NUVASHALAUNCHER_CONTENT_DATAPACK,
           };
+          static const char *const slot_folders[4] = {
+            "mods", "resourcepacks", "shaderpacks", "datapacks",
+          };
           for (guint s = 0; s < 4; s++)
             {
+              for (guint j = 0; j < pdl.index_entries[s]->len; j++)
+                {
+                  NuvashaLauncherContentIndexEntry *ie = g_ptr_array_index (pdl.index_entries[s], j);
+                  if (ie->filename != NULL && *ie->filename != '\0')
+                    g_ptr_array_add (tracked_files,
+                                     g_strdup_printf ("%s/%s", slot_folders[s], ie->filename));
+                }
               if (pdl.index_entries[s]->len > 0)
                 nuvashalauncher_content_index_update_batch_sync (
                   stage_dir, slot_types[s], pdl.index_entries[s], NULL);
@@ -576,6 +589,19 @@ import_curseforge_zip (NuvashaLauncherContext         *ctx,
 
   cli_progress_finish (&progress);
   g_main_loop_unref (loop);
+
+  {
+    guint32 archive_fp = 0;
+    nuvashalauncher_curseforge_fingerprint_file (zip_path, &archive_fp, NULL);
+    NuvashaLauncherModpackMetadata meta = {
+      .provider = "CurseForge",
+      .name = pack->name != NULL ? pack->name : (char *) pack_name,
+      .version_name = pack->version,
+      .archive_murmur2 = archive_fp,
+      .files = tracked_files,
+    };
+    nuvashalauncher_modpack_metadata_write (stage_dir, &meta, NULL);
+  }
 
   if (g_rename (stage_dir, target_dir) != 0)
     {

@@ -912,52 +912,53 @@ cf_pack_finalize_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       return;
     }
 
-  /* Write managed modpack inventory for CurseForge modpack updates, including
-   * the list of pack-managed mod files so updates only prune pack-owned files. */
-  if (job->project_id != NULL && *job->project_id != '\0' &&
-      job->version_id != NULL && *job->version_id != '\0')
-    {
-      g_autoptr (GKeyFile) record = g_key_file_new ();
-      g_key_file_set_string (record, "Modpack", "provider", "CurseForge");
-      g_key_file_set_string (record, "Modpack", "project-id", job->project_id);
-      g_key_file_set_string (record, "Modpack", "publication-id", job->version_id);
-      if (job->version_name != NULL && *job->version_name != '\0')
-        g_key_file_set_string (record, "Modpack", "publication-version", job->version_name);
-      else if (st->pack->version != NULL && *st->pack->version != '\0')
-        g_key_file_set_string (record, "Modpack", "publication-version", st->pack->version);
-      g_autoptr (GPtrArray) pack_files = g_ptr_array_new_with_free_func (g_free);
-      g_autoptr (GHashTable) seen_files = g_hash_table_new (g_str_hash, g_str_equal);
-      for (guint i = 0; st->resolved_files != NULL && i < st->resolved_files->len; i++)
-        {
-          NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (st->resolved_files, i);
-          if (f->file_name != NULL && f->file_name[0] != '\0')
-            {
-              guint cid = cf_pack_class_id_for_mod (st->mod_classes, f->mod_id);
-              const char *folder = nuvashalauncher_curseforge_folder_for_class_id (cid);
-              char *rel = g_strconcat (folder, "/", f->file_name, NULL);
-              if (g_hash_table_add (seen_files, rel))
-                g_ptr_array_add (pack_files, rel);
-              else
-                g_free (rel);
-            }
-        }
-      for (guint i = 0; st->override_files != NULL && i < st->override_files->len; i++)
-        {
-          const char *ov = g_ptr_array_index (st->override_files, i);
-          if (ov != NULL && *ov != '\0' && !g_hash_table_contains (seen_files, ov))
-            {
-              char *dup = g_strdup (ov);
-              g_hash_table_add (seen_files, dup);
-              g_ptr_array_add (pack_files, dup);
-            }
-        }
-      if (pack_files->len > 0)
-        g_key_file_set_string_list (record, "Modpack", "files",
-                                    (const char *const *) pack_files->pdata, pack_files->len);
-      g_autofree char *inv_path =
-        g_build_filename (w->dest_dir, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
-      g_key_file_save_to_file (record, inv_path, NULL);
-    }
+  /* Write unified modpack.json for CurseForge modpack updates & metadata. */
+  {
+    g_autoptr (GPtrArray) pack_files = g_ptr_array_new_with_free_func (g_free);
+    g_autoptr (GHashTable) seen_files = g_hash_table_new (g_str_hash, g_str_equal);
+    for (guint i = 0; st->resolved_files != NULL && i < st->resolved_files->len; i++)
+      {
+        NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (st->resolved_files, i);
+        if (f->file_name != NULL && f->file_name[0] != '\0')
+          {
+            guint cid = cf_pack_class_id_for_mod (st->mod_classes, f->mod_id);
+            const char *folder = nuvashalauncher_curseforge_folder_for_class_id (cid);
+            char *rel = g_strconcat (folder, "/", f->file_name, NULL);
+            if (g_hash_table_add (seen_files, rel))
+              g_ptr_array_add (pack_files, rel);
+            else
+              g_free (rel);
+          }
+      }
+    for (guint i = 0; st->override_files != NULL && i < st->override_files->len; i++)
+      {
+        const char *ov = g_ptr_array_index (st->override_files, i);
+        if (ov != NULL && *ov != '\0' && !g_hash_table_contains (seen_files, ov))
+          {
+            char *dup = g_strdup (ov);
+            g_hash_table_add (seen_files, dup);
+            g_ptr_array_add (pack_files, dup);
+          }
+      }
+
+    guint32 archive_fp = 0;
+    if ((job->project_id == NULL || *job->project_id == '\0') &&
+        job->pack_path != NULL && *job->pack_path != '\0')
+      nuvashalauncher_curseforge_fingerprint_file (job->pack_path, &archive_fp, NULL);
+
+    NuvashaLauncherModpackMetadata meta = {
+      .provider = (char *) "CurseForge",
+      .name = (st->pack->name != NULL && *st->pack->name != '\0') ? st->pack->name : st->final_name,
+      .summary = job->summary,
+      .project_id = job->project_id,
+      .version_id = job->version_id,
+      .version_name = (job->version_name != NULL && *job->version_name != '\0')
+                        ? job->version_name : st->pack->version,
+      .archive_murmur2 = archive_fp,
+      .files = pack_files,
+    };
+    nuvashalauncher_modpack_metadata_write (w->dest_dir, &meta, NULL);
+  }
 
   /* Persist CurseForge provider, project_id, version_id, and required
    * dependencies into each content folder's .index.json for Export and Updates. */
@@ -1087,6 +1088,9 @@ on_cf_pack_finalize_done (GObject *source G_GNUC_UNUSED,
       icon_data->scope = nuvashalauncher_icon_load_async (
         job->icon_url, on_modpack_install_icon_finished, icon_data);
     }
+
+  if (w->instance != NULL)
+    nuvashalauncher_modpack_identify_publication (w->instance);
 
   cf_pack_download_state_free (st);
   direct_modpack_job_finish (job, TRUE);

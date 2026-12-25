@@ -159,8 +159,58 @@ get_tristate_bool (JsonObject *object, const char *member)
   return -1;
 }
 
+static gint64
+get_timestamp_sec (JsonObject *object, const char *member)
+{
+  if (!json_object_has_member (object, member))
+    return 0;
+
+  JsonNode *node = json_object_get_member (object, member);
+  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node))
+    return 0;
+
+  GType t = json_node_get_value_type (node);
+  if (t == G_TYPE_STRING)
+    {
+      const char *s = json_node_get_string (node);
+      if (s != NULL && *s != '\0')
+        {
+          g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (s, NULL);
+          if (dt != NULL)
+            {
+              gint64 unix_s = g_date_time_to_unix (dt);
+              return unix_s > 0 ? unix_s : 0;
+            }
+        }
+      return 0;
+    }
+  if (t == G_TYPE_INT64)
+    {
+      gint64 val = json_node_get_int (node);
+      return val > 0 ? val : 0;
+    }
+  return 0;
+}
+
+static void
+add_timestamp_iso8601 (JsonBuilder *builder, const char *member_name, gint64 unix_sec)
+{
+  if (unix_sec <= 0)
+    return;
+  g_autoptr (GDateTime) dt = g_date_time_new_from_unix_utc (unix_sec);
+  if (dt == NULL)
+    return;
+  g_autofree char *iso = g_date_time_format_iso8601 (dt);
+  if (iso == NULL)
+    return;
+  json_builder_set_member_name (builder, member_name);
+  json_builder_add_string_value (builder, iso);
+}
+
 NuvashaLauncherInstance *
-nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
+nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
+                                               const char *override_directory,
+                                               GError    **error)
 {
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
@@ -181,9 +231,13 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
   if (name == NULL)
     return NULL;
 
-  const char *directory = get_required_string (object, "directory", error);
-  if (directory == NULL)
-    return NULL;
+  const char *directory = override_directory;
+  if (directory == NULL || *directory == '\0')
+    {
+      directory = get_required_string (object, "directory", error);
+      if (directory == NULL)
+        return NULL;
+    }
 
   const char *minecraft_version =
     get_required_string (object, "minecraft_version", error);
@@ -198,9 +252,14 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
   if (!get_optional_string (object, "loader_version", &loader_version, error))
     return NULL;
 
-  const char *icon = NULL;
-  if (!get_optional_string (object, "icon", &icon, error))
+  const char *raw_icon = NULL;
+  if (!get_optional_string (object, "icon", &raw_icon, error))
     return NULL;
+  g_autofree char *resolved_icon = NULL;
+  if (raw_icon != NULL && !g_path_is_absolute (raw_icon) &&
+      (strchr (raw_icon, '/') != NULL || strchr (raw_icon, '.') != NULL))
+    resolved_icon = g_build_filename (directory, raw_icon, NULL);
+  const char *icon = resolved_icon != NULL ? resolved_icon : raw_icon;
 
   const char *java_path = NULL;
   if (!get_optional_string (object, "java_path", &java_path, error))
@@ -259,23 +318,10 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
   gint use_mangohud = get_tristate_bool (object, "use_mangohud");
 
   guint64 play_seconds = (guint64) get_nonneg_int64 (object, "play_seconds");
-  gint64 last_played_at = get_nonneg_int64 (object, "last_played_at");
-  gint64 created_at = get_nonneg_int64 (object, "created_at");
+  gint64 last_played_at = get_timestamp_sec (object, "last_played_at");
+  gint64 created_at = get_timestamp_sec (object, "created_at");
   guint launch_count = get_nonneg_uint (object, "launch_count");
   guint crash_count = get_nonneg_uint (object, "crash_count");
-
-  const char *modpack_name = NULL;
-  if (!get_optional_string (object, "modpack_name", &modpack_name, error))
-    return NULL;
-
-  const char *modpack_summary = NULL;
-  if (!get_optional_string (object, "modpack_summary", &modpack_summary, error))
-    return NULL;
-
-  const char *modpack_version_id = NULL;
-  if (!get_optional_string (object, "modpack_version_id", &modpack_version_id,
-                            error))
-    return NULL;
 
   NuvashaLauncherInstance *self =
     nuvashalauncher_instance_new (id, name, directory, minecraft_version, loader, error);
@@ -303,9 +349,6 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
                  "created-at", created_at,
                  "launch-count", launch_count,
                  "crash-count", crash_count,
-                 "modpack-name", modpack_name,
-                 "modpack-summary", modpack_summary,
-                 "modpack-version-id", modpack_version_id,
                  NULL);
 
   if (!nuvashalauncher_instance_validate (self, error))
@@ -317,17 +360,21 @@ nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
   return self;
 }
 
+NuvashaLauncherInstance *
+nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
+{
+  return nuvashalauncher_instance_new_from_json_in_dir (node, NULL, error);
+}
+
 static void
-add_optional_member (JsonBuilder *builder,
+add_nonempty_string (JsonBuilder *builder,
                      const char  *member_name,
                      const char  *value)
 {
+  if (value == NULL || *value == '\0')
+    return;
   json_builder_set_member_name (builder, member_name);
-
-  if (value == NULL)
-    json_builder_add_null_value (builder);
-  else
-    json_builder_add_string_value (builder, value);
+  json_builder_add_string_value (builder, value);
 }
 
 static void
@@ -343,7 +390,8 @@ add_positive_int64 (JsonBuilder *builder,
 }
 
 JsonNode *
-nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self)
+nuvashalauncher_instance_to_json_portable (NuvashaLauncherInstance *self,
+                                           gboolean                 include_directory)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (self), NULL);
 
@@ -357,14 +405,20 @@ nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self)
 
   json_builder_begin_object (builder);
 
+  json_builder_set_member_name (builder, "schema_version");
+  json_builder_add_int_value (builder, 1);
+
   json_builder_set_member_name (builder, "id");
   json_builder_add_string_value (builder, self->id);
 
   json_builder_set_member_name (builder, "name");
   json_builder_add_string_value (builder, self->name);
 
-  json_builder_set_member_name (builder, "directory");
-  json_builder_add_string_value (builder, self->directory);
+  if (include_directory)
+    {
+      json_builder_set_member_name (builder, "directory");
+      json_builder_add_string_value (builder, self->directory);
+    }
 
   json_builder_set_member_name (builder, "minecraft_version");
   json_builder_add_string_value (builder, self->minecraft_version);
@@ -373,16 +427,24 @@ nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self)
   json_builder_add_string_value (builder,
                                  nuvashalauncher_loader_to_string (self->loader));
 
-  add_optional_member (builder, "loader_version", self->loader_version);
-  add_optional_member (builder, "icon", self->icon);
-  add_optional_member (builder, "java_path", self->java_path);
+  add_nonempty_string (builder, "loader_version", self->loader_version);
 
-  add_optional_member (builder, "jvm_args", self->jvm_args);
+  if (self->icon != NULL && *self->icon != '\0')
+    {
+      const char *icon_val = self->icon;
+      gsize dir_len = self->directory != NULL ? strlen (self->directory) : 0;
+      if (dir_len > 0 && strncmp (self->icon, self->directory, dir_len) == 0 &&
+          self->icon[dir_len] == '/' && self->icon[dir_len + 1] != '\0')
+        icon_val = self->icon + dir_len + 1;
+      add_nonempty_string (builder, "icon", icon_val);
+    }
+
+  add_nonempty_string (builder, "java_path", self->java_path);
+  add_nonempty_string (builder, "jvm_args", self->jvm_args);
   add_positive_int64 (builder, "memory_mib", (gint64) self->memory_mib);
   add_positive_int64 (builder, "min_memory_mib", (gint64) self->min_memory_mib);
   add_positive_int64 (builder, "permgen_mib", (gint64) self->permgen_mib);
-  if (self->account_id != NULL && self->account_id[0] != '\0')
-    add_optional_member (builder, "account_id", self->account_id);
+  add_nonempty_string (builder, "account_id", self->account_id);
   add_positive_int64 (builder, "game_width", (gint64) self->game_width);
   add_positive_int64 (builder, "game_height", (gint64) self->game_height);
   if (self->game_fullscreen >= 0)
@@ -406,15 +468,18 @@ nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self)
       json_builder_add_boolean_value (builder, self->use_mangohud != 0);
     }
   add_positive_int64 (builder, "play_seconds", (gint64) self->play_seconds);
-  add_positive_int64 (builder, "last_played_at", self->last_played_at);
-  add_positive_int64 (builder, "created_at", self->created_at);
+  add_timestamp_iso8601 (builder, "last_played_at", self->last_played_at);
+  add_timestamp_iso8601 (builder, "created_at", self->created_at);
   add_positive_int64 (builder, "launch_count", (gint64) self->launch_count);
   add_positive_int64 (builder, "crash_count", (gint64) self->crash_count);
-  add_optional_member (builder, "modpack_name", self->modpack_name);
-  add_optional_member (builder, "modpack_summary", self->modpack_summary);
-  add_optional_member (builder, "modpack_version_id", self->modpack_version_id);
 
   json_builder_end_object (builder);
 
   return json_builder_get_root (builder);
+}
+
+JsonNode *
+nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self)
+{
+  return nuvashalauncher_instance_to_json_portable (self, TRUE);
 }

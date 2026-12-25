@@ -150,16 +150,21 @@ on_archive_parsed (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
       return;
     }
 
-  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (update->directory);
-  g_auto (GStrv) paths = record != NULL
-    ? g_key_file_get_string_list (record, "Modpack", "files", NULL, NULL) : NULL;
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (update->directory);
   g_autoptr (GPtrArray) available = nuvashalauncher_modpack_optional_client_files (update->pack);
   g_autoptr (GPtrArray) chosen = g_ptr_array_new ();
-  for (guint i = 0; paths != NULL && i < available->len; i++)
+  for (guint i = 0; meta != NULL && meta->files != NULL && i < available->len; i++)
     {
       NuvashaLauncherModpackFile *file = g_ptr_array_index (available, i);
-      if (g_strv_contains ((const char * const *) paths, file->path))
-        g_ptr_array_add (chosen, file);
+      for (guint j = 0; j < meta->files->len; j++)
+        {
+          if (g_strcmp0 (g_ptr_array_index (meta->files, j), file->path) == 0)
+            {
+              g_ptr_array_add (chosen, file);
+              break;
+            }
+        }
     }
 
   nuvashalauncher_download_set_detail (update->download, _("Preparing modpack update"));
@@ -321,10 +326,11 @@ static void
 refresh_installed_version (ModpackPicker *picker, NuvashaLauncherInstance *instance)
 {
   g_autofree char *directory = instance_string (instance, "directory");
-  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
   g_clear_pointer (&picker->installed_id, g_free);
-  if (record != NULL)
-    picker->installed_id = g_key_file_get_string (record, "Modpack", "publication-id", NULL);
+  if (meta != NULL)
+    picker->installed_id = g_strdup (meta->version_id);
 
   for (GtkWidget *row = gtk_widget_get_first_child (GTK_WIDGET (picker->list));
        row != NULL; row = gtk_widget_get_next_sibling (row))
@@ -539,9 +545,8 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
    * overrides from the previous pack version), then upsert new .index.json
    * entries per content type. */
   {
-    g_autoptr (GKeyFile) prev_record = nuvashalauncher_modpack_read_inventory (up->directory);
-    g_auto (GStrv) prev_files = prev_record != NULL
-      ? g_key_file_get_string_list (prev_record, "Modpack", "files", NULL, NULL) : NULL;
+    g_autoptr (NuvashaLauncherModpackMetadata) prev_meta =
+      nuvashalauncher_modpack_metadata_read (up->directory);
 
     static const struct {
       NuvashaLauncherContentType type;
@@ -558,11 +563,11 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
     for (gsize ti = 0; ti < G_N_ELEMENTS (cfolders); ti++)
       remove_per_type[ti] = g_ptr_array_new_with_free_func (g_free);
 
-    if (prev_files != NULL)
+    if (prev_meta != NULL && prev_meta->files != NULL && prev_meta->files->len > 0)
       {
-        for (guint i = 0; prev_files[i] != NULL; i++)
+        for (guint i = 0; i < prev_meta->files->len; i++)
           {
-            const char *rel = prev_files[i];
+            const char *rel = g_ptr_array_index (prev_meta->files, i);
             if (!nuvashalauncher_modpack_path_is_safe (rel))
               continue;
             if (g_hash_table_contains (keep_rel_paths, rel))
@@ -658,19 +663,16 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       }
   }
 
-  g_autoptr (GKeyFile) record = g_key_file_new ();
-  g_key_file_set_string (record, "Modpack", "provider", "CurseForge");
-  g_key_file_set_string (record, "Modpack", "project-id", up->project_id);
-  g_key_file_set_string (record, "Modpack", "publication-id", up->version_id);
-  if (up->version_name != NULL && *up->version_name != '\0')
-    g_key_file_set_string (record, "Modpack", "publication-version", up->version_name);
-  if (new_pack_files->len > 0)
-    g_key_file_set_string_list (record, "Modpack", "files",
-                                (const char *const *) new_pack_files->pdata,
-                                new_pack_files->len);
-  g_autofree char *inv_path =
-    g_build_filename (up->directory, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
-  g_key_file_save_to_file (record, inv_path, NULL);
+  NuvashaLauncherModpackMetadata new_meta = {
+    .provider = (char *) "CurseForge",
+    .name = up->pack->name,
+    .project_id = up->project_id,
+    .version_id = up->version_id,
+    .version_name = (up->version_name != NULL && *up->version_name != '\0')
+                      ? up->version_name : up->pack->version,
+    .files = new_pack_files,
+  };
+  nuvashalauncher_modpack_metadata_write (up->directory, &new_meta, NULL);
 
   g_task_return_boolean (task, TRUE);
 }
@@ -1249,19 +1251,18 @@ open_version_picker (AdwActionRow *row G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherInstancePage *page = user_data;
   g_autofree char *directory = instance_string (page->instance, "directory");
-  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
-  g_autofree char *project = record != NULL
-    ? g_key_file_get_string (record, "Modpack", "project-id", NULL) : NULL;
-  if (project == NULL || *project == '\0')
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
+  if (meta == NULL || meta->project_id == NULL || *meta->project_id == '\0')
     return;
-  g_autofree char *provider = record != NULL
-    ? g_key_file_get_string (record, "Modpack", "provider", NULL) : NULL;
-  gboolean is_cf = g_strcmp0 (provider, "CurseForge") == 0;
+  gboolean is_cf = g_strcmp0 (meta->provider, "CurseForge") == 0;
 
   g_autoptr (GCancellable) cancellable = g_cancellable_new ();
-  g_autofree char *name = instance_string (page->instance, "modpack-name");
+  const char *pack_name = (meta->name != NULL && *meta->name != '\0') ? meta->name : NULL;
+  g_autofree char *fallback_name = pack_name == NULL ? instance_string (page->instance, "name") : NULL;
   AdwDialog *dialog = nuvashalauncher_modrinth_version_picker_open (
-    GTK_WIDGET (page), name, cancellable, &page->modpack_picker);
+    GTK_WIDGET (page), pack_name != NULL ? pack_name : fallback_name,
+    cancellable, &page->modpack_picker);
   if (dialog == NULL)
     return;
 
@@ -1269,7 +1270,7 @@ open_version_picker (AdwActionRow *row G_GNUC_UNUSED, gpointer user_data)
   g_weak_ref_init (&picker->page, page);
   picker->cancellable = g_steal_pointer (&cancellable);
   picker->dialog = g_object_ref (dialog);
-  picker->project_id = g_steal_pointer (&project);
+  picker->project_id = g_strdup (meta->project_id);
   picker->is_curseforge = is_cf;
   if (is_cf)
     {
@@ -1290,10 +1291,9 @@ GtkWidget *
 instance_page_modpack_action_new (NuvashaLauncherInstancePage *page)
 {
   g_autofree char *directory = instance_string (page->instance, "directory");
-  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
-  g_autofree char *project = record != NULL
-    ? g_key_file_get_string (record, "Modpack", "project-id", NULL) : NULL;
-  if (project == NULL || *project == '\0')
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
+  if (meta == NULL || meta->project_id == NULL || *meta->project_id == '\0')
     return NULL;
 
   GtkWidget *row = adw_action_row_new ();

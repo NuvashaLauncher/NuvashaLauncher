@@ -252,11 +252,13 @@ file_store_write (const char *path,
   g_mkdir_with_parents (dir, 0700);
 
   json_builder_begin_object (builder);
-  json_builder_set_member_name (builder, "active");
-  if (active_id != NULL)
-    json_builder_add_string_value (builder, active_id);
-  else
-    json_builder_add_null_value (builder);
+  json_builder_set_member_name (builder, "schema_version");
+  json_builder_add_int_value (builder, 1);
+  if (active_id != NULL && *active_id != '\0')
+    {
+      json_builder_set_member_name (builder, "active");
+      json_builder_add_string_value (builder, active_id);
+    }
 
   json_builder_set_member_name (builder, "accounts");
   json_builder_begin_array (builder);
@@ -266,6 +268,8 @@ file_store_write (const char *path,
   json_builder_end_object (builder);
 
   root = json_builder_get_root (builder);
+  json_generator_set_pretty (generator, TRUE);
+  json_generator_set_indent (generator, 2);
   json_generator_set_root (generator, root);
   data = json_generator_to_data (generator, NULL);
 

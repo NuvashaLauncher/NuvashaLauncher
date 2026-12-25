@@ -255,7 +255,7 @@ test_export_atomic_failure_and_exclusions (void)
   g_assert_cmpint (g_stat (indexed_file, &info), ==, 0);
   gint64 mtime = (gint64) info.st_mtime * G_USEC_PER_SEC + info.st_mtim.tv_nsec / 1000;
   g_autofree char *indexed = g_strdup_printf (
-    "{\"version\":2,\"entries\":{\"keep.jar\":{"
+    "{\"schema_version\":1,\"entries\":{\"keep.jar\":{"
     "\"filename\":\"keep.jar\",\"size\":8,\"mtime_usec\":%" G_GINT64_FORMAT
     ",\"hash\":\"%s\",\"hash512\":\"%s\","
     "\"download_url\":\"https://cdn.modrinth.com/data/example/versions/example/keep.jar\"}}}",

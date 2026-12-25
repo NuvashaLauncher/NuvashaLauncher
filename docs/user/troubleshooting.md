@@ -240,9 +240,9 @@ These messages come from the shared download layer and are reused by instance cr
 
 ### “Choose another instance name or directory.”
 
-**Cause:** the name is empty, contains a forbidden component, or the path is not usable. The same summary is used when `instances.json` cannot be read.
+**Cause:** the name is empty, contains a forbidden component, or the path is not usable. The same summary is used when an `instance.json` file cannot be read.
 
-**Diagnose:** try a simple name with no slashes. If it affects every instance at startup, the registry at `<user data>/nuvashalauncher/instances.json` may be corrupt; keep a copy before changing anything.
+**Diagnose:** try a simple name with no slashes. If an instance fails to load at startup, its `<instance>/instance.json` may be corrupt (Nuvasha quarantines unreadable files as `instance.json.corrupt` so other instances continue loading).
 
 ## Game metadata
 

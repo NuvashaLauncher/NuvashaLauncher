@@ -169,23 +169,12 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
       return NULL;
     }
 
-  /* NuvashaLauncher stores Forge and NeoForge 1.20.1 loader versions with
-   * the <mc_version>- prefix (e.g. "1.20.1-47.2.0"). */
   if (pack->loader_version != NULL && pack->loader_version[0] != '\0')
     {
-      gboolean needs_prefix = (pack->loader == NUVASHALAUNCHER_LOADER_FORGE) ||
-                              (pack->loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
-                               g_strcmp0 (pack->minecraft_version, "1.20.1") == 0);
-      if (needs_prefix)
-        {
-          g_autofree char *mc_dash = g_strconcat (pack->minecraft_version, "-", NULL);
-          if (!g_str_has_prefix (pack->loader_version, mc_dash))
-            {
-              char *prefixed = g_strconcat (mc_dash, pack->loader_version, NULL);
-              g_free (pack->loader_version);
-              pack->loader_version = prefixed;
-            }
-        }
+      char *normalized = nuvashalauncher_loader_version_normalize (
+        pack->loader, pack->minecraft_version, pack->loader_version);
+      g_free (pack->loader_version);
+      pack->loader_version = normalized;
     }
 
   if (json_object_has_member (obj, "files"))
@@ -328,6 +317,7 @@ cf_path_is_safe (const char *rel)
   for (guint i = 0; parts[i] != NULL; i++)
     {
       if (g_str_equal (parts[i], ".index.json") ||
+          g_str_equal (parts[i], "instance.json") ||
           g_str_equal (parts[i], NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
           g_str_equal (parts[i], NUVASHALAUNCHER_MODPACK_RECOVERY_FILE))
         return FALSE;
@@ -563,7 +553,9 @@ count_overrides_dir (const char *base_dir,
       if (name[0] == '.')
         continue;
       if (rel_prefix[0] == '\0' &&
-          (g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
+          (g_str_equal (name, "instance.json") ||
+           g_str_equal (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
+           g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
            g_str_equal (name, "natives") || g_str_equal (name, "saves") ||
            g_str_equal (name, "screenshots") || g_str_equal (name, "servers.dat") ||
            g_str_equal (name, "servers.dat_old")))
@@ -626,7 +618,9 @@ export_overrides_dir (struct archive   *a,
       if (name[0] == '.')
         continue;
       if (rel_prefix[0] == '\0' &&
-          (g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
+          (g_str_equal (name, "instance.json") ||
+           g_str_equal (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
+           g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
            g_str_equal (name, "natives") || g_str_equal (name, "saves") ||
            g_str_equal (name, "screenshots") || g_str_equal (name, "servers.dat") ||
            g_str_equal (name, "servers.dat_old")))
@@ -763,24 +757,16 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
       loader_version != NULL && loader_version[0] != '\0')
     {
       g_autofree char *lid = NULL;
-      g_autofree char *mc_dash = (mc_version != NULL && mc_version[0] != '\0')
-        ? g_strconcat (mc_version, "-", NULL) : NULL;
+      const char *bare =
+        nuvashalauncher_loader_version_strip_mc (loader, mc_version, loader_version);
       if (loader == NUVASHALAUNCHER_LOADER_FORGE)
-        {
-          const char *bare = (mc_dash != NULL && g_str_has_prefix (loader_version, mc_dash))
-            ? loader_version + strlen (mc_dash) : loader_version;
-          lid = g_strconcat ("forge-", bare, NULL);
-        }
+        lid = g_strconcat ("forge-", bare, NULL);
       else if (loader == NUVASHALAUNCHER_LOADER_FABRIC)
-        lid = g_strconcat ("fabric-", loader_version, NULL);
+        lid = g_strconcat ("fabric-", bare, NULL);
       else if (loader == NUVASHALAUNCHER_LOADER_QUILT)
-        lid = g_strconcat ("quilt-", loader_version, NULL);
+        lid = g_strconcat ("quilt-", bare, NULL);
       else if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
-        {
-          const char *bare = (mc_dash != NULL && g_str_has_prefix (loader_version, mc_dash))
-            ? loader_version + strlen (mc_dash) : loader_version;
-          lid = g_strconcat ("neoforge-", bare, NULL);
-        }
+        lid = g_strconcat ("neoforge-", bare, NULL);
 
       if (lid != NULL)
         {

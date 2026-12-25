@@ -617,6 +617,32 @@ test_components (void)
   g_print ("ok - component versions use stable component ids\n");
 }
 
+static void
+test_loader_version_helpers (void)
+{
+  g_autofree char *v1 = nuvashalauncher_loader_version_normalize (
+    NUVASHALAUNCHER_LOADER_FORGE, "1.12.2", "14.23.5.2860");
+  g_assert_cmpstr (v1, ==, "1.12.2-14.23.5.2860");
+
+  g_autofree char *v2 = nuvashalauncher_loader_version_normalize (
+    NUVASHALAUNCHER_LOADER_FORGE, "1.12.2", "1.12.2-14.23.5.2860");
+  g_assert_cmpstr (v2, ==, "1.12.2-14.23.5.2860");
+
+  g_autofree char *v3 = nuvashalauncher_loader_version_normalize (
+    NUVASHALAUNCHER_LOADER_FABRIC, "1.21.1", "0.16.9");
+  g_assert_cmpstr (v3, ==, "0.16.9");
+
+  const char *s1 = nuvashalauncher_loader_version_strip_mc (
+    NUVASHALAUNCHER_LOADER_FORGE, "1.12.2", "1.12.2-14.23.5.2860");
+  g_assert_cmpstr (s1, ==, "14.23.5.2860");
+
+  const char *s2 = nuvashalauncher_loader_version_strip_mc (
+    NUVASHALAUNCHER_LOADER_FORGE, "1.20.1", "47.3.0");
+  g_assert_cmpstr (s2, ==, "47.3.0");
+
+  g_print ("ok - loader version normalize and strip_mc helpers\n");
+}
+
 int
 main (int argc, char **argv)
 {
@@ -624,6 +650,7 @@ main (int argc, char **argv)
   (void) argv;
 
   test_loader_strings ();
+  test_loader_version_helpers ();
   test_sanitize_name ();
   test_normalize_name ();
   test_jvm_args_survive_null ();

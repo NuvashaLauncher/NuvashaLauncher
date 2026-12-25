@@ -111,9 +111,11 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 
 | Data | Location |
 | --- | --- |
-| Instance registry | `<user data>/nuvashalauncher/instances.json` |
+| Instance metadata | `<instance>/instance.json` (self-contained, portable, `schema_version: 1`) |
+| External instance paths | `<user data>/nuvashalauncher/external-instances.json` (only for instances outside `instances/`) |
+| Modpack metadata | `<instance>/modpack.json` (provider, IDs, ISO-8601 `published_at`, sorted managed `files[]`) |
 | Instance directories | `<user data>/nuvashalauncher/instances/<folder>` by default (or custom path) |
-| Content metadata index | `<instance>/{mods,resourcepacks,shaderpacks}/.index.json`, `<world>/datapacks/.index.json` |
+| Content metadata index | `<instance>/{mods,resourcepacks,shaderpacks}/.index.json`, `<world>/datapacks/.index.json` (`schema_version: 1`, sorted, pretty-printed) |
 | Accounts & active account | `libsecret` (XDG Secret Portal in Flatpak; desktop Secret Service natively) |
 | Shared game files & loaders | `<user data>/nuvashalauncher/` |
 | Launcher Java runtimes | `<user data>/nuvashalauncher/java/` |

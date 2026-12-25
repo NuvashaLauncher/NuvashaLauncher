@@ -27,7 +27,7 @@
 G_BEGIN_DECLS
 
 #define NUVASHALAUNCHER_MODPACK_ERROR (nuvashalauncher_modpack_error_quark ())
-#define NUVASHALAUNCHER_MODPACK_INVENTORY_FILE ".nuvasha-modpack"
+#define NUVASHALAUNCHER_MODPACK_INVENTORY_FILE "modpack.json"
 
 typedef enum {
   NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,     /* the index is not what the format says */
@@ -202,9 +202,30 @@ NuvashaLauncherTaskScope *nuvashalauncher_modpack_install_async (NuvashaLauncher
 NuvashaLauncherInstance *nuvashalauncher_modpack_install_finish (GAsyncResult *result,
                                            GError **error);
 
-/* Managed pack updates use a private sibling tree until commit. */
+/* Managed pack metadata (<instance>/modpack.json), uniform for Modrinth and CurseForge. */
+typedef struct {
+  char *provider;          /* "Modrinth" or "CurseForge" */
+  char *name;
+  char *summary;
+  char *project_id;
+  char *version_id;        /* Modrinth version ID or CurseForge file ID */
+  char *version_name;      /* display/version string */
+  char *channel;           /* "release", "beta", "alpha" */
+  gint64 published_usec;   /* serialized as UTC ISO-8601 "published_at" */
+  char *archive_sha1;      /* Modrinth .mrpack SHA-1 */
+  guint32 archive_murmur2; /* CurseForge .zip Murmur2 */
+  GPtrArray *files;        /* sorted owned char* relative paths owned by the pack */
+} NuvashaLauncherModpackMetadata;
+
+void nuvashalauncher_modpack_metadata_free (NuvashaLauncherModpackMetadata *meta);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherModpackMetadata, nuvashalauncher_modpack_metadata_free)
+
+NuvashaLauncherModpackMetadata *nuvashalauncher_modpack_metadata_read (const char *directory);
+gboolean nuvashalauncher_modpack_metadata_write (const char                           *directory,
+                                                 const NuvashaLauncherModpackMetadata *meta,
+                                                 GError                              **error);
+
 void nuvashalauncher_modpack_identify_publication (NuvashaLauncherInstance *instance);
-GKeyFile *nuvashalauncher_modpack_read_inventory (const char *directory);
 gboolean nuvashalauncher_modpack_link_publication (const char *directory, const char *archive_hash,
   const NuvashaLauncherModrinthVersion *version, GError **error);
 NuvashaLauncherTaskScope *nuvashalauncher_modpack_stage_async (

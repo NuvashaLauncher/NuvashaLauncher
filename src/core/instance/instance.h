@@ -49,6 +49,19 @@ const char *nuvashalauncher_loader_to_string (NuvashaLauncherLoader loader);
 /* Parse the JSON form of a loader. Returns FALSE for unknown values. */
 gboolean nuvashalauncher_loader_from_string (const char *string, NuvashaLauncherLoader *loader);
 
+/* Normalizes a loader version to NuvashaLauncher's internal form: Forge and
+ * NeoForge 1.20.1 carry a "<mc_version>-" prefix (e.g. "1.20.1-47.2.0").
+ * Returns a newly allocated string (or NULL if @loader_version is NULL/empty). */
+char *nuvashalauncher_loader_version_normalize (NuvashaLauncherLoader loader,
+                                                const char           *mc_version,
+                                                const char           *loader_version);
+
+/* Returns @loader_version with any leading "<mc_version>-" prefix stripped for
+ * Forge/NeoForge (pointer into @loader_version, or @loader_version unchanged). */
+const char *nuvashalauncher_loader_version_strip_mc (NuvashaLauncherLoader loader,
+                                                     const char           *mc_version,
+                                                     const char           *loader_version);
+
 /* A name that is safe to use as a directory component: no slashes, no
  * "..", no leading or trailing dots or spaces, never empty. Never
  * returns NULL or an empty string. */
@@ -73,12 +86,20 @@ NuvashaLauncherInstance *nuvashalauncher_instance_new (const char *id,
                                NuvashaLauncherLoader   loader,
                                GError    **error);
 
-/* Reads one instance from a JSON object. Malformed or incomplete input
- * fails with a GError instead of producing a half built instance. */
+/* Reads one instance from a JSON object. If @directory is non-NULL, it supplies
+ * the instance directory when "directory" is omitted (portable instance.json). */
+NuvashaLauncherInstance *nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
+                                                                        const char *directory,
+                                                                        GError    **error);
+
 NuvashaLauncherInstance *nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error);
 
 /* (transfer full). The instance must be valid, see
- * nuvashalauncher_instance_validate(). */
+ * nuvashalauncher_instance_validate(). When @include_directory is FALSE, omits
+ * "directory" and stores in-instance icons as relative paths (portable instance.json). */
+JsonNode *nuvashalauncher_instance_to_json_portable (NuvashaLauncherInstance *self,
+                                                     gboolean                 include_directory);
+
 JsonNode *nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self);
 
 /* TRUE when every field of @self holds a usable value. */

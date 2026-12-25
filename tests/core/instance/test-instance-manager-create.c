@@ -29,9 +29,9 @@ test_create_and_persist (void)
    g_assert_cmpstr (directory_name, ==, "Pack One");
   g_assert_true (g_file_test (directory, G_FILE_TEST_IS_DIR));
 
-  /* The metadata file carries format version 2 and one entry. */
+  /* The per-instance metadata file carries schema_version 1 and omits directory. */
   g_autofree char *metadata_path =
-    g_build_filename (data_dir, "instances.json", NULL);
+    g_build_filename (directory, "instance.json", NULL);
   g_assert_true (g_file_test (metadata_path, G_FILE_TEST_EXISTS));
 
   g_autofree char *text = read_file (metadata_path);
@@ -43,14 +43,11 @@ test_create_and_persist (void)
   g_assert_true (JSON_NODE_HOLDS_OBJECT (root));
 
   JsonObject *object = json_node_get_object (root);
-  JsonNode *version = json_object_get_member (object, "version");
+  JsonNode *version = json_object_get_member (object, "schema_version");
   g_assert_nonnull (version);
   g_assert_cmpint (json_node_get_value_type (version), ==, G_TYPE_INT64);
-  g_assert_cmpint (json_node_get_int (version), ==, 2);
-
-  JsonNode *array = json_object_get_member (object, "instances");
-  g_assert_true (JSON_NODE_HOLDS_ARRAY (array));
-  g_assert_cmpuint (json_array_get_length (json_node_get_array (array)), ==, 1);
+  g_assert_cmpint (json_node_get_int (version), ==, 1);
+  g_assert_false (json_object_has_member (object, "directory"));
 
   /* A fresh manager reads the same instance back. */
   g_autoptr (NuvashaLauncherInstanceManager) fresh = nuvashalauncher_instance_manager_new (data_dir);
@@ -331,16 +328,13 @@ test_load_removes_missing_directory (void)
 }
 
 static void
-assert_quarantined (const char *data_dir, const char *original_text)
+assert_quarantined_file (const char *file_path, const char *original_text)
 {
-  g_autofree char *metadata_path =
-    g_build_filename (data_dir, "instances.json", NULL);
-  g_autofree char *corrupt_path =
-    g_build_filename (data_dir, "instances.json.corrupt", NULL);
+  g_autofree char *corrupt_path = g_strconcat (file_path, ".corrupt", NULL);
 
   /* The unreadable file is kept, never deleted, and the real file is
-   * gone so the next start starts empty. */
-  g_assert_false (g_file_test (metadata_path, G_FILE_TEST_EXISTS));
+   * gone so the next start starts clean. */
+  g_assert_false (g_file_test (file_path, G_FILE_TEST_EXISTS));
   g_assert_true (g_file_test (corrupt_path, G_FILE_TEST_EXISTS));
 
   g_autofree char *kept = read_file (corrupt_path);
@@ -352,25 +346,25 @@ static void
 test_corrupt_file (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
-  g_autofree char *metadata_path =
-    g_build_filename (data_dir, "instances.json", NULL);
+  g_autofree char *inst_dir = g_build_filename (data_dir, "instances", "CorruptPack", NULL);
+  g_autofree char *metadata_path = g_build_filename (inst_dir, "instance.json", NULL);
   const char *garbage = "this is { not json";
+  g_mkdir_with_parents (inst_dir, 0755);
   write_file (metadata_path, garbage);
 
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  g_assert_false (nuvashalauncher_instance_manager_load (manager, &error));
-  g_assert_nonnull (error);
-  g_clear_error (&error);
+  g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
+  g_assert_no_error (error);
 
   g_assert_cmpuint (manager_count (manager), ==, 0);
-  assert_quarantined (data_dir, garbage);
+  assert_quarantined_file (metadata_path, garbage);
 
   remove_recursive (data_dir);
 
-  g_print ("ok - corrupt metadata is quarantined\n");
+  g_print ("ok - corrupt per-instance metadata is quarantined\n");
 }
 
 
@@ -378,26 +372,25 @@ static void
 test_missing_field_file (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
-  g_autofree char *metadata_path =
-    g_build_filename (data_dir, "instances.json", NULL);
-  g_autofree char *text =
-    g_strdup ("{\"version\": 2, \"instances\": [{"
-              "\"id\": \"11111111-2222-3333-4444-555555555555\","
-              "\"name\": \"Broken\"}]}");
+  g_autofree char *inst_dir = g_build_filename (data_dir, "instances", "Broken", NULL);
+  g_autofree char *metadata_path = g_build_filename (inst_dir, "instance.json", NULL);
+  const char *text =
+    "{\"schema_version\": 1,"
+    "\"id\": \"11111111-2222-3333-4444-555555555555\","
+    "\"name\": \"Broken\"}";
+  g_mkdir_with_parents (inst_dir, 0755);
   write_file (metadata_path, text);
 
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  /* An entry without the required fields is a corrupt file, reported
-   * as an error instead of crashing. */
-  g_assert_false (nuvashalauncher_instance_manager_load (manager, &error));
-  g_assert_nonnull (error);
-  g_clear_error (&error);
+  /* An entry without required fields is quarantined without crashing. */
+  g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
+  g_assert_no_error (error);
 
   g_assert_cmpuint (manager_count (manager), ==, 0);
-  assert_quarantined (data_dir, text);
+  assert_quarantined_file (metadata_path, text);
 
   remove_recursive (data_dir);
 
@@ -409,68 +402,71 @@ static void
 test_version_mismatch (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
-  g_autofree char *metadata_path =
-    g_build_filename (data_dir, "instances.json", NULL);
-  const char *text = "{\"version\": 1, \"instances\": []}";
+  g_autofree char *inst_dir = g_build_filename (data_dir, "instances", "BadVersion", NULL);
+  g_autofree char *metadata_path = g_build_filename (inst_dir, "instance.json", NULL);
+  const char *text =
+    "{\"schema_version\": 99,"
+    "\"id\": \"11111111-2222-3333-4444-555555555555\","
+    "\"name\": \"BadVersion\","
+    "\"minecraft_version\": \"1.21.1\","
+    "\"loader\": \"vanilla\"}";
+  g_mkdir_with_parents (inst_dir, 0755);
   write_file (metadata_path, text);
 
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  g_assert_false (nuvashalauncher_instance_manager_load (manager, &error));
-  g_assert_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT);
-  g_clear_error (&error);
+  g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
+  g_assert_no_error (error);
 
   g_assert_cmpuint (manager_count (manager), ==, 0);
-  assert_quarantined (data_dir, text);
+  assert_quarantined_file (metadata_path, text);
 
   remove_recursive (data_dir);
 
-  g_print ("ok - unsupported metadata version\n");
+  g_print ("ok - unsupported metadata schema_version\n");
 }
 
 static void
 test_duplicate_metadata_entries_are_quarantined (void)
 {
   const char *ids[] = {
-    "{\"id\":\"11111111-2222-3333-4444-555555555555\",\"name\":\"One\","
-    "\"directory\":\"/tmp/one\",\"minecraft_version\":\"1.21.1\",\"loader\":\"vanilla\"}",
-    "{\"id\":\"11111111-2222-3333-4444-555555555555\",\"name\":\"Two\","
-    "\"directory\":\"/tmp/two\",\"minecraft_version\":\"1.21.1\",\"loader\":\"vanilla\"}"
+    "{\"schema_version\":1,\"id\":\"11111111-2222-3333-4444-555555555555\",\"name\":\"One\","
+    "\"minecraft_version\":\"1.21.1\",\"loader\":\"vanilla\"}",
+    "{\"schema_version\":1,\"id\":\"11111111-2222-3333-4444-555555555555\",\"name\":\"Two\","
+    "\"minecraft_version\":\"1.21.1\",\"loader\":\"vanilla\"}"
   };
   const char *names[] = {
-    "{\"id\":\"11111111-2222-3333-4444-555555555555\",\"name\":\"Pack\","
-    "\"directory\":\"/tmp/one\",\"minecraft_version\":\"1.21.1\",\"loader\":\"vanilla\"}",
-    "{\"id\":\"66666666-7777-8888-9999-000000000000\",\"name\":\" pack \","
-    "\"directory\":\"/tmp/two\",\"minecraft_version\":\"1.21.1\",\"loader\":\"vanilla\"}"
+    "{\"schema_version\":1,\"id\":\"11111111-2222-3333-4444-555555555555\",\"name\":\"Pack\","
+    "\"minecraft_version\":\"1.21.1\",\"loader\":\"vanilla\"}",
+    "{\"schema_version\":1,\"id\":\"66666666-7777-8888-9999-000000000000\",\"name\":\" pack \","
+    "\"minecraft_version\":\"1.21.1\",\"loader\":\"vanilla\"}"
   };
 
   for (guint case_index = 0; case_index < 2; case_index++)
     {
       g_autofree char *data_dir = make_tmp_dir ();
-      g_autofree char *metadata_path =
-        g_build_filename (data_dir, "instances.json", NULL);
-      g_autofree char *text = g_strdup_printf (
-        "{\"version\":2,\"instances\":[%s,%s]}",
-        case_index == 0 ? ids[0] : names[0],
-        case_index == 0 ? ids[1] : names[1]);
+      g_autofree char *dir_a = g_build_filename (data_dir, "instances", "A", NULL);
+      g_autofree char *dir_b = g_build_filename (data_dir, "instances", "B", NULL);
+      g_autofree char *meta_a = g_build_filename (dir_a, "instance.json", NULL);
+      g_autofree char *meta_b = g_build_filename (dir_b, "instance.json", NULL);
       g_autoptr (GError) error = NULL;
       g_autoptr (NuvashaLauncherInstanceManager) manager =
         nuvashalauncher_instance_manager_new (data_dir);
 
-      write_file (metadata_path, text);
-      g_assert_false (nuvashalauncher_instance_manager_load (manager, &error));
-      g_assert_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                      NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT);
-      g_clear_error (&error);
-      g_assert_cmpuint (manager_count (manager), ==, 0);
-      assert_quarantined (data_dir, text);
+      g_mkdir_with_parents (dir_a, 0755);
+      g_mkdir_with_parents (dir_b, 0755);
+      write_file (meta_a, case_index == 0 ? ids[0] : names[0]);
+      write_file (meta_b, case_index == 0 ? ids[1] : names[1]);
+
+      g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
+      g_assert_no_error (error);
+      g_assert_cmpuint (manager_count (manager), ==, 1);
       remove_recursive (data_dir);
     }
 
-  g_print ("ok - duplicate ids and normalized names quarantine metadata\n");
+  g_print ("ok - duplicate ids and normalized names are deduplicated on load\n");
 }
 
 
@@ -495,25 +491,26 @@ test_atomic_save_failure (void)
   g_assert_no_error (error);
   g_assert_nonnull (instance);
 
+  g_autofree char *directory = prop_string (instance, "directory");
   g_autofree char *metadata_path =
-    g_build_filename (data_dir, "instances.json", NULL);
+    g_build_filename (directory, "instance.json", NULL);
   g_autofree char *before = read_file (metadata_path);
-  g_assert_cmpuint (count_entries (data_dir), ==, 2);
+  guint entries_before = count_entries (directory);
 
-  /* Without write permission on the directory the save must fail
+  /* Without write permission on the instance directory the save must fail
    * without touching the old file and without leaving a temporary
    * file behind. */
-  g_assert_cmpint (g_chmod (data_dir, 0500), ==, 0);
+  g_assert_cmpint (g_chmod (directory, 0500), ==, 0);
 
   g_assert_false (nuvashalauncher_instance_manager_save (manager, &error));
   g_assert_nonnull (error);
   g_clear_error (&error);
 
-  g_assert_cmpint (g_chmod (data_dir, 0700), ==, 0);
+  g_assert_cmpint (g_chmod (directory, 0700), ==, 0);
 
   g_autofree char *after = read_file (metadata_path);
   g_assert_cmpstr (after, ==, before);
-  g_assert_cmpuint (count_entries (data_dir), ==, 2);
+  g_assert_cmpuint (count_entries (directory), ==, entries_before);
 
   g_object_unref (instance);
   remove_recursive (data_dir);
@@ -526,18 +523,21 @@ test_migrated_instance_directory (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
   g_autofree char *instances_root = g_build_filename (data_dir, "instances", NULL);
-  g_autofree char *target_dir = g_build_filename (instances_root, "MigratedPack", NULL);
+  g_autofree char *target_dir = g_build_filename (instances_root, "PortablePack", NULL);
   g_mkdir_with_parents (target_dir, 0755);
 
-  /* Write metadata pointing to an old absolute path from a previous machine or username */
-  g_autofree char *metadata_path = g_build_filename (data_dir, "instances.json", NULL);
+  /* Drop a self-contained portable instance folder with relative icon and ISO-8601 timestamp */
+  g_autofree char *metadata_path = g_build_filename (target_dir, "instance.json", NULL);
   const char *json_text =
-    "{\"version\": 2, \"instances\": ["
-    "{\"id\": \"30eef7f3-eeb8-4ef7-bca9-59ebfcbc908c\", "
-    "\"name\": \"MigratedPack\", "
-    "\"directory\": \"/home/nonexistentuser/.local/share/nuvashalauncher/instances/MigratedPack\", "
-    "\"minecraft_version\": \"1.21.1\", "
-    "\"loader\": \"vanilla\"}]}";
+    "{\n"
+    "  \"schema_version\": 1,\n"
+    "  \"id\": \"30eef7f3-eeb8-4ef7-bca9-59ebfcbc908c\",\n"
+    "  \"name\": \"PortablePack\",\n"
+    "  \"minecraft_version\": \"1.21.1\",\n"
+    "  \"loader\": \"vanilla\",\n"
+    "  \"icon\": \"icon.png\",\n"
+    "  \"created_at\": \"2026-01-15T12:30:00Z\"\n"
+    "}\n";
   g_assert_true (g_file_set_contents (metadata_path, json_text, -1, NULL));
 
   g_autoptr (NuvashaLauncherInstanceManager) manager = nuvashalauncher_instance_manager_new (data_dir);
@@ -549,35 +549,44 @@ test_migrated_instance_directory (void)
   NuvashaLauncherInstance *instance =
     g_list_model_get_item (G_LIST_MODEL (nuvashalauncher_instance_manager_get_instances (manager)), 0);
   g_autofree char *loaded_dir = prop_string (instance, "directory");
+  g_autofree char *loaded_icon = prop_string (instance, "icon");
+  g_autofree char *expected_icon = g_build_filename (target_dir, "icon.png", NULL);
   g_assert_cmpstr (loaded_dir, ==, target_dir);
+  g_assert_cmpstr (loaded_icon, ==, expected_icon);
+  gint64 created_at = 0;
+  g_object_get (instance, "created-at", &created_at, NULL);
+  g_assert_cmpint (created_at, >, 0);
   g_object_unref (instance);
 
-  /* check_instance_directories should not delete this migrated instance */
+  /* check_instance_directories should not delete this portable instance */
   check_instance_directories (manager);
   g_assert_cmpuint (manager_count (manager), ==, 1);
 
   remove_recursive (data_dir);
-  g_print ("ok - migrated instance directory from another machine resolves and survives\n");
+  g_print ("ok - portable instance folder with relative icon and ISO-8601 timestamp loads cleanly\n");
 }
 
 static void
 test_relative_instance_directory (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
-  g_autofree char *instances_root = g_build_filename (data_dir, "instances", NULL);
-  g_autofree char *target_dir = g_build_filename (instances_root, "RelativePack", NULL);
-  g_mkdir_with_parents (target_dir, 0755);
+  g_autofree char *ext_dir = g_build_filename (data_dir, "custom-external", NULL);
+  g_mkdir_with_parents (ext_dir, 0755);
 
-  /* Write metadata containing a relative directory subfolder */
-  g_autofree char *metadata_path = g_build_filename (data_dir, "instances.json", NULL);
-  const char *json_text =
-    "{\"version\": 2, \"instances\": ["
-    "{\"id\": \"5f73f8ad-7d72-46ce-aee7-4d989f66bb6b\", "
-    "\"name\": \"RelativePack\", "
-    "\"directory\": \"RelativePack\", "
-    "\"minecraft_version\": \"1.21.1\", "
-    "\"loader\": \"vanilla\"}]}";
-  g_assert_true (g_file_set_contents (metadata_path, json_text, -1, NULL));
+  /* External instance registered via external-instances.json */
+  g_autofree char *inst_meta = g_build_filename (ext_dir, "instance.json", NULL);
+  const char *inst_json =
+    "{\"schema_version\": 1,"
+    "\"id\": \"5f73f8ad-7d72-46ce-aee7-4d989f66bb6b\","
+    "\"name\": \"ExternalPack\","
+    "\"minecraft_version\": \"1.21.1\","
+    "\"loader\": \"vanilla\"}";
+  g_assert_true (g_file_set_contents (inst_meta, inst_json, -1, NULL));
+
+  g_autofree char *ext_registry = g_build_filename (data_dir, "external-instances.json", NULL);
+  g_autofree char *reg_json = g_strdup_printf (
+    "{\"schema_version\": 1, \"directories\": [\"%s\"]}", ext_dir);
+  g_assert_true (g_file_set_contents (ext_registry, reg_json, -1, NULL));
 
   g_autoptr (NuvashaLauncherInstanceManager) manager = nuvashalauncher_instance_manager_new (data_dir);
   g_autoptr (GError) error = NULL;
@@ -588,11 +597,11 @@ test_relative_instance_directory (void)
   NuvashaLauncherInstance *instance =
     g_list_model_get_item (G_LIST_MODEL (nuvashalauncher_instance_manager_get_instances (manager)), 0);
   g_autofree char *loaded_dir = prop_string (instance, "directory");
-  g_assert_cmpstr (loaded_dir, ==, target_dir);
+  g_assert_cmpstr (loaded_dir, ==, ext_dir);
   g_object_unref (instance);
 
   remove_recursive (data_dir);
-  g_print ("ok - relative instance directory in instances.json loads properly\n");
+  g_print ("ok - external instance directory in external-instances.json loads properly\n");
 }
 
 int

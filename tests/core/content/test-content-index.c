@@ -132,7 +132,7 @@ test_concurrent_updates_are_serialized (void)
     gsize length = 0;
 
     g_assert_true (g_file_get_contents (index_path, &metadata, &length, NULL));
-    g_assert_nonnull (g_strstr_len (metadata, (gssize) length, "\"version\":2"));
+    g_assert_nonnull (g_strstr_len (metadata, (gssize) length, "\"schema_version\" : 1"));
     g_assert_nonnull (g_strstr_len (metadata, (gssize) length, "first.jar"));
     g_assert_nonnull (g_strstr_len (metadata, (gssize) length, "second.jar"));
   }
@@ -198,26 +198,28 @@ test_invalid_entry_fails_without_partial_results (void)
   g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-content-index-bad-XXXXXX", NULL);
   g_autofree char *directory = g_build_filename (root, "mods", NULL);
   g_autofree char *consolidated = g_build_filename (directory, ".index.json", NULL);
+  g_autofree char *corrupt = g_build_filename (directory, ".index.json.corrupt", NULL);
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
 
   g_assert_cmpint (g_mkdir_with_parents (directory, 0700), ==, 0);
   g_assert_true (g_file_set_contents (consolidated,
-                                      "{\"version\":1,\"entries\":{}}",
+                                      "{\"schema_version\":99,\"entries\":{}}",
                                       -1, NULL));
   {
     LoadWait wait = { .loop = loop };
     wait.operation = nuvashalauncher_content_index_load_async (
       root, NUVASHALAUNCHER_CONTENT_MOD, load_done, &wait);
     g_main_loop_run (loop);
-    g_assert_null (wait.entries);
-    g_assert_error (wait.error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                    NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID);
-    g_clear_error (&wait.error);
+    g_assert_no_error (wait.error);
+    g_assert_nonnull (wait.entries);
+    g_assert_cmpuint (wait.entries->len, ==, 0);
+    g_assert_true (g_file_test (corrupt, G_FILE_TEST_EXISTS));
+    g_ptr_array_unref (wait.entries);
   }
 
   g_main_loop_unref (loop);
   test_remove_tree (root);
-  g_print ("ok - an invalid content index fails atomically\n");
+  g_print ("ok - an invalid content index is quarantined cleanly\n");
 }
 
 static void
@@ -305,6 +307,141 @@ test_murmur2_and_empty_provider_persistence (void)
   test_remove_tree (root);
 }
 
+static void
+test_full_field_roundtrip_and_sorting (void)
+{
+  g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-content-index-full-XXXXXX", NULL);
+  g_autofree char *mods = g_build_filename (root, "mods", NULL);
+  g_autoptr (GError) error = NULL;
+  g_assert_cmpint (g_mkdir (mods, 0755), ==, 0);
+
+  g_autoptr (GPtrArray) provided = g_ptr_array_new ();
+  g_ptr_array_add (provided, (gpointer) "alias-a");
+  g_autoptr (GPtrArray) req = g_ptr_array_new ();
+  g_ptr_array_add (req, (gpointer) "dep-req");
+  g_autoptr (GPtrArray) opt = g_ptr_array_new ();
+  g_ptr_array_add (opt, (gpointer) "dep-opt");
+  g_autoptr (GPtrArray) inc = g_ptr_array_new ();
+  g_ptr_array_add (inc, (gpointer) "dep-bad");
+
+  NuvashaLauncherContentIndexEntry z_entry = {
+    .filename = "zeta.jar",
+    .size = 1024,
+    .mtime_usec = 1700000000123456,
+    .murmur2 = 0xCAFEBABEu,
+    .hash = "sha1-zeta",
+    .hash512 = "sha512-zeta",
+    .download_url = "https://cdn.example/zeta.jar",
+    .env_client = "optional",
+    .env_server = "unsupported",
+    .provider = "CurseForge",
+    .project_id = "99999",
+    .local_id = "zeta",
+    .local_version = "2.0.0",
+    .project_name = "Zeta Mod",
+    .description = "A full-field test entry",
+    .authors = "Alice, Bob",
+    .homepage = "https://example.org/zeta",
+    .license = "MIT",
+    .update_locked = TRUE,
+    .icon_url = "https://cdn.example/zeta.png",
+    .metadata_checked = TRUE,
+    .local_icon_member = "assets/zeta/icon.png",
+    .local_icon_path = "/tmp/icon.png",
+    .version_id = "54321",
+    .version_name = "Zeta 2.0.0",
+    .provided_ids = provided,
+    .required_dependencies = req,
+    .optional_dependencies = opt,
+    .incompatible_dependencies = inc,
+  };
+  NuvashaLauncherContentIndexEntry a_entry = {
+    .filename = "alpha.jar",
+    .size = 128,
+    .mtime_usec = 1700000000000000,
+    .env_client = "required",
+    .env_server = "required",
+  };
+
+  g_autoptr (GPtrArray) batch = g_ptr_array_new ();
+  g_ptr_array_add (batch, &z_entry);
+  g_ptr_array_add (batch, &a_entry);
+  g_assert_true (nuvashalauncher_content_index_update_batch_sync (
+    root, NUVASHALAUNCHER_CONTENT_MOD, batch, &error));
+  g_assert_no_error (error);
+
+  /* Verify pretty-printed, sorted alphabetically (alpha before zeta), and compact. */
+  g_autofree char *index_path = nuvashalauncher_content_index_path (root, NUVASHALAUNCHER_CONTENT_MOD);
+  g_autofree char *raw = NULL;
+  g_assert_true (g_file_get_contents (index_path, &raw, NULL, &error));
+  g_assert_no_error (error);
+  const char *pos_alpha = strstr (raw, "\"alpha.jar\"");
+  const char *pos_zeta = strstr (raw, "\"zeta.jar\"");
+  g_assert_nonnull (pos_alpha);
+  g_assert_nonnull (pos_zeta);
+  g_assert_true (pos_alpha < pos_zeta);
+  g_assert_null (strstr (raw, "\"manifest_version\""));
+  g_assert_null (strstr (raw, "\"required\""));
+
+  /* Verify every field survives load roundtrip. */
+  g_autoptr (GPtrArray) loaded =
+    nuvashalauncher_content_index_load_sync (root, NUVASHALAUNCHER_CONTENT_MOD, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (loaded->len, ==, 2);
+
+  gboolean found_zeta = FALSE;
+  for (guint i = 0; i < loaded->len; i++)
+    {
+      NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (loaded, i);
+      if (g_strcmp0 (e->filename, "zeta.jar") == 0)
+        {
+          found_zeta = TRUE;
+          g_assert_cmpuint (e->size, ==, 1024);
+          g_assert_cmpint (e->mtime_usec, ==, 1700000000123456);
+          g_assert_cmpuint (e->murmur2, ==, 0xCAFEBABEu);
+          g_assert_cmpstr (e->hash, ==, "sha1-zeta");
+          g_assert_cmpstr (e->hash512, ==, "sha512-zeta");
+          g_assert_cmpstr (e->download_url, ==, "https://cdn.example/zeta.jar");
+          g_assert_cmpstr (e->env_client, ==, "optional");
+          g_assert_cmpstr (e->env_server, ==, "unsupported");
+          g_assert_cmpstr (e->provider, ==, "CurseForge");
+          g_assert_cmpstr (e->project_id, ==, "99999");
+          g_assert_cmpstr (e->local_id, ==, "zeta");
+          g_assert_cmpstr (e->local_version, ==, "2.0.0");
+          g_assert_cmpstr (e->project_name, ==, "Zeta Mod");
+          g_assert_cmpstr (e->description, ==, "A full-field test entry");
+          g_assert_cmpstr (e->authors, ==, "Alice, Bob");
+          g_assert_cmpstr (e->homepage, ==, "https://example.org/zeta");
+          g_assert_cmpstr (e->license, ==, "MIT");
+          g_assert_true (e->update_locked);
+          g_assert_cmpstr (e->icon_url, ==, "https://cdn.example/zeta.png");
+          g_assert_true (e->metadata_checked);
+          g_assert_cmpstr (e->local_icon_member, ==, "assets/zeta/icon.png");
+          g_assert_cmpstr (e->local_icon_path, ==, "/tmp/icon.png");
+          g_assert_cmpstr (e->version_id, ==, "54321");
+          g_assert_cmpstr (e->version_name, ==, "Zeta 2.0.0");
+          g_assert_cmpuint (e->provided_ids->len, ==, 1);
+          g_assert_cmpstr (g_ptr_array_index (e->provided_ids, 0), ==, "alias-a");
+          g_assert_cmpuint (e->required_dependencies->len, ==, 1);
+          g_assert_cmpstr (g_ptr_array_index (e->required_dependencies, 0), ==, "dep-req");
+          g_assert_cmpuint (e->optional_dependencies->len, ==, 1);
+          g_assert_cmpstr (g_ptr_array_index (e->optional_dependencies, 0), ==, "dep-opt");
+          g_assert_cmpuint (e->incompatible_dependencies->len, ==, 1);
+          g_assert_cmpstr (g_ptr_array_index (e->incompatible_dependencies, 0), ==, "dep-bad");
+        }
+      else if (g_strcmp0 (e->filename, "alpha.jar") == 0)
+        {
+          g_assert_cmpstr (e->env_client, ==, "required");
+          g_assert_cmpstr (e->env_server, ==, "required");
+          g_assert_false (e->update_locked);
+          g_assert_false (e->metadata_checked);
+        }
+    }
+  g_assert_true (found_zeta);
+
+  test_remove_tree (root);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -316,5 +453,7 @@ main (int argc, char **argv)
                    test_invalid_entry_fails_without_partial_results);
   g_test_add_func ("/content-index/murmur2-and-empty-provider",
                    test_murmur2_and_empty_provider_persistence);
+  g_test_add_func ("/content-index/full-field-roundtrip-and-sorting",
+                   test_full_field_roundtrip_and_sorting);
   return g_test_run ();
 }

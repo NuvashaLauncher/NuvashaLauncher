@@ -4,9 +4,11 @@
 
 #define _GNU_SOURCE
 #include "modpack-install-private.h"
+#include "curseforge/curseforge.h"
 #include "instance/instance-components.h"
 #include "instance/instance-manager-private.h"
 #include "util/fs.h"
+#include "util/json.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -15,32 +17,197 @@
 
 #define PACK_GROUP "Modpack"
 
-GKeyFile *
-nuvashalauncher_modpack_read_inventory (const char *directory)
+void
+nuvashalauncher_modpack_metadata_free (NuvashaLauncherModpackMetadata *meta)
 {
+  if (meta == NULL)
+    return;
+  g_free (meta->provider);
+  g_free (meta->name);
+  g_free (meta->summary);
+  g_free (meta->project_id);
+  g_free (meta->version_id);
+  g_free (meta->version_name);
+  g_free (meta->channel);
+  g_free (meta->archive_sha1);
+  g_clear_pointer (&meta->files, g_ptr_array_unref);
+  g_free (meta);
+}
+
+static gint
+cmp_str_ptr (gconstpointer a, gconstpointer b)
+{
+  const char *sa = *(const char *const *) a;
+  const char *sb = *(const char *const *) b;
+  return g_strcmp0 (sa, sb);
+}
+
+NuvashaLauncherModpackMetadata *
+nuvashalauncher_modpack_metadata_read (const char *directory)
+{
+  if (directory == NULL || *directory == '\0')
+    return NULL;
+
   g_autofree char *path = g_build_filename (directory, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
   g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GKeyFile) record = g_key_file_new ();
-
-  if (g_file_query_file_type (file, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL) !=
-      G_FILE_TYPE_REGULAR ||
-      !g_key_file_load_from_file (record, path, G_KEY_FILE_NONE, NULL))
+  if (g_file_query_file_type (file, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL) != G_FILE_TYPE_REGULAR)
     return NULL;
-  return g_steal_pointer (&record);
+
+  g_autofree char *contents = NULL;
+  gsize length = 0;
+  if (!nuvashalauncher_fs_get_contents_within (path, 16 * 1024 * 1024, &contents, &length, NULL))
+    return NULL;
+
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, contents, (gssize) length, NULL))
+    return NULL;
+
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    return NULL;
+
+  JsonObject *obj = json_node_get_object (root);
+  NuvashaLauncherModpackMetadata *meta = g_new0 (NuvashaLauncherModpackMetadata, 1);
+  meta->provider = nuvashalauncher_json_object_dup_string (obj, "provider");
+  meta->name = nuvashalauncher_json_object_dup_string (obj, "name");
+  meta->summary = nuvashalauncher_json_object_dup_string (obj, "summary");
+  meta->project_id = nuvashalauncher_json_object_dup_string (obj, "project_id");
+  meta->version_id = nuvashalauncher_json_object_dup_string (obj, "version_id");
+  meta->version_name = nuvashalauncher_json_object_dup_string (obj, "version_name");
+  meta->channel = nuvashalauncher_json_object_dup_string (obj, "channel");
+  meta->archive_sha1 = nuvashalauncher_json_object_dup_string (obj, "archive_sha1");
+
+  g_autofree char *pub_at = nuvashalauncher_json_object_dup_string (obj, "published_at");
+  if (pub_at != NULL && *pub_at != '\0')
+    {
+      g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (pub_at, NULL);
+      if (dt != NULL)
+        meta->published_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+                               g_date_time_get_microsecond (dt);
+    }
+
+  if (json_object_has_member (obj, "archive_murmur2"))
+    {
+      JsonNode *n = json_object_get_member (obj, "archive_murmur2");
+      if (n != NULL && JSON_NODE_HOLDS_VALUE (n) && json_node_get_value_type (n) == G_TYPE_INT64)
+        {
+          gint64 v = json_node_get_int (n);
+          if (v > 0 && v <= G_MAXUINT32)
+            meta->archive_murmur2 = (guint32) v;
+        }
+    }
+
+  meta->files = g_ptr_array_new_with_free_func (g_free);
+  if (json_object_has_member (obj, "files"))
+    {
+      JsonNode *fn = json_object_get_member (obj, "files");
+      if (fn != NULL && JSON_NODE_HOLDS_ARRAY (fn))
+        {
+          JsonArray *fa = json_node_get_array (fn);
+          for (guint i = 0; i < json_array_get_length (fa); i++)
+            {
+              const char *s = json_array_get_string_element (fa, i);
+              if (s != NULL && *s != '\0')
+                g_ptr_array_add (meta->files, g_strdup (s));
+            }
+        }
+    }
+
+  return meta;
+}
+
+static void
+add_opt_str (JsonBuilder *b, const char *key, const char *val)
+{
+  if (val == NULL || *val == '\0')
+    return;
+  json_builder_set_member_name (b, key);
+  json_builder_add_string_value (b, val);
 }
 
 gboolean
-nuvashalauncher_modpack_link_publication (const char *directory, const char *archive_hash,
-                                         const NuvashaLauncherModrinthVersion *version,
-                                         GError **error)
+nuvashalauncher_modpack_metadata_write (const char                           *directory,
+                                        const NuvashaLauncherModpackMetadata *meta,
+                                        GError                              **error)
 {
-  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
-  g_autofree char *hash = record != NULL
-    ? g_key_file_get_string (record, PACK_GROUP, "archive-sha1", NULL) : NULL;
-  g_autofree char *path = g_build_filename (directory, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
+  g_return_val_if_fail (directory != NULL && *directory != '\0', FALSE);
+  g_return_val_if_fail (meta != NULL, FALSE);
 
-  if (hash == NULL || g_ascii_strcasecmp (hash, archive_hash) != 0 ||
-      !nuvashalauncher_modrinth_version_has_hash (version, hash) ||
+  g_autoptr (JsonBuilder) b = json_builder_new ();
+  json_builder_begin_object (b);
+  json_builder_set_member_name (b, "schema_version");
+  json_builder_add_int_value (b, 1);
+
+  add_opt_str (b, "provider", (meta->provider != NULL && *meta->provider != '\0')
+                                ? meta->provider : "Modrinth");
+  add_opt_str (b, "name", meta->name);
+  add_opt_str (b, "summary", meta->summary);
+  add_opt_str (b, "project_id", meta->project_id);
+  add_opt_str (b, "version_id", meta->version_id);
+  add_opt_str (b, "version_name", meta->version_name);
+  add_opt_str (b, "channel", meta->channel);
+
+  if (meta->published_usec > 0)
+    {
+      g_autoptr (GDateTime) dt =
+        g_date_time_new_from_unix_utc (meta->published_usec / G_USEC_PER_SEC);
+      if (dt != NULL)
+        {
+          g_autofree char *iso = g_date_time_format_iso8601 (dt);
+          add_opt_str (b, "published_at", iso);
+        }
+    }
+
+  add_opt_str (b, "archive_sha1", meta->archive_sha1);
+  if (meta->archive_murmur2 != 0)
+    {
+      json_builder_set_member_name (b, "archive_murmur2");
+      json_builder_add_int_value (b, (gint64) meta->archive_murmur2);
+    }
+
+  if (meta->files != NULL && meta->files->len > 0)
+    {
+      g_autoptr (GPtrArray) sorted = g_ptr_array_new ();
+      for (guint i = 0; i < meta->files->len; i++)
+        {
+          const char *s = g_ptr_array_index (meta->files, i);
+          if (s != NULL && *s != '\0')
+            g_ptr_array_add (sorted, (gpointer) s);
+        }
+      g_ptr_array_sort (sorted, cmp_str_ptr);
+
+      json_builder_set_member_name (b, "files");
+      json_builder_begin_array (b);
+      for (guint i = 0; i < sorted->len; i++)
+        json_builder_add_string_value (b, g_ptr_array_index (sorted, i));
+      json_builder_end_array (b);
+    }
+
+  json_builder_end_object (b);
+
+  g_autoptr (JsonNode) root = json_builder_get_root (b);
+  g_autoptr (JsonGenerator) gen = json_generator_new ();
+  json_generator_set_pretty (gen, TRUE);
+  json_generator_set_indent (gen, 2);
+  json_generator_set_root (gen, root);
+  gsize len = 0;
+  g_autofree char *json = json_generator_to_data (gen, &len);
+  g_autofree char *path = g_build_filename (directory, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
+  return nuvashalauncher_fs_replace_contents (path, json, (gssize) len, 0644, error);
+}
+
+gboolean
+nuvashalauncher_modpack_link_publication (const char                           *directory,
+                                          const char                           *archive_hash,
+                                          const NuvashaLauncherModrinthVersion *version,
+                                          GError                              **error)
+{
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
+
+  if (meta == NULL || meta->archive_sha1 == NULL ||
+      g_ascii_strcasecmp (meta->archive_sha1, archive_hash) != 0 ||
+      !nuvashalauncher_modrinth_version_has_hash (version, meta->archive_sha1) ||
       version->project_id == NULL || version->version_id == NULL ||
       version->version_type == NULL || version->version_number == NULL || !version->has_published_usec)
     {
@@ -49,12 +216,18 @@ nuvashalauncher_modpack_link_publication (const char *directory, const char *arc
       return FALSE;
     }
 
-  g_key_file_set_string (record, PACK_GROUP, "project-id", version->project_id);
-  g_key_file_set_string (record, PACK_GROUP, "publication-id", version->version_id);
-  g_key_file_set_string (record, PACK_GROUP, "publication-version", version->version_number);
-  g_key_file_set_string (record, PACK_GROUP, "channel", version->version_type);
-  g_key_file_set_int64 (record, PACK_GROUP, "published-usec", version->published_usec);
-  return g_key_file_save_to_file (record, path, error);
+  g_free (meta->provider);
+  meta->provider = g_strdup ("Modrinth");
+  g_free (meta->project_id);
+  meta->project_id = g_strdup (version->project_id);
+  g_free (meta->version_id);
+  meta->version_id = g_strdup (version->version_id);
+  g_free (meta->version_name);
+  meta->version_name = g_strdup (version->version_number);
+  g_free (meta->channel);
+  meta->channel = g_strdup (version->version_type);
+  meta->published_usec = version->published_usec;
+  return nuvashalauncher_modpack_metadata_write (directory, meta, error);
 }
 
 static void
@@ -69,13 +242,48 @@ on_publication_identified (GObject *source G_GNUC_UNUSED,
 
   g_autofree char *directory = NULL;
   g_object_get (instance, "directory", &directory, NULL);
-  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
-  if (record != NULL)
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
+  if (meta != NULL && meta->archive_sha1 != NULL)
+    nuvashalauncher_modpack_link_publication (directory, meta->archive_sha1, version, NULL);
+}
+
+static void
+on_cf_publication_identified (GObject *source G_GNUC_UNUSED,
+                              GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherInstance) instance = user_data;
+  g_autoptr (GPtrArray) matches =
+    nuvashalauncher_curseforge_fingerprints_finish (result, NULL);
+  if (matches == NULL || matches->len == 0 ||
+      nuvashalauncher_instance_is_updating_modpack (instance))
+    return;
+
+  NuvashaLauncherCurseforgeFingerprintMatch *m = g_ptr_array_index (matches, 0);
+  if (m == NULL || m->file == NULL || m->mod_id == 0 || m->file->file_id == 0)
+    return;
+
+  g_autofree char *directory = NULL;
+  g_object_get (instance, "directory", &directory, NULL);
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
+  if (meta == NULL || meta->archive_murmur2 != m->fingerprint)
+    return;
+
+  g_free (meta->provider);
+  meta->provider = g_strdup ("CurseForge");
+  g_free (meta->project_id);
+  meta->project_id = g_strdup_printf ("%u", m->mod_id);
+  g_free (meta->version_id);
+  meta->version_id = g_strdup_printf ("%u", m->file->file_id);
+  if (m->file->display_name != NULL && *m->file->display_name != '\0')
     {
-      g_autofree char *hash = g_key_file_get_string (record, PACK_GROUP, "archive-sha1", NULL);
-      if (hash != NULL)
-        nuvashalauncher_modpack_link_publication (directory, hash, version, NULL);
+      g_free (meta->version_name);
+      meta->version_name = g_strdup (m->file->display_name);
     }
+  if (m->file->has_published_usec)
+    meta->published_usec = m->file->published_usec;
+  nuvashalauncher_modpack_metadata_write (directory, meta, NULL);
 }
 
 void
@@ -83,15 +291,26 @@ nuvashalauncher_modpack_identify_publication (NuvashaLauncherInstance *instance)
 {
   g_autofree char *directory = NULL;
   g_object_get (instance, "directory", &directory, NULL);
-  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
-  if (record != NULL)
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
+  if (meta == NULL || (meta->project_id != NULL && *meta->project_id != '\0'))
+    return;
+
+  if (g_strcmp0 (meta->provider, "CurseForge") == 0)
     {
-      g_autofree char *project = g_key_file_get_string (record, PACK_GROUP, "project-id", NULL);
-      g_autofree char *hash = g_key_file_get_string (record, PACK_GROUP, "archive-sha1", NULL);
-      if (project == NULL && hash != NULL)
-        nuvashalauncher_task_scope_release_when_done (
-          nuvashalauncher_modrinth_version_by_hash_async (
-            hash, on_publication_identified, g_object_ref (instance)), NULL);
+      if (meta->archive_murmur2 != 0 && nuvashalauncher_curseforge_has_api_key ())
+        {
+          guint32 fp = meta->archive_murmur2;
+          nuvashalauncher_task_scope_release_when_done (
+            nuvashalauncher_curseforge_fingerprints_async (
+              &fp, 1, on_cf_publication_identified, g_object_ref (instance)), NULL);
+        }
+    }
+  else if (meta->archive_sha1 != NULL && *meta->archive_sha1 != '\0')
+    {
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_modrinth_version_by_hash_async (
+          meta->archive_sha1, on_publication_identified, g_object_ref (instance)), NULL);
     }
 }
 
@@ -130,9 +349,11 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
         ? g_file_query_file_type (target, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable)
         : G_FILE_TYPE_UNKNOWN;
 
-      if (destination != NULL && (g_str_equal (relative, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
-          g_str_equal (relative, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
-          g_hash_table_contains (omit, relative)))
+      if (destination != NULL &&
+          (g_str_equal (relative, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
+           g_str_equal (relative, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
+           g_str_equal (relative, "instance.json") ||
+           g_hash_table_contains (omit, relative)))
         continue;
 
       if (type == G_FILE_TYPE_DIRECTORY)
@@ -175,24 +396,27 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
 
 gboolean
 nuvashalauncher_modpack_write_inventory (NuvashaLauncherModpack *pack, const char *directory,
-                                        GCancellable *cancellable, GError **error)
+                                         GCancellable *cancellable, GError **error)
 {
   g_autoptr (GFile) root = g_file_new_for_path (directory);
   g_autoptr (GPtrArray) files = g_ptr_array_new_with_free_func (g_free);
-  g_autoptr (GKeyFile) record = g_key_file_new ();
   g_autofree char *path = g_build_filename (directory, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
 
   if (!visit_tree (root, "", files, NULL, NULL, 0, cancellable, error))
     return FALSE;
 
   g_autofree char *pending = g_build_filename (directory, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE, NULL);
-  if (g_file_test (path, G_FILE_TEST_EXISTS) || g_file_test (pending, G_FILE_TEST_EXISTS))
+  g_autofree char *inst_json = g_build_filename (directory, "instance.json", NULL);
+  if (g_file_test (path, G_FILE_TEST_EXISTS) ||
+      g_file_test (pending, G_FILE_TEST_EXISTS) ||
+      g_file_test (inst_json, G_FILE_TEST_EXISTS))
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_EXISTS,
                            "the pack contains a reserved launcher path");
       return FALSE;
     }
 
+  g_autofree char *sha1 = NULL;
   if (pack->archive_path != NULL)
     {
       g_autoptr (GFile) archive = g_file_new_for_path (pack->archive_path);
@@ -208,38 +432,43 @@ nuvashalauncher_modpack_write_inventory (NuvashaLauncherModpack *pack, const cha
         g_checksum_update (checksum, buffer, length);
       if (length < 0)
         return FALSE;
-      g_key_file_set_string (record, PACK_GROUP, "archive-sha1", g_checksum_get_string (checksum));
+      sha1 = g_strdup (g_checksum_get_string (checksum));
     }
-  g_key_file_set_string_list (record, PACK_GROUP, "files",
-                              (const char * const *) files->pdata, files->len);
-  return g_key_file_save_to_file (record, path, error);
+
+  NuvashaLauncherModpackMetadata meta = {
+    .provider = (char *) "Modrinth",
+    .name = pack->name,
+    .summary = pack->summary,
+    .version_name = pack->version_id,
+    .archive_sha1 = sha1,
+    .files = files,
+  };
+  return nuvashalauncher_modpack_metadata_write (directory, &meta, error);
 }
 
 gboolean
 nuvashalauncher_modpack_merge_instance (const char *directory, const char *stage,
-                                       GCancellable *cancellable, GError **error)
+                                        GCancellable *cancellable, GError **error)
 {
-  g_autoptr (GKeyFile) record = nuvashalauncher_modpack_read_inventory (directory);
-  g_auto (GStrv) paths = NULL;
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
   g_autoptr (GHashTable) omit = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   g_autoptr (GFile) source = g_file_new_for_path (directory);
   g_autoptr (GFile) destination = g_file_new_for_path (stage);
 
-  if (record == NULL)
+  if (meta == NULL || meta->files == NULL)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
                            "the installed modpack inventory is unavailable");
       return FALSE;
     }
 
-  paths = g_key_file_get_string_list (record, PACK_GROUP, "files", NULL, error);
-  if (paths == NULL)
-    return FALSE;
-  for (guint i = 0; paths[i] != NULL; i++)
+  for (guint i = 0; i < meta->files->len; i++)
     {
-      g_hash_table_add (omit, g_strdup (paths[i]));
-      if (g_str_has_suffix (paths[i], ".jar"))
-        g_hash_table_add (omit, g_strconcat (paths[i], ".disabled", NULL));
+      const char *p = g_ptr_array_index (meta->files, i);
+      g_hash_table_add (omit, g_strdup (p));
+      if (g_str_has_suffix (p, ".jar"))
+        g_hash_table_add (omit, g_strconcat (p, ".disabled", NULL));
     }
 
   if (g_file_query_file_type (source, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable) !=
@@ -266,10 +495,10 @@ exchange_directories (const char *directory, const char *stage, GError **error)
 
 gboolean
 nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,
-                                      NuvashaLauncherInstance *instance,
-                                      NuvashaLauncherModpack *pack,
-                                      const char *directory, const char *stage,
-                                      GError **error)
+                                       NuvashaLauncherInstance *instance,
+                                       NuvashaLauncherModpack *pack,
+                                       const char *directory, const char *stage,
+                                       GError **error)
 {
   g_autofree char *game = NULL;
   g_autofree char *loader_version = NULL;
@@ -338,7 +567,6 @@ nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,
   return updated;
 }
 
-
 gboolean
 nuvashalauncher_modpack_recover_update (NuvashaLauncherInstance *instance, gboolean *recovered, GError **error)
 {
@@ -382,7 +610,6 @@ nuvashalauncher_modpack_recover_update (NuvashaLauncherInstance *instance, gbool
   *recovered = TRUE;
   return TRUE;
 }
-
 
 void
 nuvashalauncher_modpack_clear_recovery (NuvashaLauncherInstance *instance)
