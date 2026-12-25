@@ -178,6 +178,11 @@ GPtrArray *nuvashalauncher_curseforge_parse_fingerprints (const char *json,
 /* Strips unsafe tags (script, style, iframe, object) from CurseForge HTML. */
 char *nuvashalauncher_curseforge_sanitize_html (const char *html);
 
+/* Maps a CurseForge classId (6=mods, 12=resourcepacks, 6552=shaderpacks, etc.)
+ * to its target instance subfolder and content type. Unknown IDs default to mods. */
+const char *nuvashalauncher_curseforge_folder_for_class_id (guint class_id);
+NuvashaLauncherContentType nuvashalauncher_curseforge_content_type_for_class_id (guint class_id);
+
 /* ---------------------------------------------------------- *
  * Async HTTP requests
  * ---------------------------------------------------------- */
@@ -248,6 +253,14 @@ NuvashaLauncherTaskScope *nuvashalauncher_curseforge_description_async (
   gpointer            user_data);
 
 char *nuvashalauncher_curseforge_description_finish (GAsyncResult *result, GError **error);
+
+NuvashaLauncherTaskScope *nuvashalauncher_curseforge_file_changelog_async (
+  guint               mod_id,
+  guint               file_id,
+  GAsyncReadyCallback callback,
+  gpointer            user_data);
+
+char *nuvashalauncher_curseforge_file_changelog_finish (GAsyncResult *result, GError **error);
 
 G_END_DECLS
 

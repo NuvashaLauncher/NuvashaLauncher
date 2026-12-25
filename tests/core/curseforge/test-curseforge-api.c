@@ -340,10 +340,27 @@ test_parse_categories (void)
   g_assert_cmpstr (c1->name, ==, "Technology");
 }
 
+static void
+test_class_id_routing (void)
+{
+  g_assert_cmpstr (nuvashalauncher_curseforge_folder_for_class_id (6), ==, "mods");
+  g_assert_cmpstr (nuvashalauncher_curseforge_folder_for_class_id (12), ==, "resourcepacks");
+  g_assert_cmpstr (nuvashalauncher_curseforge_folder_for_class_id (6552), ==, "shaderpacks");
+  g_assert_cmpstr (nuvashalauncher_curseforge_folder_for_class_id (6945), ==, "datapacks");
+  g_assert_cmpstr (nuvashalauncher_curseforge_folder_for_class_id (99999), ==, "mods");
+
+  g_assert_cmpint (nuvashalauncher_curseforge_content_type_for_class_id (6), ==, NUVASHALAUNCHER_CONTENT_MOD);
+  g_assert_cmpint (nuvashalauncher_curseforge_content_type_for_class_id (12), ==, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK);
+  g_assert_cmpint (nuvashalauncher_curseforge_content_type_for_class_id (6552), ==, NUVASHALAUNCHER_CONTENT_SHADER_PACK);
+  g_assert_cmpint (nuvashalauncher_curseforge_content_type_for_class_id (6945), ==, NUVASHALAUNCHER_CONTENT_DATAPACK);
+  g_assert_cmpint (nuvashalauncher_curseforge_content_type_for_class_id (0), ==, NUVASHALAUNCHER_CONTENT_MOD);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/curseforge/class-id-routing", test_class_id_routing);
   g_test_add_func ("/curseforge/murmur2", test_murmur2_fingerprint);
   g_test_add_func ("/curseforge/legacy-mc-version", test_legacy_mc_version_detection);
   g_test_add_func ("/curseforge/search-parse", test_search_parse_and_pagination_cap);

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -610,11 +610,15 @@ msgstr[1] "Päivitetty %u kohdetta"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Määritä CurseForge API-avain Asetuksissa tarkistaaksesi CurseForge-päivitykset."
+msgstr ""
+"Määritä CurseForge API-avain Asetuksissa tarkistaaksesi CurseForge-"
+"päivitykset."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
-msgstr "CurseForgessa on saatavilla päivityksiä, mutta ne vaativat manuaalisen latauksen."
+msgstr ""
+"CurseForgessa on saatavilla päivityksiä, mutta ne vaativat manuaalisen "
+"latauksen."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
@@ -733,7 +737,10 @@ msgstr "Selaa modpaketteja"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Kohteen ”%s” tekijä on poistanut kolmannen osapuolen lataukset käytöstä CurseForgessa. Lataa modipaketin ZIP-tiedosto manuaalisesti CurseForgesta ja tuo se Nuvasha Launcheriin."
+msgstr ""
+"Kohteen ”%s” tekijä on poistanut kolmannen osapuolen lataukset käytöstä "
+"CurseForgessa. Lataa modipaketin ZIP-tiedosto manuaalisesti CurseForgesta ja "
+"tuo se Nuvasha Launcheriin."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -810,8 +817,12 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u modi paketissa ”%s” on estänyt kolmannen osapuolen lataukset CurseForgessa ja se on ladattava manuaalisesti."
-msgstr[1] "%u modia paketissa ”%s” on estänyt kolmannen osapuolen lataukset CurseForgessa ja ne on ladattava manuaalisesti."
+msgstr[0] ""
+"%u modi paketissa ”%s” on estänyt kolmannen osapuolen lataukset "
+"CurseForgessa ja se on ladattava manuaalisesti."
+msgstr[1] ""
+"%u modia paketissa ”%s” on estänyt kolmannen osapuolen lataukset "
+"CurseForgessa ja ne on ladattava manuaalisesti."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1914,6 +1925,18 @@ msgid "View image"
 msgstr "Näytä kuva"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Lähdekoodi"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Virheraportit"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Projektin tietoja ei voitu ladata."
 
@@ -2198,7 +2221,7 @@ msgstr "Minecraft ei voinut käynnistyä"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services hylkäsi pyynnön (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Kirjoitusarkisto"
 

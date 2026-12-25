@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -627,11 +627,15 @@ msgstr[2] "Au fost actualizate %u articole"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Configurați o cheie API CurseForge în Preferințe pentru a verifica actualizările CurseForge."
+msgstr ""
+"Configurați o cheie API CurseForge în Preferințe pentru a verifica "
+"actualizările CurseForge."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
-msgstr "Există actualizări disponibile pe CurseForge, dar necesită descărcare manuală."
+msgstr ""
+"Există actualizări disponibile pe CurseForge, dar necesită descărcare "
+"manuală."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
@@ -758,7 +762,10 @@ msgstr "Răsfoiește pachetele de moduri"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Autorul „%s” a dezactivat descărcările prin terți pe CurseForge. Descărcați manual arhiva ZIP a modpack-ului de pe CurseForge și importați-o în Nuvasha Launcher."
+msgstr ""
+"Autorul „%s” a dezactivat descărcările prin terți pe CurseForge. Descărcați "
+"manual arhiva ZIP a modpack-ului de pe CurseForge și importați-o în Nuvasha "
+"Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -837,9 +844,15 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u mod din „%s” a dezactivat descărcările prin terți pe CurseForge și trebuie descărcat manual."
-msgstr[1] "%u moduri din „%s” au dezactivat descărcările prin terți pe CurseForge și trebuie descărcate manual."
-msgstr[2] "%u de moduri din „%s” au dezactivat descărcările prin terți pe CurseForge și trebuie descărcate manual."
+msgstr[0] ""
+"%u mod din „%s” a dezactivat descărcările prin terți pe CurseForge și "
+"trebuie descărcat manual."
+msgstr[1] ""
+"%u moduri din „%s” au dezactivat descărcările prin terți pe CurseForge și "
+"trebuie descărcate manual."
+msgstr[2] ""
+"%u de moduri din „%s” au dezactivat descărcările prin terți pe CurseForge și "
+"trebuie descărcate manual."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1960,6 +1973,18 @@ msgid "View image"
 msgstr "Vezi imaginea"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Cod sursă"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Probleme"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Nu s-au putut încărca detaliile proiectului."
 
@@ -2244,7 +2269,7 @@ msgstr "Minecraft nu a putut porni"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services a respins solicitarea (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Arhiva de scriere"
 

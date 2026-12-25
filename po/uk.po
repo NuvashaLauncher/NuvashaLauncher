@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -609,7 +609,9 @@ msgstr[1] "Оновлено елементів: %u"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Налаштуйте ключ API CurseForge у Налаштуваннях, щоб перевіряти оновлення CurseForge."
+msgstr ""
+"Налаштуйте ключ API CurseForge у Налаштуваннях, щоб перевіряти оновлення "
+"CurseForge."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
@@ -732,7 +734,9 @@ msgstr "Переглянути модпаки"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Автор «%s» вимкнув сторонні завантаження на CurseForge. Завантажте ZIP-архів збірки вручну з CurseForge та імпортуйте його в Nuvasha Launcher."
+msgstr ""
+"Автор «%s» вимкнув сторонні завантаження на CurseForge. Завантажте ZIP-архів "
+"збірки вручну з CurseForge та імпортуйте його в Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -809,8 +813,12 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u мод у «%s» вимкнув сторонні завантаження на CurseForge і його потрібно завантажити вручну."
-msgstr[1] "%u моди у «%s» вимкнули сторонні завантаження на CurseForge і їх потрібно завантажити вручну."
+msgstr[0] ""
+"%u мод у «%s» вимкнув сторонні завантаження на CurseForge і його потрібно "
+"завантажити вручну."
+msgstr[1] ""
+"%u моди у «%s» вимкнули сторонні завантаження на CurseForge і їх потрібно "
+"завантажити вручну."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1921,6 +1929,18 @@ msgid "View image"
 msgstr "Переглянути зображення"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Вихідний код"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Помилки"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Вікі"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Не вдалося завантажити відомості про проєкт."
 
@@ -2206,7 +2226,7 @@ msgstr "Не вдалося запустити Minecraft"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services відхилив запит (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Запис архіву"
 

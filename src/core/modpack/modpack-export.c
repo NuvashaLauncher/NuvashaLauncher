@@ -424,6 +424,26 @@ export_indexed_folder (ExportRun                 *run,
 
       gboolean have_reg =
         g_lstat (source, &stat_buf) == 0 && S_ISREG (stat_buf.st_mode);
+      gboolean is_disabled = FALSE;
+
+      if (!have_reg && !g_str_has_suffix (filename, ".disabled"))
+        {
+          g_autofree char *disabled_name = g_strconcat (filename, ".disabled", NULL);
+          g_autofree char *disabled_src = g_build_filename (
+            base_directory, nuvashalauncher_content_type_folder (type),
+            disabled_name, NULL);
+          if (g_lstat (disabled_src, &stat_buf) == 0 && S_ISREG (stat_buf.st_mode))
+            {
+              g_free (source);
+              source = g_steal_pointer (&disabled_src);
+              g_free (relative);
+              relative = g_build_filename (relative_folder, disabled_name, NULL);
+              if (!nuvashalauncher_modpack_path_is_safe (relative))
+                continue;
+              have_reg = TRUE;
+              is_disabled = TRUE;
+            }
+        }
 
       if (!have_reg)
         continue;
@@ -456,14 +476,13 @@ export_indexed_folder (ExportRun                 *run,
       json_object_set_array_member (file, "downloads", downloads);
       {
         JsonObject *env = json_object_new ();
-        json_object_set_string_member (env, "client", env_client);
+        json_object_set_string_member (env, "client", is_disabled ? "optional" : env_client);
         json_object_set_string_member (env, "server", env_server);
         json_object_set_object_member (file, "env", env);
       }
       json_object_set_int_member (file, "fileSize", stat_buf.st_size);
       json_array_add_object_element (files, file);
-      g_hash_table_add (run->indexed_paths,
-                        g_build_filename (relative_folder, filename, NULL));
+      g_hash_table_add (run->indexed_paths, g_strdup (relative));
     }
 
   return TRUE;

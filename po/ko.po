@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -591,7 +591,8 @@ msgstr[0] "아이템 %u개 업데이트됨"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "CurseForge 업데이트를 확인하려면 환경설정에서 CurseForge API 키를 설정하세요."
+msgstr ""
+"CurseForge 업데이트를 확인하려면 환경설정에서 CurseForge API 키를 설정하세요."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
@@ -708,7 +709,9 @@ msgstr "모드팩 둘러보기"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "\"%s\"의 제작자가 CurseForge에서 타사 다운로드를 비활성화했습니다. CurseForge에서 모드팩 ZIP 파일을 수동으로 다운로드한 후 Nuvasha Launcher로 가져오세요."
+msgstr ""
+"\"%s\"의 제작자가 CurseForge에서 타사 다운로드를 비활성화했습니다. CurseForge"
+"에서 모드팩 ZIP 파일을 수동으로 다운로드한 후 Nuvasha Launcher로 가져오세요."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -783,7 +786,9 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "\"%2$s\"의 모드 %1$u개가 CurseForge에서 타사 다운로드를 비활성화하여 수동으로 다운로드해야 합니다."
+msgstr[0] ""
+"\"%2$s\"의 모드 %1$u개가 CurseForge에서 타사 다운로드를 비활성화하여 수동으"
+"로 다운로드해야 합니다."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1873,6 +1878,18 @@ msgid "View image"
 msgstr "이미지 보기"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "소스 코드"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "이슈"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "위키"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "프로젝트 세부 정보를 불러올 수 없습니다."
 
@@ -2156,7 +2173,7 @@ msgstr "Minecraft를 시작할 수 없습니다"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services가 요청을 거부했습니다 (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "압축 파일 작성 중"
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -612,11 +612,14 @@ msgstr[1] "%u elem frissítve"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Állítson be egy CurseForge API-kulcsot a Beállításokban a CurseForge-frissítések ellenőrzéséhez."
+msgstr ""
+"Állítson be egy CurseForge API-kulcsot a Beállításokban a CurseForge-"
+"frissítések ellenőrzéséhez."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
-msgstr "Elérhetők frissítések a CurseForge-on, de manuális letöltést igényelnek."
+msgstr ""
+"Elérhetők frissítések a CurseForge-on, de manuális letöltést igényelnek."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
@@ -735,7 +738,10 @@ msgstr "Modcsomagok böngészése"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "A(z) „%s” szerzője letiltotta a harmadik féltől származó letöltéseket a CurseForge-on. Töltse le manuálisan a modpack ZIP fájlját a CurseForge-ról, és importálja a Nuvasha Launcherbe."
+msgstr ""
+"A(z) „%s” szerzője letiltotta a harmadik féltől származó letöltéseket a "
+"CurseForge-on. Töltse le manuálisan a modpack ZIP fájlját a CurseForge-ról, "
+"és importálja a Nuvasha Launcherbe."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -813,8 +819,12 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u mod a(z) „%s” csomagban letiltotta a harmadik féltől származó letöltéseket a CurseForge-on, és manuálisan kell letölteni."
-msgstr[1] "%u mod a(z) „%s” csomagban letiltotta a harmadik féltől származó letöltéseket a CurseForge-on, és manuálisan kell letölteni."
+msgstr[0] ""
+"%u mod a(z) „%s” csomagban letiltotta a harmadik féltől származó "
+"letöltéseket a CurseForge-on, és manuálisan kell letölteni."
+msgstr[1] ""
+"%u mod a(z) „%s” csomagban letiltotta a harmadik féltől származó "
+"letöltéseket a CurseForge-on, és manuálisan kell letölteni."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1924,6 +1934,18 @@ msgid "View image"
 msgstr "Kép megtekintése"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Forráskód"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Hibajelentések"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Nem sikerült betölteni a projekt részleteit."
 
@@ -2208,7 +2230,7 @@ msgstr "A Minecraft nem tudott elindulni"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "A Minecraft Services elutasította a kérést (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Írási archívum"
 

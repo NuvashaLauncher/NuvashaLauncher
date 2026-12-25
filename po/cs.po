@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -624,7 +624,9 @@ msgstr[2] "Aktualizováno %u položek"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Chcete-li kontrolovat aktualizace z CurseForge, nastavte klíč API CurseForge v Předvolbách."
+msgstr ""
+"Chcete-li kontrolovat aktualizace z CurseForge, nastavte klíč API CurseForge "
+"v Předvolbách."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
@@ -753,7 +755,9 @@ msgstr "Procházet modpacky"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Autor „%s“ zakázal stahování třetími stranami na CurseForge. Stáhněte archiv modpacku ručně z CurseForge a importujte jej v Nuvasha Launcher."
+msgstr ""
+"Autor „%s“ zakázal stahování třetími stranami na CurseForge. Stáhněte archiv "
+"modpacku ručně z CurseForge a importujte jej v Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -831,9 +835,15 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u mod v „%s“ zakázal stahování třetími stranami na CurseForge a musí být stažen ručně."
-msgstr[1] "%u mody v „%s“ zakázaly stahování třetími stranami na CurseForge a musí být staženy ručně."
-msgstr[2] "%u modů v „%s“ zakázalo stahování třetími stranami na CurseForge a musí být staženo ručně."
+msgstr[0] ""
+"%u mod v „%s“ zakázal stahování třetími stranami na CurseForge a musí být "
+"stažen ručně."
+msgstr[1] ""
+"%u mody v „%s“ zakázaly stahování třetími stranami na CurseForge a musí být "
+"staženy ručně."
+msgstr[2] ""
+"%u modů v „%s“ zakázalo stahování třetími stranami na CurseForge a musí být "
+"staženo ručně."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1933,6 +1943,18 @@ msgid "View image"
 msgstr "Zobrazit obrázek"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Zdrojový kód"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Problémy"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Nepodařilo se načíst podrobnosti projektu."
 
@@ -2214,7 +2236,7 @@ msgstr "Minecraft nelze spustit"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services požadavek odmítly (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Psaní archivu"
 

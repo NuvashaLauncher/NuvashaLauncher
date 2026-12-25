@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -608,7 +608,9 @@ msgstr[1] "Memperbarui %u item"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Konfigurasikan kunci API CurseForge di Preferensi untuk memeriksa pembaruan CurseForge."
+msgstr ""
+"Konfigurasikan kunci API CurseForge di Preferensi untuk memeriksa pembaruan "
+"CurseForge."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
@@ -731,7 +733,10 @@ msgstr "Jelajahi Modpack"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Pembuat \"%s\" menonaktifkan unduhan pihak ketiga di CurseForge. Unduh berkas zip modpack secara manual dari CurseForge dan impor di Nuvasha Launcher."
+msgstr ""
+"Pembuat \"%s\" menonaktifkan unduhan pihak ketiga di CurseForge. Unduh "
+"berkas zip modpack secara manual dari CurseForge dan impor di Nuvasha "
+"Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -809,8 +814,12 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u mod di \"%s\" menonaktifkan unduhan pihak ketiga di CurseForge dan harus diunduh secara manual."
-msgstr[1] "%u mod di \"%s\" menonaktifkan unduhan pihak ketiga di CurseForge dan harus diunduh secara manual."
+msgstr[0] ""
+"%u mod di \"%s\" menonaktifkan unduhan pihak ketiga di CurseForge dan harus "
+"diunduh secara manual."
+msgstr[1] ""
+"%u mod di \"%s\" menonaktifkan unduhan pihak ketiga di CurseForge dan harus "
+"diunduh secara manual."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1905,6 +1914,18 @@ msgid "View image"
 msgstr "Lihat gambar"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Kode sumber"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Masalah"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Tidak dapat memuat detail proyek."
 
@@ -2187,7 +2208,7 @@ msgstr "Minecraft tidak dapat dimulai"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services menolak permintaan (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Arsip penulisan"
 

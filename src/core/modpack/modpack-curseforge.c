@@ -12,6 +12,7 @@
 #include "modpack-private.h"
 #include "content/content-index.h"
 #include "util/fs.h"
+#include "util/i18n.h"
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -356,14 +357,18 @@ write_all_fd (int fd, const guint8 *buf, gsize len, GError **error)
 }
 
 gboolean
-nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
-                                              const char *overrides_dir,
-                                              const char *dest_dir,
-                                              GError    **error)
+nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
+                                                      const char  *overrides_dir,
+                                                      const char  *dest_dir,
+                                                      GPtrArray  **out_files,
+                                                      GError     **error)
 {
   g_return_val_if_fail (zip_path != NULL, FALSE);
   g_return_val_if_fail (dest_dir != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  g_autoptr (GPtrArray) extracted = out_files != NULL
+    ? g_ptr_array_new_with_free_func (g_free) : NULL;
 
   const char *ov = (overrides_dir != NULL && overrides_dir[0] != '\0') ? overrides_dir : "overrides";
   while (*ov == '/')
@@ -484,6 +489,8 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
           archive_read_free (a);
           return FALSE;
         }
+      if (extracted != NULL)
+        g_ptr_array_add (extracted, g_strdup (rel));
     }
 
   if (hdr_status != ARCHIVE_EOF)
@@ -495,7 +502,19 @@ nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
     }
 
   archive_read_free (a);
+  if (out_files != NULL)
+    *out_files = g_steal_pointer (&extracted);
   return TRUE;
+}
+
+gboolean
+nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
+                                              const char *overrides_dir,
+                                              const char *dest_dir,
+                                              GError    **error)
+{
+  return nuvashalauncher_cf_modpack_extract_overrides_collect (
+    zip_path, overrides_dir, dest_dir, NULL, error);
 }
 
 static gboolean
@@ -516,14 +535,78 @@ write_archive_buffer (struct archive *a, const char *entry_name, const char *dat
   return written == (la_ssize_t) len;
 }
 
+typedef struct {
+  guint64 done;
+  guint64 total;
+  NuvashaLauncherModpackExportProgressFunc cb;
+  gpointer cb_data;
+} CfExportProgress;
+
+static guint64
+count_overrides_dir (const char *base_dir,
+                     const char *rel_prefix,
+                     GHashTable *indexed_cf_mods,
+                     const char *skip_path_a,
+                     const char *skip_path_b)
+{
+  g_autofree char *dir_path = rel_prefix[0] != '\0'
+    ? g_build_filename (base_dir, rel_prefix, NULL)
+    : g_strdup (base_dir);
+  g_autoptr (GDir) dir = g_dir_open (dir_path, 0, NULL);
+  if (dir == NULL)
+    return 0;
+
+  guint64 total = 0;
+  const char *name = NULL;
+  while ((name = g_dir_read_name (dir)) != NULL)
+    {
+      if (name[0] == '.')
+        continue;
+      if (rel_prefix[0] == '\0' &&
+          (g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
+           g_str_equal (name, "natives") || g_str_equal (name, "saves") ||
+           g_str_equal (name, "screenshots") || g_str_equal (name, "servers.dat") ||
+           g_str_equal (name, "servers.dat_old")))
+        continue;
+
+      g_autofree char *rel = rel_prefix[0] != '\0'
+        ? g_strconcat (rel_prefix, "/", name, NULL)
+        : g_strdup (name);
+      g_autofree char *full = g_build_filename (base_dir, rel, NULL);
+      struct stat lst;
+      if (lstat (full, &lst) != 0 || S_ISLNK (lst.st_mode))
+        continue;
+      if (S_ISDIR (lst.st_mode))
+        total += count_overrides_dir (base_dir, rel, indexed_cf_mods, skip_path_a, skip_path_b);
+      else if (S_ISREG (lst.st_mode))
+        {
+          g_autofree char *canon = g_canonicalize_filename (full, NULL);
+          if ((skip_path_a != NULL && g_strcmp0 (canon, skip_path_a) == 0) ||
+              (skip_path_b != NULL && g_strcmp0 (canon, skip_path_b) == 0))
+            continue;
+          if (g_hash_table_contains (indexed_cf_mods, rel))
+            continue;
+          if (g_str_has_suffix (rel, ".disabled"))
+            {
+              g_autofree char *enabled_rel = g_strndup (rel, strlen (rel) - strlen (".disabled"));
+              if (g_hash_table_contains (indexed_cf_mods, enabled_rel))
+                continue;
+            }
+          total++;
+        }
+    }
+  return total;
+}
+
 static gboolean
-export_overrides_dir (struct archive *a,
-                      const char     *base_dir,
-                      const char     *rel_prefix,
-                      GHashTable     *indexed_cf_mods,
-                      const char     *skip_path_a,
-                      const char     *skip_path_b,
-                      GCancellable   *cancellable)
+export_overrides_dir (struct archive   *a,
+                      const char       *base_dir,
+                      const char       *rel_prefix,
+                      GHashTable       *indexed_cf_mods,
+                      const char       *skip_path_a,
+                      const char       *skip_path_b,
+                      CfExportProgress *prog,
+                      GCancellable     *cancellable)
 {
   if (g_cancellable_is_cancelled (cancellable))
     return FALSE;
@@ -561,7 +644,7 @@ export_overrides_dir (struct archive *a,
       if (S_ISDIR (lst.st_mode))
         {
           if (!export_overrides_dir (a, base_dir, rel, indexed_cf_mods,
-                                     skip_path_a, skip_path_b, cancellable))
+                                     skip_path_a, skip_path_b, prog, cancellable))
             return FALSE;
         }
       else if (S_ISREG (lst.st_mode))
@@ -629,6 +712,15 @@ export_overrides_dir (struct archive *a,
                 }
             }
           close (fd);
+
+          if (prog != NULL && prog->cb != NULL)
+            {
+              prog->done++;
+              if (prog->done > prog->total)
+                prog->total = prog->done;
+              if (prog->done == 1 || prog->done == prog->total || (prog->done % 16) == 0)
+                prog->cb (prog->done, prog->total, _("Writing archive"), prog->cb_data);
+            }
         }
     }
   return TRUE;
@@ -833,10 +925,23 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
       return FALSE;
     }
 
+  CfExportProgress prog = {
+    .done = 0,
+    .total = params->progress != NULL
+      ? count_overrides_dir (directory, "", indexed_cf_files, skip_dest, skip_tmp) + 1
+      : 0,
+    .cb = params->progress,
+    .cb_data = params->progress_data,
+  };
+  if (prog.cb != NULL)
+    prog.cb (0, prog.total, _("Writing archive"), prog.cb_data);
+
   gboolean ok = write_archive_buffer (a, "manifest.json", manifest_json, json_len) &&
                 write_archive_buffer (a, "modlist.html", modlist_html->str, modlist_html->len) &&
                 export_overrides_dir (a, directory, "", indexed_cf_files,
-                                      skip_dest, skip_tmp, cancellable);
+                                      skip_dest, skip_tmp, &prog, cancellable);
+  if (ok && prog.cb != NULL)
+    prog.cb (prog.total, prog.total, _("Writing archive"), prog.cb_data);
 
   if (archive_write_close (a) != ARCHIVE_OK)
     ok = FALSE;
@@ -902,4 +1007,149 @@ nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
     .author = author,
   };
   return nuvashalauncher_cf_modpack_export_zip_params (&params, dest_zip_path, NULL, error);
+}
+
+typedef struct {
+  NuvashaLauncherTaskScope *scope;
+  NuvashaLauncherTaskScope *active_scope;
+  char *name;
+  char *directory;
+  char *mc_version;
+  NuvashaLauncherLoader loader;
+  char *loader_version;
+  guint memory_mib;
+  char *pack_version;
+  char *author;
+  char *dest_zip_path;
+  NuvashaLauncherModpackExportProgressFunc progress;
+  gpointer progress_data;
+} CfExportAsyncRun;
+
+typedef struct {
+  NuvashaLauncherTaskScope *scope;
+  NuvashaLauncherModpackExportProgressFunc progress;
+  gpointer progress_data;
+  guint64 done;
+  guint64 total;
+  char *detail;
+} CfExportProgressUpdate;
+
+static void
+cf_export_async_run_free (gpointer data)
+{
+  CfExportAsyncRun *run = data;
+  if (run == NULL)
+    return;
+  g_clear_pointer (&run->scope, nuvashalauncher_task_scope_unref);
+  g_free (run->name);
+  g_free (run->directory);
+  g_free (run->mc_version);
+  g_free (run->loader_version);
+  g_free (run->pack_version);
+  g_free (run->author);
+  g_free (run->dest_zip_path);
+  g_free (run);
+}
+
+static gboolean
+cf_export_deliver_progress (gpointer user_data)
+{
+  CfExportProgressUpdate *u = user_data;
+  if (!g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (u->scope)) &&
+      u->progress != NULL)
+    u->progress (u->done, u->total, u->detail, u->progress_data);
+  nuvashalauncher_task_scope_unref (u->scope);
+  g_free (u->detail);
+  g_free (u);
+  return G_SOURCE_REMOVE;
+}
+
+static void
+cf_export_progress_bridge (guint64 done, guint64 total, const char *detail, gpointer user_data)
+{
+  CfExportAsyncRun *run = user_data;
+  if (run->progress == NULL || run->active_scope == NULL)
+    return;
+  CfExportProgressUpdate *u = g_new0 (CfExportProgressUpdate, 1);
+  u->scope = nuvashalauncher_task_scope_ref (run->active_scope);
+  u->progress = run->progress;
+  u->progress_data = run->progress_data;
+  u->done = done;
+  u->total = total;
+  u->detail = g_strdup (detail);
+  g_main_context_invoke (NULL, cf_export_deliver_progress, u);
+}
+
+static void
+cf_export_async_thread (GTask *task G_GNUC_UNUSED, gpointer source G_GNUC_UNUSED,
+                        gpointer task_data, GCancellable *cancellable)
+{
+  CfExportAsyncRun *run = task_data;
+  g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&run->scope);
+  g_autoptr (GError) error = NULL;
+  run->active_scope = scope;
+
+  NuvashaLauncherCfExportParams params = {
+    .name = run->name,
+    .directory = run->directory,
+    .mc_version = run->mc_version,
+    .loader = run->loader,
+    .loader_version = run->loader_version,
+    .memory_mib = run->memory_mib,
+    .pack_version = run->pack_version,
+    .author = run->author,
+    .progress = run->progress != NULL ? cf_export_progress_bridge : NULL,
+    .progress_data = run,
+  };
+  if (nuvashalauncher_cf_modpack_export_zip_params (&params, run->dest_zip_path, cancellable, &error))
+    nuvashalauncher_task_scope_return_boolean (scope, TRUE);
+  else
+    nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_cf_modpack_export_async (NuvashaLauncherInstance                  *instance,
+                                         const char                               *dest_zip_path,
+                                         const char                               *pack_name,
+                                         const char                               *pack_version,
+                                         const char                               *author,
+                                         NuvashaLauncherModpackExportProgressFunc  progress,
+                                         gpointer                                  progress_data,
+                                         GAsyncReadyCallback                       callback,
+                                         gpointer                                  user_data)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
+  g_return_val_if_fail (dest_zip_path != NULL, NULL);
+
+  CfExportAsyncRun *run = g_new0 (CfExportAsyncRun, 1);
+  g_autofree char *inst_name = NULL;
+  g_object_get (instance,
+                "name", &inst_name,
+                "directory", &run->directory,
+                "minecraft-version", &run->mc_version,
+                "loader", &run->loader,
+                "loader-version", &run->loader_version,
+                "memory-mib", &run->memory_mib,
+                NULL);
+  run->name = g_strdup ((pack_name != NULL && pack_name[0] != '\0') ? pack_name : inst_name);
+  run->pack_version = g_strdup (pack_version);
+  run->author = g_strdup (author);
+  run->dest_zip_path = g_strdup (dest_zip_path);
+  run->progress = progress;
+  run->progress_data = progress_data;
+
+  NuvashaLauncherTaskScope *scope =
+    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+  run->scope = nuvashalauncher_task_scope_ref (scope);
+  g_autoptr (GTask) task = g_task_new (
+    NULL, nuvashalauncher_task_scope_get_cancellable (scope), NULL, NULL);
+  g_task_set_task_data (task, run, cf_export_async_run_free);
+  g_task_run_in_thread (task, cf_export_async_thread);
+  return scope;
+}
+
+gboolean
+nuvashalauncher_cf_modpack_export_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_boolean (G_TASK (result), error);
 }

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -612,11 +612,15 @@ msgstr[1] "Uppdaterade %u objekt"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Konfigurera en CurseForge API-nyckel i Inställningar för att söka efter CurseForge-uppdateringar."
+msgstr ""
+"Konfigurera en CurseForge API-nyckel i Inställningar för att söka efter "
+"CurseForge-uppdateringar."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
-msgstr "Uppdateringar finns tillgängliga på CurseForge men kräver manuell nedladdning."
+msgstr ""
+"Uppdateringar finns tillgängliga på CurseForge men kräver manuell "
+"nedladdning."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
@@ -735,7 +739,10 @@ msgstr "Bläddra bland modpack"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Författaren till \"%s\" har inaktiverat tredjepartsnedladdningar på CurseForge. Ladda ner modpack-zipfilen manuellt från CurseForge och importera den i Nuvasha Launcher."
+msgstr ""
+"Författaren till \"%s\" har inaktiverat tredjepartsnedladdningar på "
+"CurseForge. Ladda ner modpack-zipfilen manuellt från CurseForge och "
+"importera den i Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -812,8 +819,12 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u mod i \"%s\" har inaktiverat tredjepartsnedladdningar på CurseForge och måste laddas ner manuellt."
-msgstr[1] "%u moddar i \"%s\" har inaktiverat tredjepartsnedladdningar på CurseForge och måste laddas ner manuellt."
+msgstr[0] ""
+"%u mod i \"%s\" har inaktiverat tredjepartsnedladdningar på CurseForge och "
+"måste laddas ner manuellt."
+msgstr[1] ""
+"%u moddar i \"%s\" har inaktiverat tredjepartsnedladdningar på CurseForge "
+"och måste laddas ner manuellt."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1917,6 +1928,18 @@ msgid "View image"
 msgstr "Visa bild"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Källkod"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Problem"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Kunde inte läsa in projektdetaljer."
 
@@ -2199,7 +2222,7 @@ msgstr "Minecraft kunde inte starta"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services avvisade begäran (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Skrivarkiv"
 

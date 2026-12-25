@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -608,7 +608,9 @@ msgstr[1] "Đã cập nhật %u mục"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Hãy cấu hình khóa API CurseForge trong Tùy chọn để kiểm tra cập nhật CurseForge."
+msgstr ""
+"Hãy cấu hình khóa API CurseForge trong Tùy chọn để kiểm tra cập nhật "
+"CurseForge."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
@@ -731,7 +733,9 @@ msgstr "Duyệt qua Modpacks"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Tác giả của \"%s\" đã tắt tải xuống qua bên thứ ba trên CurseForge. Hãy tải thủ công tệp ZIP gói mod từ CurseForge và nhập vào Nuvasha Launcher."
+msgstr ""
+"Tác giả của \"%s\" đã tắt tải xuống qua bên thứ ba trên CurseForge. Hãy tải "
+"thủ công tệp ZIP gói mod từ CurseForge và nhập vào Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -807,8 +811,12 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u mod trong \"%s\" đã tắt tải xuống qua bên thứ ba trên CurseForge và phải được tải xuống thủ công."
-msgstr[1] "%u mod trong \"%s\" đã tắt tải xuống qua bên thứ ba trên CurseForge và phải được tải xuống thủ công."
+msgstr[0] ""
+"%u mod trong \"%s\" đã tắt tải xuống qua bên thứ ba trên CurseForge và phải "
+"được tải xuống thủ công."
+msgstr[1] ""
+"%u mod trong \"%s\" đã tắt tải xuống qua bên thứ ba trên CurseForge và phải "
+"được tải xuống thủ công."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1899,6 +1907,18 @@ msgid "View image"
 msgstr "Xem hình ảnh"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Mã nguồn"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Vấn đề"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Không thể tải chi tiết dự án."
 
@@ -2182,7 +2202,7 @@ msgstr "Minecraft không thể bắt đầu"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services đã từ chối yêu cầu (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Viết lưu trữ"
 

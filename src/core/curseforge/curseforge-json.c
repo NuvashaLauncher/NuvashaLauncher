@@ -29,6 +29,30 @@ nuvashalauncher_curseforge_class_id_for_type (NuvashaLauncherContentType type)
     }
 }
 
+const char *
+nuvashalauncher_curseforge_folder_for_class_id (guint class_id)
+{
+  switch (class_id)
+    {
+    case 12:   return "resourcepacks";
+    case 6552: return "shaderpacks";
+    case 6945: return "datapacks";
+    default:   return "mods";
+    }
+}
+
+NuvashaLauncherContentType
+nuvashalauncher_curseforge_content_type_for_class_id (guint class_id)
+{
+  switch (class_id)
+    {
+    case 12:   return NUVASHALAUNCHER_CONTENT_RESOURCE_PACK;
+    case 6552: return NUVASHALAUNCHER_CONTENT_SHADER_PACK;
+    case 6945: return NUVASHALAUNCHER_CONTENT_DATAPACK;
+    default:   return NUVASHALAUNCHER_CONTENT_MOD;
+    }
+}
+
 guint
 nuvashalauncher_curseforge_loader_type_from_string (const char *loader)
 {

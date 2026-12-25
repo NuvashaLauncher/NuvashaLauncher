@@ -14,7 +14,10 @@
 typedef struct
 {
   char *id;
+  gboolean is_curseforge;
+  gboolean links_added;
   GtkBox *body;
+  GtkBox *links_bar;
   GCancellable *cancel;
   GtkStack *stack;
   guint pending_images;
@@ -736,6 +739,32 @@ render_description (ProjectView *view, const char *body)
 static void load_project (ProjectView *view);
 
 static void
+add_project_links (ProjectView *view,
+                   const char  *source_url,
+                   const char  *issues_url,
+                   const char  *wiki_url)
+{
+  if (view->links_bar == NULL || view->links_added)
+    return;
+  const struct {
+    const char *url;
+    const char *label;
+  } links[] = {
+    { source_url, _("Source") },
+    { issues_url, _("Issues") },
+    { wiki_url,   _("Wiki") },
+  };
+  for (gsize i = 0; i < G_N_ELEMENTS (links); i++)
+    {
+      if (!web_url (links[i].url))
+        continue;
+      GtkWidget *btn = gtk_link_button_new_with_label (links[i].url, links[i].label);
+      gtk_box_append (view->links_bar, btn);
+      view->links_added = TRUE;
+    }
+}
+
+static void
 project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
 {
   g_autoptr (GtkStack) stack = data;
@@ -756,7 +785,10 @@ project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer dat
       gtk_box_append (body, retry);
     }
   else
-    render_description (view, details->body);
+    {
+      render_description (view, details->body);
+      add_project_links (view, details->source_url, details->issues_url, details->wiki_url);
+    }
 
   if (view->pending_images == 0)
     show_project (view);
@@ -822,6 +854,22 @@ cf_project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer 
 }
 
 static void
+cf_project_links_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
+{
+  g_autoptr (GtkStack) stack = data;
+  ProjectView *view = g_object_get_data (G_OBJECT (stack), "project-view");
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) projects =
+    nuvashalauncher_curseforge_mods_by_ids_finish (result, &error);
+  if (view == NULL || g_cancellable_is_cancelled (view->cancel) ||
+      projects == NULL || projects->len == 0)
+    return;
+
+  NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (projects, 0);
+  add_project_links (view, p->source_url, p->issues_url, p->wiki_url);
+}
+
+static void
 load_project (ProjectView *view)
 {
   gtk_stack_set_visible_child_name (view->stack, "loading");
@@ -830,11 +878,18 @@ load_project (ProjectView *view)
     gtk_box_remove (view->body, child);
 
   g_autoptr (NuvashaLauncherTaskScope) operation = NULL;
-  if (project_id_is_curseforge (view->id))
+  if (view->is_curseforge)
     {
       guint mod_id = (guint) g_ascii_strtoull (view->id, NULL, 10);
       operation = nuvashalauncher_curseforge_description_async (
         mod_id, cf_project_ready, g_object_ref (view->stack));
+      if (!view->links_added && mod_id > 0)
+        {
+          g_autoptr (NuvashaLauncherTaskScope) links_op =
+            nuvashalauncher_curseforge_mods_by_ids_async (
+              &mod_id, 1, cf_project_links_ready, g_object_ref (view->stack));
+          nuvashalauncher_task_scope_follow_cancellable (links_op, view->cancel);
+        }
     }
   else
     {
@@ -876,8 +931,10 @@ nuvashalauncher_modrinth_project_present (GtkWidget *parent,
       gtk_box_append (content, summary);
     }
 
+  gboolean is_cf = project->is_curseforge || project_id_is_curseforge (project->project_id);
   ProjectView *view = g_new0 (ProjectView, 1);
   view->id = g_strdup (project->project_id);
+  view->is_curseforge = is_cf;
   view->body = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 12));
   view->cancel = g_cancellable_new ();
   view->stack = GTK_STACK (gtk_stack_new ());
@@ -893,16 +950,18 @@ nuvashalauncher_modrinth_project_present (GtkWidget *parent,
   adw_toolbar_view_set_content (toolbar, GTK_WIDGET (view->stack));
 
   g_autofree char *id = g_uri_escape_string (project->project_id, NULL, FALSE);
-  gboolean is_cf = project_id_is_curseforge (project->project_id);
   g_autofree char *url = is_cf
     ? g_strconcat ("https://www.curseforge.com/projects/", id, NULL)
     : g_strconcat ("https://modrinth.com/project/", id, NULL);
+  GtkBox *links_bar = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
+  gtk_widget_set_halign (GTK_WIDGET (links_bar), GTK_ALIGN_CENTER);
+  gtk_widget_set_margin_top (GTK_WIDGET (links_bar), 6);
+  gtk_widget_set_margin_bottom (GTK_WIDGET (links_bar), 6);
   GtkWidget *open = gtk_link_button_new_with_label (
     url, is_cf ? _("Open on CurseForge") : _("Open on Modrinth"));
-  gtk_widget_set_halign (open, GTK_ALIGN_CENTER);
-  gtk_widget_set_margin_top (open, 6);
-  gtk_widget_set_margin_bottom (open, 6);
-  adw_toolbar_view_add_bottom_bar (toolbar, open);
+  gtk_box_append (links_bar, open);
+  view->links_bar = links_bar;
+  adw_toolbar_view_add_bottom_bar (toolbar, GTK_WIDGET (links_bar));
   adw_navigation_view_push (navigation, page);
   load_project (view);
 }

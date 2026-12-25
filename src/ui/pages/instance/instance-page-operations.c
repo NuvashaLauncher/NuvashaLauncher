@@ -98,75 +98,35 @@ on_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_object_unref (self);
 }
 
-typedef struct {
-  NuvashaLauncherInstancePage *page;
-  NuvashaLauncherDownload *download;
-  char *name;
-  char *directory;
-  char *mc_version;
-  NuvashaLauncherLoader loader;
-  char *loader_version;
-  guint memory_mib;
-  char *path;
-  char *version;
-} CfExportWork;
-
-static void
-cf_export_work_free (gpointer data)
-{
-  CfExportWork *w = data;
-  if (w == NULL)
-    return;
-  g_clear_object (&w->page);
-  g_clear_object (&w->download);
-  g_free (w->name);
-  g_free (w->directory);
-  g_free (w->mc_version);
-  g_free (w->loader_version);
-  g_free (w->path);
-  g_free (w->version);
-  g_free (w);
-}
-
-static void
-cf_export_thread (GTask *task, gpointer source G_GNUC_UNUSED,
-                  gpointer task_data, GCancellable *cancellable)
-{
-  CfExportWork *w = task_data;
-  g_autoptr (GError) error = NULL;
-  NuvashaLauncherCfExportParams params = {
-    .name = w->name,
-    .directory = w->directory,
-    .mc_version = w->mc_version,
-    .loader = w->loader,
-    .loader_version = w->loader_version,
-    .memory_mib = w->memory_mib,
-    .pack_version = w->version,
-    .author = NULL,
-  };
-  if (nuvashalauncher_cf_modpack_export_zip_params (&params, w->path, cancellable, &error))
-    g_task_return_boolean (task, TRUE);
-  else
-    g_task_return_error (task, g_steal_pointer (&error));
-}
-
 static void
 on_cf_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
-  CfExportWork *w = user_data;
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   g_autoptr (GError) error = NULL;
-  gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
 
-  if (w->download != NULL)
-    nuvashalauncher_download_finish (w->download);
-  if (w->page != NULL)
+  self->export_zip_in_flight = FALSE;
+  if (!nuvashalauncher_cf_modpack_export_finish (result, &error))
     {
-      w->page->export_zip_in_flight = FALSE;
-      if (ok)
-        instance_page_show_toast (w->page, _("CurseForge modpack exported"));
-      else if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
-        instance_page_show_error (w->page, error);
+      if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
+        instance_page_show_error (self, error);
     }
+  else
+    instance_page_show_toast (self, _("CurseForge modpack exported"));
+
+  if (self->export_download != NULL)
+    {
+      g_object_remove_weak_pointer (G_OBJECT (self->export_download),
+                                    (gpointer *) &self->export_download);
+      nuvashalauncher_download_finish (self->export_download);
+      self->export_download = NULL;
+    }
+  if (self->export_operation != NULL)
+    {
+      nuvashalauncher_task_scope_unref (self->export_operation);
+      self->export_operation = NULL;
+    }
+
+  g_object_unref (self);
 }
 
 static void
@@ -203,31 +163,23 @@ on_export_file_chosen (GObject *source, GAsyncResult *result,
       instance_page_show_toast (self, _("The export location is not a local file"));
     else if (self->export_as_zip)
       {
-        g_autofree char *inst_name = NULL;
-        CfExportWork *w = g_new0 (CfExportWork, 1);
-        g_object_get (self->instance,
-                      "name", &inst_name,
-                      "directory", &w->directory,
-                      "minecraft-version", &w->mc_version,
-                      "loader", &w->loader,
-                      "loader-version", &w->loader_version,
-                      "memory-mib", &w->memory_mib,
-                      NULL);
-        w->name = g_strdup ((self->export_name != NULL && self->export_name[0] != '\0')
-                              ? self->export_name : inst_name);
-        w->page = g_object_ref (self);
-        w->download = g_object_ref (
-          nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_UPDATE,
-                                         w->name != NULL ? w->name : _("Modpack export")));
-        nuvashalauncher_download_set_detail (w->download, _("Exporting modpack"));
-        w->path = g_strdup (path);
-        w->version = g_strdup (self->export_version);
-        self->export_zip_in_flight = TRUE;
+        g_autofree char *name = instance_string (self->instance, "name");
+        const char *label = (self->export_name != NULL && self->export_name[0] != '\0')
+                              ? self->export_name
+                              : (name != NULL ? name : _("Modpack export"));
 
-        GCancellable *cancellable = nuvashalauncher_download_get_cancellable (w->download);
-        g_autoptr (GTask) task = g_task_new (NULL, cancellable, on_cf_export_done, w);
-        g_task_set_task_data (task, w, cf_export_work_free);
-        g_task_run_in_thread (task, cf_export_thread);
+        self->export_download =
+          nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_UPDATE, label);
+        nuvashalauncher_download_set_detail (self->export_download, _("Exporting modpack"));
+        g_object_add_weak_pointer (G_OBJECT (self->export_download),
+                                   (gpointer *) &self->export_download);
+        self->export_zip_in_flight = TRUE;
+        self->export_operation = nuvashalauncher_cf_modpack_export_async (
+          self->instance, path, self->export_name, self->export_version, NULL,
+          on_export_progress, self, on_cf_export_done, g_object_ref (self));
+        nuvashalauncher_task_scope_follow_cancellable (
+          self->export_operation,
+          nuvashalauncher_download_get_cancellable (self->export_download));
       }
     else
       {

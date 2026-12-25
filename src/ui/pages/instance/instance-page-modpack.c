@@ -384,7 +384,9 @@ typedef struct {
   char *version_name;
   NuvashaLauncherCfModpack *pack;
   GPtrArray *resolved_files;
-  GPtrArray *to_download; /* borrowed NuvashaLauncherCurseforgeFile* from resolved_files */
+  GHashTable *mod_classes;   /* GUINT_TO_POINTER(mod_id) -> GUINT_TO_POINTER(class_id) */
+  GPtrArray *override_files; /* owned char* relative paths extracted from overrides */
+  GPtrArray *to_download;    /* borrowed NuvashaLauncherCurseforgeFile* from resolved_files */
   guint next_index;
   guint in_flight;
   guint completed;
@@ -451,6 +453,8 @@ cf_modpack_update_finish (CfModpackUpdate *up, GError *error)
   g_clear_pointer (&up->pack, nuvashalauncher_cf_modpack_free);
   g_clear_pointer (&up->to_download, g_ptr_array_unref);
   g_clear_pointer (&up->resolved_files, g_ptr_array_unref);
+  g_clear_pointer (&up->mod_classes, g_hash_table_unref);
+  g_clear_pointer (&up->override_files, g_ptr_array_unref);
   g_clear_error (&up->first_error);
   g_free (up->directory);
   g_free (up->staging_dir);
@@ -463,6 +467,30 @@ cf_modpack_update_finish (CfModpackUpdate *up, GError *error)
 
 static void cf_modpack_update_pump (CfModpackUpdate *up);
 
+static guint
+cf_update_class_id_for_mod (GHashTable *mod_classes, guint mod_id)
+{
+  if (mod_classes == NULL)
+    return 6;
+  gpointer val = g_hash_table_lookup (mod_classes, GUINT_TO_POINTER (mod_id));
+  return val != NULL ? GPOINTER_TO_UINT (val) : 6;
+}
+
+static void
+prune_empty_parents_within (const char *root_dir, const char *file_path)
+{
+  g_autofree char *dir = g_path_get_dirname (file_path);
+  while (dir != NULL && g_strcmp0 (dir, root_dir) != 0 &&
+         g_str_has_prefix (dir, root_dir))
+    {
+      if (g_rmdir (dir) != 0)
+        break;
+      char *parent = g_path_get_dirname (dir);
+      g_free (dir);
+      dir = parent;
+    }
+}
+
 static void
 cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
                         gpointer task_data, GCancellable *cancellable G_GNUC_UNUSED)
@@ -470,7 +498,7 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   CfModpackUpdate *up = task_data;
   g_autoptr (GError) error = NULL;
 
-  /* Merge staged overrides and newly downloaded mods into the live instance directory. */
+  /* Merge staged overrides and newly downloaded files into the live instance directory. */
   if (up->staging_dir != NULL)
     {
       g_autoptr (GFile) src = g_file_new_for_path (up->staging_dir);
@@ -484,51 +512,72 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       g_clear_pointer (&up->staging_dir, g_free);
     }
 
-  /* Atomically remove obsolete pack-managed mods and upsert new entries.
-   * When .nuvasha-modpack records a `files=` inventory, only prune files that
-   * belonged to the previous pack version so user-installed CurseForge mods
-   * are preserved. */
+  /* Build the complete set of relative paths owned by the new pack version
+   * (routed content files + extracted overrides). */
+  g_autoptr (GPtrArray) new_pack_files = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GHashTable) keep_rel_paths =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  for (guint i = 0; up->resolved_files != NULL && i < up->resolved_files->len; i++)
+    {
+      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (up->resolved_files, i);
+      if (f->file_name == NULL || f->file_name[0] == '\0')
+        continue;
+      guint cid = cf_update_class_id_for_mod (up->mod_classes, f->mod_id);
+      const char *folder = nuvashalauncher_curseforge_folder_for_class_id (cid);
+      g_autofree char *rel = g_strconcat (folder, "/", f->file_name, NULL);
+      if (g_hash_table_add (keep_rel_paths, g_strdup (rel)))
+        g_ptr_array_add (new_pack_files, g_strdup (rel));
+    }
+  for (guint i = 0; up->override_files != NULL && i < up->override_files->len; i++)
+    {
+      const char *ov = g_ptr_array_index (up->override_files, i);
+      if (ov != NULL && *ov != '\0' && g_hash_table_add (keep_rel_paths, g_strdup (ov)))
+        g_ptr_array_add (new_pack_files, g_strdup (ov));
+    }
+
+  /* Atomically remove obsolete pack-owned files (both content files and
+   * overrides from the previous pack version), then upsert new .index.json
+   * entries per content type. */
   {
     g_autoptr (GKeyFile) prev_record = nuvashalauncher_modpack_read_inventory (up->directory);
     g_auto (GStrv) prev_files = prev_record != NULL
       ? g_key_file_get_string_list (prev_record, "Modpack", "files", NULL, NULL) : NULL;
-    g_autoptr (GHashTable) prev_pack_mods = NULL;
+
+    static const struct {
+      NuvashaLauncherContentType type;
+      const char *folder;
+      const char *prefix;
+    } cfolders[] = {
+      { NUVASHALAUNCHER_CONTENT_MOD,           "mods",          "mods/" },
+      { NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resourcepacks", "resourcepacks/" },
+      { NUVASHALAUNCHER_CONTENT_SHADER_PACK,   "shaderpacks",   "shaderpacks/" },
+      { NUVASHALAUNCHER_CONTENT_DATAPACK,      "datapacks",     "datapacks/" },
+    };
+
+    GPtrArray *remove_per_type[G_N_ELEMENTS (cfolders)];
+    for (gsize ti = 0; ti < G_N_ELEMENTS (cfolders); ti++)
+      remove_per_type[ti] = g_ptr_array_new_with_free_func (g_free);
+
     if (prev_files != NULL)
       {
-        prev_pack_mods = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
         for (guint i = 0; prev_files[i] != NULL; i++)
           {
             const char *rel = prev_files[i];
-            if (g_str_has_prefix (rel, "mods/"))
-              g_hash_table_add (prev_pack_mods, g_strdup (rel + 5));
-            else
-              g_hash_table_add (prev_pack_mods, g_strdup (rel));
-          }
-      }
-
-    g_autoptr (GHashTable) keep_names =
-      g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-    for (guint i = 0; up->resolved_files != NULL && i < up->resolved_files->len; i++)
-      {
-        NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (up->resolved_files, i);
-        if (f->file_name != NULL && f->file_name[0] != '\0')
-          g_hash_table_add (keep_names, g_strdup (f->file_name));
-      }
-
-    g_autoptr (GPtrArray) remove_names = g_ptr_array_new_with_free_func (g_free);
-    if (prev_pack_mods != NULL)
-      {
-        GHashTableIter iter;
-        gpointer k;
-        g_hash_table_iter_init (&iter, prev_pack_mods);
-        while (g_hash_table_iter_next (&iter, &k, NULL))
-          {
-            const char *fname = k;
-            if (!g_hash_table_contains (keep_names, fname))
+            if (!nuvashalauncher_modpack_path_is_safe (rel))
+              continue;
+            if (g_hash_table_contains (keep_rel_paths, rel))
+              continue;
+            g_autofree char *old_path = g_build_filename (up->directory, rel, NULL);
+            nuvashalauncher_fs_unlink (old_path, NULL);
+            prune_empty_parents_within (up->directory, old_path);
+            for (gsize ti = 0; ti < G_N_ELEMENTS (cfolders); ti++)
               {
-                g_autofree char *old_path = g_build_filename (up->directory, "mods", fname, NULL);
-                nuvashalauncher_fs_unlink (old_path, NULL);
-                g_ptr_array_add (remove_names, g_strdup (fname));
+                if (g_str_has_prefix (rel, cfolders[ti].prefix))
+                  {
+                    g_ptr_array_add (remove_per_type[ti],
+                                     g_strdup (rel + strlen (cfolders[ti].prefix)));
+                    break;
+                  }
               }
           }
       }
@@ -544,59 +593,69 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
                 if (oe->filename == NULL || oe->provider == NULL ||
                     g_ascii_strcasecmp (oe->provider, "CurseForge") != 0)
                   continue;
-                if (!g_hash_table_contains (keep_names, oe->filename))
+                g_autofree char *rel = g_strconcat ("mods/", oe->filename, NULL);
+                if (!g_hash_table_contains (keep_rel_paths, rel))
                   {
                     g_autofree char *old_path =
                       g_build_filename (up->directory, "mods", oe->filename, NULL);
                     nuvashalauncher_fs_unlink (old_path, NULL);
-                    g_ptr_array_add (remove_names, g_strdup (oe->filename));
+                    g_ptr_array_add (remove_per_type[0], g_strdup (oe->filename));
                   }
               }
           }
       }
 
-    g_autoptr (GPtrArray) batch = g_ptr_array_new_with_free_func (
-      (GDestroyNotify) nuvashalauncher_content_index_entry_free);
-    for (guint i = 0; up->resolved_files != NULL && i < up->resolved_files->len; i++)
+    for (gsize ti = 0; ti < G_N_ELEMENTS (cfolders); ti++)
       {
-        NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (up->resolved_files, i);
-        if (f->file_name == NULL || f->file_name[0] == '\0')
-          continue;
-        g_autofree char *mod_path = g_build_filename (up->directory, "mods", f->file_name, NULL);
-        if (!g_file_test (mod_path, G_FILE_TEST_IS_REGULAR))
-          continue;
+        g_autoptr (GPtrArray) batch = g_ptr_array_new_with_free_func (
+          (GDestroyNotify) nuvashalauncher_content_index_entry_free);
+        for (guint i = 0; up->resolved_files != NULL && i < up->resolved_files->len; i++)
+          {
+            NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (up->resolved_files, i);
+            if (f->file_name == NULL || f->file_name[0] == '\0')
+              continue;
+            guint cid = cf_update_class_id_for_mod (up->mod_classes, f->mod_id);
+            if (nuvashalauncher_curseforge_content_type_for_class_id (cid) != cfolders[ti].type)
+              continue;
+            g_autofree char *mod_path =
+              g_build_filename (up->directory, cfolders[ti].folder, f->file_name, NULL);
+            if (!g_file_test (mod_path, G_FILE_TEST_IS_REGULAR))
+              continue;
 
-        NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
-        g_autoptr (GFile) mod_gfile = g_file_new_for_path (mod_path);
-        g_autoptr (GFileInfo) mod_info = g_file_query_info (
-          mod_gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
-          G_FILE_QUERY_INFO_NONE, NULL, NULL);
-        entry->filename = g_strdup (f->file_name);
-        entry->size = mod_info != NULL ? (guint64) g_file_info_get_size (mod_info) : f->file_length;
-        if (mod_info != NULL)
-          {
-            g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (mod_info);
-            if (dt != NULL)
-              entry->mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
-                                  g_date_time_get_microsecond (dt);
+            NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
+            g_autoptr (GFile) mod_gfile = g_file_new_for_path (mod_path);
+            g_autoptr (GFileInfo) mod_info = g_file_query_info (
+              mod_gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
+              G_FILE_QUERY_INFO_NONE, NULL, NULL);
+            entry->filename = g_strdup (f->file_name);
+            entry->size = mod_info != NULL ? (guint64) g_file_info_get_size (mod_info) : f->file_length;
+            if (mod_info != NULL)
+              {
+                g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (mod_info);
+                if (dt != NULL)
+                  entry->mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+                                      g_date_time_get_microsecond (dt);
+              }
+            entry->hash = g_strdup (f->sha1);
+            entry->download_url = g_strdup (f->download_url);
+            entry->provider = g_strdup ("CurseForge");
+            entry->project_id = g_strdup_printf ("%u", f->mod_id);
+            entry->version_id = g_strdup_printf ("%u", f->file_id);
+            entry->version_name = g_strdup (f->display_name);
+            entry->required_dependencies = g_ptr_array_new_with_free_func (g_free);
+            for (guint j = 0; f->dependencies != NULL && j < f->dependencies->len; j++)
+              {
+                NuvashaLauncherCurseforgeDependency *d = g_ptr_array_index (f->dependencies, j);
+                if (d->relation_type == 3)
+                  g_ptr_array_add (entry->required_dependencies, g_strdup_printf ("%u", d->mod_id));
+              }
+            g_ptr_array_add (batch, entry);
           }
-        entry->hash = g_strdup (f->sha1);
-        entry->download_url = g_strdup (f->download_url);
-        entry->provider = g_strdup ("CurseForge");
-        entry->project_id = g_strdup_printf ("%u", f->mod_id);
-        entry->version_id = g_strdup_printf ("%u", f->file_id);
-        entry->version_name = g_strdup (f->display_name);
-        entry->required_dependencies = g_ptr_array_new_with_free_func (g_free);
-        for (guint j = 0; f->dependencies != NULL && j < f->dependencies->len; j++)
-          {
-            NuvashaLauncherCurseforgeDependency *d = g_ptr_array_index (f->dependencies, j);
-            if (d->relation_type == 3)
-              g_ptr_array_add (entry->required_dependencies, g_strdup_printf ("%u", d->mod_id));
-          }
-        g_ptr_array_add (batch, entry);
+        if (remove_per_type[ti]->len > 0 || batch->len > 0)
+          nuvashalauncher_content_index_apply_batch_sync (
+            up->directory, cfolders[ti].type, remove_per_type[ti], batch, NULL);
+        g_ptr_array_unref (remove_per_type[ti]);
       }
-    nuvashalauncher_content_index_apply_batch_sync (
-      up->directory, NUVASHALAUNCHER_CONTENT_MOD, remove_names, batch, NULL);
   }
 
   g_autoptr (GKeyFile) record = g_key_file_new ();
@@ -605,19 +664,10 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   g_key_file_set_string (record, "Modpack", "publication-id", up->version_id);
   if (up->version_name != NULL && *up->version_name != '\0')
     g_key_file_set_string (record, "Modpack", "publication-version", up->version_name);
-  if (up->resolved_files != NULL && up->resolved_files->len > 0)
-    {
-      g_autoptr (GPtrArray) pack_files = g_ptr_array_new_with_free_func (g_free);
-      for (guint i = 0; i < up->resolved_files->len; i++)
-        {
-          NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (up->resolved_files, i);
-          if (f->file_name != NULL && f->file_name[0] != '\0')
-            g_ptr_array_add (pack_files, g_strconcat ("mods/", f->file_name, NULL));
-        }
-      if (pack_files->len > 0)
-        g_key_file_set_string_list (record, "Modpack", "files",
-                                    (const char *const *) pack_files->pdata, pack_files->len);
-    }
+  if (new_pack_files->len > 0)
+    g_key_file_set_string_list (record, "Modpack", "files",
+                                (const char *const *) new_pack_files->pdata,
+                                new_pack_files->len);
   g_autofree char *inv_path =
     g_build_filename (up->directory, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NULL);
   g_key_file_save_to_file (record, inv_path, NULL);
@@ -701,14 +751,15 @@ cf_modpack_update_pump (CfModpackUpdate *up)
       return;
     }
 
-  g_autofree char *staged_mods_dir = g_build_filename (up->staging_dir, "mods", NULL);
-  g_mkdir_with_parents (staged_mods_dir, 0755);
-
   while (up->in_flight < 8 && up->to_download != NULL &&
          up->next_index < up->to_download->len)
     {
       NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (up->to_download, up->next_index++);
-      g_autofree char *dest = g_build_filename (staged_mods_dir, f->file_name, NULL);
+      guint cid = cf_update_class_id_for_mod (up->mod_classes, f->mod_id);
+      const char *folder = nuvashalauncher_curseforge_folder_for_class_id (cid);
+      g_autofree char *staged_dir = g_build_filename (up->staging_dir, folder, NULL);
+      g_mkdir_with_parents (staged_dir, 0755);
+      g_autofree char *dest = g_build_filename (staged_dir, f->file_name, NULL);
       up->in_flight++;
       nuvashalauncher_task_scope_release_when_done (
         nuvashalauncher_download_file_async (
@@ -746,7 +797,9 @@ cf_update_filter_thread (GTask *task, gpointer source G_GNUC_UNUSED,
           up->completed++;
           continue;
         }
-      g_autofree char *existing = g_build_filename (up->directory, "mods", f->file_name, NULL);
+      guint cid = cf_update_class_id_for_mod (up->mod_classes, f->mod_id);
+      const char *folder = nuvashalauncher_curseforge_folder_for_class_id (cid);
+      g_autofree char *existing = g_build_filename (up->directory, folder, f->file_name, NULL);
       if (g_file_test (existing, G_FILE_TEST_IS_REGULAR) &&
           file_matches_sha1 (existing, f->sha1))
         {
@@ -775,6 +828,42 @@ on_cf_update_filter_done (GObject *source G_GNUC_UNUSED,
 }
 
 static void
+cf_update_start_filter (CfModpackUpdate *up)
+{
+  nuvashalauncher_download_set_detail (up->download, _("Checking files"));
+  g_autoptr (GTask) task = g_task_new (
+    NULL, nuvashalauncher_download_get_cancellable (up->download),
+    on_cf_update_filter_done, up);
+  g_task_set_task_data (task, up, NULL);
+  g_task_run_in_thread (task, cf_update_filter_thread);
+}
+
+static void
+on_cf_update_mod_classes_resolved (GObject *source G_GNUC_UNUSED,
+                                   GAsyncResult *result, gpointer user_data)
+{
+  CfModpackUpdate *up = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) projects =
+    nuvashalauncher_curseforge_mods_by_ids_finish (result, &error);
+
+  if (projects != NULL)
+    {
+      up->mod_classes = g_hash_table_new (g_direct_hash, g_direct_equal);
+      for (guint i = 0; i < projects->len; i++)
+        {
+          NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (projects, i);
+          if (p->mod_id > 0 && p->class_id > 0)
+            g_hash_table_insert (up->mod_classes,
+                                 GUINT_TO_POINTER (p->mod_id),
+                                 GUINT_TO_POINTER (p->class_id));
+        }
+    }
+
+  cf_update_start_filter (up);
+}
+
+static void
 on_cf_update_files_resolved (GObject *source G_GNUC_UNUSED,
                              GAsyncResult *result, gpointer user_data)
 {
@@ -787,12 +876,27 @@ on_cf_update_files_resolved (GObject *source G_GNUC_UNUSED,
       return;
     }
   up->total = up->resolved_files->len;
-  nuvashalauncher_download_set_detail (up->download, _("Checking files"));
-  g_autoptr (GTask) task = g_task_new (
-    NULL, nuvashalauncher_download_get_cancellable (up->download),
-    on_cf_update_filter_done, up);
-  g_task_set_task_data (task, up, NULL);
-  g_task_run_in_thread (task, cf_update_filter_thread);
+
+  g_autoptr (GArray) mod_ids = g_array_new (FALSE, FALSE, sizeof (guint));
+  g_autoptr (GHashTable) seen = g_hash_table_new (g_direct_hash, g_direct_equal);
+  for (guint i = 0; i < up->resolved_files->len; i++)
+    {
+      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (up->resolved_files, i);
+      if (f->mod_id > 0 && g_hash_table_add (seen, GUINT_TO_POINTER (f->mod_id)))
+        g_array_append_val (mod_ids, f->mod_id);
+    }
+
+  if (mod_ids->len > 0)
+    {
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_curseforge_mods_by_ids_async (
+          (const guint *) mod_ids->data, mod_ids->len,
+          on_cf_update_mod_classes_resolved, up),
+        nuvashalauncher_download_get_cancellable (up->download));
+      return;
+    }
+
+  cf_update_start_filter (up);
 }
 
 static void
@@ -822,8 +926,8 @@ cf_update_extract_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       return;
     }
 
-  if (!nuvashalauncher_cf_modpack_extract_overrides (
-        up->archive_path, up->pack->overrides_dir, up->staging_dir, &error))
+  if (!nuvashalauncher_cf_modpack_extract_overrides_collect (
+        up->archive_path, up->pack->overrides_dir, up->staging_dir, &up->override_files, &error))
     {
       g_task_return_error (task, g_steal_pointer (&error));
       return;

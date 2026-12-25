@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -609,11 +609,14 @@ msgstr[1] "Zaktualizowano %u elementów"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Skonfiguruj klucz API CurseForge w Preferencjach, aby sprawdzać aktualizacje CurseForge."
+msgstr ""
+"Skonfiguruj klucz API CurseForge w Preferencjach, aby sprawdzać aktualizacje "
+"CurseForge."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
-msgstr "Dostępne są aktualizacje na CurseForge, ale wymagają ręcznego pobrania."
+msgstr ""
+"Dostępne są aktualizacje na CurseForge, ale wymagają ręcznego pobrania."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
@@ -732,7 +735,10 @@ msgstr "Przeglądaj modpaki"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Autor „%s” wyłączył pobieranie przez aplikacje trzecie na CurseForge. Pobierz ręcznie archiwum ZIP paczki modów z CurseForge i zaimportuj je w Nuvasha Launcher."
+msgstr ""
+"Autor „%s” wyłączył pobieranie przez aplikacje trzecie na CurseForge. "
+"Pobierz ręcznie archiwum ZIP paczki modów z CurseForge i zaimportuj je w "
+"Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -809,8 +815,12 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u mod w „%s” wyłączył pobieranie przez aplikacje trzecie na CurseForge i musi zostać pobrany ręcznie."
-msgstr[1] "%u mody w „%s” wyłączyły pobieranie przez aplikacje trzecie na CurseForge i muszą zostać pobrane ręcznie."
+msgstr[0] ""
+"%u mod w „%s” wyłączył pobieranie przez aplikacje trzecie na CurseForge i "
+"musi zostać pobrany ręcznie."
+msgstr[1] ""
+"%u mody w „%s” wyłączyły pobieranie przez aplikacje trzecie na CurseForge i "
+"muszą zostać pobrane ręcznie."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1924,6 +1934,18 @@ msgid "View image"
 msgstr "Wyświetl obraz"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Kod źródłowy"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Błędy"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Nie udało się wczytać szczegółów projektu."
 
@@ -2209,7 +2231,7 @@ msgstr "Nie udało się uruchomić Minecrafta"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services odrzuciło żądanie (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Zapisywanie archiwum"
 

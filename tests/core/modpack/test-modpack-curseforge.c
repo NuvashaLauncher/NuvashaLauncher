@@ -354,6 +354,52 @@ test_cf_hardening_and_atomic_export (void)
   remove_recursive (tmp);
 }
 
+static void
+on_cf_test_progress (guint64 done, guint64 total, const char *detail G_GNUC_UNUSED, gpointer user_data)
+{
+  guint *calls = user_data;
+  (*calls)++;
+  g_assert_cmpuint (done, <=, total);
+}
+
+static void
+test_cf_extract_collect_and_progress (void)
+{
+  g_autofree char *tmp = make_tmp_dir ();
+  g_autofree char *inst_dir = g_build_filename (tmp, "inst", NULL);
+  g_autofree char *cfg_dir = g_build_filename (inst_dir, "config", NULL);
+  g_autofree char *dest_zip = g_build_filename (tmp, "prog.zip", NULL);
+  g_autofree char *ext_dir = g_build_filename (tmp, "ext", NULL);
+  g_autoptr (GError) error = NULL;
+
+  g_assert_cmpint (g_mkdir_with_parents (cfg_dir, 0755), ==, 0);
+  g_autofree char *cfg_file = g_build_filename (cfg_dir, "a.toml", NULL);
+  g_assert_true (g_file_set_contents (cfg_file, "x=1\n", -1, &error));
+
+  guint progress_calls = 0;
+  NuvashaLauncherCfExportParams params = {
+    .name = "ProgPack",
+    .directory = inst_dir,
+    .mc_version = "1.20.1",
+    .loader = NUVASHALAUNCHER_LOADER_VANILLA,
+    .progress = on_cf_test_progress,
+    .progress_data = &progress_calls,
+  };
+  g_assert_true (nuvashalauncher_cf_modpack_export_zip_params (&params, dest_zip, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_cmpuint (progress_calls, >=, 2);
+
+  g_autoptr (GPtrArray) extracted = NULL;
+  g_assert_true (nuvashalauncher_cf_modpack_extract_overrides_collect (
+    dest_zip, "overrides", ext_dir, &extracted, &error));
+  g_assert_no_error (error);
+  g_assert_nonnull (extracted);
+  g_assert_cmpuint (extracted->len, ==, 1);
+  g_assert_cmpstr ((const char *) g_ptr_array_index (extracted, 0), ==, "config/a.toml");
+
+  remove_recursive (tmp);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -363,6 +409,8 @@ main (int argc, char **argv)
   g_test_add_func ("/modpack/curseforge/export-roundtrip", test_cf_export_roundtrip);
   g_test_add_func ("/modpack/curseforge/hardening-and-atomic-export",
                    test_cf_hardening_and_atomic_export);
+  g_test_add_func ("/modpack/curseforge/extract-collect-and-progress",
+                   test_cf_extract_collect_and_progress);
   g_test_add_func ("/modpack/prism/import-zip", test_prism_zip_import);
   return g_test_run ();
 }

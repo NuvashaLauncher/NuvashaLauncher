@@ -10,6 +10,8 @@
 #include <gio/gio.h>
 
 #include "instance/instance.h"
+#include "modpack/modpack.h"
+#include "util/task.h"
 
 G_BEGIN_DECLS
 
@@ -48,6 +50,12 @@ gboolean nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
                                                        const char *dest_dir,
                                                        GError    **error);
 
+gboolean nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
+                                                               const char  *overrides_dir,
+                                                               const char  *dest_dir,
+                                                               GPtrArray  **out_files,
+                                                               GError     **error);
+
 /* Exports an instance as a CurseForge-compatible .zip (manifest.json +
  * overrides/), referencing CurseForge-indexed mods by projectID/fileID
  * and bundling all other files under overrides/. */
@@ -60,6 +68,8 @@ typedef struct {
   guint memory_mib;
   const char *pack_version;
   const char *author;
+  NuvashaLauncherModpackExportProgressFunc progress;
+  gpointer progress_data;
 } NuvashaLauncherCfExportParams;
 
 gboolean nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParams *params,
@@ -72,6 +82,19 @@ gboolean nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instanc
                                                 const char              *pack_version,
                                                 const char              *author,
                                                 GError                 **error);
+
+NuvashaLauncherTaskScope *nuvashalauncher_cf_modpack_export_async (
+  NuvashaLauncherInstance                  *instance,
+  const char                               *dest_zip_path,
+  const char                               *pack_name,
+  const char                               *pack_version,
+  const char                               *author,
+  NuvashaLauncherModpackExportProgressFunc  progress,
+  gpointer                                  progress_data,
+  GAsyncReadyCallback                       callback,
+  gpointer                                  user_data);
+
+gboolean nuvashalauncher_cf_modpack_export_finish (GAsyncResult *result, GError **error);
 
 G_END_DECLS
 

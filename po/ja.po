@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -594,11 +594,14 @@ msgstr[0] "%u 個のアイテムを更新しました"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "CurseForge のアップデートを確認するには、設定で CurseForge API キーを設定してください。"
+msgstr ""
+"CurseForge のアップデートを確認するには、設定で CurseForge API キーを設定して"
+"ください。"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
-msgstr "CurseForge にアップデートがありますが、手動でダウンロードする必要があります。"
+msgstr ""
+"CurseForge にアップデートがありますが、手動でダウンロードする必要があります。"
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Everything is up to date"
@@ -711,7 +714,10 @@ msgstr "Modパックを閲覧する"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "「%s」の作者は CurseForge でのサードパーティによるダウンロードを無効にしています。CurseForge から Modパックの ZIP を手動でダウンロードし、Nuvasha Launcher にインポートしてください。"
+msgstr ""
+"「%s」の作者は CurseForge でのサードパーティによるダウンロードを無効にしてい"
+"ます。CurseForge から Modパックの ZIP を手動でダウンロードし、Nuvasha "
+"Launcher にインポートしてください。"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -788,7 +794,9 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "「%2$s」内の %1$u 個の Mod は CurseForge でのサードパーティダウンロードを無効にしており、手動でダウンロードする必要があります。"
+msgstr[0] ""
+"「%2$s」内の %1$u 個の Mod は CurseForge でのサードパーティダウンロードを無効"
+"にしており、手動でダウンロードする必要があります。"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1900,6 +1908,18 @@ msgid "View image"
 msgstr "画像を表示"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "ソース"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "課題"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "プロジェクトの詳細を読み込めませんでした。"
 
@@ -2181,7 +2201,7 @@ msgstr "Minecraftを起動できませんでした"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services がリクエストを拒否しました（HTTP %u）%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "アーカイブを書き込み中"
 

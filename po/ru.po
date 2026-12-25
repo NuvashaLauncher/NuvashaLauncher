@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -610,7 +610,9 @@ msgstr[1] "Обновлено элементов: %u"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "Укажите ключ API CurseForge в Настройках, чтобы проверять обновления CurseForge."
+msgstr ""
+"Укажите ключ API CurseForge в Настройках, чтобы проверять обновления "
+"CurseForge."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
@@ -733,7 +735,9 @@ msgstr "Просмотр модпаков"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "Автор «%s» отключил сторонние загрузки на CurseForge. Скачайте ZIP-архив сборки вручную с CurseForge и импортируйте его в Nuvasha Launcher."
+msgstr ""
+"Автор «%s» отключил сторонние загрузки на CurseForge. Скачайте ZIP-архив "
+"сборки вручную с CurseForge и импортируйте его в Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -810,8 +814,12 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u мод в «%s» отключил сторонние загрузки на CurseForge и должен быть скачан вручную."
-msgstr[1] "%u мода в «%s» отключили сторонние загрузки на CurseForge и должны быть скачаны вручную."
+msgstr[0] ""
+"%u мод в «%s» отключил сторонние загрузки на CurseForge и должен быть скачан "
+"вручную."
+msgstr[1] ""
+"%u мода в «%s» отключили сторонние загрузки на CurseForge и должны быть "
+"скачаны вручную."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1921,6 +1929,18 @@ msgid "View image"
 msgstr "Открыть изображение"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "Исходный код"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "Ошибки"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "Вики"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "Не удалось загрузить сведения о проекте."
 
@@ -2204,7 +2224,7 @@ msgstr "Не удалось запустить Minecraft"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services отклонил запрос (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "Запись архива"
 

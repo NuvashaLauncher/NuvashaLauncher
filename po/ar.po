@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -673,7 +673,8 @@ msgstr[5] "تم تحديث %u من العناصر"
 #: src/ui/pages/content/content-page-updates.c
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr "قم بتكوين مفتاح CurseForge API في التفضيلات للتحقق من تحديثات CurseForge."
+msgstr ""
+"قم بتكوين مفتاح CurseForge API في التفضيلات للتحقق من تحديثات CurseForge."
 
 #: src/ui/pages/content/content-page-updates.c
 msgid "Updates are available on CurseForge but require manual download."
@@ -820,7 +821,9 @@ msgstr "تصفح حزم التعديل"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "عطّل مؤلف \"%s\" التنزيلات من جهات خارجية على CurseForge. نزّل ملف حزمة التعديلات يدوياً من CurseForge واستورده في Nuvasha Launcher."
+msgstr ""
+"عطّل مؤلف \"%s\" التنزيلات من جهات خارجية على CurseForge. نزّل ملف حزمة "
+"التعديلات يدوياً من CurseForge واستورده في Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -899,12 +902,24 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "%u تعديل في \"%s\" عطّل التنزيلات من جهات خارجية على CurseForge ويجب تنزيله يدوياً."
-msgstr[1] "%u تعديل في \"%s\" عطّل التنزيلات من جهات خارجية على CurseForge ويجب تنزيله يدوياً."
-msgstr[2] "%u تعديلان في \"%s\" عطّلا التنزيلات من جهات خارجية على CurseForge ويجب تنزيلهما يدوياً."
-msgstr[3] "%u تعديلات في \"%s\" عطّلت التنزيلات من جهات خارجية على CurseForge ويجب تنزيلها يدوياً."
-msgstr[4] "%u تعديلاً في \"%s\" عطّلت التنزيلات من جهات خارجية على CurseForge ويجب تنزيلها يدوياً."
-msgstr[5] "%u تعديل في \"%s\" عطّلت التنزيلات من جهات خارجية على CurseForge ويجب تنزيلها يدوياً."
+msgstr[0] ""
+"%u تعديل في \"%s\" عطّل التنزيلات من جهات خارجية على CurseForge ويجب تنزيله "
+"يدوياً."
+msgstr[1] ""
+"%u تعديل في \"%s\" عطّل التنزيلات من جهات خارجية على CurseForge ويجب تنزيله "
+"يدوياً."
+msgstr[2] ""
+"%u تعديلان في \"%s\" عطّلا التنزيلات من جهات خارجية على CurseForge ويجب "
+"تنزيلهما يدوياً."
+msgstr[3] ""
+"%u تعديلات في \"%s\" عطّلت التنزيلات من جهات خارجية على CurseForge ويجب "
+"تنزيلها يدوياً."
+msgstr[4] ""
+"%u تعديلاً في \"%s\" عطّلت التنزيلات من جهات خارجية على CurseForge ويجب "
+"تنزيلها يدوياً."
+msgstr[5] ""
+"%u تعديل في \"%s\" عطّلت التنزيلات من جهات خارجية على CurseForge ويجب تنزيلها "
+"يدوياً."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1994,6 +2009,18 @@ msgid "View image"
 msgstr "عرض الصورة"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "المصدر"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "المشكلات"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "ويكي"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "تعذر تحميل تفاصيل المشروع."
 
@@ -2274,7 +2301,7 @@ msgstr "ماين كرافت لا يمكن أن تبدأ"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "رفضت خدمات Minecraft الطلب (HTTP %u)%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "أرشيف الكتابة"
 

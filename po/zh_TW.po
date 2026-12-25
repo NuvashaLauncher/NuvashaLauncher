@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:34-0300\n"
+"POT-Creation-Date: 2026-12-25 16:06-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -727,7 +727,9 @@ msgstr "浏览模组包"
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
-msgstr "「%s」的作者已在 CurseForge 上停用第三方下載。請從 CurseForge 手動下載模組包 ZIP 檔案並在 Nuvasha Launcher 中匯入。"
+msgstr ""
+"「%s」的作者已在 CurseForge 上停用第三方下載。請從 CurseForge 手動下載模組包 "
+"ZIP 檔案並在 Nuvasha Launcher 中匯入。"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
 msgid "The requested file, project, or compatible version was not found."
@@ -802,8 +804,10 @@ msgid ""
 msgid_plural ""
 "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
-msgstr[0] "「%2$s」中有 %1$u 個模組在 CurseForge 上停用了第三方下載，必須手動下載。"
-msgstr[1] "「%2$s」中有 %1$u 個模組在 CurseForge 上停用了第三方下載，必須手動下載。"
+msgstr[0] ""
+"「%2$s」中有 %1$u 個模組在 CurseForge 上停用了第三方下載，必須手動下載。"
+msgstr[1] ""
+"「%2$s」中有 %1$u 個模組在 CurseForge 上停用了第三方下載，必須手動下載。"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
@@ -1874,6 +1878,18 @@ msgid "View image"
 msgstr "檢視圖片"
 
 #: src/ui/widgets/modrinth-project.c
+msgid "Source"
+msgstr "原始碼"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Issues"
+msgstr "問題追蹤"
+
+#: src/ui/widgets/modrinth-project.c
+msgid "Wiki"
+msgstr "維基"
+
+#: src/ui/widgets/modrinth-project.c
 msgid "Could not load project details."
 msgstr "無法載入專案詳細資料。"
 
@@ -2153,7 +2169,7 @@ msgstr "我的世界無法啟動"
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services 拒絕了請求（HTTP %u）%s%s"
 
-#: src/core/modpack/modpack-export.c
+#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
 msgid "Writing archive"
 msgstr "寫檔案"
 
