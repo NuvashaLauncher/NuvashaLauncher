@@ -13,6 +13,7 @@
 #include <errno.h>
 #include <gio/gio.h>
 #include <glib/gstdio.h>
+#include <json-glib/json-glib.h>
 #include <string.h>
 
 /* ---------------------------------------------------------- *
@@ -87,6 +88,26 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
   g_autofree char *staged = g_build_filename (data->stage, "instance", NULL);
   GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (data->scope);
 
+  /* Write the copy's own instance.json into staged before moving into place
+   * so there is never a window with a missing or duplicate UUID on disk. */
+  {
+    g_autoptr (JsonNode) node = nuvashalauncher_instance_to_json_portable (data->copy, FALSE);
+    if (node != NULL)
+      {
+        g_autoptr (JsonGenerator) gen = json_generator_new ();
+        json_generator_set_pretty (gen, TRUE);
+        json_generator_set_indent (gen, 2);
+        json_generator_set_root (gen, node);
+        g_autofree char *json = json_generator_to_data (gen, NULL);
+        g_autofree char *staged_meta = g_build_filename (staged, "instance.json", NULL);
+        if (!nuvashalauncher_fs_replace_contents (staged_meta, json, -1, 0644, &error))
+          {
+            duplicate_data_return_error (data, g_steal_pointer (&error));
+            return;
+          }
+      }
+  }
+
   if (g_cancellable_set_error_if_cancelled (cancellable, &error) ||
       !nuvashalauncher_fs_rename_new (staged, copy_dir, &error))
     {
@@ -124,6 +145,18 @@ duplicate_copy_filter (const char *name, guint depth, gpointer user_data)
 
   if (depth != 0 || name == NULL)
     return TRUE;
+
+  /* Never copy per-instance identity or in-flight update markers. */
+  if (g_strcmp0 (name, "instance.json") == 0 ||
+      g_strcmp0 (name, "instance.json.corrupt") == 0 ||
+      g_strcmp0 (name, ".modpack-update-pending.json") == 0 ||
+      g_strcmp0 (name, ".nuvasha-modpack-pending") == 0)
+    return FALSE;
+
+  /* Only carry modpack.json when both mods and configs are copied. */
+  if (g_strcmp0 (name, "modpack.json") == 0)
+    return (flags & NUVASHALAUNCHER_DUPLICATE_MODS) != 0 &&
+           (flags & NUVASHALAUNCHER_DUPLICATE_CONFIGS) != 0;
 
   if (g_strcmp0 (name, "saves") == 0)
     return (flags & NUVASHALAUNCHER_DUPLICATE_SAVES) != 0;
@@ -186,9 +219,6 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
   g_autofree char *java_path = NULL;
   g_autofree char *jvm_args = NULL;
   g_autofree char *account_id = NULL;
-  g_autofree char *modpack_name = NULL;
-  g_autofree char *modpack_summary = NULL;
-  g_autofree char *modpack_version_id = NULL;
   guint memory_mib = 0;
   guint min_memory_mib = 0;
   guint permgen_mib = 0;
@@ -225,9 +255,6 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
                 "last-played-at", &last_played_at,
                 "launch-count", &launch_count,
                 "crash-count", &crash_count,
-                "modpack-name", &modpack_name,
-                "modpack-summary", &modpack_summary,
-                "modpack-version-id", &modpack_version_id,
                 NULL);
 
   g_autofree char *id = g_uuid_string_random ();
@@ -299,9 +326,6 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
                 "use-gamemode", use_gamemode,
                 "use-mangohud", use_mangohud,
                 "created-at", g_get_real_time () / G_USEC_PER_SEC,
-                "modpack-name", modpack_name,
-                "modpack-summary", modpack_summary,
-                "modpack-version-id", modpack_version_id,
                 NULL);
   if ((flags & NUVASHALAUNCHER_DUPLICATE_STATS) != 0)
     g_object_set (copy,
@@ -342,12 +366,9 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
   g_autoptr (GFile) source_file = g_file_new_for_path (source_directory);
   g_autoptr (GFile) copy_file = g_file_new_build_filename (stage, "instance", NULL);
 
-  gboolean copy_all_files =
-    (flags & ~NUVASHALAUNCHER_DUPLICATE_STATS) ==
-    (NUVASHALAUNCHER_DUPLICATE_ALL & ~NUVASHALAUNCHER_DUPLICATE_STATS);
   data->copy_scope = nuvashalauncher_fs_copy_tree_filtered_async (
     source_file, copy_file,
-    copy_all_files ? NULL : duplicate_copy_filter,
+    duplicate_copy_filter,
     GUINT_TO_POINTER ((guint) flags), NULL,
     duplicate_copy_ready, data);
   nuvashalauncher_task_scope_follow_cancellable (

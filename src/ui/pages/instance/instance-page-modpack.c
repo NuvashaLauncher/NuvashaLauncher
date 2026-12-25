@@ -663,13 +663,20 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       }
   }
 
+  g_autoptr (NuvashaLauncherModpackMetadata) prev_meta =
+    nuvashalauncher_modpack_metadata_read (up->directory);
   NuvashaLauncherModpackMetadata new_meta = {
     .provider = (char *) "CurseForge",
-    .name = up->pack->name,
+    .name = (up->pack->name != NULL && *up->pack->name != '\0')
+              ? up->pack->name
+              : (prev_meta != NULL ? prev_meta->name : NULL),
+    .summary = prev_meta != NULL ? prev_meta->summary : NULL,
     .project_id = up->project_id,
     .version_id = up->version_id,
     .version_name = (up->version_name != NULL && *up->version_name != '\0')
                       ? up->version_name : up->pack->version,
+    .channel = prev_meta != NULL ? prev_meta->channel : NULL,
+    .published_usec = prev_meta != NULL ? prev_meta->published_usec : 0,
     .files = new_pack_files,
   };
   nuvashalauncher_modpack_metadata_write (up->directory, &new_meta, NULL);
@@ -693,11 +700,6 @@ on_cf_update_apply_done (GObject *source G_GNUC_UNUSED,
                 "minecraft-version", up->pack->minecraft_version,
                 "loader", up->pack->loader,
                 "loader-version", up->pack->loader_version,
-                "modpack-name",
-                (up->pack->name != NULL && *up->pack->name != '\0') ? up->pack->name : NULL,
-                "modpack-version-id",
-                (up->pack->version != NULL && *up->pack->version != '\0')
-                  ? up->pack->version : up->version_name,
                 NULL);
   nuvashalauncher_instance_manager_save (up->page->manager, NULL);
 

@@ -60,7 +60,15 @@ test_export_import_round_trip (void)
   }
   g_assert_true (g_file_set_contents (index, "internal index", -1, &error));
   g_assert_no_error (error);
-  g_object_set (source, "icon", icon_source, "modpack-summary", "Round-trip metadata", NULL);
+  g_object_set (source, "icon", icon_source, NULL);
+  {
+    NuvashaLauncherModpackMetadata src_meta = {
+      .provider = "Modrinth",
+      .summary = "Round-trip metadata",
+    };
+    g_assert_true (nuvashalauncher_modpack_metadata_write (source_dir, &src_meta, &error));
+    g_assert_no_error (error);
+  }
   g_assert_true (nuvashalauncher_instance_manager_save (source_manager, &error));
   g_assert_no_error (error);
 
@@ -96,11 +104,17 @@ test_export_import_round_trip (void)
   g_assert_nonnull (imported);
   g_object_get (imported, "loader", &loader, "directory", &imported_dir,
                 "icon", &imported_icon, "name", &imported_name,
-                "minecraft-version", &imported_version, "modpack-summary", &imported_summary, NULL);
+                "minecraft-version", &imported_version, NULL);
   g_assert_cmpint (loader, ==, NUVASHALAUNCHER_LOADER_VANILLA);
   g_assert_cmpstr (imported_name, ==, "Round Trip");
   g_assert_cmpstr (imported_version, ==, "1.20.1");
-  g_assert_cmpstr (imported_summary, ==, "Round-trip metadata");
+  {
+    g_autoptr (NuvashaLauncherModpackMetadata) imp_meta =
+      nuvashalauncher_modpack_metadata_read (imported_dir);
+    g_assert_nonnull (imp_meta);
+    g_assert_cmpstr (imp_meta->summary, ==, "Round-trip metadata");
+  }
+  (void) imported_summary;
   g_assert_nonnull (imported_icon);
   icon_bytes = read_file (imported_icon);
   g_assert_cmpstr (icon_bytes, ==, "icon bytes");

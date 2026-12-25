@@ -2,8 +2,9 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* NuvashaLauncherInstanceManager: owns the instance list and keeps it in
- * <data dir>/instances.json.
+/* NuvashaLauncherInstanceManager: owns the instance list, storing each
+ * instance's metadata in <instance>/instance.json and external paths in
+ * <data dir>/external-instances.json.
  *
  * The object exposes a GListStore so that a UI can bind to it later.
  * No widgets are created here. */
@@ -27,7 +28,7 @@ typedef enum {
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,        /* unknown instance */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,     /* unusable directory */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE, /* directory used by another instance */
-  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,          /* instances.json unreadable */
+  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,          /* metadata unreadable */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO                /* file could not be read or written */
 } NuvashaLauncherInstanceManagerError;
 
@@ -38,14 +39,14 @@ enum {
 
 GQuark nuvashalauncher_instance_manager_error_quark (void);
 
-/* @data_dir is the directory holding instances.json and the "instances"
+/* @data_dir is the directory holding external-instances.json and the "instances"
  * subdirectory; NULL means g_get_user_data_dir()/nuvashalauncher. Nothing is read
  * yet: call nuvashalauncher_instance_manager_load() to fill the list. */
 NuvashaLauncherInstanceManager *nuvashalauncher_instance_manager_new (const char *data_dir);
 
-/* Reads instances.json. A missing file starts with an empty list and
- * succeeds; a corrupt file is renamed to instances.json.corrupt (it is
- * never deleted), the list starts empty and the error is reported. */
+/* Discovers instances/<dir>/instance.json and any directories listed in
+ * external-instances.json. Unreadable metadata files are quarantined with a
+ * .corrupt suffix so healthy instances continue loading. */
 gboolean nuvashalauncher_instance_manager_load (NuvashaLauncherInstanceManager *self,
                                     GError **error);
 
@@ -57,9 +58,8 @@ gboolean nuvashalauncher_instance_manager_load_finish (NuvashaLauncherInstanceMa
                                                        GAsyncResult                    *result,
                                                        GError                         **error);
 
-/* Writes instances.json atomically: the data goes to a temporary file
- * in the same directory, is flushed and fsynced and then renamed over
- * the old file, so a failed or interrupted save cannot corrupt it. */
+/* Writes each instance's instance.json (and external-instances.json if needed)
+ * atomically so a failed or interrupted save cannot corrupt them. */
 gboolean nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self,
                                     GError **error);
 

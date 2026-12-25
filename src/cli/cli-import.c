@@ -259,6 +259,7 @@ typedef struct {
   CfParallelDl *ctx;
   NuvashaLauncherCurseforgeFile *cf;
   NuvashaLauncherTaskScope *scope;
+  char *dest;
 } CfDlItem;
 
 static void cf_parallel_cancel_all (CfParallelDl *ctx);
@@ -305,12 +306,42 @@ on_cf_parallel_file_done (GObject *source G_GNUC_UNUSED, GAsyncResult *res, gpoi
     {
       NuvashaLauncherContentIndexEntry *ie = g_new0 (NuvashaLauncherContentIndexEntry, 1);
       ie->filename = g_strdup (item->cf->file_name);
+      if (item->dest != NULL)
+        {
+          g_autoptr (GFile) f = g_file_new_for_path (item->dest);
+          g_autoptr (GFileInfo) fi = g_file_query_info (
+            f,
+            G_FILE_ATTRIBUTE_STANDARD_SIZE ","
+            G_FILE_ATTRIBUTE_TIME_MODIFIED ","
+            G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
+            G_FILE_QUERY_INFO_NONE, NULL, NULL);
+          if (fi != NULL)
+            {
+              ie->size = (guint64) MAX (0, g_file_info_get_size (fi));
+              guint64 sec = g_file_info_get_attribute_uint64 (fi, G_FILE_ATTRIBUTE_TIME_MODIFIED);
+              guint32 usec = g_file_info_get_attribute_uint32 (fi, G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC);
+              ie->mtime_usec = (gint64) sec * G_USEC_PER_SEC + (gint64) usec;
+            }
+        }
+      ie->murmur2 = item->cf->murmur2;
       ie->provider = g_strdup ("CurseForge");
       ie->project_id = g_strdup_printf ("%u", item->cf->mod_id);
       ie->version_id = g_strdup_printf ("%u", item->cf->file_id);
       ie->version_name = g_strdup (item->cf->display_name);
       ie->download_url = g_strdup (item->cf->download_url);
       ie->hash = g_strdup (item->cf->sha1);
+      if (item->cf->dependencies != NULL && item->cf->dependencies->len > 0)
+        {
+          ie->required_dependencies = g_ptr_array_new_with_free_func (g_free);
+          for (guint d = 0; d < item->cf->dependencies->len; d++)
+            {
+              NuvashaLauncherCurseforgeDependency *dep =
+                g_ptr_array_index (item->cf->dependencies, d);
+              if (dep != NULL && dep->relation_type == 3 && dep->mod_id > 0)
+                g_ptr_array_add (ie->required_dependencies,
+                                 g_strdup_printf ("cf:%u", dep->mod_id));
+            }
+        }
       guint cid = cf_cli_class_id (ctx->mod_classes, item->cf->mod_id);
       guint slot = cf_cli_type_slot (nuvashalauncher_curseforge_content_type_for_class_id (cid));
       g_ptr_array_add (ctx->index_entries[slot], ie);
@@ -318,6 +349,8 @@ on_cf_parallel_file_done (GObject *source G_GNUC_UNUSED, GAsyncResult *res, gpoi
       cli_progress_update (ctx->progress, "Downloading mods",
                            (double) ctx->completed / (double) ctx->queue->len);
     }
+
+  g_free (item->dest);
 
   if (!ctx->failed && ctx->received_signal == 0)
     cf_parallel_pump (ctx);
@@ -342,6 +375,7 @@ cf_parallel_pump (CfParallelDl *ctx)
       CfDlItem *item = g_new0 (CfDlItem, 1);
       item->ctx = ctx;
       item->cf = cf;
+      item->dest = g_strdup (dest);
       item->scope = nuvashalauncher_download_file_async (
         ctx->dl, cf->download_url, dest,
         (cf->sha1 != NULL && cf->sha1[0] != '\0') ? cf->sha1 : NULL,
@@ -349,7 +383,10 @@ cf_parallel_pump (CfParallelDl *ctx)
       if (item->scope != NULL)
         g_ptr_array_add (ctx->active_scopes, item->scope);
       else
-        g_free (item);
+        {
+          g_free (item->dest);
+          g_free (item);
+        }
     }
 }
 

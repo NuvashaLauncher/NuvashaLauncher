@@ -35,8 +35,12 @@ account_to_json (JsonBuilder *builder, const NuvashaLauncherAccount *account)
       add_opt_string (builder, "refresh_token", account->refresh_token);
       if (account->expires_at > 0)
         {
-          json_builder_set_member_name (builder, "expires_at");
-          json_builder_add_int_value (builder, account->expires_at);
+          g_autoptr (GDateTime) dt = g_date_time_new_from_unix_utc (account->expires_at);
+          if (dt != NULL)
+            {
+              g_autofree char *iso = g_date_time_format_iso8601 (dt);
+              add_opt_string (builder, "expires_at", iso);
+            }
         }
     }
 
@@ -73,17 +77,28 @@ account_from_json (JsonObject *object)
     {
       account->access_token = nuvashalauncher_json_object_dup_string (object, "access_token");
       account->refresh_token = nuvashalauncher_json_object_dup_string (object, "refresh_token");
+      JsonNode *node = json_object_get_member (object, "expires_at");
+      if (node != NULL && JSON_NODE_HOLDS_VALUE (node))
+        {
+          GType vt = json_node_get_value_type (node);
+          if (vt == G_TYPE_STRING)
+            {
+              const char *s = json_node_get_string (node);
+              if (s != NULL && *s != '\0')
+                {
+                  g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (s, NULL);
+                  if (dt != NULL)
+                    account->expires_at = g_date_time_to_unix (dt);
+                }
+            }
+          else if (vt == G_TYPE_INT64)
+            account->expires_at = json_node_get_int (node);
+        }
     }
   account->avatar_url = nuvashalauncher_json_object_dup_string (object, "avatar_url");
   account->skin_model = nuvashalauncher_json_object_dup_string (object, "skin_model");
   account->cape_id = nuvashalauncher_json_object_dup_string (object, "cape_id");
   account->cape_alias = nuvashalauncher_json_object_dup_string (object, "cape_alias");
   account->cape_url = nuvashalauncher_json_object_dup_string (object, "cape_url");
-  {
-    JsonNode *node = json_object_get_member (object, "expires_at");
-    if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-        json_node_get_value_type (node) == G_TYPE_INT64)
-      account->expires_at = json_node_get_int (node);
-  }
   return account;
 }

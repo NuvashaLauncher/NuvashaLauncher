@@ -425,11 +425,6 @@ modpack_install_finish_registration (InstallRun *run)
       return;
     }
 
-  g_object_set (instance,
-                "modpack-name", pack->name,
-                "modpack-summary", pack->summary,
-                "modpack-version-id", pack->version_id,
-                NULL);
   if (pack->icon != NULL)
     {
       g_autofree char *icon = g_build_filename (run->target, pack->icon, NULL);

@@ -503,10 +503,10 @@ nuvashalauncher_instance_manager_new (const char *data_dir)
     {
       g_autofree char *user_dir = g_build_filename (g_get_user_data_dir (),
                                                     "nuvashalauncher", NULL);
-      self->data_dir = g_canonicalize_filename (user_dir, NULL);
+      self->data_dir = canonicalize_with_existing_ancestor (user_dir);
     }
   else
-    self->data_dir = g_canonicalize_filename (data_dir, NULL);
+    self->data_dir = canonicalize_with_existing_ancestor (data_dir);
 
   self->metadata_path =
     g_build_filename (self->data_dir, METADATA_FILE, NULL);
@@ -763,17 +763,18 @@ remove_instance_and_save (NuvashaLauncherInstanceManager *self,
     }
 
   g_autofree char *dir = instance_directory (instance);
-  if (dir != NULL)
-    {
-      g_autofree char *inst_json = g_build_filename (dir, "instance.json", NULL);
-      nuvashalauncher_fs_unlink (inst_json, NULL);
-    }
   g_list_store_remove (self->instances, position);
 
   if (!nuvashalauncher_instance_manager_save (self, error))
     {
       g_list_store_insert (self->instances, position, instance);
       return FALSE;
+    }
+
+  if (dir != NULL)
+    {
+      g_autofree char *inst_json = g_build_filename (dir, "instance.json", NULL);
+      nuvashalauncher_fs_unlink (inst_json, NULL);
     }
 
   return TRUE;

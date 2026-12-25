@@ -324,6 +324,7 @@ test_full_field_roundtrip_and_sorting (void)
   g_autoptr (GPtrArray) inc = g_ptr_array_new ();
   g_ptr_array_add (inc, (gpointer) "dep-bad");
 
+  g_autofree char *in_folder_icon = g_build_filename (mods, "zeta-pack", "pack.png", NULL);
   NuvashaLauncherContentIndexEntry z_entry = {
     .filename = "zeta.jar",
     .size = 1024,
@@ -347,7 +348,7 @@ test_full_field_roundtrip_and_sorting (void)
     .icon_url = "https://cdn.example/zeta.png",
     .metadata_checked = TRUE,
     .local_icon_member = "assets/zeta/icon.png",
-    .local_icon_path = "/tmp/icon.png",
+    .local_icon_path = in_folder_icon,
     .version_id = "54321",
     .version_name = "Zeta 2.0.0",
     .provided_ids = provided,
@@ -382,6 +383,8 @@ test_full_field_roundtrip_and_sorting (void)
   g_assert_true (pos_alpha < pos_zeta);
   g_assert_null (strstr (raw, "\"manifest_version\""));
   g_assert_null (strstr (raw, "\"required\""));
+  g_assert_null (strstr (raw, "\"filename\""));
+  g_assert_nonnull (strstr (raw, "\"zeta-pack/pack.png\""));
 
   /* Verify every field survives load roundtrip. */
   g_autoptr (GPtrArray) loaded =
@@ -417,7 +420,7 @@ test_full_field_roundtrip_and_sorting (void)
           g_assert_cmpstr (e->icon_url, ==, "https://cdn.example/zeta.png");
           g_assert_true (e->metadata_checked);
           g_assert_cmpstr (e->local_icon_member, ==, "assets/zeta/icon.png");
-          g_assert_cmpstr (e->local_icon_path, ==, "/tmp/icon.png");
+          g_assert_cmpstr (e->local_icon_path, ==, in_folder_icon);
           g_assert_cmpstr (e->version_id, ==, "54321");
           g_assert_cmpstr (e->version_name, ==, "Zeta 2.0.0");
           g_assert_cmpuint (e->provided_ids->len, ==, 1);

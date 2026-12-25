@@ -24,11 +24,27 @@ path_is_safe_rel (const char *rel)
     return FALSE;
 
   g_auto (GStrv) parts = g_strsplit (rel, "/", -1);
+  guint n = 0;
   for (guint i = 0; parts[i] != NULL; i++)
     {
       if (parts[i][0] == '\0' || g_str_equal (parts[i], ".") || g_str_equal (parts[i], ".."))
         return FALSE;
+      n = i + 1;
     }
+
+  /* Block reserved launcher metadata files from being overwritten by archives. */
+  if (n == 1 &&
+      (g_str_equal (parts[0], "instance.json") ||
+       g_str_equal (parts[0], "instance.json.corrupt") ||
+       g_str_equal (parts[0], NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
+       g_str_equal (parts[0], ".modpack-update-pending.json") ||
+       g_str_equal (parts[0], ".nuvasha-modpack-pending")))
+    return FALSE;
+  if (n > 0 &&
+      (g_str_equal (parts[n - 1], ".index.json") ||
+       g_str_equal (parts[n - 1], ".index.json.corrupt")))
+    return FALSE;
+
   return TRUE;
 }
 
@@ -711,16 +727,6 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   if (cfg.override_java_args && cfg.jvm_args != NULL && cfg.jvm_args[0] != '\0')
     {
       g_object_set (instance, "jvm-args", cfg.jvm_args, NULL);
-      meta_changed = TRUE;
-    }
-  if (cfg.managed_pack_name != NULL && cfg.managed_pack_name[0] != '\0')
-    {
-      g_object_set (instance, "modpack-name", cfg.managed_pack_name, NULL);
-      meta_changed = TRUE;
-    }
-  if (cfg.managed_pack_version_name != NULL && cfg.managed_pack_version_name[0] != '\0')
-    {
-      g_object_set (instance, "modpack-version-id", cfg.managed_pack_version_name, NULL);
       meta_changed = TRUE;
     }
   if (meta_changed)

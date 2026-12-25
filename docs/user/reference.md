@@ -13,7 +13,7 @@ Each instance stores its own `instance.json` (and `modpack.json` if installed fr
 
 | In the data or cache directory | Contents |
 | --- | --- |
-| Data root, `accounts.json` | Account profiles and the active account. Microsoft credentials use the desktop secret store. |
+| Desktop secret store (`libsecret`) | Account profiles, active account, and Microsoft credentials (XDG Secret Portal in Flatpak) |
 | Data root, `java/` | Launcher-managed Java installations |
 | Data root, `assets/`, `libraries/`, `versions/`, `natives/`, `logging/` | Shared Minecraft files. Keep these for offline play or download them again as needed. |
 | Cache root, `api/`, `files/`, `icons/`, `versions/`, `skins/` | API responses, cached downloads, images, and version metadata |

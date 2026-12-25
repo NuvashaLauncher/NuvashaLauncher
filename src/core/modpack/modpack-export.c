@@ -206,10 +206,14 @@ static gboolean
 export_path_is_launcher_metadata (const char *relative)
 {
   return g_str_equal (relative, "instance.json") ||
+         g_str_equal (relative, "instance.json.corrupt") ||
          g_str_equal (relative, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
          g_str_equal (relative, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
+         g_str_equal (relative, ".nuvasha-modpack-pending") ||
          g_str_equal (relative, ".index.json") ||
-         g_str_has_suffix (relative, G_DIR_SEPARATOR_S ".index.json");
+         g_str_equal (relative, ".index.json.corrupt") ||
+         g_str_has_suffix (relative, G_DIR_SEPARATOR_S ".index.json") ||
+         g_str_has_suffix (relative, G_DIR_SEPARATOR_S ".index.json.corrupt");
 }
 
 static gboolean
@@ -760,12 +764,10 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
                  const char *summary, const char *version_id, GError **error)
 {
   g_autofree char *name = NULL;
+  g_autofree char *directory = NULL;
   g_autofree char *version = NULL;
   g_autofree char *loader_version = NULL;
   g_autofree char *icon = NULL;
-  g_autofree char *stored_pack_name = NULL;
-  g_autofree char *stored_summary = NULL;
-  g_autofree char *stored_version_id = NULL;
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   g_autoptr (JsonGenerator) generator = json_generator_new ();
   g_autoptr (JsonNode) root = NULL;
@@ -773,15 +775,22 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
   gsize length = 0;
 
-  g_object_get (instance, "name", &name, "minecraft-version", &version,
+  g_object_get (instance, "name", &name, "directory", &directory,
+                "minecraft-version", &version,
                 "loader", &loader, "loader-version", &loader_version,
-                "icon", &icon, "modpack-name", &stored_pack_name,
-                "modpack-summary", &stored_summary,
-                "modpack-version-id", &stored_version_id, NULL);
+                "icon", &icon, NULL);
+
+  g_autoptr (NuvashaLauncherModpackMetadata) mp =
+    directory != NULL ? nuvashalauncher_modpack_metadata_read (directory) : NULL;
+  const char *stored_pack_name = mp != NULL ? mp->name : NULL;
+  const char *stored_summary = mp != NULL ? mp->summary : NULL;
+  const char *stored_version_id = mp != NULL
+    ? (mp->version_name != NULL && *mp->version_name != '\0' ? mp->version_name : mp->version_id)
+    : NULL;
 
   const char *effective_name = pack_name != NULL && *pack_name != '\0'
                                  ? pack_name
-                                 : stored_pack_name != NULL
+                                 : (stored_pack_name != NULL && *stored_pack_name != '\0')
                                    ? stored_pack_name : name;
   const char *effective_summary = summary != NULL && *summary != '\0'
                                     ? summary : stored_summary;
@@ -821,17 +830,13 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
   if (loader != NUVASHALAUNCHER_LOADER_VANILLA && loader_version != NULL)
     {
       const char *loader_name = nuvashalauncher_loader_to_string (loader);
-      const char *dep_version = loader_version;
-      g_autofree char *mc_prefix = g_strconcat (version, "-", NULL);
+      const char *dep_version =
+        nuvashalauncher_loader_version_strip_mc (loader, version, loader_version);
 
       if (loader == NUVASHALAUNCHER_LOADER_FABRIC)
         loader_name = "fabric-loader";
       else if (loader == NUVASHALAUNCHER_LOADER_QUILT)
         loader_name = "quilt-loader";
-      else if ((loader == NUVASHALAUNCHER_LOADER_FORGE ||
-                loader == NUVASHALAUNCHER_LOADER_NEOFORGE) &&
-               g_str_has_prefix (loader_version, mc_prefix))
-        dep_version = loader_version + strlen (mc_prefix);
 
       json_builder_set_member_name (builder, loader_name);
       json_builder_add_string_value (builder, dep_version);
@@ -842,6 +847,8 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
   json_builder_end_array (builder);
   json_builder_end_object (builder);
   root = json_builder_get_root (builder);
+  json_generator_set_pretty (generator, TRUE);
+  json_generator_set_indent (generator, 2);
   json_generator_set_root (generator, root);
   result = json_generator_to_data (generator, &length);
   return g_steal_pointer (&result);

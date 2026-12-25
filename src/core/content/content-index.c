@@ -149,12 +149,14 @@ read_dependencies (JsonObject *object, NuvashaLauncherContentIndexEntry *entry)
 }
 
 static NuvashaLauncherContentIndexEntry *
-entry_from_object (JsonObject *object, GError **error)
+entry_from_object (const char *key, const char *folder, JsonObject *object, GError **error)
 {
   NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
 
-  entry->filename = g_strdup (json_object_get_string_member_with_default (
-    object, "filename", ""));
+  const char *fname = (key != NULL && *key != '\0')
+    ? key
+    : json_object_get_string_member_with_default (object, "filename", "");
+  entry->filename = g_strdup (fname);
   if (*entry->filename == '\0')
     {
       g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
@@ -239,8 +241,15 @@ entry_from_object (JsonObject *object, GError **error)
     object, "metadata_checked", FALSE);
   entry->local_icon_member = g_strdup (
     json_object_get_string_member_with_default (object, "local_icon_member", ""));
-  entry->local_icon_path = g_strdup (
-    json_object_get_string_member_with_default (object, "local_icon_path", ""));
+  {
+    const char *raw_icon = json_object_get_string_member_with_default (
+      object, "local_icon_path", "");
+    if (*raw_icon != '\0' && !g_path_is_absolute (raw_icon) &&
+        strstr (raw_icon, "..") == NULL && folder != NULL)
+      entry->local_icon_path = g_build_filename (folder, raw_icon, NULL);
+    else
+      entry->local_icon_path = g_strdup (raw_icon);
+  }
   entry->version_id = g_strdup (json_object_get_string_member_with_default (
     object, "version_id", ""));
   entry->version_name = g_strdup (json_object_get_string_member_with_default (
@@ -266,7 +275,8 @@ add_string_array (JsonBuilder *builder, const char *name, GPtrArray *values)
 }
 
 static void
-entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
+entry_to_builder (JsonBuilder *builder, const char *folder,
+                  NuvashaLauncherContentIndexEntry *entry)
 {
   json_builder_begin_object (builder);
 #define ADD_OPT_STRING(name, value) \
@@ -278,8 +288,6 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
         json_builder_add_string_value (builder, _v); \
       } \
   } G_STMT_END
-  json_builder_set_member_name (builder, "filename");
-  json_builder_add_string_value (builder, entry->filename != NULL ? entry->filename : "");
   json_builder_set_member_name (builder, "size");
   json_builder_add_int_value (builder, (gint64) entry->size);
   json_builder_set_member_name (builder, "mtime_usec");
@@ -325,7 +333,19 @@ entry_to_builder (JsonBuilder *builder, NuvashaLauncherContentIndexEntry *entry)
       json_builder_add_boolean_value (builder, TRUE);
     }
   ADD_OPT_STRING ("local_icon_member", entry->local_icon_member);
-  ADD_OPT_STRING ("local_icon_path", entry->local_icon_path);
+  /* Only persist local_icon_path when it lives inside the content folder
+   * (stored relatively for portability). Cache paths are ephemeral and
+   * re-extracted on demand from local_icon_member. */
+  if (entry->local_icon_path != NULL && *entry->local_icon_path != '\0' && folder != NULL)
+    {
+      gsize flen = strlen (folder);
+      if (strncmp (entry->local_icon_path, folder, flen) == 0 &&
+          entry->local_icon_path[flen] == '/' && entry->local_icon_path[flen + 1] != '\0')
+        ADD_OPT_STRING ("local_icon_path", entry->local_icon_path + flen + 1);
+      else if (!g_path_is_absolute (entry->local_icon_path) &&
+               strstr (entry->local_icon_path, "..") == NULL)
+        ADD_OPT_STRING ("local_icon_path", entry->local_icon_path);
+    }
   ADD_OPT_STRING ("version_id", entry->version_id);
   ADD_OPT_STRING ("version_name", entry->version_name);
 #undef ADD_OPT_STRING
@@ -345,7 +365,7 @@ compare_filenames (gconstpointer a, gconstpointer b)
 }
 
 static char *
-map_to_json (GHashTable *map, gsize *length)
+map_to_json (const char *folder, GHashTable *map, gsize *length)
 {
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   g_autoptr (JsonGenerator) generator = json_generator_new ();
@@ -376,7 +396,7 @@ map_to_json (GHashTable *map, gsize *length)
       if (entry == NULL)
         continue;
       json_builder_set_member_name (builder, filename);
-      entry_to_builder (builder, entry);
+      entry_to_builder (builder, folder, entry);
     }
 
   json_builder_end_object (builder);
@@ -418,7 +438,7 @@ write_map_sync (const char *folder, GHashTable *map, GError **error)
     }
 
   gsize length = 0;
-  g_autofree char *data = map_to_json (map, &length);
+  g_autofree char *data = map_to_json (folder, map, &length);
   g_autoptr (GError) local_error = NULL;
   if (!g_file_set_contents_full (index_path, data, (gssize) length,
                                  G_FILE_SET_CONTENTS_CONSISTENT, 0644,
@@ -525,7 +545,7 @@ load_folder_map_locked (const char *folder,
           }
         g_autoptr (GError) entry_err = NULL;
         NuvashaLauncherContentIndexEntry *entry =
-          entry_from_object (json_node_get_object (val_node), &entry_err);
+          entry_from_object (key, folder, json_node_get_object (val_node), &entry_err);
         if (entry == NULL)
           {
             quarantine_corrupt_index (index_path,
@@ -663,22 +683,9 @@ nuvashalauncher_content_index_apply_batch_sync (const char *instance_directory,
   g_mutex_lock (&index_io_mutex);
   if (!load_folder_map_locked (folder, &map, &local_error))
     {
-      if (g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) ||
-          local_error->domain == JSON_PARSER_ERROR ||
-          g_error_matches (local_error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                           NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID))
-        {
-          g_clear_error (&local_error);
-          map = g_hash_table_new_full (
-            g_str_hash, g_str_equal, g_free,
-            (GDestroyNotify) nuvashalauncher_content_index_entry_free);
-        }
-      else
-        {
-          g_mutex_unlock (&index_io_mutex);
-          g_propagate_error (error, g_steal_pointer (&local_error));
-          return FALSE;
-        }
+      g_mutex_unlock (&index_io_mutex);
+      g_propagate_error (error, g_steal_pointer (&local_error));
+      return FALSE;
     }
 
   if (has_removes)
@@ -793,24 +800,10 @@ folder_batch_write_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   g_mutex_lock (&index_io_mutex);
   if (!load_folder_map_locked (run->folder, &map, &error))
     {
-      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) ||
-          error->domain == JSON_PARSER_ERROR ||
-          g_error_matches (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
-                           NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID))
-        {
-          /* Recover from a missing or corrupted .index.json by rebuilding from a fresh map. */
-          g_clear_error (&error);
-          map = g_hash_table_new_full (
-            g_str_hash, g_str_equal, g_free,
-            (GDestroyNotify) nuvashalauncher_content_index_entry_free);
-        }
-      else
-        {
-          g_mutex_unlock (&index_io_mutex);
-          run->error = g_error_copy (error);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
+      g_mutex_unlock (&index_io_mutex);
+      run->error = g_error_copy (error);
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
     }
 
   for (guint i = 0; i < run->batch->len; i++)

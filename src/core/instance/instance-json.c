@@ -104,17 +104,42 @@ get_jvm_args (JsonObject *object, const char **jvm_args, GError **error)
       return FALSE;
     }
 
-  const char *string = json_node_get_string (node);
+  *jvm_args = json_node_get_string (node);
+  return TRUE;
+}
 
-  if (string == NULL)
+static gboolean
+icon_is_relative_file_path (const char *raw_icon)
+{
+  if (raw_icon == NULL || *raw_icon == '\0' || g_path_is_absolute (raw_icon))
+    return FALSE;
+
+  /* Reject any ".." traversal segment. */
+  const char *p = raw_icon;
+  while (*p != '\0')
     {
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
-                   "instance field \"jvm_args\" must not be null");
-      return FALSE;
+      const char *slash = strchr (p, '/');
+      gsize seg_len = slash != NULL ? (gsize) (slash - p) : strlen (p);
+      if (seg_len == 2 && p[0] == '.' && p[1] == '.')
+        return FALSE;
+      if (slash == NULL)
+        break;
+      p = slash + 1;
     }
 
-  *jvm_args = string;
-  return TRUE;
+  if (strchr (raw_icon, '/') != NULL)
+    return TRUE;
+
+  static const char *const exts[] = {
+    ".png", ".svg", ".jpg", ".jpeg", ".webp", ".ico", ".bmp", ".gif"
+  };
+  g_autofree char *lower = g_ascii_strdown (raw_icon, -1);
+  for (guint i = 0; i < G_N_ELEMENTS (exts); i++)
+    {
+      if (g_str_has_suffix (lower, exts[i]))
+        return TRUE;
+    }
+  return FALSE;
 }
 
 static gint64
@@ -256,8 +281,7 @@ nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
   if (!get_optional_string (object, "icon", &raw_icon, error))
     return NULL;
   g_autofree char *resolved_icon = NULL;
-  if (raw_icon != NULL && !g_path_is_absolute (raw_icon) &&
-      (strchr (raw_icon, '/') != NULL || strchr (raw_icon, '.') != NULL))
+  if (icon_is_relative_file_path (raw_icon))
     resolved_icon = g_build_filename (directory, raw_icon, NULL);
   const char *icon = resolved_icon != NULL ? resolved_icon : raw_icon;
 
@@ -432,10 +456,13 @@ nuvashalauncher_instance_to_json_portable (NuvashaLauncherInstance *self,
   if (self->icon != NULL && *self->icon != '\0')
     {
       const char *icon_val = self->icon;
-      gsize dir_len = self->directory != NULL ? strlen (self->directory) : 0;
-      if (dir_len > 0 && strncmp (self->icon, self->directory, dir_len) == 0 &&
-          self->icon[dir_len] == '/' && self->icon[dir_len + 1] != '\0')
-        icon_val = self->icon + dir_len + 1;
+      if (!include_directory)
+        {
+          gsize dir_len = self->directory != NULL ? strlen (self->directory) : 0;
+          if (dir_len > 0 && strncmp (self->icon, self->directory, dir_len) == 0 &&
+              self->icon[dir_len] == '/' && self->icon[dir_len + 1] != '\0')
+            icon_val = self->icon + dir_len + 1;
+        }
       add_nonempty_string (builder, "icon", icon_val);
     }
 

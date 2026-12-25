@@ -8,7 +8,7 @@
 #include "modpack.h"
 
 #define NUVASHALAUNCHER_MODPACK_FORMAT_VERSION 1
-#define NUVASHALAUNCHER_MODPACK_RECOVERY_FILE ".nuvasha-modpack-pending"
+#define NUVASHALAUNCHER_MODPACK_RECOVERY_FILE ".modpack-update-pending.json"
 
 NuvashaLauncherTaskScope *extract_overrides_async (const char *archive_path,
                                        const char *directory,

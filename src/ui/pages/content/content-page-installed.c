@@ -262,10 +262,14 @@ bind_installed_icon (InstalledRowWidgets *rw)
 
   if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
     {
-      rw->bound_icon_source = g_strdup (file->local_icon_path);
-      nuvashalauncher_icon_widget_bind_file (rw->icon, file->local_icon_path,
-                                             rw->icon_cancellable);
-      return;
+      if (g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
+        {
+          rw->bound_icon_source = g_strdup (file->local_icon_path);
+          nuvashalauncher_icon_widget_bind_file (rw->icon, file->local_icon_path,
+                                                 rw->icon_cancellable);
+          return;
+        }
+      g_clear_pointer (&file->local_icon_path, g_free);
     }
 
   if (file->local_icon_member != NULL && !item->local_icon_failed)
@@ -327,6 +331,10 @@ sync_installed_row (InstalledRowWidgets *rw)
       if (rw->disabled_badge != NULL)
         gtk_widget_set_visible (rw->disabled_badge, !file->enabled);
     }
+
+  if (file->local_icon_path != NULL && *file->local_icon_path != '\0' &&
+      !g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
+    g_clear_pointer (&file->local_icon_path, g_free);
 
   const char *desired_source = NULL;
   if (file->local_icon_path != NULL && *file->local_icon_path != '\0')

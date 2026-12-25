@@ -12,6 +12,7 @@
 #include "instance/instance-manager.h"
 #include "java/java.h"
 #include "minecraft/nbt.h"
+#include "modpack/modpack.h"
 
 #include <json-glib/json-glib.h>
 #include <stdio.h>
@@ -155,8 +156,8 @@ cli_list_instances (CliListFormat format)
                         "memory-mib", &memory_mib,
                         "min-memory-mib", &min_memory_mib,
                         "permgen-mib", &permgen_mib,
-                        "play-time-seconds", &play_time,
-                        "last-played", &last_played,
+                        "play-seconds", &play_time,
+                        "last-played-at", &last_played,
                         NULL);
 
           json_builder_begin_object (builder);
@@ -186,12 +187,56 @@ cli_list_instances (CliListFormat format)
           json_builder_add_int_value (builder, (gint64) min_memory_mib);
           json_builder_set_member_name (builder, "permgen_mib");
           json_builder_add_int_value (builder, (gint64) permgen_mib);
-          json_builder_set_member_name (builder, "play_time_seconds");
+          json_builder_set_member_name (builder, "play_seconds");
           json_builder_add_int_value (builder, (gint64) play_time);
           if (last_played > 0)
             {
-              json_builder_set_member_name (builder, "last_played");
-              json_builder_add_int_value (builder, last_played);
+              g_autoptr (GDateTime) dt = g_date_time_new_from_unix_utc (last_played);
+              if (dt != NULL)
+                {
+                  g_autofree char *iso = g_date_time_format_iso8601 (dt);
+                  if (iso != NULL)
+                    {
+                      json_builder_set_member_name (builder, "last_played_at");
+                      json_builder_add_string_value (builder, iso);
+                    }
+                }
+            }
+          if (directory != NULL)
+            {
+              g_autoptr (NuvashaLauncherModpackMetadata) mp =
+                nuvashalauncher_modpack_metadata_read (directory);
+              if (mp != NULL)
+                {
+                  json_builder_set_member_name (builder, "modpack");
+                  json_builder_begin_object (builder);
+                  if (mp->provider != NULL && *mp->provider != '\0')
+                    {
+                      json_builder_set_member_name (builder, "provider");
+                      json_builder_add_string_value (builder, mp->provider);
+                    }
+                  if (mp->name != NULL && *mp->name != '\0')
+                    {
+                      json_builder_set_member_name (builder, "name");
+                      json_builder_add_string_value (builder, mp->name);
+                    }
+                  if (mp->project_id != NULL && *mp->project_id != '\0')
+                    {
+                      json_builder_set_member_name (builder, "project_id");
+                      json_builder_add_string_value (builder, mp->project_id);
+                    }
+                  if (mp->version_id != NULL && *mp->version_id != '\0')
+                    {
+                      json_builder_set_member_name (builder, "version_id");
+                      json_builder_add_string_value (builder, mp->version_id);
+                    }
+                  if (mp->version_name != NULL && *mp->version_name != '\0')
+                    {
+                      json_builder_set_member_name (builder, "version_name");
+                      json_builder_add_string_value (builder, mp->version_name);
+                    }
+                  json_builder_end_object (builder);
+                }
             }
           json_builder_end_object (builder);
         }

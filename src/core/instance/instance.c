@@ -52,9 +52,6 @@ enum
   PROP_CREATED_AT,
   PROP_LAUNCH_COUNT,
   PROP_CRASH_COUNT,
-  PROP_MODPACK_NAME,
-  PROP_MODPACK_SUMMARY,
-  PROP_MODPACK_VERSION_ID,
   PROP_UPDATING_MODPACK,
   N_PROPS
 };
@@ -323,21 +320,6 @@ nuvashalauncher_instance_set_property (GObject      *object,
       self->crash_count = g_value_get_uint (value);
       break;
 
-    case PROP_MODPACK_NAME:
-      g_free (self->modpack_name);
-      self->modpack_name = optional_string (g_value_get_string (value));
-      break;
-
-    case PROP_MODPACK_SUMMARY:
-      g_free (self->modpack_summary);
-      self->modpack_summary = optional_string (g_value_get_string (value));
-      break;
-
-    case PROP_MODPACK_VERSION_ID:
-      g_free (self->modpack_version_id);
-      self->modpack_version_id = optional_string (g_value_get_string (value));
-      break;
-
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
       break;
@@ -450,20 +432,8 @@ nuvashalauncher_instance_get_property (GObject    *object,
       g_value_set_uint (value, self->crash_count);
       break;
 
-    case PROP_MODPACK_NAME:
-      g_value_set_string (value, self->modpack_name);
-      break;
-
-    case PROP_MODPACK_SUMMARY:
-      g_value_set_string (value, self->modpack_summary);
-      break;
-
     case PROP_UPDATING_MODPACK:
       g_value_set_boolean (value, nuvashalauncher_instance_is_updating_modpack (self));
-      break;
-
-    case PROP_MODPACK_VERSION_ID:
-      g_value_set_string (value, self->modpack_version_id);
       break;
 
     default:
@@ -486,9 +456,6 @@ nuvashalauncher_instance_finalize (GObject *object)
   g_free (self->java_path);
   g_free (self->jvm_args);
   g_free (self->account_id);
-  g_free (self->modpack_name);
-  g_free (self->modpack_summary);
-  g_free (self->modpack_version_id);
   g_clear_pointer (&self->components, g_hash_table_unref);
 
   G_OBJECT_CLASS (nuvashalauncher_instance_parent_class)->finalize (object);
@@ -647,21 +614,6 @@ nuvashalauncher_instance_class_init (NuvashaLauncherInstanceClass *klass)
                        "Number of times the instance crashed",
                        0, G_MAXUINT, 0,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-
-  properties[PROP_MODPACK_NAME] =
-    g_param_spec_string ("modpack-name", "Modpack name",
-                         "Original modpack name, or NULL",
-                         NULL, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-
-  properties[PROP_MODPACK_SUMMARY] =
-    g_param_spec_string ("modpack-summary", "Modpack summary",
-                         "Original modpack summary, or NULL",
-                         NULL, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-
-  properties[PROP_MODPACK_VERSION_ID] =
-    g_param_spec_string ("modpack-version-id", "Modpack version ID",
-                         "Original modpack version ID, or NULL",
-                         NULL, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   properties[PROP_UPDATING_MODPACK] =
     g_param_spec_boolean ("updating-modpack", NULL, NULL, FALSE,

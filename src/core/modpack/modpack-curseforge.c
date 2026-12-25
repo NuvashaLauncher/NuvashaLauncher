@@ -554,6 +554,7 @@ count_overrides_dir (const char *base_dir,
         continue;
       if (rel_prefix[0] == '\0' &&
           (g_str_equal (name, "instance.json") ||
+           g_str_equal (name, "instance.json.corrupt") ||
            g_str_equal (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
            g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
            g_str_equal (name, "natives") || g_str_equal (name, "saves") ||
@@ -619,6 +620,7 @@ export_overrides_dir (struct archive   *a,
         continue;
       if (rel_prefix[0] == '\0' &&
           (g_str_equal (name, "instance.json") ||
+           g_str_equal (name, "instance.json.corrupt") ||
            g_str_equal (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
            g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
            g_str_equal (name, "natives") || g_str_equal (name, "saves") ||

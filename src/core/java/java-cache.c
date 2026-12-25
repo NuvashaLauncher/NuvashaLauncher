@@ -165,9 +165,9 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
     return;
 
   JsonObject *root_obj = json_node_get_object (root);
-  gint64 version = 0;
-  if (!json_object_get_int_checked (root_obj, "version", &version) ||
-      version != JAVA_PROBE_CACHE_VERSION ||
+  gint64 schema_version = 0;
+  if (!json_object_get_int_checked (root_obj, "schema_version", &schema_version) ||
+      schema_version != 1 ||
       !json_object_has_member (root_obj, "entries"))
     return;
 
@@ -224,6 +224,14 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
     }
 }
 
+static gint
+cmp_cache_keys (gconstpointer a, gconstpointer b)
+{
+  const char *sa = *(const char *const *) a;
+  const char *sb = *(const char *const *) b;
+  return g_strcmp0 (sa, sb);
+}
+
 void
 nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
                                           const char                    *cache_path)
@@ -242,19 +250,27 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
 
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   json_builder_begin_object (builder);
-  json_builder_set_member_name (builder, "version");
-  json_builder_add_int_value (builder, JAVA_PROBE_CACHE_VERSION);
+  json_builder_set_member_name (builder, "schema_version");
+  json_builder_add_int_value (builder, 1);
   json_builder_set_member_name (builder, "entries");
   json_builder_begin_object (builder);
 
+  g_autoptr (GPtrArray) sorted_keys = g_ptr_array_new ();
   GHashTableIter iter;
   gpointer key = NULL;
   gpointer value = NULL;
   g_hash_table_iter_init (&iter, cache->entries);
   while (g_hash_table_iter_next (&iter, &key, &value))
     {
-      const char *exec_key = key;
-      const ProbeCacheEntry *entry = value;
+      if (key != NULL && value != NULL)
+        g_ptr_array_add (sorted_keys, key);
+    }
+  g_ptr_array_sort (sorted_keys, cmp_cache_keys);
+
+  for (guint i = 0; i < sorted_keys->len; i++)
+    {
+      const char *exec_key = g_ptr_array_index (sorted_keys, i);
+      const ProbeCacheEntry *entry = g_hash_table_lookup (cache->entries, exec_key);
       if (entry == NULL || entry->java == NULL)
         continue;
       if (strchr (exec_key, G_DIR_SEPARATOR) != NULL &&
@@ -290,8 +306,11 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
           json_builder_set_member_name (builder, "vendor");
           json_builder_add_string_value (builder, entry->java->vendor);
         }
-      json_builder_set_member_name (builder, "headless");
-      json_builder_add_boolean_value (builder, entry->java->headless);
+      if (entry->java->headless)
+        {
+          json_builder_set_member_name (builder, "headless");
+          json_builder_add_boolean_value (builder, TRUE);
+        }
       json_builder_end_object (builder);
     }
 
@@ -300,6 +319,8 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
 
   g_autoptr (JsonGenerator) generator = json_generator_new ();
   g_autoptr (JsonNode) root = json_builder_get_root (builder);
+  json_generator_set_pretty (generator, TRUE);
+  json_generator_set_indent (generator, 2);
   json_generator_set_root (generator, root);
   data = json_generator_to_data (generator, &len);
   cache->dirty = FALSE;

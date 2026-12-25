@@ -415,7 +415,7 @@ test_extended_cli_commands (void)
     g_assert_true (json_object_has_member (obj, "memory_mib"));
     g_assert_true (json_object_has_member (obj, "min_memory_mib"));
     g_assert_true (json_object_has_member (obj, "permgen_mib"));
-    g_assert_true (json_object_has_member (obj, "play_time_seconds"));
+    g_assert_true (json_object_has_member (obj, "play_seconds"));
     g_clear_pointer (&output, g_free);
   }
 

@@ -15,8 +15,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#define PACK_GROUP "Modpack"
-
 void
 nuvashalauncher_modpack_metadata_free (NuvashaLauncherModpackMetadata *meta)
 {
@@ -40,6 +38,18 @@ cmp_str_ptr (gconstpointer a, gconstpointer b)
   const char *sa = *(const char *const *) a;
   const char *sb = *(const char *const *) b;
   return g_strcmp0 (sa, sb);
+}
+
+static char *
+normalize_provider (const char *raw)
+{
+  if (raw == NULL || *raw == '\0')
+    return NULL;
+  if (g_ascii_strcasecmp (raw, "CurseForge") == 0)
+    return g_strdup ("CurseForge");
+  if (g_ascii_strcasecmp (raw, "Modrinth") == 0)
+    return g_strdup ("Modrinth");
+  return g_strdup (raw);
 }
 
 NuvashaLauncherModpackMetadata *
@@ -67,8 +77,15 @@ nuvashalauncher_modpack_metadata_read (const char *directory)
     return NULL;
 
   JsonObject *obj = json_node_get_object (root);
+  JsonNode *sv = json_object_get_member (obj, "schema_version");
+  if (sv == NULL || !JSON_NODE_HOLDS_VALUE (sv) ||
+      json_node_get_value_type (sv) != G_TYPE_INT64 ||
+      json_node_get_int (sv) != 1)
+    return NULL;
+
   NuvashaLauncherModpackMetadata *meta = g_new0 (NuvashaLauncherModpackMetadata, 1);
-  meta->provider = nuvashalauncher_json_object_dup_string (obj, "provider");
+  g_autofree char *raw_prov = nuvashalauncher_json_object_dup_string (obj, "provider");
+  meta->provider = normalize_provider (raw_prov);
   meta->name = nuvashalauncher_json_object_dup_string (obj, "name");
   meta->summary = nuvashalauncher_json_object_dup_string (obj, "summary");
   meta->project_id = nuvashalauncher_json_object_dup_string (obj, "project_id");
@@ -138,8 +155,8 @@ nuvashalauncher_modpack_metadata_write (const char                           *di
   json_builder_set_member_name (b, "schema_version");
   json_builder_add_int_value (b, 1);
 
-  add_opt_str (b, "provider", (meta->provider != NULL && *meta->provider != '\0')
-                                ? meta->provider : "Modrinth");
+  g_autofree char *prov = normalize_provider (meta->provider);
+  add_opt_str (b, "provider", prov != NULL ? prov : "Modrinth");
   add_opt_str (b, "name", meta->name);
   add_opt_str (b, "summary", meta->summary);
   add_opt_str (b, "project_id", meta->project_id);
@@ -178,8 +195,15 @@ nuvashalauncher_modpack_metadata_write (const char                           *di
 
       json_builder_set_member_name (b, "files");
       json_builder_begin_array (b);
+      const char *prev = NULL;
       for (guint i = 0; i < sorted->len; i++)
-        json_builder_add_string_value (b, g_ptr_array_index (sorted, i));
+        {
+          const char *cur = g_ptr_array_index (sorted, i);
+          if (prev != NULL && g_strcmp0 (prev, cur) == 0)
+            continue;
+          json_builder_add_string_value (b, cur);
+          prev = cur;
+        }
       json_builder_end_array (b);
     }
 
@@ -502,27 +526,54 @@ nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,
 {
   g_autofree char *game = NULL;
   g_autofree char *loader_version = NULL;
-  g_autofree char *name = NULL;
-  g_autofree char *summary = NULL;
-  g_autofree char *version = NULL;
   NuvashaLauncherLoader loader;
 
   g_object_get (instance, "minecraft-version", &game, "loader", &loader,
-                "loader-version", &loader_version, "modpack-name", &name,
-                "modpack-summary", &summary, "modpack-version-id", &version, NULL);
+                "loader-version", &loader_version, NULL);
+
+  /* Preserve instance.json inside stage before swapping directories so a crash
+   * between exchange_directories() and save() never hides the instance on restart. */
+  {
+    g_autofree char *src_meta = g_build_filename (directory, "instance.json", NULL);
+    g_autofree char *dst_meta = g_build_filename (stage, "instance.json", NULL);
+    g_autofree char *meta_bytes = NULL;
+    gsize meta_len = 0;
+    if (g_file_get_contents (src_meta, &meta_bytes, &meta_len, NULL))
+      {
+        if (!nuvashalauncher_fs_replace_contents (dst_meta, meta_bytes, (gssize) meta_len, 0644, error))
+          {
+            nuvashalauncher_fs_remove_tree (stage);
+            return FALSE;
+          }
+      }
+  }
 
   g_autofree char *marker = g_build_filename (stage, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE, NULL);
-  g_autoptr (GKeyFile) pending = g_key_file_new ();
-  g_key_file_set_string (pending, PACK_GROUP, "instance-id", nuvashalauncher_instance_get_id (instance));
-  g_key_file_set_string (pending, PACK_GROUP, "minecraft", pack->minecraft_version);
-  g_key_file_set_integer (pending, PACK_GROUP, "loader", pack->loader);
-  g_key_file_set_string (pending, PACK_GROUP, "loader-version", pack->loader_version != NULL ? pack->loader_version : "");
-  g_key_file_set_string (pending, PACK_GROUP, "name", pack->name != NULL ? pack->name : "");
-  g_key_file_set_string (pending, PACK_GROUP, "summary", pack->summary != NULL ? pack->summary : "");
-  g_key_file_set_string (pending, PACK_GROUP, "version", pack->version_id != NULL ? pack->version_id : "");
+  g_autoptr (JsonBuilder) mb = json_builder_new ();
+  json_builder_begin_object (mb);
+  json_builder_set_member_name (mb, "schema_version");
+  json_builder_add_int_value (mb, 1);
+  json_builder_set_member_name (mb, "instance_id");
+  json_builder_add_string_value (mb, nuvashalauncher_instance_get_id (instance));
+  json_builder_set_member_name (mb, "minecraft_version");
+  json_builder_add_string_value (mb, pack->minecraft_version != NULL ? pack->minecraft_version : "");
+  json_builder_set_member_name (mb, "loader");
+  json_builder_add_string_value (mb, nuvashalauncher_loader_to_string (pack->loader));
+  if (pack->loader_version != NULL && *pack->loader_version != '\0')
+    {
+      json_builder_set_member_name (mb, "loader_version");
+      json_builder_add_string_value (mb, pack->loader_version);
+    }
+  json_builder_end_object (mb);
+
+  g_autoptr (JsonNode) mroot = json_builder_get_root (mb);
+  g_autoptr (JsonGenerator) mgen = json_generator_new ();
+  json_generator_set_pretty (mgen, TRUE);
+  json_generator_set_indent (mgen, 2);
+  json_generator_set_root (mgen, mroot);
   gsize marker_length = 0;
-  g_autofree char *marker_text = g_key_file_to_data (pending, &marker_length, NULL);
-  if (!nuvashalauncher_fs_replace_contents (marker, marker_text, marker_length, 0600, error) ||
+  g_autofree char *marker_text = json_generator_to_data (mgen, &marker_length);
+  if (!nuvashalauncher_fs_replace_contents (marker, marker_text, (gssize) marker_length, 0600, error) ||
       !exchange_directories (directory, stage, error))
     {
       nuvashalauncher_fs_remove_tree (stage);
@@ -536,8 +587,6 @@ nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,
 
   if (updated)
     {
-      g_object_set (instance, "modpack-name", pack->name, "modpack-summary", pack->summary,
-                    "modpack-version-id", pack->version_id, NULL);
       updated = nuvashalauncher_instance_manager_save (manager, error) &&
                 instance_manager_flush_sync (manager, error);
     }
@@ -555,8 +604,6 @@ nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,
       nuvashalauncher_instance_component_set_version (
         instance, NUVASHALAUNCHER_COMPONENT_MINECRAFT, game, NULL);
       nuvashalauncher_instance_set_loader (instance, loader, loader_version, NULL);
-      g_object_set (instance, "modpack-name", name, "modpack-summary", summary,
-                    "modpack-version-id", version, NULL);
       nuvashalauncher_instance_manager_save (manager, NULL);
     }
   g_object_thaw_notify (G_OBJECT (instance));
@@ -575,15 +622,40 @@ nuvashalauncher_modpack_recover_update (NuvashaLauncherInstance *instance, gbool
   g_object_get (instance, "directory", &directory, NULL);
   g_autofree char *path = g_build_filename (directory, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE, NULL);
   g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GKeyFile) record = g_key_file_new ();
 
   if (g_file_query_file_type (file, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL) !=
       G_FILE_TYPE_REGULAR)
     return TRUE;
-  if (!g_key_file_load_from_file (record, path, G_KEY_FILE_NONE, error))
+
+  g_autofree char *contents = NULL;
+  gsize length = 0;
+  if (!nuvashalauncher_fs_get_contents_within (path, 1024 * 1024, &contents, &length, error))
     return FALSE;
 
-  g_autofree char *id = g_key_file_get_string (record, PACK_GROUP, "instance-id", NULL);
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, contents, (gssize) length, error))
+    return FALSE;
+
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "modpack recovery record is not a JSON object");
+      return FALSE;
+    }
+
+  JsonObject *obj = json_node_get_object (root);
+  JsonNode *sv = json_object_get_member (obj, "schema_version");
+  if (sv == NULL || !JSON_NODE_HOLDS_VALUE (sv) ||
+      json_node_get_value_type (sv) != G_TYPE_INT64 ||
+      json_node_get_int (sv) != 1)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "modpack recovery record has unsupported schema_version");
+      return FALSE;
+    }
+
+  g_autofree char *id = nuvashalauncher_json_object_dup_string (obj, "instance_id");
   if (g_strcmp0 (id, nuvashalauncher_instance_get_id (instance)) != 0)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
@@ -591,22 +663,22 @@ nuvashalauncher_modpack_recover_update (NuvashaLauncherInstance *instance, gbool
       return FALSE;
     }
 
-  g_autofree char *game = g_key_file_get_string (record, PACK_GROUP, "minecraft", NULL);
-  g_autofree char *loader_version = g_key_file_get_string (record, PACK_GROUP, "loader-version", NULL);
-  g_autofree char *name = g_key_file_get_string (record, PACK_GROUP, "name", NULL);
-  g_autofree char *summary = g_key_file_get_string (record, PACK_GROUP, "summary", NULL);
-  g_autofree char *version = g_key_file_get_string (record, PACK_GROUP, "version", NULL);
-  int loader = g_key_file_get_integer (record, PACK_GROUP, "loader", error);
-  if (error != NULL && *error != NULL)
-    return FALSE;
+  g_autofree char *game = nuvashalauncher_json_object_dup_string (obj, "minecraft_version");
+  g_autofree char *loader_str = nuvashalauncher_json_object_dup_string (obj, "loader");
+  g_autofree char *loader_version = nuvashalauncher_json_object_dup_string (obj, "loader_version");
+  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
+  if (loader_str == NULL || !nuvashalauncher_loader_from_string (loader_str, &loader))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "modpack recovery record has invalid loader");
+      return FALSE;
+    }
 
   if (!nuvashalauncher_instance_component_set_version (
         instance, NUVASHALAUNCHER_COMPONENT_MINECRAFT, game, error) ||
       !nuvashalauncher_instance_set_loader (instance, loader,
           loader_version != NULL && *loader_version != '\0' ? loader_version : NULL, error))
     return FALSE;
-  g_object_set (instance, "modpack-name", name, "modpack-summary", summary,
-                "modpack-version-id", version, NULL);
   *recovered = TRUE;
   return TRUE;
 }

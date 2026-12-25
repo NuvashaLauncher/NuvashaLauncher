@@ -1118,22 +1118,16 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
   g_autofree char *dest_dir = NULL;
   g_object_get (instance, "directory", &dest_dir, NULL);
 
-  /* Store modpack metadata (and optional recommendedRam) on the instance. */
-  g_object_set (instance,
-                "modpack-name",
-                (st->pack->name != NULL && *st->pack->name != '\0') ? st->pack->name : st->final_name,
-                "modpack-summary", job->summary,
-                "modpack-version-id",
-                (st->pack->version != NULL && *st->pack->version != '\0')
-                  ? st->pack->version : job->version_name,
-                NULL);
+  /* Apply optional recommendedRam from the CurseForge manifest. */
   if (st->pack->recommended_ram > 0)
     {
       guint rec = MIN (st->pack->recommended_ram, nuvashalauncher_settings_get_max_memory_mib ());
       if (rec >= 512)
-        g_object_set (instance, "memory-mib", rec, NULL);
+        {
+          g_object_set (instance, "memory-mib", rec, NULL);
+          nuvashalauncher_instance_manager_save (job->manager, NULL);
+        }
     }
-  nuvashalauncher_instance_manager_save (job->manager, NULL);
 
   if (job->download != NULL)
     nuvashalauncher_download_set_detail (job->download, _("Finalizing instance"));

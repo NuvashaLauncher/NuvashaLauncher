@@ -202,6 +202,16 @@ file_store_read (const char  *path,
   if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
     {
       obj = json_node_get_object (root);
+      JsonNode *sv = json_object_get_member (obj, "schema_version");
+      if (sv != NULL &&
+          (!JSON_NODE_HOLDS_VALUE (sv) ||
+           json_node_get_value_type (sv) != G_TYPE_INT64 ||
+           json_node_get_int (sv) != 1))
+        {
+          *accounts = g_steal_pointer (&loaded);
+          *active_id = NULL;
+          return TRUE;
+        }
       if (json_object_has_member (obj, "active"))
         {
           JsonNode *active_node = json_object_get_member (obj, "active");

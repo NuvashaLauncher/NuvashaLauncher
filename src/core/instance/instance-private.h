@@ -34,9 +34,6 @@ struct _NuvashaLauncherInstance
   gint64 created_at;
   guint launch_count;
   guint crash_count;
-  char *modpack_name;
-  char *modpack_summary;
-  char *modpack_version_id;
   GHashTable *components;
 };
 #endif

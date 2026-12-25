@@ -363,12 +363,6 @@ show_export_metadata (NuvashaLauncherInstancePage *self)
       stored_version = g_strdup (mp->version_name != NULL && *mp->version_name != '\0'
                                  ? mp->version_name : mp->version_id);
     }
-  else
-    {
-      g_object_get (self->instance, "modpack-name", &stored_name,
-                    "modpack-summary", &stored_summary,
-                    "modpack-version-id", &stored_version, NULL);
-    }
 
   dialog->page = g_object_ref (self);
   gtk_editable_set_text (GTK_EDITABLE (dialog->name_row),

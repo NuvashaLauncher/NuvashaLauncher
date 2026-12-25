@@ -19,6 +19,7 @@
 typedef struct {
   char *directory;
   char *json;
+  gboolean is_external;
 } InstanceSaveItem;
 
 static void
@@ -87,12 +88,15 @@ build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
       json_generator_set_indent (gen, 2);
       json_generator_set_root (gen, node);
 
+      gboolean is_ext = !dir_is_direct_child_of (dir, self->instances_dir);
+
       InstanceSaveItem *item = g_new0 (InstanceSaveItem, 1);
       item->directory = g_strdup (dir);
       item->json = json_generator_to_data (gen, NULL);
+      item->is_external = is_ext;
       g_ptr_array_add (items, item);
 
-      if (!dir_is_direct_child_of (dir, self->instances_dir))
+      if (is_ext)
         g_ptr_array_add (external_dirs, g_strdup (dir));
     }
 
@@ -153,6 +157,8 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
   for (guint i = 0; batch->items != NULL && i < batch->items->len; i++)
     {
       InstanceSaveItem *item = g_ptr_array_index (batch->items, i);
+      if (item->is_external && !g_file_test (item->directory, G_FILE_TEST_IS_DIR))
+        continue;
       if (!nuvashalauncher_fs_make_directory (item->directory, 0755, &local_error))
         {
           g_mutex_unlock (&self->save_io_mutex);
@@ -386,6 +392,9 @@ instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
   if ((!self->save_dirty && !self->save_in_flight) || self->instances == NULL)
     return TRUE;
 
+  g_clear_handle_id (&self->save_debounce_source, g_source_remove);
+  self->save_dirty = FALSE;
+
   SaveBatch *batch = build_save_batch (self, error);
   if (batch == NULL)
     return FALSE;
@@ -433,6 +442,9 @@ nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self, GEr
       return TRUE;
     }
 
+  g_clear_handle_id (&self->save_debounce_source, g_source_remove);
+  self->save_dirty = FALSE;
+
   SaveBatch *batch = build_save_batch (self, error);
   if (batch == NULL)
     return FALSE;
@@ -470,7 +482,7 @@ quarantine_corrupt_file (const char *path)
 }
 
 static NuvashaLauncherInstance *
-load_single_instance_json (const char *dir, gboolean *corrupt_quarantined)
+load_single_instance_json (const char *dir)
 {
   g_autofree char *path = g_build_filename (dir, INSTANCE_FILE, NULL);
   g_autofree char *contents = NULL;
@@ -487,8 +499,6 @@ load_single_instance_json (const char *dir, gboolean *corrupt_quarantined)
     {
       g_message ("corrupt %s: %s", path, local_error->message);
       quarantine_corrupt_file (path);
-      if (corrupt_quarantined != NULL)
-        *corrupt_quarantined = TRUE;
       return NULL;
     }
 
@@ -497,8 +507,6 @@ load_single_instance_json (const char *dir, gboolean *corrupt_quarantined)
     {
       g_message ("invalid %s: root is not an object", path);
       quarantine_corrupt_file (path);
-      if (corrupt_quarantined != NULL)
-        *corrupt_quarantined = TRUE;
       return NULL;
     }
 
@@ -510,8 +518,6 @@ load_single_instance_json (const char *dir, gboolean *corrupt_quarantined)
     {
       g_message ("invalid %s: unsupported schema_version", path);
       quarantine_corrupt_file (path);
-      if (corrupt_quarantined != NULL)
-        *corrupt_quarantined = TRUE;
       return NULL;
     }
 
@@ -521,8 +527,6 @@ load_single_instance_json (const char *dir, gboolean *corrupt_quarantined)
     {
       g_message ("invalid %s: %s", path, local_error != NULL ? local_error->message : "unknown");
       quarantine_corrupt_file (path);
-      if (corrupt_quarantined != NULL)
-        *corrupt_quarantined = TRUE;
       return NULL;
     }
 
@@ -530,7 +534,9 @@ load_single_instance_json (const char *dir, gboolean *corrupt_quarantined)
 }
 
 static void
-collect_external_directories (const char *external_path, GPtrArray *dirs)
+collect_external_directories (const char *external_path,
+                              GPtrArray  *dirs,
+                              gboolean   *needs_resave)
 {
   g_autofree char *contents = NULL;
   gsize length = 0;
@@ -548,18 +554,43 @@ collect_external_directories (const char *external_path, GPtrArray *dirs)
 
   JsonNode *root = json_parser_get_root (parser);
   if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    return;
+    {
+      quarantine_corrupt_file (external_path);
+      return;
+    }
   JsonObject *obj = json_node_get_object (root);
+  JsonNode *sv = json_object_get_member (obj, "schema_version");
+  if (sv == NULL || !JSON_NODE_HOLDS_VALUE (sv) ||
+      json_node_get_value_type (sv) != G_TYPE_INT64 ||
+      json_node_get_int (sv) != INSTANCE_SCHEMA_VERSION)
+    {
+      quarantine_corrupt_file (external_path);
+      return;
+    }
+
   JsonNode *arr_node = json_object_get_member (obj, "directories");
   if (arr_node == NULL || !JSON_NODE_HOLDS_ARRAY (arr_node))
-    return;
+    {
+      quarantine_corrupt_file (external_path);
+      return;
+    }
 
   JsonArray *arr = json_node_get_array (arr_node);
   for (guint i = 0; i < json_array_get_length (arr); i++)
     {
-      const char *p = json_array_get_string_element (arr, i);
+      JsonNode *elem = json_array_get_element (arr, i);
+      if (elem == NULL || !JSON_NODE_HOLDS_VALUE (elem) ||
+          json_node_get_value_type (elem) != G_TYPE_STRING)
+        {
+          if (needs_resave != NULL)
+            *needs_resave = TRUE;
+          continue;
+        }
+      const char *p = json_node_get_string (elem);
       if (p != NULL && g_path_is_absolute (p))
         g_ptr_array_add (dirs, g_canonicalize_filename (p, NULL));
+      else if (needs_resave != NULL)
+        *needs_resave = TRUE;
     }
 }
 
@@ -583,7 +614,6 @@ typedef struct {
   char *instances_dir;
   GPtrArray *instances; /* NuvashaLauncherInstance* */
   gboolean needs_resave;
-  gboolean file_missing;
 } LoadWorkResult;
 
 static void
@@ -626,7 +656,9 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
 
   /* 2. Add any external instance directories from external-instances.json. */
   g_autoptr (GPtrArray) external_dirs = g_ptr_array_new_with_free_func (g_free);
-  collect_external_directories (res->metadata_path, external_dirs);
+  g_autoptr (GHashTable) external_set =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  collect_external_directories (res->metadata_path, external_dirs, &res->needs_resave);
   for (guint i = 0; i < external_dirs->len; i++)
     {
       const char *ext = g_ptr_array_index (external_dirs, i);
@@ -636,7 +668,14 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
           continue;
         }
       if (g_hash_table_add (seen_dirs, g_strdup (ext)))
-        g_ptr_array_add (candidate_dirs, g_strdup (ext));
+        {
+          g_ptr_array_add (candidate_dirs, g_strdup (ext));
+          g_hash_table_add (external_set, g_strdup (ext));
+        }
+      else
+        {
+          res->needs_resave = TRUE;
+        }
     }
 
   res->instances = g_ptr_array_new_with_free_func (g_object_unref);
@@ -648,9 +687,13 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
   for (guint i = 0; i < candidate_dirs->len; i++)
     {
       const char *inst_dir = g_ptr_array_index (candidate_dirs, i);
-      g_autoptr (NuvashaLauncherInstance) instance = load_single_instance_json (inst_dir, NULL);
+      g_autoptr (NuvashaLauncherInstance) instance = load_single_instance_json (inst_dir);
       if (instance == NULL)
-        continue;
+        {
+          if (g_hash_table_contains (external_set, inst_dir))
+            res->needs_resave = TRUE;
+          continue;
+        }
 
       const char *id = nuvashalauncher_instance_get_id (instance);
       g_autofree char *name = instance_name (instance);
@@ -704,7 +747,7 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
 
   guint existing = g_list_model_get_n_items (G_LIST_MODEL (self->instances));
 
-  if (res->file_missing || res->instances == NULL || res->instances->len == 0)
+  if (res->instances == NULL || res->instances->len == 0)
     {
       if (existing > 0)
         g_list_store_remove_all (self->instances);
