@@ -44,7 +44,7 @@ GQuark nuvashalauncher_settings_error_quark (void);
 
 /* How many lines the log of a running game keeps before the oldest ones
  * are dropped. */
-#define NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT 5000
+#define NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT 20000
 #define NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION \
   NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR
 #define NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY "modpack-file-limit-gib"

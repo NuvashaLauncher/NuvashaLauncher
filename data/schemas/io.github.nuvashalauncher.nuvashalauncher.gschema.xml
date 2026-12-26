@@ -6,7 +6,7 @@
       <summary>Show snapshot and pre-release Minecraft versions</summary>
     </key>
     <key name="log-line-limit" type="u">
-      <default>5000</default>
+      <default>20000</default>
       <summary>Maximum number of lines retained in the instance log view</summary>
     </key>
     <key name="show-unstable-loaders" type="b">

@@ -677,22 +677,22 @@ test_line_limit_and_clear (void)
   g_autoptr (GError) error = NULL;
   Watch watch = { 0 };
 
-  /* The default keeps the newest 5000 lines and drops the oldest. */
-  g_assert_cmpuint (nuvashalauncher_launcher_get_line_limit (launcher), ==, 5000);
+  /* The default keeps the newest 20000 lines and drops the oldest. */
+  g_assert_cmpuint (nuvashalauncher_launcher_get_line_limit (launcher), ==, 20000);
 
   argv = argv_of (write_script (
     "limit.sh",
     "i=1\n"
-    "while [ $i -le 5010 ]; do echo \"line $i\"; i=$((i + 1)); done\n"
+    "while [ $i -le 20010 ]; do echo \"line $i\"; i=$((i + 1)); done\n"
     "exit 0"));
 
   g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
 
-  g_assert_cmpuint (nuvashalauncher_launcher_get_line_count (launcher), ==, 5000);
+  g_assert_cmpuint (nuvashalauncher_launcher_get_line_count (launcher), ==, 20000);
 
   /* The oldest lines of the game are gone, the newest are there. */
-  assert_log_has (launcher, "[stdout] line 5010");
+  assert_log_has (launcher, "[stdout] line 20010");
   assert_log_has (launcher, "[stdout] line 11");
 
   {

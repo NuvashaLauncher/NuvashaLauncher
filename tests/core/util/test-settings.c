@@ -134,7 +134,7 @@ test_missing_schema_fallback (void)
   g_autoptr (NuvashaLauncherSettings) settings = g_object_new (NUVASHALAUNCHER_TYPE_SETTINGS, NULL);
   g_assert_nonnull (settings);
   g_assert_true (nuvashalauncher_settings_get_show_unstable_versions (settings));
-  g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 5000);
+  g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 20000);
   g_assert_cmpstr (nuvashalauncher_settings_get_language (settings), ==, "system");
 
   /* Setters and in-memory persistence should succeed without errors */
@@ -163,9 +163,9 @@ test_settings_all_properties (void)
   g_assert_true (nuvashalauncher_settings_set_log_line_limit (settings, 2500, &error));
   g_assert_no_error (error);
   g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 2500);
-  g_assert_true (nuvashalauncher_settings_set_log_line_limit (settings, 5000, &error));
+  g_assert_true (nuvashalauncher_settings_set_log_line_limit (settings, 20000, &error));
   g_assert_no_error (error);
-  g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 5000);
+  g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 20000);
 
   /* Unstable loaders */
   g_assert_true (nuvashalauncher_settings_get_show_unstable_loaders (settings));
