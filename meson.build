@@ -37,6 +37,23 @@ common_c_args = cc.get_supported_arguments([
   '-fstack-protector-strong',
 ])
 
+common_link_args = cc.get_supported_link_arguments([
+  '-Wl,-z,relro',
+  '-Wl,-z,now',
+])
+
+if get_option('optimization') != '0' and get_option('b_sanitize') == 'none'
+  common_c_args += cc.get_supported_arguments([
+    '-U_FORTIFY_SOURCE',
+    '-D_FORTIFY_SOURCE=2',
+    '-ffunction-sections',
+    '-fdata-sections',
+  ])
+  common_link_args += cc.get_supported_link_arguments([
+    '-Wl,--gc-sections',
+  ])
+endif
+
 if get_option('static_analysis')
   common_c_args += cc.get_supported_arguments(['-fanalyzer'])
 endif
@@ -59,6 +76,7 @@ configure_file(output: 'config.h', configuration: conf)
 config_inc = include_directories('.')
 
 add_project_arguments(common_c_args, language: 'c')
+add_project_link_arguments(common_link_args, language: 'c')
 
 bash = find_program('bash')
 run_target('check-potfiles',

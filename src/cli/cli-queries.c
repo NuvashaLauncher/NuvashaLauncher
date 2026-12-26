@@ -73,8 +73,8 @@ cli_complete_catalog (const char *catalog)
           gint64 major = json_node_get_int (entry);
           if (major >= 8 && major <= 1000)
             {
-              fprintf (stdout, "%" G_GINT64_FORMAT, major);
-              fputc ('\0', stdout);
+              g_autofree char *major_str = g_strdup_printf ("%" G_GINT64_FORMAT, major);
+              print_completion_field (major_str);
             }
         }
       else if (!java && JSON_NODE_HOLDS_OBJECT (entry))
