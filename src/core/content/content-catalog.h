@@ -53,6 +53,11 @@ typedef enum {
   NUVASHALAUNCHER_PROVIDER_CURSEFORGE,
 } NuvashaLauncherCatalogProvider;
 
+/* Web page URL for a catalog project ID (URI-escaped). NULL if project_id is
+ * NULL or empty. Transfer full. */
+char *nuvashalauncher_catalog_project_url (NuvashaLauncherCatalogProvider provider,
+                                           const char *project_id);
+
 /* ---------------------------------------------------------- *
  * Catalog project, file, dependency, and version models
  * ---------------------------------------------------------- */

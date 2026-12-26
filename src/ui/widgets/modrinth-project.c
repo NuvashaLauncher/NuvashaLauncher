@@ -987,10 +987,9 @@ nuvashalauncher_modrinth_project_present (GtkWidget *parent,
   page->id = g_strdup (project->project_id);
   page->is_curseforge = is_cf;
 
-  g_autofree char *id = g_uri_escape_string (project->project_id, NULL, FALSE);
-  g_autofree char *url = is_cf
-    ? g_strconcat ("https://www.curseforge.com/projects/", id, NULL)
-    : g_strconcat ("https://modrinth.com/project/", id, NULL);
+  g_autofree char *url = nuvashalauncher_catalog_project_url (
+    is_cf ? NUVASHALAUNCHER_PROVIDER_CURSEFORGE : NUVASHALAUNCHER_PROVIDER_MODRINTH,
+    project->project_id);
   GtkWidget *open = gtk_link_button_new_with_label (
     url, is_cf ? _("Open on CurseForge") : _("Open on Modrinth"));
   gtk_box_append (page->links_bar, open);

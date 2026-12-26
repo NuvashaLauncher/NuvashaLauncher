@@ -80,6 +80,19 @@ nuvashalauncher_content_type_icon (NuvashaLauncherContentType type)
  * Projects, files, dependencies, and versions
  * ---------------------------------------------------------- */
 
+char *
+nuvashalauncher_catalog_project_url (NuvashaLauncherCatalogProvider provider,
+                                     const char *project_id)
+{
+  if (project_id == NULL || *project_id == '\0')
+    return NULL;
+
+  g_autofree char *escaped = g_uri_escape_string (project_id, NULL, FALSE);
+  if (provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
+    return g_strconcat ("https://www.curseforge.com/projects/", escaped, NULL);
+  return g_strconcat ("https://modrinth.com/project/", escaped, NULL);
+}
+
 void
 nuvashalauncher_catalog_project_free (NuvashaLauncherCatalogProject *project)
 {

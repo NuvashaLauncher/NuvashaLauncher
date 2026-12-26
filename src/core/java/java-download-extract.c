@@ -135,32 +135,6 @@ strip_top_directory (const char *raw_name, char **top_prefix, gboolean *is_root_
 }
 
 static gboolean
-write_all_fd (int fd, const void *buffer, gsize size, GError **error)
-{
-  const guint8 *ptr = buffer;
-  gsize remaining = size;
-
-  while (remaining > 0)
-    {
-      ssize_t written = write (fd, ptr, remaining);
-
-      if (written < 0)
-        {
-          if (errno == EINTR)
-            continue;
-          g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                       NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
-                       "write failed: %s", g_strerror (errno));
-          return FALSE;
-        }
-      ptr += written;
-      remaining -= (gsize) written;
-    }
-
-  return TRUE;
-}
-
-static gboolean
 extract_temurin_tar_gz (const char *archive_path,
                         const char *dest_dir,
                         GCancellable *cancellable,
@@ -297,8 +271,12 @@ extract_temurin_tar_gz (const char *archive_path,
                 }
 
               total_bytes += block_size;
-              if (!write_all_fd (out_fd, block, block_size, error))
+              g_autoptr (GError) write_err = NULL;
+              if (!nuvashalauncher_fs_write_all_fd (out_fd, block, block_size, NULL, &write_err))
                 {
+                  g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
+                               "%s", write_err->message);
                   close (out_fd);
                   goto out;
                 }

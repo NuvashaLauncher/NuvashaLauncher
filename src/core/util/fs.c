@@ -25,21 +25,27 @@
 #endif
 #endif
 
-static gboolean
-write_all_fd (int fd, const guint8 *data, gsize length, const char *path, GError **error)
+gboolean
+nuvashalauncher_fs_write_all_fd (int fd, const void *data, gsize length,
+                                 const char *path, GError **error)
 {
+  const guint8 *bytes = data;
   gsize written = 0;
 
   while (written < length)
     {
-      ssize_t n = write (fd, data + written, length - written);
+      ssize_t n = write (fd, bytes + written, length - written);
       if (n < 0)
         {
           if (errno == EINTR)
             continue;
           int saved_errno = errno;
-          g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
-                       "cannot write \"%s\": %s", path, g_strerror (saved_errno));
+          if (path != NULL)
+            g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+                         "cannot write \"%s\": %s", path, g_strerror (saved_errno));
+          else
+            g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+                         "write failed: %s", g_strerror (saved_errno));
           return FALSE;
         }
       written += (gsize) n;
@@ -139,7 +145,7 @@ nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
   if (fd < 0)
     return FALSE;
 
-  if ((byte_len > 0 && !write_all_fd (fd, (const guint8 *) contents, byte_len, path, error)))
+  if (byte_len > 0 && !nuvashalauncher_fs_write_all_fd (fd, contents, byte_len, path, error))
     {
       close (fd);
       nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);

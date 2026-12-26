@@ -665,12 +665,9 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
        g_str_has_prefix (file->homepage, "http://")))
     url = g_strdup (file->homepage);
   else if (file->project_id != NULL && *file->project_id != '\0')
-    {
-      if (is_cf)
-        url = g_strconcat ("https://www.curseforge.com/projects/", file->project_id, NULL);
-      else
-        url = g_strconcat ("https://modrinth.com/project/", file->project_id, NULL);
-    }
+    url = nuvashalauncher_catalog_project_url (
+      is_cf ? NUVASHALAUNCHER_PROVIDER_CURSEFORGE : NUVASHALAUNCHER_PROVIDER_MODRINTH,
+      file->project_id);
 
   if (url != NULL)
     {

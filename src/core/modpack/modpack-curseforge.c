@@ -314,27 +314,6 @@ cf_path_is_safe (const char *rel)
   return TRUE;
 }
 
-static gboolean
-write_all_fd (int fd, const guint8 *buf, gsize len, GError **error)
-{
-  gsize off = 0;
-  while (off < len)
-    {
-      ssize_t w = write (fd, buf + off, len - off);
-      if (w < 0)
-        {
-          if (errno == EINTR)
-            continue;
-          int errsv = errno;
-          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                       "write failed: %s", g_strerror (errsv));
-          return FALSE;
-        }
-      off += (gsize) w;
-    }
-  return TRUE;
-}
-
 gboolean
 nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
                                                       const char  *overrides_dir,
@@ -451,8 +430,11 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
               archive_read_free (a);
               return FALSE;
             }
-          if (!write_all_fd (out_fd, buf, (gsize) n, error))
+          g_autoptr (GError) write_err = NULL;
+          if (!nuvashalauncher_fs_write_all_fd (out_fd, buf, (gsize) n, NULL, &write_err))
             {
+              g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                           "%s", write_err->message);
               close (out_fd);
               g_unlink (full);
               archive_read_free (a);
