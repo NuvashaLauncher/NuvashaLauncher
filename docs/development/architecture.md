@@ -16,8 +16,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `src/core/` | Launcher logic with no widgets, grouped by subsystem: `accounts/`, `content/`, `curseforge/`, `download/` (including `http-client`), `instance/`, `java/`, `launcher/`, `loaders/`, `minecraft/`, `modpack/`, `modrinth/`, and `util/` (context, desktop-shortcut, errors, fs, fs-tree, i18n, json, line-reader, settings, task, task-sequence, task-watch). |
 | `src/ui/` | GTK 4 / libadwaita widgets, grouped into `window/`, `pages/`, `dialogs/`, `users/`, and `widgets/`. |
 | `src/cli/` | Command-line handling (`cli*.c`). |
-| `resources/` | Files compiled into the binary as a GResource: UI templates, stylesheet, fallback icon. |
-| `data/` | Files installed on the system: desktop entry, MIME type, AppStream metainfo, GSettings schema, icons, bash completion, and the man page. |
+| `data/` | Application assets: compiled GResource templates/stylesheet/icons (`data/resources/`), desktop entry, MIME type, AppStream metainfo, GSettings schema, hicolor icons, bash completion, and the man page. |
 | `tests/` | Test sources grouped by subsystem, cross-module integration tests, a shared runner and fixtures. |
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |

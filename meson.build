@@ -131,11 +131,11 @@ if get_option('launcher')
 
   resources_src = gnome.compile_resources(
     'nuvashalauncher-resources',
-    'resources/nuvashalauncher.gresource.xml',
-    source_dir: ['resources', 'data'],
+    'data/resources/nuvashalauncher.gresource.xml',
+    source_dir: ['data/resources', 'data'],
   )
 
-  install_data('resources/fallback.png',
+  install_data('data/resources/fallback.png',
     install_dir: app_datadir,
   )
 

@@ -65,9 +65,9 @@ gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_OFFLINE_ACC
 G_OBJECT_CLASS (nuvashalauncher_offline_account_dialog_parent_class)->dispose (object);
 ```
 
-**The `.ui` file** (`resources/ui/offline-account.ui`) starts with `<template class="NuvashaLauncherOfflineAccountDialog" parent="AdwDialog">` and gives every bound child an `id`.
+**The `.ui` file** (`data/resources/ui/offline-account.ui`) starts with `<template class="NuvashaLauncherOfflineAccountDialog" parent="AdwDialog">` and gives every bound child an `id`.
 
-**Register it** in `resources/nuvashalauncher.gresource.xml`:
+**Register it** in `data/resources/nuvashalauncher.gresource.xml`:
 
 ```xml
 <file>ui/offline-account.ui</file>
@@ -90,12 +90,12 @@ Use the shared helpers instead of building error widgets by hand (`src/ui/widget
 - `nuvashalauncher_ui_cancel_dialog()` as the Cancel handler.
 - `nuvashalauncher_dialog_add_content_margin_breakpoint()` for responsive dialog margins.
 
-All user-visible strings go through `_()` from `i18n.h`. CSS classes come from Adwaita first (`suggested-action`, `error`, `flat`); custom styles belong in `resources/nuvashalauncher.css`.
+All user-visible strings go through `_()` from `i18n.h`. CSS classes come from Adwaita first (`suggested-action`, `error`, `flat`); custom styles belong in `data/resources/nuvashalauncher.css`.
 
 ## Adding a UI file
 
-1. Write `resources/ui/name.ui` with a `<template>` root.
-2. Add it to `resources/nuvashalauncher.gresource.xml`.
+1. Write `data/resources/ui/name.ui` with a `<template>` root.
+2. Add it to `data/resources/nuvashalauncher.gresource.xml`.
 3. Add it to `po/POTFILES.in` if it contains `translatable="yes"`.
 4. Reference it by its full GResource path in `class_init`.
 5. Test it with `meson test -C build test-ui-templates`.

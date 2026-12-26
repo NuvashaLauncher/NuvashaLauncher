@@ -17,7 +17,7 @@ while IFS= read -r f; do
   fi
 done < <(find src -name '*.c' | sort)
 
-for f in resources/ui/*.ui; do
+for f in data/resources/ui/*.ui; do
   if grep -q 'translatable="yes"' "$f" && ! grep -Fxq "$f" po/POTFILES.in; then
     echo "Missing translatable UI file from po/POTFILES.in: $f"
     missing=1

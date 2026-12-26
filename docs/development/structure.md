@@ -20,14 +20,14 @@ See [Architecture](architecture.md#repository-layout) for the repository map.
 | A dialog | `src/ui/dialogs/` | `src/ui/dialogs/offline-account-dialog.c` |
 | A window action or menu entry | `src/ui/window/` | `src/ui/window/main-window-actions.c` |
 | A headless command or option | `src/cli/` | `src/cli/cli-manage.c` |
-| A `.ui` template | `resources/ui/` and `resources/nuvashalauncher.gresource.xml` | `resources/ui/offline-account.ui` |
+| A `.ui` template | `data/resources/ui/` and `data/resources/nuvashalauncher.gresource.xml` | `data/resources/ui/offline-account.ui` |
 | A test | The matching subsystem under `tests/` or `tests/integration/` | `tests/core/util/test-line-reader.c` |
 
-Register new launcher sources in `src/meson.build`, new tests in `tests/meson.build`, and every new resource in `resources/nuvashalauncher.gresource.xml`.
+Register new launcher sources in `src/meson.build`, new tests in `tests/meson.build`, and every new resource in `data/resources/nuvashalauncher.gresource.xml`.
 
 ## Resources, data and translations
 
-- `resources/` is compiled into the binary as a GResource (`resources/nuvashalauncher.gresource.xml`). UI templates, the app stylesheet and fallback icon live here.
+- `data/resources/` is compiled into the binary as a GResource (`data/resources/nuvashalauncher.gresource.xml`). UI templates, the app stylesheet, symbolic icons, and fallback icon live here.
 - `data/desktop/` holds the desktop entry, AppStream metadata, MIME definition, and D-Bus service. The CLI man page lives in `data/man/` and Bash completion lives in `data/completions/`.
 - `po/POTFILES.in` must list every translatable source and every `.ui` file with `translatable="yes"`. `meson compile -C build check-potfiles` enforces it.
 

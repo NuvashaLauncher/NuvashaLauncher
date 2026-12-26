@@ -27,7 +27,7 @@
 #endif
 
 #ifndef NUVASHALAUNCHER_UI_DIR
-#define NUVASHALAUNCHER_UI_DIR "../resources/ui"
+#define NUVASHALAUNCHER_UI_DIR "../data/resources/ui"
 #endif
 
 #ifndef NUVASHALAUNCHER_PO_DIR

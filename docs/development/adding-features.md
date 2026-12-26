@@ -22,7 +22,7 @@ Add or extend a module under the closest `src/core/<subsystem>/`. Keep widgets o
 
 ## 4. Expose it in the UI
 
-Add the page, dialog or row under `src/ui/`, with the `.ui` file in `resources/ui/` and `resources/nuvashalauncher.gresource.xml`. Use the feedback helpers for errors and `g_signal_connect_object()` for signals. See [UI components](ui-components.md).
+Add the page, dialog or row under `src/ui/`, with the `.ui` file in `data/resources/ui/` and `data/resources/nuvashalauncher.gresource.xml`. Use the feedback helpers for errors and `g_signal_connect_object()` for signals. See [UI components](ui-components.md).
 
 ## 5. Add it to the CLI if it is useful headless
 
@@ -52,7 +52,7 @@ The Java downloader spans the whole tree:
 | Java catalog and installation | `src/core/java/java-download.c`, `java-mojang.c`, `java-download-extract.c`, `java-download.h` |
 | Error summary | `src/core/util/errors.c` (`NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR`) |
 | Dialog | `src/ui/dialogs/java-downloader-dialog.c` |
-| Template | `resources/ui/java-downloader-dialog.ui` |
+| Template | `data/resources/ui/java-downloader-dialog.ui` |
 | Tests | `tests/core/java/test-java-download.c` |
 
 Use `git log --follow` on one of those files to see how a feature grows through the layers.
