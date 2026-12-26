@@ -28,6 +28,7 @@ G_BEGIN_DECLS
 
 #define NUVASHALAUNCHER_MODPACK_ERROR (nuvashalauncher_modpack_error_quark ())
 #define NUVASHALAUNCHER_MODPACK_INVENTORY_FILE "modpack.json"
+#define NUVASHALAUNCHER_MODPACK_RECOVERY_FILE ".modpack-update-pending.json"
 
 typedef enum {
   NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,     /* the index is not what the format says */
@@ -157,6 +158,7 @@ gboolean nuvashalauncher_modpack_verify_file_finish (GAsyncResult *result, GErro
 
 /* The check every path the pack writes is run through. */
 gboolean nuvashalauncher_modpack_path_is_safe (const char *path);
+gboolean nuvashalauncher_modpack_has_archive_suffix (const char *path);
 
 /* The configured cap on unpacked bytes. Tests can override it, then reset
  * the override by passing zero. */

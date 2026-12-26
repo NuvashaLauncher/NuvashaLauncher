@@ -13,6 +13,9 @@
 
 G_BEGIN_DECLS
 
+#define NUVASHALAUNCHER_PORTAL_BUS_NAME "org.freedesktop.portal.Desktop"
+#define NUVASHALAUNCHER_PORTAL_OBJECT_PATH "/org/freedesktop/portal/desktop"
+
 /* Build the .desktop file contents for @instance. Caller frees. */
 char *nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
                                                const char              *shortcut_name,

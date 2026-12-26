@@ -9,6 +9,13 @@
 
 G_BEGIN_DECLS
 
+/* TRUE when running under the test suite's fast-timer mode. */
+static inline gboolean
+nuvashalauncher_task_use_fast_timers (void)
+{
+  return g_getenv ("NUVASHALAUNCHER_TEST_FAST_TIMERS") != NULL;
+}
+
 typedef struct _NuvashaLauncherTaskSequence NuvashaLauncherTaskSequence;
 typedef struct _NuvashaLauncherTaskScope NuvashaLauncherTaskScope;
 typedef enum {

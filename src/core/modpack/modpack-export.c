@@ -315,7 +315,7 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
                  continue;
                /* An externally selected icon supersedes the stale default
                 * icon that may still be present in the instance directory. */
-               if (g_str_equal (child_relative, "icon.png") &&
+               if (g_str_equal (child_relative, NUVASHALAUNCHER_INSTANCE_ICON_FILE) &&
                    !path_is_within_root (run->icon_path, root))
                  continue;
              }

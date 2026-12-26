@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "launcher-private.h"
+#include "app/desktop-shortcut.h"
 #include "app/errors.h"
 #include "util/i18n.h"
 #include "util/line-reader.h"
@@ -224,7 +225,7 @@ on_process_exited (GObject *source, GAsyncResult *result, gpointer user_data)
     finish_launch (self);
   else if (self->process.reader_drain_timeout == 0)
     {
-      guint drain_ms = g_getenv ("NUVASHALAUNCHER_TEST_FAST_TIMERS") != NULL ? 200 : 2000;
+      guint drain_ms = nuvashalauncher_task_use_fast_timers () ? 200 : 2000;
       self->process.reader_drain_timeout =
         g_timeout_add (drain_ms, on_reader_drain_timeout, self);
       g_source_set_name_by_id (self->process.reader_drain_timeout,
@@ -358,8 +359,8 @@ on_gamemode_bus_ready (GObject      *source G_GNUC_UNUSED,
     return;
 
   g_dbus_connection_call (bus,
-                          "org.freedesktop.portal.Desktop",
-                          "/org/freedesktop/portal/desktop",
+                          NUVASHALAUNCHER_PORTAL_BUS_NAME,
+                          NUVASHALAUNCHER_PORTAL_OBJECT_PATH,
                           "org.freedesktop.portal.GameMode",
                           "RegisterGame",
                           g_variant_new ("(i)", (gint32) pid),

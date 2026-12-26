@@ -5,6 +5,7 @@
 #include "config.h"
 #include "launcher/launcher.h"
 #include "cli-private.h"
+#include "modpack/modpack.h"
 #include <glib-unix.h>
 
 #include <json-glib/json-glib.h>
@@ -270,16 +271,6 @@ has_help_flag (int argc, char **argv)
   return FALSE;
 }
 
-static gboolean
-has_mrpack_suffix (const char *path)
-{
-  if (path == NULL)
-    return FALSE;
-  gsize len = strlen (path);
-  return (len >= 7 && g_ascii_strcasecmp (path + len - 7, ".mrpack") == 0) ||
-         (len >= 4 && g_ascii_strcasecmp (path + len - 4, ".zip") == 0);
-}
-
 gboolean
 nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
 {
@@ -342,7 +333,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
           continue;
         }
       if ((after_double_dash || saw_double_dash || argv_copy[i][0] != '-') &&
-          has_mrpack_suffix (argv_copy[i]) && positional_mrpack == NULL)
+          nuvashalauncher_modpack_has_archive_suffix (argv_copy[i]) && positional_mrpack == NULL)
         positional_mrpack = argv_copy[i];
       else
         extra_positional = TRUE;

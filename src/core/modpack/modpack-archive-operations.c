@@ -194,7 +194,7 @@ extract_entry (struct archive *archive,
       return FALSE;
     }
 
-  if (g_str_equal (prefix, "icon.png"))
+  if (g_str_equal (prefix, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
     {
       if (!g_str_equal (name, prefix))
         return TRUE;
@@ -400,16 +400,16 @@ extract_layers (const char *archive_path, const char *directory,
       const char *name = archive_entry_pathname (header);
       const char *prefix = NULL;
 
-      if (name != NULL && g_str_equal (name, "icon.png") &&
+      if (name != NULL && g_str_equal (name, NUVASHALAUNCHER_INSTANCE_ICON_FILE) &&
           archive_entry_filetype (header) == AE_IFREG)
-        prefix = "icon.png";
+        prefix = NUVASHALAUNCHER_INSTANCE_ICON_FILE;
       else if (name != NULL && g_str_has_prefix (name, "client-overrides/"))
         {
           const char *rel = name + strlen ("client-overrides/");
           if (archive_entry_filetype (header) == AE_IFREG)
             {
               g_hash_table_add (client_overridden, g_strdup (rel));
-              if (!root_icon_extracted || !g_str_equal (rel, "icon.png"))
+              if (!root_icon_extracted || !g_str_equal (rel, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
                 prefix = "client-overrides/";
             }
           else
@@ -420,7 +420,7 @@ extract_layers (const char *archive_path, const char *directory,
           const char *rel = name + strlen ("overrides/");
           if (archive_entry_filetype (header) != AE_IFREG ||
               (!g_hash_table_contains (client_overridden, rel) &&
-               (!root_icon_extracted || !g_str_equal (rel, "icon.png"))))
+               (!root_icon_extracted || !g_str_equal (rel, NUVASHALAUNCHER_INSTANCE_ICON_FILE))))
             prefix = "overrides/";
         }
 
@@ -434,7 +434,7 @@ extract_layers (const char *archive_path, const char *directory,
               archive_read_free (archive);
               return FALSE;
             }
-          if (g_str_equal (prefix, "icon.png"))
+          if (g_str_equal (prefix, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
             root_icon_extracted = TRUE;
         }
 

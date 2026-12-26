@@ -9,6 +9,7 @@
 #include "config.h"
 #include "launcher/launcher.h"
 #include "application.h"
+#include "modpack/modpack.h"
 
 #ifdef __GLIBC__
 #include <malloc.h>
@@ -345,18 +346,6 @@ try_flush_pending_work (NuvashaLauncherApplication *self)
     }
 }
 
-static gboolean
-has_mrpack_suffix (const char *path)
-{
-  gsize len;
-
-  if (path == NULL)
-    return FALSE;
-  len = strlen (path);
-  return (len >= 7 && g_ascii_strcasecmp (path + len - 7, ".mrpack") == 0) ||
-         (len >= 4 && g_ascii_strcasecmp (path + len - 4, ".zip") == 0);
-}
-
 static void
 queue_import_file (NuvashaLauncherApplication *self, const char *path)
 {
@@ -426,7 +415,7 @@ nuvashalauncher_application_open (GApplication *app,
   for (gint i = 0; i < n_files; i++)
     {
       g_autofree char *path = g_file_get_path (files[i]);
-      if (has_mrpack_suffix (path))
+      if (nuvashalauncher_modpack_has_archive_suffix (path))
         {
           queue_import_file (self, path);
           imported = TRUE;
@@ -466,7 +455,7 @@ nuvashalauncher_application_command_line (GApplication            *app,
 
   arguments = g_application_command_line_get_arguments (command_line, &argument_count);
   for (int i = 1; i < argument_count; i++)
-    if (arguments[i][0] != '-' && has_mrpack_suffix (arguments[i]))
+    if (arguments[i][0] != '-' && nuvashalauncher_modpack_has_archive_suffix (arguments[i]))
       g_ptr_array_add (file_paths, arguments[i]);
 
   {

@@ -41,25 +41,6 @@ typedef struct {
   GError *first_error;
 } CfModpackUpdate;
 
-static gboolean
-file_matches_sha1 (const char *path, const char *expected_sha1)
-{
-  if (expected_sha1 == NULL || expected_sha1[0] == '\0')
-    return g_file_test (path, G_FILE_TEST_IS_REGULAR);
-  g_autoptr (GFile) f = g_file_new_for_path (path);
-  g_autoptr (GFileInputStream) in = g_file_read (f, NULL, NULL);
-  if (in == NULL)
-    return FALSE;
-  g_autoptr (GChecksum) cs = g_checksum_new (G_CHECKSUM_SHA1);
-  guint8 buf[16384];
-  gssize n;
-  while ((n = g_input_stream_read (G_INPUT_STREAM (in), buf, sizeof (buf), NULL, NULL)) > 0)
-    g_checksum_update (cs, buf, (gssize) n);
-  if (n < 0)
-    return FALSE;
-  return g_ascii_strcasecmp (g_checksum_get_string (cs), expected_sha1) == 0;
-}
-
 static void
 cf_modpack_update_finish (CfModpackUpdate *up, GError *error)
 {
@@ -421,7 +402,9 @@ cf_update_filter_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       const char *folder = nuvashalauncher_curseforge_folder_for_class_id (cid);
       g_autofree char *existing = g_build_filename (up->directory, folder, f->file_name, NULL);
       if (g_file_test (existing, G_FILE_TEST_IS_REGULAR) &&
-          file_matches_sha1 (existing, f->sha1))
+          (f->sha1 == NULL || f->sha1[0] == '\0'
+             ? g_file_test (existing, G_FILE_TEST_IS_REGULAR)
+             : nuvashalauncher_fs_file_matches_sha1 (existing, f->sha1)))
         {
           up->completed++;
           continue;

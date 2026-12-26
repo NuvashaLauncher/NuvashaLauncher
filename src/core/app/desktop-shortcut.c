@@ -10,8 +10,6 @@
 #include <json-glib/json-glib.h>
 #include <string.h>
 
-#define PORTAL_BUS_NAME "org.freedesktop.portal.Desktop"
-#define PORTAL_OBJECT_PATH "/org/freedesktop/portal/desktop"
 #define PORTAL_DYNAMIC_LAUNCHER_IFACE "org.freedesktop.portal.DynamicLauncher"
 #define PORTAL_REQUEST_IFACE "org.freedesktop.portal.Request"
 
@@ -409,7 +407,7 @@ portal_shortcuts_remove_for_instance (const char *instance_id)
           GVariantBuilder opts;
           g_variant_builder_init (&opts, G_VARIANT_TYPE_VARDICT);
           g_autoptr (GVariant) reply = g_dbus_connection_call_sync (
-            bus, PORTAL_BUS_NAME, PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
+            bus, NUVASHALAUNCHER_PORTAL_BUS_NAME, NUVASHALAUNCHER_PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
             "Uninstall", g_variant_new ("(s@a{sv})", desktop_id, g_variant_builder_end (&opts)),
             NULL, G_DBUS_CALL_FLAGS_NONE, 5000, NULL, NULL);
           if (reply != NULL)
@@ -558,7 +556,7 @@ on_portal_prepare_response (GDBusConnection *bus,
   GVariantBuilder opts;
   g_variant_builder_init (&opts, G_VARIANT_TYPE_VARDICT);
   g_dbus_connection_call (
-    bus, PORTAL_BUS_NAME, PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
+    bus, NUVASHALAUNCHER_PORTAL_BUS_NAME, NUVASHALAUNCHER_PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
     "Install",
     g_variant_new ("(sss@a{sv})", token, op->desktop_file_id,
                    desktop_entry != NULL ? desktop_entry : "",
@@ -624,7 +622,7 @@ on_portal_bus_ready (GObject      *source G_GNUC_UNUSED,
     "/org/freedesktop/portal/desktop/request/%s/%s", sender, handle_token);
 
   op->response_sub_id = g_dbus_connection_signal_subscribe (
-    op->bus, PORTAL_BUS_NAME, PORTAL_REQUEST_IFACE, "Response",
+    op->bus, NUVASHALAUNCHER_PORTAL_BUS_NAME, PORTAL_REQUEST_IFACE, "Response",
     request_path, NULL, G_DBUS_SIGNAL_FLAGS_NO_MATCH_RULE,
     on_portal_prepare_response, op, NULL);
 
@@ -643,7 +641,7 @@ on_portal_bus_ready (GObject      *source G_GNUC_UNUSED,
   g_variant_builder_add (&opts, "{sv}", "editable_name", g_variant_new_boolean (TRUE));
 
   g_dbus_connection_call (
-    op->bus, PORTAL_BUS_NAME, PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
+    op->bus, NUVASHALAUNCHER_PORTAL_BUS_NAME, NUVASHALAUNCHER_PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
     "PrepareInstall",
     g_variant_new ("(ssv@a{sv})", "", safe_name, icon_v, g_variant_builder_end (&opts)),
     G_VARIANT_TYPE ("(o)"), G_DBUS_CALL_FLAGS_NONE, -1,

@@ -159,8 +159,8 @@ modpack_stat_indexes_ready (GObject *source G_GNUC_UNUSED,
           const char *host = uri != NULL ? g_uri_get_host (uri) : NULL;
           gboolean is_modrinth_cdn =
             host != NULL &&
-            (g_ascii_strcasecmp (host, "cdn.modrinth.com") == 0 ||
-             g_ascii_strcasecmp (host, "cdn-raw.modrinth.com") == 0);
+            (g_ascii_strcasecmp (host, NUVASHALAUNCHER_MODRINTH_CDN_HOST) == 0 ||
+             g_ascii_strcasecmp (host, NUVASHALAUNCHER_MODRINTH_CDN_RAW_HOST) == 0);
 
           if (is_modrinth_cdn)
             {

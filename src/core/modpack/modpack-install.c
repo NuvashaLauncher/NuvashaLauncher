@@ -197,7 +197,7 @@ nuvashalauncher_modpack_install_icon (NuvashaLauncherInstanceManager *manager, N
   g_return_val_if_fail (source_path != NULL, FALSE);
 
   g_object_get (instance, "directory", &directory, NULL);
-  target = g_build_filename (directory, "icon.png", NULL);
+  target = g_build_filename (directory, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
   source = g_file_new_for_path (source_path);
   destination = g_file_new_for_path (target);
 

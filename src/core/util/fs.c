@@ -25,6 +25,14 @@
 #endif
 #endif
 
+int
+nuvashalauncher_str_ptr_compare (gconstpointer a, gconstpointer b)
+{
+  const char *const *sa = a;
+  const char *const *sb = b;
+  return g_strcmp0 (*sa, *sb);
+}
+
 gboolean
 nuvashalauncher_fs_write_all_fd (int fd, const void *data, gsize length,
                                  const char *path, GError **error)

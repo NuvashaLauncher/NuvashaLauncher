@@ -150,7 +150,7 @@ duplicate_copy_filter (const char *name, guint depth, gpointer user_data)
   /* Never copy per-instance identity or in-flight update markers. */
   if (g_strcmp0 (name, NUVASHALAUNCHER_INSTANCE_FILE) == 0 ||
       g_strcmp0 (name, "instance.json.corrupt") == 0 ||
-      g_strcmp0 (name, ".modpack-update-pending.json") == 0 ||
+      g_strcmp0 (name, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) == 0 ||
       g_strcmp0 (name, ".nuvasha-modpack-pending") == 0)
     return FALSE;
 

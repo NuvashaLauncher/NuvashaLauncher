@@ -5,10 +5,11 @@
 /* Modpack download URL validation. */
 
 #include "modpack.h"
+#include "modpack-private.h"
 
 static const char *allowed_hosts[] = {
-  "cdn.modrinth.com",
-  "cdn-raw.modrinth.com",
+  NUVASHALAUNCHER_MODRINTH_CDN_HOST,
+  NUVASHALAUNCHER_MODRINTH_CDN_RAW_HOST,
   "github.com",
   "raw.githubusercontent.com",
   "gitlab.com",

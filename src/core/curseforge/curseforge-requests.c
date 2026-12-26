@@ -374,7 +374,7 @@ on_cf_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
   if (discard_cache)
     nuvashalauncher_download_discard_cached_json_for_provider (
       NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE, flight->url, flight->json_body,
-      "x-api-key", flight->api_key);
+      NUVASHALAUNCHER_CURSEFORGE_API_KEY_HEADER, flight->api_key);
 
   cf_flight_free (flight);
 }
@@ -458,7 +458,7 @@ start_cf_request_with_client (NuvashaLauncherCurseforgeClient *client,
   flight->download_scope = nuvashalauncher_download_json_api_cached_async (
     nuvashalauncher_downloads_get_service (),
     NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE,
-    url, json_body, NULL, "x-api-key", api_key,
+    url, json_body, NULL, NUVASHALAUNCHER_CURSEFORGE_API_KEY_HEADER, api_key,
     on_cf_flight_done, flight);
   return scope;
 }

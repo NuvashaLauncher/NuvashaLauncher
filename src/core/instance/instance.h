@@ -28,6 +28,7 @@ typedef enum {
 } NuvashaLauncherLoader;
 
 #define NUVASHALAUNCHER_INSTANCE_FILE "instance.json"
+#define NUVASHALAUNCHER_INSTANCE_ICON_FILE "icon.png"
 
 #define NUVASHALAUNCHER_TYPE_INSTANCE (nuvashalauncher_instance_get_type ())
 

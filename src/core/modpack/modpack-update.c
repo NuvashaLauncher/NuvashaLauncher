@@ -32,14 +32,6 @@ nuvashalauncher_modpack_metadata_free (NuvashaLauncherModpackMetadata *meta)
   g_free (meta);
 }
 
-static gint
-cmp_str_ptr (gconstpointer a, gconstpointer b)
-{
-  const char *sa = *(const char *const *) a;
-  const char *sb = *(const char *const *) b;
-  return g_strcmp0 (sa, sb);
-}
-
 static char *
 normalize_provider (const char *raw)
 {
@@ -206,7 +198,7 @@ nuvashalauncher_modpack_metadata_write (const char                           *di
           if (s != NULL && *s != '\0')
             g_ptr_array_add (sorted, (gpointer) s);
         }
-      g_ptr_array_sort (sorted, cmp_str_ptr);
+      g_ptr_array_sort (sorted, nuvashalauncher_str_ptr_compare);
 
       json_builder_set_member_name (b, "files");
       json_builder_begin_array (b);

@@ -4,6 +4,7 @@
 
 /* Minecraft Services HTTP policy shared by profile, skin and cape requests. */
 #include "minecraft-services.h"
+#include "auth-microsoft.h"
 #include "download/http-client.h"
 #include "accounts-private.h"
 #include "util/i18n.h"
@@ -41,7 +42,7 @@ nuvashalauncher_minecraft_services_message (const char *method,
   g_return_val_if_fail (method != NULL, NULL);
   g_return_val_if_fail (path != NULL, NULL);
 
-  url = g_strconcat ("https://api.minecraftservices.com", path, NULL);
+  url = g_strconcat (NUVASHALAUNCHER_MINECRAFT_SERVICES_URL, path, NULL);
   message = soup_message_new (method, url);
   if (message == NULL)
     return NULL;

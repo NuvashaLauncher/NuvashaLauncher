@@ -788,7 +788,7 @@ attempt_failed (DownloadRequest *request, GError *error)
           guint jitter = backoff > 4 ? (guint) g_random_int_range (0, (gint) (backoff / 4 + 1)) : 0u;
           delay_ms = MIN (backoff + jitter, (guint) MAX_RETRY_AFTER_MS);
         }
-      if (delay_ms > 1 && g_getenv ("NUVASHALAUNCHER_TEST_FAST_TIMERS") != NULL)
+      if (delay_ms > 1 && nuvashalauncher_task_use_fast_timers ())
         delay_ms = 1;
       nuvashalauncher_download_discard_temporary (request);
       nuvashalauncher_download_release_slot (request);

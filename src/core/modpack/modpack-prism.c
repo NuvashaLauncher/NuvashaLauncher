@@ -37,7 +37,7 @@ path_is_safe_rel (const char *rel)
       (g_str_equal (parts[0], NUVASHALAUNCHER_INSTANCE_FILE) ||
        g_str_equal (parts[0], "instance.json.corrupt") ||
        g_str_equal (parts[0], NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
-       g_str_equal (parts[0], ".modpack-update-pending.json") ||
+       g_str_equal (parts[0], NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
        g_str_equal (parts[0], ".nuvasha-modpack-pending")))
     return FALSE;
   if (n > 0 &&
@@ -559,7 +559,7 @@ rel_matches_prism_icon (const char *rel, const char *icon_key)
               return TRUE;
         }
     }
-  return g_ascii_strcasecmp (rel, "icon.png") == 0;
+  return g_ascii_strcasecmp (rel, NUVASHALAUNCHER_INSTANCE_ICON_FILE) == 0;
 }
 
 static void

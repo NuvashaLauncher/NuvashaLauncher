@@ -264,7 +264,7 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
           goto error;
         }
 
-      if (g_str_equal (path, "icon.png"))
+      if (g_str_equal (path, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
         has_root_icon = TRUE;
       else if (g_str_equal (path, "overrides/icon.png") ||
                g_str_equal (path, "client-overrides/icon.png"))
@@ -363,7 +363,7 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
   /* Both root icon.png and overrides/icon.png land at icon.png after the
    * override prefix is stripped during installation. */
   if (has_root_icon || has_override_icon)
-    pack->icon = g_strdup ("icon.png");
+    pack->icon = g_strdup (NUVASHALAUNCHER_INSTANCE_ICON_FILE);
 
   return g_steal_pointer (&pack);
 

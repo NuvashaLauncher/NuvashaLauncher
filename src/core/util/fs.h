@@ -48,6 +48,7 @@ gboolean nuvashalauncher_fs_copy_file (GFile *source, GFile *destination,
                             GError **error);
 gboolean nuvashalauncher_fs_write_all_fd (int fd, const void *data, gsize length,
                                           const char *path, GError **error);
+int nuvashalauncher_str_ptr_compare (gconstpointer a, gconstpointer b);
 gboolean nuvashalauncher_fs_try_clone_fd (int src_fd, int dst_fd);
 gboolean nuvashalauncher_fs_try_clone_path (const char *source_path,
                                             const char *target_path,

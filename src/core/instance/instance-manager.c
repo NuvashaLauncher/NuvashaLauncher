@@ -556,7 +556,7 @@ static gboolean
 assign_default_instance_icon (NuvashaLauncherInstance *instance, const char *directory)
 {
   g_autofree char *source_path = nuvashalauncher_instance_default_icon_path ();
-  g_autofree char *target_path = g_build_filename (directory, "icon.png", NULL);
+  g_autofree char *target_path = g_build_filename (directory, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
   /* An imported instance (for example a modpack) may already contain its
    * own icon. Never overwrite that user/pack-provided file with the default
    * icon while registering the directory. */
@@ -739,7 +739,7 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
         nuvashalauncher_fs_remove_tree (path);
       else if (created_icon)
         {
-          g_autofree char *default_icon = g_build_filename (path, "icon.png", NULL);
+          g_autofree char *default_icon = g_build_filename (path, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
           nuvashalauncher_fs_unlink (default_icon, NULL);
         }
       return NULL;
