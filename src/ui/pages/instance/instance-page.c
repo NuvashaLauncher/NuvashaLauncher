@@ -1008,3 +1008,14 @@ nuvashalauncher_instance_page_init (NuvashaLauncherInstancePage *self)
   self->scope = nuvashalauncher_task_scope_new (NULL, NULL, NULL, NULL);
   gtk_widget_init_template (GTK_WIDGET (self));
 }
+
+GtkListBoxRow *
+nuvashalauncher_instance_page_get_selected_sidebar_row (NuvashaLauncherInstancePage *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_PAGE (self), NULL);
+
+  if (self->sidebar_list == NULL)
+    return NULL;
+
+  return gtk_list_box_get_selected_row (self->sidebar_list);
+}

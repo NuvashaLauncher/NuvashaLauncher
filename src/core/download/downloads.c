@@ -38,6 +38,7 @@ struct _NuvashaLauncherDownloads
   GPtrArray *jobs; /* NuvashaLauncherDownload*, owned */
   GHashTable *active_keys; /* "<ns>:<key>" → GCancellable */
   NuvashaLauncherDownloadService *service;
+  NuvashaLauncherDownloadRedirectFunc redirect_validator;
 
   /* How many files the user has picked for a later install, summed over
      every content page that is open. It is not a download and it does
@@ -52,7 +53,6 @@ struct _NuvashaLauncherDownloads
 G_DEFINE_FINAL_TYPE (NuvashaLauncherDownloads, nuvashalauncher_downloads, G_TYPE_OBJECT)
 
 static NuvashaLauncherDownloads *default_downloads = NULL;
-static NuvashaLauncherDownloadRedirectFunc default_redirect_validator = NULL;
 
 NuvashaLauncherDownloads *
 nuvashalauncher_downloads_new (void)
@@ -70,12 +70,23 @@ nuvashalauncher_downloads_get_default (void)
 }
 
 void
+nuvashalauncher_downloads_set_own_redirect_validator (
+  NuvashaLauncherDownloads            *self,
+  NuvashaLauncherDownloadRedirectFunc  validator)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_DOWNLOADS (self));
+
+  self->redirect_validator = validator;
+  if (self->service != NULL)
+    nuvashalauncher_download_service_set_redirect_validator (
+      self->service, validator);
+}
+
+void
 nuvashalauncher_downloads_set_redirect_validator (NuvashaLauncherDownloadRedirectFunc validator)
 {
-  default_redirect_validator = validator;
-  if (default_downloads != NULL && default_downloads->service != NULL)
-    nuvashalauncher_download_service_set_redirect_validator (
-      default_downloads->service, validator);
+  nuvashalauncher_downloads_set_own_redirect_validator (
+    nuvashalauncher_downloads_get_default (), validator);
 }
 
 NuvashaLauncherDownloadService *
@@ -86,9 +97,9 @@ nuvashalauncher_downloads_get_own_service (NuvashaLauncherDownloads *self)
   if (self->service == NULL)
     {
       self->service = nuvashalauncher_download_service_new ();
-      if (default_redirect_validator != NULL)
+      if (self->redirect_validator != NULL)
         nuvashalauncher_download_service_set_redirect_validator (
-          self->service, default_redirect_validator);
+          self->service, self->redirect_validator);
     }
   return self->service;
 }

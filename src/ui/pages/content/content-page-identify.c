@@ -679,7 +679,7 @@ identify_cf_fingerprints_ready (GObject *source G_GNUC_UNUSED,
 static void
 apply_identified_version (NuvashaLauncherContentPage     *self,
                           NuvashaLauncherContentFile     *file,
-                          NuvashaLauncherModrinthVersion *version,
+                          NuvashaLauncherCatalogVersion *version,
                           GPtrArray                      *missing_projects)
 {
   g_free (file->provider);
@@ -721,8 +721,8 @@ apply_identified_version (NuvashaLauncherContentPage     *self,
   file->version_name = g_strdup (version->name);
   file->version_number = g_strdup (version->version_number);
   {
-    NuvashaLauncherModrinthFile *primary =
-      nuvashalauncher_modrinth_version_primary_file (version);
+    NuvashaLauncherCatalogFile *primary =
+      nuvashalauncher_catalog_version_primary_file (version);
 
     g_free (file->sha512);
     g_free (file->download_url);
@@ -733,7 +733,7 @@ apply_identified_version (NuvashaLauncherContentPage     *self,
     for (guint i = 0; version->dependencies != NULL &&
                      i < version->dependencies->len; i++)
       {
-        NuvashaLauncherModrinthDependency *dependency =
+        NuvashaLauncherCatalogDependency *dependency =
           g_ptr_array_index (version->dependencies, i);
 
         if (dependency->project_id == NULL)
@@ -790,7 +790,7 @@ identify_batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           gboolean present = self->installed.items != NULL &&
                              file->path != NULL &&
                              g_hash_table_contains (self->installed.items, file->path);
-          NuvashaLauncherModrinthVersion *version = NULL;
+          NuvashaLauncherCatalogVersion *version = NULL;
 
           if (!present || file->sha1 == NULL ||
               (file->version_id != NULL && *file->version_id != '\0'))
@@ -820,7 +820,7 @@ identify_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   IdentifyRun *run = request->run;
   NuvashaLauncherContentPage *self = run->page;
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherModrinthVersion) version = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) version = NULL;
   NuvashaLauncherContentFile *file = request->file;
 
   version = nuvashalauncher_modrinth_version_by_hash_finish (result, &error);

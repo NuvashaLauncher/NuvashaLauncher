@@ -568,14 +568,14 @@ on_pack_parsed (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 gboolean
 dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
 {
-  NuvashaLauncherModrinthFile *file = NULL;
+  NuvashaLauncherCatalogFile *file = NULL;
 
   if (self->version == NULL || self->version->files == NULL)
     return FALSE;
 
   for (guint i = 0; i < self->version->files->len; i++)
     {
-      NuvashaLauncherModrinthFile *candidate = g_ptr_array_index (self->version->files, i);
+      NuvashaLauncherCatalogFile *candidate = g_ptr_array_index (self->version->files, i);
 
       if (candidate->filename != NULL &&
           g_str_has_suffix (candidate->filename, ".mrpack"))
@@ -1473,13 +1473,13 @@ on_direct_pack_downloaded (GObject *source G_GNUC_UNUSED,
 
 void
 start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manager,
-                                           NuvashaLauncherModrinthProject *project,
-                                           NuvashaLauncherModrinthVersion *version,
+                                           NuvashaLauncherCatalogProject *project,
+                                           NuvashaLauncherCatalogVersion *version,
                                            ModpackInstallFinishedFunc on_finished,
                                            gpointer user_data,
                                            GDestroyNotify destroy_data)
 {
-  NuvashaLauncherModrinthFile *file = NULL;
+  NuvashaLauncherCatalogFile *file = NULL;
   const char *name = NULL;
   DirectModpackJob *job = NULL;
 
@@ -1487,7 +1487,7 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
     {
       for (guint i = 0; i < version->files->len; i++)
         {
-          NuvashaLauncherModrinthFile *candidate = g_ptr_array_index (version->files, i);
+          NuvashaLauncherCatalogFile *candidate = g_ptr_array_index (version->files, i);
 
           if (candidate->filename != NULL &&
               candidate->url != NULL && candidate->url[0] != '\0' &&
@@ -1555,8 +1555,8 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
 
 void
 start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
-                              NuvashaLauncherModrinthProject *project,
-                              NuvashaLauncherModrinthVersion *version,
+                              NuvashaLauncherCatalogProject *project,
+                              NuvashaLauncherCatalogVersion *version,
                               ModpackInstallFinishedFunc on_finished,
                               gpointer user_data,
                               GDestroyNotify destroy_data)

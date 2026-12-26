@@ -21,11 +21,11 @@
 
 typedef struct {
   NuvashaLauncherContentPage *page;        /* weakly held */
-  NuvashaLauncherModrinthVersion *version; /* transfer full, the version asked for */
+  NuvashaLauncherCatalogVersion *version; /* transfer full, the version asked for */
   char *title;
   char *replaces;             /* the file an update takes the place of */
   gboolean stays_disabled;    /* an update of a disabled file stays so */
-  GPtrArray *queue;           /* NuvashaLauncherModrinthDependency* to resolve */
+  GPtrArray *queue;           /* NuvashaLauncherCatalogDependency* to resolve */
   GPtrArray *files;           /* InstallFile* collected, dependencies */
   GHashTable *seen;           /* dependency requests already in the plan */
   GHashTable *required_versions; /* project id to exact version id */
@@ -47,7 +47,7 @@ typedef struct {
 
 typedef struct {
   PlanRun *plan;
-  NuvashaLauncherModrinthDependency *dependency;
+  NuvashaLauncherCatalogDependency *dependency;
   gboolean use_curseforge;
 } DependencyRequest;
 
@@ -108,7 +108,7 @@ plan_next (PlanRun *plan)
       request->plan = plan;
       request->dependency = g_ptr_array_steal_index (plan->queue, 0);
       request->use_curseforge = plan->use_curseforge;
-      const NuvashaLauncherModrinthDependency *dependency = request->dependency;
+      const NuvashaLauncherCatalogDependency *dependency = request->dependency;
 
       plan->in_flight++;
       NuvashaLauncherTaskScope *scope = NULL;
@@ -198,7 +198,7 @@ plan_free (PlanRun *plan)
     g_object_remove_weak_pointer (G_OBJECT (plan->page),
                                   (gpointer *) &plan->page);
 
-  g_clear_pointer (&plan->version, nuvashalauncher_modrinth_version_free);
+  g_clear_pointer (&plan->version, nuvashalauncher_catalog_version_free);
   g_clear_pointer (&plan->queue, g_ptr_array_unref);
   g_clear_pointer (&plan->files, g_ptr_array_unref);
   g_clear_pointer (&plan->seen, g_hash_table_unref);
@@ -251,7 +251,7 @@ plan_text (NuvashaLauncherContentPage *self, PlanRun *plan)
 
       for (guint i = 0; i < plan->version->dependencies->len; i++)
         {
-          NuvashaLauncherModrinthDependency *dependency =
+          NuvashaLauncherCatalogDependency *dependency =
             g_ptr_array_index (plan->version->dependencies, i);
 
           if (dependency->type != NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE)
@@ -387,7 +387,7 @@ plan_record_required_version (PlanRun *plan, const char *project, const char *re
  * that names nothing to fetch stops the plan instead of writing half of
  * it. */
 static gboolean
-plan_take (PlanRun *plan, NuvashaLauncherModrinthVersion *version)
+plan_take (PlanRun *plan, NuvashaLauncherCatalogVersion *version)
 {
   NuvashaLauncherContentPage *self = plan->page;
   g_autoptr (GError) error = NULL;
@@ -408,7 +408,7 @@ plan_take (PlanRun *plan, NuvashaLauncherModrinthVersion *version)
 
   for (guint i = 0; i < pending->len; i++)
     {
-      NuvashaLauncherModrinthDependency *dependency = g_ptr_array_index (pending, i);
+      NuvashaLauncherCatalogDependency *dependency = g_ptr_array_index (pending, i);
 
       const char *project = dependency->project_id;
       const char *required = dependency->version_id;
@@ -430,7 +430,7 @@ plan_take (PlanRun *plan, NuvashaLauncherModrinthVersion *version)
       if (!g_hash_table_add (plan->seen, g_steal_pointer (&key)))
         continue;
       g_ptr_array_add (plan->queue,
-                       nuvashalauncher_modrinth_dependency_copy (dependency));
+                       nuvashalauncher_catalog_dependency_copy (dependency));
     }
 
   return TRUE;
@@ -443,11 +443,11 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   DependencyRequest *request = user_data;
   PlanRun *plan = request->plan;
   NuvashaLauncherContentPage *self = plan->page;
-  g_autoptr (NuvashaLauncherModrinthDependency) dependency = request->dependency;
+  g_autoptr (NuvashaLauncherCatalogDependency) dependency = request->dependency;
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
-  g_autoptr (NuvashaLauncherModrinthVersion) exact = NULL;
-  NuvashaLauncherModrinthVersion *version = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) exact = NULL;
+  NuvashaLauncherCatalogVersion *version = NULL;
   InstallFile *file = NULL;
 
   gboolean use_curseforge = request->use_curseforge;
@@ -459,7 +459,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       if (cf_files != NULL)
         {
           versions = g_ptr_array_new_with_free_func (
-            (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+            (GDestroyNotify) nuvashalauncher_catalog_version_free);
           for (guint i = 0; i < cf_files->len; i++)
             {
               NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (cf_files, i);
@@ -504,7 +504,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         {
           for (guint i = 0; i < versions->len; i++)
             {
-              NuvashaLauncherModrinthVersion *candidate = g_ptr_array_index (versions, i);
+              NuvashaLauncherCatalogVersion *candidate = g_ptr_array_index (versions, i);
               if (g_strcmp0 (candidate->version_id, required) == 0)
                 {
                   version = g_ptr_array_steal_index (versions, i);
@@ -518,8 +518,8 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           gint best_dl = -1;
           for (guint i = 0; i < versions->len; i++)
             {
-              NuvashaLauncherModrinthVersion *cand = g_ptr_array_index (versions, i);
-              NuvashaLauncherModrinthFile *pf = nuvashalauncher_modrinth_version_primary_file (cand);
+              NuvashaLauncherCatalogVersion *cand = g_ptr_array_index (versions, i);
+              NuvashaLauncherCatalogFile *pf = nuvashalauncher_catalog_version_primary_file (cand);
               gboolean has_url = (pf != NULL && pf->url != NULL && pf->url[0] != '\0');
               if (has_url)
                 {
@@ -562,7 +562,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (dependency->project_id == NULL &&
       !plan_record_required_version (plan, version->project_id, required))
     {
-      nuvashalauncher_modrinth_version_free (version);
+      nuvashalauncher_catalog_version_free (version);
       plan->failed = TRUE;
       plan->error_heading = g_strdup (_("The requested dependency versions conflict."));
       plan_next (plan);
@@ -571,7 +571,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (g_strcmp0 (plan->version->project_id, version->project_id) == 0)
     {
-      nuvashalauncher_modrinth_version_free (version);
+      nuvashalauncher_catalog_version_free (version);
       plan_next (plan);
       return;
     }
@@ -581,7 +581,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       InstallFile *previous = g_ptr_array_index (plan->files, i);
       if (g_strcmp0 (previous->project_id, version->project_id) == 0)
         {
-          nuvashalauncher_modrinth_version_free (version);
+          nuvashalauncher_catalog_version_free (version);
           plan_next (plan);
           return;
         }
@@ -593,7 +593,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
     if (installed != NULL && g_strcmp0 (installed->version_id, version->version_id) == 0)
       {
-        nuvashalauncher_modrinth_version_free (version);
+        nuvashalauncher_catalog_version_free (version);
         plan_next (plan);
         return;
       }
@@ -617,7 +617,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (!plan_take (plan, version))
     {
-      nuvashalauncher_modrinth_version_free (version);
+      nuvashalauncher_catalog_version_free (version);
       plan->failed = TRUE;
       g_cancellable_cancel (plan->children_cancellable);
       if (plan->in_flight == 0)
@@ -625,13 +625,13 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  nuvashalauncher_modrinth_version_free (version);
+  nuvashalauncher_catalog_version_free (version);
   plan_next (plan);
 }
 
 static void
 start_plan_internal (NuvashaLauncherContentPage *self,
-                     NuvashaLauncherModrinthVersion *version,
+                     NuvashaLauncherCatalogVersion *version,
                      const char *title,
                      const char *replaces,
                      gboolean disabled,
@@ -657,14 +657,14 @@ start_plan_internal (NuvashaLauncherContentPage *self,
   plan->replaces = replaces != NULL ? g_strdup (replaces) : NULL;
   plan->stays_disabled = disabled;
   plan->skip_confirm = skip_confirm;
-  plan->use_curseforge = version->is_curseforge;
+  plan->use_curseforge = (version->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
   plan->on_finished = on_finished;
   plan->on_finished_data = user_data;
   plan->on_finished_destroy = destroy_data;
   plan->files =
     g_ptr_array_new_with_free_func ((GDestroyNotify) content_install_file_free);
   plan->queue = g_ptr_array_new_with_free_func (
-      (GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+      (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
   plan->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   plan->required_versions = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   if (version->project_id != NULL)
@@ -692,7 +692,7 @@ start_plan_internal (NuvashaLauncherContentPage *self,
 
 /* The install of one version and of everything it requires. */
 void
-start_plan (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthVersion *version,
+start_plan (NuvashaLauncherContentPage *self, NuvashaLauncherCatalogVersion *version,
             const char *title, const char *replaces, gboolean disabled)
 {
   start_plan_internal (self, version, title, replaces, disabled,
@@ -701,7 +701,7 @@ start_plan (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthVersion *ve
 
 void
 start_plan_direct (NuvashaLauncherContentPage *self,
-                   NuvashaLauncherModrinthVersion *version,
+                   NuvashaLauncherCatalogVersion *version,
                    const char *title,
                    ContentInstallFinishedFunc on_finished,
                    gpointer user_data,

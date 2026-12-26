@@ -85,6 +85,18 @@ char *nuvashalauncher_icon_cache_directory (void);
 /* Drops the in-memory decoded icon textures (leaving cached files on disk). */
 void nuvashalauncher_icon_texture_cache_clear (void);
 
+typedef struct
+{
+  GtkWidget *icon;
+  NuvashaLauncherTaskScope *operation;
+} NuvashaLauncherIconLoad;
+
+void nuvashalauncher_icon_load_free (NuvashaLauncherIconLoad *load);
+void nuvashalauncher_icon_load_apply (NuvashaLauncherIconLoad *load, GAsyncResult *result);
+void nuvashalauncher_icon_load_ready (GObject *source, GAsyncResult *result,
+                                      gpointer user_data);
+NuvashaLauncherIconLoad *nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_ICONS_H */

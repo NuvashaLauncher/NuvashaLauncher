@@ -273,7 +273,7 @@ test_batch_updates_network (NetworkFixture *fixture)
   g_autoptr (GPtrArray) empty_hashes = g_ptr_array_new ();
   BatchUpdatesWait wait = { 0 };
   BatchUpdatesWait empty_wait = { 0 };
-  NuvashaLauncherModrinthVersion *v1 = NULL;
+  NuvashaLauncherCatalogVersion *v1 = NULL;
   guint hits_before = fixture->hits;
 
   g_ptr_array_add (hashes, "hash1");
@@ -317,7 +317,7 @@ test_batch_updates_network (NetworkFixture *fixture)
     g_autofree char *shader_url = url_for (fixture, "/version_files/update-shader");
     g_autoptr (GPtrArray) shader_hashes = g_ptr_array_new ();
     BatchUpdatesWait shader_wait = { 0 };
-    NuvashaLauncherModrinthVersion *sv = NULL;
+    NuvashaLauncherCatalogVersion *sv = NULL;
 
     g_ptr_array_add (shader_hashes, "shaderhash1");
     hits_before = fixture->hits;

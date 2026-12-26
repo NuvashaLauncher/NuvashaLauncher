@@ -402,7 +402,7 @@ static void
 version_answer (GTask *task, JsonNode *root)
 {
   g_autoptr (GError) error = NULL;
-  NuvashaLauncherModrinthVersion *version = NULL;
+  NuvashaLauncherCatalogVersion *version = NULL;
 
   version = nuvashalauncher_modrinth_version_from_node (root, &error);
 
@@ -413,7 +413,7 @@ version_answer (GTask *task, JsonNode *root)
     }
 
   nuvashalauncher_modrinth_request_return_pointer (task, version,
-                         (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+                         (GDestroyNotify) nuvashalauncher_catalog_version_free);
 }
 
 NuvashaLauncherTaskScope *
@@ -436,7 +436,7 @@ nuvashalauncher_modrinth_version_by_hash_async (const char *sha1,
                     NUVASHALAUNCHER_NOT_FOUND_IS_ERROR);
 }
 
-NuvashaLauncherModrinthVersion *
+NuvashaLauncherCatalogVersion *
 nuvashalauncher_modrinth_version_by_hash_finish (GAsyncResult *result, GError **error)
 {
   g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
@@ -468,11 +468,11 @@ modpack_versions_answer (GTask *task, JsonNode *root)
     }
 
   GPtrArray *versions = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+    (GDestroyNotify) nuvashalauncher_catalog_version_free);
   JsonArray *array = json_node_get_array (root);
   for (guint i = 0; i < json_array_get_length (array); i++)
     {
-      NuvashaLauncherModrinthVersion *version = nuvashalauncher_modrinth_version_from_node (
+      NuvashaLauncherCatalogVersion *version = nuvashalauncher_modrinth_version_from_node (
         json_array_get_element (array, i), NULL);
       if (version != NULL)
         g_ptr_array_add (versions, version);
@@ -514,7 +514,7 @@ updates_answer (GTask *task, JsonNode *root)
   g_hash_table_iter_init (&iter, updates);
   while (g_hash_table_iter_next (&iter, &key, &value))
     {
-      NuvashaLauncherModrinthVersion *version = value;
+      NuvashaLauncherCatalogVersion *version = value;
 
       if (!nuvashalauncher_modrinth_version_fits (version, asked->type,
                                                 asked->minecraft_version,
@@ -717,7 +717,7 @@ updates_by_hashes_url_async (
       merge->scope = nuvashalauncher_task_scope_ref (outer);
       merge->merged = g_hash_table_new_full (
         g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+        (GDestroyNotify) nuvashalauncher_catalog_version_free);
       merge->pending = (hashes->len + MODRINTH_HASH_BATCH_MAX - 1) / MODRINTH_HASH_BATCH_MAX;
 
       for (guint off = 0; off < hashes->len; off += MODRINTH_HASH_BATCH_MAX)
@@ -744,7 +744,7 @@ updates_by_hashes_url_async (
     {
       GHashTable *empty = g_hash_table_new_full (
         g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+        (GDestroyNotify) nuvashalauncher_catalog_version_free);
 
       nuvashalauncher_modrinth_request_return_pointer (
         nuvashalauncher_task_scope_task (scope), empty,
@@ -850,7 +850,7 @@ nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
       merge->scope = nuvashalauncher_task_scope_ref (outer);
       merge->merged = g_hash_table_new_full (
         g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+        (GDestroyNotify) nuvashalauncher_catalog_version_free);
       merge->pending = (hashes->len + MODRINTH_HASH_BATCH_MAX - 1) / MODRINTH_HASH_BATCH_MAX;
 
       for (guint off = 0; off < hashes->len; off += MODRINTH_HASH_BATCH_MAX)
@@ -878,7 +878,7 @@ nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
     {
       GHashTable *empty = g_hash_table_new_full (
         g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+        (GDestroyNotify) nuvashalauncher_catalog_version_free);
 
       nuvashalauncher_modrinth_request_return_pointer (
         nuvashalauncher_task_scope_task (scope), empty,
@@ -1052,7 +1052,7 @@ nuvashalauncher_modrinth_no_compatible_message (NuvashaLauncherContentType type,
 }
 
 GPtrArray *
-nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *version,
+nuvashalauncher_modrinth_resolve_install (NuvashaLauncherCatalogVersion *version,
                               GHashTable *installed, GPtrArray **conflicts,
                               GError **error)
 {
@@ -1062,18 +1062,18 @@ nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *versio
 
   if (conflicts != NULL)
     *conflicts = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+        (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
 
   if (version->dependencies == NULL)
     return g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+        (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
 
   /* Check conflicts only against content installed in this instance. */
   if (conflicts != NULL)
     {
       for (guint i = 0; i < version->dependencies->len; i++)
         {
-          NuvashaLauncherModrinthDependency *dependency =
+          NuvashaLauncherCatalogDependency *dependency =
             g_ptr_array_index (version->dependencies, i);
 
           if (dependency->type != NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE ||
@@ -1083,16 +1083,16 @@ nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *versio
           if (!g_hash_table_contains (installed, dependency->project_id))
             continue;
 
-          g_ptr_array_add (*conflicts, nuvashalauncher_modrinth_dependency_copy (dependency));
+          g_ptr_array_add (*conflicts, nuvashalauncher_catalog_dependency_copy (dependency));
         }
     }
 
   pending = g_ptr_array_new_with_free_func (
-      (GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+      (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
 
   for (guint i = 0; i < version->dependencies->len; i++)
     {
-      NuvashaLauncherModrinthDependency *dependency =
+      NuvashaLauncherCatalogDependency *dependency =
         g_ptr_array_index (version->dependencies, i);
       gboolean already = FALSE;
 
@@ -1129,7 +1129,7 @@ nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *versio
        * so the planner can reject an incompatible pair. */
       for (guint j = 0; j < pending->len && !already; j++)
         {
-          NuvashaLauncherModrinthDependency *one = g_ptr_array_index (pending, j);
+          NuvashaLauncherCatalogDependency *one = g_ptr_array_index (pending, j);
 
           if (dependency->project_id != NULL && one->project_id != NULL)
             {
@@ -1147,7 +1147,7 @@ nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *versio
       if (already)
         continue;
 
-      g_ptr_array_add (pending, nuvashalauncher_modrinth_dependency_copy (dependency));
+      g_ptr_array_add (pending, nuvashalauncher_catalog_dependency_copy (dependency));
     }
 
   return pending;

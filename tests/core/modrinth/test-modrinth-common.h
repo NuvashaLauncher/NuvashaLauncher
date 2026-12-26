@@ -102,7 +102,7 @@ search_new (NuvashaLauncherContentType type, const char *query, const char *vers
 /* The version of the fixture with this number, whatever its game
    versions: the one object of the answer Nuvasha Launcher would refuse is needed on
    its own to be asked about. (transfer full) */
-static inline NuvashaLauncherModrinthVersion *
+static inline NuvashaLauncherCatalogVersion *
 version_from_fixture (const char *json, const char *number)
 {
   g_autoptr (JsonParser) parser = json_parser_new ();

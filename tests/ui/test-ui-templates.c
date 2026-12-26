@@ -179,7 +179,7 @@ find_labeled_button (GtkWidget *root, const char *label)
 }
 
 static GtkWidget *
-build_test_version_row (NuvashaLauncherModrinthVersion *version)
+build_test_version_row (NuvashaLauncherCatalogVersion *version)
 {
   GtkWidget *row = adw_action_row_new ();
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), version->version_id);
@@ -189,7 +189,7 @@ build_test_version_row (NuvashaLauncherModrinthVersion *version)
 
 static void
 record_selected_version (GtkButton *button G_GNUC_UNUSED,
-                         NuvashaLauncherModrinthVersion *version, gpointer data)
+                         NuvashaLauncherCatalogVersion *version, gpointer data)
 {
   const char **selected = data;
   *selected = version->version_id;
@@ -200,9 +200,9 @@ test_picker_installs_only_selected_version (void)
 {
   g_autoptr (AdwDialog) dialog = g_object_ref_sink (adw_dialog_new ());
   g_autoptr (GPtrArray) versions = g_ptr_array_new ();
-  NuvashaLauncherModrinthVersion installed = { .version_id = "installed" };
+  NuvashaLauncherCatalogVersion installed = { .version_id = "installed" };
   g_autofree char *long_name = g_strnfill (500, 'W');
-  NuvashaLauncherModrinthVersion available = { .version_id = long_name };
+  NuvashaLauncherCatalogVersion available = { .version_id = long_name };
   adw_dialog_set_title (dialog, long_name);
   const char *selected = NULL;
   g_ptr_array_add (versions, &installed);

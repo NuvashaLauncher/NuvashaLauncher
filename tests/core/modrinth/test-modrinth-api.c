@@ -209,7 +209,7 @@ test_search_results (void)
   g_autofree char *json = read_fixture ("modrinth-search-mods.json");
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherModrinthResults) results = NULL;
-  NuvashaLauncherModrinthProject *first = NULL;
+  NuvashaLauncherCatalogProject *first = NULL;
 
   results = nuvashalauncher_modrinth_results_from_json (json, -1, &error);
   g_assert_no_error (error);
@@ -292,7 +292,7 @@ test_versions_of_a_mod (void)
   g_autofree char *json = read_fixture ("modrinth-versions-mods.json");
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
-  NuvashaLauncherModrinthVersion *version = NULL;
+  NuvashaLauncherCatalogVersion *version = NULL;
 
   versions = nuvashalauncher_modrinth_versions_from_json (
       json, -1, NUVASHALAUNCHER_CONTENT_MOD, "1.20.1", "fabric", &error);
@@ -315,7 +315,7 @@ test_versions_of_a_mod (void)
   /* The file of a version is what gets installed, with its hash, so that
    * the download can be verified against what Modrinth published. */
   {
-    NuvashaLauncherModrinthFile *file = nuvashalauncher_modrinth_version_primary_file (version);
+    NuvashaLauncherCatalogFile *file = nuvashalauncher_catalog_version_primary_file (version);
 
     g_assert_nonnull (file);
     g_assert_cmpstr (file->filename, ==, "cloth-config-11.1.118-fabric.jar");
@@ -334,7 +334,7 @@ test_versions_of_a_pack (void)
     read_fixture ("modrinth-versions-resource-pack.json");
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
-  NuvashaLauncherModrinthVersion *version = NULL;
+  NuvashaLauncherCatalogVersion *version = NULL;
 
   /* No loader is asked for: the game loads a pack itself. */
   versions = nuvashalauncher_modrinth_versions_from_json (
@@ -365,7 +365,7 @@ test_versions_of_a_shader (void)
     read_fixture ("modrinth-shader-versions.json");
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
-  NuvashaLauncherModrinthVersion *version = NULL;
+  NuvashaLauncherCatalogVersion *version = NULL;
 
   /* A loader is not asked for, and not asked about: the loaders a shader
      publishes are the programs that can read it, not the one running
@@ -392,9 +392,9 @@ test_versions_of_a_shader (void)
      game version whatever loaders it names, and does not fit a game
      version it does not list. */
   {
-    g_autoptr (NuvashaLauncherModrinthVersion) fitted =
-      nuvashalauncher_modrinth_version_copy (g_ptr_array_index (versions, 0));
-    g_autoptr (NuvashaLauncherModrinthVersion) other_game =
+    g_autoptr (NuvashaLauncherCatalogVersion) fitted =
+      nuvashalauncher_catalog_version_copy (g_ptr_array_index (versions, 0));
+    g_autoptr (NuvashaLauncherCatalogVersion) other_game =
       version_from_fixture (json, "r2.1");
 
     g_assert_nonnull (fitted);
@@ -470,8 +470,8 @@ test_version_by_hash (void)
 {
   g_autofree char *json = read_fixture ("modrinth-version-by-hash.json");
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherModrinthVersion) version = NULL;
-  NuvashaLauncherModrinthFile *file = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) version = NULL;
+  NuvashaLauncherCatalogFile *file = NULL;
 
   version = nuvashalauncher_modrinth_version_from_json (json, -1, &error);
   g_assert_no_error (error);
@@ -483,7 +483,7 @@ test_version_by_hash (void)
   g_assert_cmpstr (version->version_number, ==, "mc1.20.1-0.5.8");
 
   /* What an installed file shows under its name. */
-  file = nuvashalauncher_modrinth_version_primary_file (version);
+  file = nuvashalauncher_catalog_version_primary_file (version);
   g_assert_nonnull (file);
   g_assert_cmpstr (file->sha1, ==,
                    "bdd6b8ac84b46ae56a3bbb761ce430c48e42e00d");
@@ -515,9 +515,9 @@ test_update_by_hash (void)
   g_autofree char *json = read_fixture ("modrinth-update-by-hash.json");
   g_autofree char *installed = read_fixture ("modrinth-version-by-hash.json");
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherModrinthVersion) installed_version = NULL;
-  g_autoptr (NuvashaLauncherModrinthVersion) update = NULL;
-  NuvashaLauncherModrinthFile *file = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) installed_version = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) update = NULL;
+  NuvashaLauncherCatalogFile *file = NULL;
 
   installed_version = nuvashalauncher_modrinth_version_from_json (installed, -1, &error);
   g_assert_no_error (error);
@@ -535,7 +535,7 @@ test_update_by_hash (void)
   g_assert_true (
       nuvashalauncher_modrinth_version_fits (update, NUVASHALAUNCHER_CONTENT_MOD, "1.20.1", "fabric"));
 
-  file = nuvashalauncher_modrinth_version_primary_file (update);
+  file = nuvashalauncher_catalog_version_primary_file (update);
   g_assert_cmpstr (file->filename, ==, "sodium-fabric-0.5.13+mc1.20.1.jar");
   g_assert_cmpstr (file->sha1, ==,
                    "bcdbf37d9494e405cba210d7a80ed58e756297b5");
@@ -543,11 +543,11 @@ test_update_by_hash (void)
   /* The endpoint can also answer with the version already installed, and
      the page must not offer that as an update: a version that carries
      the file on disk is the same one. */
-  g_assert_false (nuvashalauncher_modrinth_version_has_hash (
+  g_assert_false (nuvashalauncher_catalog_version_has_hash (
     update, "bdd6b8ac84b46ae56a3bbb761ce430c48e42e00d"));
-  g_assert_true (nuvashalauncher_modrinth_version_has_hash (
+  g_assert_true (nuvashalauncher_catalog_version_has_hash (
     installed_version, "bdd6b8ac84b46ae56a3bbb761ce430c48e42e00d"));
-  g_assert_true (nuvashalauncher_modrinth_version_has_hash (update, file->sha1));
+  g_assert_true (nuvashalauncher_catalog_version_has_hash (update, file->sha1));
 
   g_print ("ok - the hash update answer is another version of the same "
            "project\n");
@@ -564,7 +564,7 @@ test_batch_updates_from_json (void)
   g_autoptr (GHashTable) updates = NULL;
   g_autoptr (GHashTable) empty_updates = NULL;
   g_autoptr (GHashTable) bad_updates = NULL;
-  NuvashaLauncherModrinthVersion *update = NULL;
+  NuvashaLauncherCatalogVersion *update = NULL;
 
   updates = nuvashalauncher_modrinth_updates_from_json (batch_json, -1, &error);
   g_assert_no_error (error);

@@ -120,14 +120,14 @@ typedef struct {
 void nuvashalauncher_curseforge_project_free (NuvashaLauncherCurseforgeProject *project);
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCurseforgeProject, nuvashalauncher_curseforge_project_free)
 
-/* Converts a CurseForge project into NuvashaLauncherModrinthProject shape so
+/* Converts a CurseForge project into NuvashaLauncherCatalogProject shape so
  * the shared browser model and UI rows can display it directly. */
-NuvashaLauncherModrinthProject *nuvashalauncher_curseforge_project_to_modrinth (
+NuvashaLauncherCatalogProject *nuvashalauncher_curseforge_project_to_modrinth (
   const NuvashaLauncherCurseforgeProject *project);
 
-/* Converts a CurseForge file into NuvashaLauncherModrinthVersion shape so
+/* Converts a CurseForge file into NuvashaLauncherCatalogVersion shape so
  * the shared version picker and install pipeline can handle it directly. */
-NuvashaLauncherModrinthVersion *nuvashalauncher_curseforge_file_to_modrinth_version (
+NuvashaLauncherCatalogVersion *nuvashalauncher_curseforge_file_to_modrinth_version (
   const NuvashaLauncherCurseforgeFile *file);
 
 typedef struct {

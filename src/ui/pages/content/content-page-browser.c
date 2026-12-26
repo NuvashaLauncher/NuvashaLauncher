@@ -118,7 +118,7 @@ update_selection_ui (NuvashaLauncherContentPage *self)
  * ---------------------------------------------------------- */
 
 static void
-on_browse_row_toggled (NuvashaLauncherModrinthProject *project,
+on_browse_row_toggled (NuvashaLauncherCatalogProject *project,
                        gboolean                        selected,
                        gpointer                        user_data)
 {
@@ -129,7 +129,7 @@ on_browse_row_toggled (NuvashaLauncherModrinthProject *project,
 }
 
 static void
-on_browse_row_versions (NuvashaLauncherModrinthProject *project,
+on_browse_row_versions (NuvashaLauncherCatalogProject *project,
                         gpointer                        user_data)
 {
   nuvashalauncher_content_page_choose_version (
@@ -189,9 +189,9 @@ results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResult
 
   for (guint i = 0; i < results->projects->len; i++)
     {
-      NuvashaLauncherModrinthProject *project = g_ptr_array_index (results->projects, i);
-      NuvashaLauncherModrinthProject *stored =
-        (NuvashaLauncherModrinthProject *)
+      NuvashaLauncherCatalogProject *project = g_ptr_array_index (results->projects, i);
+      NuvashaLauncherCatalogProject *stored =
+        (NuvashaLauncherCatalogProject *)
         nuvashalauncher_content_browser_model_accept_project (self->browse.model, project);
 
       if (stored == NULL)
@@ -355,7 +355,7 @@ cf_search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     g_new0 (NuvashaLauncherModrinthResults, 1);
   wrapped->total_hits = cf_res->total_count;
   wrapped->projects = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_modrinth_project_free);
+    (GDestroyNotify) nuvashalauncher_catalog_project_free);
   for (guint i = 0; i < cf_res->projects->len; i++)
     {
       NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (cf_res->projects, i);

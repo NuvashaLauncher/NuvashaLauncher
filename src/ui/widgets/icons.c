@@ -5,7 +5,6 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "icons.h"
-#include "icon-load-private.h"
 #include "texture-lru.h"
 
 #include "download/download.h"

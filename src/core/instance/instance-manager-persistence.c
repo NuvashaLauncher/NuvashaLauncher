@@ -742,16 +742,16 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
   return TRUE;
 }
 
-static NuvashaLauncherInstanceRecoveryFunc instance_recovery_func = NULL;
-static NuvashaLauncherInstanceRecoveryClearFunc instance_recovery_clear_func = NULL;
-
 void
 nuvashalauncher_instance_manager_set_recovery_hooks (
-  NuvashaLauncherInstanceRecoveryFunc      recover_func,
-  NuvashaLauncherInstanceRecoveryClearFunc clear_func)
+  NuvashaLauncherInstanceManager           *self,
+  NuvashaLauncherInstanceRecoveryFunc       recover_func,
+  NuvashaLauncherInstanceRecoveryClearFunc  clear_func)
 {
-  instance_recovery_func = recover_func;
-  instance_recovery_clear_func = clear_func;
+  g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self));
+
+  self->recovery_func = recover_func;
+  self->recovery_clear_func = clear_func;
 }
 
 static void
@@ -761,14 +761,14 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
     return;
 
   g_autoptr (GPtrArray) recovered = g_ptr_array_new ();
-  if (instance_recovery_func != NULL)
+  if (self->recovery_func != NULL)
     {
       for (guint i = 0; res->instances != NULL && i < res->instances->len; i++)
         {
           NuvashaLauncherInstance *instance = g_ptr_array_index (res->instances, i);
           g_autoptr (GError) error = NULL;
           gboolean changed = FALSE;
-          if (!instance_recovery_func (instance, &changed, &error))
+          if (!self->recovery_func (instance, &changed, &error))
             {
               g_warning ("Could not recover modpack update: %s", error->message);
               nuvashalauncher_instance_set_updating_modpack (instance, TRUE);
@@ -797,9 +797,9 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
       if (!nuvashalauncher_instance_manager_save (self, &resave_error) ||
           (recovered->len > 0 && !instance_manager_flush_sync (self, &resave_error)))
         g_warning ("Could not resave instances: %s", resave_error->message);
-      else if (instance_recovery_clear_func != NULL)
+      else if (self->recovery_clear_func != NULL)
         for (guint i = 0; i < recovered->len; i++)
-          instance_recovery_clear_func (g_ptr_array_index (recovered, i));
+          self->recovery_clear_func (g_ptr_array_index (recovered, i));
     }
 }
 

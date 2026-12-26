@@ -10,7 +10,6 @@
  * destroy while a scan, search, or version lookup is still running. */
 
 #include "content-page.h"
-#include "pages/instance/instance-page-private.h"
 #include "content/content-index.h"
 #include "content/content-format.h"
 #include "widgets/ui-feedback.h"
@@ -253,7 +252,7 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
   self = g_object_new (NUVASHALAUNCHER_TYPE_CONTENT_PAGE, NULL);
   self->instance = g_object_ref (instance);
   self->type = type;
-  self->minecraft_version = instance_string (instance, "minecraft-version");
+  g_object_get (instance, "minecraft-version", &self->minecraft_version, NULL);
   self->browse.model = nuvashalauncher_content_browser_model_new ();
   self->browse.use_curseforge = nuvashalauncher_settings_get_prefer_curseforge ();
   self->installed.scan = g_cancellable_new ();

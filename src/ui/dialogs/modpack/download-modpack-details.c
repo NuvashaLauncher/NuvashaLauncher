@@ -5,7 +5,7 @@
 /* Modrinth modpack quick-install and version selection. */
 #include "download-modpack-dialog-private.h"
 #include "curseforge/curseforge.h"
-#include "widgets/icon-load-private.h"
+#include "widgets/icons.h"
 #include "download/downloads.h"
 #include "download/download.h"
 #include "widgets/ui-feedback.h"
@@ -19,8 +19,8 @@
 static gint
 by_date_desc (gconstpointer a, gconstpointer b)
 {
-  const NuvashaLauncherModrinthVersion *va = *(const NuvashaLauncherModrinthVersion *const *) a;
-  const NuvashaLauncherModrinthVersion *vb = *(const NuvashaLauncherModrinthVersion *const *) b;
+  const NuvashaLauncherCatalogVersion *va = *(const NuvashaLauncherCatalogVersion *const *) a;
+  const NuvashaLauncherCatalogVersion *vb = *(const NuvashaLauncherCatalogVersion *const *) b;
 
   return g_strcmp0 (vb->date_published, va->date_published);
 }
@@ -66,14 +66,14 @@ versions_of_answer (JsonNode *root, GPtrArray *filter_loaders,
     }
 
   versions = g_ptr_array_new_with_free_func ((GDestroyNotify)
-    nuvashalauncher_modrinth_version_free);
+    nuvashalauncher_catalog_version_free);
 
   array = json_node_get_array (root);
 
   for (guint i = 0; i < json_array_get_length (array); i++)
     {
       JsonNode *element = json_array_get_element (array, i);
-      NuvashaLauncherModrinthVersion *version =
+      NuvashaLauncherCatalogVersion *version =
         nuvashalauncher_modrinth_version_from_node (element, NULL);
 
       if (version == NULL)
@@ -86,7 +86,7 @@ versions_of_answer (JsonNode *root, GPtrArray *filter_loaders,
              version->files != NULL && j < version->files->len;
              j++)
           {
-            NuvashaLauncherModrinthFile *file = g_ptr_array_index (version->files, j);
+            NuvashaLauncherCatalogFile *file = g_ptr_array_index (version->files, j);
 
             if (file->filename != NULL &&
                 g_str_has_suffix (file->filename, ".mrpack"))
@@ -97,7 +97,7 @@ versions_of_answer (JsonNode *root, GPtrArray *filter_loaders,
             !version_matches_filter_list (version->loaders, filter_loaders) ||
             !version_matches_filter_list (version->game_versions, filter_versions))
           {
-            nuvashalauncher_modrinth_version_free (version);
+            nuvashalauncher_catalog_version_free (version);
             continue;
           }
       }
@@ -112,7 +112,7 @@ versions_of_answer (JsonNode *root, GPtrArray *filter_loaders,
 
 typedef struct {
   NuvashaLauncherDownloadModpackDialog *dialog;
-  NuvashaLauncherModrinthProject *project;
+  NuvashaLauncherCatalogProject *project;
   AdwDialog *picker;
   GCancellable *cancellable;
   gboolean use_curseforge;
@@ -124,7 +124,7 @@ modpack_version_fetch_free (ModpackVersionFetch *fetch)
   if (fetch == NULL)
     return;
   g_clear_object (&fetch->dialog);
-  g_clear_pointer (&fetch->project, nuvashalauncher_modrinth_project_free);
+  g_clear_pointer (&fetch->project, nuvashalauncher_catalog_project_free);
   g_clear_object (&fetch->picker);
   g_clear_object (&fetch->cancellable);
   g_free (fetch);
@@ -132,7 +132,7 @@ modpack_version_fetch_free (ModpackVersionFetch *fetch)
 
 typedef struct {
   NuvashaLauncherDownloadModpackDialog *dialog; /* weak */
-  NuvashaLauncherModrinthProject *project;
+  NuvashaLauncherCatalogProject *project;
   AdwDialog *picker;
 } ModpackPickerState;
 
@@ -145,7 +145,7 @@ modpack_picker_state_free (gpointer data)
     return;
   if (state->dialog != NULL)
     g_object_remove_weak_pointer (G_OBJECT (state->dialog), (gpointer *) &state->dialog);
-  g_clear_pointer (&state->project, nuvashalauncher_modrinth_project_free);
+  g_clear_pointer (&state->project, nuvashalauncher_catalog_project_free);
   g_free (state);
 }
 
@@ -179,7 +179,7 @@ on_modpack_picker_download_finished (gboolean success, gpointer user_data)
 }
 
 static void
-on_modpack_picker_install (GtkButton *button, NuvashaLauncherModrinthVersion *version,
+on_modpack_picker_install (GtkButton *button, NuvashaLauncherCatalogVersion *version,
                            gpointer user_data)
 {
   ModpackPickerState *state = user_data;
@@ -193,9 +193,9 @@ on_modpack_picker_install (GtkButton *button, NuvashaLauncherModrinthVersion *ve
       return;
     }
 
-  if (version->is_curseforge)
+  if (version->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
     {
-      NuvashaLauncherModrinthFile *pf = nuvashalauncher_modrinth_version_primary_file (version);
+      NuvashaLauncherCatalogFile *pf = nuvashalauncher_catalog_version_primary_file (version);
       if (pf == NULL || pf->url == NULL || pf->url[0] == '\0')
         {
           const char *title = state->project->title != NULL ? state->project->title : version->name;
@@ -221,7 +221,7 @@ on_modpack_picker_install (GtkButton *button, NuvashaLauncherModrinthVersion *ve
 }
 
 static GtkWidget *
-build_modpack_version_row (NuvashaLauncherModrinthVersion *version)
+build_modpack_version_row (NuvashaLauncherCatalogVersion *version)
 {
   AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
   nuvashalauncher_modrinth_add_version_badge (row, version->version_type);
@@ -252,16 +252,16 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
       if (cf_files != NULL)
         {
           versions = g_ptr_array_new_with_free_func (
-            (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+            (GDestroyNotify) nuvashalauncher_catalog_version_free);
           for (guint i = 0; i < cf_files->len; i++)
             {
-              NuvashaLauncherModrinthVersion *v =
+              NuvashaLauncherCatalogVersion *v =
                 nuvashalauncher_curseforge_file_to_modrinth_version (
                   g_ptr_array_index (cf_files, i));
               if (self->filter_loaders != NULL && self->filter_loaders->len > 1 &&
                   !version_matches_filter_list (v->loaders, self->filter_loaders))
                 {
-                  nuvashalauncher_modrinth_version_free (v);
+                  nuvashalauncher_catalog_version_free (v);
                   continue;
                 }
               g_ptr_array_add (versions, v);
@@ -313,7 +313,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   state->picker = fetch->picker;
   state->dialog = self;
   g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &state->dialog);
-  state->project = nuvashalauncher_modrinth_project_copy (fetch->project);
+  state->project = nuvashalauncher_catalog_project_copy (fetch->project);
 
   nuvashalauncher_modrinth_version_picker_populate (
     fetch->picker, versions, NULL, FALSE,
@@ -323,7 +323,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
 
 void
 modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
-                        NuvashaLauncherModrinthProject *project)
+                        NuvashaLauncherCatalogProject *project)
 {
   if (self == NULL || project == NULL || project->project_id == NULL)
     return;
@@ -337,12 +337,12 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
 
   ModpackVersionFetch *fetch = g_new0 (ModpackVersionFetch, 1);
   fetch->dialog = g_object_ref (self);
-  fetch->project = nuvashalauncher_modrinth_project_copy (project);
+  fetch->project = nuvashalauncher_catalog_project_copy (project);
   fetch->picker = g_object_ref (picker);
   fetch->cancellable = g_object_ref (cancellable);
-  fetch->use_curseforge = project->is_curseforge;
+  fetch->use_curseforge = (project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
 
-  if (project->is_curseforge)
+  if (project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
     {
       guint mod_id = (guint) g_ascii_strtoull (project->project_id, NULL, 10);
       const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
@@ -371,7 +371,7 @@ typedef struct {
   NuvashaLauncherInstanceManager *manager;
   GPtrArray *filter_loaders;
   GPtrArray *filter_versions;
-  NuvashaLauncherModrinthProject *project;
+  NuvashaLauncherCatalogProject *project;
   gboolean use_curseforge;
 } BatchModpackVersionFetch;
 
@@ -396,7 +396,7 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
               NuvashaLauncherCurseforgeFile *cand = g_ptr_array_index (cf_files, i);
               if (fetch->filter_loaders != NULL && fetch->filter_loaders->len > 1)
                 {
-                  g_autoptr (NuvashaLauncherModrinthVersion) v =
+                  g_autoptr (NuvashaLauncherCatalogVersion) v =
                     nuvashalauncher_curseforge_file_to_modrinth_version (cand);
                   if (!version_matches_filter_list (v->loaders, fetch->filter_loaders))
                     continue;
@@ -416,7 +416,7 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
             cf = any_dl;
           if (cf != NULL)
             {
-              g_autoptr (NuvashaLauncherModrinthVersion) latest =
+              g_autoptr (NuvashaLauncherCatalogVersion) latest =
                 nuvashalauncher_curseforge_file_to_modrinth_version (cf);
               start_modpack_direct_install_with_manager (
                 fetch->manager, fetch->project, latest, NULL, NULL, NULL);
@@ -436,7 +436,7 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
                                 NULL);
           if (versions != NULL && versions->len > 0)
             {
-              NuvashaLauncherModrinthVersion *latest = g_ptr_array_index (versions, 0);
+              NuvashaLauncherCatalogVersion *latest = g_ptr_array_index (versions, 0);
               start_modpack_direct_install_with_manager (
                 fetch->manager, fetch->project, latest, NULL, NULL, NULL);
             }
@@ -446,7 +446,7 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
   g_clear_object (&fetch->manager);
   g_clear_pointer (&fetch->filter_loaders, g_ptr_array_unref);
   g_clear_pointer (&fetch->filter_versions, g_ptr_array_unref);
-  g_clear_pointer (&fetch->project, nuvashalauncher_modrinth_project_free);
+  g_clear_pointer (&fetch->project, nuvashalauncher_catalog_project_free);
   g_free (fetch);
 }
 
@@ -486,17 +486,17 @@ on_modpack_batch_confirmed (GObject *source, GAsyncResult *result, gpointer user
       modpack_dialog_clear_selection (self);
       for (guint i = 0; i < confirm->projects->len; i++)
         {
-          NuvashaLauncherModrinthProject *p = g_ptr_array_index (confirm->projects, i);
+          NuvashaLauncherCatalogProject *p = g_ptr_array_index (confirm->projects, i);
           BatchModpackVersionFetch *fetch = g_new0 (BatchModpackVersionFetch, 1);
           fetch->manager = self->manager != NULL ? g_object_ref (self->manager) : NULL;
           if (self->filter_loaders != NULL)
             fetch->filter_loaders = g_ptr_array_ref (self->filter_loaders);
           if (self->filter_versions != NULL)
             fetch->filter_versions = g_ptr_array_ref (self->filter_versions);
-          fetch->project = nuvashalauncher_modrinth_project_copy (p);
-          fetch->use_curseforge = p->is_curseforge;
+          fetch->project = nuvashalauncher_catalog_project_copy (p);
+          fetch->use_curseforge = (p->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
 
-          if (p->is_curseforge)
+          if (p->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
             {
               guint mod_id = (guint) g_ascii_strtoull (p->project_id, NULL, 10);
               const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
@@ -547,7 +547,7 @@ modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
   g_autoptr (GString) body = g_string_new (NULL);
   for (guint i = 0; i < projects->len; i++)
     {
-      NuvashaLauncherModrinthProject *p = g_ptr_array_index (projects, i);
+      NuvashaLauncherCatalogProject *p = g_ptr_array_index (projects, i);
       g_string_append_printf (body, "%s\n", p->title != NULL ? p->title : p->project_id);
     }
   while (body->len > 0 && body->str[body->len - 1] == '\n')

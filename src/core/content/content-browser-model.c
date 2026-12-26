@@ -137,7 +137,7 @@ nuvashalauncher_content_browser_model_finish_page (
     {
       g_clear_pointer (&model->results, g_ptr_array_unref);
       model->results = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_modrinth_project_free);
+        (GDestroyNotify) nuvashalauncher_catalog_project_free);
       model->total_hits = total_hits;
       g_hash_table_remove_all (model->seen_ids);
     }
@@ -188,12 +188,12 @@ nuvashalauncher_content_browser_model_set_project_title (
                             model->project_title_nodes, project_id, title);
 }
 
-const NuvashaLauncherModrinthProject *
+const NuvashaLauncherCatalogProject *
 nuvashalauncher_content_browser_model_accept_project (
   NuvashaLauncherContentBrowserModel *model,
-  NuvashaLauncherModrinthProject     *project)
+  NuvashaLauncherCatalogProject     *project)
 {
-  NuvashaLauncherModrinthProject *copy = NULL;
+  NuvashaLauncherCatalogProject *copy = NULL;
 
   g_return_val_if_fail (model != NULL, NULL);
   g_return_val_if_fail (project != NULL, NULL);
@@ -211,9 +211,9 @@ nuvashalauncher_content_browser_model_accept_project (
 
   if (model->results == NULL)
     model->results = g_ptr_array_new_with_free_func (
-      (GDestroyNotify) nuvashalauncher_modrinth_project_free);
+      (GDestroyNotify) nuvashalauncher_catalog_project_free);
 
-  copy = nuvashalauncher_modrinth_project_copy (project);
+  copy = nuvashalauncher_catalog_project_copy (project);
   g_ptr_array_add (model->results, copy);
   return copy;
 }

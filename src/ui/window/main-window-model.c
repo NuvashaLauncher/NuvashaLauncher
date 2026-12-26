@@ -9,6 +9,43 @@
 #include "download/downloads.h"
 #include "launcher/launcher.h"
 
+G_DEFINE_FINAL_TYPE (NuvashaLauncherMainWindowModel, nuvashalauncher_main_window_model, G_TYPE_OBJECT)
+
+static void
+nuvashalauncher_main_window_model_dispose (GObject *object)
+{
+  NuvashaLauncherMainWindowModel *model = NUVASHALAUNCHER_MAIN_WINDOW_MODEL (object);
+
+  model->launcher_state_callback = NULL;
+  model->launcher_state_user_data = NULL;
+  g_clear_pointer (&model->launchers, g_hash_table_unref);
+
+  if (model->download_service != NULL)
+    {
+      nuvashalauncher_download_service_cancel_queued (model->download_service);
+      model->download_service = NULL;
+    }
+  model->manager = NULL;
+  model->settings = NULL;
+  model->accounts = NULL;
+  g_clear_object (&model->context);
+
+  G_OBJECT_CLASS (nuvashalauncher_main_window_model_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_main_window_model_class_init (NuvashaLauncherMainWindowModelClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_main_window_model_dispose;
+}
+
+static void
+nuvashalauncher_main_window_model_init (NuvashaLauncherMainWindowModel *self G_GNUC_UNUSED)
+{
+}
+
 /* Tracks launch count, play time, last session, and crashes on @instance. */
 static void
 track_play_time (NuvashaLauncherMainWindowModel *model,
@@ -80,9 +117,9 @@ on_model_accounts_loaded (GObject      *source,
 NuvashaLauncherMainWindowModel *
 nuvashalauncher_main_window_model_new (void)
 {
-  NuvashaLauncherMainWindowModel *model = g_new0 (NuvashaLauncherMainWindowModel, 1);
+  NuvashaLauncherMainWindowModel *model =
+    g_object_new (NUVASHALAUNCHER_TYPE_MAIN_WINDOW_MODEL, NULL);
 
-  g_atomic_ref_count_init (&model->ref_count);
   model->context = nuvashalauncher_context_new ();
   nuvashalauncher_context_set_instances (model->context, NULL);
   model->settings = nuvashalauncher_context_get_settings (model->context);
@@ -91,7 +128,7 @@ nuvashalauncher_main_window_model_new (void)
   model->manager = NULL;
   nuvashalauncher_accounts_load_async (
     model->accounts, NULL, on_model_accounts_loaded,
-    nuvashalauncher_main_window_model_ref (model));
+    g_object_ref (model));
   model->launchers = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                             g_object_unref);
 
@@ -101,10 +138,9 @@ nuvashalauncher_main_window_model_new (void)
 NuvashaLauncherMainWindowModel *
 nuvashalauncher_main_window_model_ref (NuvashaLauncherMainWindowModel *model)
 {
-  g_return_val_if_fail (model != NULL, NULL);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW_MODEL (model), NULL);
 
-  g_atomic_ref_count_inc (&model->ref_count);
-  return model;
+  return g_object_ref (model);
 }
 
 void
@@ -113,30 +149,7 @@ nuvashalauncher_main_window_model_unref (NuvashaLauncherMainWindowModel *model)
   if (model == NULL)
     return;
 
-  if (!g_atomic_ref_count_dec (&model->ref_count))
-    return;
-
-  model->launcher_state_callback = NULL;
-  model->launcher_state_user_data = NULL;
-
-  if (model->launchers != NULL)
-    {
-      GHashTableIter iter;
-      gpointer value = NULL;
-
-      g_hash_table_iter_init (&iter, model->launchers);
-      while (g_hash_table_iter_next (&iter, NULL, &value))
-        g_signal_handlers_disconnect_by_data (value, model);
-      g_clear_pointer (&model->launchers, g_hash_table_unref);
-    }
-
-  nuvashalauncher_download_service_cancel_queued (model->download_service);
-  model->download_service = NULL;
-  model->manager = NULL;
-  model->settings = NULL;
-  model->accounts = NULL;
-  g_clear_object (&model->context);
-  g_free (model);
+  g_object_unref (model);
 }
 
 void
@@ -231,8 +244,8 @@ nuvashalauncher_main_window_model_get_or_create_launcher (NuvashaLauncherMainWin
     return NULL;
 
   launcher = nuvashalauncher_launcher_new (instance, model->settings, model->accounts);
-  g_signal_connect (launcher, "state",
-                    G_CALLBACK (on_model_launcher_state), model);
+  g_signal_connect_object (launcher, "state",
+                           G_CALLBACK (on_model_launcher_state), model, 0);
   g_hash_table_insert (model->launchers, g_strdup (instance_id), launcher);
 
   if (created != NULL)

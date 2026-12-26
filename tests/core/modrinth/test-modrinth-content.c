@@ -6,7 +6,7 @@ test_dependencies_of_a_version (void)
   g_autofree char *json =
     read_fixture ("modrinth-version-dependencies.json");
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherModrinthVersion) version = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) version = NULL;
   g_autoptr (GPtrArray) pending = NULL;
   g_autoptr (GPtrArray) conflicts = NULL;
 
@@ -20,7 +20,7 @@ test_dependencies_of_a_version (void)
   g_assert_cmpuint (conflicts->len, ==, 0);
 
   {
-    NuvashaLauncherModrinthDependency *dependency = g_ptr_array_index (pending, 0);
+    NuvashaLauncherCatalogDependency *dependency = g_ptr_array_index (pending, 0);
 
     g_assert_cmpint (dependency->type, ==, NUVASHALAUNCHER_DEPENDENCY_REQUIRED);
     g_assert_cmpstr (dependency->project_id, ==, "AANobbMI");
@@ -51,7 +51,7 @@ test_dependency_kinds (void)
   g_autofree char *json =
     read_fixture ("modrinth-version-dependency-kinds.json");
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherModrinthVersion) version = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) version = NULL;
   g_autoptr (GPtrArray) pending = NULL;
   g_autoptr (GPtrArray) conflicts = NULL;
   g_autoptr (GHashTable) installed =
@@ -72,19 +72,19 @@ test_dependency_kinds (void)
   /* Optional and embedded dependencies are excluded. Distinct pins for the
    * same project remain visible to the planner so it can report the conflict. */
   g_assert_cmpuint (pending->len, ==, 2);
-  NuvashaLauncherModrinthDependency *first = g_ptr_array_index (pending, 0);
-  NuvashaLauncherModrinthDependency *second = g_ptr_array_index (pending, 1);
+  NuvashaLauncherCatalogDependency *first = g_ptr_array_index (pending, 0);
+  NuvashaLauncherCatalogDependency *second = g_ptr_array_index (pending, 1);
   g_assert_cmpstr (first->project_id, ==, "AANobbMI");
   g_assert_cmpstr (second->project_id, ==, "AANobbMI");
   g_assert_cmpstr (first->version_id, ==, "ryOMVRuG");
   g_assert_cmpstr (second->version_id, ==, "OihdIimA");
 
   g_assert_cmpuint (conflicts->len, ==, 1);
-  g_assert_cmpstr (((NuvashaLauncherModrinthDependency *) g_ptr_array_index (conflicts, 0))
+  g_assert_cmpstr (((NuvashaLauncherCatalogDependency *) g_ptr_array_index (conflicts, 0))
                        ->project_id,
                    ==, "4ZqxOvjD");
-  g_assert_cmpstr (nuvashalauncher_modrinth_dependency_to_string (
-                       ((NuvashaLauncherModrinthDependency *)
+  g_assert_cmpstr (nuvashalauncher_catalog_dependency_to_string (
+                       ((NuvashaLauncherCatalogDependency *)
                             g_ptr_array_index (conflicts, 0))
                            ->type),
                    ==, "incompatible");
@@ -96,17 +96,17 @@ test_dependency_kinds (void)
 static void
 test_dependency_version_requirements (void)
 {
-  NuvashaLauncherModrinthDependency any = {
+  NuvashaLauncherCatalogDependency any = {
     .project_id = "dependency", .type = NUVASHALAUNCHER_DEPENDENCY_REQUIRED
   };
-  NuvashaLauncherModrinthDependency exact = {
+  NuvashaLauncherCatalogDependency exact = {
     .project_id = "dependency", .version_id = "required", .type = NUVASHALAUNCHER_DEPENDENCY_REQUIRED
   };
-  NuvashaLauncherModrinthDependency conflicting = {
+  NuvashaLauncherCatalogDependency conflicting = {
     .project_id = "dependency", .version_id = "other", .type = NUVASHALAUNCHER_DEPENDENCY_REQUIRED
   };
   g_autoptr (GPtrArray) entries = g_ptr_array_new ();
-  NuvashaLauncherModrinthVersion version = { .dependencies = entries };
+  NuvashaLauncherCatalogVersion version = { .dependencies = entries };
   g_ptr_array_add (entries, &any);
   g_ptr_array_add (entries, &exact);
   g_ptr_array_add (entries, &conflicting);
@@ -116,8 +116,8 @@ test_dependency_version_requirements (void)
     nuvashalauncher_modrinth_resolve_install (&version, NULL, NULL, &error);
   g_assert_no_error (error);
   g_assert_cmpuint (pending->len, ==, 2);
-  NuvashaLauncherModrinthDependency *first = g_ptr_array_index (pending, 0);
-  NuvashaLauncherModrinthDependency *second = g_ptr_array_index (pending, 1);
+  NuvashaLauncherCatalogDependency *first = g_ptr_array_index (pending, 0);
+  NuvashaLauncherCatalogDependency *second = g_ptr_array_index (pending, 1);
   g_assert_cmpstr (first->version_id, ==, "required");
   g_assert_cmpstr (second->version_id, ==, "other");
 }
@@ -134,7 +134,7 @@ test_dependency_without_project (void)
     "\"dependencies\":[{\"version_id\":null,\"project_id\":null,"
     "\"file_name\":\"only-a-name.jar\",\"dependency_type\":\"required\"}]}";
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherModrinthVersion) version = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) version = NULL;
   GPtrArray *pending = NULL;
 
   version = nuvashalauncher_modrinth_version_from_json (json, -1, &error);

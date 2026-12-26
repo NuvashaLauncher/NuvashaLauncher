@@ -130,12 +130,12 @@ nuvashalauncher_curseforge_project_free (NuvashaLauncherCurseforgeProject *proje
   g_free (project);
 }
 
-NuvashaLauncherModrinthProject *
+NuvashaLauncherCatalogProject *
 nuvashalauncher_curseforge_project_to_modrinth (const NuvashaLauncherCurseforgeProject *project)
 {
   g_return_val_if_fail (project != NULL, NULL);
 
-  NuvashaLauncherModrinthProject *out = g_new0 (NuvashaLauncherModrinthProject, 1);
+  NuvashaLauncherCatalogProject *out = g_new0 (NuvashaLauncherCatalogProject, 1);
   out->project_id = g_strdup_printf ("%u", project->mod_id);
   out->slug = g_strdup (project->slug);
   out->title = g_strdup (project->name);
@@ -144,7 +144,7 @@ nuvashalauncher_curseforge_project_to_modrinth (const NuvashaLauncherCurseforgeP
   out->icon_url = g_strdup (project->icon_url);
   out->downloads = project->downloads;
   out->followers = 0;
-  out->is_curseforge = TRUE;
+  out->provider = NUVASHALAUNCHER_PROVIDER_CURSEFORGE;
   out->versions = g_ptr_array_new_with_free_func (g_free);
   out->categories = g_ptr_array_new_with_free_func (g_free);
 
@@ -157,12 +157,12 @@ nuvashalauncher_curseforge_project_to_modrinth (const NuvashaLauncherCurseforgeP
   return out;
 }
 
-NuvashaLauncherModrinthVersion *
+NuvashaLauncherCatalogVersion *
 nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCurseforgeFile *file)
 {
   g_return_val_if_fail (file != NULL, NULL);
 
-  NuvashaLauncherModrinthVersion *v = g_new0 (NuvashaLauncherModrinthVersion, 1);
+  NuvashaLauncherCatalogVersion *v = g_new0 (NuvashaLauncherCatalogVersion, 1);
   v->version_id = g_strdup_printf ("%u", file->file_id);
   v->project_id = g_strdup_printf ("%u", file->mod_id);
   v->name = g_strdup (file->display_name != NULL ? file->display_name : file->file_name);
@@ -174,13 +174,13 @@ nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCursef
   v->published_usec = file->published_usec;
   v->has_published_usec = file->has_published_usec;
   v->downloads = file->downloads;
-  v->is_curseforge = TRUE;
+  v->provider = NUVASHALAUNCHER_PROVIDER_CURSEFORGE;
   v->game_versions = g_ptr_array_new_with_free_func (g_free);
   v->loaders = g_ptr_array_new_with_free_func (g_free);
   v->files = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_modrinth_file_free);
+    (GDestroyNotify) nuvashalauncher_catalog_file_free);
   v->dependencies = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_modrinth_dependency_free);
+    (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
 
   if (file->game_versions != NULL)
     {
@@ -205,7 +205,7 @@ nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCursef
         }
     }
 
-  NuvashaLauncherModrinthFile *mf = g_new0 (NuvashaLauncherModrinthFile, 1);
+  NuvashaLauncherCatalogFile *mf = g_new0 (NuvashaLauncherCatalogFile, 1);
   mf->filename = g_strdup (file->file_name);
   mf->url = g_strdup (file->download_url); /* NULL when blocked by author */
   mf->sha1 = g_strdup (file->sha1);
@@ -218,7 +218,7 @@ nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCursef
       for (guint i = 0; i < file->dependencies->len; i++)
         {
           NuvashaLauncherCurseforgeDependency *d = g_ptr_array_index (file->dependencies, i);
-          NuvashaLauncherModrinthDependency *md = g_new0 (NuvashaLauncherModrinthDependency, 1);
+          NuvashaLauncherCatalogDependency *md = g_new0 (NuvashaLauncherCatalogDependency, 1);
           md->project_id = g_strdup_printf ("%u", d->mod_id);
           md->type = d->relation_type == 3 ? NUVASHALAUNCHER_DEPENDENCY_REQUIRED
                    : d->relation_type == 2 ? NUVASHALAUNCHER_DEPENDENCY_OPTIONAL

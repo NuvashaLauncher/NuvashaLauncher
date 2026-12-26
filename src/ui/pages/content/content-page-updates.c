@@ -5,7 +5,7 @@
 /* Update discovery and batch installation for the content page. */
 #include "content-page-private.h"
 #include "app/errors.h"
-#include "pages/instance/instance-page-private.h"
+#include "pages/instance/instance-page.h"
 #include "content/content-install-model.h"
 #include "modrinth/modrinth.h"
 #include "curseforge/curseforge.h"
@@ -108,7 +108,7 @@ start_sidebar_spinner (NuvashaLauncherContentPage *self)
     return;
 
   NuvashaLauncherInstancePage *instance = NUVASHALAUNCHER_INSTANCE_PAGE (ancestor);
-  GtkListBoxRow *row = gtk_list_box_get_selected_row (instance->sidebar_list);
+  GtkListBoxRow *row = nuvashalauncher_instance_page_get_selected_sidebar_row (instance);
   if (row == NULL)
     return;
 
@@ -146,7 +146,7 @@ update_item_free (UpdateItem *item)
   if (item == NULL)
     return;
 
-  nuvashalauncher_modrinth_version_free (item->version);
+  nuvashalauncher_catalog_version_free (item->version);
   g_free (item->title);
   g_free (item->path);
   g_free (item);
@@ -378,11 +378,11 @@ on_updates_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       for (guint i = run->index; updates != NULL && i < run->batch_end; i++)
         {
           UpdateCandidate *candidate = g_ptr_array_index (run->candidates, i);
-          NuvashaLauncherModrinthVersion *current = g_hash_table_lookup (lookup->installed, candidate->sha1);
-          NuvashaLauncherModrinthVersion *version = g_hash_table_lookup (updates, candidate->sha1);
+          NuvashaLauncherCatalogVersion *current = g_hash_table_lookup (lookup->installed, candidate->sha1);
+          NuvashaLauncherCatalogVersion *version = g_hash_table_lookup (updates, candidate->sha1);
           if (current == NULL || version == NULL ||
               (!run->allow_unstable && g_strcmp0 (version->version_type, "release") != 0) ||
-              nuvashalauncher_modrinth_version_has_hash (version, candidate->sha1))
+              nuvashalauncher_catalog_version_has_hash (version, candidate->sha1))
             continue;
 
           g_autoptr (GDateTime) installed_date = current->date_published != NULL
@@ -396,7 +396,7 @@ on_updates_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           const char *title = current->project_id != NULL
             ? g_hash_table_lookup (self->browse.model->project_titles, current->project_id) : NULL;
           UpdateItem *item = g_new0 (UpdateItem, 1);
-          item->version = nuvashalauncher_modrinth_version_copy (version);
+          item->version = nuvashalauncher_catalog_version_copy (version);
           item->title = g_strdup (title != NULL ? title : candidate->filename);
           item->path = g_strdup (candidate->path);
           item->disabled = !candidate->enabled;

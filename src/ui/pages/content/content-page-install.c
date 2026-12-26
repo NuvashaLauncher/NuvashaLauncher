@@ -41,10 +41,10 @@ content_install_file_free (InstallFile *file)
 
 /* The file of @version, named as it has to land in the folder. */
 InstallFile *
-content_install_file_of (NuvashaLauncherModrinthVersion *version, const char *replaces,
+content_install_file_of (NuvashaLauncherCatalogVersion *version, const char *replaces,
                  gboolean disabled, const char *project_name)
 {
-  NuvashaLauncherModrinthFile *file = nuvashalauncher_modrinth_version_primary_file (version);
+  NuvashaLauncherCatalogFile *file = nuvashalauncher_catalog_version_primary_file (version);
   InstallFile *install = NULL;
   g_autofree char *name = NULL;
   g_autofree char *old_name = NULL;
@@ -60,14 +60,14 @@ content_install_file_of (NuvashaLauncherModrinthVersion *version, const char *re
   install->project_name = g_strdup (project_name);
   install->version_id = g_strdup (version->version_id);
   install->version_name = g_strdup (version->name);
-  install->is_curseforge = version->is_curseforge;
+  install->is_curseforge = (version->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
   install->required_dependencies = g_ptr_array_new_with_free_func (g_free);
   install->optional_dependencies = g_ptr_array_new_with_free_func (g_free);
   install->incompatible_dependencies = g_ptr_array_new_with_free_func (g_free);
   for (guint i = 0; version->dependencies != NULL &&
                    i < version->dependencies->len; i++)
     {
-      NuvashaLauncherModrinthDependency *dependency =
+      NuvashaLauncherCatalogDependency *dependency =
         g_ptr_array_index (version->dependencies, i);
       GPtrArray *target = dependency->type == NUVASHALAUNCHER_DEPENDENCY_REQUIRED
                             ? install->required_dependencies

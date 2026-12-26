@@ -25,8 +25,8 @@ struct _NuvashaLauncherDownloadModpackDialog
   gboolean imported;
 
   /* User selections from the details page. */
-  NuvashaLauncherModrinthProject *project;
-  NuvashaLauncherModrinthVersion *version;
+  NuvashaLauncherCatalogProject *project;
+  NuvashaLauncherCatalogVersion *version;
 
   NuvashaLauncherModpack *modpack; /* owned, parsed from pack_path */
 
@@ -113,7 +113,7 @@ void modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
                                   GPtrArray *projects);
 void modpack_dialog_clear_selection (NuvashaLauncherDownloadModpackDialog *self);
 void modpack_choose_version (NuvashaLauncherDownloadModpackDialog *,
-                             NuvashaLauncherModrinthProject *);
+                             NuvashaLauncherCatalogProject *);
 GtkWidget *build_error_page (NuvashaLauncherDownloadModpackDialog *, const char *,
                              const char *, GCallback, GCallback);
 void push_failure (NuvashaLauncherDownloadModpackDialog *, const char *, const GError *, GCallback);
@@ -125,14 +125,14 @@ void on_pack_parsed (GObject *, GAsyncResult *, gpointer);
 typedef void (*ModpackInstallFinishedFunc) (gboolean success, gpointer user_data);
 
 void start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
-                                   NuvashaLauncherModrinthProject *project,
-                                   NuvashaLauncherModrinthVersion *version,
+                                   NuvashaLauncherCatalogProject *project,
+                                   NuvashaLauncherCatalogVersion *version,
                                    ModpackInstallFinishedFunc on_finished,
                                    gpointer user_data,
                                    GDestroyNotify destroy_data);
 void start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manager,
-                                                NuvashaLauncherModrinthProject *project,
-                                                NuvashaLauncherModrinthVersion *version,
+                                                NuvashaLauncherCatalogProject *project,
+                                                NuvashaLauncherCatalogVersion *version,
                                                 ModpackInstallFinishedFunc on_finished,
                                                 gpointer user_data,
                                                 GDestroyNotify destroy_data);

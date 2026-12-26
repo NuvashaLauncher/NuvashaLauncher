@@ -27,18 +27,18 @@ typedef struct
   char *archive;
   char *stage;
   NuvashaLauncherModpack *pack;
-  NuvashaLauncherModrinthVersion *publication;
+  NuvashaLauncherCatalogVersion *publication;
   char *archive_hash;
 } ModpackUpdate;
 
-static const NuvashaLauncherModrinthFile *
-archive_file (const NuvashaLauncherModrinthVersion *version)
+static const NuvashaLauncherCatalogFile *
+archive_file (const NuvashaLauncherCatalogVersion *version)
 {
-  const NuvashaLauncherModrinthFile *fallback = NULL;
+  const NuvashaLauncherCatalogFile *fallback = NULL;
 
   for (guint i = 0; i < version->files->len; i++)
     {
-      const NuvashaLauncherModrinthFile *file = g_ptr_array_index (version->files, i);
+      const NuvashaLauncherCatalogFile *file = g_ptr_array_index (version->files, i);
       if (file->filename == NULL || !g_str_has_suffix (file->filename, ".mrpack") ||
           file->sha1 == NULL || file->sha512 == NULL ||
           !nuvashalauncher_modpack_download_url_allowed (file->url))
@@ -78,7 +78,7 @@ finish_update (ModpackUpdate *update, GError *error)
   g_object_unref (update->download);
   g_object_unref (update->page);
   g_clear_pointer (&update->pack, nuvashalauncher_modpack_free);
-  nuvashalauncher_modrinth_version_free (update->publication);
+  nuvashalauncher_catalog_version_free (update->publication);
   g_free (update->archive_hash);
   g_free (update->stage);
   g_free (update->archive);
@@ -192,9 +192,9 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpoi
 
 static void
 start_modpack_update (NuvashaLauncherInstancePage *page,
-                      NuvashaLauncherModrinthVersion *version)
+                      NuvashaLauncherCatalogVersion *version)
 {
-  const NuvashaLauncherModrinthFile *file = archive_file (version);
+  const NuvashaLauncherCatalogFile *file = archive_file (version);
   if (file == NULL)
     {
       instance_page_show_toast (page, _("Pack could not be fetched"));
@@ -249,7 +249,7 @@ start_modpack_update (NuvashaLauncherInstancePage *page,
     NUVASHALAUNCHER_DOWNLOAD_MODPACK, version->name));
   nuvashalauncher_instance_set_updating_modpack (page->instance, TRUE);
 
-  update->publication = nuvashalauncher_modrinth_version_copy (version);
+  update->publication = nuvashalauncher_catalog_version_copy (version);
   update->archive_hash = g_strdup (file->sha1);
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_file_dual_hash_async (
@@ -293,7 +293,7 @@ modpack_picker_free (gpointer data)
   g_free (picker);
 }
 
-static NuvashaLauncherModrinthVersion *
+static NuvashaLauncherCatalogVersion *
 selected_version (ModpackPicker *picker)
 {
   GtkListBoxRow *row = gtk_list_box_get_selected_row (picker->list);
@@ -310,7 +310,7 @@ refresh_picker (ModpackPicker *picker)
   gboolean updating = nuvashalauncher_instance_is_updating_modpack (page->instance);
   gboolean busy = nuvashalauncher_launch_state_is_busy (
     nuvashalauncher_launcher_get_state (page->launcher));
-  NuvashaLauncherModrinthVersion *version = selected_version (picker);
+  NuvashaLauncherCatalogVersion *version = selected_version (picker);
 
   gtk_widget_set_sensitive (GTK_WIDGET (picker->list), !updating);
   gtk_widget_set_sensitive (picker->update_button, !updating && !busy &&
@@ -335,7 +335,7 @@ refresh_installed_version (ModpackPicker *picker, NuvashaLauncherInstance *insta
   for (GtkWidget *row = gtk_widget_get_first_child (GTK_WIDGET (picker->list));
        row != NULL; row = gtk_widget_get_next_sibling (row))
     {
-      NuvashaLauncherModrinthVersion *version = g_object_get_data (G_OBJECT (row), "pack-version");
+      NuvashaLauncherCatalogVersion *version = g_object_get_data (G_OBJECT (row), "pack-version");
       GtkWidget *label = g_object_get_data (G_OBJECT (row), "installed-label");
       gtk_widget_set_visible (label, g_strcmp0 (version->version_id, picker->installed_id) == 0);
     }
@@ -995,9 +995,9 @@ on_cf_update_zip_downloaded (GObject *source G_GNUC_UNUSED,
 static void
 start_cf_modpack_update (NuvashaLauncherInstancePage *page,
                          const char *project_id,
-                         NuvashaLauncherModrinthVersion *version)
+                         NuvashaLauncherCatalogVersion *version)
 {
-  NuvashaLauncherModrinthFile *file = nuvashalauncher_modrinth_version_primary_file (version);
+  NuvashaLauncherCatalogFile *file = nuvashalauncher_catalog_version_primary_file (version);
   if (file == NULL || file->url == NULL || *file->url == '\0')
     {
       instance_page_show_toast (page, _("Pack could not be fetched"));
@@ -1074,7 +1074,7 @@ on_apply_clicked (GtkButton *button G_GNUC_UNUSED, AdwDialog *dialog)
     return;
 
   g_autoptr (NuvashaLauncherInstancePage) page = g_weak_ref_get (&picker->page);
-  NuvashaLauncherModrinthVersion *version = selected_version (picker);
+  NuvashaLauncherCatalogVersion *version = selected_version (picker);
   if (page == NULL || page->instance == NULL || version == NULL ||
       g_strcmp0 (version->version_id, picker->installed_id) == 0 ||
       nuvashalauncher_instance_is_updating_modpack (page->instance))
@@ -1087,7 +1087,7 @@ on_apply_clicked (GtkButton *button G_GNUC_UNUSED, AdwDialog *dialog)
 }
 
 static void
-add_version_row (ModpackPicker *picker, NuvashaLauncherModrinthVersion *version)
+add_version_row (ModpackPicker *picker, NuvashaLauncherCatalogVersion *version)
 {
   AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
   g_autofree char *title = nuvashalauncher_modrinth_modpack_version_title (version);
@@ -1103,8 +1103,8 @@ add_version_row (ModpackPicker *picker, NuvashaLauncherModrinthVersion *version)
   adw_action_row_add_suffix (row, installed);
   g_object_set_data (G_OBJECT (row), "installed-label", installed);
   g_object_set_data_full (G_OBJECT (row), "pack-version",
-                          nuvashalauncher_modrinth_version_copy (version),
-                          (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+                          nuvashalauncher_catalog_version_copy (version),
+                          (GDestroyNotify) nuvashalauncher_catalog_version_free);
   gtk_widget_set_visible (installed, g_strcmp0 (version->version_id, picker->installed_id) == 0);
   gtk_list_box_append (picker->list, GTK_WIDGET (row));
 }
@@ -1197,7 +1197,7 @@ on_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
 
   for (guint i = versions != NULL ? versions->len : 0; i > 0; i--)
     {
-      NuvashaLauncherModrinthVersion *version = g_ptr_array_index (versions, i - 1);
+      NuvashaLauncherCatalogVersion *version = g_ptr_array_index (versions, i - 1);
       if (g_strcmp0 (version->project_id, picker->project_id) != 0 || archive_file (version) == NULL)
         g_ptr_array_remove_index (versions, i - 1);
     }
@@ -1226,7 +1226,7 @@ on_cf_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpoin
     }
 
   g_autoptr (GPtrArray) versions =
-    g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_modrinth_version_free);
+    g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_catalog_version_free);
   if (cf_files != NULL)
     {
       for (guint i = 0; i < cf_files->len; i++)

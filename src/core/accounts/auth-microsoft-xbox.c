@@ -3,7 +3,7 @@
  */
 
 #include "auth-microsoft-private.h"
-#include "accounts/accounts-private.h"
+#include "accounts-private.h"
 #include "util/i18n.h"
 
 #include <json-glib/json-glib.h>

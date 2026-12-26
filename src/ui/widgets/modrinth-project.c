@@ -901,7 +901,7 @@ load_project (ProjectView *view)
 
 void
 nuvashalauncher_modrinth_project_present (GtkWidget *parent,
-                                         const NuvashaLauncherModrinthProject *project)
+                                         const NuvashaLauncherCatalogProject *project)
 {
   /* Datapacks have their own nested navigation inside Worlds. Use the
    * browser's outer view so Back returns to that exact world and search. */
@@ -931,7 +931,8 @@ nuvashalauncher_modrinth_project_present (GtkWidget *parent,
       gtk_box_append (content, summary);
     }
 
-  gboolean is_cf = project->is_curseforge || project_id_is_curseforge (project->project_id);
+  gboolean is_cf = (project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE) ||
+                   project_id_is_curseforge (project->project_id);
   ProjectView *view = g_new0 (ProjectView, 1);
   view->id = g_strdup (project->project_id);
   view->is_curseforge = is_cf;

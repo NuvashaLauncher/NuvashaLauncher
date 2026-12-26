@@ -29,6 +29,9 @@ struct _NuvashaLauncherInstanceManager
   guint dir_check_debounce_source;
   gboolean dir_check_in_flight;
   gboolean dir_check_again;
+
+  NuvashaLauncherInstanceRecoveryFunc recovery_func;
+  NuvashaLauncherInstanceRecoveryClearFunc recovery_clear_func;
 };
 
 extern guint nuvashalauncher_instance_manager_signals[NUVASHALAUNCHER_INSTANCE_MANAGER_N_SIGNALS];

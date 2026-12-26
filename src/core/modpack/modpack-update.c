@@ -238,7 +238,7 @@ nuvashalauncher_modpack_metadata_write (const char                           *di
 gboolean
 nuvashalauncher_modpack_link_publication (const char                           *directory,
                                           const char                           *archive_hash,
-                                          const NuvashaLauncherModrinthVersion *version,
+                                          const NuvashaLauncherCatalogVersion *version,
                                           GError                              **error)
 {
   g_autoptr (NuvashaLauncherModpackMetadata) meta =
@@ -246,7 +246,7 @@ nuvashalauncher_modpack_link_publication (const char                           *
 
   if (meta == NULL || meta->archive_sha1 == NULL ||
       g_ascii_strcasecmp (meta->archive_sha1, archive_hash) != 0 ||
-      !nuvashalauncher_modrinth_version_has_hash (version, meta->archive_sha1) ||
+      !nuvashalauncher_catalog_version_has_hash (version, meta->archive_sha1) ||
       version->project_id == NULL || version->version_id == NULL ||
       version->version_type == NULL || version->version_number == NULL || !version->has_published_usec)
     {
@@ -274,7 +274,7 @@ on_publication_identified (GObject *source G_GNUC_UNUSED,
                            GAsyncResult *result, gpointer user_data)
 {
   g_autoptr (NuvashaLauncherInstance) instance = user_data;
-  g_autoptr (NuvashaLauncherModrinthVersion) version =
+  g_autoptr (NuvashaLauncherCatalogVersion) version =
     nuvashalauncher_modrinth_version_by_hash_finish (result, NULL);
   if (version == NULL || nuvashalauncher_instance_is_updating_modpack (instance))
     return;

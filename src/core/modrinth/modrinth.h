@@ -181,7 +181,7 @@ NuvashaLauncherTaskScope *nuvashalauncher_modrinth_versions_async (const char *p
                                            GAsyncReadyCallback callback,
                                            gpointer user_data);
 
-/* (transfer full) the NuvashaLauncherModrinthVersion* of what fits, newest first.
+/* (transfer full) the NuvashaLauncherCatalogVersion* of what fits, newest first.
  * NULL on error. */
 NuvashaLauncherTaskScope *nuvashalauncher_modrinth_modpack_versions_async (
   const char *project_id, GAsyncReadyCallback callback, gpointer user_data);
@@ -267,10 +267,10 @@ GPtrArray *nuvashalauncher_modrinth_versions_from_node (JsonNode    *root,
 /* One version out of one version object. NULL when the answer is not a
  * version with a file to install. What a hash lookup and an update check
  * both parse. */
-NuvashaLauncherModrinthVersion *nuvashalauncher_modrinth_version_from_json (const char  *json,
+NuvashaLauncherCatalogVersion *nuvashalauncher_modrinth_version_from_json (const char  *json,
                                                    gssize       length,
                                                    GError     **error);
-NuvashaLauncherModrinthVersion *nuvashalauncher_modrinth_version_from_node (JsonNode    *root,
+NuvashaLauncherCatalogVersion *nuvashalauncher_modrinth_version_from_node (JsonNode    *root,
                                                                             GError     **error);
 
 /* The one rule of compatibility, and the reason nothing incompatible is
@@ -280,7 +280,7 @@ NuvashaLauncherModrinthVersion *nuvashalauncher_modrinth_version_from_node (Json
  * and a shader pack are loaded by the game itself, so the Minecraft
  * version is all that decides them. FALSE means the version must not be
  * offered for that instance. */
-gboolean nuvashalauncher_modrinth_version_fits (NuvashaLauncherModrinthVersion *version,
+gboolean nuvashalauncher_modrinth_version_fits (NuvashaLauncherCatalogVersion *version,
                                     NuvashaLauncherContentType      type,
                                     const char         *minecraft_version,
                                     const char         *loader);
@@ -303,11 +303,11 @@ NuvashaLauncherTaskScope *nuvashalauncher_modrinth_version_by_hash_async (const 
                                                    gpointer user_data);
 
 /* (transfer full). NULL on error. */
-NuvashaLauncherModrinthVersion *nuvashalauncher_modrinth_version_by_hash_finish (GAsyncResult  *result,
+NuvashaLauncherCatalogVersion *nuvashalauncher_modrinth_version_by_hash_finish (GAsyncResult  *result,
                                                          GError       **error);
 
 /* Parse a batch hash-update response object (hash -> version) from JSON.
- * (transfer full) GHashTable* mapping char* sha1 -> NuvashaLauncherModrinthVersion*. */
+ * (transfer full) GHashTable* mapping char* sha1 -> NuvashaLauncherCatalogVersion*. */
 GHashTable *nuvashalauncher_modrinth_updates_from_json (const char  *json,
                                                         gssize       length,
                                                         GError     **error);
@@ -316,7 +316,7 @@ NuvashaLauncherTaskScope *nuvashalauncher_modrinth_channel_updates_async (
   NuvashaLauncherContentType type, GPtrArray *hashes, const char *minecraft_version,
   const char *loader, const char *channel, GAsyncReadyCallback callback, gpointer user_data);
 
-/* (transfer full) GHashTable* mapping char* sha1 -> NuvashaLauncherModrinthVersion*.
+/* (transfer full) GHashTable* mapping char* sha1 -> NuvashaLauncherCatalogVersion*.
  * NULL on error. */
 GHashTable *nuvashalauncher_modrinth_updates_by_hashes_finish (GAsyncResult  *result,
                                                                GError       **error);
@@ -328,7 +328,7 @@ NuvashaLauncherTaskScope *nuvashalauncher_modrinth_versions_by_hashes_async (
   GAsyncReadyCallback  callback,
   gpointer             user_data);
 
-/* (transfer full) GHashTable* mapping char* sha1 -> NuvashaLauncherModrinthVersion*.
+/* (transfer full) GHashTable* mapping char* sha1 -> NuvashaLauncherCatalogVersion*.
  * NULL on error. */
 GHashTable *nuvashalauncher_modrinth_versions_by_hashes_finish (GAsyncResult  *result,
                                                                 GError       **error);
@@ -364,8 +364,8 @@ GHashTable *nuvashalauncher_modrinth_projects_by_ids_finish (GAsyncResult  *resu
  * names no project, which is the one dependency that cannot be
  * fetched.
  *
- * (transfer full) the NuvashaLauncherModrinthDependency*. */
-GPtrArray *nuvashalauncher_modrinth_resolve_install (NuvashaLauncherModrinthVersion *version,
+ * (transfer full) the NuvashaLauncherCatalogDependency*. */
+GPtrArray *nuvashalauncher_modrinth_resolve_install (NuvashaLauncherCatalogVersion *version,
                                          GHashTable        *installed,
                                          GPtrArray        **conflicts,
                                          GError           **error);

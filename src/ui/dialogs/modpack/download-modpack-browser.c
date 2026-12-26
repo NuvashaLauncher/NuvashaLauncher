@@ -477,7 +477,7 @@ update_modpack_selection_ui (NuvashaLauncherDownloadModpackDialog *self)
 }
 
 static void
-on_modpack_row_toggled (NuvashaLauncherModrinthProject *project,
+on_modpack_row_toggled (NuvashaLauncherCatalogProject *project,
                         gboolean                        selected,
                         gpointer                        user_data)
 {
@@ -489,7 +489,7 @@ on_modpack_row_toggled (NuvashaLauncherModrinthProject *project,
 }
 
 static void
-on_modpack_row_versions (NuvashaLauncherModrinthProject *project,
+on_modpack_row_versions (NuvashaLauncherCatalogProject *project,
                          gpointer                        user_data)
 {
   modpack_choose_version (NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data), project);
@@ -549,7 +549,7 @@ results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModr
       g_list_store_remove_all (self->results_store);
       g_clear_pointer (&self->hits, g_ptr_array_unref);
       self->hits = g_ptr_array_new_with_free_func (
-          (GDestroyNotify) nuvashalauncher_modrinth_project_free);
+          (GDestroyNotify) nuvashalauncher_catalog_project_free);
       self->total = results != NULL ? results->total_hits : 0;
       g_hash_table_remove_all (self->seen_ids);
 
@@ -577,15 +577,15 @@ results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModr
 
       for (guint i = 0; i < results->projects->len; i++)
         {
-          NuvashaLauncherModrinthProject *project =
+          NuvashaLauncherCatalogProject *project =
               g_ptr_array_index (results->projects, i);
 
           if (g_hash_table_contains (self->seen_ids, project->project_id))
             continue;
 
           g_hash_table_add (self->seen_ids, g_strdup (project->project_id));
-          NuvashaLauncherModrinthProject *stored =
-            nuvashalauncher_modrinth_project_copy (project);
+          NuvashaLauncherCatalogProject *stored =
+            nuvashalauncher_catalog_project_copy (project);
           g_ptr_array_add (self->hits, stored);
 
           gboolean selected = self->selected_projects != NULL &&
@@ -787,7 +787,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
       results = g_new0 (NuvashaLauncherModrinthResults, 1);
       results->total_hits = cf_res->total_count;
       results->projects = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_modrinth_project_free);
+        (GDestroyNotify) nuvashalauncher_catalog_project_free);
       for (guint i = 0; i < cf_res->projects->len; i++)
         g_ptr_array_add (results->projects,
                          nuvashalauncher_curseforge_project_to_modrinth (

@@ -65,7 +65,7 @@ test_search_parse_and_pagination_cap (void)
   g_assert_cmpstr (p->name, ==, "Just Enough Items (JEI)");
   g_assert_cmpstr (p->author, ==, "mezz");
 
-  g_autoptr (NuvashaLauncherModrinthProject) converted =
+  g_autoptr (NuvashaLauncherCatalogProject) converted =
     nuvashalauncher_curseforge_project_to_modrinth (p);
   g_assert_cmpstr (converted->project_id, ==, "238222");
   g_assert_cmpstr (converted->title, ==, "Just Enough Items (JEI)");
@@ -234,9 +234,9 @@ test_files_date_sort_and_loader_compat (void)
   g_assert_true (f0->has_published_usec);
   g_assert_cmpuint (f0->downloads, ==, 500);
 
-  g_autoptr (NuvashaLauncherModrinthVersion) v =
+  g_autoptr (NuvashaLauncherCatalogVersion) v =
     nuvashalauncher_curseforge_file_to_modrinth_version (f0);
-  g_assert_true (v->is_curseforge);
+  g_assert_cmpint (v->provider, ==, NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
   g_assert_null (v->version_number);
   g_assert_cmpstr (v->date_published, ==, "2025-06-15T12:30:00Z");
   g_assert_true (v->has_published_usec);
@@ -292,14 +292,14 @@ test_file_to_modrinth_version_and_unsafe_filename (void)
   g_assert_cmpuint (files->len, ==, 1);
 
   NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (files, 0);
-  g_autoptr (NuvashaLauncherModrinthVersion) v =
+  g_autoptr (NuvashaLauncherCatalogVersion) v =
     nuvashalauncher_curseforge_file_to_modrinth_version (f);
   g_assert_nonnull (v);
   g_assert_cmpstr (v->version_id, ==, "2001");
   g_assert_cmpstr (v->project_id, ==, "238222");
   g_assert_cmpstr (v->version_type, ==, "beta");
   g_assert_cmpuint (v->files->len, ==, 1);
-  NuvashaLauncherModrinthFile *mf = g_ptr_array_index (v->files, 0);
+  NuvashaLauncherCatalogFile *mf = g_ptr_array_index (v->files, 0);
   g_assert_cmpstr (mf->filename, ==, "safe-mod.jar");
   g_assert_cmpstr (mf->sha1, ==, "cafebabe");
 

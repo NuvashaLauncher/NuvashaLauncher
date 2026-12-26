@@ -53,7 +53,7 @@ nuvashalauncher_modrinth_add_version_badge (AdwActionRow *row, const char *type)
 struct _NuvashaLauncherModrinthRowItem
 {
   GObject parent_instance;
-  NuvashaLauncherModrinthProject *project; /* owned copy */
+  NuvashaLauncherCatalogProject *project; /* owned copy */
   char *one_line_description;
   gboolean selected;
 };
@@ -74,7 +74,7 @@ nuvashalauncher_modrinth_row_item_finalize (GObject *object)
 {
   NuvashaLauncherModrinthRowItem *self = NUVASHALAUNCHER_MODRINTH_ROW_ITEM (object);
 
-  g_clear_pointer (&self->project, nuvashalauncher_modrinth_project_free);
+  g_clear_pointer (&self->project, nuvashalauncher_catalog_project_free);
   g_clear_pointer (&self->one_line_description, g_free);
   G_OBJECT_CLASS (nuvashalauncher_modrinth_row_item_parent_class)->finalize (object);
 }
@@ -95,13 +95,13 @@ nuvashalauncher_modrinth_row_item_init (NuvashaLauncherModrinthRowItem *self G_G
 }
 
 NuvashaLauncherModrinthRowItem *
-nuvashalauncher_modrinth_row_item_new (NuvashaLauncherModrinthProject *project,
+nuvashalauncher_modrinth_row_item_new (NuvashaLauncherCatalogProject *project,
                                        gboolean                        selected)
 {
   NuvashaLauncherModrinthRowItem *item =
     g_object_new (NUVASHALAUNCHER_TYPE_MODRINTH_ROW_ITEM, NULL);
 
-  item->project = nuvashalauncher_modrinth_project_copy (project);
+  item->project = nuvashalauncher_catalog_project_copy (project);
   item->selected = selected;
   return item;
 }
@@ -146,7 +146,7 @@ nuvashalauncher_modrinth_format_one_line (const char *text)
 
 void
 nuvashalauncher_modrinth_selection_set (GHashTable                     **selected_projects,
-                                        NuvashaLauncherModrinthProject  *project,
+                                        NuvashaLauncherCatalogProject  *project,
                                         gboolean                         selected)
 {
   g_return_if_fail (selected_projects != NULL);
@@ -157,14 +157,14 @@ nuvashalauncher_modrinth_selection_set (GHashTable                     **selecte
   if (*selected_projects == NULL)
     *selected_projects =
       g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
-                             (GDestroyNotify) nuvashalauncher_modrinth_project_free);
+                             (GDestroyNotify) nuvashalauncher_catalog_project_free);
 
   if (selected)
     {
       if (!g_hash_table_contains (*selected_projects, project->project_id))
         g_hash_table_insert (*selected_projects,
                              g_strdup (project->project_id),
-                             nuvashalauncher_modrinth_project_copy (project));
+                             nuvashalauncher_catalog_project_copy (project));
     }
   else
     {
@@ -199,13 +199,13 @@ nuvashalauncher_modrinth_selection_collect (GHashTable *selected_projects)
     return NULL;
 
   GPtrArray *projects = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_modrinth_project_free);
+    (GDestroyNotify) nuvashalauncher_catalog_project_free);
   GHashTableIter iter;
   gpointer key, value;
 
   g_hash_table_iter_init (&iter, selected_projects);
   while (g_hash_table_iter_next (&iter, &key, &value))
-    g_ptr_array_add (projects, nuvashalauncher_modrinth_project_copy (value));
+    g_ptr_array_add (projects, nuvashalauncher_catalog_project_copy (value));
 
   return projects;
 }
@@ -526,7 +526,7 @@ on_version_picker_closed (AdwDialog *dialog, gpointer user_data)
 }
 
 char *
-nuvashalauncher_modrinth_modpack_version_title (const NuvashaLauncherModrinthVersion *version)
+nuvashalauncher_modrinth_modpack_version_title (const NuvashaLauncherCatalogVersion *version)
 {
   const char *name = version->version_number != NULL ? version->version_number : version->name;
   const char *game = version->game_versions != NULL && version->game_versions->len > 0
@@ -660,7 +660,7 @@ version_picker_state_free (gpointer data)
   g_free (state);
 }
 
-static NuvashaLauncherModrinthVersion *
+static NuvashaLauncherCatalogVersion *
 picker_selected_version (VersionPickerState *state)
 {
   GtkListBoxRow *row = gtk_list_box_get_selected_row (state->list);
@@ -670,7 +670,7 @@ picker_selected_version (VersionPickerState *state)
 static void
 picker_refresh_button (VersionPickerState *state)
 {
-  NuvashaLauncherModrinthVersion *version = picker_selected_version (state);
+  NuvashaLauncherCatalogVersion *version = picker_selected_version (state);
   gtk_widget_set_sensitive (GTK_WIDGET (state->list), !state->working);
   const char *label = state->updates_existing
     ? (state->working ? _("Updating…") : _("Update"))
@@ -696,7 +696,7 @@ on_picker_install_clicked (GtkButton *button, AdwDialog *dialog)
   if (state == NULL || state->working)
     return;
 
-  NuvashaLauncherModrinthVersion *version = picker_selected_version (state);
+  NuvashaLauncherCatalogVersion *version = picker_selected_version (state);
   if (version != NULL && !g_hash_table_contains (state->installed, version->version_id))
     state->install (button, version, state->user_data);
 }
@@ -729,7 +729,7 @@ nuvashalauncher_modrinth_version_picker_mark_installed (AdwDialog *dialog,
   for (guint i = 0; i < state->loaded; i++)
     {
       GtkListBoxRow *row = gtk_list_box_get_row_at_index (state->list, i);
-      NuvashaLauncherModrinthVersion *version = g_ptr_array_index (state->versions, i);
+      NuvashaLauncherCatalogVersion *version = g_ptr_array_index (state->versions, i);
       gtk_widget_set_visible (g_object_get_data (G_OBJECT (row), "installed-label"),
                               g_hash_table_contains (state->installed, version->version_id));
     }
@@ -746,7 +746,7 @@ version_picker_append_batch (VersionPickerState *state)
   guint end = MIN (state->loaded + VERSION_PICKER_BATCH_SIZE, state->versions->len);
   for (; state->loaded < end; state->loaded++)
     {
-      NuvashaLauncherModrinthVersion *version = g_ptr_array_index (state->versions, state->loaded);
+      NuvashaLauncherCatalogVersion *version = g_ptr_array_index (state->versions, state->loaded);
       GtkWidget *row = state->build_row (version);
       nuvashalauncher_ui_compact_version_row (ADW_ACTION_ROW (row));
       GtkWidget *installed = gtk_label_new (_("Installed"));
@@ -755,9 +755,9 @@ version_picker_append_batch (VersionPickerState *state)
       gtk_widget_set_visible (installed, is_installed);
       adw_action_row_add_suffix (ADW_ACTION_ROW (row), installed);
       g_object_set_data (G_OBJECT (row), "installed-label", installed);
-      if (version->is_curseforge)
+      if (version->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
         {
-          NuvashaLauncherModrinthFile *pf = nuvashalauncher_modrinth_version_primary_file (version);
+          NuvashaLauncherCatalogFile *pf = nuvashalauncher_catalog_version_primary_file (version);
           if (pf == NULL || pf->url == NULL || pf->url[0] == '\0')
             {
               GtkWidget *manual = gtk_label_new (_("Manual download"));

@@ -100,8 +100,8 @@ dialog_dispose (GObject *object)
   self->version_catalog = NULL;
   nuvashalauncher_task_scope_unref (self->scope);
   self->scope = NULL;
-  g_clear_pointer (&self->project, nuvashalauncher_modrinth_project_free);
-  g_clear_pointer (&self->version, nuvashalauncher_modrinth_version_free);
+  g_clear_pointer (&self->project, nuvashalauncher_catalog_project_free);
+  g_clear_pointer (&self->version, nuvashalauncher_catalog_version_free);
   g_clear_pointer (&self->modpack, nuvashalauncher_modpack_free);
   g_clear_object (&self->results_store);
   g_clear_pointer (&self->hits, g_ptr_array_unref);

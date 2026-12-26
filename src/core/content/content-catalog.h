@@ -45,6 +45,15 @@ const char *nuvashalauncher_content_type_extension (NuvashaLauncherContentType t
 const char *nuvashalauncher_content_type_icon (NuvashaLauncherContentType type);
 
 /* ---------------------------------------------------------- *
+ * Catalog providers
+ * ---------------------------------------------------------- */
+
+typedef enum {
+  NUVASHALAUNCHER_PROVIDER_MODRINTH = 0,
+  NUVASHALAUNCHER_PROVIDER_CURSEFORGE,
+} NuvashaLauncherCatalogProvider;
+
+/* ---------------------------------------------------------- *
  * Catalog project, file, dependency, and version models
  * ---------------------------------------------------------- */
 
@@ -57,21 +66,21 @@ typedef struct {
   char *icon_url;
   guint64 downloads;
   guint64 followers;
-  gboolean is_curseforge;
+  NuvashaLauncherCatalogProvider provider;
 
   /* What the /search answer also said: every Minecraft version the
    * project lists itself for, and what it tags itself with. */
   GPtrArray *versions;
   GPtrArray *categories;
-} NuvashaLauncherModrinthProject;
+} NuvashaLauncherCatalogProject;
 
-void nuvashalauncher_modrinth_project_free (NuvashaLauncherModrinthProject *project);
+void nuvashalauncher_catalog_project_free (NuvashaLauncherCatalogProject *project);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherModrinthProject, nuvashalauncher_modrinth_project_free)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCatalogProject, nuvashalauncher_catalog_project_free)
 
 /* A copy of @project, so that a list of rows can own its own of what it
  * shows. (transfer full) */
-NuvashaLauncherModrinthProject *nuvashalauncher_modrinth_project_copy (NuvashaLauncherModrinthProject *project);
+NuvashaLauncherCatalogProject *nuvashalauncher_catalog_project_copy (NuvashaLauncherCatalogProject *project);
 
 typedef struct {
   char *filename;
@@ -80,11 +89,11 @@ typedef struct {
   char *sha512;
   goffset size;
   gboolean primary;
-} NuvashaLauncherModrinthFile;
+} NuvashaLauncherCatalogFile;
 
-void nuvashalauncher_modrinth_file_free (NuvashaLauncherModrinthFile *file);
+void nuvashalauncher_catalog_file_free (NuvashaLauncherCatalogFile *file);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherModrinthFile, nuvashalauncher_modrinth_file_free)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCatalogFile, nuvashalauncher_catalog_file_free)
 
 /* What a version depends on, as published by the provider. */
 typedef enum {
@@ -92,26 +101,26 @@ typedef enum {
   NUVASHALAUNCHER_DEPENDENCY_OPTIONAL,      /* it runs better with it */
   NUVASHALAUNCHER_DEPENDENCY_EMBEDDED,      /* already inside this file */
   NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE   /* it does not run with this */
-} NuvashaLauncherModrinthDependencyType;
+} NuvashaLauncherCatalogDependencyType;
 
-const char *nuvashalauncher_modrinth_dependency_to_string (NuvashaLauncherModrinthDependencyType type);
+const char *nuvashalauncher_catalog_dependency_to_string (NuvashaLauncherCatalogDependencyType type);
 
 typedef struct {
-  NuvashaLauncherModrinthDependencyType type;
+  NuvashaLauncherCatalogDependencyType type;
   char *project_id;  /* NULL: only a file name was given */
   char *version_id;  /* NULL: any version of the project will do */
   char *file_name;   /* NULL: the primary file of the project */
-} NuvashaLauncherModrinthDependency;
+} NuvashaLauncherCatalogDependency;
 
-void nuvashalauncher_modrinth_dependency_free (NuvashaLauncherModrinthDependency *dependency);
+void nuvashalauncher_catalog_dependency_free (NuvashaLauncherCatalogDependency *dependency);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherModrinthDependency,
-                               nuvashalauncher_modrinth_dependency_free)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCatalogDependency,
+                               nuvashalauncher_catalog_dependency_free)
 
 /* A copy of @dependency, so that a caller can hold it without keeping
  * the version it came from alive. (transfer full) */
-NuvashaLauncherModrinthDependency *nuvashalauncher_modrinth_dependency_copy (
-    NuvashaLauncherModrinthDependency *dependency);
+NuvashaLauncherCatalogDependency *nuvashalauncher_catalog_dependency_copy (
+    NuvashaLauncherCatalogDependency *dependency);
 
 /* One published version of a project: the files it is made of and what
  * it needs beside them. */
@@ -126,30 +135,30 @@ typedef struct {
   gint64 published_usec;
   gboolean has_published_usec;
   guint64 downloads;
-  gboolean is_curseforge;
+  NuvashaLauncherCatalogProvider provider;
   GPtrArray *game_versions;  /* const char* */
   GPtrArray *loaders;        /* const char* */
-  GPtrArray *files;          /* NuvashaLauncherModrinthFile* */
-  GPtrArray *dependencies;   /* NuvashaLauncherModrinthDependency* */
-} NuvashaLauncherModrinthVersion;
+  GPtrArray *files;          /* NuvashaLauncherCatalogFile* */
+  GPtrArray *dependencies;   /* NuvashaLauncherCatalogDependency* */
+} NuvashaLauncherCatalogVersion;
 
-void nuvashalauncher_modrinth_version_free (NuvashaLauncherModrinthVersion *version);
+void nuvashalauncher_catalog_version_free (NuvashaLauncherCatalogVersion *version);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherModrinthVersion, nuvashalauncher_modrinth_version_free)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCatalogVersion, nuvashalauncher_catalog_version_free)
 
 /* A copy of @version, so that something can be kept after the list it
  * was read from is gone. (transfer full) */
-NuvashaLauncherModrinthVersion *nuvashalauncher_modrinth_version_copy (NuvashaLauncherModrinthVersion *version);
+NuvashaLauncherCatalogVersion *nuvashalauncher_catalog_version_copy (NuvashaLauncherCatalogVersion *version);
 
 /* The file an install writes: the primary one, or the first when the
  * version marks none as primary. NULL when the version holds no file.
  * Borrowed from @version. */
-NuvashaLauncherModrinthFile *nuvashalauncher_modrinth_version_primary_file (NuvashaLauncherModrinthVersion *version);
+NuvashaLauncherCatalogFile *nuvashalauncher_catalog_version_primary_file (NuvashaLauncherCatalogVersion *version);
 
 /* TRUE when @version carries a file whose sha1 is @sha1: the update
  * endpoint answers with the newest version that fits, and that version
  * can be the one already installed. */
-gboolean nuvashalauncher_modrinth_version_has_hash (const NuvashaLauncherModrinthVersion *version,
+gboolean nuvashalauncher_catalog_version_has_hash (const NuvashaLauncherCatalogVersion *version,
                                                     const char                           *sha1);
 
 G_END_DECLS

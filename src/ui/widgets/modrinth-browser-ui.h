@@ -25,7 +25,7 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherModrinthRowItem,
                       NUVASHALAUNCHER, MODRINTH_ROW_ITEM, GObject)
 
 NuvashaLauncherModrinthRowItem *nuvashalauncher_modrinth_row_item_new (
-  NuvashaLauncherModrinthProject *project,
+  NuvashaLauncherCatalogProject *project,
   gboolean                        selected);
 
 void nuvashalauncher_modrinth_row_item_set_selected (
@@ -33,12 +33,12 @@ void nuvashalauncher_modrinth_row_item_set_selected (
   gboolean                        selected);
 
 typedef void (*NuvashaLauncherModrinthRowToggleFunc) (
-  NuvashaLauncherModrinthProject *project,
+  NuvashaLauncherCatalogProject *project,
   gboolean                        selected,
   gpointer                        user_data);
 
 typedef void (*NuvashaLauncherModrinthRowVersionsFunc) (
-  NuvashaLauncherModrinthProject *project,
+  NuvashaLauncherCatalogProject *project,
   gpointer                        user_data);
 
 /* Creates a virtualized GtkListView backed by @store (which must hold
@@ -55,7 +55,7 @@ GtkListView *nuvashalauncher_modrinth_list_view_new (
  * demand). */
 void nuvashalauncher_modrinth_selection_set (
   GHashTable                     **selected_projects,
-  NuvashaLauncherModrinthProject  *project,
+  NuvashaLauncherCatalogProject  *project,
   gboolean                         selected);
 
 /* Clears @selected_projects and unchecks every item currently in @store. */
@@ -73,14 +73,14 @@ GPtrArray *nuvashalauncher_modrinth_selection_collect (
 char *nuvashalauncher_modrinth_format_one_line (const char *text);
 
 typedef GtkWidget *(*NuvashaLauncherModrinthVersionRowFunc) (
-  NuvashaLauncherModrinthVersion *version);
+  NuvashaLauncherCatalogVersion *version);
 typedef void (*NuvashaLauncherModrinthVersionInstallFunc) (
-  GtkButton *button, NuvashaLauncherModrinthVersion *version, gpointer user_data);
+  GtkButton *button, NuvashaLauncherCatalogVersion *version, gpointer user_data);
 
 /* Opens a modal AdwDialog with a loading spinner for picking a Modrinth
  * version. Returns NULL if @active_slot already points to an open picker.
  * Closing the dialog cancels @cancellable and clears *@active_slot. */
-char *nuvashalauncher_modrinth_modpack_version_title (const NuvashaLauncherModrinthVersion *version);
+char *nuvashalauncher_modrinth_modpack_version_title (const NuvashaLauncherCatalogVersion *version);
 
 AdwDialog *nuvashalauncher_modrinth_version_picker_open (
   GtkWidget    *parent,

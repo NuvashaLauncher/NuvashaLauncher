@@ -49,8 +49,9 @@ typedef void (*NuvashaLauncherInstanceRecoveryClearFunc) (
 /* Optional recovery hooks invoked when loading instances (used by modpack
  * update recovery without coupling instance-manager to modpack). */
 void nuvashalauncher_instance_manager_set_recovery_hooks (
-  NuvashaLauncherInstanceRecoveryFunc      recover_func,
-  NuvashaLauncherInstanceRecoveryClearFunc clear_func);
+  NuvashaLauncherInstanceManager           *self,
+  NuvashaLauncherInstanceRecoveryFunc       recover_func,
+  NuvashaLauncherInstanceRecoveryClearFunc  clear_func);
 
 /* @data_dir is the directory holding external-instances.json and the "instances"
  * subdirectory; NULL means g_get_user_data_dir()/nuvashalauncher. Nothing is read

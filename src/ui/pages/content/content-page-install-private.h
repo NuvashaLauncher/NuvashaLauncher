@@ -27,7 +27,7 @@ typedef struct {
 } InstallFile;
 
 void content_install_file_free (InstallFile *file);
-InstallFile *content_install_file_of (NuvashaLauncherModrinthVersion *version,
+InstallFile *content_install_file_of (NuvashaLauncherCatalogVersion *version,
                                       const char *replaces,
                                       gboolean disabled,
                                       const char *project_name);

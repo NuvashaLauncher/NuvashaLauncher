@@ -229,7 +229,7 @@ gboolean nuvashalauncher_modpack_metadata_write (const char                     
 
 void nuvashalauncher_modpack_identify_publication (NuvashaLauncherInstance *instance);
 gboolean nuvashalauncher_modpack_link_publication (const char *directory, const char *archive_hash,
-  const NuvashaLauncherModrinthVersion *version, GError **error);
+  const NuvashaLauncherCatalogVersion *version, GError **error);
 NuvashaLauncherTaskScope *nuvashalauncher_modpack_stage_async (
   NuvashaLauncherModpack *modpack, const char *directory, const GPtrArray *optional_files,
   GAsyncReadyCallback callback, gpointer user_data);

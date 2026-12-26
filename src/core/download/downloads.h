@@ -52,6 +52,9 @@ NuvashaLauncherDownloads *nuvashalauncher_downloads_new (void);
 NuvashaLauncherDownloads *nuvashalauncher_downloads_get_default (void);
 NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_own_service (NuvashaLauncherDownloads *self);
 NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_service (void);
+void nuvashalauncher_downloads_set_own_redirect_validator (
+  NuvashaLauncherDownloads            *self,
+  NuvashaLauncherDownloadRedirectFunc  validator);
 void nuvashalauncher_downloads_set_redirect_validator (NuvashaLauncherDownloadRedirectFunc validator);
 
 /* Active UI-operation key tracking (e.g. "java:<dir>", "modpack:<id>",

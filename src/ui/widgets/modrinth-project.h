@@ -11,7 +11,7 @@
 G_BEGIN_DECLS
 
 void nuvashalauncher_modrinth_project_present (GtkWidget *parent,
-                                             const NuvashaLauncherModrinthProject *project);
+                                             const NuvashaLauncherCatalogProject *project);
 
 G_END_DECLS
 

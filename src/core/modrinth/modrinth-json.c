@@ -23,75 +23,6 @@ nuvashalauncher_modrinth_error_quark (void)
 }
 
 /* ---------------------------------------------------------- *
- * The kinds of content
- * ---------------------------------------------------------- */
-
-const char *
-nuvashalauncher_content_type_to_string (NuvashaLauncherContentType type)
-{
-  switch (type)
-    {
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      return "resourcepack";
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      return "shader";
-    case NUVASHALAUNCHER_CONTENT_MODPACK:
-      return "modpack";
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      return "datapack";
-    case NUVASHALAUNCHER_CONTENT_MOD:
-    default:
-      return "mod";
-    }
-}
-
-const char *
-nuvashalauncher_content_type_folder (NuvashaLauncherContentType type)
-{
-  switch (type)
-    {
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      return "resourcepacks";
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      return "shaderpacks";
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      return "datapacks";
-    case NUVASHALAUNCHER_CONTENT_MOD:
-    default:
-      return "mods";
-    }
-}
-
-gboolean
-nuvashalauncher_content_type_needs_loader (NuvashaLauncherContentType type)
-{
-  return type == NUVASHALAUNCHER_CONTENT_MOD;
-}
-
-const char *
-nuvashalauncher_content_type_extension (NuvashaLauncherContentType type)
-{
-  if (type == NUVASHALAUNCHER_CONTENT_MODPACK)
-    return ".mrpack";
-  return nuvashalauncher_content_type_needs_loader (type) ? ".jar" : ".zip";
-}
-
-const char *
-nuvashalauncher_content_type_icon (NuvashaLauncherContentType type)
-{
-  switch (type)
-    {
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      return "image-x-generic-symbolic";
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      return "applications-graphics-symbolic";
-    case NUVASHALAUNCHER_CONTENT_MOD:
-    default:
-      return "package-x-generic-symbolic";
-    }
-}
-
-/* ---------------------------------------------------------- *
  * Reading a JSON answer
  * ---------------------------------------------------------- */
 
@@ -192,35 +123,18 @@ nuvashalauncher_modrinth_loaders_json (const char *loader)
  * Projects
  * ---------------------------------------------------------- */
 
-void
-nuvashalauncher_modrinth_project_free (NuvashaLauncherModrinthProject *project)
-{
-  if (project == NULL)
-    return;
-
-  g_free (project->project_id);
-  g_free (project->slug);
-  g_free (project->title);
-  g_free (project->description);
-  g_free (project->author);
-  g_free (project->icon_url);
-  g_clear_pointer (&project->versions, g_ptr_array_unref);
-  g_clear_pointer (&project->categories, g_ptr_array_unref);
-  g_free (project);
-}
-
 /* One entry of a /search answer. Everything a result row shows is here,
  * so that listing a page of results costs no request per row. */
-static NuvashaLauncherModrinthProject *
+static NuvashaLauncherCatalogProject *
 project_from_hit (JsonNode *hit, GError **error)
 {
-  NuvashaLauncherModrinthProject *project = g_new0 (NuvashaLauncherModrinthProject, 1);
+  NuvashaLauncherCatalogProject *project = g_new0 (NuvashaLauncherCatalogProject, 1);
 
   if (!nuvashalauncher_json_require_string (hit, "project_id", &project->project_id,
                                 error) ||
       !nuvashalauncher_json_require_string (hit, "slug", &project->slug, error))
     {
-      nuvashalauncher_modrinth_project_free (project);
+      nuvashalauncher_catalog_project_free (project);
       return NULL;
     }
 
@@ -579,7 +493,7 @@ nuvashalauncher_modrinth_results_from_node (JsonNode *root, GError **error)
 
   results = g_new0 (NuvashaLauncherModrinthResults, 1);
   results->projects =
-    g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_modrinth_project_free);
+    g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_catalog_project_free);
   results->total_hits = (guint64) nuvashalauncher_json_int (root, "total_hits", 0);
 
   {
@@ -597,7 +511,7 @@ nuvashalauncher_modrinth_results_from_node (JsonNode *root, GError **error)
 
         {
           g_autoptr (GError) result_error = NULL;
-          NuvashaLauncherModrinthProject *project = project_from_hit (hit, &result_error);
+          NuvashaLauncherCatalogProject *project = project_from_hit (hit, &result_error);
 
           if (project == NULL)
             {

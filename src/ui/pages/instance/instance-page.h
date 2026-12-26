@@ -48,6 +48,9 @@ void nuvashalauncher_instance_page_add_breakpoint (NuvashaLauncherInstancePage *
 /* Selects the instance's live log view. */
 void nuvashalauncher_instance_page_show_logs (NuvashaLauncherInstancePage *self);
 
+/* Returns the currently selected sidebar row, or NULL. */
+GtkListBoxRow *nuvashalauncher_instance_page_get_selected_sidebar_row (NuvashaLauncherInstancePage *self);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_INSTANCE_PAGE_H */

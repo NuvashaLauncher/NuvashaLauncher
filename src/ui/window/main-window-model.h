@@ -14,7 +14,9 @@
 
 G_BEGIN_DECLS
 
-typedef struct _NuvashaLauncherMainWindowModel NuvashaLauncherMainWindowModel;
+#define NUVASHALAUNCHER_TYPE_MAIN_WINDOW_MODEL (nuvashalauncher_main_window_model_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherMainWindowModel, nuvashalauncher_main_window_model,
+                      NUVASHALAUNCHER, MAIN_WINDOW_MODEL, GObject)
 
 typedef void (*NuvashaLauncherMainWindowModelLauncherStateFunc) (
   NuvashaLauncher            *launcher,
@@ -59,12 +61,9 @@ gboolean nuvashalauncher_main_window_model_launch_instance_full (
   const char                     *server_address,
   GError                        **error);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherMainWindowModel,
-                               nuvashalauncher_main_window_model_unref)
-
 struct _NuvashaLauncherMainWindowModel
 {
-  gatomicrefcount ref_count;
+  GObject parent_instance;
   NuvashaLauncherContext *context;
   NuvashaLauncherInstanceManager *manager;
   NuvashaLauncherDownloadService *download_service;

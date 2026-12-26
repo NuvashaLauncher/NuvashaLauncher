@@ -41,6 +41,7 @@ src/core/app/context.c
 src/core/app/desktop-shortcut.c
 src/core/app/errors.c
 src/core/content/content-browser-model.c
+src/core/content/content-catalog.c
 src/core/content/content-files-icons.c
 src/core/content/content-files-metadata.c
 src/core/content/content-files.c

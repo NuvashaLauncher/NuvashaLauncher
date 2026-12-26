@@ -32,7 +32,7 @@ struct _NuvashaLauncherContentBrowserModel
   GHashTable *project_title_nodes;  /* project id -> GList* in order */
   char *query;
   GPtrArray *categories;            /* char* */
-  GPtrArray *results;               /* NuvashaLauncherModrinthProject* */
+  GPtrArray *results;               /* NuvashaLauncherCatalogProject* */
   guint offset;
   guint64 total_hits;
   gboolean categories_loaded;
@@ -62,9 +62,9 @@ void nuvashalauncher_content_browser_model_set_project_title (
   NuvashaLauncherContentBrowserModel *model,
   const char                         *project_id,
   const char                         *title);
-const NuvashaLauncherModrinthProject *nuvashalauncher_content_browser_model_accept_project (
+const NuvashaLauncherCatalogProject *nuvashalauncher_content_browser_model_accept_project (
   NuvashaLauncherContentBrowserModel *model,
-  NuvashaLauncherModrinthProject     *project);
+  NuvashaLauncherCatalogProject     *project);
 void nuvashalauncher_content_browser_model_advance_offset (
   NuvashaLauncherContentBrowserModel *model,
   guint                               shown);

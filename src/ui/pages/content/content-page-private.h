@@ -20,7 +20,7 @@ typedef struct {
 } PageWatch;
 
 typedef struct {
-  NuvashaLauncherModrinthVersion *version; /* the newer version, owned */
+  NuvashaLauncherCatalogVersion *version; /* the newer version, owned */
   char *title;
   char *path;
   gboolean disabled;
@@ -191,10 +191,10 @@ void show_toast (NuvashaLauncherContentPage *self, const char *message);
 void watch_widget (gpointer field, GtkWidget *widget);
 typedef void (*ContentInstallFinishedFunc) (gboolean success, gpointer user_data);
 
-void start_plan (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthVersion *version,
+void start_plan (NuvashaLauncherContentPage *self, NuvashaLauncherCatalogVersion *version,
                  const char *title, const char *replaces, gboolean disabled);
 void start_plan_direct (NuvashaLauncherContentPage *self,
-                        NuvashaLauncherModrinthVersion *version,
+                        NuvashaLauncherCatalogVersion *version,
                         const char *title,
                         ContentInstallFinishedFunc on_finished,
                         gpointer user_data,
@@ -207,8 +207,8 @@ void remove_duplicate_project_files (NuvashaLauncherContentPage *self,
 void show_error (NuvashaLauncherContentPage *self, const char *what, GError *error);
 char *content_page_base_directory (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
-                                                  NuvashaLauncherModrinthProject *project);
-const char *version_name_of (NuvashaLauncherModrinthVersion *version);
+                                                  NuvashaLauncherCatalogProject *project);
+const char *version_name_of (NuvashaLauncherCatalogVersion *version);
 gboolean nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
                                                    NuvashaLauncherContentFile *file);
 const char *nuvashalauncher_content_page_file_display_name (NuvashaLauncherContentFile *file);

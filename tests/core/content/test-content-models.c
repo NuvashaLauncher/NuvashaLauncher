@@ -48,7 +48,7 @@ test_browser_model (void)
   g_assert_false (model->loading_page);
   g_assert_cmpuint (model->total_hits, ==, 2);
 
-  NuvashaLauncherModrinthProject proj = {
+  NuvashaLauncherCatalogProject proj = {
     .project_id = "AANobbMI",
     .title = "Sodium",
     .description = "Modern rendering engine",

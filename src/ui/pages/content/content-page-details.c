@@ -12,7 +12,7 @@
 
 /* Return the best available display name for a version. */
 const char *
-version_name_of (NuvashaLauncherModrinthVersion *version)
+version_name_of (NuvashaLauncherCatalogVersion *version)
 {
   if (version->name != NULL && *version->name != '\0')
     return version->name;
@@ -25,7 +25,7 @@ version_name_of (NuvashaLauncherModrinthVersion *version)
 
 /* Format a version label with its publication date. */
 static char *
-version_label (NuvashaLauncherModrinthVersion *version)
+version_label (NuvashaLauncherCatalogVersion *version)
 {
   if (version->date_published != NULL && *version->date_published != '\0')
     {
@@ -113,7 +113,7 @@ on_picker_download_finished (gboolean success, gpointer user_data)
 }
 
 static void
-on_picker_install (GtkButton *button, NuvashaLauncherModrinthVersion *version, gpointer user_data)
+on_picker_install (GtkButton *button, NuvashaLauncherCatalogVersion *version, gpointer user_data)
 {
   ContentPickerState *state = user_data;
   if (state->page == NULL || !content_page_can_edit (state->page))
@@ -133,13 +133,13 @@ on_picker_install (GtkButton *button, NuvashaLauncherModrinthVersion *version, g
   PickerDownloadJob *job = g_new0 (PickerDownloadJob, 1);
   job->version_id = g_strdup (id);
   g_weak_ref_init (&job->dialog_ref, state->dialog);
-  start_plan_direct (state->page, nuvashalauncher_modrinth_version_copy (version),
+  start_plan_direct (state->page, nuvashalauncher_catalog_version_copy (version),
                      state->project_title != NULL ? state->project_title : version_name_of (version),
                      on_picker_download_finished, job, picker_download_job_free);
 }
 
 static GtkWidget *
-build_content_version_row (NuvashaLauncherModrinthVersion *version)
+build_content_version_row (NuvashaLauncherCatalogVersion *version)
 {
   g_autofree char *label = version_label (version);
   AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
@@ -196,7 +196,7 @@ on_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   state->dialog = fetch->dialog;
   state->project_title = g_strdup (fetch->project_title);
 
-  NuvashaLauncherModrinthVersion *first = g_ptr_array_index (versions, 0);
+  NuvashaLauncherCatalogVersion *first = g_ptr_array_index (versions, 0);
   NuvashaLauncherContentFile *installed =
     installed_project_file (self, first->project_id);
   nuvashalauncher_modrinth_version_picker_populate (
@@ -243,7 +243,7 @@ on_choose_cf_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result
     }
 
   g_autoptr (GPtrArray) versions = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_modrinth_version_free);
+    (GDestroyNotify) nuvashalauncher_catalog_version_free);
   for (guint i = 0; i < cf_files->len; i++)
     {
       NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (cf_files, i);
@@ -256,7 +256,7 @@ on_choose_cf_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result
   state->dialog = fetch->dialog;
   state->project_title = g_strdup (fetch->project_title);
 
-  NuvashaLauncherModrinthVersion *first = g_ptr_array_index (versions, 0);
+  NuvashaLauncherCatalogVersion *first = g_ptr_array_index (versions, 0);
   NuvashaLauncherContentFile *installed =
     installed_project_file (self, first->project_id);
   nuvashalauncher_modrinth_version_picker_populate (
@@ -267,7 +267,7 @@ on_choose_cf_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result
 
 void
 nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
-                                           NuvashaLauncherModrinthProject *project)
+                                           NuvashaLauncherCatalogProject *project)
 {
   if (self == NULL || project == NULL || project->project_id == NULL)
     return;
