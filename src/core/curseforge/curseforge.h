@@ -58,7 +58,6 @@ void        nuvashalauncher_curseforge_client_clear_cache (
   NuvashaLauncherCurseforgeClient *self);
 
 void        nuvashalauncher_curseforge_set_api_key (const char *api_key);
-const char *nuvashalauncher_curseforge_get_api_key (void);
 gboolean    nuvashalauncher_curseforge_has_api_key (void);
 
 /* Override base URL for tests; NULL resets to NUVASHALAUNCHER_CURSEFORGE_URL. */
@@ -273,14 +272,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_curseforge_description_async (
   gpointer            user_data);
 
 char *nuvashalauncher_curseforge_description_finish (GAsyncResult *result, GError **error);
-
-NuvashaLauncherTaskScope *nuvashalauncher_curseforge_file_changelog_async (
-  guint               mod_id,
-  guint               file_id,
-  GAsyncReadyCallback callback,
-  gpointer            user_data);
-
-char *nuvashalauncher_curseforge_file_changelog_finish (GAsyncResult *result, GError **error);
 
 G_END_DECLS
 

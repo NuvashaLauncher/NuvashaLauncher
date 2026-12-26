@@ -188,7 +188,14 @@ test_cf_export_roundtrip (void)
 }
 
 static void
-test_prism_zip_import (void)
+prism_result_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
+{
+  GAsyncResult **completed = data;
+  *completed = g_object_ref (result);
+}
+
+static void
+test_prism_zip_import (gconstpointer data)
 {
   g_autofree char *tmp = make_tmp_dir ();
   g_autofree char *data_dir = g_build_filename (tmp, "data", NULL);
@@ -207,6 +214,12 @@ test_prism_zip_import (void)
   const char *instance_cfg =
     "[General]\n"
     "name=Prism Exported Pack\n"
+    "OverrideMemory=true\n"
+    "ManagedPackType=modrinth\n"
+    "ManagedPackName=Test Collection\n"
+    "ManagedPackID=collection\n"
+    "ManagedPackVersionID=v1\n"
+    "ManagedPackVersionName=First release\n"
     "MaxMemAlloc=9999999\n"
     "OverrideJavaArgs=true\n"
     "JvmArgs=-XX:+UseG1GC\n";
@@ -234,8 +247,31 @@ test_prism_zip_import (void)
   g_assert_false (nuvashalauncher_modpack_is_curseforge_zip (zip_path));
 
   g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (data_dir);
-  g_autoptr (NuvashaLauncherInstance) inst =
-    nuvashalauncher_modpack_import_prism_zip (manager, zip_path, instances_root, &error);
+  g_autoptr (NuvashaLauncherInstance) inst = NULL;
+  if (GPOINTER_TO_INT (data))
+    {
+      for (guint pass = 0; pass < 2; pass++)
+        {
+          g_autoptr (GCancellable) cancel = g_cancellable_new ();
+          g_autoptr (GAsyncResult) completed = NULL;
+          if (pass == 0)
+            g_cancellable_cancel (cancel);
+          nuvashalauncher_modpack_import_prism_zip_async (
+            manager, zip_path, instances_root, cancel, prism_result_ready, &completed);
+          while (completed == NULL)
+            g_main_context_iteration (NULL, TRUE);
+          inst = nuvashalauncher_modpack_import_prism_zip_finish (manager, completed, &error);
+          if (pass == 0)
+            {
+              g_assert_null (inst);
+              g_assert_error (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+              g_clear_error (&error);
+              g_assert_cmpuint (manager_count (manager), ==, 0);
+            }
+        }
+    }
+  else
+    inst = nuvashalauncher_modpack_import_prism_zip (manager, zip_path, instances_root, &error);
   g_assert_no_error (error);
   g_assert_nonnull (inst);
 
@@ -267,6 +303,13 @@ test_prism_zip_import (void)
 
   g_autofree char *opt_path = g_build_filename (dir, "options.txt", NULL);
   g_assert_true (g_file_test (opt_path, G_FILE_TEST_IS_REGULAR));
+
+  g_autoptr (NuvashaLauncherModpackMetadata) meta = nuvashalauncher_modpack_metadata_read (dir);
+  g_assert_nonnull (meta);
+  g_assert_cmpstr (meta->provider, ==, "Modrinth");
+  g_assert_cmpstr (meta->project_id, ==, "collection");
+  g_assert_cmpstr (meta->version_id, ==, "v1");
+  g_assert_cmpstr (meta->version_name, ==, "First release");
 
   /* .pw.toml must have been imported into Nuvasha's .index.json. */
   g_autoptr (GPtrArray) idx =
@@ -411,6 +454,7 @@ main (int argc, char **argv)
                    test_cf_hardening_and_atomic_export);
   g_test_add_func ("/modpack/curseforge/extract-collect-and-progress",
                    test_cf_extract_collect_and_progress);
-  g_test_add_func ("/modpack/prism/import-zip", test_prism_zip_import);
+  g_test_add_data_func ("/modpack/prism/import-zip", NULL, test_prism_zip_import);
+  g_test_add_data_func ("/modpack/prism/cancel-and-retry", GINT_TO_POINTER (1), test_prism_zip_import);
   return g_test_run ();
 }

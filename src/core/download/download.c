@@ -402,6 +402,13 @@ nuvashalauncher_download_destroy_source (DownloadRequest *request, guint *source
 static void
 request_free (DownloadRequest *request)
 {
+  if (request->service != NULL)
+    {
+      g_queue_remove (&request->service->interactive_waiting, request);
+      g_queue_remove (&request->service->bulk_waiting, request);
+    }
+  nuvashalauncher_download_release_slot (request);
+
   if (request->scope != NULL)
     {
       nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_CLEANING);
@@ -413,12 +420,7 @@ request_free (DownloadRequest *request)
 
   nuvashalauncher_download_destroy_source (request, &request->retry_cancel_source);
   nuvashalauncher_download_destroy_source (request, &request->queue_cancel_source);
-  if (request->service != NULL)
-    {
-      g_queue_remove (&request->service->interactive_waiting, request);
-      g_queue_remove (&request->service->bulk_waiting, request);
-      g_clear_pointer (&request->service, nuvashalauncher_download_service_unref);
-    }
+  g_clear_pointer (&request->service, nuvashalauncher_download_service_unref);
 
   nuvashalauncher_download_close_sink (request);
   g_clear_pointer (&request->queued_chunk, g_bytes_unref);
@@ -483,12 +485,6 @@ nuvashalauncher_download_request_fail (DownloadRequest *request, GError *error)
     g_debug ("download operation=%" G_GUINT64_FORMAT " %s",
              nuvashalauncher_task_scope_get_id (scope), cancelled ? "cancelled" : "failed");
   nuvashalauncher_download_discard_temporary (request);
-  if (request->service != NULL)
-    {
-      g_queue_remove (&request->service->interactive_waiting, request);
-      g_queue_remove (&request->service->bulk_waiting, request);
-    }
-  nuvashalauncher_download_release_slot (request);
   request_free (request);
   if (scope != NULL)
     nuvashalauncher_task_scope_return_error (scope, error);
@@ -505,12 +501,6 @@ request_succeed (DownloadRequest *request)
     g_debug ("download operation=%" G_GUINT64_FORMAT " completed",
              nuvashalauncher_task_scope_get_id (scope));
 
-  if (request->service != NULL)
-    {
-      g_queue_remove (&request->service->interactive_waiting, request);
-      g_queue_remove (&request->service->bulk_waiting, request);
-    }
-  nuvashalauncher_download_release_slot (request);
   request_free (request);
   if (scope != NULL)
     nuvashalauncher_task_scope_return_boolean (scope, TRUE);
@@ -525,12 +515,6 @@ nuvashalauncher_download_request_succeed_json (DownloadRequest *request, JsonPar
     g_debug ("download operation=%" G_GUINT64_FORMAT " completed",
              nuvashalauncher_task_scope_get_id (scope));
 
-  if (request->service != NULL)
-    {
-      g_queue_remove (&request->service->interactive_waiting, request);
-      g_queue_remove (&request->service->bulk_waiting, request);
-    }
-  nuvashalauncher_download_release_slot (request);
   request_free (request);
   if (scope != NULL)
     nuvashalauncher_task_scope_return_pointer (scope, parser, g_object_unref);
@@ -564,6 +548,36 @@ nuvashalauncher_download_file_limited_async (NuvashaLauncherDownloadService *ser
   return nuvashalauncher_download_file_dual_hash_async (
     service, url, dest_path, expected_hash, hash_type, NULL, G_CHECKSUM_SHA1,
     max_size, progress, callback, user_data);
+}
+
+static DownloadRequest *
+new_download_request (NuvashaLauncherDownloadService *service,
+                      NuvashaLauncherTaskScope *scope, const char *url)
+{
+  if (!usable_url (url))
+    {
+      g_autofree char *shown = url_for_message (url);
+
+      nuvashalauncher_task_scope_return_error_deferred (
+        scope,
+        g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                     NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
+                     "\"%s\" is not a usable download url", shown));
+      return NULL;
+    }
+
+  DownloadRequest *request = g_new0 (DownloadRequest, 1);
+  request->parent_fd = -1;
+  request->global_cache_parent_fd = -1;
+
+  /* Held: the request holds a reference until freed. */
+  request->scope = nuvashalauncher_task_scope_ref (scope);
+  request->service = nuvashalauncher_download_service_ref (service);
+  request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
+  request->url = g_strdup (url);
+  request->fd = -1;
+  request->total = -1;
+  return request;
 }
 
 NuvashaLauncherTaskScope *
@@ -601,27 +615,10 @@ nuvashalauncher_download_file_dual_hash_async (NuvashaLauncherDownloadService *s
       return g_steal_pointer (&scope);
     }
 
-  if (!usable_url (url))
-    {
-      g_autofree char *shown = url_for_message (url);
+  DownloadRequest *request = new_download_request (service, scope, url);
+  if (request == NULL)
+    return g_steal_pointer (&scope);
 
-      nuvashalauncher_task_scope_return_error_deferred (
-        scope,
-        g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                     NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                     "\"%s\" is not a usable download url", shown));
-      return g_steal_pointer (&scope);
-    }
-
-  DownloadRequest *request = g_new0 (DownloadRequest, 1);
-  request->parent_fd = -1;
-  request->global_cache_parent_fd = -1;
-
-  /* Held: the request holds a reference until freed. */
-  request->scope = nuvashalauncher_task_scope_ref (scope);
-  request->service = nuvashalauncher_download_service_ref (service);
-  request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->url = g_strdup (url);
   request->dest_path = g_strdup (dest_path);
   request->expected_hash = g_strdup (expected_hash);
   request->expected_hash2 = g_strdup (expected_hash2);
@@ -630,8 +627,6 @@ nuvashalauncher_download_file_dual_hash_async (NuvashaLauncherDownloadService *s
   request->hash_type2 = hash_type2;
   request->progress = progress;
   request->user_data = user_data;
-  request->fd = -1;
-  request->total = -1;
   request->priority = DOWNLOAD_PRIORITY_BULK;
   request->begin = nuvashalauncher_download_file_cache_start;
 
@@ -648,10 +643,16 @@ nuvashalauncher_download_file_finish (GAsyncResult *result, GError **error)
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
-NuvashaLauncherTaskScope *
-nuvashalauncher_download_json_async (NuvashaLauncherDownloadService *service, const char *url,
-                         GAsyncReadyCallback callback,
-                         gpointer user_data)
+typedef enum {
+  JSON_UNCACHED,
+  JSON_CACHED,
+  JSON_METADATA
+} JsonCacheMode;
+
+static NuvashaLauncherTaskScope *
+download_json (NuvashaLauncherDownloadService *service, const char *url,
+               JsonCacheMode mode, const char *body, const char *user_agent,
+               GAsyncReadyCallback callback, gpointer user_data)
 {
   g_return_val_if_fail (service != NULL, NULL);
   g_return_val_if_fail (url != NULL, NULL);
@@ -662,37 +663,29 @@ nuvashalauncher_download_json_async (NuvashaLauncherDownloadService *service, co
   /* See nuvashalauncher_download_file_async(). */
   g_task_set_check_cancellable (nuvashalauncher_task_scope_task (scope), FALSE);
 
-  if (!usable_url (url))
-    {
-      g_autofree char *shown = url_for_message (url);
+  DownloadRequest *request = new_download_request (service, scope, url);
+  if (request == NULL)
+    return g_steal_pointer (&scope);
 
-      nuvashalauncher_task_scope_return_error_deferred (
-        scope,
-        g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                     NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                     "\"%s\" is not a usable download url", shown));
-      return g_steal_pointer (&scope);
-    }
-
-   DownloadRequest *request = g_new0 (DownloadRequest, 1);
-   request->parent_fd = -1;
-   request->global_cache_parent_fd = -1;
-
-  /* Held: the request holds a reference until freed. */
-  request->scope = nuvashalauncher_task_scope_ref (scope);
-   request->service = nuvashalauncher_download_service_ref (service);
-   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->url = g_strdup (url);
   request->json = TRUE;
-  request->user_data = user_data;
-  request->fd = -1;
-  request->total = -1;
+  request->body = g_strdup (body);
+  request->user_agent = g_strdup (user_agent);
+  request->api_cache_always = mode == JSON_METADATA;
+  if (mode == JSON_UNCACHED)
+    request->user_data = user_data;
   request->priority = DOWNLOAD_PRIORITY_INTERACTIVE;
-  request->begin = start_attempt;
-
+  request->begin = mode == JSON_UNCACHED ? start_attempt : json_cache_start;
   nuvashalauncher_download_start_transfer (request);
 
   return g_steal_pointer (&scope);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_download_json_async (NuvashaLauncherDownloadService *service, const char *url,
+                         GAsyncReadyCallback callback,
+                         gpointer user_data)
+{
+  return download_json (service, url, JSON_UNCACHED, NULL, NULL, callback, user_data);
 }
 
 void
@@ -713,55 +706,12 @@ nuvashalauncher_download_json_finish (GAsyncResult *result, GError **error)
   return g_task_propagate_pointer (G_TASK (result), error);
 }
 
-static NuvashaLauncherTaskScope *
-download_json_cached_internal (NuvashaLauncherDownloadService *service,
-                               const char *url,
-                               gboolean always_cache,
-                               GAsyncReadyCallback callback,
-                               gpointer user_data)
-{
-  g_return_val_if_fail (service != NULL, NULL);
-  g_return_val_if_fail (url != NULL, NULL);
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-
-  g_task_set_check_cancellable (nuvashalauncher_task_scope_task (scope), FALSE);
-  if (!usable_url (url))
-    {
-      g_autofree char *shown = url_for_message (url);
-      nuvashalauncher_task_scope_return_error_deferred (
-        scope,
-        g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                     NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                     "\"%s\" is not a usable download url", shown));
-      return g_steal_pointer (&scope);
-    }
-
-  DownloadRequest *request = g_new0 (DownloadRequest, 1);
-  request->parent_fd = -1;
-  request->global_cache_parent_fd = -1;
-  /* Held: the request holds a reference until freed. */
-  request->scope = nuvashalauncher_task_scope_ref (scope);
-  request->service = nuvashalauncher_download_service_ref (service);
-  request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->url = g_strdup (url);
-  request->json = TRUE;
-  request->api_cache_always = always_cache;
-  request->fd = -1;
-  request->total = -1;
-  request->priority = DOWNLOAD_PRIORITY_INTERACTIVE;
-  request->begin = json_cache_start;
-  nuvashalauncher_download_start_transfer (request);
-
-  return g_steal_pointer (&scope);
-}
-
 NuvashaLauncherTaskScope *
 nuvashalauncher_download_json_cached_async (NuvashaLauncherDownloadService *service, const char *url,
                                 GAsyncReadyCallback callback,
                                 gpointer user_data)
 {
-  return download_json_cached_internal (service, url, FALSE, callback, user_data);
+  return download_json (service, url, JSON_CACHED, NULL, NULL, callback, user_data);
 }
 
 NuvashaLauncherTaskScope *
@@ -770,7 +720,7 @@ nuvashalauncher_download_json_metadata_cached_async (NuvashaLauncherDownloadServ
                                          GAsyncReadyCallback callback,
                                          gpointer user_data)
 {
-  return download_json_cached_internal (service, url, TRUE, callback, user_data);
+  return download_json (service, url, JSON_METADATA, NULL, NULL, callback, user_data);
 }
 
 NuvashaLauncherTaskScope *
@@ -783,36 +733,5 @@ nuvashalauncher_download_json_post_cached_async (NuvashaLauncherDownloadService 
   g_return_val_if_fail (service != NULL, NULL);
   g_return_val_if_fail (url != NULL, NULL);
   g_return_val_if_fail (body != NULL, NULL);
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-
-  g_task_set_check_cancellable (nuvashalauncher_task_scope_task (scope), FALSE);
-  if (!usable_url (url))
-    {
-      g_autofree char *shown = url_for_message (url);
-      nuvashalauncher_task_scope_return_error_deferred (
-        scope,
-        g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                     "\"%s\" is not a usable request url", shown));
-      return g_steal_pointer (&scope);
-    }
-
-   DownloadRequest *request = g_new0 (DownloadRequest, 1);
-   request->parent_fd = -1;
-   request->global_cache_parent_fd = -1;
-  /* Held: the request holds a reference until freed. */
-  request->scope = nuvashalauncher_task_scope_ref (scope);
-   request->service = nuvashalauncher_download_service_ref (service);
-   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->url = g_strdup (url);
-  request->body = g_strdup (body);
-  request->user_agent = g_strdup (user_agent);
-  request->json = TRUE;
-  request->fd = -1;
-  request->total = -1;
-  request->priority = DOWNLOAD_PRIORITY_INTERACTIVE;
-  request->begin = json_cache_start;
-  nuvashalauncher_download_start_transfer (request);
-
-  return g_steal_pointer (&scope);
+  return download_json (service, url, JSON_CACHED, body, user_agent, callback, user_data);
 }

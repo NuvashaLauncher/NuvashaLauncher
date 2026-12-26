@@ -140,6 +140,33 @@ optional_string (const char *value)
 }
 
 static void
+sync_loader_component (NuvashaLauncherInstance *self)
+{
+  if (self->components == NULL)
+    return;
+
+  const char *component = NULL;
+
+  if (self->loader == NUVASHALAUNCHER_LOADER_FABRIC)
+    component = "net.fabricmc.fabric-loader";
+  else if (self->loader == NUVASHALAUNCHER_LOADER_FORGE)
+    component = "net.minecraftforge";
+  else if (self->loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
+    component = "net.neoforged.neoforge";
+  else if (self->loader == NUVASHALAUNCHER_LOADER_QUILT)
+    component = "org.quiltmc.quilt-loader";
+
+  if (component != NULL)
+    {
+      if (self->loader_version != NULL)
+        g_hash_table_replace (self->components, g_strdup (component),
+                              g_strdup (self->loader_version));
+      else
+        g_hash_table_remove (self->components, component);
+    }
+}
+
+static void
 nuvashalauncher_instance_set_property (GObject      *object,
                            guint         prop_id,
                            const GValue *value,
@@ -192,50 +219,13 @@ nuvashalauncher_instance_set_property (GObject      *object,
           g_hash_table_remove (self->components, "org.quiltmc.quilt-loader");
         }
       self->loader = g_value_get_enum (value);
-      if (self->components != NULL && self->loader_version != NULL)
-        {
-          const char *component = NULL;
-
-          if (self->loader == NUVASHALAUNCHER_LOADER_FABRIC)
-            component = "net.fabricmc.fabric-loader";
-          else if (self->loader == NUVASHALAUNCHER_LOADER_FORGE)
-            component = "net.minecraftforge";
-          else if (self->loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
-            component = "net.neoforged.neoforge";
-          else if (self->loader == NUVASHALAUNCHER_LOADER_QUILT)
-            component = "org.quiltmc.quilt-loader";
-
-          if (component != NULL)
-            g_hash_table_replace (self->components, g_strdup (component),
-                                  g_strdup (self->loader_version));
-        }
+      sync_loader_component (self);
       break;
 
     case PROP_LOADER_VERSION:
       g_free (self->loader_version);
       self->loader_version = optional_string (g_value_get_string (value));
-      if (self->components != NULL)
-        {
-          const char *component = NULL;
-
-          if (self->loader == NUVASHALAUNCHER_LOADER_FABRIC)
-            component = "net.fabricmc.fabric-loader";
-          else if (self->loader == NUVASHALAUNCHER_LOADER_FORGE)
-            component = "net.minecraftforge";
-          else if (self->loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
-            component = "net.neoforged.neoforge";
-          else if (self->loader == NUVASHALAUNCHER_LOADER_QUILT)
-            component = "org.quiltmc.quilt-loader";
-
-          if (component != NULL)
-            {
-              if (self->loader_version != NULL)
-                g_hash_table_replace (self->components, g_strdup (component),
-                                      g_strdup (self->loader_version));
-              else
-                g_hash_table_remove (self->components, component);
-            }
-        }
+      sync_loader_component (self);
       break;
 
     case PROP_ICON:

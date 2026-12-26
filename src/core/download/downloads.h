@@ -55,7 +55,6 @@ NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_service (void);
 void nuvashalauncher_downloads_set_own_redirect_validator (
   NuvashaLauncherDownloads            *self,
   NuvashaLauncherDownloadRedirectFunc  validator);
-void nuvashalauncher_downloads_set_redirect_validator (NuvashaLauncherDownloadRedirectFunc validator);
 
 /* Active UI-operation key tracking (e.g. "java:<dir>", "modpack:<id>",
  * "content:<id>") owned by the download manager rather than file-scoped

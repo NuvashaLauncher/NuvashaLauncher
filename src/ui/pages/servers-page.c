@@ -7,9 +7,6 @@
 #include "minecraft/nbt.h"
 #include "widgets/ui-feedback.h"
 
-#define SERVER_PING_CONCURRENCY 6
-#define SERVER_SAVE_DEBOUNCE_MS 250
-
 void
 servers_page_entry_refresh_search_key (ServerEntry *s)
 {
@@ -143,8 +140,6 @@ servers_page_save_dat_async (NuvashaLauncherServersPage *self)
   if (self == NULL || self->servers_dat_path == NULL || self->servers == NULL)
     return;
 
-  g_clear_handle_id (&self->save_timer, g_source_remove);
-
   if (self->save_in_flight)
     {
       self->save_pending = TRUE;
@@ -164,32 +159,11 @@ servers_page_save_dat_async (NuvashaLauncherServersPage *self)
   g_task_run_in_thread (task, servers_save_thread);
 }
 
-static gboolean
-on_servers_save_debounce (gpointer user_data)
-{
-  NuvashaLauncherServersPage *self = NUVASHALAUNCHER_SERVERS_PAGE (user_data);
-  self->save_timer = 0;
-  servers_page_save_dat_async (self);
-  return G_SOURCE_REMOVE;
-}
-
-void
-servers_page_schedule_save (NuvashaLauncherServersPage *self)
-{
-  if (self == NULL || self->servers_dat_path == NULL)
-    return;
-
-  g_clear_handle_id (&self->save_timer, g_source_remove);
-  self->save_timer =
-    g_timeout_add (SERVER_SAVE_DEBOUNCE_MS, on_servers_save_debounce, self);
-}
-
 void
 servers_page_persist_and_reload (NuvashaLauncherServersPage *self)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_SERVERS_PAGE (self));
 
-  g_clear_handle_id (&self->save_timer, g_source_remove);
   servers_page_save_dat_async (self);
   servers_page_rebuild_rows (self);
 }
@@ -287,8 +261,11 @@ on_servers_load_done (GObject      *source,
     g_task_propagate_pointer (G_TASK (result), NULL);
 
   if (self->load_cancellable != g_task_get_cancellable (G_TASK (result)) ||
-      g_cancellable_is_cancelled (self->load_cancellable) ||
-      servers == NULL)
+      g_cancellable_is_cancelled (self->load_cancellable))
+    return;
+
+  g_clear_object (&self->load_cancellable);
+  if (servers == NULL)
     return;
 
   servers_page_clear_items (self);
@@ -342,9 +319,7 @@ nuvashalauncher_servers_page_dispose (GObject *object)
     }
 
   {
-    gboolean had_unsaved = self->save_timer != 0 || self->save_pending;
-    g_clear_handle_id (&self->save_timer, g_source_remove);
-    if (had_unsaved && self->servers_dat_path != NULL && self->servers != NULL)
+    if (self->save_pending && self->servers_dat_path != NULL && self->servers != NULL)
       {
         if (!self->save_in_flight)
           {
@@ -489,19 +464,8 @@ nuvashalauncher_servers_page_set_search_visible (NuvashaLauncherServersPage *sel
                                                  gboolean visible)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_SERVERS_PAGE (self));
-  if (self->search_bar == NULL)
-    return;
-
-  gtk_widget_set_visible (GTK_WIDGET (self->search_bar), visible);
-  if (self->header_search_clamp != NULL)
-    gtk_widget_set_visible (GTK_WIDGET (self->header_search_clamp), visible);
-  if (visible)
-    gtk_widget_grab_focus (GTK_WIDGET (self->search_bar));
-  else
-    {
-      gtk_editable_set_text (GTK_EDITABLE (self->search_bar), "");
-      gtk_widget_grab_focus (GTK_WIDGET (self));
-    }
+  nuvashalauncher_ui_set_search_visible (GTK_WIDGET (self), self->search_bar,
+                                         self->header_search_clamp, visible);
 }
 
 gboolean
@@ -525,17 +489,7 @@ nuvashalauncher_servers_page_attach_header (NuvashaLauncherServersPage *self,
     nuvashalauncher_servers_page_detach_header (self, self->header_bar);
 
   self->header_bar = header;
-  if (self->header_search_clamp == NULL)
-    {
-      self->header_search_clamp = ADW_CLAMP (g_object_ref_sink (adw_clamp_new ()));
-      adw_clamp_set_maximum_size (self->header_search_clamp, 460);
-      gtk_widget_set_hexpand (GTK_WIDGET (self->header_search_clamp), TRUE);
-    }
-
-  adw_clamp_set_child (self->header_search_clamp, GTK_WIDGET (self->search_bar));
-  gtk_widget_set_visible (GTK_WIDGET (self->header_search_clamp),
-                          gtk_widget_get_visible (GTK_WIDGET (self->search_bar)));
-  adw_header_bar_set_title_widget (header, GTK_WIDGET (self->header_search_clamp));
+  nuvashalauncher_ui_attach_header_search (header, self->search_bar, &self->header_search_clamp);
 
   if (gtk_widget_get_parent (self->add_button) == GTK_WIDGET (self->bar))
     gtk_box_remove (self->bar, self->add_button);

@@ -149,8 +149,8 @@ zip_write (const char *path, const ZipEntry *entries, gsize count)
   archive_write_free (archive);
 }
 
-static void
-zip_write_entry_bomb (const char *path, const char *index_json, guint count)
+static struct archive *
+open_stored_zip (const char *path)
 {
   struct archive *archive = archive_write_new ();
 
@@ -160,20 +160,30 @@ zip_write_entry_bomb (const char *path, const char *index_json, guint count)
                    ==, ARCHIVE_OK);
   g_assert_cmpint (archive_write_open_filename (archive, path), ==,
                    ARCHIVE_OK);
+  return archive;
+}
 
-  {
-    struct archive_entry *entry = archive_entry_new ();
+static void
+write_test_index (struct archive *archive, const char *index_json)
+{
+  struct archive_entry *entry = archive_entry_new ();
 
-    archive_entry_set_pathname (entry, "modrinth.index.json");
-    archive_entry_set_filetype (entry, AE_IFREG);
-    archive_entry_set_perm (entry, 0644);
-    archive_entry_set_size (entry, (la_int64_t) strlen (index_json));
-    g_assert_cmpint (archive_write_header (archive, entry), ==, ARCHIVE_OK);
-    g_assert_cmpint ((int) archive_write_data (archive, index_json,
-                                               strlen (index_json)),
-                     ==, (int) strlen (index_json));
-    archive_entry_free (entry);
-  }
+  archive_entry_set_pathname (entry, "modrinth.index.json");
+  archive_entry_set_filetype (entry, AE_IFREG);
+  archive_entry_set_perm (entry, 0644);
+  archive_entry_set_size (entry, (la_int64_t) strlen (index_json));
+  g_assert_cmpint (archive_write_header (archive, entry), ==, ARCHIVE_OK);
+  g_assert_cmpint ((int) archive_write_data (archive, index_json,
+                                             strlen (index_json)),
+                   ==, (int) strlen (index_json));
+  archive_entry_free (entry);
+}
+
+static void
+zip_write_entry_bomb (const char *path, const char *index_json, guint count)
+{
+  struct archive *archive = open_stored_zip (path);
+  write_test_index (archive, index_json);
 
   for (guint i = 0; i < count; i++)
     {
@@ -197,54 +207,36 @@ zip_write_entry_bomb (const char *path, const char *index_json, guint count)
  * announces, and a header that lies about its size is a broken
  * archive, not a bomb. */
 static void
+write_large_entry (struct archive *archive, const char *name, guint mebibytes)
+{
+  g_autofree char *block = g_malloc0 (1024 * 1024);
+  guint64 left = (guint64) mebibytes * 1024 * 1024;
+  struct archive_entry *entry = archive_entry_new ();
+
+  archive_entry_set_pathname (entry, name);
+  archive_entry_set_filetype (entry, AE_IFREG);
+  archive_entry_set_perm (entry, 0644);
+  archive_entry_set_size (entry, (la_int64_t) left);
+  g_assert_cmpint (archive_write_header (archive, entry), ==, ARCHIVE_OK);
+  archive_entry_free (entry);
+
+  while (left > 0)
+    {
+      gsize take = MIN (left, 1024 * 1024);
+
+      g_assert_cmpint ((int) archive_write_data (archive, block, take), ==,
+                       (int) take);
+      left -= take;
+    }
+}
+
+static void
 zip_write_size_bomb (const char *path, const char *index_json,
                      guint mebibytes)
 {
-  struct archive *archive = archive_write_new ();
-  g_autofree char *block = g_malloc0 (1024 * 1024);
-  guint64 left = (guint64) mebibytes * 1024 * 1024;
-
-  g_assert_nonnull (archive);
-  g_assert_cmpint (archive_write_set_format_zip (archive), ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_set_options (archive, "compression=store"),
-                   ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_open_filename (archive, path), ==,
-                   ARCHIVE_OK);
-
-  {
-    struct archive_entry *entry = archive_entry_new ();
-
-    archive_entry_set_pathname (entry, "modrinth.index.json");
-    archive_entry_set_filetype (entry, AE_IFREG);
-    archive_entry_set_perm (entry, 0644);
-    archive_entry_set_size (entry, (la_int64_t) strlen (index_json));
-    g_assert_cmpint (archive_write_header (archive, entry), ==, ARCHIVE_OK);
-    g_assert_cmpint ((int) archive_write_data (archive, index_json,
-                                               strlen (index_json)),
-                     ==, (int) strlen (index_json));
-    archive_entry_free (entry);
-  }
-
-  {
-    struct archive_entry *entry = archive_entry_new ();
-
-    archive_entry_set_pathname (entry, "big.bin");
-    archive_entry_set_filetype (entry, AE_IFREG);
-    archive_entry_set_perm (entry, 0644);
-    archive_entry_set_size (entry, (la_int64_t) left);
-    g_assert_cmpint (archive_write_header (archive, entry), ==, ARCHIVE_OK);
-    archive_entry_free (entry);
-
-    while (left > 0)
-      {
-        gsize take = MIN (left, 1024 * 1024);
-
-        g_assert_cmpint ((int) archive_write_data (archive, block, take), ==,
-                         (int) take);
-        left -= take;
-      }
-  }
-
+  struct archive *archive = open_stored_zip (path);
+  write_test_index (archive, index_json);
+  write_large_entry (archive, "big.bin", mebibytes);
   g_assert_cmpint (archive_write_close (archive), ==, ARCHIVE_OK);
   archive_write_free (archive);
 }
@@ -253,37 +245,8 @@ zip_write_size_bomb (const char *path, const char *index_json,
 static void
 zip_write_index_bomb (const char *path, guint mebibytes)
 {
-  struct archive *archive = archive_write_new ();
-  g_autofree char *block = g_malloc0 (1024 * 1024);
-  guint64 left = (guint64) mebibytes * 1024 * 1024;
-
-  g_assert_nonnull (archive);
-  g_assert_cmpint (archive_write_set_format_zip (archive), ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_set_options (archive, "compression=store"),
-                   ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_open_filename (archive, path), ==,
-                   ARCHIVE_OK);
-
-  {
-    struct archive_entry *entry = archive_entry_new ();
-
-    archive_entry_set_pathname (entry, "modrinth.index.json");
-    archive_entry_set_filetype (entry, AE_IFREG);
-    archive_entry_set_perm (entry, 0644);
-    archive_entry_set_size (entry, (la_int64_t) left);
-    g_assert_cmpint (archive_write_header (archive, entry), ==, ARCHIVE_OK);
-    archive_entry_free (entry);
-
-    while (left > 0)
-      {
-        gsize take = MIN (left, 1024 * 1024);
-
-        g_assert_cmpint ((int) archive_write_data (archive, block, take), ==,
-                         (int) take);
-        left -= take;
-      }
-  }
-
+  struct archive *archive = open_stored_zip (path);
+  write_large_entry (archive, "modrinth.index.json", mebibytes);
   g_assert_cmpint (archive_write_close (archive), ==, ARCHIVE_OK);
   archive_write_free (archive);
 }

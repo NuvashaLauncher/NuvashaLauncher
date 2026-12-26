@@ -32,7 +32,7 @@ nuvashalauncher_loaders_error_quark (void)
   return g_quark_from_static_string ("nuvashalauncher-loaders-error");
 }
 
-static void
+void
 install_file_free (gpointer data)
 {
   InstallFile *file = data;
@@ -560,6 +560,8 @@ stage_profile_thread (GTask        *task,
   node = json_parser_get_root (parser);
   if (node == NULL || !JSON_NODE_HOLDS_OBJECT (node))
     {
+      /* A non-object profile cannot be used on retry either. */
+      g_unlink (work->installer);
       g_task_return_new_error (task,
                                NUVASHALAUNCHER_LOADERS_ERROR,
                                NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
@@ -888,8 +890,6 @@ install_step_done (InstallRequest *request)
       install_finished (request, NULL);
       break;
 
-    case STAGE_DONE:
-      break;
     }
 }
 

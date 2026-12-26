@@ -44,21 +44,6 @@ void     nuvashalauncher_secret_store_clear_active_async (GCancellable        *c
 gboolean nuvashalauncher_secret_store_clear_active_finish (GAsyncResult  *result,
                                                            GError       **error);
 
-void     nuvashalauncher_secret_store_load_api_key_async (const char          *service,
-                                                          GCancellable        *cancellable,
-                                                          GAsyncReadyCallback  callback,
-                                                          gpointer             user_data);
-char    *nuvashalauncher_secret_store_load_api_key_finish (GAsyncResult  *result,
-                                                           GError       **error);
-
-void     nuvashalauncher_secret_store_save_api_key_async (const char          *service,
-                                                          const char          *api_key,
-                                                          GCancellable        *cancellable,
-                                                          GAsyncReadyCallback  callback,
-                                                          gpointer             user_data);
-gboolean nuvashalauncher_secret_store_save_api_key_finish (GAsyncResult  *result,
-                                                           GError       **error);
-
 G_END_DECLS
 
 #endif

@@ -31,7 +31,6 @@ void nuvashalauncher_main_window_model_unref (NuvashaLauncherMainWindowModel *mo
 void nuvashalauncher_main_window_model_set_manager (
   NuvashaLauncherMainWindowModel *model,
   NuvashaLauncherInstanceManager *manager);
-void nuvashalauncher_main_window_model_free (NuvashaLauncherMainWindowModel *model);
 gboolean nuvashalauncher_main_window_model_has_active_launch (NuvashaLauncherMainWindowModel *model);
 gboolean nuvashalauncher_main_window_model_has_background_work (NuvashaLauncherMainWindowModel *model);
 void nuvashalauncher_main_window_model_set_launcher_state_callback (
@@ -44,13 +43,6 @@ NuvashaLauncher *nuvashalauncher_main_window_model_get_or_create_launcher (
   gboolean                       *created);
 void nuvashalauncher_main_window_model_drop_removed_launchers (
   NuvashaLauncherMainWindowModel *model);
-gboolean nuvashalauncher_main_window_model_launch_instance_with_options (
-  NuvashaLauncherMainWindowModel *model,
-  const char                     *instance_id,
-  const char                     *account_id,
-  const char                     *world_name,
-  const char                     *server_address,
-  GError                        **error);
 gboolean nuvashalauncher_main_window_model_launch_instance_full (
   NuvashaLauncherMainWindowModel *model,
   const char                     *instance_id,

@@ -106,13 +106,13 @@ typedef struct {
 } FlushWaiter;
 
 static void
-flush_waiter_disarm (FlushWaiter *waiter)
+disarm_waiter (GTask *task, guint *source_id)
 {
-  if (waiter->cancel_source != 0)
+  if (*source_id != 0)
     {
-      GMainContext *ctx = g_task_get_context (waiter->task);
-      GSource *src = g_main_context_find_source_by_id (ctx, waiter->cancel_source);
-      waiter->cancel_source = 0;
+      GMainContext *ctx = g_task_get_context (task);
+      GSource *src = g_main_context_find_source_by_id (ctx, *source_id);
+      *source_id = 0;
       if (src != NULL)
         g_source_destroy (src);
     }
@@ -124,7 +124,7 @@ flush_waiter_free (gpointer data)
   FlushWaiter *waiter = data;
   if (waiter == NULL)
     return;
-  flush_waiter_disarm (waiter);
+  disarm_waiter (waiter->task, &waiter->cancel_source);
   g_clear_object (&waiter->task);
   g_free (waiter);
 }
@@ -158,7 +158,7 @@ complete_flush_tasks (NuvashaLauncherAccounts *self)
   for (guint i = 0; i < tasks->len; i++)
     {
       FlushWaiter *waiter = g_ptr_array_index (tasks, i);
-      flush_waiter_disarm (waiter);
+      disarm_waiter (waiter->task, &waiter->cancel_source);
       if (write_error != NULL)
         g_task_return_error (waiter->task, g_error_copy (write_error));
       else
@@ -754,25 +754,12 @@ typedef struct {
 } RefreshWaiter;
 
 static void
-refresh_waiter_disarm (RefreshWaiter *waiter)
-{
-  if (waiter->cancel_source != 0)
-    {
-      GMainContext *ctx = g_task_get_context (waiter->task);
-      GSource *src = g_main_context_find_source_by_id (ctx, waiter->cancel_source);
-      waiter->cancel_source = 0;
-      if (src != NULL)
-        g_source_destroy (src);
-    }
-}
-
-static void
 refresh_waiter_free (gpointer data)
 {
   RefreshWaiter *waiter = data;
   if (waiter == NULL)
     return;
-  refresh_waiter_disarm (waiter);
+  disarm_waiter (waiter->task, &waiter->cancel_source);
   g_clear_object (&waiter->task);
   g_free (waiter);
 }
@@ -862,7 +849,7 @@ on_shared_account_refresh (GObject *source G_GNUC_UNUSED,
   for (guint i = 0; i < refresh->waiters->len; i++)
     {
       RefreshWaiter *waiter = g_ptr_array_index (refresh->waiters, i);
-      refresh_waiter_disarm (waiter);
+      disarm_waiter (waiter->task, &waiter->cancel_source);
       if (error != NULL)
         g_task_return_error (waiter->task, g_error_copy (error));
       else

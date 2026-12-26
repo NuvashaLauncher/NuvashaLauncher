@@ -224,6 +224,9 @@ nuvashalauncher_content_browser_model_advance_offset (
   guint                               shown)
 {
   g_return_if_fail (model != NULL);
+  /* An empty page ends pagination even if the provider's total is stale. */
+  if (shown == 0)
+    model->total_hits = model->offset;
   model->offset += shown;
 }
 

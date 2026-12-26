@@ -443,21 +443,9 @@ test_redirects (void)
 }
 
 int
-main (int argc, char **argv)
+main (void)
 {
-  g_autoptr (GError) error = NULL;
-  g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-download-split-XXXXXX", &error);
-  g_autofree char *config = g_build_filename (root, "config", NULL);
-  g_autofree char *cache = g_build_filename (root, "cache", NULL);
-  (void) argc; (void) argv;
-  g_assert_no_error (error);
-  g_mkdir_with_parents (config, 0755);
-  g_mkdir_with_parents (cache, 0755);
-  g_setenv ("XDG_CONFIG_HOME", config, TRUE);
-  g_setenv ("XDG_CACHE_HOME", cache, TRUE);
-  cache_settings = nuvashalauncher_settings_new ();
-  nuvashalauncher_download_set_cache_settings (nuvashalauncher_downloads_get_service (), cache_settings);
-  fixture_start ();
+  g_autofree char *root = start_download_tests ();
   test_successful_download ();
   test_file_size_limit ();
   test_checksum_mismatch ();
@@ -471,6 +459,6 @@ main (int argc, char **argv)
   test_connection_refused ();
   test_malformed_json_is_not_retried ();
   test_redirects ();
-  fixture_stop ();
+  finish_download_tests (root);
   return EXIT_SUCCESS;
 }

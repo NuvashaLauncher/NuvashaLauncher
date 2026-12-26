@@ -15,7 +15,6 @@
 #include <glib-unix.h>
 #include <signal.h>
 
-
 int
 cli_change_account (const char *key, gboolean remove)
 {
@@ -89,6 +88,29 @@ cli_add_offline_account (const char *name)
   return 0;
 }
 
+static void
+print_created_instance (NuvashaLauncherInstance *instance, gboolean json_output)
+{
+  g_autofree char *created_name = NULL;
+  g_object_get (instance, "name", &created_name, NULL);
+  const char *id = nuvashalauncher_instance_get_id (instance);
+  if (json_output)
+    {
+      g_autoptr (JsonBuilder) builder = json_builder_new ();
+      json_builder_begin_object (builder);
+      json_builder_set_member_name (builder, "id");
+      json_builder_add_string_value (builder, id != NULL ? id : "");
+      json_builder_set_member_name (builder, "name");
+      json_builder_add_string_value (builder, created_name != NULL ? created_name : "");
+      json_builder_end_object (builder);
+      cli_print_json_builder (builder);
+    }
+  else
+    {
+      g_print ("%s  %s\n", id != NULL ? id : "", created_name != NULL ? created_name : "");
+    }
+}
+
 int
 cli_create_instance (const char *name, const char *mc_version,
                  const char *loader_name, const char *loader_version,
@@ -122,24 +144,7 @@ cli_create_instance (const char *name, const char *mc_version,
       return 1;
     }
 
-  g_autofree char *created_name = NULL;
-  g_object_get (instance, "name", &created_name, NULL);
-  const char *id = nuvashalauncher_instance_get_id (instance);
-  if (json_output)
-    {
-      g_autoptr (JsonBuilder) builder = json_builder_new ();
-      json_builder_begin_object (builder);
-      json_builder_set_member_name (builder, "id");
-      json_builder_add_string_value (builder, id != NULL ? id : "");
-      json_builder_set_member_name (builder, "name");
-      json_builder_add_string_value (builder, created_name != NULL ? created_name : "");
-      json_builder_end_object (builder);
-      cli_print_json_builder (builder);
-    }
-  else
-    {
-      g_print ("%s  %s\n", id != NULL ? id : "", created_name != NULL ? created_name : "");
-    }
+  print_created_instance (instance, json_output);
   return 0;
 }
 
@@ -163,26 +168,27 @@ finish_duplicate (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer 
   g_main_loop_quit (data->loop);
 }
 
+static NuvashaLauncherInstance *
+load_cli_instance (NuvashaLauncherInstanceManager *manager, const char *key)
+{
+  g_autoptr (GError) error = NULL;
+  NuvashaLauncherInstance *instance = NULL;
+
+  if (nuvashalauncher_instance_manager_load (manager, &error))
+    instance = nuvashalauncher_instance_manager_find (manager, key, &error);
+  if (instance == NULL)
+    g_printerr ("%s\n", nuvashalauncher_error_message (error));
+  return instance;
+}
+
 int
 cli_duplicate_instance (const char *key, const char *new_name, gboolean json_output)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_instance_manager_load (manager, &error))
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return 1;
-    }
-
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_find (manager, key, &error);
+  NuvashaLauncherInstance *instance = load_cli_instance (manager, key);
   if (instance == NULL)
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return 1;
-    }
+    return 1;
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   AsyncOpData data = { loop, manager, FALSE, NULL };
@@ -200,24 +206,7 @@ cli_duplicate_instance (const char *key, const char *new_name, gboolean json_out
       return sig != 0 ? 128 + sig : 1;
     }
 
-  g_autofree char *created_name = NULL;
-  g_object_get (data.instance, "name", &created_name, NULL);
-  const char *id = nuvashalauncher_instance_get_id (data.instance);
-  if (json_output)
-    {
-      g_autoptr (JsonBuilder) builder = json_builder_new ();
-      json_builder_begin_object (builder);
-      json_builder_set_member_name (builder, "id");
-      json_builder_add_string_value (builder, id != NULL ? id : "");
-      json_builder_set_member_name (builder, "name");
-      json_builder_add_string_value (builder, created_name != NULL ? created_name : "");
-      json_builder_end_object (builder);
-      cli_print_json_builder (builder);
-    }
-  else
-    {
-      g_print ("%s  %s\n", id != NULL ? id : "", created_name != NULL ? created_name : "");
-    }
+  print_created_instance (data.instance, json_output);
   g_object_unref (data.instance);
   return 0;
 }
@@ -233,21 +222,9 @@ cli_create_shortcut (const char *key,
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_instance_manager_load (manager, &error))
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return 1;
-    }
-
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_find (manager, key, &error);
+  NuvashaLauncherInstance *instance = load_cli_instance (manager, key);
   if (instance == NULL)
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return 1;
-    }
+    return 1;
 
   g_autofree char *uname = NULL;
   if (offline || offline_username != NULL)
@@ -260,6 +237,7 @@ cli_create_shortcut (const char *key,
     }
 
   g_autofree char *out_path = NULL;
+  g_autoptr (GError) error = NULL;
   if (!nuvashalauncher_desktop_shortcut_create (instance, shortcut_name,
                                                 world_name, server_address,
                                                 uname, &out_path, &error))
@@ -301,21 +279,9 @@ cli_remove_instance (const char *key, gboolean keep_files)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_instance_manager_load (manager, &error))
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return 1;
-    }
-
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_find (manager, key, &error);
+  NuvashaLauncherInstance *instance = load_cli_instance (manager, key);
   if (instance == NULL)
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return 1;
-    }
+    return 1;
 
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
   AsyncOpData data = { loop, manager, FALSE, NULL };
@@ -418,21 +384,9 @@ cli_export_instance (const char *key, const char *output_path, const char *forma
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_instance_manager_load (manager, &error))
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return 1;
-    }
-
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_find (manager, key, &error);
+  NuvashaLauncherInstance *instance = load_cli_instance (manager, key);
   if (instance == NULL)
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return 1;
-    }
+    return 1;
 
   g_autofree char *resolved_path = NULL;
   g_autofree char *name = NULL;

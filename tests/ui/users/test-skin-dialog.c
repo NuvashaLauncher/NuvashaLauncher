@@ -1,3 +1,4 @@
+#include "users/skin-view-private.h"
 #include "users/users-popover-private.h"
 #include "users/users-popover-skin-private.h"
 #include "accounts/skin-service.h"
@@ -345,6 +346,70 @@ test_missing_local_skin_cleans_upload_state (void)
   g_rmdir (root);
 }
 
+static void
+test_software_preview (void)
+{
+  g_autoptr (NuvashaLauncherSkinView) view = g_object_ref_sink (
+    g_object_new (NUVASHALAUNCHER_TYPE_SKIN_VIEW, NULL));
+  view->software_fallback = TRUE;
+  g_assert_null (nuvashalauncher_skin_view_render_software (view, 64, 64));
+
+  /* A transparent column marks a slim arm. Classic conversion fills
+   * it from the last real column and preserves the translucent overlay. */
+  guchar pixels[64 * 64 * 4];
+  for (gsize i = 0; i < sizeof pixels; i += 4)
+    {
+      pixels[i] = 200;
+      pixels[i + 1] = 80;
+      pixels[i + 2] = 20;
+      pixels[i + 3] = 150;
+    }
+  memset (&pixels[(20 * 64 + 55) * 4], 0, 4);
+  g_autoptr (GBytes) bytes = g_bytes_new (pixels, sizeof pixels);
+  g_autoptr (GdkTexture) atlas =
+    gdk_memory_texture_new (64, 64, GDK_MEMORY_R8G8B8A8, bytes, 64 * 4);
+  nuvashalauncher_skin_view_set_skin (view, atlas);
+  g_assert_cmpuint (view->sw_skin_pixels[(20 * 64 + 55) * 4], ==, 200);
+  g_assert_cmpuint (view->sw_skin_pixels[3], ==, 255);
+  g_assert_cmpuint (view->sw_skin_pixels[40 * 4 + 3], ==, 150);
+
+  g_autoptr (GBytes) png = gdk_texture_save_to_png_bytes (atlas);
+  g_autoptr (GBytes) classic = nuvashalauncher_skin_prepare_classic_upload (png);
+  g_autoptr (GdkTexture) decoded = gdk_texture_new_from_bytes (classic, NULL);
+  g_assert_nonnull (decoded);
+  g_autoptr (GdkTextureDownloader) reader = gdk_texture_downloader_new (decoded);
+  gdk_texture_downloader_set_format (reader, GDK_MEMORY_R8G8B8A8);
+  gdk_texture_downloader_download_into (reader, pixels, 64 * 4);
+  g_assert_cmpmem (pixels, sizeof pixels, view->sw_skin_pixels, sizeof pixels);
+  g_autoptr (GBytes) repeated = nuvashalauncher_skin_prepare_classic_upload (classic);
+  g_assert_true (g_bytes_equal (classic, repeated));
+
+  g_assert_null (nuvashalauncher_skin_view_render_software (view, 0, 100));
+  g_autoptr (GdkTexture) frame = nuvashalauncher_skin_view_render_software (view, 96, 96);
+  g_assert_nonnull (frame);
+  guint visible = 0;
+  for (guint i = 0; i < 96 * 96; i++)
+    visible += view->sw_color_buf[4 * i + 3] != 0;
+  g_assert_cmpuint (visible, >, 100);
+  g_assert_cmpuint (visible, <, 96 * 96);
+  g_assert_cmpuint (view->cape_vertex_count, ==, 0);
+
+  nuvashalauncher_skin_view_set_slim (view, TRUE);
+  g_assert_cmpuint (view->sw_skin_pixels[(20 * 64 + 55) * 4], ==, 0);
+  g_autoptr (GdkTexture) legacy =
+    gdk_memory_texture_new (64, 32, GDK_MEMORY_R8G8B8A8, bytes, 64 * 4);
+  nuvashalauncher_skin_view_set_cape (view, legacy);
+  g_autoptr (GdkTexture) smaller = nuvashalauncher_skin_view_render_software (view, 64, 64);
+  g_assert_cmpint (gdk_texture_get_width (smaller), ==, 64);
+  g_assert_cmpuint (view->cape_vertex_count, >, 0);
+  nuvashalauncher_skin_view_set_cape (view, NULL);
+  nuvashalauncher_skin_view_set_skin (view, legacy);
+  g_assert_cmpint (view->sw_skin_h, ==, 64);
+  g_assert_cmpuint (view->sw_skin_pixels[(52 * 64 + 20) * 4], ==, 200);
+  nuvashalauncher_skin_view_set_skin (view, NULL);
+  g_assert_null (nuvashalauncher_skin_view_render_software (view, 64, 64));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -361,6 +426,7 @@ main (int argc, char **argv)
     gdk_display_get_default (), GTK_STYLE_PROVIDER (stylesheet),
     GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
   g_log_set_writer_func (count_criticals, NULL, NULL);
+  g_test_add_func ("/skin-dialog/software-preview", test_software_preview);
   g_test_add_data_func ("/skin-dialog/close", NULL, test_skin_dialog_close);
   g_test_add_data_func ("/skin-dialog/active-skin", "https://textures.minecraft.net/texture/active",
                         test_skin_dialog_close);

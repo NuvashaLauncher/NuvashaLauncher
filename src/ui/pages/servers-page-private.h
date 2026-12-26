@@ -14,7 +14,7 @@ typedef struct {
   char *ip;
   char *icon_b64;
   char *search_key;
-  gint8 accept_textures; /* 0=ask, 1=always, 2=never */
+  gint8 accept_textures; /* 1=always, 0=never, absent=ask */
   gboolean has_accept_textures;
   gint8 hidden;
   gboolean has_hidden;
@@ -45,7 +45,6 @@ struct _NuvashaLauncherServersPage {
   GPtrArray *servers;
   NuvashaLauncherAppTextureCache icon_cache;
   GCancellable *load_cancellable;
-  guint save_timer;
   gboolean save_in_flight;
   gboolean save_pending;
   gboolean first_map_done;
@@ -56,7 +55,6 @@ struct _NuvashaLauncherServersPage {
 void servers_page_entry_refresh_search_key (ServerEntry *s);
 void servers_page_entry_free (ServerEntry *s);
 void servers_page_save_dat_async (NuvashaLauncherServersPage *self);
-void servers_page_schedule_save (NuvashaLauncherServersPage *self);
 void servers_page_persist_and_reload (NuvashaLauncherServersPage *self);
 
 /* servers-page-dialogs.c */
@@ -68,8 +66,6 @@ void servers_page_delete_server (NuvashaLauncherServersPage *self, guint index);
 /* servers-page-rows.c */
 GtkListView *servers_page_create_list_view (NuvashaLauncherServersPage *self);
 void servers_page_clear_items (NuvashaLauncherServersPage *self);
-void servers_page_notify_item_changed (NuvashaLauncherServersPage *self,
-                                     guint index);
 void servers_page_filter_rows (NuvashaLauncherServersPage *self);
 void servers_page_rebuild_rows (NuvashaLauncherServersPage *self);
 

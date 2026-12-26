@@ -25,6 +25,12 @@
 #define SEARCH_DELAY_MS 500
 
 static void run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append);
+typedef struct {
+  NuvashaLauncherDownloadModpackDialog *dialog;
+  guint generation;
+  gboolean use_curseforge;
+} SearchAsk;
+
 static void on_search_done (GObject *, GAsyncResult *, gpointer);
 static void on_modpack_filter_changed (GtkWidget *, gpointer);
 
@@ -130,25 +136,11 @@ on_modpack_category_toggled (GtkCheckButton *button, gpointer user_data)
   if (category == NULL || self->filter_categories == NULL)
     return;
 
-  if (gtk_check_button_get_active (button))
-    g_ptr_array_add (self->filter_categories, g_strdup (category));
-  else
-    {
-      GPtrArray *kept = g_ptr_array_new_with_free_func (g_free);
-      for (guint i = 0; i < self->filter_categories->len; i++)
-        {
-          const char *one = g_ptr_array_index (self->filter_categories, i);
-          if (g_strcmp0 (one, category) != 0)
-            g_ptr_array_add (kept, g_strdup (one));
-        }
-      g_clear_pointer (&self->filter_categories, g_ptr_array_unref);
-      self->filter_categories = kept;
-    }
-
+  nuvashalauncher_browser_set_filter (self->filter_categories, category,
+                                      gtk_check_button_get_active (button));
   on_modpack_filter_changed (NULL, self);
 }
 
-static void on_modpack_filter_popover_show (GtkWidget *widget, gpointer user_data);
 
 static void
 show_modpack_categories_error (NuvashaLauncherDownloadModpackDialog *self, const GError *error)
@@ -171,7 +163,29 @@ show_modpack_categories_error (NuvashaLauncherDownloadModpackDialog *self, const
   gtk_box_append (box, GTK_WIDGET (retry));
   gtk_box_append (self->filter_categories_box, GTK_WIDGET (box));
   g_signal_connect_object (retry, "clicked",
-                           G_CALLBACK (on_modpack_filter_popover_show), self, 0);
+                           G_CALLBACK (modpack_load_categories), self, G_CONNECT_SWAPPED);
+}
+
+static gboolean
+prepare_categories (NuvashaLauncherDownloadModpackDialog *self, GPtrArray *categories,
+                    GError *error)
+{
+  g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
+  if (self->filter_categories_box == NULL)
+    return FALSE;
+  if (categories == NULL)
+    {
+      self->categories_loaded = FALSE;
+      if (!nuvashalauncher_error_is_cancelled (error))
+        show_modpack_categories_error (self, error);
+      return FALSE;
+    }
+
+  self->categories_loaded = TRUE;
+  GtkWidget *child;
+  while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
+    gtk_box_remove (self->filter_categories_box, child);
+  return TRUE;
 }
 
 static void
@@ -187,21 +201,8 @@ on_modpack_categories_ready (GObject *source G_GNUC_UNUSED,
   if (self->use_curseforge)
     return;
 
-  g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
-  if (self->filter_categories_box == NULL)
+  if (!prepare_categories (self, categories, error))
     return;
-  if (categories == NULL)
-    {
-      self->categories_loaded = FALSE;
-      if (!nuvashalauncher_error_is_cancelled (error))
-        show_modpack_categories_error (self, error);
-      return;
-    }
-
-  self->categories_loaded = TRUE;
-  GtkWidget *child;
-  while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
-    gtk_box_remove (self->filter_categories_box, child);
   g_autofree char *current = NULL;
   for (guint i = 0; i < categories->len; i++)
     {
@@ -249,21 +250,8 @@ on_modpack_cf_categories_ready (GObject *source G_GNUC_UNUSED,
   if (!self->use_curseforge)
     return;
 
-  g_clear_pointer (&self->categories_op, nuvashalauncher_task_scope_unref);
-  if (self->filter_categories_box == NULL)
+  if (!prepare_categories (self, cats, error))
     return;
-  if (cats == NULL)
-    {
-      self->categories_loaded = FALSE;
-      if (!nuvashalauncher_error_is_cancelled (error))
-        show_modpack_categories_error (self, error);
-      return;
-    }
-
-  self->categories_loaded = TRUE;
-  GtkWidget *child;
-  while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
-    gtk_box_remove (self->filter_categories_box, child);
 
   if (cats->len > 0)
     {
@@ -291,12 +279,9 @@ on_modpack_cf_categories_ready (GObject *source G_GNUC_UNUSED,
     }
 }
 
-static void
-on_modpack_filter_popover_show (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
+void
+modpack_load_categories (NuvashaLauncherDownloadModpackDialog *self)
 {
-  NuvashaLauncherDownloadModpackDialog *self =
-    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-
   if (self->categories_loaded || self->categories_op != NULL)
     return;
 
@@ -335,7 +320,7 @@ on_modpack_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
       while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
         gtk_box_remove (self->filter_categories_box, child);
       if (gtk_widget_get_mapped (GTK_WIDGET (self->filter_categories_box)))
-        on_modpack_filter_popover_show (NULL, self);
+        modpack_load_categories (self);
     }
 
   run_search (self, FALSE);
@@ -352,31 +337,8 @@ on_modpack_loader_toggled (GtkCheckButton *button, gpointer user_data)
   if (loader == NULL || self->filter_loaders == NULL)
     return;
 
-  if (gtk_check_button_get_active (button))
-    {
-      gboolean seen = FALSE;
-      for (guint i = 0; i < self->filter_loaders->len; i++)
-        if (g_strcmp0 (g_ptr_array_index (self->filter_loaders, i), loader) == 0)
-          {
-            seen = TRUE;
-            break;
-          }
-      if (!seen)
-        g_ptr_array_add (self->filter_loaders, g_strdup (loader));
-    }
-  else
-    {
-      GPtrArray *kept = g_ptr_array_new_with_free_func (g_free);
-      for (guint i = 0; i < self->filter_loaders->len; i++)
-        {
-          const char *one = g_ptr_array_index (self->filter_loaders, i);
-          if (g_strcmp0 (one, loader) != 0)
-            g_ptr_array_add (kept, g_strdup (one));
-        }
-      g_clear_pointer (&self->filter_loaders, g_ptr_array_unref);
-      self->filter_loaders = kept;
-    }
-
+  nuvashalauncher_browser_set_filter (self->filter_loaders, loader,
+                                      gtk_check_button_get_active (button));
   on_modpack_filter_changed (NULL, self);
 }
 
@@ -622,14 +584,6 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
 {
   const char *query =
     gtk_editable_get_text (GTK_EDITABLE (self->search_entry));
-  g_autofree char *url = NULL;
-  g_autoptr (NuvashaLauncherModrinthSearch) search =
-    g_new0 (NuvashaLauncherModrinthSearch, 1);
-  typedef struct {
-    NuvashaLauncherDownloadModpackDialog *dialog;
-    guint generation;
-    gboolean use_curseforge;
-  } SearchAsk;
   SearchAsk *ask = NULL;
 
   if (self->search != NULL)
@@ -668,23 +622,6 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
       gtk_widget_set_visible (GTK_WIDGET (self->retry_row), FALSE);
     }
 
-  search->type = NUVASHALAUNCHER_CONTENT_MODPACK;
-  search->query = g_strdup (query != NULL ? query : "");
-  search->minecraft_versions = self->filter_versions != NULL
-    ? g_ptr_array_ref (self->filter_versions) : NULL;
-  search->loaders = self->filter_loaders != NULL
-    ? g_ptr_array_ref (self->filter_loaders) : NULL;
-  search->categories = self->filter_categories != NULL && self->filter_categories->len > 0
-    ? g_ptr_array_ref (self->filter_categories) : NULL;
-  search->sort = g_strdup (self->sort != NULL ? self->sort :
-                           (query == NULL || *query == '\0' ? "downloads" : "relevance"));
-  search->offset = self->offset;
-  search->limit = RESULTS_PER_PAGE;
-  url = nuvashalauncher_modrinth_search_url (search);
-
-  /* The callback holds a reference, so closing the dialog while a search
-   * is in flight finalizes it, and a callback that then reads self would
-   * be reading freed memory. */
   if (self->use_curseforge)
     {
       const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
@@ -717,6 +654,23 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
       return;
     }
 
+  g_autofree char *url = NULL;
+  g_autoptr (NuvashaLauncherModrinthSearch) search =
+    g_new0 (NuvashaLauncherModrinthSearch, 1);
+  search->type = NUVASHALAUNCHER_CONTENT_MODPACK;
+  search->query = g_strdup (query != NULL ? query : "");
+  search->minecraft_versions = self->filter_versions != NULL
+    ? g_ptr_array_ref (self->filter_versions) : NULL;
+  search->loaders = self->filter_loaders != NULL
+    ? g_ptr_array_ref (self->filter_loaders) : NULL;
+  search->categories = self->filter_categories != NULL && self->filter_categories->len > 0
+    ? g_ptr_array_ref (self->filter_categories) : NULL;
+  search->sort = g_strdup (self->sort != NULL ? self->sort :
+                           (query == NULL || *query == '\0' ? "downloads" : "relevance"));
+  search->offset = self->offset;
+  search->limit = RESULTS_PER_PAGE;
+  url = nuvashalauncher_modrinth_search_url (search);
+
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_json_cached_async (nuvashalauncher_downloads_get_service (), url, on_search_done, ask),
     self->search);
@@ -732,15 +686,32 @@ operation_done (gpointer user_data)
 }
 
 static void
+show_search_error (NuvashaLauncherDownloadModpackDialog *self, GError *error,
+                   const char *title)
+{
+  self->loading_page = FALSE;
+  if (self->append)
+    {
+      nuvashalauncher_ui_error_label (self->retry_label, error);
+      gtk_widget_set_visible (GTK_WIDGET (self->loading_more), FALSE);
+      gtk_widget_set_visible (GTK_WIDGET (self->retry_row), TRUE);
+    }
+  else
+    {
+      g_autofree char *escaped =
+        g_markup_escape_text (nuvashalauncher_error_message (error), -1);
+      adw_status_page_set_child (self->error_status, make_search_retry_button (self));
+      adw_status_page_set_title (self->error_status, title);
+      adw_status_page_set_description (self->error_status, escaped);
+      adw_view_stack_set_visible_child_name (self->results_stack, "error");
+    }
+}
+
+static void
 on_search_done (GObject *source G_GNUC_UNUSED,
                 GAsyncResult *result,
                 gpointer user_data)
 {
-  typedef struct {
-    NuvashaLauncherDownloadModpackDialog *dialog;
-    guint generation;
-    gboolean use_curseforge;
-  } SearchAsk;
   SearchAsk *ask = user_data;
   NuvashaLauncherDownloadModpackDialog *self = ask->dialog;
   g_autoptr (GError) error = NULL;
@@ -761,25 +732,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
       if (cf_res == NULL)
         {
           if (!nuvashalauncher_error_is_cancelled (error))
-            {
-              self->loading_page = FALSE;
-              if (self->append)
-                {
-                  nuvashalauncher_ui_error_label (self->retry_label, error);
-                  gtk_widget_set_visible (GTK_WIDGET (self->loading_more), FALSE);
-                  gtk_widget_set_visible (GTK_WIDGET (self->retry_row), TRUE);
-                }
-              else
-                {
-                  g_autofree char *escaped =
-                    g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-                  adw_status_page_set_child (self->error_status, make_search_retry_button (self));
-                  adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
-                                             _("Could not search CurseForge"));
-                  adw_status_page_set_description (ADW_STATUS_PAGE (self->error_status), escaped);
-                  adw_view_stack_set_visible_child_name (self->results_stack, "error");
-                }
-            }
+            show_search_error (self, error, _("Could not search CurseForge"));
           g_object_unref (self);
           g_free (ask);
           return;
@@ -810,32 +763,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
     {
       if (!g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
                             NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED))
-        {
-          self->loading_page = FALSE;
-
-          if (self->append)
-            {
-              /* A page that failed is offered again from the list. */
-              nuvashalauncher_ui_error_label (self->retry_label, error);
-              gtk_widget_set_visible (GTK_WIDGET (self->loading_more), FALSE);
-              gtk_widget_set_visible (GTK_WIDGET (self->retry_row), TRUE);
-            }
-          else
-            {
-              g_autofree char *escaped =
-                g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-              adw_status_page_set_child (self->error_status,
-                                         make_search_retry_button (self));
-
-              adw_status_page_set_title (
-                ADW_STATUS_PAGE (self->error_status),
-                 _("Could not search Modrinth"));
-              adw_status_page_set_description (
-                ADW_STATUS_PAGE (self->error_status), escaped);
-              adw_view_stack_set_visible_child_name (self->results_stack,
-                                                     "error");
-            }
-        }
+        show_search_error (self, error, _("Could not search Modrinth"));
 
       g_object_unref (self);
       g_free (ask);
@@ -848,27 +776,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
 
   if (results == NULL)
     {
-      self->loading_page = FALSE;
-
-      if (self->append)
-        {
-          nuvashalauncher_ui_error_label (self->retry_label, error);
-          gtk_widget_set_visible (GTK_WIDGET (self->loading_more), FALSE);
-          gtk_widget_set_visible (GTK_WIDGET (self->retry_row), TRUE);
-        }
-      else
-        {
-          g_autofree char *escaped = g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-          adw_status_page_set_child (self->error_status,
-                                     make_search_retry_button (self));
-
-          adw_status_page_set_title (ADW_STATUS_PAGE (self->error_status),
-                                      _("The service returned an invalid response. Try again later."));
-          adw_status_page_set_description (
-            ADW_STATUS_PAGE (self->error_status), escaped);
-          adw_view_stack_set_visible_child_name (self->results_stack,
-                                                 "error");
-        }
+      show_search_error (self, error, _("The service returned an invalid response. Try again later."));
 
       g_object_unref (self);
       g_free (ask);
@@ -1007,7 +915,7 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
       gtk_popover_set_child (popover, GTK_WIDGET (scroll));
     }
     g_signal_connect_object (popover, "show",
-                             G_CALLBACK (on_modpack_filter_popover_show), self, 0);
+                             G_CALLBACK (modpack_load_categories), self, G_CONNECT_SWAPPED);
     g_signal_connect_object (sort, "notify::selected",
                              G_CALLBACK (on_modpack_sort_changed), self, 0);
     self->filter_popover = popover;

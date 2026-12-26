@@ -4,6 +4,7 @@
 
 /* Directory, duplicate, delete and export operations for an instance page. */
 
+#include "launcher/launcher.h"
 #include "instance-page-private.h"
 #include "app/errors.h"
 #include "modpack/modpack-curseforge.h"
@@ -67,6 +68,30 @@ on_export_progress (guint64 done, guint64 total, const char *detail,
 }
 
 static void
+finish_export (NuvashaLauncherInstancePage *self)
+{
+  if (self->export_download != NULL)
+    {
+      g_object_remove_weak_pointer (G_OBJECT (self->export_download),
+                                    (gpointer *) &self->export_download);
+      nuvashalauncher_download_finish (self->export_download);
+      self->export_download = NULL;
+    }
+  g_clear_pointer (&self->export_operation, nuvashalauncher_task_scope_unref);
+}
+
+void
+instance_page_report_chooser_error (NuvashaLauncherInstancePage *self, GError *error)
+{
+  if (error != NULL &&
+      !g_error_matches (error, GTK_DIALOG_ERROR,
+                        GTK_DIALOG_ERROR_CANCELLED) &&
+      !g_error_matches (error, GTK_DIALOG_ERROR,
+                        GTK_DIALOG_ERROR_DISMISSED))
+    instance_page_show_error (self, error);
+}
+
+static void
 on_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                 gpointer user_data)
 {
@@ -83,18 +108,7 @@ on_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   else
     instance_page_show_toast (self, _("Modpack exported"));
 
-  if (self->export_download != NULL)
-    {
-      g_object_remove_weak_pointer (G_OBJECT (self->export_download),
-                                    (gpointer *) &self->export_download);
-      nuvashalauncher_download_finish (self->export_download);
-      self->export_download = NULL;
-    }
-  if (self->export_operation != NULL)
-    {
-      nuvashalauncher_task_scope_unref (self->export_operation);
-      self->export_operation = NULL;
-    }
+  finish_export (self);
 
   g_object_unref (self);
 }
@@ -105,7 +119,6 @@ on_cf_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   g_autoptr (GError) error = NULL;
 
-  self->export_zip_in_flight = FALSE;
   if (!nuvashalauncher_cf_modpack_export_finish (result, &error))
     {
       if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
@@ -114,18 +127,7 @@ on_cf_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
   else
     instance_page_show_toast (self, _("CurseForge modpack exported"));
 
-  if (self->export_download != NULL)
-    {
-      g_object_remove_weak_pointer (G_OBJECT (self->export_download),
-                                    (gpointer *) &self->export_download);
-      nuvashalauncher_download_finish (self->export_download);
-      self->export_download = NULL;
-    }
-  if (self->export_operation != NULL)
-    {
-      nuvashalauncher_task_scope_unref (self->export_operation);
-      self->export_operation = NULL;
-    }
+  finish_export (self);
 
   g_object_unref (self);
 }
@@ -139,14 +141,10 @@ on_export_file_chosen (GObject *source, GAsyncResult *result,
   g_autoptr (GFile) file =
     gtk_file_dialog_save_finish (GTK_FILE_DIALOG (source), result, &error);
 
+  self->export_chooser_pending = FALSE;
   if (file == NULL)
     {
-      if (error != NULL &&
-          !g_error_matches (error, GTK_DIALOG_ERROR,
-                            GTK_DIALOG_ERROR_CANCELLED) &&
-          !g_error_matches (error, GTK_DIALOG_ERROR,
-                            GTK_DIALOG_ERROR_DISMISSED))
-        instance_page_show_error (self, error);
+      instance_page_report_chooser_error (self, error);
       g_object_unref (self);
       return;
     }
@@ -162,44 +160,25 @@ on_export_file_chosen (GObject *source, GAsyncResult *result,
 
     if (path == NULL)
       instance_page_show_toast (self, _("The export location is not a local file"));
-    else if (self->export_as_zip)
-      {
-        g_autofree char *name = instance_string (self->instance, "name");
-        const char *label = (self->export_name != NULL && self->export_name[0] != '\0')
-                              ? self->export_name
-                              : (name != NULL ? name : _("Modpack export"));
-
-        self->export_download =
-          nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_UPDATE, label);
-        nuvashalauncher_download_set_detail (self->export_download, _("Exporting modpack"));
-        g_object_add_weak_pointer (G_OBJECT (self->export_download),
-                                   (gpointer *) &self->export_download);
-        self->export_zip_in_flight = TRUE;
-        self->export_operation = nuvashalauncher_cf_modpack_export_async (
-          self->instance, path, self->export_name, self->export_version, NULL,
-          on_export_progress, self, on_cf_export_done, g_object_ref (self));
-        nuvashalauncher_task_scope_follow_cancellable (
-          self->export_operation,
-          nuvashalauncher_download_get_cancellable (self->export_download));
-      }
     else
       {
         g_autofree char *name = instance_string (self->instance, "name");
-
-        self->export_download =
-          nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_UPDATE,
-                             name != NULL ? name : _("Modpack export"));
-        nuvashalauncher_download_set_detail (self->export_download,
-                                 _("Exporting modpack"));
+        const char *label = self->export_as_zip && self->export_name && *self->export_name
+                              ? self->export_name : name;
+        self->export_download = nuvashalauncher_downloads_add (
+          NUVASHALAUNCHER_DOWNLOAD_UPDATE, label != NULL ? label : _("Modpack export"));
+        nuvashalauncher_download_set_detail (self->export_download, _("Exporting modpack"));
         g_object_add_weak_pointer (G_OBJECT (self->export_download),
                                    (gpointer *) &self->export_download);
-        self->export_operation = nuvashalauncher_modpack_export_async (
-          self->instance, path, self->export_name, self->export_summary,
-          self->export_version, self->export_include_transient,
-          on_export_progress, self, on_export_done, g_object_ref (self));
-
-        /* The entry's × is the cancel button the user can see, so the
-           export follows that entry's cancellable. */
+        if (self->export_as_zip)
+          self->export_operation = nuvashalauncher_cf_modpack_export_async (
+            self->instance, path, self->export_name, self->export_version, NULL,
+            on_export_progress, self, on_cf_export_done, g_object_ref (self));
+        else
+          self->export_operation = nuvashalauncher_modpack_export_async (
+            self->instance, path, self->export_name, self->export_summary,
+            self->export_version, self->export_include_transient,
+            on_export_progress, self, on_export_done, g_object_ref (self));
         nuvashalauncher_task_scope_follow_cancellable (
           self->export_operation,
           nuvashalauncher_download_get_cancellable (self->export_download));
@@ -235,6 +214,7 @@ open_export_file_dialog (NuvashaLauncherInstancePage *self)
   g_list_store_append (filters, filter);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
   gtk_file_dialog_set_modal (dialog, FALSE);
+  self->export_chooser_pending = TRUE;
   gtk_file_dialog_save (dialog,
                         NULL,
                         NULL, on_export_file_chosen, g_object_ref (self));
@@ -421,7 +401,7 @@ on_export_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
 
-  if (self->export_operation != NULL || self->export_zip_in_flight)
+  if (self->export_operation != NULL || self->export_chooser_pending)
     {
       instance_page_show_toast (self, _("Exporting modpack"));
       return;
@@ -555,12 +535,7 @@ on_directory_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
   if (file == NULL)
     {
-      if (error != NULL &&
-          !g_error_matches (error, GTK_DIALOG_ERROR,
-                            GTK_DIALOG_ERROR_CANCELLED) &&
-          !g_error_matches (error, GTK_DIALOG_ERROR,
-                            GTK_DIALOG_ERROR_DISMISSED))
-        instance_page_show_error (self, error);
+      instance_page_report_chooser_error (self, error);
 
       g_object_unref (self);
       return;
@@ -788,18 +763,9 @@ on_delete_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 
   if (!nuvashalauncher_instance_manager_delete_finish (NUVASHALAUNCHER_INSTANCE_MANAGER (source),
                                            result, &error))
-    {
-      /* The instance is still registered: stay on its page. */
-      instance_page_show_error (self, error);
-      g_object_unref (self);
-      nuvashalauncher_task_scope_unref (wait->operation);
-      g_free (wait);
-      return;
-    }
+    instance_page_show_error (self, error);
 
-  /* Nothing more to do here: the instance left the list, and the window
-     closes the tab of an instance that is no longer in it. Asking this
-     page to close itself would mean two places deciding the same thing. */
+  /* On success the window closes the tab when the instance leaves the list. */
 
   g_object_unref (self);
   nuvashalauncher_task_scope_unref (wait->operation);
@@ -863,23 +829,6 @@ launch_offline_dialog_data_free (LaunchOfflineDialogData *data)
   g_free (data);
 }
 
-static gboolean
-offline_username_is_valid (const char *name)
-{
-  if (name == NULL || name[0] == '\0')
-    return FALSE;
-  gsize len = strlen (name);
-  if (len > 16)
-    return FALSE;
-  for (gsize i = 0; i < len; i++)
-    {
-      char c = name[i];
-      if (!g_ascii_isalnum (c) && c != '_')
-        return FALSE;
-    }
-  return TRUE;
-}
-
 static void
 on_launch_offline_response (GObject *source, GAsyncResult *result, gpointer user_data)
 {
@@ -900,7 +849,7 @@ on_launch_offline_response (GObject *source, GAsyncResult *result, gpointer user
           g_autofree char *trimmed = g_strstrip (g_strdup (raw != NULL ? raw : ""));
           const char *username = trimmed[0] != '\0' ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
 
-          if (!offline_username_is_valid (username))
+          if (!nuvashalauncher_offline_username_is_valid (username))
             {
               instance_page_show_toast (
                 data->page,
@@ -923,7 +872,7 @@ on_launch_offline_entry_changed (GtkEditable *editable, gpointer user_data)
   AdwAlertDialog *alert = ADW_ALERT_DIALOG (user_data);
   const char *raw = gtk_editable_get_text (editable);
   g_autofree char *trimmed = g_strstrip (g_strdup (raw != NULL ? raw : ""));
-  gboolean valid = (trimmed[0] == '\0') || offline_username_is_valid (trimmed);
+  gboolean valid = (trimmed[0] == '\0') || nuvashalauncher_offline_username_is_valid (trimmed);
   if (valid)
     gtk_widget_remove_css_class (GTK_WIDGET (editable), "error");
   else

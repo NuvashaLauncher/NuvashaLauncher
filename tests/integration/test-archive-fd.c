@@ -1,23 +1,6 @@
 #include "test-modpack-common.h"
 #include "loaders/loaders-private.h"
 
-static guint
-open_fd_count (void)
-{
-  g_autoptr (GError) error = NULL;
-  GDir *directory = g_dir_open ("/proc/self/fd", 0, &error);
-  guint count = 0;
-
-  g_assert_no_error (error);
-  g_assert_nonnull (directory);
-
-  while (g_dir_read_name (directory) != NULL)
-    count++;
-
-  g_dir_close (directory);
-  return count;
-}
-
 static void
 install_file_free_for_test (gpointer data)
 {

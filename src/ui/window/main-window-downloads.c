@@ -9,12 +9,6 @@
 #include "widgets/download-row.h"
 #include "widgets/ui-feedback.h"
 
-void
-download_row_free (gpointer data G_GNUC_UNUSED)
-{
-  /* Rows are child widgets owned by self->downloads.list. */
-}
-
 static void
 on_download_cancel (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {

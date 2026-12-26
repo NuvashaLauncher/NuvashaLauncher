@@ -11,6 +11,42 @@
 #include <glib/gstdio.h>
 #include <unistd.h>
 
+static void
+test_merge_owned_files (const char *root)
+{
+  g_autofree char *stage = g_build_filename (root, "stage", NULL);
+  g_autofree char *live = g_build_filename (root, "live", NULL);
+  g_assert_cmpint (g_mkdir (stage, 0700), ==, 0);
+  g_assert_cmpint (g_mkdir (live, 0700), ==, 0);
+  g_autoptr (GFile) src = g_file_new_for_path (stage);
+  g_autoptr (GFile) dst = g_file_new_for_path (live);
+  g_autofree char *incoming = g_build_filename (stage, "settings", NULL);
+  g_autofree char *current = g_build_filename (live, "settings", NULL);
+  g_assert_true (g_file_set_contents (incoming, "replacement", -1, NULL));
+  g_assert_true (g_file_set_contents (current, "original", -1, NULL));
+  g_autoptr (GPtrArray) owned = g_ptr_array_new ();
+  g_autoptr (GError) error = NULL;
+  g_assert_false (nuvashalauncher_fs_merge_owned_files (src, dst, owned, &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS);
+  g_clear_error (&error);
+  g_autofree char *contents = NULL;
+  g_assert_true (g_file_get_contents (current, &contents, NULL, NULL));
+  g_assert_cmpstr (contents, ==, "original");
+  g_clear_pointer (&contents, g_free);
+
+  g_ptr_array_add (owned, (gpointer) "settings");
+  g_assert_true (nuvashalauncher_fs_merge_owned_files (src, dst, owned, &error));
+  g_assert_true (g_file_get_contents (current, &contents, NULL, NULL));
+  g_assert_cmpstr (contents, ==, "replacement");
+
+  g_assert_cmpint (g_unlink (current), ==, 0);
+  g_assert_cmpint (symlink ("../outside", current), ==, 0);
+  g_assert_false (nuvashalauncher_fs_merge_owned_files (src, dst, owned, &error));
+  g_assert_true (g_file_test (current, G_FILE_TEST_IS_SYMLINK));
+  nuvashalauncher_fs_remove_tree (stage);
+  nuvashalauncher_fs_remove_tree (live);
+}
+
 int
 main (void)
 {
@@ -22,9 +58,16 @@ main (void)
   gsize length = 0;
   int fd;
 
+  g_assert_true (nuvashalauncher_fs_archive_path_is_safe ("world/region/"));
+  g_assert_true (nuvashalauncher_fs_archive_path_is_safe ("jdk/bin/java"));
+  const char *invalid[] = { "", "/root", "a//b", "a/./b", "a/../b", "..", "a\\b" };
+  for (guint i = 0; i < G_N_ELEMENTS (invalid); i++)
+    g_assert_false (nuvashalauncher_fs_archive_path_is_safe (invalid[i]));
+
   g_assert_nonnull (root);
   g_assert_true (g_file_set_contents (outside, "outside", -1, NULL));
   g_assert_cmpint (symlink (outside, link), ==, 0);
+  test_merge_owned_files (root);
 
   fd = nuvashalauncher_fs_open_file_nofollow (root, "link", O_RDONLY, 0755, 0644,
                                   &error);
@@ -76,6 +119,7 @@ main (void)
     g_assert_cmpint (directory_fd, >=, 0);
     g_assert_true (nuvashalauncher_fs_unlink_at (directory_fd, "link", &error));
     g_assert_cmpint (symlink (outside, link), ==, 0);
+  test_merge_owned_files (root);
     g_assert_true (nuvashalauncher_fs_rename_at (directory_fd, "link", "renamed",
                                      &error));
     g_assert_true (nuvashalauncher_fs_unlink_at (directory_fd, "renamed", &error));

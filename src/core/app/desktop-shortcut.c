@@ -433,12 +433,9 @@ native_shortcut_thread (GTask        *task,
     g_task_return_error (task, g_steal_pointer (&error));
 }
 
-static void
-on_portal_install_done (GObject      *source,
-                        GAsyncResult *result,
-                        gpointer      user_data)
+static gboolean
+portal_call_succeeded (ShortcutAsyncOp *op, GObject *source, GAsyncResult *result)
 {
-  ShortcutAsyncOp *op = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (GVariant) reply =
     g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
@@ -447,8 +444,19 @@ on_portal_install_done (GObject      *source,
     {
       g_task_return_error (op->task, g_steal_pointer (&error));
       shortcut_async_op_free (op);
-      return;
+      return FALSE;
     }
+  return TRUE;
+}
+
+static void
+on_portal_install_done (GObject      *source,
+                        GAsyncResult *result,
+                        gpointer      user_data)
+{
+  ShortcutAsyncOp *op = user_data;
+  if (!portal_call_succeeded (op, source, result))
+    return;
 
   portal_shortcuts_record (op->instance_id, op->desktop_file_id);
   g_task_return_pointer (op->task, g_strdup (op->desktop_file_id), g_free);
@@ -525,15 +533,7 @@ on_portal_prepare_called (GObject      *source,
                           gpointer      user_data)
 {
   ShortcutAsyncOp *op = user_data;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GVariant) reply =
-    g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
-
-  if (reply == NULL)
-    {
-      g_task_return_error (op->task, g_steal_pointer (&error));
-      shortcut_async_op_free (op);
-    }
+  portal_call_succeeded (op, source, result);
 }
 
 static GVariant *

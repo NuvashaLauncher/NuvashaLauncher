@@ -7,6 +7,20 @@
 #include "util/i18n.h"
 #include "util/settings.h"
 
+static gboolean
+ensure_registered (NuvashaLauncherInstanceManager *self,
+                   NuvashaLauncherInstance *instance,
+                   GError **error)
+{
+  if (g_list_store_find (self->instances, instance, NULL))
+    return TRUE;
+
+  g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
+                       "the instance is not registered");
+  return FALSE;
+}
+
 gboolean
 nuvashalauncher_instance_manager_rename (NuvashaLauncherInstanceManager *self,
                              NuvashaLauncherInstance *instance,
@@ -17,13 +31,8 @@ nuvashalauncher_instance_manager_rename (NuvashaLauncherInstanceManager *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!g_list_store_find (self->instances, instance, NULL))
-    {
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                   "the instance is not registered");
-      return FALSE;
-    }
+  if (!ensure_registered (self, instance, error))
+    return FALSE;
 
   g_autofree char *old_name = NULL;
   g_object_get (instance, "name", &old_name, NULL);
@@ -91,13 +100,8 @@ nuvashalauncher_instance_manager_set_string (NuvashaLauncherInstanceManager *sel
   g_return_val_if_fail (property != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!g_list_store_find (self->instances, instance, NULL))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                           "the instance is not registered");
-      return FALSE;
-    }
+  if (!ensure_registered (self, instance, error))
+    return FALSE;
 
   gboolean known = FALSE;
   for (guint i = 0; allowed[i] != NULL; i++)
@@ -132,13 +136,8 @@ nuvashalauncher_instance_manager_set_memory_mib (NuvashaLauncherInstanceManager 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!g_list_store_find (self->instances, instance, NULL))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                           "the instance is not registered");
-      return FALSE;
-    }
+  if (!ensure_registered (self, instance, error))
+    return FALSE;
 
   if (memory_mib > nuvashalauncher_settings_get_max_memory_mib ())
     {
@@ -173,13 +172,8 @@ nuvashalauncher_instance_manager_set_min_memory_mib (NuvashaLauncherInstanceMana
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!g_list_store_find (self->instances, instance, NULL))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                           "the instance is not registered");
-      return FALSE;
-    }
+  if (!ensure_registered (self, instance, error))
+    return FALSE;
 
   if (min_memory_mib > nuvashalauncher_settings_get_max_memory_mib ())
     {
@@ -219,13 +213,8 @@ nuvashalauncher_instance_manager_set_permgen_mib (NuvashaLauncherInstanceManager
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!g_list_store_find (self->instances, instance, NULL))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                           "the instance is not registered");
-      return FALSE;
-    }
+  if (!ensure_registered (self, instance, error))
+    return FALSE;
 
   if (permgen_mib > 4096)
     {
@@ -260,13 +249,8 @@ nuvashalauncher_instance_manager_set_window_settings (NuvashaLauncherInstanceMan
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!g_list_store_find (self->instances, instance, NULL))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                           "the instance is not registered");
-      return FALSE;
-    }
+  if (!ensure_registered (self, instance, error))
+    return FALSE;
 
   g_object_get (instance,
                 "game-width", &old_width,
@@ -304,13 +288,8 @@ nuvashalauncher_instance_manager_set_performance_settings (NuvashaLauncherInstan
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!g_list_store_find (self->instances, instance, NULL))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                           "the instance is not registered");
-      return FALSE;
-    }
+  if (!ensure_registered (self, instance, error))
+    return FALSE;
 
   g_object_get (instance,
                 "use-dedicated-gpu", &old_gpu,
@@ -332,20 +311,6 @@ nuvashalauncher_instance_manager_set_performance_settings (NuvashaLauncherInstan
       return FALSE;
     }
   return TRUE;
-}
-
-static gboolean
-ensure_registered (NuvashaLauncherInstanceManager *self,
-                   NuvashaLauncherInstance *instance,
-                   GError **error)
-{
-  if (g_list_store_find (self->instances, instance, NULL))
-    return TRUE;
-
-  g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                       "the instance is not registered");
-  return FALSE;
 }
 
 gboolean
@@ -436,13 +401,8 @@ nuvashalauncher_instance_manager_set_loader (NuvashaLauncherInstanceManager *sel
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!g_list_store_find (self->instances, instance, NULL))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                           "the instance is not registered");
-      return FALSE;
-    }
+  if (!ensure_registered (self, instance, error))
+    return FALSE;
 
   g_object_get (instance, "loader", &old_loader, "loader-version", &old_version,
                 NULL);

@@ -230,10 +230,11 @@ image_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
    * the smaller widescreen thumbnail has also finished loading. */
   if (!pixbuf && fallback_url)
     {
+      GCancellable *cancel = view->cancel;
       load->page = g_steal_pointer (&view);
       nuvashalauncher_task_scope_release_when_done (
         nuvashalauncher_project_image_load_async (fallback_url, image_ready, g_steal_pointer (&load)),
-        load->page->cancel);
+        cancel);
       return;
     }
   if (pixbuf)
@@ -829,6 +830,16 @@ add_project_links (ProjectView *view,
 }
 
 static void
+show_project_error (ProjectView *view)
+{
+  gtk_box_append (view->body, wrapped_label (_("Could not load project details.")));
+  GtkWidget *retry = gtk_button_new_with_label (_("Retry"));
+  gtk_widget_set_halign (retry, GTK_ALIGN_CENTER);
+  g_signal_connect_object (retry, "clicked", G_CALLBACK (load_project), view, G_CONNECT_SWAPPED);
+  gtk_box_append (view->body, retry);
+}
+
+static void
 project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
 {
   g_autoptr (NuvashaLauncherProjectPage) view = NUVASHALAUNCHER_PROJECT_PAGE (data);
@@ -837,16 +848,9 @@ project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer dat
     nuvashalauncher_modrinth_details_finish (result, &error);
   if (view->cancel == NULL || g_cancellable_is_cancelled (view->cancel) || view->body == NULL)
     return;
-  GtkBox *body = view->body;
 
   if (details == NULL)
-    {
-      gtk_box_append (body, wrapped_label (_("Could not load project details.")));
-      GtkWidget *retry = gtk_button_new_with_label (_("Retry"));
-      gtk_widget_set_halign (retry, GTK_ALIGN_CENTER);
-      g_signal_connect_object (retry, "clicked", G_CALLBACK (load_project), view, G_CONNECT_SWAPPED);
-      gtk_box_append (body, retry);
-    }
+    show_project_error (view);
   else
     {
       render_description (view, details->body);
@@ -898,16 +902,9 @@ cf_project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer 
   g_autofree char *html = nuvashalauncher_curseforge_description_finish (result, &error);
   if (view->cancel == NULL || g_cancellable_is_cancelled (view->cancel) || view->body == NULL)
     return;
-  GtkBox *body = view->body;
 
   if (html == NULL)
-    {
-      gtk_box_append (body, wrapped_label (_("Could not load project details.")));
-      GtkWidget *retry = gtk_button_new_with_label (_("Retry"));
-      gtk_widget_set_halign (retry, GTK_ALIGN_CENTER);
-      g_signal_connect_object (retry, "clicked", G_CALLBACK (load_project), view, G_CONNECT_SWAPPED);
-      gtk_box_append (body, retry);
-    }
+    show_project_error (view);
   else
     render_html_description (view, html);
 

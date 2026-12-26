@@ -6,6 +6,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 
+#include "util/json.h"
 #include "modpack-curseforge.h"
 
 #include "modpack.h"
@@ -41,18 +42,6 @@ nuvashalauncher_cf_modpack_free (NuvashaLauncherCfModpack *pack)
   g_free (pack);
 }
 
-static const char *
-opt_str (JsonObject *obj, const char *member)
-{
-  if (obj == NULL || !json_object_has_member (obj, member))
-    return NULL;
-  JsonNode *n = json_object_get_member (obj, member);
-  if (n == NULL || !JSON_NODE_HOLDS_VALUE (n) || json_node_get_value_type (n) != G_TYPE_STRING)
-    return NULL;
-  const char *s = json_node_get_string (n);
-  return (s != NULL && s[0] != '\0') ? s : NULL;
-}
-
 NuvashaLauncherCfModpack *
 nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GError **error)
 {
@@ -73,7 +62,7 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
     }
 
   JsonObject *obj = json_node_get_object (root);
-  const char *mtype = opt_str (obj, "manifestType");
+  const char *mtype = nuvashalauncher_json_nonempty_string (obj, "manifestType");
   if (g_strcmp0 (mtype, "minecraftModpack") != 0)
     {
       g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
@@ -83,10 +72,10 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
     }
 
   g_autoptr (NuvashaLauncherCfModpack) pack = g_new0 (NuvashaLauncherCfModpack, 1);
-  pack->name = g_strdup (opt_str (obj, "name"));
-  pack->version = g_strdup (opt_str (obj, "version"));
-  pack->author = g_strdup (opt_str (obj, "author"));
-  const char *ov = opt_str (obj, "overrides");
+  pack->name = g_strdup (nuvashalauncher_json_nonempty_string (obj, "name"));
+  pack->version = g_strdup (nuvashalauncher_json_nonempty_string (obj, "version"));
+  pack->author = g_strdup (nuvashalauncher_json_nonempty_string (obj, "author"));
+  const char *ov = nuvashalauncher_json_nonempty_string (obj, "overrides");
   pack->overrides_dir = g_strdup (ov != NULL ? ov : "overrides");
   pack->loader = NUVASHALAUNCHER_LOADER_VANILLA;
   pack->files = g_ptr_array_new_with_free_func (g_free);
@@ -97,7 +86,7 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
       if (mn != NULL && JSON_NODE_HOLDS_OBJECT (mn))
         {
           JsonObject *mc = json_node_get_object (mn);
-          pack->minecraft_version = g_strdup (opt_str (mc, "version"));
+          pack->minecraft_version = g_strdup (nuvashalauncher_json_nonempty_string (mc, "version"));
           gint64 rec_ram = json_object_get_int_member_with_default (mc, "recommendedRam", 0);
           if (rec_ram > 0 && rec_ram <= G_MAXUINT)
             pack->recommended_ram = (guint) rec_ram;
@@ -115,7 +104,7 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
                       if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
                         continue;
                       JsonObject *lo = json_node_get_object (elem);
-                      const char *id = opt_str (lo, "id");
+                      const char *id = nuvashalauncher_json_nonempty_string (lo, "id");
                       if (id == NULL)
                         continue;
                       gboolean primary = json_object_get_boolean_member_with_default (lo, "primary", FALSE);
@@ -532,65 +521,42 @@ typedef struct {
   gpointer cb_data;
 } CfExportProgress;
 
-static guint64
-count_overrides_dir (const char *base_dir,
-                     const char *rel_prefix,
-                     GHashTable *indexed_cf_mods,
-                     const char *skip_path_a,
-                     const char *skip_path_b)
+NuvashaLauncherContentIndexEntry *
+nuvashalauncher_cf_modpack_index_entry (const NuvashaLauncherCurseforgeFile *f,
+                                       const char *mod_path)
 {
-  g_autofree char *dir_path = rel_prefix[0] != '\0'
-    ? g_build_filename (base_dir, rel_prefix, NULL)
-    : g_strdup (base_dir);
-  g_autoptr (GDir) dir = g_dir_open (dir_path, 0, NULL);
-  if (dir == NULL)
-    return 0;
-
-  guint64 total = 0;
-  const char *name = NULL;
-  while ((name = g_dir_read_name (dir)) != NULL)
+  NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
+  g_autoptr (GFile) mod_gfile = g_file_new_for_path (mod_path);
+  g_autoptr (GFileInfo) mod_info = g_file_query_info (
+    mod_gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
+    G_FILE_QUERY_INFO_NONE, NULL, NULL);
+  entry->filename = g_strdup (f->file_name);
+  entry->size = mod_info != NULL ? (guint64) g_file_info_get_size (mod_info) : f->file_length;
+  if (mod_info != NULL)
     {
-      if (name[0] == '.')
-        continue;
-      if (rel_prefix[0] == '\0' &&
-          (g_str_equal (name, "instance.json") ||
-           g_str_equal (name, "instance.json.corrupt") ||
-           g_str_equal (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
-           g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
-           g_str_equal (name, "natives") || g_str_equal (name, "saves") ||
-           g_str_equal (name, "screenshots") || g_str_equal (name, "servers.dat") ||
-           g_str_equal (name, "servers.dat_old")))
-        continue;
-
-      g_autofree char *rel = rel_prefix[0] != '\0'
-        ? g_strconcat (rel_prefix, "/", name, NULL)
-        : g_strdup (name);
-      g_autofree char *full = g_build_filename (base_dir, rel, NULL);
-      struct stat lst;
-      if (lstat (full, &lst) != 0 || S_ISLNK (lst.st_mode))
-        continue;
-      if (S_ISDIR (lst.st_mode))
-        total += count_overrides_dir (base_dir, rel, indexed_cf_mods, skip_path_a, skip_path_b);
-      else if (S_ISREG (lst.st_mode))
-        {
-          g_autofree char *canon = g_canonicalize_filename (full, NULL);
-          if ((skip_path_a != NULL && g_strcmp0 (canon, skip_path_a) == 0) ||
-              (skip_path_b != NULL && g_strcmp0 (canon, skip_path_b) == 0))
-            continue;
-          if (g_hash_table_contains (indexed_cf_mods, rel))
-            continue;
-          if (g_str_has_suffix (rel, ".disabled"))
-            {
-              g_autofree char *enabled_rel = g_strndup (rel, strlen (rel) - strlen (".disabled"));
-              if (g_hash_table_contains (indexed_cf_mods, enabled_rel))
-                continue;
-            }
-          total++;
-        }
+      g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (mod_info);
+      if (dt != NULL)
+        entry->mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+                            g_date_time_get_microsecond (dt);
     }
-  return total;
+  entry->hash = g_strdup (f->sha1);
+  entry->murmur2 = f->murmur2;
+  entry->download_url = g_strdup (f->download_url);
+  entry->provider = g_strdup ("CurseForge");
+  entry->project_id = g_strdup_printf ("%u", f->mod_id);
+  entry->version_id = g_strdup_printf ("%u", f->file_id);
+  entry->version_name = g_strdup (f->display_name);
+  entry->required_dependencies = g_ptr_array_new_with_free_func (g_free);
+  for (guint j = 0; f->dependencies != NULL && j < f->dependencies->len; j++)
+    {
+      NuvashaLauncherCurseforgeDependency *d = g_ptr_array_index (f->dependencies, j);
+      if (d->relation_type == 3)
+        g_ptr_array_add (entry->required_dependencies, g_strdup_printf ("%u", d->mod_id));
+    }
+  return entry;
 }
 
+/* The first pass counts the same paths that the archive pass will write. */
 static gboolean
 export_overrides_dir (struct archive   *a,
                       const char       *base_dir,
@@ -657,6 +623,12 @@ export_overrides_dir (struct archive   *a,
               g_autofree char *enabled_rel = g_strndup (rel, strlen (rel) - strlen (".disabled"));
               if (g_hash_table_contains (indexed_cf_mods, enabled_rel))
                 continue;
+            }
+
+          if (a == NULL)
+            {
+              prog->total++;
+              continue;
             }
 
           int fd = open (full, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
@@ -915,14 +887,16 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
 
   CfExportProgress prog = {
     .done = 0,
-    .total = params->progress != NULL
-      ? count_overrides_dir (directory, "", indexed_cf_files, skip_dest, skip_tmp) + 1
-      : 0,
+    .total = 1,
     .cb = params->progress,
     .cb_data = params->progress_data,
   };
   if (prog.cb != NULL)
-    prog.cb (0, prog.total, _("Writing archive"), prog.cb_data);
+    {
+      export_overrides_dir (NULL, directory, "", indexed_cf_files,
+                            skip_dest, skip_tmp, &prog, NULL);
+      prog.cb (0, prog.total, _("Writing archive"), prog.cb_data);
+    }
 
   gboolean ok = write_archive_buffer (a, "manifest.json", manifest_json, json_len) &&
                 write_archive_buffer (a, "modlist.html", modlist_html->str, modlist_html->len) &&
@@ -955,46 +929,6 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
       return FALSE;
     }
   return TRUE;
-}
-
-gboolean
-nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
-                                       const char              *dest_zip_path,
-                                       const char              *pack_version,
-                                       const char              *author,
-                                       GError                 **error)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
-  g_return_val_if_fail (dest_zip_path != NULL, FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  g_autofree char *name = NULL;
-  g_autofree char *directory = NULL;
-  g_autofree char *mc_version = NULL;
-  g_autofree char *loader_version = NULL;
-  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
-  guint memory_mib = 0;
-
-  g_object_get (instance,
-                "name", &name,
-                "directory", &directory,
-                "minecraft-version", &mc_version,
-                "loader", &loader,
-                "loader-version", &loader_version,
-                "memory-mib", &memory_mib,
-                NULL);
-
-  NuvashaLauncherCfExportParams params = {
-    .name = name,
-    .directory = directory,
-    .mc_version = mc_version,
-    .loader = loader,
-    .loader_version = loader_version,
-    .memory_mib = memory_mib,
-    .pack_version = pack_version,
-    .author = author,
-  };
-  return nuvashalauncher_cf_modpack_export_zip_params (&params, dest_zip_path, NULL, error);
 }
 
 typedef struct {

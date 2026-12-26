@@ -13,7 +13,6 @@
 #include "app/context.h"
 #include "app/errors.h"
 #include "util/fs.h"
-#include "util/settings.h"
 
 #include <glib-unix.h>
 #include <glib/gstdio.h>
@@ -391,8 +390,7 @@ cf_parallel_pump (CfParallelDl *ctx)
 }
 
 static int
-import_curseforge_zip (NuvashaLauncherContext         *ctx,
-                       NuvashaLauncherInstanceManager *manager,
+import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
                        const char                     *zip_path,
                        const char                     *custom_name,
                        gboolean                        json_output)
@@ -405,11 +403,6 @@ import_curseforge_zip (NuvashaLauncherContext         *ctx,
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
       return 1;
     }
-
-  NuvashaLauncherSettings *settings = nuvashalauncher_context_get_settings (ctx);
-  if (settings != NULL)
-    nuvashalauncher_curseforge_set_api_key (
-      nuvashalauncher_settings_get_curseforge_api_key (settings));
 
   if (pack->files != NULL && pack->files->len > 0 && !nuvashalauncher_curseforge_has_api_key ())
     {
@@ -637,7 +630,12 @@ import_curseforge_zip (NuvashaLauncherContext         *ctx,
       .archive_murmur2 = archive_fp,
       .files = tracked_files,
     };
-    nuvashalauncher_modpack_metadata_write (stage_dir, &meta, NULL);
+    if (!nuvashalauncher_modpack_metadata_write (stage_dir, &meta, &error))
+      {
+        g_printerr ("%s\n", nuvashalauncher_error_message (error));
+        nuvashalauncher_fs_remove_tree (stage_dir);
+        return 1;
+      }
   }
 
   if (g_rename (stage_dir, target_dir) != 0)
@@ -693,7 +691,7 @@ cli_import_modpack (const char *archive_path, const char *custom_name, gboolean 
     return import_prism_zip (manager, resolved, custom_name, json_output);
 
   if (nuvashalauncher_modpack_is_curseforge_zip (resolved))
-    return import_curseforge_zip (ctx, manager, resolved, custom_name, json_output);
+    return import_curseforge_zip (manager, resolved, custom_name, json_output);
 
   return import_mrpack (manager, resolved, custom_name, json_output);
 }

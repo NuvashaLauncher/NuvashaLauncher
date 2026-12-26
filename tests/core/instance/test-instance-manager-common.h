@@ -142,3 +142,14 @@ manager_count (NuvashaLauncherInstanceManager *manager)
 /* ---------------------------------------------------------- *
  * Shared test helpers end here.
  */
+
+static inline NuvashaLauncherInstance *
+create_test_instance (NuvashaLauncherInstanceManager *manager, const char *name)
+{
+  g_autoptr (GError) error = NULL;
+  NuvashaLauncherInstance *instance = nuvashalauncher_instance_manager_create (
+    manager, name, NULL, "1.21.1", NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (instance);
+  return instance;
+}

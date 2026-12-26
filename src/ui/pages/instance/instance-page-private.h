@@ -26,7 +26,6 @@ struct _NuvashaLauncherInstancePage
   NuvashaLauncher *launcher;
   gboolean export_include_transient;
   NuvashaLauncherTaskScope *scope;
-  guint export_idle;
 
   /* Borrowed from the widget tree of the page. Cleared in dispose(),
    * because the tree can go away while a running operation still keeps
@@ -72,7 +71,7 @@ struct _NuvashaLauncherInstancePage
   char *export_summary;
   char *export_version;
   gboolean export_as_zip;
-  gboolean export_zip_in_flight;
+  gboolean export_chooser_pending;
 
   /* Loader controls and current persisted values for rollback. */
   GtkWidget *minecraft_version_row;
@@ -84,7 +83,6 @@ struct _NuvashaLauncherInstancePage
 };
 
 char *instance_string (NuvashaLauncherInstance *instance, const char *property);
-char *loader_display_name (NuvashaLauncherInstance *instance);
 GtkWidget *instance_page_dialog_parent (NuvashaLauncherInstancePage *self);
 void instance_page_reload_pack_components (NuvashaLauncherInstancePage *self);
 void rebuild_content_pages (NuvashaLauncherInstancePage *self);
@@ -109,6 +107,9 @@ void on_create_shortcut_clicked (GtkButton *, gpointer);
 void on_open_folder_clicked (GtkButton *, gpointer);
 void on_export_clicked (GtkButton *, gpointer);
 void on_delete_clicked (GtkButton *, gpointer);
+void instance_page_report_chooser_error (NuvashaLauncherInstancePage *self, GError *error);
+int instance_page_lock_modpack_update (NuvashaLauncherInstancePage *page,
+                                       const NuvashaLauncherCatalogFile *file);
 void instance_page_start_cf_modpack_update (NuvashaLauncherInstancePage   *page,
                                             const char                    *project_id,
                                             NuvashaLauncherCatalogVersion *version);

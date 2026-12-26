@@ -337,7 +337,6 @@ on_server_drop (GtkDropTarget *target G_GNUC_UNUSED,
   guint from_index;
   guint to_index;
 
-
   if (!G_VALUE_HOLDS_UINT (value) || rw->page == NULL || rw->item == NULL)
     return FALSE;
 
@@ -620,34 +619,9 @@ servers_page_clear_items (NuvashaLauncherServersPage *self)
 }
 
 void
-servers_page_notify_item_changed (NuvashaLauncherServersPage *self, guint index)
-{
-  if (self == NULL || self->store == NULL)
-    return;
-
-  guint n = g_list_model_get_n_items (G_LIST_MODEL (self->store));
-  if (index >= n)
-    return;
-
-  g_autoptr (ServerRowItem) item =
-    g_list_model_get_item (G_LIST_MODEL (self->store), index);
-  if (item != NULL)
-    g_signal_emit (item, server_item_signals[SERVER_ITEM_SIGNAL_CHANGED], 0);
-}
-
-void
 servers_page_filter_rows (NuvashaLauncherServersPage *self)
 {
-  const char *query = self->search_bar != NULL
-    ? gtk_editable_get_text (GTK_EDITABLE (self->search_bar))
-    : "";
-
-  g_clear_pointer (&self->search_needle, g_free);
-  if (query != NULL && *query != '\0')
-    self->search_needle = g_utf8_casefold (query, -1);
-
-  if (self->filter != NULL)
-    gtk_filter_changed (GTK_FILTER (self->filter), GTK_FILTER_CHANGE_DIFFERENT);
+  nuvashalauncher_ui_update_search_filter (self->search_bar, &self->search_needle, self->filter);
 }
 
 void

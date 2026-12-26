@@ -209,29 +209,12 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
 static void start_deferred_save_write (NuvashaLauncherInstanceManager *self);
 
 static void
-complete_save_flush_tasks (NuvashaLauncherInstanceManager *self, const GError *error)
-{
-  if (self->flush_tasks == NULL || self->flush_tasks->len == 0)
-    return;
-
-  g_autoptr (GPtrArray) tasks = g_steal_pointer (&self->flush_tasks);
-  for (guint i = 0; i < tasks->len; i++)
-    {
-      GTask *task = g_ptr_array_index (tasks, i);
-      if (error != NULL)
-        g_task_return_error (task, g_error_copy (error));
-      else
-        g_task_return_boolean (task, TRUE);
-    }
-}
-
-static void
 notify_saves_idle_if_done (NuvashaLauncherInstanceManager *self)
 {
   if (nuvashalauncher_instance_manager_has_pending_saves (self))
     return;
 
-  complete_save_flush_tasks (self, NULL);
+  self->flush_requested = FALSE;
   g_signal_emit (
     self,
     nuvashalauncher_instance_manager_signals[NUVASHALAUNCHER_INSTANCE_MANAGER_SIGNAL_SAVES_IDLE],
@@ -265,29 +248,21 @@ on_deferred_write_done (GObject      *source,
   NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (source);
   g_autoptr (GError) error = NULL;
 
-  if (!g_task_propagate_boolean (G_TASK (result), &error) && error != NULL)
-    {
-      g_warning ("%s", error->message);
-      self->save_dirty = TRUE;
-    }
+  /* Keep failed data available for an explicit flush or shutdown. Only
+   * newer edits should cause another automatic write. */
+  self->save_failed = !g_task_propagate_boolean (G_TASK (result), &error);
+  if (error != NULL)
+    g_warning ("%s", error->message);
 
   self->save_in_flight = FALSE;
-
-  if (self->save_dirty &&
-      (self->save_debounce_source == 0 ||
-       (self->flush_tasks != NULL && self->flush_tasks->len > 0)))
+  if (self->save_dirty && (self->save_debounce_source == 0 || self->flush_requested))
     {
       g_clear_handle_id (&self->save_debounce_source, g_source_remove);
       start_deferred_save_write (self);
       return;
     }
 
-  if (self->save_debounce_source == 0 && !self->save_dirty)
-    {
-      if (error != NULL)
-        complete_save_flush_tasks (self, error);
-      notify_saves_idle_if_done (self);
-    }
+  notify_saves_idle_if_done (self);
 }
 
 static void
@@ -306,7 +281,7 @@ start_deferred_save_write (NuvashaLauncherInstanceManager *self)
     {
       if (error != NULL)
         g_warning ("cannot serialize instance.json: %s", error->message);
-      complete_save_flush_tasks (self, error);
+      self->save_failed = TRUE;
       notify_saves_idle_if_done (self);
       return;
     }
@@ -350,56 +325,22 @@ nuvashalauncher_instance_manager_has_pending_saves (NuvashaLauncherInstanceManag
 }
 
 void
-nuvashalauncher_instance_manager_flush_async (NuvashaLauncherInstanceManager *self,
-                                              GCancellable                   *cancellable,
-                                              GAsyncReadyCallback             callback,
-                                              gpointer                        user_data)
+nuvashalauncher_instance_manager_request_flush (NuvashaLauncherInstanceManager *self)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self));
 
-  g_autoptr (GTask) task = g_task_new (self, cancellable, callback, user_data);
-
   if (!nuvashalauncher_instance_manager_has_pending_saves (self))
-    {
-      g_task_return_boolean (task, TRUE);
-      return;
-    }
+    return;
 
   g_clear_handle_id (&self->save_debounce_source, g_source_remove);
-
-  if (self->flush_tasks == NULL)
-    self->flush_tasks = g_ptr_array_new_with_free_func (g_object_unref);
-  g_ptr_array_add (self->flush_tasks, g_steal_pointer (&task));
-
+  self->flush_requested = TRUE;
   if (!self->save_in_flight)
-    {
-      if (self->save_dirty)
-        start_deferred_save_write (self);
-      else
-        notify_saves_idle_if_done (self);
-    }
+    start_deferred_save_write (self);
 }
 
-gboolean
-nuvashalauncher_instance_manager_flush_finish (NuvashaLauncherInstanceManager  *self,
-                                               GAsyncResult                    *result,
-                                               GError                         **error)
+static gboolean
+write_current_instances (NuvashaLauncherInstanceManager *self, GError **error)
 {
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
-  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
-
-  return g_task_propagate_boolean (G_TASK (result), error);
-}
-
-gboolean
-instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
-                             GError **error)
-{
-  g_clear_handle_id (&self->save_debounce_source, g_source_remove);
-
-  if ((!self->save_dirty && !self->save_in_flight) || self->instances == NULL)
-    return TRUE;
-
   g_clear_handle_id (&self->save_debounce_source, g_source_remove);
   self->save_dirty = FALSE;
 
@@ -413,9 +354,21 @@ instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
 
   gboolean ok = write_save_batch_disk (self, batch, error);
   save_batch_free (batch);
-  if (ok)
-    self->save_dirty = FALSE;
   return ok;
+}
+
+gboolean
+instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
+                             GError **error)
+{
+  g_clear_handle_id (&self->save_debounce_source, g_source_remove);
+
+  if ((!self->save_dirty && !self->save_in_flight && !self->save_failed) ||
+      self->instances == NULL)
+    return TRUE;
+
+  self->save_failed = !write_current_instances (self, error);
+  return !self->save_failed;
 }
 
 void
@@ -425,14 +378,11 @@ instance_manager_dispose_saves (NuvashaLauncherInstanceManager *self)
 
   g_clear_handle_id (&self->save_debounce_source, g_source_remove);
 
-  if (self->save_dirty && self->instances != NULL)
+  if ((self->save_dirty || self->save_failed) && self->instances != NULL)
     {
       if (!instance_manager_flush_sync (self, &error) && error != NULL)
         g_warning ("cannot flush pending instance saves on exit: %s", error->message);
     }
-
-  complete_save_flush_tasks (self, error);
-  g_clear_pointer (&self->flush_tasks, g_ptr_array_unref);
 }
 
 gboolean
@@ -450,19 +400,9 @@ nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self, GEr
       return TRUE;
     }
 
-  g_clear_handle_id (&self->save_debounce_source, g_source_remove);
-  self->save_dirty = FALSE;
-
-  SaveBatch *batch = build_save_batch (self, error);
-  if (batch == NULL)
-    return FALSE;
-
-  g_mutex_lock (&self->save_io_mutex);
-  batch->generation = ++self->save_generation;
-  g_mutex_unlock (&self->save_io_mutex);
-
-  gboolean ok = write_save_batch_disk (self, batch, error);
-  save_batch_free (batch);
+  gboolean ok = write_current_instances (self, error);
+  if (ok)
+    self->save_failed = FALSE;
   return ok;
 }
 

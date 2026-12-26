@@ -242,18 +242,8 @@ test_substitute_known_and_unknown (void)
  * ---------------------------------------------------------- */
 
 static void
-test_build_arguments_modern (void)
+set_modern_arguments (NuvashaLauncherResolvedVersion *resolved)
 {
-  g_autoptr (NuvashaLauncherResolvedVersion) resolved = resolved_new ("1.20.1");
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) argv = NULL;
-  g_autoptr (NuvashaLauncherAccount) account = nuvashalauncher_account_new_offline ("TestUser", NULL);
-  NuvashaLauncherLaunchSession session;
-  guint classpaths = 0;
-  guint library_paths = 0;
-
-  /* What a 1.20.1 document carries: the library path and the classpath
-     already, and the game arguments with their placeholders. */
   resolved->jvm_arguments =
     strings ("-Djava.library.path=${natives_directory}", "-cp",
              "${classpath}", NULL);
@@ -266,6 +256,22 @@ test_build_arguments_modern (void)
   resolved->logging_argument =
     g_strdup ("-Dlog4j.configurationFile=/home/u/.local/share/nuvashalauncher/logging/"
               "client-1.20.1.xml");
+}
+
+static void
+test_build_arguments_modern (void)
+{
+  g_autoptr (NuvashaLauncherResolvedVersion) resolved = resolved_new ("1.20.1");
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) argv = NULL;
+  g_autoptr (NuvashaLauncherAccount) account = nuvashalauncher_account_new_offline ("TestUser", NULL);
+  NuvashaLauncherLaunchSession session;
+  guint classpaths = 0;
+  guint library_paths = 0;
+
+  /* What a 1.20.1 document carries: the library path and the classpath
+     already, and the game arguments with their placeholders. */
+  set_modern_arguments (resolved);
 
   session = nuvashalauncher_launch_session_for (account);
 
@@ -343,18 +349,7 @@ test_build_arguments_without_jvm_args (void)
   g_autoptr (NuvashaLauncherAccount) account = nuvashalauncher_account_new_offline ("TestUser", NULL);
   NuvashaLauncherLaunchSession session;
 
-  resolved->jvm_arguments =
-    strings ("-Djava.library.path=${natives_directory}", "-cp",
-             "${classpath}", NULL);
-  resolved->game_arguments =
-    strings ("--username", "${auth_player_name}", "--version",
-             "${version_name}", "--gameDir", "${game_directory}",
-             "--assetsDir", "${assets_root}", "--assetIndex",
-             "${assets_index_name}", "--uuid", "${auth_uuid}", "--userType",
-             "${user_type}", "--versionType", "${version_type}", NULL);
-  resolved->logging_argument =
-    g_strdup ("-Dlog4j.configurationFile=/home/u/.local/share/nuvashalauncher/logging/"
-              "client-1.20.1.xml");
+  set_modern_arguments (resolved);
 
   session = nuvashalauncher_launch_session_for (account);
 

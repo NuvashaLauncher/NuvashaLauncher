@@ -22,6 +22,8 @@ G_BEGIN_DECLS
 #define NUVASHALAUNCHER_FS_MAX_ASSET_INDEX_SIZE NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE
 #define NUVASHALAUNCHER_FS_MAX_JSON_DOCUMENT_SIZE NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE
 
+/* Java and world archive names allow a final directory slash. */
+gboolean nuvashalauncher_fs_archive_path_is_safe (const char *path);
 gboolean nuvashalauncher_fs_relative_path_is_safe (const char *path);
 gboolean nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
                                   gssize length, int mode, GError **error);
@@ -48,12 +50,6 @@ gboolean nuvashalauncher_fs_try_clone_fd (int src_fd, int dst_fd);
 gboolean nuvashalauncher_fs_try_clone_path (const char *source_path,
                                             const char *target_path,
                                             gboolean    exclusive);
-void nuvashalauncher_fs_make_directory_async (GFile *file, int io_priority,
-                                  GCancellable *cancellable,
-                                  GAsyncReadyCallback callback,
-                                  gpointer user_data);
-gboolean nuvashalauncher_fs_make_directory_finish (GFile *file, GAsyncResult *result,
-                                       GError **error);
 void nuvashalauncher_fs_replace_contents_async (GFile *file, const char *contents,
                                     gsize length, const char *etag,
                                     gboolean make_backup, GFileCreateFlags flags,
@@ -106,6 +102,9 @@ gboolean nuvashalauncher_fs_remove_tree_finish (GAsyncResult *result, GError **e
 typedef gboolean (*NuvashaLauncherFsCopyFilter) (const char *name,
                                                  guint       depth,
                                                  gpointer    user_data);
+
+gboolean nuvashalauncher_fs_merge_owned_files (GFile *source, GFile *destination,
+                                              GPtrArray *owned_paths, GError **error);
 
 gboolean nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination,
                                       GCancellable *cancellable, GError **error);

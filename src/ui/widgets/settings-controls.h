@@ -9,8 +9,6 @@
 
 G_BEGIN_DECLS
 
-#define NUVASHALAUNCHER_WINDOW_SIZE_STEP 32
-
 /* The returned row owns its adjustment. */
 AdwSpinRow *nuvashalauncher_settings_spin_row_new (const char *title,
                                                    GtkAdjustment *adjustment);

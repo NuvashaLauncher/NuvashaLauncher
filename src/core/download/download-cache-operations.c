@@ -69,12 +69,9 @@ global_cache_copy_data_free (GlobalCacheCopyData *data)
 }
 
 static void
-global_cache_copy_thread (GTask *task,
-                          gpointer source_object G_GNUC_UNUSED,
-                          gpointer task_data,
-                          GCancellable *cancellable)
+copy_cache_file (GTask *task, GCancellable *cancellable, const char *source_path,
+                 const char *directory, const char *destination_path)
 {
-  GlobalCacheCopyData *data = task_data;
   g_autoptr (GError) error = NULL;
   g_autofree char *tmp_name = NULL;
   g_autofree char *tmp_path = NULL;
@@ -82,17 +79,8 @@ global_cache_copy_thread (GTask *task,
   int tmp_fd = -1;
   gboolean populated = FALSE;
 
-  if (g_mkdir_with_parents (data->cache_dir, 0755) != 0)
-    {
-      int errsv = errno;
-      g_task_return_new_error (task, G_FILE_ERROR, g_file_error_from_errno (errsv),
-                               "cannot create cache directory \"%s\": %s",
-                               data->cache_dir, g_strerror (errsv));
-      return;
-    }
-
   tmp_fd = nuvashalauncher_fs_open_temporary_file_nofollow (
-    data->cache_dir, &tmp_name, &tmp_path, &parent_fd, &error);
+    directory, &tmp_name, &tmp_path, &parent_fd, &error);
   if (tmp_fd < 0)
     {
       g_task_return_error (task, g_steal_pointer (&error));
@@ -100,7 +88,7 @@ global_cache_copy_thread (GTask *task,
     }
 
   {
-    int src_fd = open (data->dest_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    int src_fd = open (source_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     if (src_fd >= 0)
       {
         populated = nuvashalauncher_fs_try_clone_fd (src_fd, tmp_fd);
@@ -111,7 +99,7 @@ global_cache_copy_thread (GTask *task,
 
   if (!populated)
     {
-      g_autoptr (GFile) source = g_file_new_for_path (data->dest_path);
+      g_autoptr (GFile) source = g_file_new_for_path (source_path);
       g_autoptr (GFile) destination = g_file_new_for_path (tmp_path);
 
       if (!g_file_copy (source, destination,
@@ -128,7 +116,7 @@ global_cache_copy_thread (GTask *task,
     }
 
   {
-    g_autofree char *destination_name = g_path_get_basename (data->global_cache_path);
+    g_autofree char *destination_name = g_path_get_basename (destination_path);
     if (!nuvashalauncher_fs_rename_at (parent_fd, tmp_name, destination_name, &error))
       {
         if (parent_fd >= 0 && tmp_name != NULL)
@@ -143,6 +131,25 @@ global_cache_copy_thread (GTask *task,
   if (parent_fd >= 0)
     close (parent_fd);
   g_task_return_boolean (task, TRUE);
+}
+
+static void
+global_cache_copy_thread (GTask *task,
+                          gpointer source_object G_GNUC_UNUSED,
+                          gpointer task_data,
+                          GCancellable *cancellable)
+{
+  GlobalCacheCopyData *data = task_data;
+  if (g_mkdir_with_parents (data->cache_dir, 0755) != 0)
+    {
+      int errsv = errno;
+      g_task_return_new_error (task, G_FILE_ERROR, g_file_error_from_errno (errsv),
+                               "cannot create cache directory \"%s\": %s",
+                               data->cache_dir, g_strerror (errsv));
+      return;
+    }
+
+  copy_cache_file (task, cancellable, data->dest_path, data->cache_dir, data->global_cache_path);
 }
 
 void
@@ -160,6 +167,15 @@ global_cache_copy (DownloadRequest *request)
   g_task_run_in_thread (task, global_cache_copy_thread);
 }
 
+static gboolean
+finish_cancelled_request (DownloadRequest *request, GError *error)
+{
+  if (!request_was_cancelled (request, error))
+    return FALSE;
+  nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
+  return TRUE;
+}
+
 static void
 global_cache_copy_thread_ready (GObject *source G_GNUC_UNUSED,
                                 GAsyncResult *result,
@@ -170,12 +186,8 @@ global_cache_copy_thread_ready (GObject *source G_GNUC_UNUSED,
 
   if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
-      if (request_was_cancelled (request, error))
-        {
-          nuvashalauncher_download_request_fail (
-            request, nuvashalauncher_download_cancelled_error ());
-          return;
-        }
+      if (finish_cancelled_request (request, error))
+        return;
       if (error != NULL)
         g_debug ("the global file cache was not written: %s", error->message);
     }
@@ -205,69 +217,11 @@ global_cache_restore_thread (GTask *task,
                              GCancellable *cancellable)
 {
   GlobalCacheRestoreData *data = task_data;
-  g_autoptr (GError) error = NULL;
   g_autofree char *dest_dir = g_path_get_dirname (data->dest_path);
-  g_autofree char *tmp_name = NULL;
-  g_autofree char *tmp_path = NULL;
-  int parent_fd = -1;
-  int tmp_fd = -1;
-  gboolean populated = FALSE;
 
   /* Refresh cache entry mtime on hit so pruning acts as true LRU. */
   (void) utimensat (AT_FDCWD, data->global_cache_path, NULL, AT_SYMLINK_NOFOLLOW);
-
-  tmp_fd = nuvashalauncher_fs_open_temporary_file_nofollow (
-    dest_dir, &tmp_name, &tmp_path, &parent_fd, &error);
-  if (tmp_fd < 0)
-    {
-      g_task_return_error (task, g_steal_pointer (&error));
-      return;
-    }
-
-  {
-    int src_fd = open (data->global_cache_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-    if (src_fd >= 0)
-      {
-        populated = nuvashalauncher_fs_try_clone_fd (src_fd, tmp_fd);
-        close (src_fd);
-      }
-  }
-  close (tmp_fd);
-
-  if (!populated)
-    {
-      g_autoptr (GFile) source = g_file_new_for_path (data->global_cache_path);
-      g_autoptr (GFile) destination = g_file_new_for_path (tmp_path);
-
-      if (!g_file_copy (source, destination,
-                        G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
-                        cancellable, NULL, NULL, &error))
-        {
-          if (parent_fd >= 0 && tmp_name != NULL)
-            nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
-          if (parent_fd >= 0)
-            close (parent_fd);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
-    }
-
-  {
-    g_autofree char *destination_name = g_path_get_basename (data->dest_path);
-    if (!nuvashalauncher_fs_rename_at (parent_fd, tmp_name, destination_name, &error))
-      {
-        if (parent_fd >= 0 && tmp_name != NULL)
-          nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
-        if (parent_fd >= 0)
-          close (parent_fd);
-        g_task_return_error (task, g_steal_pointer (&error));
-        return;
-      }
-  }
-
-  if (parent_fd >= 0)
-    close (parent_fd);
-  g_task_return_boolean (task, TRUE);
+  copy_cache_file (task, cancellable, data->global_cache_path, dest_dir, data->dest_path);
 }
 
 /* Restore a verified global artifact through the same no-follow temporary
@@ -297,12 +251,8 @@ global_cache_restore_thread_ready (GObject *source G_GNUC_UNUSED,
 
   if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
-      if (request_was_cancelled (request, error))
-        {
-          nuvashalauncher_download_request_fail (
-            request, nuvashalauncher_download_cancelled_error ());
-          return;
-        }
+      if (finish_cancelled_request (request, error))
+        return;
       start_attempt (request);
       return;
     }
@@ -318,11 +268,8 @@ global_cache_hash_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (GError) error = NULL;
   gboolean matched = nuvashalauncher_download_verify_file_hashes_finish (result, &error);
 
-  if (request_was_cancelled (request, error))
-    {
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-      return;
-    }
+  if (finish_cancelled_request (request, error))
+    return;
 
   if (matched && cache_file_too_large (request, request->global_cache_path))
     {
@@ -533,11 +480,8 @@ cache_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (GError) error = NULL;
   gboolean matched = nuvashalauncher_download_verify_file_hashes_finish (result, &error);
 
-  if (request_was_cancelled (request, error))
-    {
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-      return;
-    }
+  if (finish_cancelled_request (request, error))
+    return;
 
   if (matched && !cache_file_too_large (request, request->dest_path))
     {

@@ -199,6 +199,23 @@ on_install_progress (const char *stage, guint done, guint total,
   set_state (self, NUVASHALAUNCHER_LAUNCH_DOWNLOADING, detail);
 }
 
+static gboolean
+apply_loader_patches (LoaderRequest *request, NuvashaLauncherVersionDescription **merged)
+{
+  g_autoptr (GError) error = NULL;
+  NuvashaLauncherVersionDescription *patched =
+    nuvashalauncher_loader_patches_apply (*merged, request->launcher->game_directory, &error);
+  if (patched == NULL)
+    {
+      launch_finished_with_error (request->launcher, g_steal_pointer (&error));
+      loader_request_free (request);
+      return FALSE;
+    }
+  g_clear_object (merged);
+  *merged = patched;
+  return TRUE;
+}
+
 static void
 on_install_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                  gpointer user_data)
@@ -228,18 +245,8 @@ on_install_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
      the Minecraft version, and the client jar its processors patched. */
   merged = nuvashalauncher_version_description_merge (request->profile, install->description);
 
-  {
-    g_autoptr (NuvashaLauncherVersionDescription) patched =
-      nuvashalauncher_loader_patches_apply (merged, self->game_directory, &error);
-    if (patched == NULL)
-      {
-        launch_finished_with_error (self, g_steal_pointer (&error));
-        loader_request_free (request);
-        return;
-      }
-    g_clear_object (&merged);
-    merged = g_steal_pointer (&patched);
-  }
+  if (!apply_loader_patches (request, &merged))
+    return;
 
   /* The resolve is the launch now, and it keeps itself: the request is
      about the install, which is over. */
@@ -374,18 +381,8 @@ on_vanilla_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   merged = nuvashalauncher_version_description_merge (vanilla, request->profile);
 
-  {
-    g_autoptr (NuvashaLauncherVersionDescription) patched =
-      nuvashalauncher_loader_patches_apply (merged, self->game_directory, &error);
-    if (patched == NULL)
-      {
-        launch_finished_with_error (self, g_steal_pointer (&error));
-        loader_request_free (request);
-        return;
-      }
-    g_clear_object (&merged);
-    merged = g_steal_pointer (&patched);
-  }
+  if (!apply_loader_patches (request, &merged))
+    return;
 
   /* The resolve is the launch now, and it keeps itself: the request is
      about the loader profile, which is over. */
@@ -497,17 +494,12 @@ on_vanilla_only_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  {
-    g_autoptr (NuvashaLauncherVersionDescription) patched =
-      nuvashalauncher_loader_patches_apply (document, self->game_directory, &error);
-    if (patched == NULL)
-      {
-        launch_finished_with_error (self, g_steal_pointer (&error));
-        return;
-      }
+  g_autoptr (NuvashaLauncherVersionDescription) patched =
+    nuvashalauncher_loader_patches_apply (document, self->game_directory, &error);
+  if (patched == NULL)
+    launch_finished_with_error (self, g_steal_pointer (&error));
+  else
     start_description_resolve (self, patched, NULL);
-    return;
-  }
 }
 
 void

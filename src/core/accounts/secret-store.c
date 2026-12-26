@@ -29,15 +29,6 @@ static const SecretSchema active_schema = {
   }
 };
 
-static const SecretSchema api_key_schema = {
-  .name = "io.github.nuvashalauncher.nuvashalauncher.ApiKey",
-  .flags = SECRET_SCHEMA_NONE,
-  .attributes = {
-    { "service", SECRET_SCHEMA_ATTRIBUTE_STRING },
-    { NULL, 0 }
-  }
-};
-
 #ifdef NUVASHALAUNCHER_TEST_BUILD
 /* Tests run against a separate schema so they can never enumerate, update,
  * or remove a real user's account items, even when the test process has
@@ -59,16 +50,6 @@ static const SecretSchema test_active_schema = {
     { NULL, 0 }
   }
 };
-
-static const SecretSchema test_api_key_schema = {
-  .name = "io.github.nuvashalauncher.nuvashalauncher.TestApiKey",
-  .flags = SECRET_SCHEMA_NONE,
-  .attributes = {
-    { "service", SECRET_SCHEMA_ATTRIBUTE_STRING },
-    { NULL, 0 }
-  }
-};
-
 static GMutex file_store_mutex;
 
 static const SecretSchema *
@@ -84,17 +65,9 @@ active_schema_for_store (void)
   return g_strcmp0 (g_getenv ("NUVASHALAUNCHER_TEST_SECRET_STORE"), "1") == 0
     ? &test_active_schema : &active_schema;
 }
-
-static const SecretSchema *
-api_key_schema_for_store (void)
-{
-  return g_strcmp0 (g_getenv ("NUVASHALAUNCHER_TEST_SECRET_STORE"), "1") == 0
-    ? &test_api_key_schema : &api_key_schema;
-}
 #else
 #define account_schema_for_store() (&account_schema)
 #define active_schema_for_store() (&active_schema)
-#define api_key_schema_for_store() (&api_key_schema)
 #endif
 
 static GError *
@@ -728,6 +701,25 @@ nuvashalauncher_secret_store_save_account_finish (GAsyncResult  *result,
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
+#ifdef NUVASHALAUNCHER_TEST_BUILD
+static gboolean
+start_account_file_op (GTask *task, FileOpKind kind, const char *account_id)
+{
+  const char *store_file = test_secret_store_file ();
+  if (store_file == NULL)
+    return FALSE;
+
+  FileOpData *op = g_new0 (FileOpData, 1);
+  op->kind = kind;
+  op->path = g_strdup (store_file);
+  op->account_id = g_strdup (account_id);
+  g_task_set_task_data (task, op, file_op_data_free);
+  g_task_run_in_thread (task, file_op_thread);
+  g_object_unref (task);
+  return TRUE;
+}
+#endif
+
 void
 nuvashalauncher_secret_store_save_active_async (const char          *account_id,
                                                 GCancellable        *cancellable,
@@ -739,19 +731,8 @@ nuvashalauncher_secret_store_save_active_async (const char          *account_id,
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
-  const char *store_file = test_secret_store_file ();
-  if (store_file != NULL)
-    {
-      FileOpData *op = g_new0 (FileOpData, 1);
-      op->kind = FILE_OP_SAVE_ACTIVE;
-      op->path = g_strdup (store_file);
-      op->account_id = g_strdup (account_id);
-      g_task_set_task_data (task, op, file_op_data_free);
-      g_task_run_in_thread (task, file_op_thread);
-      g_object_unref (task);
-      return;
-    }
-
+  if (start_account_file_op (task, FILE_OP_SAVE_ACTIVE, account_id))
+    return;
 #endif
   secret_password_store (active_schema_for_store (), SECRET_COLLECTION_DEFAULT,
                          "Nuvasha Launcher active account", account_id, cancellable,
@@ -778,19 +759,8 @@ nuvashalauncher_secret_store_remove_account_async (const char          *account_
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
-  const char *store_file = test_secret_store_file ();
-  if (store_file != NULL)
-    {
-      FileOpData *op = g_new0 (FileOpData, 1);
-      op->kind = FILE_OP_REMOVE_ACCOUNT;
-      op->path = g_strdup (store_file);
-      op->account_id = g_strdup (account_id);
-      g_task_set_task_data (task, op, file_op_data_free);
-      g_task_run_in_thread (task, file_op_thread);
-      g_object_unref (task);
-      return;
-    }
-
+  if (start_account_file_op (task, FILE_OP_REMOVE_ACCOUNT, account_id))
+    return;
 #endif
   secret_password_clear (account_schema_for_store (), cancellable,
                          on_clear_ready, task,
@@ -833,101 +803,6 @@ nuvashalauncher_secret_store_clear_active_async (GCancellable        *cancellabl
 
 gboolean
 nuvashalauncher_secret_store_clear_active_finish (GAsyncResult  *result,
-                                                  GError       **error)
-{
-  g_return_val_if_fail (G_IS_TASK (result), FALSE);
-  return g_task_propagate_boolean (G_TASK (result), error);
-}
-
-static void
-on_api_key_lookup_ready (GObject      *source G_GNUC_UNUSED,
-                         GAsyncResult *result,
-                         gpointer      user_data)
-{
-  g_autoptr (GTask) task = G_TASK (user_data);
-  g_autoptr (GError) local_error = NULL;
-  char *secret = secret_password_lookup_finish (result, &local_error);
-
-  if (local_error != NULL)
-    {
-      if (secret != NULL)
-        secret_password_free (secret);
-      g_task_return_error (task, wrap_secret_error (g_steal_pointer (&local_error)));
-      return;
-    }
-
-  char *copy = secret != NULL ? g_strdup (secret) : NULL;
-  if (secret != NULL)
-    secret_password_free (secret);
-  g_task_return_pointer (task, copy, g_free);
-}
-
-void
-nuvashalauncher_secret_store_load_api_key_async (const char          *service,
-                                                 GCancellable        *cancellable,
-                                                 GAsyncReadyCallback  callback,
-                                                 gpointer             user_data)
-{
-  g_return_if_fail (service != NULL && *service != '\0');
-
-  GTask *task = g_task_new (NULL, cancellable, callback, user_data);
-
-#ifdef NUVASHALAUNCHER_TEST_BUILD
-  if (test_secret_store_file () != NULL)
-    {
-      g_task_return_pointer (task, NULL, g_free);
-      g_object_unref (task);
-      return;
-    }
-#endif
-  secret_password_lookup (api_key_schema_for_store (), cancellable,
-                          on_api_key_lookup_ready, task,
-                          "service", service, NULL);
-}
-
-char *
-nuvashalauncher_secret_store_load_api_key_finish (GAsyncResult  *result,
-                                                  GError       **error)
-{
-  g_return_val_if_fail (G_IS_TASK (result), NULL);
-  return g_task_propagate_pointer (G_TASK (result), error);
-}
-
-void
-nuvashalauncher_secret_store_save_api_key_async (const char          *service,
-                                                 const char          *api_key,
-                                                 GCancellable        *cancellable,
-                                                 GAsyncReadyCallback  callback,
-                                                 gpointer             user_data)
-{
-  g_return_if_fail (service != NULL && *service != '\0');
-
-  GTask *task = g_task_new (NULL, cancellable, callback, user_data);
-
-#ifdef NUVASHALAUNCHER_TEST_BUILD
-  if (test_secret_store_file () != NULL)
-    {
-      g_task_return_boolean (task, TRUE);
-      g_object_unref (task);
-      return;
-    }
-#endif
-  if (api_key == NULL || *api_key == '\0')
-    {
-      secret_password_clear (api_key_schema_for_store (), cancellable,
-                             on_clear_ready, task,
-                             "service", service, NULL);
-      return;
-    }
-
-  secret_password_store (api_key_schema_for_store (), SECRET_COLLECTION_DEFAULT,
-                         "Nuvasha Launcher API key", api_key, cancellable,
-                         on_store_ready, task,
-                         "service", service, NULL);
-}
-
-gboolean
-nuvashalauncher_secret_store_save_api_key_finish (GAsyncResult  *result,
                                                   GError       **error)
 {
   g_return_val_if_fail (G_IS_TASK (result), FALSE);

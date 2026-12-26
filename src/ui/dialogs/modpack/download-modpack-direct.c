@@ -31,6 +31,7 @@ typedef struct {
   NuvashaLauncherModpack *modpack;
   NuvashaLauncherTaskScope *operation;
   char *pack_path;
+  guint32 archive_fp;
   char *instance_name;
   char *icon_url;
   char *project_id;
@@ -294,10 +295,13 @@ cf_pack_finalize_thread (GTask *task, gpointer source G_GNUC_UNUSED,
             guint cid = cf_pack_class_id_for_mod (st->mod_classes, f->mod_id);
             const char *folder = nuvashalauncher_curseforge_folder_for_class_id (cid);
             char *rel = g_strconcat (folder, "/", f->file_name, NULL);
-            if (g_hash_table_add (seen_files, rel))
-              g_ptr_array_add (pack_files, rel);
-            else
+            if (g_hash_table_contains (seen_files, rel))
               g_free (rel);
+            else
+              {
+                g_hash_table_add (seen_files, rel);
+                g_ptr_array_add (pack_files, rel);
+              }
           }
       }
     for (guint i = 0; st->override_files != NULL && i < st->override_files->len; i++)
@@ -311,11 +315,6 @@ cf_pack_finalize_thread (GTask *task, gpointer source G_GNUC_UNUSED,
           }
       }
 
-    guint32 archive_fp = 0;
-    if ((job->project_id == NULL || *job->project_id == '\0') &&
-        job->pack_path != NULL && *job->pack_path != '\0')
-      nuvashalauncher_curseforge_fingerprint_file (job->pack_path, &archive_fp, NULL);
-
     NuvashaLauncherModpackMetadata meta = {
       .provider = (char *) "CurseForge",
       .name = (st->pack->name != NULL && *st->pack->name != '\0') ? st->pack->name : st->final_name,
@@ -324,10 +323,14 @@ cf_pack_finalize_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       .version_id = job->version_id,
       .version_name = (job->version_name != NULL && *job->version_name != '\0')
                         ? job->version_name : st->pack->version,
-      .archive_murmur2 = archive_fp,
+      .archive_murmur2 = job->archive_fp,
       .files = pack_files,
     };
-    nuvashalauncher_modpack_metadata_write (w->dest_dir, &meta, NULL);
+    if (!nuvashalauncher_modpack_metadata_write (w->dest_dir, &meta, &error))
+      {
+        g_task_return_error (task, g_steal_pointer (&error));
+        return;
+      }
   }
 
   /* Persist CurseForge provider, project_id, version_id, and required
@@ -357,37 +360,7 @@ cf_pack_finalize_thread (GTask *task, gpointer source G_GNUC_UNUSED,
               if (!g_file_test (mod_path, G_FILE_TEST_IS_REGULAR))
                 continue;
 
-              NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
-              g_autoptr (GFile) mod_gfile = g_file_new_for_path (mod_path);
-              g_autoptr (GFileInfo) mod_info = g_file_query_info (
-                mod_gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
-                G_FILE_QUERY_INFO_NONE, NULL, NULL);
-              entry->filename = g_strdup (f->file_name);
-              entry->size = mod_info != NULL
-                ? (guint64) g_file_info_get_size (mod_info)
-                : f->file_length;
-              if (mod_info != NULL)
-                {
-                  g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (mod_info);
-                  if (dt != NULL)
-                    entry->mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
-                                        g_date_time_get_microsecond (dt);
-                }
-              entry->hash = g_strdup (f->sha1);
-              entry->murmur2 = f->murmur2;
-              entry->download_url = g_strdup (f->download_url);
-              entry->provider = g_strdup ("CurseForge");
-              entry->project_id = g_strdup_printf ("%u", f->mod_id);
-              entry->version_id = g_strdup_printf ("%u", f->file_id);
-              entry->version_name = g_strdup (f->display_name);
-              entry->required_dependencies = g_ptr_array_new_with_free_func (g_free);
-              for (guint j = 0; f->dependencies != NULL && j < f->dependencies->len; j++)
-                {
-                  NuvashaLauncherCurseforgeDependency *d = g_ptr_array_index (f->dependencies, j);
-                  if (d->relation_type == 3)
-                    g_ptr_array_add (entry->required_dependencies, g_strdup_printf ("%u", d->mod_id));
-                }
-              g_ptr_array_add (batch, entry);
+              g_ptr_array_add (batch, nuvashalauncher_cf_modpack_index_entry (f, mod_path));
             }
           if (batch->len > 0)
             nuvashalauncher_content_index_update_batch_sync (
@@ -719,6 +692,11 @@ cf_pack_extract_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
+
+  /* Local imports do not own the archive. Fingerprint the extraction
+   * source without adding it to the temporary files removed at finish. */
+  if (!w->job->project_id || !*w->job->project_id)
+    nuvashalauncher_curseforge_fingerprint_file (w->zip_path, &w->job->archive_fp, NULL);
 
   w->staging_dir = g_dir_make_tmp ("nuvasha-cfpack-XXXXXX", &error);
   if (w->staging_dir == NULL)

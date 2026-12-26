@@ -4,6 +4,7 @@
 
 /* CurseForge Core API v1 JSON parsing, compatibility filtering, and HTML sanitization. */
 
+#include "util/json.h"
 #include "curseforge.h"
 
 #include <stdlib.h>
@@ -249,18 +250,6 @@ nuvashalauncher_curseforge_fingerprint_match_free (NuvashaLauncherCurseforgeFing
   g_free (m);
 }
 
-static const char *
-opt_str (JsonObject *obj, const char *member)
-{
-  if (obj == NULL || !json_object_has_member (obj, member))
-    return NULL;
-  JsonNode *n = json_object_get_member (obj, member);
-  if (n == NULL || !JSON_NODE_HOLDS_VALUE (n) || json_node_get_value_type (n) != G_TYPE_STRING)
-    return NULL;
-  const char *s = json_node_get_string (n);
-  return (s != NULL && s[0] != '\0') ? s : NULL;
-}
-
 static gint64
 opt_int (JsonObject *obj, const char *member, gint64 fallback)
 {
@@ -287,9 +276,9 @@ parse_project_object (JsonObject *obj)
   NuvashaLauncherCurseforgeProject *p = g_new0 (NuvashaLauncherCurseforgeProject, 1);
   p->mod_id = (guint) id;
   p->class_id = (guint) MAX (0, opt_int (obj, "classId", 0));
-  p->slug = g_strdup (opt_str (obj, "slug"));
-  p->name = g_strdup (opt_str (obj, "name"));
-  p->summary = g_strdup (opt_str (obj, "summary"));
+  p->slug = g_strdup (nuvashalauncher_json_nonempty_string (obj, "slug"));
+  p->name = g_strdup (nuvashalauncher_json_nonempty_string (obj, "name"));
+  p->summary = g_strdup (nuvashalauncher_json_nonempty_string (obj, "summary"));
   p->downloads = (guint64) MAX (0, opt_int (obj, "downloadCount", 0));
   p->categories = g_ptr_array_new_with_free_func (g_free);
 
@@ -303,7 +292,7 @@ parse_project_object (JsonObject *obj)
             {
               JsonNode *first = json_array_get_element (aa, 0);
               if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
-                p->author = g_strdup (opt_str (json_node_get_object (first), "name"));
+                p->author = g_strdup (nuvashalauncher_json_nonempty_string (json_node_get_object (first), "name"));
             }
         }
     }
@@ -314,8 +303,8 @@ parse_project_object (JsonObject *obj)
       if (ln != NULL && JSON_NODE_HOLDS_OBJECT (ln))
         {
           JsonObject *logo = json_node_get_object (ln);
-          const char *thumb = opt_str (logo, "thumbnailUrl");
-          p->icon_url = g_strdup (thumb != NULL ? thumb : opt_str (logo, "url"));
+          const char *thumb = nuvashalauncher_json_nonempty_string (logo, "thumbnailUrl");
+          p->icon_url = g_strdup (thumb != NULL ? thumb : nuvashalauncher_json_nonempty_string (logo, "url"));
         }
     }
 
@@ -325,10 +314,10 @@ parse_project_object (JsonObject *obj)
       if (ln != NULL && JSON_NODE_HOLDS_OBJECT (ln))
         {
           JsonObject *lo = json_node_get_object (ln);
-          p->website_url = g_strdup (opt_str (lo, "websiteUrl"));
-          p->source_url = g_strdup (opt_str (lo, "sourceUrl"));
-          p->issues_url = g_strdup (opt_str (lo, "issuesUrl"));
-          p->wiki_url = g_strdup (opt_str (lo, "wikiUrl"));
+          p->website_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "websiteUrl"));
+          p->source_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "sourceUrl"));
+          p->issues_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "issuesUrl"));
+          p->wiki_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "wikiUrl"));
         }
     }
 
@@ -343,7 +332,7 @@ parse_project_object (JsonObject *obj)
               JsonNode *elem = json_array_get_element (ca, i);
               if (elem != NULL && JSON_NODE_HOLDS_OBJECT (elem))
                 {
-                  const char *cname = opt_str (json_node_get_object (elem), "name");
+                  const char *cname = nuvashalauncher_json_nonempty_string (json_node_get_object (elem), "name");
                   if (cname != NULL)
                     g_ptr_array_add (p->categories, g_strdup (cname));
                 }
@@ -376,17 +365,17 @@ parse_file_object (JsonObject *obj)
   if (id <= 0)
     return NULL;
 
-  const char *raw_name = opt_str (obj, "fileName");
+  const char *raw_name = nuvashalauncher_json_nonempty_string (obj, "fileName");
   if (!cf_filename_is_safe (raw_name))
     return NULL;
 
   NuvashaLauncherCurseforgeFile *f = g_new0 (NuvashaLauncherCurseforgeFile, 1);
   f->file_id = (guint) id;
   f->mod_id = (guint) MAX (0, opt_int (obj, "modId", 0));
-  f->display_name = g_strdup (opt_str (obj, "displayName"));
+  f->display_name = g_strdup (nuvashalauncher_json_nonempty_string (obj, "displayName"));
   f->file_name = g_strdup (raw_name);
-  f->download_url = g_strdup (opt_str (obj, "downloadUrl")); /* NULL when blocked */
-  f->date_published = g_strdup (opt_str (obj, "fileDate"));
+  f->download_url = g_strdup (nuvashalauncher_json_nonempty_string (obj, "downloadUrl")); /* NULL when blocked */
+  f->date_published = g_strdup (nuvashalauncher_json_nonempty_string (obj, "fileDate"));
   if (f->date_published != NULL && f->date_published[0] != '\0')
     {
       g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (f->date_published, NULL);
@@ -418,7 +407,7 @@ parse_file_object (JsonObject *obj)
                   if (opt_int (ho, "algo", 0) == 1) /* SHA-1 */
                     {
                       g_free (f->sha1);
-                      f->sha1 = g_strdup (opt_str (ho, "value"));
+                      f->sha1 = g_strdup (nuvashalauncher_json_nonempty_string (ho, "value"));
                     }
                 }
             }
@@ -546,12 +535,9 @@ file_matches_mc_and_loader (const NuvashaLauncherCurseforgeFile *file,
   return FALSE;
 }
 
-NuvashaLauncherCurseforgeSearchResult *
-nuvashalauncher_curseforge_parse_search (const char *json, gssize length, GError **error)
+static JsonObject *
+parse_response_object (const char *json, gssize length, const char *kind, GError **error)
 {
-  g_return_val_if_fail (json != NULL, NULL);
-  g_return_val_if_fail (error == NULL || *error == NULL, NULL);
-
   g_autoptr (JsonParser) parser = json_parser_new ();
   if (!json_parser_load_from_data (parser, json, length, error))
     return NULL;
@@ -559,36 +545,38 @@ nuvashalauncher_curseforge_parse_search (const char *json, gssize length, GError
   JsonNode *root = json_parser_get_root (parser);
   if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
     {
-      g_set_error_literal (error, NUVASHALAUNCHER_CURSEFORGE_ERROR,
-                           NUVASHALAUNCHER_CURSEFORGE_ERROR_PARSE,
-                           "CurseForge search response must be a JSON object");
+      g_set_error (error, NUVASHALAUNCHER_CURSEFORGE_ERROR,
+                   NUVASHALAUNCHER_CURSEFORGE_ERROR_PARSE,
+                   "CurseForge %s response must be a JSON object", kind);
       return NULL;
     }
+  return json_node_dup_object (root);
+}
 
-  JsonObject *obj = json_node_get_object (root);
+NuvashaLauncherCurseforgeSearchResult *
+nuvashalauncher_curseforge_parse_search (const char *json, gssize length, GError **error)
+{
+  g_return_val_if_fail (json != NULL, NULL);
+  g_return_val_if_fail (error == NULL || *error == NULL, NULL);
+
+  g_autoptr (JsonObject) obj = parse_response_object (json, length, "search", error);
+  if (obj == NULL)
+    return NULL;
   g_autoptr (NuvashaLauncherCurseforgeSearchResult) res =
     g_new0 (NuvashaLauncherCurseforgeSearchResult, 1);
   res->projects = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_curseforge_project_free);
 
-  if (json_object_has_member (obj, "data"))
+  JsonArray *data = nuvashalauncher_json_object_get_array (obj, "data");
+  for (guint i = 0; data != NULL && i < json_array_get_length (data); i++)
     {
-      JsonNode *dn = json_object_get_member (obj, "data");
-      if (dn != NULL && JSON_NODE_HOLDS_ARRAY (dn))
-        {
-          JsonArray *da = json_node_get_array (dn);
-          for (guint i = 0; i < json_array_get_length (da); i++)
-            {
-              JsonNode *elem = json_array_get_element (da, i);
-              if (elem != NULL && JSON_NODE_HOLDS_OBJECT (elem))
-                {
-                  NuvashaLauncherCurseforgeProject *p =
-                    parse_project_object (json_node_get_object (elem));
-                  if (p != NULL)
-                    g_ptr_array_add (res->projects, p);
-                }
-            }
-        }
+      JsonObject *item = nuvashalauncher_json_object_of (json_array_get_element (data, i));
+      if (item == NULL)
+        continue;
+      NuvashaLauncherCurseforgeProject *p =
+        parse_project_object (item);
+      if (p != NULL)
+        g_ptr_array_add (res->projects, p);
     }
 
   if (json_object_has_member (obj, "pagination"))
@@ -634,41 +622,22 @@ nuvashalauncher_curseforge_parse_files (const char *json,
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, json, length, error))
+  g_autoptr (JsonObject) obj = parse_response_object (json, length, "files", error);
+  if (obj == NULL)
     return NULL;
-
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_CURSEFORGE_ERROR,
-                           NUVASHALAUNCHER_CURSEFORGE_ERROR_PARSE,
-                           "CurseForge files response must be a JSON object");
-      return NULL;
-    }
-
-  JsonObject *obj = json_node_get_object (root);
   g_autoptr (GPtrArray) files = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_curseforge_file_free);
 
-  if (json_object_has_member (obj, "data"))
+  JsonArray *data = nuvashalauncher_json_object_get_array (obj, "data");
+  for (guint i = 0; data != NULL && i < json_array_get_length (data); i++)
     {
-      JsonNode *dn = json_object_get_member (obj, "data");
-      if (dn != NULL && JSON_NODE_HOLDS_ARRAY (dn))
-        {
-          JsonArray *da = json_node_get_array (dn);
-          for (guint i = 0; i < json_array_get_length (da); i++)
-            {
-              JsonNode *elem = json_array_get_element (da, i);
-              if (elem != NULL && JSON_NODE_HOLDS_OBJECT (elem))
-                {
-                  g_autoptr (NuvashaLauncherCurseforgeFile) f =
-                    parse_file_object (json_node_get_object (elem));
-                  if (f != NULL && file_matches_mc_and_loader (f, mc_version, loader))
-                    g_ptr_array_add (files, g_steal_pointer (&f));
-                }
-            }
-        }
+      JsonObject *item = nuvashalauncher_json_object_of (json_array_get_element (data, i));
+      if (item == NULL)
+        continue;
+      g_autoptr (NuvashaLauncherCurseforgeFile) f =
+        parse_file_object (item);
+      if (f != NULL && file_matches_mc_and_loader (f, mc_version, loader))
+        g_ptr_array_add (files, g_steal_pointer (&f));
     }
 
   g_ptr_array_sort (files, compare_files_newest_first);
@@ -694,20 +663,9 @@ nuvashalauncher_curseforge_parse_categories (const char *json,
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, json, length, error))
+  g_autoptr (JsonObject) obj = parse_response_object (json, length, "categories", error);
+  if (obj == NULL)
     return NULL;
-
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_CURSEFORGE_ERROR,
-                           NUVASHALAUNCHER_CURSEFORGE_ERROR_PARSE,
-                           "CurseForge categories response must be a JSON object");
-      return NULL;
-    }
-
-  JsonObject *obj = json_node_get_object (root);
   g_autoptr (GPtrArray) cats = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_curseforge_category_free);
   g_autoptr (GHashTable) seen = g_hash_table_new (g_direct_hash, g_direct_equal);
@@ -726,7 +684,7 @@ nuvashalauncher_curseforge_parse_categories (const char *json,
               JsonObject *co = json_node_get_object (elem);
               gint64 id = opt_int (co, "id", 0);
               gint64 cid = opt_int (co, "classId", 0);
-              const char *name = opt_str (co, "name");
+              const char *name = nuvashalauncher_json_nonempty_string (co, "name");
               if (id <= 0 || name == NULL)
                 continue;
               if (class_id > 0 && cid != (gint64) class_id)
@@ -739,7 +697,7 @@ nuvashalauncher_curseforge_parse_categories (const char *json,
                 g_new0 (NuvashaLauncherCurseforgeCategory, 1);
               cat->id = (guint) id;
               cat->name = g_strdup (name);
-              cat->slug = g_strdup (opt_str (co, "slug"));
+              cat->slug = g_strdup (nuvashalauncher_json_nonempty_string (co, "slug"));
               g_ptr_array_add (cats, cat);
             }
         }
@@ -757,20 +715,9 @@ nuvashalauncher_curseforge_parse_fingerprints (const char *json,
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, json, length, error))
+  g_autoptr (JsonObject) obj = parse_response_object (json, length, "fingerprints", error);
+  if (obj == NULL)
     return NULL;
-
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_CURSEFORGE_ERROR,
-                           NUVASHALAUNCHER_CURSEFORGE_ERROR_PARSE,
-                           "CurseForge fingerprints response must be a JSON object");
-      return NULL;
-    }
-
-  JsonObject *obj = json_node_get_object (root);
   g_autoptr (GPtrArray) matches = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_curseforge_fingerprint_match_free);
 

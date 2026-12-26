@@ -137,6 +137,24 @@ test_nbt_depth_limit (void)
   g_assert_error (err, G_IO_ERROR, G_IO_ERROR_INVALID_DATA);
 }
 
+typedef struct {
+  const guint8 *data;
+  gsize len;
+} InvalidNbt;
+
+static void
+assert_invalid_nbt (const InvalidNbt *cases, gsize count)
+{
+  for (gsize i = 0; i < count; i++)
+    {
+      g_autoptr (GError) err = NULL;
+      g_autoptr (NuvashaLauncherNbtTag) parsed =
+        nuvashalauncher_nbt_parse (cases[i].data, cases[i].len, &err);
+      g_assert_null (parsed);
+      g_assert_nonnull (err);
+    }
+}
+
 static void
 test_nbt_negative_and_oversized_lengths (void)
 {
@@ -171,10 +189,7 @@ test_nbt_negative_and_oversized_lengths (void)
     0x00
   };
 
-  const struct {
-    const guint8 *data;
-    gsize len;
-  } cases[] = {
+  const InvalidNbt cases[] = {
     { neg_byte_array, sizeof (neg_byte_array) },
     { huge_int_array, sizeof (huge_int_array) },
     { huge_long_array, sizeof (huge_long_array) },
@@ -182,14 +197,7 @@ test_nbt_negative_and_oversized_lengths (void)
     { huge_string, sizeof (huge_string) },
   };
 
-  for (gsize i = 0; i < G_N_ELEMENTS (cases); i++)
-    {
-      g_autoptr (GError) err = NULL;
-      g_autoptr (NuvashaLauncherNbtTag) parsed =
-        nuvashalauncher_nbt_parse (cases[i].data, cases[i].len, &err);
-      g_assert_null (parsed);
-      g_assert_nonnull (err);
-    }
+  assert_invalid_nbt (cases, G_N_ELEMENTS (cases));
 }
 
 static void
@@ -203,23 +211,13 @@ test_nbt_invalid_tag_types (void)
     0x00
   };
 
-  const struct {
-    const guint8 *data;
-    gsize len;
-  } cases[] = {
+  const InvalidNbt cases[] = {
     { bad_root, sizeof (bad_root) },
     { bad_child, sizeof (bad_child) },
     { bad_list_elem, sizeof (bad_list_elem) },
   };
 
-  for (gsize i = 0; i < G_N_ELEMENTS (cases); i++)
-    {
-      g_autoptr (GError) err = NULL;
-      g_autoptr (NuvashaLauncherNbtTag) parsed =
-        nuvashalauncher_nbt_parse (cases[i].data, cases[i].len, &err);
-      g_assert_null (parsed);
-      g_assert_nonnull (err);
-    }
+  assert_invalid_nbt (cases, G_N_ELEMENTS (cases));
 }
 
 static void

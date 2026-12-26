@@ -430,6 +430,67 @@ test_list_and_install_temurin (void)
 }
 
 static void
+test_runtime_replacement (void)
+{
+  g_autofree char *root = g_dir_make_tmp ("nuvasha-java-replace-XXXXXX", NULL);
+  g_autofree char *url = g_strconcat (fixture.base, "/files/temurin-21.tar.gz", NULL);
+  NuvashaLauncherJavaRelease release = {
+    .major_version = 21, .release_name = "jdk-21.0.5+11",
+    .download_url = url, .size = fixture.good_tar_gz_len
+  };
+  g_autofree char *name = nuvashalauncher_java_download_install_dir_name (&release);
+  g_autofree char *bin = g_build_filename (root, name, "bin", NULL);
+  g_autofree char *old_java = g_build_filename (bin, "java", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (bin, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (old_java, "previous runtime", -1, NULL));
+  g_assert_cmpint (g_chmod (old_java, 0700), ==, 0);
+  NuvashaLauncherDownloadService *service = nuvashalauncher_download_service_new ();
+  const char *hashes[] = { "invalid", fixture.evil_sha256, fixture.good_sha256 };
+  for (guint i = 0; i < G_N_ELEMENTS (hashes); i++)
+    {
+      release.sha256 = (char *) hashes[i];
+      AsyncCall call = { .loop = g_main_loop_new (NULL, FALSE) };
+      guint destroyed = 0;
+      ProgressContext *ctx = g_new0 (ProgressContext, 1);
+      ctx->call = &call;
+      ctx->destroyed = &destroyed;
+      NuvashaLauncherTaskScope *scope = nuvashalauncher_java_download_install_async (
+        service, &release, root, on_install_progress, ctx, on_progress_context_destroy,
+        on_install_done, &call);
+      g_main_loop_run (call.loop);
+      nuvashalauncher_task_scope_unref (scope);
+      g_main_loop_unref (call.loop);
+      g_assert_cmpuint (destroyed, ==, 1);
+      g_autofree char *contents = NULL;
+      if (i < 2)
+        {
+          g_assert_null (call.installed_path);
+          if (i == 0)
+            g_assert_error (call.error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                            NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_FORMAT);
+          else
+            g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                            NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM);
+          g_clear_error (&call.error);
+          g_assert_false (call.saw_extracting);
+          g_assert_true (g_file_get_contents (old_java, &contents, NULL, NULL));
+          g_assert_cmpstr (contents, ==, "previous runtime");
+        }
+      else
+        {
+          g_assert_no_error (call.error);
+          g_assert_true (call.saw_extracting);
+          g_assert_true (g_file_test (call.installed_path, G_FILE_TEST_IS_EXECUTABLE));
+          g_assert_true (g_file_get_contents (call.installed_path, &contents, NULL, NULL));
+          g_assert_cmpstr (contents, !=, "previous runtime");
+          g_free (call.installed_path);
+        }
+    }
+  nuvashalauncher_download_service_unref (service);
+  nuvashalauncher_fs_remove_tree (root);
+}
+
+static void
 test_rejects_unsafe_archives (void)
 {
   NuvashaLauncherDownloadService *service = nuvashalauncher_download_service_new ();
@@ -560,6 +621,7 @@ main (int argc, char **argv)
 
   g_test_init (&argc, &argv, NULL);
   fixture_setup ();
+  g_test_add_func ("/java-download/runtime-replacement", test_runtime_replacement);
   g_test_add_func ("/java-download/mojang-index", test_mojang_index);
   g_test_add_func ("/java-download/mojang-invalid-manifest", test_mojang_invalid_manifest);
 

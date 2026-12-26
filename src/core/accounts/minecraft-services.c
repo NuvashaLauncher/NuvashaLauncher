@@ -6,7 +6,6 @@
 #include "minecraft-services.h"
 #include "download/http-client.h"
 #include "accounts-private.h"
-#include "download/http-client.h"
 #include "util/i18n.h"
 
 #include <errno.h>
@@ -166,6 +165,40 @@ minecraft_send_complete_bytes (MinecraftSend *send, GBytes *bytes_in)
 }
 
 static void
+minecraft_send_fail (MinecraftSend *send, GError *error)
+{
+  if (error == NULL)
+    error = g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+                                 NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
+                                 "Minecraft Services request failed");
+  nuvashalauncher_task_scope_return_error (send->scope, error);
+  nuvashalauncher_task_scope_unref (send->scope);
+  minecraft_send_free (send);
+}
+
+static void
+minecraft_response_too_large (MinecraftSend *send)
+{
+  minecraft_send_fail (send, g_error_new_literal (
+    NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+    NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
+    "Minecraft Services response exceeded 4 MiB limit"));
+}
+
+static void minecraft_send_read_chunk (GObject *source, GAsyncResult *result, gpointer user_data);
+
+static void
+minecraft_read_next_chunk (MinecraftSend *send)
+{
+  g_input_stream_read_bytes_async (
+    send->stream,
+    MIN (65536u, (gsize) (MINECRAFT_SERVICES_MAX_RESPONSE_BYTES + 1) - send->buf->len),
+    G_PRIORITY_DEFAULT,
+    nuvashalauncher_task_scope_get_cancellable (send->scope),
+    minecraft_send_read_chunk, send);
+}
+
+static void
 minecraft_send_read_chunk (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   MinecraftSend *send = user_data;
@@ -175,13 +208,7 @@ minecraft_send_read_chunk (GObject *source, GAsyncResult *result, gpointer user_
 
   if (chunk == NULL)
     {
-      if (error == NULL)
-        error = g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
-                                     NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
-                                     "Minecraft Services request failed");
-      nuvashalauncher_task_scope_return_error (send->scope, g_steal_pointer (&error));
-      nuvashalauncher_task_scope_unref (send->scope);
-      minecraft_send_free (send);
+      minecraft_send_fail (send, g_steal_pointer (&error));
       return;
     }
 
@@ -195,23 +222,12 @@ minecraft_send_read_chunk (GObject *source, GAsyncResult *result, gpointer user_
 
   if ((gsize) send->buf->len + n > MINECRAFT_SERVICES_MAX_RESPONSE_BYTES)
     {
-      nuvashalauncher_task_scope_return_error (
-        send->scope,
-        g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
-                             NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
-                             "Minecraft Services response exceeded 4 MiB limit"));
-      nuvashalauncher_task_scope_unref (send->scope);
-      minecraft_send_free (send);
+      minecraft_response_too_large (send);
       return;
     }
 
   g_byte_array_append (send->buf, g_bytes_get_data (chunk, NULL), (guint) n);
-  g_input_stream_read_bytes_async (
-    send->stream,
-    MIN (65536u, (gsize) (MINECRAFT_SERVICES_MAX_RESPONSE_BYTES + 1) - send->buf->len),
-    G_PRIORITY_DEFAULT,
-    nuvashalauncher_task_scope_get_cancellable (send->scope),
-    minecraft_send_read_chunk, send);
+  minecraft_read_next_chunk (send);
 }
 
 static void
@@ -224,13 +240,7 @@ minecraft_send_stream_ready (GObject *source, GAsyncResult *result, gpointer use
 
   if (stream == NULL)
     {
-      if (error == NULL)
-        error = g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
-                                     NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
-                                     "Minecraft Services request failed");
-      nuvashalauncher_task_scope_return_error (send->scope, g_steal_pointer (&error));
-      nuvashalauncher_task_scope_unref (send->scope);
-      minecraft_send_free (send);
+      minecraft_send_fail (send, g_steal_pointer (&error));
       return;
     }
 
@@ -238,24 +248,13 @@ minecraft_send_stream_ready (GObject *source, GAsyncResult *result, gpointer use
     soup_message_get_response_headers (send->message));
   if (content_length > MINECRAFT_SERVICES_MAX_RESPONSE_BYTES)
     {
-      nuvashalauncher_task_scope_return_error (
-        send->scope,
-        g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
-                             NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_NETWORK,
-                             "Minecraft Services response exceeded 4 MiB limit"));
-      nuvashalauncher_task_scope_unref (send->scope);
-      minecraft_send_free (send);
+      minecraft_response_too_large (send);
       return;
     }
 
   send->stream = g_steal_pointer (&stream);
   send->buf = g_byte_array_new ();
-  g_input_stream_read_bytes_async (
-    send->stream,
-    MIN (65536u, (gsize) (MINECRAFT_SERVICES_MAX_RESPONSE_BYTES + 1) - send->buf->len),
-    G_PRIORITY_DEFAULT,
-    nuvashalauncher_task_scope_get_cancellable (send->scope),
-    minecraft_send_read_chunk, send);
+  minecraft_read_next_chunk (send);
 }
 
 NuvashaLauncherTaskScope *

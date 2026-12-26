@@ -578,6 +578,107 @@ cleanup_failed_prism_instance (NuvashaLauncherInstanceManager *manager,
     }
 }
 
+static const char *
+prism_entry_target (struct archive_entry *entry, const char *prefix,
+                    const char *icon_key, char **extracted_icon)
+{
+  if (archive_entry_filetype (entry) != AE_IFREG)
+    return NULL;
+  const char *rel = strip_prefix (archive_entry_pathname (entry), prefix);
+  if (rel == NULL || *rel == '\0')
+    return NULL;
+
+  const char *target_rel = NULL;
+  if (g_str_equal (rel, "mmc-pack.json") ||
+      g_str_has_prefix (rel, "patches/") ||
+      g_str_has_prefix (rel, "libraries/"))
+    target_rel = rel;
+  else if (g_str_has_prefix (rel, "minecraft/"))
+    target_rel = rel + strlen ("minecraft/");
+  else if (g_str_has_prefix (rel, ".minecraft/"))
+    target_rel = rel + strlen (".minecraft/");
+  else if (rel_matches_prism_icon (rel, icon_key))
+    {
+      const char *dot = strrchr (rel, '.');
+      g_autofree char *ext = dot != NULL ? g_ascii_strdown (dot, -1) : g_strdup (".png");
+      g_free (*extracted_icon);
+      *extracted_icon = g_strconcat ("icon", ext, NULL);
+      target_rel = *extracted_icon;
+    }
+  return target_rel != NULL && path_is_safe_rel (target_rel) ? target_rel : NULL;
+}
+
+/* A non-NULL prefix means mmc-pack.json has been located. The empty
+ * prefix represents an archive with metadata directly at its root. */
+static void
+read_prism_metadata_entry (struct archive *archive, const char *path, char **prefix,
+                           char **pack, char **config, gboolean *has_patches)
+{
+  if (path == NULL)
+    return;
+  while (*path == '/')
+    path++;
+
+  const char *name = path;
+  if (*prefix != NULL)
+    {
+      name = strip_prefix (path, *prefix);
+      if (name == NULL)
+        return;
+    }
+  else
+    {
+      const char *slash = strchr (path, '/');
+      if (slash != NULL)
+        name = slash + 1;
+      if (g_str_equal (name, "mmc-pack.json"))
+        *prefix = g_strndup (path, name - path);
+      else if (g_str_has_prefix (path, "minecraft/") || g_str_has_prefix (path, ".minecraft/"))
+        return;
+    }
+
+  if (g_str_equal (name, "mmc-pack.json"))
+    {
+      g_free (*pack);
+      *pack = read_archive_entry_string (archive, MAX_METADATA_BYTES);
+    }
+  else if (g_str_equal (name, "instance.cfg"))
+    {
+      g_free (*config);
+      *config = read_archive_entry_string (archive, MAX_METADATA_BYTES);
+    }
+  else if (g_str_has_prefix (name, "patches/") && g_str_has_suffix (name, ".json"))
+    *has_patches = TRUE;
+}
+
+static gboolean
+import_prism_metadata (const char *dest_dir, const PrismCfgMeta *cfg, GError **error)
+{
+  /* Convert Prism's .index pw.toml files into Nuvasha's .index.json. */
+  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_MOD, "mods");
+  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resourcepacks");
+  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_SHADER_PACK, "shaderpacks");
+
+  /* Preserve Prism ManagedPack info in modpack.json when supported. */
+  if (cfg->managed_pack_type != NULL &&
+      cfg->managed_pack_id != NULL && cfg->managed_pack_id[0] != '\0' &&
+      cfg->managed_pack_version_id != NULL && cfg->managed_pack_version_id[0] != '\0' &&
+      (g_str_equal (cfg->managed_pack_type, "flame") ||
+       g_str_equal (cfg->managed_pack_type, "modrinth")))
+    {
+      NuvashaLauncherModpackMetadata meta = {
+        .provider = (char *) (g_str_equal (cfg->managed_pack_type, "flame") ? "CurseForge" : "Modrinth"),
+        .name = cfg->managed_pack_name,
+        .project_id = cfg->managed_pack_id,
+        .version_id = cfg->managed_pack_version_id,
+        .version_name = cfg->managed_pack_version_name,
+      };
+      return nuvashalauncher_modpack_metadata_write (dest_dir, &meta, error);
+    }
+
+  return TRUE;
+}
+
 NuvashaLauncherInstance *
 nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manager,
                                           const char                     *zip_path,
@@ -594,7 +695,6 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   g_autofree char *mmc_pack_text = NULL;
   g_autofree char *instance_cfg_text = NULL;
   gboolean has_patches = FALSE;
-  gboolean found_mmc_pack = FALSE;
 
   {
     struct archive *a = archive_read_new ();
@@ -611,70 +711,14 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
 
     while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
       {
-        const char *p = archive_entry_pathname (entry);
-        if (p == NULL)
-          continue;
-        while (*p == '/')
-          p++;
-
-        if (!found_mmc_pack)
-          {
-            if (g_str_equal (p, "mmc-pack.json"))
-              {
-                prefix = g_strdup ("");
-                found_mmc_pack = TRUE;
-                g_free (mmc_pack_text);
-                mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-                continue;
-              }
-            if (g_str_has_suffix (p, "/mmc-pack.json"))
-              {
-                const char *slash = strchr (p, '/');
-                if (slash != NULL && g_str_equal (slash + 1, "mmc-pack.json"))
-                  {
-                    prefix = g_strndup (p, (gsize) (slash - p + 1));
-                    found_mmc_pack = TRUE;
-                    g_free (mmc_pack_text);
-                    mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-                    continue;
-                  }
-              }
-          }
-
-        const char *rel = found_mmc_pack ? strip_prefix (p, prefix) : p;
-        if (rel == NULL || rel[0] == '\0')
-          continue;
-
-        /* Only inspect candidate instance.cfg / patches/ at the same level
-         * when mmc-pack.json hasn't been seen yet (never strip minecraft/). */
-        const char *check = rel;
-        if (!found_mmc_pack)
-          {
-            if (g_str_has_prefix (p, "minecraft/") || g_str_has_prefix (p, ".minecraft/"))
-              continue;
-            const char *slash = strchr (p, '/');
-            if (slash != NULL)
-              check = slash + 1;
-          }
-
-        if (g_str_equal (check, "mmc-pack.json"))
-          {
-            g_free (mmc_pack_text);
-            mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-          }
-        else if (g_str_equal (check, "instance.cfg"))
-          {
-            g_free (instance_cfg_text);
-            instance_cfg_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-          }
-        else if (g_str_has_prefix (check, "patches/") && g_str_has_suffix (check, ".json"))
-          has_patches = TRUE;
+        read_prism_metadata_entry (a, archive_entry_pathname (entry), &prefix,
+                                   &mmc_pack_text, &instance_cfg_text, &has_patches);
       }
 
     archive_read_free (a);
   }
 
-  if (!found_mmc_pack)
+  if (prefix == NULL)
     {
       g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                            NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
@@ -766,36 +810,9 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
           return NULL;
         }
 
-      if (archive_entry_filetype (entry) != AE_IFREG)
-        continue;
-
-      const char *rel = strip_prefix (archive_entry_pathname (entry), prefix);
-      if (rel == NULL || rel[0] == '\0')
-        continue;
-
-      g_autofree char *icon_target = NULL;
-      const char *target_rel = NULL;
-      if (g_str_equal (rel, "mmc-pack.json") ||
-          g_str_has_prefix (rel, "patches/") ||
-          g_str_has_prefix (rel, "libraries/"))
-        target_rel = rel;
-      else if (g_str_has_prefix (rel, "minecraft/"))
-        target_rel = rel + strlen ("minecraft/");
-      else if (g_str_has_prefix (rel, ".minecraft/"))
-        target_rel = rel + strlen (".minecraft/");
-      else if (rel_matches_prism_icon (rel, cfg.icon_key))
-        {
-          const char *dot = strrchr (rel, '.');
-          g_autofree char *ext = dot != NULL ? g_ascii_strdown (dot, -1) : g_strdup (".png");
-          icon_target = g_strconcat ("icon", ext, NULL);
-          target_rel = icon_target;
-          g_free (extracted_icon_rel);
-          extracted_icon_rel = g_strdup (icon_target);
-        }
-      else
-        continue;
-
-      if (!path_is_safe_rel (target_rel))
+      const char *target_rel = prism_entry_target (entry, prefix, cfg.icon_key,
+                                                  &extracted_icon_rel);
+      if (target_rel == NULL)
         continue;
 
       g_autofree char *full_dest = g_build_filename (dest_dir, target_rel, NULL);
@@ -868,26 +885,10 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
       nuvashalauncher_instance_manager_save (manager, NULL);
     }
 
-  /* Convert Prism's .index pw.toml files into Nuvasha's .index.json. */
-  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_MOD, "mods");
-  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resourcepacks");
-  import_packwiz_index_folder (dest_dir, NUVASHALAUNCHER_CONTENT_SHADER_PACK, "shaderpacks");
-
-  /* Preserve Prism ManagedPack info in modpack.json when supported. */
-  if (cfg.managed_pack_type != NULL &&
-      cfg.managed_pack_id != NULL && cfg.managed_pack_id[0] != '\0' &&
-      cfg.managed_pack_version_id != NULL && cfg.managed_pack_version_id[0] != '\0' &&
-      (g_str_equal (cfg.managed_pack_type, "flame") ||
-       g_str_equal (cfg.managed_pack_type, "modrinth")))
+  if (!import_prism_metadata (dest_dir, &cfg, error))
     {
-      NuvashaLauncherModpackMetadata meta = {
-        .provider = (char *) (g_str_equal (cfg.managed_pack_type, "flame") ? "CurseForge" : "Modrinth"),
-        .name = cfg.managed_pack_name,
-        .project_id = cfg.managed_pack_id,
-        .version_id = cfg.managed_pack_version_id,
-        .version_name = cfg.managed_pack_version_name,
-      };
-      nuvashalauncher_modpack_metadata_write (dest_dir, &meta, NULL);
+      cleanup_failed_prism_instance (manager, instance, dest_dir);
+      return NULL;
     }
 
   return g_steal_pointer (&instance);
@@ -938,7 +939,6 @@ prism_import_stage_thread (GTask        *task,
   g_autofree char *mmc_pack_text = NULL;
   g_autofree char *instance_cfg_text = NULL;
   gboolean has_patches = FALSE;
-  gboolean found_mmc_pack = FALSE;
 
   if (g_cancellable_set_error_if_cancelled (cancellable, &error))
     {
@@ -969,72 +969,18 @@ prism_import_stage_thread (GTask        *task,
             return;
           }
 
-        const char *p = archive_entry_pathname (entry);
-        if (p == NULL)
-          continue;
-        while (*p == '/')
-          p++;
-
-        if (!found_mmc_pack)
-          {
-            if (g_str_equal (p, "mmc-pack.json"))
-              {
-                prefix = g_strdup ("");
-                found_mmc_pack = TRUE;
-                g_free (mmc_pack_text);
-                mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-                continue;
-              }
-            if (g_str_has_suffix (p, "/mmc-pack.json"))
-              {
-                const char *slash = strchr (p, '/');
-                if (slash != NULL && g_str_equal (slash + 1, "mmc-pack.json"))
-                  {
-                    prefix = g_strndup (p, (gsize) (slash - p + 1));
-                    found_mmc_pack = TRUE;
-                    g_free (mmc_pack_text);
-                    mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-                    continue;
-                  }
-              }
-          }
-
-        const char *rel = found_mmc_pack ? strip_prefix (p, prefix) : p;
-        if (rel == NULL || rel[0] == '\0')
-          continue;
-
-        const char *check = rel;
-        if (!found_mmc_pack)
-          {
-            if (g_str_has_prefix (p, "minecraft/") || g_str_has_prefix (p, ".minecraft/"))
-              continue;
-            const char *slash = strchr (p, '/');
-            if (slash != NULL)
-              check = slash + 1;
-          }
-
-        if (g_str_equal (check, "mmc-pack.json"))
-          {
-            g_free (mmc_pack_text);
-            mmc_pack_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-          }
-        else if (g_str_equal (check, "instance.cfg"))
-          {
-            g_free (instance_cfg_text);
-            instance_cfg_text = read_archive_entry_string (a, MAX_METADATA_BYTES);
-          }
-        else if (g_str_has_prefix (check, "patches/") && g_str_has_suffix (check, ".json"))
-          has_patches = TRUE;
+        read_prism_metadata_entry (a, archive_entry_pathname (entry), &prefix,
+                                   &mmc_pack_text, &instance_cfg_text, &has_patches);
       }
 
     archive_read_free (a);
   }
 
-  if (!found_mmc_pack || mmc_pack_text == NULL)
+  if (prefix == NULL || mmc_pack_text == NULL)
     {
       g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
                                NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                               "%s", found_mmc_pack
+                               "%s", prefix != NULL
                                  ? "could not read mmc-pack.json"
                                  : "archive does not contain mmc-pack.json");
       return;
@@ -1101,36 +1047,9 @@ prism_import_stage_thread (GTask        *task,
           return;
         }
 
-      if (archive_entry_filetype (entry) != AE_IFREG)
-        continue;
-
-      const char *rel = strip_prefix (archive_entry_pathname (entry), prefix);
-      if (rel == NULL || rel[0] == '\0')
-        continue;
-
-      g_autofree char *icon_target = NULL;
-      const char *target_rel = NULL;
-      if (g_str_equal (rel, "mmc-pack.json") ||
-          g_str_has_prefix (rel, "patches/") ||
-          g_str_has_prefix (rel, "libraries/"))
-        target_rel = rel;
-      else if (g_str_has_prefix (rel, "minecraft/"))
-        target_rel = rel + strlen ("minecraft/");
-      else if (g_str_has_prefix (rel, ".minecraft/"))
-        target_rel = rel + strlen (".minecraft/");
-      else if (rel_matches_prism_icon (rel, r->cfg.icon_key))
-        {
-          const char *dot = strrchr (rel, '.');
-          g_autofree char *ext = dot != NULL ? g_ascii_strdown (dot, -1) : g_strdup (".png");
-          icon_target = g_strconcat ("icon", ext, NULL);
-          target_rel = icon_target;
-          g_free (r->extracted_icon_rel);
-          r->extracted_icon_rel = g_strdup (icon_target);
-        }
-      else
-        continue;
-
-      if (!path_is_safe_rel (target_rel))
+      const char *target_rel = prism_entry_target (entry, prefix, r->cfg.icon_key,
+                                                  &r->extracted_icon_rel);
+      if (target_rel == NULL)
         continue;
 
       g_autofree char *full_dest = g_build_filename (r->staging_dir, target_rel, NULL);
@@ -1193,24 +1112,10 @@ prism_import_stage_thread (GTask        *task,
 
   archive_read_free (a);
 
-  import_packwiz_index_folder (r->staging_dir, NUVASHALAUNCHER_CONTENT_MOD, "mods");
-  import_packwiz_index_folder (r->staging_dir, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resourcepacks");
-  import_packwiz_index_folder (r->staging_dir, NUVASHALAUNCHER_CONTENT_SHADER_PACK, "shaderpacks");
-
-  if (r->cfg.managed_pack_type != NULL &&
-      r->cfg.managed_pack_id != NULL && r->cfg.managed_pack_id[0] != '\0' &&
-      r->cfg.managed_pack_version_id != NULL && r->cfg.managed_pack_version_id[0] != '\0' &&
-      (g_str_equal (r->cfg.managed_pack_type, "flame") ||
-       g_str_equal (r->cfg.managed_pack_type, "modrinth")))
+  if (!import_prism_metadata (r->staging_dir, &r->cfg, &error))
     {
-      NuvashaLauncherModpackMetadata meta = {
-        .provider = (char *) (g_str_equal (r->cfg.managed_pack_type, "flame") ? "CurseForge" : "Modrinth"),
-        .name = r->cfg.managed_pack_name,
-        .project_id = r->cfg.managed_pack_id,
-        .version_id = r->cfg.managed_pack_version_id,
-        .version_name = r->cfg.managed_pack_version_name,
-      };
-      nuvashalauncher_modpack_metadata_write (r->staging_dir, &meta, NULL);
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
     }
 
   g_task_return_boolean (task, TRUE);

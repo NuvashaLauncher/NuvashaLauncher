@@ -144,12 +144,15 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   CfModpackUpdate *up = task_data;
   g_autoptr (GError) error = NULL;
 
+  g_autoptr (NuvashaLauncherModpackMetadata) prev_meta =
+    nuvashalauncher_modpack_metadata_read (up->directory);
+
   /* Merge staged overrides and newly downloaded files into the live instance directory. */
   if (up->staging_dir != NULL)
     {
       g_autoptr (GFile) src = g_file_new_for_path (up->staging_dir);
       g_autoptr (GFile) dst = g_file_new_for_path (up->directory);
-      if (!nuvashalauncher_fs_copy_tree (src, dst, NULL, &error))
+      if (!nuvashalauncher_fs_merge_owned_files (src, dst, prev_meta ? prev_meta->files : NULL, &error))
         {
           g_task_return_error (task, g_steal_pointer (&error));
           return;
@@ -185,8 +188,6 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
    * overrides from the previous pack version), then upsert new .index.json
    * entries per content type. */
   {
-    g_autoptr (NuvashaLauncherModpackMetadata) prev_meta =
-      nuvashalauncher_modpack_metadata_read (up->directory);
 
     static const struct {
       NuvashaLauncherContentType type;
@@ -267,35 +268,7 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
             if (!g_file_test (mod_path, G_FILE_TEST_IS_REGULAR))
               continue;
 
-            NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
-            g_autoptr (GFile) mod_gfile = g_file_new_for_path (mod_path);
-            g_autoptr (GFileInfo) mod_info = g_file_query_info (
-              mod_gfile, G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
-              G_FILE_QUERY_INFO_NONE, NULL, NULL);
-            entry->filename = g_strdup (f->file_name);
-            entry->size = mod_info != NULL ? (guint64) g_file_info_get_size (mod_info) : f->file_length;
-            if (mod_info != NULL)
-              {
-                g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (mod_info);
-                if (dt != NULL)
-                  entry->mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
-                                      g_date_time_get_microsecond (dt);
-              }
-            entry->hash = g_strdup (f->sha1);
-            entry->murmur2 = f->murmur2;
-            entry->download_url = g_strdup (f->download_url);
-            entry->provider = g_strdup ("CurseForge");
-            entry->project_id = g_strdup_printf ("%u", f->mod_id);
-            entry->version_id = g_strdup_printf ("%u", f->file_id);
-            entry->version_name = g_strdup (f->display_name);
-            entry->required_dependencies = g_ptr_array_new_with_free_func (g_free);
-            for (guint j = 0; f->dependencies != NULL && j < f->dependencies->len; j++)
-              {
-                NuvashaLauncherCurseforgeDependency *d = g_ptr_array_index (f->dependencies, j);
-                if (d->relation_type == 3)
-                  g_ptr_array_add (entry->required_dependencies, g_strdup_printf ("%u", d->mod_id));
-              }
-            g_ptr_array_add (batch, entry);
+            g_ptr_array_add (batch, nuvashalauncher_cf_modpack_index_entry (f, mod_path));
           }
         if (remove_per_type[ti]->len > 0 || batch->len > 0)
           nuvashalauncher_content_index_apply_batch_sync (
@@ -304,8 +277,6 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       }
   }
 
-  g_autoptr (NuvashaLauncherModpackMetadata) prev_meta =
-    nuvashalauncher_modpack_metadata_read (up->directory);
   NuvashaLauncherModpackMetadata new_meta = {
     .provider = (char *) "CurseForge",
     .name = (up->pack->name != NULL && *up->pack->name != '\0')
@@ -320,7 +291,11 @@ cf_update_apply_thread (GTask *task, gpointer source G_GNUC_UNUSED,
     .published_usec = prev_meta != NULL ? prev_meta->published_usec : 0,
     .files = new_pack_files,
   };
-  nuvashalauncher_modpack_metadata_write (up->directory, &new_meta, NULL);
+  if (!nuvashalauncher_modpack_metadata_write (up->directory, &new_meta, &error))
+    {
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
 
   g_task_return_boolean (task, TRUE);
 }
@@ -638,36 +613,9 @@ instance_page_start_cf_modpack_update (NuvashaLauncherInstancePage *page,
                          NuvashaLauncherCatalogVersion *version)
 {
   NuvashaLauncherCatalogFile *file = nuvashalauncher_catalog_version_primary_file (version);
-  if (file == NULL || file->url == NULL || *file->url == '\0')
-    {
-      instance_page_show_toast (page, _("Pack could not be fetched"));
-      return;
-    }
-
-  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (page->launcher)))
-    {
-      instance_page_show_toast (page, _("Stop Minecraft to change versions."));
-      return;
-    }
-  if (nuvashalauncher_instance_has_file_changes (page->instance))
-    {
-      instance_page_show_toast (page, _("Wait for the current instance operation to finish."));
-      return;
-    }
-  if (!g_list_store_find (nuvashalauncher_instance_manager_get_instances (page->manager),
-                          page->instance, NULL))
-    return;
-
-  g_autoptr (GError) error = NULL;
-  int lock_fd = nuvashalauncher_instance_lock_directory (page->instance, &error);
+  int lock_fd = instance_page_lock_modpack_update (page, file);
   if (lock_fd < 0)
-    {
-      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_BUSY))
-        instance_page_show_toast (page, _("Stop Minecraft to change versions."));
-      else
-        instance_page_show_error (page, error);
-      return;
-    }
+    return;
 
   g_autofree char *cache_dir = g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", NULL);
   g_mkdir_with_parents (cache_dir, 0700);

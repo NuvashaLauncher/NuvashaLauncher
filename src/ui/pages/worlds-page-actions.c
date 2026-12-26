@@ -53,7 +53,6 @@ worlds_page_join_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 
 typedef struct {
   NuvashaLauncherWorldsPage *page;
-  char *world_path;
   char *level_dat_path;
   GtkEntry *entry;
 } RenameWorldData;
@@ -64,7 +63,6 @@ rename_world_data_free (RenameWorldData *d)
   if (d == NULL)
     return;
   g_clear_object (&d->page);
-  g_free (d->world_path);
   g_free (d->level_dat_path);
   g_free (d);
 }
@@ -192,7 +190,6 @@ worlds_page_rename_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 
   RenameWorldData *d = g_new0 (RenameWorldData, 1);
   d->page = g_object_ref (self);
-  d->world_path = g_strdup (w->path);
   d->level_dat_path = g_strdup (w->level_dat_path);
   d->entry = GTK_ENTRY (entry);
 
@@ -203,7 +200,7 @@ worlds_page_rename_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 static gboolean
 copy_dir_recursive (const char *src, const char *dst, GError **error)
 {
-  if (g_mkdir_with_parents (dst, 0755) != 0)
+  if (g_mkdir (dst, 0755) != 0)
     {
       g_set_error (error, G_IO_ERROR, g_io_error_from_errno (errno),
                    "Could not create directory %s", dst);
@@ -223,7 +220,13 @@ copy_dir_recursive (const char *src, const char *dst, GError **error)
       g_autofree char *d = g_build_filename (dst, name, NULL);
       GStatBuf st;
 
-      if (g_lstat (s, &st) != 0 || S_ISLNK (st.st_mode))
+      if (g_lstat (s, &st) != 0)
+        {
+          g_set_error (error, G_IO_ERROR, g_io_error_from_errno (errno),
+                       "Could not inspect %s", s);
+          return FALSE;
+        }
+      if (S_ISLNK (st.st_mode))
         continue;
 
       if (S_ISDIR (st.st_mode))
@@ -237,7 +240,7 @@ copy_dir_recursive (const char *src, const char *dst, GError **error)
             {
               g_autoptr (GFile) gf_src = g_file_new_for_path (s);
               g_autoptr (GFile) gf_dst = g_file_new_for_path (d);
-              if (!g_file_copy (gf_src, gf_dst, G_FILE_COPY_OVERWRITE, NULL, NULL, NULL, error))
+              if (!g_file_copy (gf_src, gf_dst, G_FILE_COPY_NONE, NULL, NULL, NULL, error))
                 return FALSE;
             }
         }
@@ -300,7 +303,11 @@ duplicate_world_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
     {
       nuvashalauncher_nbt_compound_set (
         data, nuvashalauncher_nbt_new_string ("LevelName", op->copy_title));
-      nuvashalauncher_nbt_write_file (root, dest_level, TRUE, NULL);
+      if (!nuvashalauncher_nbt_write_file (root, dest_level, TRUE, &error))
+        {
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
     }
 
   g_task_return_boolean (task, TRUE);

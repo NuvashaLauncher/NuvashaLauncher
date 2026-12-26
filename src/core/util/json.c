@@ -12,6 +12,16 @@ nuvashalauncher_json_error_quark (void)
   return g_quark_from_static_string ("nuvashalauncher-json-error");
 }
 
+JsonNode *
+nuvashalauncher_json_parse_root (const char *json, gssize length, GError **error)
+{
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_data (parser, json != NULL ? json : "",
+                                   json != NULL ? length : 0, error))
+    return NULL;
+  return json_parser_steal_root (parser);
+}
+
 JsonObject *
 nuvashalauncher_json_object_of (JsonNode *node)
 {
@@ -32,6 +42,13 @@ nuvashalauncher_json_object_get_string (JsonObject *object, const char *name)
     return NULL;
 
   return json_node_get_string (member);
+}
+
+const char *
+nuvashalauncher_json_nonempty_string (JsonObject *object, const char *name)
+{
+  const char *value = nuvashalauncher_json_object_get_string (object, name);
+  return value != NULL && *value != '\0' ? value : NULL;
 }
 
 char *

@@ -431,4 +431,21 @@ manager_new (const char *data_dir)
   return g_steal_pointer (&manager);
 }
 
+static inline guint
+open_fd_count (void)
+{
+  g_autoptr (GError) error = NULL;
+  GDir *directory = g_dir_open ("/proc/self/fd", 0, &error);
+  guint count = 0;
+
+  g_assert_no_error (error);
+  g_assert_nonnull (directory);
+
+  while (g_dir_read_name (directory) != NULL)
+    count++;
+
+  g_dir_close (directory);
+  return count;
+}
+
 #endif /* TEST_MODPACK_COMMON_H */

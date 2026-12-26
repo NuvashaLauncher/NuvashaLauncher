@@ -93,6 +93,27 @@ jump_to_match (NuvashaLauncherLogsPage *self, guint index)
   logs_page_update_match_controls (self);
 }
 
+static gboolean
+append_matches (NuvashaLauncherLogsPage *self, GtkTextIter iter)
+{
+  GtkTextIter match_start, match_end;
+  guint previous = self->matches->len;
+  while (gtk_text_iter_forward_search (&iter, self->search_query,
+                                       GTK_TEXT_SEARCH_TEXT_ONLY |
+                                       GTK_TEXT_SEARCH_CASE_INSENSITIVE,
+                                       &match_start, &match_end, NULL))
+    {
+      LogMatch match = {
+        .start = gtk_text_iter_get_offset (&match_start),
+        .end = gtk_text_iter_get_offset (&match_end),
+      };
+      g_array_append_val (self->matches, match);
+      gtk_text_buffer_apply_tag (self->buffer, self->match_tag, &match_start, &match_end);
+      iter = match_end;
+    }
+  return self->matches->len != previous;
+}
+
 void
 logs_page_refresh_search (NuvashaLauncherLogsPage *self, gboolean jump_to_first)
 {
@@ -109,19 +130,7 @@ logs_page_refresh_search (NuvashaLauncherLogsPage *self, gboolean jump_to_first)
     }
 
   gtk_text_buffer_get_start_iter (self->buffer, &iter);
-  while (gtk_text_iter_forward_search (&iter, self->search_query,
-                                       GTK_TEXT_SEARCH_TEXT_ONLY |
-                                       GTK_TEXT_SEARCH_CASE_INSENSITIVE,
-                                       &match_start, &match_end, NULL))
-    {
-      LogMatch match = {
-        .start = gtk_text_iter_get_offset (&match_start),
-        .end = gtk_text_iter_get_offset (&match_end),
-      };
-      g_array_append_val (self->matches, match);
-      gtk_text_buffer_apply_tag (self->buffer, self->match_tag, &match_start, &match_end);
-      iter = match_end;
-    }
+  append_matches (self, iter);
 
   if (self->matches->len == 0)
     {
@@ -152,29 +161,13 @@ void
 logs_page_search_append (NuvashaLauncherLogsPage *self, gint from_offset)
 {
   GtkTextIter iter, match_start, match_end;
-  gboolean added = FALSE;
   gboolean had_active = self->current_match != G_MAXUINT;
 
   if (self->buffer == NULL || self->search_query == NULL || *self->search_query == '\0')
     return;
 
   gtk_text_buffer_get_iter_at_offset (self->buffer, &iter, MAX (0, from_offset));
-  while (gtk_text_iter_forward_search (&iter, self->search_query,
-                                       GTK_TEXT_SEARCH_TEXT_ONLY |
-                                       GTK_TEXT_SEARCH_CASE_INSENSITIVE,
-                                       &match_start, &match_end, NULL))
-    {
-      LogMatch match = {
-        .start = gtk_text_iter_get_offset (&match_start),
-        .end = gtk_text_iter_get_offset (&match_end),
-      };
-      g_array_append_val (self->matches, match);
-      gtk_text_buffer_apply_tag (self->buffer, self->match_tag, &match_start, &match_end);
-      iter = match_end;
-      added = TRUE;
-    }
-
-  if (!added)
+  if (!append_matches (self, iter))
     return;
 
   if (!had_active && self->matches->len > 0)

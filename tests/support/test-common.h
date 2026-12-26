@@ -85,3 +85,18 @@ test_secret_store_clear_active (void)
   g_main_loop_run (loop);
   g_main_loop_unref (loop);
 }
+
+static inline void
+test_clear_directory_files (const char *directory)
+{
+  g_autoptr (GDir) dir = g_dir_open (directory, 0, NULL);
+  if (dir == NULL)
+    return;
+
+  const char *name;
+  while ((name = g_dir_read_name (dir)) != NULL)
+    {
+      g_autofree char *path = g_build_filename (directory, name, NULL);
+      nuvashalauncher_fs_unlink (path, NULL);
+    }
+}

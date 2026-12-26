@@ -81,9 +81,19 @@ core_test_sources = [
 
 foreach src_file : core_test_sources
   src_name = fs.stem(src_file)
+  test_link_args = []
+  if src_name == 'test-modpack-install'
+    test_link_args = ['-Wl,--wrap=nuvashalauncher_download_file_dual_hash_async']
+  elif src_name == 'test-skin-service'
+    test_link_args = ['-Wl,--wrap=soup_message_new']
+  elif src_name == 'test-launcher-loader'
+    test_link_args = ['-Wl,--wrap=nuvashalauncher_download_json_metadata_cached_async']
+  endif
   exe = executable(src_name,
     src_file,
+    src_name == 'test-server-ping' ? ['../src/core/minecraft/server-ping.c'] : [],
     include_directories: [core_inc, test_inc],
+    link_args: test_link_args,
     c_args: test_c_args,
     link_with: [libnuvasha_core, libnuvasha_util, libnuvasha_test_secret_store],
     dependencies: core_deps,
@@ -99,6 +109,7 @@ endforeach
 # UI, CLI, and integration tests.
 ui_test_sources = [
   'cli/test-cli.c',
+  'cli/test-cli-curseforge.c',
   'integration/test-archive-fd.c',
   'integration/test-display-guard.c',
   'integration/test-resolve-integration.c',
@@ -106,7 +117,9 @@ ui_test_sources = [
   'ui/pages/test-content-identify.c',
   'ui/pages/test-content-installed.c',
   'ui/pages/test-content-toolbar.c',
+  'ui/pages/test-instance-operations.c',
   'ui/pages/test-logs-page.c',
+  'ui/test-application.c',
   'ui/test-ui-templates.c',
   'ui/test-ui.c',
   'ui/users/test-skin-dialog.c',
@@ -122,6 +135,9 @@ foreach src_file : ui_test_sources
   exe = executable(src_name,
     src_file,
     include_directories: [ui_inc, test_inc],
+    link_args: src_name == 'test-instance-operations' ? [
+      '-Wl,--wrap=gtk_file_dialog_save', '-Wl,--wrap=gtk_file_dialog_save_finish',
+    ] : [],
     c_args: test_c_args,
     link_whole: libnuvasha_resources,
     link_with: [libnuvasha_ui, libnuvasha_cli, libnuvasha_core, libnuvasha_util, libnuvasha_test_secret_store],

@@ -71,18 +71,10 @@ nuvashalauncher_loader_write_install_file (const char *path, const void *data, g
   return nuvashalauncher_fs_replace_contents (path, data, (gssize) size, 0644, error);
 }
 
-/* Read @entry from the installer JAR at @path. */
-GBytes *
-nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GError **error)
+static struct archive *
+open_installer (const char *path, int *out_fd, GError **error)
 {
-  struct archive *archive = NULL;
-  struct archive_entry *header = NULL;
-  GByteArray *bytes = NULL;
-  g_autofree char *archive_message = NULL;
-  int status = ARCHIVE_EOF;
-
-  archive = archive_read_new ();
-
+  struct archive *archive = archive_read_new ();
   int fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
   if (fd < 0)
     {
@@ -104,6 +96,73 @@ nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GErr
       archive_read_free (archive);
       return NULL;
     }
+  *out_fd = fd;
+  return archive;
+}
+
+static GByteArray *
+read_installer_entry (struct archive *archive, struct archive_entry *header,
+                      const char *name, GError **error)
+{
+  g_autoptr (GByteArray) bytes = NULL;
+  if (archive_entry_size_is_set (header) &&
+      archive_entry_size (header) > (la_int64_t) MAX_INSTALLER_ENTRY_SIZE)
+    {
+      g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                   "the \"%s\" of the installer is too large", name);
+      return NULL;
+    }
+
+  bytes = g_byte_array_new ();
+  for (;;)
+    {
+      const void *block = NULL;
+      size_t size = 0;
+      la_int64_t offset = 0;
+      int read_status =
+        archive_read_data_block (archive, &block, &size, &offset);
+
+      if (read_status == ARCHIVE_EOF)
+        break;
+
+      if (read_status != ARCHIVE_OK)
+        {
+          g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+                       NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                       "the \"%s\" of the installer cannot be read: %s",
+                       name, archive_error_string (archive));
+          return NULL;
+        }
+
+      if ((guint64) bytes->len > MAX_INSTALLER_ENTRY_SIZE ||
+          (guint64) size > MAX_INSTALLER_ENTRY_SIZE - (guint64) bytes->len)
+        {
+          g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+                       NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                       "the \"%s\" of the installer is too large", name);
+          return NULL;
+        }
+
+      g_byte_array_append (bytes, block, size);
+    }
+  return g_steal_pointer (&bytes);
+}
+
+/* Read @entry from the installer JAR at @path. */
+GBytes *
+nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GError **error)
+{
+  struct archive *archive = NULL;
+  struct archive_entry *header = NULL;
+  GByteArray *bytes = NULL;
+  g_autofree char *archive_message = NULL;
+  int status = ARCHIVE_EOF;
+
+  int fd = -1;
+  archive = open_installer (path, &fd, error);
+  if (archive == NULL)
+    return NULL;
 
   while ((status = archive_read_next_header (archive, &header)) == ARCHIVE_OK ||
          status == ARCHIVE_WARN)
@@ -118,53 +177,7 @@ nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GErr
       if (name == NULL || !g_str_equal (name, entry))
         continue;
 
-      if (archive_entry_size_is_set (header) &&
-          archive_entry_size (header) > (la_int64_t) MAX_INSTALLER_ENTRY_SIZE)
-        {
-          g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-                       NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                       "the \"%s\" of the installer is too large", entry);
-          break;
-        }
-
-      bytes = g_byte_array_new ();
-
-      for (;;)
-        {
-          const void *block = NULL;
-          size_t size = 0;
-          la_int64_t offset = 0;
-           int read_status =
-             archive_read_data_block (archive, &block, &size, &offset);
-
-           if (read_status == ARCHIVE_EOF)
-             break;
-
-           if (read_status != ARCHIVE_OK)
-            {
-              g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-                           NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                           "the \"%s\" of the installer cannot be read: %s",
-                           entry, archive_error_string (archive));
-              g_byte_array_unref (bytes);
-              bytes = NULL;
-              break;
-            }
-
-          if ((guint64) bytes->len > MAX_INSTALLER_ENTRY_SIZE ||
-              (guint64) size > MAX_INSTALLER_ENTRY_SIZE - (guint64) bytes->len)
-            {
-              g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-                           NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                           "the \"%s\" of the installer is too large", entry);
-              g_byte_array_unref (bytes);
-              bytes = NULL;
-              break;
-            }
-
-          g_byte_array_append (bytes, block, size);
-        }
-
+      bytes = read_installer_entry (archive, header, name, error);
       break;
     }
 
@@ -222,30 +235,9 @@ nuvashalauncher_loader_read_zip_entries (const char *path,
         g_hash_table_add (wanted, (gpointer) name);
     }
 
-  archive = archive_read_new ();
-  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-  if (fd < 0)
-    {
-      int saved_errno = errno;
-      g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                   "cannot open \"%s\": %s", path, g_strerror (saved_errno));
-      archive_read_free (archive);
-      return NULL;
-    }
-
-  archive_read_support_filter_all (archive);
-  if (archive_read_support_format_zip (archive) != ARCHIVE_OK ||
-      archive_read_open_fd (archive, fd, 65536) != ARCHIVE_OK)
-    {
-      g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                   "the installer at \"%s\" cannot be read: %s", path,
-                   archive_error_string (archive));
-      close (fd);
-      archive_read_free (archive);
-      return NULL;
-    }
+  archive = open_installer (path, &fd, error);
+  if (archive == NULL)
+    return NULL;
 
   while ((status = archive_read_next_header (archive, &header)) == ARCHIVE_OK ||
          status == ARCHIVE_WARN)
@@ -260,48 +252,9 @@ nuvashalauncher_loader_read_zip_entries (const char *path,
       if (name == NULL || !g_hash_table_contains (wanted, name))
         continue;
 
-      if (archive_entry_size_is_set (header) &&
-          archive_entry_size (header) > (la_int64_t) MAX_INSTALLER_ENTRY_SIZE)
-        {
-          g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-                       NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                       "the \"%s\" of the installer is too large", name);
-          goto fail;
-        }
-
-      bytes = g_byte_array_new ();
-      for (;;)
-        {
-          const void *block = NULL;
-          size_t size = 0;
-          la_int64_t offset = 0;
-          int read_status =
-            archive_read_data_block (archive, &block, &size, &offset);
-
-          if (read_status == ARCHIVE_EOF)
-            break;
-
-          if (read_status != ARCHIVE_OK)
-            {
-              g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-                           NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                           "the \"%s\" of the installer cannot be read: %s",
-                           name, archive_error_string (archive));
-              goto fail;
-            }
-
-          if ((guint64) bytes->len > MAX_INSTALLER_ENTRY_SIZE ||
-              (guint64) size > MAX_INSTALLER_ENTRY_SIZE - (guint64) bytes->len)
-            {
-              g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-                           NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                           "the \"%s\" of the installer is too large", name);
-              goto fail;
-            }
-
-          g_byte_array_append (bytes, block, size);
-        }
-
+      bytes = read_installer_entry (archive, header, name, error);
+      if (bytes == NULL)
+        goto fail;
       g_hash_table_insert (results, g_strdup (name),
                            g_byte_array_free_to_bytes (g_steal_pointer (&bytes)));
       g_hash_table_remove (wanted, name);

@@ -125,32 +125,6 @@ worlds_page_read_world_entry (const char *saves_dir, const char *folder_name)
 }
 
 static gboolean
-world_entry_path_is_safe (const char *path)
-{
-  const char *p = path;
-
-  if (path == NULL || *path == '\0' || path[0] == '/' || strchr (path, '\\') != NULL)
-    return FALSE;
-
-  while (*p != '\0')
-    {
-      const char *slash = strchr (p, '/');
-      gsize len = slash != NULL ? (gsize) (slash - p) : strlen (p);
-
-      if (len == 0 ||
-          (len == 1 && p[0] == '.') ||
-          (len == 2 && p[0] == '.' && p[1] == '.'))
-        return FALSE;
-
-      if (slash == NULL)
-        break;
-      p = slash + 1;
-    }
-
-  return TRUE;
-}
-
-static gboolean
 write_archive_entry_to_path (struct archive *a, const char *target,
                              guint64 *total_bytes, GError **error)
 {
@@ -324,7 +298,7 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
       if (plen == 0)
         continue;
       g_autofree char *rel = g_strndup (p, plen);
-      if (!world_entry_path_is_safe (rel))
+      if (!nuvashalauncher_fs_archive_path_is_safe (rel))
         continue;
 
       g_autofree char *target = g_build_filename (dest_dir, rel, NULL);

@@ -88,6 +88,31 @@ expand_slim_arm_region (guchar       *dst,
     }
 }
 
+/* Both the preview and the upload use the same 64x64 classic atlas. */
+static void
+expand_slim_arms (guchar *pixels, gsize stride)
+{
+  g_autofree guchar *source = g_memdup2 (pixels, stride * 64);
+  expand_slim_arm_region (pixels, source, stride, 40, 16);
+  expand_slim_arm_region (pixels, source, stride, 40, 32);
+  expand_slim_arm_region (pixels, source, stride, 32, 48);
+  expand_slim_arm_region (pixels, source, stride, 48, 48);
+}
+
+static void
+normalize_base_alpha (guchar *pixels, gsize stride)
+{
+  for (int y = 0; y < 16; y++)
+    for (int x = 0; x < 32; x++)
+      pixels[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
+  for (int y = 16; y < 32; y++)
+    for (int x = 0; x < 64; x++)
+      pixels[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
+  for (int y = 48; y < 64; y++)
+    for (int x = 16; x < 48; x++)
+      pixels[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
+}
+
 guchar *
 nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
                                                   GdkTexture              *texture,
@@ -98,7 +123,6 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
   int width, height;
   gsize stride;
   g_autofree guchar *source = NULL;
-  guchar *pixels = NULL;
   g_autofree guchar *normalized = NULL;
 
   if (texture == NULL)
@@ -124,29 +148,9 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
     gdk_texture_downloader_download_into (downloader, source, stride);
   }
 
-  /* Slim atlases reserve transparent columns between the three-pixel arm
-   * faces. If the user asks to display that atlas with classic four-pixel
-   * geometry, those columns must not be sampled as part of the arm. */
-  if (skin)
-    self->slim_texture = is_slim_atlas (source, width, height, stride);
-
-  /* The legacy skin compatibility path expands a slim atlas to
-   * the classic arm layout before drawing it. Without these copied columns,
-   * the classic back-arm and bottom-arm UVs land on the unused slim columns
-   * (often transparent or black). Keep the source image intact; this only
-   * changes the preview. */
-  if (skin && !self->slim && self->slim_texture && width == 64 && height == 64)
-    {
-      g_autofree guchar *expanded = g_memdup2 (source, stride * height);
-
-      expand_slim_arm_region (expanded, source, stride, 40, 16);
-      expand_slim_arm_region (expanded, source, stride, 40, 32);
-      expand_slim_arm_region (expanded, source, stride, 32, 48);
-      expand_slim_arm_region (expanded, source, stride, 48, 48);
-
-      g_free (source);
-      source = g_steal_pointer (&expanded);
-    }
+  if (skin && !self->slim && width == 64 && height == 64 &&
+      is_slim_atlas (source, width, height, stride))
+    expand_slim_arms (source, stride);
 
   /* Expand legacy 64x32 skins to the modern 64x64 atlas. */
   if (skin && width == 64 && height == 32)
@@ -185,34 +189,12 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
       stride = 64 * 4;
     }
 
-  /* Normalize the alpha channel of skin files before giving them to OpenGL.
-   * A number of otherwise valid Minecraft skins have
-   * transparent pixels in the base-layer atlas regions (often caused by
-   * image editors or old skin converters).  Those regions are not optional
-   * layers: they are the head, body and limbs and must be opaque. */
-  if (skin && width == 64 && (height == 64 || height == 32))
-    {
-      int opaque_height = MIN (height, 16);
-
-      for (int y = 0; y < opaque_height; y++)
-        for (int x = 0; x < MIN (width, 32); x++)
-          source[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
-
-      for (int y = 16; y < MIN (height, 32); y++)
-        for (int x = 0; x < width; x++)
-          source[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
-
-      if (height == 64)
-        for (int y = 48; y < 64; y++)
-          for (int x = 16; x < 48; x++)
-            source[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
-    }
-
-  pixels = g_steal_pointer (&source);
+  if (skin && width == 64 && height == 64)
+    normalize_base_alpha (source, stride);
 
   if (out_width != NULL) *out_width = width;
   if (out_height != NULL) *out_height = height;
-  return pixels;
+  return g_steal_pointer (&source);
 }
 
 GBytes *
@@ -246,24 +228,8 @@ nuvashalauncher_skin_prepare_classic_upload (GBytes *skin)
   slim = is_slim_atlas (pixels, width, height, stride);
   if (!slim)
     return g_bytes_ref (skin);
-  source = g_memdup2 (pixels, stride * height);
-
-  /* This is the same atlas expansion used by the classic preview above. */
-  expand_slim_arm_region (pixels, source, stride, 40, 16);
-  expand_slim_arm_region (pixels, source, stride, 40, 32);
-  expand_slim_arm_region (pixels, source, stride, 32, 48);
-  expand_slim_arm_region (pixels, source, stride, 48, 48);
-
-  /* Match the preview's base-layer alpha normalization as well. */
-  for (int y = 0; y < 16; y++)
-    for (int x = 0; x < 32; x++)
-      pixels[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
-  for (int y = 16; y < 32; y++)
-    for (int x = 0; x < 64; x++)
-      pixels[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
-  for (int y = 48; y < 64; y++)
-    for (int x = 16; x < 48; x++)
-      pixels[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
+  expand_slim_arms (pixels, stride);
+  normalize_base_alpha (pixels, stride);
 
   pixels_bytes = g_bytes_new_take (g_steal_pointer (&pixels), stride * height);
   g_clear_object (&texture);

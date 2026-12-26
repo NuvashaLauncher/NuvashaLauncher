@@ -1,3 +1,4 @@
+#include "test-common.h"
 #include "test-resolve-common.h"
 
 static void
@@ -248,17 +249,7 @@ static void
 clear_files_cache (void)
 {
   g_autofree char *directory = nuvashalauncher_cache_get_files_directory ();
-  GDir *dir = g_dir_open (directory, 0, NULL);
-  const char *name = NULL;
-
-  if (dir == NULL)
-    return;
-  while ((name = g_dir_read_name (dir)) != NULL)
-    {
-      g_autofree char *path = g_build_filename (directory, name, NULL);
-      g_remove (path);
-    }
-  g_dir_close (dir);
+  test_clear_directory_files (directory);
 }
 
 static void

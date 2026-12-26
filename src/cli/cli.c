@@ -3,6 +3,7 @@
  */
 
 #include "config.h"
+#include "launcher/launcher.h"
 #include "cli-private.h"
 #include <glib-unix.h>
 
@@ -253,23 +254,6 @@ option_takes_value (const char *arg)
 }
 
 static gboolean
-cli_username_is_valid (const char *name)
-{
-  if (name == NULL || name[0] == '\0')
-    return FALSE;
-  gsize len = strlen (name);
-  if (len > 16)
-    return FALSE;
-  for (gsize i = 0; i < len; i++)
-    {
-      char c = name[i];
-      if (!g_ascii_isalnum (c) && c != '_')
-        return FALSE;
-    }
-  return TRUE;
-}
-
-static gboolean
 has_help_flag (int argc, char **argv)
 {
   for (int i = 1; i < argc; i++)
@@ -399,7 +383,7 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   else if (opts.account_key != NULL && (opts.offline || opts.offline_username != NULL))
     err_msg = "--account cannot be used with --offline or --username";
   else if (opts.offline_username != NULL &&
-           !cli_username_is_valid (g_strstrip (opts.offline_username)))
+           !nuvashalauncher_offline_username_is_valid (g_strstrip (opts.offline_username)))
     err_msg = "--username must be 1-16 characters (letters, numbers, and underscores only)";
   else if ((opts.server_address != NULL || opts.world_name != NULL) &&
            opts.launch_key == NULL && opts.create_shortcut == NULL)

@@ -13,7 +13,7 @@
 #include "loaders/loaders.h"
 #include "minecraft/minecraft-resolve.h"
 #include "minecraft/minecraft-versions.h"
-#include "minecraft/server-ping.h"
+#include "minecraft/server-address.h"
 #include "util/settings.h"
 
 #include <string.h>

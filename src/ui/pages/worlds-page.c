@@ -348,19 +348,8 @@ nuvashalauncher_worlds_page_set_search_visible (NuvashaLauncherWorldsPage *self,
         self->datapacks_page, visible);
       return;
     }
-  if (self->search_bar == NULL)
-    return;
-
-  gtk_widget_set_visible (GTK_WIDGET (self->search_bar), visible);
-  if (self->header_search_clamp != NULL)
-    gtk_widget_set_visible (GTK_WIDGET (self->header_search_clamp), visible);
-  if (visible)
-    gtk_widget_grab_focus (GTK_WIDGET (self->search_bar));
-  else
-    {
-      gtk_editable_set_text (GTK_EDITABLE (self->search_bar), "");
-      gtk_widget_grab_focus (GTK_WIDGET (self));
-    }
+  nuvashalauncher_ui_set_search_visible (GTK_WIDGET (self), self->search_bar,
+                                         self->header_search_clamp, visible);
 }
 
 gboolean
@@ -377,17 +366,7 @@ nuvashalauncher_worlds_page_is_search_visible (NuvashaLauncherWorldsPage *self)
 static void
 worlds_attach_own_header (NuvashaLauncherWorldsPage *self, AdwHeaderBar *header)
 {
-  if (self->header_search_clamp == NULL)
-    {
-      self->header_search_clamp = ADW_CLAMP (g_object_ref_sink (adw_clamp_new ()));
-      adw_clamp_set_maximum_size (self->header_search_clamp, 460);
-      gtk_widget_set_hexpand (GTK_WIDGET (self->header_search_clamp), TRUE);
-    }
-
-  adw_clamp_set_child (self->header_search_clamp, GTK_WIDGET (self->search_bar));
-  gtk_widget_set_visible (GTK_WIDGET (self->header_search_clamp),
-                          gtk_widget_get_visible (GTK_WIDGET (self->search_bar)));
-  adw_header_bar_set_title_widget (header, GTK_WIDGET (self->header_search_clamp));
+  nuvashalauncher_ui_attach_header_search (header, self->search_bar, &self->header_search_clamp);
 
   if (gtk_widget_get_parent (self->add_button) == GTK_WIDGET (self->bar))
     gtk_box_remove (self->bar, self->add_button);

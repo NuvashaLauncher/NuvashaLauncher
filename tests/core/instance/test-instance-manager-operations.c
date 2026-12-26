@@ -504,17 +504,8 @@ test_change_directory_validation (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *first =
-    nuvashalauncher_instance_manager_create (manager, "One", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (first);
-
-  NuvashaLauncherInstance *second =
-    nuvashalauncher_instance_manager_create (manager, "Two", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (second);
+  NuvashaLauncherInstance *first = create_test_instance (manager, "One");
+  NuvashaLauncherInstance *second = create_test_instance (manager, "Two");
 
   g_autofree char *first_directory = prop_string (first, "directory");
   g_autofree char *second_directory = prop_string (second, "directory");

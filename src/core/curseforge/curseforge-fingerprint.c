@@ -73,6 +73,23 @@ nuvashalauncher_curseforge_fingerprint_bytes (const guint8 *data, gsize length)
   return h;
 }
 
+static ssize_t
+read_fingerprint_chunk (int fd, guint8 *buf, gsize capacity, const char *path, GError **error)
+{
+  ssize_t n;
+  do
+    n = read (fd, buf, capacity);
+  while (n < 0 && errno == EINTR);
+
+  if (n < 0)
+    {
+      int saved = errno;
+      g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved),
+                   "Failed to read \"%s\": %s", path, g_strerror (saved));
+    }
+  return n;
+}
+
 gboolean
 nuvashalauncher_curseforge_fingerprint_file (const char *path,
                                              guint32    *out_fingerprint,
@@ -97,15 +114,10 @@ nuvashalauncher_curseforge_fingerprint_file (const char *path,
   /* Pass 1: count non-whitespace bytes without loading the file into RAM. */
   for (;;)
     {
-      ssize_t n = read (fd, buf, sizeof (buf));
+      ssize_t n = read_fingerprint_chunk (fd, buf, sizeof (buf), path, error);
       if (n < 0)
         {
-          if (errno == EINTR)
-            continue;
-          int saved = errno;
           close (fd);
-          g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved),
-                       "Failed to read \"%s\": %s", path, g_strerror (saved));
           return FALSE;
         }
       if (n == 0)
@@ -135,15 +147,10 @@ nuvashalauncher_curseforge_fingerprint_file (const char *path,
 
   for (;;)
     {
-      ssize_t n = read (fd, buf, sizeof (buf));
+      ssize_t n = read_fingerprint_chunk (fd, buf, sizeof (buf), path, error);
       if (n < 0)
         {
-          if (errno == EINTR)
-            continue;
-          int saved = errno;
           close (fd);
-          g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved),
-                       "Failed to read \"%s\": %s", path, g_strerror (saved));
           return FALSE;
         }
       if (n == 0)

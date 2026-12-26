@@ -16,6 +16,8 @@
 
 G_BEGIN_DECLS
 
+void nuvashalauncher_browser_set_filter (GPtrArray *values, const char *value, gboolean active);
+
 void nuvashalauncher_modrinth_add_version_badge (AdwActionRow *row, const char *type);
 
 #define NUVASHALAUNCHER_TYPE_MODRINTH_ROW_ITEM \

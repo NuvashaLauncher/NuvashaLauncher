@@ -29,20 +29,8 @@ nuvashalauncher_modrinth_error_quark (void)
 JsonNode *
 nuvashalauncher_modrinth_root_node (const char *json, gssize length, GError **error)
 {
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  g_autoptr (GError) parse_error = NULL;
-  JsonNode *root = NULL;
-
-  if (!json_parser_load_from_data (parser, json != NULL ? json : "",
-                                   json != NULL ? length : 0, &parse_error))
-    {
-      g_propagate_error (error, g_steal_pointer (&parse_error));
-      return NULL;
-    }
-
-  root = json_parser_steal_root (parser);
-
-  if (root == NULL)
+  JsonNode *root = nuvashalauncher_json_parse_root (json, length, error);
+  if (root == NULL && error != NULL && *error == NULL)
     {
       g_set_error_literal (error, NUVASHALAUNCHER_MODRINTH_ERROR,
                            NUVASHALAUNCHER_MODRINTH_ERROR_PARSE,
@@ -148,16 +136,13 @@ project_from_hit (JsonNode *hit, GError **error)
   project->categories = nuvashalauncher_json_string_array (hit, "categories");
 
   if (project->title == NULL)
-    project->title = g_strdup (project->slug != NULL ? project->slug : "");
+    project->title = g_strdup (project->slug);
 
   if (project->description == NULL)
     project->description = g_strdup ("");
 
   if (project->author == NULL)
     project->author = g_strdup ("");
-
-  if (project->project_id == NULL)
-    project->project_id = g_strdup (project->slug != NULL ? project->slug : "");
 
   return project;
 }

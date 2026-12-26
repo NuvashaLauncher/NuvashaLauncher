@@ -96,7 +96,7 @@ core_sources = files(
   'core/minecraft/minecraft-versions-json.c',
   'core/minecraft/minecraft-versions.c',
   'core/minecraft/nbt.c',
-  'core/minecraft/server-ping.c',
+  'core/minecraft/server-address.c',
   'core/modpack/modpack-archive-operations.c',
   'core/modpack/modpack-archive.c',
   'core/modpack/modpack-curseforge.c',

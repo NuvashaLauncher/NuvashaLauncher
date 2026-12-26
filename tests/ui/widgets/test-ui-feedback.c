@@ -60,10 +60,31 @@ test_error_widgets (void)
   g_assert_false (has_visible_label (content, "A name has to be 3 to 16 characters long."));
 }
 
+static void
+test_install_dialog (void)
+{
+  if (!gtk_init_check ())
+    {
+      g_test_skip ("No display");
+      return;
+    }
+
+  g_autoptr (GString) body = g_string_new ("<file>\n\n");
+  g_autoptr (AdwAlertDialog) alert = g_object_ref_sink (
+    nuvashalauncher_ui_install_dialog ("<project>", body));
+  g_assert_false (adw_alert_dialog_get_heading_use_markup (alert));
+  g_assert_false (adw_alert_dialog_get_body_use_markup (alert));
+  g_assert_cmpstr (adw_alert_dialog_get_body (alert), ==, "<file>");
+  g_assert_cmpstr (adw_alert_dialog_get_default_response (alert), ==, "cancel");
+  g_assert_cmpstr (adw_alert_dialog_get_close_response (alert), ==, "cancel");
+  g_assert_true (adw_alert_dialog_has_response (alert, "install"));
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/errors/widgets", test_error_widgets);
+  g_test_add_func ("/install/dialog", test_install_dialog);
   return g_test_run ();
 }

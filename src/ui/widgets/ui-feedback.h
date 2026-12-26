@@ -50,7 +50,17 @@ void nuvashalauncher_ui_play_button_set_target (GtkWidget  *button,
 void nuvashalauncher_ui_confirm_stop (GtkWidget *parent,
                                       NuvashaLauncher *launcher);
 
-void nuvashalauncher_ui_hide_in_compact_sidebar (AdwHeaderBar *header, GtkWidget *widget);
+AdwAlertDialog *nuvashalauncher_ui_install_dialog (const char *heading, GString *body);
+
+GtkBox * nuvashalauncher_ui_append_row_labels (GtkBox *card, GtkLabel **title, GtkLabel **subtitle);
+
+void nuvashalauncher_ui_update_search_filter (GtkSearchEntry *entry, char **needle, GtkCustomFilter *filter);
+
+void nuvashalauncher_ui_set_search_visible (GtkWidget *page, GtkSearchEntry *entry,
+                                       AdwClamp *clamp, gboolean visible);
+
+void nuvashalauncher_ui_attach_header_search (AdwHeaderBar *header, GtkSearchEntry *entry,
+                                         AdwClamp **clamp);
 
 G_END_DECLS
 

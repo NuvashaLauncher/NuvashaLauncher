@@ -475,6 +475,25 @@ nuvashalauncher_skin_service_set_classic_preparer (NuvashaLauncherSkinService   
 }
 
 static void
+notify_upload_error (NuvashaLauncherSkinService *self, const GError *error,
+                     gboolean rate_limited)
+{
+  g_autoptr (GError) final_error = NULL;
+  if (rate_limited)
+    {
+      final_error = g_error_new_literal (
+        NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+        NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_HTTP,
+        nuvashalauncher_error_message (error));
+      notify_error (self, final_error);
+    }
+  else
+    {
+      notify_error (self, error);
+    }
+}
+
+static void
 on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
 {
@@ -507,20 +526,9 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
   else if (self != NULL && (response == NULL || error != NULL))
     {
-      g_autoptr (GError) final_error = NULL;
       self->upload_retry_attempt = 0;
-      if (rate_limited)
-        {
-          final_error = g_error_new_literal (
-            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
-            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_HTTP,
-            nuvashalauncher_error_message (error));
-          notify_error (self, final_error);
-        }
-      else
-        {
-          notify_error (self, error);
-        }
+      if (!self->pending_upload_url || !g_cancellable_is_cancelled (upload->cancellable))
+        notify_upload_error (self, error, rate_limited);
     }
 
   if (self != NULL)
@@ -560,6 +568,24 @@ bytes_look_like_png (GBytes *bytes)
 }
 
 static void
+skin_upload_finish_and_advance (SkinUpload *upload, const GError *error)
+{
+  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
+
+  if (error != NULL && !(self->pending_upload_url && g_cancellable_is_cancelled (upload->cancellable)))
+    notify_error (self, error);
+  self->upload_in_flight = FALSE;
+  g_clear_object (&self->upload_cancellable);
+  skin_upload_background_finish (upload);
+  skin_upload_free (upload);
+  start_pending_skin_upload (self);
+  if (!self->upload_in_flight)
+    send_pending_cape_change (self);
+  skin_service_update_busy (self);
+  tracker_notify_idle (self->tracker);
+}
+
+static void
 send_skin_upload (SkinUpload *upload, GBytes *bytes)
 {
   NuvashaLauncherSkinService *self = upload->service;
@@ -573,16 +599,7 @@ send_skin_upload (SkinUpload *upload, GBytes *bytes)
         G_IO_ERROR,
         G_IO_ERROR_INVALID_DATA,
         "skin file is not a valid PNG within size limits");
-      notify_error (self, invalid);
-      self->upload_in_flight = FALSE;
-      g_clear_object (&self->upload_cancellable);
-      skin_upload_background_finish (upload);
-      skin_upload_free (upload);
-      start_pending_skin_upload (self);
-      if (!self->upload_in_flight)
-        send_pending_cape_change (self);
-      skin_service_update_busy (self);
-      tracker_notify_idle (self->tracker);
+      skin_upload_finish_and_advance (upload, invalid);
       return;
     }
 
@@ -599,16 +616,7 @@ send_skin_upload (SkinUpload *upload, GBytes *bytes)
         G_IO_ERROR,
         G_IO_ERROR_INVALID_DATA,
         "could not prepare skin upload");
-      notify_error (self, invalid);
-      self->upload_in_flight = FALSE;
-      g_clear_object (&self->upload_cancellable);
-      skin_upload_background_finish (upload);
-      skin_upload_free (upload);
-      start_pending_skin_upload (self);
-      if (!self->upload_in_flight)
-        send_pending_cape_change (self);
-      skin_service_update_busy (self);
-      tracker_notify_idle (self->tracker);
+      skin_upload_finish_and_advance (upload, invalid);
       return;
     }
   body = nuvashalauncher_minecraft_services_skin_multipart (prepared, upload->variant,
@@ -619,24 +627,6 @@ send_skin_upload (SkinUpload *upload, GBytes *bytes)
   nuvashalauncher_task_scope_unref_when_done (
     nuvashalauncher_minecraft_services_send_async (message, upload->cancellable,
                                                    on_skin_upload_done, upload));
-}
-
-static void
-skin_upload_finish_and_advance (SkinUpload *upload, const GError *error)
-{
-  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
-
-  if (error != NULL)
-    notify_error (self, error);
-  self->upload_in_flight = FALSE;
-  g_clear_object (&self->upload_cancellable);
-  skin_upload_background_finish (upload);
-  skin_upload_free (upload);
-  start_pending_skin_upload (self);
-  if (!self->upload_in_flight)
-    send_pending_cape_change (self);
-  skin_service_update_busy (self);
-  tracker_notify_idle (self->tracker);
 }
 
 static void
@@ -696,7 +686,7 @@ on_skin_download_stream_ready (GObject *source, GAsyncResult *result, gpointer u
   g_autoptr (GInputStream) stream = soup_session_send_finish (
     SOUP_SESSION (source), result, &error);
 
-  if (upload->message != NULL &&
+  if (stream != NULL &&
       !SOUP_STATUS_IS_SUCCESSFUL (soup_message_get_status (upload->message)))
     {
       g_clear_object (&stream);
@@ -738,11 +728,29 @@ on_skin_download_stream_ready (GObject *source, GAsyncResult *result, gpointer u
     on_skin_download_chunk, upload);
 }
 
+static gboolean
+skin_file_ready (SkinUpload *upload, guint64 size)
+{
+  if (size > SKIN_MAX_BYTES)
+    {
+      g_autoptr (GError) size_error = g_error_new_literal (
+        G_IO_ERROR, G_IO_ERROR_FAILED,
+        "skin file is too large (maximum 1 MiB)");
+      skin_upload_finish_and_advance (upload, size_error);
+      return FALSE;
+    }
+  if (upload->service->pending_upload_url != NULL)
+    {
+      skin_upload_finish_and_advance (upload, NULL);
+      return FALSE;
+    }
+  return TRUE;
+}
+
 static void
 on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   SkinUpload *upload = user_data;
-  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) bytes =
     g_file_load_bytes_finish (G_FILE (source), result, NULL, &error);
@@ -752,19 +760,8 @@ on_skin_upload_file_loaded (GObject *source, GAsyncResult *result, gpointer user
       skin_upload_finish_and_advance (upload, error);
       return;
     }
-  if (g_bytes_get_size (bytes) > SKIN_MAX_BYTES)
-    {
-      g_autoptr (GError) size_error = g_error_new_literal (
-        G_IO_ERROR, G_IO_ERROR_FAILED,
-        "skin file is too large (maximum 1 MiB)");
-      skin_upload_finish_and_advance (upload, size_error);
-      return;
-    }
-  if (self->pending_upload_url != NULL)
-    {
-      skin_upload_finish_and_advance (upload, NULL);
-      return;
-    }
+  if (!skin_file_ready (upload, g_bytes_get_size (bytes)))
+    return;
   send_skin_upload (upload, bytes);
 }
 
@@ -772,7 +769,6 @@ static void
 on_skin_upload_file_info_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   SkinUpload *upload = user_data;
-  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GFileInfo) info =
     g_file_query_info_finish (G_FILE (source), result, &error);
@@ -790,19 +786,8 @@ on_skin_upload_file_info_ready (GObject *source, GAsyncResult *result, gpointer 
       skin_upload_finish_and_advance (upload, type_error);
       return;
     }
-  if (g_file_info_get_size (info) > SKIN_MAX_BYTES)
-    {
-      g_autoptr (GError) size_error = g_error_new_literal (
-        G_IO_ERROR, G_IO_ERROR_FAILED,
-        "skin file is too large (maximum 1 MiB)");
-      skin_upload_finish_and_advance (upload, size_error);
-      return;
-    }
-  if (self->pending_upload_url != NULL)
-    {
-      skin_upload_finish_and_advance (upload, NULL);
-      return;
-    }
+  if (!skin_file_ready (upload, g_file_info_get_size (info)))
+    return;
   g_file_load_bytes_async (G_FILE (source), upload->cancellable,
                            on_skin_upload_file_loaded, upload);
 }
@@ -832,64 +817,45 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
 
   g_clear_handle_id (&self->upload_retry_source, g_source_remove);
 
-  {
-    g_autofree char *url = g_steal_pointer (&self->pending_upload_url);
-    g_autofree char *variant = g_steal_pointer (&self->pending_upload_variant);
-
-    if (variant == NULL || *variant == '\0')
-      variant = g_strdup ("CLASSIC");
-
-    if (!g_str_has_prefix (url, "file://") &&
-        !g_str_has_prefix (url, "https://"))
-      return;
-
-    if (!g_str_has_prefix (url, "file://"))
-      {
-        g_autoptr (SoupSession) session = nuvashalauncher_minecraft_services_session ();
-        g_autoptr (SoupMessage) message = soup_message_new (SOUP_METHOD_GET, url);
-
-        if (message == NULL)
+  g_autoptr (SoupMessage) message = NULL;
+  if (g_str_has_prefix (self->pending_upload_url, "file://"))
+    file = g_file_new_for_uri (self->pending_upload_url);
+  else
+    {
+      message = soup_message_new (SOUP_METHOD_GET, self->pending_upload_url);
+      if (message == NULL)
+        {
+          g_clear_pointer (&self->pending_upload_url, g_free);
+          g_clear_pointer (&self->pending_upload_variant, g_free);
           return;
+        }
+      soup_message_add_flags (message, SOUP_MESSAGE_NO_REDIRECT);
+    }
 
-        soup_message_add_flags (message, SOUP_MESSAGE_NO_REDIRECT);
+  upload = g_new0 (SkinUpload, 1);
+  upload->service = g_object_ref (self);
+  upload->url = g_steal_pointer (&self->pending_upload_url);
+  upload->variant = g_steal_pointer (&self->pending_upload_variant);
+  upload->cancellable = g_cancellable_new ();
+  upload->background_counted = TRUE;
+  self->upload_cancellable = g_object_ref (upload->cancellable);
+  self->upload_in_flight = TRUE;
+  tracker_begin (self->tracker);
+  skin_service_update_busy (self);
 
-        self->upload_in_flight = TRUE;
-        skin_service_update_busy (self);
-        upload = g_new0 (SkinUpload, 1);
-        upload->service = g_object_ref (self);
-        upload->url = g_steal_pointer (&url);
-        upload->variant = g_steal_pointer (&variant);
-        upload->cancellable = g_cancellable_new ();
-        upload->background_counted = TRUE;
-        tracker_begin (self->tracker);
-        self->upload_cancellable = g_object_ref (upload->cancellable);
-        upload->message = g_steal_pointer (&message);
-        soup_session_send_async (session, upload->message,
-                                 G_PRIORITY_DEFAULT, upload->cancellable,
-                                 on_skin_download_stream_ready, upload);
-        return;
-      }
-
-    self->upload_in_flight = TRUE;
-    skin_service_update_busy (self);
-
-    file = g_file_new_for_uri (url);
-    upload = g_new0 (SkinUpload, 1);
-    upload->service = g_object_ref (self);
-    upload->url = g_steal_pointer (&url);
-    upload->variant = g_steal_pointer (&variant);
-    upload->cancellable = g_cancellable_new ();
-    upload->background_counted = TRUE;
-    tracker_begin (self->tracker);
-    self->upload_cancellable = g_object_ref (upload->cancellable);
+  if (file != NULL)
     g_file_query_info_async (file,
                              G_FILE_ATTRIBUTE_STANDARD_TYPE ","
                              G_FILE_ATTRIBUTE_STANDARD_SIZE,
-                             G_FILE_QUERY_INFO_NONE,
-                             G_PRIORITY_DEFAULT,
-                             upload->cancellable,
-                             on_skin_upload_file_info_ready, upload);
-  }
+                             G_FILE_QUERY_INFO_NONE, G_PRIORITY_DEFAULT,
+                             upload->cancellable, on_skin_upload_file_info_ready, upload);
+  else
+    {
+      g_autoptr (SoupSession) session = nuvashalauncher_minecraft_services_session ();
+      upload->message = g_steal_pointer (&message);
+      soup_session_send_async (session, upload->message, G_PRIORITY_DEFAULT,
+                               upload->cancellable, on_skin_download_stream_ready, upload);
+    }
 }
 
 static gboolean
@@ -1027,21 +993,9 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
   else if (bytes == NULL || error != NULL)
     {
-      g_autoptr (GError) final_error = NULL;
       self->cape_retry_attempt = 0;
       g_warning ("%s", nuvashalauncher_error_message (error));
-      if (rate_limited)
-        {
-          final_error = g_error_new_literal (
-            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
-            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_HTTP,
-            nuvashalauncher_error_message (error));
-          notify_error (self, final_error);
-        }
-      else
-        {
-          notify_error (self, error);
-        }
+      notify_upload_error (self, error, rate_limited);
     }
   else
     {

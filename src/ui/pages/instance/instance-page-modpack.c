@@ -190,33 +190,30 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpoi
     nuvashalauncher_download_get_cancellable (update->download));
 }
 
-static void
-start_modpack_update (NuvashaLauncherInstancePage *page,
-                      NuvashaLauncherCatalogVersion *version)
+int
+instance_page_lock_modpack_update (NuvashaLauncherInstancePage *page,
+                                   const NuvashaLauncherCatalogFile *file)
 {
-  const NuvashaLauncherCatalogFile *file = archive_file (version);
-  if (file == NULL)
+  if (file == NULL || file->url == NULL || *file->url == '\0')
     {
       instance_page_show_toast (page, _("Pack could not be fetched"));
-      return;
+      return -1;
     }
 
   if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (page->launcher)))
     {
       instance_page_show_toast (page, _("Stop Minecraft to change versions."));
-      return;
+      return -1;
     }
   if (nuvashalauncher_instance_has_file_changes (page->instance))
     {
       instance_page_show_toast (page, _("Wait for the current instance operation to finish."));
-      return;
+      return -1;
     }
   if (!g_list_store_find (nuvashalauncher_instance_manager_get_instances (page->manager),
                           page->instance, NULL))
-    return;
+    return -1;
 
-  g_autofree char *directory = instance_string (page->instance, "directory");
-  g_autofree char *parent = g_path_get_dirname (directory);
   g_autoptr (GError) error = NULL;
   int lock_fd = nuvashalauncher_instance_lock_directory (page->instance, &error);
   if (lock_fd < 0)
@@ -225,9 +222,24 @@ start_modpack_update (NuvashaLauncherInstancePage *page,
         instance_page_show_toast (page, _("Stop Minecraft to change versions."));
       else
         instance_page_show_error (page, error);
-      return;
+      return -1;
     }
 
+  return lock_fd;
+}
+
+static void
+start_modpack_update (NuvashaLauncherInstancePage *page,
+                      NuvashaLauncherCatalogVersion *version)
+{
+  const NuvashaLauncherCatalogFile *file = archive_file (version);
+  int lock_fd = instance_page_lock_modpack_update (page, file);
+  if (lock_fd < 0)
+    return;
+
+  g_autofree char *directory = instance_string (page->instance, "directory");
+  g_autofree char *parent = g_path_get_dirname (directory);
+  g_autoptr (GError) error = NULL;
   g_autofree char *workspace = nuvashalauncher_fs_make_temporary_directory (
     parent, ".nuvasha-update-XXXXXX", &error);
   if (workspace == NULL)

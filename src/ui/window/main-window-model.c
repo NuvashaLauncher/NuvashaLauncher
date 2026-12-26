@@ -177,12 +177,6 @@ nuvashalauncher_main_window_model_set_manager (NuvashaLauncherMainWindowModel *m
   model->manager = nuvashalauncher_context_get_instances (model->context);
 }
 
-void
-nuvashalauncher_main_window_model_free (NuvashaLauncherMainWindowModel *model)
-{
-  nuvashalauncher_main_window_model_unref (model);
-}
-
 gboolean
 nuvashalauncher_main_window_model_has_active_launch (NuvashaLauncherMainWindowModel *model)
 {
@@ -359,17 +353,4 @@ nuvashalauncher_main_window_model_launch_instance_full (
 
   nuvashalauncher_launcher_start (launcher);
   return TRUE;
-}
-
-gboolean
-nuvashalauncher_main_window_model_launch_instance_with_options (
-  NuvashaLauncherMainWindowModel *model,
-  const char                     *instance_id,
-  const char                     *account_id,
-  const char                     *world_name,
-  const char                     *server_address,
-  GError                        **error)
-{
-  return nuvashalauncher_main_window_model_launch_instance_full (
-    model, instance_id, account_id, FALSE, NULL, world_name, server_address, error);
 }

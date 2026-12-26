@@ -24,35 +24,6 @@
  * ---------------------------------------------------------- */
 
 static gboolean
-relative_path_is_safe (const char *path)
-{
-  const char *p = path;
-
-  if (path == NULL || *path == '\0' || path[0] == '/')
-    return FALSE;
-
-  if (strchr (path, '\\') != NULL)
-    return FALSE;
-
-  while (*p != '\0')
-    {
-      const char *slash = strchr (p, '/');
-      gsize len = slash != NULL ? (gsize) (slash - p) : strlen (p);
-
-      if (len == 0 ||
-          (len == 1 && p[0] == '.') ||
-          (len == 2 && p[0] == '.' && p[1] == '.'))
-        return FALSE;
-
-      if (slash == NULL)
-        break;
-      p = slash + 1;
-    }
-
-  return TRUE;
-}
-
-static gboolean
 symlink_target_stays_inside_root (const char *rel_link_path, const char *target)
 {
   gint depth = 0;
@@ -274,7 +245,7 @@ extract_temurin_tar_gz (const char *archive_path,
           continue;
         }
 
-      if (rel_path == NULL || !relative_path_is_safe (rel_path))
+      if (rel_path == NULL || !nuvashalauncher_fs_archive_path_is_safe (rel_path))
         {
           g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
                        NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,

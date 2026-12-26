@@ -4,9 +4,101 @@
 
 #include "pages/content/content-page-private.h"
 #include "instance/instance-manager.h"
+#include "util/fs.h"
 
 #include <gtk/gtk.h>
 #include <glib/gstdio.h>
+
+static void
+test_dependent_closure (NuvashaLauncherContentPage *page, NuvashaLauncherContentFile *base)
+{
+  /* The leaf appears before its provider. Include a cycle, a pinned
+   * dependency and a lookalike ID that must not match by prefix. */
+  const char *ids[] = { "leaf", "middle", "direct", "local", "other" };
+  const char *needs[] = { "middle", "alias\tv2", "remote", "base", "base-extra" };
+  base->project_id = g_strdup ("remote");
+  base->local_id = g_strdup ("base");
+  base->provided_ids = g_ptr_array_new_with_free_func (g_free);
+  g_ptr_array_add (base->provided_ids, g_strdup ("alias"));
+  base->required_dependencies = g_ptr_array_new_with_free_func (g_free);
+  g_ptr_array_add (base->required_dependencies, g_strdup ("leaf"));
+  for (guint i = 0; i < G_N_ELEMENTS (ids); i++)
+    {
+      NuvashaLauncherContentFile *file = g_new0 (NuvashaLauncherContentFile, 1);
+      file->local_id = g_strdup (ids[i]);
+      file->required_dependencies = g_ptr_array_new_with_free_func (g_free);
+      g_ptr_array_add (file->required_dependencies, g_strdup (needs[i]));
+      g_ptr_array_add (page->installed.files, file);
+    }
+  g_autoptr (GPtrArray) dependents =
+    nuvashalauncher_content_page_find_dependents (page, base);
+  g_assert_cmpuint (dependents->len, ==, 4);
+  for (guint i = 1; i <= 4; i++)
+    g_assert_true (g_ptr_array_find (dependents, g_ptr_array_index (page->installed.files, i), NULL));
+  g_ptr_array_set_size (page->installed.files, 1);
+}
+
+static AdwActionRow *
+find_detail (GtkWidget *widget, const char *title)
+{
+  if (ADW_IS_ACTION_ROW (widget) &&
+      g_strcmp0 (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (widget)), title) == 0)
+    return ADW_ACTION_ROW (widget);
+  for (GtkWidget *child = gtk_widget_get_first_child (widget); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      AdwActionRow *row = find_detail (child, title);
+      if (row != NULL)
+        return row;
+    }
+  return NULL;
+}
+
+static void
+test_installed_details (NuvashaLauncherContentPage *page, NuvashaLauncherContentFile *file,
+                        const char *enabled_path, const char *disabled_path)
+{
+  AdwWindow *window = ADW_WINDOW (adw_window_new ());
+  adw_window_set_content (window, GTK_WIDGET (page));
+  gtk_window_present (GTK_WINDOW (window));
+  file->description = g_strdup ("A & B. More <details>. Last sentence.");
+  file->homepage = g_strdup ("file:///invalid");
+  file->version_name = g_strdup ("Release 1.2");
+  file->size = 9;
+  for (guint i = 0; i < 2; i++)
+    {
+      g_set_str (&file->project_id, i ? "12345" : "remote");
+      g_signal_emit_by_name (page->installed.list_view, "activate", 0u);
+      GtkWidget *dialog = GTK_WIDGET (adw_window_get_visible_dialog (window));
+      g_assert_true (ADW_IS_PREFERENCES_DIALOG (dialog));
+      g_assert_cmpstr (adw_dialog_get_title (ADW_DIALOG (dialog)), ==, file->project_name);
+      g_assert_cmpstr (adw_action_row_get_subtitle (find_detail (dialog, "Provider")),
+                       ==, i ? "CurseForge" : "Modrinth");
+      g_assert_cmpstr (adw_action_row_get_subtitle (find_detail (dialog, "Project page")), ==,
+                       i ? "https://www.curseforge.com/projects/12345" :
+                           "https://modrinth.com/project/remote");
+      g_assert_cmpstr (adw_action_row_get_subtitle (find_detail (dialog, "Version")),
+                       ==, file->version_name);
+      g_assert_cmpstr (adw_action_row_get_subtitle (find_detail (dialog, "Description")),
+                       ==, file->description);
+      g_assert_cmpstr (adw_action_row_get_subtitle (find_detail (dialog, "Dependencies")),
+                       ==, "leaf");
+      AdwSwitchRow *enabled = ADW_SWITCH_ROW (find_detail (dialog, "Enable mod"));
+      g_assert_false (adw_switch_row_get_active (enabled));
+      adw_switch_row_set_active (enabled, TRUE);
+      g_assert_true (g_file_test (enabled_path, G_FILE_TEST_IS_REGULAR));
+      g_assert_false (g_file_test (disabled_path, G_FILE_TEST_EXISTS));
+      AdwSwitchRow *locked = ADW_SWITCH_ROW (find_detail (dialog, "Lock updates"));
+      adw_switch_row_set_active (locked, TRUE);
+      g_assert_true (file->update_locked);
+      adw_switch_row_set_active (locked, FALSE);
+      g_assert_false (file->update_locked);
+      adw_switch_row_set_active (enabled, FALSE);
+      g_assert_true (g_file_test (disabled_path, G_FILE_TEST_IS_REGULAR));
+      adw_dialog_force_close (ADW_DIALOG (dialog));
+    }
+  gtk_window_destroy (GTK_WINDOW (window));
+}
 
 static void
 test_row_toggle_and_selection_keep_state_consistent (void)
@@ -74,12 +166,11 @@ test_row_toggle_and_selection_keep_state_consistent (void)
   g_assert_cmpuint (
     g_list_model_get_n_items (G_LIST_MODEL (page->installed.filter_model)), ==, 1);
 
+  test_dependent_closure (page, file);
+  test_installed_details (page, file, enabled_path, disabled_path);
   g_print ("ok - installed row toggles and search filter keep state consistent\n");
   g_clear_object (&page);
-  g_remove (disabled_path);
-  g_remove (mods);
-  g_remove (instance_directory);
-  g_remove (root);
+  nuvashalauncher_fs_remove_tree (root);
 }
 
 int
@@ -94,6 +185,7 @@ main (int argc, char **argv)
       return 77;
     }
 
+  adw_init ();
   test_row_toggle_and_selection_keep_state_consistent ();
   return 0;
 }

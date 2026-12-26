@@ -26,7 +26,6 @@ struct _NuvashaLauncherSkinView
   GLint mvp_uniform;
   GLint tex_uniform;
   gboolean slim;
-  gboolean slim_texture;
   gboolean ready;
   gboolean software_fallback;
   int viewport_width;

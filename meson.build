@@ -49,9 +49,11 @@ common_link_args = cc.get_supported_link_arguments([
 ])
 
 if get_option('optimization') != '0' and get_option('b_sanitize') == 'none'
+  # Respect the toolchain's stronger fortification (including GNOME SDK).
+  if cc.get_define('_FORTIFY_SOURCE') not in ['2', '3']
+    common_c_args += cc.get_supported_arguments(['-U_FORTIFY_SOURCE', '-D_FORTIFY_SOURCE=2'])
+  endif
   common_c_args += cc.get_supported_arguments([
-    '-U_FORTIFY_SOURCE',
-    '-D_FORTIFY_SOURCE=2',
     '-ffunction-sections',
     '-fdata-sections',
   ])

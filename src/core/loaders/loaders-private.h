@@ -48,8 +48,7 @@ typedef enum {
   STAGE_PROFILE,
   STAGE_VARIABLES,
   STAGE_RUN,
-  STAGE_LEGACY_ARTIFACT,
-  STAGE_DONE
+  STAGE_LEGACY_ARTIFACT
 } InstallStage;
 
 typedef struct {
@@ -83,6 +82,7 @@ typedef struct {
 
 void install_failed (InstallRequest *, GError *);
 void report_progress (InstallRequest *);
+void install_file_free (gpointer data);
 void queue_file (InstallRequest *, InstallFileKind, const char *, const char *,
                  const char *, const char *, gboolean);
 void queue_artifact (InstallRequest *, const char *, gboolean);

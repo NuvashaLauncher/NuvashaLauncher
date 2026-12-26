@@ -191,8 +191,6 @@ void show_toast (NuvashaLauncherContentPage *self, const char *message);
 void watch_widget (gpointer field, GtkWidget *widget);
 typedef void (*ContentInstallFinishedFunc) (gboolean success, gpointer user_data);
 
-void start_plan (NuvashaLauncherContentPage *self, NuvashaLauncherCatalogVersion *version,
-                 const char *title, const char *replaces, gboolean disabled);
 void start_plan_direct (NuvashaLauncherContentPage *self,
                         NuvashaLauncherCatalogVersion *version,
                         const char *title,

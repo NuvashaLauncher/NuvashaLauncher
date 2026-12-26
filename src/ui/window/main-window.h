@@ -39,14 +39,6 @@ void nuvashalauncher_main_window_handle_launcher_state (
   NuvashaLauncherLaunchState  state,
   const char                 *detail);
 
-/* Starts an instance by its stable ID without presenting the window. */
-gboolean nuvashalauncher_main_window_launch_instance_with_options (NuvashaLauncherMainWindow *self,
-                                                          const char *instance_id,
-                                                          const char *account_id,
-                                                          const char *world_name,
-                                                          const char *server_address,
-                                                          GError **error);
-
 /* Starts the normal import flow for a local .mrpack file. */
 void nuvashalauncher_main_window_import_file (NuvashaLauncherMainWindow *self,
                                       const char *path);

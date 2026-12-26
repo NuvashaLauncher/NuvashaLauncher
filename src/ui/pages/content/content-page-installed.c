@@ -791,27 +791,8 @@ installed_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_widget_set_valign (rw->icon, GTK_ALIGN_CENTER);
   gtk_box_append (card, rw->icon);
 
-  GtkBox *labels = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
-  gtk_widget_set_hexpand (GTK_WIDGET (labels), TRUE);
-  gtk_widget_set_valign (GTK_WIDGET (labels), GTK_ALIGN_CENTER);
-
-  rw->title = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_xalign (rw->title, 0.0f);
-  gtk_label_set_ellipsize (rw->title, PANGO_ELLIPSIZE_END);
-  gtk_widget_add_css_class (GTK_WIDGET (rw->title), "heading");
-
-  rw->subtitle = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_xalign (rw->subtitle, 0.0f);
-  gtk_label_set_lines (rw->subtitle, 2);
-  gtk_label_set_wrap (rw->subtitle, TRUE);
+  nuvashalauncher_ui_append_row_labels (card, &rw->title, &rw->subtitle);
   gtk_label_set_wrap_mode (rw->subtitle, PANGO_WRAP_WORD_CHAR);
-  gtk_label_set_ellipsize (rw->subtitle, PANGO_ELLIPSIZE_END);
-  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "caption");
-  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "dim-label");
-
-  gtk_box_append (labels, GTK_WIDGET (rw->title));
-  gtk_box_append (labels, GTK_WIDGET (rw->subtitle));
-  gtk_box_append (card, GTK_WIDGET (labels));
 
   if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
     {

@@ -129,8 +129,7 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
               s->accept_textures = policy;
               s->has_accept_textures = has_policy;
               if (ip_changed)
-                {
-                }
+                g_clear_pointer (&s->icon_b64, g_free);
               servers_page_entry_refresh_search_key (s);
             }
         }

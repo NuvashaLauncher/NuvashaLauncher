@@ -7,6 +7,7 @@
  * and background holds when games, downloads, or saves outlive the window. */
 
 #include "config.h"
+#include "launcher/launcher.h"
 #include "application.h"
 
 #ifdef __GLIBC__
@@ -177,14 +178,10 @@ on_launcher_state (NuvashaLauncher            *launcher,
   NuvashaLauncherApplication *self = NUVASHALAUNCHER_APPLICATION (user_data);
   NuvashaLauncherMainWindow *window = find_main_window (self);
 
-  if (state == NUVASHALAUNCHER_LAUNCH_CRASHED)
-    {
-      if (window == NULL)
-        window = create_main_window (self, TRUE);
-      nuvashalauncher_main_window_handle_launcher_state (
-        window, launcher, state, detail);
-    }
-  else if (window != NULL)
+  if (window == NULL && state == NUVASHALAUNCHER_LAUNCH_CRASHED)
+    window = create_main_window (self, TRUE);
+
+  if (window != NULL)
     {
       nuvashalauncher_main_window_handle_launcher_state (
         window, launcher, state, detail);
@@ -195,8 +192,7 @@ on_launcher_state (NuvashaLauncher            *launcher,
            nuvashalauncher_instance_manager_has_pending_saves (
              self->model->manager))
     {
-      nuvashalauncher_instance_manager_flush_async (
-        self->model->manager, NULL, NULL, NULL);
+      nuvashalauncher_instance_manager_request_flush (self->model->manager);
     }
 
   app_sync_background_hold (self);
@@ -361,24 +357,6 @@ has_mrpack_suffix (const char *path)
          (len >= 4 && g_ascii_strcasecmp (path + len - 4, ".zip") == 0);
 }
 
-static gboolean
-username_is_valid (const char *name)
-{
-  if (name == NULL || name[0] == '\0')
-    return FALSE;
-  g_autofree char *copy = g_strdup (name);
-  g_strstrip (copy);
-  gsize len = strlen (copy);
-  if (len == 0 || len > 16)
-    return FALSE;
-  for (gsize i = 0; i < len; i++)
-    {
-      if (!g_ascii_isalnum (copy[i]) && copy[i] != '_')
-        return FALSE;
-    }
-  return TRUE;
-}
-
 static void
 queue_import_file (NuvashaLauncherApplication *self, const char *path)
 {
@@ -469,7 +447,7 @@ nuvashalauncher_application_command_line (GApplication            *app,
   const char *import_path = NULL;
   const char *launch_id = NULL;
   const char *account_id = NULL;
-  const char *offline_username = NULL;
+  g_autofree char *offline_username = NULL;
   gboolean offline = FALSE;
   const char *server_address = NULL;
   const char *world_name = NULL;
@@ -481,7 +459,8 @@ nuvashalauncher_application_command_line (GApplication            *app,
   g_variant_dict_lookup (options, "launch", "&s", &launch_id);
   g_variant_dict_lookup (options, "account", "&s", &account_id);
   g_variant_dict_lookup (options, "offline", "b", &offline);
-  g_variant_dict_lookup (options, "username", "&s", &offline_username);
+  if (g_variant_dict_lookup (options, "username", "s", &offline_username))
+    g_strstrip (offline_username);
   g_variant_dict_lookup (options, "server", "&s", &server_address);
   g_variant_dict_lookup (options, "world", "&s", &world_name);
 
@@ -497,7 +476,7 @@ nuvashalauncher_application_command_line (GApplication            *app,
         (account_id != NULL && launch_id == NULL) ||
         ((offline || offline_username != NULL) && launch_id == NULL) ||
         (account_id != NULL && (offline || offline_username != NULL)) ||
-        (offline_username != NULL && !username_is_valid (offline_username)) ||
+        (offline_username != NULL && !nuvashalauncher_offline_username_is_valid (offline_username)) ||
         ((server_address != NULL || world_name != NULL) && launch_id == NULL) ||
         (server_address != NULL && world_name != NULL))
       {
@@ -515,7 +494,7 @@ nuvashalauncher_application_command_line (GApplication            *app,
       req->launch_id = g_strdup (launch_id);
       req->account_id = g_strdup (account_id);
       req->offline = offline;
-      req->offline_username = g_strdup (offline_username);
+      req->offline_username = g_steal_pointer (&offline_username);
       req->server_address = g_strdup (server_address);
       req->world_name = g_strdup (world_name);
 

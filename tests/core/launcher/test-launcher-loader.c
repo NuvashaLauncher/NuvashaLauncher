@@ -4,6 +4,9 @@
 
 #include "launcher/launcher-private.h"
 #include "util/task.h"
+#include "download/download.h"
+#include "util/fs.h"
+#include <libsoup/soup.h>
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -75,18 +78,109 @@ test_manifest_ready_unsupported_loader (void)
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);
 }
 
+static char *profile_base;
+
+extern __typeof__ (nuvashalauncher_download_json_metadata_cached_async)
+  __real_nuvashalauncher_download_json_metadata_cached_async;
+extern __typeof__ (nuvashalauncher_download_json_metadata_cached_async)
+  __wrap_nuvashalauncher_download_json_metadata_cached_async;
+
+NuvashaLauncherTaskScope *
+__wrap_nuvashalauncher_download_json_metadata_cached_async (
+  NuvashaLauncherDownloadService *service, const char *url,
+  GAsyncReadyCallback callback, gpointer data)
+{
+  g_assert_nonnull (profile_base);
+  g_autoptr (GUri) uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
+  g_autofree char *local = g_strconcat (profile_base, g_uri_get_path (uri), NULL);
+  return __real_nuvashalauncher_download_json_metadata_cached_async (service, local, callback, data);
+}
+
+static void
+serve_loader_profile (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *message,
+                      const char *path, GHashTable *query G_GNUC_UNUSED, gpointer data)
+{
+  guint *requests = data;
+  (*requests)++;
+  g_assert_true (g_str_has_suffix (path, "/versions/loader/1.20.1/0.15.0/profile/json"));
+  const char *json = "{\"id\":\"loader\",\"inheritsFrom\":\"1.20.1\","
+                     "\"mainClass\":\"example.Loader\",\"libraries\":[]}";
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, "application/json", SOUP_MEMORY_COPY, json, strlen (json));
+}
+
+static void
+test_incomplete_game (gconstpointer data)
+{
+  NuvashaLauncherLoader loader = GPOINTER_TO_INT (data);
+  guint requests = 0;
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  soup_server_add_handler (server, NULL, serve_loader_profile, &requests, NULL);
+  g_assert_true (soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, NULL));
+  GSList *uris = soup_server_get_uris (server);
+  profile_base = g_strdup_printf ("http://127.0.0.1:%d", g_uri_get_port (uris->data));
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+
+  /* A cached document passes checksum validation but lacks client downloads.
+   * Resolve must fail without starting Java or leaking a download row. */
+  const char *game = "{\"id\":\"1.20.1\",\"type\":\"release\",\"mainClass\":\"example.Main\"}";
+  g_autofree char *cache = g_build_filename (g_get_user_cache_dir (),
+                                            NUVASHALAUNCHER_VERSIONS_CACHE_SUBDIR, NULL);
+  g_assert_cmpint (g_mkdir_with_parents (cache, 0700), ==, 0);
+  g_autofree char *path = g_build_filename (cache, "1.20.1.json", NULL);
+  g_assert_true (g_file_set_contents (path, game, -1, NULL));
+  g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1, game, -1);
+  g_autofree char *json = g_strdup_printf (
+    "{\"latest\":{\"release\":\"1.20.1\",\"snapshot\":\"1.20.1\"},"
+    "\"versions\":[{\"id\":\"1.20.1\",\"type\":\"release\",\"url\":\"%s/game\","
+    "\"time\":\"2024-01-01T00:00:00Z\",\"releaseTime\":\"2024-01-01T00:00:00Z\","
+    "\"sha1\":\"%s\"}]}", profile_base, hash);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherVersionManifest) manifest =
+    nuvashalauncher_version_manifest_new_from_json (json, -1, &error);
+  g_assert_no_error (error);
+  g_autoptr (NuvashaLauncherInstance) instance = create_loader_instance ("incomplete");
+  g_object_set (instance, "loader", loader, "loader-version", "0.15.0", NULL);
+  g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
+  launcher->version = g_strdup ("1.20.1");
+  launcher->preparation.java_executable = g_strdup ("/bin/false");
+  launcher->preparation.cancellable = g_cancellable_new ();
+  g_autoptr (NuvashaLauncherTaskScope) scope = nuvashalauncher_task_scope_new_tagged (
+    NULL, NULL, NULL, NULL, "nuvashalauncher-task-scope");
+  nuvashalauncher_task_scope_return_pointer (scope, g_object_ref (manifest), g_object_unref);
+  on_manifest_ready (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)),
+                     launcher_gen_call_new (launcher));
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (launcher->state != NUVASHALAUNCHER_LAUNCH_FAILED && g_get_monotonic_time () < deadline)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+  g_assert_cmpint (launcher->state, ==, NUVASHALAUNCHER_LAUNCH_FAILED);
+  g_assert_nonnull (launcher->launch_error);
+  g_assert_cmpuint (requests, ==, loader == NUVASHALAUNCHER_LOADER_VANILLA ? 0 : 1);
+  g_assert_null (launcher->preparation.resolved);
+  g_assert_cmpuint (nuvashalauncher_downloads_get_all ()->len, ==, 0);
+  g_clear_pointer (&profile_base, g_free);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
   root = g_dir_make_tmp ("nuvashalauncher-loader-test-XXXXXX", NULL);
+  g_assert_nonnull (root);
+  g_setenv ("XDG_CACHE_HOME", root, TRUE);
 
   g_test_add_func ("/launcher/loader/manifest-error", test_manifest_ready_error_handling);
   g_test_add_func ("/launcher/loader/unsupported-loader", test_manifest_ready_unsupported_loader);
 
+  g_test_add_data_func ("/launcher/loader/vanilla", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_VANILLA), test_incomplete_game);
+  g_test_add_data_func ("/launcher/loader/fabric", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_FABRIC), test_incomplete_game);
+  g_test_add_data_func ("/launcher/loader/quilt", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_QUILT), test_incomplete_game);
   int ret = g_test_run ();
 
-  g_rmdir (root);
+  nuvashalauncher_fs_remove_tree (root);
   g_free (root);
   return ret;
 }

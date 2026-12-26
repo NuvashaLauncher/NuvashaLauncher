@@ -158,6 +158,15 @@ nuvashalauncher_download_cache_parser (const char *contents,
   return g_steal_pointer (&parser);
 }
 
+void
+nuvashalauncher_download_discard_cached_json (const char *url)
+{
+  g_return_if_fail (url != NULL);
+  DownloadRequest request = { .url = (char *) url };
+  g_autofree char *path = nuvashalauncher_download_api_cache_path (&request);
+  nuvashalauncher_fs_unlink (path, NULL);
+}
+
 JsonParser *
 nuvashalauncher_download_read_cached_json (const char *url)
 {

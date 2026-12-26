@@ -8,6 +8,7 @@
  * uses its own temporary directory. */
 
 #include "download/download.h"
+#include "util/fs.h"
 
 #include "download/downloads.h"
 #include "download/cache.h"
@@ -466,3 +467,30 @@ clear_global_file_cache (void)
  * tied to a cancel button it does not own, and the header row it reports
  * into is dropped while it still runs. The operation releases itself, so
  * the request state that borrows it must outlive the completion. */
+
+static inline char *
+start_download_tests (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-download-split-XXXXXX", &error);
+  g_autofree char *config = g_build_filename (root, "config", NULL);
+  g_autofree char *cache = g_build_filename (root, "cache", NULL);
+  g_assert_no_error (error);
+  g_mkdir_with_parents (config, 0755);
+  g_mkdir_with_parents (cache, 0755);
+  g_setenv ("XDG_CONFIG_HOME", config, TRUE);
+  g_setenv ("XDG_CACHE_HOME", cache, TRUE);
+  cache_settings = nuvashalauncher_settings_new ();
+  nuvashalauncher_download_set_cache_settings (nuvashalauncher_downloads_get_service (), cache_settings);
+  fixture_start ();
+  return g_steal_pointer (&root);
+}
+
+static inline void
+finish_download_tests (const char *root)
+{
+  fixture_stop ();
+  nuvashalauncher_download_set_cache_settings (nuvashalauncher_downloads_get_service (), NULL);
+  g_clear_object (&cache_settings);
+  nuvashalauncher_fs_remove_tree (root);
+}

@@ -13,20 +13,8 @@
 static JsonNode *
 parse_json (const char *json, gssize length, GError **error)
 {
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  g_autoptr (GError) parse_error = NULL;
-  JsonNode *root = NULL;
-
-  if (!json_parser_load_from_data (parser, json != NULL ? json : "",
-                                   json != NULL ? length : 0, &parse_error))
-    {
-      g_propagate_error (error, g_steal_pointer (&parse_error));
-      return NULL;
-    }
-
-  root = json_parser_get_root (parser);
-
-  if (root == NULL)
+  JsonNode *root = nuvashalauncher_json_parse_root (json, length, error);
+  if (root == NULL && error != NULL && *error == NULL)
     {
       g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                            NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
@@ -34,7 +22,7 @@ parse_json (const char *json, gssize length, GError **error)
       return NULL;
     }
 
-  return json_node_copy (root);
+  return root;
 }
 
 static NuvashaLauncherModpackEnv

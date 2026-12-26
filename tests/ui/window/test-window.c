@@ -16,6 +16,8 @@
  * accounts are never touched. No display means the test skips itself. */
 
 #include "window/main-window-private.h"
+#include "widgets/download-row.h"
+#include "pages/instance/instance-page-private.h"
 #include "window/main-window-model.h"
 #include "instance/instance-manager.h"
 #include "dialogs/create-instance-dialog.h"
@@ -282,6 +284,41 @@ finish (gpointer user_data)
   return G_SOURCE_REMOVE;
 }
 
+static void
+test_download_popover (NuvashaLauncherMainWindow *window)
+{
+  NuvashaLauncherDownload *job =
+    nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_GAME, "Game & assets");
+  refresh_downloads (window);
+  gtk_menu_button_popup (window->downloads.button);
+  refresh_downloads (window);
+  NuvashaLauncherDownloadRow *row = g_hash_table_lookup (window->downloads.rows, job);
+  g_assert_nonnull (row);
+  g_assert_cmpstr (gtk_label_get_text (nuvashalauncher_download_row_get_title (row)),
+                   ==, "Game & assets");
+  GtkLabel *count = nuvashalauncher_download_row_get_count (row);
+  g_assert_cmpstr (gtk_label_get_text (count), ==, "");
+  nuvashalauncher_download_set_detail (job, "Libraries");
+  nuvashalauncher_download_set_progress (job, 1, 4);
+  refresh_downloads (window);
+  g_assert_cmpstr (gtk_label_get_text (nuvashalauncher_download_row_get_phase (row)),
+                   ==, "Libraries");
+  g_assert_cmpstr (gtk_label_get_text (count), ==, "1/4");
+  g_assert_cmpfloat (gtk_progress_bar_get_fraction (nuvashalauncher_download_row_get_bar (row)),
+                     ==, 0.25);
+  nuvashalauncher_download_set_bytes (job, 1 << 20, 2 << 20);
+  refresh_downloads (window);
+  g_assert_true (g_str_has_suffix (gtk_label_get_text (count), " MB"));
+  nuvashalauncher_download_set_bytes (job, 1 << 29, 1 << 30);
+  refresh_downloads (window);
+  g_assert_true (g_str_has_suffix (gtk_label_get_text (count), " GB"));
+  g_signal_emit_by_name (nuvashalauncher_download_row_get_cancel (row), "clicked");
+  g_assert_true (g_cancellable_is_cancelled (nuvashalauncher_download_get_cancellable (job)));
+  nuvashalauncher_download_finish (job);
+  refresh_downloads (window);
+  g_assert_cmpuint (g_hash_table_size (window->downloads.rows), ==, 0);
+}
+
 static gboolean
 advance (gpointer user_data)
 {
@@ -311,6 +348,8 @@ advance (gpointer user_data)
       return G_SOURCE_CONTINUE;
 
     case 1:
+      if (run->cycles == 1 && run->compact_dialogs == 0)
+        test_download_popover (NUVASHALAUNCHER_MAIN_WINDOW (run->window));
       if ((run->cycles == 1 && run->compact_dialogs < 2) ||
           (run->cycles == 2 && run->compact_dialogs < 3))
         {
@@ -427,6 +466,18 @@ advance (gpointer user_data)
           g_assert_cmpfloat (header_bounds.origin.y + header_bounds.size.height, <=,
                              gtk_widget_get_height (GTK_WIDGET (run->window)));
           g_assert_cmpuint (count_visible_auxiliary_buttons (header), ==, 0);
+          if (run->compact_tab == 6)
+            {
+              NuvashaLauncherInstancePage *instance_page = NUVASHALAUNCHER_INSTANCE_PAGE (
+                find_widget_type (GTK_WIDGET (run->dialog), NUVASHALAUNCHER_TYPE_INSTANCE_PAGE));
+              gtk_list_box_select_row (instance_page->stats_list,
+                gtk_list_box_get_row_at_index (instance_page->stats_list, 0));
+              g_assert_cmpstr (adw_view_stack_get_visible_child_name (instance_page->stack),
+                               ==, "stats");
+              run->compact_tab++;
+              run->step = 2;
+              return G_SOURCE_CONTINUE;
+            }
           if (run->compact_tab < 6)
             {
               GtkListBoxRow *row = gtk_list_box_get_row_at_index (

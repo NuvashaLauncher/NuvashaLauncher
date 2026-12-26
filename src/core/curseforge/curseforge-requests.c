@@ -168,13 +168,6 @@ nuvashalauncher_curseforge_set_api_key (const char *api_key)
     nuvashalauncher_curseforge_client_get_default (), api_key);
 }
 
-const char *
-nuvashalauncher_curseforge_get_api_key (void)
-{
-  return nuvashalauncher_curseforge_client_get_api_key (
-    nuvashalauncher_curseforge_client_get_default ());
-}
-
 gboolean
 nuvashalauncher_curseforge_has_api_key (void)
 {
@@ -1193,25 +1186,6 @@ nuvashalauncher_curseforge_description_async (guint               mod_id,
 
 char *
 nuvashalauncher_curseforge_description_finish (GAsyncResult *result, GError **error)
-{
-  return g_task_propagate_pointer (G_TASK (result), error);
-}
-
-NuvashaLauncherTaskScope *
-nuvashalauncher_curseforge_file_changelog_async (guint               mod_id,
-                                                 guint               file_id,
-                                                 GAsyncReadyCallback callback,
-                                                 gpointer            user_data)
-{
-  g_autofree char *url = g_strdup_printf ("%s/mods/%u/files/%u/changelog",
-                                          nuvashalauncher_curseforge_get_base_url (),
-                                          mod_id, file_id);
-  return start_cf_request ("GET", url, NULL, parse_description_cb, g_free,
-                           NULL, NULL, callback, user_data);
-}
-
-char *
-nuvashalauncher_curseforge_file_changelog_finish (GAsyncResult *result, GError **error)
 {
   return g_task_propagate_pointer (G_TASK (result), error);
 }

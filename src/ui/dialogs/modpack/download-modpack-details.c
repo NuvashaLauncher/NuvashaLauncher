@@ -357,7 +357,7 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
 
   g_autofree char *escaped_id = g_uri_escape_string (project->project_id, NULL, FALSE);
   g_autofree char *url =
-    g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version", escaped_id);
+    g_strdup_printf ("%s/project/%s/version", nuvashalauncher_modrinth_get_base_url (), escaped_id);
 
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_json_cached_async (
@@ -512,7 +512,7 @@ on_modpack_batch_confirmed (GObject *source, GAsyncResult *result, gpointer user
             {
               g_autofree char *escaped_id = g_uri_escape_string (p->project_id, NULL, FALSE);
               g_autofree char *url =
-                g_strdup_printf (NUVASHALAUNCHER_MODRINTH_URL "/project/%s/version", escaped_id);
+                g_strdup_printf ("%s/project/%s/version", nuvashalauncher_modrinth_get_base_url (), escaped_id);
 
               nuvashalauncher_task_scope_release_when_done (
                 nuvashalauncher_download_json_cached_async (
@@ -549,20 +549,7 @@ modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
       NuvashaLauncherCatalogProject *p = g_ptr_array_index (projects, i);
       g_string_append_printf (body, "%s\n", p->title != NULL ? p->title : p->project_id);
     }
-  while (body->len > 0 && body->str[body->len - 1] == '\n')
-    g_string_truncate (body, body->len - 1);
-
-  AdwAlertDialog *alert =
-    ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body->str));
-
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
-  adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "install", _("Install"));
-  adw_alert_dialog_set_response_appearance (alert, "install",
-                                            ADW_RESPONSE_SUGGESTED);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
+  AdwAlertDialog *alert = nuvashalauncher_ui_install_dialog (heading, body);
 
   BatchModpackConfirm *confirm = g_new0 (BatchModpackConfirm, 1);
   confirm->dialog = g_object_ref (self);

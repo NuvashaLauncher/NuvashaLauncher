@@ -447,28 +447,24 @@ test_missing_fields (void)
 }
 
 static void
+assert_invalid_instance_json (const char *text)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (JsonParser) parser = parse_json (text);
+  g_autoptr (NuvashaLauncherInstance) instance =
+    nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
+  g_assert_null (instance);
+  g_assert_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID);
+}
+
+static void
 test_malformed_json (void)
 {
   g_autoptr (GError) error = NULL;
 
   /* Not a JSON object at all. */
-  {
-    g_autoptr (JsonParser) parser = parse_json ("42");
-    g_autoptr (NuvashaLauncherInstance) instance =
-      nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
-    g_assert_null (instance);
-    g_assert_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID);
-    g_clear_error (&error);
-  }
-
-  {
-    g_autoptr (JsonParser) parser = parse_json ("[1, 2]");
-    g_autoptr (NuvashaLauncherInstance) instance =
-      nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
-    g_assert_null (instance);
-    g_assert_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID);
-    g_clear_error (&error);
-  }
+  assert_invalid_instance_json ("42");
+  assert_invalid_instance_json ("[1, 2]");
 
   /* Wrong types for fields that must be strings. */
   {
@@ -477,12 +473,7 @@ test_malformed_json (void)
                        "\"directory\": \"/tmp/nuvashalauncher-instance-test\", "
                        "\"minecraft_version\": \"1.21.1\", "
                        "\"loader\": \"vanilla\"}");
-    g_autoptr (JsonParser) parser = parse_json (text);
-    g_autoptr (NuvashaLauncherInstance) instance =
-      nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
-    g_assert_null (instance);
-    g_assert_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID);
-    g_clear_error (&error);
+    assert_invalid_instance_json (text);
   }
 
   {
@@ -492,12 +483,7 @@ test_malformed_json (void)
                        "\"minecraft_version\": \"1.21.1\", "
                        "\"loader\": 7}",
                        TEST_UUID);
-    g_autoptr (JsonParser) parser = parse_json (text);
-    g_autoptr (NuvashaLauncherInstance) instance =
-      nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
-    g_assert_null (instance);
-    g_assert_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID);
-    g_clear_error (&error);
+    assert_invalid_instance_json (text);
   }
 
   /* An unknown loader name. */
@@ -508,12 +494,7 @@ test_malformed_json (void)
                        "\"minecraft_version\": \"1.21.1\", "
                        "\"loader\": \"sodium\"}",
                        TEST_UUID);
-    g_autoptr (JsonParser) parser = parse_json (text);
-    g_autoptr (NuvashaLauncherInstance) instance =
-      nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
-    g_assert_null (instance);
-    g_assert_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID);
-    g_clear_error (&error);
+    assert_invalid_instance_json (text);
   }
 
   /* Empty JVM arguments are what an instance has by default, so a file

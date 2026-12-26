@@ -5,7 +5,7 @@
 #include <gtk/gtk.h>
 #include <libadwaita-1/adwaita.h>
 
-#include "pages/content/content-page-private.h"
+#include "pages/content/content-page-install-private.h"
 #include "instance/instance-manager.h"
 #include "modrinth/modrinth.h"
 
@@ -28,6 +28,78 @@ find_toolbar_button (GtkWidget *w, const char *label)
     }
 
   return NULL;
+}
+
+typedef struct {
+  guint finished;
+  guint destroyed;
+} PlanResult;
+
+static void
+plan_rejected (gboolean success, gpointer user_data)
+{
+  PlanResult *result = user_data;
+  g_assert_false (success);
+  g_assert_cmpuint (result->destroyed, ==, 0);
+  result->finished++;
+}
+
+static void
+plan_result_released (gpointer user_data)
+{
+  PlanResult *result = user_data;
+  result->destroyed++;
+}
+
+static void
+assert_plan_rejected (NuvashaLauncherContentPage *page, NuvashaLauncherCatalogVersion *version)
+{
+  PlanResult result = { 0 };
+  start_plan_direct (page, version, "Example", plan_rejected, &result, plan_result_released);
+  g_assert_cmpuint (result.finished, ==, 1);
+  g_assert_cmpuint (result.destroyed, ==, 1);
+}
+
+static void
+test_direct_install (NuvashaLauncherContentPage *page)
+{
+  g_autoptr (NuvashaLauncherCatalogVersion) version = g_new0 (NuvashaLauncherCatalogVersion, 1);
+  version->project_id = g_strdup ("example");
+  version->version_id = g_strdup ("release");
+  version->game_versions = g_ptr_array_new_with_free_func (g_free);
+  version->loaders = g_ptr_array_new_with_free_func (g_free);
+  version->dependencies = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
+  version->files = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_catalog_file_free);
+  assert_plan_rejected (page, nuvashalauncher_catalog_version_copy (version));
+
+  NuvashaLauncherCatalogFile *file = g_new0 (NuvashaLauncherCatalogFile, 1);
+  file->filename = g_strdup ("new.jar");
+  file->url = g_strdup ("https://example.invalid/new.jar");
+  g_ptr_array_add (version->files, file);
+
+  InstallFile *update = content_install_file_of (version, "/mods/old.jar.disabled", TRUE, "Example");
+  g_assert_nonnull (update);
+  g_assert_cmpstr (update->filename, ==, "new.jar.disabled");
+  g_assert_cmpstr (update->replaces, ==, "/mods/old.jar.disabled");
+  content_install_file_free (update);
+  update = content_install_file_of (version, "/mods/new.jar.disabled", TRUE, "Example");
+  g_assert_null (update->replaces);
+  content_install_file_free (update);
+
+  g_autoptr (NuvashaLauncherCatalogVersion) conflict = nuvashalauncher_catalog_version_copy (version);
+  for (guint i = 0; i < 2; i++)
+    {
+      NuvashaLauncherCatalogDependency *dep = g_new0 (NuvashaLauncherCatalogDependency, 1);
+      dep->type = NUVASHALAUNCHER_DEPENDENCY_REQUIRED;
+      dep->project_id = g_strdup ("library");
+      dep->version_id = g_strdup (i == 0 ? "v1" : "v2");
+      g_ptr_array_add (conflict->dependencies, dep);
+    }
+  assert_plan_rejected (page, g_steal_pointer (&conflict));
+
+  g_cancellable_cancel (page->browse.model->cancellable);
+  assert_plan_rejected (page, g_steal_pointer (&version));
 }
 
 int
@@ -115,6 +187,8 @@ main (int argc, char **argv)
       gtk_toggle_button_set_active (page->switcher_browse, TRUE);
       g_assert_true (nuvashalauncher_content_page_is_installed_search_visible (page));
       g_assert_false (gtk_widget_is_ancestor (menu, page->browse.search_bar));
+      if (mods)
+        test_direct_install (page);
     }
 
   g_object_unref (instance);

@@ -7,6 +7,7 @@
 #include "util/i18n.h"
 #include "modrinth/modrinth.h"
 #include "util/task.h"
+#include "widgets/ui-feedback.h"
 
 /* ---------------------------------------------------------- *
  * The batch install plan for multiple selected items
@@ -116,6 +117,53 @@ batch_plan_free (BatchPlanRun *batch)
   g_free (batch);
 }
 
+/* A cancelled batch is released by its last outstanding request. */
+static gboolean
+batch_request_completed (BatchPlanRun *batch)
+{
+  batch->in_flight--;
+  if (batch->page != NULL && !g_cancellable_is_cancelled (batch->children_cancellable))
+    return TRUE;
+
+  g_cancellable_cancel (batch->children_cancellable);
+  if (batch->in_flight == 0)
+    batch_plan_free (batch);
+  return FALSE;
+}
+
+static void
+batch_queue_dependencies (BatchPlanRun *batch, NuvashaLauncherCatalogVersion *version,
+                          gboolean use_curseforge)
+{
+  g_autoptr (GPtrArray) pending =
+    nuvashalauncher_modrinth_resolve_install (version, NULL, NULL, NULL);
+  for (guint i = 0; pending != NULL && i < pending->len; i++)
+    {
+      NuvashaLauncherCatalogDependency *dep = g_ptr_array_index (pending, i);
+      if (dep->project_id == NULL || g_hash_table_contains (batch->seen, dep->project_id))
+        continue;
+
+      g_hash_table_add (batch->seen, g_strdup (dep->project_id));
+      g_ptr_array_add (batch->queue, batch_queued_dep_new (dep, use_curseforge));
+    }
+}
+
+static void
+batch_add_project (BatchPlanRun *batch, NuvashaLauncherCatalogProject *current,
+                   NuvashaLauncherCatalogVersion *version, gboolean use_curseforge)
+{
+  const char *title = current->title != NULL ? current->title : version->name;
+
+  g_ptr_array_add (batch->selected_titles, g_strdup (title));
+  if (version->project_id != NULL && !g_hash_table_contains (batch->seen, version->project_id))
+    g_hash_table_add (batch->seen, g_strdup (version->project_id));
+
+  InstallFile *own = content_install_file_of (version, NULL, FALSE, current->title);
+  if (own != NULL)
+    g_ptr_array_add (batch->files, own);
+  batch_queue_dependencies (batch, version, use_curseforge);
+}
+
 static void
 on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
                                  GAsyncResult *result,
@@ -124,51 +172,19 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
   BatchProjectOp *op = user_data;
   BatchPlanRun *batch = op->batch;
   NuvashaLauncherCatalogProject *current = op->project;
-  NuvashaLauncherContentPage *self = batch->page;
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
   versions = nuvashalauncher_modrinth_versions_finish (result, &error);
 
   g_free (op);
-  batch->in_flight--;
-
-  if (self == NULL || g_cancellable_is_cancelled (batch->children_cancellable))
-    {
-      g_cancellable_cancel (batch->children_cancellable);
-      if (batch->in_flight == 0)
-        batch_plan_free (batch);
-      return;
-    }
+  if (!batch_request_completed (batch))
+    return;
 
   if (versions != NULL && versions->len > 0)
     {
       NuvashaLauncherCatalogVersion *version = pick_best_version (versions);
-      const char *title = current->title != NULL ? current->title : version->name;
-
-      g_ptr_array_add (batch->selected_titles, g_strdup (title));
-      if (version->project_id != NULL && !g_hash_table_contains (batch->seen, version->project_id))
-        g_hash_table_add (batch->seen, g_strdup (version->project_id));
-
-      InstallFile *own = content_install_file_of (version, NULL, FALSE, current->title);
-      if (own != NULL)
-        g_ptr_array_add (batch->files, own);
-
-      g_autoptr (GPtrArray) pending =
-        nuvashalauncher_modrinth_resolve_install (version, NULL, NULL, NULL);
-      if (pending != NULL)
-        {
-          for (guint i = 0; i < pending->len; i++)
-            {
-              NuvashaLauncherCatalogDependency *dep = g_ptr_array_index (pending, i);
-              if (dep->project_id != NULL &&
-                  !g_hash_table_contains (batch->seen, dep->project_id))
-                {
-                  g_hash_table_add (batch->seen, g_strdup (dep->project_id));
-                  g_ptr_array_add (batch->queue, batch_queued_dep_new (dep, FALSE));
-                }
-            }
-        }
+      batch_add_project (batch, current, version, FALSE);
     }
 
   if (batch->in_flight == 0)
@@ -183,21 +199,13 @@ on_batch_cf_project_versions_ready (GObject *source G_GNUC_UNUSED,
   BatchProjectOp *op = user_data;
   BatchPlanRun *batch = op->batch;
   NuvashaLauncherCatalogProject *current = op->project;
-  NuvashaLauncherContentPage *self = batch->page;
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) cf_files =
     nuvashalauncher_curseforge_files_finish (result, &error);
 
   g_free (op);
-  batch->in_flight--;
-
-  if (self == NULL || g_cancellable_is_cancelled (batch->children_cancellable))
-    {
-      g_cancellable_cancel (batch->children_cancellable);
-      if (batch->in_flight == 0)
-        batch_plan_free (batch);
-      return;
-    }
+  if (!batch_request_completed (batch))
+    return;
 
   if (cf_files != NULL && cf_files->len > 0)
     {
@@ -222,31 +230,7 @@ on_batch_cf_project_versions_ready (GObject *source G_GNUC_UNUSED,
         cf = any_dl != NULL ? any_dl : g_ptr_array_index (cf_files, 0);
       g_autoptr (NuvashaLauncherCatalogVersion) version =
         nuvashalauncher_curseforge_file_to_modrinth_version (cf);
-      const char *title = current->title != NULL ? current->title : version->name;
-
-      g_ptr_array_add (batch->selected_titles, g_strdup (title));
-      if (version->project_id != NULL && !g_hash_table_contains (batch->seen, version->project_id))
-        g_hash_table_add (batch->seen, g_strdup (version->project_id));
-
-      InstallFile *own = content_install_file_of (version, NULL, FALSE, current->title);
-      if (own != NULL)
-        g_ptr_array_add (batch->files, own);
-
-      g_autoptr (GPtrArray) pending =
-        nuvashalauncher_modrinth_resolve_install (version, NULL, NULL, NULL);
-      if (pending != NULL)
-        {
-          for (guint i = 0; i < pending->len; i++)
-            {
-              NuvashaLauncherCatalogDependency *dep = g_ptr_array_index (pending, i);
-              if (dep->project_id != NULL &&
-                  !g_hash_table_contains (batch->seen, dep->project_id))
-                {
-                  g_hash_table_add (batch->seen, g_strdup (dep->project_id));
-                  g_ptr_array_add (batch->queue, batch_queued_dep_new (dep, TRUE));
-                }
-            }
-        }
+      batch_add_project (batch, current, version, TRUE);
     }
 
   if (batch->in_flight == 0)
@@ -340,15 +324,8 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
       versions = nuvashalauncher_modrinth_versions_finish (result, &error);
     }
 
-  batch->in_flight--;
-
-  if (self == NULL || g_cancellable_is_cancelled (batch->children_cancellable))
-    {
-      g_cancellable_cancel (batch->children_cancellable);
-      if (batch->in_flight == 0)
-        batch_plan_free (batch);
-      return;
-    }
+  if (!batch_request_completed (batch))
+    return;
 
   if (versions != NULL && versions->len > 0)
     {
@@ -369,26 +346,9 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
                                            installed != NULL && !installed->enabled,
                                            project_name);
       if (file != NULL)
-        {
-          file->required = TRUE;
-          g_ptr_array_add (batch->files, file);
-        }
+        g_ptr_array_add (batch->files, file);
 
-      g_autoptr (GPtrArray) pending =
-        nuvashalauncher_modrinth_resolve_install (version, NULL, NULL, NULL);
-      if (pending != NULL)
-        {
-          for (guint i = 0; i < pending->len; i++)
-            {
-              NuvashaLauncherCatalogDependency *dep = g_ptr_array_index (pending, i);
-              if (dep->project_id != NULL &&
-                  !g_hash_table_contains (batch->seen, dep->project_id))
-                {
-                  g_hash_table_add (batch->seen, g_strdup (dep->project_id));
-                  g_ptr_array_add (batch->queue, batch_queued_dep_new (dep, use_curseforge));
-                }
-            }
-        }
+      batch_queue_dependencies (batch, version, use_curseforge);
     }
 
   batch_plan_resolve_dependencies (batch);
@@ -552,20 +512,7 @@ show_batch_plan (NuvashaLauncherContentPage *self, BatchPlanRun *batch)
         }
     }
 
-  while (body->len > 0 && body->str[body->len - 1] == '\n')
-    g_string_truncate (body, body->len - 1);
-
-  AdwAlertDialog *alert =
-    ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body->str));
-
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
-  adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "install", _("Install"));
-  adw_alert_dialog_set_response_appearance (alert, "install",
-                                            ADW_RESPONSE_SUGGESTED);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
+  AdwAlertDialog *alert = nuvashalauncher_ui_install_dialog (heading, body);
 
   g_object_set_data (G_OBJECT (alert), "nuvashalauncher-batch-plan", batch);
   adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_batch_plan_chosen,

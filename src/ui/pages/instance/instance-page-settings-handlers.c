@@ -627,13 +627,7 @@ on_icon_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
   if (file == NULL)
     {
-      /* Dismissing the chooser is not a failure. */
-      if (error != NULL &&
-          !g_error_matches (error, GTK_DIALOG_ERROR,
-                            GTK_DIALOG_ERROR_CANCELLED) &&
-          !g_error_matches (error, GTK_DIALOG_ERROR,
-                            GTK_DIALOG_ERROR_DISMISSED))
-        instance_page_show_error (self, error);
+      instance_page_report_chooser_error (self, error);
 
       g_object_unref (self);
       return;

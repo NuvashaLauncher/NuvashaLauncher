@@ -108,6 +108,7 @@ struct _NuvashaLauncherDownloadModpackDialog
 
 void operation_done (gpointer user_data);
 void details_watch (gpointer field, GtkWidget *widget);
+void modpack_load_categories (NuvashaLauncherDownloadModpackDialog *self);
 void build_browse_page (NuvashaLauncherDownloadModpackDialog *, gboolean start_search);
 void modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
                                   GPtrArray *projects);

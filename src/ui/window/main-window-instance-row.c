@@ -70,12 +70,8 @@ typedef struct {
 } InstanceRowWidgets;
 
 static void
-instance_row_widgets_free (gpointer ptr)
+disconnect_instance_row (InstanceRowWidgets *rw)
 {
-  InstanceRowWidgets *rw = ptr;
-
-  if (rw == NULL)
-    return;
   if (rw->instance != NULL)
     {
       g_clear_signal_handler (&rw->name_handler, rw->instance);
@@ -89,6 +85,16 @@ instance_row_widgets_free (gpointer ptr)
       g_cancellable_cancel (rw->icon_cancellable);
       g_clear_object (&rw->icon_cancellable);
     }
+}
+
+static void
+instance_row_widgets_free (gpointer ptr)
+{
+  InstanceRowWidgets *rw = ptr;
+
+  if (rw == NULL)
+    return;
+  disconnect_instance_row (rw);
   g_free (rw);
 }
 
@@ -515,20 +521,7 @@ instance_row_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
     return;
 
 
-  if (rw->instance != NULL)
-    {
-      g_clear_signal_handler (&rw->name_handler, rw->instance);
-      g_clear_signal_handler (&rw->version_handler, rw->instance);
-      g_clear_signal_handler (&rw->loader_handler, rw->instance);
-      g_clear_signal_handler (&rw->icon_handler, rw->instance);
-      rw->instance = NULL;
-    }
-
-  if (rw->icon_cancellable != NULL)
-    {
-      g_cancellable_cancel (rw->icon_cancellable);
-      g_clear_object (&rw->icon_cancellable);
-    }
+  disconnect_instance_row (rw);
 
   nuvashalauncher_ui_play_button_set_launcher (rw->play, NULL);
 }

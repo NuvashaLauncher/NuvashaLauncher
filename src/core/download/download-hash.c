@@ -78,53 +78,57 @@ hash_file_free (HashFile *hash)
   g_free (hash);
 }
 
+static gboolean
+checksum_file (GFile *file, GChecksum *first, GChecksum *second,
+               GCancellable *cancellable, GError **error)
+{
+  int fd = open_regular_nofollow (file, cancellable, error);
+  if (fd < 0)
+    return FALSE;
+
+  g_autofree guchar *buffer = g_malloc (HASH_CHUNK_SIZE);
+  gboolean complete = FALSE;
+  while (!g_cancellable_set_error_if_cancelled (cancellable, error))
+    {
+      ssize_t n = read (fd, buffer, HASH_CHUNK_SIZE);
+      if (n < 0)
+        {
+          if (errno == EINTR)
+            continue;
+          int saved_errno = errno;
+          g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved_errno),
+                       "cannot read file: %s", g_strerror (saved_errno));
+          break;
+        }
+
+      if (n == 0)
+        {
+          complete = TRUE;
+          break;
+        }
+
+      g_checksum_update (first, buffer, n);
+      if (second != NULL)
+        g_checksum_update (second, buffer, n);
+    }
+
+  close (fd);
+  return complete;
+}
+
 static void
 hash_file_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
                   gpointer task_data, GCancellable *cancellable)
 {
   HashFile *hash = task_data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GChecksum) checksum = NULL;
-  g_autofree guchar *buffer = NULL;
-
-  int fd = open_regular_nofollow (hash->file, cancellable, &error);
-  if (fd < 0)
+  g_autoptr (GChecksum) checksum = g_checksum_new (hash->type);
+  if (!checksum_file (hash->file, checksum, NULL, cancellable, &error))
     {
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
-  checksum = g_checksum_new (hash->type);
-  buffer = g_malloc (HASH_CHUNK_SIZE);
-
-  for (;;)
-    {
-      if (g_cancellable_set_error_if_cancelled (cancellable, &error))
-        {
-          close (fd);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
-
-      ssize_t read_bytes = read (fd, buffer, HASH_CHUNK_SIZE);
-      if (read_bytes < 0)
-        {
-          if (errno == EINTR)
-            continue;
-          int saved_errno = errno;
-          close (fd);
-          g_task_return_new_error (task, G_IO_ERROR, g_io_error_from_errno (saved_errno),
-                                   "cannot read file: %s", g_strerror (saved_errno));
-          return;
-        }
-
-      if (read_bytes == 0)
-        break;
-
-      g_checksum_update (checksum, buffer, (gsize) read_bytes);
-    }
-
-  close (fd);
   g_task_return_pointer (task, g_strdup (g_checksum_get_string (checksum)),
                          g_free);
 }
@@ -204,50 +208,15 @@ verify_hashes_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
   g_autoptr (GError) error = NULL;
   g_autoptr (GChecksum) checksum1 = NULL;
   g_autoptr (GChecksum) checksum2 = NULL;
-  g_autofree guchar *buffer = NULL;
-
-  int fd = open_regular_nofollow (verify->file, cancellable, &error);
-  if (fd < 0)
-    {
-      g_task_return_error (task, g_steal_pointer (&error));
-      return;
-    }
 
   checksum1 = g_checksum_new (verify->type1);
   if (verify->expected2 != NULL)
     checksum2 = g_checksum_new (verify->type2);
-  buffer = g_malloc (HASH_CHUNK_SIZE);
-
-  for (;;)
+  if (!checksum_file (verify->file, checksum1, checksum2, cancellable, &error))
     {
-      if (g_cancellable_set_error_if_cancelled (cancellable, &error))
-        {
-          close (fd);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
-
-      ssize_t read_bytes = read (fd, buffer, HASH_CHUNK_SIZE);
-      if (read_bytes < 0)
-        {
-          if (errno == EINTR)
-            continue;
-          int saved_errno = errno;
-          close (fd);
-          g_task_return_new_error (task, G_IO_ERROR, g_io_error_from_errno (saved_errno),
-                                   "cannot read file: %s", g_strerror (saved_errno));
-          return;
-        }
-
-      if (read_bytes == 0)
-        break;
-
-      g_checksum_update (checksum1, buffer, (gsize) read_bytes);
-      if (checksum2 != NULL)
-        g_checksum_update (checksum2, buffer, (gsize) read_bytes);
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
     }
-
-  close (fd);
 
   gboolean matched =
     verify->expected1 != NULL &&

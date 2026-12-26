@@ -30,24 +30,7 @@ static char *root;
    where every answer of a launch comes from: this runs the loop until the
    state the test is waiting for arrives, and gives up rather than hanging
    if it never does. */
-typedef struct
-{
-  GMainLoop *loop;
-  guint watchdog;
-  gboolean timed_out;
-  NuvashaLauncherLaunchState wanted;
-} Watch;
-
-static gboolean
-watchdog_fired (gpointer user_data)
-{
-  Watch *watch = user_data;
-
-  watch->timed_out = TRUE;
-  g_main_loop_quit (watch->loop);
-
-  return G_SOURCE_REMOVE;
-}
+#include "test-launcher-watch.h"
 
 static void
 on_state (NuvashaLauncher *launcher G_GNUC_UNUSED, NuvashaLauncherLaunchState state,
@@ -426,6 +409,13 @@ main (void)
 
   root = directory;
 
+  g_assert_true (nuvashalauncher_offline_username_is_valid ("x"));
+  g_assert_true (nuvashalauncher_offline_username_is_valid ("0123456789_abCDE"));
+  g_assert_false (nuvashalauncher_offline_username_is_valid ("0123456789_abCDEF"));
+  g_assert_false (nuvashalauncher_offline_username_is_valid ("bad name"));
+  g_assert_false (nuvashalauncher_offline_username_is_valid ("josé"));
+  g_assert_false (nuvashalauncher_offline_username_is_valid (""));
+  g_assert_false (nuvashalauncher_offline_username_is_valid (NULL));
   test_no_account_is_refused ();
   test_a_dead_token_asks_for_a_sign_in ();
   test_a_ready_account_gets_past_the_gate ();

@@ -20,7 +20,6 @@
 #include <unistd.h>
 
 #define ASSET_BUCKET_LENGTH 2
-#define ASSET_RESOURCE_PREFIX "minecraft/"
 #define ASSET_SHA1_LENGTH 40
 #define ASSET_STAMP_PREFIX "NLAS1 "
 

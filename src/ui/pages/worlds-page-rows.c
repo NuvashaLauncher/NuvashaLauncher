@@ -419,26 +419,7 @@ world_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_widget_set_valign (rw->icon, GTK_ALIGN_CENTER);
   gtk_box_append (rw->card, rw->icon);
 
-  GtkBox *labels = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
-  gtk_widget_set_hexpand (GTK_WIDGET (labels), TRUE);
-  gtk_widget_set_valign (GTK_WIDGET (labels), GTK_ALIGN_CENTER);
-
-  rw->title = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_xalign (rw->title, 0.0f);
-  gtk_label_set_ellipsize (rw->title, PANGO_ELLIPSIZE_END);
-  gtk_widget_add_css_class (GTK_WIDGET (rw->title), "heading");
-
-  rw->subtitle = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_xalign (rw->subtitle, 0.0f);
-  gtk_label_set_lines (rw->subtitle, 2);
-  gtk_label_set_wrap (rw->subtitle, TRUE);
-  gtk_label_set_ellipsize (rw->subtitle, PANGO_ELLIPSIZE_END);
-  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "caption");
-  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "dim-label");
-
-  gtk_box_append (labels, GTK_WIDGET (rw->title));
-  gtk_box_append (labels, GTK_WIDGET (rw->subtitle));
-  gtk_box_append (rw->card, GTK_WIDGET (labels));
+  nuvashalauncher_ui_append_row_labels (rw->card, &rw->title, &rw->subtitle);
 
   rw->join_btn = nuvashalauncher_ui_play_button_new_for_target (NULL, NULL, NULL);
   g_signal_connect (rw->join_btn, "clicked", G_CALLBACK (on_row_join_clicked), rw);
@@ -615,16 +596,7 @@ worlds_page_clear_items (NuvashaLauncherWorldsPage *self)
 void
 worlds_page_filter_rows (NuvashaLauncherWorldsPage *self)
 {
-  const char *query = self->search_bar != NULL
-    ? gtk_editable_get_text (GTK_EDITABLE (self->search_bar))
-    : "";
-
-  g_clear_pointer (&self->search_needle, g_free);
-  if (query != NULL && *query != '\0')
-    self->search_needle = g_utf8_casefold (query, -1);
-
-  if (self->filter != NULL)
-    gtk_filter_changed (GTK_FILTER (self->filter), GTK_FILTER_CHANGE_DIFFERENT);
+  nuvashalauncher_ui_update_search_filter (self->search_bar, &self->search_needle, self->filter);
 }
 
 void

@@ -49,6 +49,32 @@ write_all_fd (int fd, const guint8 *data, gsize length, const char *path, GError
 }
 
 gboolean
+nuvashalauncher_fs_archive_path_is_safe (const char *path)
+{
+  const char *p = path;
+
+  if (path == NULL || *path == '\0' || path[0] == '/' || strchr (path, '\\') != NULL)
+    return FALSE;
+
+  while (*p != '\0')
+    {
+      const char *slash = strchr (p, '/');
+      gsize len = slash != NULL ? (gsize) (slash - p) : strlen (p);
+
+      if (len == 0 ||
+          (len == 1 && p[0] == '.') ||
+          (len == 2 && p[0] == '.' && p[1] == '.'))
+        return FALSE;
+
+      if (slash == NULL)
+        break;
+      p = slash + 1;
+    }
+
+  return TRUE;
+}
+
+gboolean
 nuvashalauncher_fs_relative_path_is_safe (const char *path)
 {
   g_auto (GStrv) parts = NULL;
@@ -582,21 +608,6 @@ nuvashalauncher_fs_file_matches_sha1 (const char *path,
 
   close (fd);
   return g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_sha1) == 0;
-}
-
-void
-nuvashalauncher_fs_make_directory_async (GFile *file, int io_priority,
-                              GCancellable *cancellable,
-                              GAsyncReadyCallback callback, gpointer user_data)
-{
-  g_file_make_directory_async (file, io_priority, cancellable, callback,
-                               user_data);
-}
-
-gboolean
-nuvashalauncher_fs_make_directory_finish (GFile *file, GAsyncResult *result, GError **error)
-{
-  return g_file_make_directory_finish (file, result, error);
 }
 
 void

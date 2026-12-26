@@ -436,6 +436,10 @@ json_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         }
 
       request->answer (task, root);
+      /* Valid JSON can still have the wrong shape. A retry must fetch
+       * a fresh answer instead of replaying that same invalid document. */
+      if (g_task_had_error (task) && !g_cancellable_is_cancelled (g_task_get_cancellable (task)))
+        nuvashalauncher_download_discard_cached_json (flight->key);
     }
 
   json_flight_unref (flight);

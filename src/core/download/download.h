@@ -164,6 +164,8 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_json_cached_async (NuvashaLau
                                               GAsyncReadyCallback callback,
                                               gpointer user_data);
 
+void nuvashalauncher_download_discard_cached_json (const char *url);
+
 /* Reads an existing metadata cache entry without issuing a request. */
 JsonParser *nuvashalauncher_download_read_cached_json (const char *url);
 

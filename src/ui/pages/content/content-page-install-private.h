@@ -22,7 +22,6 @@ typedef struct {
   GPtrArray *incompatible_dependencies;
   char *label;
   char *replaces;
-  gboolean required; /* required dependency, not the requested project */
   gboolean is_curseforge;
 } InstallFile;
 

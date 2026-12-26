@@ -214,43 +214,17 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
   g_autofree char *source_name = instance_name (source_instance);
   g_autofree char *source_directory = instance_directory (source_instance);
   g_autofree char *minecraft_version = NULL;
-  g_autofree char *loader_version = NULL;
   g_autofree char *icon = NULL;
-  g_autofree char *java_path = NULL;
-  g_autofree char *jvm_args = NULL;
-  g_autofree char *account_id = NULL;
-  guint memory_mib = 0;
-  guint min_memory_mib = 0;
-  guint permgen_mib = 0;
   guint64 play_seconds = 0;
   gint64 last_played_at = 0;
   guint launch_count = 0;
   guint crash_count = 0;
-  guint game_width = 0;
-  guint game_height = 0;
-  gint game_fullscreen = -1;
-  gint use_dedicated_gpu = -1;
-  gint use_gamemode = -1;
-  gint use_mangohud = -1;
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
 
   g_object_get (source_instance,
                 "minecraft-version", &minecraft_version,
                 "loader", &loader,
-                "loader-version", &loader_version,
                 "icon", &icon,
-                "java-path", &java_path,
-                "jvm-args", &jvm_args,
-                "memory-mib", &memory_mib,
-                "min-memory-mib", &min_memory_mib,
-                "permgen-mib", &permgen_mib,
-                "account-id", &account_id,
-                "game-width", &game_width,
-                "game-height", &game_height,
-                "game-fullscreen", &game_fullscreen,
-                "use-dedicated-gpu", &use_dedicated_gpu,
-                "use-gamemode", &use_gamemode,
-                "use-mangohud", &use_mangohud,
                 "play-seconds", &play_seconds,
                 "last-played-at", &last_played_at,
                 "launch-count", &launch_count,
@@ -310,23 +284,21 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
         }
     }
 
-  g_object_set (copy,
-                "loader-version", loader_version,
-                "icon", icon,
-                "java-path", java_path,
-                "jvm-args", jvm_args,
-                "memory-mib", memory_mib,
-                "min-memory-mib", min_memory_mib,
-                "permgen-mib", permgen_mib,
-                "account-id", account_id,
-                "game-width", game_width,
-                "game-height", game_height,
-                "game-fullscreen", game_fullscreen,
-                "use-dedicated-gpu", use_dedicated_gpu,
-                "use-gamemode", use_gamemode,
-                "use-mangohud", use_mangohud,
-                "created-at", g_get_real_time () / G_USEC_PER_SEC,
-                NULL);
+  /* Copy launch settings by property name. Identity, paths and history have
+   * separate duplication rules. */
+  static const char *const settings[] = {
+    "loader-version", "java-path", "jvm-args", "memory-mib", "min-memory-mib",
+    "permgen-mib", "account-id", "game-width", "game-height", "game-fullscreen",
+    "use-dedicated-gpu", "use-gamemode", "use-mangohud"
+  };
+  for (gsize i = 0; i < G_N_ELEMENTS (settings); i++)
+    {
+      GValue value = G_VALUE_INIT;
+      g_object_get_property (G_OBJECT (source_instance), settings[i], &value);
+      g_object_set_property (G_OBJECT (copy), settings[i], &value);
+      g_value_unset (&value);
+    }
+  g_object_set (copy, "icon", icon, "created-at", g_get_real_time () / G_USEC_PER_SEC, NULL);
   if ((flags & NUVASHALAUNCHER_DUPLICATE_STATS) != 0)
     g_object_set (copy,
                   "play-seconds", play_seconds,
@@ -484,6 +456,21 @@ delete_directory_ready (GObject *source G_GNUC_UNUSED,
   delete_data_free (data);
 }
 
+static NuvashaLauncherTaskScope *
+begin_instance_operation (GTask *task, NuvashaLauncherInstance *instance)
+{
+  nuvashalauncher_task_scope_attach_task (task);
+  NuvashaLauncherTaskScope *task_scope = g_object_get_data (G_OBJECT (task),
+                                                 "nuvashalauncher-task-scope");
+  if (nuvashalauncher_instance_is_updating_modpack (instance))
+    {
+      nuvashalauncher_task_scope_return_error (task_scope,
+        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
+      return NULL;
+    }
+  return task_scope;
+}
+
 NuvashaLauncherTaskScope *
 nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *self,
                                    NuvashaLauncherInstance *instance,
@@ -495,15 +482,9 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
 
   g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
-  nuvashalauncher_task_scope_attach_task (task);
-  NuvashaLauncherTaskScope *task_scope = g_object_get_data (G_OBJECT (task),
-                                                 "nuvashalauncher-task-scope");
-  if (nuvashalauncher_instance_is_updating_modpack (instance))
-    {
-      nuvashalauncher_task_scope_return_error (task_scope,
-        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
-      return nuvashalauncher_task_scope_ref (task_scope);
-    }
+  NuvashaLauncherTaskScope *task_scope = begin_instance_operation (task, instance);
+  if (task_scope == NULL)
+    return nuvashalauncher_task_scope_from_task (task);
 
   if (!g_list_store_find (self->instances, instance, NULL))
     {
@@ -787,15 +768,9 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
 
   g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
-  nuvashalauncher_task_scope_attach_task (task);
-  NuvashaLauncherTaskScope *task_scope = g_object_get_data (G_OBJECT (task),
-                                                 "nuvashalauncher-task-scope");
-  if (nuvashalauncher_instance_is_updating_modpack (instance))
-    {
-      nuvashalauncher_task_scope_return_error (task_scope,
-        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
-      return nuvashalauncher_task_scope_ref (task_scope);
-    }
+  NuvashaLauncherTaskScope *task_scope = begin_instance_operation (task, instance);
+  if (task_scope == NULL)
+    return nuvashalauncher_task_scope_from_task (task);
 
   g_autofree char *path = NULL;
   g_autofree char *old_directory = NULL;

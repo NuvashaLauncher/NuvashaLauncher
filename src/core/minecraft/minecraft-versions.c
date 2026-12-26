@@ -199,6 +199,16 @@ manifest_fetch_step (NuvashaLauncherTaskSequence *sequence G_GNUC_UNUSED,
     nuvashalauncher_task_sequence_get_cancellable (request->sequence));
 }
 
+/* Starting may finish synchronously and release the request. */
+static NuvashaLauncherTaskScope *
+start_version_sequence (NuvashaLauncherTaskSequence *sequence)
+{
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_sequence_scope (sequence);
+  nuvashalauncher_task_sequence_start (sequence);
+  nuvashalauncher_task_sequence_unref (sequence);
+  return scope;
+}
+
 NuvashaLauncherTaskScope *
 nuvashalauncher_version_manifest_fetch_async (const char         *url,
                                   GAsyncReadyCallback callback,
@@ -206,7 +216,6 @@ nuvashalauncher_version_manifest_fetch_async (const char         *url,
 {
   g_autoptr (GCancellable) cancellable = g_cancellable_new ();
   FetchRequest *request;
-  NuvashaLauncherTaskScope *scope = NULL;
   g_return_val_if_fail (url != NULL, NULL);
 
   request = g_new0 (FetchRequest, 1);
@@ -216,20 +225,7 @@ nuvashalauncher_version_manifest_fetch_async (const char         *url,
                            manifest_fetch_step, request,
                            (GDestroyNotify) fetch_request_free);
 
-  /* Kept on the stack, not read back out of the request: a sequence that
-     answers at once frees the request, and this is past that. */
-  {
-    NuvashaLauncherTaskSequence *sequence = request->sequence;
-
-    /* The handle the caller gets back stands for the whole run. The
-       sequence keeps the task itself. */
-    scope = nuvashalauncher_task_sequence_scope (sequence);
-
-    nuvashalauncher_task_sequence_start (sequence);
-    nuvashalauncher_task_sequence_unref (sequence);
-  }
-
-  return scope;
+  return start_version_sequence (request->sequence);
 }
 
 NuvashaLauncherVersionManifest *
@@ -390,7 +386,6 @@ nuvashalauncher_version_load_async (NuvashaLauncherVersionManifest *manifest,
                         gpointer            user_data)
 {
   g_autoptr (GCancellable) cancellable = g_cancellable_new ();
-  NuvashaLauncherTaskScope *scope = NULL;
   LoadRequest *request;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_MANIFEST (manifest), NULL);
@@ -406,20 +401,7 @@ nuvashalauncher_version_load_async (NuvashaLauncherVersionManifest *manifest,
                            load_sequence_step, request,
                            (GDestroyNotify) load_request_free);
 
-  /* Kept on the stack, not read back out of the request: a sequence that
-     answers at once frees the request, and this is past that. */
-  {
-    NuvashaLauncherTaskSequence *sequence = request->sequence;
-
-    /* The handle the caller gets back stands for the whole run. The
-       sequence keeps the task itself. */
-    scope = nuvashalauncher_task_sequence_scope (sequence);
-
-    nuvashalauncher_task_sequence_start (sequence);
-    nuvashalauncher_task_sequence_unref (sequence);
-  }
-
-  return scope;
+  return start_version_sequence (request->sequence);
 }
 
 NuvashaLauncherVersionDescription *

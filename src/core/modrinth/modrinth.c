@@ -523,14 +523,9 @@ updates_answer (GTask *task, JsonNode *root)
                                                    (GDestroyNotify) g_hash_table_unref);
 }
 
-static char *
-build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
-                         const char *minecraft_version, const char *loader,
-                         const char *channel)
+static void
+begin_hash_request (JsonBuilder *builder, GPtrArray *hashes)
 {
-  g_autoptr (JsonBuilder) builder = json_builder_new ();
-  g_autoptr (JsonNode) root = NULL;
-
   json_builder_begin_object (builder);
 
   json_builder_set_member_name (builder, "hashes");
@@ -546,6 +541,17 @@ build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
 
   json_builder_set_member_name (builder, "algorithm");
   json_builder_add_string_value (builder, "sha1");
+}
+
+static char *
+build_batch_update_body (GPtrArray *hashes, NuvashaLauncherContentType type,
+                         const char *minecraft_version, const char *loader,
+                         const char *channel)
+{
+  g_autoptr (JsonBuilder) builder = json_builder_new ();
+  g_autoptr (JsonNode) root = NULL;
+
+  begin_hash_request (builder, hashes);
 
   json_builder_set_member_name (builder, "loaders");
   json_builder_begin_array (builder);
@@ -625,6 +631,31 @@ typedef struct {
   gboolean is_projects;
 } BatchMerge;
 
+static BatchMerge *
+batch_merge_new (NuvashaLauncherTaskScope *scope, guint count, gboolean is_projects)
+{
+  BatchMerge *merge = g_new0 (BatchMerge, 1);
+  guint limit = is_projects ? MODRINTH_PROJECT_BATCH_MAX : MODRINTH_HASH_BATCH_MAX;
+  merge->scope = nuvashalauncher_task_scope_ref (scope);
+  merge->is_projects = is_projects;
+  merge->pending = 1 + (count - 1) / limit;
+  merge->merged = g_hash_table_new_full (
+    g_str_hash, g_str_equal, g_free,
+    is_projects ? (GDestroyNotify) nuvashalauncher_modrinth_details_free
+                : (GDestroyNotify) nuvashalauncher_catalog_version_free);
+  return merge;
+}
+
+static GPtrArray *
+batch_slice (GPtrArray *items, guint offset, guint limit)
+{
+  guint length = MIN (limit, items->len - offset);
+  GPtrArray *slice = g_ptr_array_sized_new (length);
+  for (guint i = 0; i < length; i++)
+    g_ptr_array_add (slice, g_ptr_array_index (items, offset + i));
+  return slice;
+}
+
 static void
 batch_merge_free (BatchMerge *merge)
 {
@@ -688,6 +719,18 @@ on_batch_chunk_done (GObject *source G_GNUC_UNUSED,
   batch_merge_free (merge);
 }
 
+typedef struct {
+  NuvashaLauncherContentType type;
+  const char *minecraft_version;
+  const char *loader;
+  const char *channel;
+} HashUpdateFilter;
+
+/* The filter is borrowed only while constructing the requests. */
+static NuvashaLauncherTaskScope *
+request_hashes (const char *url, GPtrArray *hashes, const HashUpdateFilter *filter,
+                GAsyncReadyCallback callback, gpointer user_data);
+
 static NuvashaLauncherTaskScope *
 updates_by_hashes_url_async (
   const char                 *url,
@@ -699,67 +742,10 @@ updates_by_hashes_url_async (
   GAsyncReadyCallback         callback,
   gpointer                    user_data)
 {
-  g_autoptr (NuvashaLauncherTaskScope) scope = NULL;
-  g_autofree char *body = NULL;
-
   g_return_val_if_fail (url != NULL, NULL);
   g_return_val_if_fail (minecraft_version != NULL, NULL);
-
-  if (hashes != NULL && hashes->len > MODRINTH_HASH_BATCH_MAX)
-    {
-      NuvashaLauncherTaskScope *outer =
-        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-      GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (outer);
-      BatchMerge *merge = g_new0 (BatchMerge, 1);
-      merge->scope = nuvashalauncher_task_scope_ref (outer);
-      merge->merged = g_hash_table_new_full (
-        g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_catalog_version_free);
-      merge->pending = (hashes->len + MODRINTH_HASH_BATCH_MAX - 1) / MODRINTH_HASH_BATCH_MAX;
-
-      for (guint off = 0; off < hashes->len; off += MODRINTH_HASH_BATCH_MAX)
-        {
-          g_autoptr (GPtrArray) slice = g_ptr_array_new ();
-          guint end = MIN (off + MODRINTH_HASH_BATCH_MAX, hashes->len);
-          for (guint i = off; i < end; i++)
-            g_ptr_array_add (slice, g_ptr_array_index (hashes, i));
-          nuvashalauncher_task_scope_release_when_done (
-            updates_by_hashes_url_async (
-              url, type, slice, minecraft_version, loader, channel,
-              on_batch_chunk_done, merge),
-            cancellable);
-        }
-      return outer;
-    }
-
-  scope = nuvashalauncher_modrinth_request_new (callback, user_data, updates_answer,
-                                                NUVASHALAUNCHER_NOT_FOUND_IS_ABSENT,
-                                                instance_ask_new (type, minecraft_version, loader),
-                                                instance_ask_free);
-
-  if (hashes == NULL || hashes->len == 0)
-    {
-      GHashTable *empty = g_hash_table_new_full (
-        g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_catalog_version_free);
-
-      nuvashalauncher_modrinth_request_return_pointer (
-        nuvashalauncher_task_scope_task (scope), empty,
-        (GDestroyNotify) g_hash_table_unref);
-      return g_steal_pointer (&scope);
-    }
-
-  body = build_batch_update_body (hashes, type, minecraft_version, loader, channel);
-
-  nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_json_post_cached_async (
-      nuvashalauncher_downloads_get_service (), url, body,
-      NUVASHALAUNCHER_MODRINTH_USER_AGENT,
-      modrinth_post_json_ready,
-      g_object_ref (nuvashalauncher_task_scope_task (scope))),
-    nuvashalauncher_task_scope_get_cancellable (scope));
-
-  return g_steal_pointer (&scope);
+  HashUpdateFilter filter = { type, minecraft_version, loader, channel };
+  return request_hashes (url, hashes, &filter, callback, user_data);
 }
 
 NuvashaLauncherTaskScope *
@@ -798,19 +784,7 @@ build_batch_hashes_body (GPtrArray *hashes)
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   g_autoptr (JsonNode) root = NULL;
 
-  json_builder_begin_object (builder);
-  json_builder_set_member_name (builder, "hashes");
-  json_builder_begin_array (builder);
-  for (guint i = 0; i < hashes->len; i++)
-    {
-      const char *hash = g_ptr_array_index (hashes, i);
-
-      if (hash != NULL && *hash != '\0')
-        json_builder_add_string_value (builder, hash);
-    }
-  json_builder_end_array (builder);
-  json_builder_set_member_name (builder, "algorithm");
-  json_builder_add_string_value (builder, "sha1");
+  begin_hash_request (builder, hashes);
   json_builder_end_object (builder);
 
   root = json_builder_get_root (builder);
@@ -833,43 +807,38 @@ versions_by_hashes_answer (GTask *task, JsonNode *root)
     task, versions, (GDestroyNotify) g_hash_table_unref);
 }
 
-NuvashaLauncherTaskScope *
-nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
-                                                   GAsyncReadyCallback callback,
-                                                   gpointer            user_data)
+static NuvashaLauncherTaskScope *
+request_hashes (const char *url, GPtrArray *hashes, const HashUpdateFilter *filter,
+                GAsyncReadyCallback callback, gpointer user_data)
 {
+  g_autoptr (NuvashaLauncherTaskScope) scope = NULL;
+  g_autofree char *body = NULL;
+
   if (hashes != NULL && hashes->len > MODRINTH_HASH_BATCH_MAX)
     {
       NuvashaLauncherTaskScope *outer =
         nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
       GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (outer);
-      BatchMerge *merge = g_new0 (BatchMerge, 1);
-      merge->scope = nuvashalauncher_task_scope_ref (outer);
-      merge->merged = g_hash_table_new_full (
-        g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_catalog_version_free);
-      merge->pending = (hashes->len + MODRINTH_HASH_BATCH_MAX - 1) / MODRINTH_HASH_BATCH_MAX;
-
+      BatchMerge *merge = batch_merge_new (outer, hashes->len, FALSE);
       for (guint off = 0; off < hashes->len; off += MODRINTH_HASH_BATCH_MAX)
         {
-          g_autoptr (GPtrArray) slice = g_ptr_array_new ();
-          guint end = MIN (off + MODRINTH_HASH_BATCH_MAX, hashes->len);
-          for (guint i = off; i < end; i++)
-            g_ptr_array_add (slice, g_ptr_array_index (hashes, i));
+          g_autoptr (GPtrArray) slice = batch_slice (hashes, off, MODRINTH_HASH_BATCH_MAX);
           nuvashalauncher_task_scope_release_when_done (
-            nuvashalauncher_modrinth_versions_by_hashes_async (
-              slice, on_batch_chunk_done, merge),
+            request_hashes (url, slice, filter, on_batch_chunk_done, merge),
             cancellable);
         }
       return outer;
     }
 
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_modrinth_request_new (callback, user_data,
-                                          versions_by_hashes_answer,
-                                          NUVASHALAUNCHER_NOT_FOUND_IS_ABSENT,
-                                          NULL, NULL);
-  g_autofree char *body = NULL;
+  if (filter != NULL)
+    scope = nuvashalauncher_modrinth_request_new (
+      callback, user_data, updates_answer, NUVASHALAUNCHER_NOT_FOUND_IS_ABSENT,
+      instance_ask_new (filter->type, filter->minecraft_version, filter->loader),
+      instance_ask_free);
+  else
+    scope = nuvashalauncher_modrinth_request_new (
+      callback, user_data, versions_by_hashes_answer,
+      NUVASHALAUNCHER_NOT_FOUND_IS_ABSENT, NULL, NULL);
 
   if (hashes == NULL || hashes->len == 0)
     {
@@ -883,20 +852,30 @@ nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
       return g_steal_pointer (&scope);
     }
 
-  body = build_batch_hashes_body (hashes);
+  body = filter != NULL
+    ? build_batch_update_body (hashes, filter->type, filter->minecraft_version,
+                               filter->loader, filter->channel)
+    : build_batch_hashes_body (hashes);
 
-  g_autofree char *vf_url = g_strdup_printf ("%s/version_files",
-                                             nuvashalauncher_modrinth_get_base_url ());
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_json_post_cached_async (
-      nuvashalauncher_downloads_get_service (),
-      vf_url, body,
+      nuvashalauncher_downloads_get_service (), url, body,
       NUVASHALAUNCHER_MODRINTH_USER_AGENT,
       modrinth_post_json_ready,
       g_object_ref (nuvashalauncher_task_scope_task (scope))),
     nuvashalauncher_task_scope_get_cancellable (scope));
 
   return g_steal_pointer (&scope);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_modrinth_versions_by_hashes_async (GPtrArray          *hashes,
+                                                   GAsyncReadyCallback callback,
+                                                   gpointer            user_data)
+{
+  g_autofree char *vf_url = g_strdup_printf ("%s/version_files",
+                                             nuvashalauncher_modrinth_get_base_url ());
+  return request_hashes (vf_url, hashes, NULL, callback, user_data);
 }
 
 GHashTable *
@@ -960,20 +939,10 @@ nuvashalauncher_modrinth_projects_by_ids_async (GPtrArray          *project_ids,
       NuvashaLauncherTaskScope *outer =
         nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
       GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (outer);
-      BatchMerge *merge = g_new0 (BatchMerge, 1);
-      merge->scope = nuvashalauncher_task_scope_ref (outer);
-      merge->merged = g_hash_table_new_full (
-        g_str_hash, g_str_equal, g_free,
-        (GDestroyNotify) nuvashalauncher_modrinth_details_free);
-      merge->pending = (project_ids->len + MODRINTH_PROJECT_BATCH_MAX - 1) / MODRINTH_PROJECT_BATCH_MAX;
-      merge->is_projects = TRUE;
-
+      BatchMerge *merge = batch_merge_new (outer, project_ids->len, TRUE);
       for (guint off = 0; off < project_ids->len; off += MODRINTH_PROJECT_BATCH_MAX)
         {
-          g_autoptr (GPtrArray) slice = g_ptr_array_new ();
-          guint end = MIN (off + MODRINTH_PROJECT_BATCH_MAX, project_ids->len);
-          for (guint i = off; i < end; i++)
-            g_ptr_array_add (slice, g_ptr_array_index (project_ids, i));
+          g_autoptr (GPtrArray) slice = batch_slice (project_ids, off, MODRINTH_PROJECT_BATCH_MAX);
           nuvashalauncher_task_scope_release_when_done (
             nuvashalauncher_modrinth_projects_by_ids_async (
               slice, on_batch_chunk_done, merge),

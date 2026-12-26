@@ -49,7 +49,6 @@ void on_downloads_changed (NuvashaLauncherDownloads *downloads, gpointer user_da
 void on_downloads_popover_show (GtkWidget *popover, gpointer user_data);
 void on_downloads_popover_closed (GtkWidget *popover, gpointer user_data);
 void nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self);
-void download_row_free (gpointer data);
 NuvashaLauncher *window_launcher (NuvashaLauncherMainWindow *self, const char *instance_id);
 void update_visible_page (NuvashaLauncherMainWindow *self);
 void nuvashalauncher_main_window_show_crash_logs (NuvashaLauncherMainWindow *self,

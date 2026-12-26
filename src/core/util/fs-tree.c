@@ -303,7 +303,7 @@ symlink_target_is_safe (const char *target)
 
 static gboolean
 copy_tree_depth (GFile *source, GFile *destination, GFileInfo *known_info,
-                 guint depth, NuvashaLauncherFsCopyFilter filter,
+                 guint depth, GHashTable *replaceable, NuvashaLauncherFsCopyFilter filter,
                  gpointer filter_data, GCancellable *cancellable, GError **error)
 {
   g_autoptr (GFileInfo) info = NULL;
@@ -384,7 +384,7 @@ copy_tree_depth (GFile *source, GFile *destination, GFileInfo *known_info,
           g_autoptr (GFile) child_destination = g_file_get_child (destination, child_name);
 
           if (!copy_tree_depth (child_source, child_destination, child_info,
-                                depth + 1, filter, filter_data, cancellable, error))
+                                depth + 1, replaceable, filter, filter_data, cancellable, error))
             {
               g_object_unref (child_info);
               return FALSE;
@@ -435,8 +435,25 @@ copy_tree_depth (GFile *source, GFile *destination, GFileInfo *known_info,
       && nuvashalauncher_fs_try_clone_path (src_path, dst_path, TRUE))
     return TRUE;
 
-  return g_file_copy (source, destination, G_FILE_COPY_NOFOLLOW_SYMLINKS,
+  GFileCopyFlags flags = G_FILE_COPY_NOFOLLOW_SYMLINKS;
+  if (replaceable != NULL && g_hash_table_contains (replaceable, destination) &&
+      g_file_query_file_type (destination, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
+                              cancellable) == G_FILE_TYPE_REGULAR)
+    flags |= G_FILE_COPY_OVERWRITE;
+  return g_file_copy (source, destination, flags,
                       cancellable, NULL, NULL, error);
+}
+
+gboolean
+nuvashalauncher_fs_merge_owned_files (GFile *source, GFile *destination,
+                                              GPtrArray *owned_paths, GError **error)
+{
+  g_autoptr (GHashTable) owned = g_hash_table_new_full (g_file_hash, (GEqualFunc) g_file_equal,
+                                                       g_object_unref, NULL);
+  for (guint i = 0; owned_paths != NULL && i < owned_paths->len; i++)
+    g_hash_table_add (owned, g_file_resolve_relative_path (destination,
+                                                          g_ptr_array_index (owned_paths, i)));
+  return copy_tree_depth (source, destination, NULL, 0, owned, NULL, NULL, NULL, error);
 }
 
 gboolean
@@ -446,7 +463,7 @@ nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination, GCancellable *c
   g_return_val_if_fail (G_IS_FILE (source), FALSE);
   g_return_val_if_fail (G_IS_FILE (destination), FALSE);
 
-  return copy_tree_depth (source, destination, NULL, 0, NULL, NULL, cancellable, error);
+  return copy_tree_depth (source, destination, NULL, 0, NULL, NULL, NULL, cancellable, error);
 }
 
 static void
@@ -458,7 +475,7 @@ copy_tree_thread (GTask *task G_GNUC_UNUSED,
   g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&data->scope);
   g_autoptr (GError) error = NULL;
 
-  if (copy_tree_depth (data->source, data->destination, NULL, 0,
+  if (copy_tree_depth (data->source, data->destination, NULL, 0, NULL,
                        data->filter, data->filter_data, cancellable, &error))
     nuvashalauncher_task_scope_return_boolean (scope, TRUE);
   else

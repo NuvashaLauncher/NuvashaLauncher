@@ -16,11 +16,17 @@
  * never faked. */
 
 #include <gtk/gtk.h>
+#include <libsoup/soup.h>
+#include "widgets/modrinth-project.h"
+#include "curseforge/curseforge.h"
+#include "dialogs/modpack/download-modpack-dialog-private.h"
+#include "pages/servers-page-private.h"
+#include "pages/worlds-page-private.h"
 #include <libadwaita-1/adwaita.h>
 
 #include <glib/gstdio.h>
 
-#include "pages/content/content-page-private.h"
+#include "pages/content/content-page-install-private.h"
 #include "widgets/icons.h"
 #include "instance/instance-manager.h"
 #include "modrinth/modrinth.h"
@@ -279,6 +285,708 @@ count_by_type (GtkWidget *w, GType type)
   return n;
 }
 
+typedef struct {
+  guint details_attempts;
+  guint page_attempts;
+  guint empty_pages;
+} CatalogFixture;
+
+static void
+serve_catalog (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *msg,
+               const char *path, GHashTable *query, gpointer data)
+{
+  if (g_str_has_suffix (path, "/payload"))
+    {
+      soup_server_message_set_status (msg, SOUP_STATUS_OK, NULL);
+      soup_server_message_set_response (msg, "application/octet-stream", SOUP_MEMORY_STATIC,
+                                        "new bytes", 9);
+      return;
+    }
+  CatalogFixture *fixture = data;
+  const char *json;
+  g_autofree char *version = NULL;
+  if (g_str_has_suffix (path, "/categories"))
+    json = "{\"data\":[{\"id\":42,\"name\":\"CF tools\",\"classId\":6},"
+           "{\"id\":43,\"name\":\"Pack quests\",\"classId\":4471}]}";
+  else if (g_str_has_suffix (path, "/mods/search"))
+    {
+      gboolean packs = g_strcmp0 (g_hash_table_lookup (query, "classId"), "4471") == 0;
+      const char *categories = g_hash_table_lookup (query, "categoryIds");
+      if (categories != NULL)
+        {
+          g_assert_cmpstr (categories, ==, packs ? "[43]" : "[42]");
+          g_assert_cmpstr (g_hash_table_lookup (query, "sortField"), ==, "11");
+        }
+      version = g_strdup_printf (
+        "{\"data\":[{\"id\":12345,\"slug\":\"tools\",\"name\":\"%s\",\"summary\":\"Example\"}],"
+        "\"pagination\":{\"index\":0,\"pageSize\":20,\"totalCount\":1}}",
+        packs ? (categories ? "Filtered pack" : "CF pack")
+              : (categories ? "Filtered result" : "CF result"));
+      json = version;
+    }
+  else if (g_str_has_suffix (path, "/mods/123/description"))
+    json =
+        "{\"data\":\"<p align='center'>Centered &amp; readable</p>"
+        "<script>Hidden text</script><style>Hidden rules</style>"
+        "<details><summary>Details</summary><p>More info</p></details>"
+        "<blockquote>Quoted</blockquote><table><tr><td>A</td><td>B</td></tr></table>"
+        "<iframe src='https://example.invalid/embed/ignored'></iframe>"
+        "<img src='https://example.invalid/preview.png' width='80' height='40' alt='Preview'/>"
+        "<p style='text-align: right'>Last paragraph</p>\"}";
+  else if (g_str_has_suffix (path, "/mods"))
+    json = "{\"data\":[{\"id\":123,\"name\":\"Local\",\"slug\":\"local\","
+           "\"links\":{\"sourceUrl\":\"https://example.invalid/source\","
+           "\"issuesUrl\":\"file:///invalid\",\"wikiUrl\":\"https://user@example.invalid/\"}}]}";
+  else if (g_str_has_suffix (path, "/version_files") ||
+      g_str_has_suffix (path, "/version_files/update"))
+    {
+      gboolean update = g_str_has_suffix (path, "/update");
+      SoupMessageBody *body = soup_server_message_get_request_body (msg);
+      g_assert_cmpstr (soup_server_message_get_method (msg), ==, "POST");
+      g_assert_nonnull (g_strstr_len (body->data, body->length, "\"installed\""));
+      g_assert_null (g_strstr_len (body->data, body->length, "\"locked\""));
+      version = g_strdup_printf (
+        "{\"installed\":{\"id\":\"v%d\",\"project_id\":\"example\",\"version_type\":\"release\","
+        "\"date_published\":\"2026-01-0%dT00:00:00Z\",\"loaders\":[\"fabric\"],"
+        "\"game_versions\":[\"1.21.1\"],\"files\":[{\"filename\":\"mod.jar\","
+        "\"url\":\"https://example.invalid/mod.jar\",\"hashes\":{\"sha1\":\"%s\"}}]}}",
+        update ? 2 : 1, update ? 2 : 1, update ? "new" : "installed");
+      json = version;
+    }
+  else if (strstr (path, "/version_file/") != NULL)
+    {
+      soup_server_message_set_status (msg, SOUP_STATUS_NOT_FOUND, NULL);
+      return;
+    }
+  else if (g_str_has_suffix (path, "/category"))
+    json = "[{\"name\":\"adventure\",\"project_type\":\"mod\",\"header\":\"categories\"},"
+           "{\"name\":\"adventure\",\"project_type\":\"modpack\",\"header\":\"categories\"}]";
+  else if (g_str_has_suffix (path, "/project/pack/version"))
+    json = "[{\"id\":\"pack2\",\"project_id\":\"pack\",\"name\":\"Pack release\","
+           "\"version_number\":\"2.0\",\"version_type\":\"release\","
+           "\"game_versions\":[\"1.21.1\"],\"loaders\":[\"fabric\"],"
+           "\"files\":[{\"url\":\"https://example.invalid/p.mrpack\","
+           "\"filename\":\"p.mrpack\",\"primary\":true,\"hashes\":{\"sha1\":\"abc\"}}]}]";
+  else if (g_str_has_suffix (path, "/project/localmod/version"))
+    json = "[{\"id\":\"v2\",\"project_id\":\"localmod\",\"name\":\"Stable & ready\","
+           "\"version_number\":\"2.0\",\"version_type\":\"release\","
+           "\"date_published\":\"2026-01-01T01:00:00Z\",\"game_versions\":[\"1.21.1\"],"
+           "\"loaders\":[\"fabric\"],\"files\":[{\"url\":\"https://example.invalid/mod.jar\","
+           "\"filename\":\"mod.jar\",\"primary\":true,\"hashes\":{\"sha1\":\"abc\"}}]}]";
+  else if (g_str_has_suffix (path, "/search") && query != NULL &&
+           g_strcmp0 (g_hash_table_lookup (query, "query"), "pagination") == 0)
+    {
+      const char *offset = g_hash_table_lookup (query, "offset");
+      if (offset == NULL || g_str_equal (offset, "0"))
+        json = "{\"hits\":[{\"slug\":\"first\",\"project_id\":\"first\",\"title\":\"Page one\","
+               "\"project_type\":\"mod\"}],\"total_hits\":3}";
+      else if (g_str_equal (offset, "2"))
+        {
+          fixture->empty_pages++;
+          json = "{\"hits\":[],\"total_hits\":3}";
+        }
+      else
+        {
+          g_assert_cmpstr (offset, ==, "1");
+          if (++fixture->page_attempts == 1)
+            {
+              soup_server_message_set_status (msg, SOUP_STATUS_BAD_REQUEST, NULL);
+              return;
+            }
+          json = "{\"hits\":[{\"slug\":\"second\",\"project_id\":\"second\",\"title\":\"Page two\","
+                 "\"project_type\":\"mod\"}],\"total_hits\":3}";
+        }
+    }
+  else if (g_str_has_suffix (path, "/search"))
+    json = "{\"hits\":[{\"slug\":\"local\",\"project_id\":\"localmod\",\"title\":\"A & B\","
+           "\"project_type\":\"mod\",\"description\":\"Local\"}],\"total_hits\":1}";
+  else
+    {
+      g_assert_true (g_str_has_suffix (path, "/project/localmod"));
+      if (++fixture->details_attempts == 1)
+        json = "[]";
+      else
+        json = "{\"id\":\"localmod\",\"body\":\"# Local heading\\n\\n"
+               "**Bold** and *italic* with `code` & [docs](https://example.org)\\n\\n"
+               "- one\\n- two\\n\\n> quote\\n\\n---\\n\\n"
+               "```text\\nexample\\n```\\n\\nEnd of description\","
+               "\"source_url\":\"https://example.org/source\"}";
+    }
+  soup_server_message_set_status (msg, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (msg, "application/json", SOUP_MEMORY_COPY, json, strlen (json));
+}
+
+static GtkWidget *
+find_text (GtkWidget *root, const char *text)
+{
+  if (GTK_IS_LABEL (root) && g_strcmp0 (gtk_label_get_text (GTK_LABEL (root)), text) == 0)
+    return root;
+  for (GtkWidget *child = gtk_widget_get_first_child (root); child;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *match = find_text (child, text);
+      if (match)
+        return match;
+    }
+  return NULL;
+}
+
+static GtkWidget *
+wait_for_text (GtkWidget *root, const char *text)
+{
+  gint64 until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  GtkWidget *match;
+  while (!(match = find_text (root, text)) && g_get_monotonic_time () < until)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+  if (!match)
+    g_error ("Missing label %s", text);
+  return match;
+}
+
+static void
+test_update_confirmation (NuvashaLauncherContentPage *page, AdwWindow *window)
+{
+  if (!page->installed.files)
+    page->installed.files = g_ptr_array_new_with_free_func (
+      (GDestroyNotify) nuvashalauncher_content_file_free);
+  g_assert_cmpuint (page->installed.files->len, ==, 0);
+  g_autofree char *dir = g_dir_make_tmp ("nuvasha-update-XXXXXX", NULL);
+  g_assert_nonnull (dir);
+  for (guint i = 0; i < 2; i++)
+    {
+      NuvashaLauncherContentFile *file = g_new0 (NuvashaLauncherContentFile, 1);
+      file->filename = g_strdup (i ? "locked.jar" : "installed.jar");
+      file->path = g_build_filename (dir, file->filename, NULL);
+      g_assert_true (g_file_set_contents (file->path, "jar", -1, NULL));
+      file->sha1 = g_strdup (i ? "locked" : "installed");
+      file->update_locked = i != 0;
+      file->enabled = TRUE;
+      g_ptr_array_add (page->installed.files, file);
+    }
+  nuvashalauncher_content_page_on_update_all_clicked (NULL, page);
+  gpointer pending = page->installed.update_run;
+  g_assert_nonnull (pending);
+  nuvashalauncher_content_page_on_update_all_clicked (NULL, page);
+  g_assert_true (pending == page->installed.update_run);
+  wait_for_text (GTK_WIDGET (window), "Update the following mod?");
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_window_get_visible_dialog (window));
+  g_assert_cmpstr (adw_alert_dialog_get_body (dialog), ==, "installed.jar");
+  g_assert_cmpstr (adw_alert_dialog_get_default_response (dialog), ==, "cancel");
+  adw_dialog_force_close (ADW_DIALOG (dialog));
+  while (g_main_context_iteration (NULL, FALSE))
+    ;
+  g_assert_null (page->installed.update_run);
+  g_assert_false (page->install_model->updating);
+  g_assert_cmpuint (page->installed.files->len, ==, 2);
+
+  nuvashalauncher_content_page_populate_installed_items (page);
+  NuvashaLauncherContentFile *target = g_ptr_array_index (page->installed.files, 0);
+  g_autofree char *path = g_strdup (target->path);
+  g_assert_true (g_file_test (path, G_FILE_TEST_IS_REGULAR));
+  nuvashalauncher_content_page_delete_file (page, target);
+  AdwDialog *alert = adw_window_get_visible_dialog (window);
+  g_assert_cmpstr (adw_alert_dialog_get_default_response (ADW_ALERT_DIALOG (alert)), ==, "cancel");
+  GtkWidget *label = wait_for_text (GTK_WIDGET (alert), "Delete");
+  g_signal_emit_by_name (gtk_widget_get_ancestor (label, GTK_TYPE_BUTTON), "clicked");
+  gint64 until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (page->installed.files->len > 1 && g_get_monotonic_time () < until)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+  g_assert_false (g_file_test (path, G_FILE_TEST_EXISTS));
+  g_assert_cmpuint (page->installed.files->len, ==, 1);
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->installed.store)), ==, 1);
+  NuvashaLauncherContentFile *remaining = g_ptr_array_index (page->installed.files, 0);
+  g_assert_true (remaining->update_locked);
+  g_assert_cmpint (g_remove (remaining->path), ==, 0);
+  g_assert_cmpint (g_rmdir (dir), ==, 0);
+}
+
+typedef struct {
+  guint callbacks;
+  guint releases;
+  gboolean success;
+} FetchResult;
+
+static void
+record_install (gboolean success, gpointer data)
+{
+  FetchResult *result = data;
+  g_assert_cmpuint (result->releases, ==, 0);
+  result->callbacks++;
+  result->success = success;
+}
+
+static void
+release_install (gpointer data)
+{
+  FetchResult *result = data;
+  g_assert_cmpuint (result->callbacks, ==, 1);
+  result->releases++;
+}
+
+static void
+test_file_replacement (NuvashaLauncherContentPage *page, const char *base)
+{
+  g_autofree char *url = g_strconcat (base, "/payload", NULL);
+  g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "new bytes", -1);
+  g_autofree char *old = g_build_filename (page->folder, "old.jar.disabled", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (page->folder, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (old, "old bytes", -1, NULL));
+  NuvashaLauncherCatalogFile file = {
+    .filename = "replacement.jar", .url = url, .sha1 = hash, .primary = TRUE
+  };
+  g_autoptr (GPtrArray) artifacts = g_ptr_array_new ();
+  g_ptr_array_add (artifacts, &file);
+  NuvashaLauncherCatalogVersion version = {
+    .files = artifacts, .name = "New version", .version_id = "v2", .project_id = "localmod"
+  };
+  for (guint pass = 0; pass < 2; pass++)
+    {
+      g_autoptr (GCancellable) cancel = g_cancellable_new ();
+      GPtrArray *files = g_ptr_array_new_with_free_func ((GDestroyNotify) content_install_file_free);
+      InstallFile *install = content_install_file_of (&version, old, TRUE, "Test");
+      g_assert_nonnull (install);
+      g_assert_cmpstr (install->filename, ==, "replacement.jar" NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX);
+      g_autofree char *dest = g_build_filename (page->folder, install->filename, NULL);
+      g_ptr_array_add (files, install);
+      FetchResult result = { 0 };
+      if (!pass)
+        g_cancellable_cancel (cancel);
+      content_install_start_fetch_with_callback (page, files, cancel, record_install,
+                                                 &result, release_install);
+      gint64 until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+      while (!result.releases && g_get_monotonic_time () < until)
+        {
+          g_main_context_iteration (NULL, FALSE);
+          g_usleep (1000);
+        }
+      g_assert_cmpuint (result.callbacks, ==, 1);
+      g_assert_cmpuint (result.releases, ==, 1);
+      g_assert_cmpint (result.success, ==, pass);
+      g_assert_false (nuvashalauncher_instance_has_file_changes (page->instance));
+      g_assert_false (g_file_test (pass ? old : dest, G_FILE_TEST_EXISTS));
+      g_autofree char *contents = NULL;
+      g_assert_true (g_file_get_contents (pass ? dest : old, &contents, NULL, NULL));
+      g_assert_cmpstr (contents, ==, pass ? "new bytes" : "old bytes");
+    }
+}
+
+static void
+test_curseforge_details (AdwNavigationView *nav, GtkWidget *parent, const char *base)
+{
+  /* Project images require HTTPS. Seed the isolated cache so the real
+   * image decoder and layout run without any external request. */
+  g_autofree char *cache = nuvashalauncher_icon_cache_directory ();
+  g_assert_cmpint (g_mkdir_with_parents (cache, 0700), ==, 0);
+  g_autofree char *hash = g_compute_checksum_for_string (
+    G_CHECKSUM_SHA256, "https://example.invalid/preview.png", -1);
+  g_autofree char *leaf = g_strconcat (hash, ".image", NULL);
+  g_autofree char *path = g_build_filename (cache, leaf, NULL);
+  g_autoptr (GdkPixbuf) image = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, 8, 4);
+  gdk_pixbuf_fill (image, 0x2266aaff);
+  g_assert_true (gdk_pixbuf_save (image, path, "png", NULL, NULL));
+  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_set_api_key ("test-only");
+  NuvashaLauncherCatalogProject project = { .project_id = "123", .title = "Local" };
+  nuvashalauncher_modrinth_project_present (parent, &project);
+  GtkWidget *details = GTK_WIDGET (adw_navigation_view_get_visible_page (nav));
+  GtkWidget *last = wait_for_text (details, "Last paragraph");
+  g_assert_cmpfloat (gtk_label_get_xalign (GTK_LABEL (last)), ==, 1.0);
+  GtkWidget *center = wait_for_text (details, "Centered & readable");
+  g_assert_cmpfloat (gtk_label_get_xalign (GTK_LABEL (center)), ==, 0.5);
+  GtkWidget *expander = find_by_type (details, GTK_TYPE_EXPANDER);
+  g_assert_nonnull (expander);
+  gtk_expander_set_expanded (GTK_EXPANDER (expander), TRUE);
+  g_assert_nonnull (find_text (details, "More info"));
+  g_assert_null (find_text (details, "Hidden text"));
+  g_assert_null (find_text (details, "Hidden rules"));
+  GtkWidget *source = wait_for_text (details, "Source");
+  GtkWidget *link = gtk_widget_get_ancestor (source, GTK_TYPE_LINK_BUTTON);
+  g_assert_cmpstr (gtk_link_button_get_uri (GTK_LINK_BUTTON (link)), ==,
+                   "https://example.invalid/source");
+  g_assert_null (find_text (details, "Issues"));
+  g_assert_null (find_text (details, "Wiki"));
+  gint64 until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  GtkWidget *picture;
+  while (!(picture = find_by_type (details, GTK_TYPE_PICTURE)) && g_get_monotonic_time () < until)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+  g_assert_nonnull (picture);
+  GdkPaintable *paintable = gtk_picture_get_paintable (GTK_PICTURE (picture));
+  g_assert_cmpint (gdk_paintable_get_intrinsic_width (paintable), ==, 8);
+  g_assert_cmpint (gdk_paintable_get_intrinsic_height (paintable), ==, 4);
+  g_assert_true (adw_navigation_view_pop (nav));
+  nuvashalauncher_curseforge_set_api_key (NULL);
+  nuvashalauncher_curseforge_set_base_url (NULL);
+}
+
+static void
+test_pack_filters (NuvashaLauncherDownloadModpackDialog *packs, const char *base)
+{
+  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_set_api_key ("test-only");
+  GtkWidget *popup = GTK_WIDGET (packs->filter_popover);
+  modpack_load_categories (packs);
+  GtkWidget *category = wait_for_text (popup, "Adventure");
+  GtkCheckButton *button = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (category, GTK_TYPE_CHECK_BUTTON));
+  gtk_check_button_set_active (button, TRUE);
+  g_assert_cmpuint (packs->filter_categories->len, ==, 1);
+  gtk_check_button_set_active (button, FALSE);
+  g_assert_cmpuint (packs->filter_categories->len, ==, 0);
+  GtkWidget *loader = wait_for_text (popup, "Quilt");
+  GtkCheckButton *quilt = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (loader, GTK_TYPE_CHECK_BUTTON));
+  gtk_check_button_set_active (quilt, TRUE);
+  g_assert_cmpstr (g_ptr_array_index (packs->filter_loaders, 0), ==, "quilt");
+  gtk_check_button_set_active (quilt, FALSE);
+  g_assert_cmpuint (packs->filter_loaders->len, ==, 0);
+  GtkWidget *versions = GTK_WIDGET (packs->filter_version_dropdown);
+  GtkDropDown *provider = GTK_DROP_DOWN (gtk_widget_get_prev_sibling (versions));
+  gtk_drop_down_set_selected (provider, 1);
+  modpack_load_categories (packs);
+  wait_for_text (GTK_WIDGET (packs), "CF pack");
+  category = wait_for_text (popup, "Pack quests");
+  g_assert_null (find_text (popup, "CF tools"));
+  button = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (category, GTK_TYPE_CHECK_BUTTON));
+  gtk_check_button_set_active (button, TRUE);
+  gtk_drop_down_set_selected (GTK_DROP_DOWN (gtk_widget_get_next_sibling (versions)), 2);
+  wait_for_text (GTK_WIDGET (packs), "Filtered pack");
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (packs->results_store)), ==, 1);
+  gtk_drop_down_set_selected (provider, 0);
+  g_assert_cmpuint (packs->filter_categories->len, ==, 0);
+  modpack_load_categories (packs);
+  wait_for_text (popup, "Adventure");
+
+  nuvashalauncher_curseforge_set_api_key (NULL);
+  nuvashalauncher_curseforge_set_base_url (NULL);
+}
+
+static void
+test_provider_switch (NuvashaLauncherContentPage *page, const char *base)
+{
+  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_set_api_key ("test-only");
+  GtkWidget *box = GTK_WIDGET (page->browse.filter_box);
+  GtkDropDown *provider = GTK_DROP_DOWN (gtk_widget_get_first_child (box));
+  gtk_drop_down_set_selected (provider, 1);
+  wait_for_text (GTK_WIDGET (page), "CF result");
+  GtkWidget *label = wait_for_text (box, "CF tools");
+  g_assert_null (find_text (box, "Pack quests"));
+  GtkCheckButton *tools = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (label, GTK_TYPE_CHECK_BUTTON));
+  gtk_check_button_set_active (tools, TRUE);
+  g_assert_cmpuint (page->browse.model->categories->len, ==, 1);
+  g_assert_cmpstr (g_ptr_array_index (page->browse.model->categories, 0), ==, "42");
+  provider = GTK_DROP_DOWN (gtk_widget_get_first_child (box));
+  GtkDropDown *sort = GTK_DROP_DOWN (gtk_widget_get_next_sibling (GTK_WIDGET (provider)));
+  gtk_drop_down_set_selected (sort, 2);
+  GtkWidget *forge_label = wait_for_text (box, "Forge");
+  GtkCheckButton *forge = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (forge_label, GTK_TYPE_CHECK_BUTTON));
+  gboolean initial = gtk_check_button_get_active (forge);
+  guint before = page->browse.loaders->len;
+  gtk_check_button_set_active (forge, !initial);
+  g_assert_cmpuint (page->browse.loaders->len, ==, initial ? before - 1 : before + 1);
+  gtk_check_button_set_active (forge, initial);
+  g_assert_cmpuint (page->browse.loaders->len, ==, before);
+  wait_for_text (GTK_WIDGET (page), "Filtered result");
+  gtk_drop_down_set_selected (provider, 0);
+  g_assert_false (page->browse.use_curseforge);
+  g_assert_cmpuint (page->browse.model->categories->len, ==, 0);
+  wait_for_text (box, "Adventure");
+  g_assert_null (find_text (box, "CF tools"));
+  nuvashalauncher_curseforge_set_base_url (NULL);
+  nuvashalauncher_curseforge_set_api_key (NULL);
+}
+
+static void
+test_catalog_navigation (NuvashaLauncherContentPage *page, NuvashaLauncherInstanceManager *manager)
+{
+  CatalogFixture fixture = { 0 };
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  soup_server_add_handler (server, NULL, serve_catalog, &fixture, NULL);
+  g_assert_true (soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, NULL));
+  GSList *uris = soup_server_get_uris (server);
+  g_autofree char *base = g_strdup_printf ("http://127.0.0.1:%d/v2", g_uri_get_port (uris->data));
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  nuvashalauncher_modrinth_set_base_url (base);
+
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  AdwNavigationView *nav = ADW_NAVIGATION_VIEW (adw_navigation_view_new ());
+  AdwNavigationPage *home = adw_navigation_page_new (GTK_WIDGET (page), "Mods");
+  adw_navigation_view_add (nav, home);
+  adw_window_set_content (ADW_WINDOW (window), GTK_WIDGET (nav));
+  gtk_window_present (window);
+  gtk_toggle_button_set_active (page->switcher_browse, TRUE);
+  gint64 until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (!g_list_model_get_n_items (G_LIST_MODEL (page->browse.store)) && g_get_monotonic_time () < until)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->browse.store)), ==, 1);
+
+  NuvashaLauncherCatalogProject project = {
+    .project_id = "localmod", .title = "A & B", .description = "Summary <literal>"
+  };
+  nuvashalauncher_modrinth_project_present (GTK_WIDGET (page), &project);
+  GtkWidget *details = GTK_WIDGET (adw_navigation_view_get_visible_page (nav));
+  g_assert_nonnull (find_text (details, project.description));
+  GtkWidget *retry = gtk_widget_get_ancestor (wait_for_text (details, "Retry"), GTK_TYPE_BUTTON);
+  g_signal_emit_by_name (retry, "clicked");
+  wait_for_text (details, "End of description");
+  g_assert_nonnull (find_text (details, "Local heading"));
+  g_assert_null (find_text (details, "Retry"));
+  g_assert_cmpuint (fixture.details_attempts, ==, 2);
+  g_assert_true (adw_navigation_view_pop (nav));
+  g_assert_true (adw_navigation_view_get_visible_page (nav) == home);
+  g_assert_true (gtk_toggle_button_get_active (page->switcher_browse));
+  nuvashalauncher_content_page_choose_version (page, &project);
+  AdwDialog *picker = page->browse.version_picker;
+  g_assert_nonnull (picker);
+  wait_for_text (GTK_WIDGET (picker), "Stable & ready  ·  2026-01-01");
+  g_assert_nonnull (find_text (GTK_WIDGET (picker), "2.0"));
+  adw_dialog_force_close (picker);
+
+  GPtrArray *projects = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_catalog_project_free);
+  g_ptr_array_add (projects, nuvashalauncher_catalog_project_copy (&project));
+  nuvashalauncher_content_page_start_batch_plan (page, projects);
+  wait_for_text (GTK_WIDGET (window), "Install the following mod?");
+  AdwAlertDialog *confirm = ADW_ALERT_DIALOG (adw_window_get_visible_dialog (ADW_WINDOW (window)));
+  g_assert_nonnull (strstr (adw_alert_dialog_get_body (confirm), project.title));
+  adw_dialog_force_close (ADW_DIALOG (confirm));
+
+  NuvashaLauncherDownloadModpackDialog *packs =
+    nuvashalauncher_download_modpack_dialog_new (manager);
+  adw_dialog_present (ADW_DIALOG (packs), GTK_WIDGET (window));
+  NuvashaLauncherCatalogProject pack = { .project_id = "pack", .title = "Local Pack" };
+  test_pack_filters (packs, base);
+  modpack_choose_version (packs, &pack);
+  g_assert_nonnull (packs->version_picker);
+  wait_for_text (GTK_WIDGET (packs->version_picker), "Pack release");
+  adw_dialog_force_close (packs->version_picker);
+  adw_dialog_force_close (ADW_DIALOG (packs));
+  test_update_confirmation (page, ADW_WINDOW (window));
+  nuvashalauncher_content_page_on_filter_clicked (NULL, page);
+  GtkWidget *category = wait_for_text (GTK_WIDGET (page->browse.filter_box), "Adventure");
+  GtkCheckButton *check = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (category, GTK_TYPE_CHECK_BUTTON));
+  gtk_check_button_set_active (check, TRUE);
+  g_assert_cmpuint (page->browse.model->categories->len, ==, 1);
+  g_assert_cmpstr (g_ptr_array_index (page->browse.model->categories, 0), ==, "adventure");
+  gtk_check_button_set_active (check, FALSE);
+  g_assert_cmpuint (page->browse.model->categories->len, ==, 0);
+  test_curseforge_details (nav, GTK_WIDGET (page), base);
+  test_file_replacement (page, base);
+  nuvashalauncher_content_browser_model_set_query (page->browse.model, "pagination");
+  nuvashalauncher_content_page_run_search (page, FALSE);
+  wait_for_text (GTK_WIDGET (page), "Page one");
+  g_assert_cmpuint (page->browse.model->offset, ==, 1);
+
+  g_autoptr (GtkAdjustment) scroll = gtk_adjustment_new (0, 0, 100, 1, 10, 20);
+  nuvashalauncher_content_page_on_scroll_changed (scroll, page);
+  g_assert_false (page->browse.model->loading_page);
+  gtk_adjustment_set_value (scroll, 80);
+  nuvashalauncher_content_page_on_scroll_changed (scroll, page);
+  until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (!gtk_widget_get_visible (GTK_WIDGET (page->browse.retry_row)) &&
+         g_get_monotonic_time () < until)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+  g_assert_true (gtk_widget_get_visible (GTK_WIDGET (page->browse.retry_row)));
+  g_assert_cmpuint (page->browse.model->offset, ==, 1);
+  g_assert_nonnull (find_text (GTK_WIDGET (page), "Page one"));
+  nuvashalauncher_content_page_on_retry_page_clicked (NULL, page);
+  wait_for_text (GTK_WIDGET (page), "Page two");
+  g_assert_nonnull (find_text (GTK_WIDGET (page), "Page one"));
+  g_assert_false (gtk_widget_get_visible (GTK_WIDGET (page->browse.retry_row)));
+  g_assert_cmpuint (page->browse.model->offset, ==, 2);
+  nuvashalauncher_content_page_on_scroll_changed (scroll, page);
+  until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (page->browse.model->loading_page && g_get_monotonic_time () < until)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+  g_assert_false (page->browse.model->loading_page);
+  g_assert_nonnull (find_text (GTK_WIDGET (page), "Page two"));
+  g_assert_cmpuint (fixture.empty_pages, ==, 1);
+  nuvashalauncher_content_page_on_scroll_changed (scroll, page);
+  g_assert_false (page->browse.model->loading_page);
+  g_assert_cmpuint (fixture.page_attempts, ==, 2);
+  test_provider_switch (page, base);
+
+  gtk_window_destroy (window);
+  nuvashalauncher_modrinth_set_base_url (NULL);
+}
+
+static void
+wait_for_server_io (NuvashaLauncherServersPage *page)
+{
+  gint64 until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (page->load_cancellable || page->save_in_flight)
+    {
+      g_assert_cmpint (g_get_monotonic_time (), <, until);
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (1000);
+    }
+}
+
+static void
+test_server_edits (NuvashaLauncherInstance *instance)
+{
+  AdwWindow *window = ADW_WINDOW (adw_window_new ());
+  NuvashaLauncherServersPage *page = nuvashalauncher_servers_page_new (instance, NULL);
+  adw_window_set_content (window, GTK_WIDGET (page));
+  gtk_window_present (GTK_WINDOW (window));
+  wait_for_server_io (page);
+  for (guint i = 0; i < 3; i++)
+    {
+      servers_page_present_dialog (page, i != 0, 0);
+      AdwDialog *dialog = adw_window_get_visible_dialog (window);
+      g_assert_nonnull (dialog);
+      GtkWidget *save = adw_dialog_get_default_widget (dialog);
+      GtkEditable *ip = GTK_EDITABLE (gtk_widget_get_template_child (
+        GTK_WIDGET (dialog), G_OBJECT_TYPE (dialog), "ip_row"));
+      GtkEditable *name = GTK_EDITABLE (gtk_widget_get_template_child (
+        GTK_WIDGET (dialog), G_OBJECT_TYPE (dialog), "name_row"));
+      AdwComboRow *policy = ADW_COMBO_ROW (gtk_widget_get_template_child (
+        GTK_WIDGET (dialog), G_OBJECT_TYPE (dialog), "policy_row"));
+      if (!i)
+        {
+          gtk_editable_set_text (ip, "   ");
+          g_assert_false (gtk_widget_get_sensitive (save));
+          gtk_editable_set_text (ip, "  play.example.org  ");
+          adw_combo_row_set_selected (policy, 2);
+        }
+      else
+        {
+          g_assert_cmpstr (gtk_editable_get_text (ip), ==, "play.example.org");
+          g_assert_cmpuint (adw_combo_row_get_selected (policy), ==, 2);
+          gtk_editable_set_text (name, "  Friends & family  ");
+          if (i == 2)
+            gtk_editable_set_text (ip, "new.example.org");
+        }
+      g_assert_true (gtk_widget_get_sensitive (save));
+      g_signal_emit_by_name (save, "clicked");
+      wait_for_server_io (page);
+      nuvashalauncher_servers_page_reload (page);
+      wait_for_server_io (page);
+      g_assert_cmpuint (page->servers->len, ==, 1);
+      ServerEntry *entry = g_ptr_array_index (page->servers, 0);
+      g_assert_cmpstr (entry->name, ==, i ? "Friends & family" : "play.example.org");
+      g_assert_cmpstr (entry->ip, ==, i == 2 ? "new.example.org" : "play.example.org");
+      g_assert_true (entry->has_accept_textures);
+      g_assert_cmpint (entry->accept_textures, ==, 0);
+      if (!i)
+        entry->icon_b64 = g_strdup ("YWJj");
+      else if (i == 1)
+        g_assert_cmpstr (entry->icon_b64, ==, "YWJj");
+      else
+        g_assert_null (entry->icon_b64);
+    }
+  gtk_editable_set_text (GTK_EDITABLE (page->search_bar), "play.example");
+  servers_page_filter_rows (page);
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->filter_model)), ==, 0);
+  gtk_editable_set_text (GTK_EDITABLE (page->search_bar), "FRIENDS");
+  servers_page_filter_rows (page);
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->filter_model)), ==, 1);
+  gtk_window_destroy (GTK_WINDOW (window));
+}
+
+static WorldEntry *
+wait_for_world (NuvashaLauncherWorldsPage *page, const char *name, guint count)
+{
+  gint64 until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (g_get_monotonic_time () < until)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      if (page->worlds->len == count)
+        for (guint i = 0; i < count; i++)
+          {
+            WorldEntry *entry = g_ptr_array_index (page->worlds, i);
+            if (g_strcmp0 (entry->name, name) == 0)
+              return entry;
+          }
+      g_usleep (1000);
+    }
+  g_error ("Missing world %s in list of %u", name, page->worlds->len);
+}
+
+static void
+confirm_world_action (AdwWindow *window, const char *button, const char *new_name)
+{
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_window_get_visible_dialog (window));
+  g_assert_nonnull (dialog);
+  if (new_name)
+    gtk_editable_set_text (GTK_EDITABLE (adw_alert_dialog_get_extra_child (dialog)), new_name);
+  else
+    g_assert_cmpstr (adw_alert_dialog_get_default_response (dialog), ==, "cancel");
+  GtkWidget *label = wait_for_text (GTK_WIDGET (dialog), button);
+  g_signal_emit_by_name (gtk_widget_get_ancestor (label, GTK_TYPE_BUTTON), "clicked");
+}
+
+static void
+test_world_lifecycle (NuvashaLauncherInstance *instance)
+{
+  AdwWindow *window = ADW_WINDOW (adw_window_new ());
+  NuvashaLauncherWorldsPage *page = nuvashalauncher_worlds_page_new (instance, NULL);
+  g_autofree char *region = g_build_filename (page->saves_dir, "base", "region", NULL);
+  g_autofree char *chunk = g_build_filename (region, "r.0.0.mca", NULL);
+  g_autofree char *lock = g_build_filename (page->saves_dir, "base", "session.lock", NULL);
+  g_autofree char *level = g_build_filename (page->saves_dir, "base", "level.dat", NULL);
+  g_autofree char *reserved = g_build_filename (page->saves_dir, "base Copy", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (region, 0700), ==, 0);
+  g_assert_cmpint (g_mkdir (reserved, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (chunk, "terrain", -1, NULL));
+  g_assert_true (g_file_set_contents (lock, "locked", -1, NULL));
+  g_autoptr (NuvashaLauncherNbtTag) root =
+    nuvashalauncher_nbt_tag_new (NUVASHALAUNCHER_NBT_COMPOUND, "");
+  NuvashaLauncherNbtTag *data = nuvashalauncher_nbt_tag_new (NUVASHALAUNCHER_NBT_COMPOUND, "Data");
+  NuvashaLauncherNbtTag *gen =
+    nuvashalauncher_nbt_tag_new (NUVASHALAUNCHER_NBT_COMPOUND, "WorldGenSettings");
+  nuvashalauncher_nbt_compound_set (root, data);
+  nuvashalauncher_nbt_compound_set (data, gen);
+  nuvashalauncher_nbt_compound_set (gen, nuvashalauncher_nbt_new_long ("seed", -12345));
+  nuvashalauncher_nbt_compound_set (data, nuvashalauncher_nbt_new_long ("RandomSeed", 77));
+  nuvashalauncher_nbt_compound_set (data, nuvashalauncher_nbt_new_string ("LevelName", "A & B"));
+  nuvashalauncher_nbt_compound_set (data, nuvashalauncher_nbt_new_int ("GameType", 1));
+  g_assert_true (nuvashalauncher_nbt_write_file (root, level, TRUE, NULL));
+
+  adw_window_set_content (window, GTK_WIDGET (page));
+  gtk_window_present (GTK_WINDOW (window));
+  WorldEntry *original = wait_for_world (page, "A & B", 1);
+  g_assert_true (original->has_seed);
+  g_assert_cmpint (original->seed, ==, -12345);
+  g_assert_cmpstr (worlds_page_game_type_label (original->game_type), ==, "Creative");
+  worlds_page_duplicate_world (page, original);
+  WorldEntry *copy = wait_for_world (page, "A & B (Copy)", 2);
+  g_assert_cmpstr (copy->folder_name, ==, "base Copy (1)");
+  g_autofree char *copy_lock = g_build_filename (copy->path, "session.lock", NULL);
+  g_autofree char *copy_chunk = g_build_filename (copy->path, "region", "r.0.0.mca", NULL);
+  g_assert_false (g_file_test (copy_lock, G_FILE_TEST_EXISTS));
+  g_autofree char *contents = NULL;
+  g_assert_true (g_file_get_contents (copy_chunk, &contents, NULL, NULL));
+  g_assert_cmpstr (contents, ==, "terrain");
+  worlds_page_rename_world (page, copy);
+  confirm_world_action (window, "Rename", "New <world>");
+  copy = wait_for_world (page, "New <world>", 2);
+  g_assert_cmpint (copy->seed, ==, -12345);
+  worlds_page_delete_world (page, copy);
+  confirm_world_action (window, "Delete", NULL);
+  wait_for_world (page, "A & B", 1);
+  g_assert_false (g_file_test (copy_chunk, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (chunk, G_FILE_TEST_IS_REGULAR));
+  g_assert_true (g_file_test (lock, G_FILE_TEST_IS_REGULAR));
+  gtk_window_destroy (GTK_WINDOW (window));
+}
+
 /* A page of a kind of content opens as the list alone: the project is the
  * other half of a split view, and is only filled when one is opened. This
  * is the state the split has to start in, and moving the split without
@@ -326,6 +1034,9 @@ test_content_page_starts_single (void)
   g_assert_false (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (browse)));
   g_assert_true (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (installed)));
 
+  test_catalog_navigation (page, manager);
+  test_server_edits (instance);
+  test_world_lifecycle (instance);
   g_object_unref (instance);
   g_print ("ok - a content page opens as the list alone\n");
 }
@@ -388,6 +1099,7 @@ main (int argc, char **argv)
   /* The markup audit counts through the structured log writer. */
   g_log_set_writer_func (count_markup_warning, NULL, NULL);
 
+  adw_init ();
   test_markup ();
   test_row_activation ();
   test_icon_decode ();

@@ -634,28 +634,43 @@ test_probing_parses_the_report (void)
   nuvashalauncher_java_free (call.single);
 }
 
+static char *
+counting_java_script (const char *counter_path, const char *report)
+{
+  return g_strdup_printf (
+    "#!/bin/sh\n"
+    "echo x >> \"%s\"\n"
+    "cat <<'NUVASHALAUNCHER_REPORT'\n"
+    "%s"
+    "NUVASHALAUNCHER_REPORT\n",
+    counter_path, report);
+}
+
+static void
+assert_java_17_probe (const char *script_path)
+{
+  JavaCall call = { 0 };
+  call.operation = nuvashalauncher_java_probe_async (script_path, single_finished, &call);
+  run_one (&call.run);
+  g_assert_no_error (call.error);
+  g_assert_nonnull (call.single);
+  g_assert_cmpint (call.single->major_version, ==, 17);
+  nuvashalauncher_java_free (call.single);
+}
+
+static const char java17_report[] =
+    "openjdk version \"17.0.10\" 2024-01-16\n"
+    "OpenJDK Runtime Environment (build 17.0.10+7)\n"
+    "OpenJDK 64-Bit Server VM (build 17.0.10+7, mixed mode)\n";
+
 static void
 test_probing_caches_and_invalidates (void)
 {
   g_autofree char *dir = fake_java_dir ();
   g_autofree char *counter_path = g_build_filename (dir, "count", NULL);
   g_autofree char *script_path = g_build_filename (dir, "java-cached", NULL);
-  g_autofree char *script_v21 = g_strdup_printf (
-    "#!/bin/sh\n"
-    "echo x >> \"%s\"\n"
-    "cat <<'NUVASHALAUNCHER_REPORT'\n"
-    "%s"
-    "NUVASHALAUNCHER_REPORT\n",
-    counter_path, report_with_settings);
-  g_autofree char *script_v17 = g_strdup_printf (
-    "#!/bin/sh\n"
-    "echo x >> \"%s\"\n"
-    "cat <<'NUVASHALAUNCHER_REPORT'\n"
-    "openjdk version \"17.0.10\" 2024-01-16\n"
-    "OpenJDK Runtime Environment (build 17.0.10+7)\n"
-    "OpenJDK 64-Bit Server VM (build 17.0.10+7, mixed mode)\n"
-    "NUVASHALAUNCHER_REPORT\n",
-    counter_path);
+  g_autofree char *script_v21 = counting_java_script (counter_path, report_with_settings);
+  g_autofree char *script_v17 = counting_java_script (counter_path, java17_report);
   g_autofree char *counts = NULL;
   gsize len = 0;
 
@@ -681,15 +696,7 @@ test_probing_caches_and_invalidates (void)
   g_assert_true (g_file_set_contents (script_path, script_v17, -1, NULL));
   g_assert_cmpint (g_chmod (script_path, 0755), ==, 0);
 
-  {
-    JavaCall call = { 0 };
-    call.operation = nuvashalauncher_java_probe_async (script_path, single_finished, &call);
-    run_one (&call.run);
-    g_assert_no_error (call.error);
-    g_assert_nonnull (call.single);
-    g_assert_cmpint (call.single->major_version, ==, 17);
-    nuvashalauncher_java_free (call.single);
-  }
+  assert_java_17_probe (script_path);
 
   g_assert_true (g_file_get_contents (counter_path, &counts, &len, NULL));
   g_assert_cmpuint (len, ==, 4); /* two "x\n" */
@@ -703,22 +710,8 @@ test_probe_cache_persists_to_disk (void)
   g_autofree char *script_path = g_build_filename (dir, "java-disk-cached", NULL);
   g_autofree char *cache_path = g_build_filename (g_get_user_cache_dir (),
                                                   "nuvashalauncher", "java-cache.json", NULL);
-  g_autofree char *script_v21 = g_strdup_printf (
-    "#!/bin/sh\n"
-    "echo x >> \"%s\"\n"
-    "cat <<'NUVASHALAUNCHER_REPORT'\n"
-    "%s"
-    "NUVASHALAUNCHER_REPORT\n",
-    counter_path, report_with_settings);
-  g_autofree char *script_v17 = g_strdup_printf (
-    "#!/bin/sh\n"
-    "echo x >> \"%s\"\n"
-    "cat <<'NUVASHALAUNCHER_REPORT'\n"
-    "openjdk version \"17.0.10\" 2024-01-16\n"
-    "OpenJDK Runtime Environment (build 17.0.10+7)\n"
-    "OpenJDK 64-Bit Server VM (build 17.0.10+7, mixed mode)\n"
-    "NUVASHALAUNCHER_REPORT\n",
-    counter_path);
+  g_autofree char *script_v21 = counting_java_script (counter_path, report_with_settings);
+  g_autofree char *script_v17 = counting_java_script (counter_path, java17_report);
   g_autofree char *counts = NULL;
   gsize len = 0;
 
@@ -759,15 +752,7 @@ test_probe_cache_persists_to_disk (void)
   g_assert_true (g_file_set_contents (script_path, script_v17, -1, NULL));
   g_assert_cmpint (g_chmod (script_path, 0755), ==, 0);
   nuvashalauncher_java_cache_reset_for_tests ();
-  {
-    JavaCall call = { 0 };
-    call.operation = nuvashalauncher_java_probe_async (script_path, single_finished, &call);
-    run_one (&call.run);
-    g_assert_no_error (call.error);
-    g_assert_nonnull (call.single);
-    g_assert_cmpint (call.single->major_version, ==, 17);
-    nuvashalauncher_java_free (call.single);
-  }
+  assert_java_17_probe (script_path);
 
   g_assert_true (g_file_get_contents (counter_path, &counts, &len, NULL));
   g_assert_cmpuint (len, ==, 4); /* two "x\n" */

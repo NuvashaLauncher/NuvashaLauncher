@@ -9,11 +9,16 @@
 
 #include <gio/gio.h>
 
+#include "content/content-index.h"
+#include "curseforge/curseforge.h"
 #include "instance/instance.h"
 #include "modpack/modpack.h"
 #include "util/task.h"
 
 G_BEGIN_DECLS
+
+NuvashaLauncherContentIndexEntry *nuvashalauncher_cf_modpack_index_entry (
+  const NuvashaLauncherCurseforgeFile *file, const char *path);
 
 typedef struct {
   guint project_id;
@@ -76,12 +81,6 @@ gboolean nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfEx
                                                        const char                          *dest_zip_path,
                                                        GCancellable                        *cancellable,
                                                        GError                             **error);
-
-gboolean nuvashalauncher_cf_modpack_export_zip (NuvashaLauncherInstance *instance,
-                                                const char              *dest_zip_path,
-                                                const char              *pack_version,
-                                                const char              *author,
-                                                GError                 **error);
 
 NuvashaLauncherTaskScope *nuvashalauncher_cf_modpack_export_async (
   NuvashaLauncherInstance                  *instance,

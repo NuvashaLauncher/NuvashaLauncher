@@ -23,7 +23,8 @@ struct _NuvashaLauncherInstanceManager
   gboolean save_in_flight;
   gboolean save_dirty;
   guint64 save_generation;
-  GPtrArray *flush_tasks;
+  gboolean flush_requested;
+  gboolean save_failed;
   GMutex save_io_mutex;
 
   guint dir_check_debounce_source;

@@ -195,8 +195,14 @@ test_settings_all_properties (void)
   g_assert_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID);
   g_clear_error (&error);
   g_assert_cmpstr (nuvashalauncher_settings_get_curseforge_api_key (settings), ==, "$2a$10$testkey");
+  g_autoptr (NuvashaLauncherSettings) restored = nuvashalauncher_settings_new ();
+  g_assert_cmpstr (nuvashalauncher_settings_get_curseforge_api_key (restored), ==, "$2a$10$testkey");
   g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (settings, "", &error));
   g_assert_no_error (error);
+
+  g_clear_object (&restored);
+  restored = nuvashalauncher_settings_new ();
+  g_assert_cmpstr (nuvashalauncher_settings_get_curseforge_api_key (restored), ==, "");
 
   /* Min memory, PermGen, hide-on-launch, show-logs-on-crash. */
   g_assert_true (nuvashalauncher_settings_set_default_min_memory_mib (settings, 1024, &error));

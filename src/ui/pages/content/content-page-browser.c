@@ -16,6 +16,10 @@
 #define RESULTS_PER_PAGE 20
 #define SEARCH_DELAY_MS 300
 
+static const char *const sort_values[] = {
+  "downloads", "relevance", "newest", "updated", "follows"
+};
+
 /* Internal Browse/search workflow for NuvashaLauncherContentPage. */
 
 /* ---------------------------------------------------------- *
@@ -649,9 +653,6 @@ on_content_sort_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
   GtkDropDown *drop = GTK_DROP_DOWN (object);
-  static const char *const sort_values[] = {
-    "downloads", "relevance", "newest", "updated", "follows"
-  };
   guint selected = gtk_drop_down_get_selected (drop);
 
   if (selected >= G_N_ELEMENTS (sort_values))
@@ -691,9 +692,6 @@ fill_categories (NuvashaLauncherContentPage *self, GPtrArray *categories)
   }
 
   {
-    static const char *const sort_values[] = {
-      "downloads", "relevance", "newest", "updated", "follows"
-    };
     GtkStringList *sort_model = gtk_string_list_new ((const char *[]) {
       _("Downloads"), _("Relevance"), _("Newest"), _("Recently updated"),
       _("Followers"), NULL });
@@ -983,31 +981,8 @@ on_loader_toggled (GtkCheckButton *button, gpointer user_data)
   if (loader == NULL || self->browse.loaders == NULL)
     return;
 
-  if (gtk_check_button_get_active (button))
-    {
-      gboolean seen = FALSE;
-      for (guint i = 0; i < self->browse.loaders->len; i++)
-        if (g_strcmp0 (g_ptr_array_index (self->browse.loaders, i), loader) == 0)
-          {
-            seen = TRUE;
-            break;
-          }
-      if (!seen)
-        g_ptr_array_add (self->browse.loaders, g_strdup (loader));
-    }
-  else
-    {
-      GPtrArray *kept = g_ptr_array_new_with_free_func (g_free);
-      for (guint i = 0; i < self->browse.loaders->len; i++)
-        {
-          const char *one = g_ptr_array_index (self->browse.loaders, i);
-          if (g_strcmp0 (one, loader) != 0)
-            g_ptr_array_add (kept, g_strdup (one));
-        }
-      g_clear_pointer (&self->browse.loaders, g_ptr_array_unref);
-      self->browse.loaders = kept;
-    }
-
+  nuvashalauncher_browser_set_filter (self->browse.loaders, loader,
+                                      gtk_check_button_get_active (button));
   self->browse.model->offset = 0;
   self->browse.filter_dirty = TRUE;
   nuvashalauncher_content_page_on_search_changed (NULL, self);
@@ -1023,25 +998,8 @@ on_category_toggled (GtkCheckButton *button, gpointer user_data)
   if (category == NULL)
     return;
 
-  if (gtk_check_button_get_active (button))
-    g_ptr_array_add (self->browse.model->categories, g_strdup (category));
-  else
-    {
-
-      GPtrArray *kept = g_ptr_array_new_with_free_func (g_free);
-
-      for (guint i = 0; i < self->browse.model->categories->len; i++)
-        {
-          const char *one = g_ptr_array_index (self->browse.model->categories, i);
-
-          if (g_strcmp0 (one, category) != 0)
-            g_ptr_array_add (kept, g_strdup (one));
-        }
-
-      g_clear_pointer (&self->browse.model->categories, g_ptr_array_unref);
-      self->browse.model->categories = kept;
-    }
-
+  nuvashalauncher_browser_set_filter (self->browse.model->categories, category,
+                                      gtk_check_button_get_active (button));
   self->browse.model->offset = 0;
   self->browse.filter_dirty = TRUE;
   nuvashalauncher_content_page_on_search_changed (NULL, self);

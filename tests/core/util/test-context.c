@@ -7,6 +7,31 @@
 #include "test-common.h"
 
 static void
+test_curseforge_key_setting (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
+  g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (settings, "", &error));
+  g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
+  NuvashaLauncherCurseforgeClient *client = nuvashalauncher_context_get_curseforge_client (ctx);
+  g_autofree char *fallback = g_strdup (nuvashalauncher_curseforge_client_get_api_key (client));
+
+  g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (
+    nuvashalauncher_context_get_settings (ctx), "test-key", &error));
+  g_assert_cmpstr (nuvashalauncher_curseforge_client_get_api_key (client), ==, "test-key");
+
+  g_clear_object (&ctx);
+  nuvashalauncher_curseforge_set_api_key (NULL);
+  ctx = nuvashalauncher_context_new ();
+  client = nuvashalauncher_context_get_curseforge_client (ctx);
+  g_assert_cmpstr (nuvashalauncher_curseforge_client_get_api_key (client), ==, "test-key");
+  g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (
+    nuvashalauncher_context_get_settings (ctx), "", &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (nuvashalauncher_curseforge_client_get_api_key (client), ==, fallback);
+}
+
+static void
 test_context_default_services (void)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
@@ -131,6 +156,7 @@ int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/context/curseforge-key", test_curseforge_key_setting);
   g_test_add_func ("/context/default-services", test_context_default_services);
   g_test_add_func ("/context/isolated-paths", test_context_isolated_paths);
   g_test_add_func ("/context/multi-instance-isolation", test_context_multi_instance_isolation);

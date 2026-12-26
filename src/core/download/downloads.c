@@ -82,13 +82,6 @@ nuvashalauncher_downloads_set_own_redirect_validator (
       self->service, validator);
 }
 
-void
-nuvashalauncher_downloads_set_redirect_validator (NuvashaLauncherDownloadRedirectFunc validator)
-{
-  nuvashalauncher_downloads_set_own_redirect_validator (
-    nuvashalauncher_downloads_get_default (), validator);
-}
-
 NuvashaLauncherDownloadService *
 nuvashalauncher_downloads_get_own_service (NuvashaLauncherDownloads *self)
 {

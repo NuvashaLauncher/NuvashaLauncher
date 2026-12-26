@@ -4,7 +4,6 @@
 
 #include "context.h"
 
-#include "accounts/secret-store.h"
 #include "curseforge/curseforge.h"
 #include "java/java.h"
 #include "modpack/modpack.h"
@@ -19,7 +18,6 @@ struct _NuvashaLauncherContext
   NuvashaLauncherDownloads *downloads;
   NuvashaLauncherDownloadService *download_service;
   NuvashaLauncherJavaProbeCache *java_cache;
-  gboolean owns_java_cache;
   NuvashaLauncherSkinActivityTracker *skin_tracker;
   NuvashaLauncherCurseforgeClient *curseforge_client;
   NuvashaLauncherModrinthClient *modrinth_client;
@@ -39,10 +37,7 @@ nuvashalauncher_context_dispose (GObject *object)
   g_clear_object (&self->skin_tracker);
   g_clear_object (&self->curseforge_client);
   g_clear_object (&self->modrinth_client);
-  if (self->owns_java_cache)
-    g_clear_pointer (&self->java_cache, nuvashalauncher_java_probe_cache_free);
-  else
-    self->java_cache = NULL;
+  g_clear_pointer (&self->java_cache, nuvashalauncher_java_probe_cache_free);
   self->download_service = NULL;
 
   G_OBJECT_CLASS (nuvashalauncher_context_parent_class)->dispose (object);
@@ -68,72 +63,12 @@ on_curseforge_api_key_notify (NuvashaLauncherSettings *settings,
 {
   const char *key = nuvashalauncher_settings_get_curseforge_api_key (settings);
   nuvashalauncher_curseforge_set_api_key (key);
-  nuvashalauncher_secret_store_save_api_key_async ("curseforge", key, NULL, NULL, NULL);
 }
 
-static void
-on_curseforge_api_key_loaded (GObject      *source G_GNUC_UNUSED,
-                              GAsyncResult *result,
-                              gpointer      user_data)
-{
-  g_autoptr (NuvashaLauncherContext) self = NUVASHALAUNCHER_CONTEXT (user_data);
-  g_autofree char *secret_key =
-    nuvashalauncher_secret_store_load_api_key_finish (result, NULL);
-
-  if (self->settings == NULL)
-    return;
-
-  if (secret_key != NULL && *secret_key != '\0')
-    {
-      if (g_strcmp0 (nuvashalauncher_settings_get_curseforge_api_key (self->settings),
-                     secret_key) != 0)
-        nuvashalauncher_curseforge_set_api_key (secret_key);
-      return;
-    }
-
-  /* One-time migration from legacy plaintext GSettings into libsecret. */
-  const char *legacy = nuvashalauncher_settings_get_curseforge_api_key (self->settings);
-  if (legacy != NULL && *legacy != '\0')
-    nuvashalauncher_secret_store_save_api_key_async ("curseforge", legacy, NULL, NULL, NULL);
-}
-
-NuvashaLauncherContext *
-nuvashalauncher_context_new (void)
+static NuvashaLauncherContext *
+context_new_with_downloads (const char *instances_dir, NuvashaLauncherDownloads *downloads)
 {
   NuvashaLauncherContext *self = g_object_new (NUVASHALAUNCHER_TYPE_CONTEXT, NULL);
-
-  self->settings = nuvashalauncher_settings_new ();
-  nuvashalauncher_curseforge_set_api_key (
-    nuvashalauncher_settings_get_curseforge_api_key (self->settings));
-  g_signal_connect_object (self->settings, "notify::curseforge-api-key",
-                           G_CALLBACK (on_curseforge_api_key_notify), self, 0);
-  nuvashalauncher_secret_store_load_api_key_async (
-    "curseforge", NULL, on_curseforge_api_key_loaded, g_object_ref (self));
-  self->accounts = nuvashalauncher_accounts_new ();
-  self->instances = nuvashalauncher_instance_manager_new (NULL);
-  nuvashalauncher_instance_manager_set_recovery_hooks (
-    self->instances,
-    nuvashalauncher_modpack_recover_update,
-    nuvashalauncher_modpack_clear_recovery);
-  self->downloads = g_object_ref (nuvashalauncher_downloads_get_default ());
-  nuvashalauncher_downloads_set_own_redirect_validator (
-    self->downloads, nuvashalauncher_modpack_service_redirect_allowed);
-  self->download_service = nuvashalauncher_downloads_get_service ();
-  nuvashalauncher_download_set_cache_settings (self->download_service, self->settings);
-  self->java_cache = nuvashalauncher_java_probe_cache_get_default ();
-  self->owns_java_cache = FALSE;
-  self->skin_tracker = g_object_ref (nuvashalauncher_skin_activity_tracker_get_default ());
-  self->curseforge_client = g_object_ref (nuvashalauncher_curseforge_client_get_default ());
-  self->modrinth_client = g_object_ref (nuvashalauncher_modrinth_client_get_default ());
-
-  return self;
-}
-
-NuvashaLauncherContext *
-nuvashalauncher_context_new_with_paths (const char *instances_dir)
-{
-  NuvashaLauncherContext *self = g_object_new (NUVASHALAUNCHER_TYPE_CONTEXT, NULL);
-
   self->settings = nuvashalauncher_settings_new ();
   self->accounts = nuvashalauncher_accounts_new ();
   self->instances = nuvashalauncher_instance_manager_new (instances_dir);
@@ -141,13 +76,33 @@ nuvashalauncher_context_new_with_paths (const char *instances_dir)
     self->instances,
     nuvashalauncher_modpack_recover_update,
     nuvashalauncher_modpack_clear_recovery);
-  self->downloads = nuvashalauncher_downloads_new ();
+  self->downloads = downloads;
   nuvashalauncher_downloads_set_own_redirect_validator (
     self->downloads, nuvashalauncher_modpack_service_redirect_allowed);
   self->download_service = nuvashalauncher_downloads_get_own_service (self->downloads);
   nuvashalauncher_download_set_cache_settings (self->download_service, self->settings);
+  return self;
+}
+
+NuvashaLauncherContext *
+nuvashalauncher_context_new (void)
+{
+  NuvashaLauncherContext *self = context_new_with_downloads (
+    NULL, g_object_ref (nuvashalauncher_downloads_get_default ()));
+
+  nuvashalauncher_curseforge_set_api_key (
+    nuvashalauncher_settings_get_curseforge_api_key (self->settings));
+  g_signal_connect_object (self->settings, "notify::curseforge-api-key",
+                           G_CALLBACK (on_curseforge_api_key_notify), self, 0);
+  return self;
+}
+
+NuvashaLauncherContext *
+nuvashalauncher_context_new_with_paths (const char *instances_dir)
+{
+  NuvashaLauncherContext *self = context_new_with_downloads (
+    instances_dir, nuvashalauncher_downloads_new ());
   self->java_cache = nuvashalauncher_java_probe_cache_new ();
-  self->owns_java_cache = TRUE;
   self->skin_tracker = nuvashalauncher_skin_activity_tracker_new ();
   self->curseforge_client = nuvashalauncher_curseforge_client_new ();
   self->modrinth_client = nuvashalauncher_modrinth_client_new (self->download_service);
@@ -204,26 +159,30 @@ NuvashaLauncherJavaProbeCache *
 nuvashalauncher_context_get_java_cache (NuvashaLauncherContext *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_CONTEXT (self), NULL);
-  return self->java_cache;
+  return self->java_cache != NULL ? self->java_cache
+    : nuvashalauncher_java_probe_cache_get_default ();
 }
 
 NuvashaLauncherSkinActivityTracker *
 nuvashalauncher_context_get_skin_tracker (NuvashaLauncherContext *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_CONTEXT (self), NULL);
-  return self->skin_tracker;
+  return self->skin_tracker != NULL ? self->skin_tracker
+    : nuvashalauncher_skin_activity_tracker_get_default ();
 }
 
 NuvashaLauncherCurseforgeClient *
 nuvashalauncher_context_get_curseforge_client (NuvashaLauncherContext *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_CONTEXT (self), NULL);
-  return self->curseforge_client;
+  return self->curseforge_client != NULL ? self->curseforge_client
+    : nuvashalauncher_curseforge_client_get_default ();
 }
 
 NuvashaLauncherModrinthClient *
 nuvashalauncher_context_get_modrinth_client (NuvashaLauncherContext *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_CONTEXT (self), NULL);
-  return self->modrinth_client;
+  return self->modrinth_client != NULL ? self->modrinth_client
+    : nuvashalauncher_modrinth_client_get_default ();
 }

@@ -302,6 +302,18 @@ nuvashalauncher_launcher_set_account (NuvashaLauncher *self, const char *account
   return TRUE;
 }
 
+gboolean
+nuvashalauncher_offline_username_is_valid (const char *name)
+{
+  if (name == NULL || !*name)
+    return FALSE;
+
+  for (gsize i = 0; name[i]; i++)
+    if (i >= 16 || (!g_ascii_isalnum (name[i]) && name[i] != '_'))
+      return FALSE;
+  return TRUE;
+}
+
 void
 nuvashalauncher_launcher_set_offline_username (NuvashaLauncher *self,
                                                const char *username)

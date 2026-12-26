@@ -84,13 +84,8 @@ gboolean nuvashalauncher_instance_manager_flush_sync (NuvashaLauncherInstanceMan
 void nuvashalauncher_instance_manager_set_deferred_save (NuvashaLauncherInstanceManager *self,
                                                          gboolean                        deferred);
 gboolean nuvashalauncher_instance_manager_has_pending_saves (NuvashaLauncherInstanceManager *self);
-void nuvashalauncher_instance_manager_flush_async (NuvashaLauncherInstanceManager *self,
-                                                   GCancellable                   *cancellable,
-                                                   GAsyncReadyCallback             callback,
-                                                   gpointer                        user_data);
-gboolean nuvashalauncher_instance_manager_flush_finish (NuvashaLauncherInstanceManager  *self,
-                                                        GAsyncResult                    *result,
-                                                        GError                         **error);
+/* Bypass the debounce timer. Completion is reported through saves-idle. */
+void nuvashalauncher_instance_manager_request_flush (NuvashaLauncherInstanceManager *self);
 
 /* Owned by the manager, do not unref: it is a GListStore of
  * NuvashaLauncherInstance. */

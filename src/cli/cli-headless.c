@@ -28,18 +28,26 @@ typedef struct {
   CliSignalWatch *sigterm_watch;
 } SignInData;
 
+static gboolean
+sign_in_interrupted (SignInData *data)
+{
+  if ((data->sigint_watch != NULL && data->sigint_watch->received_signal != 0) ||
+      (data->sigterm_watch != NULL && data->sigterm_watch->received_signal != 0))
+    {
+      g_main_loop_quit (data->loop);
+      return TRUE;
+    }
+  return FALSE;
+}
+
 static void
 on_cli_sign_in_ready (GObject *source G_GNUC_UNUSED,
                       GAsyncResult *result,
                       gpointer user_data)
 {
   SignInData *data = user_data;
-  if ((data->sigint_watch != NULL && data->sigint_watch->received_signal != 0) ||
-      (data->sigterm_watch != NULL && data->sigterm_watch->received_signal != 0))
-    {
-      g_main_loop_quit (data->loop);
-      return;
-    }
+  if (sign_in_interrupted (data))
+    return;
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherAccount) account =
     nuvashalauncher_auth_sign_in_finish (result, &error);
@@ -90,12 +98,8 @@ on_cli_device_code_ready (GObject *source G_GNUC_UNUSED,
                           gpointer user_data)
 {
   SignInData *data = user_data;
-  if ((data->sigint_watch != NULL && data->sigint_watch->received_signal != 0) ||
-      (data->sigterm_watch != NULL && data->sigterm_watch->received_signal != 0))
-    {
-      g_main_loop_quit (data->loop);
-      return;
-    }
+  if (sign_in_interrupted (data))
+    return;
   g_autoptr (GError) error = NULL;
   NuvashaLauncherDeviceCode *code =
     nuvashalauncher_auth_device_code_finish (result, &error);

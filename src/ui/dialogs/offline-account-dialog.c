@@ -57,8 +57,8 @@ offline_name_exists (NuvashaLauncherOfflineAccountDialog *self, const char *name
  * the reason it is not is written under the entry: which of the two it is
  * comes from the same check the store makes, so the dialog cannot accept
  * what the store would refuse. */
-static void
-update_add_button (NuvashaLauncherOfflineAccountDialog *self)
+static NuvashaLauncherAccount *
+validate_offline_account (NuvashaLauncherOfflineAccountDialog *self, gboolean submitting)
 {
   g_autofree char *name =
     g_strdup (gtk_editable_get_text (GTK_EDITABLE (self->name_row)));
@@ -71,7 +71,7 @@ update_add_button (NuvashaLauncherOfflineAccountDialog *self)
     {
       gtk_widget_set_sensitive (GTK_WIDGET (self->add_button), FALSE);
       show_error (self, _("Add a Microsoft account first to create offline accounts."));
-      return;
+      return NULL;
     }
 
   if (name != NULL)
@@ -86,11 +86,18 @@ update_add_button (NuvashaLauncherOfflineAccountDialog *self)
 
   /* An empty entry is not a mistake, it is one no one has typed in yet:
      only a name that was really typed and refused gets a sentence. */
-  if (account != NULL || name == NULL || name[0] == '\0')
+  if (account != NULL || (!submitting && (name == NULL || name[0] == '\0')))
     nuvashalauncher_ui_clear_error_label (self->error_label);
   else
     show_error (self, duplicate ? _("An offline account with this name already exists.")
                                  : nuvashalauncher_error_message (error));
+  return g_steal_pointer (&account);
+}
+
+static void
+update_add_button (NuvashaLauncherOfflineAccountDialog *self)
+{
+  g_autoptr (NuvashaLauncherAccount) account = validate_offline_account (self, FALSE);
 }
 
 static void
@@ -104,33 +111,9 @@ static void
 on_add_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherOfflineAccountDialog *self = NUVASHALAUNCHER_OFFLINE_ACCOUNT_DIALOG (user_data);
-  g_autofree char *name =
-    g_strdup (gtk_editable_get_text (GTK_EDITABLE (self->name_row)));
-  g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherAccount) account = NULL;
-
-  gboolean missing_microsoft =
-    self->accounts != NULL && !nuvashalauncher_accounts_has_microsoft (self->accounts);
-  if (missing_microsoft)
-    {
-      gtk_widget_set_sensitive (GTK_WIDGET (self->add_button), FALSE);
-      show_error (self, _("Add a Microsoft account first to create offline accounts."));
-      return;
-    }
-
-  g_strstrip (name);
-  account = nuvashalauncher_account_new_offline (name, &error);
-
-  /* The button is insensitive when this fails, so this only guards
-     against the entry being emptied underneath it. */
-  if (account == NULL || offline_name_exists (self, name))
-    {
-      if (account == NULL)
-        show_error (self, nuvashalauncher_error_message (error));
-      else
-        show_error (self, _("An offline account with this name already exists."));
-      return;
-    }
+  g_autoptr (NuvashaLauncherAccount) account = validate_offline_account (self, TRUE);
+  if (account == NULL)
+    return;
 
   g_signal_emit (self,
                  nuvashalauncher_offline_account_dialog_signals[NUVASHALAUNCHER_OFFLINE_ACCOUNT_DIALOG_SIGNAL_ACCOUNT_ADDED],

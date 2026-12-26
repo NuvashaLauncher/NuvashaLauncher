@@ -196,11 +196,7 @@ test_path_validation (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *first =
-    nuvashalauncher_instance_manager_create (manager, "One", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (first);
+  NuvashaLauncherInstance *first = create_test_instance (manager, "One");
 
   g_autofree char *first_directory = prop_string (first, "directory");
 
@@ -369,15 +365,11 @@ test_corrupt_file (void)
 
 
 static void
-test_missing_field_file (void)
+assert_invalid_metadata_quarantined (const char *name, const char *text)
 {
   g_autofree char *data_dir = make_tmp_dir ();
-  g_autofree char *inst_dir = g_build_filename (data_dir, "instances", "Broken", NULL);
+  g_autofree char *inst_dir = g_build_filename (data_dir, "instances", name, NULL);
   g_autofree char *metadata_path = g_build_filename (inst_dir, "instance.json", NULL);
-  const char *text =
-    "{\"schema_version\": 1,"
-    "\"id\": \"11111111-2222-3333-4444-555555555555\","
-    "\"name\": \"Broken\"}";
   g_mkdir_with_parents (inst_dir, 0755);
   write_file (metadata_path, text);
 
@@ -385,7 +377,6 @@ test_missing_field_file (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  /* An entry without required fields is quarantined without crashing. */
   g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
   g_assert_no_error (error);
 
@@ -393,7 +384,16 @@ test_missing_field_file (void)
   assert_quarantined_file (metadata_path, text);
 
   remove_recursive (data_dir);
+}
 
+static void
+test_missing_field_file (void)
+{
+  const char *text =
+    "{\"schema_version\": 1,"
+    "\"id\": \"11111111-2222-3333-4444-555555555555\","
+    "\"name\": \"Broken\"}";
+  assert_invalid_metadata_quarantined ("Broken", text);
   g_print ("ok - instance with missing fields\n");
 }
 
@@ -401,29 +401,13 @@ test_missing_field_file (void)
 static void
 test_version_mismatch (void)
 {
-  g_autofree char *data_dir = make_tmp_dir ();
-  g_autofree char *inst_dir = g_build_filename (data_dir, "instances", "BadVersion", NULL);
-  g_autofree char *metadata_path = g_build_filename (inst_dir, "instance.json", NULL);
   const char *text =
     "{\"schema_version\": 99,"
     "\"id\": \"11111111-2222-3333-4444-555555555555\","
     "\"name\": \"BadVersion\","
     "\"minecraft_version\": \"1.21.1\","
     "\"loader\": \"vanilla\"}";
-  g_mkdir_with_parents (inst_dir, 0755);
-  write_file (metadata_path, text);
-
-  g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (data_dir);
-
-  g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
-  g_assert_no_error (error);
-
-  g_assert_cmpuint (manager_count (manager), ==, 0);
-  assert_quarantined_file (metadata_path, text);
-
-  remove_recursive (data_dir);
+  assert_invalid_metadata_quarantined ("BadVersion", text);
 
   g_print ("ok - unsupported metadata schema_version\n");
 }
@@ -506,11 +490,28 @@ test_atomic_save_failure (void)
   g_assert_nonnull (error);
   g_clear_error (&error);
 
+  /* A failed deferred write must settle instead of spinning on a read-only
+   * directory. Queue a second edit while the first completion is pending. */
+  nuvashalauncher_instance_manager_set_deferred_save (manager, TRUE);
+  for (guint i = 0; i < 2; i++)
+    {
+      g_assert_true (nuvashalauncher_instance_manager_save (manager, &error));
+      g_assert_no_error (error);
+      nuvashalauncher_instance_manager_request_flush (manager);
+    }
+  while (nuvashalauncher_instance_manager_has_pending_saves (manager))
+    g_main_context_iteration (NULL, TRUE);
+  g_assert_true (manager->save_failed);
+  g_assert_false (manager->flush_requested);
+
   g_assert_cmpint (g_chmod (directory, 0700), ==, 0);
 
   g_autofree char *after = read_file (metadata_path);
   g_assert_cmpstr (after, ==, before);
   g_assert_cmpuint (count_entries (directory), ==, entries_before);
+  g_assert_true (nuvashalauncher_instance_manager_flush_sync (manager, &error));
+  g_assert_no_error (error);
+  g_assert_false (manager->save_failed);
 
   g_object_unref (instance);
   remove_recursive (data_dir);

@@ -43,24 +43,6 @@ instance_string (NuvashaLauncherInstance *instance, const char *property)
   return value;
 }
 
-/* "fabric" is shown as "Fabric", the same way the instance list writes it. */
-char *
-loader_display_name (NuvashaLauncherInstance *instance)
-{
-  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
-  const char *nick = NULL;
-
-  g_object_get (instance, "loader", &loader, NULL);
-  nick = nuvashalauncher_loader_to_string (loader);
-
-  if (nick == NULL || nick[0] == '\0')
-     return g_strdup (_("Unknown"));
-
-  char *name = g_strdup (nick);
-  name[0] = g_ascii_toupper (name[0]);
-  return name;
-}
-
 GtkWidget *
 instance_page_dialog_parent (NuvashaLauncherInstancePage *self)
 {

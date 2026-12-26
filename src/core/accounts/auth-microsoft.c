@@ -399,6 +399,20 @@ sent (SoupSession  *session,
 }
 
 static void
+fail_sign_in_response (AuthRequest *self, GError *cause)
+{
+  g_autoptr (GError) error = cause;
+  if (error != NULL && error->domain == NUVASHALAUNCHER_AUTH_ERROR)
+    auth_request_fail (self, g_steal_pointer (&error));
+  else
+    auth_request_fail (
+      self,
+      g_error_new (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NETWORK,
+                   "could not read sign-in response: %s",
+                   error != NULL ? error->message : "I/O error"));
+}
+
+static void
 auth_read_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   AuthRequest *self = user_data;
@@ -413,14 +427,7 @@ auth_read_ready (GObject *source, GAsyncResult *result, gpointer user_data)
           answer_if_cancelled (self))
         return;
 
-      if (error != NULL && error->domain == NUVASHALAUNCHER_AUTH_ERROR)
-        auth_request_fail (self, g_steal_pointer (&error));
-      else
-        auth_request_fail (
-          self,
-          g_error_new (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NETWORK,
-                       "could not read sign-in response: %s",
-                       error != NULL ? error->message : "I/O error"));
+      fail_sign_in_response (self, g_steal_pointer (&error));
       return;
     }
 
@@ -636,14 +643,7 @@ token_answered (AuthRequest *self)
                                      "the service refused the sign-in without "
                                      "saying why");
 
-      if (error != NULL && error->domain == NUVASHALAUNCHER_AUTH_ERROR)
-        auth_request_fail (self, g_steal_pointer (&error));
-      else
-        auth_request_fail (
-          self,
-          g_error_new (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NETWORK,
-                       "could not read sign-in response: %s",
-                       error != NULL ? error->message : "I/O error"));
+      fail_sign_in_response (self, g_steal_pointer (&error));
       return;
     }
 

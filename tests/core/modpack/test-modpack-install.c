@@ -1,21 +1,113 @@
 #include "test-modpack-common.h"
+#include "download/download.h"
+#include <libsoup/soup.h>
 
-static guint
-open_fd_count (void)
+/* Keep the real provider URL through manifest validation and index generation.
+ * Only this test executable redirects the transport to a local server. */
+static char *mirror_base;
+extern __typeof__ (nuvashalauncher_download_file_dual_hash_async)
+  __real_nuvashalauncher_download_file_dual_hash_async;
+extern __typeof__ (nuvashalauncher_download_file_dual_hash_async)
+  __wrap_nuvashalauncher_download_file_dual_hash_async;
+
+NuvashaLauncherTaskScope *
+__wrap_nuvashalauncher_download_file_dual_hash_async (
+  NuvashaLauncherDownloadService *service, const char *url, const char *dest,
+  const char *hash, GChecksumType type, const char *hash2, GChecksumType type2,
+  goffset limit, NuvashaLauncherDownloadProgressFunc progress,
+  GAsyncReadyCallback callback, gpointer data)
 {
-  g_autoptr (GError) error = NULL;
-  GDir *directory = g_dir_open ("/proc/self/fd", 0, &error);
-  guint count = 0;
-
-  g_assert_no_error (error);
-  g_assert_nonnull (directory);
-
-  while (g_dir_read_name (directory) != NULL)
-    count++;
-
-  g_dir_close (directory);
-  return count;
+  g_autofree char *local = NULL;
+  if (mirror_base != NULL)
+    {
+      g_assert_true (g_str_has_prefix (url, "https://cdn.modrinth.com/data/"));
+      local = g_strconcat (mirror_base, url + strlen ("https://cdn.modrinth.com"), NULL);
+    }
+  return __real_nuvashalauncher_download_file_dual_hash_async (
+    service, local ? local : url, dest, hash, type, hash2, type2, limit, progress, callback, data);
 }
+
+typedef struct {
+  guint primary_requests, fallback_requests;
+  gboolean corrupt;
+} Mirror;
+
+static void
+serve_mirror (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *message,
+              const char *path, GHashTable *query G_GNUC_UNUSED, gpointer data)
+{
+  Mirror *mirror = data;
+  if (g_str_has_suffix (path, "/bad.jar"))
+    mirror->primary_requests++;
+  else
+    mirror->fallback_requests++;
+  const char *body = mirror->corrupt || g_str_has_suffix (path, "/bad.jar") ? "wrong" : "valid";
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, "application/octet-stream", SOUP_MEMORY_STATIC, body, 5);
+}
+
+static void
+test_mirror_retry (void)
+{
+  Mirror mirror = { .corrupt = TRUE };
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  soup_server_add_handler (server, NULL, serve_mirror, &mirror, NULL);
+  g_assert_true (soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, NULL));
+  GSList *uris = soup_server_get_uris (server);
+  mirror_base = g_strdup_printf ("http://127.0.0.1:%d", g_uri_get_port (uris->data));
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autofree char *root = make_tmp_dir ();
+  g_autofree char *archive = g_build_filename (root, "test.mrpack", NULL);
+  g_autofree char *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "valid", -1);
+  g_autofree char *sha512 = g_compute_checksum_for_string (G_CHECKSUM_SHA512, "valid", -1);
+  const char *good = "https://cdn.modrinth.com/data/project/versions/release/good.jar";
+  g_autofree char *files = g_strdup_printf (
+    "{\"path\":\"mods/game.jar\",\"hashes\":{\"sha1\":\"%s\",\"sha512\":\"%s\"},"
+    "\"fileSize\":5,\"downloads\":[\"https://cdn.modrinth.com/data/old/versions/old/bad.jar\",\"%s\"]}",
+    sha1, sha512, good);
+  g_autofree char *index = pack_index ("Mirrors", files, "\"minecraft\":\"1.20.1\"");
+  ZipEntry entries[] = { { "modrinth.index.json", index, strlen (index), AE_IFREG, NULL } };
+  zip_write (archive, entries, G_N_ELEMENTS (entries));
+  g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (root);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherModpack) pack = nuvashalauncher_modpack_new_from_zip (archive, &error);
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
+  g_autoptr (NuvashaLauncherInstance) instance = install_now (pack, manager, "Retry", NULL, &error);
+  g_assert_null (instance);
+  g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH);
+  g_clear_error (&error);
+  g_assert_cmpuint (manager_count (manager), ==, 0);
+  g_assert_cmpuint (mirror.primary_requests, >, 0);
+  g_assert_cmpuint (mirror.fallback_requests, >, 0);
+  mirror.primary_requests = mirror.fallback_requests = 0;
+  mirror.corrupt = FALSE;
+  instance = install_now (pack, manager, "Retry", NULL, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (instance);
+  g_assert_cmpuint (mirror.primary_requests, >, 0);
+  g_assert_cmpuint (mirror.fallback_requests, ==, 1);
+  g_autofree char *dir = NULL;
+  g_object_get (instance, "directory", &dir, NULL);
+  g_autofree char *path = g_build_filename (dir, "mods", "game.jar", NULL);
+  g_autofree char *contents = NULL;
+  g_assert_true (g_file_get_contents (path, &contents, NULL, NULL));
+  g_assert_cmpstr (contents, ==, "valid");
+  g_autoptr (GPtrArray) items = nuvashalauncher_content_index_load_sync (
+    dir, NUVASHALAUNCHER_CONTENT_MOD, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (items->len, ==, 1);
+  NuvashaLauncherContentIndexEntry *entry = g_ptr_array_index (items, 0);
+  g_assert_cmpstr (entry->project_id, ==, "project");
+  g_assert_cmpstr (entry->version_id, ==, "release");
+  g_assert_cmpstr (entry->download_url, ==, good);
+  g_assert_cmpstr (entry->hash, ==, sha1);
+  g_assert_cmpstr (entry->hash512, ==, sha512);
+  g_assert_cmpuint (entry->size, ==, 5);
+  g_clear_pointer (&mirror_base, g_free);
+  remove_recursive (root);
+}
+
 
 static void
 test_install_offline (void)
@@ -690,6 +782,7 @@ int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/modpack/install/mirror-retry", test_mirror_retry);
   g_test_add_func ("/modpack/install-offline", test_install_offline);
   g_test_add_func ("/modpack/install-rollback", test_install_rolls_back);
   g_test_add_func ("/modpack/install-existing", test_install_leaves_user_data);

@@ -396,7 +396,6 @@ nuvashalauncher_ui_confirm_stop (GtkWidget *parent, NuvashaLauncher *launcher)
                            g_object_ref (launcher));
 }
 
-
 static void
 on_cancel_download_response (GObject *source, GAsyncResult *result, gpointer user_data)
 {
@@ -422,15 +421,99 @@ nuvashalauncher_ui_confirm_cancel_download (GtkWidget *widget, const char *ns, c
   adw_alert_dialog_choose (dialog, widget, NULL, on_cancel_download_response, cancellable);
 }
 
-void
-nuvashalauncher_ui_hide_in_compact_sidebar (AdwHeaderBar *header, GtkWidget *widget)
+AdwAlertDialog *
+nuvashalauncher_ui_install_dialog (const char *heading, GString *body)
 {
-  GtkWidget *split = gtk_widget_get_ancestor (GTK_WIDGET (header), ADW_TYPE_OVERLAY_SPLIT_VIEW);
-  if (split != NULL && g_object_get_data (G_OBJECT (widget), "compact-sidebar-binding") == NULL)
+  while (body->len > 0 && body->str[body->len - 1] == '\n')
+    g_string_truncate (body, body->len - 1);
+
+  AdwAlertDialog *alert =
+    ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body->str));
+
+  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
+  adw_alert_dialog_set_body_use_markup (alert, FALSE);
+  adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
+  adw_alert_dialog_add_response (alert, "install", _("Install"));
+  adw_alert_dialog_set_response_appearance (alert, "install",
+                                            ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_default_response (alert, "cancel");
+  adw_alert_dialog_set_close_response (alert, "cancel");
+  return alert;
+}
+
+GtkBox *
+nuvashalauncher_ui_append_row_labels (GtkBox *card, GtkLabel **title, GtkLabel **subtitle)
+{
+  GtkBox *labels = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
+  gtk_widget_set_hexpand (GTK_WIDGET (labels), TRUE);
+  gtk_widget_set_valign (GTK_WIDGET (labels), GTK_ALIGN_CENTER);
+
+  *title = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (*title, 0.0f);
+  gtk_label_set_ellipsize (*title, PANGO_ELLIPSIZE_END);
+  gtk_widget_add_css_class (GTK_WIDGET (*title), "heading");
+
+  *subtitle = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (*subtitle, 0.0f);
+  gtk_label_set_lines (*subtitle, 2);
+  gtk_label_set_wrap (*subtitle, TRUE);
+  gtk_label_set_ellipsize (*subtitle, PANGO_ELLIPSIZE_END);
+  gtk_widget_add_css_class (GTK_WIDGET (*subtitle), "caption");
+  gtk_widget_add_css_class (GTK_WIDGET (*subtitle), "dim-label");
+
+  gtk_box_append (labels, GTK_WIDGET (*title));
+  gtk_box_append (labels, GTK_WIDGET (*subtitle));
+  gtk_box_append (card, GTK_WIDGET (labels));
+  return labels;
+}
+
+void
+nuvashalauncher_ui_update_search_filter (GtkSearchEntry *entry, char **needle, GtkCustomFilter *filter)
+{
+  const char *query = entry != NULL
+    ? gtk_editable_get_text (GTK_EDITABLE (entry))
+    : "";
+
+  g_clear_pointer (needle, g_free);
+  if (query != NULL && *query != '\0')
+    *needle = g_utf8_casefold (query, -1);
+
+  if (filter != NULL)
+    gtk_filter_changed (GTK_FILTER (filter), GTK_FILTER_CHANGE_DIFFERENT);
+}
+
+void
+nuvashalauncher_ui_set_search_visible (GtkWidget *page, GtkSearchEntry *entry,
+                                       AdwClamp *clamp, gboolean visible)
+{
+  if (entry == NULL)
+    return;
+
+  gtk_widget_set_visible (GTK_WIDGET (entry), visible);
+  if (clamp != NULL)
+    gtk_widget_set_visible (GTK_WIDGET (clamp), visible);
+  if (visible)
+    gtk_widget_grab_focus (GTK_WIDGET (entry));
+  else
     {
-      GBinding *binding = g_object_bind_property (split, "collapsed", widget, "visible",
-                                                  G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
-      g_object_set_data_full (G_OBJECT (widget), "compact-sidebar-binding",
-                              g_object_ref (binding), g_object_unref);
+      gtk_editable_set_text (GTK_EDITABLE (entry), "");
+      gtk_widget_grab_focus (page);
     }
+}
+
+void
+nuvashalauncher_ui_attach_header_search (AdwHeaderBar *header, GtkSearchEntry *entry,
+                                         AdwClamp **clamp)
+{
+  if (*clamp == NULL)
+    {
+      *clamp = ADW_CLAMP (g_object_ref_sink (adw_clamp_new ()));
+      adw_clamp_set_maximum_size (*clamp, 460);
+      gtk_widget_set_hexpand (GTK_WIDGET (*clamp), TRUE);
+    }
+
+  adw_clamp_set_child (*clamp, GTK_WIDGET (entry));
+  gtk_widget_set_visible (GTK_WIDGET (*clamp),
+                          gtk_widget_get_visible (GTK_WIDGET (entry)));
+  adw_header_bar_set_title_widget (header, GTK_WIDGET (*clamp));
 }

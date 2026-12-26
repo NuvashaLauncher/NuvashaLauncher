@@ -33,7 +33,7 @@ queue_file (InstallRequest *request, InstallFileKind kind, const char *url,
   file->url = g_strdup (url);
   file->entry = g_strdup (entry);
   file->path = g_strdup (path);
-  file->sha1 = g_strdup (sha1);
+  file->sha1 = sha1 && *sha1 ? g_strdup (sha1) : NULL;
   file->optional = optional;
 
   g_ptr_array_add (request->pending, file);
@@ -195,9 +195,7 @@ queue_artifact (InstallRequest *request, const char *coordinate,
   else
     url = g_strconcat (maven, "/", relative, NULL);
 
-  queue_file (request, FILE_FETCH, url, NULL, path,
-              (profile_sha1 != NULL && *profile_sha1 != '\0') ? profile_sha1 : NULL,
-              optional);
+  queue_file (request, FILE_FETCH, url, NULL, path, profile_sha1, optional);
 }
 
 /* The file @entry of the installer jar, such as the patch the processors
@@ -276,6 +274,23 @@ on_batch_outer_cancelled (GCancellable *cancellable G_GNUC_UNUSED,
 }
 
 static void
+finish_artifact_batch_if_idle (ArtifactBatch *batch)
+{
+  InstallRequest *request = batch->request;
+  if (batch->in_flight == 0 &&
+      (batch->error != NULL || request->pending->len == 0))
+    {
+      GError *err = g_steal_pointer (&batch->error);
+
+      artifact_batch_free (batch);
+      if (err != NULL)
+        install_failed (request, err);
+      else
+        install_step_done (request);
+    }
+}
+
+static void
 complete_artifact_op (ArtifactOp *op, gboolean ok, GError *error)
 {
   ArtifactBatch *batch = op->batch;
@@ -301,11 +316,7 @@ complete_artifact_op (ArtifactOp *op, gboolean ok, GError *error)
         }
     }
 
-  g_free (op->file->url);
-  g_free (op->file->entry);
-  g_free (op->file->path);
-  g_free (op->file->sha1);
-  g_free (op->file);
+  install_file_free (op->file);
   g_free (op->installer);
   g_free (op);
 
@@ -313,20 +324,9 @@ complete_artifact_op (ArtifactOp *op, gboolean ok, GError *error)
     {
       request->done++;
       report_progress (request);
-      batch_dispatch (batch);
     }
 
-  if (batch->in_flight == 0 &&
-      (batch->error != NULL || request->pending->len == 0))
-    {
-      GError *err = g_steal_pointer (&batch->error);
-
-      artifact_batch_free (batch);
-      if (err != NULL)
-        install_failed (request, err);
-      else
-        install_step_done (request);
-    }
+  batch_dispatch (batch);
 }
 
 static void
@@ -338,6 +338,26 @@ file_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   gboolean ok = nuvashalauncher_download_file_finish (result, &error);
 
   complete_artifact_op (op, ok, error);
+}
+
+static gboolean
+write_bundled_artifact (InstallFile *file, GBytes *bytes, GError **error)
+{
+  if (file->sha1 != NULL)
+    {
+      g_autofree char *actual = g_compute_checksum_for_bytes (G_CHECKSUM_SHA1, bytes);
+      if (g_ascii_strcasecmp (actual, file->sha1) != 0)
+        {
+          g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+                       NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
+                       "bundled artifact '%s' failed SHA-1 verification",
+                       file->entry);
+          return FALSE;
+        }
+    }
+  gsize size;
+  const void *data = g_bytes_get_data (bytes, &size);
+  return nuvashalauncher_loader_write_install_file (file->path, data, size, error);
 }
 
 static void
@@ -364,22 +384,7 @@ unpack_worker_thread (GTask        *task,
       return;
     }
 
-  gsize size = 0;
-  const char *data = g_bytes_get_data (bytes, &size);
-  if (op->file->sha1 != NULL)
-    {
-      g_autofree char *actual =
-        g_compute_checksum_for_data (G_CHECKSUM_SHA1, (const guchar *) data, size);
-      if (g_ascii_strcasecmp (actual, op->file->sha1) != 0)
-        {
-          g_task_return_new_error (task, NUVASHALAUNCHER_LOADERS_ERROR,
-                                   NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
-                                   "bundled artifact '%s' failed SHA-1 verification",
-                                   op->file->entry);
-          return;
-        }
-    }
-  if (!nuvashalauncher_loader_write_install_file (op->file->path, data, size, &error))
+  if (!write_bundled_artifact (op->file, bytes, &error))
     {
       g_task_return_error (task, error);
       return;
@@ -413,19 +418,7 @@ unpack_batch_op_free (gpointer data)
   if (op == NULL)
     return;
   g_free (op->installer);
-  if (op->files != NULL)
-    {
-      for (guint i = 0; i < op->files->len; i++)
-        {
-          InstallFile *file = g_ptr_array_index (op->files, i);
-          g_free (file->url);
-          g_free (file->entry);
-          g_free (file->path);
-          g_free (file->sha1);
-          g_free (file);
-        }
-      g_ptr_array_unref (op->files);
-    }
+  g_ptr_array_unref (op->files);
   g_free (op);
 }
 
@@ -464,9 +457,6 @@ unpack_batch_worker_thread (GTask        *task,
     {
       InstallFile *file = g_ptr_array_index (op->files, i);
       GBytes *bytes = g_hash_table_lookup (entries, file->entry);
-      gsize size = 0;
-      const char *data = bytes != NULL ? g_bytes_get_data (bytes, &size) : NULL;
-
       if (g_cancellable_is_cancelled (cancellable))
         {
           g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
@@ -483,21 +473,7 @@ unpack_batch_worker_thread (GTask        *task,
           return;
         }
 
-      if (file->sha1 != NULL)
-        {
-          g_autofree char *actual =
-            g_compute_checksum_for_data (G_CHECKSUM_SHA1, (const guchar *) data, size);
-          if (g_ascii_strcasecmp (actual, file->sha1) != 0)
-            {
-              g_task_return_new_error (task, NUVASHALAUNCHER_LOADERS_ERROR,
-                                       NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
-                                       "bundled artifact '%s' failed SHA-1 verification",
-                                       file->entry);
-              return;
-            }
-        }
-
-      if (!nuvashalauncher_loader_write_install_file (file->path, data, size, &error))
+      if (!write_bundled_artifact (file, bytes, &error))
         {
           g_task_return_error (task, error);
           return;
@@ -573,6 +549,7 @@ batch_dispatch (ArtifactBatch *batch)
           op->batch = batch;
           op->installer = g_strdup (request->installer);
           op->files = g_steal_pointer (&unpack_files);
+          g_ptr_array_set_free_func (op->files, install_file_free);
           batch->in_flight++;
           g_autoptr (GTask) task =
             g_task_new (NULL, batch->children_cancellable, unpack_batch_ready, op);
@@ -598,11 +575,7 @@ batch_dispatch (ArtifactBatch *batch)
 
       if (!nuvashalauncher_loader_ensure_directory (directory, &error))
         {
-          g_free (file->url);
-          g_free (file->entry);
-          g_free (file->path);
-          g_free (file->sha1);
-          g_free (file);
+          install_file_free (file);
           batch->error = g_steal_pointer (&error);
           g_cancellable_cancel (batch->children_cancellable);
           break;
@@ -630,6 +603,8 @@ batch_dispatch (ArtifactBatch *batch)
           NULL, file_ready, op),
         batch->children_cancellable);
     }
+
+  finish_artifact_batch_if_idle (batch);
 }
 
 void
@@ -652,16 +627,4 @@ drain_pending (InstallRequest *request)
     g_object_ref (batch->children_cancellable), g_object_unref);
 
   batch_dispatch (batch);
-
-  if (batch->in_flight == 0 &&
-      (batch->error != NULL || request->pending->len == 0))
-    {
-      GError *err = g_steal_pointer (&batch->error);
-
-      artifact_batch_free (batch);
-      if (err != NULL)
-        install_failed (request, err);
-      else
-        install_step_done (request);
-    }
 }

@@ -15,8 +15,7 @@
  *
  * A version can require other projects, which can require others. The
  * plan walks that with one queue, resolves every project to the newest
- * version that fits the instance, and shows the user the whole list
- * before anything is downloaded.
+ * version that fits the instance, then downloads the resolved files.
  * ---------------------------------------------------------- */
 
 typedef struct {
@@ -38,7 +37,6 @@ typedef struct {
   char *error_heading;
   GError *first_error;
 
-  gboolean skip_confirm;
   gboolean use_curseforge;
   ContentInstallFinishedFunc on_finished;
   gpointer on_finished_data;
@@ -52,7 +50,6 @@ typedef struct {
 } DependencyRequest;
 
 static void plan_free (PlanRun *plan);
-static void show_plan (NuvashaLauncherContentPage *self, PlanRun *plan);
 static void plan_versions_ready (GObject *source, GAsyncResult *result,
                                 gpointer user_data);
 
@@ -163,7 +160,13 @@ plan_next (PlanRun *plan)
             }
         }
 
-      show_plan (self, plan);
+      ContentInstallFinishedFunc callback = plan->on_finished;
+      plan->on_finished = NULL;
+      content_install_start_fetch_with_callback (
+        self, g_steal_pointer (&plan->files), plan->cancellable, callback,
+        g_steal_pointer (&plan->on_finished_data), plan->on_finished_destroy);
+      plan->on_finished_destroy = NULL;
+      plan_free (plan);
     }
 }
 
@@ -211,165 +214,6 @@ plan_free (PlanRun *plan)
   g_free (plan->title);
   g_free (plan->replaces);
   g_free (plan);
-}
-
-/* Build confirmation text for dependencies and conflicts, or NULL when
- * the install needs no additional explanation. */
-static char *
-plan_text (NuvashaLauncherContentPage *self, PlanRun *plan)
-{
-  g_autoptr (GString) text = g_string_new (NULL);
-  gboolean listed = FALSE;
-
-  for (guint i = 0; i < plan->files->len; i++)
-    {
-      InstallFile *file = g_ptr_array_index (plan->files, i);
-
-      if (!file->required)
-        continue;
-
-      if (!listed)
-        {
-           g_string_append_printf (text, "%s\n", _("Dependencies:"));
-          listed = TRUE;
-        }
-
-       {
-         const char *title = file->project_id != NULL
-                               ? g_hash_table_lookup (self->browse.model->project_titles,
-                                                      file->project_id)
-                               : NULL;
-
-         g_string_append_printf (text, "%s\n",
-                                 title != NULL ? title : file->label);
-       }
-    }
-
-  if (plan->version->dependencies != NULL)
-    {
-      g_autoptr (GString) notes = g_string_new (NULL);
-
-      for (guint i = 0; i < plan->version->dependencies->len; i++)
-        {
-          NuvashaLauncherCatalogDependency *dependency =
-            g_ptr_array_index (plan->version->dependencies, i);
-
-          if (dependency->type != NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE)
-            continue;
-
-          NuvashaLauncherContentFile *conflict =
-            installed_project_file (self, dependency->project_id);
-          if (conflict == NULL)
-            continue;
-
-          const char *conflict_name =
-            nuvashalauncher_content_page_file_display_name (conflict);
-          g_string_append_printf (
-              notes,
-              _("It does not run with %s, which this instance already has.\n"),
-              conflict_name != NULL ? conflict_name : dependency->project_id);
-        }
-
-      if (notes->len > 0)
-        {
-          if (text->len > 0)
-            g_string_append_c (text, '\n');
-
-           g_string_append (text, _("Conflicts\n"));
-          g_string_append (text, notes->str);
-        }
-    }
-
-  while (text->len > 0 && text->str[text->len - 1] == '\n')
-    g_string_truncate (text, text->len - 1);
-
-  if (text->len == 0)
-    return NULL;
-
-  return g_string_free (g_steal_pointer (&text), FALSE);
-}
-
-static void
-on_plan_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  PlanRun *plan = g_object_get_data (G_OBJECT (source), "nuvashalauncher-plan");
-  const char *response =
-    adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
-
-  if (plan == NULL)
-    {
-      g_object_unref (self);
-      return;
-    }
-
-  if (g_strcmp0 (response, "install") != 0 || plan->page == NULL)
-    {
-      plan_free (plan);
-      g_object_unref (self);
-      return;
-    }
-
-  {
-    g_autofree char *message =
-      g_strdup_printf (_("%s is being installed"), plan->title);
-
-    show_toast (self, message);
-  }
-
-  content_install_start_fetch (self, plan->files);
-  plan->files = NULL; /* the fetch owns them now */
-  plan_free (plan);
-  g_object_unref (self);
-}
-
-static void
-show_plan (NuvashaLauncherContentPage *self, PlanRun *plan)
-{
-  /* An update of the whole list was confirmed once, as a whole, and direct
-     version-picker downloads start immediately without a confirmation dialog. */
-  if (self->install_model->updating || plan->skip_confirm)
-    {
-      ContentInstallFinishedFunc cb = plan->on_finished;
-      gpointer data = plan->on_finished_data;
-      GDestroyNotify destroy = plan->on_finished_destroy;
-
-      plan->on_finished = NULL;
-      plan->on_finished_data = NULL;
-      plan->on_finished_destroy = NULL;
-
-      content_install_start_fetch_with_callback (self, plan->files, plan->cancellable, cb, data, destroy);
-      plan->files = NULL; /* the fetch owns them now */
-      plan_free (plan);
-      return;
-    }
-
-  {
-    const char *action = _("Install");
-    /* The name Modrinth writes already holds the version: "Xaero's
-       Minimap 26.6.0". */
-    const char *title = plan->title != NULL ? plan->title : "the file";
-       g_autofree char *heading =
-       g_strdup_printf (_("%s “%s”"),
-                         action == NULL ? _("Install") : action, title);
-     g_autofree char *body = plan_text (self, plan);
-    AdwAlertDialog *alert =
-      ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body));
-
-    adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-    adw_alert_dialog_set_body_use_markup (alert, FALSE);
-     adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-     adw_alert_dialog_add_response (alert, "install",
-                                   action == NULL ? _("Install") : action);
-    adw_alert_dialog_set_response_appearance (alert, "install",
-                                              ADW_RESPONSE_SUGGESTED);
-    adw_alert_dialog_set_default_response (alert, "cancel");
-    adw_alert_dialog_set_close_response (alert, "cancel");
-
-    g_object_set_data (G_OBJECT (alert), "nuvashalauncher-plan", plan);
-    adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_plan_chosen,
-                             g_object_ref (self));
-  }
 }
 
 static gboolean
@@ -495,7 +339,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   const char *required = dependency->project_id != NULL
     ? g_hash_table_lookup (plan->required_versions, dependency->project_id)
     : dependency->version_id;
-  if (exact != NULL && *exact->project_id != '\0' && g_strcmp0 (exact->version_id, required) == 0 &&
+  if (exact != NULL && exact->project_id != NULL && *exact->project_id != '\0' && g_strcmp0 (exact->version_id, required) == 0 &&
       nuvashalauncher_modrinth_version_fits (exact, self->type, self->minecraft_version, self->loader))
     version = g_steal_pointer (&exact);
   if (version == NULL && versions != NULL && versions->len > 0)
@@ -608,12 +452,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   }
 
   if (file != NULL)
-    {
-      /* This one is required by what was asked for, which is what the
-         confirmation lists apart from the file itself. */
-      file->required = TRUE;
-      g_ptr_array_add (plan->files, file);
-    }
+    g_ptr_array_add (plan->files, file);
 
   if (!plan_take (plan, version))
     {
@@ -629,16 +468,13 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   plan_next (plan);
 }
 
-static void
-start_plan_internal (NuvashaLauncherContentPage *self,
-                     NuvashaLauncherCatalogVersion *version,
-                     const char *title,
-                     const char *replaces,
-                     gboolean disabled,
-                     gboolean skip_confirm,
-                     ContentInstallFinishedFunc on_finished,
-                     gpointer user_data,
-                     GDestroyNotify destroy_data)
+void
+start_plan_direct (NuvashaLauncherContentPage *self,
+                   NuvashaLauncherCatalogVersion *version,
+                   const char *title,
+                   ContentInstallFinishedFunc on_finished,
+                   gpointer user_data,
+                   GDestroyNotify destroy_data)
 {
   PlanRun *plan = g_new0 (PlanRun, 1);
 
@@ -646,17 +482,9 @@ start_plan_internal (NuvashaLauncherContentPage *self,
   g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &plan->page);
   plan->version = version; /* the plan owns it from here */
   plan->title = g_strdup (title);
-  if (replaces == NULL)
-    {
-      NuvashaLauncherContentFile *installed = installed_project_file (self,
-                                                           version->project_id);
-
-      replaces = installed != NULL ? installed->path : NULL;
-      disabled = installed != NULL && !installed->enabled;
-    }
-  plan->replaces = replaces != NULL ? g_strdup (replaces) : NULL;
-  plan->stays_disabled = disabled;
-  plan->skip_confirm = skip_confirm;
+  NuvashaLauncherContentFile *installed = installed_project_file (self, version->project_id);
+  plan->replaces = installed != NULL ? g_strdup (installed->path) : NULL;
+  plan->stays_disabled = installed != NULL && !installed->enabled;
   plan->use_curseforge = (version->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
   plan->on_finished = on_finished;
   plan->on_finished_data = user_data;
@@ -669,9 +497,8 @@ start_plan_internal (NuvashaLauncherContentPage *self,
   plan->required_versions = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   if (version->project_id != NULL)
     g_hash_table_add (plan->seen, g_strdup_printf ("%s:", version->project_id));
-  if (skip_confirm)
-    plan->cancellable = nuvashalauncher_downloads_ref_active_cancellable (
-      "content", version->version_id);
+  plan->cancellable = nuvashalauncher_downloads_ref_active_cancellable (
+    "content", version->version_id);
   if (plan->cancellable == NULL)
     plan->cancellable = g_object_ref (self->browse.model->cancellable);
   plan->children_cancellable = g_cancellable_new ();
@@ -679,35 +506,21 @@ start_plan_internal (NuvashaLauncherContentPage *self,
     plan->cancellable, G_CALLBACK (on_plan_outer_cancelled),
     plan->children_cancellable, NULL);
 
+  if (g_cancellable_is_cancelled (plan->cancellable))
+    {
+      plan_free (plan);
+      return;
+    }
+  if (nuvashalauncher_catalog_version_primary_file (version) == NULL)
+    {
+      plan->error_heading = g_strdup (_("The file could not be installed"));
+      plan_finish_failure (plan);
+      return;
+    }
   if (!plan_take (plan, version))
     {
       plan_free (plan);
       return;
     }
-
-  /* Show the plan first: the file itself is listed in it, and only the
-   * fetch writes anything to the folder. */
   plan_next (plan);
 }
-
-/* The install of one version and of everything it requires. */
-void
-start_plan (NuvashaLauncherContentPage *self, NuvashaLauncherCatalogVersion *version,
-            const char *title, const char *replaces, gboolean disabled)
-{
-  start_plan_internal (self, version, title, replaces, disabled,
-                       FALSE, NULL, NULL, NULL);
-}
-
-void
-start_plan_direct (NuvashaLauncherContentPage *self,
-                   NuvashaLauncherCatalogVersion *version,
-                   const char *title,
-                   ContentInstallFinishedFunc on_finished,
-                   gpointer user_data,
-                   GDestroyNotify destroy_data)
-{
-  start_plan_internal (self, version, title, NULL, FALSE,
-                       TRUE, on_finished, user_data, destroy_data);
-}
-

@@ -27,20 +27,6 @@
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherMainWindow, nuvashalauncher_main_window, ADW_TYPE_APPLICATION_WINDOW)
 
-gboolean
-nuvashalauncher_main_window_launch_instance_with_options (NuvashaLauncherMainWindow *self,
-                                                  const char *instance_id,
-                                                  const char *account_id,
-                                                  const char *world_name,
-                                                  const char *server_address,
-                                                  GError **error)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW (self), FALSE);
-
-  return nuvashalauncher_main_window_model_launch_instance_with_options (
-    self->model, instance_id, account_id, world_name, server_address, error);
-}
-
 typedef enum {
   IMPORT_ZIP_MODRINTH,
   IMPORT_ZIP_CURSEFORGE,
@@ -328,7 +314,7 @@ on_window_close_request (GtkWindow *window, gpointer user_data)
 
   if (self->model != NULL && self->model->manager != NULL &&
       nuvashalauncher_instance_manager_has_pending_saves (self->model->manager))
-    nuvashalauncher_instance_manager_flush_async (self->model->manager, NULL, NULL, NULL);
+    nuvashalauncher_instance_manager_request_flush (self->model->manager);
 
   return FALSE;
 }
@@ -509,7 +495,6 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
   gtk_widget_class_bind_template_child_full (
     widget_class, "stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.stack));
 }
-
 
 gboolean
 nuvashalauncher_main_window_has_active_launch (NuvashaLauncherMainWindow *self)

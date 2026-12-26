@@ -485,6 +485,21 @@ newest_first (gconstpointer left, gconstpointer right)
 /* The versions out of what a loader answered. Nothing is filtered out
    here: what the user asked to see is decided where the list is shown. */
 static GPtrArray *
+finish_loader_versions (GPtrArray *versions, GError **error)
+{
+  if (versions->len == 0)
+    {
+      g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_VERSIONS,
+                   "this loader has no version for this Minecraft version");
+      return NULL;
+    }
+
+  g_ptr_array_sort (versions, newest_first);
+
+  return g_ptr_array_ref (versions);
+}
+
+static GPtrArray *
 versions_from_root (JsonNode *root, GError **error)
 {
   g_autoptr (GPtrArray) versions = g_ptr_array_new_with_free_func (
@@ -510,16 +525,7 @@ versions_from_root (JsonNode *root, GError **error)
       }
   }
 
-  if (versions->len == 0)
-    {
-      g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_VERSIONS,
-                   "this loader has no version for this Minecraft version");
-      return NULL;
-    }
-
-  g_ptr_array_sort (versions, newest_first);
-
-  return g_steal_pointer (&versions);
+  return finish_loader_versions (versions, error);
 }
 
 GPtrArray *
@@ -656,16 +662,7 @@ versions_from_maven (JsonNode     *root,
       g_ptr_array_add (versions, version);
     }
 
-  if (versions->len == 0)
-    {
-      g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_VERSIONS,
-                   "this loader has no version for this Minecraft version");
-      return NULL;
-    }
-
-  g_ptr_array_sort (versions, newest_first);
-
-  return g_steal_pointer (&versions);
+  return finish_loader_versions (versions, error);
 }
 
 GPtrArray *
