@@ -809,6 +809,95 @@ test_threaded_scope_survives_early_cancel_and_unref (void)
   g_print ("ok - threaded task scopes survive early cancel and unref\n");
 }
 
+typedef struct {
+  GMainLoop *loop;
+  gint remaining;
+  gint completed;
+  gint cancelled;
+} ConcurrentCancelState;
+
+static void
+concurrent_worker_func (GTask        *task,
+                        gpointer      source_object G_GNUC_UNUSED,
+                        gpointer      task_data,
+                        GCancellable *cancellable)
+{
+  guint idx = GPOINTER_TO_UINT (task_data);
+  if (idx % 3 == 0)
+    g_usleep ((gulong) ((idx % 7) * 500));
+
+  if (g_cancellable_is_cancelled (cancellable))
+    {
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled");
+      return;
+    }
+
+  g_task_return_boolean (task, TRUE);
+}
+
+static void
+concurrent_worker_done (GObject      *source G_GNUC_UNUSED,
+                        GAsyncResult *result,
+                        gpointer      user_data)
+{
+  ConcurrentCancelState *state = user_data;
+  g_autoptr (GError) error = NULL;
+  gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
+
+  if (ok)
+    {
+      g_assert_no_error (error);
+      state->completed++;
+    }
+  else
+    {
+      g_assert_error (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+      state->cancelled++;
+    }
+
+  state->remaining--;
+  if (state->remaining == 0)
+    g_main_loop_quit (state->loop);
+}
+
+static void
+test_scope_concurrent_cancellation_stress (void)
+{
+  enum { TASK_COUNT = 64 };
+  ConcurrentCancelState state = {
+    .loop = g_main_loop_new (NULL, FALSE),
+    .remaining = TASK_COUNT,
+    .completed = 0,
+    .cancelled = 0,
+  };
+  NuvashaLauncherTaskScope *scopes[TASK_COUNT];
+
+  for (guint i = 0; i < TASK_COUNT; i++)
+    {
+      scopes[i] = nuvashalauncher_task_scope_new (NULL, NULL, concurrent_worker_done, &state);
+      GTask *task = nuvashalauncher_task_scope_task (scopes[i]);
+      g_task_set_task_data (task, GUINT_TO_POINTER (i), NULL);
+      if (i % 4 == 0)
+        nuvashalauncher_task_scope_cancel (scopes[i]);
+      g_task_run_in_thread (task, concurrent_worker_func);
+    }
+
+  /* Race cancellation from main thread against running thread-pool workers. */
+  for (guint i = 0; i < TASK_COUNT; i++)
+    {
+      if (i % 2 == 1)
+        nuvashalauncher_task_scope_cancel (scopes[i]);
+      nuvashalauncher_task_scope_unref (scopes[i]);
+    }
+
+  g_main_loop_run (state.loop);
+  g_main_loop_unref (state.loop);
+
+  g_assert_cmpint (state.completed + state.cancelled, ==, TASK_COUNT);
+  g_assert_cmpint (state.cancelled, >, 0);
+  g_print ("ok - 64 concurrent thread-pool task scopes survive cancel races\n");
+}
+
 int
 main (int argc, char **argv)
 {
@@ -824,6 +913,7 @@ main (int argc, char **argv)
   test_sequence_survives_completing_twice ();
   test_sequence_scope_survives_task_completion ();
   test_threaded_scope_survives_early_cancel_and_unref ();
+  test_scope_concurrent_cancellation_stress ();
   test_scope_cancels_owned_sources ();
   test_scope_cancellation_stress ();
   test_scope_reference_keeps_operation_alive ();

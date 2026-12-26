@@ -54,11 +54,55 @@ test_context_isolated_paths (void)
   test_remove_tree (tmp);
 }
 
+static void
+test_context_multi_instance_isolation (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree char *tmp_a = g_dir_make_tmp ("nuvashalauncher-ctx-a-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree char *tmp_b = g_dir_make_tmp ("nuvashalauncher-ctx-b-XXXXXX", &error);
+  g_assert_no_error (error);
+
+  g_autoptr (NuvashaLauncherContext) ctx_a = nuvashalauncher_context_new_with_paths (tmp_a);
+  g_autoptr (NuvashaLauncherContext) ctx_b = nuvashalauncher_context_new_with_paths (tmp_b);
+
+  g_assert_true (nuvashalauncher_context_get_settings (ctx_a) !=
+                 nuvashalauncher_context_get_settings (ctx_b));
+  g_assert_true (nuvashalauncher_context_get_accounts (ctx_a) !=
+                 nuvashalauncher_context_get_accounts (ctx_b));
+  g_assert_true (nuvashalauncher_context_get_instances (ctx_a) !=
+                 nuvashalauncher_context_get_instances (ctx_b));
+  g_assert_true (nuvashalauncher_context_get_downloads (ctx_a) !=
+                 nuvashalauncher_context_get_downloads (ctx_b));
+  g_assert_true (nuvashalauncher_context_get_downloads (ctx_a) !=
+                 nuvashalauncher_downloads_get_default ());
+  g_assert_true (nuvashalauncher_context_get_download_service (ctx_a) !=
+                 nuvashalauncher_context_get_download_service (ctx_b));
+  g_assert_true (nuvashalauncher_context_get_download_service (ctx_a) !=
+                 nuvashalauncher_downloads_get_service ());
+  g_assert_true (nuvashalauncher_context_get_java_cache (ctx_a) !=
+                 nuvashalauncher_context_get_java_cache (ctx_b));
+  g_assert_true (nuvashalauncher_context_get_skin_tracker (ctx_a) !=
+                 nuvashalauncher_context_get_skin_tracker (ctx_b));
+
+  /* Rapid create/teardown stress to catch refcount or singleton leaks under LSan. */
+  for (guint i = 0; i < 8; i++)
+    {
+      g_autoptr (NuvashaLauncherContext) ephemeral =
+        nuvashalauncher_context_new_with_paths (tmp_a);
+      g_assert_nonnull (nuvashalauncher_context_get_download_service (ephemeral));
+    }
+
+  test_remove_tree (tmp_a);
+  test_remove_tree (tmp_b);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/context/default-services", test_context_default_services);
   g_test_add_func ("/context/isolated-paths", test_context_isolated_paths);
+  g_test_add_func ("/context/multi-instance-isolation", test_context_multi_instance_isolation);
   return g_test_run ();
 }

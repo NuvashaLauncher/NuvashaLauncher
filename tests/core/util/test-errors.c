@@ -12,6 +12,7 @@
 #include "instance/instance-manager.h"
 #include "loaders/loaders.h"
 #include "java/java.h"
+#include "java/java-download.h"
 #include "launcher/launcher.h"
 #include "util/settings.h"
 #include "instance/instance.h"
@@ -190,6 +191,35 @@ test_error_domains_exhaustive (void)
   g_assert_cmpstr (nuvashalauncher_error_message (acc_inv), ==, "custom invalid msg");
 }
 
+static void
+test_error_is_cancelled_all_domains (void)
+{
+  g_assert_false (nuvashalauncher_error_is_cancelled (NULL));
+
+  const struct {
+    GQuark domain;
+    gint code;
+    gboolean expected;
+  } cases[] = {
+    { G_IO_ERROR, G_IO_ERROR_CANCELLED, TRUE },
+    { G_IO_ERROR, G_IO_ERROR_FAILED, FALSE },
+    { NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED, TRUE },
+    { NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP, FALSE },
+    { NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED, TRUE },
+    { NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD, FALSE },
+    { NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_CANCELLED, TRUE },
+    { NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO, FALSE },
+  };
+
+  for (gsize i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autoptr (GError) err = g_error_new_literal (cases[i].domain, cases[i].code, "test");
+      g_assert_cmpint (nuvashalauncher_error_is_cancelled (err), ==, cases[i].expected);
+      if (cases[i].expected)
+        g_assert_cmpstr (nuvashalauncher_error_message (err), ==, "The operation was cancelled.");
+    }
+}
+
 int
 main (int argc, char **argv)
 {
@@ -197,5 +227,6 @@ main (int argc, char **argv)
   g_test_add_func ("/errors/auth-types", test_auth_errors_are_typed);
   g_test_add_func ("/errors/categories", test_error_categories);
   g_test_add_func ("/errors/exhaustive", test_error_domains_exhaustive);
+  g_test_add_func ("/errors/is-cancelled-all-domains", test_error_is_cancelled_all_domains);
   return g_test_run ();
 }
