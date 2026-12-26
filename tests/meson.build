@@ -86,8 +86,6 @@ foreach src_file : core_test_sources
     test_link_args = ['-Wl,--wrap=nuvashalauncher_download_file_dual_hash_async']
   elif src_name == 'test-skin-service'
     test_link_args = ['-Wl,--wrap=soup_message_new']
-  elif src_name == 'test-launcher-loader'
-    test_link_args = ['-Wl,--wrap=nuvashalauncher_download_json_metadata_cached_async']
   endif
   exe = executable(src_name,
     src_file,

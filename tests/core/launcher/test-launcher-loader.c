@@ -3,6 +3,7 @@
  */
 
 #include "launcher/launcher-private.h"
+#include "loaders/loaders.h"
 #include "util/task.h"
 #include "download/download.h"
 #include "util/fs.h"
@@ -78,24 +79,6 @@ test_manifest_ready_unsupported_loader (void)
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);
 }
 
-static char *profile_base;
-
-extern __typeof__ (nuvashalauncher_download_json_metadata_cached_async)
-  __real_nuvashalauncher_download_json_metadata_cached_async;
-extern __typeof__ (nuvashalauncher_download_json_metadata_cached_async)
-  __wrap_nuvashalauncher_download_json_metadata_cached_async;
-
-NuvashaLauncherTaskScope *
-__wrap_nuvashalauncher_download_json_metadata_cached_async (
-  NuvashaLauncherDownloadService *service, const char *url,
-  GAsyncReadyCallback callback, gpointer data)
-{
-  g_assert_nonnull (profile_base);
-  g_autoptr (GUri) uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
-  g_autofree char *local = g_strconcat (profile_base, g_uri_get_path (uri), NULL);
-  return __real_nuvashalauncher_download_json_metadata_cached_async (service, local, callback, data);
-}
-
 static void
 serve_loader_profile (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *message,
                       const char *path, GHashTable *query G_GNUC_UNUSED, gpointer data)
@@ -118,8 +101,9 @@ test_incomplete_game (gconstpointer data)
   soup_server_add_handler (server, NULL, serve_loader_profile, &requests, NULL);
   g_assert_true (soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, NULL));
   GSList *uris = soup_server_get_uris (server);
-  profile_base = g_strdup_printf ("http://127.0.0.1:%d", g_uri_get_port (uris->data));
+  g_autofree char *profile_base = g_strdup_printf ("http://127.0.0.1:%d", g_uri_get_port (uris->data));
   g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  nuvashalauncher_loaders_set_meta_base_url (profile_base);
 
   /* A cached document passes checksum validation but lacks client downloads.
    * Resolve must fail without starting Java or leaking a download row. */
@@ -161,7 +145,7 @@ test_incomplete_game (gconstpointer data)
   g_assert_cmpuint (requests, ==, loader == NUVASHALAUNCHER_LOADER_VANILLA ? 0 : 1);
   g_assert_null (launcher->preparation.resolved);
   g_assert_cmpuint (nuvashalauncher_downloads_get_all ()->len, ==, 0);
-  g_clear_pointer (&profile_base, g_free);
+  nuvashalauncher_loaders_set_meta_base_url (NULL);
 }
 
 int

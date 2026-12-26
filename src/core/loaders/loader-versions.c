@@ -219,6 +219,16 @@ version_is_final (const char *version)
   return has_digit && !prev_dot;
 }
 
+static char *custom_meta_base_url = NULL;
+
+void
+nuvashalauncher_loaders_set_meta_base_url (const char *base_url)
+{
+  g_free (custom_meta_base_url);
+  custom_meta_base_url = (base_url != NULL && base_url[0] != '\0')
+    ? g_strdup (base_url) : NULL;
+}
+
 /* How @loader is reached. NULL for a loader this module does not know,
  * and for the loaders that have no meta service: those are reached
  * through their own maven instead, see loader_maven(). */
@@ -228,10 +238,10 @@ loader_meta (NuvashaLauncherLoader loader)
   switch (loader)
     {
     case NUVASHALAUNCHER_LOADER_FABRIC:
-      return NUVASHALAUNCHER_FABRIC_META_URL;
+      return custom_meta_base_url != NULL ? custom_meta_base_url : NUVASHALAUNCHER_FABRIC_META_URL;
 
     case NUVASHALAUNCHER_LOADER_QUILT:
-      return NUVASHALAUNCHER_QUILT_META_URL;
+      return custom_meta_base_url != NULL ? custom_meta_base_url : NUVASHALAUNCHER_QUILT_META_URL;
 
     default:
       return NULL;

@@ -53,6 +53,9 @@ G_BEGIN_DECLS
 /* Quilt Meta. */
 #define NUVASHALAUNCHER_QUILT_META_URL "https://meta.quiltmc.org/v3"
 
+/* Override Fabric/Quilt meta base URL for tests; NULL resets to defaults. */
+void nuvashalauncher_loaders_set_meta_base_url (const char *base_url);
+
 /* The maven repository NeoForge and Forge publish their installers in,
  * and where the artifacts of a profile are fetched from. */
 #define NUVASHALAUNCHER_NEOFORGE_MAVEN_URL "https://maven.neoforged.net/releases"
