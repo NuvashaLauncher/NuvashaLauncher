@@ -135,7 +135,6 @@ const char *nuvashalauncher_settings_get_curseforge_api_key (NuvashaLauncherSett
 gboolean nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
                                                           const char *value,
                                                           GError **error);
-void nuvashalauncher_settings_set_curseforge_api_key_listener (void (*listener) (const char *api_key));
 
 gboolean nuvashalauncher_settings_get_prefer_curseforge (void);
 void     nuvashalauncher_settings_set_prefer_curseforge (gboolean use_curseforge);

@@ -27,6 +27,20 @@ NuvashaLauncherInstance *nuvashalauncher_modpack_import_prism_zip (NuvashaLaunch
                                                                    const char                     *instances_root,
                                                                    GError                        **error);
 
+/* Asynchronous variant of nuvashalauncher_modpack_import_prism_zip().
+ * Reads and extracts the archive on a worker thread, then registers the
+ * instance on the calling thread in _finish(). */
+void nuvashalauncher_modpack_import_prism_zip_async (NuvashaLauncherInstanceManager *manager,
+                                                     const char                     *zip_path,
+                                                     const char                     *instances_root,
+                                                     GCancellable                   *cancellable,
+                                                     GAsyncReadyCallback             callback,
+                                                     gpointer                        user_data);
+
+NuvashaLauncherInstance *nuvashalauncher_modpack_import_prism_zip_finish (NuvashaLauncherInstanceManager  *manager,
+                                                                          GAsyncResult                    *result,
+                                                                          GError                         **error);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_MODPACK_PRISM_H */

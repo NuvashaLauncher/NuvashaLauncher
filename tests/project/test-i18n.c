@@ -26,6 +26,10 @@
 #define NUVASHALAUNCHER_SRC_DIR "../src"
 #endif
 
+#ifndef NUVASHALAUNCHER_UI_DIR
+#define NUVASHALAUNCHER_UI_DIR "../resources/ui"
+#endif
+
 #ifndef NUVASHALAUNCHER_PO_DIR
 #define NUVASHALAUNCHER_PO_DIR "../po"
 #endif
@@ -172,6 +176,103 @@ scan_file (const char *path,
     g_error ("cannot read \"%s\": %s", path, error->message);
 
   scan_text (text, out);
+}
+
+typedef struct {
+  GHashTable *out;
+  gboolean capturing;
+  GString *buffer;
+} UiScanContext;
+
+static void
+ui_scan_start_element (GMarkupParseContext *context G_GNUC_UNUSED,
+                       const char          *element_name,
+                       const char         **attribute_names,
+                       const char         **attribute_values,
+                       gpointer             user_data,
+                       GError             **error G_GNUC_UNUSED)
+{
+  UiScanContext *ctx = user_data;
+  if (g_strcmp0 (element_name, "property") != 0 &&
+      g_strcmp0 (element_name, "attribute") != 0)
+    return;
+
+  for (gsize i = 0; attribute_names[i] != NULL; i++)
+    {
+      if (g_strcmp0 (attribute_names[i], "translatable") == 0 &&
+          g_strcmp0 (attribute_values[i], "yes") == 0)
+        {
+          ctx->capturing = TRUE;
+          g_string_truncate (ctx->buffer, 0);
+          return;
+        }
+    }
+}
+
+static void
+ui_scan_text (GMarkupParseContext *context G_GNUC_UNUSED,
+              const char          *text,
+              gsize                text_len,
+              gpointer             user_data,
+              GError             **error G_GNUC_UNUSED)
+{
+  UiScanContext *ctx = user_data;
+  if (ctx->capturing)
+    g_string_append_len (ctx->buffer, text, (gssize) text_len);
+}
+
+static void
+ui_scan_end_element (GMarkupParseContext *context G_GNUC_UNUSED,
+                     const char          *element_name G_GNUC_UNUSED,
+                     gpointer             user_data,
+                     GError             **error G_GNUC_UNUSED)
+{
+  UiScanContext *ctx = user_data;
+  if (!ctx->capturing)
+    return;
+
+  ctx->capturing = FALSE;
+  if (ctx->buffer->len > 0)
+    g_hash_table_add (ctx->out, g_strdup (ctx->buffer->str));
+  g_string_truncate (ctx->buffer, 0);
+}
+
+static void
+scan_ui_directory (const char *ui_dir, GHashTable *out)
+{
+  g_autoptr (GDir) dir = g_dir_open (ui_dir, 0, NULL);
+  g_assert_nonnull (dir);
+
+  static const GMarkupParser parser = {
+    .start_element = ui_scan_start_element,
+    .end_element = ui_scan_end_element,
+    .text = ui_scan_text,
+  };
+
+  const char *entry = NULL;
+  while ((entry = g_dir_read_name (dir)) != NULL)
+    {
+      if (!g_str_has_suffix (entry, ".ui"))
+        continue;
+      g_autofree char *path = g_build_filename (ui_dir, entry, NULL);
+      g_autofree char *xml = NULL;
+      gsize len = 0;
+      g_autoptr (GError) error = NULL;
+      if (!g_file_get_contents (path, &xml, &len, &error))
+        g_error ("cannot read \"%s\": %s", path, error->message);
+
+      UiScanContext ctx = {
+        .out = out,
+        .capturing = FALSE,
+        .buffer = g_string_new (NULL),
+      };
+      g_autoptr (GMarkupParseContext) mctx =
+        g_markup_parse_context_new (&parser, 0, &ctx, NULL);
+      if (!g_markup_parse_context_parse (mctx, xml, (gssize) len, &error) ||
+          !g_markup_parse_context_end_parse (mctx, &error))
+        g_error ("cannot parse \"%s\": %s", path, error->message);
+      g_string_free (ctx.buffer, TRUE);
+    }
 }
 
 /* ---------------------------------------------------------- *
@@ -398,6 +499,7 @@ main (void)
 
     for (guint i = 0; i < sources->len; i++)
       scan_file (g_ptr_array_index (sources, i), used);
+    scan_ui_directory (NUVASHALAUNCHER_UI_DIR, used);
   }
 
   {
@@ -502,7 +604,6 @@ main (void)
     g_assert_cmpuint (n_languages, >, 0);
     g_assert_cmpstr (languages[0].code, ==, "system");
 
-    nuvashalauncher_i18n_template_strings ();
     nuvashalauncher_i18n_init ("es_ES");
     nuvashalauncher_i18n_init ("system");
     nuvashalauncher_i18n_init (NULL);

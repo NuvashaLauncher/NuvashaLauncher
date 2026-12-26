@@ -2980,3 +2980,18 @@ msgstr "Nastavení instance (tmavý motiv)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Prohlížeč a stahovač modpacků (tmavý motiv)"
 
+
+msgid "Import world"
+msgstr "Importovat svět"
+
+msgid "Search installed"
+msgstr "Hledat v nainstalovaných"
+
+msgid "Add server"
+msgstr "Přidat server"
+
+msgid "Search log"
+msgstr "Hledat v záznamu"
+
+msgid "Clear search"
+msgstr "Vymazat hledání"

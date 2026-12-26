@@ -2952,3 +2952,18 @@ msgstr "Pengaturan instans (tema gelap)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Peramban dan pengunduh modpack (tema gelap)"
 
+
+msgid "Import world"
+msgstr "Impor dunia"
+
+msgid "Search installed"
+msgstr "Cari yang terpasang"
+
+msgid "Add server"
+msgstr "Tambah server"
+
+msgid "Search log"
+msgstr "Cari log"
+
+msgid "Clear search"
+msgstr "Hapus pencarian"

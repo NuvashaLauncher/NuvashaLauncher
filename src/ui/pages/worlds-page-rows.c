@@ -198,7 +198,7 @@ struct _WorldRowItemClass
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (WorldRowItem, g_object_unref)
 
 GType world_row_item_get_type (void);
-G_DEFINE_TYPE (WorldRowItem, world_row_item, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (WorldRowItem, world_row_item, G_TYPE_OBJECT)
 
 static void
 world_row_item_class_init (WorldRowItemClass *klass G_GNUC_UNUSED)
@@ -346,6 +346,26 @@ on_row_copy_seed_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+on_world_shortcut_done (GObject *source G_GNUC_UNUSED,
+                        GAsyncResult *result,
+                        gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherWorldsPage) page = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
+  g_autoptr (GError) error = NULL;
+
+  if (nuvashalauncher_desktop_shortcut_create_finish (result, NULL, &error))
+    {
+      if (page->toasts != NULL)
+        worlds_page_show_toast (page, _("Shortcut created"));
+    }
+  else if (page->toasts != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    {
+      nuvashalauncher_ui_error_toast (GTK_WIDGET (page),
+                                      GTK_WIDGET (page->toasts), error);
+    }
+}
+
+static void
 on_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   WorldRowWidgets *rw = user_data;
@@ -360,13 +380,9 @@ on_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   g_autofree char *label = g_strdup_printf ("%s — %s",
                                             (w->name != NULL && w->name[0] != '\0') ? w->name : w->folder_name,
                                             inst_name != NULL ? inst_name : "Minecraft");
-  g_autoptr (GError) error = NULL;
-  if (nuvashalauncher_desktop_shortcut_create (
-        rw->page->instance, label, w->folder_name, NULL, NULL, NULL, &error))
-    worlds_page_show_toast (rw->page, _("Shortcut created"));
-  else
-    nuvashalauncher_ui_error_toast (GTK_WIDGET (rw->page),
-                                    GTK_WIDGET (rw->page->toasts), error);
+  nuvashalauncher_desktop_shortcut_create_async (
+    rw->page->instance, label, w->folder_name, NULL, NULL, NULL,
+    on_world_shortcut_done, g_object_ref (rw->page));
 }
 
 static void

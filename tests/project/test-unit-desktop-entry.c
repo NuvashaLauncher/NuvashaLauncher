@@ -33,7 +33,7 @@ test_desktop_entry (void)
   g_assert_cmpstr (comment, ==, "Simple, powerful Minecraft launcher");
 
   exec = g_key_file_get_string (keys, "Desktop Entry", "Exec", NULL);
-  g_assert_cmpstr (exec, ==, "nuvashalauncher %f");
+  g_assert_cmpstr (exec, ==, "nuvashalauncher %F");
 
   mime_type = g_key_file_get_string (keys, "Desktop Entry", "MimeType", NULL);
   g_assert_cmpstr (mime_type, ==, "application/x-modrinth-modpack+zip;");

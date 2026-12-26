@@ -9,6 +9,7 @@
 
 #include "main-window.h"
 #include "main-window-private.h"
+#include "app/errors.h"
 #include "modpack/modpack-curseforge.h"
 #include "modpack/modpack-prism.h"
 #include "download/cache.h"
@@ -40,34 +41,133 @@ nuvashalauncher_main_window_launch_instance_with_options (NuvashaLauncherMainWin
     self->model, instance_id, account_id, world_name, server_address, error);
 }
 
+typedef enum {
+  IMPORT_ZIP_MODRINTH,
+  IMPORT_ZIP_CURSEFORGE,
+  IMPORT_ZIP_PRISM
+} ImportZipKind;
+
+typedef struct {
+  NuvashaLauncherMainWindow *window;
+  NuvashaLauncherInstanceManager *manager;
+  NuvashaLauncherDownload *download;
+  char *path;
+} ImportFileJob;
+
+static void
+import_file_job_free (gpointer data)
+{
+  ImportFileJob *job = data;
+  if (job == NULL)
+    return;
+  g_clear_object (&job->window);
+  g_clear_object (&job->manager);
+  g_clear_object (&job->download);
+  g_free (job->path);
+  g_free (job);
+}
+
+static void
+detect_import_zip_thread (GTask        *task,
+                          gpointer      source_object G_GNUC_UNUSED,
+                          gpointer      task_data,
+                          GCancellable *cancellable G_GNUC_UNUSED)
+{
+  const char *path = task_data;
+  ImportZipKind kind = IMPORT_ZIP_MODRINTH;
+
+  if (nuvashalauncher_modpack_is_curseforge_zip (path))
+    kind = IMPORT_ZIP_CURSEFORGE;
+  else if (nuvashalauncher_modpack_is_prism_zip (path))
+    kind = IMPORT_ZIP_PRISM;
+
+  g_task_return_int (task, (gssize) kind);
+}
+
+static void
+on_prism_import_ready (GObject      *source,
+                       GAsyncResult *result,
+                       gpointer      user_data)
+{
+  ImportFileJob *job = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstance) instance =
+    nuvashalauncher_modpack_import_prism_zip_finish (
+      NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error);
+
+  if (job->download != NULL)
+    nuvashalauncher_download_finish (job->download);
+
+  if (job->window != NULL && job->window->ui.toast_overlay != NULL)
+    {
+      if (instance == NULL)
+        {
+          if (!nuvashalauncher_error_is_cancelled (error))
+            nuvashalauncher_ui_error_toast (GTK_WIDGET (job->window),
+                                            GTK_WIDGET (job->window->ui.toast_overlay),
+                                            error);
+        }
+      else
+        {
+          nuvashalauncher_ui_show_toast (GTK_WIDGET (job->window),
+                                         GTK_WIDGET (job->window->ui.toast_overlay),
+                                         _("Prism/MultiMC instance imported."));
+        }
+    }
+
+  import_file_job_free (job);
+}
+
+static void
+on_import_zip_detected (GObject      *source G_GNUC_UNUSED,
+                        GAsyncResult *result,
+                        gpointer      user_data)
+{
+  ImportFileJob *job = user_data;
+  ImportZipKind kind = (ImportZipKind) g_task_propagate_int (G_TASK (result), NULL);
+
+  if (kind == IMPORT_ZIP_CURSEFORGE)
+    {
+      nuvashalauncher_download_modpack_import_curseforge_zip (job->manager, job->path);
+      import_file_job_free (job);
+      return;
+    }
+
+  if (kind == IMPORT_ZIP_PRISM)
+    {
+      g_autofree char *base = g_path_get_basename (job->path);
+      if (g_str_has_suffix (base, ".zip"))
+        base[strlen (base) - 4] = '\0';
+
+      job->download = g_object_ref (
+        nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, base));
+      nuvashalauncher_download_set_detail (job->download, _("Extracting files"));
+      nuvashalauncher_modpack_import_prism_zip_async (
+        job->manager, job->path, NULL,
+        nuvashalauncher_download_get_cancellable (job->download),
+        on_prism_import_ready, job);
+      return;
+    }
+
+  nuvashalauncher_download_modpack_dialog_import_file (job->manager, job->path);
+  import_file_job_free (job);
+}
+
 void
 nuvashalauncher_main_window_import_file (NuvashaLauncherMainWindow *self, const char *path)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW (self));
   g_return_if_fail (path != NULL && *path != '\0');
+  g_return_if_fail (self->model != NULL && self->model->manager != NULL);
 
-  if (nuvashalauncher_modpack_is_curseforge_zip (path))
-    {
-      nuvashalauncher_download_modpack_import_curseforge_zip (self->model->manager, path);
-      return;
-    }
+  ImportFileJob *job = g_new0 (ImportFileJob, 1);
+  job->window = g_object_ref (self);
+  job->manager = g_object_ref (self->model->manager);
+  job->path = g_strdup (path);
 
-  if (nuvashalauncher_modpack_is_prism_zip (path))
-    {
-      g_autoptr (GError) error = NULL;
-      g_autoptr (NuvashaLauncherInstance) instance =
-        nuvashalauncher_modpack_import_prism_zip (self->model->manager, path, NULL, &error);
-      if (instance == NULL)
-        nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
-                                        GTK_WIDGET (self->ui.toast_overlay), error);
-      else
-        nuvashalauncher_ui_show_toast (GTK_WIDGET (self),
-                                       GTK_WIDGET (self->ui.toast_overlay),
-                                       _("Prism/MultiMC instance imported."));
-      return;
-    }
-
-  nuvashalauncher_download_modpack_dialog_import_file (self->model->manager, path);
+  g_autoptr (GTask) task = g_task_new (NULL, NULL, on_import_zip_detected, job);
+  g_task_set_task_data (task, g_strdup (path), g_free);
+  g_task_run_in_thread (task, detect_import_zip_thread);
 }
 
 static gboolean
@@ -293,23 +393,6 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
         nuvashalauncher_task_scope_unref_when_done (prune);
     }
   nuvashalauncher_main_window_build_ui (self);
-
-  /* The standard shortcuts, registered on the application because the
-     window is not the one that owns them. */
-  {
-    const char *create[] = { "<primary>n", NULL };
-    const char *settings[] = { "<primary>comma", NULL };
-    const char *shortcuts[] = { "<primary>question", NULL };
-    const char *quit[] = { "<primary>q", NULL };
-
-    gtk_application_set_accels_for_action (GTK_APPLICATION (application), "win.create-instance",
-                                           create);
-    gtk_application_set_accels_for_action (GTK_APPLICATION (application), "win.settings",
-                                           settings);
-    gtk_application_set_accels_for_action (GTK_APPLICATION (application), "win.shortcuts",
-                                           shortcuts);
-    gtk_application_set_accels_for_action (GTK_APPLICATION (application), "app.quit", quit);
-  }
 
   selection = gtk_no_selection_new (G_LIST_MODEL (g_object_ref (instances)));
   factory = create_instance_row_factory (self);

@@ -3019,3 +3019,18 @@ msgstr "Instanzeinstellungen (dunkles Design)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modpack-Browser und -Downloader (dunkles Design)"
 
+
+msgid "Import world"
+msgstr "Welt importieren"
+
+msgid "Search installed"
+msgstr "Installierte durchsuchen"
+
+msgid "Add server"
+msgstr "Server hinzufügen"
+
+msgid "Search log"
+msgstr "Protokoll durchsuchen"
+
+msgid "Clear search"
+msgstr "Suche leeren"

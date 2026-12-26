@@ -2995,3 +2995,18 @@ msgstr "Instantie-instellingen (donker thema)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modpack-browser en downloader (donker thema)"
 
+
+msgid "Import world"
+msgstr "Wereld importeren"
+
+msgid "Search installed"
+msgstr "Geïnstalleerde zoeken"
+
+msgid "Add server"
+msgstr "Server toevoegen"
+
+msgid "Search log"
+msgstr "Logboek doorzoeken"
+
+msgid "Clear search"
+msgstr "Zoekopdracht wissen"

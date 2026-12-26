@@ -2886,3 +2886,18 @@ msgstr "实例设置（深色主题）"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "整合包浏览与下载器（深色主题）"
 
+
+msgid "Import world"
+msgstr "导入世界"
+
+msgid "Search installed"
+msgstr "搜索已安装项"
+
+msgid "Add server"
+msgstr "添加服务器"
+
+msgid "Search log"
+msgstr "搜索日志"
+
+msgid "Clear search"
+msgstr "清除搜索"

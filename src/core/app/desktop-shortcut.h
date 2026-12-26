@@ -30,6 +30,21 @@ gboolean nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *insta
                                                   char                   **out_path,
                                                   GError                 **error);
 
+/* Asynchronous shortcut creation. Uses the XDG DynamicLauncher portal inside
+ * Flatpak and offloads native .desktop writes to a worker thread. */
+void     nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance,
+                                                        const char              *shortcut_name,
+                                                        const char              *target_world,
+                                                        const char              *target_server,
+                                                        const char              *offline_username,
+                                                        GCancellable            *cancellable,
+                                                        GAsyncReadyCallback      callback,
+                                                        gpointer                 user_data);
+
+gboolean nuvashalauncher_desktop_shortcut_create_finish (GAsyncResult  *result,
+                                                         char         **out_path,
+                                                         GError       **error);
+
 /* Remove all Nuvasha .desktop shortcuts in the user's application menu that
  * target @instance_id. Returns the number of shortcuts removed. */
 guint nuvashalauncher_desktop_shortcut_remove_for_instance (const char *instance_id);

@@ -2976,3 +2976,18 @@ msgstr "Példány beállításai (sötét téma)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modpack böngésző és letöltő (sötét téma)"
 
+
+msgid "Import world"
+msgstr "Világ importálása"
+
+msgid "Search installed"
+msgstr "Keresés a telepítettek között"
+
+msgid "Add server"
+msgstr "Szerver hozzáadása"
+
+msgid "Search log"
+msgstr "Keresés a naplóban"
+
+msgid "Clear search"
+msgstr "Keresés törlése"

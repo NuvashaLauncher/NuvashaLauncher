@@ -2923,3 +2923,18 @@ msgstr "인스턴스 설정 (다크 테마)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "모드팩 브라우저 및 다운로더 (다크 테마)"
 
+
+msgid "Import world"
+msgstr "월드 가져오기"
+
+msgid "Search installed"
+msgstr "설치된 항목 검색"
+
+msgid "Add server"
+msgstr "서버 추가"
+
+msgid "Search log"
+msgstr "로그 검색"
+
+msgid "Clear search"
+msgstr "검색 지우기"

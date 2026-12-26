@@ -1,4 +1,6 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+/* Copyright (C) 2026 aKpobzwviq
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
 
 #include "modrinth-project.h"
 #include "curseforge/curseforge.h"
@@ -11,27 +13,73 @@
 #include <md4c-html.h>
 #include <string.h>
 
-typedef struct
+#define NUVASHALAUNCHER_TYPE_PROJECT_PAGE (nuvashalauncher_project_page_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherProjectPage,
+                      nuvashalauncher_project_page,
+                      NUVASHALAUNCHER, PROJECT_PAGE,
+                      AdwNavigationPage)
+
+struct _NuvashaLauncherProjectPage
 {
+  AdwNavigationPage parent_instance;
+
   char *id;
   gboolean is_curseforge;
   gboolean links_added;
+  GtkStack *stack;
+  GtkLabel *summary_label;
   GtkBox *body;
   GtkBox *links_bar;
   GCancellable *cancel;
-  GtkStack *stack;
   guint pending_images;
   AdwWrapBox *image_row;
-} ProjectView;
+};
+
+typedef NuvashaLauncherProjectPage ProjectView;
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherProjectPage,
+                     nuvashalauncher_project_page,
+                     ADW_TYPE_NAVIGATION_PAGE)
 
 static void
-project_view_free (gpointer data)
+nuvashalauncher_project_page_dispose (GObject *object)
 {
-  ProjectView *view = data;
-  g_cancellable_cancel (view->cancel);
-  g_object_unref (view->cancel);
-  g_free (view->id);
-  g_free (view);
+  NuvashaLauncherProjectPage *self = NUVASHALAUNCHER_PROJECT_PAGE (object);
+
+  if (self->cancel != NULL)
+    g_cancellable_cancel (self->cancel);
+  g_clear_object (&self->cancel);
+  g_clear_pointer (&self->id, g_free);
+  self->image_row = NULL;
+  gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_PROJECT_PAGE);
+
+  G_OBJECT_CLASS (nuvashalauncher_project_page_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_project_page_class_init (NuvashaLauncherProjectPageClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_project_page_dispose;
+
+  gtk_widget_class_set_template_from_resource (
+    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/project-details-page.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherProjectPage, stack);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherProjectPage, summary_label);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherProjectPage, body);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherProjectPage, links_bar);
+}
+
+static void
+nuvashalauncher_project_page_init (NuvashaLauncherProjectPage *self)
+{
+  gtk_widget_init_template (GTK_WIDGET (self));
+  self->cancel = g_cancellable_new ();
+  gtk_stack_add_named (self->stack, nuvashalauncher_ui_loading_child (), "loading");
+  g_signal_connect_object (self, "hidden", G_CALLBACK (g_cancellable_cancel),
+                           self->cancel, G_CONNECT_SWAPPED);
 }
 
 static gboolean
@@ -73,8 +121,19 @@ measure_image (GtkWidget *button, GtkOrientation orientation, int for_size,
   if (GTK_IS_OVERLAY (picture))
     picture = gtk_overlay_get_child (GTK_OVERLAY (picture));
   GdkPaintable *image = gtk_picture_get_paintable (GTK_PICTURE (picture));
+  *min_baseline = *nat_baseline = -1;
+  if (image == NULL)
+    {
+      *minimum = *natural = 1;
+      return;
+    }
   int width = gdk_paintable_get_intrinsic_width (image);
   int height = gdk_paintable_get_intrinsic_height (image);
+  if (width <= 0 || height <= 0)
+    {
+      *minimum = *natural = 1;
+      return;
+    }
 
   int requested_width = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "image-width"));
   int requested_height = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "image-height"));
@@ -87,7 +146,6 @@ measure_image (GtkWidget *button, GtkOrientation orientation, int for_size,
       width = CLAMP ((int) (width * scale + 0.5), 1, 4096);
       height = CLAMP ((int) (height * scale + 0.5), 1, 4096);
     }
-  *min_baseline = *nat_baseline = -1;
   if (gtk_widget_has_css_class (button, "summary-icon"))
     {
       *minimum = *natural = orientation == GTK_ORIENTATION_HORIZONTAL ? width : height;
@@ -153,7 +211,7 @@ set_image (GtkButton *button, GdkPixbuf *pixbuf)
 
 typedef struct
 {
-  GtkStack *stack;
+  NuvashaLauncherProjectPage *page;
   GtkButton *button;
   char *fallback_url;
 } ImageLoad;
@@ -162,21 +220,20 @@ static void
 image_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
 {
   g_autofree ImageLoad *load = data;
-  g_autoptr (GtkStack) stack = load->stack;
+  g_autoptr (NuvashaLauncherProjectPage) view = load->page;
   g_autofree char *fallback_url = g_steal_pointer (&load->fallback_url);
-  ProjectView *view = g_object_get_data (G_OBJECT (stack), "project-view");
   g_autoptr (GdkPixbuf) pixbuf = nuvashalauncher_project_image_load_finish (result, NULL);
-  if (g_cancellable_is_cancelled (view->cancel))
+  if (view->cancel == NULL || g_cancellable_is_cancelled (view->cancel))
     return;
 
   /* Some videos have no HD thumbnail. Keep the same pending slot until
    * the smaller widescreen thumbnail has also finished loading. */
   if (!pixbuf && fallback_url)
     {
-      load->stack = g_steal_pointer (&stack);
+      load->page = g_steal_pointer (&view);
       nuvashalauncher_task_scope_release_when_done (
         nuvashalauncher_project_image_load_async (fallback_url, image_ready, g_steal_pointer (&load)),
-        view->cancel);
+        load->page->cancel);
       return;
     }
   if (pixbuf)
@@ -301,7 +358,7 @@ append_image (ProjectView *view, xmlNode *node, const char *url, const char *alt
     return;
 
   ImageLoad *load = g_new (ImageLoad, 1);
-  load->stack = g_object_ref (view->stack);
+  load->page = g_object_ref (view);
   load->button = GTK_BUTTON (button);
   load->fallback_url = g_strdup (fallback_url);
   view->pending_images++;
@@ -309,6 +366,8 @@ append_image (ProjectView *view, xmlNode *node, const char *url, const char *alt
     nuvashalauncher_project_image_load_async (url, image_ready, load),
     view->cancel);
 }
+
+#define MAX_HTML_RENDER_DEPTH 64u
 
 typedef struct
 {
@@ -320,6 +379,7 @@ typedef struct
   GtkBox *summary;
   GtkAlign alignment;
   guint heading;
+  guint depth;
 } Paragraph;
 
 static void
@@ -595,6 +655,10 @@ render_video (Paragraph style, xmlNode *node)
 static void
 render_nodes (Paragraph style, xmlNode *nodes)
 {
+  if (style.depth >= MAX_HTML_RENDER_DEPTH)
+    return;
+  style.depth++;
+
   for (xmlNode *node = nodes; node; node = node->next)
     {
       if (node->type == XML_TEXT_NODE)
@@ -767,21 +831,20 @@ add_project_links (ProjectView *view,
 static void
 project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
 {
-  g_autoptr (GtkStack) stack = data;
-  ProjectView *view = g_object_get_data (G_OBJECT (stack), "project-view");
-  GtkBox *body = view->body;
+  g_autoptr (NuvashaLauncherProjectPage) view = NUVASHALAUNCHER_PROJECT_PAGE (data);
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherModrinthDetails) details =
     nuvashalauncher_modrinth_details_finish (result, &error);
-  if (g_cancellable_is_cancelled (view->cancel))
+  if (view->cancel == NULL || g_cancellable_is_cancelled (view->cancel) || view->body == NULL)
     return;
+  GtkBox *body = view->body;
 
   if (details == NULL)
     {
       gtk_box_append (body, wrapped_label (_("Could not load project details.")));
       GtkWidget *retry = gtk_button_new_with_label (_("Retry"));
       gtk_widget_set_halign (retry, GTK_ALIGN_CENTER);
-      g_signal_connect_swapped (retry, "clicked", G_CALLBACK (load_project), view);
+      g_signal_connect_object (retry, "clicked", G_CALLBACK (load_project), view, G_CONNECT_SWAPPED);
       gtk_box_append (body, retry);
     }
   else
@@ -830,20 +893,19 @@ render_html_description (ProjectView *view, const char *raw_html)
 static void
 cf_project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
 {
-  g_autoptr (GtkStack) stack = data;
-  ProjectView *view = g_object_get_data (G_OBJECT (stack), "project-view");
-  GtkBox *body = view->body;
+  g_autoptr (NuvashaLauncherProjectPage) view = NUVASHALAUNCHER_PROJECT_PAGE (data);
   g_autoptr (GError) error = NULL;
   g_autofree char *html = nuvashalauncher_curseforge_description_finish (result, &error);
-  if (g_cancellable_is_cancelled (view->cancel))
+  if (view->cancel == NULL || g_cancellable_is_cancelled (view->cancel) || view->body == NULL)
     return;
+  GtkBox *body = view->body;
 
   if (html == NULL)
     {
       gtk_box_append (body, wrapped_label (_("Could not load project details.")));
       GtkWidget *retry = gtk_button_new_with_label (_("Retry"));
       gtk_widget_set_halign (retry, GTK_ALIGN_CENTER);
-      g_signal_connect_swapped (retry, "clicked", G_CALLBACK (load_project), view);
+      g_signal_connect_object (retry, "clicked", G_CALLBACK (load_project), view, G_CONNECT_SWAPPED);
       gtk_box_append (body, retry);
     }
   else
@@ -856,12 +918,11 @@ cf_project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer 
 static void
 cf_project_links_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
 {
-  g_autoptr (GtkStack) stack = data;
-  ProjectView *view = g_object_get_data (G_OBJECT (stack), "project-view");
+  g_autoptr (NuvashaLauncherProjectPage) view = NUVASHALAUNCHER_PROJECT_PAGE (data);
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) projects =
     nuvashalauncher_curseforge_mods_by_ids_finish (result, &error);
-  if (view == NULL || g_cancellable_is_cancelled (view->cancel) ||
+  if (view->cancel == NULL || g_cancellable_is_cancelled (view->cancel) ||
       projects == NULL || projects->len == 0)
     return;
 
@@ -882,19 +943,19 @@ load_project (ProjectView *view)
     {
       guint mod_id = (guint) g_ascii_strtoull (view->id, NULL, 10);
       operation = nuvashalauncher_curseforge_description_async (
-        mod_id, cf_project_ready, g_object_ref (view->stack));
+        mod_id, cf_project_ready, g_object_ref (view));
       if (!view->links_added && mod_id > 0)
         {
           g_autoptr (NuvashaLauncherTaskScope) links_op =
             nuvashalauncher_curseforge_mods_by_ids_async (
-              &mod_id, 1, cf_project_links_ready, g_object_ref (view->stack));
+              &mod_id, 1, cf_project_links_ready, g_object_ref (view));
           nuvashalauncher_task_scope_follow_cancellable (links_op, view->cancel);
         }
     }
   else
     {
       operation = nuvashalauncher_modrinth_details_async (
-        view->id, project_ready, g_object_ref (view->stack));
+        view->id, project_ready, g_object_ref (view));
     }
   nuvashalauncher_task_scope_follow_cancellable (operation, view->cancel);
 }
@@ -912,57 +973,30 @@ nuvashalauncher_modrinth_project_present (GtkWidget *parent,
       navigation = ADW_NAVIGATION_VIEW (widget);
   g_return_if_fail (navigation != NULL);
 
-  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
-  AdwNavigationPage *page = adw_navigation_page_new (
-    GTK_WIDGET (toolbar), project->title ? project->title : _("Project details"));
-  adw_toolbar_view_add_top_bar (toolbar, adw_header_bar_new ());
-  GtkWidget *scroll = gtk_scrolled_window_new ();
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER,
-                                  GTK_POLICY_AUTOMATIC);
-  GtkBox *content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 16));
-  gtk_widget_set_margin_start (GTK_WIDGET (content), 24);
-  gtk_widget_set_margin_end (GTK_WIDGET (content), 24);
-  gtk_widget_set_margin_top (GTK_WIDGET (content), 16);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (content), 24);
+  NuvashaLauncherProjectPage *page = g_object_new (
+    NUVASHALAUNCHER_TYPE_PROJECT_PAGE,
+    "title", project->title ? project->title : _("Project details"),
+    NULL);
+
   if (project->description && *project->description)
     {
-      GtkWidget *summary = wrapped_label (project->description);
-      gtk_widget_add_css_class (summary, "dim-label");
-      gtk_box_append (content, summary);
+      gtk_label_set_text (page->summary_label, project->description);
+      gtk_widget_set_visible (GTK_WIDGET (page->summary_label), TRUE);
     }
 
   gboolean is_cf = (project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE) ||
                    project_id_is_curseforge (project->project_id);
-  ProjectView *view = g_new0 (ProjectView, 1);
-  view->id = g_strdup (project->project_id);
-  view->is_curseforge = is_cf;
-  view->body = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 12));
-  view->cancel = g_cancellable_new ();
-  view->stack = GTK_STACK (gtk_stack_new ());
-  gtk_stack_set_hhomogeneous (view->stack, FALSE);
-  gtk_stack_set_vhomogeneous (view->stack, FALSE);
-  gtk_stack_add_named (view->stack, nuvashalauncher_ui_loading_child (), "loading");
-  gtk_stack_add_named (view->stack, scroll, "project");
-  g_object_set_data_full (G_OBJECT (view->stack), "project-view", view, project_view_free);
-  g_signal_connect_object (page, "hidden", G_CALLBACK (g_cancellable_cancel),
-                           view->cancel, G_CONNECT_SWAPPED);
-  gtk_box_append (content, GTK_WIDGET (view->body));
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (content));
-  adw_toolbar_view_set_content (toolbar, GTK_WIDGET (view->stack));
+  page->id = g_strdup (project->project_id);
+  page->is_curseforge = is_cf;
 
   g_autofree char *id = g_uri_escape_string (project->project_id, NULL, FALSE);
   g_autofree char *url = is_cf
     ? g_strconcat ("https://www.curseforge.com/projects/", id, NULL)
     : g_strconcat ("https://modrinth.com/project/", id, NULL);
-  GtkBox *links_bar = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  gtk_widget_set_halign (GTK_WIDGET (links_bar), GTK_ALIGN_CENTER);
-  gtk_widget_set_margin_top (GTK_WIDGET (links_bar), 6);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (links_bar), 6);
   GtkWidget *open = gtk_link_button_new_with_label (
     url, is_cf ? _("Open on CurseForge") : _("Open on Modrinth"));
-  gtk_box_append (links_bar, open);
-  view->links_bar = links_bar;
-  adw_toolbar_view_add_bottom_bar (toolbar, GTK_WIDGET (links_bar));
-  adw_navigation_view_push (navigation, page);
-  load_project (view);
+  gtk_box_append (page->links_bar, open);
+
+  adw_navigation_view_push (navigation, ADW_NAVIGATION_PAGE (page));
+  load_project (page);
 }

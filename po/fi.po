@@ -2966,3 +2966,18 @@ msgstr "Instanssin asetukset (tumma teema)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modipakettiselain ja -lataaja (tumma teema)"
 
+
+msgid "Import world"
+msgstr "Tuo maailma"
+
+msgid "Search installed"
+msgstr "Hae asennetuista"
+
+msgid "Add server"
+msgstr "Lisää palvelin"
+
+msgid "Search log"
+msgstr "Hae lokista"
+
+msgid "Clear search"
+msgstr "Tyhjennä haku"

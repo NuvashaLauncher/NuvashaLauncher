@@ -27,6 +27,9 @@
                           <object class="GtkButton" id="hide_sidebar_button">
                             <property name="icon-name">sidebar-show-symbolic</property>
                             <property name="tooltip-text" translatable="yes">Close</property>
+                            <accessibility>
+                              <property name="label" translatable="yes">Close</property>
+                            </accessibility>
                             <property name="action-name">instance.toggle-sidebar</property>
                             <property name="visible">false</property>
                           </object>
@@ -35,6 +38,9 @@
                           <object class="GtkToggleButton" id="sidebar_search_button">
                             <property name="icon-name">system-search-symbolic</property>
                             <property name="tooltip-text" translatable="yes">Search</property>
+                            <accessibility>
+                              <property name="label" translatable="yes">Search</property>
+                            </accessibility>
                             <property name="visible">false</property>
                           </object>
                         </child>
@@ -84,6 +90,9 @@
                           <object class="GtkButton" id="show_sidebar_button">
                             <property name="icon-name">sidebar-show-symbolic</property>
                             <property name="tooltip-text" translatable="yes">Show Sidebar</property>
+                            <accessibility>
+                              <property name="label" translatable="yes">Show Sidebar</property>
+                            </accessibility>
                             <property name="action-name">instance.toggle-sidebar</property>
                             <property name="visible">false</property>
                           </object>

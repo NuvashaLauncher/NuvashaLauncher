@@ -999,6 +999,26 @@ shortcut_dialog_data_free (ShortcutDialogData *data)
 }
 
 static void
+on_create_shortcut_done (GObject *source G_GNUC_UNUSED,
+                         GAsyncResult *result,
+                         gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherInstancePage) page = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autoptr (GError) error = NULL;
+  g_autofree char *created_path = NULL;
+
+  if (nuvashalauncher_desktop_shortcut_create_finish (result, &created_path, &error))
+    {
+      if (page->toast_overlay != NULL)
+        instance_page_show_toast (page, _("Shortcut created"));
+    }
+  else if (page->toast_overlay != NULL && !nuvashalauncher_error_is_cancelled (error))
+    {
+      instance_page_show_error (page, error);
+    }
+}
+
+static void
 on_create_shortcut_response (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   ShortcutDialogData *data = user_data;
@@ -1008,14 +1028,9 @@ on_create_shortcut_response (GObject *source, GAsyncResult *result, gpointer use
   if (g_strcmp0 (response, "create") == 0 && data->page != NULL && data->page->instance != NULL)
     {
       const char *name = gtk_editable_get_text (GTK_EDITABLE (data->name_entry));
-      g_autoptr (GError) error = NULL;
-      g_autofree char *created_path = NULL;
-      if (nuvashalauncher_desktop_shortcut_create (
-            data->page->instance, name, NULL, NULL, NULL,
-            &created_path, &error))
-        instance_page_show_toast (data->page, _("Shortcut created"));
-      else
-        instance_page_show_error (data->page, error);
+      nuvashalauncher_desktop_shortcut_create_async (
+        data->page->instance, name, NULL, NULL, NULL, NULL,
+        on_create_shortcut_done, g_object_ref (data->page));
     }
 }
 

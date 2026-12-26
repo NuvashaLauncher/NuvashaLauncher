@@ -2964,3 +2964,18 @@ msgstr "Instansindstillinger (mørkt tema)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modpack-browser og downloader (mørkt tema)"
 
+
+msgid "Import world"
+msgstr "Importer verden"
+
+msgid "Search installed"
+msgstr "Søg i installerede"
+
+msgid "Add server"
+msgstr "Tilføj server"
+
+msgid "Search log"
+msgstr "Søg i log"
+
+msgid "Clear search"
+msgstr "Ryd søgning"

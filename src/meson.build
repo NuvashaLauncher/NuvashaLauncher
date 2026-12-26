@@ -124,6 +124,7 @@ cli_sources = files(
 )
 
 ui_sources = files(
+  'ui/app/application.c',
   'ui/dialogs/create-instance-dialog.c',
   'ui/dialogs/java-downloader-dialog.c',
   'ui/dialogs/modpack/download-modpack-browser.c',

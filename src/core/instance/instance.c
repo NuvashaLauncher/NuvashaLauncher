@@ -23,7 +23,7 @@
 
 #include "instance-private.h"
 
-G_DEFINE_TYPE (NuvashaLauncherInstance, nuvashalauncher_instance, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (NuvashaLauncherInstance, nuvashalauncher_instance, G_TYPE_OBJECT)
 
 enum
 {

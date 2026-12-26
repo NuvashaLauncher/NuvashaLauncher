@@ -235,6 +235,7 @@ download_finish_response (DownloadRequest *request, SoupSession *session, GAsync
       soup_message_headers_remove (req_headers, "Authorization");
       soup_message_headers_remove (req_headers, "Cookie");
       soup_message_headers_remove (req_headers, "If-None-Match");
+      soup_message_headers_remove (req_headers, "x-api-key");
     }
 
   if (post)

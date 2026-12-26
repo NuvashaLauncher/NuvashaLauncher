@@ -4,6 +4,7 @@
 
 #include "context.h"
 
+#include "accounts/secret-store.h"
 #include "curseforge/curseforge.h"
 #include "java/java.h"
 #include "modpack/modpack.h"
@@ -60,14 +61,54 @@ nuvashalauncher_context_init (NuvashaLauncherContext *self G_GNUC_UNUSED)
 {
 }
 
+static void
+on_curseforge_api_key_notify (NuvashaLauncherSettings *settings,
+                              GParamSpec              *pspec G_GNUC_UNUSED,
+                              gpointer                 user_data G_GNUC_UNUSED)
+{
+  const char *key = nuvashalauncher_settings_get_curseforge_api_key (settings);
+  nuvashalauncher_curseforge_set_api_key (key);
+  nuvashalauncher_secret_store_save_api_key_async ("curseforge", key, NULL, NULL, NULL);
+}
+
+static void
+on_curseforge_api_key_loaded (GObject      *source G_GNUC_UNUSED,
+                              GAsyncResult *result,
+                              gpointer      user_data)
+{
+  g_autoptr (NuvashaLauncherContext) self = NUVASHALAUNCHER_CONTEXT (user_data);
+  g_autofree char *secret_key =
+    nuvashalauncher_secret_store_load_api_key_finish (result, NULL);
+
+  if (self->settings == NULL)
+    return;
+
+  if (secret_key != NULL && *secret_key != '\0')
+    {
+      if (g_strcmp0 (nuvashalauncher_settings_get_curseforge_api_key (self->settings),
+                     secret_key) != 0)
+        nuvashalauncher_curseforge_set_api_key (secret_key);
+      return;
+    }
+
+  /* One-time migration from legacy plaintext GSettings into libsecret. */
+  const char *legacy = nuvashalauncher_settings_get_curseforge_api_key (self->settings);
+  if (legacy != NULL && *legacy != '\0')
+    nuvashalauncher_secret_store_save_api_key_async ("curseforge", legacy, NULL, NULL, NULL);
+}
+
 NuvashaLauncherContext *
 nuvashalauncher_context_new (void)
 {
   NuvashaLauncherContext *self = g_object_new (NUVASHALAUNCHER_TYPE_CONTEXT, NULL);
 
-  nuvashalauncher_settings_set_curseforge_api_key_listener (
-    nuvashalauncher_curseforge_set_api_key);
   self->settings = nuvashalauncher_settings_new ();
+  nuvashalauncher_curseforge_set_api_key (
+    nuvashalauncher_settings_get_curseforge_api_key (self->settings));
+  g_signal_connect_object (self->settings, "notify::curseforge-api-key",
+                           G_CALLBACK (on_curseforge_api_key_notify), self, 0);
+  nuvashalauncher_secret_store_load_api_key_async (
+    "curseforge", NULL, on_curseforge_api_key_loaded, g_object_ref (self));
   self->accounts = nuvashalauncher_accounts_new ();
   self->instances = nuvashalauncher_instance_manager_new (NULL);
   nuvashalauncher_instance_manager_set_recovery_hooks (

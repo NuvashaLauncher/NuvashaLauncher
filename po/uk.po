@@ -2982,3 +2982,18 @@ msgstr "Налаштування екземпляра (темна тема)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Оглядач і завантажувач збірок (темна тема)"
 
+
+msgid "Import world"
+msgstr "Імпортувати світ"
+
+msgid "Search installed"
+msgstr "Пошук серед встановлених"
+
+msgid "Add server"
+msgstr "Додати сервер"
+
+msgid "Search log"
+msgstr "Пошук у журналі"
+
+msgid "Clear search"
+msgstr "Очистити пошук"

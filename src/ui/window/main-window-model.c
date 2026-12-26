@@ -11,6 +11,13 @@
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherMainWindowModel, nuvashalauncher_main_window_model, G_TYPE_OBJECT)
 
+enum {
+  SIGNAL_ACCOUNTS_LOADED,
+  N_SIGNALS
+};
+
+static guint model_signals[N_SIGNALS];
+
 static void
 nuvashalauncher_main_window_model_dispose (GObject *object)
 {
@@ -39,6 +46,13 @@ nuvashalauncher_main_window_model_class_init (NuvashaLauncherMainWindowModelClas
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
   object_class->dispose = nuvashalauncher_main_window_model_dispose;
+
+  model_signals[SIGNAL_ACCOUNTS_LOADED] = g_signal_new (
+    "accounts-loaded",
+    G_TYPE_FROM_CLASS (klass),
+    G_SIGNAL_RUN_LAST,
+    0, NULL, NULL, NULL,
+    G_TYPE_NONE, 0);
 }
 
 static void
@@ -111,6 +125,7 @@ on_model_accounts_loaded (GObject      *source,
   if (nuvashalauncher_accounts_load_finish (NUVASHALAUNCHER_ACCOUNTS (source), result, NULL))
     nuvashalauncher_accounts_start_refresh_timer (model->accounts);
   model->accounts_loaded = TRUE;
+  g_signal_emit (model, model_signals[SIGNAL_ACCOUNTS_LOADED], 0);
   nuvashalauncher_main_window_model_unref (model);
 }
 

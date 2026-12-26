@@ -135,6 +135,7 @@ src/core/util/task-sequence.c
 src/core/util/task-watch.c
 src/core/util/task.c
 src/main.c
+src/ui/app/application.c
 src/ui/dialogs/create-instance-dialog.c
 src/ui/dialogs/java-downloader-dialog.c
 src/ui/dialogs/modpack/download-modpack-browser.c

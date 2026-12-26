@@ -2982,3 +2982,18 @@ msgstr "Ustawienia instancji (ciemny motyw)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Przeglądarka i pobieranie paczek modów (ciemny motyw)"
 
+
+msgid "Import world"
+msgstr "Importuj świat"
+
+msgid "Search installed"
+msgstr "Szukaj zainstalowanych"
+
+msgid "Add server"
+msgstr "Dodaj serwer"
+
+msgid "Search log"
+msgstr "Szukaj w dzienniku"
+
+msgid "Clear search"
+msgstr "Wyczyść wyszukiwanie"

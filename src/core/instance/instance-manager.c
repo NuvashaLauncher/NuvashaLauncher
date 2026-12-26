@@ -25,7 +25,7 @@ static gboolean assign_default_instance_icon (NuvashaLauncherInstance *instance,
 
 #define METADATA_FILE "external-instances.json"
 
-G_DEFINE_TYPE (NuvashaLauncherInstanceManager, nuvashalauncher_instance_manager, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (NuvashaLauncherInstanceManager, nuvashalauncher_instance_manager, G_TYPE_OBJECT)
 
 guint nuvashalauncher_instance_manager_signals[NUVASHALAUNCHER_INSTANCE_MANAGER_N_SIGNALS];
 

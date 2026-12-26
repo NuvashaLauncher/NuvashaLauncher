@@ -11,7 +11,7 @@ struct _NuvashaLauncherFilterEntry
   GtkMenuButton *menu;
 };
 
-G_DEFINE_TYPE (NuvashaLauncherFilterEntry, nuvashalauncher_filter_entry, GTK_TYPE_BOX)
+G_DEFINE_FINAL_TYPE (NuvashaLauncherFilterEntry, nuvashalauncher_filter_entry, GTK_TYPE_BOX)
 
 static void
 update_clear_icon (GtkEditable *editable, gpointer user_data G_GNUC_UNUSED)

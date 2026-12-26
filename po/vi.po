@@ -2942,3 +2942,18 @@ msgstr "Cài đặt phiên bản (giao diện tối)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Trình duyệt và tải gói mod (giao diện tối)"
 
+
+msgid "Import world"
+msgstr "Nhập thế giới"
+
+msgid "Search installed"
+msgstr "Tìm trong đã cài"
+
+msgid "Add server"
+msgstr "Thêm máy chủ"
+
+msgid "Search log"
+msgstr "Tìm trong nhật ký"
+
+msgid "Clear search"
+msgstr "Xóa tìm kiếm"

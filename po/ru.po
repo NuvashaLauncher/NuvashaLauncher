@@ -2978,3 +2978,18 @@ msgstr "Настройки экземпляра (тёмная тема)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Обозреватель и загрузчик модпаков (тёмная тема)"
 
+
+msgid "Import world"
+msgstr "Импортировать мир"
+
+msgid "Search installed"
+msgstr "Поиск среди установленных"
+
+msgid "Add server"
+msgstr "Добавить сервер"
+
+msgid "Search log"
+msgstr "Поиск по журналу"
+
+msgid "Clear search"
+msgstr "Очистить поиск"

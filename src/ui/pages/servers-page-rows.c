@@ -205,7 +205,7 @@ enum {
 static guint server_item_signals[SERVER_ITEM_N_SIGNALS];
 
 GType server_row_item_get_type (void);
-G_DEFINE_TYPE (ServerRowItem, server_row_item, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ServerRowItem, server_row_item, G_TYPE_OBJECT)
 
 static void
 server_row_item_class_init (ServerRowItemClass *klass)
@@ -368,6 +368,28 @@ on_server_row_edit_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+on_server_shortcut_done (GObject *source G_GNUC_UNUSED,
+                         GAsyncResult *result,
+                         gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherServersPage) page = NUVASHALAUNCHER_SERVERS_PAGE (user_data);
+  g_autoptr (GError) error = NULL;
+
+  if (nuvashalauncher_desktop_shortcut_create_finish (result, NULL, &error))
+    {
+      if (page->toasts != NULL)
+        nuvashalauncher_ui_show_toast (GTK_WIDGET (page),
+                                       GTK_WIDGET (page->toasts),
+                                       _("Shortcut created"));
+    }
+  else if (page->toasts != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    {
+      nuvashalauncher_ui_error_toast (GTK_WIDGET (page),
+                                      GTK_WIDGET (page->toasts), error);
+    }
+}
+
+static void
 on_server_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   ServerRowWidgets *rw = user_data;
@@ -382,15 +404,9 @@ on_server_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_d
   g_autofree char *label = g_strdup_printf ("%s — %s",
                                             (s->name != NULL && s->name[0] != '\0') ? s->name : s->ip,
                                             inst_name != NULL ? inst_name : "Minecraft");
-  g_autoptr (GError) error = NULL;
-  if (nuvashalauncher_desktop_shortcut_create (
-        rw->page->instance, label, NULL, s->ip, NULL, NULL, &error))
-    nuvashalauncher_ui_show_toast (GTK_WIDGET (rw->page),
-                                   GTK_WIDGET (rw->page->toasts),
-                                   _("Shortcut created"));
-  else
-    nuvashalauncher_ui_error_toast (GTK_WIDGET (rw->page),
-                                    GTK_WIDGET (rw->page->toasts), error);
+  nuvashalauncher_desktop_shortcut_create_async (
+    rw->page->instance, label, NULL, s->ip, NULL, NULL,
+    on_server_shortcut_done, g_object_ref (rw->page));
 }
 
 static void
@@ -457,6 +473,9 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
 
   GtkWidget *menu_btn = gtk_menu_button_new ();
   gtk_menu_button_set_icon_name (GTK_MENU_BUTTON (menu_btn), "view-more-symbolic");
+  gtk_widget_set_tooltip_text (menu_btn, _("Actions"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (menu_btn),
+                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("Actions"), -1);
   gtk_widget_add_css_class (menu_btn, "flat");
   gtk_widget_set_valign (menu_btn, GTK_ALIGN_CENTER);
 

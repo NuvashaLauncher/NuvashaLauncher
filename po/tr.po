@@ -2972,3 +2972,18 @@ msgstr "Örnek ayarları (koyu tema)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Mod paketi tarayıcısı ve indiricisi (koyu tema)"
 
+
+msgid "Import world"
+msgstr "Dünya içe aktar"
+
+msgid "Search installed"
+msgstr "Yüklülerde ara"
+
+msgid "Add server"
+msgstr "Sunucu ekle"
+
+msgid "Search log"
+msgstr "Günlükte ara"
+
+msgid "Clear search"
+msgstr "Aramayı temizle"

@@ -31,33 +31,58 @@ on_remove_patch_clicked (GtkButton *button, gpointer user_data)
 }
 
 static void
+on_add_patch_copied (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherInstancePage) self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autoptr (GError) error = NULL;
+
+  if (!g_file_copy_finish (G_FILE (source), result, &error))
+    {
+      if (self->instance != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        instance_page_show_error (self, error);
+      return;
+    }
+
+  if (self->instance != NULL && self->patches_row != NULL)
+    rebuild_patches_list (self);
+}
+
+static void
 on_add_patch_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autoptr (NuvashaLauncherInstancePage) self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   g_autoptr (GError) error = NULL;
   g_autoptr (GFile) file =
     gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
 
-  if (file != NULL)
+  if (file == NULL)
+    return;
+
+  if (self->instance == NULL)
+    return;
+
+  g_autofree char *src_path = g_file_get_path (file);
+  g_autofree char *directory = instance_string (self->instance, "directory");
+  if (src_path == NULL || directory == NULL)
+    return;
+
+  g_autofree char *patches_dir =
+    g_build_filename (directory, NUVASHALAUNCHER_PATCHES_SUBDIR, NULL);
+  if (!nuvashalauncher_fs_make_directory (patches_dir, 0755, &error))
     {
-      g_autofree char *src_path = g_file_get_path (file);
-      g_autofree char *directory = instance_string (self->instance, "directory");
-      if (src_path != NULL && directory != NULL)
-        {
-          g_autofree char *patches_dir =
-            g_build_filename (directory, NUVASHALAUNCHER_PATCHES_SUBDIR, NULL);
-          if (nuvashalauncher_fs_make_directory (patches_dir, 0755, &error))
-            {
-              g_autofree char *base = g_path_get_basename (src_path);
-              g_autofree char *dest_path = g_build_filename (patches_dir, base, NULL);
-              g_autoptr (GFile) dest = g_file_new_for_path (dest_path);
-              if (g_file_copy (file, dest, G_FILE_COPY_OVERWRITE, NULL, NULL, NULL, &error))
-                rebuild_patches_list (self);
-            }
-        }
+      instance_page_show_error (self, error);
+      return;
     }
 
-  g_object_unref (self);
+  g_autofree char *base = g_path_get_basename (src_path);
+  g_autofree char *dest_path = g_build_filename (patches_dir, base, NULL);
+  g_autoptr (GFile) dest = g_file_new_for_path (dest_path);
+  GCancellable *cancellable = self->scope != NULL
+    ? nuvashalauncher_task_scope_get_cancellable (self->scope) : NULL;
+
+  g_file_copy_async (file, dest, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
+                     cancellable, NULL, NULL,
+                     on_add_patch_copied, g_object_ref (self));
 }
 
 static void

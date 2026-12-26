@@ -2992,3 +2992,18 @@ msgstr "Impostazioni istanza (tema scuro)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Browser e downloader di modpack (tema scuro)"
 
+
+msgid "Import world"
+msgstr "Importa mondo"
+
+msgid "Search installed"
+msgstr "Cerca installati"
+
+msgid "Add server"
+msgstr "Aggiungi server"
+
+msgid "Search log"
+msgstr "Cerca nel registro"
+
+msgid "Clear search"
+msgstr "Cancella ricerca"

@@ -3018,3 +3018,18 @@ msgstr "Setări instanță (temă întunecată)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Browser și descărcător de modpack-uri (temă întunecată)"
 
+
+msgid "Import world"
+msgstr "Importă lume"
+
+msgid "Search installed"
+msgstr "Caută în instalate"
+
+msgid "Add server"
+msgstr "Adaugă server"
+
+msgid "Search log"
+msgstr "Caută în jurnal"
+
+msgid "Clear search"
+msgstr "Șterge căutarea"

@@ -94,20 +94,13 @@ enum {
   PROP_LANGUAGE,
   PROP_CACHE_EXPIRATION,
   PROP_DEFAULT_JVM_ARGS,
+  PROP_CURSEFORGE_API_KEY,
   N_PROPS
 };
 
 static GParamSpec *settings_props[N_PROPS];
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherSettings, nuvashalauncher_settings, G_TYPE_OBJECT)
-
-static void (*curseforge_api_key_listener) (const char *api_key) = NULL;
-
-void
-nuvashalauncher_settings_set_curseforge_api_key_listener (void (*listener) (const char *api_key))
-{
-  curseforge_api_key_listener = listener;
-}
 
 static gboolean
 has_schema_key (NuvashaLauncherSettings *self, const char *key)
@@ -238,11 +231,7 @@ load (NuvashaLauncherSettings *self)
                 }
             }
           if (valid && raw[0] != '\0')
-            {
-              self->curseforge_api_key = g_steal_pointer (&raw);
-              if (curseforge_api_key_listener != NULL)
-                curseforge_api_key_listener (self->curseforge_api_key);
-            }
+            self->curseforge_api_key = g_steal_pointer (&raw);
         }
     }
 }
@@ -937,6 +926,9 @@ nuvashalauncher_settings_get_property (GObject    *object,
     case PROP_DEFAULT_JVM_ARGS:
       g_value_set_string (value, self->default_jvm_args);
       break;
+    case PROP_CURSEFORGE_API_KEY:
+      g_value_set_string (value, nuvashalauncher_settings_get_curseforge_api_key (self));
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
       break;
@@ -1013,6 +1005,9 @@ nuvashalauncher_settings_set_property (GObject      *object,
       break;
     case PROP_DEFAULT_JVM_ARGS:
       nuvashalauncher_settings_set_default_jvm_args (self, g_value_get_string (value), NULL);
+      break;
+    case PROP_CURSEFORGE_API_KEY:
+      nuvashalauncher_settings_set_curseforge_api_key (self, g_value_get_string (value), NULL);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -1121,6 +1116,9 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
   settings_props[PROP_DEFAULT_JVM_ARGS] = g_param_spec_string (
     DEFAULT_JVM_ARGS_KEY, NULL, NULL, "",
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+  settings_props[PROP_CURSEFORGE_API_KEY] = g_param_spec_string (
+    CURSEFORGE_API_KEY, NULL, NULL, "",
+    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, N_PROPS, settings_props);
 }
@@ -1190,8 +1188,7 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
 
   g_free (self->curseforge_api_key);
   self->curseforge_api_key = g_steal_pointer (&trimmed);
-  if (curseforge_api_key_listener != NULL)
-    curseforge_api_key_listener (self->curseforge_api_key);
+  g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_CURSEFORGE_API_KEY]);
   return TRUE;
 }
 

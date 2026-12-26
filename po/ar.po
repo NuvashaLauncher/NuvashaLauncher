@@ -3043,3 +3043,18 @@ msgstr "إعدادات النسخة (السمة الداكنة)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "متصفح ومنزّل حزم التعديلات (السمة الداكنة)"
 
+
+msgid "Import world"
+msgstr "استيراد عالم"
+
+msgid "Search installed"
+msgstr "البحث في المثبّت"
+
+msgid "Add server"
+msgstr "إضافة خادم"
+
+msgid "Search log"
+msgstr "البحث في السجل"
+
+msgid "Clear search"
+msgstr "مسح البحث"

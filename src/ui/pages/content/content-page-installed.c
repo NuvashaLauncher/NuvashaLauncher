@@ -142,7 +142,7 @@ enum {
 static guint file_item_signals[FILE_ITEM_N_SIGNALS];
 
 GType content_file_row_item_get_type (void);
-G_DEFINE_TYPE (ContentFileRowItem, content_file_row_item, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (ContentFileRowItem, content_file_row_item, G_TYPE_OBJECT)
 
 static void
 content_file_row_item_class_init (ContentFileRowItemClass *klass)

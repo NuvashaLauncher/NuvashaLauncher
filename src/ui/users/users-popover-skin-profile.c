@@ -17,7 +17,7 @@ struct _NuvashaLauncherSkinItem
   char *url;
 };
 
-G_DEFINE_TYPE (NuvashaLauncherSkinItem, nuvashalauncher_skin_item, G_TYPE_OBJECT)
+G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinItem, nuvashalauncher_skin_item, G_TYPE_OBJECT)
 
 enum
 {

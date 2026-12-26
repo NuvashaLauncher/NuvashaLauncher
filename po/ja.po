@@ -2957,3 +2957,18 @@ msgstr "インスタンス設定 (ダークテーマ)"
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modパックブラウザとダウンローダー (ダークテーマ)"
 
+
+msgid "Import world"
+msgstr "ワールドをインポート"
+
+msgid "Search installed"
+msgstr "インストール済みを検索"
+
+msgid "Add server"
+msgstr "サーバーを追加"
+
+msgid "Search log"
+msgstr "ログを検索"
+
+msgid "Clear search"
+msgstr "検索をクリア"

@@ -6,7 +6,20 @@
 #include "util/fs.h"
 
 #include <glib/gstdio.h>
+#include <json-glib/json-glib.h>
 #include <string.h>
+
+#define APP_ID "io.github.nuvashalauncher.nuvashalauncher"
+#define PORTAL_BUS_NAME "org.freedesktop.portal.Desktop"
+#define PORTAL_OBJECT_PATH "/org/freedesktop/portal/desktop"
+#define PORTAL_DYNAMIC_LAUNCHER_IFACE "org.freedesktop.portal.DynamicLauncher"
+#define PORTAL_REQUEST_IFACE "org.freedesktop.portal.Request"
+
+static gboolean
+is_running_in_flatpak (void)
+{
+  return g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS);
+}
 
 static char *
 desktop_exec_quote (const char *arg)
@@ -41,10 +54,13 @@ desktop_single_line (const char *value)
 }
 
 static char *
-resolve_launcher_exec_prefix (void)
+resolve_launcher_exec_prefix (gboolean for_portal)
 {
-  if (g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
-    return g_strdup ("flatpak run io.github.nuvashalauncher.nuvashalauncher");
+  if (for_portal)
+    return g_strdup ("nuvashalauncher");
+
+  if (is_running_in_flatpak ())
+    return g_strdup ("flatpak run " APP_ID);
 
   g_autofree char *exe = g_file_read_link ("/proc/self/exe", NULL);
   if (exe != NULL && exe[0] == '/' && g_file_test (exe, G_FILE_TEST_IS_EXECUTABLE))
@@ -53,12 +69,13 @@ resolve_launcher_exec_prefix (void)
   return g_strdup ("nuvashalauncher");
 }
 
-char *
-nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
-                                         const char              *shortcut_name,
-                                         const char              *target_world,
-                                         const char              *target_server,
-                                         const char              *offline_username)
+static char *
+desktop_shortcut_format_internal (NuvashaLauncherInstance *instance,
+                                  const char              *shortcut_name,
+                                  const char              *target_world,
+                                  const char              *target_server,
+                                  const char              *offline_username,
+                                  gboolean                 for_portal)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
 
@@ -72,7 +89,7 @@ nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
     ? shortcut_name
     : (inst_name != NULL && inst_name[0] != '\0' ? inst_name : "Minecraft");
 
-  g_autofree char *exec_prefix = resolve_launcher_exec_prefix ();
+  g_autofree char *exec_prefix = resolve_launcher_exec_prefix (for_portal);
   g_autofree char *q_id = desktop_exec_quote (id != NULL ? id : "");
   g_autoptr (GString) exec_line = g_string_new (exec_prefix);
   g_string_append_printf (exec_line, " --launch %s", q_id);
@@ -113,6 +130,17 @@ nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
   g_key_file_set_boolean (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_STARTUP_NOTIFY, TRUE);
 
   return g_key_file_to_data (kf, NULL, NULL);
+}
+
+char *
+nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
+                                         const char              *shortcut_name,
+                                         const char              *target_world,
+                                         const char              *target_server,
+                                         const char              *offline_username)
+{
+  return desktop_shortcut_format_internal (
+    instance, shortcut_name, target_world, target_server, offline_username, FALSE);
 }
 
 static char *
@@ -216,11 +244,438 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,
   return TRUE;
 }
 
+static char *
+portal_shortcuts_registry_path (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher",
+                           "portal-shortcuts.json", NULL);
+}
+
+static void
+portal_shortcuts_record (const char *instance_id, const char *desktop_file_id)
+{
+  if (instance_id == NULL || *instance_id == '\0' ||
+      desktop_file_id == NULL || *desktop_file_id == '\0')
+    return;
+
+  g_autofree char *path = portal_shortcuts_registry_path ();
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  g_autoptr (JsonBuilder) builder = json_builder_new ();
+  g_autoptr (GHashTable) map = g_hash_table_new_full (
+    g_str_hash, g_str_equal, g_free, (GDestroyNotify) g_ptr_array_unref);
+
+  if (g_file_test (path, G_FILE_TEST_EXISTS) &&
+      json_parser_load_from_file (parser, path, NULL))
+    {
+      JsonNode *root = json_parser_get_root (parser);
+      if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
+        {
+          JsonObject *obj = json_node_get_object (root);
+          g_autoptr (GList) members = json_object_get_members (obj);
+          for (GList *l = members; l != NULL; l = l->next)
+            {
+              const char *key = l->data;
+              JsonArray *arr = json_object_get_array_member (obj, key);
+              if (arr == NULL)
+                continue;
+              GPtrArray *list = g_ptr_array_new_with_free_func (g_free);
+              guint len = json_array_get_length (arr);
+              for (guint i = 0; i < len; i++)
+                {
+                  const char *item = json_array_get_string_element (arr, i);
+                  if (item != NULL && *item != '\0')
+                    g_ptr_array_add (list, g_strdup (item));
+                }
+              g_hash_table_insert (map, g_strdup (key), list);
+            }
+        }
+    }
+
+  GPtrArray *ids = g_hash_table_lookup (map, instance_id);
+  if (ids == NULL)
+    {
+      ids = g_ptr_array_new_with_free_func (g_free);
+      g_hash_table_insert (map, g_strdup (instance_id), ids);
+    }
+  gboolean found = FALSE;
+  for (guint i = 0; i < ids->len; i++)
+    if (g_strcmp0 (g_ptr_array_index (ids, i), desktop_file_id) == 0)
+      {
+        found = TRUE;
+        break;
+      }
+  if (!found)
+    g_ptr_array_add (ids, g_strdup (desktop_file_id));
+
+  json_builder_begin_object (builder);
+  GHashTableIter iter;
+  gpointer k = NULL;
+  gpointer v = NULL;
+  g_hash_table_iter_init (&iter, map);
+  while (g_hash_table_iter_next (&iter, &k, &v))
+    {
+      GPtrArray *list = v;
+      json_builder_set_member_name (builder, k);
+      json_builder_begin_array (builder);
+      for (guint i = 0; i < list->len; i++)
+        json_builder_add_string_value (builder, g_ptr_array_index (list, i));
+      json_builder_end_array (builder);
+    }
+  json_builder_end_object (builder);
+
+  g_autoptr (JsonGenerator) gen = json_generator_new ();
+  g_autoptr (JsonNode) root = json_builder_get_root (builder);
+  json_generator_set_root (gen, root);
+  g_autofree char *data = json_generator_to_data (gen, NULL);
+  g_autofree char *dir = g_path_get_dirname (path);
+  nuvashalauncher_fs_make_directory (dir, 0755, NULL);
+  g_file_set_contents (path, data, -1, NULL);
+}
+
+static guint
+portal_shortcuts_remove_for_instance (const char *instance_id)
+{
+  g_autofree char *path = portal_shortcuts_registry_path ();
+  if (!g_file_test (path, G_FILE_TEST_EXISTS))
+    return 0;
+
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_file (parser, path, NULL))
+    return 0;
+
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    return 0;
+
+  JsonObject *obj = json_node_get_object (root);
+  if (!json_object_has_member (obj, instance_id))
+    return 0;
+
+  g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
+  guint removed = 0;
+
+  JsonArray *arr = json_object_get_array_member (obj, instance_id);
+  if (arr != NULL && bus != NULL)
+    {
+      guint len = json_array_get_length (arr);
+      for (guint i = 0; i < len; i++)
+        {
+          const char *desktop_id = json_array_get_string_element (arr, i);
+          if (desktop_id == NULL || *desktop_id == '\0')
+            continue;
+          GVariantBuilder opts;
+          g_variant_builder_init (&opts, G_VARIANT_TYPE_VARDICT);
+          g_autoptr (GVariant) reply = g_dbus_connection_call_sync (
+            bus, PORTAL_BUS_NAME, PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
+            "Uninstall", g_variant_new ("(s@a{sv})", desktop_id, g_variant_builder_end (&opts)),
+            NULL, G_DBUS_CALL_FLAGS_NONE, 5000, NULL, NULL);
+          if (reply != NULL)
+            removed++;
+        }
+    }
+
+  json_object_remove_member (obj, instance_id);
+  g_autoptr (JsonGenerator) gen = json_generator_new ();
+  json_generator_set_root (gen, root);
+  g_autofree char *data = json_generator_to_data (gen, NULL);
+  g_file_set_contents (path, data, -1, NULL);
+  return removed;
+}
+
+typedef struct {
+  NuvashaLauncherInstance *instance;
+  char *shortcut_name;
+  char *target_world;
+  char *target_server;
+  char *offline_username;
+  char *desktop_file_id;
+  char *instance_id;
+  GDBusConnection *bus;
+  guint response_sub_id;
+  GTask *task;
+} ShortcutAsyncOp;
+
+static void
+shortcut_async_op_free (gpointer data)
+{
+  ShortcutAsyncOp *op = data;
+  if (op == NULL)
+    return;
+  if (op->bus != NULL && op->response_sub_id != 0)
+    g_dbus_connection_signal_unsubscribe (op->bus, op->response_sub_id);
+  g_clear_object (&op->bus);
+  g_clear_object (&op->instance);
+  g_clear_object (&op->task);
+  g_free (op->shortcut_name);
+  g_free (op->target_world);
+  g_free (op->target_server);
+  g_free (op->offline_username);
+  g_free (op->desktop_file_id);
+  g_free (op->instance_id);
+  g_free (op);
+}
+
+static void
+native_shortcut_thread (GTask        *task,
+                        gpointer      source_object G_GNUC_UNUSED,
+                        gpointer      task_data,
+                        GCancellable *cancellable G_GNUC_UNUSED)
+{
+  ShortcutAsyncOp *op = task_data;
+  g_autoptr (GError) error = NULL;
+  char *out_path = NULL;
+
+  if (nuvashalauncher_desktop_shortcut_create (
+        op->instance, op->shortcut_name, op->target_world,
+        op->target_server, op->offline_username, &out_path, &error))
+    g_task_return_pointer (task, out_path, g_free);
+  else
+    g_task_return_error (task, g_steal_pointer (&error));
+}
+
+static void
+on_portal_install_done (GObject      *source,
+                        GAsyncResult *result,
+                        gpointer      user_data)
+{
+  ShortcutAsyncOp *op = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GVariant) reply =
+    g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
+
+  if (reply == NULL)
+    {
+      g_task_return_error (op->task, g_steal_pointer (&error));
+      shortcut_async_op_free (op);
+      return;
+    }
+
+  portal_shortcuts_record (op->instance_id, op->desktop_file_id);
+  g_task_return_pointer (op->task, g_strdup (op->desktop_file_id), g_free);
+  shortcut_async_op_free (op);
+}
+
+static void
+on_portal_prepare_response (GDBusConnection *bus,
+                            const char      *sender_name G_GNUC_UNUSED,
+                            const char      *object_path G_GNUC_UNUSED,
+                            const char      *interface_name G_GNUC_UNUSED,
+                            const char      *signal_name G_GNUC_UNUSED,
+                            GVariant        *parameters,
+                            gpointer         user_data)
+{
+  ShortcutAsyncOp *op = user_data;
+  guint32 response = 2;
+  g_autoptr (GVariant) results = NULL;
+
+  if (op->response_sub_id != 0)
+    {
+      g_dbus_connection_signal_unsubscribe (bus, op->response_sub_id);
+      op->response_sub_id = 0;
+    }
+
+  g_variant_get (parameters, "(u@a{sv})", &response, &results);
+  if (response == 1)
+    {
+      g_task_return_new_error (op->task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                               "shortcut creation cancelled");
+      shortcut_async_op_free (op);
+      return;
+    }
+  if (response != 0)
+    {
+      g_task_return_new_error (op->task, G_IO_ERROR, G_IO_ERROR_FAILED,
+                               "DynamicLauncher portal rejected shortcut creation");
+      shortcut_async_op_free (op);
+      return;
+    }
+
+  const char *token = NULL;
+  const char *chosen_name = NULL;
+  g_variant_lookup (results, "token", "&s", &token);
+  g_variant_lookup (results, "name", "&s", &chosen_name);
+  if (token == NULL || *token == '\0')
+    {
+      g_task_return_new_error (op->task, G_IO_ERROR, G_IO_ERROR_FAILED,
+                               "DynamicLauncher portal returned no install token");
+      shortcut_async_op_free (op);
+      return;
+    }
+
+  g_autofree char *desktop_entry = desktop_shortcut_format_internal (
+    op->instance,
+    (chosen_name != NULL && *chosen_name != '\0') ? chosen_name : op->shortcut_name,
+    op->target_world, op->target_server, op->offline_username, TRUE);
+
+  GVariantBuilder opts;
+  g_variant_builder_init (&opts, G_VARIANT_TYPE_VARDICT);
+  g_dbus_connection_call (
+    bus, PORTAL_BUS_NAME, PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
+    "Install",
+    g_variant_new ("(sss@a{sv})", token, op->desktop_file_id,
+                   desktop_entry != NULL ? desktop_entry : "",
+                   g_variant_builder_end (&opts)),
+    NULL, G_DBUS_CALL_FLAGS_NONE, -1,
+    g_task_get_cancellable (op->task), on_portal_install_done, op);
+}
+
+static void
+on_portal_prepare_called (GObject      *source,
+                          GAsyncResult *result,
+                          gpointer      user_data)
+{
+  ShortcutAsyncOp *op = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GVariant) reply =
+    g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, &error);
+
+  if (reply == NULL)
+    {
+      g_task_return_error (op->task, g_steal_pointer (&error));
+      shortcut_async_op_free (op);
+    }
+}
+
+static GVariant *
+serialize_portal_icon (NuvashaLauncherInstance *instance)
+{
+  g_autofree char *icon_path = NULL;
+  g_object_get (instance, "icon", &icon_path, NULL);
+
+  if (icon_path != NULL && icon_path[0] == '/' &&
+      g_file_test (icon_path, G_FILE_TEST_IS_REGULAR))
+    {
+      g_autofree char *bytes_data = NULL;
+      gsize bytes_len = 0;
+      if (g_file_get_contents (icon_path, &bytes_data, &bytes_len, NULL) &&
+          bytes_len > 0 && bytes_len <= 1024 * 1024)
+        {
+          g_autoptr (GBytes) bytes = g_bytes_new_take (g_steal_pointer (&bytes_data), bytes_len);
+          g_autoptr (GIcon) icon = g_bytes_icon_new (bytes);
+          return g_icon_serialize (icon);
+        }
+    }
+
+  g_autoptr (GIcon) themed = g_themed_icon_new (APP_ID);
+  return g_icon_serialize (themed);
+}
+
+static void
+on_portal_bus_ready (GObject      *source G_GNUC_UNUSED,
+                     GAsyncResult *result,
+                     gpointer      user_data)
+{
+  ShortcutAsyncOp *op = user_data;
+  g_autoptr (GError) error = NULL;
+  op->bus = g_bus_get_finish (result, &error);
+  if (op->bus == NULL)
+    {
+      g_task_return_error (op->task, g_steal_pointer (&error));
+      shortcut_async_op_free (op);
+      return;
+    }
+
+  const char *unique_name = g_dbus_connection_get_unique_name (op->bus);
+  g_autofree char *sender = g_strdup (unique_name != NULL && unique_name[0] == ':'
+                                      ? unique_name + 1 : "nuvasha");
+  g_strdelimit (sender, ".", '_');
+  g_autofree char *handle_token = g_strdup_printf ("nuvasha_%u", g_random_int ());
+  g_autofree char *request_path = g_strdup_printf (
+    "/org/freedesktop/portal/desktop/request/%s/%s", sender, handle_token);
+
+  op->response_sub_id = g_dbus_connection_signal_subscribe (
+    op->bus, PORTAL_BUS_NAME, PORTAL_REQUEST_IFACE, "Response",
+    request_path, NULL, G_DBUS_SIGNAL_FLAGS_NO_MATCH_RULE,
+    on_portal_prepare_response, op, NULL);
+
+  g_autofree char *inst_name = NULL;
+  g_object_get (op->instance, "name", &inst_name, NULL);
+  const char *display_name = (op->shortcut_name != NULL && op->shortcut_name[0] != '\0')
+    ? op->shortcut_name
+    : (inst_name != NULL && inst_name[0] != '\0' ? inst_name : "Minecraft");
+  g_autofree char *safe_name = desktop_single_line (display_name);
+
+  g_autoptr (GVariant) icon_v = serialize_portal_icon (op->instance);
+  GVariantBuilder opts;
+  g_variant_builder_init (&opts, G_VARIANT_TYPE_VARDICT);
+  g_variant_builder_add (&opts, "{sv}", "handle_token", g_variant_new_string (handle_token));
+  g_variant_builder_add (&opts, "{sv}", "launcher_type", g_variant_new_uint32 (1));
+  g_variant_builder_add (&opts, "{sv}", "editable_name", g_variant_new_boolean (TRUE));
+
+  g_dbus_connection_call (
+    op->bus, PORTAL_BUS_NAME, PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
+    "PrepareInstall",
+    g_variant_new ("(ssv@a{sv})", "", safe_name, icon_v, g_variant_builder_end (&opts)),
+    G_VARIANT_TYPE ("(o)"), G_DBUS_CALL_FLAGS_NONE, -1,
+    g_task_get_cancellable (op->task), on_portal_prepare_called, op);
+}
+
+void
+nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance,
+                                               const char              *shortcut_name,
+                                               const char              *target_world,
+                                               const char              *target_server,
+                                               const char              *offline_username,
+                                               GCancellable            *cancellable,
+                                               GAsyncReadyCallback      callback,
+                                               gpointer                 user_data)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance));
+
+  ShortcutAsyncOp *op = g_new0 (ShortcutAsyncOp, 1);
+  op->instance = g_object_ref (instance);
+  op->shortcut_name = g_strdup (shortcut_name);
+  op->target_world = g_strdup (target_world);
+  op->target_server = g_strdup (target_server);
+  op->offline_username = g_strdup (offline_username);
+  op->instance_id = g_strdup (nuvashalauncher_instance_get_id (instance));
+
+  if (!is_running_in_flatpak ())
+    {
+      g_autoptr (GTask) task = g_task_new (NULL, cancellable, callback, user_data);
+      g_task_set_task_data (task, op, shortcut_async_op_free);
+      g_task_run_in_thread (task, native_shortcut_thread);
+      return;
+    }
+
+  g_autofree char *inst_name = NULL;
+  g_object_get (instance, "name", &inst_name, NULL);
+  const char *file_base = (shortcut_name != NULL && shortcut_name[0] != '\0')
+    ? shortcut_name
+    : (inst_name != NULL && inst_name[0] != '\0' ? inst_name : "instance");
+  g_autofree char *raw_filename = make_shortcut_filename (
+    file_base, op->instance_id, target_world, target_server, offline_username);
+  op->desktop_file_id = g_strdup_printf (APP_ID ".%s", raw_filename);
+  op->task = g_task_new (NULL, cancellable, callback, user_data);
+
+  g_bus_get (G_BUS_TYPE_SESSION, cancellable, on_portal_bus_ready, op);
+}
+
+gboolean
+nuvashalauncher_desktop_shortcut_create_finish (GAsyncResult  *result,
+                                                char         **out_path,
+                                                GError       **error)
+{
+  g_return_val_if_fail (G_IS_TASK (result), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  g_autofree char *path = g_task_propagate_pointer (G_TASK (result), error);
+  if (path == NULL)
+    return FALSE;
+
+  if (out_path != NULL)
+    *out_path = g_steal_pointer (&path);
+  return TRUE;
+}
+
 guint
 nuvashalauncher_desktop_shortcut_remove_for_instance (const char *instance_id)
 {
   if (instance_id == NULL || instance_id[0] == '\0')
     return 0;
+
+  if (is_running_in_flatpak ())
+    return portal_shortcuts_remove_for_instance (instance_id);
 
   g_autofree char *apps_dir = applications_directory ();
   g_autoptr (GDir) dir = g_dir_open (apps_dir, 0, NULL);
