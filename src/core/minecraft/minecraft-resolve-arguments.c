@@ -56,7 +56,7 @@ expand_arguments (GPtrArray *arguments, GHashTable *known)
   g_autoptr (GPtrArray) expanded =
     g_ptr_array_new_with_free_func (g_free);
 
-  for (guint i = 0; i < arguments->len; i++)
+  for (guint i = 0; arguments != NULL && i < arguments->len; i++)
     g_ptr_array_add (
         expanded, expand_argument (g_ptr_array_index (arguments, i), known));
 

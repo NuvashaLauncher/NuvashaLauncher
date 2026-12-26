@@ -476,26 +476,25 @@ on_batch_plan_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   nuvashalauncher_content_page_clear_selection (self);
 
   guint count = batch->selected_titles->len;
-  const char *msg_format = NULL;
+  g_autofree char *toast_msg = NULL;
   switch (self->type)
     {
     case NUVASHALAUNCHER_CONTENT_MOD:
-      msg_format = ngettext ("%u mod is being installed", "%u mods are being installed", count);
+      toast_msg = g_strdup_printf (ngettext ("%u mod is being installed", "%u mods are being installed", count), count);
       break;
     case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      msg_format = ngettext ("%u resource pack is being installed", "%u resource packs are being installed", count);
+      toast_msg = g_strdup_printf (ngettext ("%u resource pack is being installed", "%u resource packs are being installed", count), count);
       break;
     case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      msg_format = ngettext ("%u shader is being installed", "%u shaders are being installed", count);
+      toast_msg = g_strdup_printf (ngettext ("%u shader is being installed", "%u shaders are being installed", count), count);
       break;
     case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      msg_format = ngettext ("%u datapack is being installed", "%u datapacks are being installed", count);
+      toast_msg = g_strdup_printf (ngettext ("%u datapack is being installed", "%u datapacks are being installed", count), count);
       break;
     default:
-      msg_format = ngettext ("%u item is being installed", "%u items are being installed", count);
+      toast_msg = g_strdup_printf (ngettext ("%u item is being installed", "%u items are being installed", count), count);
       break;
     }
-  g_autofree char *toast_msg = g_strdup_printf (msg_format, count);
   show_toast (self, toast_msg);
 
   content_install_start_fetch (self, batch->files);

@@ -500,13 +500,13 @@ nuvashalauncher_version_description_merge (NuvashaLauncherVersionDescription *pa
         nuvashalauncher_version_description_legacy_argv (legacy_side);
       NuvashaLauncherArgument *legacy_arg = NULL;
 
-      if (legacy_words->len > 0)
+      if (legacy_words != NULL && legacy_words->len > 0)
         {
           legacy_arg = g_new0 (NuvashaLauncherArgument, 1);
           legacy_arg->values = g_steal_pointer (&legacy_words);
         }
       else
-        g_ptr_array_unref (legacy_words);
+        g_clear_pointer (&legacy_words, g_ptr_array_unref);
 
       if (!parent->modern_arguments && legacy_arg != NULL)
         {

@@ -281,10 +281,10 @@ nuvashalauncher_launcher_set_account (NuvashaLauncher *self, const char *account
   if (self->accounts != NULL)
     {
       account = nuvashalauncher_accounts_find (self->accounts, account_id);
-      for (guint i = 0; account == NULL && i < nuvashalauncher_accounts_count (self->accounts); i++)
+      GPtrArray *list = nuvashalauncher_accounts_list (self->accounts);
+      for (guint i = 0; account == NULL && list != NULL && i < list->len; i++)
         {
-          NuvashaLauncherAccount *candidate =
-            g_ptr_array_index (nuvashalauncher_accounts_list (self->accounts), i);
+          NuvashaLauncherAccount *candidate = g_ptr_array_index (list, i);
           if (g_strcmp0 (candidate->uuid, account_id) == 0 ||
               g_strcmp0 (candidate->name, account_id) == 0)
             account = candidate;

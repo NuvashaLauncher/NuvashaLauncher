@@ -68,8 +68,9 @@ METAINFO_OUT := build/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
 DBUS_SERVICE_IN := data/desktop/io.github.nuvashalauncher.nuvashalauncher.service.in
 DBUS_SERVICE_OUT := build/io.github.nuvashalauncher.nuvashalauncher.service
 
+WARN_FLAGS := -Wshadow -Wformat=2 -Wstrict-prototypes -Wmissing-prototypes -Wundef -Wnull-dereference -Wimplicit-fallthrough
 CFLAGS     ?= -Wall -Wextra -Wpedantic -pipe
-override CFLAGS += -std=c17 -Wno-overlength-strings -MMD -MP
+override CFLAGS += -std=c17 $(WARN_FLAGS) -Wno-overlength-strings -MMD -MP
 FORTIFY_FLAG := $(if $(findstring _FORTIFY_SOURCE,$(CFLAGS) $(CPPFLAGS)),,-D_FORTIFY_SOURCE=2)
 RELFLAGS   := -O2 -flto=auto $(FORTIFY_FLAG) -fstack-protector-strong -ffunction-sections -fdata-sections -fPIC
 RELLDFLAGS := -pie -flto=auto -Wl,-z,relro,-z,now -Wl,--gc-sections -Wl,--as-needed -Wl,-Bsymbolic-functions

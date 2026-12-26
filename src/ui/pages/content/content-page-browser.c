@@ -87,27 +87,26 @@ update_selection_ui (NuvashaLauncherContentPage *self)
       return;
     }
 
-  const char *format = NULL;
+  g_autofree char *text = NULL;
   switch (self->type)
     {
     case NUVASHALAUNCHER_CONTENT_MOD:
-      format = ngettext ("%u mod selected", "%u mods selected", count);
+      text = g_strdup_printf (ngettext ("%u mod selected", "%u mods selected", count), count);
       break;
     case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      format = ngettext ("%u resource pack selected", "%u resource packs selected", count);
+      text = g_strdup_printf (ngettext ("%u resource pack selected", "%u resource packs selected", count), count);
       break;
     case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      format = ngettext ("%u shader selected", "%u shaders selected", count);
+      text = g_strdup_printf (ngettext ("%u shader selected", "%u shaders selected", count), count);
       break;
     case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      format = ngettext ("%u datapack selected", "%u datapacks selected", count);
+      text = g_strdup_printf (ngettext ("%u datapack selected", "%u datapacks selected", count), count);
       break;
     default:
-      format = ngettext ("%u item selected", "%u items selected", count);
+      text = g_strdup_printf (ngettext ("%u item selected", "%u items selected", count), count);
       break;
     }
 
-  g_autofree char *text = g_strdup_printf (format, count);
   gtk_label_set_text (self->browse.selection_label, text);
   gtk_action_bar_set_revealed (self->browse.selection_bar, TRUE);
   gtk_widget_set_sensitive (GTK_WIDGET (self->browse.selection_bar), TRUE);

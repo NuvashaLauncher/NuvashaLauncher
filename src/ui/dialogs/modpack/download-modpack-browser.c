@@ -469,8 +469,8 @@ update_modpack_selection_ui (NuvashaLauncherDownloadModpackDialog *self)
       return;
     }
 
-  const char *format = ngettext ("%u modpack selected", "%u modpacks selected", count);
-  g_autofree char *text = g_strdup_printf (format, count);
+  g_autofree char *text = g_strdup_printf (
+    ngettext ("%u modpack selected", "%u modpacks selected", count), count);
   gtk_label_set_text (self->selection_label, text);
   gtk_action_bar_set_revealed (self->selection_bar, TRUE);
   gtk_widget_set_sensitive (GTK_WIDGET (self->selection_bar), TRUE);

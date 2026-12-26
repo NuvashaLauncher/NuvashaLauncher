@@ -183,19 +183,19 @@ build/.analyzer:
 
 build/.analyzer/src/core/%.stamp: src/core/%.c $(SCHEMA_COMPILED) | build/.analyzer
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CORE_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-core\" -std=c17 -Wall -Wextra -Wpedantic -Werror -Wno-overlength-strings -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
+	$(CC) $(CPPFLAGS) $(CORE_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-core\" -std=c17 -Wall -Wextra -Wpedantic $(WARN_FLAGS) -Werror -Wno-overlength-strings -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
 		$(CORE_PKG_CFLAGS) $<
 	@touch $@
 
 build/.analyzer/src/cli/%.stamp: src/cli/%.c $(SCHEMA_COMPILED) | build/.analyzer
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CLI_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-cli\" -std=c17 -Wall -Wextra -Wpedantic -Werror -Wno-overlength-strings -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
+	$(CC) $(CPPFLAGS) $(CLI_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-cli\" -std=c17 -Wall -Wextra -Wpedantic $(WARN_FLAGS) -Werror -Wno-overlength-strings -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
 		$(CORE_PKG_CFLAGS) $<
 	@touch $@
 
 build/.analyzer/%.stamp: %.c $(SCHEMA_COMPILED) | build/.analyzer
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(SRC_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-ui\" -std=c17 -Wall -Wextra -Wpedantic -Werror -Wno-overlength-strings -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
+	$(CC) $(CPPFLAGS) $(SRC_INCLUDES) -DG_LOG_DOMAIN=\"nuvashalauncher-ui\" -std=c17 -Wall -Wextra -Wpedantic $(WARN_FLAGS) -Werror -Wno-overlength-strings -fanalyzer -MMD -MP -MF $(@:.stamp=.d) -c -o /dev/null \
 		$(PKG_CFLAGS) $<
 	@touch $@
 

@@ -482,7 +482,7 @@ ping_worker (GTask *task,
         if (g_input_stream_read_all (in, pong_buf, pong_len, &pong_read, cancellable, NULL) &&
             pong_read == pong_len)
           {
-            guint32 packet_id = 0;
+            guint32 pong_packet_id = 0;
             guint shift = 0;
             gsize offset = 0;
             gboolean valid_id = FALSE;
@@ -490,7 +490,7 @@ ping_worker (GTask *task,
             while (offset < pong_read && offset < 5)
               {
                 guint8 b = pong_buf[offset++];
-                packet_id |= (guint32) (b & 0x7FU) << shift;
+                pong_packet_id |= (guint32) (b & 0x7FU) << shift;
                 if ((b & 0x80U) == 0)
                   {
                     valid_id = TRUE;
@@ -499,7 +499,7 @@ ping_worker (GTask *task,
                 shift += 7;
               }
 
-            if (valid_id && packet_id == 0x01 &&
+            if (valid_id && pong_packet_id == 0x01 &&
                 pong_read - offset == sizeof (token_be) &&
                 memcmp (pong_buf + offset, token_be, sizeof (token_be)) == 0)
               {
