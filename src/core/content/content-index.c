@@ -157,7 +157,7 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
     ? key
     : json_object_get_string_member_with_default (object, "filename", "");
   entry->filename = g_strdup (fname);
-  if (*entry->filename == '\0')
+  if (entry->filename == NULL || *entry->filename == '\0')
     {
       g_set_error_literal (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
                            NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,
@@ -207,14 +207,14 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
     object, "download_url", ""));
   entry->env_client = g_strdup (json_object_get_string_member_with_default (
     object, "env_client", "required"));
-  if (*entry->env_client == '\0')
+  if (entry->env_client == NULL || *entry->env_client == '\0')
     {
       g_free (entry->env_client);
       entry->env_client = g_strdup ("required");
     }
   entry->env_server = g_strdup (json_object_get_string_member_with_default (
     object, "env_server", "required"));
-  if (*entry->env_server == '\0')
+  if (entry->env_server == NULL || *entry->env_server == '\0')
     {
       g_free (entry->env_server);
       entry->env_server = g_strdup ("required");

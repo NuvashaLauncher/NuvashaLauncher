@@ -35,6 +35,12 @@ common_c_args = cc.get_supported_arguments([
   '-Wimplicit-fallthrough',
   '-Wno-overlength-strings',
   '-fstack-protector-strong',
+  '-DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_80',
+  '-DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_80',
+  '-DGDK_VERSION_MIN_REQUIRED=GDK_VERSION_4_18',
+  '-DGDK_VERSION_MAX_ALLOWED=GDK_VERSION_4_18',
+  '-DADW_VERSION_MIN_REQUIRED=ADW_VERSION_1_8',
+  '-DADW_VERSION_MAX_ALLOWED=ADW_VERSION_1_8',
 ])
 
 common_link_args = cc.get_supported_link_arguments([

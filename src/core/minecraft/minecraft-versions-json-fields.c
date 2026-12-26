@@ -46,7 +46,7 @@ nuvashalauncher_mc_get_string (JsonObject  *object,
 
   *value = g_strdup (json_node_get_string (node));
 
-  if (required && (*value)[0] == '\0')
+  if (required && (*value == NULL || (*value)[0] == '\0'))
     {
       g_clear_pointer (value, g_free);
       g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_MISSING,

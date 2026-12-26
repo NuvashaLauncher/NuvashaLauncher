@@ -110,7 +110,7 @@ nuvashalauncher_java_parse_version_full (const char  *output,
           if (equals != NULL)
             {
               char *val = g_strdup (g_strstrip (equals + 1));
-              if (*val != '\0')
+              if (val != NULL && *val != '\0')
                 home_out = val;
               else
                 g_free (val);
@@ -161,7 +161,7 @@ nuvashalauncher_java_parse_version_full (const char  *output,
 
           vendor_out = g_strdup (g_strstrip (prefix));
 
-          if (vendor_out[0] == '\0')
+          if (vendor_out != NULL && vendor_out[0] == '\0')
             g_clear_pointer (&vendor_out, g_free);
 
           break;

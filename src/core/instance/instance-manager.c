@@ -157,6 +157,9 @@ path_has_parent_reference (const char *path)
 static gboolean
 path_contains (const char *parent, const char *child)
 {
+  if (parent == NULL || child == NULL)
+    return FALSE;
+
   gsize length = strlen (parent);
 
   if (g_strcmp0 (parent, child) == 0)

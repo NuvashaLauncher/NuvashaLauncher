@@ -74,7 +74,8 @@ update_add_button (NuvashaLauncherOfflineAccountDialog *self)
       return;
     }
 
-  g_strstrip (name);
+  if (name != NULL)
+    g_strstrip (name);
   account = nuvashalauncher_account_new_offline (name, &error);
 
   gboolean duplicate = account != NULL && offline_name_exists (self, name);
@@ -85,7 +86,7 @@ update_add_button (NuvashaLauncherOfflineAccountDialog *self)
 
   /* An empty entry is not a mistake, it is one no one has typed in yet:
      only a name that was really typed and refused gets a sentence. */
-  if (account != NULL || name[0] == '\0')
+  if (account != NULL || name == NULL || name[0] == '\0')
     nuvashalauncher_ui_clear_error_label (self->error_label);
   else
     show_error (self, duplicate ? _("An offline account with this name already exists.")

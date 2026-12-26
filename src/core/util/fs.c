@@ -931,6 +931,8 @@ nuvashalauncher_fs_open_temporary_file_nofollow (const char *directory, char **n
 gboolean
 nuvashalauncher_fs_unlink_at (int directory_fd, const char *name, GError **error)
 {
+  g_return_val_if_fail (name != NULL, FALSE);
+
   if (unlinkat (directory_fd, name, 0) != 0 && errno != ENOENT)
     {
       int saved_errno = errno;

@@ -93,8 +93,9 @@ on_server_ip_changed (GObject *object G_GNUC_UNUSED,
   NuvashaLauncherServerDialog *d = NUVASHALAUNCHER_SERVER_DIALOG (user_data);
   g_autofree char *ip = g_strdup (gtk_editable_get_text (GTK_EDITABLE (d->ip_row)));
 
-  g_strstrip (ip);
-  gtk_widget_set_sensitive (GTK_WIDGET (d->save_button), ip[0] != '\0');
+  if (ip != NULL)
+    g_strstrip (ip);
+  gtk_widget_set_sensitive (GTK_WIDGET (d->save_button), ip != NULL && ip[0] != '\0');
 }
 
 static void
@@ -108,10 +109,12 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   gboolean has_policy = (policy_idx == 1 || policy_idx == 2);
   gint8 policy = (policy_idx == 1) ? 1 : 0;
 
-  g_strstrip (name);
-  g_strstrip (ip);
+  if (name != NULL)
+    g_strstrip (name);
+  if (ip != NULL)
+    g_strstrip (ip);
 
-  if (d->page != NULL && d->page->servers != NULL && ip[0] != '\0')
+  if (d->page != NULL && d->page->servers != NULL && ip != NULL && ip[0] != '\0')
     {
       if (d->is_edit)
         {
@@ -120,7 +123,7 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
               ServerEntry *s = g_ptr_array_index (d->page->servers, d->index);
               gboolean ip_changed = g_strcmp0 (s->ip, ip) != 0;
               g_free (s->name);
-              s->name = g_strdup (name[0] != '\0' ? name : ip);
+              s->name = g_strdup ((name != NULL && name[0] != '\0') ? name : ip);
               g_free (s->ip);
               s->ip = g_strdup (ip);
               s->accept_textures = policy;
@@ -134,7 +137,7 @@ on_server_dialog_save (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       else
         {
           ServerEntry *s = g_new0 (ServerEntry, 1);
-          s->name = g_strdup (name[0] != '\0' ? name : ip);
+          s->name = g_strdup ((name != NULL && name[0] != '\0') ? name : ip);
           s->ip = g_strdup (ip);
           s->accept_textures = policy;
           s->has_accept_textures = has_policy;
