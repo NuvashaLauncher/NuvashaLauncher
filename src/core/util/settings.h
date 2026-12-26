@@ -21,6 +21,8 @@
 G_BEGIN_DECLS
 
 #define NUVASHALAUNCHER_SETTINGS_ALLOW_UNSTABLE_CONTENT_UPDATES_KEY "allow-unstable-content-updates"
+#define NUVASHALAUNCHER_SETTINGS_JAVA_DOWNLOAD_PROVIDER_KEY "java-download-provider"
+#define NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY "custom-java-paths"
 
 #define NUVASHALAUNCHER_TYPE_SETTINGS (nuvashalauncher_settings_get_type ())
 

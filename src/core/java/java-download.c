@@ -571,7 +571,7 @@ nuvashalauncher_java_download_list_async (NuvashaLauncherDownloadService *servic
   NuvashaLauncherTaskScope *child;
 
   g_autoptr (GSettings) settings = api_base ? NULL : nuvashalauncher_settings_open_java_downloads ();
-  gboolean mojang = !api_base && (!settings || g_settings_get_uint (settings, "java-download-provider") == 0);
+  gboolean mojang = !api_base && (!settings || g_settings_get_uint (settings, NUVASHALAUNCHER_SETTINGS_JAVA_DOWNLOAD_PROVIDER_KEY) == 0);
 
   if (arch == NULL || (mojang && !g_str_equal (arch, "x64")))
     {

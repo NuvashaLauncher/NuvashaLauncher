@@ -758,7 +758,7 @@ nuvashalauncher_java_register_custom_path (const char *executable)
   settings = nuvashalauncher_settings_open_gsettings ();
   if (settings == NULL)
     return;
-  stored = g_settings_get_strv (settings, "custom-java-paths");
+  stored = g_settings_get_strv (settings, NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY);
   for (guint i = 0; stored != NULL && stored[i] != NULL; i++)
     {
       if (g_strcmp0 (stored[i], executable) == 0)
@@ -768,7 +768,7 @@ nuvashalauncher_java_register_custom_path (const char *executable)
 
   g_ptr_array_add (paths, g_strdup (executable));
   g_ptr_array_add (paths, NULL);
-  g_settings_set_strv (settings, "custom-java-paths",
+  g_settings_set_strv (settings, NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY,
                        (const char * const *) paths->pdata);
 }
 
@@ -972,7 +972,7 @@ candidate_scan_ready (GObject *source G_GNUC_UNUSED,
       g_autoptr (GSettings) settings = nuvashalauncher_settings_open_gsettings ();
       if (settings != NULL)
         {
-          g_auto (GStrv) current = g_settings_get_strv (settings, "custom-java-paths");
+          g_auto (GStrv) current = g_settings_get_strv (settings, NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY);
           g_autoptr (GHashTable) initial_set =
             g_hash_table_new (g_str_hash, g_str_equal);
           g_autoptr (GHashTable) valid_set =
@@ -991,7 +991,7 @@ candidate_scan_ready (GObject *source G_GNUC_UNUSED,
                 g_ptr_array_add (merged, current[i]);
             }
           g_ptr_array_add (merged, NULL);
-          g_settings_set_strv (settings, "custom-java-paths",
+          g_settings_set_strv (settings, NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY,
                                (const char * const *) merged->pdata);
         }
     }
@@ -1023,7 +1023,7 @@ nuvashalauncher_java_detect_async (GAsyncReadyCallback callback, gpointer user_d
   scan->use_custom_roots = FALSE;
   scan->java_home = g_strdup (g_getenv ("JAVA_HOME"));
   scan->custom = settings != NULL
-                   ? g_settings_get_strv (settings, "custom-java-paths")
+                   ? g_settings_get_strv (settings, NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY)
                    : NULL;
 
   task = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),

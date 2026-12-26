@@ -516,7 +516,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
                            G_CALLBACK (on_clear_cache_clicked), self, 0);
   g_autoptr (GSettings) java_settings = nuvashalauncher_settings_open_java_downloads ();
   if (java_settings)
-    g_settings_bind (java_settings, "java-download-provider", prefs->java_provider_row,
+    g_settings_bind (java_settings, NUVASHALAUNCHER_SETTINGS_JAVA_DOWNLOAD_PROVIDER_KEY, prefs->java_provider_row,
                      "selected", G_SETTINGS_BIND_DEFAULT);
   else
     gtk_widget_set_sensitive (GTK_WIDGET (prefs->java_provider_row), FALSE);
