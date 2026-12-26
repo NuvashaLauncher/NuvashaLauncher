@@ -138,7 +138,7 @@ nuvashalauncher_skin_view_render_software (NuvashaLauncherSkinView *self,
   gsize pixel_count = (gsize) width * (gsize) height;
   if (pixel_count > self->sw_buf_pixels)
     {
-      self->sw_color_buf = g_realloc (self->sw_color_buf, pixel_count * 4);
+      self->sw_color_buf = g_realloc_n (self->sw_color_buf, pixel_count, 4);
       self->sw_depth_buf = g_renew (float, self->sw_depth_buf, pixel_count);
       self->sw_buf_pixels = pixel_count;
     }

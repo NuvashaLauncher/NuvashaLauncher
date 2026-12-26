@@ -110,8 +110,14 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
 
   width = gdk_texture_get_width (texture);
   height = gdk_texture_get_height (texture);
+  if (width <= 0 || height <= 0)
+    {
+      if (out_width != NULL) *out_width = 0;
+      if (out_height != NULL) *out_height = 0;
+      return NULL;
+    }
   stride = (gsize) width * 4;
-  source = g_malloc (stride * height);
+  source = g_malloc_n ((gsize) height, stride);
   {
     g_autoptr (GdkTextureDownloader) downloader = gdk_texture_downloader_new (texture);
     gdk_texture_downloader_set_format (downloader, GDK_MEMORY_R8G8B8A8);
