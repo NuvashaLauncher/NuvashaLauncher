@@ -142,5 +142,17 @@ void remove_pack_file (NuvashaLauncherDownloadModpackDialog *);
 void on_error_back (GtkButton *, gpointer);
 void on_error_retry_fetch (GtkButton *, gpointer);
 void on_error_retry_install (GtkButton *, gpointer);
+typedef struct {
+  NuvashaLauncherInstanceManager *manager;
+  NuvashaLauncherInstance *instance;
+  NuvashaLauncherTaskScope *scope;
+} ModpackInstallIconData;
+
+char *modpack_install_create_private_temp_path (GError **error);
+char *modpack_install_unique_instance_name (NuvashaLauncherInstanceManager *manager,
+                                            const char                     *base_name);
+void modpack_install_on_icon_finished (GObject      *source,
+                                       GAsyncResult *result,
+                                       gpointer      user_data);
 
 #endif

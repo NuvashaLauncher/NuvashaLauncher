@@ -216,5 +216,14 @@ void nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
                                                NuvashaLauncherContentFile *file);
 GPtrArray *nuvashalauncher_content_page_find_dependents (NuvashaLauncherContentPage *self,
                                                          NuvashaLauncherContentFile *target);
+void content_page_add_remote_dependency (GPtrArray **destination, const char *value);
+void content_page_request_project_title (NuvashaLauncherContentPage *self,
+                                         const char                 *project_id);
+void content_page_request_missing_project_titles (NuvashaLauncherContentPage *self,
+                                                  GPtrArray                  *project_ids);
+void content_page_request_missing_cf_project_titles (NuvashaLauncherContentPage *self,
+                                                     GPtrArray                  *mod_ids);
+void queue_persist_identified_file (NuvashaLauncherContentPage *self,
+                                    NuvashaLauncherContentFile *file);
 
 #endif /* NUVASHALAUNCHER_CONTENT_PAGE_PRIVATE_H */

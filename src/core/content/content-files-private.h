@@ -6,9 +6,34 @@
 #define NUVASHALAUNCHER_CONTENT_FILES_PRIVATE_H
 
 #include "content-files.h"
+#include <json-glib/json-glib.h>
 
 void nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file,
                                        NuvashaLauncherContentType type);
+void nuvashalauncher_content_apply_pack_metadata (NuvashaLauncherContentFile *file,
+                                                  NuvashaLauncherContentType  type);
+void nuvashalauncher_content_apply_mcmod (NuvashaLauncherContentFile *file,
+                                          const guint8               *data,
+                                          gsize                       length,
+                                          char                      **icon_member);
+void nuvashalauncher_content_apply_litemod (NuvashaLauncherContentFile *file,
+                                            const guint8               *data,
+                                            gsize                       length);
+void nuvashalauncher_content_apply_toml (NuvashaLauncherContentFile *file,
+                                         const guint8               *data,
+                                         gsize                       length,
+                                         const GByteArray           *manifest_data,
+                                         char                      **icon_member);
+gboolean nuvashalauncher_content_is_builtin_mod_dependency (const char *name);
+void nuvashalauncher_content_add_dependency_with_range (GPtrArray  *dependencies,
+                                                        const char *id,
+                                                        const char *range);
+char *nuvashalauncher_content_json_authors_string (JsonObject *object,
+                                                   const char *member);
+void nuvashalauncher_content_local_provided_ids_from_json (JsonObject *object,
+                                                           GPtrArray  *provided_ids);
+char *nuvashalauncher_content_toml_string (const char *contents,
+                                           const char *key);
 void nuvashalauncher_content_read_archive_members (const char *path,
                                                    const char * const *members,
                                                    gsize count,

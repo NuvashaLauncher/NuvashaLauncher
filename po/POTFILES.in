@@ -29,6 +29,7 @@ src/cli/cli-import.c
 src/cli/cli-manage.c
 src/cli/cli-queries.c
 src/cli/cli.c
+src/core/accounts/account.c
 src/core/accounts/accounts-json.c
 src/core/accounts/accounts.c
 src/core/accounts/auth-microsoft-json.c
@@ -42,8 +43,10 @@ src/core/app/desktop-shortcut.c
 src/core/app/errors.c
 src/core/content/content-browser-model.c
 src/core/content/content-catalog.c
+src/core/content/content-files-forge-metadata.c
 src/core/content/content-files-icons.c
 src/core/content/content-files-metadata.c
+src/core/content/content-files-pack-metadata.c
 src/core/content/content-files.c
 src/core/content/content-format.c
 src/core/content/content-index.c
@@ -137,12 +140,14 @@ src/ui/dialogs/java-downloader-dialog.c
 src/ui/dialogs/modpack/download-modpack-browser.c
 src/ui/dialogs/modpack/download-modpack-details.c
 src/ui/dialogs/modpack/download-modpack-dialog.c
+src/ui/dialogs/modpack/download-modpack-direct.c
 src/ui/dialogs/modpack/download-modpack-install.c
 src/ui/dialogs/offline-account-dialog.c
 src/ui/dialogs/sign-in-dialog.c
 src/ui/pages/content/content-page-actions.c
 src/ui/pages/content/content-page-browser.c
 src/ui/pages/content/content-page-details.c
+src/ui/pages/content/content-page-identify-titles.c
 src/ui/pages/content/content-page-identify.c
 src/ui/pages/content/content-page-install-batch.c
 src/ui/pages/content/content-page-install-plan.c
@@ -152,6 +157,7 @@ src/ui/pages/content/content-page-installed.c
 src/ui/pages/content/content-page-ui.c
 src/ui/pages/content/content-page-updates.c
 src/ui/pages/content/content-page.c
+src/ui/pages/instance/instance-page-modpack-curseforge.c
 src/ui/pages/instance/instance-page-modpack.c
 src/ui/pages/instance/instance-page-operations.c
 src/ui/pages/instance/instance-page-settings-handlers.c

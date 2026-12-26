@@ -6,6 +6,7 @@
 #define NUVASHALAUNCHER_INSTANCE_PAGE_PRIVATE_H
 
 #include "instance-page.h"
+#include "content/content-catalog.h"
 #include "widgets/java-row.h"
 #include "widgets/loader-row.h"
 #include "pages/logs-page.h"
@@ -108,5 +109,8 @@ void on_create_shortcut_clicked (GtkButton *, gpointer);
 void on_open_folder_clicked (GtkButton *, gpointer);
 void on_export_clicked (GtkButton *, gpointer);
 void on_delete_clicked (GtkButton *, gpointer);
+void instance_page_start_cf_modpack_update (NuvashaLauncherInstancePage   *page,
+                                            const char                    *project_id,
+                                            NuvashaLauncherCatalogVersion *version);
 
 #endif
