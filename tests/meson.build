@@ -5,22 +5,14 @@ test_inc = include_directories('support', 'core/minecraft', 'core/modpack')
 
 test_c_args = [
   '-DNUVASHALAUNCHER_DATA_DIR="@0@"'.format(meson.project_source_root() / 'data'),
-  '-DNUVASHALAUNCHER_SOURCE_DATA_DIR="@0@"'.format(meson.project_source_root() / 'data'),
-  '-DNUVASHALAUNCHER_SOURCE_RESOURCE_DIR="@0@"'.format(meson.project_source_root() / 'resources'),
   '-DNUVASHALAUNCHER_BUILD_DIR="@0@"'.format(meson.project_build_root() / 'data'),
-  '-DNUVASHALAUNCHER_BUILD_SCHEMA_DIR="@0@"'.format(meson.project_build_root() / 'data/schemas'),
   '-DNUVASHALAUNCHER_TEST_FIXTURES="@0@"'.format(meson.project_source_root() / 'tests/fixtures'),
   '-DNUVASHALAUNCHER_SRC_DIR="@0@"'.format(meson.project_source_root() / 'src'),
   '-DNUVASHALAUNCHER_PO_DIR="@0@"'.format(meson.project_source_root() / 'po'),
   '-DNUVASHALAUNCHER_BIN="@0@"'.format(nuvashalauncher_test_exe.full_path()),
 ]
 
-test_runner_exe = executable('test-runner',
-  'support/runner.c',
-  dependencies: [dependency('threads')],
-  build_by_default: false,
-)
-
+test_wrapper = meson.project_source_root() / 'tests/support/test-wrapper.sh'
 schema_dir = meson.project_build_root() / 'data/schemas'
 
 # Pure core/project tests link ONLY against core + util (no GTK/libadwaita).
@@ -96,8 +88,8 @@ foreach src_file : core_test_sources
     dependencies: core_deps,
     build_by_default: false,
   )
-  test(src_name, test_runner_exe,
-    args: ['--schema-dir', schema_dir, exe.full_path()],
+  test(src_name, bash,
+    args: [test_wrapper, schema_dir, exe.full_path()],
     depends: [exe, compiled_schemas, desktop_file],
     suite: 'core',
   )
@@ -135,8 +127,8 @@ foreach src_file : ui_test_sources
     dependencies: ui_deps + core_deps,
     build_by_default: false,
   )
-  test(src_name, test_runner_exe,
-    args: ['--schema-dir', schema_dir, exe.full_path()],
+  test(src_name, bash,
+    args: [test_wrapper, '--headless', schema_dir, exe.full_path()],
     depends: [exe, compiled_schemas, desktop_file, nuvashalauncher_test_exe],
     suite: 'ui',
   )

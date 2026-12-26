@@ -1,7 +1,5 @@
 # Build artifacts
-/build/
-/build-debug/
-/build-meson/
+/build*/
 /website/build/
 
 # Core dumps

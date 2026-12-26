@@ -1,6 +1,6 @@
 # Writing and running tests
 
-Test binaries are registered in `tests/meson.build` under `core_test_sources` (suite `core`) and `ui_test_sources` (suite `ui`). Each source produces a binary with the same base name, so test file names must be unique across subdirectories. Core and project tests link only against `libnuvasha_core` and `libnuvasha_util` (no GTK/libadwaita), enforcing link-time isolation, while UI and CLI tests also link against `libnuvasha_ui`, `libnuvasha_cli`, and `libnuvasha_resources`. All test libraries exclude `src/main.c`. Every test runs through `tests/test-runner`.
+Test binaries are registered in `tests/meson.build` under `core_test_sources` (suite `core`) and `ui_test_sources` (suite `ui`). Each source produces a binary with the same base name, so test file names must be unique across subdirectories. Core and project tests link only against `libnuvasha_core` and `libnuvasha_util` (no GTK/libadwaita), enforcing link-time isolation, while UI and CLI tests also link against `libnuvasha_ui`, `libnuvasha_cli`, and `libnuvasha_resources`. All test libraries exclude `src/main.c`. Every test runs inside an isolated temp XDG environment via `tests/support/test-wrapper.sh`.
 
 Subsystem tests follow the corresponding directories in `src/`. Repository-wide checks for translations, version metadata, and the desktop entry live in `tests/project/`. The runner, sanitizer suppressions, and shared headers live in `tests/support/`.
 
@@ -32,7 +32,7 @@ main (int argc, char **argv)
 }
 ```
 
-`tests/core/util/test-line-reader.c` is the full example. Tests that use GTest call `g_test_init()`, register cases with `g_test_add_func()` and end with `g_test_run()`; pass `--test-args="-- -p <pattern>"` to `meson test` to filter those subtests.
+`tests/core/util/test-line-reader.c` is the full example. Tests that use GTest call `g_test_init()`, register cases with `g_test_add_func()` and end with `g_test_run()`; pass `--test-args="-p <pattern>"` to `meson test` to filter those subtests.
 
 Guidelines:
 
@@ -88,7 +88,7 @@ Most tests use isolated test storage for secrets. Tests that exercise the real S
 meson test -C build                                     # all tests (core, ui, validate)
 meson test -C build --suite core                        # pure core tests only
 meson test -C build test-downloads                      # single test binary
-meson test -C build test-unit-json --test-args="-- -p /unit/json/int-range"
+meson test -C build test-unit-json --test-args="-p /unit/json/int-range"
 meson test -C build -v                                  # verbose output
 meson test -C build --maxfail=1 --print-errorlogs       # stop on first failure
 meson setup build-debug --buildtype=debug -Db_sanitize=address,undefined && meson test -C build-debug

@@ -4,7 +4,7 @@
 project('nuvashalauncher', 'c',
   version: files('VERSION'),
   license: 'GPL-3.0-only',
-  meson_version: '>= 1.0.0',
+  meson_version: '>= 1.1.0',
   default_options: [
     'c_std=c17',
     'warning_level=2',
@@ -91,6 +91,11 @@ run_target('check-potfiles',
 run_target('check-translations',
   command: [bash, meson.project_source_root() / 'scripts/check-translations.sh', '--check-po'],
 )
+test('validate-translations', bash,
+  args: [meson.project_source_root() / 'scripts/check-translations.sh', '--check-po'],
+  workdir: meson.project_source_root(),
+  suite: 'validate',
+)
 run_target('test-flatpak-runtime',
   command: [bash, meson.project_source_root() / 'scripts/test-flatpak-runtime.sh'],
 )
@@ -136,6 +141,7 @@ if get_option('launcher')
 
   devenv = environment()
   devenv.set('GSETTINGS_SCHEMA_DIR', meson.project_build_root() / 'data/schemas')
+  devenv.prepend('PATH', meson.project_build_root() / 'src')
   meson.add_devenv(devenv)
 
   if get_option('tests')
