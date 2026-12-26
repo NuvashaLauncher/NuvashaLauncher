@@ -29,4 +29,4 @@ jobs:
           profile: i18n
 
       - name: Check translation inventory and catalogs
-        run: bash scripts/check-translations.sh --check-po
+        run: bash build-aux/check-translations.sh --check-po

@@ -88,18 +88,18 @@ add_project_link_arguments(common_link_args, language: 'c')
 
 bash = find_program('bash')
 run_target('check-potfiles',
-  command: [bash, meson.project_source_root() / 'scripts/check-translations.sh'],
+  command: [bash, meson.project_source_root() / 'build-aux/check-translations.sh'],
 )
 run_target('check-translations',
-  command: [bash, meson.project_source_root() / 'scripts/check-translations.sh', '--check-po'],
+  command: [bash, meson.project_source_root() / 'build-aux/check-translations.sh', '--check-po'],
 )
 test('validate-translations', bash,
-  args: [meson.project_source_root() / 'scripts/check-translations.sh', '--check-po'],
+  args: [meson.project_source_root() / 'build-aux/check-translations.sh', '--check-po'],
   workdir: meson.project_source_root(),
   suite: 'validate',
 )
 run_target('test-flatpak-runtime',
-  command: [bash, meson.project_source_root() / 'scripts/test-flatpak-runtime.sh'],
+  command: [bash, meson.project_source_root() / 'build-aux/test-flatpak-runtime.sh'],
 )
 
 subdir('po')

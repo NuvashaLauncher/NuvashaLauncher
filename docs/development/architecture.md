@@ -22,7 +22,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
 | `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static site generator; builds into the ignored `website/build/` directory. |
-| `scripts/` | Translation check and Flatpak runtime smoke-test scripts invoked by Meson targets. |
+| `build-aux/` | Translation check and Flatpak runtime smoke-test scripts invoked by Meson targets. |
 | `docs/` | User documentation (`docs/user/`) and architecture/developer handbook (`docs/development/`). |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
