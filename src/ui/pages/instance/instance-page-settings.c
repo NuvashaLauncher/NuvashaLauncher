@@ -3,6 +3,7 @@
  */
 
 /* Settings page construction for NuvashaLauncherInstancePage. */
+#include "config.h"
 #include "instance-page-settings-private.h"
 #include "util/i18n.h"
 #include "java/java.h"
@@ -410,7 +411,7 @@ GtkWidget *
 create_settings_page (NuvashaLauncherInstancePage *self)
 {
   g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-settings-page.ui");
+    NUVASHALAUNCHER_RESOURCE_PATH "/ui/instance-settings-page.ui");
   AdwPreferencesPage *page =
     ADW_PREFERENCES_PAGE (gtk_builder_get_object (builder, "page"));
   g_autofree char *name = instance_string (self->instance, "name");

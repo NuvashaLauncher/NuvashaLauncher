@@ -6,6 +6,7 @@
  * Create really builds and persists an instance through
  * NuvashaLauncherInstanceManager; a failure is reported inline in the dialog. */
 
+#include "config.h"
 #include "create-instance-dialog.h"
 #include "dialogs.h"
 #include "util/fs.h"
@@ -339,7 +340,7 @@ nuvashalauncher_create_instance_dialog_class_init (NuvashaLauncherCreateInstance
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
   gtk_widget_class_set_template_from_resource (widget_class,
-      "/io/github/nuvashalauncher/nuvashalauncher/ui/create-instance.ui");
+      NUVASHALAUNCHER_RESOURCE_PATH "/ui/create-instance.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, name_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, group);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, toast_overlay);

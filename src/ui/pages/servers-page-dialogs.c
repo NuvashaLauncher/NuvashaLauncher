@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "servers-page-private.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
@@ -69,7 +70,7 @@ nuvashalauncher_server_dialog_class_init (NuvashaLauncherServerDialogClass *klas
   object_class->dispose = nuvashalauncher_server_dialog_dispose;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/server-dialog.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/server-dialog.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServerDialog, cancel_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServerDialog, save_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServerDialog, name_row);

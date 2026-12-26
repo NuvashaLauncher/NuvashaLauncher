@@ -101,7 +101,7 @@ load_application_css (void)
 
   g_autoptr (GtkCssProvider) provider = gtk_css_provider_new ();
   gtk_css_provider_load_from_resource (
-    provider, "/io/github/nuvashalauncher/nuvashalauncher/nuvashalauncher.css");
+    provider, NUVASHALAUNCHER_RESOURCE_PATH "/nuvashalauncher.css");
   gtk_style_context_add_provider_for_display (
     display, GTK_STYLE_PROVIDER (provider),
     GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
@@ -592,7 +592,7 @@ NuvashaLauncherApplication *
 nuvashalauncher_application_new (void)
 {
   return g_object_new (NUVASHALAUNCHER_TYPE_APPLICATION,
-                       "application-id", "io.github.nuvashalauncher.nuvashalauncher",
+                       "application-id", NUVASHALAUNCHER_APP_ID,
                        "flags", G_APPLICATION_HANDLES_COMMAND_LINE |
                                 G_APPLICATION_HANDLES_OPEN,
                        NULL);

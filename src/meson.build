@@ -215,14 +215,14 @@ libnuvasha_core = static_library('nuvasha-core',
 
 libnuvasha_secret_store = static_library('nuvasha-secret-store',
   'core/accounts/secret-store.c',
-  include_directories: core_inc,
+  include_directories: [config_inc, core_inc],
   c_args: ['-DG_LOG_DOMAIN="nuvashalauncher-core"'],
   dependencies: core_deps,
 )
 
 libnuvasha_test_secret_store = static_library('nuvasha-test-secret-store',
   'core/accounts/secret-store.c',
-  include_directories: core_inc,
+  include_directories: [config_inc, core_inc],
   c_args: [
     '-DG_LOG_DOMAIN="nuvashalauncher-core"',
     '-DNUVASHALAUNCHER_TEST_BUILD',

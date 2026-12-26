@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "servers-page-private.h"
 #include "app/desktop-shortcut.h"
 #include "util/i18n.h"
@@ -38,7 +39,7 @@ server_fallback_pack_texture (NuvashaLauncherServersPage *self)
     return self->fallback_texture;
 
   GdkTexture *texture = gdk_texture_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/fallback.png");
+    NUVASHALAUNCHER_RESOURCE_PATH "/fallback.png");
   if (texture != NULL && self != NULL)
     self->fallback_texture = texture;
   return texture;

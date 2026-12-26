@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "modrinth-project.h"
 #include "curseforge/curseforge.h"
 #include "icons.h"
@@ -65,7 +66,7 @@ nuvashalauncher_project_page_class_init (NuvashaLauncherProjectPageClass *klass)
   object_class->dispose = nuvashalauncher_project_page_dispose;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/project-details-page.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/project-details-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherProjectPage, stack);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherProjectPage, summary_label);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherProjectPage, body);

@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "download-row.h"
 #include "ui-feedback.h"
 #include "util/i18n.h"
@@ -35,7 +36,7 @@ nuvashalauncher_download_row_class_init (NuvashaLauncherDownloadRowClass *klass)
   object_class->dispose = nuvashalauncher_download_row_dispose;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/download-row.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/download-row.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherDownloadRow, title);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherDownloadRow, phase);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherDownloadRow, count);

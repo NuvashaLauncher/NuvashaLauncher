@@ -3,6 +3,7 @@
  */
 
 /* Account skin manager dialog controller (NuvashaLauncherSkinMenu GObject). */
+#include "config.h"
 #include "users-popover-skin-private.h"
 #include "accounts/minecraft-services.h"
 #include "util/i18n.h"
@@ -273,7 +274,7 @@ nuvashalauncher_skin_content_class_init (NuvashaLauncherSkinContentClass *klass)
   object_class->dispose = nuvashalauncher_skin_content_dispose;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/skin-content.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/skin-content.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, left);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, right);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, preview);

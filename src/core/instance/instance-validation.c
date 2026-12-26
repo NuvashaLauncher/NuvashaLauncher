@@ -10,10 +10,6 @@
 
 #include <string.h>
 
-/* Longest sanitized name in bytes, so that the directory leaf
- * "<name>-<short id>" always fits into a file name. */
-#define MAX_NAME_LENGTH 64
-
 /* Used when a name sanitizes down to nothing. */
 #define FALLBACK_NAME "instance"
 
@@ -118,12 +114,12 @@ nuvashalauncher_instance_sanitize_name (const char *name)
       last_dot = (c == '.');
     }
 
-  if (out->len > MAX_NAME_LENGTH)
+  if (out->len > NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES)
     {
       gsize offset = 0;
       gsize limit = 0;
 
-      while (offset <= MAX_NAME_LENGTH && offset < out->len)
+      while (offset <= NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES && offset < out->len)
         {
           limit = offset;
           offset = g_utf8_next_char (out->str + offset) - out->str;

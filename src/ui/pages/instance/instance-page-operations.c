@@ -4,6 +4,7 @@
 
 /* Directory, duplicate, delete and export operations for an instance page. */
 
+#include "config.h"
 #include "launcher/launcher.h"
 #include "instance-page-private.h"
 #include "app/errors.h"
@@ -266,7 +267,7 @@ nuvashalauncher_export_modpack_dialog_class_init (NuvashaLauncherExportModpackDi
   object_class->dispose = nuvashalauncher_export_modpack_dialog_dispose;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/export-modpack-dialog.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/export-modpack-dialog.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, name_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, summary_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, version_row);

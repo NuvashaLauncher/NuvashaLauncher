@@ -4,6 +4,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 
+#include "config.h"
 #include "icons.h"
 #include "texture-lru.h"
 
@@ -696,8 +697,8 @@ nuvashalauncher_icon_load_finish (GAsyncResult *result, GError **error)
 GtkWidget *
 nuvashalauncher_icon_widget_new_pack_placeholder (void)
 {
-  static const char *resource_path = "/io/github/nuvashalauncher/nuvashalauncher/fallback.png";
-  static const char *cache_key = "resource:/io/github/nuvashalauncher/nuvashalauncher/fallback.png";
+  static const char *resource_path = NUVASHALAUNCHER_RESOURCE_PATH "/fallback.png";
+  static const char *cache_key = "resource:" NUVASHALAUNCHER_RESOURCE_PATH "/fallback.png";
   GtkStack *stack = GTK_STACK (gtk_stack_new ());
   g_autoptr (GdkTexture) texture = NULL;
   GtkWidget *placeholder = NULL;

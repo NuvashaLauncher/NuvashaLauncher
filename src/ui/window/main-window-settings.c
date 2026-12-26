@@ -6,6 +6,7 @@
  * composite template (ui/preferences-dialog.ui) bound declaratively to
  * NuvashaLauncherSettings via g_object_bind_property(). */
 
+#include "config.h"
 #include "main-window-private.h"
 #include "dialogs/java-downloader-dialog.h"
 #include "download/cache.h"
@@ -74,7 +75,7 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   object_class->dispose = nuvashalauncher_preferences_dialog_dispose;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/preferences-dialog.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/preferences-dialog.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, ram_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, min_ram_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, permgen_adjustment);

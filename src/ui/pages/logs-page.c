@@ -3,6 +3,7 @@
  */
 
 /* Live game log page: line formatting, GtkTextView buffer, and toolbar actions. */
+#include "config.h"
 #include "logs-page-private.h"
 #include "download/http-client.h"
 #include "util/fs.h"
@@ -918,7 +919,7 @@ nuvashalauncher_logs_page_class_init (NuvashaLauncherLogsPageClass *klass)
 
   g_type_ensure (LOG_TYPE_SEARCH_FIELD);
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/logs-page.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/logs-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, bar);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, search_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherLogsPage, menu_button);

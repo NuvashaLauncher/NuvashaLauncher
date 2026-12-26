@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "worlds-page-private.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
@@ -191,7 +192,7 @@ nuvashalauncher_worlds_page_class_init (NuvashaLauncherWorldsPageClass *klass)
   G_OBJECT_CLASS (klass)->dispose = nuvashalauncher_worlds_page_dispose;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/worlds-page.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/worlds-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, nav_view);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, toasts);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherWorldsPage, bar);

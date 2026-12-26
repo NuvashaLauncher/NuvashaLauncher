@@ -3,6 +3,7 @@
  */
 
 /* Dialog for browsing and downloading Java runtimes for the host OS. */
+#include "config.h"
 #include "java-downloader-dialog.h"
 #include "download/downloads.h"
 #include "app/errors.h"
@@ -14,7 +15,7 @@
 #include "util/fs.h"
 
 #define JAVA_DOWNLOADER_DIALOG_RESOURCE \
-  "/io/github/nuvashalauncher/nuvashalauncher/ui/java-downloader-dialog.ui"
+  NUVASHALAUNCHER_RESOURCE_PATH "/ui/java-downloader-dialog.ui"
 
 struct _NuvashaLauncherJavaDownloaderDialog
 {

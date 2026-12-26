@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "offline-account-dialog.h"
 #include "dialogs.h"
 #include "util/i18n.h"
@@ -170,7 +171,7 @@ nuvashalauncher_offline_account_dialog_class_init (NuvashaLauncherOfflineAccount
   object_class->dispose = nuvashalauncher_offline_account_dialog_dispose;
 
   gtk_widget_class_set_template_from_resource (widget_class,
-      "/io/github/nuvashalauncher/nuvashalauncher/ui/offline-account.ui");
+      NUVASHALAUNCHER_RESOURCE_PATH "/ui/offline-account.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherOfflineAccountDialog, name_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherOfflineAccountDialog, error_label);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherOfflineAccountDialog, add_button);

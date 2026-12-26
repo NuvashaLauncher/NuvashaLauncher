@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "servers-page-private.h"
 #include "util/i18n.h"
 #include "minecraft/nbt.h"
@@ -389,7 +390,7 @@ nuvashalauncher_servers_page_class_init (NuvashaLauncherServersPageClass *klass)
   object_class->finalize = nuvashalauncher_servers_page_finalize;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/servers-page.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/servers-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, toasts);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, bar);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherServersPage, add_button);

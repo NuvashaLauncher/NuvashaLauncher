@@ -4,6 +4,7 @@
 
 #define _GNU_SOURCE
 
+#include "config.h"
 #include "main-window-private.h"
 #include "pages/instance/instance-page.h"
 #include "util/i18n.h"
@@ -38,7 +39,7 @@ nuvashalauncher_instance_icon_cache_clear (void)
 static GdkTexture *
 get_fallback_pack_texture (void)
 {
-  static const char *cache_key = "resource:/io/github/nuvashalauncher/nuvashalauncher/fallback.png";
+  static const char *cache_key = "resource:" NUVASHALAUNCHER_RESOURCE_PATH "/fallback.png";
   GdkTexture *cached =
     nuvashalauncher_app_texture_cache_lookup (&instance_icon_cache, cache_key);
 
@@ -46,7 +47,7 @@ get_fallback_pack_texture (void)
     return g_object_ref (cached);
 
   GdkTexture *texture = gdk_texture_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/fallback.png");
+    NUVASHALAUNCHER_RESOURCE_PATH "/fallback.png");
   if (texture != NULL)
     nuvashalauncher_app_texture_cache_insert (&instance_icon_cache, cache_key, texture);
   return texture;

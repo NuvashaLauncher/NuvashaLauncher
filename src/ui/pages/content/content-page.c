@@ -9,6 +9,7 @@
  * Async callbacks hold the page weakly: a closed page must be safe to
  * destroy while a scan, search, or version lookup is still running. */
 
+#include "config.h"
 #include "content-page.h"
 #include "content/content-index.h"
 #include "content/content-format.h"
@@ -419,7 +420,7 @@ nuvashalauncher_content_page_class_init (NuvashaLauncherContentPageClass *klass)
   widget_class->size_allocate = nuvashalauncher_content_page_size_allocate;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/content-page.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/content-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, no_loader_status);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, toasts);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, banner);

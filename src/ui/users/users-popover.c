@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "users-popover.h"
 #include "accounts/auth-microsoft.h"
 #include "util/i18n.h"
@@ -572,7 +573,7 @@ nuvashalauncher_users_popover_class_init (NuvashaLauncherUsersPopoverClass *klas
   object_class->set_property = nuvashalauncher_users_popover_set_property;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/users-popover.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/users-popover.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherUsersPopover, list_scroller);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherUsersPopover, list_box);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherUsersPopover, microsoft_button);

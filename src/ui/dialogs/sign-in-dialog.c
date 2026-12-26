@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "sign-in-dialog.h"
 #include "app/errors.h"
 #include "dialogs.h"
@@ -438,7 +439,7 @@ nuvashalauncher_sign_in_dialog_class_init (NuvashaLauncherSignInDialogClass *kla
   GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
 
   gtk_widget_class_set_template_from_resource (widget_class,
-      "/io/github/nuvashalauncher/nuvashalauncher/ui/sign-in.ui");
+      NUVASHALAUNCHER_RESOURCE_PATH "/ui/sign-in.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, loading_spinner);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, spinner);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, waiting);

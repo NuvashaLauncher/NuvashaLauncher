@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "ui-feedback.h"
 #include "download/downloads.h"
 #include "icons.h"
@@ -27,7 +28,7 @@ nuvashalauncher_ui_ensure_icons (void)
         {
           GtkIconTheme *icon_theme = gtk_icon_theme_get_for_display (display);
           gtk_icon_theme_add_resource_path (
-            icon_theme, "/io/github/nuvashalauncher/nuvashalauncher/icons");
+            icon_theme, NUVASHALAUNCHER_RESOURCE_PATH "/icons");
         }
       g_once_init_leave (&initialized, 1);
     }

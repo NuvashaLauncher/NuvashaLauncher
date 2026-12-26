@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "content-page-private.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
@@ -82,7 +83,7 @@ void
 nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
 {
   g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/content-page-views.ui");
+    NUVASHALAUNCHER_RESOURCE_PATH "/ui/content-page-views.ui");
   GtkBox *box = GTK_BOX (gtk_builder_get_object (builder, "installed_box"));
   NuvashaLauncherFilterEntry *search = g_object_new (NUVASHALAUNCHER_TYPE_FILTER_ENTRY, NULL);
   GtkEntry *search_bar = nuvashalauncher_filter_entry_get_entry (search);
@@ -180,7 +181,7 @@ void
 nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
 {
   g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
-    "/io/github/nuvashalauncher/nuvashalauncher/ui/content-page-views.ui");
+    NUVASHALAUNCHER_RESOURCE_PATH "/ui/content-page-views.ui");
   GtkBox *box = GTK_BOX (gtk_builder_get_object (builder, "browse_box"));
   NuvashaLauncherFilterEntry *filters = g_object_new (NUVASHALAUNCHER_TYPE_FILTER_ENTRY, NULL);
   GtkEntry *search_bar = nuvashalauncher_filter_entry_get_entry (filters);

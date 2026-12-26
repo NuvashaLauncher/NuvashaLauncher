@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "secret-store.h"
 #include "app/errors.h"
 #include "accounts-private.h"
@@ -13,7 +14,7 @@
 /* This is deliberately a new schema. Older keyring entries are not part of
  * the current account store and are neither read nor migrated. */
 static const SecretSchema account_schema = {
-  .name = "io.github.nuvashalauncher.nuvashalauncher.Account",
+  .name = NUVASHALAUNCHER_APP_ID ".Account",
   .flags = SECRET_SCHEMA_NONE,
   .attributes = {
     { "account-id", SECRET_SCHEMA_ATTRIBUTE_STRING },
@@ -22,7 +23,7 @@ static const SecretSchema account_schema = {
 };
 
 static const SecretSchema active_schema = {
-  .name = "io.github.nuvashalauncher.nuvashalauncher.ActiveAccount",
+  .name = NUVASHALAUNCHER_APP_ID ".ActiveAccount",
   .flags = SECRET_SCHEMA_NONE,
   .attributes = {
     { "kind", SECRET_SCHEMA_ATTRIBUTE_STRING },
@@ -35,7 +36,7 @@ static const SecretSchema active_schema = {
  * or remove a real user's account items, even when the test process has
  * access to the user's Secret Service. */
 static const SecretSchema test_account_schema = {
-  .name = "io.github.nuvashalauncher.nuvashalauncher.TestAccount",
+  .name = NUVASHALAUNCHER_APP_ID ".TestAccount",
   .flags = SECRET_SCHEMA_NONE,
   .attributes = {
     { "account-id", SECRET_SCHEMA_ATTRIBUTE_STRING },
@@ -44,7 +45,7 @@ static const SecretSchema test_account_schema = {
 };
 
 static const SecretSchema test_active_schema = {
-  .name = "io.github.nuvashalauncher.nuvashalauncher.TestActiveAccount",
+  .name = NUVASHALAUNCHER_APP_ID ".TestActiveAccount",
   .flags = SECRET_SCHEMA_NONE,
   .attributes = {
     { "kind", SECRET_SCHEMA_ATTRIBUTE_STRING },

@@ -10,6 +10,7 @@
 #define _GNU_SOURCE
 
 #include "instance-manager-private.h"
+#include "instance-private.h"
 #include "app/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "util/fs.h"
@@ -192,8 +193,6 @@ unused_instance_directory (NuvashaLauncherInstanceManager *self, const char *nam
     }
 }
 
-#define MAX_INSTANCE_NAME_BYTES 64 /* matches MAX_NAME_LENGTH in instance-validation.c */
-
 /* Instance names are case-insensitively unique. Keep the first requested
  * name unchanged and give later instances the smallest numeric suffix that
  * is still available: test, test 1, test 2, ... . */
@@ -212,14 +211,14 @@ unique_instance_name (NuvashaLauncherInstanceManager *self, const char *name)
       gsize suffix_len = strlen (suffix_buf);
       g_autofree char *candidate = NULL;
 
-      if (name_len + suffix_len <= MAX_INSTANCE_NAME_BYTES)
+      if (name_len + suffix_len <= NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES)
         {
           candidate = g_strconcat (name, suffix_buf, NULL);
         }
       else
         {
-          gsize max_prefix = MAX_INSTANCE_NAME_BYTES > suffix_len
-                               ? MAX_INSTANCE_NAME_BYTES - suffix_len
+          gsize max_prefix = NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES > suffix_len
+                               ? NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES - suffix_len
                                : 0;
           gsize offset = 0;
           gsize limit = 0;

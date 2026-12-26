@@ -7,6 +7,7 @@
  * empty state behind it. The Play button of a row starts the game
  * through the launcher of that instance and follows it while it runs. */
 
+#include "config.h"
 #include "main-window.h"
 #include "main-window-private.h"
 #include "app/errors.h"
@@ -491,7 +492,7 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
   object_class->dispose = nuvashalauncher_main_window_dispose;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/main-shell.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/main-shell.ui");
   gtk_widget_class_bind_template_child_full (
     widget_class, "toolbar", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toolbar));
   gtk_widget_class_bind_template_child_full (

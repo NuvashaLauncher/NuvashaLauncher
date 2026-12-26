@@ -4,6 +4,7 @@
 
 /* GSettings schema lookup and caching for NuvashaLauncherSettings. */
 
+#include "config.h"
 #include "settings.h"
 #include <glib/gstdio.h>
 
@@ -21,7 +22,7 @@ lookup_nuvashalauncher_schema (GSettingsSchemaSource *source)
   if (source == NULL)
     return NULL;
   GSettingsSchema *schema = g_settings_schema_source_lookup (
-    source, "io.github.nuvashalauncher.nuvashalauncher", TRUE);
+    source, NUVASHALAUNCHER_APP_ID, TRUE);
   if (schema != NULL && (!schema_has_modpack_limits (schema) ||
                          !g_settings_schema_has_key (schema, "java-download-provider")))
     g_clear_pointer (&schema, g_settings_schema_unref);
@@ -104,7 +105,7 @@ find_settings_schema_locked (void)
   /* Keep the other preferences available with an older installed schema
    * when no newer schema can be found. */
   schema = default_source != NULL ? g_settings_schema_source_lookup (default_source,
-    "io.github.nuvashalauncher.nuvashalauncher", TRUE) : NULL;
+    NUVASHALAUNCHER_APP_ID, TRUE) : NULL;
   return schema != NULL ? cache_and_return_schema_locked (schema, env_dir) : NULL;
 }
 

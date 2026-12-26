@@ -9,6 +9,7 @@
  * one implementation with different content types. Logs shows this instance's
  * game output. File operations use asynchronous GIO calls. */
 
+#include "config.h"
 #include "instance-page-private.h"
 #include "util/i18n.h"
 
@@ -966,7 +967,7 @@ nuvashalauncher_instance_page_class_init (NuvashaLauncherInstancePageClass *klas
   object_class->finalize = nuvashalauncher_instance_page_finalize;
 
   gtk_widget_class_set_template_from_resource (
-    widget_class, "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-page.ui");
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/instance-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, navigation);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, split_view);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherInstancePage, show_sidebar_button);

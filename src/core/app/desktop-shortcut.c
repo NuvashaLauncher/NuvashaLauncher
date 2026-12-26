@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "desktop-shortcut.h"
 #include "util/fs.h"
 
@@ -9,7 +10,6 @@
 #include <json-glib/json-glib.h>
 #include <string.h>
 
-#define APP_ID "io.github.nuvashalauncher.nuvashalauncher"
 #define PORTAL_BUS_NAME "org.freedesktop.portal.Desktop"
 #define PORTAL_OBJECT_PATH "/org/freedesktop/portal/desktop"
 #define PORTAL_DYNAMIC_LAUNCHER_IFACE "org.freedesktop.portal.DynamicLauncher"
@@ -60,7 +60,7 @@ resolve_launcher_exec_prefix (gboolean for_portal)
     return g_strdup ("nuvashalauncher");
 
   if (is_running_in_flatpak ())
-    return g_strdup ("flatpak run " APP_ID);
+    return g_strdup ("flatpak run " NUVASHALAUNCHER_APP_ID);
 
   g_autofree char *exe = g_file_read_link ("/proc/self/exe", NULL);
   if (exe != NULL && exe[0] == '/' && g_file_test (exe, G_FILE_TEST_IS_EXECUTABLE))
@@ -114,7 +114,7 @@ desktop_shortcut_format_internal (NuvashaLauncherInstance *instance,
   g_autofree char *safe_name = desktop_single_line (display_name);
   g_autofree char *comment = g_strdup_printf ("Launch %s with Nuvasha Launcher", safe_name);
   const char *icon_value = (icon != NULL && icon[0] != '\0')
-    ? icon : "io.github.nuvashalauncher.nuvashalauncher";
+    ? icon : NUVASHALAUNCHER_APP_ID;
   g_autofree char *safe_icon = desktop_single_line (icon_value);
 
   g_autoptr (GKeyFile) kf = g_key_file_new ();
@@ -596,7 +596,7 @@ serialize_portal_icon (NuvashaLauncherInstance *instance)
         }
     }
 
-  g_autoptr (GIcon) themed = g_themed_icon_new (APP_ID);
+  g_autoptr (GIcon) themed = g_themed_icon_new (NUVASHALAUNCHER_APP_ID);
   return g_icon_serialize (themed);
 }
 
@@ -685,7 +685,7 @@ nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance
     : (inst_name != NULL && inst_name[0] != '\0' ? inst_name : "instance");
   g_autofree char *raw_filename = make_shortcut_filename (
     file_base, op->instance_id, target_world, target_server, offline_username);
-  op->desktop_file_id = g_strdup_printf (APP_ID ".%s", raw_filename);
+  op->desktop_file_id = g_strdup_printf (NUVASHALAUNCHER_APP_ID ".%s", raw_filename);
   op->task = g_task_new (NULL, cancellable, callback, user_data);
 
   g_bus_get (G_BUS_TYPE_SESSION, cancellable, on_portal_bus_ready, op);

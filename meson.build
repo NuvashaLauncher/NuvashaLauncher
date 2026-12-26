@@ -69,6 +69,8 @@ if get_option('static_analysis')
 endif
 
 conf = configuration_data()
+conf.set_quoted('NUVASHALAUNCHER_APP_ID', app_id)
+conf.set_quoted('NUVASHALAUNCHER_RESOURCE_PATH', '/' + app_id.replace('.', '/'))
 conf.set_quoted('NUVASHALAUNCHER_LOCALE_DIR', localedir)
 conf.set_quoted('NUVASHALAUNCHER_DATA_DIR', app_datadir)
 conf.set_quoted('NUVASHALAUNCHER_VERSION', meson.project_version())
