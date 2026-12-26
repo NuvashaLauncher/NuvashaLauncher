@@ -1,7 +1,7 @@
 Name:           nuvashalauncher
-# The version lives only in the root VERSION file: pass it with
-# --define "_version $(tr -d '[:space:]' < VERSION)".
-Version:        %{?_version}%{!?_version:%{error:define _version from the VERSION file}}
+# The version lives only in meson.build: pass it with
+# --define "_version $(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)".
+Version:        %{?_version}%{!?_version:%{error:define _version from meson.build}}
 Release:        1%{?dist}
 Summary:        Simple, powerful Minecraft launcher
 

@@ -15,7 +15,7 @@ sudo pacman -S --needed base-devel gettext pkgconf desktop-file-utils \
 From the repository root, create the source archive and run `makepkg`:
 
 ```sh
-VERSION=$(tr -d '[:space:]' < VERSION)
+VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
 git archive --format=tar.gz --prefix="nuvashalauncher-${VERSION}/" HEAD \
   -o packaging/arch/"nuvashalauncher-${VERSION}.tar.gz"
 (cd packaging/arch && _pkgver="${VERSION}" makepkg -sf)

@@ -8,10 +8,8 @@ on:
         required: false
         default: ""
   push:
-    branches:
-      - main
-    paths:
-      - 'VERSION'
+    tags:
+      - 'v*'
 
 permissions:
   contents: read
@@ -147,8 +145,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TEST_TAG: ${{ inputs.test_tag }}
         run: |
-          VERSION=$(tr -d '[:space:]' < VERSION)
+          VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
           TAG="v${VERSION}"
+          if [ "${{ github.ref_type }}" = "tag" ] && [ "${{ github.ref_name }}" != "$TAG" ]; then
+            echo "Tag ${{ github.ref_name }} does not match meson.build version ${VERSION} (expected ${TAG})." >&2
+            exit 1
+          fi
           EXTRA_ARGS=""
           if [ -n "$TEST_TAG" ]; then
             case "$TEST_TAG" in

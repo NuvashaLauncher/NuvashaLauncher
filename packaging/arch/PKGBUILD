@@ -1,9 +1,9 @@
 # Maintainer: aKpobzwviq <nuvashalauncher@gmail.com>
 
 pkgname=nuvashalauncher
-# The version lives only in the root VERSION file. CI and the README pass it
-# in as _pkgver; a plain checkout reads the file directly.
-pkgver=${_pkgver:-$(tr -d '[:space:]' < "${startdir}/../../VERSION")}
+# The version lives only in meson.build. CI and the README pass it
+# in as _pkgver; a plain checkout reads meson.build directly.
+pkgver=${_pkgver:-$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" "${startdir}/../../meson.build" | head -n1)}
 pkgrel=1
 pkgdesc='Simple, powerful Minecraft launcher'
 arch=('x86_64' 'aarch64')

@@ -27,7 +27,7 @@ read_repo_file (const char *relpath)
 static char *
 read_version (void)
 {
-  char *text = read_repo_file ("VERSION");
+  char *text = g_strdup (NUVASHALAUNCHER_VERSION);
   g_strstrip (text);
   g_assert_cmpstr (text, !=, "");
   return text;
@@ -45,7 +45,7 @@ test_changelog_md (void)
     {
       if (g_str_has_prefix (lines[i], "## ["))
         {
-          /* Allow an unreleased draft section above the current VERSION entry. */
+          /* Allow an unreleased draft section above the current meson.build version entry. */
           if (strstr (lines[i], "Unreleased") != NULL)
             continue;
           if (!g_str_has_prefix (lines[i], expected))

@@ -6,7 +6,7 @@ Security fixes are released for the latest stable version and the `main` branch.
 
 | Version | Supported |
 | ------- | --------- |
-| Latest release (see the `VERSION` file) | Yes |
+| Latest release (see `meson.build`) | Yes |
 | Older releases | No |
 
 ## Reporting a Vulnerability

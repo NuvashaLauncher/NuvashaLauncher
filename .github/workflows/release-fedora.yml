@@ -61,7 +61,7 @@ jobs:
 
       - name: Build RPM package
         run: |
-          VERSION=$(tr -d '[:space:]' < VERSION)
+          VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
           mkdir -p ~/rpmbuild/SOURCES ~/rpmbuild/BUILD ~/rpmbuild/RPMS ~/rpmbuild/SRPMS
           tar --exclude='./.git' --exclude='./build' --exclude='./build-debug' --exclude='./dist' \
             --transform="s,^\.,nuvashalauncher-${VERSION}," \

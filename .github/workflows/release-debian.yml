@@ -60,7 +60,7 @@ jobs:
 
       - name: Build DEB package
         run: |
-          VERSION=$(tr -d '[:space:]' < VERSION)
+          VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
           tar --exclude='./.git' --exclude='./build' --exclude='./build-debug' --exclude='./dist' --exclude='./debian' \
             --transform="s,^\.,nuvashalauncher-${VERSION}," \
             -czf "../nuvashalauncher_${VERSION}.orig.tar.gz" .

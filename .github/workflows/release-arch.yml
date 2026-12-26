@@ -48,7 +48,7 @@ jobs:
 
       - name: Build Arch package
         run: |
-          VERSION=$(tr -d '[:space:]' < VERSION)
+          VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
           useradd -m builder
           sed -i 's/ debug/ !debug/' /etc/makepkg.conf
           mkdir -p /tmp/archbuild

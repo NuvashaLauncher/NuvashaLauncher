@@ -10,6 +10,7 @@ test_c_args = [
   '-DNUVASHALAUNCHER_SRC_DIR="@0@"'.format(meson.project_source_root() / 'src'),
   '-DNUVASHALAUNCHER_UI_DIR="@0@"'.format(meson.project_source_root() / 'data/resources/ui'),
   '-DNUVASHALAUNCHER_PO_DIR="@0@"'.format(meson.project_source_root() / 'po'),
+  '-DNUVASHALAUNCHER_VERSION="@0@"'.format(meson.project_version()),
   '-DNUVASHALAUNCHER_BIN="@0@"'.format(nuvashalauncher_test_exe.full_path()),
 ]
 

@@ -2,7 +2,7 @@
 
 ## Prepare the release
 
-1. Update `VERSION` and add the new top entry to `CHANGELOG.md` using `## [<version>]`.
+1. Update `version:` in `meson.build` and add the new top entry to `CHANGELOG.md` using `## [<version>]`.
 2. In the AppStream template, replace the current `@VERSION@` entry with its released version. Add a new first entry with `version="@VERSION@"`, the release date, and its description.
 3. Run the version synchronization test and build the metadata and website.
 
@@ -14,7 +14,7 @@ meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true && meson com
 
 ## Build and publish
 
-The [Release workflow](../../.github/workflows/release.yml) runs when `VERSION` changes on `main` or when dispatched manually. It builds artifacts for the same commit as the [Checks workflow](../../.github/workflows/ci.yml) and waits for those checks to pass before publishing or deploying. The release job publishes the packages, checksums, and changelog notes to GitHub. The Pages job deploys the site and signed package repositories.
+The [Release workflow](../../.github/workflows/release.yml) runs when a `v*` tag (for example `v3.7`, matching `version:` in `meson.build`) is pushed, or when dispatched manually. It builds artifacts for the same commit as the [Checks workflow](../../.github/workflows/ci.yml) and waits for those checks to pass before publishing or deploying. The release job publishes the packages, checksums, and changelog notes to GitHub. The Pages job deploys the site and signed package repositories.
 
 | Workflow | Container | Runs | Artifact |
 |---|---|---|---|
