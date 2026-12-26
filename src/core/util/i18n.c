@@ -109,20 +109,29 @@ nuvashalauncher_i18n_init (const char *override_code)
         }
     }
 
-  executable = g_file_read_link ("/proc/self/exe", NULL);
-  if (executable != NULL)
+  const char *env_locale_dir = g_getenv ("NUVASHALAUNCHER_LOCALE_DIR");
+  if (env_locale_dir != NULL && *env_locale_dir != '\0' &&
+      g_file_test (env_locale_dir, G_FILE_TEST_IS_DIR))
     {
-      executable_dir = g_path_get_dirname (executable);
-      executable_locale_dir = g_build_filename (executable_dir, "..", "share",
-                                                "locale", NULL);
+      locale_dir = env_locale_dir;
+    }
+  else
+    {
+      executable = g_file_read_link ("/proc/self/exe", NULL);
+      if (executable != NULL)
+        {
+          executable_dir = g_path_get_dirname (executable);
+          executable_locale_dir = g_build_filename (executable_dir, "..", "share",
+                                                    "locale", NULL);
 
-      if (g_file_test (executable_locale_dir, G_FILE_TEST_IS_DIR))
-        locale_dir = executable_locale_dir;
+          if (g_file_test (executable_locale_dir, G_FILE_TEST_IS_DIR))
+            locale_dir = executable_locale_dir;
 
-      /* A development binary lives in build/ and its catalogs beside it. */
-      development_locale_dir = g_build_filename (executable_dir, "locale", NULL);
-      if (g_file_test (development_locale_dir, G_FILE_TEST_IS_DIR))
-        locale_dir = development_locale_dir;
+          /* A Meson build binary lives in build/src/ and compiled catalogs in build/po/. */
+          development_locale_dir = g_build_filename (executable_dir, "..", "po", NULL);
+          if (g_file_test (development_locale_dir, G_FILE_TEST_IS_DIR))
+            locale_dir = development_locale_dir;
+        }
     }
 
   bindtextdomain ("nuvashalauncher", locale_dir);

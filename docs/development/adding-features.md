@@ -30,7 +30,7 @@ Add the page, dialog or row under `src/ui/`, with the `.ui` file in `data/resour
 
 ## 6. Translate it
 
-Mark strings with `_()`, `N_()` or `ngettext()`. New `.ui` files with `translatable="yes"` go into `po/POTFILES.in`. Run `meson compile -C build check-potfiles` and `meson compile -C build nuvashalauncher-update-po`.
+Mark strings with `_()`, `N_()` or `ngettext()`. New `.ui` files with `translatable="yes"` go into `po/POTFILES.in`. Run `meson test -C build validate-translations` and `meson compile -C build nuvashalauncher-update-po`.
 
 ## 7. Test it
 
@@ -50,7 +50,7 @@ The Java downloader spans the whole tree:
 | Concern | File |
 | --- | --- |
 | Java catalog and installation | `src/core/java/java-download.c`, `java-mojang.c`, `java-download-extract.c`, `java-download.h` |
-| Error summary | `src/core/util/errors.c` (`NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR`) |
+| Error summary | `src/core/app/errors.c` (`NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR`) |
 | Dialog | `src/ui/dialogs/java-downloader-dialog.c` |
 | Template | `data/resources/ui/java-downloader-dialog.ui` |
 | Tests | `tests/core/java/test-java-download.c` |

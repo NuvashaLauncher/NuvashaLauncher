@@ -7,7 +7,7 @@ Builds a native Arch package (`.pkg.tar.zst`) using `packaging/arch/PKGBUILD`.
 Install the build and runtime dependencies:
 
 ```sh
-sudo pacman -S --needed base-devel gettext pkgconf desktop-file-utils \
+sudo pacman -S --needed base-devel meson ninja gettext pkgconf desktop-file-utils appstream \
   gtk4 libadwaita libepoxy md4c libxml2 json-glib libsoup3 libarchive libsecret \
   hicolor-icon-theme shared-mime-info
 ```

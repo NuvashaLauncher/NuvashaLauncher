@@ -35,7 +35,11 @@
                         <accessibility>
                           <property name="label" translatable="yes">Search log</property>
                         </accessibility>
+                        <property name="focus-on-click">false</property>
                         <property name="valign">center</property>
+                        <style>
+                          <class name="nuvashalauncher-search-button"/>
+                        </style>
                       </object>
                     </child>
                     <child>

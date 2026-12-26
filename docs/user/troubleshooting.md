@@ -4,7 +4,7 @@ Start with the symptom you see. For a launch problem, open the instance’s **Lo
 
 ## Find the log
 
-The **Logs** tab shows launcher messages and game output, and lets you switch to saved log files (`logs/*.log.gz`, `latest.log`) and crash reports (`crash-reports/*.txt`) from the history dropdown. Use **Search** to find a message, **Copy** to save the relevant lines, **Upload** to share via your chosen paste service (`mclo.gs`, `0x0.st`, or `dpaste`, configurable in **Preferences**), or **Open folder** to open the logs directory. See [data locations](reference.md#data-locations) for native and Flatpak paths.
+The **Logs** tab shows launcher messages and game output, and lets you switch to saved log files (`logs/*.log.gz`, `latest.log`) and crash reports (`crash-reports/*.txt`) from the history dropdown. Use **Search** to find a message, **Copy** to copy the relevant lines, or **Upload** to share via your chosen paste service (`mclo.gs`, `0x0.st`, or `dpaste`, configurable in **Preferences**). See [data locations](reference.md#data-locations) for native and Flatpak paths.
 
 Before sharing a log or crash report, remove credentials, personal information, and any paths you want to keep private.
 
@@ -30,7 +30,7 @@ See [Java runtime](#java-runtime).
 
 **Cause:** the game exited with a non-zero status, was killed by a signal, or wrote a crash report. The launcher scans `<instance>/crash-reports` for a report newer than the launch.
 
-**Diagnose:** the Logs tab shows `the game exited with code N` or `the game was stopped by signal N`, followed by the game output. Open the logs folder from the Logs tab and read `latest.log` and the newest file in `crash-reports`.
+**Diagnose:** the Logs tab shows `the game exited with code N` or `the game was stopped by signal N`, followed by the game output. Use the Logs tab history dropdown (or open the instance folder from Instance Settings) to read `latest.log` and the newest file in `crash-reports`.
 
 **Fix:** Check that the mods match the Minecraft version and loader, remove recently added mods, lower the memory or JVM arguments if the log shows out-of-memory, and read the crash report's top exception.
 

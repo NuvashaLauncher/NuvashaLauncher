@@ -254,22 +254,42 @@ libnuvasha_ui = static_library('nuvasha-ui',
   dependencies: ui_deps + core_deps,
 )
 
+nuvasha_core_dep = declare_dependency(
+  include_directories: [config_inc, core_inc],
+  link_with: [libnuvasha_core, libnuvasha_util, libnuvasha_secret_store],
+  dependencies: core_deps,
+)
+
+nuvasha_core_test_dep = declare_dependency(
+  include_directories: [config_inc, core_inc],
+  link_with: [libnuvasha_core, libnuvasha_util, libnuvasha_test_secret_store],
+  dependencies: core_deps,
+)
+
+nuvasha_ui_dep = declare_dependency(
+  include_directories: [config_inc, ui_inc],
+  link_whole: libnuvasha_resources,
+  link_with: [libnuvasha_ui, libnuvasha_cli],
+  dependencies: [nuvasha_core_dep, ui_deps],
+)
+
+nuvasha_ui_test_dep = declare_dependency(
+  include_directories: [config_inc, ui_inc],
+  link_whole: libnuvasha_resources,
+  link_with: [libnuvasha_ui, libnuvasha_cli],
+  dependencies: [nuvasha_core_test_dep, ui_deps],
+)
+
 nuvashalauncher_exe = executable('nuvashalauncher',
   'main.c',
-  include_directories: [config_inc, ui_inc],
   c_args: ['-DG_LOG_DOMAIN="nuvashalauncher-ui"'],
-  link_whole: libnuvasha_resources,
-  link_with: [libnuvasha_ui, libnuvasha_cli, libnuvasha_core, libnuvasha_util, libnuvasha_secret_store],
-  dependencies: ui_deps + core_deps,
+  dependencies: nuvasha_ui_dep,
   install: true,
 )
 
 nuvashalauncher_test_exe = executable('nuvashalauncher-test',
   'main.c',
-  include_directories: [config_inc, ui_inc],
   c_args: ['-DG_LOG_DOMAIN="nuvashalauncher-ui"'],
-  link_whole: libnuvasha_resources,
-  link_with: [libnuvasha_ui, libnuvasha_cli, libnuvasha_core, libnuvasha_util, libnuvasha_test_secret_store],
-  dependencies: ui_deps + core_deps,
+  dependencies: nuvasha_ui_test_dep,
   build_by_default: false,
 )

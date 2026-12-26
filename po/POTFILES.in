@@ -108,7 +108,6 @@ src/core/minecraft/minecraft-versions-json.c
 src/core/minecraft/minecraft-versions.c
 src/core/minecraft/nbt.c
 src/core/minecraft/server-address.c
-src/core/minecraft/server-ping.c
 src/core/modpack/modpack-archive-operations.c
 src/core/modpack/modpack-archive.c
 src/core/modpack/modpack-curseforge.c

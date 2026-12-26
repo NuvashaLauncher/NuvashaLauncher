@@ -61,12 +61,12 @@ g_main_loop_run (result.loop);
 
 Assert inside callbacks where possible; a failed assertion aborts the test binary and the runner reports it.
 
-## The runner
+## The test wrapper
 
-`tests/support/runner.c` runs binaries in parallel and isolates each one:
+`meson test` runs binaries in parallel, and `tests/support/test-wrapper.sh` isolates each one:
 
 - temporary `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` and `XDG_RUNTIME_DIR`;
-- `GSETTINGS_BACKEND=memory` and an isolated test secret store;
+- `GSETTINGS_BACKEND=memory`, `NUVASHALAUNCHER_TEST_OFFLINE=1` (blocking non-loopback network requests), and an isolated test secret store;
 - fast timers and stripped host display variables;
 - a private headless display backend (`weston`, `gtk4-broadwayd` or `Xvfb`) for UI tests.
 

@@ -10,7 +10,6 @@ test_c_args = [
   '-DNUVASHALAUNCHER_SRC_DIR="@0@"'.format(meson.project_source_root() / 'src'),
   '-DNUVASHALAUNCHER_UI_DIR="@0@"'.format(meson.project_source_root() / 'data/resources/ui'),
   '-DNUVASHALAUNCHER_PO_DIR="@0@"'.format(meson.project_source_root() / 'po'),
-  '-DNUVASHALAUNCHER_VERSION="@0@"'.format(meson.project_version()),
   '-DNUVASHALAUNCHER_BIN="@0@"'.format(nuvashalauncher_test_exe.full_path()),
 ]
 
@@ -54,7 +53,6 @@ core_test_sources = [
   'core/loaders/test-loaders-profiles.c',
   'core/minecraft/test-resolve-metadata.c',
   'core/minecraft/test-resolve-natives.c',
-  'core/minecraft/test-server-ping.c',
   'core/minecraft/test-unit-nbt.c',
   'core/minecraft/test-versions-metadata.c',
   'core/minecraft/test-versions-network.c',
@@ -90,12 +88,10 @@ foreach src_file : core_test_sources
   endif
   exe = executable(src_name,
     src_file,
-    src_name == 'test-server-ping' ? ['../src/core/minecraft/server-ping.c'] : [],
-    include_directories: [core_inc, test_inc],
+    include_directories: test_inc,
     link_args: test_link_args,
     c_args: test_c_args,
-    link_with: [libnuvasha_core, libnuvasha_util, libnuvasha_test_secret_store],
-    dependencies: core_deps,
+    dependencies: nuvasha_core_test_dep,
     build_by_default: false,
   )
   test(src_name, bash,
@@ -133,14 +129,12 @@ foreach src_file : ui_test_sources
   src_name = fs.stem(src_file)
   exe = executable(src_name,
     src_file,
-    include_directories: [ui_inc, test_inc],
+    include_directories: test_inc,
     link_args: src_name == 'test-instance-operations' ? [
       '-Wl,--wrap=gtk_file_dialog_save', '-Wl,--wrap=gtk_file_dialog_save_finish',
     ] : [],
     c_args: test_c_args,
-    link_whole: libnuvasha_resources,
-    link_with: [libnuvasha_ui, libnuvasha_cli, libnuvasha_core, libnuvasha_util, libnuvasha_test_secret_store],
-    dependencies: ui_deps + core_deps,
+    dependencies: nuvasha_ui_test_dep,
     build_by_default: false,
   )
   test(src_name, bash,

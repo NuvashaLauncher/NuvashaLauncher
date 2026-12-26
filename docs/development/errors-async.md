@@ -25,11 +25,11 @@ Rules:
 - Set the error where the cause is known, with a diagnostic message that includes the status, path or library message.
 - Return the natural failure value: `FALSE`, `NULL` or `0`.
 - Never put tokens or credentials in an error. The launcher redacts launch secrets from logs; do not rely on that for new messages.
-- Cancellation is a normal outcome: `G_IO_ERROR_CANCELLED` and the subsystem's `_CANCELLED` codes are recognised by `nuvashalauncher_error_is_cancelled()` in `src/core/util/errors.c`.
+- Cancellation is a normal outcome: `G_IO_ERROR_CANCELLED` and the subsystem's `_CANCELLED` codes are recognised by `nuvashalauncher_error_is_cancelled()` in `src/core/app/errors.c`.
 
 ### User-facing summaries
 
-Raw errors are diagnostics. The friendly sentence shown to users comes from `nuvashalauncher_error_message()` in `src/core/util/errors.c`, which maps domains and codes (network, invalid response, HTTP failure, rate limit, checksum, permissions, disk space, Java, loader, instance, launch, …).
+Raw errors are diagnostics. The friendly sentence shown to users comes from `nuvashalauncher_error_message()` in `src/core/app/errors.c`, which maps domains and codes (network, invalid response, HTTP failure, rate limit, checksum, permissions, disk space, Java, loader, instance, launch, …).
 
 When you add a domain or a code users can hit, add its mapping there too. Otherwise it falls through to “The operation failed.”
 

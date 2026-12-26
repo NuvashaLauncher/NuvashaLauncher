@@ -8,7 +8,7 @@ Install the build dependencies:
 
 ```sh
 sudo dnf install rpm-build rpmdevtools \
-  gcc make gettext pkgconf-pkg-config \
+  gcc meson ninja-build gettext pkgconf-pkg-config \
   glib2-devel gtk4-devel libadwaita-devel libepoxy-devel md4c-devel libxml2-devel \
   json-glib-devel libsoup3-devel libarchive-devel libsecret-devel \
   desktop-file-utils appstream

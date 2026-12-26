@@ -76,6 +76,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.7" date="2026-12-26">
+      <description translate="no">
+        <p>Adds full CurseForge content and modpack support (browse, install, update, and .zip import/export), PrismLauncher .zip import and custom mod loader patches, application-menu instance shortcuts, selective cloning, log paste services, expanded CLI commands, unified installed-content details with update locking, and reorganized caches and Meson build infrastructure.</p>
+      </description>
+    </release>
     <release version="@VERSION@" date="2026-12-22">
       <description translate="no">
         <p>Adds Sort dropdowns and Loader checkboxes to content and modpack browsers, adds translated Modrinth categories to the modpack browser, adds Semver/Maven version-range checking to Check Dependencies, raises Jar-in-Jar, icon, and index limits, removes automatic server status pinging, and fixes Debian build dependencies.</p>

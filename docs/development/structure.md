@@ -29,7 +29,7 @@ Register new launcher sources in `src/meson.build`, new tests in `tests/meson.bu
 
 - `data/resources/` is compiled into the binary as a GResource (`data/resources/nuvashalauncher.gresource.xml`). UI templates, the app stylesheet, symbolic icons, and fallback icon live here.
 - `data/desktop/` holds the desktop entry, AppStream metadata, MIME definition, and D-Bus service. The CLI man page lives in `data/man/` and Bash completion lives in `data/completions/`.
-- `po/POTFILES.in` must list every translatable source and every `.ui` file with `translatable="yes"`. `meson compile -C build check-potfiles` enforces it.
+- `po/POTFILES.in` must list every translatable source and every `.ui` file with `translatable="yes"`. `meson test -C build validate-translations` enforces it.
 
 ## Tests, packaging and docs
 

@@ -53,7 +53,11 @@
     <accessibility>
       <property name="label" translatable="yes">Search installed</property>
     </accessibility>
+    <property name="focus-on-click">false</property>
     <property name="valign">center</property>
+    <style>
+      <class name="nuvashalauncher-search-button"/>
+    </style>
   </object>
 
   <object class="GtkBox" id="browse_box">

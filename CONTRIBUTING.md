@@ -10,7 +10,7 @@ meson compile -C build
 meson test -C build
 ```
 
-The application binary is `build/src/nuvashalauncher`. To run an uninstalled build directly from the build tree with its compiled GSettings schema, run `meson devenv -C build ./src/nuvashalauncher`.
+The application binary is `build/src/nuvashalauncher`. To run an uninstalled build directly from the build tree with its compiled GSettings schema and translations, run `meson devenv -C build nuvashalauncher`.
 
 ## Before opening a pull request
 
@@ -20,7 +20,7 @@ Keep changes focused. Describe what changed and how you verified it. Run the che
 meson setup build -Dwerror=true && meson compile -C build && meson test -C build --print-errorlogs
 meson setup build-debug --buildtype=debug -Db_sanitize=address,undefined && meson test -C build-debug --print-errorlogs
 meson setup build-analyze -Dstatic_analysis=true -Dwerror=true && meson compile -C build-analyze
-meson compile -C build check-translations
+meson test -C build validate-translations
 ```
 
 See [Writing and running tests](docs/development/tests.md) to filter tests or run individual suites. Report security issues using the [security policy](SECURITY.md).
@@ -30,7 +30,7 @@ See [Writing and running tests](docs/development/tests.md) to filter tests or ru
 1. Mark user-facing C strings with `_()`, `N_()` for static tables, or `ngettext()` for plurals. In GTK templates, use `translatable="yes"`.
 2. Add new translatable files to `po/POTFILES.in` and run `meson compile -C build nuvashalauncher-update-po`.
 3. Review the translation and remove `fuzzy` markers after checking the text.
-4. Run `meson compile -C build check-translations` and `meson test -C build test-i18n`.
+4. Run `meson test -C build validate-translations test-i18n`.
 
 ## Preview the website
 

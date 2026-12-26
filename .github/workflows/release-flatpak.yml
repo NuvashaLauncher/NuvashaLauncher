@@ -44,7 +44,7 @@ jobs:
       - name: Install Flatpak tooling
         run: |
           dnf install -y --setopt=install_weak_deps=False \
-            ca-certificates elfutils flatpak flatpak-builder git make
+            ca-certificates elfutils flatpak flatpak-builder git
           flatpak remote-add --user --if-not-exists flathub \
             https://flathub.org/repo/flathub.flatpakrepo
 

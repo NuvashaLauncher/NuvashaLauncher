@@ -2,6 +2,31 @@
 
 All notable changes to Nuvasha Launcher are documented in this file.
 
+## [Unreleased]
+
+### CurseForge & PrismLauncher
+
+- Added full CurseForge support across the content and modpack browsers, including a provider selector, categories, multi-loader filtering, version selection, required dependency resolution, batch installs, blocked-download alerts, Murmur2 fingerprinting, modpack updates, and an API key setting in Preferences.
+- Added local CurseForge `.zip` modpack import (extracting overrides and downloading mods) and `.mrpack` / CurseForge `.zip` format selection in the Export Modpack dialog.
+- Added Custom mod loader support, Prism/MultiMC patch support (`mainJar`/`mavenFiles`), offline manifest fallback, and PrismLauncher `.zip` import (`instance.cfg`, `pw.toml`, and `iconKey` instance icons).
+
+### Instances, shortcuts & CLI
+
+- Added application-menu `.desktop` shortcut creation for instances, with automatic shortcut cleanup when deleting an instance.
+- Added selective instance cloning, offline quick-launch, per-instance memory, account, and launch options, and log paste services; raised the default instance log limit to 20,000 lines.
+- Expanded the CLI with `--min-ram`, `--duplicate-instance`, `--create-shortcut`, headless `--import` (with `--name`), `--format` (`mrpack` or `zip`) for `--export-instance`, and enriched `--list-instances --json` output.
+
+### UI, metadata & translations
+
+- Made installed content rows directly clickable to open a unified details and actions dialog with update locking, richer metadata (`pack.mcmeta` formats, world `level.dat` fields), and first-frame decoding for animated GIF icons.
+- Simplified the interface by removing the standalone Check Dependencies dialog (keeping install-time dependency resolution) and removing redundant Open Folder and Refresh buttons from the Worlds, Servers, and Logs tabs.
+- Added accessible tooltips to icon-only buttons, offloaded skin import off the main thread, and updated translations across all 28 locales.
+
+### Storage, caching & build
+
+- Unified Modrinth and CurseForge disk caches under separate provider directories with credential-isolated keys, standardized all launcher JSON files (`schema_version: 1` and atomic writes), and organized cached images (`images/`) and shared Minecraft/loader runtimes (`minecraft/`).
+- Migrated the build system from Make to Meson with hardened compiler/linker flags, moved GResource assets into `data/resources/` and helper scripts into `build-aux/`, and moved the project version into `meson.build` with `v*` tag-triggered releases.
+
 ## [3.6] - 2026-12-22
 
 ### Content & modpack browser

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 desktop_file = i18n.merge_file(
-  input: 'desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in',
-  output: 'io.github.nuvashalauncher.nuvashalauncher.desktop',
+  input: 'desktop' / (app_id + '.desktop.in'),
+  output: app_id + '.desktop',
   type: 'desktop',
   po_dir: meson.project_source_root() / 'po',
   install: true,
@@ -14,14 +14,14 @@ metainfo_conf = configuration_data()
 metainfo_conf.set('VERSION', meson.project_version())
 
 metainfo_in = configure_file(
-  input: 'desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in',
-  output: 'io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in',
+  input: 'desktop' / (app_id + '.metainfo.xml.in'),
+  output: app_id + '.metainfo.xml.in',
   configuration: metainfo_conf,
 )
 
 metainfo_file = i18n.merge_file(
   input: metainfo_in,
-  output: 'io.github.nuvashalauncher.nuvashalauncher.metainfo.xml',
+  output: app_id + '.metainfo.xml',
   po_dir: meson.project_source_root() / 'po',
   install: true,
   install_dir: datadir / 'metainfo',
@@ -31,8 +31,8 @@ service_conf = configuration_data()
 service_conf.set('BINDIR', bindir)
 
 configure_file(
-  input: 'desktop/io.github.nuvashalauncher.nuvashalauncher.service.in',
-  output: 'io.github.nuvashalauncher.nuvashalauncher.service',
+  input: 'desktop' / (app_id + '.service.in'),
+  output: app_id + '.service',
   configuration: service_conf,
   install: true,
   install_dir: datadir / 'dbus-1/services',
@@ -40,16 +40,28 @@ configure_file(
 
 subdir('schemas')
 
-install_data('desktop/io.github.nuvashalauncher.nuvashalauncher.mime.xml',
-  rename: 'io.github.nuvashalauncher.nuvashalauncher.xml',
+if get_option('launcher')
+  resources_src = gnome.compile_resources(
+    'nuvashalauncher-resources',
+    'resources/nuvashalauncher.gresource.xml',
+    source_dir: ['resources', '.'],
+  )
+
+  install_data('resources/fallback.png',
+    install_dir: app_datadir,
+  )
+endif
+
+install_data('desktop' / (app_id + '.mime.xml'),
+  rename: app_id + '.xml',
   install_dir: datadir / 'mime/packages',
 )
 
-install_data('icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg',
+install_data('icons/scalable/apps' / (app_id + '.svg'),
   install_dir: datadir / 'icons/hicolor/scalable/apps',
 )
 
-install_data('icons/symbolic/apps/io.github.nuvashalauncher.nuvashalauncher-symbolic.svg',
+install_data('icons/symbolic/apps' / (app_id + '-symbolic.svg'),
   install_dir: datadir / 'icons/hicolor/symbolic/apps',
 )
 

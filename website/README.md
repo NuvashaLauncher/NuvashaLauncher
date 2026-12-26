@@ -39,10 +39,10 @@ meson compile -C build-web website        # build into website/build/
 meson compile -C build-web website-serve  # build and serve at http://localhost:8000
 ```
 
-For a custom output, run `meson compile -C build-web nuvasha-website` and then `./build-web/nuvasha-website path/to/output`. Use an empty directory or a previously generated directory containing the `.nuvasha-website-build` marker.
+For a custom output, run `meson compile -C build-web nuvasha-website` and then `./build-web/website/nuvasha-website path/to/output`. Use an empty directory or a previously generated directory containing the `.nuvasha-website-build` marker.
 
 Both `Checks` and `Release` reuse `website-build.yml` to run the Meson `website` target.
 `Checks` verifies that the site builds on every push and pull request.
 `Release` deploys the website together with the newly signed package
-repositories to GitHub Pages only when `VERSION` changes on `main` (or on
+repositories to GitHub Pages only when a `v*` release tag is pushed (or on
 manual dispatch) and every check, package build, and GitHub Release succeeds.
