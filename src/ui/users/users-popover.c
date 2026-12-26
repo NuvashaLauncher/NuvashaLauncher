@@ -16,10 +16,6 @@
 
 #include <libsoup/soup.h>
 
-/* A skin is a picture of 64 by 64 and the face is 8 by 8 of it, in the
- * middle row. What is shown here is that face, at the size a row is
- * tall. */
-#define AVATAR_SIZE 40
 /* The header button shows the generic account icon at header-icon size. */
 #define HEADER_AVATAR_SIZE 16
 

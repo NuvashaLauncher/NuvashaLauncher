@@ -8,8 +8,6 @@
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
 
-#define AVATAR_SIZE 40
-
 struct _NuvashaLauncherSkinItem
 {
   GObject parent_instance;

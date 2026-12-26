@@ -10,6 +10,11 @@
  * "<name>-<short id>" always fits into a file name. */
 #define NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES 64
 
+/* Default JVM arguments of a new instance: none. The version document
+ * already carries the heap the game needs, and a guess that is wrong for
+ * a machine the user never asked about is worse than nothing. */
+#define DEFAULT_JVM_ARGS ""
+
 
 struct _NuvashaLauncherInstance
 {

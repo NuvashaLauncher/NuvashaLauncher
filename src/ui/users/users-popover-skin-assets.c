@@ -10,7 +10,6 @@
 #include "accounts/minecraft-services.h"
 #include <libsoup/soup.h>
 
-#define AVATAR_SIZE 40
 #define SKIN_SIZE 64
 #define FACE_SIZE 8
 #define FACE_X 8

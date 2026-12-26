@@ -15,12 +15,6 @@
 #include <sys/file.h>
 #include <unistd.h>
 
-/* Default JVM arguments of a new instance: none. The version document
- * already carries the heap the game needs, and a guess that is wrong for
- * a machine the user never asked about is worse than nothing. */
-#define DEFAULT_JVM_ARGS ""
-
-
 #include "instance-private.h"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherInstance, nuvashalauncher_instance, G_TYPE_OBJECT)

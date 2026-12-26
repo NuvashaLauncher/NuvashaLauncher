@@ -6,8 +6,6 @@
 #include "instance-private.h"
 #include <string.h>
 
-#define DEFAULT_JVM_ARGS ""
-
 static const char *
 get_required_string (JsonObject  *object,
                      const char  *member,

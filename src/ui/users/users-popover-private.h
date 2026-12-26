@@ -9,6 +9,9 @@
 #include "skin-view.h"
 #include <libsoup/soup.h>
 
+/* A skin is 64x64 and the face is 8x8 in the middle row, displayed at row height. */
+#define AVATAR_SIZE 40
+
 struct _NuvashaLauncherUsersPopover
 {
   GtkPopover parent_instance;
