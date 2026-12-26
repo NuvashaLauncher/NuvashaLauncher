@@ -6,7 +6,7 @@
  * NuvashaLauncherJavaRow. */
 
 #include "java-row-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "ui-feedback.h"
 #include "util/i18n.h"
 

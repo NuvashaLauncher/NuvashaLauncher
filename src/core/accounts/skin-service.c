@@ -3,7 +3,7 @@
  */
 
 #include "skin-service.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "minecraft-services.h"
 #include "util/task.h"
 

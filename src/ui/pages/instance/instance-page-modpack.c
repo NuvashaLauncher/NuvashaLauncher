@@ -10,7 +10,7 @@
 #include "modrinth/modrinth.h"
 #include "util/fs.h"
 #include "util/i18n.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "widgets/modrinth-browser-ui.h"
 
 #include <glib/gstdio.h>

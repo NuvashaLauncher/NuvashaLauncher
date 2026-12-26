@@ -3,7 +3,7 @@
  */
 
 #include "instance/instance.h"
-#include "util/desktop-shortcut.h"
+#include "app/desktop-shortcut.h"
 #include "util/fs.h"
 
 #include <glib.h>

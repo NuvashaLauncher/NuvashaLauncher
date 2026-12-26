@@ -55,10 +55,16 @@ static NuvashaLauncherDownloads *default_downloads = NULL;
 static NuvashaLauncherDownloadRedirectFunc default_redirect_validator = NULL;
 
 NuvashaLauncherDownloads *
+nuvashalauncher_downloads_new (void)
+{
+  return g_object_new (NUVASHALAUNCHER_TYPE_DOWNLOADS, NULL);
+}
+
+NuvashaLauncherDownloads *
 nuvashalauncher_downloads_get_default (void)
 {
   if (default_downloads == NULL)
-    default_downloads = g_object_new (NUVASHALAUNCHER_TYPE_DOWNLOADS, NULL);
+    default_downloads = nuvashalauncher_downloads_new ();
 
   return default_downloads;
 }
@@ -73,9 +79,9 @@ nuvashalauncher_downloads_set_redirect_validator (NuvashaLauncherDownloadRedirec
 }
 
 NuvashaLauncherDownloadService *
-nuvashalauncher_downloads_get_service (void)
+nuvashalauncher_downloads_get_own_service (NuvashaLauncherDownloads *self)
 {
-  NuvashaLauncherDownloads *self = nuvashalauncher_downloads_get_default ();
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_DOWNLOADS (self), NULL);
 
   if (self->service == NULL)
     {
@@ -85,6 +91,12 @@ nuvashalauncher_downloads_get_service (void)
           self->service, default_redirect_validator);
     }
   return self->service;
+}
+
+NuvashaLauncherDownloadService *
+nuvashalauncher_downloads_get_service (void)
+{
+  return nuvashalauncher_downloads_get_own_service (nuvashalauncher_downloads_get_default ());
 }
 
 static void

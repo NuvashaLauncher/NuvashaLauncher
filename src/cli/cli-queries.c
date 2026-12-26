@@ -3,8 +3,8 @@
  */
 
 #include "cli-private.h"
-#include "util/context.h"
-#include "util/errors.h"
+#include "app/context.h"
+#include "app/errors.h"
 #include "download/download.h"
 #include "java/java-download.h"
 #include "loaders/loaders.h"

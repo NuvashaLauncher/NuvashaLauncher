@@ -4,7 +4,7 @@
 
 /* Skin import, export, removal, and selection handlers. */
 #include "users-popover-skin-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"

@@ -9,7 +9,7 @@
 #include "download/download.h"
 #include "instance/instance-manager.h"
 #include "launcher/launcher.h"
-#include "util/context.h"
+#include "app/context.h"
 #include "util/settings.h"
 
 G_BEGIN_DECLS

@@ -5,7 +5,7 @@
 /* Dialog for browsing and downloading Java runtimes for the host OS. */
 #include "java-downloader-dialog.h"
 #include "download/downloads.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "util/i18n.h"
 #include "java/java-download.h"
 #include "widgets/ui-feedback.h"

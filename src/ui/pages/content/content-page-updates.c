@@ -4,7 +4,7 @@
 
 /* Update discovery and batch installation for the content page. */
 #include "content-page-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "pages/instance/instance-page-private.h"
 #include "content/content-install-model.h"
 #include "modrinth/modrinth.h"

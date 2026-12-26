@@ -3,7 +3,7 @@
  */
 
 #include "sign-in-dialog.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "dialogs.h"
 #include "widgets/ui-feedback.h"
 #include "util/i18n.h"

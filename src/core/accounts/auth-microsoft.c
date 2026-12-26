@@ -5,7 +5,7 @@
 #define _DEFAULT_SOURCE
 
 #include "auth-microsoft-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "download/http-client.h"
 #include "accounts-private.h"
 #include "util/i18n.h"

@@ -18,7 +18,7 @@
 #include "util/i18n.h"
 #include "window/main-window.h"
 #include "util/settings.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "widgets/icons.h"
 #include "widgets/ui-feedback.h"
 

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 #include "errors.h"
-#include "i18n.h"
+#include "util/i18n.h"
 #include "accounts/auth-microsoft.h"
 #include "download/download.h"
 #include "curseforge/curseforge.h"
@@ -16,10 +16,10 @@
 #include "java/java.h"
 #include "java/java-download.h"
 #include "launcher/launcher.h"
-#include "settings.h"
+#include "util/settings.h"
 #include "instance/instance.h"
 #include "content/content-index.h"
-#include "json.h"
+#include "util/json.h"
 #include <json-glib/json-glib.h>
 
 gboolean

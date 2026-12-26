@@ -13,7 +13,7 @@
  * g_get_user_cache_dir()/nuvashalauncher/. */
 
 #include "minecraft-versions.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "util/task.h"
 
 #include "download/download.h"

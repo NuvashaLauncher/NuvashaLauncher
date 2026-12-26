@@ -21,7 +21,7 @@
  * from the same main context. */
 
 #include "download.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "download-private.h"
 #include "http-client.h"
 

@@ -5,7 +5,7 @@
 #define _GNU_SOURCE
 
 #include "modpack-install-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "content/content-index.h"
 #include "download/download.h"
 #include "download/downloads.h"

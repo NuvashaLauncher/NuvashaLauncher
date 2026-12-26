@@ -11,7 +11,7 @@
 #include <gio/gio.h>
 #include <json-glib/json-glib.h>
 
-#include "modrinth/modrinth.h"
+#include "content/content-catalog.h"
 #include "util/task.h"
 
 G_BEGIN_DECLS

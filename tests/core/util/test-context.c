@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include "util/context.h"
+#include "app/context.h"
 #include "java/java-private.h"
 #include "test-common.h"
 

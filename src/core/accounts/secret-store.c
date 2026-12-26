@@ -3,7 +3,7 @@
  */
 
 #include "secret-store.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "accounts-private.h"
 
 #include <json-glib/json-glib.h>

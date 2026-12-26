@@ -3,7 +3,7 @@
  */
 
 #include "content-page-install-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "curseforge/curseforge.h"
 #include "download/downloads.h"
 #include "util/i18n.h"

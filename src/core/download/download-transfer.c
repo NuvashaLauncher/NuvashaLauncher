@@ -4,7 +4,7 @@
 
 /* HTTP streaming, verification, and retry handling. */
 #include "download-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "http-client.h"
 #include "cache.h"
 #include "util/fs.h"

@@ -47,8 +47,10 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherDownload, nuvashalauncher_download, NUVASHA
 
 G_DECLARE_FINAL_TYPE (NuvashaLauncherDownloads, nuvashalauncher_downloads, NUVASHALAUNCHER, DOWNLOADS, GObject)
 
-/* Process-wide download manager. */
+/* Process-wide download manager and isolated instances for contexts/tests. */
+NuvashaLauncherDownloads *nuvashalauncher_downloads_new (void);
 NuvashaLauncherDownloads *nuvashalauncher_downloads_get_default (void);
+NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_own_service (NuvashaLauncherDownloads *self);
 NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_service (void);
 void nuvashalauncher_downloads_set_redirect_validator (NuvashaLauncherDownloadRedirectFunc validator);
 

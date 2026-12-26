@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 aKpobzwviq
  * SPDX-License-Identifier: GPL-3.0-only
  */
-#include "util/errors.h"
+#include "app/errors.h"
 #include "accounts/auth-microsoft.h"
 #include "download/download.h"
 #include "modrinth/modrinth.h"

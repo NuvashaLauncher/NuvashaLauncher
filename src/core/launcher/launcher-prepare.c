@@ -3,7 +3,7 @@
  */
 
 #include "launcher-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "accounts/accounts.h"
 #include "accounts/auth-microsoft.h"
 #include "instance/instance-components.h"

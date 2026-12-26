@@ -5,9 +5,9 @@
 /* Directory, duplicate, delete and export operations for an instance page. */
 
 #include "instance-page-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "modpack/modpack-curseforge.h"
-#include "util/desktop-shortcut.h"
+#include "app/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "download/download.h"
 #include "download/downloads.h"

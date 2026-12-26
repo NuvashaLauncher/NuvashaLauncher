@@ -10,8 +10,8 @@
 #include "modpack/modpack.h"
 #include "modpack/modpack-curseforge.h"
 #include "modpack/modpack-prism.h"
-#include "util/context.h"
-#include "util/errors.h"
+#include "app/context.h"
+#include "app/errors.h"
 #include "util/fs.h"
 #include "util/settings.h"
 

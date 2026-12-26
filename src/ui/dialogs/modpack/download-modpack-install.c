@@ -10,7 +10,7 @@
 
 #include "download/download.h"
 #include "download/downloads.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "util/i18n.h"
 #include "util/task.h"
 #include "modpack/modpack.h"

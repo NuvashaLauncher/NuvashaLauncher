@@ -3,7 +3,7 @@
  */
 
 #include "content-page-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "curseforge/curseforge.h"
 #include "util/settings.h"
 #include "content/content-index.h"

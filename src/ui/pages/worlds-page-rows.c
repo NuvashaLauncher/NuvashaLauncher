@@ -3,7 +3,7 @@
  */
 
 #include "worlds-page-private.h"
-#include "util/desktop-shortcut.h"
+#include "app/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "widgets/icons.h"
 #include "minecraft/nbt.h"

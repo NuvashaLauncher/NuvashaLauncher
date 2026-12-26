@@ -8,7 +8,7 @@
 #ifndef NUVASHALAUNCHER_CONTENT_FILES_H
 #define NUVASHALAUNCHER_CONTENT_FILES_H
 
-#include "modrinth/modrinth.h"
+#include "content/content-catalog.h"
 #include "util/task.h"
 
 G_BEGIN_DECLS

@@ -12,7 +12,7 @@
 #include "download/downloads.h"
 #include "util/task.h"
 #include "util/fs.h"
-#include "util/errors.h"
+#include "app/errors.h"
 
 #include <errno.h>
 #include <fcntl.h>

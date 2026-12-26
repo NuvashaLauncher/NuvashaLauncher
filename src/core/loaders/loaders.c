@@ -5,7 +5,7 @@
  */
 
 #include "loaders.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "loaders-private.h"
 #include "util/task.h"
 #include "util/fs.h"

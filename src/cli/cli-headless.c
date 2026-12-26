@@ -5,12 +5,12 @@
 #include "cli-private.h"
 #include "accounts/auth-microsoft.h"
 #include "download/download.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "instance/instance-manager.h"
 #include "java/java-download.h"
 #include "launcher/launcher.h"
 #include "modpack/modpack.h"
-#include "util/context.h"
+#include "app/context.h"
 #include "util/settings.h"
 
 #include <glib-unix.h>

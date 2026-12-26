@@ -10,7 +10,7 @@
 #define _GNU_SOURCE
 
 #include "instance-manager-private.h"
-#include "util/desktop-shortcut.h"
+#include "app/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "util/fs.h"
 #include "util/task.h"

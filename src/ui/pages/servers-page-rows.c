@@ -3,7 +3,7 @@
  */
 
 #include "servers-page-private.h"
-#include "util/desktop-shortcut.h"
+#include "app/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "widgets/icons.h"
 #include "widgets/texture-lru.h"

@@ -3,7 +3,7 @@
  */
 
 #include "desktop-shortcut.h"
-#include "fs.h"
+#include "util/fs.h"
 
 #include <glib/gstdio.h>
 #include <string.h>

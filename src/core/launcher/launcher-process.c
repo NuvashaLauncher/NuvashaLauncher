@@ -5,7 +5,7 @@
 #define _GNU_SOURCE
 
 #include "launcher-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "util/i18n.h"
 #include "util/line-reader.h"
 

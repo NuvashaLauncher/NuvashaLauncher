@@ -4,6 +4,7 @@
 
 #include "context.h"
 
+#include "curseforge/curseforge.h"
 #include "java/java.h"
 #include "modpack/modpack.h"
 
@@ -60,6 +61,8 @@ nuvashalauncher_context_new (void)
 {
   NuvashaLauncherContext *self = g_object_new (NUVASHALAUNCHER_TYPE_CONTEXT, NULL);
 
+  nuvashalauncher_settings_set_curseforge_api_key_listener (
+    nuvashalauncher_curseforge_set_api_key);
   self->settings = nuvashalauncher_settings_new ();
   self->accounts = nuvashalauncher_accounts_new ();
   nuvashalauncher_instance_manager_set_recovery_hooks (
@@ -91,8 +94,8 @@ nuvashalauncher_context_new_with_paths (const char *instances_dir)
   self->instances = nuvashalauncher_instance_manager_new (instances_dir);
   nuvashalauncher_downloads_set_redirect_validator (
     nuvashalauncher_modpack_service_redirect_allowed);
-  self->downloads = g_object_ref (nuvashalauncher_downloads_get_default ());
-  self->download_service = nuvashalauncher_downloads_get_service ();
+  self->downloads = nuvashalauncher_downloads_new ();
+  self->download_service = nuvashalauncher_downloads_get_own_service (self->downloads);
   nuvashalauncher_download_set_cache_settings (self->download_service, self->settings);
   self->java_cache = nuvashalauncher_java_probe_cache_new ();
   self->owns_java_cache = TRUE;

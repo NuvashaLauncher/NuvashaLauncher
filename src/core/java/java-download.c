@@ -7,7 +7,7 @@
 #include "java-download-private.h"
 #include "java.h"
 #include "java-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "util/json.h"
 
 #include <string.h>

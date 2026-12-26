@@ -6,7 +6,7 @@
  * instance's content folder. This is independent of the page widgets. */
 
 #include "content-files.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "content-files-private.h"
 #include "content-index.h"
 #include "download/download.h"

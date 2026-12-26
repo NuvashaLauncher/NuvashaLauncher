@@ -4,7 +4,7 @@
 
 /* Content-folder scanning and Modrinth identification. */
 #include "content-page-private.h"
-#include "util/errors.h"
+#include "app/errors.h"
 #include "content/content-files.h"
 #include "content/content-format.h"
 #include "content/content-index.h"

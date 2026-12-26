@@ -5,7 +5,6 @@
 /* NuvashaLauncherSettings: desktop preferences backed by GSettings. */
 
 #include "settings.h"
-#include "curseforge/curseforge.h"
 
 #include <unistd.h>
 
@@ -101,6 +100,14 @@ enum {
 static GParamSpec *settings_props[N_PROPS];
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherSettings, nuvashalauncher_settings, G_TYPE_OBJECT)
+
+static void (*curseforge_api_key_listener) (const char *api_key) = NULL;
+
+void
+nuvashalauncher_settings_set_curseforge_api_key_listener (void (*listener) (const char *api_key))
+{
+  curseforge_api_key_listener = listener;
+}
 
 static gboolean
 has_schema_key (NuvashaLauncherSettings *self, const char *key)
@@ -233,7 +240,8 @@ load (NuvashaLauncherSettings *self)
           if (valid && raw[0] != '\0')
             {
               self->curseforge_api_key = g_steal_pointer (&raw);
-              nuvashalauncher_curseforge_set_api_key (self->curseforge_api_key);
+              if (curseforge_api_key_listener != NULL)
+                curseforge_api_key_listener (self->curseforge_api_key);
             }
         }
     }
@@ -1182,7 +1190,8 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
 
   g_free (self->curseforge_api_key);
   self->curseforge_api_key = g_steal_pointer (&trimmed);
-  nuvashalauncher_curseforge_set_api_key (self->curseforge_api_key);
+  if (curseforge_api_key_listener != NULL)
+    curseforge_api_key_listener (self->curseforge_api_key);
   return TRUE;
 }
 

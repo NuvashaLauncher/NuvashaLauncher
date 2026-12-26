@@ -4,9 +4,9 @@
 
 #include "cli-private.h"
 #include "download/cache.h"
-#include "util/context.h"
-#include "util/desktop-shortcut.h"
-#include "util/errors.h"
+#include "app/context.h"
+#include "app/desktop-shortcut.h"
+#include "app/errors.h"
 #include "instance/instance-manager.h"
 #include "launcher/launcher.h"
 #include "modpack/modpack.h"
