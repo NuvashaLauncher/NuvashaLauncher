@@ -159,15 +159,22 @@ report_progress (DownloadRequest *request)
 static void send_ready (GObject *, GAsyncResult *, gpointer);
 
 static gboolean
-loopback_http (GUri *uri)
+uri_is_loopback (GUri *uri)
 {
   const char *host = g_uri_get_host (uri);
-  if (host == NULL || g_strcmp0 (g_uri_get_scheme (uri), "http") != 0)
+  if (host == NULL)
     return FALSE;
 
   g_autoptr (GInetAddress) address = g_inet_address_new_from_string (host);
   return g_ascii_strcasecmp (host, "localhost") == 0 ||
          (address != NULL && g_inet_address_get_is_loopback (address));
+}
+
+static gboolean
+loopback_http (GUri *uri)
+{
+  return g_strcmp0 (g_uri_get_scheme (uri), "http") == 0 &&
+         uri_is_loopback (uri);
 }
 
 static void
@@ -930,6 +937,18 @@ start_attempt (DownloadRequest *request)
       nuvashalauncher_download_request_fail (request,
                     g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
                                  "\"%s\" is not a usable download url", url));
+      return;
+    }
+
+  if (g_strcmp0 (g_getenv ("NUVASHALAUNCHER_TEST_OFFLINE"), "1") == 0 &&
+      !uri_is_loopback (uri))
+    {
+      g_autofree char *url = url_for_message (request->url);
+
+      nuvashalauncher_download_request_fail (
+        request,
+        g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK,
+                     "external network access is disabled in tests for %s", url));
       return;
     }
 
