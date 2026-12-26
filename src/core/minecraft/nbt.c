@@ -1011,5 +1011,5 @@ nuvashalauncher_nbt_write_file (const NuvashaLauncherNbtTag *root,
     return FALSE;
 
   data = g_bytes_get_data (bytes, &len);
-  return g_file_set_contents (path, data, (gssize) len, error);
+  return nuvashalauncher_fs_replace_contents (path, data, (gssize) len, 0644, error);
 }

@@ -121,7 +121,7 @@ static const GOptionEntry cli_option_templates[] = {
   { "export-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Export an instance as a modpack (.mrpack or .zip)", "INSTANCE" },
   { "format", 0, 0, G_OPTION_ARG_STRING, NULL, "Export format for --export-instance (mrpack or zip)", "FORMAT" },
   { "output", 'o', 0, G_OPTION_ARG_FILENAME, NULL, "Output path for --export-instance", "FILE" },
-  { "clear-cache", 0, 0, G_OPTION_ARG_NONE, NULL, "Clear the global download cache", NULL },
+  { "clear-cache", 0, 0, G_OPTION_ARG_NONE, NULL, "Clear the launcher cache, including downloads and metadata", NULL },
   { "completion-catalog", 0, G_OPTION_FLAG_HIDDEN, G_OPTION_ARG_STRING, NULL, NULL, NULL },
   { "completion-values", 0, G_OPTION_FLAG_HIDDEN, G_OPTION_ARG_NONE, NULL, NULL, NULL },
   { NULL, 0, 0, 0, NULL, NULL, NULL }
@@ -413,8 +413,8 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
            !g_ascii_string_to_signed (opts.ram, 10, 1, G_MAXINT, &ram_mib, NULL))
     err_msg = "--ram must be a positive number of MiB";
   else if (opts.min_ram != NULL &&
-           !g_ascii_string_to_signed (opts.min_ram, 10, 1, G_MAXINT, &min_ram_mib, NULL))
-    err_msg = "--min-ram must be a positive number of MiB";
+           !g_ascii_string_to_signed (opts.min_ram, 10, 0, G_MAXINT, &min_ram_mib, NULL))
+    err_msg = "--min-ram must be a non-negative number of MiB";
   else if (ram_mib > 0 && min_ram_mib > 0 && min_ram_mib > ram_mib)
     err_msg = "--min-ram cannot exceed --ram";
   else if (opts.output_path != NULL && opts.export_instance == NULL)

@@ -162,7 +162,7 @@ global_cache_copy (DownloadRequest *request)
 
   data->dest_path = g_strdup (request->dest_path);
   data->global_cache_path = g_strdup (request->global_cache_path);
-  data->cache_dir = nuvashalauncher_cache_get_files_directory ();
+  data->cache_dir = g_path_get_dirname (request->global_cache_path);
   g_task_set_task_data (task, data, (GDestroyNotify) global_cache_copy_data_free);
   g_task_run_in_thread (task, global_cache_copy_thread);
 }
@@ -496,9 +496,14 @@ cache_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       start_attempt (request);
       return;
     }
+  NuvashaLauncherCacheProvider provider =
+    request->cache_provider != NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT
+      ? request->cache_provider
+      : nuvashalauncher_download_cache_provider_for_url (request->url);
   request->global_cache_path =
-    nuvashalauncher_download_global_cache_path (request->hash_type,
-                                                request->expected_hash);
+    nuvashalauncher_download_global_cache_path_for_provider (provider,
+                                                             request->hash_type,
+                                                             request->expected_hash);
   {
     g_autoptr (GFile) global =
       g_file_new_for_path (request->global_cache_path);

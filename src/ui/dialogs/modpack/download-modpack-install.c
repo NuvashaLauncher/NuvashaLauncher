@@ -16,41 +16,9 @@
 #include "modpack/modpack.h"
 #include "widgets/icons.h"
 
-#include <errno.h>
 #include <glib/gstdio.h>
 #include <string.h>
 #include <unistd.h>
-
-char *
-modpack_install_create_private_temp_path (GError **error)
-{
-  g_autofree char *cache_dir = g_build_filename (
-    g_get_user_cache_dir (), "nuvashalauncher", NULL);
-  if (g_mkdir_with_parents (cache_dir, 0700) != 0)
-    {
-      int saved = errno;
-      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved),
-                   "cannot create cache directory: %s",
-                   g_strerror (saved));
-      return NULL;
-    }
-
-  g_autofree char *template = g_build_filename (
-    cache_dir, "nuvashalauncher-pack-XXXXXX.mrpack", NULL);
-  int fd = g_mkstemp_full (template, 0, 0600);
-  if (fd < 0)
-    {
-      int saved = errno;
-      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved),
-                   "cannot create a temporary modpack file: %s",
-                   g_strerror (saved));
-      return NULL;
-    }
-
-  close (fd);
-  nuvashalauncher_fs_unlink (template, NULL);
-  return g_steal_pointer (&template);
-}
 
 char *
 modpack_install_unique_instance_name (NuvashaLauncherInstanceManager *manager,
@@ -615,7 +583,7 @@ dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
 
   {
     g_autoptr (GError) error = NULL;
-    g_autofree char *template = modpack_install_create_private_temp_path (&error);
+    g_autofree char *template = nuvashalauncher_modpack_create_temp_archive (&error);
 
     if (template == NULL)
       {

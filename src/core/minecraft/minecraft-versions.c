@@ -16,6 +16,7 @@
 #include "app/errors.h"
 #include "util/task.h"
 
+#include "download/cache.h"
 #include "download/download.h"
 #include "download/downloads.h"
 #include "util/fs.h"
@@ -28,12 +29,11 @@
  * Fetching
  * ---------------------------------------------------------- */
 
-/* g_get_user_cache_dir()/nuvashalauncher, created on the spot. */
+/* g_get_user_cache_dir()/nuvashalauncher/versions, created on the spot. */
 static char *
 ensure_cache_directory (GError **error)
 {
-  g_autofree char *directory =
-    g_build_filename (g_get_user_cache_dir (), NUVASHALAUNCHER_VERSIONS_CACHE_SUBDIR, NULL);
+  g_autofree char *directory = nuvashalauncher_cache_get_versions_directory ();
 
   g_autoptr (GError) local_error = NULL;
   if (!nuvashalauncher_fs_make_directory (directory, 0755, &local_error))
@@ -109,14 +109,6 @@ load_sequence_step (NuvashaLauncherTaskSequence *sequence G_GNUC_UNUSED,
   load_step (user_data);
 }
 
-static char *
-manifest_offline_cache_path (void)
-{
-  return g_build_filename (g_get_user_cache_dir (),
-                           NUVASHALAUNCHER_VERSIONS_CACHE_SUBDIR,
-                           "version_manifest_v2.json", NULL);
-}
-
 static void
 manifest_downloaded (GObject *source G_GNUC_UNUSED,
                      GAsyncResult *result,
@@ -132,17 +124,16 @@ manifest_downloaded (GObject *source G_GNUC_UNUSED,
   if (parser == NULL)
     {
       /* Offline fallback: if the network fetch failed (and was not cancelled),
-       * try loading the last cached manifest from disk. */
+       * try loading the last cached manifest from the shared API disk cache. */
       if (!nuvashalauncher_error_is_cancelled (error))
         {
-          g_autofree char *cache_path = manifest_offline_cache_path ();
-          g_autofree char *cached_data = NULL;
-          gsize cached_len = 0;
+          g_autoptr (JsonParser) cached =
+            nuvashalauncher_download_read_cached_json (request->url);
+          JsonNode *cached_root = cached != NULL ? json_parser_get_root (cached) : NULL;
 
-          if (g_file_get_contents (cache_path, &cached_data, &cached_len, NULL))
+          if (cached_root != NULL)
             {
-              manifest = nuvashalauncher_version_manifest_new_from_json (
-                cached_data, (gssize) cached_len, NULL);
+              manifest = nuvashalauncher_version_manifest_new_from_node (cached_root, NULL);
               if (manifest != NULL)
                 {
                   nuvashalauncher_task_sequence_return_pointer (request->sequence, manifest,
@@ -166,21 +157,6 @@ manifest_downloaded (GObject *source G_GNUC_UNUSED,
                                       g_steal_pointer (&error));
       return;
     }
-
-  /* Persist a copy for offline launch fallback. */
-  {
-    g_autofree char *cache_dir = ensure_cache_directory (NULL);
-    if (cache_dir != NULL)
-      {
-        g_autofree char *cache_path = manifest_offline_cache_path ();
-        g_autoptr (JsonGenerator) gen = json_generator_new ();
-        json_generator_set_root (gen, root);
-        gsize len = 0;
-        g_autofree char *json_str = json_generator_to_data (gen, &len);
-        if (json_str != NULL)
-          g_file_set_contents (cache_path, json_str, (gssize) len, NULL);
-      }
-  }
 
   nuvashalauncher_task_sequence_return_pointer (request->sequence, manifest,
                                     g_object_unref);

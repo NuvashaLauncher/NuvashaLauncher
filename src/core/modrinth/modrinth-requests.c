@@ -439,7 +439,8 @@ json_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       /* Valid JSON can still have the wrong shape. A retry must fetch
        * a fresh answer instead of replaying that same invalid document. */
       if (g_task_had_error (task) && !g_cancellable_is_cancelled (g_task_get_cancellable (task)))
-        nuvashalauncher_download_discard_cached_json (flight->key);
+        nuvashalauncher_download_discard_cached_json_for_provider (
+          NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, flight->key, NULL, NULL, NULL);
     }
 
   json_flight_unref (flight);
@@ -532,9 +533,10 @@ nuvashalauncher_modrinth_get_with_data_async (const char *url, GAsyncReadyCallba
    * ensures that ownership is released exactly once. */
   g_hash_table_insert (client->json_flights, flight->key, flight);
 
-  flight->download_scope = nuvashalauncher_download_json_cached_async (
-    nuvashalauncher_modrinth_client_get_download_service (client), url, json_flight_done,
-    json_flight_ref (flight));
+  flight->download_scope = nuvashalauncher_download_json_api_cached_async (
+    nuvashalauncher_modrinth_client_get_download_service (client),
+    NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, NULL, NULL, NULL, NULL,
+    json_flight_done, json_flight_ref (flight));
 
   return g_steal_pointer (&scope);
 }

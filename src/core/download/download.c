@@ -456,6 +456,8 @@ request_free (DownloadRequest *request)
   g_free (request->expected_hash2);
   g_free (request->body);
   g_free (request->user_agent);
+  g_free (request->auth_header_name);
+  g_free (request->auth_header_value);
   g_free (request->cache_path);
   g_free (request->global_cache_path);
   g_free (request->stale_json);
@@ -651,7 +653,9 @@ typedef enum {
 
 static NuvashaLauncherTaskScope *
 download_json (NuvashaLauncherDownloadService *service, const char *url,
-               JsonCacheMode mode, const char *body, const char *user_agent,
+               JsonCacheMode mode, NuvashaLauncherCacheProvider provider,
+               const char *body, const char *user_agent,
+               const char *auth_header_name, const char *auth_header_value,
                GAsyncReadyCallback callback, gpointer user_data)
 {
   g_return_val_if_fail (service != NULL, NULL);
@@ -668,8 +672,11 @@ download_json (NuvashaLauncherDownloadService *service, const char *url,
     return g_steal_pointer (&scope);
 
   request->json = TRUE;
+  request->cache_provider = provider;
   request->body = g_strdup (body);
   request->user_agent = g_strdup (user_agent);
+  request->auth_header_name = g_strdup (auth_header_name);
+  request->auth_header_value = g_strdup (auth_header_value);
   request->api_cache_always = mode == JSON_METADATA;
   if (mode == JSON_UNCACHED)
     request->user_data = user_data;
@@ -685,7 +692,8 @@ nuvashalauncher_download_json_async (NuvashaLauncherDownloadService *service, co
                          GAsyncReadyCallback callback,
                          gpointer user_data)
 {
-  return download_json (service, url, JSON_UNCACHED, NULL, NULL, callback, user_data);
+  return download_json (service, url, JSON_UNCACHED, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
+                        NULL, NULL, NULL, NULL, callback, user_data);
 }
 
 void
@@ -711,7 +719,8 @@ nuvashalauncher_download_json_cached_async (NuvashaLauncherDownloadService *serv
                                 GAsyncReadyCallback callback,
                                 gpointer user_data)
 {
-  return download_json (service, url, JSON_CACHED, NULL, NULL, callback, user_data);
+  return download_json (service, url, JSON_CACHED, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
+                        NULL, NULL, NULL, NULL, callback, user_data);
 }
 
 NuvashaLauncherTaskScope *
@@ -720,7 +729,8 @@ nuvashalauncher_download_json_metadata_cached_async (NuvashaLauncherDownloadServ
                                          GAsyncReadyCallback callback,
                                          gpointer user_data)
 {
-  return download_json (service, url, JSON_METADATA, NULL, NULL, callback, user_data);
+  return download_json (service, url, JSON_METADATA, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
+                        NULL, NULL, NULL, NULL, callback, user_data);
 }
 
 NuvashaLauncherTaskScope *
@@ -733,5 +743,21 @@ nuvashalauncher_download_json_post_cached_async (NuvashaLauncherDownloadService 
   g_return_val_if_fail (service != NULL, NULL);
   g_return_val_if_fail (url != NULL, NULL);
   g_return_val_if_fail (body != NULL, NULL);
-  return download_json (service, url, JSON_CACHED, body, user_agent, callback, user_data);
+  return download_json (service, url, JSON_CACHED, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
+                        body, user_agent, NULL, NULL, callback, user_data);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_download_json_api_cached_async (NuvashaLauncherDownloadService *service,
+                                                NuvashaLauncherCacheProvider    provider,
+                                                const char                     *url,
+                                                const char                     *body,
+                                                const char                     *user_agent,
+                                                const char                     *auth_header_name,
+                                                const char                     *auth_header_value,
+                                                GAsyncReadyCallback             callback,
+                                                gpointer                        user_data)
+{
+  return download_json (service, url, JSON_CACHED, provider, body, user_agent,
+                        auth_header_name, auth_header_value, callback, user_data);
 }

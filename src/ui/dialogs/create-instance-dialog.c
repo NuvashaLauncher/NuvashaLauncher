@@ -8,6 +8,7 @@
 
 #include "create-instance-dialog.h"
 #include "dialogs.h"
+#include "util/fs.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
 
@@ -229,8 +230,7 @@ sync_create_dialog_height (AdwDialog *dialog, GParamSpec *pspec G_GNUC_UNUSED,
 static void
 nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog *self)
 {
-  g_autofree char *default_directory =
-    g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "instances", NULL);
+  g_autofree char *default_directory = nuvashalauncher_data_get_instances_directory ();
   GtkButton *pick_button;
 
   gtk_widget_init_template (GTK_WIDGET (self));

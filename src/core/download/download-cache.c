@@ -21,14 +21,58 @@ nuvashalauncher_download_get_cache_settings (DownloadRequest *request)
   return service->cache_settings;
 }
 
+NuvashaLauncherCacheProvider
+nuvashalauncher_download_cache_provider_for_url (const char *url)
+{
+  if (url == NULL || *url == '\0')
+    return NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT;
+
+  g_autoptr (GUri) uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
+  const char *host = uri != NULL ? g_uri_get_host (uri) : NULL;
+  if (host == NULL || *host == '\0')
+    return NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT;
+
+  g_autofree char *lower = g_ascii_strdown (host, -1);
+  if (g_str_equal (lower, "modrinth.com") || g_str_has_suffix (lower, ".modrinth.com"))
+    return NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH;
+  if (g_str_equal (lower, "curseforge.com") || g_str_has_suffix (lower, ".curseforge.com") ||
+      g_str_equal (lower, "forgecdn.net") || g_str_has_suffix (lower, ".forgecdn.net"))
+    return NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE;
+  return NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT;
+}
+
+static NuvashaLauncherCacheProvider
+resolve_request_cache_provider (const DownloadRequest *request)
+{
+  if (request->cache_provider != NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT)
+    return request->cache_provider;
+  return nuvashalauncher_download_cache_provider_for_url (request->url);
+}
+
 char *
 nuvashalauncher_download_api_cache_path (DownloadRequest *request)
 {
-  g_autofree char *directory = nuvashalauncher_cache_get_api_directory ();
-  g_autofree char *key = g_strdup_printf ("%s\n%s\n%s",
-                                           request->body != NULL ? "POST" : "GET",
-                                           request->url,
-                                           request->body != NULL ? request->body : "");
+  NuvashaLauncherCacheProvider provider = resolve_request_cache_provider (request);
+  g_autofree char *directory = nuvashalauncher_cache_get_provider_api_directory (provider);
+  const char *method = request->body != NULL ? "POST" : "GET";
+  const char *body = request->body != NULL ? request->body : "";
+  g_autofree char *key = NULL;
+
+  if (request->auth_header_name != NULL && request->auth_header_name[0] != '\0' &&
+      request->auth_header_value != NULL && request->auth_header_value[0] != '\0')
+    {
+      g_autofree char *cred_material = g_strdup_printf ("%s\n%s",
+                                                        request->auth_header_name,
+                                                        request->auth_header_value);
+      g_autofree char *cred_digest =
+        g_compute_checksum_for_string (G_CHECKSUM_SHA256, cred_material, -1);
+      key = g_strdup_printf ("%s\n%s\n%s\nauth:%s", method, request->url, body, cred_digest);
+    }
+  else
+    {
+      key = g_strdup_printf ("%s\n%s\n%s", method, request->url, body);
+    }
+
   g_autofree char *digest =
     g_compute_checksum_for_string (G_CHECKSUM_SHA256, key, -1);
 
@@ -54,14 +98,23 @@ global_cache_hash_prefix (GChecksumType hash_type)
 }
 
 char *
-nuvashalauncher_download_global_cache_path (GChecksumType hash_type,
-                                            const char   *hash)
+nuvashalauncher_download_global_cache_path_for_provider (NuvashaLauncherCacheProvider provider,
+                                                         GChecksumType                hash_type,
+                                                         const char                  *hash)
 {
-  g_autofree char *directory = nuvashalauncher_cache_get_files_directory ();
+  g_autofree char *directory = nuvashalauncher_cache_get_provider_files_directory (provider);
   g_autofree char *lower = hash != NULL ? g_ascii_strdown (hash, -1) : g_strdup ("");
   g_autofree char *name = g_strconcat (global_cache_hash_prefix (hash_type), lower, NULL);
 
   return g_build_filename (directory, name, NULL);
+}
+
+char *
+nuvashalauncher_download_global_cache_path (GChecksumType hash_type,
+                                            const char   *hash)
+{
+  return nuvashalauncher_download_global_cache_path_for_provider (
+    NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT, hash_type, hash);
 }
 
 /* Minecraft assets, libraries, versions, and Java downloads live under
@@ -74,15 +127,13 @@ nuvashalauncher_download_should_global_cache (const char *dest_path)
   if (dest_path == NULL || *dest_path == '\0')
     return FALSE;
 
-  g_autofree char *cache_root =
-    g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", NULL);
+  g_autofree char *cache_root = nuvashalauncher_cache_get_root_directory ();
   g_autofree char *cache_prefix = g_strdup_printf ("%s/", cache_root);
   if (g_str_has_prefix (dest_path, cache_prefix))
     return FALSE;
 
-  g_autofree char *data_root =
-    g_build_filename (g_get_user_data_dir (), "nuvashalauncher", NULL);
-  static const char *const shared_subdirs[] = { "assets", "libraries", "versions", "java" };
+  g_autofree char *data_root = nuvashalauncher_data_get_root_directory ();
+  static const char *const shared_subdirs[] = { "minecraft", "java" };
 
   for (gsize i = 0; i < G_N_ELEMENTS (shared_subdirs); i++)
     {
@@ -159,12 +210,31 @@ nuvashalauncher_download_cache_parser (const char *contents,
 }
 
 void
+nuvashalauncher_download_discard_cached_json_for_provider (
+  NuvashaLauncherCacheProvider provider,
+  const char                  *url,
+  const char                  *body,
+  const char                  *auth_header_name,
+  const char                  *auth_header_value)
+{
+  g_return_if_fail (url != NULL);
+  DownloadRequest request = {
+    .url = (char *) url,
+    .body = (char *) body,
+    .auth_header_name = (char *) auth_header_name,
+    .auth_header_value = (char *) auth_header_value,
+    .cache_provider = provider
+  };
+  g_autofree char *path = nuvashalauncher_download_api_cache_path (&request);
+  nuvashalauncher_fs_unlink (path, NULL);
+}
+
+void
 nuvashalauncher_download_discard_cached_json (const char *url)
 {
   g_return_if_fail (url != NULL);
-  DownloadRequest request = { .url = (char *) url };
-  g_autofree char *path = nuvashalauncher_download_api_cache_path (&request);
-  nuvashalauncher_fs_unlink (path, NULL);
+  nuvashalauncher_download_discard_cached_json_for_provider (
+    NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT, url, NULL, NULL, NULL);
 }
 
 JsonParser *
@@ -230,7 +300,7 @@ cache_mkdir_ready (GObject *source G_GNUC_UNUSED,
 
   if (!ok)
     {
-      g_debug ("the Modrinth API cache directory was not created: %s",
+      g_debug ("the API cache directory was not created: %s",
                error != NULL ? error->message : "unknown error");
       nuvashalauncher_download_request_succeed_json (
         request, g_steal_pointer (&request->pending_parser));
@@ -272,7 +342,7 @@ nuvashalauncher_download_cache_write_done (GObject *source,
     }
 
   if (error != NULL)
-    g_debug ("the Modrinth API cache was not written: %s", error->message);
+    g_debug ("the API cache was not written: %s", error->message);
   nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&request->pending_parser));
 }
 
@@ -321,7 +391,7 @@ nuvashalauncher_download_cache_write_encoded (DownloadRequest *request,
   g_clear_pointer (&request->pending_cache_data, g_free);
   request->pending_cache_data = encoded_data;
   request->pending_cache_len = encoded_length;
-  g_debug ("writing Modrinth API cache entry (%zu bytes)",
+  g_debug ("writing API cache entry (%zu bytes)",
            request->pending_cache_len);
   nuvashalauncher_fs_replace_contents_async (file, request->pending_cache_data,
                                   request->pending_cache_len,

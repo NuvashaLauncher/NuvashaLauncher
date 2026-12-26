@@ -41,6 +41,9 @@ typedef struct _DownloadRequest
   GChecksumType hash_type2;
   char *body;            /* NULL: a GET request */
   char *user_agent;      /* NULL: the session's own */
+  char *auth_header_name;  /* optional auth header name (e.g. "x-api-key") */
+  char *auth_header_value; /* optional auth header value (never written to disk) */
+  NuvashaLauncherCacheProvider cache_provider;
   NuvashaLauncherDownloadProgressFunc progress;
   gpointer user_data;
   gboolean json;
@@ -108,8 +111,12 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_verify_file_hashes_async (
 gboolean nuvashalauncher_download_verify_file_hashes_finish (GAsyncResult *result,
                                                              GError **error);
 NuvashaLauncherSettings *nuvashalauncher_download_get_cache_settings (DownloadRequest *request);
+NuvashaLauncherCacheProvider nuvashalauncher_download_cache_provider_for_url (const char *url);
 char *nuvashalauncher_download_api_cache_path (DownloadRequest *request);
 char *nuvashalauncher_download_global_cache_path (GChecksumType hash_type, const char *hash);
+char *nuvashalauncher_download_global_cache_path_for_provider (NuvashaLauncherCacheProvider provider,
+                                                               GChecksumType                hash_type,
+                                                               const char                  *hash);
 gboolean nuvashalauncher_download_should_global_cache (const char *dest_path);
 JsonParser *nuvashalauncher_download_cache_parser (const char *contents,
                                                    gsize length,

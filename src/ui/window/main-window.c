@@ -10,6 +10,7 @@
 #include "main-window.h"
 #include "main-window-private.h"
 #include "app/errors.h"
+#include "modpack/modpack.h"
 #include "modpack/modpack-curseforge.h"
 #include "modpack/modpack-prism.h"
 #include "download/cache.h"
@@ -377,6 +378,11 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
           NULL, NULL);
       if (prune != NULL)
         nuvashalauncher_task_scope_unref_when_done (prune);
+
+      NuvashaLauncherTaskScope *staging_cleanup =
+        nuvashalauncher_modpack_cleanup_abandoned_staging_async (3600, NULL, NULL);
+      if (staging_cleanup != NULL)
+        nuvashalauncher_task_scope_unref_when_done (staging_cleanup);
     }
   nuvashalauncher_main_window_build_ui (self);
 

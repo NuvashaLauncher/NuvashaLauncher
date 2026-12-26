@@ -1124,3 +1124,40 @@ failed:
   }
   return -1;
 }
+
+char *
+nuvashalauncher_data_get_root_directory (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", NULL);
+}
+
+char *
+nuvashalauncher_data_get_instances_directory (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "instances", NULL);
+}
+
+char *
+nuvashalauncher_data_get_skins_directory (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "skins", NULL);
+}
+
+char *
+nuvashalauncher_data_get_java_directory (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "java", NULL);
+}
+
+char *
+nuvashalauncher_data_get_minecraft_directory (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "minecraft", NULL);
+}
+
+char *
+nuvashalauncher_data_get_portal_shortcuts_file (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher",
+                           "portal-shortcuts.json", NULL);
+}

@@ -778,6 +778,60 @@ test_modpack_metadata_roundtrip (void)
   remove_recursive (dir);
 }
 
+#include <utime.h>
+
+static void
+test_cleanup_abandoned_staging (void)
+{
+  g_autofree char *tmp_root = make_tmp_dir ();
+  g_autoptr (GError) error = NULL;
+
+  g_autofree char *old_pack = g_build_filename (tmp_root, "nuvasha-pack-old123", NULL);
+  g_autofree char *fresh_pack = g_build_filename (tmp_root, "nuvasha-pack-new456", NULL);
+  g_autofree char *old_prism = g_build_filename (tmp_root, "nuvasha-prism-old123", NULL);
+  g_autofree char *old_prism_nested = g_build_filename (old_prism, "nested.txt", NULL);
+  g_autofree char *old_cfpack = g_build_filename (tmp_root, "nuvasha-cfpack-old123", NULL);
+  g_autofree char *old_cfupdate = g_build_filename (tmp_root, "nuvasha-cfupdate-old123", NULL);
+  g_autofree char *fresh_cfpack = g_build_filename (tmp_root, "nuvasha-cfpack-new456", NULL);
+  g_autofree char *unrelated = g_build_filename (tmp_root, "other-file.tmp", NULL);
+
+  g_assert_true (g_file_set_contents (old_pack, "zip", -1, &error));
+  g_assert_no_error (error);
+  g_assert_true (g_file_set_contents (fresh_pack, "zip", -1, &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (g_mkdir_with_parents (old_prism, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (old_prism_nested, "data", -1, &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (g_mkdir_with_parents (old_cfpack, 0700), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (old_cfupdate, 0700), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (fresh_cfpack, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (unrelated, "keep", -1, &error));
+  g_assert_no_error (error);
+
+  struct utimbuf old_times = {
+    .actime = (time_t) (g_get_real_time () / G_USEC_PER_SEC - 7200),
+    .modtime = (time_t) (g_get_real_time () / G_USEC_PER_SEC - 7200),
+  };
+  g_assert_cmpint (utime (old_pack, &old_times), ==, 0);
+  g_assert_cmpint (utime (old_prism, &old_times), ==, 0);
+  g_assert_cmpint (utime (old_cfpack, &old_times), ==, 0);
+  g_assert_cmpint (utime (old_cfupdate, &old_times), ==, 0);
+  g_assert_cmpint (utime (unrelated, &old_times), ==, 0);
+
+  guint removed = nuvashalauncher_modpack_cleanup_abandoned_staging_in_dir (tmp_root, 3600);
+  g_assert_cmpuint (removed, ==, 4);
+
+  g_assert_false (g_file_test (old_pack, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (old_prism, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (old_cfpack, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (old_cfupdate, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (fresh_pack, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (fresh_cfpack, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (unrelated, G_FILE_TEST_EXISTS));
+
+  remove_recursive (tmp_root);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -793,5 +847,6 @@ main (int argc, char **argv)
   g_test_add_func ("/modpack/install-cancel", test_install_cancellation_cleans_up);
   g_test_add_func ("/modpack/update-preserves-instance-data", test_update_preserves_instance_data);
   g_test_add_func ("/modpack/metadata-roundtrip", test_modpack_metadata_roundtrip);
+  g_test_add_func ("/modpack/cleanup-abandoned-staging", test_cleanup_abandoned_staging);
   return g_test_run ();
 }

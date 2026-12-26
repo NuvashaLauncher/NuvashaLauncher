@@ -5,6 +5,7 @@
 #include "secret-store.h"
 #include "app/errors.h"
 #include "accounts-private.h"
+#include "util/fs.h"
 
 #include <json-glib/json-glib.h>
 #include <libsecret/secret.h>
@@ -283,8 +284,7 @@ file_store_write (const char *path,
   json_generator_set_root (generator, root);
   data = json_generator_to_data (generator, NULL);
 
-  if (!g_file_set_contents_full (path, data, -1,
-                                 G_FILE_SET_CONTENTS_CONSISTENT, 0600, &local_error))
+  if (!nuvashalauncher_fs_replace_contents (path, data, -1, 0600, &local_error))
     {
       g_propagate_error (error, wrap_secret_error (g_steal_pointer (&local_error)));
       return FALSE;

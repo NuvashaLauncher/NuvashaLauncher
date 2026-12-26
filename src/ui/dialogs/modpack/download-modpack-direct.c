@@ -698,7 +698,7 @@ cf_pack_extract_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   if (!w->job->project_id || !*w->job->project_id)
     nuvashalauncher_curseforge_fingerprint_file (w->zip_path, &w->job->archive_fp, NULL);
 
-  w->staging_dir = g_dir_make_tmp ("nuvasha-cfpack-XXXXXX", &error);
+  w->staging_dir = nuvashalauncher_modpack_create_staging_dir ("cfpack", &error);
   if (w->staging_dir == NULL)
     {
       g_task_return_error (task, g_steal_pointer (&error));
@@ -861,7 +861,7 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
            ? project->title
            : "modpack";
 
-  g_autofree char *template = modpack_install_create_private_temp_path (NULL);
+  g_autofree char *template = nuvashalauncher_modpack_create_temp_archive (NULL);
 
   if (template == NULL)
     {

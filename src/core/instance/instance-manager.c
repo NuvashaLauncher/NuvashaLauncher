@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* Owns the instance list and keeps instances.json synchronized with it.
+/* Owns the instance list and stores external paths in external-instances.json.
  *
  * Copying, deleting, and opening directories use asynchronous GIO calls. */
 
@@ -358,7 +358,7 @@ check_instance_directory (NuvashaLauncherInstanceManager  *self,
       return FALSE;
     }
 
-  /* The data directory holds instances.json: an instance may not be the
+  /* The data directory holds external-instances.json: an instance may not be the
      data directory itself or an ancestor of it, or deleting it would wipe metadata. */
   if (self->data_dir != NULL && path_contains (path, self->data_dir))
     {
@@ -505,8 +505,7 @@ nuvashalauncher_instance_manager_new (const char *data_dir)
 
   if (data_dir == NULL)
     {
-      g_autofree char *user_dir = g_build_filename (g_get_user_data_dir (),
-                                                    "nuvashalauncher", NULL);
+      g_autofree char *user_dir = nuvashalauncher_data_get_root_directory ();
       self->data_dir = canonicalize_with_existing_ancestor (user_dir);
     }
   else

@@ -672,7 +672,10 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
   url = nuvashalauncher_modrinth_search_url (search);
 
   nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_json_cached_async (nuvashalauncher_downloads_get_service (), url, on_search_done, ask),
+    nuvashalauncher_download_json_api_cached_async (
+      nuvashalauncher_downloads_get_service (),
+      NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, NULL, NULL, NULL, NULL,
+      on_search_done, ask),
     self->search);
 }
 

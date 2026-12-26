@@ -4,6 +4,7 @@
 
 /* Local/default skin library management. */
 #include "users-popover-private.h"
+#include "download/cache.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include <string.h>
@@ -11,7 +12,7 @@
 char *
 skin_directory_path (void)
 {
-  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "skins", NULL);
+  return nuvashalauncher_data_get_skins_directory ();
 }
 
 char *
@@ -91,8 +92,8 @@ cached_cape_path (const char *url)
     return NULL;
   identity = skin_name_for_url (url);
   name = g_strconcat (identity, ".png", NULL);
-  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", "capes",
-                           name, NULL);
+  g_autofree char *dir = nuvashalauncher_cache_get_capes_directory ();
+  return g_build_filename (dir, name, NULL);
 }
 
 typedef struct {

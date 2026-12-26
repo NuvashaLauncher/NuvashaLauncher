@@ -125,6 +125,14 @@ char    *nuvashalauncher_fs_safe_name (const char *id);
 gboolean nuvashalauncher_fs_file_matches_sha1 (const char *path,
                                                const char *expected_sha1);
 
+/* Centralized XDG user-data paths under <user data>/nuvashalauncher/. */
+char *nuvashalauncher_data_get_root_directory (void);
+char *nuvashalauncher_data_get_instances_directory (void);
+char *nuvashalauncher_data_get_skins_directory (void);
+char *nuvashalauncher_data_get_java_directory (void);
+char *nuvashalauncher_data_get_minecraft_directory (void);
+char *nuvashalauncher_data_get_portal_shortcuts_file (void);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_FS_H */

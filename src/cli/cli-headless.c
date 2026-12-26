@@ -614,6 +614,8 @@ cli_launch_headless (const char *key,
 
   g_autoptr (NuvashaLauncher) launcher =
     nuvashalauncher_launcher_new (instance, settings, accounts);
+  if (min_ram_mib == 0)
+    nuvashalauncher_launcher_disable_min_heap (launcher);
 
   if (offline || offline_username != NULL)
     {

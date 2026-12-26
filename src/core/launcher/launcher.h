@@ -228,6 +228,8 @@ gboolean nuvashalauncher_launcher_set_account (NuvashaLauncher *self,
 
 /* A one-shot name may contain 1 to 16 ASCII letters, digits or underscores.
  * Callers trim surrounding whitespace before validation. */
+void nuvashalauncher_launcher_disable_min_heap (NuvashaLauncher *self);
+
 gboolean nuvashalauncher_offline_username_is_valid (const char *name);
 
 /* Launch the next run in offline mode with a custom one-shot username. */

@@ -360,8 +360,9 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
     g_strdup_printf ("%s/project/%s/version", nuvashalauncher_modrinth_get_base_url (), escaped_id);
 
   nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_json_cached_async (
-      nuvashalauncher_downloads_get_service (), url,
+    nuvashalauncher_download_json_api_cached_async (
+      nuvashalauncher_downloads_get_service (),
+      NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, NULL, NULL, NULL, NULL,
       on_modpack_choose_versions_ready, fetch),
     fetch->cancellable);
 }
@@ -515,8 +516,9 @@ on_modpack_batch_confirmed (GObject *source, GAsyncResult *result, gpointer user
                 g_strdup_printf ("%s/project/%s/version", nuvashalauncher_modrinth_get_base_url (), escaped_id);
 
               nuvashalauncher_task_scope_release_when_done (
-                nuvashalauncher_download_json_cached_async (
-                  nuvashalauncher_downloads_get_service (), url,
+                nuvashalauncher_download_json_api_cached_async (
+                  nuvashalauncher_downloads_get_service (),
+                  NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, NULL, NULL, NULL, NULL,
                   on_batch_single_modpack_versions_ready, fetch),
                 NULL);
             }

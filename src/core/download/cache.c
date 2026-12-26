@@ -15,15 +15,35 @@
 #define CACHE_API_MAX_BYTES (64u * 1024u * 1024u)
 #define CACHE_ICONS_MAX_BYTES (64u * 1024u * 1024u)
 #define CACHE_VERSIONS_MAX_BYTES (32u * 1024u * 1024u)
-#define CACHE_SKINS_MAX_BYTES (64u * 1024u * 1024u)
-#define CACHE_SCHEMAS_MAX_BYTES (4u * 1024u * 1024u)
+#define CACHE_CAPES_MAX_BYTES (64u * 1024u * 1024u)
 #define CACHE_JAVA_INDEX_MAX_BYTES (4u * 1024u * 1024u)
 #define CACHE_FILES_MAX_BYTES (512u * 1024u * 1024u)
 #define CACHE_ICONS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
 #define CACHE_VERSIONS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
-#define CACHE_SKINS_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
+#define CACHE_CAPES_MAX_AGE_SECONDS (30 * 24 * 60 * 60)
 #define CACHE_PRUNE_MIN_INTERVAL_SECONDS (6 * 60 * 60)
 #define CACHE_PRUNE_STAMP_NAME ".last-prune"
+
+static const char *
+cache_provider_subdir (NuvashaLauncherCacheProvider provider)
+{
+  switch (provider)
+    {
+    case NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH:
+      return "modrinth";
+    case NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE:
+      return "curseforge";
+    case NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT:
+    default:
+      return NULL;
+    }
+}
+
+char *
+nuvashalauncher_cache_get_root_directory (void)
+{
+  return g_build_filename (g_get_user_cache_dir (), CACHE_SUBDIR, NULL);
+}
 
 static char *
 cache_directory (const char *child)
@@ -31,16 +51,68 @@ cache_directory (const char *child)
   return g_build_filename (g_get_user_cache_dir (), CACHE_SUBDIR, child, NULL);
 }
 
+static char *
+cache_provider_directory (NuvashaLauncherCacheProvider provider, const char *child)
+{
+  const char *subdir = cache_provider_subdir (provider);
+
+  if (subdir != NULL)
+    return g_build_filename (g_get_user_cache_dir (), CACHE_SUBDIR, subdir, child, NULL);
+  return cache_directory (child);
+}
+
+char *
+nuvashalauncher_cache_get_provider_api_directory (NuvashaLauncherCacheProvider provider)
+{
+  return cache_provider_directory (provider, "api");
+}
+
+char *
+nuvashalauncher_cache_get_provider_files_directory (NuvashaLauncherCacheProvider provider)
+{
+  return cache_provider_directory (provider, "files");
+}
+
 char *
 nuvashalauncher_cache_get_api_directory (void)
 {
-  return cache_directory ("api");
+  return nuvashalauncher_cache_get_provider_api_directory (NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT);
 }
 
 char *
 nuvashalauncher_cache_get_files_directory (void)
 {
-  return cache_directory ("files");
+  return nuvashalauncher_cache_get_provider_files_directory (NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT);
+}
+
+char *
+nuvashalauncher_cache_get_versions_directory (void)
+{
+  return cache_directory ("versions");
+}
+
+char *
+nuvashalauncher_cache_get_images_external_directory (void)
+{
+  return g_build_filename (g_get_user_cache_dir (), CACHE_SUBDIR, "images", "external", NULL);
+}
+
+char *
+nuvashalauncher_cache_get_images_local_directory (void)
+{
+  return g_build_filename (g_get_user_cache_dir (), CACHE_SUBDIR, "images", "local", NULL);
+}
+
+char *
+nuvashalauncher_cache_get_capes_directory (void)
+{
+  return g_build_filename (g_get_user_cache_dir (), CACHE_SUBDIR, "images", "capes", NULL);
+}
+
+char *
+nuvashalauncher_cache_get_java_file (void)
+{
+  return cache_directory ("java-cache.json");
 }
 
 static NuvashaLauncherTaskScope *
@@ -53,8 +125,7 @@ cache_clear_async (const char *path, GAsyncReadyCallback callback,
 NuvashaLauncherTaskScope *
 nuvashalauncher_cache_clear_all_async (GAsyncReadyCallback callback, gpointer user_data)
 {
-  g_autofree char *path =
-    g_build_filename (g_get_user_cache_dir (), CACHE_SUBDIR, NULL);
+  g_autofree char *path = nuvashalauncher_cache_get_root_directory ();
   return cache_clear_async (path, callback, user_data);
 }
 
@@ -169,35 +240,34 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
                     GCancellable *cancellable)
 {
   CachePruneData *data = task_data;
-  const char *cache_root = g_get_user_cache_dir ();
   g_autofree char *api_dir = nuvashalauncher_cache_get_api_directory ();
-  g_autofree char *icons_external_dir =
-    g_build_filename (cache_root, CACHE_SUBDIR, "icons", "external", NULL);
-  g_autofree char *icons_local_dir =
-    g_build_filename (cache_root, CACHE_SUBDIR, "icons", "local", NULL);
-  g_autofree char *versions_dir =
-    g_build_filename (cache_root, CACHE_SUBDIR, "versions", NULL);
-  g_autofree char *capes_dir =
-    g_build_filename (cache_root, CACHE_SUBDIR, "capes", NULL);
-  g_autofree char *schemas_dir =
-    g_build_filename (cache_root, CACHE_SUBDIR, "schemas", NULL);
-  g_autofree char *java_cache_file =
-    g_build_filename (cache_root, CACHE_SUBDIR, "java-cache.json", NULL);
+  g_autofree char *modrinth_api_dir =
+    nuvashalauncher_cache_get_provider_api_directory (NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH);
+  g_autofree char *curseforge_api_dir =
+    nuvashalauncher_cache_get_provider_api_directory (NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE);
+  g_autofree char *images_external_dir = nuvashalauncher_cache_get_images_external_directory ();
+  g_autofree char *images_local_dir = nuvashalauncher_cache_get_images_local_directory ();
+  g_autofree char *versions_dir = nuvashalauncher_cache_get_versions_directory ();
+  g_autofree char *capes_dir = nuvashalauncher_cache_get_capes_directory ();
+  g_autofree char *java_cache_file = nuvashalauncher_cache_get_java_file ();
   g_autofree char *files_dir = nuvashalauncher_cache_get_files_directory ();
+  g_autofree char *modrinth_files_dir =
+    nuvashalauncher_cache_get_provider_files_directory (NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH);
+  g_autofree char *curseforge_files_dir =
+    nuvashalauncher_cache_get_provider_files_directory (NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE);
+  gint64 api_max_age = data->api_max_age_seconds > 0 ? data->api_max_age_seconds : 3600;
 
-  prune_directory (api_dir,
-                   data->api_max_age_seconds > 0 ? data->api_max_age_seconds : 3600,
-                   CACHE_API_MAX_BYTES, cancellable);
-  prune_directory (icons_external_dir, CACHE_ICONS_MAX_AGE_SECONDS,
+  prune_directory (api_dir, api_max_age, CACHE_API_MAX_BYTES, cancellable);
+  prune_directory (modrinth_api_dir, api_max_age, CACHE_API_MAX_BYTES, cancellable);
+  prune_directory (curseforge_api_dir, api_max_age, CACHE_API_MAX_BYTES, cancellable);
+  prune_directory (images_external_dir, CACHE_ICONS_MAX_AGE_SECONDS,
                    CACHE_ICONS_MAX_BYTES, cancellable);
-  prune_directory (icons_local_dir, CACHE_ICONS_MAX_AGE_SECONDS,
+  prune_directory (images_local_dir, CACHE_ICONS_MAX_AGE_SECONDS,
                    CACHE_ICONS_MAX_BYTES, cancellable);
   prune_directory (versions_dir, CACHE_VERSIONS_MAX_AGE_SECONDS,
                    CACHE_VERSIONS_MAX_BYTES, cancellable);
-  prune_directory (capes_dir, CACHE_SKINS_MAX_AGE_SECONDS,
-                   CACHE_SKINS_MAX_BYTES, cancellable);
-  prune_directory (schemas_dir, CACHE_ICONS_MAX_AGE_SECONDS,
-                   CACHE_SCHEMAS_MAX_BYTES, cancellable);
+  prune_directory (capes_dir, CACHE_CAPES_MAX_AGE_SECONDS,
+                   CACHE_CAPES_MAX_BYTES, cancellable);
   {
     GStatBuf st;
     gint64 now = g_get_real_time () / G_USEC_PER_SEC;
@@ -209,14 +279,16 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
       g_unlink (java_cache_file);
   }
   prune_directory (files_dir, 0, CACHE_FILES_MAX_BYTES, cancellable);
+  prune_directory (modrinth_files_dir, 0, CACHE_FILES_MAX_BYTES, cancellable);
+  prune_directory (curseforge_files_dir, 0, CACHE_FILES_MAX_BYTES, cancellable);
 
   if (!g_cancellable_is_cancelled (cancellable))
     {
-      g_autofree char *cache_dir = g_build_filename (cache_root, CACHE_SUBDIR, NULL);
+      g_autofree char *cache_dir = nuvashalauncher_cache_get_root_directory ();
       g_autofree char *stamp_path = g_build_filename (cache_dir, CACHE_PRUNE_STAMP_NAME, NULL);
 
       if (g_mkdir_with_parents (cache_dir, 0755) == 0)
-        g_file_set_contents (stamp_path, "", 0, NULL);
+        nuvashalauncher_fs_replace_contents (stamp_path, "", 0, 0644, NULL);
     }
 
   if (!nuvashalauncher_task_scope_return_error_if_cancelled (data->scope))

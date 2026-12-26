@@ -7,6 +7,7 @@
 #include "icons.h"
 #include "texture-lru.h"
 
+#include "download/cache.h"
 #include "download/download.h"
 #include "download/downloads.h"
 #include "util/task.h"
@@ -326,8 +327,7 @@ nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
 char *
 nuvashalauncher_icon_cache_directory (void)
 {
-  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", "icons",
-                           "external", NULL);
+  return nuvashalauncher_cache_get_images_external_directory ();
 }
 
 /* Row icons are normalized to small PNGs. Keep the original bytes for

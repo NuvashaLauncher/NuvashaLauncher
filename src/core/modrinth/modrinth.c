@@ -858,9 +858,10 @@ request_hashes (const char *url, GPtrArray *hashes, const HashUpdateFilter *filt
     : build_batch_hashes_body (hashes);
 
   nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_json_post_cached_async (
-      nuvashalauncher_downloads_get_service (), url, body,
-      NUVASHALAUNCHER_MODRINTH_USER_AGENT,
+    nuvashalauncher_download_json_api_cached_async (
+      nuvashalauncher_downloads_get_service (),
+      NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, body,
+      NUVASHALAUNCHER_MODRINTH_USER_AGENT, NULL, NULL,
       modrinth_post_json_ready,
       g_object_ref (nuvashalauncher_task_scope_task (scope))),
     nuvashalauncher_task_scope_get_cancellable (scope));

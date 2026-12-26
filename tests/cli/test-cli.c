@@ -260,6 +260,7 @@ test_extended_cli_commands (void)
     const char *bad_user_long[] = { "--launch", "Inst", "--offline", "--username", "ThisNameIsWayTooLong", NULL };
     const char *min_ram_no_launch[] = { "--min-ram", "512", NULL };
     const char *zero_min_ram[] = { "--launch", "Inst", "--min-ram", "0", NULL };
+    const char *negative_min_ram[] = { "--launch", "Inst", "--min-ram", "-1", NULL };
     const char *custom_loader_ver[] = { "--create-instance", "C", "--mc-version", "1.20.4",
                                         "--loader", "custom", "--loader-version", "1.0", NULL };
     const char *name_alone[] = { "--name", "Foo", NULL };
@@ -283,10 +284,11 @@ test_extended_cli_commands (void)
       { .args = bad_user_spaces },
       { .args = bad_user_long },
       { .args = min_ram_no_launch },
-      { .args = zero_min_ram },
+      { .args = negative_min_ram },
       { .args = custom_loader_ver },
       { .args = name_alone },
       { .args = min_gt_max_ram },
+      { .args = zero_min_ram },
     };
     run_cli_batch (batch, G_N_ELEMENTS (batch));
 
@@ -320,6 +322,7 @@ test_extended_cli_commands (void)
     g_assert_true (batch[18].exited && batch[18].exit_status == 2);
     g_assert_true (batch[19].exited && batch[19].exit_status == 2);
     g_assert_true (batch[20].exited && batch[20].exit_status == 2);
+    g_assert_true (batch[21].exited && batch[21].exit_status == 1);
 
     for (size_t i = 0; i < G_N_ELEMENTS (batch); i++)
       g_free (batch[i].stdout_buf);

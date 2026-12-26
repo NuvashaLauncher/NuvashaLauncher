@@ -476,7 +476,9 @@ run_the_game (NuvashaLauncher *self)
 
   if (memory_mib == 0)
     memory_mib = nuvashalauncher_settings_get_default_memory_mib (settings);
-  if (min_memory_mib == 0)
+  if (self->disable_min_heap)
+    min_memory_mib = 0;
+  else if (min_memory_mib == 0)
     min_memory_mib = nuvashalauncher_settings_get_default_min_memory_mib (settings);
   if (permgen_mib == 0)
     permgen_mib = nuvashalauncher_settings_get_default_permgen_mib (settings);

@@ -6,7 +6,7 @@
  *
  * A version document names a client JAR, libraries (some with
  * them carrying natives for Linux) and an asset index. This module works
- * out where each of those belongs below g_get_user_data_dir()/nuvashalauncher,
+ * out where each of those belongs below g_get_user_data_dir()/nuvashalauncher/minecraft,
  * fetches what is missing with the download module (which verifies the
  * sha1 the document published and caps how many transfers run at once),
  * unpacks the natives into a directory java.library.path can be pointed
@@ -29,9 +29,9 @@
 
 G_BEGIN_DECLS
 
-/* Directory below g_get_user_data_dir() holding the client jars, the
- * libraries, the assets, the natives and the logging configurations. */
-#define NUVASHALAUNCHER_RESOLVE_DATA_SUBDIR "nuvashalauncher"
+/* Directory below g_get_user_data_dir() holding the shared Minecraft runtime
+ * files: client jars, libraries, assets, natives, logging configs, and loaders. */
+#define NUVASHALAUNCHER_RESOLVE_DATA_SUBDIR "nuvashalauncher/minecraft"
 
 /* Where Mojang serves the objects of an asset index: the hash of the
  * object, split after two characters. */
@@ -230,7 +230,7 @@ typedef void (*NuvashaLauncherResolveProgressFunc) (const NuvashaLauncherResolve
  * used as it is, so a second run asks the network for nothing.
  *
  * @data_dir is where the versions, libraries, assets and logging files
- * live; NULL means g_get_user_data_dir()/nuvashalauncher. @natives_dir is where the
+ * live; NULL means g_get_user_data_dir()/nuvashalauncher/minecraft. @natives_dir is where the
  * natives are unpacked; NULL means <data_dir>/natives.
  * @asset_base_url is where the asset objects come from; NULL means
  * NUVASHALAUNCHER_RESOLVE_ASSET_BASE_URL.

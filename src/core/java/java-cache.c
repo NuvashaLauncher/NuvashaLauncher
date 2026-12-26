@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "java-private.h"
+#include "download/cache.h"
 #include "util/fs.h"
 #include "util/json.h"
 
@@ -124,8 +125,7 @@ probe_cache_stat (const char *executable, struct stat *st)
 char *
 nuvashalauncher_java_probe_cache_file_path (void)
 {
-  return g_build_filename (g_get_user_cache_dir (), "nuvashalauncher",
-                           "java-cache.json", NULL);
+  return nuvashalauncher_cache_get_java_file ();
 }
 
 #define json_object_get_int_checked(obj, name, out) nuvashalauncher_json_object_try_get_int ((obj), (name), (out))
@@ -329,8 +329,7 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
   const char *path = cache_path != NULL ? cache_path : owned_path;
   g_autofree char *dir = g_path_get_dirname (path);
   if (nuvashalauncher_fs_make_directory (dir, 0755, NULL))
-    g_file_set_contents_full (path, data, (gssize) len,
-                              G_FILE_SET_CONTENTS_CONSISTENT, 0644, NULL);
+    nuvashalauncher_fs_replace_contents (path, data, (gssize) len, 0644, NULL);
 }
 
 NuvashaLauncherJava *

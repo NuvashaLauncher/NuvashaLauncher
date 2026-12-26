@@ -981,7 +981,7 @@ nuvashalauncher_loaders_install_async (NuvashaLauncherLoader              loader
   if (data_dir != NULL)
     request->data_dir = g_strdup (data_dir);
   else
-    request->data_dir = g_build_filename (g_get_user_data_dir (), "nuvashalauncher", NULL);
+    request->data_dir = nuvashalauncher_data_get_minecraft_directory ();
 
   /* Every loader version is installed in a directory of its own, with the
      artifacts of its profile in a maven beside it, so that the games and

@@ -17,6 +17,7 @@
 #include <gio/gio.h>
 #include <json-glib/json-glib.h>
 
+#include "download/cache.h"
 #include "util/settings.h"
 #include "util/task.h"
 
@@ -165,12 +166,18 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_json_cached_async (NuvashaLau
                                               gpointer user_data);
 
 void nuvashalauncher_download_discard_cached_json (const char *url);
+void nuvashalauncher_download_discard_cached_json_for_provider (
+  NuvashaLauncherCacheProvider provider,
+  const char                  *url,
+  const char                  *body,
+  const char                  *auth_header_name,
+  const char                  *auth_header_value);
 
 /* Reads an existing metadata cache entry without issuing a request. */
 JsonParser *nuvashalauncher_download_read_cached_json (const char *url);
 
 /* Like nuvashalauncher_download_json_cached_async(), but always caches
- * regardless of the Modrinth API cache toggle. */
+ * regardless of the API response cache toggle. */
 NuvashaLauncherTaskScope *nuvashalauncher_download_json_metadata_cached_async (NuvashaLauncherDownloadService *service,
                                                         const char *url,
                                                         GAsyncReadyCallback callback,
@@ -182,6 +189,22 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_json_post_cached_async (Nuvas
                                                    const char *user_agent,
                                                    GAsyncReadyCallback callback,
                                                    gpointer user_data);
+
+/* Cached JSON request (GET when @body is NULL, allowlisted read-only POST when
+ * @body is non-NULL) routed into @provider's cache directory. When
+ * @auth_header_name and @auth_header_value are set, the header is sent on the
+ * request and isolated in the cache key by cryptographic hash without writing
+ * the raw credential to disk. */
+NuvashaLauncherTaskScope *nuvashalauncher_download_json_api_cached_async (
+  NuvashaLauncherDownloadService *service,
+  NuvashaLauncherCacheProvider    provider,
+  const char                     *url,
+  const char                     *body,
+  const char                     *user_agent,
+  const char                     *auth_header_name,
+  const char                     *auth_header_value,
+  GAsyncReadyCallback             callback,
+  gpointer                        user_data);
 
 G_END_DECLS
 

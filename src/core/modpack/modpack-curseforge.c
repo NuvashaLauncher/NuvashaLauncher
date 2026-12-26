@@ -855,32 +855,36 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   g_autoptr (JsonNode) root = json_builder_get_root (b);
   g_autoptr (JsonGenerator) gen = json_generator_new ();
   json_generator_set_pretty (gen, TRUE);
+  json_generator_set_indent (gen, 2);
   json_generator_set_root (gen, root);
   gsize json_len = 0;
   g_autofree char *manifest_json = json_generator_to_data (gen, &json_len);
 
   g_autofree char *dest_dir = g_path_get_dirname (dest_zip_path);
-  g_autofree char *tmp_path = g_build_filename (dest_dir, ".nuvasha-cf-export-XXXXXX", NULL);
-  int tmp_fd = g_mkstemp (tmp_path);
+  g_autofree char *tmp_path = NULL;
+  g_autoptr (GError) tmp_err = NULL;
+  int tmp_fd = nuvashalauncher_fs_open_temporary_file (
+    dest_dir, ".nuvashalauncher-modpack-XXXXXX", &tmp_path, &tmp_err);
   if (tmp_fd < 0)
     {
-      int errsv = errno;
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "cannot create temporary archive: %s", g_strerror (errsv));
+                   "cannot create temporary archive: %s",
+                   tmp_err != NULL ? tmp_err->message : "unknown error");
       return FALSE;
     }
-  close (tmp_fd);
 
   g_autofree char *skip_dest = g_canonicalize_filename (dest_zip_path, NULL);
   g_autofree char *skip_tmp = g_canonicalize_filename (tmp_path, NULL);
 
   struct archive *a = archive_write_new ();
   archive_write_set_format_zip (a);
-  if (archive_write_open_filename (a, tmp_path) != ARCHIVE_OK)
+  archive_write_set_bytes_per_block (a, 64 * 1024);
+  if (archive_write_open_fd (a, tmp_fd) != ARCHIVE_OK)
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
                    "cannot create archive: %s", archive_error_string (a));
       archive_write_free (a);
+      close (tmp_fd);
       nuvashalauncher_fs_unlink (tmp_path, NULL);
       return FALSE;
     }
@@ -908,6 +912,7 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   if (archive_write_close (a) != ARCHIVE_OK)
     ok = FALSE;
   archive_write_free (a);
+  close (tmp_fd);
 
   if (!ok)
     {

@@ -1005,7 +1005,7 @@ prism_import_stage_thread (GTask        *task,
       r->name = nuvashalauncher_instance_sanitize_name (base);
     }
 
-  r->staging_dir = g_dir_make_tmp ("nuvasha-prism-XXXXXX", &error);
+  r->staging_dir = nuvashalauncher_modpack_create_staging_dir ("prism", &error);
   if (r->staging_dir == NULL)
     {
       g_task_return_error (task, g_steal_pointer (&error));

@@ -9,6 +9,7 @@
 
 #include "java.h"
 #include "java-private.h"
+#include "util/fs.h"
 #include "util/task.h"
 
 #include <gio/gio.h>
@@ -284,7 +285,7 @@ nuvashalauncher_java_select (GPtrArray  *javas,
 char *
 nuvashalauncher_java_default_dir_path (void)
 {
-  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "java", NULL);
+  return nuvashalauncher_data_get_java_directory ();
 }
 
 char *

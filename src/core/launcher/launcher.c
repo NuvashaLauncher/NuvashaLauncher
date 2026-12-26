@@ -302,6 +302,13 @@ nuvashalauncher_launcher_set_account (NuvashaLauncher *self, const char *account
   return TRUE;
 }
 
+void
+nuvashalauncher_launcher_disable_min_heap (NuvashaLauncher *self)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self));
+  self->disable_min_heap = TRUE;
+}
+
 gboolean
 nuvashalauncher_offline_username_is_valid (const char *name)
 {

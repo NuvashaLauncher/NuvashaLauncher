@@ -218,7 +218,7 @@ These messages come from the shared download layer and are reused by instance cr
 | The file or folder was not found. Check its location. | A source or destination path disappeared. |
 | The destination already exists. Choose another location. | A file or directory is already at the target path. |
 
-**Diagnose:** retry first. If the failure repeats, check the instance directory and the cache path (`~/.cache/nuvashalauncher` or the Flatpak equivalent), free space, and file ownership. `nuvashalauncher --clear-cache` clears the global download cache; installed instance content is not removed.
+**Diagnose:** retry first. If the failure repeats, check the instance directory and the cache path (`~/.cache/nuvashalauncher` or the Flatpak equivalent), free space, and file ownership. `nuvashalauncher --clear-cache` clears the launcher cache directory, including cached downloads, images, and metadata; installed instance content is not removed.
 
 **External?** Connection, HTTP and rate-limit failures usually come from the remote service. If browsing Modrinth works but one file fails, it is probably that file or project; if every network action fails, check the local connection first.
 

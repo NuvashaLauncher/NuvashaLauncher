@@ -507,8 +507,7 @@ request_new (const char         *version_id,
   request->version_id = g_strdup (version_id);
   request->data_dir = data_dir != NULL
                         ? g_strdup (data_dir)
-                        : g_build_filename (g_get_user_data_dir (),
-                                            NUVASHALAUNCHER_RESOLVE_DATA_SUBDIR, NULL);
+                        : nuvashalauncher_data_get_minecraft_directory ();
   request->libraries_dir =
     g_build_filename (request->data_dir, "libraries", NULL);
   request->assets_dir = g_build_filename (request->data_dir, "assets", NULL);

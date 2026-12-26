@@ -14,9 +14,12 @@ Each instance stores its own `instance.json` (and `modpack.json` if installed fr
 | In the data or cache directory | Contents |
 | --- | --- |
 | Desktop secret store (`libsecret`) | Account profiles, active account, and Microsoft credentials (XDG Secret Portal in Flatpak) |
+| Data root, `external-instances.json`, `portal-shortcuts.json` | Registry of instances stored outside `instances/` and Flatpak portal desktop shortcuts |
 | Data root, `java/` | Launcher-managed Java installations |
-| Data root, `assets/`, `libraries/`, `versions/`, `natives/`, `logging/` | Shared Minecraft files. Keep these for offline play or download them again as needed. |
-| Cache root, `api/`, `files/`, `icons/`, `versions/`, `skins/` | API responses, cached downloads, images, and version metadata |
+| Data root, `minecraft/{assets,libraries,versions,natives,logging,loaders}/` | Shared Minecraft and mod-loader runtime files. Keep these for offline play or download them again as needed. |
+| Cache root, `modrinth/{api,files}/`, `curseforge/{api,files}/`, `api/`, `files/`, `images/{external,local,capes}/`, `versions/`, `java-cache.json` | Provider and shared API responses, reusable downloads, cached icons/capes, version metadata, and Java probe results |
+
+Downloaded modpack archives and unpacking directories are staged in the system temporary directory, and abandoned staging files left after a crash are cleaned up automatically on startup.
 
 Preferences use GSettings. They are separate from per-instance `instance.json` files and are not included in an instance export.
 

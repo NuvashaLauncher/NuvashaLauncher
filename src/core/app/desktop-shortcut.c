@@ -184,7 +184,7 @@ write_desktop_file (const char *dir,
     return FALSE;
 
   g_autofree char *path = g_build_filename (dir, filename, NULL);
-  if (!g_file_set_contents (path, contents, -1, error))
+  if (!nuvashalauncher_fs_replace_contents (path, contents, -1, 0644, error))
     return FALSE;
 
   if (out_path != NULL)
@@ -247,8 +247,112 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,
 static char *
 portal_shortcuts_registry_path (void)
 {
-  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher",
-                           "portal-shortcuts.json", NULL);
+  return nuvashalauncher_data_get_portal_shortcuts_file ();
+}
+
+static int
+cmp_shortcut_key (gconstpointer a, gconstpointer b)
+{
+  return g_strcmp0 (*(const char * const *) a, *(const char * const *) b);
+}
+
+static GHashTable *
+portal_shortcuts_load_map (const char *path)
+{
+  GHashTable *map = g_hash_table_new_full (
+    g_str_hash, g_str_equal, g_free, (GDestroyNotify) g_ptr_array_unref);
+
+  if (!g_file_test (path, G_FILE_TEST_EXISTS))
+    return map;
+
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  if (!json_parser_load_from_file (parser, path, NULL))
+    return map;
+
+  JsonNode *root = json_parser_get_root (parser);
+  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+    return map;
+
+  JsonObject *root_obj = json_node_get_object (root);
+  JsonObject *entries = root_obj;
+  if (json_object_has_member (root_obj, "shortcuts"))
+    {
+      JsonNode *shortcuts_node = json_object_get_member (root_obj, "shortcuts");
+      if (shortcuts_node == NULL || !JSON_NODE_HOLDS_OBJECT (shortcuts_node))
+        return map;
+      entries = json_node_get_object (shortcuts_node);
+    }
+
+  g_autoptr (GList) members = json_object_get_members (entries);
+  for (GList *l = members; l != NULL; l = l->next)
+    {
+      const char *key = l->data;
+      if (entries == root_obj && g_strcmp0 (key, "schema_version") == 0)
+        continue;
+      JsonNode *member = json_object_get_member (entries, key);
+      if (member == NULL || !JSON_NODE_HOLDS_ARRAY (member))
+        continue;
+      JsonArray *arr = json_node_get_array (member);
+      GPtrArray *list = g_ptr_array_new_with_free_func (g_free);
+      guint len = json_array_get_length (arr);
+      for (guint i = 0; i < len; i++)
+        {
+          const char *item = json_array_get_string_element (arr, i);
+          if (item != NULL && *item != '\0')
+            g_ptr_array_add (list, g_strdup (item));
+        }
+      g_hash_table_insert (map, g_strdup (key), list);
+    }
+
+  return map;
+}
+
+static void
+portal_shortcuts_save_map (const char *path, GHashTable *map)
+{
+  g_autoptr (GPtrArray) sorted_keys = g_ptr_array_new ();
+  GHashTableIter iter;
+  gpointer k = NULL;
+  gpointer v = NULL;
+  g_hash_table_iter_init (&iter, map);
+  while (g_hash_table_iter_next (&iter, &k, &v))
+    g_ptr_array_add (sorted_keys, k);
+  g_ptr_array_sort (sorted_keys, cmp_shortcut_key);
+
+  g_autoptr (JsonBuilder) builder = json_builder_new ();
+  json_builder_begin_object (builder);
+  json_builder_set_member_name (builder, "schema_version");
+  json_builder_add_int_value (builder, 1);
+  json_builder_set_member_name (builder, "shortcuts");
+  json_builder_begin_object (builder);
+  for (guint i = 0; i < sorted_keys->len; i++)
+    {
+      const char *instance_key = g_ptr_array_index (sorted_keys, i);
+      GPtrArray *list = g_hash_table_lookup (map, instance_key);
+      if (list == NULL || list->len == 0)
+        continue;
+      json_builder_set_member_name (builder, instance_key);
+      json_builder_begin_array (builder);
+      for (guint j = 0; j < list->len; j++)
+        json_builder_add_string_value (builder, g_ptr_array_index (list, j));
+      json_builder_end_array (builder);
+    }
+  json_builder_end_object (builder);
+  json_builder_end_object (builder);
+
+  g_autoptr (JsonGenerator) gen = json_generator_new ();
+  g_autoptr (JsonNode) root = json_builder_get_root (builder);
+  json_generator_set_pretty (gen, TRUE);
+  json_generator_set_indent (gen, 2);
+  json_generator_set_root (gen, root);
+  gsize len = 0;
+  g_autofree char *data = json_generator_to_data (gen, &len);
+  if (data == NULL)
+    return;
+
+  g_autofree char *dir = g_path_get_dirname (path);
+  if (nuvashalauncher_fs_make_directory (dir, 0755, NULL))
+    nuvashalauncher_fs_replace_contents (path, data, (gssize) len, 0644, NULL);
 }
 
 static void
@@ -259,37 +363,7 @@ portal_shortcuts_record (const char *instance_id, const char *desktop_file_id)
     return;
 
   g_autofree char *path = portal_shortcuts_registry_path ();
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  g_autoptr (JsonBuilder) builder = json_builder_new ();
-  g_autoptr (GHashTable) map = g_hash_table_new_full (
-    g_str_hash, g_str_equal, g_free, (GDestroyNotify) g_ptr_array_unref);
-
-  if (g_file_test (path, G_FILE_TEST_EXISTS) &&
-      json_parser_load_from_file (parser, path, NULL))
-    {
-      JsonNode *root = json_parser_get_root (parser);
-      if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
-        {
-          JsonObject *obj = json_node_get_object (root);
-          g_autoptr (GList) members = json_object_get_members (obj);
-          for (GList *l = members; l != NULL; l = l->next)
-            {
-              const char *key = l->data;
-              JsonArray *arr = json_object_get_array_member (obj, key);
-              if (arr == NULL)
-                continue;
-              GPtrArray *list = g_ptr_array_new_with_free_func (g_free);
-              guint len = json_array_get_length (arr);
-              for (guint i = 0; i < len; i++)
-                {
-                  const char *item = json_array_get_string_element (arr, i);
-                  if (item != NULL && *item != '\0')
-                    g_ptr_array_add (list, g_strdup (item));
-                }
-              g_hash_table_insert (map, g_strdup (key), list);
-            }
-        }
-    }
+  g_autoptr (GHashTable) map = portal_shortcuts_load_map (path);
 
   GPtrArray *ids = g_hash_table_lookup (map, instance_id);
   if (ids == NULL)
@@ -307,29 +381,7 @@ portal_shortcuts_record (const char *instance_id, const char *desktop_file_id)
   if (!found)
     g_ptr_array_add (ids, g_strdup (desktop_file_id));
 
-  json_builder_begin_object (builder);
-  GHashTableIter iter;
-  gpointer k = NULL;
-  gpointer v = NULL;
-  g_hash_table_iter_init (&iter, map);
-  while (g_hash_table_iter_next (&iter, &k, &v))
-    {
-      GPtrArray *list = v;
-      json_builder_set_member_name (builder, k);
-      json_builder_begin_array (builder);
-      for (guint i = 0; i < list->len; i++)
-        json_builder_add_string_value (builder, g_ptr_array_index (list, i));
-      json_builder_end_array (builder);
-    }
-  json_builder_end_object (builder);
-
-  g_autoptr (JsonGenerator) gen = json_generator_new ();
-  g_autoptr (JsonNode) root = json_builder_get_root (builder);
-  json_generator_set_root (gen, root);
-  g_autofree char *data = json_generator_to_data (gen, NULL);
-  g_autofree char *dir = g_path_get_dirname (path);
-  nuvashalauncher_fs_make_directory (dir, 0755, NULL);
-  g_file_set_contents (path, data, -1, NULL);
+  portal_shortcuts_save_map (path, map);
 }
 
 static guint
@@ -339,28 +391,19 @@ portal_shortcuts_remove_for_instance (const char *instance_id)
   if (!g_file_test (path, G_FILE_TEST_EXISTS))
     return 0;
 
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_file (parser, path, NULL))
-    return 0;
-
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    return 0;
-
-  JsonObject *obj = json_node_get_object (root);
-  if (!json_object_has_member (obj, instance_id))
+  g_autoptr (GHashTable) map = portal_shortcuts_load_map (path);
+  GPtrArray *ids = g_hash_table_lookup (map, instance_id);
+  if (ids == NULL)
     return 0;
 
   g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
   guint removed = 0;
 
-  JsonArray *arr = json_object_get_array_member (obj, instance_id);
-  if (arr != NULL && bus != NULL)
+  if (bus != NULL)
     {
-      guint len = json_array_get_length (arr);
-      for (guint i = 0; i < len; i++)
+      for (guint i = 0; i < ids->len; i++)
         {
-          const char *desktop_id = json_array_get_string_element (arr, i);
+          const char *desktop_id = g_ptr_array_index (ids, i);
           if (desktop_id == NULL || *desktop_id == '\0')
             continue;
           GVariantBuilder opts;
@@ -374,11 +417,8 @@ portal_shortcuts_remove_for_instance (const char *instance_id)
         }
     }
 
-  json_object_remove_member (obj, instance_id);
-  g_autoptr (JsonGenerator) gen = json_generator_new ();
-  json_generator_set_root (gen, root);
-  g_autofree char *data = json_generator_to_data (gen, NULL);
-  g_file_set_contents (path, data, -1, NULL);
+  g_hash_table_remove (map, instance_id);
+  portal_shortcuts_save_map (path, map);
   return removed;
 }
 

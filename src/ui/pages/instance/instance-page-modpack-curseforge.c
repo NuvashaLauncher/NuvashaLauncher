@@ -539,7 +539,7 @@ cf_update_extract_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       return;
     }
 
-  up->staging_dir = g_dir_make_tmp ("nuvasha-cfupdate-XXXXXX", &error);
+  up->staging_dir = nuvashalauncher_modpack_create_staging_dir ("cfupdate", &error);
   if (up->staging_dir == NULL)
     {
       g_task_return_error (task, g_steal_pointer (&error));
@@ -617,17 +617,13 @@ instance_page_start_cf_modpack_update (NuvashaLauncherInstancePage *page,
   if (lock_fd < 0)
     return;
 
-  g_autofree char *cache_dir = g_build_filename (g_get_user_cache_dir (), "nuvashalauncher", NULL);
-  g_mkdir_with_parents (cache_dir, 0700);
-  g_autofree char *zip_path = g_build_filename (cache_dir, "cf-pack-update-XXXXXX.zip", NULL);
-  int fd = g_mkstemp_full (zip_path, 0, 0600);
-  if (fd < 0)
+  g_autofree char *zip_path = nuvashalauncher_modpack_create_temp_archive (NULL);
+  if (zip_path == NULL)
     {
       g_clear_fd (&lock_fd, NULL);
       instance_page_show_toast (page, _("Pack could not be fetched"));
       return;
     }
-  close (fd);
 
   CfModpackUpdate *up = g_new0 (CfModpackUpdate, 1);
   up->lock_fd = lock_fd;

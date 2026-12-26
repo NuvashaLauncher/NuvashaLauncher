@@ -112,19 +112,20 @@ Base directories follow GLib's XDG user-data and user-cache paths:
 | Data | Location |
 | --- | --- |
 | Instance metadata | `<instance>/instance.json` (self-contained, portable, `schema_version: 1`) |
-| External instance paths | `<user data>/nuvashalauncher/external-instances.json` (only for instances outside `instances/`) |
+| External instance paths | `<user data>/nuvashalauncher/external-instances.json` (`schema_version: 1`, only for instances outside `instances/`) |
+| Portal desktop shortcuts | `<user data>/nuvashalauncher/portal-shortcuts.json` (`schema_version: 1`, Flatpak Dynamic Launcher shortcut registry) |
 | Modpack metadata | `<instance>/modpack.json` (provider, IDs, ISO-8601 `published_at`, sorted managed `files[]`) |
 | Instance directories | `<user data>/nuvashalauncher/instances/<folder>` by default (or custom path) |
 | Content metadata index | `<instance>/{mods,resourcepacks,shaderpacks}/.index.json`, `<world>/datapacks/.index.json` (`schema_version: 1`, sorted, pretty-printed) |
 | Accounts & active account | `libsecret` (XDG Secret Portal in Flatpak; desktop Secret Service natively) |
-| Shared game files & loaders | `<user data>/nuvashalauncher/` |
+| Shared game files & loaders | `<user data>/nuvashalauncher/minecraft/{assets,libraries,versions,natives,logging,loaders}/` |
 | Launcher Java runtimes | `<user data>/nuvashalauncher/java/` |
 | Saved skins | `<user data>/nuvashalauncher/skins/` |
-| Cached capes | `<user cache>/nuvashalauncher/capes/` |
+| Image cache | `<user cache>/nuvashalauncher/images/{external,local,capes}/` |
 | Version metadata cache | `<user cache>/nuvashalauncher/versions/` |
-| Icon & fallback schema cache | `<user cache>/nuvashalauncher/icons/`, `<user cache>/nuvashalauncher/schemas/` |
-| API & hash cache | `<user cache>/nuvashalauncher/` |
-| Java probe cache | `<user cache>/nuvashalauncher/java-cache.json` |
+| Provider API & file caches | `<user cache>/nuvashalauncher/modrinth/{api,files}/`, `<user cache>/nuvashalauncher/curseforge/{api,files}/` |
+| Shared API & file caches | `<user cache>/nuvashalauncher/api/`, `<user cache>/nuvashalauncher/files/` |
+| Java probe cache | `<user cache>/nuvashalauncher/java-cache.json` (`schema_version: 1`) |
 | Preferences | GSettings (`io.github.nuvashalauncher.nuvashalauncher`) |
 
 Complete document writes use temporary files and atomic replacement.

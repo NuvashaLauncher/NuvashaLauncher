@@ -462,9 +462,8 @@ write_map_sync (const char *folder, GHashTable *map, GError **error)
   gsize length = 0;
   g_autofree char *data = map_to_json (folder, map, &length);
   g_autoptr (GError) local_error = NULL;
-  if (!g_file_set_contents_full (index_path, data, (gssize) length,
-                                 G_FILE_SET_CONTENTS_CONSISTENT, 0644,
-                                 &local_error))
+  if (!nuvashalauncher_fs_replace_contents (index_path, data, (gssize) length,
+                                            0644, &local_error))
     {
       g_set_error (error, NUVASHALAUNCHER_CONTENT_INDEX_ERROR,
                    NUVASHALAUNCHER_CONTENT_INDEX_ERROR_INVALID,

@@ -242,6 +242,15 @@ gboolean nuvashalauncher_modpack_recover_update (NuvashaLauncherInstance *instan
                                                     gboolean *recovered, GError **error);
 void nuvashalauncher_modpack_clear_recovery (NuvashaLauncherInstance *instance);
 
+char *nuvashalauncher_modpack_create_temp_archive (GError **error);
+char *nuvashalauncher_modpack_create_staging_dir (const char *tag, GError **error);
+guint nuvashalauncher_modpack_cleanup_abandoned_staging_in_dir (const char *tmp_dir,
+                                                                gint64      max_age_seconds);
+guint nuvashalauncher_modpack_cleanup_abandoned_staging (gint64 max_age_seconds);
+NuvashaLauncherTaskScope *nuvashalauncher_modpack_cleanup_abandoned_staging_async (
+  gint64              max_age_seconds,
+  GAsyncReadyCallback callback,
+  gpointer            user_data);
 gboolean nuvashalauncher_modpack_remove_archive (const char *path, GError **error);
 gboolean nuvashalauncher_modpack_install_icon (NuvashaLauncherInstanceManager *manager,
                                    NuvashaLauncherInstance *instance,

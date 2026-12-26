@@ -54,8 +54,7 @@ import_prism_zip (NuvashaLauncherInstanceManager *manager,
                   const char                     *custom_name,
                   gboolean                        json_output)
 {
-  g_autofree char *instances_root = g_build_filename (
-    g_get_user_data_dir (), "nuvashalauncher", "instances", NULL);
+  g_autofree char *instances_root = nuvashalauncher_data_get_instances_directory ();
   g_autoptr (GError) error = NULL;
   CliProgressBar progress;
   cli_progress_init (&progress);

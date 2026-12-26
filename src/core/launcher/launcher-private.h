@@ -33,6 +33,7 @@ struct _NuvashaLauncher
   char *pending_quick_play_server;
   char *active_quick_play_world;
   char *active_quick_play_server;
+  gboolean disable_min_heap;
   char *pending_offline_username;
   char *active_offline_username;
 

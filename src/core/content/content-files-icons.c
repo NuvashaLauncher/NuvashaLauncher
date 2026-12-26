@@ -6,6 +6,7 @@
  * installed mods, resource packs, and datapacks. */
 
 #include "content-files-private.h"
+#include "download/cache.h"
 #include "util/fs.h"
 #include "util/task.h"
 
@@ -14,8 +15,7 @@
 char *
 nuvashalauncher_content_local_icon_cache_path (const char *key, char **out_directory)
 {
-  g_autofree char *directory = g_build_filename (
-    g_get_user_cache_dir (), "nuvashalauncher", "icons", "local", NULL);
+  g_autofree char *directory = nuvashalauncher_cache_get_images_local_directory ();
   g_autofree char *digest = g_compute_checksum_for_string (
     G_CHECKSUM_SHA256, key != NULL ? key : "", -1);
   g_autofree char *name = g_strconcat (digest, ".png", NULL);

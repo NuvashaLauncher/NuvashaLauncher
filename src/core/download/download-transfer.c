@@ -92,9 +92,16 @@ publish_ready (GObject *source G_GNUC_UNUSED,
       nuvashalauncher_download_should_global_cache (request->dest_path))
     {
       if (request->global_cache_path == NULL)
-        request->global_cache_path =
-          nuvashalauncher_download_global_cache_path (request->hash_type,
-                                                      request->expected_hash);
+        {
+          NuvashaLauncherCacheProvider provider =
+            request->cache_provider != NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT
+              ? request->cache_provider
+              : nuvashalauncher_download_cache_provider_for_url (request->url);
+          request->global_cache_path =
+            nuvashalauncher_download_global_cache_path_for_provider (provider,
+                                                                     request->hash_type,
+                                                                     request->expected_hash);
+        }
       global_cache_copy (request);
       return;
     }
@@ -236,6 +243,8 @@ download_finish_response (DownloadRequest *request, SoupSession *session, GAsync
       soup_message_headers_remove (req_headers, "Cookie");
       soup_message_headers_remove (req_headers, "If-None-Match");
       soup_message_headers_remove (req_headers, "x-api-key");
+      if (request->auth_header_name != NULL && request->auth_header_name[0] != '\0')
+        soup_message_headers_remove (req_headers, request->auth_header_name);
     }
 
   if (post)
@@ -939,6 +948,18 @@ start_attempt (DownloadRequest *request)
     soup_message_headers_replace (
         soup_message_get_request_headers (request->message), "User-Agent",
          request->user_agent);
+
+  if (request->auth_header_name != NULL && request->auth_header_name[0] != '\0' &&
+      request->auth_header_value != NULL && request->auth_header_value[0] != '\0')
+    soup_message_headers_replace (
+      soup_message_get_request_headers (request->message),
+      request->auth_header_name,
+      request->auth_header_value);
+
+  if (request->json)
+    soup_message_headers_replace (
+      soup_message_get_request_headers (request->message),
+      "Accept", "application/json");
 
   if (request->json && request->cache_etag != NULL)
     soup_message_headers_replace (

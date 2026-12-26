@@ -43,6 +43,139 @@ has_space_for_listed_downloads (const char *directory, const GPtrArray *files)
   return bytes / fs.f_frsize + (bytes % fs.f_frsize != 0) <= fs.f_bavail;
 }
 
+char *
+nuvashalauncher_modpack_create_temp_archive (GError **error)
+{
+  g_autofree char *path = NULL;
+  int fd = g_file_open_tmp ("nuvasha-pack-XXXXXX", &path, error);
+  if (fd < 0)
+    return NULL;
+
+  close (fd);
+  return g_steal_pointer (&path);
+}
+
+char *
+nuvashalauncher_modpack_create_staging_dir (const char *tag, GError **error)
+{
+  g_return_val_if_fail (tag != NULL && *tag != '\0', NULL);
+
+  g_autofree char *tmpl = g_strdup_printf ("nuvasha-%s-XXXXXX", tag);
+  return g_dir_make_tmp (tmpl, error);
+}
+
+static gboolean
+is_abandoned_staging_dir_name (const char *name)
+{
+  return g_str_has_prefix (name, "nuvasha-prism-") ||
+         g_str_has_prefix (name, "nuvasha-cfpack-") ||
+         g_str_has_prefix (name, "nuvasha-cfupdate-");
+}
+
+guint
+nuvashalauncher_modpack_cleanup_abandoned_staging_in_dir (const char *tmp_dir,
+                                                          gint64      max_age_seconds)
+{
+  if (tmp_dir == NULL || *tmp_dir == '\0')
+    return 0;
+
+  GDir *dir = g_dir_open (tmp_dir, 0, NULL);
+  if (dir == NULL)
+    return 0;
+
+  gint64 threshold = max_age_seconds >= 0 ? max_age_seconds : 3600;
+  gint64 now = g_get_real_time () / G_USEC_PER_SEC;
+  uid_t uid = getuid ();
+  const char *name = NULL;
+  guint removed = 0;
+
+  while ((name = g_dir_read_name (dir)) != NULL)
+    {
+      gboolean is_pack_file = g_str_has_prefix (name, "nuvasha-pack-");
+      gboolean is_staging_dir = !is_pack_file && is_abandoned_staging_dir_name (name);
+
+      if (!is_pack_file && !is_staging_dir)
+        continue;
+
+      g_autofree char *path = g_build_filename (tmp_dir, name, NULL);
+      GStatBuf st;
+
+      if (g_lstat (path, &st) != 0 || st.st_uid != uid)
+        continue;
+
+      if (threshold > 0 && now - (gint64) st.st_mtime < threshold)
+        continue;
+
+      if (is_pack_file && S_ISREG (st.st_mode))
+        {
+          if (g_unlink (path) == 0)
+            removed++;
+        }
+      else if (is_staging_dir && S_ISDIR (st.st_mode))
+        {
+          nuvashalauncher_fs_remove_tree (path);
+          if (!g_file_test (path, G_FILE_TEST_EXISTS))
+            removed++;
+        }
+    }
+
+  g_dir_close (dir);
+  return removed;
+}
+
+guint
+nuvashalauncher_modpack_cleanup_abandoned_staging (gint64 max_age_seconds)
+{
+  return nuvashalauncher_modpack_cleanup_abandoned_staging_in_dir (
+    g_get_tmp_dir (), max_age_seconds);
+}
+
+typedef struct {
+  gint64 max_age_seconds;
+  NuvashaLauncherTaskScope *scope;
+} StagingCleanupData;
+
+static void
+staging_cleanup_data_free (StagingCleanupData *data)
+{
+  if (data == NULL)
+    return;
+  g_clear_pointer (&data->scope, nuvashalauncher_task_scope_unref);
+  g_free (data);
+}
+
+static void
+staging_cleanup_thread (GTask        *task G_GNUC_UNUSED,
+                        gpointer      source_object G_GNUC_UNUSED,
+                        gpointer      task_data,
+                        GCancellable *cancellable G_GNUC_UNUSED)
+{
+  StagingCleanupData *data = task_data;
+
+  nuvashalauncher_modpack_cleanup_abandoned_staging (data->max_age_seconds);
+  if (!nuvashalauncher_task_scope_return_error_if_cancelled (data->scope))
+    nuvashalauncher_task_scope_return_boolean (data->scope, TRUE);
+
+  g_clear_pointer (&data->scope, nuvashalauncher_task_scope_unref);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_modpack_cleanup_abandoned_staging_async (gint64              max_age_seconds,
+                                                         GAsyncReadyCallback callback,
+                                                         gpointer            user_data)
+{
+  g_autoptr (NuvashaLauncherTaskScope) scope =
+    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+  GTask *task = nuvashalauncher_task_scope_task (scope);
+  StagingCleanupData *data = g_new0 (StagingCleanupData, 1);
+
+  data->max_age_seconds = max_age_seconds;
+  data->scope = nuvashalauncher_task_scope_ref (scope);
+  g_task_set_task_data (task, data, (GDestroyNotify) staging_cleanup_data_free);
+  g_task_run_in_thread (task, staging_cleanup_thread);
+  return g_steal_pointer (&scope);
+}
+
 gboolean
 nuvashalauncher_modpack_remove_archive (const char *path, GError **error)
 {

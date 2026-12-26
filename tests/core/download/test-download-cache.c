@@ -584,15 +584,18 @@ test_global_cache_exclusions (void)
   g_autofree char *versions_path = g_build_filename (
     g_get_user_cache_dir (), "nuvashalauncher", "versions", "1.21.json", NULL);
   g_autofree char *icon_path = g_build_filename (
-    g_get_user_cache_dir (), "nuvashalauncher", "icons", "external", "a.png", NULL);
+    g_get_user_cache_dir (), "nuvashalauncher", "images", "external", "a.png", NULL);
   g_autofree char *java_path = g_build_filename (
     g_get_user_data_dir (), "nuvashalauncher", "java", "jdk.tar.gz", NULL);
+  g_autofree char *mc_lib_path = g_build_filename (
+    g_get_user_data_dir (), "nuvashalauncher", "minecraft", "libraries", "a.jar", NULL);
   g_autofree char *mod_path = g_build_filename (
     g_get_user_data_dir (), "nuvashalauncher", "instances", "Inst", "mods", "a.jar", NULL);
 
   g_assert_false (nuvashalauncher_download_should_global_cache (versions_path));
   g_assert_false (nuvashalauncher_download_should_global_cache (icon_path));
   g_assert_false (nuvashalauncher_download_should_global_cache (java_path));
+  g_assert_false (nuvashalauncher_download_should_global_cache (mc_lib_path));
   g_assert_true (nuvashalauncher_download_should_global_cache (mod_path));
 
   g_print ("ok - global cache skips cache root and Java archives\n");
@@ -677,6 +680,79 @@ test_dual_hash_download (void)
   g_print ("ok - dual-hash download verifies both digests in one pass\n");
 }
 
+static void
+test_provider_cache_isolation_and_credentials (void)
+{
+  g_assert_cmpint (
+    nuvashalauncher_download_cache_provider_for_url ("https://api.modrinth.com/v2/search"),
+    ==, NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH);
+  g_assert_cmpint (
+    nuvashalauncher_download_cache_provider_for_url ("https://cdn.modrinth.com/data/abc/mod.jar"),
+    ==, NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH);
+  g_assert_cmpint (
+    nuvashalauncher_download_cache_provider_for_url ("https://api.curseforge.com/v1/mods/search"),
+    ==, NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE);
+  g_assert_cmpint (
+    nuvashalauncher_download_cache_provider_for_url ("https://mediafilez.forgecdn.net/files/1/2/mod.jar"),
+    ==, NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE);
+  g_assert_cmpint (
+    nuvashalauncher_download_cache_provider_for_url ("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"),
+    ==, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT);
+
+  DownloadRequest mr_req = {
+    .url = "https://example.invalid/search",
+    .cache_provider = NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH,
+  };
+  DownloadRequest cf_req_a = {
+    .url = "https://example.invalid/search",
+    .cache_provider = NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE,
+    .auth_header_name = "x-api-key",
+    .auth_header_value = "secret-key-alpha",
+  };
+  DownloadRequest cf_req_b = {
+    .url = "https://example.invalid/search",
+    .cache_provider = NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE,
+    .auth_header_name = "x-api-key",
+    .auth_header_value = "secret-key-beta",
+  };
+  DownloadRequest cf_post_a = {
+    .url = "https://example.invalid/fingerprints/432",
+    .body = "{\"fingerprints\":[1]}",
+    .cache_provider = NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE,
+    .auth_header_name = "x-api-key",
+    .auth_header_value = "secret-key-alpha",
+  };
+  DownloadRequest cf_post_b = {
+    .url = "https://example.invalid/fingerprints/432",
+    .body = "{\"fingerprints\":[2]}",
+    .cache_provider = NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE,
+    .auth_header_name = "x-api-key",
+    .auth_header_value = "secret-key-alpha",
+  };
+
+  g_autofree char *mr_path = nuvashalauncher_download_api_cache_path (&mr_req);
+  g_autofree char *cf_path_a = nuvashalauncher_download_api_cache_path (&cf_req_a);
+  g_autofree char *cf_path_b = nuvashalauncher_download_api_cache_path (&cf_req_b);
+  g_autofree char *cf_post_path_a = nuvashalauncher_download_api_cache_path (&cf_post_a);
+  g_autofree char *cf_post_path_b = nuvashalauncher_download_api_cache_path (&cf_post_b);
+
+  g_assert_nonnull (strstr (mr_path, "/nuvashalauncher/modrinth/api/"));
+  g_assert_nonnull (strstr (cf_path_a, "/nuvashalauncher/curseforge/api/"));
+  g_assert_cmpstr (cf_path_a, !=, cf_path_b);
+  g_assert_cmpstr (cf_post_path_a, !=, cf_post_path_b);
+  g_assert_null (strstr (cf_path_a, "secret-key-alpha"));
+  g_assert_null (strstr (cf_path_b, "secret-key-beta"));
+
+  g_autofree char *mr_file = nuvashalauncher_download_global_cache_path_for_provider (
+    NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, G_CHECKSUM_SHA1, "deadbeef");
+  g_autofree char *cf_file = nuvashalauncher_download_global_cache_path_for_provider (
+    NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE, G_CHECKSUM_SHA1, "deadbeef");
+  g_assert_true (g_str_has_suffix (mr_file, "/nuvashalauncher/modrinth/files/sha1-deadbeef"));
+  g_assert_true (g_str_has_suffix (cf_file, "/nuvashalauncher/curseforge/files/sha1-deadbeef"));
+
+  g_print ("ok - provider cache directories and credential isolation work as expected\n");
+}
+
 int
 main (void)
 {
@@ -696,6 +772,7 @@ main (void)
   test_api_cache_encoding_and_worker ();
   test_global_cache_exclusions ();
   test_dual_hash_download ();
+  test_provider_cache_isolation_and_credentials ();
   finish_download_tests (root);
   return EXIT_SUCCESS;
 }

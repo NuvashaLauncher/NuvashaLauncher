@@ -149,7 +149,6 @@ typedef struct {
   NuvashaLauncherTaskScope *scope;
 } ModpackInstallIconData;
 
-char *modpack_install_create_private_temp_path (GError **error);
 char *modpack_install_unique_instance_name (NuvashaLauncherInstanceManager *manager,
                                             const char                     *base_name);
 void modpack_install_on_icon_finished (GObject      *source,
