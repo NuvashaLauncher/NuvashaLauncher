@@ -6,6 +6,7 @@
 
 #include "modpack.h"
 #include "modpack-private.h"
+#include "content/content-index.h"
 #include "util/json.h"
 
 #include <string.h>
@@ -76,7 +77,7 @@ file_from_node (JsonNode *node, GError **error)
     }
 
   if (!nuvashalauncher_modpack_path_is_safe (path) ||
-      g_str_equal (path, ".index.json") ||
+      g_str_equal (path, NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
       g_str_has_suffix (path, "/.index.json"))
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,

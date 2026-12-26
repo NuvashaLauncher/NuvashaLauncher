@@ -11,7 +11,6 @@
 #include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 
-#define INDEX_FILENAME ".index.json"
 #define INDEX_PROVIDER "Modrinth"
 #define CONTENT_INDEX_SCHEMA_VERSION 1
 
@@ -20,7 +19,7 @@ static GMutex index_io_mutex;
 static char *
 index_file_path_for_folder (const char *folder)
 {
-  return g_build_filename (folder, INDEX_FILENAME, NULL);
+  return g_build_filename (folder, NUVASHALAUNCHER_CONTENT_INDEX_FILENAME, NULL);
 }
 
 char *

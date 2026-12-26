@@ -206,14 +206,14 @@ export_file (ExportRun *run, struct archive *archive, const char *source,
 static gboolean
 export_path_is_launcher_metadata (const char *relative)
 {
-  return g_str_equal (relative, "instance.json") ||
+  return g_str_equal (relative, NUVASHALAUNCHER_INSTANCE_FILE) ||
          g_str_equal (relative, "instance.json.corrupt") ||
          g_str_equal (relative, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
          g_str_equal (relative, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
          g_str_equal (relative, ".nuvasha-modpack-pending") ||
-         g_str_equal (relative, ".index.json") ||
+         g_str_equal (relative, NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
          g_str_equal (relative, ".index.json.corrupt") ||
-         g_str_has_suffix (relative, G_DIR_SEPARATOR_S ".index.json") ||
+         g_str_has_suffix (relative, G_DIR_SEPARATOR_S NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
          g_str_has_suffix (relative, G_DIR_SEPARATOR_S ".index.json.corrupt");
 }
 

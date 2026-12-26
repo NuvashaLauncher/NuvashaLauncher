@@ -391,7 +391,7 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
       if (destination != NULL &&
           (g_str_equal (relative, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
            g_str_equal (relative, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
-           g_str_equal (relative, "instance.json") ||
+           g_str_equal (relative, NUVASHALAUNCHER_INSTANCE_FILE) ||
            g_hash_table_contains (omit, relative)))
         continue;
 
@@ -445,7 +445,7 @@ nuvashalauncher_modpack_write_inventory (NuvashaLauncherModpack *pack, const cha
     return FALSE;
 
   g_autofree char *pending = g_build_filename (directory, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE, NULL);
-  g_autofree char *inst_json = g_build_filename (directory, "instance.json", NULL);
+  g_autofree char *inst_json = g_build_filename (directory, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
   if (g_file_test (path, G_FILE_TEST_EXISTS) ||
       g_file_test (pending, G_FILE_TEST_EXISTS) ||
       g_file_test (inst_json, G_FILE_TEST_EXISTS))
@@ -549,8 +549,8 @@ nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,
   /* Preserve instance.json inside stage before swapping directories so a crash
    * between exchange_directories() and save() never hides the instance on restart. */
   {
-    g_autofree char *src_meta = g_build_filename (directory, "instance.json", NULL);
-    g_autofree char *dst_meta = g_build_filename (stage, "instance.json", NULL);
+    g_autofree char *src_meta = g_build_filename (directory, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
+    g_autofree char *dst_meta = g_build_filename (stage, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
     g_autofree char *meta_bytes = NULL;
     gsize meta_len = 0;
     if (g_file_get_contents (src_meta, &meta_bytes, &meta_len, NULL))

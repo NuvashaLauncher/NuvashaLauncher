@@ -9,6 +9,7 @@
 
 #include "modpack.h"
 #include "modpack-private.h"
+#include "content/content-index.h"
 #include "download/download.h"
 #include "util/fs.h"
 #include "util/task.h"
@@ -224,7 +225,7 @@ extract_entry (struct archive *archive,
     return TRUE;
 
   /* nuvashalauncher's content indexes are launcher metadata, never game files. */
-  if (g_str_equal (relative, ".index.json") ||
+  if (g_str_equal (relative, NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
       g_str_has_suffix (relative, "/.index.json"))
     return TRUE;
 

@@ -430,7 +430,7 @@ modpack_install_dispatch_download (InstallFileOp *op)
     }
 
   if (!nuvashalauncher_modpack_path_is_safe (file->path) ||
-      g_str_equal (file->path, ".index.json") ||
+      g_str_equal (file->path, NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
       g_str_has_suffix (file->path, "/.index.json"))
     {
       g_autoptr (GError) error = NULL;

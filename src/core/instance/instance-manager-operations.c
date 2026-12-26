@@ -6,6 +6,7 @@
  * in nuvashalauncher-instance-manager.c. */
 
 #include "instance-manager-private.h"
+#include "modpack/modpack.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "util/task.h"
@@ -99,7 +100,7 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
         json_generator_set_indent (gen, 2);
         json_generator_set_root (gen, node);
         g_autofree char *json = json_generator_to_data (gen, NULL);
-        g_autofree char *staged_meta = g_build_filename (staged, "instance.json", NULL);
+        g_autofree char *staged_meta = g_build_filename (staged, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
         if (!nuvashalauncher_fs_replace_contents (staged_meta, json, -1, 0644, &error))
           {
             duplicate_data_return_error (data, g_steal_pointer (&error));
@@ -147,14 +148,14 @@ duplicate_copy_filter (const char *name, guint depth, gpointer user_data)
     return TRUE;
 
   /* Never copy per-instance identity or in-flight update markers. */
-  if (g_strcmp0 (name, "instance.json") == 0 ||
+  if (g_strcmp0 (name, NUVASHALAUNCHER_INSTANCE_FILE) == 0 ||
       g_strcmp0 (name, "instance.json.corrupt") == 0 ||
       g_strcmp0 (name, ".modpack-update-pending.json") == 0 ||
       g_strcmp0 (name, ".nuvasha-modpack-pending") == 0)
     return FALSE;
 
   /* Only carry modpack.json when both mods and configs are copied. */
-  if (g_strcmp0 (name, "modpack.json") == 0)
+  if (g_strcmp0 (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) == 0)
     return (flags & NUVASHALAUNCHER_DUPLICATE_MODS) != 0 &&
            (flags & NUVASHALAUNCHER_DUPLICATE_CONFIGS) != 0;
 

@@ -34,14 +34,14 @@ path_is_safe_rel (const char *rel)
 
   /* Block reserved launcher metadata files from being overwritten by archives. */
   if (n == 1 &&
-      (g_str_equal (parts[0], "instance.json") ||
+      (g_str_equal (parts[0], NUVASHALAUNCHER_INSTANCE_FILE) ||
        g_str_equal (parts[0], "instance.json.corrupt") ||
        g_str_equal (parts[0], NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
        g_str_equal (parts[0], ".modpack-update-pending.json") ||
        g_str_equal (parts[0], ".nuvasha-modpack-pending")))
     return FALSE;
   if (n > 0 &&
-      (g_str_equal (parts[n - 1], ".index.json") ||
+      (g_str_equal (parts[n - 1], NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
        g_str_equal (parts[n - 1], ".index.json.corrupt")))
     return FALSE;
 

@@ -776,7 +776,7 @@ remove_instance_and_save (NuvashaLauncherInstanceManager *self,
 
   if (dir != NULL)
     {
-      g_autofree char *inst_json = g_build_filename (dir, "instance.json", NULL);
+      g_autofree char *inst_json = g_build_filename (dir, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
       nuvashalauncher_fs_unlink (inst_json, NULL);
     }
 

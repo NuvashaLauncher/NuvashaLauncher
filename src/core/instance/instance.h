@@ -27,6 +27,8 @@ typedef enum {
   NUVASHALAUNCHER_LOADER_CUSTOM,
 } NuvashaLauncherLoader;
 
+#define NUVASHALAUNCHER_INSTANCE_FILE "instance.json"
+
 #define NUVASHALAUNCHER_TYPE_INSTANCE (nuvashalauncher_instance_get_type ())
 
 G_DECLARE_FINAL_TYPE (NuvashaLauncherInstance, nuvashalauncher_instance, NUVASHALAUNCHER, INSTANCE, GObject)

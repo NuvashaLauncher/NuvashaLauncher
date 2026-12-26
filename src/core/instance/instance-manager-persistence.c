@@ -10,7 +10,6 @@
 #include <json-glib/json-glib.h>
 #include <string.h>
 
-#define INSTANCE_FILE "instance.json"
 #define INSTANCE_SCHEMA_VERSION 1
 #define CORRUPT_SUFFIX ".corrupt"
 #define SAVE_DEBOUNCE_MS 200
@@ -176,7 +175,7 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
                        item->directory, local_error->message);
           return FALSE;
         }
-      g_autofree char *path = g_build_filename (item->directory, INSTANCE_FILE, NULL);
+      g_autofree char *path = g_build_filename (item->directory, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
       if (!nuvashalauncher_fs_replace_contents (path, item->json, -1, 0644, &local_error))
         {
           g_mutex_unlock (&self->save_io_mutex);
@@ -442,7 +441,7 @@ quarantine_corrupt_file (const char *path)
 static NuvashaLauncherInstance *
 load_single_instance_json (const char *dir)
 {
-  g_autofree char *path = g_build_filename (dir, INSTANCE_FILE, NULL);
+  g_autofree char *path = g_build_filename (dir, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
   g_autofree char *contents = NULL;
   gsize length = 0;
   g_autoptr (GError) local_error = NULL;

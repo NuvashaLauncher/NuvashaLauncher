@@ -305,8 +305,8 @@ cf_path_is_safe (const char *rel)
   g_auto (GStrv) parts = g_strsplit (rel, "/", -1);
   for (guint i = 0; parts[i] != NULL; i++)
     {
-      if (g_str_equal (parts[i], ".index.json") ||
-          g_str_equal (parts[i], "instance.json") ||
+      if (g_str_equal (parts[i], NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
+          g_str_equal (parts[i], NUVASHALAUNCHER_INSTANCE_FILE) ||
           g_str_equal (parts[i], NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
           g_str_equal (parts[i], NUVASHALAUNCHER_MODPACK_RECOVERY_FILE))
         return FALSE;
@@ -567,7 +567,7 @@ export_overrides_dir (struct archive   *a,
       if (name[0] == '.')
         continue;
       if (rel_prefix[0] == '\0' &&
-          (g_str_equal (name, "instance.json") ||
+          (g_str_equal (name, NUVASHALAUNCHER_INSTANCE_FILE) ||
            g_str_equal (name, "instance.json.corrupt") ||
            g_str_equal (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
            g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||

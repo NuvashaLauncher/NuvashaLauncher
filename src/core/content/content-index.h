@@ -12,6 +12,8 @@
 
 G_BEGIN_DECLS
 
+#define NUVASHALAUNCHER_CONTENT_INDEX_FILENAME ".index.json"
+
 #define NUVASHALAUNCHER_CONTENT_INDEX_ERROR (nuvashalauncher_content_index_error_quark ())
 
 typedef enum {
