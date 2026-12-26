@@ -2796,8 +2796,8 @@ msgid "Cache"
 msgstr "缓存"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "缓存 Modrinth API 响应"
+msgid "Cache API responses"
+msgstr "缓存 API 响应"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

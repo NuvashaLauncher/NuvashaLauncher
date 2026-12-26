@@ -2886,8 +2886,8 @@ msgid "Cache"
 msgstr "Кэш"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "Кэшировать ответы API Modrinth"
+msgid "Cache API responses"
+msgstr "Кэшировать ответы API"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

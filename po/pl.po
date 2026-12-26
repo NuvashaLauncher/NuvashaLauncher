@@ -2890,8 +2890,8 @@ msgid "Cache"
 msgstr "Pamięć podręczna"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "Buforuj odpowiedzi API Modrinth"
+msgid "Cache API responses"
+msgstr "Buforuj odpowiedzi API"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

@@ -2850,8 +2850,8 @@ msgid "Cache"
 msgstr "Bộ nhớ đệm"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "Phản hồi API Modrinth của bộ đệm"
+msgid "Cache API responses"
+msgstr "Lưu đệm phản hồi API"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

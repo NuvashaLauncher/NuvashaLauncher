@@ -2874,8 +2874,8 @@ msgid "Cache"
 msgstr "Välimuisti"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "Tallenna Modrinth API -vastaukset välimuistiin"
+msgid "Cache API responses"
+msgstr "Tallenna API-vastaukset välimuistiin"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

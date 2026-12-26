@@ -2888,8 +2888,8 @@ msgid "Cache"
 msgstr "Cache"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "Uložte odpovědi Modrinth API do mezipaměti"
+msgid "Cache API responses"
+msgstr "Ukládat odpovědi API do mezipaměti"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

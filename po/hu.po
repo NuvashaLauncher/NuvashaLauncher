@@ -2884,8 +2884,8 @@ msgid "Cache"
 msgstr "Gyorsítótár"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "Gyorsítótárazza a Modrinth API válaszait"
+msgid "Cache API responses"
+msgstr "API-válaszok gyorsítótárazása"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

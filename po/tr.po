@@ -2880,8 +2880,8 @@ msgid "Cache"
 msgstr "Önbellek"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "Modrinth API yanıtlarını önbelleğe al"
+msgid "Cache API responses"
+msgstr "API yanıtlarını önbelleğe al"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

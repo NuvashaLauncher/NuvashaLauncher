@@ -2865,8 +2865,8 @@ msgid "Cache"
 msgstr "キャッシュ"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "Modrinth API 応答をキャッシュ"
+msgid "Cache API responses"
+msgstr "API 応答をキャッシュ"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"

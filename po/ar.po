@@ -2953,8 +2953,8 @@ msgid "Cache"
 msgstr "مخبأ"
 
 #: resources/ui/preferences-dialog.ui
-msgid "Cache Modrinth API responses"
-msgstr "استجابات واجهة برمجة تطبيقات Modrinth لذاكرة التخزين المؤقت"
+msgid "Cache API responses"
+msgstr "تخزين استجابات واجهة برمجة التطبيقات مؤقتًا"
 
 #: resources/ui/preferences-dialog.ui
 msgid "Cache expiration"
