@@ -56,8 +56,8 @@ test_cli_options_match_man_and_completion (void)
 {
   g_autoptr (GError) error = NULL;
   g_autofree char *cli_path = g_build_filename (NUVASHALAUNCHER_SRC_DIR, "cli", "cli.c", NULL);
-  g_autofree char *man_path = g_build_filename (NUVASHALAUNCHER_DATA_DIR, "man", "nuvashalauncher.1", NULL);
-  g_autofree char *comp_path = g_build_filename (NUVASHALAUNCHER_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
+  g_autofree char *man_path = g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "man", "nuvashalauncher.1", NULL);
+  g_autofree char *comp_path = g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
   g_autofree char *cli_src = NULL;
   g_autofree char *man_raw = NULL;
   g_autofree char *man_text = NULL;

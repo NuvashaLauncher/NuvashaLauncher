@@ -48,7 +48,7 @@ jobs:
 
       - name: Build Arch package
         run: |
-          VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
+          VERSION=$(meson introspect --projectinfo meson.build | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")
           useradd -m builder
           sed -i 's/ debug/ !debug/' /etc/makepkg.conf
           mkdir -p /tmp/archbuild

@@ -4,7 +4,7 @@
 test_inc = include_directories('support', 'core/minecraft', 'core/modpack')
 
 test_c_args = [
-  '-DNUVASHALAUNCHER_DATA_DIR="@0@"'.format(meson.project_source_root() / 'data'),
+  '-DNUVASHALAUNCHER_SOURCE_DATA_DIR="@0@"'.format(meson.project_source_root() / 'data'),
   '-DNUVASHALAUNCHER_BUILD_DIR="@0@"'.format(meson.project_build_root() / 'data'),
   '-DNUVASHALAUNCHER_TEST_FIXTURES="@0@"'.format(meson.project_source_root() / 'tests/fixtures'),
   '-DNUVASHALAUNCHER_SRC_DIR="@0@"'.format(meson.project_source_root() / 'src'),
@@ -15,6 +15,16 @@ test_c_args = [
 
 test_wrapper = meson.project_source_root() / 'tests/support/test-wrapper.sh'
 schema_dir = meson.project_build_root() / 'data/schemas'
+
+if get_option('b_sanitize').contains('address')
+  add_test_setup('asan',
+    env: {
+      'ASAN_OPTIONS': 'detect_leaks=1:halt_on_error=1',
+      'LSAN_OPTIONS': 'detect_leaks=1:exitcode=1:suppressions=' + (meson.project_source_root() / 'tests/support/gtk-lsan.supp'),
+    },
+    is_default: true,
+  )
+endif
 
 # Pure core/project tests link ONLY against core + util (no GTK/libadwaita).
 core_test_sources = [

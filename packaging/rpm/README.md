@@ -17,7 +17,7 @@ sudo dnf install rpm-build rpmdevtools \
 From the repository root, create the source tarball and build the RPM:
 
 ```sh
-VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
+VERSION=$(meson introspect --projectinfo meson.build | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")
 rpmdev-setuptree
 git archive --format=tar.gz --prefix="nuvashalauncher-${VERSION}/" HEAD \
   -o ~/rpmbuild/SOURCES/"nuvashalauncher-${VERSION}.tar.gz"

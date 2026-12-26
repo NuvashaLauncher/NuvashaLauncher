@@ -544,7 +544,7 @@ test_extended_cli_commands (void)
 
     /* Run Bash completion against the real CLI and fixtures. */
     g_autofree char *completion_path =
-      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
+      g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
     char *completion_argv[] = {
       "bash", "--noprofile", "--norc", "-ec",
       "export XDG_DATA_HOME=$3; source \"$1\"; bin=$2; "
@@ -647,14 +647,14 @@ test_extended_cli_commands (void)
      * and in the man page data/man/nuvashalauncher.1. */
     g_assert_true (extra[4].exited && extra[4].exit_status == 0);
     g_autofree char *bash_path =
-      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
+      g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
     g_autofree char *bash_text = NULL;
     g_autoptr (GError) bash_err = NULL;
     g_assert_true (g_file_get_contents (bash_path, &bash_text, NULL, &bash_err));
     g_assert_no_error (bash_err);
 
     g_autofree char *man_path =
-      g_build_filename (NUVASHALAUNCHER_DATA_DIR, "man", "nuvashalauncher.1", NULL);
+      g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "man", "nuvashalauncher.1", NULL);
     g_autofree char *man_text = NULL;
     g_autoptr (GError) man_err = NULL;
     g_assert_true (g_file_get_contents (man_path, &man_text, NULL, &man_err));

@@ -1,6 +1,6 @@
 Name:           nuvashalauncher
 # The version lives only in meson.build: pass it with
-# --define "_version $(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)".
+# --define "_version $(meson introspect --projectinfo meson.build | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")".
 Version:        %{?_version}%{!?_version:%{error:define _version from meson.build}}
 Release:        1%{?dist}
 Summary:        Simple, powerful Minecraft launcher

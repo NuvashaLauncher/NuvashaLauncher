@@ -60,7 +60,7 @@ jobs:
 
       - name: Build DEB package
         run: |
-          VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
+          VERSION=$(meson introspect --projectinfo meson.build | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")
           tar --exclude='./.git' --exclude='./build' --exclude='./build-debug' --exclude='./dist' --exclude='./debian' \
             --transform="s,^\.,nuvashalauncher-${VERSION}," \
             -czf "../nuvashalauncher_${VERSION}.orig.tar.gz" .

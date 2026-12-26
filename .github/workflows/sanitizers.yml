@@ -49,8 +49,6 @@ jobs:
           ccache --zero-stats
           {
             meson setup build-debug --buildtype=debugoptimized -Db_sanitize=address,undefined -Dwerror=true &&
-            ASAN_OPTIONS="detect_leaks=1:halt_on_error=1" \
-            LSAN_OPTIONS="detect_leaks=1:exitcode=1:suppressions=${PWD}/tests/support/gtk-lsan.supp" \
             dbus-run-session -- meson test -C build-debug --print-errorlogs
           } 2>&1 | tee /tmp/out.log || { grep -v '^$' /tmp/out.log | tail -n 40 | sed 's/^/::error::/'; exit 1; }
 

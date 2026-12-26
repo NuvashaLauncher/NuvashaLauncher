@@ -15,7 +15,7 @@ sudo pacman -S --needed base-devel meson ninja gettext pkgconf desktop-file-util
 From the repository root, create the source archive and run `makepkg`:
 
 ```sh
-VERSION=$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)
+VERSION=$(meson introspect --projectinfo meson.build | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")
 git archive --format=tar.gz --prefix="nuvashalauncher-${VERSION}/" HEAD \
   -o packaging/arch/"nuvashalauncher-${VERSION}.tar.gz"
 (cd packaging/arch && _pkgver="${VERSION}" makepkg -sf)

@@ -7,7 +7,7 @@
 set -euo pipefail
 
 cd "${MESON_SOURCE_ROOT:-.}"
-VERSION="$(sed -n "s/^[[:space:]]*version:[[:space:]]*'\([^']*\)'.*/\1/p" meson.build | head -n1)"
+VERSION="$(meson introspect --projectinfo meson.build | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")"
 
 if ! command -v flatpak >/dev/null 2>&1; then
   echo "SKIP test-flatpak-runtime: flatpak is unavailable"
