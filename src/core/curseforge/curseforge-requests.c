@@ -19,23 +19,93 @@ static const char *default_api_key = NUVASHALAUNCHER_CURSEFORGE_API_KEY;
 static const char *default_api_key = NULL;
 #endif
 
-static char *custom_api_key = NULL;
-static char *custom_base_url = NULL;
-static SoupSession *cf_session = NULL;
-static GHashTable *cf_get_cache = NULL;
+#define CF_CACHE_TTL_USEC (5 * 60 * G_USEC_PER_SEC)
+#define CF_CACHE_MAX_ENTRIES 128
+#define CF_MAX_ATTEMPTS 3
+#define CF_BATCH_CHUNK_SIZE 100u
+
+typedef struct {
+  GBytes *body;
+  gint64 stored_usec;
+} CfCacheEntry;
+
+struct _NuvashaLauncherCurseforgeClient {
+  GObject parent_instance;
+
+  char *custom_api_key;
+  char *custom_base_url;
+  SoupSession *session;
+  GHashTable *get_cache; /* url -> CfCacheEntry* */
+  GHashTable *in_flight; /* url -> CfInFlight* */
+};
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherCurseforgeClient, nuvashalauncher_curseforge_client,
+                     G_TYPE_OBJECT)
+
+static NuvashaLauncherCurseforgeClient *default_cf_client = NULL;
 
 static void
-cf_cache_clear (void)
+nuvashalauncher_curseforge_client_dispose (GObject *object)
 {
-  if (cf_get_cache != NULL)
-    g_hash_table_remove_all (cf_get_cache);
+  NuvashaLauncherCurseforgeClient *self = NUVASHALAUNCHER_CURSEFORGE_CLIENT (object);
+
+  if (self->session != NULL)
+    {
+      soup_session_abort (self->session);
+      g_clear_object (&self->session);
+    }
+  g_clear_pointer (&self->get_cache, g_hash_table_unref);
+  g_clear_pointer (&self->in_flight, g_hash_table_unref);
+  g_clear_pointer (&self->custom_api_key, g_free);
+  g_clear_pointer (&self->custom_base_url, g_free);
+
+  G_OBJECT_CLASS (nuvashalauncher_curseforge_client_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_curseforge_client_class_init (NuvashaLauncherCurseforgeClientClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_curseforge_client_dispose;
+}
+
+static void
+nuvashalauncher_curseforge_client_init (NuvashaLauncherCurseforgeClient *self G_GNUC_UNUSED)
+{
+}
+
+NuvashaLauncherCurseforgeClient *
+nuvashalauncher_curseforge_client_new (void)
+{
+  return g_object_new (NUVASHALAUNCHER_TYPE_CURSEFORGE_CLIENT, NULL);
+}
+
+NuvashaLauncherCurseforgeClient *
+nuvashalauncher_curseforge_client_get_default (void)
+{
+  if (default_cf_client == NULL)
+    default_cf_client = nuvashalauncher_curseforge_client_new ();
+  return default_cf_client;
 }
 
 void
-nuvashalauncher_curseforge_set_api_key (const char *api_key)
+nuvashalauncher_curseforge_client_clear_cache (NuvashaLauncherCurseforgeClient *self)
 {
-  cf_cache_clear ();
-  g_clear_pointer (&custom_api_key, g_free);
+  g_return_if_fail (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (self));
+
+  if (self->get_cache != NULL)
+    g_hash_table_remove_all (self->get_cache);
+}
+
+void
+nuvashalauncher_curseforge_client_set_api_key (NuvashaLauncherCurseforgeClient *self,
+                                               const char                      *api_key)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (self));
+
+  nuvashalauncher_curseforge_client_clear_cache (self);
+  g_clear_pointer (&self->custom_api_key, g_free);
   if (api_key == NULL)
     return;
 
@@ -49,58 +119,91 @@ nuvashalauncher_curseforge_set_api_key (const char *api_key)
         return;
     }
 
-  custom_api_key = g_steal_pointer (&trimmed);
+  self->custom_api_key = g_steal_pointer (&trimmed);
 }
 
 const char *
-nuvashalauncher_curseforge_get_api_key (void)
+nuvashalauncher_curseforge_client_get_api_key (NuvashaLauncherCurseforgeClient *self)
 {
-  if (custom_api_key != NULL && custom_api_key[0] != '\0')
-    return custom_api_key;
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (self), NULL);
+
+  if (self->custom_api_key != NULL && self->custom_api_key[0] != '\0')
+    return self->custom_api_key;
   if (default_api_key != NULL && default_api_key[0] != '\0')
     return default_api_key;
   return NULL;
 }
 
 gboolean
+nuvashalauncher_curseforge_client_has_api_key (NuvashaLauncherCurseforgeClient *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (self), FALSE);
+
+  return nuvashalauncher_curseforge_client_get_api_key (self) != NULL;
+}
+
+void
+nuvashalauncher_curseforge_client_set_base_url (NuvashaLauncherCurseforgeClient *self,
+                                                const char                      *base_url)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (self));
+
+  nuvashalauncher_curseforge_client_clear_cache (self);
+  g_free (self->custom_base_url);
+  self->custom_base_url = (base_url != NULL && base_url[0] != '\0') ? g_strdup (base_url) : NULL;
+}
+
+const char *
+nuvashalauncher_curseforge_client_get_base_url (NuvashaLauncherCurseforgeClient *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (self), NUVASHALAUNCHER_CURSEFORGE_URL);
+
+  return self->custom_base_url != NULL ? self->custom_base_url : NUVASHALAUNCHER_CURSEFORGE_URL;
+}
+
+void
+nuvashalauncher_curseforge_set_api_key (const char *api_key)
+{
+  nuvashalauncher_curseforge_client_set_api_key (
+    nuvashalauncher_curseforge_client_get_default (), api_key);
+}
+
+const char *
+nuvashalauncher_curseforge_get_api_key (void)
+{
+  return nuvashalauncher_curseforge_client_get_api_key (
+    nuvashalauncher_curseforge_client_get_default ());
+}
+
+gboolean
 nuvashalauncher_curseforge_has_api_key (void)
 {
-  return nuvashalauncher_curseforge_get_api_key () != NULL;
+  return nuvashalauncher_curseforge_client_has_api_key (
+    nuvashalauncher_curseforge_client_get_default ());
 }
 
 void
 nuvashalauncher_curseforge_set_base_url (const char *base_url)
 {
-  cf_cache_clear ();
-  g_free (custom_base_url);
-  custom_base_url = (base_url != NULL && base_url[0] != '\0') ? g_strdup (base_url) : NULL;
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base_url);
 }
 
 const char *
 nuvashalauncher_curseforge_get_base_url (void)
 {
-  return custom_base_url != NULL ? custom_base_url : NUVASHALAUNCHER_CURSEFORGE_URL;
+  return nuvashalauncher_curseforge_client_get_base_url (
+    nuvashalauncher_curseforge_client_get_default ());
 }
 
-#define CF_CACHE_TTL_USEC (5 * 60 * G_USEC_PER_SEC)
-#define CF_CACHE_MAX_ENTRIES 128
-#define CF_MAX_ATTEMPTS 3
-#define CF_BATCH_CHUNK_SIZE 100u
-
 typedef struct {
-  GBytes *body;
-  gint64 stored_usec;
-} CfCacheEntry;
-
-typedef struct {
+  NuvashaLauncherCurseforgeClient *client;
   char *url;
   GPtrArray *waiters; /* CfRequest* */
   GCancellable *cancellable;
   guint attempt;
   guint retry_source_id;
 } CfInFlight;
-
-static GHashTable *cf_in_flight = NULL; /* url -> CfInFlight* */
 
 static void
 cf_cache_entry_free (gpointer data)
@@ -113,15 +216,15 @@ cf_cache_entry_free (gpointer data)
 }
 
 static void
-cf_cache_evict_oldest_if_full (void)
+cf_cache_evict_oldest_if_full (NuvashaLauncherCurseforgeClient *client)
 {
-  if (cf_get_cache == NULL || g_hash_table_size (cf_get_cache) < CF_CACHE_MAX_ENTRIES)
+  if (client->get_cache == NULL || g_hash_table_size (client->get_cache) < CF_CACHE_MAX_ENTRIES)
     return;
   GHashTableIter iter;
   gpointer k, v;
   const char *oldest_key = NULL;
   gint64 oldest_time = G_MAXINT64;
-  g_hash_table_iter_init (&iter, cf_get_cache);
+  g_hash_table_iter_init (&iter, client->get_cache);
   while (g_hash_table_iter_next (&iter, &k, &v))
     {
       CfCacheEntry *e = v;
@@ -132,20 +235,21 @@ cf_cache_evict_oldest_if_full (void)
         }
     }
   if (oldest_key != NULL)
-    g_hash_table_remove (cf_get_cache, oldest_key);
+    g_hash_table_remove (client->get_cache, oldest_key);
 }
 
 static SoupSession *
-get_session (void)
+get_session (NuvashaLauncherCurseforgeClient *client)
 {
-  if (cf_session == NULL)
-    cf_session = nuvashalauncher_http_session_new (30, 16, 12);
-  return cf_session;
+  if (client->session == NULL)
+    client->session = nuvashalauncher_http_session_new (30, 16, 12);
+  return client->session;
 }
 
 typedef gpointer (*CfParseFunc) (const char *json, gssize length, gpointer ctx, GError **error);
 
 typedef struct {
+  NuvashaLauncherCurseforgeClient *client;
   NuvashaLauncherTaskScope *scope;
   char *method;
   char *url;
@@ -167,6 +271,7 @@ cf_request_free (CfRequest *req)
   g_clear_handle_id (&req->retry_source_id, g_source_remove);
   if (req->parse_ctx_destroy != NULL && req->parse_ctx != NULL)
     req->parse_ctx_destroy (req->parse_ctx);
+  g_clear_object (&req->client);
   g_free (req->method);
   g_free (req->url);
   g_free (req->json_body);
@@ -303,7 +408,7 @@ on_cf_response (GObject *source, GAsyncResult *result, gpointer user_data)
 static void
 cf_send_attempt (CfRequest *req)
 {
-  const char *api_key = nuvashalauncher_curseforge_get_api_key ();
+  const char *api_key = nuvashalauncher_curseforge_client_get_api_key (req->client);
   g_autoptr (SoupMessage) msg = soup_message_new (req->method, req->url);
   if (msg == NULL || api_key == NULL)
     {
@@ -330,7 +435,7 @@ cf_send_attempt (CfRequest *req)
     }
 
   req->attempt++;
-  soup_session_send_and_read_async (get_session (), msg, G_PRIORITY_DEFAULT,
+  soup_session_send_and_read_async (get_session (req->client), msg, G_PRIORITY_DEFAULT,
                                     nuvashalauncher_task_scope_get_cancellable (req->scope),
                                     on_cf_response, req);
 }
@@ -343,6 +448,7 @@ cf_flight_free (CfInFlight *flight)
   g_clear_handle_id (&flight->retry_source_id, g_source_remove);
   g_clear_object (&flight->cancellable);
   g_clear_pointer (&flight->waiters, g_ptr_array_unref);
+  g_clear_object (&flight->client);
   g_free (flight->url);
   g_free (flight);
 }
@@ -377,19 +483,19 @@ on_cf_flight_response (GObject *source, GAsyncResult *result, gpointer user_data
         }
     }
 
-  if (cf_in_flight != NULL)
-    g_hash_table_remove (cf_in_flight, flight->url);
+  if (flight->client->in_flight != NULL)
+    g_hash_table_remove (flight->client->in_flight, flight->url);
 
   if (body != NULL && status >= 200 && status < 300)
     {
-      if (cf_get_cache == NULL)
-        cf_get_cache = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                              g_free, cf_cache_entry_free);
-      cf_cache_evict_oldest_if_full ();
+      if (flight->client->get_cache == NULL)
+        flight->client->get_cache = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                                           g_free, cf_cache_entry_free);
+      cf_cache_evict_oldest_if_full (flight->client);
       CfCacheEntry *entry = g_new0 (CfCacheEntry, 1);
       entry->body = g_bytes_ref (body);
       entry->stored_usec = g_get_monotonic_time ();
-      g_hash_table_replace (cf_get_cache, g_strdup (flight->url), entry);
+      g_hash_table_replace (flight->client->get_cache, g_strdup (flight->url), entry);
     }
 
   for (guint i = 0; i < flight->waiters->len; i++)
@@ -414,12 +520,12 @@ on_cf_flight_response (GObject *source, GAsyncResult *result, gpointer user_data
 static void
 cf_flight_send_attempt (CfInFlight *flight)
 {
-  const char *api_key = nuvashalauncher_curseforge_get_api_key ();
+  const char *api_key = nuvashalauncher_curseforge_client_get_api_key (flight->client);
   g_autoptr (SoupMessage) msg = soup_message_new ("GET", flight->url);
   if (msg == NULL || api_key == NULL)
     {
-      if (cf_in_flight != NULL)
-        g_hash_table_remove (cf_in_flight, flight->url);
+      if (flight->client->in_flight != NULL)
+        g_hash_table_remove (flight->client->in_flight, flight->url);
       g_autoptr (GError) err = g_error_new (
         NUVASHALAUNCHER_CURSEFORGE_ERROR,
         api_key == NULL ? NUVASHALAUNCHER_CURSEFORGE_ERROR_NO_API_KEY
@@ -436,26 +542,27 @@ cf_flight_send_attempt (CfInFlight *flight)
   soup_message_headers_replace (headers, "Accept", "application/json");
   flight->attempt++;
 
-  soup_session_send_and_read_async (get_session (), msg, G_PRIORITY_DEFAULT,
+  soup_session_send_and_read_async (get_session (flight->client), msg, G_PRIORITY_DEFAULT,
                                     flight->cancellable,
                                     on_cf_flight_response, flight);
 }
 
 static NuvashaLauncherTaskScope *
-start_cf_request (const char         *method,
-                  const char         *url,
-                  const char         *json_body,
-                  CfParseFunc         parse_func,
-                  GDestroyNotify      result_destroy,
-                  gpointer            parse_ctx,
-                  GDestroyNotify      parse_ctx_destroy,
-                  GAsyncReadyCallback callback,
-                  gpointer            user_data)
+start_cf_request_with_client (NuvashaLauncherCurseforgeClient *client,
+                              const char                      *method,
+                              const char                      *url,
+                              const char                      *json_body,
+                              CfParseFunc                      parse_func,
+                              GDestroyNotify                   result_destroy,
+                              gpointer                         parse_ctx,
+                              GDestroyNotify                   parse_ctx_destroy,
+                              GAsyncReadyCallback              callback,
+                              gpointer                         user_data)
 {
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
 
-  const char *api_key = nuvashalauncher_curseforge_get_api_key ();
+  const char *api_key = nuvashalauncher_curseforge_client_get_api_key (client);
   if (api_key == NULL)
     {
       if (parse_ctx_destroy != NULL && parse_ctx != NULL)
@@ -470,9 +577,9 @@ start_cf_request (const char         *method,
 
   /* Serve fresh GET responses from the in-memory cache to avoid CurseForge's
    * ~2s TTFB on repeated category/search/file/description lookups. */
-  if (g_str_equal (method, "GET") && cf_get_cache != NULL)
+  if (g_str_equal (method, "GET") && client->get_cache != NULL)
     {
-      CfCacheEntry *cached = g_hash_table_lookup (cf_get_cache, url);
+      CfCacheEntry *cached = g_hash_table_lookup (client->get_cache, url);
       if (cached != NULL &&
           (g_get_monotonic_time () - cached->stored_usec) < CF_CACHE_TTL_USEC)
         {
@@ -492,6 +599,7 @@ start_cf_request (const char         *method,
     }
 
   CfRequest *req = g_new0 (CfRequest, 1);
+  req->client = g_object_ref (client);
   req->scope = nuvashalauncher_task_scope_ref (scope);
   req->method = g_strdup (method);
   req->url = g_strdup (url);
@@ -505,26 +613,44 @@ start_cf_request (const char         *method,
   /* Coalesce identical in-flight GET requests. */
   if (g_str_equal (method, "GET"))
     {
-      if (cf_in_flight == NULL)
-        cf_in_flight = g_hash_table_new (g_str_hash, g_str_equal);
-      CfInFlight *existing = g_hash_table_lookup (cf_in_flight, url);
+      if (client->in_flight == NULL)
+        client->in_flight = g_hash_table_new (g_str_hash, g_str_equal);
+      CfInFlight *existing = g_hash_table_lookup (client->in_flight, url);
       if (existing != NULL)
         {
           g_ptr_array_add (existing->waiters, req);
           return scope;
         }
       CfInFlight *flight = g_new0 (CfInFlight, 1);
+      flight->client = g_object_ref (client);
       flight->url = g_strdup (url);
       flight->waiters = g_ptr_array_new ();
       flight->cancellable = g_cancellable_new ();
       g_ptr_array_add (flight->waiters, req);
-      g_hash_table_insert (cf_in_flight, flight->url, flight);
+      g_hash_table_insert (client->in_flight, flight->url, flight);
       cf_flight_send_attempt (flight);
       return scope;
     }
 
   cf_send_attempt (req);
   return scope;
+}
+
+static NuvashaLauncherTaskScope *
+start_cf_request (const char         *method,
+                  const char         *url,
+                  const char         *json_body,
+                  CfParseFunc         parse_func,
+                  GDestroyNotify      result_destroy,
+                  gpointer            parse_ctx,
+                  GDestroyNotify      parse_ctx_destroy,
+                  GAsyncReadyCallback callback,
+                  gpointer            user_data)
+{
+  return start_cf_request_with_client (
+    nuvashalauncher_curseforge_client_get_default (),
+    method, url, json_body, parse_func, result_destroy,
+    parse_ctx, parse_ctx_destroy, callback, user_data);
 }
 
 static gpointer

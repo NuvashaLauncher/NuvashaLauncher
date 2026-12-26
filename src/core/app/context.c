@@ -20,6 +20,8 @@ struct _NuvashaLauncherContext
   NuvashaLauncherJavaProbeCache *java_cache;
   gboolean owns_java_cache;
   NuvashaLauncherSkinActivityTracker *skin_tracker;
+  NuvashaLauncherCurseforgeClient *curseforge_client;
+  NuvashaLauncherModrinthClient *modrinth_client;
 };
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherContext, nuvashalauncher_context, G_TYPE_OBJECT)
@@ -34,6 +36,8 @@ nuvashalauncher_context_dispose (GObject *object)
   g_clear_object (&self->settings);
   g_clear_object (&self->downloads);
   g_clear_object (&self->skin_tracker);
+  g_clear_object (&self->curseforge_client);
+  g_clear_object (&self->modrinth_client);
   if (self->owns_java_cache)
     g_clear_pointer (&self->java_cache, nuvashalauncher_java_probe_cache_free);
   else
@@ -78,6 +82,8 @@ nuvashalauncher_context_new (void)
   self->java_cache = nuvashalauncher_java_probe_cache_get_default ();
   self->owns_java_cache = FALSE;
   self->skin_tracker = g_object_ref (nuvashalauncher_skin_activity_tracker_get_default ());
+  self->curseforge_client = g_object_ref (nuvashalauncher_curseforge_client_get_default ());
+  self->modrinth_client = g_object_ref (nuvashalauncher_modrinth_client_get_default ());
 
   return self;
 }
@@ -102,6 +108,8 @@ nuvashalauncher_context_new_with_paths (const char *instances_dir)
   self->java_cache = nuvashalauncher_java_probe_cache_new ();
   self->owns_java_cache = TRUE;
   self->skin_tracker = nuvashalauncher_skin_activity_tracker_new ();
+  self->curseforge_client = nuvashalauncher_curseforge_client_new ();
+  self->modrinth_client = nuvashalauncher_modrinth_client_new (self->download_service);
 
   return self;
 }
@@ -163,4 +171,18 @@ nuvashalauncher_context_get_skin_tracker (NuvashaLauncherContext *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_CONTEXT (self), NULL);
   return self->skin_tracker;
+}
+
+NuvashaLauncherCurseforgeClient *
+nuvashalauncher_context_get_curseforge_client (NuvashaLauncherContext *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_CONTEXT (self), NULL);
+  return self->curseforge_client;
+}
+
+NuvashaLauncherModrinthClient *
+nuvashalauncher_context_get_modrinth_client (NuvashaLauncherContext *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_CONTEXT (self), NULL);
+  return self->modrinth_client;
 }

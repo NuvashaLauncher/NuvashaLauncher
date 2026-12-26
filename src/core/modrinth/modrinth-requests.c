@@ -26,13 +26,97 @@ typedef struct {
 
 typedef struct {
   gint refcount;
+  NuvashaLauncherModrinthClient *client;
   char *key;
   GPtrArray *waiters; /* FlightWaiter * */
   NuvashaLauncherTaskScope *download_scope;
   gboolean finished;
 } JsonFlight;
 
-static GHashTable *json_flights;
+struct _NuvashaLauncherModrinthClient {
+  GObject parent_instance;
+
+  char *custom_base_url;
+  NuvashaLauncherDownloadService *download_service; /* borrowed or NULL (uses default) */
+  GHashTable *json_flights; /* key -> JsonFlight* */
+};
+
+G_DEFINE_FINAL_TYPE (NuvashaLauncherModrinthClient, nuvashalauncher_modrinth_client,
+                     G_TYPE_OBJECT)
+
+static NuvashaLauncherModrinthClient *default_modrinth_client = NULL;
+
+static void
+nuvashalauncher_modrinth_client_dispose (GObject *object)
+{
+  NuvashaLauncherModrinthClient *self = NUVASHALAUNCHER_MODRINTH_CLIENT (object);
+
+  g_clear_pointer (&self->json_flights, g_hash_table_unref);
+  g_clear_pointer (&self->custom_base_url, g_free);
+  self->download_service = NULL;
+
+  G_OBJECT_CLASS (nuvashalauncher_modrinth_client_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_modrinth_client_class_init (NuvashaLauncherModrinthClientClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_modrinth_client_dispose;
+}
+
+static void
+nuvashalauncher_modrinth_client_init (NuvashaLauncherModrinthClient *self G_GNUC_UNUSED)
+{
+}
+
+NuvashaLauncherModrinthClient *
+nuvashalauncher_modrinth_client_new (NuvashaLauncherDownloadService *download_service)
+{
+  NuvashaLauncherModrinthClient *self =
+    g_object_new (NUVASHALAUNCHER_TYPE_MODRINTH_CLIENT, NULL);
+  self->download_service = download_service;
+  return self;
+}
+
+NuvashaLauncherModrinthClient *
+nuvashalauncher_modrinth_client_get_default (void)
+{
+  if (default_modrinth_client == NULL)
+    default_modrinth_client = nuvashalauncher_modrinth_client_new (NULL);
+  return default_modrinth_client;
+}
+
+void
+nuvashalauncher_modrinth_client_set_base_url (NuvashaLauncherModrinthClient *self,
+                                              const char                    *base_url)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_MODRINTH_CLIENT (self));
+
+  g_free (self->custom_base_url);
+  self->custom_base_url = (base_url != NULL && base_url[0] != '\0')
+    ? g_strdup (base_url) : NULL;
+}
+
+const char *
+nuvashalauncher_modrinth_client_get_base_url (NuvashaLauncherModrinthClient *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_MODRINTH_CLIENT (self), NUVASHALAUNCHER_MODRINTH_URL);
+
+  return self->custom_base_url != NULL
+    ? self->custom_base_url : NUVASHALAUNCHER_MODRINTH_URL;
+}
+
+NuvashaLauncherDownloadService *
+nuvashalauncher_modrinth_client_get_download_service (NuvashaLauncherModrinthClient *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_MODRINTH_CLIENT (self),
+                        nuvashalauncher_downloads_get_service ());
+
+  return self->download_service != NULL
+    ? self->download_service : nuvashalauncher_downloads_get_service ();
+}
 
 static void
 flight_waiter_free (gpointer data)
@@ -65,15 +149,16 @@ json_flight_unref (JsonFlight *flight)
   g_free (flight->key);
   g_clear_pointer (&flight->waiters, g_ptr_array_unref);
   g_clear_pointer (&flight->download_scope, nuvashalauncher_task_scope_unref);
+  g_clear_object (&flight->client);
   g_free (flight);
 }
 
 static void
 json_flight_detach_from_table (JsonFlight *flight)
 {
-  if (json_flights != NULL &&
-      g_hash_table_lookup (json_flights, flight->key) == flight)
-    g_hash_table_remove (json_flights, flight->key);
+  if (flight->client != NULL && flight->client->json_flights != NULL &&
+      g_hash_table_lookup (flight->client->json_flights, flight->key) == flight)
+    g_hash_table_remove (flight->client->json_flights, flight->key);
 }
 
 typedef struct {
@@ -415,16 +500,17 @@ nuvashalauncher_modrinth_get_with_data_async (const char *url, GAsyncReadyCallba
            AnswerFunc answer, NuvashaLauncherNotFoundRule not_found,
            gpointer data, GDestroyNotify free_data)
 {
+  NuvashaLauncherModrinthClient *client = nuvashalauncher_modrinth_client_get_default ();
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_modrinth_request_new (callback, user_data, answer, not_found, data, free_data);
   GTask *task = nuvashalauncher_task_scope_task (scope);
   JsonFlight *flight = NULL;
 
-  if (json_flights == NULL)
-    json_flights = g_hash_table_new_full (g_str_hash, g_str_equal, NULL,
-                                          (GDestroyNotify) json_flight_unref);
+  if (client->json_flights == NULL)
+    client->json_flights = g_hash_table_new_full (g_str_hash, g_str_equal, NULL,
+                                                  (GDestroyNotify) json_flight_unref);
 
-  flight = g_hash_table_lookup (json_flights, url);
+  flight = g_hash_table_lookup (client->json_flights, url);
   if (flight != NULL)
     {
       flight_add_waiter (flight, task);
@@ -433,16 +519,17 @@ nuvashalauncher_modrinth_get_with_data_async (const char *url, GAsyncReadyCallba
 
   flight = g_new0 (JsonFlight, 1);
   flight->refcount = 1;
+  flight->client = g_object_ref (client);
   flight->key = g_strdup (url);
   flight->waiters = g_ptr_array_new_with_free_func (flight_waiter_free);
   flight_add_waiter (flight, task);
   /* The flight owns its key. Stealing the entry before callbacks lets the
    * flight be freed immediately; using the same allocation for the table key
    * ensures that ownership is released exactly once. */
-  g_hash_table_insert (json_flights, flight->key, flight);
+  g_hash_table_insert (client->json_flights, flight->key, flight);
 
   flight->download_scope = nuvashalauncher_download_json_cached_async (
-    nuvashalauncher_downloads_get_service (), url, json_flight_done,
+    nuvashalauncher_modrinth_client_get_download_service (client), url, json_flight_done,
     json_flight_ref (flight));
 
   return g_steal_pointer (&scope);

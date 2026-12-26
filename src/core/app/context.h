@@ -11,9 +11,11 @@
 
 #include "accounts/accounts.h"
 #include "accounts/skin-service.h"
+#include "curseforge/curseforge.h"
 #include "download/download.h"
 #include "download/downloads.h"
 #include "instance/instance-manager.h"
+#include "modrinth/modrinth.h"
 #include "util/settings.h"
 
 #include <glib-object.h>
@@ -55,6 +57,10 @@ NuvashaLauncherDownloadService *nuvashalauncher_context_get_download_service (
 NuvashaLauncherJavaProbeCache *nuvashalauncher_context_get_java_cache (
   NuvashaLauncherContext *self);
 NuvashaLauncherSkinActivityTracker *nuvashalauncher_context_get_skin_tracker (
+  NuvashaLauncherContext *self);
+NuvashaLauncherCurseforgeClient *nuvashalauncher_context_get_curseforge_client (
+  NuvashaLauncherContext *self);
+NuvashaLauncherModrinthClient *nuvashalauncher_context_get_modrinth_client (
   NuvashaLauncherContext *self);
 
 G_END_DECLS

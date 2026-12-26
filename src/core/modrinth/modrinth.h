@@ -32,6 +32,23 @@ G_BEGIN_DECLS
 /* The Modrinth API v2. */
 #define NUVASHALAUNCHER_MODRINTH_URL "https://api.modrinth.com/v2"
 
+typedef struct _NuvashaLauncherDownloadService NuvashaLauncherDownloadService;
+
+#define NUVASHALAUNCHER_TYPE_MODRINTH_CLIENT (nuvashalauncher_modrinth_client_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherModrinthClient, nuvashalauncher_modrinth_client,
+                      NUVASHALAUNCHER, MODRINTH_CLIENT, GObject)
+
+NuvashaLauncherModrinthClient *nuvashalauncher_modrinth_client_new (
+  NuvashaLauncherDownloadService *download_service);
+NuvashaLauncherModrinthClient *nuvashalauncher_modrinth_client_get_default (void);
+
+void        nuvashalauncher_modrinth_client_set_base_url (
+  NuvashaLauncherModrinthClient *self, const char *base_url);
+const char *nuvashalauncher_modrinth_client_get_base_url (
+  NuvashaLauncherModrinthClient *self);
+NuvashaLauncherDownloadService *nuvashalauncher_modrinth_client_get_download_service (
+  NuvashaLauncherModrinthClient *self);
+
 /* Override base URL for tests; NULL resets to NUVASHALAUNCHER_MODRINTH_URL. */
 void        nuvashalauncher_modrinth_set_base_url (const char *base_url);
 const char *nuvashalauncher_modrinth_get_base_url (void);

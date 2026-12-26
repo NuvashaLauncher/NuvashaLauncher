@@ -34,21 +34,18 @@
 #include "util/i18n.h"
 #include "util/json.h"
 
-static char *modrinth_custom_base_url = NULL;
-
 void
 nuvashalauncher_modrinth_set_base_url (const char *base_url)
 {
-  g_free (modrinth_custom_base_url);
-  modrinth_custom_base_url = (base_url != NULL && base_url[0] != '\0')
-    ? g_strdup (base_url) : NULL;
+  nuvashalauncher_modrinth_client_set_base_url (
+    nuvashalauncher_modrinth_client_get_default (), base_url);
 }
 
 const char *
 nuvashalauncher_modrinth_get_base_url (void)
 {
-  return modrinth_custom_base_url != NULL
-    ? modrinth_custom_base_url : NUVASHALAUNCHER_MODRINTH_URL;
+  return nuvashalauncher_modrinth_client_get_base_url (
+    nuvashalauncher_modrinth_client_get_default ());
 }
 
 #include <json-glib/json-glib.h>

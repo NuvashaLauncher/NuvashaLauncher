@@ -34,8 +34,28 @@ typedef enum {
 GQuark nuvashalauncher_curseforge_error_quark (void);
 
 /* ---------------------------------------------------------- *
- * API key & base URL configuration
+ * Client object & API key / base URL configuration
  * ---------------------------------------------------------- */
+
+#define NUVASHALAUNCHER_TYPE_CURSEFORGE_CLIENT (nuvashalauncher_curseforge_client_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherCurseforgeClient, nuvashalauncher_curseforge_client,
+                      NUVASHALAUNCHER, CURSEFORGE_CLIENT, GObject)
+
+NuvashaLauncherCurseforgeClient *nuvashalauncher_curseforge_client_new (void);
+NuvashaLauncherCurseforgeClient *nuvashalauncher_curseforge_client_get_default (void);
+
+void        nuvashalauncher_curseforge_client_set_api_key (
+  NuvashaLauncherCurseforgeClient *self, const char *api_key);
+const char *nuvashalauncher_curseforge_client_get_api_key (
+  NuvashaLauncherCurseforgeClient *self);
+gboolean    nuvashalauncher_curseforge_client_has_api_key (
+  NuvashaLauncherCurseforgeClient *self);
+void        nuvashalauncher_curseforge_client_set_base_url (
+  NuvashaLauncherCurseforgeClient *self, const char *base_url);
+const char *nuvashalauncher_curseforge_client_get_base_url (
+  NuvashaLauncherCurseforgeClient *self);
+void        nuvashalauncher_curseforge_client_clear_cache (
+  NuvashaLauncherCurseforgeClient *self);
 
 void        nuvashalauncher_curseforge_set_api_key (const char *api_key);
 const char *nuvashalauncher_curseforge_get_api_key (void);

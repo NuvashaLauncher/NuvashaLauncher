@@ -85,6 +85,36 @@ test_context_multi_instance_isolation (void)
   g_assert_true (nuvashalauncher_context_get_skin_tracker (ctx_a) !=
                  nuvashalauncher_context_get_skin_tracker (ctx_b));
 
+  NuvashaLauncherCurseforgeClient *cf_a = nuvashalauncher_context_get_curseforge_client (ctx_a);
+  NuvashaLauncherCurseforgeClient *cf_b = nuvashalauncher_context_get_curseforge_client (ctx_b);
+  g_assert_true (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (cf_a));
+  g_assert_true (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (cf_b));
+  g_assert_true (cf_a != cf_b);
+  g_assert_true (cf_a != nuvashalauncher_curseforge_client_get_default ());
+  nuvashalauncher_curseforge_client_set_api_key (cf_a, "key-alpha");
+  nuvashalauncher_curseforge_client_set_api_key (cf_b, "key-beta");
+  nuvashalauncher_curseforge_client_set_base_url (cf_a, "http://127.0.0.1:10001/v1");
+  nuvashalauncher_curseforge_client_set_base_url (cf_b, "http://127.0.0.1:10002/v1");
+  g_assert_cmpstr (nuvashalauncher_curseforge_client_get_api_key (cf_a), ==, "key-alpha");
+  g_assert_cmpstr (nuvashalauncher_curseforge_client_get_api_key (cf_b), ==, "key-beta");
+  g_assert_cmpstr (nuvashalauncher_curseforge_client_get_base_url (cf_a), ==, "http://127.0.0.1:10001/v1");
+  g_assert_cmpstr (nuvashalauncher_curseforge_client_get_base_url (cf_b), ==, "http://127.0.0.1:10002/v1");
+
+  NuvashaLauncherModrinthClient *mr_a = nuvashalauncher_context_get_modrinth_client (ctx_a);
+  NuvashaLauncherModrinthClient *mr_b = nuvashalauncher_context_get_modrinth_client (ctx_b);
+  g_assert_true (NUVASHALAUNCHER_IS_MODRINTH_CLIENT (mr_a));
+  g_assert_true (NUVASHALAUNCHER_IS_MODRINTH_CLIENT (mr_b));
+  g_assert_true (mr_a != mr_b);
+  g_assert_true (mr_a != nuvashalauncher_modrinth_client_get_default ());
+  g_assert_true (nuvashalauncher_modrinth_client_get_download_service (mr_a) ==
+                 nuvashalauncher_context_get_download_service (ctx_a));
+  g_assert_true (nuvashalauncher_modrinth_client_get_download_service (mr_b) ==
+                 nuvashalauncher_context_get_download_service (ctx_b));
+  nuvashalauncher_modrinth_client_set_base_url (mr_a, "http://127.0.0.1:20001/v2");
+  nuvashalauncher_modrinth_client_set_base_url (mr_b, "http://127.0.0.1:20002/v2");
+  g_assert_cmpstr (nuvashalauncher_modrinth_client_get_base_url (mr_a), ==, "http://127.0.0.1:20001/v2");
+  g_assert_cmpstr (nuvashalauncher_modrinth_client_get_base_url (mr_b), ==, "http://127.0.0.1:20002/v2");
+
   /* Rapid create/teardown stress to catch refcount or singleton leaks under LSan. */
   for (guint i = 0; i < 8; i++)
     {
