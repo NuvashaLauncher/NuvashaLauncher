@@ -290,6 +290,7 @@
                 <child type="suffix">
                   <object class="GtkButton" id="clear_cache_button">
                     <property name="icon-name">user-trash-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Clear cache</property>
                     <property name="valign">center</property>
                     <style>
                       <class name="destructive-action"/>

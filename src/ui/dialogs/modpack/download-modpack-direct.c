@@ -14,7 +14,6 @@
 #include "util/i18n.h"
 #include "util/task.h"
 #include "modpack/modpack.h"
-#include "util/fs.h"
 #include "widgets/icons.h"
 
 #include <errno.h>

@@ -5,7 +5,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 /* Local metadata extraction for installed content. Directory scanning and
- * hashing remain in nuvashalauncher-content-files.c. */
+ * hashing remain in content-files.c. */
 
 #include "content-files.h"
 #include "content-files-private.h"

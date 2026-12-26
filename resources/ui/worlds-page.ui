@@ -28,6 +28,7 @@
                         <child>
                           <object class="GtkButton" id="add_button">
                             <property name="icon-name">list-add-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">Import world</property>
                             <property name="valign">center</property>
                           </object>
                         </child>

@@ -10,7 +10,6 @@
 #include "download/download.h"
 #include "widgets/ui-feedback.h"
 #include "util/i18n.h"
-#include "widgets/icons.h"
 #include "widgets/modrinth-browser-ui.h"
 #include "modrinth/modrinth.h"
 #include "util/task.h"

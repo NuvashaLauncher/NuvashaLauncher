@@ -1,6 +1,6 @@
 # Writing and running tests
 
-The Makefile discovers `test-*.c` recursively under `tests/`, excluding `tests/fixtures/`. Each source produces a binary with the same base name, so test file names must be unique across subdirectories. Core and project tests link against `build/libnuvasha-core.a` (or `build-debug/libnuvasha-core.a` for sanitizer builds), enforcing link-time isolation from GTK/Adwaita, while UI and CLI tests link against `build/libnuvashalauncher.so` (or `build-debug/libnuvashalauncher.a`). All test libraries exclude `src/main.c`. The runner is `build/test-runner`.
+Test binaries are registered in `tests/meson.build` under `core_test_sources` (suite `core`) and `ui_test_sources` (suite `ui`). Each source produces a binary with the same base name, so test file names must be unique across subdirectories. Core and project tests link only against `libnuvasha_core` and `libnuvasha_util` (no GTK/libadwaita), enforcing link-time isolation, while UI and CLI tests also link against `libnuvasha_ui`, `libnuvasha_cli`, and `libnuvasha_resources`. All test libraries exclude `src/main.c`. Every test runs through `tests/test-runner`.
 
 Subsystem tests follow the corresponding directories in `src/`. Repository-wide checks for translations, version metadata, and the desktop entry live in `tests/project/`. The runner, sanitizer suppressions, and shared headers live in `tests/support/`.
 
@@ -32,7 +32,7 @@ main (int argc, char **argv)
 }
 ```
 
-`tests/core/util/test-line-reader.c` is the full example. Tests that use GTest call `g_test_init()`, register cases with `g_test_add_func()` and end with `g_test_run()`; the runner's `CASE=` flag filters those subtests.
+`tests/core/util/test-line-reader.c` is the full example. Tests that use GTest call `g_test_init()`, register cases with `g_test_add_func()` and end with `g_test_run()`; pass `--test-args="-- -p <pattern>"` to `meson test` to filter those subtests.
 
 Guidelines:
 
@@ -44,7 +44,7 @@ Guidelines:
 
 ## Shared helpers and fixtures
 
-`tests/support/test-common.h` provides temporary directories, file reading, main-context draining and secret-store cleanup. Fixtures are grouped under `tests/fixtures/` by subsystem. The Makefile passes the root fixture path as `NUVASHALAUNCHER_TEST_FIXTURES`.
+`tests/support/test-common.h` provides temporary directories, file reading, main-context draining and secret-store cleanup. Fixtures are grouped under `tests/fixtures/` by subsystem. `tests/meson.build` passes the root fixture path as `NUVASHALAUNCHER_TEST_FIXTURES`.
 
 CI also runs a JVM smoke test with Java 11 or newer, a modpack export/import round trip, and an account persistence test with GNOME Keyring on a private D-Bus session. The Java and keyring tests can skip on local systems without those tools.
 

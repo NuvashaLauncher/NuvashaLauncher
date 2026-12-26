@@ -22,11 +22,11 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `po/` | Translation catalogs. |
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
 | `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static site generator; builds into the ignored `website/build/` directory. |
-| `mk/` | Modular Makefile fragments (`tests.mk`, `i18n.mk`, `install.mk`, `website.mk`) included by the root `Makefile`. |
+| `scripts/` | Translation check and Flatpak runtime smoke-test scripts invoked by Meson targets. |
 | `docs/` | User documentation (`docs/user/`) and architecture/developer handbook (`docs/development/`). |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
-The Makefile enforces the core, CLI, and UI include boundaries. Core and project tests also link without GTK or libadwaita. For placement and include rules, see [Project structure](structure.md).
+Meson (`src/meson.build`, `tests/meson.build`) enforces the core, CLI, and UI include boundaries. Core and project tests also link without GTK or libadwaita. For placement and include rules, see [Project structure](structure.md).
 
 ## Async Ownership
 

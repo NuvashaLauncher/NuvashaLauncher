@@ -34,6 +34,7 @@
                         <child type="start">
                           <object class="GtkToggleButton" id="sidebar_search_button">
                             <property name="icon-name">system-search-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">Search</property>
                             <property name="visible">false</property>
                           </object>
                         </child>

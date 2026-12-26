@@ -31,6 +31,7 @@
                     <child>
                       <object class="GtkButton" id="search_button">
                         <property name="icon-name">system-search-symbolic</property>
+                        <property name="tooltip-text" translatable="yes">Search log</property>
                         <property name="valign">center</property>
                       </object>
                     </child>
@@ -74,6 +75,7 @@
                                         <child>
                                           <object class="GtkButton" id="search_clear">
                                             <property name="icon-name">edit-clear-symbolic</property>
+                                            <property name="tooltip-text" translatable="yes">Clear search</property>
                                             <property name="valign">center</property>
                                             <property name="visible">false</property>
                                             <style>
@@ -114,12 +116,14 @@
                                 <child>
                                   <object class="GtkButton" id="prev_match_button">
                                     <property name="icon-name">go-up-symbolic</property>
+                                    <property name="tooltip-text" translatable="yes">Previous match</property>
                                     <property name="valign">center</property>
                                   </object>
                                 </child>
                                 <child>
                                   <object class="GtkButton" id="next_match_button">
                                     <property name="icon-name">go-down-symbolic</property>
+                                    <property name="tooltip-text" translatable="yes">Next match</property>
                                     <property name="valign">center</property>
                                   </object>
                                 </child>

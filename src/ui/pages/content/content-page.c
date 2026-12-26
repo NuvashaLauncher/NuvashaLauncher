@@ -23,7 +23,6 @@
 #include <string.h>
 
 #include "content-page-private.h"
-#include "util/settings.h"
 #include "content/content-files.h"
 #include "util/task.h"
 
