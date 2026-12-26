@@ -399,6 +399,15 @@ inherit_legacy_native_downloads (JsonNode *document, GPtrArray *vanilla_librarie
 }
 
 static gboolean
+legacy_forge_invalid (const char *loader_version, GError **error)
+{
+  g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
+               NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
+               "unsupported legacy Forge profile for %s", loader_version);
+  return FALSE;
+}
+
+static gboolean
 load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
 {
   JsonObject *object = json_node_get_object (profile);
@@ -418,7 +427,7 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
       entry = nuvashalauncher_json_string (install, "filePath");
       game = nuvashalauncher_json_string (install, "minecraft");
       if (g_strcmp0 (game, work->request->game_version) != 0)
-        goto invalid;
+        return legacy_forge_invalid (work->loader_version, error);
     }
   else
     {
@@ -432,13 +441,13 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
           json_node_get_value_type (spec) != G_TYPE_INT64 ||
           json_node_get_int (spec) != 0 ||
           !nuvashalauncher_resolve_entry_name_is_safe (path))
-        goto invalid;
+        return legacy_forge_invalid (work->loader_version, error);
 
       coordinate = nuvashalauncher_json_string (profile, "path");
       g_autofree char *relative = coordinate != NULL
         ? nuvashalauncher_resolve_maven_path (coordinate) : NULL;
       if (relative == NULL)
-        goto invalid;
+        return legacy_forge_invalid (work->loader_version, error);
       entry = g_strconcat ("maven/", relative, NULL);
 
       g_autoptr (GBytes) bytes =
@@ -455,14 +464,14 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
   if (document == NULL || !JSON_NODE_HOLDS_OBJECT (document) ||
       coordinate == NULL || entry == NULL ||
       !nuvashalauncher_resolve_entry_name_is_safe (entry))
-    goto invalid;
+    return legacy_forge_invalid (work->loader_version, error);
 
   main_class = nuvashalauncher_json_string (document, "mainClass");
   parent_version = nuvashalauncher_json_string (document, "inheritsFrom");
   if (g_strcmp0 (main_class, "net.minecraft.launchwrapper.Launch") != 0 ||
       (parent_version != NULL &&
        g_strcmp0 (parent_version, work->request->game_version) != 0))
-    goto invalid;
+    return legacy_forge_invalid (work->loader_version, error);
 
   inherit_legacy_native_downloads (document, work->request->game_document->libraries);
   if (!give_libraries_their_downloads (document, error))
@@ -491,21 +500,17 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
 
       g_autofree char *relative = nuvashalauncher_resolve_maven_path (coordinate);
       if (relative == NULL || g_strcmp0 (library->artifact->path, relative) != 0)
-        goto invalid;
+        return legacy_forge_invalid (work->loader_version, error);
       work->embedded_path = artifact_path (work->request, coordinate);
       if (work->embedded_path == NULL)
-        goto invalid;
+        return legacy_forge_invalid (work->loader_version, error);
       work->embedded_entry = g_steal_pointer (&entry);
       work->embedded_sha1 = g_strdup (library->artifact->sha1);
       g_clear_pointer (&library->artifact->url, g_free);
       return TRUE;
     }
 
-invalid:
-  g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
-               NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
-               "unsupported legacy Forge profile for %s", work->loader_version);
-  return FALSE;
+  return legacy_forge_invalid (work->loader_version, error);
 }
 
 static void

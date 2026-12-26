@@ -51,29 +51,45 @@ get_download_member (JsonObject     *object,
   return *value != NULL;
 }
 
+static void
+mc_library_autoptr_free (NuvashaLauncherLibrary *library)
+{
+  nuvashalauncher_mc_free_library (library);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherLibrary, mc_library_autoptr_free)
+
+static void
+mc_argument_autoptr_free (NuvashaLauncherArgument *argument)
+{
+  nuvashalauncher_mc_free_argument (argument);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherArgument, mc_argument_autoptr_free)
+
 static NuvashaLauncherLibrary *
 parse_library (JsonObject *object, GError **error)
 {
-  NuvashaLauncherLibrary *library = g_new0 (NuvashaLauncherLibrary, 1);
+  g_autoptr (NuvashaLauncherLibrary) library = g_new0 (NuvashaLauncherLibrary, 1);
   JsonObject *downloads = NULL;
   JsonObject *classifiers = NULL;
   JsonObject *natives = NULL;
   JsonObject *extract = NULL;
 
   if (!nuvashalauncher_mc_get_string (object, "name", TRUE, &library->name, error))
-    goto fail;
+    return NULL;
 
   if (!nuvashalauncher_mc_get_object (object, "downloads", FALSE, &downloads, error))
-    goto fail;
+    return NULL;
 
   if (downloads != NULL)
     {
       if (!get_download_member (downloads, "artifact", FALSE,
                                 &library->artifact, error))
-        goto fail;
+        return NULL;
 
       if (!nuvashalauncher_mc_get_object (downloads, "classifiers", FALSE, &classifiers, error))
-        goto fail;
+        return NULL;
 
       if (classifiers != NULL)
         {
@@ -94,14 +110,14 @@ parse_library (JsonObject *object, GError **error)
                 {
                   g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                                "classifier \"%s\" must be an object", name);
-                  goto fail;
+                  return NULL;
                 }
 
               info = parse_download_info (json_node_get_object (node), FALSE,
                                           error);
 
               if (info == NULL)
-                goto fail;
+                return NULL;
 
               g_hash_table_replace (library->classifiers, g_strdup (name),
                                     info);
@@ -110,7 +126,7 @@ parse_library (JsonObject *object, GError **error)
     }
 
   if (!nuvashalauncher_mc_get_object (object, "natives", FALSE, &natives, error))
-    goto fail;
+    return NULL;
 
   if (natives != NULL)
     {
@@ -129,7 +145,7 @@ parse_library (JsonObject *object, GError **error)
             {
               g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                            "native \"%s\" must be a string", name);
-              goto fail;
+              return NULL;
             }
 
           g_hash_table_replace (library->natives, g_strdup (name),
@@ -138,17 +154,17 @@ parse_library (JsonObject *object, GError **error)
     }
 
   if (!nuvashalauncher_mc_get_rules_member (object, "rules", &library->rules, error))
-    goto fail;
+    return NULL;
 
   if (!nuvashalauncher_mc_get_object (object, "extract", FALSE, &extract, error))
-    goto fail;
+    return NULL;
 
   if (extract != NULL)
     {
       JsonArray *array = NULL;
 
       if (!nuvashalauncher_mc_get_array (extract, "exclude", FALSE, &array, error))
-        goto fail;
+        return NULL;
 
       if (array != NULL)
         {
@@ -163,7 +179,7 @@ parse_library (JsonObject *object, GError **error)
                 {
                   g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                                "exclude %u must be a string", i);
-                  goto fail;
+                  return NULL;
                 }
 
               g_ptr_array_add (library->exclude,
@@ -172,11 +188,7 @@ parse_library (JsonObject *object, GError **error)
         }
     }
 
-  return library;
-
-fail:
-  nuvashalauncher_mc_free_library (library);
-  return NULL;
+  return g_steal_pointer (&library);
 }
 
 /* One entry of arguments.jvm or arguments.game: either a plain string
@@ -184,7 +196,7 @@ fail:
 static NuvashaLauncherArgument *
 parse_argument (JsonNode *node, GError **error)
 {
-  NuvashaLauncherArgument *argument = g_new0 (NuvashaLauncherArgument, 1);
+  g_autoptr (NuvashaLauncherArgument) argument = g_new0 (NuvashaLauncherArgument, 1);
 
   argument->values = g_ptr_array_new_with_free_func (g_free);
 
@@ -193,14 +205,14 @@ parse_argument (JsonNode *node, GError **error)
     {
       g_ptr_array_add (argument->values,
                        g_strdup (json_node_get_string (node)));
-      return argument;
+      return g_steal_pointer (&argument);
     }
 
   if (!JSON_NODE_HOLDS_OBJECT (node))
     {
       g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                    "an argument must be a string or an object");
-      goto fail;
+      return NULL;
     }
 
   {
@@ -208,13 +220,13 @@ parse_argument (JsonNode *node, GError **error)
     JsonNode *value = json_object_get_member (object, "value");
 
     if (!nuvashalauncher_mc_get_rules_member (object, "rules", &argument->rules, error))
-      goto fail;
+      return NULL;
 
     if (value == NULL || JSON_NODE_HOLDS_NULL (value))
       {
         g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_MISSING,
                      "required field \"value\" is missing");
-        goto fail;
+        return NULL;
       }
 
     if (JSON_NODE_HOLDS_VALUE (value) &&
@@ -222,7 +234,7 @@ parse_argument (JsonNode *node, GError **error)
       {
         g_ptr_array_add (argument->values,
                          g_strdup (json_node_get_string (value)));
-        return argument;
+        return g_steal_pointer (&argument);
       }
 
     if (JSON_NODE_HOLDS_ARRAY (value))
@@ -233,7 +245,7 @@ parse_argument (JsonNode *node, GError **error)
           {
             g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                          "field \"value\" must not be an empty array");
-            goto fail;
+            return NULL;
           }
 
         for (guint i = 0; i < json_array_get_length (array); i++)
@@ -245,22 +257,20 @@ parse_argument (JsonNode *node, GError **error)
               {
                 g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                              "argument value %u must be a string", i);
-                goto fail;
+                return NULL;
               }
 
             g_ptr_array_add (argument->values,
                              g_strdup (json_node_get_string (item)));
           }
 
-        return argument;
+        return g_steal_pointer (&argument);
       }
 
     g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                  "field \"value\" must be a string or an array");
   }
 
-fail:
-  nuvashalauncher_mc_free_argument (argument);
   return NULL;
 }
 

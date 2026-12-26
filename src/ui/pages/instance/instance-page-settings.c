@@ -215,6 +215,172 @@ on_accounts_changed_for_settings (NuvashaLauncherAccounts *accounts G_GNUC_UNUSE
   rebuild_account_row (NUVASHALAUNCHER_INSTANCE_PAGE (user_data));
 }
 
+static void
+setup_window_section (NuvashaLauncherInstancePage *self,
+                      GtkBuilder                  *builder,
+                      gpointer                     search_state)
+{
+  AdwPreferencesGroup *window_group_widget =
+    ADW_PREFERENCES_GROUP (gtk_builder_get_object (builder, "window_group"));
+  gpointer window_search_group =
+    nuvashalauncher_preferences_search_add_group (search_state, window_group_widget);
+  guint inst_width = 0, inst_height = 0;
+  gint inst_fullscreen = -1;
+  guint shown_width, shown_height;
+  gboolean shown_fullscreen;
+  WindowOverrideControls *ctrl = g_new0 (WindowOverrideControls, 1);
+
+  g_object_get (self->instance,
+                "game-width", &inst_width,
+                "game-height", &inst_height,
+                "game-fullscreen", &inst_fullscreen,
+                NULL);
+  shown_width = inst_width > 0
+                  ? inst_width
+                  : nuvashalauncher_settings_get_default_game_width (self->settings);
+  shown_height = inst_height > 0
+                   ? inst_height
+                   : nuvashalauncher_settings_get_default_game_height (self->settings);
+  shown_fullscreen = inst_fullscreen >= 0
+                       ? (inst_fullscreen != 0)
+                       : nuvashalauncher_settings_get_default_game_fullscreen (self->settings);
+
+  ctrl->page = self;
+  ctrl->syncing = TRUE;
+
+  ctrl->width_row = ADW_SPIN_ROW (gtk_builder_get_object (builder, "width_row"));
+  adw_spin_row_set_value (ctrl->width_row, (double) shown_width);
+
+  ctrl->height_row = ADW_SPIN_ROW (gtk_builder_get_object (builder, "height_row"));
+  adw_spin_row_set_value (ctrl->height_row, (double) shown_height);
+
+  ctrl->fullscreen_row =
+    ADW_SWITCH_ROW (gtk_builder_get_object (builder, "fullscreen_row"));
+  adw_switch_row_set_active (ctrl->fullscreen_row, shown_fullscreen);
+
+  ctrl->syncing = FALSE;
+  g_object_set_data_full (G_OBJECT (window_group_widget),
+                          "nuvashalauncher-window-override", ctrl, g_free);
+
+  g_signal_connect (window_group_widget, "map", G_CALLBACK (update_window_size_limits), ctrl);
+  g_signal_connect (ctrl->width_row, "notify::value",
+                    G_CALLBACK (instance_settings_on_window_override_changed), ctrl);
+  g_signal_connect (ctrl->height_row, "notify::value",
+                    G_CALLBACK (instance_settings_on_window_override_changed), ctrl);
+  g_signal_connect (ctrl->fullscreen_row, "notify::active",
+                    G_CALLBACK (instance_settings_on_window_override_changed), ctrl);
+
+  nuvashalauncher_preferences_search_add_row (window_search_group, GTK_WIDGET (ctrl->width_row));
+  nuvashalauncher_preferences_search_add_row (window_search_group, GTK_WIDGET (ctrl->height_row));
+  nuvashalauncher_preferences_search_add_row (window_search_group, GTK_WIDGET (ctrl->fullscreen_row));
+}
+
+static void
+setup_performance_section (NuvashaLauncherInstancePage *self,
+                           GtkBuilder                  *builder,
+                           gpointer                     search_state)
+{
+  AdwPreferencesGroup *perf_group_widget =
+    ADW_PREFERENCES_GROUP (gtk_builder_get_object (builder, "performance_group"));
+  gpointer perf_search_group =
+    nuvashalauncher_preferences_search_add_group (search_state, perf_group_widget);
+  gint inst_gpu = -1, inst_gamemode = -1, inst_mangohud = -1;
+  gboolean shown_gpu, shown_gamemode, shown_mangohud;
+  g_autofree char *gamemode_bin = g_find_program_in_path ("gamemoderun");
+  g_autofree char *mangohud_bin = g_find_program_in_path ("mangohud");
+  PerformanceOverrideControls *ctrl = g_new0 (PerformanceOverrideControls, 1);
+
+  g_object_get (self->instance,
+                "use-dedicated-gpu", &inst_gpu,
+                "use-gamemode", &inst_gamemode,
+                "use-mangohud", &inst_mangohud,
+                NULL);
+  shown_gpu = inst_gpu >= 0
+                ? (inst_gpu != 0)
+                : nuvashalauncher_settings_get_default_use_dedicated_gpu (self->settings);
+  shown_gamemode = inst_gamemode >= 0
+                     ? (inst_gamemode != 0)
+                     : nuvashalauncher_settings_get_default_use_gamemode (self->settings);
+  shown_mangohud = inst_mangohud >= 0
+                     ? (inst_mangohud != 0)
+                     : nuvashalauncher_settings_get_default_use_mangohud (self->settings);
+
+  ctrl->page = self;
+  ctrl->has_gamemode = (gamemode_bin != NULL);
+  ctrl->has_mangohud = (mangohud_bin != NULL);
+  ctrl->syncing = TRUE;
+
+  ctrl->gpu_row = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "gpu_row"));
+  adw_switch_row_set_active (ctrl->gpu_row, shown_gpu);
+
+  ctrl->gamemode_row =
+    ADW_SWITCH_ROW (gtk_builder_get_object (builder, "gamemode_row"));
+  if (!ctrl->has_gamemode)
+    adw_action_row_set_subtitle (ADW_ACTION_ROW (ctrl->gamemode_row), _("Not installed"));
+  adw_switch_row_set_active (ctrl->gamemode_row, shown_gamemode);
+  gtk_widget_set_sensitive (GTK_WIDGET (ctrl->gamemode_row),
+                            ctrl->has_gamemode || shown_gamemode);
+
+  ctrl->mangohud_row =
+    ADW_SWITCH_ROW (gtk_builder_get_object (builder, "mangohud_row"));
+  if (!ctrl->has_mangohud)
+    adw_action_row_set_subtitle (ADW_ACTION_ROW (ctrl->mangohud_row), _("Not installed"));
+  adw_switch_row_set_active (ctrl->mangohud_row, shown_mangohud);
+  gtk_widget_set_sensitive (GTK_WIDGET (ctrl->mangohud_row),
+                            ctrl->has_mangohud || shown_mangohud);
+
+  ctrl->syncing = FALSE;
+  g_object_set_data_full (G_OBJECT (perf_group_widget),
+                          "nuvashalauncher-performance-override", ctrl, g_free);
+
+  g_signal_connect (ctrl->gpu_row, "notify::active",
+                    G_CALLBACK (instance_settings_on_performance_override_changed), ctrl);
+  g_signal_connect (ctrl->gamemode_row, "notify::active",
+                    G_CALLBACK (instance_settings_on_performance_override_changed), ctrl);
+  g_signal_connect (ctrl->mangohud_row, "notify::active",
+                    G_CALLBACK (instance_settings_on_performance_override_changed), ctrl);
+
+  nuvashalauncher_preferences_search_add_row (perf_search_group, GTK_WIDGET (ctrl->gpu_row));
+  nuvashalauncher_preferences_search_add_row (perf_search_group, GTK_WIDGET (ctrl->gamemode_row));
+  nuvashalauncher_preferences_search_add_row (perf_search_group, GTK_WIDGET (ctrl->mangohud_row));
+}
+
+static void
+setup_actions_section (NuvashaLauncherInstancePage *self,
+                       AdwPreferencesGroup         *actions,
+                       gpointer                     actions_group)
+{
+  GtkWidget *modpack_action = instance_page_modpack_action_new (self);
+  if (modpack_action != NULL)
+    {
+      adw_preferences_group_add (actions, modpack_action);
+      nuvashalauncher_preferences_search_add_row (actions_group, modpack_action);
+    }
+  nuvashalauncher_preferences_search_add_row (actions_group,
+    instance_settings_button_row (actions, _("Launch Offline…"),
+                _("Start once in offline mode with a custom username"),
+                "media-playback-start-symbolic", G_CALLBACK (on_launch_offline_clicked), self));
+  nuvashalauncher_preferences_search_add_row (actions_group,
+    instance_settings_button_row (actions, _("Create Shortcut"),
+                _("Add a .desktop launcher to your application menu or desktop"),
+                "insert-link-symbolic", G_CALLBACK (on_create_shortcut_clicked), self));
+  nuvashalauncher_preferences_search_add_row (actions_group,
+    instance_settings_button_row (actions, _("Duplicate"), NULL,
+                "edit-copy-symbolic", G_CALLBACK (on_duplicate_clicked), self));
+  nuvashalauncher_preferences_search_add_row (actions_group,
+    instance_settings_button_row (actions, _("Open Folder"), NULL,
+                "folder-symbolic", G_CALLBACK (on_open_folder_clicked),
+                self));
+  nuvashalauncher_preferences_search_add_row (actions_group,
+    instance_settings_button_row (actions, _("Export Modpack"),
+                NULL,
+                "export-symbolic", G_CALLBACK (on_export_clicked), self));
+  nuvashalauncher_preferences_search_add_row (actions_group,
+    instance_settings_button_row (actions, _("Delete Instance"),
+                NULL, "user-trash-symbolic",
+                G_CALLBACK (on_delete_clicked), self));
+}
+
 GtkWidget *
 create_settings_page (NuvashaLauncherInstancePage *self)
 {
@@ -475,129 +641,9 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   adw_preferences_group_add (java, GTK_WIDGET (jvm_args_row));
   nuvashalauncher_preferences_search_add_row (java_group, GTK_WIDGET (jvm_args_row));
 
-  /* Window (pre-filled from global defaults until edited for this instance). */
-  AdwPreferencesGroup *window_group_widget =
-    ADW_PREFERENCES_GROUP (gtk_builder_get_object (builder, "window_group"));
-  gpointer window_search_group =
-    nuvashalauncher_preferences_search_add_group (search_state, window_group_widget);
-  {
-    guint inst_width = 0, inst_height = 0;
-    gint inst_fullscreen = -1;
-    guint shown_width, shown_height;
-    gboolean shown_fullscreen;
-    WindowOverrideControls *ctrl = g_new0 (WindowOverrideControls, 1);
-
-    g_object_get (self->instance,
-                  "game-width", &inst_width,
-                  "game-height", &inst_height,
-                  "game-fullscreen", &inst_fullscreen,
-                  NULL);
-    shown_width = inst_width > 0
-                    ? inst_width
-                    : nuvashalauncher_settings_get_default_game_width (self->settings);
-    shown_height = inst_height > 0
-                     ? inst_height
-                     : nuvashalauncher_settings_get_default_game_height (self->settings);
-    shown_fullscreen = inst_fullscreen >= 0
-                         ? (inst_fullscreen != 0)
-                         : nuvashalauncher_settings_get_default_game_fullscreen (self->settings);
-
-    ctrl->page = self;
-    ctrl->syncing = TRUE;
-
-    ctrl->width_row = ADW_SPIN_ROW (gtk_builder_get_object (builder, "width_row"));
-    adw_spin_row_set_value (ctrl->width_row, (double) shown_width);
-
-    ctrl->height_row = ADW_SPIN_ROW (gtk_builder_get_object (builder, "height_row"));
-    adw_spin_row_set_value (ctrl->height_row, (double) shown_height);
-
-    ctrl->fullscreen_row =
-      ADW_SWITCH_ROW (gtk_builder_get_object (builder, "fullscreen_row"));
-    adw_switch_row_set_active (ctrl->fullscreen_row, shown_fullscreen);
-
-    ctrl->syncing = FALSE;
-    g_object_set_data_full (G_OBJECT (window_group_widget),
-                            "nuvashalauncher-window-override", ctrl, g_free);
-
-    g_signal_connect (window_group_widget, "map", G_CALLBACK (update_window_size_limits), ctrl);
-    g_signal_connect (ctrl->width_row, "notify::value",
-                      G_CALLBACK (instance_settings_on_window_override_changed), ctrl);
-    g_signal_connect (ctrl->height_row, "notify::value",
-                      G_CALLBACK (instance_settings_on_window_override_changed), ctrl);
-    g_signal_connect (ctrl->fullscreen_row, "notify::active",
-                      G_CALLBACK (instance_settings_on_window_override_changed), ctrl);
-
-    nuvashalauncher_preferences_search_add_row (window_search_group, GTK_WIDGET (ctrl->width_row));
-    nuvashalauncher_preferences_search_add_row (window_search_group, GTK_WIDGET (ctrl->height_row));
-    nuvashalauncher_preferences_search_add_row (window_search_group, GTK_WIDGET (ctrl->fullscreen_row));
-  }
-
-  /* Performance (pre-filled from global defaults until edited for this instance). */
-  AdwPreferencesGroup *perf_group_widget =
-    ADW_PREFERENCES_GROUP (gtk_builder_get_object (builder, "performance_group"));
-  gpointer perf_search_group =
-    nuvashalauncher_preferences_search_add_group (search_state, perf_group_widget);
-  {
-    gint inst_gpu = -1, inst_gamemode = -1, inst_mangohud = -1;
-    gboolean shown_gpu, shown_gamemode, shown_mangohud;
-    g_autofree char *gamemode_bin = g_find_program_in_path ("gamemoderun");
-    g_autofree char *mangohud_bin = g_find_program_in_path ("mangohud");
-    PerformanceOverrideControls *ctrl = g_new0 (PerformanceOverrideControls, 1);
-
-    g_object_get (self->instance,
-                  "use-dedicated-gpu", &inst_gpu,
-                  "use-gamemode", &inst_gamemode,
-                  "use-mangohud", &inst_mangohud,
-                  NULL);
-    shown_gpu = inst_gpu >= 0
-                  ? (inst_gpu != 0)
-                  : nuvashalauncher_settings_get_default_use_dedicated_gpu (self->settings);
-    shown_gamemode = inst_gamemode >= 0
-                       ? (inst_gamemode != 0)
-                       : nuvashalauncher_settings_get_default_use_gamemode (self->settings);
-    shown_mangohud = inst_mangohud >= 0
-                       ? (inst_mangohud != 0)
-                       : nuvashalauncher_settings_get_default_use_mangohud (self->settings);
-
-    ctrl->page = self;
-    ctrl->has_gamemode = (gamemode_bin != NULL);
-    ctrl->has_mangohud = (mangohud_bin != NULL);
-    ctrl->syncing = TRUE;
-
-    ctrl->gpu_row = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "gpu_row"));
-    adw_switch_row_set_active (ctrl->gpu_row, shown_gpu);
-
-    ctrl->gamemode_row =
-      ADW_SWITCH_ROW (gtk_builder_get_object (builder, "gamemode_row"));
-    if (!ctrl->has_gamemode)
-      adw_action_row_set_subtitle (ADW_ACTION_ROW (ctrl->gamemode_row), _("Not installed"));
-    adw_switch_row_set_active (ctrl->gamemode_row, shown_gamemode);
-    gtk_widget_set_sensitive (GTK_WIDGET (ctrl->gamemode_row),
-                              ctrl->has_gamemode || shown_gamemode);
-
-    ctrl->mangohud_row =
-      ADW_SWITCH_ROW (gtk_builder_get_object (builder, "mangohud_row"));
-    if (!ctrl->has_mangohud)
-      adw_action_row_set_subtitle (ADW_ACTION_ROW (ctrl->mangohud_row), _("Not installed"));
-    adw_switch_row_set_active (ctrl->mangohud_row, shown_mangohud);
-    gtk_widget_set_sensitive (GTK_WIDGET (ctrl->mangohud_row),
-                              ctrl->has_mangohud || shown_mangohud);
-
-    ctrl->syncing = FALSE;
-    g_object_set_data_full (G_OBJECT (perf_group_widget),
-                            "nuvashalauncher-performance-override", ctrl, g_free);
-
-    g_signal_connect (ctrl->gpu_row, "notify::active",
-                      G_CALLBACK (instance_settings_on_performance_override_changed), ctrl);
-    g_signal_connect (ctrl->gamemode_row, "notify::active",
-                      G_CALLBACK (instance_settings_on_performance_override_changed), ctrl);
-    g_signal_connect (ctrl->mangohud_row, "notify::active",
-                      G_CALLBACK (instance_settings_on_performance_override_changed), ctrl);
-
-    nuvashalauncher_preferences_search_add_row (perf_search_group, GTK_WIDGET (ctrl->gpu_row));
-    nuvashalauncher_preferences_search_add_row (perf_search_group, GTK_WIDGET (ctrl->gamemode_row));
-    nuvashalauncher_preferences_search_add_row (perf_search_group, GTK_WIDGET (ctrl->mangohud_row));
-  }
+  /* Window & Performance (pre-filled from global defaults until edited). */
+  setup_window_section (self, builder, search_state);
+  setup_performance_section (self, builder, search_state);
 
   /* The Java row's compatibility warning needs the javaVersion field of
    * the instance's version document; fetching is offline-friendly via
@@ -607,35 +653,7 @@ create_settings_page (NuvashaLauncherInstancePage *self)
     instance_settings_version_wait_new (self, ++self->versions_generation));
 
   /* Actions */
-  GtkWidget *modpack_action = instance_page_modpack_action_new (self);
-  if (modpack_action != NULL)
-    {
-      adw_preferences_group_add (actions, modpack_action);
-      nuvashalauncher_preferences_search_add_row (actions_group, modpack_action);
-    }
-  nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Launch Offline…"),
-                _("Start once in offline mode with a custom username"),
-                "media-playback-start-symbolic", G_CALLBACK (on_launch_offline_clicked), self));
-  nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Create Shortcut"),
-                _("Add a .desktop launcher to your application menu or desktop"),
-                "insert-link-symbolic", G_CALLBACK (on_create_shortcut_clicked), self));
-  nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Duplicate"), NULL,
-                "edit-copy-symbolic", G_CALLBACK (on_duplicate_clicked), self));
-  nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Open Folder"), NULL,
-                "folder-symbolic", G_CALLBACK (on_open_folder_clicked),
-                self));
-  nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Export Modpack"),
-                NULL,
-                "export-symbolic", G_CALLBACK (on_export_clicked), self));
-  nuvashalauncher_preferences_search_add_row (actions_group,
-    instance_settings_button_row (actions, _("Delete Instance"),
-                NULL, "user-trash-symbolic",
-                G_CALLBACK (on_delete_clicked), self));
+  setup_actions_section (self, actions, actions_group);
 
   return GTK_WIDGET (g_object_ref (page));
 }

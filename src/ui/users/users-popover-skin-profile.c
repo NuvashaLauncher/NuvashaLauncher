@@ -595,22 +595,20 @@ on_capes_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (bytes == NULL || error != NULL)
     {
       skin_menu_show_error (menu, error);
-      goto done;
+    }
+  else
+    {
+      gsize length = 0;
+      const char *data = g_bytes_get_data (bytes, &length);
+      g_autofree char *json = g_strndup (data, length);
+      if (menu->owner != NULL && menu->account != NULL)
+        g_hash_table_replace (menu->owner->profile_cache,
+                              g_strdup (menu->account->uuid != NULL
+                                          ? menu->account->uuid : menu->account->id),
+                              g_strdup (json));
+      apply_profile_json (menu, json);
     }
 
-  {
-    gsize length = 0;
-    const char *data = g_bytes_get_data (bytes, &length);
-    g_autofree char *json = g_strndup (data, length);
-    if (menu->owner != NULL && menu->account != NULL)
-      g_hash_table_replace (menu->owner->profile_cache,
-                            g_strdup (menu->account->uuid != NULL
-                                        ? menu->account->uuid : menu->account->id),
-                            g_strdup (json));
-    apply_profile_json (menu, json);
-  }
-
-done:
   menu->applying_profile = FALSE;
   g_object_set_data (G_OBJECT (menu->dialog), "nuvashalauncher-capes-loaded",
                      GINT_TO_POINTER (1));

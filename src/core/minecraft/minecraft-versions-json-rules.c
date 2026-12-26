@@ -13,16 +13,24 @@
 #define MAX_VERSION_VALUE_LENGTH 1024
 #include <string.h>
 
+static void
+mc_rule_autoptr_free (NuvashaLauncherRule *rule)
+{
+  nuvashalauncher_mc_free_rule (rule);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherRule, mc_rule_autoptr_free)
+
 NuvashaLauncherRule *
 nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
 {
-  NuvashaLauncherRule *rule = g_new0 (NuvashaLauncherRule, 1);
+  g_autoptr (NuvashaLauncherRule) rule = g_new0 (NuvashaLauncherRule, 1);
   JsonObject *os = NULL;
   JsonObject *features = NULL;
   g_autofree char *action = NULL;
 
   if (!nuvashalauncher_mc_get_string (object, "action", TRUE, &action, error))
-    goto fail;
+    return NULL;
 
   if (g_str_equal (action, "allow"))
     rule->allow = TRUE;
@@ -32,11 +40,11 @@ nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
     {
       g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                    "unknown rule action \"%s\"", action);
-      goto fail;
+      return NULL;
     }
 
   if (!nuvashalauncher_mc_get_object (object, "os", FALSE, &os, error))
-    goto fail;
+    return NULL;
 
   if (os != NULL)
     {
@@ -47,14 +55,14 @@ nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
       if (!nuvashalauncher_mc_get_string (os, "name", FALSE, &rule->os_name, error) ||
           !nuvashalauncher_mc_get_string (os, "arch", FALSE, &rule->os_arch, error) ||
           !nuvashalauncher_mc_get_string (os, "version", FALSE, &rule->os_version, error))
-        goto fail;
+        return NULL;
       if (json_object_has_member (os, "versionRange") &&
           !JSON_NODE_HOLDS_NULL (json_object_get_member (os, "versionRange")))
         rule->has_version_range = TRUE;
     }
 
   if (!nuvashalauncher_mc_get_object (object, "features", FALSE, &features, error))
-    goto fail;
+    return NULL;
 
   if (features != NULL)
     {
@@ -74,7 +82,7 @@ nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
               g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                            "feature \"%s\" must be true or false",
                            feature_name);
-              goto fail;
+              return NULL;
             }
 
           /* The value the rule asks for, both ways round: a rule that
@@ -86,11 +94,7 @@ nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
         }
     }
 
-  return rule;
-
-fail:
-  nuvashalauncher_mc_free_rule (rule);
-  return NULL;
+  return g_steal_pointer (&rule);
 }
 
 /* NULL only on error, with @error set. */

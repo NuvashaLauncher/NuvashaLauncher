@@ -48,6 +48,7 @@ src/core/content/content-files.c
 src/core/content/content-format.c
 src/core/content/content-index.c
 src/core/content/content-install-model.c
+src/core/content/content-version-range.c
 src/core/curseforge/curseforge-fingerprint.c
 src/core/curseforge/curseforge-json.c
 src/core/curseforge/curseforge-requests.c
