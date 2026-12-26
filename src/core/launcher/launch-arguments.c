@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "launcher-private.h"
 #include "util/i18n.h"
 

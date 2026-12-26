@@ -9,6 +9,7 @@
 #include <poll.h>
 #include <pthread.h>
 #include <signal.h>
+#include <stdarg.h>
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -124,14 +125,20 @@ mkdir_p (const char *path, mode_t mode)
     perror (path);
 }
 
+__attribute__ ((format (printf, 1, 2)))
 static char *
-xasprintf (const char *fmt, const char *a, const char *b)
+xasprintf (const char *fmt, ...)
 {
-  int needed = snprintf (NULL, 0, fmt, a, b);
+  va_list ap, ap_copy;
+  va_start (ap, fmt);
+  va_copy (ap_copy, ap);
+  int needed = vsnprintf (NULL, 0, fmt, ap);
+  va_end (ap);
   char *buf = malloc ((size_t) needed + 1);
   if (buf == NULL)
     abort ();
-  snprintf (buf, (size_t) needed + 1, fmt, a, b);
+  vsnprintf (buf, (size_t) needed + 1, fmt, ap_copy);
+  va_end (ap_copy);
   return buf;
 }
 
@@ -313,9 +320,9 @@ try_start_weston (HeadlessDisplay *disp)
 
   char pid_str[32];
   snprintf (pid_str, sizeof (pid_str), "%ld", (long) getpid ());
-  char *sock_name = xasprintf ("wayland-nuvasha-%s", pid_str, "");
+  char *sock_name = xasprintf ("wayland-nuvasha-%s", pid_str);
   char *full_path = xasprintf ("%s/%s", disp->runtime_dir, sock_name);
-  char *sock_arg = xasprintf ("--socket=%s", sock_name, "");
+  char *sock_arg = xasprintf ("--socket=%s", sock_name);
 
   char *argv[] = {
     "weston",
@@ -367,8 +374,8 @@ try_start_broadway (HeadlessDisplay *disp)
   int disp_num = 100 + ((int) getpid () % 50000);
   char num[32];
   snprintf (num, sizeof (num), "%d", disp_num);
-  char *bw_disp = xasprintf (":%s", num, "");
-  char *http_sock = xasprintf ("%s/http.sock", disp->runtime_dir, "");
+  char *bw_disp = xasprintf (":%s", num);
+  char *http_sock = xasprintf ("%s/http.sock", disp->runtime_dir);
 
   char *argv[] = {
     "gtk4-broadwayd",
@@ -425,8 +432,8 @@ try_start_xvfb (HeadlessDisplay *disp)
       int n = base + attempt;
       char num[32];
       snprintf (num, sizeof (num), "%d", n);
-      char *lock_path = xasprintf ("/tmp/.X%s-lock", num, "");
-      char *sock_path = xasprintf ("/tmp/.X11-unix/X%s", num, "");
+      char *lock_path = xasprintf ("/tmp/.X%s-lock", num);
+      char *sock_path = xasprintf ("/tmp/.X11-unix/X%s", num);
       bool busy = access (lock_path, F_OK) == 0 || access (sock_path, F_OK) == 0;
       free (lock_path);
       if (busy)
@@ -435,7 +442,7 @@ try_start_xvfb (HeadlessDisplay *disp)
           continue;
         }
 
-      char *x_disp = xasprintf (":%s", num, "");
+      char *x_disp = xasprintf (":%s", num);
       char *argv[] = {
         "Xvfb",
         x_disp,
@@ -497,7 +504,7 @@ start_headless_display (HeadlessDisplay *disp, const char *root_tmp)
 {
   memset (disp, 0, sizeof (*disp));
   disp->pid = -1;
-  disp->runtime_dir = xasprintf ("%s/display", root_tmp, "");
+  disp->runtime_dir = xasprintf ("%s/display", root_tmp);
   mkdir_p (disp->runtime_dir, 0700);
 
   if (try_start_broadway (disp))
@@ -558,31 +565,31 @@ build_env (const char *work, const char *schema_dir, const HeadlessDisplay *disp
     }
 
   envp[out++] = strdup ("NUVASHALAUNCHER_TEST_SECRET_STORE=1");
-  envp[out++] = xasprintf ("NUVASHALAUNCHER_TEST_SECRET_STORE_FILE=%s/secrets.json", work, "");
+  envp[out++] = xasprintf ("NUVASHALAUNCHER_TEST_SECRET_STORE_FILE=%s/secrets.json", work);
   envp[out++] = strdup ("NUVASHALAUNCHER_TEST_FAST_TIMERS=1");
-  envp[out++] = xasprintf ("TMPDIR=%s", work, "");
-  envp[out++] = xasprintf ("XDG_CONFIG_HOME=%s/config", work, "");
-  envp[out++] = xasprintf ("XDG_DATA_HOME=%s/data", work, "");
-  envp[out++] = xasprintf ("XDG_CACHE_HOME=%s/cache", work, "");
-  envp[out++] = xasprintf ("XDG_STATE_HOME=%s/state", work, "");
-  envp[out++] = xasprintf ("XDG_RUNTIME_DIR=%s/runtime", work, "");
-  envp[out++] = xasprintf ("GSETTINGS_SCHEMA_DIR=%s", schema_dir, "");
+  envp[out++] = xasprintf ("TMPDIR=%s", work);
+  envp[out++] = xasprintf ("XDG_CONFIG_HOME=%s/config", work);
+  envp[out++] = xasprintf ("XDG_DATA_HOME=%s/data", work);
+  envp[out++] = xasprintf ("XDG_CACHE_HOME=%s/cache", work);
+  envp[out++] = xasprintf ("XDG_STATE_HOME=%s/state", work);
+  envp[out++] = xasprintf ("XDG_RUNTIME_DIR=%s/runtime", work);
+  envp[out++] = xasprintf ("GSETTINGS_SCHEMA_DIR=%s", schema_dir);
   envp[out++] = strdup ("GSETTINGS_BACKEND=memory");
   envp[out++] = strdup ("GTK_A11Y=none");
 
   switch (disp->kind)
     {
     case DISPLAY_WAYLAND:
-      envp[out++] = xasprintf ("WAYLAND_DISPLAY=%s", disp->wayland_socket, "");
+      envp[out++] = xasprintf ("WAYLAND_DISPLAY=%s", disp->wayland_socket);
       envp[out++] = strdup ("GDK_BACKEND=wayland");
       envp[out++] = strdup ("GSK_RENDERER=cairo");
       break;
     case DISPLAY_BROADWAY:
-      envp[out++] = xasprintf ("BROADWAY_DISPLAY=%s", disp->broadway_display, "");
+      envp[out++] = xasprintf ("BROADWAY_DISPLAY=%s", disp->broadway_display);
       envp[out++] = strdup ("GDK_BACKEND=broadway");
       break;
     case DISPLAY_X11:
-      envp[out++] = xasprintf ("DISPLAY=%s", disp->x11_display, "");
+      envp[out++] = xasprintf ("DISPLAY=%s", disp->x11_display);
       envp[out++] = strdup ("GDK_BACKEND=x11");
       envp[out++] = strdup ("GSK_RENDERER=cairo");
       break;
@@ -1317,11 +1324,12 @@ main (int argc, char **argv)
           extract_tap_seed (res->output, seed, sizeof (seed));
           const char *name = base_name (res->binary);
           printf ("%sReproduce:%s\n", ctx.c_dim, ctx.c_reset);
-          printf ("  make %s TESTS=%s%s%s\n",
-                  is_debug ? "test-debug" : "test",
+          printf ("  meson test -C %s %s%s%s%s\n",
+                  is_debug ? "build-debug" : "build",
                   name,
-                  case_pattern != NULL ? " CASE=" : "",
-                  case_pattern != NULL ? case_pattern : "");
+                  case_pattern != NULL ? " --test-args=\"-- -p " : "",
+                  case_pattern != NULL ? case_pattern : "",
+                  case_pattern != NULL ? "\"" : "");
           printf ("  %sGSETTINGS_SCHEMA_DIR=%s GSETTINGS_BACKEND=memory "
                   "NUVASHALAUNCHER_TEST_SECRET_STORE=1 NUVASHALAUNCHER_TEST_FAST_TIMERS=1 "
                   "%s%s%s%s%s%s\n",

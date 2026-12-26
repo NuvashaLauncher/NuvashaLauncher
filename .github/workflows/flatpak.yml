@@ -54,4 +54,4 @@ jobs:
           flatpak install --user --noninteractive nuvashalauncher.flatpak
 
       - name: Run Flatpak smoke test
-        run: make test-flatpak-runtime
+        run: bash scripts/test-flatpak-runtime.sh

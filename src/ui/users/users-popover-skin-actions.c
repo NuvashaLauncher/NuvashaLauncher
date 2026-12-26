@@ -191,7 +191,8 @@ on_skin_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   job->source_file = g_steal_pointer (&file);
   job->directory = skin_directory_path ();
 
-  g_autoptr (GTask) task = g_task_new (NULL, menu->cancellable,
+  GCancellable *cancellable = menu->cancellable;
+  g_autoptr (GTask) task = g_task_new (NULL, cancellable,
                                        on_skin_import_done, g_steal_pointer (&menu));
   g_task_set_task_data (task, job, skin_import_job_free);
   g_task_run_in_thread (task, skin_import_worker);

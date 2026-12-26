@@ -4,6 +4,7 @@
 
 /* CurseForge Core API v1 async HTTP requests (GET & batch POST). */
 
+#include "config.h"
 #include "curseforge.h"
 #include "app/errors.h"
 #include "download/http-client.h"

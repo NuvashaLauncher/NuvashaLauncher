@@ -42,10 +42,10 @@ modules:
         archive-type: tar-gzip
         sha256: 55d0111d48fb11883aaee91465e642b8b640775a4d6993c2d0e7a8092758ef21
   - name: nuvashalauncher
-    buildsystem: simple
-    build-commands:
-      - make -j"$FLATPAK_BUILDER_N_JOBS" FLATPAK=1 PREFIX=/app
-      - make FLATPAK=1 PREFIX=/app install
+    buildsystem: meson
+    config-opts:
+      - -Dflatpak=true
+      - -Dtests=false
     sources:
       - type: dir
         path: ../..

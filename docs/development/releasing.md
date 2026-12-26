@@ -7,9 +7,9 @@
 3. Run the version synchronization test and build the metadata and website.
 
 ```sh
-make test TESTS=test-version-sync
-make metadata
-make website
+meson test -C build test-version-sync
+meson test -C build --suite validate
+meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true && meson compile -C build-web website
 ```
 
 ## Build and publish

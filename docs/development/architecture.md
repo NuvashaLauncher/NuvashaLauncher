@@ -142,12 +142,12 @@ See [Contributing](../../CONTRIBUTING.md) for local setup and [Writing and runni
 
 | Workflow | Job name | Container | Runs | Checks |
 |---|---|---|---|---|
-| `build.yml` | Compile and test | `fedora:45` | `x86_64`, `aarch64` | strict `-Werror` build and `test-display` |
-| `sanitizers.yml` | Memory sanitizers | `fedora:45` | `x86_64`, `aarch64` | `test-debug REQUIRE_DISPLAY=1` (ASan, UBSan, LSan) |
-| `static-analysis.yml` | Static analysis | `fedora:45` | `x86_64`, `aarch64` | `static-analysis` (`-fanalyzer`) |
-| `metadata.yml` | Desktop and AppStream metadata | `fedora:45` | `x86_64` | `make metadata`, `desktop-file-validate`, and `appstreamcli validate` |
-| `i18n.yml` | Translations | `fedora:45` | `x86_64` | `check-potfiles` |
+| `build.yml` | Compile and test | `fedora:45` | `x86_64`, `aarch64` | strict `-Dwerror=true` build and `meson test` |
+| `sanitizers.yml` | Memory sanitizers | `fedora:45` | `x86_64`, `aarch64` | `-Db_sanitize=address,undefined` and `meson test` (ASan, UBSan, LSan) |
+| `static-analysis.yml` | Static analysis | `fedora:45` | `x86_64`, `aarch64` | `-Dstatic_analysis=true` (`-fanalyzer`) |
+| `metadata.yml` | Desktop and AppStream metadata | `fedora:45` | `x86_64` | `meson test --suite validate` (`desktop-file-validate`, `appstreamcli validate`) |
+| `i18n.yml` | Translations | `fedora:45` | `x86_64` | `check-translations` (`POTFILES.in` + PO validation) |
 | `flatpak.yml` | Flatpak build | `fedora:45` (privileged) | `x86_64`, `aarch64` | bundle build and `test-flatpak-runtime` |
-| `website-build.yml` | Website build | runner | `x86_64` | `make website` |
+| `website-build.yml` | Website build | runner | `x86_64` | `meson compile -C build-web website` |
 
 See [Releasing](releasing.md) for publication and deployment.

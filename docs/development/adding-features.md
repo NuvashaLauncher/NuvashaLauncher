@@ -30,11 +30,11 @@ Add the page, dialog or row under `src/ui/`, with the `.ui` file in `resources/u
 
 ## 6. Translate it
 
-Mark strings with `_()`, `N_()` or `ngettext()`. New `.ui` files with `translatable="yes"` go into `po/POTFILES.in`. Run `make check-potfiles` and `make po-update`.
+Mark strings with `_()`, `N_()` or `ngettext()`. New `.ui` files with `translatable="yes"` go into `po/POTFILES.in`. Run `meson compile -C build check-potfiles` and `meson compile -C build nuvashalauncher-update-po`.
 
 ## 7. Test it
 
-Add `test-<area>.c` under the matching subsystem in `tests/` and run it with `make test TESTS=<area>`. Cover the failure path, not only the happy path. See [Writing tests](tests.md).
+Add `test-<area>.c` under the matching subsystem in `tests/`, register it in `tests/meson.build`, and run it with `meson test -C build test-<area>`. Cover the failure path, not only the happy path. See [Writing tests](tests.md).
 
 ## 8. Document it
 

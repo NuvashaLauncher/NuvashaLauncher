@@ -10,7 +10,7 @@ set -euo pipefail
 MODE="${1:-all}"
 FPS="${CAPTURE_FPS:-30}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-BIN="$ROOT/build/nuvasha-capture-media"
+BIN="${CAPTURE_MEDIA_BIN:-$ROOT/build/nuvasha-capture-media}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/nuvasha-media-XXXXXX")"
 BROADWAY_PID=""
 
@@ -24,7 +24,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [ ! -x "$BIN" ]; then
-  echo "error: $BIN not found; run 'make build/nuvasha-capture-media' first." >&2
+  echo "error: $BIN not found; run 'meson compile -C build nuvasha-capture-media' first." >&2
   exit 1
 fi
 

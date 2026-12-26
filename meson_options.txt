@@ -1,0 +1,35 @@
+option('launcher',
+  type: 'boolean',
+  value: true,
+  description: 'Build the GTK 4 / libadwaita launcher binary and libraries',
+)
+
+option('flatpak',
+  type: 'boolean',
+  value: false,
+  description: 'Enable Flatpak sandbox integration (NUVASHALAUNCHER_FLATPAK)',
+)
+
+option('curseforge_api_key',
+  type: 'string',
+  value: '',
+  description: 'Optional compile-time CurseForge Core API key',
+)
+
+option('static_analysis',
+  type: 'boolean',
+  value: false,
+  description: 'Enable GCC -fanalyzer static analysis during compilation',
+)
+
+option('tests',
+  type: 'boolean',
+  value: true,
+  description: 'Build and register the unit, integration, and UI test suites',
+)
+
+option('website',
+  type: 'boolean',
+  value: false,
+  description: 'Build the static website generator and local preview server',
+)

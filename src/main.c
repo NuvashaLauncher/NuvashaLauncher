@@ -5,6 +5,8 @@
 /* nuvashalauncher, nuvashalauncher. GTK chooses the available display
  * backend at startup. */
 
+#include "config.h"
+
 #include <adwaita.h>
 #include <gtk/gtk.h>
 #ifdef __GLIBC__

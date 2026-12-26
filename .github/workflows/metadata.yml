@@ -28,11 +28,8 @@ jobs:
         with:
           profile: metadata
 
-      - name: Build metadata files
-        run: make metadata
-
-      - name: Validate desktop file
-        run: desktop-file-validate build/io.github.nuvashalauncher.nuvashalauncher.desktop
-
-      - name: Validate AppStream metainfo
-        run: appstreamcli validate --no-net build/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
+      - name: Build and validate metadata files
+        run: |
+          meson setup build -Dlauncher=false -Dtests=false
+          meson compile -C build
+          meson test -C build --suite validate --print-errorlogs

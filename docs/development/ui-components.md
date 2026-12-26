@@ -98,4 +98,4 @@ All user-visible strings go through `_()` from `i18n.h`. CSS classes come from A
 2. Add it to `resources/nuvashalauncher.gresource.xml`.
 3. Add it to `po/POTFILES.in` if it contains `translatable="yes"`.
 4. Reference it by its full GResource path in `class_init`.
-5. Test it with `make test TESTS=ui-templates`.
+5. Test it with `meson test -C build test-ui-templates`.

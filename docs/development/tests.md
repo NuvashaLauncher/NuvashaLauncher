@@ -80,19 +80,19 @@ Assert inside callbacks where possible; a failed assertion aborts the test binar
 | Integration tests | Behavior across subsystems and boundaries such as archive descriptors. |
 | Flatpak runtime smoke test | An installed Flatpak’s CLI, locales, and sandboxed data paths. |
 
-Most tests use isolated test storage for secrets. Tests that exercise the real Secret Service need a suitable session backend and can skip when it is unavailable. Display-backed tests can skip when there is no backend, and `make test-display` requires a backend.
+Most tests use isolated test storage for secrets. Tests that exercise the real Secret Service need a suitable session backend and can skip when it is unavailable. Display-backed tests can skip when there is no backend.
 
 ## Running
 
 ```sh
-make test                       # all tests
-make test TESTS=download        # substring match on binary names
-make test TESTS=test-unit CASE=/unit/json/int-range
-make test V=1                   # verbose output
-make test FAIL_FAST=1 KEEP_TMP=1 # stop on first failure, keep temp dirs
-make test-debug                 # ASan + UBSan + LSan
-make test-display               # require a headless display backend
-make static-analysis            # GCC -fanalyzer
+meson test -C build                                     # all tests (core, ui, validate)
+meson test -C build --suite core                        # pure core tests only
+meson test -C build test-downloads                      # single test binary
+meson test -C build test-unit-json --test-args="-- -p /unit/json/int-range"
+meson test -C build -v                                  # verbose output
+meson test -C build --maxfail=1 --print-errorlogs       # stop on first failure
+meson setup build-debug --buildtype=debug -Db_sanitize=address,undefined && meson test -C build-debug
+meson setup build-analyze -Dstatic_analysis=true && meson compile -C build-analyze
 ```
 
-`make test-list` prints the available binaries. `make help` lists the runner flags, and [Architecture](architecture.md#build-test-and-ci) documents the CI matrix.
+`meson test -C build --list` prints the registered tests, and [Architecture](architecture.md#build-test-and-ci) documents the CI matrix.

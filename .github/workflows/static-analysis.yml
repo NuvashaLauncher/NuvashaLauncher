@@ -31,4 +31,6 @@ jobs:
           profile: lint
 
       - name: Run static analysis
-        run: make -j$(nproc) static-analysis
+        run: |
+          meson setup build-analyzer -Dstatic_analysis=true -Dtests=false -Dwebsite=true -Dwerror=true
+          meson compile -C build-analyzer

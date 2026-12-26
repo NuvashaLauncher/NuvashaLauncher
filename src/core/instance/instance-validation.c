@@ -4,6 +4,7 @@
 
 /* NuvashaLauncherInstance: validation, name normalization, and loader enum helpers. */
 
+#include "config.h"
 #include "instance-private.h"
 #include "util/i18n.h"
 

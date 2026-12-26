@@ -3,6 +3,7 @@
  */
 
 /* Shared HTTP client configuration for libsoup 3 sessions. */
+#include "config.h"
 #include "http-client.h"
 #include <errno.h>
 

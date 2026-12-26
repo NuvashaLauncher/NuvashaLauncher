@@ -25,22 +25,23 @@ Shared AppStream screenshots live in `data/desktop/screenshots/` and are copied 
 
 ## Build
 
-The generator requires a C17 compiler, Make, pkg-config and development files for GLib/GIO, libxml2 and MD4C. The browser loads Mermaid on pages that contain diagrams. The preview target also needs libsoup 3.
+The generator requires GCC (C17), Meson, Ninja, pkg-config and development files for GLib/GIO, libxml2 and MD4C. The browser loads Mermaid on pages that contain diagrams. The preview target also needs libsoup 3.
 
 | Distribution | Generator | Local preview |
 | --- | --- | --- |
-| Fedora | `gcc make pkgconf-pkg-config glib2-devel libxml2-devel md4c-devel` | `libsoup3-devel` |
-| Debian | `build-essential pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev` | `libsoup-3.0-dev` |
-| Arch | `gcc make pkgconf glib2 libxml2 md4c` | `libsoup3` |
+| Fedora | `gcc meson ninja-build pkgconf-pkg-config glib2-devel libxml2-devel md4c-devel` | `libsoup3-devel` |
+| Debian | `build-essential meson ninja-build pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev` | `libsoup-3.0-dev` |
+| Arch | `gcc meson ninja pkgconf glib2 libxml2 md4c` | `libsoup3` |
 
 ```sh
-make website        # build into website/build/
-make website-serve  # build and serve at http://localhost:8000
+meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true
+meson compile -C build-web website        # build into website/build/
+meson compile -C build-web website-serve  # build and serve at http://localhost:8000
 ```
 
-For a custom output, run `make build/nuvasha-website` and then `./build/nuvasha-website path/to/output`. Use an empty directory or a previously generated directory containing the `.nuvasha-website-build` marker.
+For a custom output, run `meson compile -C build-web nuvasha-website` and then `./build-web/nuvasha-website path/to/output`. Use an empty directory or a previously generated directory containing the `.nuvasha-website-build` marker.
 
-Both `Checks` and `Release` reuse `website-build.yml` to run `make website`.
+Both `Checks` and `Release` reuse `website-build.yml` to run the Meson `website` target.
 `Checks` verifies that the site builds on every push and pull request.
 `Release` deploys the website together with the newly signed package
 repositories to GitHub Pages only when `VERSION` changes on `main` (or on

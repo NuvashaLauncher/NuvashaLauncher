@@ -23,13 +23,13 @@ See [Architecture](architecture.md#repository-layout) for the repository map.
 | A `.ui` template | `resources/ui/` and `resources/nuvashalauncher.gresource.xml` | `resources/ui/offline-account.ui` |
 | A test | The matching subsystem under `tests/` or `tests/integration/` | `tests/core/util/test-line-reader.c` |
 
-You do not edit the Makefile to add a source or test: it discovers launcher sources and `test-*.c` recursively under `tests/`. You *do* edit `resources/nuvashalauncher.gresource.xml` for every new resource.
+Register new launcher sources in `src/meson.build`, new tests in `tests/meson.build`, and every new resource in `resources/nuvashalauncher.gresource.xml`.
 
 ## Resources, data and translations
 
 - `resources/` is compiled into the binary as a GResource (`resources/nuvashalauncher.gresource.xml`). UI templates, the app stylesheet and fallback icon live here.
 - `data/desktop/` holds the desktop entry, AppStream metadata, MIME definition, and D-Bus service. The CLI man page lives in `data/man/` and Bash completion lives in `data/completions/`.
-- `po/POTFILES.in` must list every translatable source and every `.ui` file with `translatable="yes"`. `make check-potfiles` enforces it.
+- `po/POTFILES.in` must list every translatable source and every `.ui` file with `translatable="yes"`. `meson compile -C build check-potfiles` enforces it.
 
 ## Tests, packaging and docs
 

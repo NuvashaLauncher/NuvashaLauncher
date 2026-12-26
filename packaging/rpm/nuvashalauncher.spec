@@ -14,7 +14,8 @@ BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
 BuildRequires:  gcc
 BuildRequires:  gettext
-BuildRequires:  make
+BuildRequires:  meson
+BuildRequires:  ninja-build
 BuildRequires:  pkgconfig(epoxy)
 BuildRequires:  pkgconfig(md4c-html)
 BuildRequires:  pkgconfig(libxml-2.0)
@@ -39,22 +40,17 @@ Nuvasha is a free and open-source launcher for Minecraft: Java Edition on Linux.
 %autosetup -p1
 
 %build
-%make_build CC="%{__cc}" PREFIX="%{_prefix}" \
-    CFLAGS="%{build_cflags}" \
-    LDFLAGS="%{build_ldflags}"
+%meson
+%meson_build
 
 %install
-%make_install PREFIX="%{_prefix}"
+%meson_install
 find %{buildroot}%{_datadir}/mime -mindepth 1 -maxdepth 1 ! -name packages -exec rm -rf {} +
 
 %find_lang %{name}
 
 %check
-desktop-file-validate %{buildroot}%{_datadir}/applications/io.github.nuvashalauncher.nuvashalauncher.desktop
-appstreamcli validate --no-net %{buildroot}%{_datadir}/metainfo/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml
-%make_build test CC="%{__cc}" PREFIX="%{_prefix}" \
-    CFLAGS="%{build_cflags}" \
-    LDFLAGS="%{build_ldflags}"
+%meson_test
 
 %files -f %{name}.lang
 %license LICENSE

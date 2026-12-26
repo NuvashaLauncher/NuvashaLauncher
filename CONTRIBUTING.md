@@ -2,38 +2,39 @@
 
 ## Build and test locally
 
-Building Nuvasha Launcher requires a C17 compiler, Make, pkg-config, and development packages for GTK 4, libadwaita 1.8 or newer, GLib/GIO, `json-glib`, `libsoup-3.0`, `libarchive`, `libsecret-1`, `libepoxy`, `md4c-html`, and `libxml-2.0`. Install gettext for `msgfmt` and the GLib build tools for `glib-compile-resources` and `glib-compile-schemas`.
+Building Nuvasha Launcher requires GCC (C17), Meson, Ninja, pkg-config, and development packages for GTK 4, libadwaita 1.8 or newer, GLib/GIO, `json-glib`, `libsoup-3.0`, `libarchive`, `libsecret-1`, `libepoxy`, `md4c-html`, and `libxml-2.0`. Install gettext for `msgfmt` and the GLib build tools for `glib-compile-resources` and `glib-compile-schemas`.
 
 ```sh
-make -j$(nproc)
-make test
+meson setup build
+meson compile -C build
+meson test -C build
 ```
 
-The application binary is `build/nuvashalauncher`. To run a release build directly from the source tree without installing, run `make` and then, from the repository root, `GSETTINGS_SCHEMA_DIR=build/schemas ./build/nuvashalauncher`. `make debug` builds `build-debug/nuvashalauncher`, which finds the schemas by itself. Use `make help` to find the available targets.
+The application binary is `build/src/nuvashalauncher`. To run an uninstalled build directly from the build tree with its compiled GSettings schema, run `meson devenv -C build ./src/nuvashalauncher`.
 
 ## Before opening a pull request
 
 Keep changes focused. Describe what changed and how you verified it. Run the checks affected by your change and report anything you could not run.
 
 ```sh
-make -j$(nproc) all test CFLAGS="-std=c17 -Wall -Wextra -Wpedantic -Werror -MMD -MP"
-make test-debug
-make static-analysis
-make check-potfiles
+meson setup build -Dwerror=true && meson compile -C build && meson test -C build --print-errorlogs
+meson setup build-debug --buildtype=debug -Db_sanitize=address,undefined && meson test -C build-debug --print-errorlogs
+meson setup build-analyze -Dstatic_analysis=true -Dwerror=true && meson compile -C build-analyze
+meson compile -C build check-translations
 ```
 
-See [Writing and running tests](docs/development/tests.md) to filter tests or require a display backend. Report security issues using the [security policy](SECURITY.md).
+See [Writing and running tests](docs/development/tests.md) to filter tests or run individual suites. Report security issues using the [security policy](SECURITY.md).
 
 ## Update a translation
 
 1. Mark user-facing C strings with `_()`, `N_()` for static tables, or `ngettext()` for plurals. In GTK templates, use `translatable="yes"`.
-2. Add new translatable files to `po/POTFILES.in` and run `make po-update`.
+2. Add new translatable files to `po/POTFILES.in` and run `meson compile -C build nuvashalauncher-update-po`.
 3. Review the translation and remove `fuzzy` markers after checking the text.
-4. Run `msgfmt --check -o /dev/null po/<lang>.po` and `make test TESTS=test-i18n`.
+4. Run `meson compile -C build check-translations` and `meson test -C build test-i18n`.
 
 ## Preview the website
 
-Run `make website` to build the site or `make website-serve` to preview it. Installation snippets on the home page come from [Getting Started](docs/user/overview.md#installation). See the [website README](website/README.md) for its dependencies and build layout.
+Run `meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true && meson compile -C build-web website` to build the site, or `meson compile -C build-web website-serve` to preview it. Installation snippets on the home page come from [Getting Started](docs/user/overview.md#installation). See the [website README](website/README.md) for its dependencies and build layout.
 
 ## Developer guides
 

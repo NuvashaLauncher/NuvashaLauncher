@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "main-window-private.h"
 #include "widgets/ui-feedback.h"
 #include "download/cache.h"
