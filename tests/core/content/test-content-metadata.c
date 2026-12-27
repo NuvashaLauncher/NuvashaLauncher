@@ -385,6 +385,14 @@ main (void)
   g_assert_true (nuvashalauncher_content_version_satisfies ("1.2.3", "1.2.x"));
   g_assert_true (nuvashalauncher_content_version_satisfies ("${version}", ">=1.0"));
 
+  g_assert_true (nuvashalauncher_content_version_satisfies ("1.2.3", "1.2"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("1.2.3", "=1.2"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("1.2.3", "(,1.2.3]"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("1.2.3", "(1.2.3,)"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("1.2.3", "<1 || >1.1 <=1.2.3"));
+  g_assert_false (nuvashalauncher_content_version_satisfies ("1.2.3", ">1.2.3"));
+  g_assert_true (nuvashalauncher_content_version_satisfies ("mc1.20.1-2.4", "~2"));
+
   g_print ("ok - local metadata parsers handle Fabric, Quilt, Forge, legacy, and packs\n");
   return 0;
 }

@@ -41,6 +41,11 @@ main (void)
   g_assert_cmpstr (name, ==, "Retry");
   check_item (dir, NUVASHALAUNCHER_CONTENT_MOD, "mods/example.jar", "mod", "11");
   check_item (dir, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "resourcepacks/textures.zip", "textures", "22");
+  g_autoptr (GPtrArray) mods =
+    nuvashalauncher_content_index_load_sync (dir, NUVASHALAUNCHER_CONTENT_MOD, NULL);
+  NuvashaLauncherContentIndexEntry *mod = g_ptr_array_index (mods, 0);
+  g_assert_cmpuint (mod->required_dependencies->len, ==, 1);
+  g_assert_cmpstr (g_ptr_array_index (mod->required_dependencies, 0), ==, "cf:9");
   g_autoptr (NuvashaLauncherModpackMetadata) meta = nuvashalauncher_modpack_metadata_read (dir);
   g_assert_nonnull (meta);
   g_assert_nonnull (meta->files);

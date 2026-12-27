@@ -496,10 +496,39 @@ test_cf_extract_collect_and_progress (void)
   remove_recursive (tmp);
 }
 
+static void
+test_cf_owned_paths (void)
+{
+  NuvashaLauncherCurseforgeFile mod = { .file_name = "a.jar", .mod_id = 1 };
+  NuvashaLauncherCurseforgeFile pack = { .file_name = "b.zip", .mod_id = 2 };
+  guint blocked = 0;
+  g_assert_false (nuvashalauncher_cf_modpack_can_download (&mod, &blocked));
+  NuvashaLauncherCurseforgeFile unnamed = { .download_url = "https://example.org/mod" };
+  g_assert_false (nuvashalauncher_cf_modpack_can_download (&unnamed, &blocked));
+  g_assert_cmpuint (blocked, ==, 1);
+
+  g_autoptr (GPtrArray) files = g_ptr_array_new ();
+  g_ptr_array_add (files, &mod);
+  g_ptr_array_add (files, &pack);
+  g_ptr_array_add (files, &mod);
+  g_autoptr (GPtrArray) overrides = g_ptr_array_new ();
+  g_ptr_array_add (overrides, "mods/a.jar");
+  g_ptr_array_add (overrides, "config/example.txt");
+  g_autoptr (GHashTable) classes = g_hash_table_new (g_direct_hash, g_direct_equal);
+  g_hash_table_insert (classes, GUINT_TO_POINTER (2), GUINT_TO_POINTER (12));
+
+  g_autoptr (GPtrArray) paths = nuvashalauncher_cf_modpack_paths (files, classes, overrides);
+  g_assert_cmpuint (paths->len, ==, 3);
+  g_assert_cmpstr (g_ptr_array_index (paths, 0), ==, "mods/a.jar");
+  g_assert_cmpstr (g_ptr_array_index (paths, 1), ==, "resourcepacks/b.zip");
+  g_assert_cmpstr (g_ptr_array_index (paths, 2), ==, "config/example.txt");
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/modpack/curseforge/owned-paths", test_cf_owned_paths);
   g_test_add_func ("/modpack/curseforge/manifest-loader-normalization",
                    test_cf_manifest_loader_normalization);
   g_test_add_func ("/modpack/curseforge/export-roundtrip", test_cf_export_roundtrip);

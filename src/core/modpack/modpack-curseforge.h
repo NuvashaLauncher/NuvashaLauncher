@@ -17,8 +17,16 @@
 
 G_BEGIN_DECLS
 
-NuvashaLauncherContentIndexEntry *nuvashalauncher_cf_modpack_index_entry (
-  const NuvashaLauncherCurseforgeFile *file, const char *path);
+/* Only missing download URLs count as blocked by the author. */
+gboolean nuvashalauncher_cf_modpack_can_download (const NuvashaLauncherCurseforgeFile *file, guint *blocked_count);
+const char *nuvashalauncher_cf_modpack_folder (GHashTable *classes, guint mod_id);
+GPtrArray *nuvashalauncher_cf_modpack_paths (GPtrArray *files, GHashTable *classes, GPtrArray *overrides);
+void nuvashalauncher_cf_modpack_sync_indexes (const char *directory, GPtrArray *files,
+                                              GHashTable *classes, GPtrArray *removed);
+
+/* Index only completed CLI downloads and append their relative paths to tracked. */
+void nuvashalauncher_cf_modpack_index_downloads (const char *directory, GPtrArray *files,
+                                                 GHashTable *classes, GPtrArray *tracked);
 
 typedef struct {
   guint project_id;

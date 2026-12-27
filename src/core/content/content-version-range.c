@@ -63,102 +63,69 @@ compare_version_tuples (const guint64 a[4], const guint64 b[4])
 }
 
 static gboolean
+match_maven_range (const guint64 ver[4], const char *clause)
+{
+  gsize len = strlen (clause);
+  while (len > 0 && (clause[len - 1] == ' ' || clause[len - 1] == '\t'))
+    len--;
+  if (len < 2 || (clause[len - 1] != ']' && clause[len - 1] != ')'))
+    return TRUE;
+
+  g_autofree char *inner = g_strndup (clause + 1, len - 2);
+  char *comma = strchr (inner, ',');
+  guint64 bound[4];
+  if (comma == NULL)
+    return !parse_version_tuple (inner, bound, NULL) || compare_version_tuples (ver, bound) == 0;
+
+  *comma = '\0';
+  if (parse_version_tuple (inner, bound, NULL))
+    {
+      int cmp = compare_version_tuples (ver, bound);
+      if (clause[0] == '[' ? cmp < 0 : cmp <= 0)
+        return FALSE;
+    }
+  if (!parse_version_tuple (comma + 1, bound, NULL))
+    return TRUE;
+  int cmp = compare_version_tuples (ver, bound);
+  return clause[len - 1] == ']' ? cmp <= 0 : cmp < 0;
+}
+
+static gboolean
 match_single_clause (const guint64 ver[4], const char *clause)
 {
-  while (*clause == ' ' || *clause == '\t')
-    clause++;
-  if (*clause == '\0' || g_strcmp0 (clause, "*") == 0)
-    return TRUE;
-
-  /* Maven range: [min,max), (min,max], [exact], etc. */
   if (*clause == '[' || *clause == '(')
+    return match_maven_range (ver, clause);
+
+  char op = *clause;
+  if (op == '\0')
+    return TRUE;
+  if (strchr ("><=^~", op) != NULL)
+    clause++;
+  gboolean inclusive = (op == '>' || op == '<') && *clause == '=';
+  if (inclusive)
+    clause++;
+
+  guint64 target[4];
+  guint count;
+  if (!parse_version_tuple (clause, target, &count))
+    return TRUE;
+
+  int cmp = compare_version_tuples (ver, target);
+  switch (op)
     {
-      gsize len = strlen (clause);
-      while (len > 0 && (clause[len - 1] == ' ' || clause[len - 1] == '\t'))
-        len--;
-      if (len < 2 || (clause[len - 1] != ']' && clause[len - 1] != ')'))
-        return TRUE;
-      gboolean min_inc = clause[0] == '[';
-      gboolean max_inc = clause[len - 1] == ']';
-      g_autofree char *inner = g_strndup (clause + 1, len - 2);
-      char *comma = strchr (inner, ',');
-      if (comma == NULL)
-        {
-          guint64 target[4];
-          if (!parse_version_tuple (inner, target, NULL))
-            return TRUE;
-          return compare_version_tuples (ver, target) == 0;
-        }
-      *comma = '\0';
-      const char *min_s = inner;
-      const char *max_s = comma + 1;
-      guint64 bound[4];
-      if (parse_version_tuple (min_s, bound, NULL))
-        {
-          int cmp = compare_version_tuples (ver, bound);
-          if (min_inc ? (cmp < 0) : (cmp <= 0))
-            return FALSE;
-        }
-      if (parse_version_tuple (max_s, bound, NULL))
-        {
-          int cmp = compare_version_tuples (ver, bound);
-          if (max_inc ? (cmp > 0) : (cmp >= 0))
-            return FALSE;
-        }
-      return TRUE;
+    case '>': return inclusive ? cmp >= 0 : cmp > 0;
+    case '<': return inclusive ? cmp <= 0 : cmp < 0;
+    case '=': return cmp == 0;
+    case '^':
+    case '~':
+      if (cmp < 0)
+        return FALSE;
+      count = op == '~' && count >= 2 ? 2 : 1;
+      break;
     }
 
-  /* Semver / Fabric operators: >=, <=, >, <, =, ^, ~, or bare version/wildcard. */
-  guint64 target[4];
-  guint tcount = 0;
-  if (g_str_has_prefix (clause, ">="))
-    return !parse_version_tuple (clause + 2, target, NULL) ||
-           compare_version_tuples (ver, target) >= 0;
-  if (g_str_has_prefix (clause, "<="))
-    return !parse_version_tuple (clause + 2, target, NULL) ||
-           compare_version_tuples (ver, target) <= 0;
-  if (clause[0] == '>')
-    return !parse_version_tuple (clause + 1, target, NULL) ||
-           compare_version_tuples (ver, target) > 0;
-  if (clause[0] == '<')
-    return !parse_version_tuple (clause + 1, target, NULL) ||
-           compare_version_tuples (ver, target) < 0;
-  if (clause[0] == '=')
-    return !parse_version_tuple (clause + 1, target, NULL) ||
-           compare_version_tuples (ver, target) == 0;
-  if (clause[0] == '^')
-    {
-      if (!parse_version_tuple (clause + 1, target, NULL))
-        return TRUE;
-      if (compare_version_tuples (ver, target) < 0)
-        return FALSE;
-      return ver[0] == target[0];
-    }
-  if (clause[0] == '~')
-    {
-      if (!parse_version_tuple (clause + 1, target, &tcount))
-        return TRUE;
-      if (compare_version_tuples (ver, target) < 0)
-        return FALSE;
-      return tcount >= 2 ? (ver[0] == target[0] && ver[1] == target[1])
-                         : (ver[0] == target[0]);
-    }
-  if (strchr (clause, 'x') != NULL || strchr (clause, 'X') != NULL ||
-      strchr (clause, '*') != NULL)
-    {
-      if (!parse_version_tuple (clause, target, &tcount))
-        return TRUE;
-      for (guint i = 0; i < tcount; i++)
-        if (ver[i] != target[i])
-          return FALSE;
-      return TRUE;
-    }
-  if (!parse_version_tuple (clause, target, &tcount))
-    return TRUE;
-  for (guint i = 0; i < tcount; i++)
-    if (ver[i] != target[i])
-      return FALSE;
-  return TRUE;
+  /* Bare versions and wildcards both match the numeric prefix. */
+  return memcmp (ver, target, count * sizeof *target) == 0;
 }
 
 gboolean
@@ -174,7 +141,7 @@ nuvashalauncher_content_version_satisfies (const char *version, const char *rang
   g_auto (GStrv) or_parts = g_strsplit (range, "||", -1);
   for (guint i = 0; or_parts[i] != NULL; i++)
     {
-      g_autofree char *part = g_strstrip (g_strdup (or_parts[i]));
+      char *part = g_strstrip (or_parts[i]);
       if (*part == '\0')
         continue;
       /* Maven range with comma may contain spaces; don't split inside brackets. */
