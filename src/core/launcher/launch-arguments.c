@@ -189,6 +189,14 @@ add_memory_defaults (GPtrArray *argv, guint start, guint maximum, guint minimum,
     g_ptr_array_insert (argv, (gint) start, g_strdup_printf ("-Xms%uM", minimum));
 }
 
+static void
+append_version_arguments (GPtrArray *argv, GPtrArray *args, GHashTable *placeholders)
+{
+  for (guint i = 0; args != NULL && i < args->len; i++)
+    g_ptr_array_add (argv, nuvashalauncher_launch_substitute (
+      g_ptr_array_index (args, i), placeholders));
+}
+
 GPtrArray *
 nuvashalauncher_launch_build_arguments_internal (
   const NuvashaLauncherResolvedVersion *resolved,
@@ -225,15 +233,8 @@ nuvashalauncher_launch_build_arguments_internal (
 
   placeholders = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
 
-  g_autofree char *undashed_uuid = NULL;
-  if (session->uuid != NULL)
-    {
-      GString *stripped = g_string_sized_new (32);
-      for (const char *p = session->uuid; *p != '\0'; p++)
-        if (*p != '-')
-          g_string_append_c (stripped, *p);
-      undashed_uuid = g_string_free (stripped, FALSE);
-    }
+  g_auto (GStrv) parts = g_strsplit (session->uuid != NULL ? session->uuid : "", "-", -1);
+  g_autofree char *undashed_uuid = g_strjoinv ("", parts);
 
   /* Minecraft versions through 1.6 use one legacy session argument rather
      than the separate UUID and access-token arguments used by newer
@@ -243,8 +244,7 @@ nuvashalauncher_launch_build_arguments_internal (
       g_strcmp0 (session->access_token, NUVASHALAUNCHER_LAUNCH_OFFLINE_TOKEN) != 0)
     {
       legacy_session = g_strdup_printf ("token:%s:%s", session->access_token,
-                                        undashed_uuid != NULL ? undashed_uuid
-                                                              : "");
+                                        undashed_uuid);
       auth_session = legacy_session;
     }
 
@@ -287,14 +287,7 @@ nuvashalauncher_launch_build_arguments_internal (
   g_ptr_array_add (argv, g_strdup (java_executable));
 
   /* What the version document says, with the placeholders replaced. */
-  if (resolved->jvm_arguments != NULL)
-    {
-      for (guint i = 0; i < resolved->jvm_arguments->len; i++)
-        g_ptr_array_add (
-          argv,
-          nuvashalauncher_launch_substitute (g_ptr_array_index (resolved->jvm_arguments, i),
-                                 placeholders));
-    }
+  append_version_arguments (argv, resolved->jvm_arguments, placeholders);
 
   /* Then what the instance adds, which is one line the user wrote. */
   guint user_args_start = argv->len;
@@ -347,14 +340,7 @@ nuvashalauncher_launch_build_arguments_internal (
     *main_class_index = argv->len;
   g_ptr_array_add (argv, g_strdup (resolved->main_class));
 
-  if (resolved->game_arguments != NULL)
-    {
-      for (guint i = 0; i < resolved->game_arguments->len; i++)
-        g_ptr_array_add (
-          argv,
-          nuvashalauncher_launch_substitute (
-            g_ptr_array_index (resolved->game_arguments, i), placeholders));
-    }
+  append_version_arguments (argv, resolved->game_arguments, placeholders);
 
   return g_steal_pointer (&argv);
 }

@@ -453,16 +453,25 @@ log_arguments (NuvashaLauncher *self, GPtrArray *argv, guint first, guint end, c
     log_line (self, TAG_STATE, "  %s", lines[i]);
 }
 
+static gboolean
+use_game_argfile (NuvashaLauncher *self, GPtrArray *argv, guint main_class_index)
+{
+  if (main_class_index == 0 || self->preparation.java_major_version < 9 ||
+      self->log_access_token == NULL || !*self->log_access_token)
+    return FALSE;
+  for (guint i = 0; i < main_class_index; i++)
+    if (g_strcmp0 (g_ptr_array_index (argv, i), "--disable-@files") == 0)
+      return FALSE;
+  return TRUE;
+}
+
 gboolean
 nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
                                      guint main_class_index, GError **error)
 {
   g_autoptr (GSubprocessLauncher) launcher = NULL;
   g_autoptr (GError) spawn_error = NULL;
-  g_autoptr (GDateTime) now = NULL;
-  g_autofree char **vector = NULL;
-  const char *const *arguments = NULL;
-  gboolean disable_atfiles = FALSE;
+  g_autofree const char **arguments = NULL;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), FALSE);
   g_return_val_if_fail (argv != NULL && main_class_index < argv->len, FALSE);
@@ -481,15 +490,6 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
       return FALSE;
     }
 
-  for (guint i = 0; i < main_class_index && i < argv->len; i++)
-    {
-      if (g_strcmp0 (g_ptr_array_index (argv, i), "--disable-@files") == 0)
-        {
-          disable_atfiles = TRUE;
-          break;
-        }
-    }
-
   launcher = g_subprocess_launcher_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE |
                                          G_SUBPROCESS_FLAGS_STDERR_PIPE);
   /* The game retains the lock if the launcher terminates before it does. */
@@ -501,31 +501,20 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
           int code = errno;
           spawn_error = g_error_new (G_IO_ERROR, g_io_error_from_errno (code),
                                     "cannot pass the instance lock to Minecraft: %s", g_strerror (code));
-          launch_finished_with_error (self, g_error_copy (spawn_error));
-          g_propagate_error (error, g_steal_pointer (&spawn_error));
-          return FALSE;
+          goto spawn_failed;
         }
       g_subprocess_launcher_take_fd (launcher, fd, GAME_INSTANCE_LOCK_FD);
     }
-  gboolean use_argfile = !disable_atfiles &&
-                         main_class_index > 0 &&
-                         self->preparation.java_major_version >= 9 &&
-                         self->log_access_token != NULL &&
-                         *self->log_access_token != '\0';
+
+  gboolean use_argfile = use_game_argfile (self, argv, main_class_index);
   if (use_argfile && !attach_game_arguments (launcher, argv, main_class_index, &spawn_error))
-    {
-      launch_finished_with_error (self, g_error_copy (spawn_error));
-      g_propagate_error (error, g_steal_pointer (&spawn_error));
-      return FALSE;
-    }
+    goto spawn_failed;
 
   guint prefix_length = use_argfile ? main_class_index : argv->len;
-  vector = g_new0 (char *, prefix_length + (use_argfile ? 2 : 1));
-  for (guint i = 0; i < prefix_length; i++)
-    vector[i] = g_ptr_array_index (argv, i);
+  arguments = g_new0 (const char *, prefix_length + 2);
+  memcpy (arguments, argv->pdata, prefix_length * sizeof *arguments);
   if (use_argfile)
-    vector[prefix_length] = "@/proc/self/fd/" G_STRINGIFY (GAME_ARGUMENTS_FD);
-  arguments = (const char *const *) vector;
+    arguments[prefix_length] = "@/proc/self/fd/" G_STRINGIFY (GAME_ARGUMENTS_FD);
 
   g_subprocess_launcher_set_child_setup (launcher, child_setup, NULL, NULL);
 
@@ -563,18 +552,10 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
 
   /* Capture the start boundary before spawning: a very short-lived process
    * can create its crash report before spawnv() returns to this thread. */
-  now = g_date_time_new_now_utc ();
-  self->process.started_at = now != NULL ? g_date_time_to_unix_usec (now) : 0;
-
-  self->process.process =
-    g_subprocess_launcher_spawnv (launcher, arguments, &spawn_error);
-
+  self->process.started_at = g_get_real_time ();
+  self->process.process = g_subprocess_launcher_spawnv (launcher, arguments, &spawn_error);
   if (self->process.process == NULL)
-    {
-      launch_finished_with_error (self, g_error_copy (spawn_error));
-      g_propagate_error (error, g_steal_pointer (&spawn_error));
-      return FALSE;
-    }
+    goto spawn_failed;
 
   self->process.stop_requested = FALSE;
   self->process.exited = FALSE;
@@ -585,24 +566,16 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
   self->process.readers = 0;
   g_clear_object (&self->process.reader_cancellable);
   self->process.reader_cancellable = g_cancellable_new ();
-  self->process.pgid = 0;
-  {
-    const char *ident = g_subprocess_get_identifier (self->process.process);
-    if (ident != NULL)
-      {
-        char *end = NULL;
-        gint64 parsed = g_ascii_strtoll (ident, &end, 10);
-        if (parsed > 1 && end != ident && *end == '\0')
-          self->process.pgid = (pid_t) parsed;
-      }
-  }
+  const char *ident = g_subprocess_get_identifier (self->process.process);
+  char *end = NULL;
+  gint64 parsed = ident != NULL ? g_ascii_strtoll (ident, &end, 10) : 0;
+  self->process.pgid = parsed > 1 && *end == '\0' ? (pid_t) parsed : 0;
 
   if (self->preparation.use_gamemode && self->process.pgid > 1)
     register_gamemode_portal_for_pid (self->process.pgid);
 
   log_line_raw (self, TAG_STATE, "");
-  log_line (self, TAG_STATE, "Minecraft process ID: %s",
-            g_subprocess_get_identifier (self->process.process));
+  log_line (self, TAG_STATE, "Minecraft process ID: %s", ident);
   log_line_raw (self, TAG_STATE, "");
 
   g_clear_pointer (&self->process.xml_prefix[0], g_free);
@@ -617,4 +590,9 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
   set_state (self, NUVASHALAUNCHER_LAUNCH_RUNNING, NULL);
 
   return TRUE;
+
+spawn_failed:
+  launch_finished_with_error (self, g_error_copy (spawn_error));
+  g_propagate_error (error, g_steal_pointer (&spawn_error));
+  return FALSE;
 }

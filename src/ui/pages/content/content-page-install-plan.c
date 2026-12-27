@@ -76,6 +76,18 @@ plan_finish_failure (PlanRun *plan)
   plan_free (plan);
 }
 
+static InstallFile *
+planned_file (PlanRun *plan, const char *project)
+{
+  for (guint i = plan->files->len; i > 0; i--)
+    {
+      InstallFile *file = g_ptr_array_index (plan->files, i - 1);
+      if (g_strcmp0 (file->project_id, project) == 0)
+        return file;
+    }
+  return NULL;
+}
+
 static void
 plan_next (PlanRun *plan)
 {
@@ -146,12 +158,9 @@ plan_next (PlanRun *plan)
         {
           NuvashaLauncherContentFile *installed = installed_project_file (self, project);
           const char *actual = installed != NULL ? installed->version_id : NULL;
-          for (guint i = 0; i < plan->files->len; i++)
-            {
-              InstallFile *file = g_ptr_array_index (plan->files, i);
-              if (g_strcmp0 (file->project_id, project) == 0)
-                actual = file->version_id;
-            }
+          InstallFile *file = planned_file (plan, project);
+          if (file != NULL)
+            actual = file->version_id;
           if (g_strcmp0 (actual, required) != 0)
             {
               plan->error_heading = g_strdup (_("The requested dependency versions conflict."));
@@ -363,10 +372,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
 
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED))
-    {
-      plan_next (plan);
-      return;
-    }
+    goto next;
 
   const char *required = dependency->project_id != NULL
     ? g_hash_table_lookup (plan->required_versions, dependency->project_id)
@@ -403,45 +409,21 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     {
       plan->failed = TRUE;
       plan->error_heading = g_strdup (_("The requested dependency versions conflict."));
-      plan_next (plan);
-      return;
+      goto next;
     }
 
-  if (g_strcmp0 (plan->version->project_id, version->project_id) == 0)
-    {
-      plan_next (plan);
-      return;
-    }
+  const char *project = version->project_id;
+  if (g_strcmp0 (plan->version->project_id, project) == 0 || planned_file (plan, project))
+    goto next;
 
-  for (guint i = 0; i < plan->files->len; i++)
-    {
-      InstallFile *previous = g_ptr_array_index (plan->files, i);
-      if (g_strcmp0 (previous->project_id, version->project_id) == 0)
-        {
-          plan_next (plan);
-          return;
-        }
-    }
-  {
-    const char *project_name = NULL;
-    NuvashaLauncherContentFile *installed = installed_project_file (self,
-                                                         version->project_id);
+  NuvashaLauncherContentFile *installed = installed_project_file (self, project);
+  if (installed != NULL && g_strcmp0 (installed->version_id, version->version_id) == 0)
+    goto next;
 
-    if (installed != NULL && g_strcmp0 (installed->version_id, version->version_id) == 0)
-      {
-        plan_next (plan);
-        return;
-      }
-
-    if (self->browse.model != NULL)
-      project_name = g_hash_table_lookup (self->browse.model->project_titles,
-                                          version->project_id);
-
-    file = content_install_file_of (version, installed != NULL ? installed->path : NULL,
-                            installed != NULL && !installed->enabled,
-                            project_name);
-  }
-
+  const char *title = self->browse.model != NULL
+    ? g_hash_table_lookup (self->browse.model->project_titles, project) : NULL;
+  file = content_install_file_of (version, installed != NULL ? installed->path : NULL,
+                                  installed != NULL && !installed->enabled, title);
   if (file != NULL)
     g_ptr_array_add (plan->files, file);
 
@@ -454,6 +436,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
+next:
   plan_next (plan);
 }
 

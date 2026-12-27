@@ -406,44 +406,42 @@ legacy_forge_invalid (const char *loader_version, GError **error)
   return FALSE;
 }
 
+static const char *
+profile_version_entry (JsonObject *profile)
+{
+  const char *path = nuvashalauncher_json_object_get_string (profile, "json");
+  return path != NULL ? path + strspn (path, "/") : "version.json";
+}
+
 static gboolean
 load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
 {
   JsonObject *object = json_node_get_object (profile);
-  JsonNode *install = json_object_get_member (object, "install");
+  JsonObject *install = nuvashalauncher_json_object_get_object (object, "install");
   JsonNode *document = json_object_get_member (object, "versionInfo");
+  gboolean embedded = install != NULL && nuvashalauncher_json_object_of (document) != NULL;
+  const char *coordinate = nuvashalauncher_json_object_get_string (embedded ? install : object, "path");
   g_autoptr (JsonParser) version_parser = NULL;
-  g_autofree char *coordinate = NULL;
   g_autofree char *relative = NULL;
   g_autofree char *entry = NULL;
-  g_autofree char *game = NULL;
-  g_autofree char *main_class = NULL;
-  g_autofree char *parent_version = NULL;
 
-  if (install != NULL && JSON_NODE_HOLDS_OBJECT (install) &&
-      document != NULL && JSON_NODE_HOLDS_OBJECT (document))
+  if (embedded)
     {
-      coordinate = nuvashalauncher_json_string (install, "path");
-      entry = nuvashalauncher_json_string (install, "filePath");
-      game = nuvashalauncher_json_string (install, "minecraft");
+      entry = nuvashalauncher_json_object_dup_string (install, "filePath");
+      const char *game = nuvashalauncher_json_object_get_string (install, "minecraft");
       if (g_strcmp0 (game, work->request->game_version) != 0)
         return legacy_forge_invalid (work->loader_version, error);
     }
   else
     {
       JsonNode *spec = json_object_get_member (object, "spec");
-      g_autofree char *version_path = nuvashalauncher_json_string (profile, "json");
-      const char *path = version_path != NULL ? version_path : "version.json";
-      while (*path == '/')
-        path++;
-
+      const char *path = profile_version_entry (object);
       if (spec == NULL || !JSON_NODE_HOLDS_VALUE (spec) ||
           json_node_get_value_type (spec) != G_TYPE_INT64 ||
           json_node_get_int (spec) != 0 ||
           !nuvashalauncher_resolve_entry_name_is_safe (path))
         return legacy_forge_invalid (work->loader_version, error);
 
-      coordinate = nuvashalauncher_json_string (profile, "path");
       relative = nuvashalauncher_resolve_maven_path (coordinate);
       if (relative == NULL)
         return legacy_forge_invalid (work->loader_version, error);
@@ -460,13 +458,13 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
       document = json_parser_get_root (version_parser);
     }
 
-  if (document == NULL || !JSON_NODE_HOLDS_OBJECT (document) ||
-      coordinate == NULL || entry == NULL ||
+  JsonObject *version = nuvashalauncher_json_object_of (document);
+  if (version == NULL || coordinate == NULL || entry == NULL ||
       !nuvashalauncher_resolve_entry_name_is_safe (entry))
     return legacy_forge_invalid (work->loader_version, error);
 
-  main_class = nuvashalauncher_json_string (document, "mainClass");
-  parent_version = nuvashalauncher_json_string (document, "inheritsFrom");
+  const char *main_class = nuvashalauncher_json_object_get_string (version, "mainClass");
+  const char *parent_version = nuvashalauncher_json_object_get_string (version, "inheritsFrom");
   if (g_strcmp0 (main_class, "net.minecraft.launchwrapper.Launch") != 0 ||
       (parent_version != NULL &&
        g_strcmp0 (parent_version, work->request->game_version) != 0))
@@ -522,7 +520,6 @@ stage_profile_thread (GTask        *task,
   g_autoptr (GBytes) document_bytes = NULL;
   g_autoptr (GError) error = NULL;
   g_autoptr (JsonParser) parser = NULL;
-  const char *json_entry = "version.json";
   JsonNode *node = NULL;
   JsonObject *profile_obj = NULL;
 
@@ -573,39 +570,25 @@ stage_profile_thread (GTask        *task,
   profile_obj = json_node_get_object (node);
   work->processors = g_ptr_array_new ();
 
-  node = json_object_get_member (profile_obj, "processors");
-  if (node != NULL && JSON_NODE_HOLDS_ARRAY (node))
+  JsonArray *processors = nuvashalauncher_json_object_get_array (profile_obj, "processors");
+  for (guint i = 0; processors != NULL && i < json_array_get_length (processors); i++)
     {
-      JsonArray *array = json_node_get_array (node);
+      JsonNode *element = json_array_get_element (processors, i);
+      JsonObject *processor = nuvashalauncher_json_object_of (element);
+      if (processor == NULL)
+        continue;
 
-      for (guint i = 0; i < json_array_get_length (array); i++)
+      JsonArray *sides = nuvashalauncher_json_object_get_array (processor, "sides");
+      gboolean wanted = sides == NULL;
+      for (guint j = 0; !wanted && j < json_array_get_length (sides); j++)
         {
-          JsonNode *element = json_array_get_element (array, i);
-          JsonNode *sides = NULL;
-          gboolean wanted = TRUE;
-
-          if (!JSON_NODE_HOLDS_OBJECT (element))
-            continue;
-
-          sides = json_object_get_member (json_node_get_object (element),
-                                          "sides");
-          if (sides != NULL && JSON_NODE_HOLDS_ARRAY (sides))
-            {
-              JsonArray *side_array = json_node_get_array (sides);
-              wanted = FALSE;
-              for (guint j = 0; j < json_array_get_length (side_array); j++)
-                {
-                  JsonNode *side = json_array_get_element (side_array, j);
-                  if (JSON_NODE_HOLDS_VALUE (side) &&
-                      json_node_get_value_type (side) == G_TYPE_STRING &&
-                      g_str_equal (json_node_get_string (side), "client"))
-                    wanted = TRUE;
-                }
-            }
-
-          if (wanted)
-            g_ptr_array_add (work->processors, element);
+          JsonNode *side = json_array_get_element (sides, j);
+          wanted = JSON_NODE_HOLDS_VALUE (side) &&
+                   json_node_get_value_type (side) == G_TYPE_STRING &&
+                   g_str_equal (json_node_get_string (side), "client");
         }
+      if (wanted)
+        g_ptr_array_add (work->processors, element);
     }
 
   if (work->loader == NUVASHALAUNCHER_LOADER_FORGE && work->processors->len == 0)
@@ -633,16 +616,8 @@ stage_profile_thread (GTask        *task,
       return;
     }
 
-  node = json_object_get_member (profile_obj, "json");
-  if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-      json_node_get_value_type (node) == G_TYPE_STRING)
-    json_entry = json_node_get_string (node);
-
-  while (*json_entry == '/')
-    json_entry++;
-
   document_bytes = nuvashalauncher_loader_read_zip_entry (
-    work->installer, json_entry, &error);
+    work->installer, profile_version_entry (profile_obj), &error);
   if (document_bytes == NULL)
     {
       if (!nuvashalauncher_error_is_cancelled (error))

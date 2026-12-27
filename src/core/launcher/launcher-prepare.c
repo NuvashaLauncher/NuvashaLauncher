@@ -186,23 +186,13 @@ finish_run_the_game (NuvashaLauncher *self,
       return;
     }
 
-  if (self->active_offline_username != NULL)
-    {
-      offline_uuid = nuvashalauncher_account_offline_uuid (self->active_offline_username);
-      session.name = self->active_offline_username;
-      session.uuid = offline_uuid;
-      session.user_type = NUVASHALAUNCHER_LAUNCH_OFFLINE_USER_TYPE;
-      session.access_token = NUVASHALAUNCHER_LAUNCH_OFFLINE_TOKEN;
-    }
-  else if (account != NULL)
+  if (self->active_offline_username == NULL && account != NULL)
     session = nuvashalauncher_launch_session_for (account);
   else
     {
-      /* Nobody signed in: the game plays offline as Player, the name a
-         fresh Minecraft falls back to, with the UUID the game derives
-         from it so the same player is the same player every time. */
-      offline_uuid = nuvashalauncher_account_offline_uuid (NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME);
-      session.name = NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
+      session.name = self->active_offline_username != NULL
+        ? self->active_offline_username : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
+      offline_uuid = nuvashalauncher_account_offline_uuid (session.name);
       session.uuid = offline_uuid;
       session.user_type = NUVASHALAUNCHER_LAUNCH_OFFLINE_USER_TYPE;
       session.access_token = NUVASHALAUNCHER_LAUNCH_OFFLINE_TOKEN;
@@ -226,35 +216,17 @@ finish_run_the_game (NuvashaLauncher *self,
 
   if (effective_fullscreen)
     {
-      gboolean has_fullscreen = FALSE;
-      for (guint i = 0; i < argv->len; i++)
-        if (g_strcmp0 (g_ptr_array_index (argv, i), "--fullscreen") == 0)
-          {
-            has_fullscreen = TRUE;
-            break;
-          }
-      if (!has_fullscreen)
+      if (!g_ptr_array_find_with_equal_func (argv, "--fullscreen", g_str_equal, NULL))
         g_ptr_array_add (argv, g_strdup ("--fullscreen"));
     }
-  else if (effective_width > 0 && effective_height > 0)
+  else if (effective_width > 0 && effective_height > 0 &&
+           !g_ptr_array_find_with_equal_func (argv, "--width", g_str_equal, NULL) &&
+           !g_ptr_array_find_with_equal_func (argv, "--height", g_str_equal, NULL))
     {
-      gboolean has_width = FALSE;
-      gboolean has_height = FALSE;
-      for (guint i = 0; i < argv->len; i++)
-        {
-          const char *arg = g_ptr_array_index (argv, i);
-          if (g_strcmp0 (arg, "--width") == 0)
-            has_width = TRUE;
-          else if (g_strcmp0 (arg, "--height") == 0)
-            has_height = TRUE;
-        }
-      if (!has_width && !has_height)
-        {
-          g_ptr_array_add (argv, g_strdup ("--width"));
-          g_ptr_array_add (argv, g_strdup_printf ("%u", effective_width));
-          g_ptr_array_add (argv, g_strdup ("--height"));
-          g_ptr_array_add (argv, g_strdup_printf ("%u", effective_height));
-        }
+      g_ptr_array_add (argv, g_strdup ("--width"));
+      g_ptr_array_add (argv, g_strdup_printf ("%u", effective_width));
+      g_ptr_array_add (argv, g_strdup ("--height"));
+      g_ptr_array_add (argv, g_strdup_printf ("%u", effective_height));
     }
 
   {
