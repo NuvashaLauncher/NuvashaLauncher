@@ -530,6 +530,33 @@ file_matches_mc_and_loader (const NuvashaLauncherCurseforgeFile *file,
   return FALSE;
 }
 
+GArray *
+nuvashalauncher_curseforge_mod_ids (GPtrArray *files)
+{
+  GArray *ids = g_array_new (FALSE, FALSE, sizeof (guint));
+  g_autoptr (GHashTable) seen = g_hash_table_new (g_direct_hash, g_direct_equal);
+  for (guint i = 0; i < files->len; i++)
+    {
+      NuvashaLauncherCurseforgeFile *file = g_ptr_array_index (files, i);
+      if (file->mod_id > 0 && g_hash_table_add (seen, GUINT_TO_POINTER (file->mod_id)))
+        g_array_append_val (ids, file->mod_id);
+    }
+  return ids;
+}
+
+GHashTable *
+nuvashalauncher_curseforge_mod_classes (GPtrArray *projects)
+{
+  GHashTable *classes = g_hash_table_new (g_direct_hash, g_direct_equal);
+  for (guint i = 0; projects != NULL && i < projects->len; i++)
+    {
+      NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (projects, i);
+      if (p->mod_id > 0 && p->class_id > 0)
+        g_hash_table_insert (classes, GUINT_TO_POINTER (p->mod_id), GUINT_TO_POINTER (p->class_id));
+    }
+  return classes;
+}
+
 static JsonObject *
 parse_response_object (const char *json, gssize length, const char *kind, GError **error)
 {

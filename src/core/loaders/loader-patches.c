@@ -28,21 +28,6 @@ nuvashalauncher_patch_info_free (NuvashaLauncherPatchInfo *info)
   g_free (info);
 }
 
-static const char *
-object_get_opt_string (JsonObject *object, const char *member)
-{
-  if (object == NULL || !json_object_has_member (object, member))
-    return NULL;
-
-  JsonNode *node = json_object_get_member (object, member);
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
-      json_node_get_value_type (node) != G_TYPE_STRING)
-    return NULL;
-
-  const char *value = json_node_get_string (node);
-  return (value != NULL && value[0] != '\0') ? value : NULL;
-}
-
 static char *
 resolve_local_library_path (const char *instance_dir,
                             const char *coordinate,
@@ -89,7 +74,7 @@ normalize_library_node (JsonObject *lib_obj,
 {
   *out_local_path = NULL;
 
-  const char *name = object_get_opt_string (lib_obj, "name");
+  const char *name = nuvashalauncher_json_nonempty_string (lib_obj, "name");
   if (name == NULL)
     return NULL;
 
@@ -106,8 +91,8 @@ normalize_library_node (JsonObject *lib_obj,
     json_object_set_member (copy, "extract",
                             json_node_copy (json_object_get_member (lib_obj, "extract")));
 
-  const char *mmc_hint = object_get_opt_string (lib_obj, "MMC-hint");
-  const char *mmc_filename = object_get_opt_string (lib_obj, "MMC-filename");
+  const char *mmc_hint = nuvashalauncher_json_nonempty_string (lib_obj, "MMC-hint");
+  const char *mmc_filename = nuvashalauncher_json_nonempty_string (lib_obj, "MMC-filename");
 
   if (g_strcmp0 (mmc_hint, "local") == 0)
     {
@@ -133,7 +118,7 @@ normalize_library_node (JsonObject *lib_obj,
       g_autofree char *maven_rel = nuvashalauncher_resolve_maven_path (name);
       if (maven_rel != NULL)
         {
-          const char *base_url = object_get_opt_string (lib_obj, "url");
+          const char *base_url = nuvashalauncher_json_nonempty_string (lib_obj, "url");
           if (base_url == NULL)
             base_url = MAVEN_CENTRAL_URL;
 
@@ -155,24 +140,77 @@ normalize_library_node (JsonObject *lib_obj,
   return result;
 }
 
-static void
-append_string_array_to_json_array (JsonArray *dest, JsonArray *src)
+static JsonArray *
+copy_arguments (JsonObject *args, const char *name)
 {
-  if (src == NULL)
-    return;
+  JsonArray *src = nuvashalauncher_json_object_get_array (args, name);
+  JsonArray *out = json_array_new ();
+  for (guint i = 0; src != NULL && i < json_array_get_length (src); i++)
+    json_array_add_element (out, json_node_copy (json_array_get_element (src, i)));
+  return out;
+}
 
-  guint len = json_array_get_length (src);
-  for (guint i = 0; i < len; i++)
+static void
+append_prism_arguments (JsonArray *dest, JsonArray *src, const char *prefix)
+{
+  for (guint i = 0; src != NULL && i < json_array_get_length (src); i++)
     {
       JsonNode *elem = json_array_get_element (src, i);
-      if (elem != NULL && JSON_NODE_HOLDS_VALUE (elem) &&
-          json_node_get_value_type (elem) == G_TYPE_STRING)
-        {
-          const char *val = json_node_get_string (elem);
-          if (val != NULL && val[0] != '\0')
-            json_array_add_string_element (dest, val);
-        }
+      if (elem == NULL || json_node_get_value_type (elem) != G_TYPE_STRING)
+        continue;
+      const char *value = json_node_get_string (elem);
+      if (value == NULL || !*value)
+        continue;
+      if (prefix != NULL)
+        json_array_add_string_element (dest, prefix);
+      json_array_add_string_element (dest, value);
     }
+}
+
+static void
+normalize_arguments (JsonObject *src, JsonObject *normalized)
+{
+  if (!json_object_has_member (src, "arguments") &&
+      !json_object_has_member (src, "+tweakers") &&
+      !json_object_has_member (src, "+jvmArgs"))
+    return;
+
+  JsonObject *args = nuvashalauncher_json_object_get_object (src, "arguments");
+  g_autoptr (JsonArray) game = copy_arguments (args, "game");
+  g_autoptr (JsonArray) jvm = copy_arguments (args, "jvm");
+  append_prism_arguments (game, nuvashalauncher_json_object_get_array (src, "+tweakers"),
+                          "--tweakClass");
+  append_prism_arguments (jvm, nuvashalauncher_json_object_get_array (src, "+jvmArgs"), NULL);
+
+  JsonObject *out = json_object_new ();
+  if (json_array_get_length (game) > 0)
+    json_object_set_array_member (out, "game", g_steal_pointer (&game));
+  if (json_array_get_length (jvm) > 0)
+    json_object_set_array_member (out, "jvm", g_steal_pointer (&jvm));
+  json_object_set_object_member (normalized, "arguments", out);
+}
+
+static void
+normalize_java_version (JsonObject *src, JsonObject *normalized)
+{
+  JsonNode *version = json_object_get_member (src, "javaVersion");
+  if (version != NULL)
+    {
+      json_object_set_member (normalized, "javaVersion", json_node_copy (version));
+      return;
+    }
+
+  JsonArray *majors = nuvashalauncher_json_object_get_array (src, "compatibleJavaMajors");
+  if (majors == NULL || json_array_get_length (majors) == 0)
+    return;
+  gint64 major = json_array_get_int_element (majors, 0);
+  if (major <= 0)
+    return;
+
+  JsonObject *jv = json_object_new ();
+  json_object_set_string_member (jv, "component", "custom-java-runtime");
+  json_object_set_int_member (jv, "majorVersion", major);
+  json_object_set_object_member (normalized, "javaVersion", jv);
 }
 
 NuvashaLauncherVersionDescription *
@@ -201,130 +239,26 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
   g_autoptr (JsonObject) normalized = json_object_new ();
 
   /* id and type are required by nuvashalauncher_version_description_new_from_node(). */
-  const char *id = object_get_opt_string (src, "id");
+  const char *id = nuvashalauncher_json_nonempty_string (src, "id");
   if (id == NULL)
-    id = object_get_opt_string (src, "uid");
+    id = nuvashalauncher_json_nonempty_string (src, "uid");
   if (id == NULL)
     id = "custom-patch";
   json_object_set_string_member (normalized, "id", id);
 
-  const char *type = object_get_opt_string (src, "type");
+  const char *type = nuvashalauncher_json_nonempty_string (src, "type");
   json_object_set_string_member (normalized, "type", type != NULL ? type : "release");
 
-  const char *main_class = object_get_opt_string (src, "mainClass");
+  const char *main_class = nuvashalauncher_json_nonempty_string (src, "mainClass");
   if (main_class != NULL)
     json_object_set_string_member (normalized, "mainClass", main_class);
 
-  const char *mc_args = object_get_opt_string (src, "minecraftArguments");
+  const char *mc_args = nuvashalauncher_json_nonempty_string (src, "minecraftArguments");
   if (mc_args != NULL)
     json_object_set_string_member (normalized, "minecraftArguments", mc_args);
 
-  /* Java version: either standard javaVersion object or Prism compatibleJavaMajors. */
-  if (json_object_has_member (src, "javaVersion"))
-    {
-      json_object_set_member (normalized, "javaVersion",
-                              json_node_copy (json_object_get_member (src, "javaVersion")));
-    }
-  else if (json_object_has_member (src, "compatibleJavaMajors"))
-    {
-      JsonNode *majors_node = json_object_get_member (src, "compatibleJavaMajors");
-      if (majors_node != NULL && JSON_NODE_HOLDS_ARRAY (majors_node))
-        {
-          JsonArray *majors = json_node_get_array (majors_node);
-          if (json_array_get_length (majors) > 0)
-            {
-              gint64 major = json_array_get_int_element (majors, 0);
-              if (major > 0)
-                {
-                  g_autoptr (JsonObject) jv = json_object_new ();
-                  json_object_set_string_member (jv, "component", "custom-java-runtime");
-                  json_object_set_int_member (jv, "majorVersion", major);
-                  json_object_set_object_member (normalized, "javaVersion",
-                                                 g_steal_pointer (&jv));
-                }
-            }
-        }
-    }
-
-  /* Arguments: standard arguments object, plus Prism +tweakers and +jvmArgs. */
-  gboolean has_args_obj = json_object_has_member (src, "arguments");
-  gboolean has_tweakers = json_object_has_member (src, "+tweakers");
-  gboolean has_jvm_args = json_object_has_member (src, "+jvmArgs");
-
-  if (has_args_obj || has_tweakers || has_jvm_args)
-    {
-      g_autoptr (JsonObject) args_obj = json_object_new ();
-      g_autoptr (JsonArray) game_arr = json_array_new ();
-      g_autoptr (JsonArray) jvm_arr = json_array_new ();
-
-      if (has_args_obj)
-        {
-          JsonNode *a_node = json_object_get_member (src, "arguments");
-          if (a_node != NULL && JSON_NODE_HOLDS_OBJECT (a_node))
-            {
-              JsonObject *a_obj = json_node_get_object (a_node);
-              if (json_object_has_member (a_obj, "game"))
-                {
-                  JsonNode *gn = json_object_get_member (a_obj, "game");
-                  if (JSON_NODE_HOLDS_ARRAY (gn))
-                    {
-                      JsonArray *ga = json_node_get_array (gn);
-                      for (guint i = 0; i < json_array_get_length (ga); i++)
-                        json_array_add_element (game_arr,
-                                                json_node_copy (json_array_get_element (ga, i)));
-                    }
-                }
-              if (json_object_has_member (a_obj, "jvm"))
-                {
-                  JsonNode *jn = json_object_get_member (a_obj, "jvm");
-                  if (JSON_NODE_HOLDS_ARRAY (jn))
-                    {
-                      JsonArray *ja = json_node_get_array (jn);
-                      for (guint i = 0; i < json_array_get_length (ja); i++)
-                        json_array_add_element (jvm_arr,
-                                                json_node_copy (json_array_get_element (ja, i)));
-                    }
-                }
-            }
-        }
-
-      if (has_tweakers)
-        {
-          JsonNode *tn = json_object_get_member (src, "+tweakers");
-          if (tn != NULL && JSON_NODE_HOLDS_ARRAY (tn))
-            {
-              JsonArray *ta = json_node_get_array (tn);
-              for (guint i = 0; i < json_array_get_length (ta); i++)
-                {
-                  JsonNode *elem = json_array_get_element (ta, i);
-                  if (elem != NULL && JSON_NODE_HOLDS_VALUE (elem) &&
-                      json_node_get_value_type (elem) == G_TYPE_STRING)
-                    {
-                      const char *tweaker = json_node_get_string (elem);
-                      if (tweaker != NULL && tweaker[0] != '\0')
-                        {
-                          json_array_add_string_element (game_arr, "--tweakClass");
-                          json_array_add_string_element (game_arr, tweaker);
-                        }
-                    }
-                }
-            }
-        }
-
-      if (has_jvm_args)
-        {
-          JsonNode *jn = json_object_get_member (src, "+jvmArgs");
-          if (jn != NULL && JSON_NODE_HOLDS_ARRAY (jn))
-            append_string_array_to_json_array (jvm_arr, json_node_get_array (jn));
-        }
-
-      if (json_array_get_length (game_arr) > 0)
-        json_object_set_array_member (args_obj, "game", g_steal_pointer (&game_arr));
-      if (json_array_get_length (jvm_arr) > 0)
-        json_object_set_array_member (args_obj, "jvm", g_steal_pointer (&jvm_arr));
-
-      json_object_set_object_member (normalized, "arguments", g_steal_pointer (&args_obj));
-    }
+  normalize_java_version (src, normalized);
+  normalize_arguments (src, normalized);
 
   /* Libraries: normalize Prism runtime libraries (skip installer-only mavenFiles
    * and mainJar which duplicates the base Minecraft client JAR). */
@@ -332,30 +266,21 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
     g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
   g_autoptr (JsonArray) libs_out = json_array_new ();
 
-  if (json_object_has_member (src, "libraries"))
+  JsonArray *libs = nuvashalauncher_json_object_get_array (src, "libraries");
+  for (guint i = 0; libs != NULL && i < json_array_get_length (libs); i++)
     {
-      JsonNode *libs_node = json_object_get_member (src, "libraries");
-      if (libs_node != NULL && JSON_NODE_HOLDS_ARRAY (libs_node))
-        {
-          JsonArray *libs_src = json_node_get_array (libs_node);
-          for (guint i = 0; i < json_array_get_length (libs_src); i++)
-            {
-              JsonNode *elem = json_array_get_element (libs_src, i);
-              if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
-                continue;
+      JsonObject *lib = nuvashalauncher_json_object_of (json_array_get_element (libs, i));
+      if (lib == NULL)
+        continue;
 
-              char *local_path = NULL;
-              JsonNode *norm_lib =
-                normalize_library_node (json_node_get_object (elem), instance_dir, &local_path);
-              if (norm_lib != NULL)
-                {
-                  guint out_idx = json_array_get_length (libs_out);
-                  json_array_add_element (libs_out, norm_lib);
-                  if (local_path != NULL)
-                    g_hash_table_insert (local_paths, GUINT_TO_POINTER (out_idx), local_path);
-                }
-            }
-        }
+      g_autofree char *local_path = NULL;
+      JsonNode *entry = normalize_library_node (lib, instance_dir, &local_path);
+      if (entry == NULL)
+        continue;
+      guint out_idx = json_array_get_length (libs_out);
+      json_array_add_element (libs_out, entry);
+      if (local_path != NULL)
+        g_hash_table_insert (local_paths, GUINT_TO_POINTER (out_idx), g_steal_pointer (&local_path));
     }
 
   if (json_array_get_length (libs_out) > 0)
@@ -395,26 +320,16 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
 static NuvashaLauncherPatchInfo *
 read_patch_info (const char *path)
 {
-  g_autofree char *contents = NULL;
-  gsize length = 0;
-
+  g_autoptr (JsonParser) parser = json_parser_new ();
   NuvashaLauncherPatchInfo *info = g_new0 (NuvashaLauncherPatchInfo, 1);
   info->path = g_strdup (path);
 
-  if (g_file_get_contents (path, &contents, &length, NULL))
+  if (json_parser_load_from_file (parser, path, NULL))
     {
-      g_autoptr (JsonParser) parser = json_parser_new ();
-      if (json_parser_load_from_data (parser, contents, (gssize) length, NULL))
-        {
-          JsonNode *root = json_parser_get_root (parser);
-          if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
-            {
-              JsonObject *obj = json_node_get_object (root);
-              info->uid = g_strdup (object_get_opt_string (obj, "uid"));
-              info->name = g_strdup (object_get_opt_string (obj, "name"));
-              info->version = g_strdup (object_get_opt_string (obj, "version"));
-            }
-        }
+      JsonObject *obj = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+      info->uid = g_strdup (nuvashalauncher_json_nonempty_string (obj, "uid"));
+      info->name = g_strdup (nuvashalauncher_json_nonempty_string (obj, "name"));
+      info->version = g_strdup (nuvashalauncher_json_nonempty_string (obj, "version"));
     }
 
   if (info->uid == NULL)
@@ -435,36 +350,20 @@ static GPtrArray *
 read_mmc_pack_order (const char *instance_dir)
 {
   g_autofree char *pack_path = g_build_filename (instance_dir, NUVASHALAUNCHER_MMC_PACK_FILE, NULL);
-  g_autofree char *contents = NULL;
-  gsize length = 0;
-
-  if (!g_file_get_contents (pack_path, &contents, &length, NULL))
-    return NULL;
-
   g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, contents, (gssize) length, NULL))
+  if (!json_parser_load_from_file (parser, pack_path, NULL))
     return NULL;
 
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    return NULL;
-
-  JsonObject *obj = json_node_get_object (root);
-  if (!json_object_has_member (obj, "components"))
-    return NULL;
-
-  JsonNode *comp_node = json_object_get_member (obj, "components");
-  if (comp_node == NULL || !JSON_NODE_HOLDS_ARRAY (comp_node))
+  JsonObject *obj = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+  JsonArray *comps = nuvashalauncher_json_object_get_array (obj, "components");
+  if (comps == NULL)
     return NULL;
 
   GPtrArray *order = g_ptr_array_new_with_free_func (g_free);
-  JsonArray *comps = json_node_get_array (comp_node);
   for (guint i = 0; i < json_array_get_length (comps); i++)
     {
-      JsonNode *elem = json_array_get_element (comps, i);
-      if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
-        continue;
-      const char *uid = object_get_opt_string (json_node_get_object (elem), "uid");
+      JsonObject *component = nuvashalauncher_json_object_of (json_array_get_element (comps, i));
+      const char *uid = nuvashalauncher_json_nonempty_string (component, "uid");
       if (uid != NULL && !g_str_equal (uid, "net.minecraft"))
         g_ptr_array_add (order, g_strdup (uid));
     }

@@ -659,11 +659,8 @@ asset_index_parse_thread (GTask *task,
 
   {
     JsonObject *root = json_node_get_object (json_parser_get_root (parser));
-    JsonNode *objects_node = json_object_has_member (root, "objects")
-                               ? json_object_get_member (root, "objects")
-                               : NULL;
-
-    if (objects_node == NULL || !JSON_NODE_HOLDS_OBJECT (objects_node))
+    JsonObject *objects = nuvashalauncher_json_object_get_object (root, "objects");
+    if (objects == NULL)
       {
         g_task_return_new_error (task,
                                  NUVASHALAUNCHER_RESOLVE_ERROR,
@@ -673,22 +670,12 @@ asset_index_parse_thread (GTask *task,
         return;
       }
 
-    {
-      JsonNode *virtual_node = json_object_get_member (root, "virtual");
-      load->asset_virtual = virtual_node != NULL &&
-                            JSON_NODE_HOLDS_VALUE (virtual_node) &&
-                            json_node_get_value_type (virtual_node) == G_TYPE_BOOLEAN &&
-                            json_node_get_boolean (virtual_node);
-      JsonNode *map_node = json_object_get_member (root, "map_to_resources");
-      load->asset_map_to_resources = map_node != NULL &&
-                                     JSON_NODE_HOLDS_VALUE (map_node) &&
-                                     json_node_get_value_type (map_node) == G_TYPE_BOOLEAN &&
-                                     json_node_get_boolean (map_node);
-    }
+    load->asset_virtual = nuvashalauncher_json_object_get_boolean (root, "virtual", FALSE);
+    load->asset_map_to_resources =
+      nuvashalauncher_json_object_get_boolean (root, "map_to_resources", FALSE);
 
     if (load->objects_dir != NULL)
       {
-        JsonObject *objects = json_node_get_object (objects_node);
         JsonObjectIter iter;
         const char *name = NULL;
         JsonNode *node = NULL;
@@ -733,35 +720,21 @@ asset_index_parse_thread (GTask *task,
                 return;
               }
 
-            {
-              JsonObject *object = json_node_get_object (node);
-              if (json_object_has_member (object, "hash"))
-                {
-                  JsonNode *hash_node = json_object_get_member (object, "hash");
-                  if (!JSON_NODE_HOLDS_VALUE (hash_node) ||
-                      json_node_get_value_type (hash_node) != G_TYPE_STRING)
-                    {
-                      g_task_return_new_error (
-                        task, NUVASHALAUNCHER_RESOLVE_ERROR,
-                        NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
-                        "the asset \"%s\" has an invalid hash", name);
-                      return;
-                    }
-                  hash = json_node_get_string (hash_node);
-                }
-              nuvashalauncher_json_object_try_get_int (object, "size", &expected_size);
-              if (json_object_has_member (object, "path"))
-                {
-                  JsonNode *path_node = json_object_get_member (object, "path");
-                  if (JSON_NODE_HOLDS_VALUE (path_node) &&
-                      json_node_get_value_type (path_node) == G_TYPE_STRING)
-                    asset_path = json_node_get_string (path_node);
-                }
-              else if (load->asset_virtual || load->asset_map_to_resources)
-                {
-                  asset_path = name;
-                }
-            }
+            JsonObject *object = json_node_get_object (node);
+            hash = nuvashalauncher_json_object_get_string (object, "hash");
+            if (hash == NULL && json_object_has_member (object, "hash"))
+              {
+                g_task_return_new_error (
+                  task, NUVASHALAUNCHER_RESOLVE_ERROR,
+                  NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
+                  "the asset \"%s\" has an invalid hash", name);
+                return;
+              }
+            nuvashalauncher_json_object_try_get_int (object, "size", &expected_size);
+            if (json_object_has_member (object, "path"))
+              asset_path = nuvashalauncher_json_object_get_string (object, "path");
+            else if (load->asset_virtual || load->asset_map_to_resources)
+              asset_path = name;
 
             if (asset_path != NULL &&
                 !nuvashalauncher_resolve_entry_name_is_safe (asset_path))

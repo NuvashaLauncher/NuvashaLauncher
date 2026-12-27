@@ -117,6 +117,15 @@ nuvashalauncher_settings_error_quark (void)
 }
 
 /* Settings are owned by the desktop settings backend. */
+static gboolean
+cache_expiration_is_valid (guint value)
+{
+  return value == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR ||
+         value == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS ||
+         value == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY ||
+         value == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS;
+}
+
 static void
 load (NuvashaLauncherSettings *self)
 {
@@ -144,10 +153,7 @@ load (NuvashaLauncherSettings *self)
   if (has_schema_key (self, CACHE_EXPIRATION_KEY))
     {
       guint exp = g_settings_get_uint (self->desktop_settings, CACHE_EXPIRATION_KEY);
-      if (exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR ||
-          exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS ||
-          exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY ||
-          exp == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS)
+      if (cache_expiration_is_valid (exp))
         self->cache_expiration = (NuvashaLauncherSettingsCacheExpiration) exp;
       else
         self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
@@ -238,23 +244,12 @@ load (NuvashaLauncherSettings *self)
 }
 
 static gboolean
-save_boolean (NuvashaLauncherSettings *self, const char *key, gboolean value, GError **error)
+save_value (NuvashaLauncherSettings *self, const char *key, GVariant *value, GError **error)
 {
-  if (has_schema_key (self, key) &&
-      !g_settings_set_boolean (self->desktop_settings, key, value))
-    {
-      g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
-                   "cannot save setting \"%s\"", key);
-      return FALSE;
-    }
-  return TRUE;
-}
+  g_autoptr (GVariant) owned = g_variant_ref_sink (value);
 
-static gboolean
-save_uint (NuvashaLauncherSettings *self, const char *key, guint value, GError **error)
-{
   if (has_schema_key (self, key) &&
-      !g_settings_set_uint (self->desktop_settings, key, value))
+      !g_settings_set_value (self->desktop_settings, key, owned))
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
                    "cannot save setting \"%s\"", key);
@@ -278,7 +273,7 @@ set_boolean_setting (NuvashaLauncherSettings  *self,
 
   previous = *field;
   *field = value;
-  if (save_boolean (self, key, value, error))
+  if (save_value (self, key, g_variant_new_boolean (value), error))
     {
       if (previous != value)
         g_object_notify_by_pspec (G_OBJECT (self), settings_props[prop_id]);
@@ -300,7 +295,7 @@ set_uint_setting (NuvashaLauncherSettings  *self,
   guint previous = *field;
 
   *field = value;
-  if (save_uint (self, key, value, error))
+  if (save_value (self, key, g_variant_new_uint32 (value), error))
     {
       if (previous != value)
         g_object_notify_by_pspec (G_OBJECT (self), settings_props[prop_id]);
@@ -312,17 +307,21 @@ set_uint_setting (NuvashaLauncherSettings  *self,
 }
 
 static gboolean
-save_string (NuvashaLauncherSettings *self, const char *key, const char *value, GError **error)
+set_string_setting (NuvashaLauncherSettings *self, char **field,
+                    const char *key, const char *value, GError **error)
 {
-  if (has_schema_key (self, key) &&
-      !g_settings_set_string (self->desktop_settings, key,
-                              value != NULL ? value : ""))
+  char *previous = *field;
+
+  *field = g_strdup (value);
+  if (save_value (self, key, g_variant_new_string (value), error))
     {
-      g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
-                   "cannot save setting \"%s\"", key);
-      return FALSE;
+      g_free (previous);
+      return TRUE;
     }
-  return TRUE;
+
+  g_free (*field);
+  *field = previous;
+  return FALSE;
 }
 
 NuvashaLauncherSettings *
@@ -343,22 +342,9 @@ gboolean
 nuvashalauncher_settings_set_export_metadata (NuvashaLauncherSettings *self, gboolean value,
                                   GError **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->export_metadata;
-  self->export_metadata = value;
-  if (save_boolean (self, EXPORT_METADATA_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_EXPORT_METADATA]);
-      return TRUE;
-    }
-
-  self->export_metadata = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->export_metadata,
+                              EXPORT_METADATA_KEY,
+                              PROP_EXPORT_METADATA, value, error);
 }
 
 gboolean
@@ -436,24 +422,11 @@ nuvashalauncher_settings_set_language (NuvashaLauncherSettings *self,
                            const char *language,
                            GError    **error)
 {
-  char *previous = NULL;
-
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (language != NULL && *language != '\0', FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  previous = self->language;
-  self->language = g_strdup (language);
-
-  if (save_string (self, LANGUAGE_KEY, self->language, error))
-    {
-      g_free (previous);
-      return TRUE;
-    }
-
-  g_free (self->language);
-  self->language = previous;
-  return FALSE;
+  return set_string_setting (self, &self->language, LANGUAGE_KEY, language, error);
 }
 
 gboolean
@@ -469,22 +442,9 @@ nuvashalauncher_settings_set_cache_modrinth_api_responses (NuvashaLauncherSettin
                                                gboolean     value,
                                                GError     **error)
 {
-  gboolean previous;
-
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  previous = self->cache_modrinth_api_responses;
-  self->cache_modrinth_api_responses = value;
-  if (save_boolean (self, CACHE_MODRINTH_API_RESPONSES_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_CACHE_MODRINTH_API_RESPONSES]);
-      return TRUE;
-    }
-
-  self->cache_modrinth_api_responses = previous;
-  return FALSE;
+  return set_boolean_setting (self, &self->cache_modrinth_api_responses,
+                              CACHE_MODRINTH_API_RESPONSES_KEY,
+                              PROP_CACHE_MODRINTH_API_RESPONSES, value, error);
 }
 
 NuvashaLauncherSettingsCacheExpiration
@@ -506,10 +466,7 @@ nuvashalauncher_settings_set_cache_expiration (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (value != NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR &&
-      value != NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS &&
-      value != NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY &&
-      value != NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS)
+  if (!cache_expiration_is_valid (value))
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
                    "the cache expiration interval is not supported");
@@ -518,7 +475,7 @@ nuvashalauncher_settings_set_cache_expiration (NuvashaLauncherSettings *self,
 
   previous = self->cache_expiration;
   self->cache_expiration = value;
-  if (save_uint (self, CACHE_EXPIRATION_KEY, value, error))
+  if (save_value (self, CACHE_EXPIRATION_KEY, g_variant_new_uint32 (value), error))
     return TRUE;
 
   self->cache_expiration = previous;
@@ -551,8 +508,6 @@ nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
                                                  guint value,
                                                  GError **error)
 {
-  guint previous;
-
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
@@ -563,19 +518,12 @@ nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
       return FALSE;
     }
 
-  previous = self->default_memory_mib;
-  self->default_memory_mib = value;
-  if (save_uint (self, DEFAULT_MEMORY_MIB_KEY, value, error))
-    {
-      if (previous != value)
-        g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_MEMORY_MIB]);
-      if (self->default_min_memory_mib > value)
-        nuvashalauncher_settings_set_default_min_memory_mib (self, value, NULL);
-      return TRUE;
-    }
-
-  self->default_memory_mib = previous;
-  return FALSE;
+  if (!set_uint_setting (self, &self->default_memory_mib, DEFAULT_MEMORY_MIB_KEY,
+                         PROP_DEFAULT_MEMORY_MIB, value, error))
+    return FALSE;
+  if (self->default_min_memory_mib > value)
+    nuvashalauncher_settings_set_default_min_memory_mib (self, value, NULL);
+  return TRUE;
 }
 
 const char *
@@ -590,23 +538,12 @@ nuvashalauncher_settings_set_default_jvm_args (NuvashaLauncherSettings *self,
                                                const char *value,
                                                GError **error)
 {
-  char *previous;
   const char *next = value != NULL ? value : "";
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  previous = self->default_jvm_args;
-  self->default_jvm_args = g_strdup (next);
-  if (save_string (self, DEFAULT_JVM_ARGS_KEY, next, error))
-    {
-      g_free (previous);
-      return TRUE;
-    }
-
-  g_free (self->default_jvm_args);
-  self->default_jvm_args = previous;
-  return FALSE;
+  return set_string_setting (self, &self->default_jvm_args, DEFAULT_JVM_ARGS_KEY, next, error);
 }
 
 guint
@@ -849,7 +786,7 @@ nuvashalauncher_settings_set_log_paste_service (NuvashaLauncherSettings *self,
     }
   if (g_strcmp0 (self->log_paste_service, next) == 0)
     return TRUE;
-  if (!save_string (self, LOG_PASTE_SERVICE_KEY, next, error))
+  if (!save_value (self, LOG_PASTE_SERVICE_KEY, g_variant_new_string (next), error))
     return FALSE;
   g_free (self->log_paste_service);
   self->log_paste_service = g_strdup (next);
@@ -1187,7 +1124,7 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
         }
     }
 
-  if (!save_string (self, CURSEFORGE_API_KEY, trimmed, error))
+  if (!save_value (self, CURSEFORGE_API_KEY, g_variant_new_string (trimmed), error))
     return FALSE;
 
   g_free (self->curseforge_api_key);

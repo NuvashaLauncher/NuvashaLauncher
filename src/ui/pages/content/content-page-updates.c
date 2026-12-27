@@ -4,6 +4,7 @@
 
 /* Update discovery and batch installation for the content page. */
 #include "content-page-private.h"
+#include "widgets/ui-feedback.h"
 #include "app/errors.h"
 #include "pages/instance/instance-page.h"
 #include "content/content-install-model.h"
@@ -253,6 +254,24 @@ on_update_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   g_object_unref (self);
 }
 
+static const char *
+update_heading (NuvashaLauncherContentType type, guint count)
+{
+  switch (type)
+    {
+    case NUVASHALAUNCHER_CONTENT_MOD:
+      return ngettext ("Update the following mod?", "Update the following mods?", count);
+    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
+      return ngettext ("Update the following resource pack?", "Update the following resource packs?", count);
+    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
+      return ngettext ("Update the following shader pack?", "Update the following shader packs?", count);
+    case NUVASHALAUNCHER_CONTENT_DATAPACK:
+      return ngettext ("Update the following datapack?", "Update the following datapacks?", count);
+    default:
+      return ngettext ("Update the following item?", "Update the following items?", count);
+    }
+}
+
 /* Finish the update check and show the confirmation dialog or an up-to-date
  * message. */
 static void
@@ -280,26 +299,7 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
 
   {
     guint count = run->items->len;
-    const char *heading_str = NULL;
-    switch (self->type)
-      {
-      case NUVASHALAUNCHER_CONTENT_MOD:
-        heading_str = ngettext ("Update the following mod?", "Update the following mods?", count);
-        break;
-      case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-        heading_str = ngettext ("Update the following resource pack?", "Update the following resource packs?", count);
-        break;
-      case NUVASHALAUNCHER_CONTENT_DATAPACK:
-        heading_str = ngettext ("Update the following datapack?", "Update the following datapacks?", count);
-        break;
-      case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-        heading_str = ngettext ("Update the following shader pack?", "Update the following shader packs?", count);
-        break;
-      default:
-        heading_str = ngettext ("Update the following item?", "Update the following items?", count);
-        break;
-      }
-    g_autofree char *heading = g_strdup (heading_str);
+    const char *heading = update_heading (self->type, count);
     g_autoptr (GString) body = g_string_new (NULL);
     AdwAlertDialog *alert = NULL;
 
@@ -313,15 +313,8 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
         g_string_append (body, item->title);
       }
 
-    alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body->str));
-    adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-    adw_alert_dialog_set_body_use_markup (alert, FALSE);
-    adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-    adw_alert_dialog_add_response (alert, "update", _("Confirm"));
-    adw_alert_dialog_set_response_appearance (alert, "update",
-                                              ADW_RESPONSE_SUGGESTED);
-    adw_alert_dialog_set_default_response (alert, "cancel");
-    adw_alert_dialog_set_close_response (alert, "cancel");
+    alert = nuvashalauncher_ui_action_dialog (heading, body->str, "update", _("Confirm"),
+                                             ADW_RESPONSE_SUGGESTED);
     g_object_set_data (G_OBJECT (alert), "nuvashalauncher-update-run", run);
     adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_update_chosen,
                              g_object_ref (self));

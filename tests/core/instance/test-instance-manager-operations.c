@@ -816,6 +816,52 @@ test_change_directory_failure_keeps_everything (void)
 }
 
 static void
+test_settings_rollback (void)
+{
+  g_autofree char *data_dir = make_tmp_dir ();
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstanceManager) manager =
+    nuvashalauncher_instance_manager_new (data_dir);
+  g_autoptr (NuvashaLauncherInstance) instance =
+    nuvashalauncher_instance_manager_create (manager, "Rollback", NULL, "1.20.1",
+                                             NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
+  g_assert_no_error (error);
+  g_assert_true (nuvashalauncher_instance_manager_set_window_settings (
+    manager, instance, 896, 504, -1, &error));
+  g_assert_true (nuvashalauncher_instance_manager_set_performance_settings (
+    manager, instance, 1, -1, 0, &error));
+  g_assert_true (nuvashalauncher_instance_manager_set_permgen_mib (manager, instance, 128, &error));
+
+  /* Block atomic replacement even when the test runs as root. */
+  g_autofree char *dir = prop_string (instance, "directory");
+  g_autofree char *path = g_build_filename (dir, "instance.json", NULL);
+  g_assert_cmpint (g_unlink (path), ==, 0);
+  g_assert_cmpint (g_mkdir (path, 0700), ==, 0);
+  g_assert_false (nuvashalauncher_instance_manager_set_window_settings (
+    manager, instance, 1024, 768, 1, &error));
+  g_clear_error (&error);
+  g_assert_false (nuvashalauncher_instance_manager_set_performance_settings (
+    manager, instance, 0, 1, -1, &error));
+  g_clear_error (&error);
+  g_assert_false (nuvashalauncher_instance_manager_set_permgen_mib (manager, instance, 512, &error));
+  g_clear_error (&error);
+
+  guint width, height, permgen;
+  gint fullscreen, gpu, gamemode, mangohud;
+  g_object_get (instance, "game-width", &width, "game-height", &height,
+                "game-fullscreen", &fullscreen, "use-dedicated-gpu", &gpu,
+                "use-gamemode", &gamemode, "use-mangohud", &mangohud, "permgen-mib", &permgen, NULL);
+  g_assert_cmpuint (width, ==, 896);
+  g_assert_cmpuint (height, ==, 504);
+  g_assert_cmpint (fullscreen, ==, -1);
+  g_assert_cmpint (gpu, ==, 1);
+  g_assert_cmpint (gamemode, ==, -1);
+  g_assert_cmpint (mangohud, ==, 0);
+  g_assert_cmpuint (permgen, ==, 128);
+  remove_recursive (data_dir);
+}
+
+static void
 test_account_id_memory_and_selective_duplicate (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
@@ -918,6 +964,7 @@ main (int argc, char **argv)
   test_change_directory_validation ();
   test_change_directory_moves_files ();
   test_change_directory_failure_keeps_everything ();
+  test_settings_rollback ();
   test_account_id_memory_and_selective_duplicate ();
   return 0;
 }

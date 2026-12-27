@@ -48,7 +48,8 @@ test_prism_patch_parse_and_apply (void)
     "  \"mainClass\": \"top.outlands.foundation.boot.Launcher\","
     "  \"compatibleJavaMajors\": [21, 22],"
     "  \"+tweakers\": [\"net.minecraftforge.fml.common.launcher.FMLTweaker\"],"
-    "  \"+jvmArgs\": [\"-Dcleanroom.test=true\"],"
+    "  \"arguments\": {\"jvm\": [\"-Dstandard=true\"]},"
+    "  \"+jvmArgs\": [null, {}, 4, \"\", \"-Dcleanroom.test=true\"],"
     "  \"libraries\": ["
     "    {"
     "      \"name\": \"com.cleanroommc:cleanroom:0.3.20-alpha\","
@@ -127,8 +128,9 @@ test_prism_patch_parse_and_apply (void)
   g_assert_true (found_tweaker);
 
   g_autoptr (GPtrArray) jvm_args = nuvashalauncher_resolve_jvm_arguments (merged, ctx);
-  g_assert_cmpuint (jvm_args->len, ==, 1);
-  g_assert_cmpstr (g_ptr_array_index (jvm_args, 0), ==, "-Dcleanroom.test=true");
+  g_assert_cmpuint (jvm_args->len, ==, 2);
+  g_assert_cmpstr (g_ptr_array_index (jvm_args, 0), ==, "-Dstandard=true");
+  g_assert_cmpstr (g_ptr_array_index (jvm_args, 1), ==, "-Dcleanroom.test=true");
 
   /* Cleanup */
   g_remove (patch_path);

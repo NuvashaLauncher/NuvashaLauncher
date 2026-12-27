@@ -294,17 +294,10 @@ skin_menu_on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data
     return;
 
   {
-    AdwAlertDialog *alert = ADW_ALERT_DIALOG (
-      adw_alert_dialog_new (_("Delete skin?"),
-                            _("This skin will be removed from the skin library.")));
-    adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-    adw_alert_dialog_set_body_use_markup (alert, FALSE);
-    adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-    adw_alert_dialog_add_response (alert, "remove", _("Delete"));
-    adw_alert_dialog_set_response_appearance (alert, "remove",
-                                              ADW_RESPONSE_DESTRUCTIVE);
-    adw_alert_dialog_set_default_response (alert, "cancel");
-    adw_alert_dialog_set_close_response (alert, "cancel");
+    AdwAlertDialog *alert = nuvashalauncher_ui_action_dialog (
+      _("Delete skin?"),
+                            _("This skin will be removed from the skin library."),
+      "remove", _("Delete"), ADW_RESPONSE_DESTRUCTIVE);
     g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-skin-item",
                             g_object_ref (item), g_object_unref);
     adw_alert_dialog_choose (alert, GTK_WIDGET (menu->dialog), NULL,

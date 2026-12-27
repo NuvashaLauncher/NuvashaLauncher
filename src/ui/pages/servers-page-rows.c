@@ -426,17 +426,14 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   g_signal_connect (rw->play_btn, "clicked", G_CALLBACK (on_server_row_join_clicked), rw);
   gtk_box_append (card, rw->play_btn);
 
-  GtkBox *menu_box = nuvashalauncher_reorder_row_append_menu (card, &rw->popover);
-  GtkWidget *edit_btn =
-    nuvashalauncher_ui_popover_button_new (_("Edit"), G_CALLBACK (on_server_row_edit_clicked), rw);
-  GtkWidget *shortcut_btn =
-    nuvashalauncher_ui_popover_button_new (_("Create Shortcut"), G_CALLBACK (on_server_row_shortcut_clicked), rw);
-  GtkWidget *del_btn =
-    nuvashalauncher_ui_popover_button_new (_("Delete"), G_CALLBACK (on_server_row_delete_clicked), rw);
-  gtk_widget_add_css_class (del_btn, "destructive-action");
-  gtk_box_append (menu_box, edit_btn);
-  gtk_box_append (menu_box, shortcut_btn);
-  gtk_box_append (menu_box, del_btn);
+  GtkBox *menu = nuvashalauncher_reorder_row_append_menu (card, &rw->popover);
+  nuvashalauncher_ui_append_popover_button (
+    menu, _("Edit"), G_CALLBACK (on_server_row_edit_clicked), rw);
+  nuvashalauncher_ui_append_popover_button (
+    menu, _("Create Shortcut"), G_CALLBACK (on_server_row_shortcut_clicked), rw);
+  GtkWidget *delete_btn = nuvashalauncher_ui_append_popover_button (
+    menu, _("Delete"), G_CALLBACK (on_server_row_delete_clicked), rw);
+  gtk_widget_add_css_class (delete_btn, "destructive-action");
 
   g_object_set_data_full (G_OBJECT (list_item), ROW_WIDGETS_KEY,
                           rw, server_row_widgets_free);

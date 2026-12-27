@@ -18,6 +18,7 @@
  * no files and no loader installs from its overrides alone, which is
  * the whole pipeline minus the network. */
 
+#include "test-instance-fixtures.h"
 #include "content/content-index.h"
 #include "modpack/modpack.h"
 
@@ -26,73 +27,6 @@
 #include <glib.h>
 #include <glib/gstdio.h>
 #include <string.h>
-
-/* ---------------------------------------------------------- *
- * Helpers
- * ---------------------------------------------------------- */
-
-static inline char *
-make_tmp_dir (void)
-{
-  g_autoptr (GError) error = NULL;
-  char *dir = g_dir_make_tmp ("nuvashalauncher-modpack-XXXXXX", &error);
-
-  g_assert_no_error (error);
-  g_assert_nonnull (dir);
-  return dir;
-}
-
-/* Synchronous recursive delete, test cleanup only. Symlinks are
- * removed, never followed. */
-static inline void
-remove_recursive (const char *path)
-{
-  g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GFileInfo) info =
-    g_file_query_info (file, G_FILE_ATTRIBUTE_STANDARD_TYPE,
-                       G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, &error);
-
-  if (info == NULL)
-    return;
-
-  if (g_file_info_get_file_type (info) == G_FILE_TYPE_DIRECTORY)
-    {
-      g_autoptr (GFileEnumerator) enumerator =
-        g_file_enumerate_children (file, G_FILE_ATTRIBUTE_STANDARD_NAME,
-                                   G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
-                                   NULL, &error);
-
-      if (enumerator != NULL)
-        {
-          GFileInfo *child = NULL;
-
-          while ((child =
-                    g_file_enumerator_next_file (enumerator, NULL, NULL)) != NULL)
-            {
-              g_autoptr (GFile) child_file =
-                g_file_get_child (file, g_file_info_get_name (child));
-              g_autofree char *child_path = g_file_get_path (child_file);
-              g_object_unref (child);
-              remove_recursive (child_path);
-            }
-        }
-    }
-
-  g_file_delete (file, NULL, NULL);
-}
-
-static inline char *
-read_file (const char *path)
-{
-  g_autoptr (GError) error = NULL;
-  char *contents = NULL;
-
-  if (!g_file_get_contents (path, &contents, NULL, &error))
-    g_error ("cannot read %s: %s", path, error->message);
-
-  return contents;
-}
 
 /* An index of a pack with the members the format requires. @files is
  * what goes inside the files array, brackets and commas included: an
@@ -121,19 +55,26 @@ typedef struct
 #define ZIP_FILE(name, data) \
   { name, data, sizeof (data) - 1, AE_IFREG, NULL }
 
+static inline struct archive *
+open_test_zip (const char *path, gboolean stored)
+{
+  struct archive *archive = archive_write_new ();
+  g_assert_nonnull (archive);
+  g_assert_cmpint (archive_write_set_format_zip (archive), ==, ARCHIVE_OK);
+  if (stored)
+    g_assert_cmpint (archive_write_set_options (archive, "compression=store"), ==, ARCHIVE_OK);
+  g_assert_cmpint (archive_write_open_filename (archive, path), ==, ARCHIVE_OK);
+  return archive;
+}
+
 /* Writes a .mrpack out of the entries, in the order given. A symlink
  * entry carries its target and nothing else: the writer puts the
  * target in the entry itself, and writing data alongside it would
  * make the archive inconsistent. */
 static inline void
-zip_write (const char *path, const ZipEntry *entries, gsize count)
+write_zip_entries (const char *path, const ZipEntry *entries, gsize count, gboolean stored)
 {
-  struct archive *archive = archive_write_new ();
-
-  g_assert_nonnull (archive);
-  g_assert_cmpint (archive_write_set_format_zip (archive), ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_open_filename (archive, path), ==,
-                   ARCHIVE_OK);
+  struct archive *archive = open_test_zip (path, stored);
 
   for (gsize i = 0; i < count; i++)
     {
@@ -169,6 +110,12 @@ zip_write (const char *path, const ZipEntry *entries, gsize count)
 
   g_assert_cmpint (archive_write_close (archive), ==, ARCHIVE_OK);
   archive_write_free (archive);
+}
+
+static inline void
+zip_write (const char *path, const ZipEntry *entries, gsize count)
+{
+  write_zip_entries (path, entries, count, FALSE);
 }
 
 /* Whether a directory holds a temporary directory of an install. */
@@ -252,6 +199,7 @@ verify_now (const NuvashaLauncherModpackFile *file, const char *path, GError **e
 
   wait.operation = nuvashalauncher_modpack_verify_file_async (file, path, verify_file_done,
                                                  &wait);
+  g_assert_nonnull (wait.operation);
   async_wait_run (&wait);
 
   *error = wait.error;
@@ -340,13 +288,6 @@ index_update_now (const char *directory, NuvashaLauncherContentType type,
 
   *error = wait.error;
   return wait.value;
-}
-
-static inline guint
-manager_count (NuvashaLauncherInstanceManager *manager)
-{
-  return g_list_model_get_n_items (
-    G_LIST_MODEL (nuvashalauncher_instance_manager_get_instances (manager)));
 }
 
 /* ---------------------------------------------------------- *

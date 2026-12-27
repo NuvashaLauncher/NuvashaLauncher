@@ -460,7 +460,7 @@ seed_survival_worlds_and_servers (CaptureApp *cap, const char *instance_dir)
   for (gsize i = 0; i < G_N_ELEMENTS (worlds); i++)
     {
       g_autofree char *wdir = g_build_filename (saves_dir, worlds[i].folder, NULL);
-      g_autofree char *level_dat = g_build_filename (wdir, "level.dat", NULL);
+      g_autofree char *level_dat = g_build_filename (wdir, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
       g_autofree char *icon_png = g_build_filename (wdir, "icon.png", NULL);
       g_mkdir_with_parents (wdir, 0755);
 
@@ -533,7 +533,7 @@ seed_survival_worlds_and_servers (CaptureApp *cap, const char *instance_dir)
     }
 
   nuvashalauncher_nbt_compound_set (sroot, slist);
-  g_autofree char *servers_dat = g_build_filename (instance_dir, "servers.dat", NULL);
+  g_autofree char *servers_dat = g_build_filename (instance_dir, NUVASHALAUNCHER_SERVERS_FILE, NULL);
   nuvashalauncher_nbt_write_file (sroot, servers_dat, FALSE, NULL);
 }
 

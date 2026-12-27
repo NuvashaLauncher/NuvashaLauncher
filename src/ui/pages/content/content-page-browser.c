@@ -71,9 +71,24 @@ nuvashalauncher_content_page_on_retry_page_clicked (GtkButton *button G_GNUC_UNU
   nuvashalauncher_content_page_run_search (self, TRUE);
 }
 
-/* The rows of a page of results. @append is FALSE for a new search or a
- * new filter, which starts the list over, and TRUE for the next page,
- * which is added to what is already there. */
+static char *
+selection_text (NuvashaLauncherContentType type, guint count)
+{
+  switch (type)
+    {
+    case NUVASHALAUNCHER_CONTENT_MOD:
+      return g_strdup_printf (ngettext ("%u mod selected", "%u mods selected", count), count);
+    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
+      return g_strdup_printf (ngettext ("%u resource pack selected", "%u resource packs selected", count), count);
+    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
+      return g_strdup_printf (ngettext ("%u shader selected", "%u shaders selected", count), count);
+    case NUVASHALAUNCHER_CONTENT_DATAPACK:
+      return g_strdup_printf (ngettext ("%u datapack selected", "%u datapacks selected", count), count);
+    default:
+      return g_strdup_printf (ngettext ("%u item selected", "%u items selected", count), count);
+    }
+}
+
 static void
 update_selection_ui (NuvashaLauncherContentPage *self)
 {
@@ -91,25 +106,7 @@ update_selection_ui (NuvashaLauncherContentPage *self)
       return;
     }
 
-  g_autofree char *text = NULL;
-  switch (self->type)
-    {
-    case NUVASHALAUNCHER_CONTENT_MOD:
-      text = g_strdup_printf (ngettext ("%u mod selected", "%u mods selected", count), count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      text = g_strdup_printf (ngettext ("%u resource pack selected", "%u resource packs selected", count), count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      text = g_strdup_printf (ngettext ("%u shader selected", "%u shaders selected", count), count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      text = g_strdup_printf (ngettext ("%u datapack selected", "%u datapacks selected", count), count);
-      break;
-    default:
-      text = g_strdup_printf (ngettext ("%u item selected", "%u items selected", count), count);
-      break;
-    }
+  g_autofree char *text = selection_text (self->type, count);
 
   gtk_label_set_text (self->browse.selection_label, text);
   gtk_action_bar_set_revealed (self->browse.selection_bar, TRUE);
@@ -170,6 +167,9 @@ nuvashalauncher_content_page_create_browse_list_view (NuvashaLauncherContentPage
     on_browse_row_toggled, on_browse_row_versions, G_OBJECT (self));
 }
 
+/* The rows of a page of results. @append is FALSE for a new search or a
+ * new filter, which starts the list over, and TRUE for the next page,
+ * which is added to what is already there. */
 static void
 results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResults *results,
                  gboolean append)

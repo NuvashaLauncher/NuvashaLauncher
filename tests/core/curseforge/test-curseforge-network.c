@@ -218,6 +218,22 @@ test_mock_http_search_and_fingerprints (void)
     g_assert_cmpuint (stats.search_hits, ==, 2);
   }
 
+  /* Empty batches still finish asynchronously without contacting the server. */
+  {
+    AsyncWait w = { .loop = g_main_loop_new (NULL, FALSE) };
+    NuvashaLauncherTaskScope *op =
+      nuvashalauncher_curseforge_fingerprints_async (NULL, 0, on_fingerprints_done, &w);
+    g_assert_null (w.result);
+    g_main_loop_run (w.loop);
+    nuvashalauncher_task_scope_unref (op);
+    g_main_loop_unref (w.loop);
+    g_assert_no_error (w.error);
+    g_autoptr (GPtrArray) matches = w.result;
+    g_assert_nonnull (matches);
+    g_assert_cmpuint (matches->len, ==, 0);
+    g_assert_cmpuint (stats.fingerprint_hits, ==, 0);
+  }
+
   /* 2. Fingerprints POST (cold miss -> cached on disk, reused on repeat,
    *    distinct body misses) */
   {

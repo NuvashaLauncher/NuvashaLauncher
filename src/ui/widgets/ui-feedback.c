@@ -11,17 +11,8 @@
 AdwAlertDialog *
 nuvashalauncher_ui_delete_dialog_new (const char *heading, const char *body)
 {
-  AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body));
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
-  adw_alert_dialog_add_responses (alert,
-                                  "cancel", _("Cancel"),
-                                  "delete", _("Delete"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (alert, "delete", ADW_RESPONSE_DESTRUCTIVE);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
-  return alert;
+  return nuvashalauncher_ui_action_dialog (heading, body, "delete", _("Delete"),
+                                          ADW_RESPONSE_DESTRUCTIVE);
 }
 
 void
@@ -209,12 +200,14 @@ nuvashalauncher_ui_set_action_label (GtkWidget *button, const char *label)
 }
 
 GtkWidget *
-nuvashalauncher_ui_popover_button_new (const char *label, GCallback cb, gpointer user_data)
+nuvashalauncher_ui_append_popover_button (GtkBox *box, const char *label,
+                                          GCallback cb, gpointer user_data)
 {
   GtkWidget *btn = gtk_button_new_with_label (label);
   gtk_widget_add_css_class (btn, "flat");
   gtk_widget_set_halign (btn, GTK_ALIGN_FILL);
   g_signal_connect (btn, "clicked", cb, user_data);
+  gtk_box_append (box, btn);
   return btn;
 }
 
@@ -454,15 +447,23 @@ nuvashalauncher_ui_install_dialog (const char *heading, GString *body)
   while (body->len > 0 && body->str[body->len - 1] == '\n')
     g_string_truncate (body, body->len - 1);
 
+  return nuvashalauncher_ui_action_dialog (heading, body->str, "install", _("Install"),
+                                          ADW_RESPONSE_SUGGESTED);
+}
+
+AdwAlertDialog *
+nuvashalauncher_ui_action_dialog (const char *heading, const char *body,
+                                 const char *response, const char *label,
+                                 AdwResponseAppearance appearance)
+{
   AdwAlertDialog *alert =
-    ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body->str));
+    ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body));
 
   adw_alert_dialog_set_heading_use_markup (alert, FALSE);
   adw_alert_dialog_set_body_use_markup (alert, FALSE);
   adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "install", _("Install"));
-  adw_alert_dialog_set_response_appearance (alert, "install",
-                                            ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_add_response (alert, response, label);
+  adw_alert_dialog_set_response_appearance (alert, response, appearance);
   adw_alert_dialog_set_default_response (alert, "cancel");
   adw_alert_dialog_set_close_response (alert, "cancel");
   return alert;

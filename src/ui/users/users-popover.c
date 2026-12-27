@@ -237,17 +237,10 @@ on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       ? row->account_name
       : _("this account"));
 
-  alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (
-      heading, _("The account is removed from Nuvasha Launcher and its saved sign-in is "
-                 "forgotten. The game itself is not touched.")));
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
-  adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "remove", _("Remove"));
-  adw_alert_dialog_set_response_appearance (alert, "remove",
-                                            ADW_RESPONSE_DESTRUCTIVE);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
+  alert = nuvashalauncher_ui_action_dialog (
+    heading, _("The account is removed from Nuvasha Launcher and its saved sign-in is "
+                 "forgotten. The game itself is not touched."),
+    "remove", _("Remove"), ADW_RESPONSE_DESTRUCTIVE);
   req = g_new0 (AccountRequest, 1);
   req->popover = g_object_ref (self);
   req->account_id = g_strdup (row->account_id);

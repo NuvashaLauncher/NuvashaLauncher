@@ -11,6 +11,7 @@
 #include "download/download.h"
 #include "download/downloads.h"
 #include "util/fs.h"
+#include "util/json.h"
 #include "util/task.h"
 
 #include <string.h>
@@ -848,11 +849,20 @@ start_cf_chunked_batch (const char         *url,
                         GAsyncReadyCallback callback,
                         gpointer            user_data)
 {
-  if (count <= CF_BATCH_CHUNK_SIZE)
+  g_return_val_if_fail (count == 0 || ids != NULL, NULL);
+  if (count > 0 && count <= CF_BATCH_CHUNK_SIZE)
     return start_cf_batch_request (url, json_key, ids, count, parse_func, callback, user_data);
 
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+  GPtrArray *items = g_ptr_array_new_with_free_func (elem_free);
+  if (count == 0)
+    {
+      nuvashalauncher_task_scope_return_pointer_deferred (
+        scope, items, (GDestroyNotify) g_ptr_array_unref);
+      return scope;
+    }
+
   CfChunkedBatch *b = g_new0 (CfChunkedBatch, 1);
   b->scope = nuvashalauncher_task_scope_ref (scope);
   b->url = g_strdup (url);
@@ -860,7 +870,7 @@ start_cf_chunked_batch (const char         *url,
   b->ids = g_memdup2 (ids, count * sizeof (guint32));
   b->count = count;
   b->parse_func = parse_func;
-  b->accum = g_ptr_array_new_with_free_func (elem_free);
+  b->accum = items;
   cf_chunked_batch_next (b);
   return scope;
 }
@@ -877,19 +887,6 @@ nuvashalauncher_curseforge_fingerprints_async (const guint32      *fingerprints,
                                                GAsyncReadyCallback callback,
                                                gpointer            user_data)
 {
-  g_return_val_if_fail (count == 0 || fingerprints != NULL, NULL);
-
-  if (count == 0)
-    {
-      NuvashaLauncherTaskScope *scope =
-        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-      GPtrArray *empty = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_curseforge_fingerprint_match_free);
-      nuvashalauncher_task_scope_return_pointer_deferred (
-        scope, empty, (GDestroyNotify) g_ptr_array_unref);
-      return scope;
-    }
-
   g_autofree char *url = g_strdup_printf ("%s/fingerprints/%u",
                                           nuvashalauncher_curseforge_get_base_url (),
                                           NUVASHALAUNCHER_CURSEFORGE_GAME_ID);
@@ -911,19 +908,6 @@ nuvashalauncher_curseforge_get_files_batch_async (const guint        *file_ids,
                                                   GAsyncReadyCallback callback,
                                                   gpointer            user_data)
 {
-  g_return_val_if_fail (count == 0 || file_ids != NULL, NULL);
-
-  if (count == 0)
-    {
-      NuvashaLauncherTaskScope *scope =
-        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-      GPtrArray *empty = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_curseforge_file_free);
-      nuvashalauncher_task_scope_return_pointer_deferred (
-        scope, empty, (GDestroyNotify) g_ptr_array_unref);
-      return scope;
-    }
-
   g_autofree char *url = g_strdup_printf ("%s/mods/files",
                                           nuvashalauncher_curseforge_get_base_url ());
   return start_cf_chunked_batch (url, "fileIds", file_ids, count,
@@ -954,19 +938,6 @@ nuvashalauncher_curseforge_mods_by_ids_async (const guint        *mod_ids,
                                               GAsyncReadyCallback callback,
                                               gpointer            user_data)
 {
-  g_return_val_if_fail (count == 0 || mod_ids != NULL, NULL);
-
-  if (count == 0)
-    {
-      NuvashaLauncherTaskScope *scope =
-        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-      GPtrArray *empty = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_curseforge_project_free);
-      nuvashalauncher_task_scope_return_pointer_deferred (
-        scope, empty, (GDestroyNotify) g_ptr_array_unref);
-      return scope;
-    }
-
   g_autofree char *url = g_strdup_printf ("%s/mods",
                                           nuvashalauncher_curseforge_get_base_url ());
   return start_cf_chunked_batch (url, "modIds", mod_ids, count,
@@ -988,21 +959,9 @@ parse_description_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSE
   if (!json_parser_load_from_data (parser, json, length, error))
     return NULL;
 
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    return g_strdup ("");
-
-  JsonObject *obj = json_node_get_object (root);
-  if (!json_object_has_member (obj, "data"))
-    return g_strdup ("");
-
-  JsonNode *data_node = json_object_get_member (obj, "data");
-  if (data_node == NULL || !JSON_NODE_HOLDS_VALUE (data_node) ||
-      json_node_get_value_type (data_node) != G_TYPE_STRING)
-    return g_strdup ("");
-
-  const char *html = json_node_get_string (data_node);
-  return nuvashalauncher_curseforge_sanitize_html (html);
+  JsonObject *obj = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+  return nuvashalauncher_curseforge_sanitize_html (
+    nuvashalauncher_json_object_get_string (obj, "data"));
 }
 
 NuvashaLauncherTaskScope *

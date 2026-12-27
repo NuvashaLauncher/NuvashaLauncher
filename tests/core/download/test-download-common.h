@@ -7,6 +7,7 @@
  * headless: they need neither the internet nor a display. Every test
  * uses its own temporary directory. */
 
+#include "test-async-run.h"
 #include "download/download.h"
 #include "util/fs.h"
 
@@ -270,15 +271,6 @@ read_text_file (const char *path)
 
 typedef struct
 {
-  GMainLoop *loop;
-  guint pending; /* requests that have not reported back yet */
-  guint watchdog;
-  gboolean timed_out;
-  GCancellable *cancellable;
-} AsyncRun;
-
-typedef struct
-{
   AsyncRun *run;
   GError *error;
   gboolean success;
@@ -298,52 +290,6 @@ call_finished (AsyncCall *call)
 
   if (--call->run->pending == 0)
     g_main_loop_quit (call->run->loop);
-}
-
-/* A callback that never arrives fails the test instead of hanging. */
-static inline gboolean
-async_timeout (gpointer user_data)
-{
-  AsyncRun *run = user_data;
-
-  run->timed_out = TRUE;
-  g_main_loop_quit (run->loop);
-
-  return G_SOURCE_REMOVE;
-}
-
-static inline void
-async_run_init (AsyncRun *run)
-{
-  run->loop = g_main_loop_new (NULL, FALSE);
-  run->cancellable = g_cancellable_new ();
-}
-
-static inline void
-async_run_wait (AsyncRun *run)
-{
-  run->watchdog = g_timeout_add_seconds (30, async_timeout, run);
-
-  if (run->pending > 0)
-    g_main_loop_run (run->loop);
-
-  if (!run->timed_out)
-    g_source_remove (run->watchdog);
-
-  g_assert_false (run->timed_out);
-}
-
-static inline void
-async_run_clear (AsyncRun *run)
-{
-  /* GMainLoop is refcounted but is not a GObject. */
-  if (run->loop != NULL)
-    {
-      g_main_loop_unref (run->loop);
-      run->loop = NULL;
-    }
-
-  g_clear_object (&run->cancellable);
 }
 
 static inline void

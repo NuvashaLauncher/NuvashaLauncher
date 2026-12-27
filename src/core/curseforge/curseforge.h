@@ -197,6 +197,9 @@ GPtrArray *nuvashalauncher_curseforge_parse_fingerprints (const char *json,
 
 /* Strips unsafe tags (script, style, iframe, object) from CurseForge HTML. */
 char *nuvashalauncher_curseforge_sanitize_html (const char *html);
+/* Collect unique project IDs in file order and map resolved IDs to class IDs. */
+GArray *nuvashalauncher_curseforge_mod_ids (GPtrArray *files);
+GHashTable *nuvashalauncher_curseforge_mod_classes (GPtrArray *projects);
 
 /* Maps a CurseForge classId (6=mods, 12=resourcepacks, 6552=shaderpacks, etc.)
  * to its target instance subfolder and content type. Unknown IDs default to mods. */

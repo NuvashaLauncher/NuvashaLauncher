@@ -10,157 +10,16 @@
  * network. Every fixture is a small program of its own: a traversal
  * here, a symlink there, a bomb of entries or of bytes. */
 
-#include "modpack/modpack.h"
-
-#include <archive.h>
-#include <archive_entry.h>
-#include <glib.h>
-#include <glib/gstdio.h>
-#include <string.h>
-
-/* ---------------------------------------------------------- *
- * Helpers
- * ---------------------------------------------------------- */
-
-static char *
-make_tmp_dir (void)
-{
-  g_autoptr (GError) error = NULL;
-  char *dir = g_dir_make_tmp ("nuvashalauncher-mrpack-XXXXXX", &error);
-
-  g_assert_no_error (error);
-  g_assert_nonnull (dir);
-  return dir;
-}
-
-/* Synchronous recursive delete, test cleanup only. Symlinks are
- * removed, never followed. */
-static void
-remove_recursive (const char *path)
-{
-  g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GFileInfo) info =
-    g_file_query_info (file, G_FILE_ATTRIBUTE_STANDARD_TYPE,
-                       G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, &error);
-
-  if (info == NULL)
-    return;
-
-  if (g_file_info_get_file_type (info) == G_FILE_TYPE_DIRECTORY)
-    {
-      g_autoptr (GFileEnumerator) enumerator =
-        g_file_enumerate_children (file, G_FILE_ATTRIBUTE_STANDARD_NAME,
-                                   G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
-                                   NULL, &error);
-
-      if (enumerator != NULL)
-        {
-          GFileInfo *child = NULL;
-
-          while ((child =
-                    g_file_enumerator_next_file (enumerator, NULL, NULL)) != NULL)
-            {
-              g_autoptr (GFile) child_file =
-                g_file_get_child (file, g_file_info_get_name (child));
-              g_autofree char *child_path = g_file_get_path (child_file);
-              g_object_unref (child);
-              remove_recursive (child_path);
-            }
-        }
-    }
-
-  g_file_delete (file, NULL, NULL);
-}
+#include "test-modpack-common.h"
 
 /* An index of a pack with the members the format requires. */
 static char *
-pack_index (const char *name)
+minimal_pack_index (const char *name)
 {
   return g_strdup_printf (
     "{\"formatVersion\":1,\"game\":\"minecraft\",\"versionId\":\"1.0.0\","
     "\"name\":\"%s\",\"files\":[],\"dependencies\":{\"minecraft\":\"1.20.1\"}}",
     name);
-}
-
-/* One entry of a .mrpack the test writes. */
-typedef struct
-{
-  const char *name;
-  const char *data;
-  gsize size;
-  guint type;       /* AE_IFREG, AE_IFDIR, AE_IFLNK */
-  const char *link; /* symlink target when type is AE_IFLNK */
-} ZipEntry;
-
-/* A regular file entry out of a literal. */
-#define ZIP_FILE(name, data) \
-  { name, data, sizeof (data) - 1, AE_IFREG, NULL }
-
-/* Writes a .mrpack out of the entries, in the order given. A symlink
- * entry carries its target and nothing else: the writer puts the
- * target in the entry itself, and writing data alongside it would
- * make the archive inconsistent. */
-static void
-zip_write (const char *path, const ZipEntry *entries, gsize count)
-{
-  struct archive *archive = archive_write_new ();
-
-  g_assert_nonnull (archive);
-  g_assert_cmpint (archive_write_set_format_zip (archive), ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_set_options (archive, "compression=store"),
-                   ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_open_filename (archive, path), ==,
-                   ARCHIVE_OK);
-
-  for (gsize i = 0; i < count; i++)
-    {
-      struct archive_entry *entry = archive_entry_new ();
-
-      g_assert_nonnull (entry);
-      archive_entry_set_pathname (entry, entries[i].name);
-      archive_entry_set_filetype (entry, entries[i].type);
-      archive_entry_set_perm (entry,
-                              entries[i].type == AE_IFDIR ? 0755 : 0644);
-
-      if (entries[i].type == AE_IFLNK)
-        {
-          archive_entry_set_symlink (entry, entries[i].link);
-          archive_entry_set_size (entry,
-                                  (la_int64_t) strlen (entries[i].link));
-        }
-      else if (entries[i].type == AE_IFREG)
-        {
-          archive_entry_set_size (entry, (la_int64_t) entries[i].size);
-        }
-
-      g_assert_cmpint (archive_write_header (archive, entry), ==, ARCHIVE_OK);
-
-      if (entries[i].type == AE_IFREG && entries[i].size > 0)
-        g_assert_cmpint (
-          (int) archive_write_data (archive, entries[i].data,
-                                     entries[i].size),
-          ==, (int) entries[i].size);
-
-      archive_entry_free (entry);
-    }
-
-  g_assert_cmpint (archive_write_close (archive), ==, ARCHIVE_OK);
-  archive_write_free (archive);
-}
-
-static struct archive *
-open_stored_zip (const char *path)
-{
-  struct archive *archive = archive_write_new ();
-
-  g_assert_nonnull (archive);
-  g_assert_cmpint (archive_write_set_format_zip (archive), ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_set_options (archive, "compression=store"),
-                   ==, ARCHIVE_OK);
-  g_assert_cmpint (archive_write_open_filename (archive, path), ==,
-                   ARCHIVE_OK);
-  return archive;
 }
 
 static void
@@ -182,7 +41,7 @@ write_test_index (struct archive *archive, const char *index_json)
 static void
 zip_write_entry_bomb (const char *path, const char *index_json, guint count)
 {
-  struct archive *archive = open_stored_zip (path);
+  struct archive *archive = open_test_zip (path, TRUE);
   write_test_index (archive, index_json);
 
   for (guint i = 0; i < count; i++)
@@ -234,7 +93,7 @@ static void
 zip_write_size_bomb (const char *path, const char *index_json,
                      guint mebibytes)
 {
-  struct archive *archive = open_stored_zip (path);
+  struct archive *archive = open_test_zip (path, TRUE);
   write_test_index (archive, index_json);
   write_large_entry (archive, "big.bin", mebibytes);
   g_assert_cmpint (archive_write_close (archive), ==, ARCHIVE_OK);
@@ -245,7 +104,7 @@ zip_write_size_bomb (const char *path, const char *index_json,
 static void
 zip_write_index_bomb (const char *path, guint mebibytes)
 {
-  struct archive *archive = open_stored_zip (path);
+  struct archive *archive = open_test_zip (path, TRUE);
   write_large_entry (archive, "modrinth.index.json", mebibytes);
   g_assert_cmpint (archive_write_close (archive), ==, ARCHIVE_OK);
   archive_write_free (archive);
@@ -268,7 +127,7 @@ zip_write_nul_index (const char *path, const char *index_json)
   entry.type = AE_IFREG;
   entry.link = NULL;
 
-  zip_write (path, &entry, 1);
+  write_zip_entries (path, &entry, 1, TRUE);
 }
 
 /* Writes a file that is not a zip at all. */
@@ -399,7 +258,7 @@ static void
 test_archive_paths_are_refused (void)
 {
   g_autofree char *dir = make_tmp_dir ();
-  g_autofree char *index_json = pack_index ("Traversal");
+  g_autofree char *index_json = minimal_pack_index ("Traversal");
   g_autofree char *zip_path = g_build_filename (dir, "pack.mrpack", NULL);
 
   /* A path that steps out of the instance. */
@@ -410,7 +269,7 @@ test_archive_paths_are_refused (void)
       ZIP_FILE ("../escape.txt", "outside"),
     };
 
-    zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
     expect_zip_refused ("an entry that steps out of the instance", zip_path,
                         NUVASHALAUNCHER_MODPACK_ERROR_PATH);
   }
@@ -423,7 +282,7 @@ test_archive_paths_are_refused (void)
       ZIP_FILE ("/tmp/escape.txt", "outside"),
     };
 
-    zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
     expect_zip_refused ("an entry with an absolute path", zip_path,
                         NUVASHALAUNCHER_MODPACK_ERROR_PATH);
   }
@@ -436,7 +295,7 @@ test_archive_paths_are_refused (void)
       ZIP_FILE ("mods\\..\\escape.txt", "outside"),
     };
 
-    zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
     expect_zip_refused ("an entry with a backslash in it", zip_path,
                         NUVASHALAUNCHER_MODPACK_ERROR_PATH);
   }
@@ -449,7 +308,7 @@ test_archive_paths_are_refused (void)
       ZIP_FILE ("C:/escape.txt", "outside"),
     };
 
-    zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
     expect_zip_refused ("an entry with a drive name in it", zip_path,
                         NUVASHALAUNCHER_MODPACK_ERROR_PATH);
   }
@@ -462,7 +321,7 @@ static void
 test_archive_links_are_refused (void)
 {
   g_autofree char *dir = make_tmp_dir ();
-  g_autofree char *index_json = pack_index ("Links");
+  g_autofree char *index_json = minimal_pack_index ("Links");
   g_autofree char *zip_path = g_build_filename (dir, "pack.mrpack", NULL);
 
   /* A symlink entry: it would point out of the instance. */
@@ -473,7 +332,7 @@ test_archive_links_are_refused (void)
       { "overrides/link", NULL, 0, AE_IFLNK, "../../outside" },
     };
 
-    zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
     expect_zip_refused ("an archive that holds a symlink", zip_path,
                         NUVASHALAUNCHER_MODPACK_ERROR_PATH);
   }
@@ -491,7 +350,7 @@ test_archive_links_are_refused (void)
       ZIP_FILE ("overrides/link/payload.txt", "through the link"),
     };
 
-    zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
     expect_zip_refused ("a file written through a symlink", zip_path,
                         NUVASHALAUNCHER_MODPACK_ERROR_PATH);
   }
@@ -504,7 +363,7 @@ static void
 test_archive_nul_index_is_refused (void)
 {
   g_autofree char *dir = make_tmp_dir ();
-  g_autofree char *index_json = pack_index ("NUL");
+  g_autofree char *index_json = minimal_pack_index ("NUL");
   g_autofree char *zip_path = g_build_filename (dir, "pack.mrpack", NULL);
 
   zip_write_nul_index (zip_path, index_json);
@@ -524,7 +383,7 @@ test_archive_without_index_is_refused (void)
   {
     ZipEntry entries[] = { ZIP_FILE ("readme.txt", "no index in here") };
 
-    zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
     expect_zip_refused ("an archive with no modrinth.index.json", zip_path,
                         NUVASHALAUNCHER_MODPACK_ERROR_FORMAT);
   }
@@ -551,7 +410,7 @@ static void
 test_archive_entry_bomb_is_refused (void)
 {
   g_autofree char *dir = make_tmp_dir ();
-  g_autofree char *index_json = pack_index ("Bomb");
+  g_autofree char *index_json = minimal_pack_index ("Bomb");
   g_autofree char *zip_path = g_build_filename (dir, "pack.mrpack", NULL);
 
   /* The index plus ten thousand small files: one more entry than one
@@ -568,7 +427,7 @@ static void
 test_archive_size_bomb_is_refused (void)
 {
   g_autofree char *dir = make_tmp_dir ();
-  g_autofree char *index_json = pack_index ("Bomb");
+  g_autofree char *index_json = minimal_pack_index ("Bomb");
   g_autofree char *zip_path = g_build_filename (dir, "pack.mrpack", NULL);
 
   /* The real cap is four gigabytes: too much to build here, so the cap
@@ -611,7 +470,7 @@ test_safe_archive_opens (void)
 {
   g_autofree char *dir = make_tmp_dir ();
   g_autofree char *extract_dir = g_build_filename (dir, "extracted", NULL);
-  g_autofree char *index_json = pack_index ("Safe");
+  g_autofree char *index_json = minimal_pack_index ("Safe");
   g_autofree char *zip_path = g_build_filename (dir, "pack.mrpack", NULL);
   g_autofree char *options_path = NULL;
   g_autofree char *options_text = NULL;
@@ -626,7 +485,7 @@ test_safe_archive_opens (void)
       ZIP_FILE ("overrides/config/options.txt", "options"),
     };
 
-    zip_write (zip_path, entries, G_N_ELEMENTS (entries));
+    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
   }
 
   pack = nuvashalauncher_modpack_new_from_zip (zip_path, &error);
@@ -648,24 +507,6 @@ test_safe_archive_opens (void)
   g_print ("ok - an archive that is a pack opens\n");
 }
 
-typedef struct
-{
-  GMainLoop *loop;
-  gboolean success;
-  GError *error;
-} VerifyData;
-
-static void
-on_verify_done (GObject *source_object,
-                GAsyncResult *res,
-                gpointer user_data)
-{
-  (void) source_object;
-  VerifyData *data = user_data;
-  data->success = nuvashalauncher_modpack_verify_file_finish (res, &data->error);
-  g_main_loop_quit (data->loop);
-}
-
 static void
 test_verify_file_async_local (void)
 {
@@ -683,38 +524,18 @@ test_verify_file_async_local (void)
   /* Test 1: Missing hashes triggers hash error */
   NuvashaLauncherModpackFile no_hash_file = { 0 };
   no_hash_file.path = (char *) "testfile.dat";
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  VerifyData data1 = { loop, FALSE, NULL };
-  NuvashaLauncherTaskScope *scope1 = nuvashalauncher_modpack_verify_file_async (&no_hash_file, file_path, on_verify_done, &data1);
-  g_assert_nonnull (scope1);
-  g_main_loop_run (loop);
-  g_assert_false (data1.success);
-  g_assert_error (data1.error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH);
-  g_clear_error (&data1.error);
-  nuvashalauncher_task_scope_unref (scope1);
+  g_assert_false (verify_now (&no_hash_file, file_path, &error));
+  g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH);
+  g_clear_error (&error);
 
-  /* Test 2: Valid hashes succeed */
-  VerifyData data2 = { loop, FALSE, NULL };
-  NuvashaLauncherTaskScope *scope2 = nuvashalauncher_modpack_verify_file_async (&file, file_path, on_verify_done, &data2);
-  g_assert_nonnull (scope2);
-  g_main_loop_run (loop);
-  g_assert_true (data2.success);
-  g_assert_no_error (data2.error);
-  nuvashalauncher_task_scope_unref (scope2);
+  g_assert_true (verify_now (&file, file_path, &error));
+  g_assert_no_error (error);
 
-  /* Test 3: Mismatched hash fails */
   NuvashaLauncherModpackFile bad_hash_file = file;
   bad_hash_file.sha1 = (char *) "0000000000000000000000000000000000000000";
-  VerifyData data3 = { loop, FALSE, NULL };
-  NuvashaLauncherTaskScope *scope3 = nuvashalauncher_modpack_verify_file_async (&bad_hash_file, file_path, on_verify_done, &data3);
-  g_assert_nonnull (scope3);
-  g_main_loop_run (loop);
-  g_assert_false (data3.success);
-  g_assert_error (data3.error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH);
-  g_clear_error (&data3.error);
-  nuvashalauncher_task_scope_unref (scope3);
-
-  g_main_loop_unref (loop);
+  g_assert_false (verify_now (&bad_hash_file, file_path, &error));
+  g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH);
+  g_clear_error (&error);
   remove_recursive (dir);
 }
 

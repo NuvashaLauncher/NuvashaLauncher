@@ -280,6 +280,53 @@ plan_take (PlanRun *plan, NuvashaLauncherCatalogVersion *version)
   return TRUE;
 }
 
+GPtrArray *
+content_versions_finish (GAsyncResult *result, gboolean use_curseforge, GError **error)
+{
+  if (!use_curseforge)
+    return nuvashalauncher_modrinth_versions_finish (result, error);
+
+  g_autoptr (GPtrArray) files = nuvashalauncher_curseforge_files_finish (result, error);
+  if (files == NULL)
+    return NULL;
+
+  GPtrArray *versions = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_catalog_version_free);
+  for (guint i = 0; i < files->len; i++)
+    g_ptr_array_add (versions, nuvashalauncher_curseforge_file_to_modrinth_version (
+      g_ptr_array_index (files, i)));
+  return versions;
+}
+
+NuvashaLauncherCatalogVersion *
+content_pick_version (GPtrArray *versions, const char *required)
+{
+  if (versions == NULL || versions->len == 0)
+    return NULL;
+  NuvashaLauncherCatalogVersion *best_dl = NULL;
+  for (guint i = 0; i < versions->len; i++)
+    {
+      NuvashaLauncherCatalogVersion *cand = g_ptr_array_index (versions, i);
+      if (required != NULL)
+        {
+          if (g_strcmp0 (cand->version_id, required) == 0)
+            return cand;
+          continue;
+        }
+      NuvashaLauncherCatalogFile *pf = nuvashalauncher_catalog_version_primary_file (cand);
+      if (pf != NULL && pf->url != NULL && pf->url[0] != '\0')
+        {
+          if (best_dl == NULL)
+            best_dl = cand;
+          if (g_strcmp0 (cand->version_type, "release") == 0)
+            return cand;
+        }
+    }
+  if (required != NULL)
+    return NULL;
+  return best_dl != NULL ? best_dl : g_ptr_array_index (versions, 0);
+}
+
 static void
 plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
@@ -296,23 +343,8 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   gboolean use_curseforge = request->use_curseforge;
   g_free (request);
-  if (use_curseforge && dependency->project_id != NULL)
-    {
-      g_autoptr (GPtrArray) cf_files =
-        nuvashalauncher_curseforge_files_finish (result, &error);
-      if (cf_files != NULL)
-        {
-          versions = g_ptr_array_new_with_free_func (
-            (GDestroyNotify) nuvashalauncher_catalog_version_free);
-          for (guint i = 0; i < cf_files->len; i++)
-            {
-              NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (cf_files, i);
-              g_ptr_array_add (versions, nuvashalauncher_curseforge_file_to_modrinth_version (cf));
-            }
-        }
-    }
-  else if (dependency->project_id != NULL)
-    versions = nuvashalauncher_modrinth_versions_finish (result, &error);
+  if (dependency->project_id != NULL)
+    versions = content_versions_finish (result, use_curseforge, &error);
   else
     exact = nuvashalauncher_modrinth_version_by_hash_finish (result, &error);
   plan->in_flight--;
@@ -341,46 +373,9 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     : dependency->version_id;
   if (exact != NULL && exact->project_id != NULL && *exact->project_id != '\0' && g_strcmp0 (exact->version_id, required) == 0 &&
       nuvashalauncher_modrinth_version_fits (exact, self->type, self->minecraft_version, self->loader))
-    version = g_steal_pointer (&exact);
-  if (version == NULL && versions != NULL && versions->len > 0)
-    {
-      if (required != NULL)
-        {
-          for (guint i = 0; i < versions->len; i++)
-            {
-              NuvashaLauncherCatalogVersion *candidate = g_ptr_array_index (versions, i);
-              if (g_strcmp0 (candidate->version_id, required) == 0)
-                {
-                  version = g_ptr_array_steal_index (versions, i);
-                  break;
-                }
-            }
-        }
-      else
-        {
-          gint best_release = -1;
-          gint best_dl = -1;
-          for (guint i = 0; i < versions->len; i++)
-            {
-              NuvashaLauncherCatalogVersion *cand = g_ptr_array_index (versions, i);
-              NuvashaLauncherCatalogFile *pf = nuvashalauncher_catalog_version_primary_file (cand);
-              gboolean has_url = (pf != NULL && pf->url != NULL && pf->url[0] != '\0');
-              if (has_url)
-                {
-                  if (best_dl < 0)
-                    best_dl = (gint) i;
-                  if (g_strcmp0 (cand->version_type, "release") == 0)
-                    {
-                      best_release = (gint) i;
-                      break;
-                    }
-                }
-            }
-          guint pick = best_release >= 0 ? (guint) best_release
-                     : (best_dl >= 0 ? (guint) best_dl : 0);
-          version = g_ptr_array_steal_index (versions, pick);
-        }
-    }
+    version = exact;
+  else
+    version = content_pick_version (versions, required);
 
   if (version == NULL)
     {
@@ -406,7 +401,6 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (dependency->project_id == NULL &&
       !plan_record_required_version (plan, version->project_id, required))
     {
-      nuvashalauncher_catalog_version_free (version);
       plan->failed = TRUE;
       plan->error_heading = g_strdup (_("The requested dependency versions conflict."));
       plan_next (plan);
@@ -415,7 +409,6 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (g_strcmp0 (plan->version->project_id, version->project_id) == 0)
     {
-      nuvashalauncher_catalog_version_free (version);
       plan_next (plan);
       return;
     }
@@ -425,7 +418,6 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       InstallFile *previous = g_ptr_array_index (plan->files, i);
       if (g_strcmp0 (previous->project_id, version->project_id) == 0)
         {
-          nuvashalauncher_catalog_version_free (version);
           plan_next (plan);
           return;
         }
@@ -437,7 +429,6 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
     if (installed != NULL && g_strcmp0 (installed->version_id, version->version_id) == 0)
       {
-        nuvashalauncher_catalog_version_free (version);
         plan_next (plan);
         return;
       }
@@ -456,7 +447,6 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (!plan_take (plan, version))
     {
-      nuvashalauncher_catalog_version_free (version);
       plan->failed = TRUE;
       g_cancellable_cancel (plan->children_cancellable);
       if (plan->in_flight == 0)
@@ -464,7 +454,6 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  nuvashalauncher_catalog_version_free (version);
   plan_next (plan);
 }
 

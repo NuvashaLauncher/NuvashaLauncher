@@ -587,17 +587,7 @@ on_cf_pack_mod_classes_resolved (GObject *source G_GNUC_UNUSED,
     nuvashalauncher_curseforge_mods_by_ids_finish (result, &error);
 
   if (projects != NULL)
-    {
-      st->mod_classes = g_hash_table_new (g_direct_hash, g_direct_equal);
-      for (guint i = 0; i < projects->len; i++)
-        {
-          NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (projects, i);
-          if (p->mod_id > 0 && p->class_id > 0)
-            g_hash_table_insert (st->mod_classes,
-                                 GUINT_TO_POINTER (p->mod_id),
-                                 GUINT_TO_POINTER (p->class_id));
-        }
-    }
+    st->mod_classes = nuvashalauncher_curseforge_mod_classes (projects);
 
   if (job->download != NULL)
     nuvashalauncher_download_set_detail (job->download, _("Downloading mods"));
@@ -634,14 +624,7 @@ on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
   st->total = cf_files->len;
 
   /* Resolve each project's classId so resource packs / shaders route to their folders. */
-  g_autoptr (GArray) mod_ids = g_array_new (FALSE, FALSE, sizeof (guint));
-  g_autoptr (GHashTable) seen = g_hash_table_new (g_direct_hash, g_direct_equal);
-  for (guint i = 0; i < cf_files->len; i++)
-    {
-      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (cf_files, i);
-      if (f->mod_id > 0 && g_hash_table_add (seen, GUINT_TO_POINTER (f->mod_id)))
-        g_array_append_val (mod_ids, f->mod_id);
-    }
+  g_autoptr (GArray) mod_ids = nuvashalauncher_curseforge_mod_ids (cf_files);
 
   if (mod_ids->len > 0)
     {

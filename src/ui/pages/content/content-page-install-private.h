@@ -26,6 +26,8 @@ typedef struct {
 } InstallFile;
 
 void content_install_file_free (InstallFile *file);
+/* The selected version is borrowed from versions. */
+NuvashaLauncherCatalogVersion *content_pick_version (GPtrArray *versions, const char *required);
 InstallFile *content_install_file_of (NuvashaLauncherCatalogVersion *version,
                                       const char *replaces,
                                       gboolean disabled,

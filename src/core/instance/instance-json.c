@@ -164,6 +164,13 @@ get_nonneg_uint (JsonObject *object, const char *member)
   return val > G_MAXUINT ? G_MAXUINT : (guint) val;
 }
 
+static guint
+get_uint_override (JsonObject *object, const char *member, guint maximum)
+{
+  guint value = get_nonneg_uint (object, member);
+  return value <= maximum ? value : 0;
+}
+
 static gint
 get_tristate_bool (JsonObject *object, const char *member)
 {
@@ -318,23 +325,19 @@ nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
         }
     }
 
-  guint min_memory_mib = get_nonneg_uint (object, "min_memory_mib");
-  if (min_memory_mib > NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB)
-    min_memory_mib = 0;
-  guint permgen_mib = get_nonneg_uint (object, "permgen_mib");
-  if (permgen_mib > 4096)
-    permgen_mib = 0;
+  guint min_memory_mib = get_uint_override (object, "min_memory_mib",
+                                             NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB);
+  guint permgen_mib = get_uint_override (object, "permgen_mib",
+                                          NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB);
 
   const char *account_id = NULL;
   if (!get_optional_string (object, "account_id", &account_id, error))
     return NULL;
 
-  guint game_width = get_nonneg_uint (object, "game_width");
-  if (game_width > 7680)
-    game_width = 0;
-  guint game_height = get_nonneg_uint (object, "game_height");
-  if (game_height > 4320)
-    game_height = 0;
+  guint game_width = get_uint_override (object, "game_width",
+                                         NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH);
+  guint game_height = get_uint_override (object, "game_height",
+                                          NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT);
   gint game_fullscreen = get_tristate_bool (object, "game_fullscreen");
   gint use_dedicated_gpu = get_tristate_bool (object, "use_dedicated_gpu");
   gint use_gamemode = get_tristate_bool (object, "use_gamemode");

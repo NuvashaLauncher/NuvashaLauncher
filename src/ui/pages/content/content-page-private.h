@@ -197,6 +197,7 @@ void start_plan_direct (NuvashaLauncherContentPage *self,
                         ContentInstallFinishedFunc on_finished,
                         gpointer user_data,
                         GDestroyNotify destroy_data);
+GPtrArray *content_versions_finish (GAsyncResult *result, gboolean use_curseforge, GError **error);
 NuvashaLauncherContentFile *installed_project_file (NuvashaLauncherContentPage *self,
                                        const char *project_id);
 void remove_duplicate_project_files (NuvashaLauncherContentPage *self,

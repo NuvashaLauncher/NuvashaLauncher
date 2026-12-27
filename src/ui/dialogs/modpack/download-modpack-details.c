@@ -114,7 +114,6 @@ typedef struct {
   NuvashaLauncherCatalogProject *project;
   AdwDialog *picker;
   GCancellable *cancellable;
-  gboolean use_curseforge;
 } ModpackVersionFetch;
 
 static void
@@ -244,7 +243,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (JsonParser) parser = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (fetch->use_curseforge)
+  if (fetch->project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
     {
       g_autoptr (GPtrArray) cf_files =
         nuvashalauncher_curseforge_files_finish (result, &error);
@@ -288,7 +287,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (!fetch->use_curseforge && versions == NULL && parser != NULL)
+  if (fetch->project->provider != NUVASHALAUNCHER_PROVIDER_CURSEFORGE && versions == NULL && parser != NULL)
     versions = versions_of_answer (json_parser_get_root (parser),
                                    self->filter_loaders, self->filter_versions, &error);
   if (versions == NULL)
@@ -320,6 +319,39 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   modpack_version_fetch_free (fetch);
 }
 
+static void
+request_modpack_versions (NuvashaLauncherDownloadModpackDialog *self,
+                          NuvashaLauncherCatalogProject *project,
+                          GAsyncReadyCallback callback,
+                          gpointer data,
+                          GCancellable *cancellable)
+{
+  if (project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
+    {
+      guint mod_id = (guint) g_ascii_strtoull (project->project_id, NULL, 10);
+      const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
+        ? g_ptr_array_index (self->filter_versions, 0) : NULL;
+      const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len == 1)
+        ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_curseforge_files_async (
+          mod_id, mc_ver, loader, callback, data),
+        cancellable);
+      return;
+    }
+
+  g_autofree char *escaped_id = g_uri_escape_string (project->project_id, NULL, FALSE);
+  g_autofree char *url =
+    g_strdup_printf ("%s/project/%s/version", nuvashalauncher_modrinth_get_base_url (), escaped_id);
+
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_download_json_api_cached_async (
+      nuvashalauncher_downloads_get_service (),
+      NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, NULL, NULL, NULL, NULL,
+      callback, data),
+    cancellable);
+}
+
 void
 modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
                         NuvashaLauncherCatalogProject *project)
@@ -339,32 +371,8 @@ modpack_choose_version (NuvashaLauncherDownloadModpackDialog *self,
   fetch->project = nuvashalauncher_catalog_project_copy (project);
   fetch->picker = g_object_ref (picker);
   fetch->cancellable = g_object_ref (cancellable);
-  fetch->use_curseforge = (project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
-
-  if (project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
-    {
-      guint mod_id = (guint) g_ascii_strtoull (project->project_id, NULL, 10);
-      const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
-        ? g_ptr_array_index (self->filter_versions, 0) : NULL;
-      const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len == 1)
-        ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
-      nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_curseforge_files_async (
-          mod_id, mc_ver, loader, on_modpack_choose_versions_ready, fetch),
-        fetch->cancellable);
-      return;
-    }
-
-  g_autofree char *escaped_id = g_uri_escape_string (project->project_id, NULL, FALSE);
-  g_autofree char *url =
-    g_strdup_printf ("%s/project/%s/version", nuvashalauncher_modrinth_get_base_url (), escaped_id);
-
-  nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_json_api_cached_async (
-      nuvashalauncher_downloads_get_service (),
-      NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, NULL, NULL, NULL, NULL,
-      on_modpack_choose_versions_ready, fetch),
-    fetch->cancellable);
+  request_modpack_versions (self, project, on_modpack_choose_versions_ready,
+                            fetch, fetch->cancellable);
 }
 
 typedef struct {
@@ -372,7 +380,6 @@ typedef struct {
   GPtrArray *filter_loaders;
   GPtrArray *filter_versions;
   NuvashaLauncherCatalogProject *project;
-  gboolean use_curseforge;
 } BatchModpackVersionFetch;
 
 static void
@@ -383,7 +390,7 @@ on_batch_single_modpack_versions_ready (GObject *source G_GNUC_UNUSED,
   BatchModpackVersionFetch *fetch = user_data;
   g_autoptr (GError) error = NULL;
 
-  if (fetch->use_curseforge)
+  if (fetch->project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
     {
       g_autoptr (GPtrArray) cf_files =
         nuvashalauncher_curseforge_files_finish (result, &error);
@@ -494,34 +501,8 @@ on_modpack_batch_confirmed (GObject *source, GAsyncResult *result, gpointer user
           if (self->filter_versions != NULL)
             fetch->filter_versions = g_ptr_array_ref (self->filter_versions);
           fetch->project = nuvashalauncher_catalog_project_copy (p);
-          fetch->use_curseforge = (p->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
-
-          if (p->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE)
-            {
-              guint mod_id = (guint) g_ascii_strtoull (p->project_id, NULL, 10);
-              const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
-                ? g_ptr_array_index (self->filter_versions, 0) : NULL;
-              const char *loader = (self->filter_loaders != NULL && self->filter_loaders->len == 1)
-                ? g_ptr_array_index (self->filter_loaders, 0) : NULL;
-              nuvashalauncher_task_scope_release_when_done (
-                nuvashalauncher_curseforge_files_async (
-                  mod_id, mc_ver, loader,
-                  on_batch_single_modpack_versions_ready, fetch),
-                NULL);
-            }
-          else
-            {
-              g_autofree char *escaped_id = g_uri_escape_string (p->project_id, NULL, FALSE);
-              g_autofree char *url =
-                g_strdup_printf ("%s/project/%s/version", nuvashalauncher_modrinth_get_base_url (), escaped_id);
-
-              nuvashalauncher_task_scope_release_when_done (
-                nuvashalauncher_download_json_api_cached_async (
-                  nuvashalauncher_downloads_get_service (),
-                  NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, NULL, NULL, NULL, NULL,
-                  on_batch_single_modpack_versions_ready, fetch),
-                NULL);
-            }
+          request_modpack_versions (self, p, on_batch_single_modpack_versions_ready,
+                                    fetch, NULL);
         }
     }
 

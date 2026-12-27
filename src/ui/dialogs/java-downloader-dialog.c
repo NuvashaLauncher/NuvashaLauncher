@@ -334,16 +334,12 @@ on_download_clicked (GtkButton *button, gpointer user_data)
     {
       g_autofree char *base = nuvashalauncher_java_default_dir_path ();
       g_autofree char *heading = g_strdup_printf (_("Remove %s?"), title);
-      AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, NULL));
+      AdwAlertDialog *alert = nuvashalauncher_ui_action_dialog (
+        heading, NULL,
+        "remove", _("Remove"), ADW_RESPONSE_DESTRUCTIVE);
       RemoveJava *remove = g_new0 (RemoveJava, 1);
       remove->dialog = g_object_ref (self);
       remove->folder = g_build_filename (base, dir_name, NULL);
-
-      adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-      adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"), "remove", _("Remove"), NULL);
-      adw_alert_dialog_set_response_appearance (alert, "remove", ADW_RESPONSE_DESTRUCTIVE);
-      adw_alert_dialog_set_close_response (alert, "cancel");
-      adw_alert_dialog_set_default_response (alert, "cancel");
       adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_remove_java_response, remove);
       return;
     }

@@ -36,27 +36,6 @@ batch_queued_dep_new (NuvashaLauncherCatalogDependency *dep, gboolean is_cursefo
   return q;
 }
 
-static NuvashaLauncherCatalogVersion *
-pick_best_version (GPtrArray *versions)
-{
-  if (versions == NULL || versions->len == 0)
-    return NULL;
-  NuvashaLauncherCatalogVersion *best_dl = NULL;
-  for (guint i = 0; i < versions->len; i++)
-    {
-      NuvashaLauncherCatalogVersion *cand = g_ptr_array_index (versions, i);
-      NuvashaLauncherCatalogFile *pf = nuvashalauncher_catalog_version_primary_file (cand);
-      if (pf != NULL && pf->url != NULL && pf->url[0] != '\0')
-        {
-          if (best_dl == NULL)
-            best_dl = cand;
-          if (g_strcmp0 (cand->version_type, "release") == 0)
-            return cand;
-        }
-    }
-  return best_dl != NULL ? best_dl : g_ptr_array_index (versions, 0);
-}
-
 typedef struct {
   NuvashaLauncherContentPage *page;
   GPtrArray *pending_projects;  /* NuvashaLauncherCatalogProject* */
@@ -173,19 +152,15 @@ on_batch_project_versions_ready (GObject *source G_GNUC_UNUSED,
   BatchPlanRun *batch = op->batch;
   NuvashaLauncherCatalogProject *current = op->project;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions = NULL;
-
-  versions = nuvashalauncher_modrinth_versions_finish (result, &error);
+  g_autoptr (GPtrArray) versions = nuvashalauncher_modrinth_versions_finish (result, &error);
 
   g_free (op);
   if (!batch_request_completed (batch))
     return;
 
-  if (versions != NULL && versions->len > 0)
-    {
-      NuvashaLauncherCatalogVersion *version = pick_best_version (versions);
-      batch_add_project (batch, current, version, FALSE);
-    }
+  NuvashaLauncherCatalogVersion *version = content_pick_version (versions, NULL);
+  if (version != NULL)
+    batch_add_project (batch, current, version, FALSE);
 
   if (batch->in_flight == 0)
     batch_plan_resolve_dependencies (batch);
@@ -303,33 +278,14 @@ on_batch_dependency_versions_ready (GObject *source G_GNUC_UNUSED,
   g_free (dep_op);
   NuvashaLauncherContentPage *self = batch->page;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions = NULL;
-
-  if (use_curseforge)
-    {
-      g_autoptr (GPtrArray) cf_files =
-        nuvashalauncher_curseforge_files_finish (result, &error);
-      if (cf_files != NULL)
-        {
-          versions = g_ptr_array_new_with_free_func (
-            (GDestroyNotify) nuvashalauncher_catalog_version_free);
-          for (guint i = 0; i < cf_files->len; i++)
-            g_ptr_array_add (versions,
-                             nuvashalauncher_curseforge_file_to_modrinth_version (
-                               g_ptr_array_index (cf_files, i)));
-        }
-    }
-  else
-    {
-      versions = nuvashalauncher_modrinth_versions_finish (result, &error);
-    }
+  g_autoptr (GPtrArray) versions = content_versions_finish (result, use_curseforge, &error);
 
   if (!batch_request_completed (batch))
     return;
 
-  if (versions != NULL && versions->len > 0)
+  NuvashaLauncherCatalogVersion *version = content_pick_version (versions, NULL);
+  if (version != NULL)
     {
-      NuvashaLauncherCatalogVersion *version = pick_best_version (versions);
       const char *title = version->name != NULL ? version->name : version->project_id;
       NuvashaLauncherContentFile *installed =
         installed_project_file (self, version->project_id);
@@ -412,6 +368,24 @@ batch_plan_resolve_dependencies (BatchPlanRun *batch)
     }
 }
 
+static char *
+installing_text (NuvashaLauncherContentType type, guint count)
+{
+  switch (type)
+    {
+    case NUVASHALAUNCHER_CONTENT_MOD:
+      return g_strdup_printf (ngettext ("%u mod is being installed", "%u mods are being installed", count), count);
+    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
+      return g_strdup_printf (ngettext ("%u resource pack is being installed", "%u resource packs are being installed", count), count);
+    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
+      return g_strdup_printf (ngettext ("%u shader is being installed", "%u shaders are being installed", count), count);
+    case NUVASHALAUNCHER_CONTENT_DATAPACK:
+      return g_strdup_printf (ngettext ("%u datapack is being installed", "%u datapacks are being installed", count), count);
+    default:
+      return g_strdup_printf (ngettext ("%u item is being installed", "%u items are being installed", count), count);
+    }
+}
+
 static void
 on_batch_plan_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 {
@@ -436,31 +410,38 @@ on_batch_plan_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   nuvashalauncher_content_page_clear_selection (self);
 
   guint count = batch->selected_titles->len;
-  g_autofree char *toast_msg = NULL;
-  switch (self->type)
-    {
-    case NUVASHALAUNCHER_CONTENT_MOD:
-      toast_msg = g_strdup_printf (ngettext ("%u mod is being installed", "%u mods are being installed", count), count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      toast_msg = g_strdup_printf (ngettext ("%u resource pack is being installed", "%u resource packs are being installed", count), count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      toast_msg = g_strdup_printf (ngettext ("%u shader is being installed", "%u shaders are being installed", count), count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      toast_msg = g_strdup_printf (ngettext ("%u datapack is being installed", "%u datapacks are being installed", count), count);
-      break;
-    default:
-      toast_msg = g_strdup_printf (ngettext ("%u item is being installed", "%u items are being installed", count), count);
-      break;
-    }
+  g_autofree char *toast_msg = installing_text (self->type, count);
   show_toast (self, toast_msg);
 
   content_install_start_fetch (self, batch->files);
   batch->files = NULL;
   batch_plan_free (batch);
   g_object_unref (self);
+}
+
+static void
+append_titles (GString *body, GPtrArray *titles)
+{
+  for (guint i = 0; i < titles->len; i++)
+    g_string_append_printf (body, "%s\n", (const char *) g_ptr_array_index (titles, i));
+}
+
+static const char *
+install_heading (NuvashaLauncherContentType type, guint count)
+{
+  switch (type)
+    {
+    case NUVASHALAUNCHER_CONTENT_MOD:
+      return ngettext ("Install the following mod?", "Install the following mods?", count);
+    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
+      return ngettext ("Install the following resource pack?", "Install the following resource packs?", count);
+    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
+      return ngettext ("Install the following shader?", "Install the following shaders?", count);
+    case NUVASHALAUNCHER_CONTENT_DATAPACK:
+      return ngettext ("Install the following datapack?", "Install the following datapacks?", count);
+    default:
+      return ngettext ("Install the following item?", "Install the following items?", count);
+    }
 }
 
 static void
@@ -473,43 +454,14 @@ show_batch_plan (NuvashaLauncherContentPage *self, BatchPlanRun *batch)
     }
 
   guint count = batch->selected_titles->len;
-  const char *heading_format = NULL;
-  switch (self->type)
-    {
-    case NUVASHALAUNCHER_CONTENT_MOD:
-      heading_format = ngettext ("Install the following mod?", "Install the following mods?", count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      heading_format = ngettext ("Install the following resource pack?", "Install the following resource packs?", count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      heading_format = ngettext ("Install the following shader?", "Install the following shaders?", count);
-      break;
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      heading_format = ngettext ("Install the following datapack?", "Install the following datapacks?", count);
-      break;
-    default:
-      heading_format = ngettext ("Install the following item?", "Install the following items?", count);
-      break;
-    }
-
-  g_autofree char *heading = g_strdup (heading_format);
+  const char *heading = install_heading (self->type, count);
 
   g_autoptr (GString) body = g_string_new (NULL);
-  for (guint i = 0; i < batch->selected_titles->len; i++)
-    {
-      const char *title = g_ptr_array_index (batch->selected_titles, i);
-      g_string_append_printf (body, "%s\n", title);
-    }
-
+  append_titles (body, batch->selected_titles);
   if (batch->dependency_titles->len > 0)
     {
       g_string_append_printf (body, "\n%s\n", _("Dependencies:"));
-      for (guint i = 0; i < batch->dependency_titles->len; i++)
-        {
-          const char *title = g_ptr_array_index (batch->dependency_titles, i);
-          g_string_append_printf (body, "%s\n", title);
-        }
+      append_titles (body, batch->dependency_titles);
     }
 
   AdwAlertDialog *alert = nuvashalauncher_ui_install_dialog (heading, body);

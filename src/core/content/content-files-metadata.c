@@ -29,6 +29,22 @@
 #define json_string_member(obj, name) nuvashalauncher_json_object_dup_string ((obj), (name))
 #define json_object_member(obj, name) nuvashalauncher_json_object_get_object ((obj), (name))
 
+typedef enum {
+  MOD_FABRIC, MOD_QUILT, MOD_FORGE, MOD_NEOFORGE,
+  MOD_MCMOD, MOD_MANIFEST, MOD_JARJAR, MOD_LITEMOD,
+} ModMember;
+
+static const char * const mod_members[] = {
+  [MOD_FABRIC] = "fabric.mod.json",
+  [MOD_QUILT] = "quilt.mod.json",
+  [MOD_FORGE] = "META-INF/mods.toml",
+  [MOD_NEOFORGE] = "META-INF/neoforge.mods.toml",
+  [MOD_MCMOD] = "mcmod.info",
+  [MOD_MANIFEST] = "META-INF/MANIFEST.MF",
+  [MOD_JARJAR] = "META-INF/jarjar/metadata.json",
+  [MOD_LITEMOD] = "litemod.json",
+};
+
 static char *
 loose_json_string (const guint8 *data, gsize length, const char *name)
 {
@@ -453,19 +469,27 @@ nuvashalauncher_content_local_provided_ids_from_json (JsonObject *object, GPtrAr
 static void
 collect_jar_paths (JsonObject *object, const char *path_key, GPtrArray *paths)
 {
-  JsonNode *jars = json_object_get_member (object, "jars");
-  if (!jars || !JSON_NODE_HOLDS_ARRAY (jars))
+  JsonArray *arr = nuvashalauncher_json_object_get_array (object, "jars");
+  if (arr == NULL)
     return;
-  JsonArray *arr = json_node_get_array (jars);
   for (guint i = 0; i < json_array_get_length (arr) && paths->len < 128; i++)
     {
-      JsonNode *item = json_array_get_element (arr, i);
-      if (!JSON_NODE_HOLDS_OBJECT (item))
-        continue;
-      g_autofree char *path = json_string_member (json_node_get_object (item), path_key);
+      JsonObject *item = nuvashalauncher_json_object_of (json_array_get_element (arr, i));
+      g_autofree char *path = json_string_member (item, path_key);
       if (path && g_str_has_suffix (path, ".jar"))
         g_ptr_array_add (paths, g_steal_pointer (&path));
     }
+}
+
+static JsonObject *
+parse_mod_object (GByteArray *bytes)
+{
+  if (bytes == NULL || bytes->len == 0)
+    return NULL;
+  g_autoptr (JsonNode) root =
+    nuvashalauncher_json_parse_root ((const char *) bytes->data, bytes->len, NULL);
+  JsonObject *object = nuvashalauncher_json_object_of (root);
+  return object != NULL ? json_object_ref (object) : NULL;
 }
 
 static void
@@ -482,18 +506,15 @@ read_bundled_ids (GByteArray *jar, GPtrArray *ids, guint depth)
          archive_read_next_header (archive, &header) == ARCHIVE_OK; i++)
       {
         const char *entry_name = archive_entry_pathname (header);
-        if (!found_meta && g_strcmp0 (entry_name, "fabric.mod.json") == 0)
+        if (!found_meta && g_strcmp0 (entry_name, mod_members[MOD_FABRIC]) == 0)
           {
             found_meta = TRUE;
             g_autoptr (GByteArray) bytes = NULL;
-            g_autoptr (JsonParser) parser = json_parser_new ();
-            if (!archive_entry_bytes (archive, header, &bytes) || !bytes->len ||
-                !json_parser_load_from_data (parser, (const char *) bytes->data, bytes->len, NULL))
+            if (!archive_entry_bytes (archive, header, &bytes))
               continue;
-            JsonNode *root = json_parser_get_root (parser);
-            if (!root || !JSON_NODE_HOLDS_OBJECT (root))
+            g_autoptr (JsonObject) object = parse_mod_object (bytes);
+            if (object == NULL)
               continue;
-            JsonObject *object = json_node_get_object (root);
             g_autofree char *id = json_string_member (object, "id");
             if (id && *id)
               {
@@ -504,8 +525,8 @@ read_bundled_ids (GByteArray *jar, GPtrArray *ids, guint depth)
               collect_jar_paths (object, "file", nested_paths);
           }
         else if (!found_meta &&
-                 (g_strcmp0 (entry_name, "META-INF/mods.toml") == 0 ||
-                  g_strcmp0 (entry_name, "META-INF/neoforge.mods.toml") == 0))
+                 (g_strcmp0 (entry_name, mod_members[MOD_FORGE]) == 0 ||
+                  g_strcmp0 (entry_name, mod_members[MOD_NEOFORGE]) == 0))
           {
             found_meta = TRUE;
             g_autoptr (GByteArray) bytes = NULL;
@@ -517,17 +538,14 @@ read_bundled_ids (GByteArray *jar, GPtrArray *ids, guint depth)
               g_ptr_array_add (ids, g_steal_pointer (&id));
           }
         else if (depth < MAX_LOCAL_BUNDLED_JAR_DEPTH &&
-                 g_strcmp0 (entry_name, "META-INF/jarjar/metadata.json") == 0)
+                 g_strcmp0 (entry_name, mod_members[MOD_JARJAR]) == 0)
           {
             g_autoptr (GByteArray) bytes = NULL;
-            g_autoptr (JsonParser) parser = json_parser_new ();
-            if (archive_entry_bytes (archive, header, &bytes) && bytes->len &&
-                json_parser_load_from_data (parser, (const char *) bytes->data, bytes->len, NULL))
-              {
-                JsonNode *root = json_parser_get_root (parser);
-                if (root && JSON_NODE_HOLDS_OBJECT (root))
-                  collect_jar_paths (json_node_get_object (root), "path", nested_paths);
-              }
+            if (!archive_entry_bytes (archive, header, &bytes))
+              continue;
+            g_autoptr (JsonObject) object = parse_mod_object (bytes);
+            if (object != NULL)
+              collect_jar_paths (object, "path", nested_paths);
           }
       }
   archive_read_free (archive);
@@ -650,17 +668,27 @@ json_license_string (JsonObject *object, const char *member)
 }
 
 static void
-apply_local_json (NuvashaLauncherContentFile *file, const char *name,
-                  const guint8 *data, gsize length, char **icon_member)
+apply_contact (NuvashaLauncherContentFile *file, JsonObject *metadata)
+{
+  JsonObject *contact = json_object_member (metadata, "contact");
+  if (contact == NULL)
+    return;
+  g_free (file->homepage);
+  file->homepage = json_string_member (contact, "homepage");
+  if (file->homepage == NULL)
+    file->homepage = json_string_member (contact, "sources");
+}
+
+static void
+apply_local_json (NuvashaLauncherContentFile *file, ModMember member,
+                  GByteArray *bytes, char **icon_member)
 {
   g_autoptr (JsonParser) parser = json_parser_new ();
-  g_autoptr (GError) error = NULL;
-  JsonNode *root = NULL;
-  JsonObject *object = NULL;
-
-  if (!json_parser_load_from_data (parser, (const char *) data, length, &error))
+  const guint8 *data = bytes->data;
+  gsize length = bytes->len;
+  if (!json_parser_load_from_data (parser, (const char *) data, length, NULL))
     {
-      if (g_strcmp0 (name, "fabric.mod.json") == 0)
+      if (member == MOD_FABRIC)
         {
           g_free (file->project_name);
           g_free (file->local_id);
@@ -675,13 +703,12 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
         }
       return;
     }
-  root = json_parser_get_root (parser);
-  if (g_strcmp0 (name, "quilt.mod.json") == 0)
+  JsonObject *object = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+  if (object == NULL)
+    return;
+  if (member == MOD_QUILT)
     {
-      if (!JSON_NODE_HOLDS_OBJECT (root))
-        return;
-      object = json_object_member (json_node_get_object (root),
-                                   "quilt_loader");
+      object = json_object_member (object, "quilt_loader");
       if (object == NULL)
         return;
       g_free (file->project_name);
@@ -701,22 +728,13 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
                 g_free (file->project_name);
                 file->project_name = metadata_name;
               }
-            else
-              g_free (metadata_name);
             g_free (file->description);
             file->description = description;
             g_free (file->authors);
             file->authors = nuvashalauncher_content_json_authors_string (metadata, "contributors");
             g_free (file->license);
             file->license = json_license_string (metadata, "license");
-            JsonObject *contact = json_object_member (metadata, "contact");
-            if (contact != NULL)
-              {
-                g_free (file->homepage);
-                file->homepage = json_string_member (contact, "homepage");
-                if (file->homepage == NULL)
-                  file->homepage = json_string_member (contact, "sources");
-              }
+            apply_contact (file, metadata);
             g_free (*icon_member);
             *icon_member = json_icon_member (metadata);
           }
@@ -726,9 +744,6 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
       file->local_metadata = TRUE;
       return;
     }
-  if (!JSON_NODE_HOLDS_OBJECT (root))
-    return;
-  object = json_node_get_object (root);
   g_free (file->project_name);
   g_free (file->local_id);
   g_free (file->description);
@@ -742,16 +757,7 @@ apply_local_json (NuvashaLauncherContentFile *file, const char *name,
   file->authors = nuvashalauncher_content_json_authors_string (object, "authors");
   g_free (file->license);
   file->license = nuvashalauncher_content_json_authors_string (object, "license");
-  {
-    JsonObject *contact = json_object_member (object, "contact");
-    if (contact != NULL)
-      {
-        g_free (file->homepage);
-        file->homepage = json_string_member (contact, "homepage");
-        if (file->homepage == NULL)
-          file->homepage = json_string_member (contact, "sources");
-      }
-  }
+  apply_contact (file, object);
   *icon_member = json_icon_member (object);
   local_dependency_node (object, "depends", file->required_dependencies);
   nuvashalauncher_content_local_provided_ids_from_json (object, file->provided_ids);
@@ -790,16 +796,6 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
       file->local_metadata = TRUE;
       return;
     }
-  static const char * const mod_members[] = {
-    "fabric.mod.json",
-    "quilt.mod.json",
-    "META-INF/mods.toml",
-    "META-INF/neoforge.mods.toml",
-    "mcmod.info",
-    "META-INF/MANIFEST.MF",
-    "META-INF/jarjar/metadata.json",
-    "litemod.json",
-  };
   GByteArray *results[G_N_ELEMENTS (mod_members)] = { NULL };
   char *icon_member = NULL;
 
@@ -807,32 +803,22 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
   nuvashalauncher_content_read_archive_members (
     file->path, mod_members, G_N_ELEMENTS (mod_members), FALSE, results);
 
-  if (results[0] != NULL)
-    apply_local_json (file, "fabric.mod.json", results[0]->data, results[0]->len,
-                      &icon_member);
-  else if (results[1] != NULL)
-    apply_local_json (file, "quilt.mod.json", results[1]->data, results[1]->len,
-                      &icon_member);
-  else if (results[2] != NULL)
-    nuvashalauncher_content_apply_toml (file, results[2]->data, results[2]->len, results[5], &icon_member);
-  else if (results[3] != NULL)
-    nuvashalauncher_content_apply_toml (file, results[3]->data, results[3]->len, results[5], &icon_member);
-  else if (results[4] != NULL)
-    nuvashalauncher_content_apply_mcmod (file, results[4]->data, results[4]->len, &icon_member);
-  else if (results[7] != NULL)
-    nuvashalauncher_content_apply_litemod (file, results[7]->data, results[7]->len);
+  GByteArray *toml = results[MOD_FORGE] != NULL ? results[MOD_FORGE] : results[MOD_NEOFORGE];
+  if (results[MOD_FABRIC] != NULL)
+    apply_local_json (file, MOD_FABRIC, results[MOD_FABRIC], &icon_member);
+  else if (results[MOD_QUILT] != NULL)
+    apply_local_json (file, MOD_QUILT, results[MOD_QUILT], &icon_member);
+  else if (toml != NULL)
+    nuvashalauncher_content_apply_toml (file, toml->data, toml->len, results[MOD_MANIFEST], &icon_member);
+  else if (results[MOD_MCMOD] != NULL)
+    nuvashalauncher_content_apply_mcmod (file, results[MOD_MCMOD]->data,
+                                        results[MOD_MCMOD]->len, &icon_member);
+  else if (results[MOD_LITEMOD] != NULL)
+    nuvashalauncher_content_apply_litemod (file, results[MOD_LITEMOD]->data, results[MOD_LITEMOD]->len);
 
-  if (results[6] != NULL)
-    {
-      g_autoptr (JsonParser) parser = json_parser_new ();
-      if (json_parser_load_from_data (parser, (const char *) results[6]->data,
-                                      results[6]->len, NULL))
-        {
-          JsonNode *root = json_parser_get_root (parser);
-          if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
-            read_declared_jars (file, json_node_get_object (root), "path");
-        }
-    }
+  g_autoptr (JsonObject) jarjar = parse_mod_object (results[MOD_JARJAR]);
+  if (jarjar != NULL)
+    read_declared_jars (file, jarjar, "path");
 
   for (gsize i = 0; i < G_N_ELEMENTS (results); i++)
     g_clear_pointer (&results[i], g_byte_array_unref);

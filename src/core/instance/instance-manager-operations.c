@@ -180,24 +180,11 @@ duplicate_copy_filter (const char *name, guint depth, gpointer user_data)
 }
 
 static gboolean
-check_registered (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstance *instance,
-                  GError **error)
-{
-  if (g_list_store_find (self->instances, instance, NULL))
-    return TRUE;
-
-  g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                       "the instance is not registered");
-  return FALSE;
-}
-
-static gboolean
 require_registered (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstance *instance,
                     NuvashaLauncherTaskScope *scope)
 {
   g_autoptr (GError) error = NULL;
-  if (check_registered (self, instance, &error))
+  if (instance_manager_check_registered (self, instance, NULL, &error))
     return TRUE;
 
   nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
@@ -564,7 +551,7 @@ nuvashalauncher_instance_manager_check_new_directory (NuvashaLauncherInstanceMan
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
   g_return_val_if_fail (canonical == NULL || *canonical == NULL, FALSE);
 
-  if (!check_registered (self, instance, error))
+  if (!instance_manager_check_registered (self, instance, NULL, error))
     return FALSE;
 
   if (!check_instance_directory (self, directory, instance, &path, error))

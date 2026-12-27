@@ -750,19 +750,32 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
 
 
 gboolean
+instance_manager_check_registered (NuvashaLauncherInstanceManager *self,
+                                   NuvashaLauncherInstance *instance,
+                                   guint *position, GError **error)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  if (g_list_store_find (self->instances, instance, position))
+    return TRUE;
+
+  g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
+                       "the instance is not registered");
+  return FALSE;
+}
+
+gboolean
 remove_instance_and_save (NuvashaLauncherInstanceManager *self,
                           NuvashaLauncherInstance *instance,
                           GError **error)
 {
   guint position = 0;
 
-  if (!g_list_store_find (self->instances, instance, &position))
-    {
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,
-                   "the instance is not registered");
-      return FALSE;
-    }
+  if (!instance_manager_check_registered (self, instance, &position, error))
+    return FALSE;
 
   g_autofree char *dir = instance_directory (instance);
   g_autofree char *id = g_strdup (nuvashalauncher_instance_get_id (instance));

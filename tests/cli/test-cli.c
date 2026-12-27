@@ -573,9 +573,13 @@ test_extended_cli_commands (void)
 
     const char *worlds_args[] = { "--list-worlds", "CliPack", "--json", NULL };
     const char *servers_args[] = { "--list-servers", "CliPack", "--json", NULL };
+    const char *worlds_table[] = { "--list-worlds", "CliPack", NULL };
+    const char *servers_table[] = { "--list-servers", "CliPack", NULL };
     CliBatchItem ro_batch[] = {
       { .args = worlds_args },
       { .args = servers_args },
+      { .args = worlds_table },
+      { .args = servers_table },
     };
     run_cli_batch (ro_batch, G_N_ELEMENTS (ro_batch));
 
@@ -588,6 +592,11 @@ test_extended_cli_commands (void)
     g_assert_nonnull (strstr (ro_batch[1].stdout_buf, "\"name\" : \"Test Server\""));
     g_assert_nonnull (strstr (ro_batch[1].stdout_buf, "\"ip\" : \"play.example.com\""));
     g_free (ro_batch[1].stdout_buf);
+
+    g_assert_nonnull (strstr (ro_batch[2].stdout_buf, "MyWorld                           My World"));
+    g_assert_nonnull (strstr (ro_batch[3].stdout_buf, "Test Server                       play.example.com"));
+    g_free (ro_batch[2].stdout_buf);
+    g_free (ro_batch[3].stdout_buf);
   }
 
   {

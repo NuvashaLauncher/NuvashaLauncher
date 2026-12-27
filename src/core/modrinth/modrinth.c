@@ -51,6 +51,26 @@ nuvashalauncher_modrinth_get_base_url (void)
 #include <json-glib/json-glib.h>
 #include <string.h>
 
+static gpointer
+finish_request (GAsyncResult *result, GError **error)
+{
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
+
+  return g_task_propagate_pointer (G_TASK (result), error);
+}
+
+static void
+return_parsed (GTask *task, gpointer value, GDestroyNotify destroy, GError *error)
+{
+  if (value == NULL)
+    nuvashalauncher_modrinth_request_return_error (task, error);
+  else
+    {
+      g_clear_error (&error);
+      nuvashalauncher_modrinth_request_return_pointer (task, value, destroy);
+    }
+}
+
 /* ---------------------------------------------------------- *
  * Searches
  * ---------------------------------------------------------- */
@@ -58,19 +78,9 @@ nuvashalauncher_modrinth_get_base_url (void)
 static void
 search_answer (GTask *task, JsonNode *root)
 {
-  g_autoptr (GError) error = NULL;
-  NuvashaLauncherModrinthResults *results = NULL;
-
-  results = nuvashalauncher_modrinth_results_from_node (root, &error);
-
-  if (results == NULL)
-    {
-      nuvashalauncher_modrinth_request_return_error (task, g_steal_pointer (&error));
-      return;
-    }
-
-  nuvashalauncher_modrinth_request_return_pointer (task, results,
-                         (GDestroyNotify) nuvashalauncher_modrinth_results_free);
+  GError *error = NULL;
+  NuvashaLauncherModrinthResults *results = nuvashalauncher_modrinth_results_from_node (root, &error);
+  return_parsed (task, results, (GDestroyNotify) nuvashalauncher_modrinth_results_free, error);
 }
 
 NuvashaLauncherTaskScope *
@@ -89,52 +99,33 @@ nuvashalauncher_modrinth_search_async (const NuvashaLauncherModrinthSearch *sear
 NuvashaLauncherModrinthResults *
 nuvashalauncher_modrinth_search_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
-
-  return g_task_propagate_pointer (G_TASK (result), error);
+  return finish_request (result, error);
 }
 
 static void
 details_answer (GTask *task, JsonNode *root)
 {
-  g_autoptr (GError) error = NULL;
-  NuvashaLauncherModrinthDetails *details = NULL;
-
-  details = nuvashalauncher_modrinth_details_from_node (root, &error);
-
-  if (details == NULL)
-    {
-      nuvashalauncher_modrinth_request_return_error (task, g_steal_pointer (&error));
-      return;
-    }
-
-  nuvashalauncher_modrinth_request_return_pointer (task, details,
-                         (GDestroyNotify) nuvashalauncher_modrinth_details_free);
+  GError *error = NULL;
+  NuvashaLauncherModrinthDetails *details = nuvashalauncher_modrinth_details_from_node (root, &error);
+  return_parsed (task, details, (GDestroyNotify) nuvashalauncher_modrinth_details_free, error);
 }
 
 NuvashaLauncherTaskScope *
 nuvashalauncher_modrinth_details_async (const char *project_id, GAsyncReadyCallback callback,
                             gpointer user_data)
 {
-  g_autofree char *url = NULL;
-
   g_return_val_if_fail (project_id != NULL, NULL);
 
-  {
-    g_autofree char *escaped_id =
-      g_uri_escape_string (project_id, NULL, FALSE);
-
-    url = g_strdup_printf ("%s/project/%s", nuvashalauncher_modrinth_get_base_url (), escaped_id);
-  }
+  g_autofree char *escaped = g_uri_escape_string (project_id, NULL, FALSE);
+  g_autofree char *url = g_strdup_printf ("%s/project/%s",
+                                          nuvashalauncher_modrinth_get_base_url (), escaped);
   return nuvashalauncher_modrinth_get_async (url, callback, user_data, details_answer,
                     NUVASHALAUNCHER_NOT_FOUND_IS_ERROR);
 }
 NuvashaLauncherModrinthDetails *
 nuvashalauncher_modrinth_details_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
-
-  return g_task_propagate_pointer (G_TASK (result), error);
+  return finish_request (result, error);
 }
 
 /* ---------------------------------------------------------- *
@@ -176,20 +167,11 @@ versions_answer (GTask *task, JsonNode *root)
 {
   NuvashaLauncherModrinthRequest *request = g_task_get_task_data (task);
   InstanceAsk *asked = request->data;
-  g_autoptr (GError) error = NULL;
-  GPtrArray *versions = NULL;
-
-  versions = nuvashalauncher_modrinth_versions_from_node (root, asked->type,
+  GError *error = NULL;
+  GPtrArray *versions = nuvashalauncher_modrinth_versions_from_node (root, asked->type,
                                               asked->minecraft_version,
                                               asked->loader, &error);
-
-  if (versions == NULL)
-    {
-      nuvashalauncher_modrinth_request_return_error (task, g_steal_pointer (&error));
-      return;
-    }
-
-  nuvashalauncher_modrinth_request_return_pointer (task, versions, (GDestroyNotify) g_ptr_array_unref);
+  return_parsed (task, versions, (GDestroyNotify) g_ptr_array_unref, error);
 }
 
 NuvashaLauncherTaskScope *
@@ -254,9 +236,7 @@ nuvashalauncher_modrinth_versions_async (const char *project_id, NuvashaLauncher
 GPtrArray *
 nuvashalauncher_modrinth_versions_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
-
-  return g_task_propagate_pointer (G_TASK (result), error);
+  return finish_request (result, error);
 }
 
 static void
@@ -386,9 +366,7 @@ nuvashalauncher_modrinth_categories_async (const char        *project_type,
 GPtrArray *
 nuvashalauncher_modrinth_categories_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
-
-  return g_task_propagate_pointer (G_TASK (result), error);
+  return finish_request (result, error);
 }
 
 /* ---------------------------------------------------------- *
@@ -398,19 +376,9 @@ nuvashalauncher_modrinth_categories_finish (GAsyncResult *result, GError **error
 static void
 version_answer (GTask *task, JsonNode *root)
 {
-  g_autoptr (GError) error = NULL;
-  NuvashaLauncherCatalogVersion *version = NULL;
-
-  version = nuvashalauncher_modrinth_version_from_node (root, &error);
-
-  if (version == NULL)
-    {
-      nuvashalauncher_modrinth_request_return_error (task, g_steal_pointer (&error));
-      return;
-    }
-
-  nuvashalauncher_modrinth_request_return_pointer (task, version,
-                         (GDestroyNotify) nuvashalauncher_catalog_version_free);
+  GError *error = NULL;
+  NuvashaLauncherCatalogVersion *version = nuvashalauncher_modrinth_version_from_node (root, &error);
+  return_parsed (task, version, (GDestroyNotify) nuvashalauncher_catalog_version_free, error);
 }
 
 NuvashaLauncherTaskScope *
@@ -418,17 +386,11 @@ nuvashalauncher_modrinth_version_by_hash_async (const char *sha1,
                                     GAsyncReadyCallback callback,
                                     gpointer user_data)
 {
-  g_autofree char *url = NULL;
-
   g_return_val_if_fail (sha1 != NULL, NULL);
 
-  {
-    g_autofree char *escaped_sha1 =
-      g_uri_escape_string (sha1, NULL, FALSE);
-
-    url = g_strdup_printf ("%s/version_file/%s?algorithm=sha1",
-                           nuvashalauncher_modrinth_get_base_url (), escaped_sha1);
-  }
+  g_autofree char *escaped = g_uri_escape_string (sha1, NULL, FALSE);
+  g_autofree char *url = g_strdup_printf ("%s/version_file/%s?algorithm=sha1",
+                                          nuvashalauncher_modrinth_get_base_url (), escaped);
   return nuvashalauncher_modrinth_get_async (url, callback, user_data, version_answer,
                     NUVASHALAUNCHER_NOT_FOUND_IS_ERROR);
 }
@@ -436,9 +398,7 @@ nuvashalauncher_modrinth_version_by_hash_async (const char *sha1,
 NuvashaLauncherCatalogVersion *
 nuvashalauncher_modrinth_version_by_hash_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
-
-  return g_task_propagate_pointer (G_TASK (result), error);
+  return finish_request (result, error);
 }
 
 NuvashaLauncherTaskScope *
@@ -773,9 +733,7 @@ nuvashalauncher_modrinth_channel_updates_async (
 GHashTable *
 nuvashalauncher_modrinth_updates_by_hashes_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
-
-  return g_task_propagate_pointer (G_TASK (result), error);
+  return finish_request (result, error);
 }
 
 static char *
@@ -794,17 +752,9 @@ build_batch_hashes_body (GPtrArray *hashes)
 static void
 versions_by_hashes_answer (GTask *task, JsonNode *root)
 {
-  g_autoptr (GError) error = NULL;
+  GError *error = NULL;
   GHashTable *versions = nuvashalauncher_modrinth_updates_from_node (root, &error);
-
-  if (versions == NULL)
-    {
-      nuvashalauncher_modrinth_request_return_error (task, g_steal_pointer (&error));
-      return;
-    }
-
-  nuvashalauncher_modrinth_request_return_pointer (
-    task, versions, (GDestroyNotify) g_hash_table_unref);
+  return_parsed (task, versions, (GDestroyNotify) g_hash_table_unref, error);
 }
 
 static NuvashaLauncherTaskScope *
@@ -883,9 +833,7 @@ GHashTable *
 nuvashalauncher_modrinth_versions_by_hashes_finish (GAsyncResult *result,
                                                     GError      **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
-
-  return g_task_propagate_pointer (G_TASK (result), error);
+  return finish_request (result, error);
 }
 
 static void
@@ -994,9 +942,7 @@ GHashTable *
 nuvashalauncher_modrinth_projects_by_ids_finish (GAsyncResult *result,
                                                  GError      **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
-
-  return g_task_propagate_pointer (G_TASK (result), error);
+  return finish_request (result, error);
 }
 
 /* ---------------------------------------------------------- *

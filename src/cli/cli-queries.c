@@ -284,6 +284,39 @@ find_instance_directory (const char *key)
   return directory;
 }
 
+static JsonBuilder *
+begin_list (CliListFormat format, const char *first, const char *second)
+{
+  if (format == CLI_LIST_TABLE)
+    g_print ("%-32s  %s\n", first, second);
+  return format == CLI_LIST_JSON ? json_builder_begin_array (json_builder_new ()) : NULL;
+}
+
+static void
+print_pair (JsonBuilder *builder, const char *key1, const char *value1,
+            const char *key2, const char *value2)
+{
+  if (builder == NULL)
+    {
+      g_print ("%-32s  %s\n", value1, value2);
+      return;
+    }
+  json_builder_begin_object (builder);
+  json_builder_set_member_name (builder, key1);
+  json_builder_add_string_value (builder, value1);
+  json_builder_set_member_name (builder, key2);
+  json_builder_add_string_value (builder, value2);
+  json_builder_end_object (builder);
+}
+
+static int
+end_list (JsonBuilder *builder)
+{
+  if (builder != NULL)
+    cli_print_json_builder (json_builder_end_array (builder));
+  return 0;
+}
+
 int
 cli_list_worlds (const char *instance_key, CliListFormat format)
 {
@@ -292,8 +325,7 @@ cli_list_worlds (const char *instance_key, CliListFormat format)
     return 1;
 
   g_autofree char *saves_dir = g_build_filename (instance_dir, "saves", NULL);
-  g_autoptr (GPtrArray) folders = g_ptr_array_new_with_free_func (g_free);
-  g_autoptr (GPtrArray) names = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (JsonBuilder) builder = begin_list (format, "FOLDER", "NAME");
 
   if (g_file_test (saves_dir, G_FILE_TEST_IS_DIR))
     {
@@ -303,10 +335,16 @@ cli_list_worlds (const char *instance_key, CliListFormat format)
       while (dir != NULL && (entry = g_dir_read_name (dir)) != NULL)
         {
           g_autofree char *world_dir = g_build_filename (saves_dir, entry, NULL);
-          g_autofree char *level_dat = g_build_filename (world_dir, "level.dat", NULL);
+          g_autofree char *level_dat = g_build_filename (world_dir, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
           if (!g_file_test (world_dir, G_FILE_TEST_IS_DIR) ||
               !g_file_test (level_dat, G_FILE_TEST_IS_REGULAR))
             continue;
+
+          if (format == CLI_LIST_COMPLETION)
+            {
+              print_completion_field (entry);
+              continue;
+            }
 
           g_autoptr (NuvashaLauncherNbtTag) root =
             nuvashalauncher_nbt_parse_file (level_dat, NULL);
@@ -315,43 +353,12 @@ cli_list_worlds (const char *instance_key, CliListFormat format)
           const char *level_name =
             data != NULL ? nuvashalauncher_nbt_compound_get_string (data, "LevelName") : NULL;
 
-          g_ptr_array_add (folders, g_strdup (entry));
-          g_ptr_array_add (names, g_strdup (level_name != NULL && *level_name != '\0'
-                                            ? level_name : entry));
+          print_pair (builder, "folder", entry, "name",
+                      level_name != NULL && *level_name != '\0' ? level_name : entry);
         }
     }
 
-  if (format == CLI_LIST_COMPLETION)
-    {
-      for (guint i = 0; i < folders->len; i++)
-        print_completion_field (g_ptr_array_index (folders, i));
-      return 0;
-    }
-
-  if (format == CLI_LIST_JSON)
-    {
-      g_autoptr (JsonBuilder) builder = json_builder_new ();
-      json_builder_begin_array (builder);
-      for (guint i = 0; i < folders->len; i++)
-        {
-          json_builder_begin_object (builder);
-          json_builder_set_member_name (builder, "folder");
-          json_builder_add_string_value (builder, g_ptr_array_index (folders, i));
-          json_builder_set_member_name (builder, "name");
-          json_builder_add_string_value (builder, g_ptr_array_index (names, i));
-          json_builder_end_object (builder);
-        }
-      json_builder_end_array (builder);
-      cli_print_json_builder (builder);
-      return 0;
-    }
-
-  g_print ("%-32s  %s\n", "FOLDER", "NAME");
-  for (guint i = 0; i < folders->len; i++)
-    g_print ("%-32s  %s\n",
-             (const char *) g_ptr_array_index (folders, i),
-             (const char *) g_ptr_array_index (names, i));
-  return 0;
+  return end_list (builder);
 }
 
 int
@@ -362,8 +369,7 @@ cli_list_servers (const char *instance_key, CliListFormat format)
     return 1;
 
   g_autofree char *servers_dat = g_build_filename (instance_dir, NUVASHALAUNCHER_SERVERS_FILE, NULL);
-  g_autoptr (GPtrArray) names = g_ptr_array_new_with_free_func (g_free);
-  g_autoptr (GPtrArray) ips = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (JsonBuilder) builder = begin_list (format, "NAME", "ADDRESS");
 
   if (g_file_test (servers_dat, G_FILE_TEST_IS_REGULAR))
     {
@@ -382,43 +388,15 @@ cli_list_servers (const char *instance_key, CliListFormat format)
                 continue;
               const char *name = nuvashalauncher_nbt_compound_get_string (item, "name");
               const char *ip = nuvashalauncher_nbt_compound_get_string (item, "ip");
-              g_ptr_array_add (names, g_strdup (name != NULL ? name : ""));
-              g_ptr_array_add (ips, g_strdup (ip != NULL ? ip : ""));
+              if (format == CLI_LIST_COMPLETION)
+                print_completion_field (ip);
+              else
+                print_pair (builder, "name", name != NULL ? name : "", "ip", ip != NULL ? ip : "");
             }
         }
     }
 
-  if (format == CLI_LIST_COMPLETION)
-    {
-      for (guint i = 0; i < ips->len; i++)
-        print_completion_field (g_ptr_array_index (ips, i));
-      return 0;
-    }
-
-  if (format == CLI_LIST_JSON)
-    {
-      g_autoptr (JsonBuilder) builder = json_builder_new ();
-      json_builder_begin_array (builder);
-      for (guint i = 0; i < ips->len; i++)
-        {
-          json_builder_begin_object (builder);
-          json_builder_set_member_name (builder, "name");
-          json_builder_add_string_value (builder, g_ptr_array_index (names, i));
-          json_builder_set_member_name (builder, "ip");
-          json_builder_add_string_value (builder, g_ptr_array_index (ips, i));
-          json_builder_end_object (builder);
-        }
-      json_builder_end_array (builder);
-      cli_print_json_builder (builder);
-      return 0;
-    }
-
-  g_print ("%-32s  %s\n", "NAME", "ADDRESS");
-  for (guint i = 0; i < ips->len; i++)
-    g_print ("%-32s  %s\n",
-             (const char *) g_ptr_array_index (names, i),
-             (const char *) g_ptr_array_index (ips, i));
-  return 0;
+  return end_list (builder);
 }
 
 NuvashaLauncherAccount *

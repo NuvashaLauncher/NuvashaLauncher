@@ -36,6 +36,21 @@ project_title_request_free (ProjectTitleRequest *request)
   g_free (request);
 }
 
+static gboolean
+apply_project_details (NuvashaLauncherContentFile *file, const char *title,
+                       const char *icon, gboolean replace_title)
+{
+  gboolean changed = FALSE;
+  if (title != NULL && *title != '\0' &&
+      (replace_title || file->project_name == NULL || *file->project_name == '\0' ||
+       g_strcmp0 (file->project_name, file->project_id) == 0))
+    changed = g_set_str (&file->project_name, title);
+
+  if (icon != NULL && *icon != '\0' && (file->icon_url == NULL || *file->icon_url == '\0'))
+    changed |= g_set_str (&file->icon_url, icon);
+  return changed;
+}
+
 static void
 on_project_title_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                          gpointer user_data)
@@ -63,27 +78,8 @@ on_project_title_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         {
           NuvashaLauncherContentFile *file =
             g_ptr_array_index (self->installed.files, i);
-          gboolean changed = FALSE;
-
-          if (g_strcmp0 (file->project_id, request->project_id) != 0)
-            continue;
-          if (details->title != NULL && *details->title != '\0' &&
-              (file->project_name == NULL || *file->project_name == '\0' ||
-               g_strcmp0 (file->project_name, file->project_id) == 0))
-            {
-              g_free (file->project_name);
-              file->project_name = g_strdup (details->title);
-              changed = TRUE;
-            }
-          if (details->icon_url != NULL && *details->icon_url != '\0' &&
-              (file->icon_url == NULL || *file->icon_url == '\0'))
-            {
-              g_free (file->icon_url);
-              file->icon_url = g_strdup (details->icon_url);
-              changed = TRUE;
-            }
-
-          if (!changed)
+          if (g_strcmp0 (file->project_id, request->project_id) != 0 ||
+              !apply_project_details (file, details->title, details->icon_url, FALSE))
             continue;
 
           queue_persist_identified_file (self, file);
@@ -192,24 +188,7 @@ on_project_titles_batch_ready (GObject *source G_GNUC_UNUSED,
           if (details == NULL)
             continue;
 
-          gboolean changed = FALSE;
-          if ((!file->local_metadata || file->project_name == NULL ||
-               *file->project_name == '\0' ||
-               g_strcmp0 (file->project_name, file->project_id) == 0) &&
-              details->title != NULL && *details->title != '\0')
-            {
-              g_free (file->project_name);
-              file->project_name = g_strdup (details->title);
-              changed = TRUE;
-            }
-          if ((file->icon_url == NULL || *file->icon_url == '\0') &&
-              details->icon_url != NULL && *details->icon_url != '\0')
-            {
-              g_free (file->icon_url);
-              file->icon_url = g_strdup (details->icon_url);
-              changed = TRUE;
-            }
-          if (changed)
+          if (apply_project_details (file, details->title, details->icon_url, !file->local_metadata))
             {
               nuvashalauncher_content_page_refresh_file (self, file);
               queue_persist_identified_file (self, file);
@@ -296,24 +275,7 @@ on_cf_project_titles_ready (GObject *source G_GNUC_UNUSED,
           if (p == NULL)
             continue;
 
-          gboolean changed = FALSE;
-          if ((!file->local_metadata || file->project_name == NULL ||
-               *file->project_name == '\0' ||
-               g_strcmp0 (file->project_name, file->project_id) == 0) &&
-              p->name != NULL && *p->name != '\0')
-            {
-              g_free (file->project_name);
-              file->project_name = g_strdup (p->name);
-              changed = TRUE;
-            }
-          if ((file->icon_url == NULL || *file->icon_url == '\0') &&
-              p->icon_url != NULL && *p->icon_url != '\0')
-            {
-              g_free (file->icon_url);
-              file->icon_url = g_strdup (p->icon_url);
-              changed = TRUE;
-            }
-          if (changed)
+          if (apply_project_details (file, p->name, p->icon_url, !file->local_metadata))
             {
               nuvashalauncher_content_page_refresh_file (self, file);
               queue_persist_identified_file (self, file);

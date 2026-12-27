@@ -302,10 +302,42 @@ test_nbt_deterministic_fuzz (void)
     }
 }
 
+static void
+test_numeric_arrays (void)
+{
+  /* Deliberately unaligned payloads with known big-endian values. */
+  const guint8 raw[] = {
+    10, 0, 0,
+    11, 0, 1, 'i', 0, 0, 0, 2, 1, 2, 3, 4, 255, 255, 255, 254,
+    12, 0, 1, 'l', 0, 0, 0, 2, 1, 2, 3, 4, 5, 6, 7, 8, 128, 0, 0, 0, 0, 0, 0, 0,
+    11, 0, 1, 'e', 0, 0, 0, 0,
+    12, 0, 1, 'z', 0, 0, 0, 0,
+    0
+  };
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherNbtTag) root =
+    nuvashalauncher_nbt_parse (raw, sizeof raw, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (root);
+  NuvashaLauncherNbtTag *ints = nuvashalauncher_nbt_compound_get (root, "i");
+  NuvashaLauncherNbtTag *longs = nuvashalauncher_nbt_compound_get (root, "l");
+  g_assert_cmpuint (ints->v_int_array.len, ==, 2);
+  g_assert_cmpuint (longs->v_long_array.len, ==, 2);
+  g_assert_cmpint (ints->v_int_array.data[0], ==, 0x01020304);
+  g_assert_cmpint (ints->v_int_array.data[1], ==, -2);
+  g_assert_cmpint (longs->v_long_array.data[0], ==, G_GINT64_CONSTANT (0x0102030405060708));
+  g_assert_cmpint (longs->v_long_array.data[1], ==, G_MININT64);
+
+  g_autoptr (GBytes) bytes = nuvashalauncher_nbt_serialize (root, FALSE, &error);
+  g_assert_no_error (error);
+  g_assert_cmpmem (g_bytes_get_data (bytes, NULL), g_bytes_get_size (bytes), raw, sizeof raw);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/unit/nbt/numeric-arrays", test_numeric_arrays);
   g_test_add_func ("/unit/nbt/roundtrip-uncompressed", test_nbt_roundtrip_uncompressed);
   g_test_add_func ("/unit/nbt/roundtrip-gzip", test_nbt_roundtrip_gzip);
   g_test_add_func ("/unit/nbt/truncated-every-prefix", test_nbt_truncated_every_prefix);

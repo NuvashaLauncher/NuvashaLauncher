@@ -396,27 +396,20 @@ world_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   g_signal_connect (rw->join_btn, "clicked", G_CALLBACK (on_row_join_clicked), rw);
   gtk_box_append (card, rw->join_btn);
 
-  GtkBox *box = nuvashalauncher_reorder_row_append_menu (card, &rw->popover);
-  GtkWidget *rename_btn =
-    nuvashalauncher_ui_popover_button_new (_("Rename"), G_CALLBACK (on_row_rename_clicked), rw);
-  GtkWidget *duplicate_btn =
-    nuvashalauncher_ui_popover_button_new (_("Duplicate"), G_CALLBACK (on_row_duplicate_clicked), rw);
-  GtkWidget *datapacks_btn =
-    nuvashalauncher_ui_popover_button_new (_("Datapacks"), G_CALLBACK (on_row_datapacks_clicked), rw);
-  rw->copy_seed_btn =
-    nuvashalauncher_ui_popover_button_new (_("Copy seed"), G_CALLBACK (on_row_copy_seed_clicked), rw);
-  GtkWidget *shortcut_btn =
-    nuvashalauncher_ui_popover_button_new (_("Create Shortcut"), G_CALLBACK (on_row_shortcut_clicked), rw);
-  GtkWidget *delete_btn =
-    nuvashalauncher_ui_popover_button_new (_("Delete"), G_CALLBACK (on_row_delete_clicked), rw);
+  GtkBox *menu = nuvashalauncher_reorder_row_append_menu (card, &rw->popover);
+  nuvashalauncher_ui_append_popover_button (
+    menu, _("Rename"), G_CALLBACK (on_row_rename_clicked), rw);
+  nuvashalauncher_ui_append_popover_button (
+    menu, _("Duplicate"), G_CALLBACK (on_row_duplicate_clicked), rw);
+  nuvashalauncher_ui_append_popover_button (
+    menu, _("Datapacks"), G_CALLBACK (on_row_datapacks_clicked), rw);
+  rw->copy_seed_btn = nuvashalauncher_ui_append_popover_button (
+    menu, _("Copy seed"), G_CALLBACK (on_row_copy_seed_clicked), rw);
+  nuvashalauncher_ui_append_popover_button (
+    menu, _("Create Shortcut"), G_CALLBACK (on_row_shortcut_clicked), rw);
+  GtkWidget *delete_btn = nuvashalauncher_ui_append_popover_button (
+    menu, _("Delete"), G_CALLBACK (on_row_delete_clicked), rw);
   gtk_widget_add_css_class (delete_btn, "destructive-action");
-
-  gtk_box_append (box, rename_btn);
-  gtk_box_append (box, duplicate_btn);
-  gtk_box_append (box, datapacks_btn);
-  gtk_box_append (box, rw->copy_seed_btn);
-  gtk_box_append (box, shortcut_btn);
-  gtk_box_append (box, delete_btn);
 
   g_object_set_data_full (G_OBJECT (list_item), ROW_WIDGETS_KEY,
                           rw, world_row_widgets_free);

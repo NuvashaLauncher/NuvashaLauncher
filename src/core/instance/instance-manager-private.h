@@ -37,6 +37,9 @@ struct _NuvashaLauncherInstanceManager
 
 extern guint nuvashalauncher_instance_manager_signals[NUVASHALAUNCHER_INSTANCE_MANAGER_N_SIGNALS];
 
+gboolean instance_manager_check_registered (NuvashaLauncherInstanceManager *self,
+                                            NuvashaLauncherInstance *instance,
+                                            guint *position, GError **error);
 char *instance_directory (NuvashaLauncherInstance *instance);
 char *instance_name (NuvashaLauncherInstance *instance);
 char *instance_name_key (const char *name);

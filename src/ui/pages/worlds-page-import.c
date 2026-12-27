@@ -57,7 +57,7 @@ WorldEntry *
 worlds_page_read_world_entry (const char *saves_dir, const char *folder_name)
 {
   g_autofree char *world_path = g_build_filename (saves_dir, folder_name, NULL);
-  g_autofree char *level_dat = g_build_filename (world_path, "level.dat", NULL);
+  g_autofree char *level_dat = g_build_filename (world_path, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
 
   if (!g_file_test (world_path, G_FILE_TEST_IS_DIR) ||
       !g_file_test (level_dat, G_FILE_TEST_IS_REGULAR))
@@ -216,13 +216,13 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
       const char *p = archive_entry_pathname (entry);
       if (p == NULL)
         continue;
-      if (g_strcmp0 (p, "level.dat") == 0)
+      if (g_strcmp0 (p, NUVASHALAUNCHER_WORLD_LEVEL_FILE) == 0)
         {
           found_root_level = TRUE;
           break;
         }
       const char *slash = strchr (p, '/');
-      if (slash != NULL && g_strcmp0 (slash + 1, "level.dat") == 0 && prefix == NULL)
+      if (slash != NULL && g_strcmp0 (slash + 1, NUVASHALAUNCHER_WORLD_LEVEL_FILE) == 0 && prefix == NULL)
         prefix = g_strndup (p, (gsize) (slash - p + 1));
     }
   archive_read_free (a);

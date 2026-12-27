@@ -1,6 +1,30 @@
 # NuvashaLauncher cleanup plan
 
-## Final comparison against 79c5825d
+## Structural cleanup audit against edb34538
+
+| Measure | Before batch 1 | After batch 12 | Reduction |
+|---|---:|---:|---:|
+| Production C and header lines under src | 104,238 | 103,556 | 682 |
+| Test C and header lines, including new fixtures | 31,951 | 31,775 | 176 |
+| Decision points in src C files | 13,813 | 13,574 | 239 |
+| Functions above complexity 20 | 117 | 114 | 3 |
+| Clone matches | 236 | 220 | 16 |
+| Tokens covered by clone matches | 18,072 | 12,910 | 5,162 |
+
+Lizard measured 3,329 functions, up from 3,301. Decision points sum each function’s cyclomatic complexity minus one so extracting helpers does not inflate the count. The Tree-sitter clone scan covered C and headers under src, tests and website. It normalized identifiers and strings and required at least 100 tokens and 10 lines. Matches can overlap and include translation tables, property bindings and test assertions.
+
+Batch 12 removed 10 production lines and 14 decision points. Instance JSON now uses the settings limits for memory and window dimensions. The website capture tool and launcher share world and server filenames. Mod metadata readers share archive member names, contact handling and nested JSON parsing. Clone counts held steady in this batch.
+
+All 24 functions without direct references in the syntax scan were accounted for by macros or compiler-registered destructors. Every C source basename appeared in Meson and every header basename appeared in source. These checks cannot prove runtime reachability.
+
+### Remaining review priorities
+
+- Review staged file replacement and obsolete-file removal in [CurseForge updates](../../src/ui/pages/instance/instance-page-modpack-curseforge.c#L122) (47) alongside [CLI import](../../src/cli/cli-import.c#L378) (46). Test interrupted updates and preservation of user files before changing either.
+- Consider sharing category button setup between [content browsing](../../src/ui/pages/content/content-page-browser.c#L872) and [modpack browsing](../../src/ui/dialogs/modpack/download-modpack-browser.c#L265). The toggle callbacks differ.
+- Compare local HTTP server setup in [version tests](../../tests/core/minecraft/test-versions-common.h#L187) and [download tests](../../tests/core/download/test-download-common.h#L145). Keep each suite’s request handlers separate.
+- Other complex functions include [Markdown rendering](../../src/ui/widgets/modrinth-project.c#L658) (50), [version matching](../../src/core/content/content-version-range.c#L66) (48) and [log formatting](../../src/core/launcher/launcher-log.c#L389) (47). The [error mapping](../../src/core/app/errors.c#L35) (95) is mostly a switch and has lower priority.
+
+## Initial cleanup comparison against 79c5825d
 
 Both columns use Lizard 1.26.2 on C source files under src. The working tree includes new source files. Tree-sitter also examined headers and the website.
 
@@ -21,14 +45,6 @@ The source tree under src has 399 fewer lines including four new files. Extracti
 The two pack format switches now share one table. All 35 mappings matched the baseline. Directory and archive packs share JSON parsing and a 1 MiB metadata cap. Regression tests cover different resource and data pack interpretations of format 8, a single-release format and unknown formats.
 
 The reference scan checked definitions against source, headers, tests and UI templates. The five single-reference function candidates are compiler-registered cleanup hooks. No further unused wrappers were confirmed. Textual searches can miss calls made through generated names and cannot establish whether every code path is reachable.
-
-### Remaining review priorities
-
-- [CurseForge export](../../src/core/modpack/modpack-curseforge.c#L634) (57) and [CLI import](../../src/cli/cli-import.c#L360) (56) combine multiple stages. Preserve cleanup and error paths in any future split.
-- [Loader patch parsing](../../src/core/loaders/loader-patches.c#L179) (55) combines validation and normalization. Keep compatibility tests for each accepted document shape.
-- [Error messages](../../src/core/app/errors.c#L35) (95) map many error categories to user-facing text. Keep the mappings together unless that structure becomes difficult to maintain.
-
-These are review priorities. The 117 functions have not all received individual manual review.
 
 ### Final checks
 

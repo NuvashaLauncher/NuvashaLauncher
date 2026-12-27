@@ -451,17 +451,7 @@ on_cf_update_mod_classes_resolved (GObject *source G_GNUC_UNUSED,
     nuvashalauncher_curseforge_mods_by_ids_finish (result, &error);
 
   if (projects != NULL)
-    {
-      up->mod_classes = g_hash_table_new (g_direct_hash, g_direct_equal);
-      for (guint i = 0; i < projects->len; i++)
-        {
-          NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (projects, i);
-          if (p->mod_id > 0 && p->class_id > 0)
-            g_hash_table_insert (up->mod_classes,
-                                 GUINT_TO_POINTER (p->mod_id),
-                                 GUINT_TO_POINTER (p->class_id));
-        }
-    }
+    up->mod_classes = nuvashalauncher_curseforge_mod_classes (projects);
 
   cf_update_start_filter (up);
 }
@@ -480,14 +470,7 @@ on_cf_update_files_resolved (GObject *source G_GNUC_UNUSED,
     }
   up->total = up->resolved_files->len;
 
-  g_autoptr (GArray) mod_ids = g_array_new (FALSE, FALSE, sizeof (guint));
-  g_autoptr (GHashTable) seen = g_hash_table_new (g_direct_hash, g_direct_equal);
-  for (guint i = 0; i < up->resolved_files->len; i++)
-    {
-      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (up->resolved_files, i);
-      if (f->mod_id > 0 && g_hash_table_add (seen, GUINT_TO_POINTER (f->mod_id)))
-        g_array_append_val (mod_ids, f->mod_id);
-    }
+  g_autoptr (GArray) mod_ids = nuvashalauncher_curseforge_mod_ids (up->resolved_files);
 
   if (mod_ids->len > 0)
     {

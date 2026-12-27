@@ -216,16 +216,7 @@ on_choose_cf_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result
 {
   RowVersionFetch *fetch = user_data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) cf_files =
-    nuvashalauncher_curseforge_files_finish (result, &error);
-
-  g_autoptr (GPtrArray) versions = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_catalog_version_free);
-  for (guint i = 0; cf_files != NULL && i < cf_files->len; i++)
-    {
-      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (cf_files, i);
-      g_ptr_array_add (versions, nuvashalauncher_curseforge_file_to_modrinth_version (f));
-    }
+  g_autoptr (GPtrArray) versions = content_versions_finish (result, TRUE, &error);
   show_project_versions (fetch, versions, error);
 }
 

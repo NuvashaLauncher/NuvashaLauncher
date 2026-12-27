@@ -185,6 +185,24 @@ on_cf_mods_batch_done (GObject *source G_GNUC_UNUSED, GAsyncResult *res, gpointe
   g_main_loop_quit (d->loop);
 }
 
+static GHashTable *
+resolve_mod_classes (GMainLoop *loop, GPtrArray *files)
+{
+  g_autoptr (GArray) ids = nuvashalauncher_curseforge_mod_ids (files);
+  CfModsBatchStep step = { .loop = loop };
+  if (ids->len > 0)
+    {
+      NuvashaLauncherTaskScope *scope = nuvashalauncher_curseforge_mods_by_ids_async (
+        (const guint *) ids->data, ids->len, on_cf_mods_batch_done, &step);
+      cli_run_scope_loop (loop, &scope);
+    }
+
+  /* Class lookup is optional. Unknown projects use the mods directory. */
+  g_clear_error (&step.error);
+  g_autoptr (GPtrArray) projects = step.projects;
+  return nuvashalauncher_curseforge_mod_classes (projects);
+}
+
 #define CF_CLI_MAX_CONCURRENT 16u
 
 static const NuvashaLauncherContentType indexed_types[] = {
@@ -371,7 +389,8 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
       return 1;
     }
 
-  if (pack->files != NULL && pack->files->len > 0 && !nuvashalauncher_curseforge_has_api_key ())
+  gboolean has_files = pack->files != NULL && pack->files->len > 0;
+  if (has_files && !nuvashalauncher_curseforge_has_api_key ())
     {
       g_printerr ("Importing CurseForge modpacks with remote mods requires a CurseForge API key (set it in Preferences).\n");
       return 1;
@@ -415,7 +434,7 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   guint blocked_count = 0;
 
-  if (pack->files != NULL && pack->files->len > 0)
+  if (has_files)
     {
       g_autofree char *mods_dir = g_build_filename (stage_dir, "mods", NULL);
       if (!nuvashalauncher_fs_make_directory (mods_dir, 0755, &error))
@@ -463,41 +482,9 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
           g_ptr_array_add (dl_queue, cf);
         }
 
-      g_autoptr (GHashTable) mod_classes = g_hash_table_new (g_direct_hash, g_direct_equal);
       if (dl_queue->len > 0)
         {
-          g_autoptr (GArray) mod_ids = g_array_new (FALSE, FALSE, sizeof (guint));
-          g_autoptr (GHashTable) seen = g_hash_table_new (g_direct_hash, g_direct_equal);
-          for (guint i = 0; i < dl_queue->len; i++)
-            {
-              NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (dl_queue, i);
-              if (cf->mod_id > 0 && g_hash_table_add (seen, GUINT_TO_POINTER (cf->mod_id)))
-                g_array_append_val (mod_ids, cf->mod_id);
-            }
-          if (mod_ids->len > 0)
-            {
-              CfModsBatchStep mstep = { .loop = loop };
-              NuvashaLauncherTaskScope *mscope = nuvashalauncher_curseforge_mods_by_ids_async (
-                (const guint *) mod_ids->data, mod_ids->len, on_cf_mods_batch_done, &mstep);
-              cli_run_scope_loop (loop, &mscope);
-              if (mstep.projects != NULL)
-                {
-                  for (guint i = 0; i < mstep.projects->len; i++)
-                    {
-                      NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (mstep.projects, i);
-                      if (p->mod_id > 0 && p->class_id > 0)
-                        g_hash_table_insert (mod_classes,
-                                             GUINT_TO_POINTER (p->mod_id),
-                                             GUINT_TO_POINTER (p->class_id));
-                    }
-                  g_ptr_array_unref (mstep.projects);
-                }
-              g_clear_error (&mstep.error);
-            }
-        }
-
-      if (dl_queue->len > 0)
-        {
+          g_autoptr (GHashTable) mod_classes = resolve_mod_classes (loop, dl_queue);
           NuvashaLauncherDownloadService *dl = nuvashalauncher_download_service_new ();
           g_autoptr (GPtrArray) active_scopes = g_ptr_array_new_with_free_func (
             (GDestroyNotify) nuvashalauncher_task_scope_unref);

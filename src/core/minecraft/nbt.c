@@ -292,6 +292,33 @@ nuvashalauncher_nbt_compound_get_long (const NuvashaLauncherNbtTag *compound,
   return (t != NULL && t->type == NUVASHALAUNCHER_NBT_LONG) ? t->v_long : fallback;
 }
 
+/* Swapping between host order and big endian is symmetric. Either buffer
+ * can be unaligned at an NBT payload boundary. */
+static void
+copy_numeric_array (guint8 *dest, const guint8 *src, gsize count, gsize width)
+{
+#if G_BYTE_ORDER == G_BIG_ENDIAN
+  memcpy (dest, src, count * width);
+#else
+  if (width == sizeof (guint32))
+    for (gsize i = 0; i < count; i++)
+      {
+        guint32 value;
+        memcpy (&value, src + i * width, sizeof value);
+        value = GUINT32_SWAP_LE_BE (value);
+        memcpy (dest + i * width, &value, sizeof value);
+      }
+  else
+    for (gsize i = 0; i < count; i++)
+      {
+        guint64 value;
+        memcpy (&value, src + i * width, sizeof value);
+        value = GUINT64_SWAP_LE_BE (value);
+        memcpy (dest + i * width, &value, sizeof value);
+      }
+#endif
+}
+
 static gboolean
 read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **error)
 {
@@ -426,72 +453,34 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
           g_ptr_array_add (tag->v_compound, g_steal_pointer (&child));
         }
     case NUVASHALAUNCHER_NBT_INT_ARRAY:
-      {
-        guint32 ulen = 0;
-        if (!read_u32_be (r, &ulen, error))
-          return FALSE;
-        gint32 slen = (gint32) ulen;
-        if (slen < 0 || (gsize) slen > (r->len - r->pos) / sizeof (gint32))
-          {
-            g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                                 "Invalid NBT int array length");
-            return FALSE;
-          }
-        tag->v_int_array.len = (gsize) slen;
-        if (slen > 0)
-          {
-            gsize byte_len = (gsize) slen * sizeof (gint32);
-            tag->v_int_array.data = g_new (gint32, (gsize) slen);
-            memcpy (tag->v_int_array.data, r->data + r->pos, byte_len);
-            r->pos += byte_len;
-#if G_BYTE_ORDER != G_BIG_ENDIAN
-            for (gsize i = 0; i < (gsize) slen; i++)
-              {
-                guint32 u = 0;
-                memcpy (&u, &tag->v_int_array.data[i], sizeof u);
-                u = GUINT32_FROM_BE (u);
-                tag->v_int_array.data[i] = (gint32) u;
-              }
-#endif
-          }
-        else
-          {
-            tag->v_int_array.data = NULL;
-          }
-        return TRUE;
-      }
     case NUVASHALAUNCHER_NBT_LONG_ARRAY:
       {
-        guint32 ulen = 0;
-        if (!read_u32_be (r, &ulen, error))
+        gboolean wide = tag->type == NUVASHALAUNCHER_NBT_LONG_ARRAY;
+        gsize width = wide ? sizeof (gint64) : sizeof (gint32);
+        guint32 count;
+        if (!read_u32_be (r, &count, error))
           return FALSE;
-        gint32 slen = (gint32) ulen;
-        if (slen < 0 || (gsize) slen > (r->len - r->pos) / sizeof (gint64))
+        if (count > G_MAXINT32 || count > (r->len - r->pos) / width)
           {
-            g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                                 "Invalid NBT long array length");
+            g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                         "Invalid NBT %s array length", wide ? "long" : "int");
             return FALSE;
           }
-        tag->v_long_array.len = (gsize) slen;
-        if (slen > 0)
+
+        gsize bytes = count * width;
+        guint8 *data = g_malloc (bytes);
+        if (count > 0)
+          copy_numeric_array (data, r->data + r->pos, count, width);
+        r->pos += bytes;
+        if (wide)
           {
-            gsize byte_len = (gsize) slen * sizeof (gint64);
-            tag->v_long_array.data = g_new (gint64, (gsize) slen);
-            memcpy (tag->v_long_array.data, r->data + r->pos, byte_len);
-            r->pos += byte_len;
-#if G_BYTE_ORDER != G_BIG_ENDIAN
-            for (gsize i = 0; i < (gsize) slen; i++)
-              {
-                guint64 u = 0;
-                memcpy (&u, &tag->v_long_array.data[i], sizeof u);
-                u = GUINT64_FROM_BE (u);
-                tag->v_long_array.data[i] = (gint64) u;
-              }
-#endif
+            tag->v_long_array.len = count;
+            tag->v_long_array.data = (gint64 *) data;
           }
         else
           {
-            tag->v_long_array.data = NULL;
+            tag->v_int_array.len = count;
+            tag->v_int_array.data = (gint32 *) data;
           }
         return TRUE;
       }
@@ -766,6 +755,21 @@ write_string (GByteArray *out, const char *s)
 }
 
 static void
+write_numeric_array (GByteArray *out, const void *data, gsize count, gsize width)
+{
+  if (data == NULL)
+    count = 0;
+  if (out->len > G_MAXUINT - 4 || count > (G_MAXUINT - out->len - 4) / width)
+    return;
+  write_u32_be (out, (guint32) count);
+  if (count == 0)
+    return;
+  guint offset = out->len;
+  g_byte_array_set_size (out, (guint) (offset + count * width));
+  copy_numeric_array (out->data + offset, data, count, width);
+}
+
+static void
 write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
 {
   switch (tag->type)
@@ -830,57 +834,11 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
       write_u8 (out, NUVASHALAUNCHER_NBT_END);
       break;
     case NUVASHALAUNCHER_NBT_INT_ARRAY:
-      {
-        gsize count = tag->v_int_array.data != NULL ? tag->v_int_array.len : 0;
-        if (count > 0 && count > (G_MAXUINT - out->len - 4) / sizeof (guint32))
-          break;
-        write_u32_be (out, (guint32) count);
-        if (count > 0)
-          {
-            gsize old_len = out->len;
-            gsize add_bytes = count * sizeof (guint32);
-            g_byte_array_set_size (out, (guint) (old_len + add_bytes));
-#if G_BYTE_ORDER == G_BIG_ENDIAN
-            memcpy (out->data + old_len, tag->v_int_array.data, add_bytes);
-#else
-            {
-              guint8 *dst = out->data + old_len;
-              for (gsize i = 0; i < count; i++)
-                {
-                  guint32 be = GUINT32_TO_BE ((guint32) tag->v_int_array.data[i]);
-                  memcpy (dst + i * sizeof be, &be, sizeof be);
-                }
-            }
-#endif
-          }
-        break;
-      }
+      write_numeric_array (out, tag->v_int_array.data, tag->v_int_array.len, sizeof (gint32));
+      break;
     case NUVASHALAUNCHER_NBT_LONG_ARRAY:
-      {
-        gsize count = tag->v_long_array.data != NULL ? tag->v_long_array.len : 0;
-        if (count > 0 && count > (G_MAXUINT - out->len - 4) / sizeof (guint64))
-          break;
-        write_u32_be (out, (guint32) count);
-        if (count > 0)
-          {
-            gsize old_len = out->len;
-            gsize add_bytes = count * sizeof (guint64);
-            g_byte_array_set_size (out, (guint) (old_len + add_bytes));
-#if G_BYTE_ORDER == G_BIG_ENDIAN
-            memcpy (out->data + old_len, tag->v_long_array.data, add_bytes);
-#else
-            {
-              guint8 *dst = out->data + old_len;
-              for (gsize i = 0; i < count; i++)
-                {
-                  guint64 be = GUINT64_TO_BE ((guint64) tag->v_long_array.data[i]);
-                  memcpy (dst + i * sizeof be, &be, sizeof be);
-                }
-            }
-#endif
-          }
-        break;
-      }
+      write_numeric_array (out, tag->v_long_array.data, tag->v_long_array.len, sizeof (gint64));
+      break;
     default:
       break;
     }

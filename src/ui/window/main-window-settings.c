@@ -222,17 +222,9 @@ on_clear_cache_clicked (GtkButton *button G_GNUC_UNUSED,
                         gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-  AdwAlertDialog *alert = ADW_ALERT_DIALOG (
-    adw_alert_dialog_new (_("Clear cache?"), NULL));
-
-  adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "clear", _("Clear"));
-  adw_alert_dialog_set_response_appearance (alert, "clear",
-                                            ADW_RESPONSE_DESTRUCTIVE);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
+  AdwAlertDialog *alert = nuvashalauncher_ui_action_dialog (
+    _("Clear cache?"), NULL,
+    "clear", _("Clear"), ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL,
                            on_clear_cache_confirmed, g_object_ref (self));
 }

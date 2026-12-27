@@ -294,7 +294,7 @@ duplicate_world_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
       return;
     }
 
-  g_autofree char *dest_level = g_build_filename (op->dest_path, "level.dat", NULL);
+  g_autofree char *dest_level = g_build_filename (op->dest_path, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
   g_autoptr (NuvashaLauncherNbtTag) root =
     nuvashalauncher_nbt_parse_file (dest_level, NULL);
   NuvashaLauncherNbtTag *data =

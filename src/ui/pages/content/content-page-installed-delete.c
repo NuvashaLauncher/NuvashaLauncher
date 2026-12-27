@@ -3,6 +3,7 @@
  */
 
 #include "content-page-private.h"
+#include "widgets/ui-feedback.h"
 #include "content/content-index.h"
 #include "content/content-files.h"
 #include "util/task.h"
@@ -236,17 +237,9 @@ nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
   else
     body = NULL;
 
-  alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, body));
-  if (body == NULL)
-    adw_alert_dialog_set_body (alert, "");
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
-  adw_alert_dialog_add_response (alert, "cancel", _("Cancel"));
-  adw_alert_dialog_add_response (alert, "confirm", _("Delete"));
-  adw_alert_dialog_set_response_appearance (alert, "confirm",
-                                            ADW_RESPONSE_DESTRUCTIVE);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
+  alert = nuvashalauncher_ui_action_dialog (
+    heading, body != NULL ? body : "",
+    "confirm", _("Delete"), ADW_RESPONSE_DESTRUCTIVE);
   g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-path",
                           g_strdup (file->path), g_free);
   adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_delete_chosen,
