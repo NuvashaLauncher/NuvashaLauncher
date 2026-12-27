@@ -301,7 +301,9 @@ copy_numeric_array (guint8 *dest, const guint8 *src, gsize count, gsize width)
 #if G_BYTE_ORDER == G_BIG_ENDIAN
   memcpy (dest, src, count * width);
 #else
-  if (width == sizeof (guint32))
+  if (width == 1)
+    memcpy (dest, src, count);
+  else if (width == sizeof (guint32))
     for (gsize i = 0; i < count; i++)
       {
         guint32 value;
@@ -318,6 +320,44 @@ copy_numeric_array (guint8 *dest, const guint8 *src, gsize count, gsize width)
         memcpy (dest + i * width, &value, sizeof value);
       }
 #endif
+}
+
+static gboolean
+read_numeric_array (NbtReader *r, NuvashaLauncherNbtTag *tag, GError **error)
+{
+  gboolean bytes = tag->type == NUVASHALAUNCHER_NBT_BYTE_ARRAY;
+  gboolean wide = tag->type == NUVASHALAUNCHER_NBT_LONG_ARRAY;
+  gsize width = bytes ? 1 : wide ? sizeof (gint64) : sizeof (gint32);
+  guint32 count;
+  if (!read_bits32_be (r, &count, error))
+    return FALSE;
+  if (count > G_MAXINT32 || count > (r->len - r->pos) / width)
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                   "Invalid NBT %s array length", bytes ? "byte" : wide ? "long" : "int");
+      return FALSE;
+    }
+
+  void *data = g_malloc (count * width);
+  if (count > 0)
+    copy_numeric_array (data, r->data + r->pos, count, width);
+  r->pos += count * width;
+  if (bytes)
+    {
+      tag->v_byte_array.len = count;
+      tag->v_byte_array.data = data;
+    }
+  else if (wide)
+    {
+      tag->v_long_array.len = count;
+      tag->v_long_array.data = data;
+    }
+  else
+    {
+      tag->v_int_array.len = count;
+      tag->v_int_array.data = data;
+    }
+  return TRUE;
 }
 
 static gboolean
@@ -352,21 +392,9 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
     case NUVASHALAUNCHER_NBT_DOUBLE:
       return read_bits64_be (r, &tag->v_double, error);
     case NUVASHALAUNCHER_NBT_BYTE_ARRAY:
-      {
-        guint32 ulen = 0;
-        if (!read_bits32_be (r, &ulen, error))
-          return FALSE;
-        gint32 slen = (gint32) ulen;
-        if (slen < 0 || (gsize) slen > r->len - r->pos)
-          {
-            g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                                 "Invalid NBT byte array length");
-            return FALSE;
-          }
-        tag->v_byte_array.len = (gsize) slen;
-        tag->v_byte_array.data = slen > 0 ? g_malloc ((gsize) slen) : NULL;
-        return read_bytes (r, tag->v_byte_array.data, (gsize) slen, error);
-      }
+    case NUVASHALAUNCHER_NBT_INT_ARRAY:
+    case NUVASHALAUNCHER_NBT_LONG_ARRAY:
+      return read_numeric_array (r, tag, error);
     case NUVASHALAUNCHER_NBT_STRING:
       tag->v_string = read_string (r, error);
       return tag->v_string != NULL;
@@ -417,38 +445,6 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
             return FALSE;
           g_ptr_array_add (tag->v_compound, g_steal_pointer (&child));
         }
-    case NUVASHALAUNCHER_NBT_INT_ARRAY:
-    case NUVASHALAUNCHER_NBT_LONG_ARRAY:
-      {
-        gboolean wide = tag->type == NUVASHALAUNCHER_NBT_LONG_ARRAY;
-        gsize width = wide ? sizeof (gint64) : sizeof (gint32);
-        guint32 count;
-        if (!read_bits32_be (r, &count, error))
-          return FALSE;
-        if (count > G_MAXINT32 || count > (r->len - r->pos) / width)
-          {
-            g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                         "Invalid NBT %s array length", wide ? "long" : "int");
-            return FALSE;
-          }
-
-        gsize bytes = count * width;
-        guint8 *data = g_malloc (bytes);
-        if (count > 0)
-          copy_numeric_array (data, r->data + r->pos, count, width);
-        r->pos += bytes;
-        if (wide)
-          {
-            tag->v_long_array.len = count;
-            tag->v_long_array.data = (gint64 *) data;
-          }
-        else
-          {
-            tag->v_int_array.len = count;
-            tag->v_int_array.data = (gint32 *) data;
-          }
-        return TRUE;
-      }
     default:
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
                            "Unsupported NBT tag type");
@@ -766,13 +762,8 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
         break;
       }
     case NUVASHALAUNCHER_NBT_BYTE_ARRAY:
-      {
-        gsize count = tag->v_byte_array.data != NULL ? tag->v_byte_array.len : 0;
-        write_u32_be (out, (guint32) count);
-        if (count > 0)
-          g_byte_array_append (out, tag->v_byte_array.data, (guint) count);
-        break;
-      }
+      write_numeric_array (out, tag->v_byte_array.data, tag->v_byte_array.len, 1);
+      break;
     case NUVASHALAUNCHER_NBT_STRING:
       write_string (out, tag->v_string);
       break;
@@ -810,6 +801,16 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
 }
 
 static gboolean
+validate_array_length (const void *data, gsize count, const char *type, GError **error)
+{
+  if (data == NULL || count <= G_MAXINT32)
+    return TRUE;
+  g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+               "NBT %s array exceeds maximum 32-bit length", type);
+  return FALSE;
+}
+
+static gboolean
 nbt_validate_tag (const NuvashaLauncherNbtTag *tag, guint depth, GError **error)
 {
   if (tag == NULL)
@@ -828,29 +829,11 @@ nbt_validate_tag (const NuvashaLauncherNbtTag *tag, guint depth, GError **error)
   switch (tag->type)
     {
     case NUVASHALAUNCHER_NBT_BYTE_ARRAY:
-      if ((tag->v_byte_array.data != NULL ? tag->v_byte_array.len : 0) > G_MAXINT32)
-        {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                               "NBT byte array exceeds maximum 32-bit length");
-          return FALSE;
-        }
-      return TRUE;
+      return validate_array_length (tag->v_byte_array.data, tag->v_byte_array.len, "byte", error);
     case NUVASHALAUNCHER_NBT_INT_ARRAY:
-      if ((tag->v_int_array.data != NULL ? tag->v_int_array.len : 0) > G_MAXINT32)
-        {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                               "NBT int array exceeds maximum 32-bit length");
-          return FALSE;
-        }
-      return TRUE;
+      return validate_array_length (tag->v_int_array.data, tag->v_int_array.len, "int", error);
     case NUVASHALAUNCHER_NBT_LONG_ARRAY:
-      if ((tag->v_long_array.data != NULL ? tag->v_long_array.len : 0) > G_MAXINT32)
-        {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                               "NBT long array exceeds maximum 32-bit length");
-          return FALSE;
-        }
-      return TRUE;
+      return validate_array_length (tag->v_long_array.data, tag->v_long_array.len, "long", error);
     case NUVASHALAUNCHER_NBT_LIST:
       {
         guint count = tag->v_list.items != NULL ? tag->v_list.items->len : 0;

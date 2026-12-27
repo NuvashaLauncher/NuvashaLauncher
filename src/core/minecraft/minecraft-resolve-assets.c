@@ -42,7 +42,7 @@ asset_object_path (const char *objects_dir, const char *hash, char **bucket)
   directory = g_build_filename (objects_dir, name, NULL);
 
   if (bucket != NULL)
-    *bucket = g_strdup (name);
+    *bucket = g_steal_pointer (&name);
 
   return g_build_filename (directory, hash, NULL);
 }
@@ -230,6 +230,15 @@ typedef struct {
   long mtime_nsec;
 } AssetStampEntry;
 
+static AssetStampEntry
+asset_stamp_from_stat (const GStatBuf *st)
+{
+  return (AssetStampEntry) {
+    .ino = st->st_ino, .size = st->st_size,
+    .mtime_sec = st->st_mtim.tv_sec, .mtime_nsec = st->st_mtim.tv_nsec
+  };
+}
+
 typedef struct {
   ResolveRequest *request;
   char *index_path;
@@ -307,31 +316,19 @@ write_asset_stamp_thread (GTask *task,
       const AssetStampEntry *cached =
         op->verified_stats != NULL ? g_hash_table_lookup (op->verified_stats, hash) : NULL;
 
-      if (cached != NULL)
+      AssetStampEntry current;
+      if (cached == NULL)
         {
-          g_string_append_printf (out, "%s %" G_GUINT64_FORMAT " %" G_GINT64_FORMAT
-                                  " %" G_GINT64_FORMAT " %ld\n",
-                                  hash,
-                                  cached->ino,
-                                  cached->size,
-                                  cached->mtime_sec,
-                                  cached->mtime_nsec);
-          continue;
+          g_autofree char *obj = asset_object_path (op->objects_dir, hash, NULL);
+          GStatBuf st;
+          if (obj == NULL || g_lstat (obj, &st) != 0 || !S_ISREG (st.st_mode))
+            continue;
+          current = asset_stamp_from_stat (&st);
+          cached = &current;
         }
-
-      g_autofree char *obj = asset_object_path (op->objects_dir, hash, NULL);
-      GStatBuf st;
-
-      if (obj == NULL || g_lstat (obj, &st) != 0 || !S_ISREG (st.st_mode))
-        continue;
-
       g_string_append_printf (out, "%s %" G_GUINT64_FORMAT " %" G_GINT64_FORMAT
-                              " %" G_GINT64_FORMAT " %ld\n",
-                              hash,
-                              (guint64) st.st_ino,
-                              (gint64) st.st_size,
-                              (gint64) st.st_mtim.tv_sec,
-                              st.st_mtim.tv_nsec);
+                              " %" G_GINT64_FORMAT " %ld\n", hash, cached->ino,
+                              cached->size, cached->mtime_sec, cached->mtime_nsec);
     }
 
   nuvashalauncher_fs_replace_contents (op->stamp_path, out->str, (gssize) out->len,
@@ -487,13 +484,7 @@ file_matches_sha1 (const char *path, const char *expected_hash,
   if (g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_hash) != 0)
     return FALSE;
 
-  if (out_stat != NULL)
-    {
-      out_stat->ino = (guint64) st.st_ino;
-      out_stat->size = (gint64) st.st_size;
-      out_stat->mtime_sec = (gint64) st.st_mtim.tv_sec;
-      out_stat->mtime_nsec = st.st_mtim.tv_nsec;
-    }
+  *out_stat = asset_stamp_from_stat (&st);
   return TRUE;
 }
 
@@ -619,6 +610,56 @@ record_verified_asset (AssetIndexLoad *load, const char *hash, const AssetStampE
   load->verified_count++;
 }
 
+static gboolean
+reuse_verified_asset (AssetIndexLoad *load, GHashTable *entries, const char *hash,
+                      const char *path, gint64 expected_size)
+{
+  if (entries == NULL || expected_size < 0)
+    return FALSE;
+  const AssetStampEntry *stamp = g_hash_table_lookup (entries, hash);
+  GStatBuf st;
+  if (stamp == NULL || stamp->size != expected_size ||
+      g_lstat (path, &st) != 0 || !S_ISREG (st.st_mode) ||
+      st.st_size != expected_size || st.st_ino != stamp->ino ||
+      st.st_mtim.tv_sec != stamp->mtime_sec || st.st_mtim.tv_nsec != stamp->mtime_nsec)
+    return FALSE;
+  record_verified_asset (load, hash, stamp);
+  return TRUE;
+}
+
+static gboolean
+verify_assets (AssetIndexLoad *load, GPtrArray *verify_items, GError **error)
+{
+  if (verify_items->len == 0)
+    return TRUE;
+
+  guint threads = MIN (g_get_num_processors (), 8);
+  GThreadPool *pool = g_thread_pool_new (asset_verify_worker, NULL,
+                                         (gint) MAX (threads, 1),
+                                         FALSE, NULL);
+  for (guint i = 0; i < verify_items->len; i++)
+    g_thread_pool_push (pool, g_ptr_array_index (verify_items, i), NULL);
+  g_thread_pool_free (pool, FALSE, TRUE);
+
+  /* Missing items retain ownership of their bucket names. */
+  g_autoptr (GHashTable) ensured = g_hash_table_new (g_str_hash, g_str_equal);
+  for (guint i = 0; i < verify_items->len; i++)
+    {
+      AssetVerifyItem *item = g_ptr_array_index (verify_items, i);
+      if (item->verified)
+        {
+          record_verified_asset (load, item->hash, &item->stat);
+          continue;
+        }
+
+      if (g_hash_table_add (ensured, item->bucket) &&
+          !nuvashalauncher_resolve_ensure_parent_directory (item->destination, error))
+        return FALSE;
+      g_ptr_array_add (load->missing_assets, g_steal_pointer (&g_ptr_array_index (verify_items, i)));
+    }
+  return TRUE;
+}
+
 static void
 asset_index_parse_thread (GTask *task,
                           gpointer source_object G_GNUC_UNUSED,
@@ -670,8 +711,6 @@ asset_index_parse_thread (GTask *task,
         JsonNode *node = NULL;
         /* Hash strings belong to the JSON parser for the entire scan. */
         g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
-        g_autoptr (GHashTable) ensured_buckets =
-          g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
         g_autoptr (GPtrArray) verify_items =
           g_ptr_array_new_with_free_func (asset_verify_item_free);
 
@@ -754,23 +793,8 @@ asset_index_parse_thread (GTask *task,
                 return;
               }
 
-            if (stamp_entries != NULL && expected_size >= 0)
-              {
-                const AssetStampEntry *stamped = g_hash_table_lookup (stamp_entries, hash);
-                GStatBuf st;
-                if (stamped != NULL &&
-                    g_lstat (destination, &st) == 0 &&
-                    S_ISREG (st.st_mode) &&
-                    (gint64) st.st_size == expected_size &&
-                    (guint64) st.st_ino == stamped->ino &&
-                    (gint64) st.st_size == stamped->size &&
-                    (gint64) st.st_mtim.tv_sec == stamped->mtime_sec &&
-                    st.st_mtim.tv_nsec == stamped->mtime_nsec)
-                  {
-                    record_verified_asset (load, hash, stamped);
-                    continue;
-                  }
-              }
+            if (reuse_verified_asset (load, stamp_entries, hash, destination, expected_size))
+              continue;
 
             load->stamp_dirty = TRUE;
             AssetVerifyItem *item = g_new0 (AssetVerifyItem, 1);
@@ -781,41 +805,10 @@ asset_index_parse_thread (GTask *task,
             g_ptr_array_add (verify_items, item);
           }
 
-        if (verify_items->len > 0)
+        if (!verify_assets (load, verify_items, &error))
           {
-            guint threads = MIN (g_get_num_processors (), 8);
-            GThreadPool *pool = g_thread_pool_new (asset_verify_worker, NULL,
-                                                   (gint) MAX (threads, 1),
-                                                   FALSE, NULL);
-            for (guint i = 0; i < verify_items->len; i++)
-              g_thread_pool_push (pool, g_ptr_array_index (verify_items, i), NULL);
-            g_thread_pool_free (pool, FALSE, TRUE);
-
-            for (guint i = 0; i < verify_items->len; i++)
-              {
-                AssetVerifyItem *item = g_ptr_array_index (verify_items, i);
-                if (item->verified)
-                  {
-                    record_verified_asset (load, item->hash, &item->stat);
-                  }
-                else
-                  {
-                    g_autoptr (GError) local = NULL;
-                    if (item->bucket != NULL &&
-                        !g_hash_table_contains (ensured_buckets, item->bucket))
-                      {
-                        if (!nuvashalauncher_resolve_ensure_parent_directory (
-                              item->destination, &local))
-                          {
-                            g_task_return_error (task, g_steal_pointer (&local));
-                            return;
-                          }
-                        g_hash_table_add (ensured_buckets, g_strdup (item->bucket));
-                      }
-                    g_ptr_array_add (load->missing_assets,
-                                     g_steal_pointer (&g_ptr_array_index (verify_items, i)));
-                  }
-              }
+            g_task_return_error (task, g_steal_pointer (&error));
+            return;
           }
       }
   }
