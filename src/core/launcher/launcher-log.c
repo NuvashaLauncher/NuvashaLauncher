@@ -308,39 +308,59 @@ nuvashalauncher_launcher_clear_log (NuvashaLauncher *self)
   g_queue_clear_full (self->lines, (GDestroyNotify) g_ref_string_release);
 }
 
-static gboolean
-strip_log4j_suffix (const char *body,
-                    gsize      *len_inout,
-                    gboolean   *had_xml_inout,
-                    gboolean   *is_error_inout)
+static gsize
+trim_log_end (const char *text, gsize len)
 {
-  static const struct {
-    const char *tag;
-    gboolean    is_throwable;
-  } suffixes[] = {
-    { "]]></log4j:Message>", FALSE },
-    { "]]></log4j:Throwable>", TRUE },
-  };
-  gsize len = *len_inout;
-
-  while (len > 0 && (body[len - 1] == ' ' || body[len - 1] == '\t' || body[len - 1] == '\r'))
+  while (len > 0 && strchr (" \t\r", text[len - 1]))
     len--;
+  return len;
+}
 
-  for (guint i = 0; i < G_N_ELEMENTS (suffixes); i++)
+static char *
+log_content (const char *body, gboolean *had_xml, gboolean *is_error)
+{
+  static const char *const closing_tags[] = {
+    "</log4j:Event>", "</log4j:Message>", "</log4j:Throwable>", NULL
+  };
+  static const struct {
+    const char *open;
+    const char *close;
+    gboolean throwable;
+  } tags[] = {
+    { "<log4j:Message><![CDATA[", "]]></log4j:Message>", FALSE },
+    { "<log4j:Throwable><![CDATA[", "]]></log4j:Throwable>", TRUE },
+  };
+
+  const char *trimmed = body + strspn (body, " \t");
+  if (g_str_has_prefix (trimmed, "<log4j:Event ") || g_strv_contains (closing_tags, trimmed))
+    return NULL;
+
+  /* CDATA can span several log lines. Match each end independently. */
+  for (guint i = 0; i < G_N_ELEMENTS (tags); i++)
+    if (g_str_has_prefix (trimmed, tags[i].open))
+      {
+        body = trimmed + strlen (tags[i].open);
+        *had_xml = TRUE;
+        *is_error = tags[i].throwable;
+        break;
+      }
+
+  gsize len = strlen (body);
+  gsize end = trim_log_end (body, len);
+  for (guint i = 0; i < G_N_ELEMENTS (tags); i++)
     {
-      gsize tag_len = strlen (suffixes[i].tag);
-      if (len >= tag_len &&
-          memcmp (body + len - tag_len, suffixes[i].tag, tag_len) == 0)
+      gsize size = strlen (tags[i].close);
+      if (end >= size && memcmp (body + end - size, tags[i].close, size) == 0)
         {
-          *len_inout = len - tag_len;
-          *had_xml_inout = TRUE;
-          if (suffixes[i].is_throwable)
-            *is_error_inout = TRUE;
-          return TRUE;
+          len = end - size;
+          *had_xml = TRUE;
+          *is_error |= tags[i].throwable;
+          break;
         }
     }
-
-  return FALSE;
+  if (*had_xml && trim_log_end (body, len) == 0)
+    return NULL;
+  return g_strndup (body, len);
 }
 
 static NuvashaLauncherLogLevel
@@ -385,126 +405,80 @@ message_level (const char *text, gboolean launcher)
   return NUVASHA_LOG_PLAIN;
 }
 
+/* Indent chat continuations so they cannot appear to be launcher events. */
+static char *
+expand_chat (char *message)
+{
+  const char *chat = strstr (message, "[CHAT] ");
+  if (chat == NULL || !strstr (chat, "\\n"))
+    return message;
+
+  GString *display = g_string_new_len (message, chat - message);
+  for (const char *p = chat; *p; p++)
+    {
+      if (*p == '\\' && p[1] == 'n')
+        {
+          g_string_append (display, "\n    ");
+          p++;
+        }
+      else
+        {
+          if (*p == '\\' && p[1] == '\\')
+            g_string_append_c (display, *p++);
+          g_string_append_c (display, *p);
+        }
+    }
+  g_free (message);
+  return g_string_free (display, FALSE);
+}
+
 char *
 nuvashalauncher_launcher_format_log_entry (const char *line, NuvashaLauncherLogLevel *level)
 {
-  gboolean is_error = FALSE;
-  gboolean launcher = FALSE;
   *level = NUVASHA_LOG_PLAIN;
-  gboolean has_timestamp = FALSE;
-  gboolean had_xml = FALSE;
-  const char *body = line;
-  const char *trimmed = NULL;
-  const char *content = NULL;
-  gsize content_len = 0;
-  char *result = NULL;
-
   if (line == NULL)
     return NULL;
 
-  has_timestamp = strnlen (line, 9) == 9 && line[2] == ':' &&
-                  line[5] == ':' && line[8] == ' ';
-  if (has_timestamp)
-    body = line + 9;
-
-  if (has_timestamp)
+  const char *body = line;
+  const char *stream = NULL;
+  gboolean launcher = FALSE;
+  if (strnlen (line, 9) == 9 && line[2] == ':' && line[5] == ':' && line[8] == ' ')
     {
-      launcher = g_str_has_prefix (body, "[state] ");
-      if (launcher)
-        body += strlen ("[state] ");
-      else if (g_str_has_prefix (body, "[stdout] ") || g_str_has_prefix (body, "[stderr] "))
-        body += strlen ("[stdout] ");
-    }
-
-  trimmed = body;
-  while (*trimmed == ' ' || *trimmed == '\t')
-    trimmed++;
-
-  if (g_str_has_prefix (trimmed, "<log4j:Event ") ||
-      g_str_equal (trimmed, "</log4j:Event>") ||
-      g_str_equal (trimmed, "</log4j:Message>") ||
-      g_str_equal (trimmed, "</log4j:Throwable>") ||
-      g_str_equal (trimmed, "]]></log4j:Message>") ||
-      g_str_equal (trimmed, "]]></log4j:Throwable>"))
-    return NULL;
-
-  if (g_str_has_prefix (trimmed, "<log4j:Message><![CDATA["))
-    {
-      content = trimmed + strlen ("<log4j:Message><![CDATA[");
-      had_xml = TRUE;
-    }
-  else if (g_str_has_prefix (trimmed, "<log4j:Throwable><![CDATA["))
-    {
-      content = trimmed + strlen ("<log4j:Throwable><![CDATA[");
-      had_xml = TRUE;
-      is_error = TRUE;
-    }
-  else
-    {
-      content = body;
-    }
-
-  content_len = strlen (content);
-  strip_log4j_suffix (content, &content_len, &had_xml, &is_error);
-
-  if (had_xml)
-    {
-      gsize non_ws = content_len;
-      while (non_ws > 0 && (content[non_ws - 1] == ' ' || content[non_ws - 1] == '\t' ||
-                            content[non_ws - 1] == '\r'))
-        non_ws--;
-      if (non_ws == 0)
-        return NULL;
-    }
-
-  result = g_strndup (content, content_len);
-  *level = is_error ? NUVASHA_LOG_ERROR : message_level (result, launcher);
-
-  /* Expand escaped line breaks only inside chat. Indent continuations so
-   * player messages cannot appear to be separate launcher events. */
-  const char *chat = launcher ? NULL : strstr (result, "[CHAT] ");
-  if (chat && strstr (chat, "\\n"))
-    {
-      GString *display = g_string_new_len (result, chat - result);
-      for (const char *p = chat; *p; p++)
+      body += 9;
+      if (g_str_has_prefix (body, "[state] "))
         {
-          if (*p == '\\' && p[1] == 'n')
-            {
-              g_string_append (display, "\n    ");
-              p++;
-            }
-          else if (*p == '\\' && p[1] == '\\')
-            {
-              g_string_append_len (display, p, 2);
-              p++;
-            }
-          else
-            g_string_append_c (display, *p);
+          launcher = TRUE;
+          body += strlen ("[state] ");
         }
-      g_free (result);
-      result = g_string_free (display, FALSE);
+      else if (g_str_has_prefix (body, "[stdout] "))
+        {
+          stream = "STDOUT";
+          body += strlen ("[stdout] ");
+        }
+      else if (g_str_has_prefix (body, "[stderr] "))
+        {
+          stream = "STDERR";
+          body += strlen ("[stderr] ");
+        }
     }
-  /* Direct game output has no Log4j thread or severity. Identify its
-   * stream while preserving indented stack frames and existing prefixes. */
-  if (has_timestamp && !launcher && !had_xml && *result && result[0] != '[' &&
+
+  gboolean had_xml = FALSE, is_error = FALSE;
+  g_autofree char *result = log_content (body, &had_xml, &is_error);
+  if (result == NULL)
+    return NULL;
+  *level = is_error ? NUVASHA_LOG_ERROR : message_level (result, launcher);
+  if (!launcher)
+    result = expand_chat (result);
+
+  /* Preserve stack indentation and existing prefixes on direct game output. */
+  if (stream && !had_xml && *result && result[0] != '[' &&
       !g_ascii_isspace (result[0]) && !g_str_has_prefix (result, "- "))
     {
-      const char *source = NULL;
-      if (g_str_has_prefix (line + 9, "[stdout] "))
-        source = "STDOUT";
-      else if (g_str_has_prefix (line + 9, "[stderr] "))
-        source = "STDERR";
-
-      if (source)
-        {
-          const char *label = *level == NUVASHA_LOG_ERROR ? "ERROR" :
-                              *level == NUVASHA_LOG_WARNING ? "WARN" : source;
-          char *message = result;
-          result = g_strdup_printf ("[%.8s] [%s] %s", line, label, message);
-          g_free (message);
-        }
+      const char *label = *level == NUVASHA_LOG_ERROR ? "ERROR" :
+                          *level == NUVASHA_LOG_WARNING ? "WARN" : stream;
+      return g_strdup_printf ("[%.8s] [%s] %s", line, label, result);
     }
-  return result;
+  return g_steal_pointer (&result);
 }
 
 char *

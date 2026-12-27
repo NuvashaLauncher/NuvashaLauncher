@@ -131,14 +131,8 @@ on_modpack_category_toggled (GtkCheckButton *button, gpointer user_data)
 {
   NuvashaLauncherDownloadModpackDialog *self =
     NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-  const char *category =
-    g_object_get_data (G_OBJECT (button), "nuvashalauncher-category");
-
-  if (category == NULL || self->filter_categories == NULL)
+  if (!nuvashalauncher_browser_toggle_category (button, self->filter_categories))
     return;
-
-  nuvashalauncher_browser_set_filter (self->filter_categories, category,
-                                      gtk_check_button_get_active (button));
   on_modpack_filter_changed (NULL, self);
 }
 
@@ -204,38 +198,8 @@ on_modpack_categories_ready (GObject *source G_GNUC_UNUSED,
 
   if (!prepare_categories (self, categories, error))
     return;
-  g_autofree char *current = NULL;
-  for (guint i = 0; i < categories->len; i++)
-    {
-      NuvashaLauncherModrinthCategory *category = g_ptr_array_index (categories, i);
-      if (g_strcmp0 (current, category->header) != 0)
-        {
-          g_autofree char *heading_label =
-            category->header != NULL
-              ? nuvashalauncher_modrinth_category_label (category->header)
-              : g_strdup (_("Other"));
-          GtkLabel *heading = GTK_LABEL (gtk_label_new (heading_label));
-          g_free (current);
-          current = g_strdup (category->header != NULL ? category->header : "other");
-          gtk_label_set_xalign (heading, 0.0);
-          gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
-          gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
-          gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
-          gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
-          gtk_box_append (self->filter_categories_box, GTK_WIDGET (heading));
-        }
-      g_autofree char *label_text =
-        nuvashalauncher_modrinth_category_label (category->name);
-      GtkWidget *button = gtk_check_button_new_with_label (label_text);
-      gtk_widget_add_css_class (button, "flat");
-      gtk_widget_set_hexpand (button, TRUE);
-      gtk_widget_set_halign (button, GTK_ALIGN_FILL);
-      g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-category",
-                              g_strdup (category->name), g_free);
-      g_signal_connect_object (button, "toggled",
-                               G_CALLBACK (on_modpack_category_toggled), self, 0);
-      gtk_box_append (self->filter_categories_box, button);
-    }
+  nuvashalauncher_browser_append_categories (self->filter_categories_box, categories, FALSE,
+                                            G_CALLBACK (on_modpack_category_toggled), self);
 }
 
 static void
@@ -254,30 +218,8 @@ on_modpack_cf_categories_ready (GObject *source G_GNUC_UNUSED,
   if (!prepare_categories (self, cats, error))
     return;
 
-  if (cats->len > 0)
-    {
-      GtkLabel *heading = GTK_LABEL (gtk_label_new (_("Categories")));
-      gtk_label_set_xalign (heading, 0.0);
-      gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
-      gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
-      gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
-      gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
-      gtk_box_append (self->filter_categories_box, GTK_WIDGET (heading));
-
-      for (guint i = 0; i < cats->len; i++)
-        {
-          NuvashaLauncherCurseforgeCategory *cat = g_ptr_array_index (cats, i);
-          GtkWidget *button = gtk_check_button_new_with_label (cat->name);
-          gtk_widget_add_css_class (button, "flat");
-          gtk_widget_set_hexpand (button, TRUE);
-          gtk_widget_set_halign (button, GTK_ALIGN_FILL);
-          g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-category",
-                                  g_strdup_printf ("%u", cat->id), g_free);
-          g_signal_connect_object (button, "toggled",
-                                   G_CALLBACK (on_modpack_category_toggled), self, 0);
-          gtk_box_append (self->filter_categories_box, button);
-        }
-    }
+  nuvashalauncher_browser_append_categories (self->filter_categories_box, cats, TRUE,
+                                            G_CALLBACK (on_modpack_category_toggled), self);
 }
 
 void

@@ -574,7 +574,6 @@ nuvashalauncher_content_page_on_content_search_key (GtkEventControllerKey *contr
 
 static void categories_ready (GObject *source, GAsyncResult *result,
                               gpointer user_data);
-static void fill_categories (NuvashaLauncherContentPage *self, GPtrArray *categories);
 
 static void cf_categories_ready (GObject *source, GAsyncResult *result,
                                  gpointer user_data);
@@ -612,8 +611,6 @@ load_categories_again (GtkWidget *button G_GNUC_UNUSED, gpointer user_data)
   load_categories (self);
 }
 
-/* Fills the popover with the categories, grouped under the heading
- * Modrinth puts them under, with readable labels. */
 static void on_loader_toggled (GtkCheckButton *button, gpointer user_data);
 
 static void
@@ -665,7 +662,7 @@ on_content_sort_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
 }
 
 static void
-fill_categories (NuvashaLauncherContentPage *self, GPtrArray *categories)
+fill_filter_controls (NuvashaLauncherContentPage *self)
 {
   GtkWidget *child = gtk_widget_get_first_child (GTK_WIDGET (self->browse.filter_box));
 
@@ -731,13 +728,7 @@ fill_categories (NuvashaLauncherContentPage *self, GPtrArray *categories)
             g_ptr_array_add (self->browse.loaders, g_strdup (self->loader));
         }
 
-      GtkLabel *heading = GTK_LABEL (gtk_label_new (_("Loader")));
-      gtk_label_set_xalign (heading, 0.0);
-      gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
-      gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
-      gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
-      gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
-      gtk_box_append (GTK_BOX (self->browse.filter_box), GTK_WIDGET (heading));
+      nuvashalauncher_browser_append_heading (GTK_BOX (self->browse.filter_box), _("Loader"));
 
       for (guint i = 0; i < G_N_ELEMENTS (loaders); i++)
         {
@@ -760,191 +751,59 @@ fill_categories (NuvashaLauncherContentPage *self, GPtrArray *categories)
           gtk_box_append (GTK_BOX (self->browse.filter_box), button);
         }
     }
-
-  {
-    g_autofree char *current = NULL;
-
-    for (guint i = 0; i < categories->len; i++)
-      {
-        NuvashaLauncherModrinthCategory *category = g_ptr_array_index (categories, i);
-        GtkWidget *button = NULL;
-
-        if (g_strcmp0 (current, category->header) != 0)
-          {
-            g_autofree char *heading_label =
-              category->header != NULL
-                  ? nuvashalauncher_modrinth_category_label (category->header)
-                   : g_strdup (_("Other"));
-            GtkLabel *heading = GTK_LABEL (gtk_label_new (heading_label));
-
-            g_free (current);
-            current = g_strdup (category->header != NULL ? category->header
-                                                        : "other");
-
-            gtk_label_set_xalign (GTK_LABEL (heading), 0.0);
-            gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
-            gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
-            gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
-            gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
-            gtk_box_append (GTK_BOX (self->browse.filter_box), GTK_WIDGET (heading));
-          }
-
-        {
-          g_autofree char *label_text =
-            nuvashalauncher_modrinth_category_label (category->name);
-
-          button = gtk_check_button_new_with_label (label_text);
-        }
-
-        gtk_widget_add_css_class (GTK_WIDGET (button), "flat");
-
-        gtk_widget_set_hexpand (GTK_WIDGET (button), TRUE);
-        gtk_widget_set_halign (GTK_WIDGET (button), GTK_ALIGN_FILL);
-        g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-category",
-                                g_strdup (category->name), g_free);
-        g_signal_connect_object (button, "toggled", G_CALLBACK (on_category_toggled),
-                                 self, 0);
-        gtk_box_append (GTK_BOX (self->browse.filter_box), GTK_WIDGET (button));
-      }
-  }
 }
 
 static void
-cf_categories_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                     gpointer user_data)
+finish_categories (PageWatch *request, GAsyncResult *result, gboolean curseforge)
 {
-  PageWatch *watch = user_data;
+  g_autoptr (PageWatch) watch = request;
   NuvashaLauncherContentPage *self = watch->page;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) cf_cats = NULL;
-
   if (self == NULL)
+    return;
+
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) categories = curseforge
+    ? nuvashalauncher_curseforge_categories_finish (result, &error)
+    : nuvashalauncher_modrinth_categories_finish (result, &error);
+  if (self->browse.use_curseforge != curseforge || self->browse.filter_box == NULL)
+    return;
+
+  /* Keep the provider selector available even when loading fails. */
+  fill_filter_controls (self);
+  GtkBox *filters = GTK_BOX (self->browse.filter_box);
+  if (categories != NULL)
     {
-      page_watch_free (watch);
+      nuvashalauncher_browser_append_categories (filters, categories, curseforge,
+                                                G_CALLBACK (on_category_toggled), self);
       return;
     }
 
-  cf_cats = nuvashalauncher_curseforge_categories_finish (result, &error);
-  if (!self->browse.use_curseforge || self->browse.filter_box == NULL)
-    {
-      page_watch_free (watch);
-      return;
-    }
-
-  if (cf_cats == NULL)
-    {
-      self->browse.model->categories_loaded = FALSE;
-      /* Still render the provider + sort dropdowns so the user can switch back. */
-      g_autoptr (GPtrArray) empty = g_ptr_array_new ();
-      fill_categories (self, empty);
-
-      GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
-      GtkLabel *label = GTK_LABEL (gtk_label_new (
-        error != NULL ? nuvashalauncher_error_message (error) : _("Could not load categories")));
-      gtk_widget_set_tooltip_text (GTK_WIDGET (label),
-                                   error != NULL ? nuvashalauncher_error_message (error) : NULL);
-      GtkButton *retry = GTK_BUTTON (gtk_button_new_with_label (_("Retry")));
-
-      gtk_label_set_wrap (label, TRUE);
-      gtk_widget_set_size_request (GTK_WIDGET (box), 220, -1);
-      gtk_widget_set_margin_top (GTK_WIDGET (box), 6);
-      gtk_box_append (box, GTK_WIDGET (label));
-      gtk_box_append (box, GTK_WIDGET (retry));
-      gtk_box_append (GTK_BOX (self->browse.filter_box), GTK_WIDGET (box));
-      g_signal_connect_object (retry, "clicked",
-                               G_CALLBACK (load_categories_again), self, 0);
-      page_watch_free (watch);
-      return;
-    }
-
-  /* Render provider + sort + loader controls, then append CurseForge categories. */
-  g_autoptr (GPtrArray) empty = g_ptr_array_new ();
-  fill_categories (self, empty);
-
-  if (cf_cats->len > 0)
-    {
-      GtkLabel *heading = GTK_LABEL (gtk_label_new (_("Categories")));
-      gtk_label_set_xalign (heading, 0.0);
-      gtk_widget_add_css_class (GTK_WIDGET (heading), "caption");
-      gtk_widget_add_css_class (GTK_WIDGET (heading), "dim-label");
-      gtk_widget_set_margin_top (GTK_WIDGET (heading), 6);
-      gtk_widget_set_margin_start (GTK_WIDGET (heading), 6);
-      gtk_box_append (GTK_BOX (self->browse.filter_box), GTK_WIDGET (heading));
-
-      for (guint i = 0; i < cf_cats->len; i++)
-        {
-          NuvashaLauncherCurseforgeCategory *cat = g_ptr_array_index (cf_cats, i);
-          GtkWidget *button = gtk_check_button_new_with_label (cat->name);
-          gtk_widget_add_css_class (button, "flat");
-          gtk_widget_set_hexpand (button, TRUE);
-          gtk_widget_set_halign (button, GTK_ALIGN_FILL);
-          g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-category",
-                                  g_strdup_printf ("%u", cat->id), g_free);
-          g_signal_connect_object (button, "toggled", G_CALLBACK (on_category_toggled),
-                                   self, 0);
-          gtk_box_append (GTK_BOX (self->browse.filter_box), button);
-        }
-    }
-
-  page_watch_free (watch);
+  self->browse.model->categories_loaded = FALSE;
+  const char *message = error != NULL ? nuvashalauncher_error_message (error) : NULL;
+  GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
+  GtkWidget *label = gtk_label_new (message != NULL ? message : _("Could not load categories"));
+  gtk_widget_set_tooltip_text (label, message);
+  gtk_label_set_wrap (GTK_LABEL (label), TRUE);
+  gtk_widget_set_size_request (GTK_WIDGET (box), 220, -1);
+  if (curseforge)
+    gtk_widget_set_margin_top (GTK_WIDGET (box), 6);
+  GtkWidget *retry = gtk_button_new_with_label (_("Retry"));
+  gtk_box_append (box, label);
+  gtk_box_append (box, retry);
+  gtk_box_append (filters, GTK_WIDGET (box));
+  g_signal_connect_object (retry, "clicked", G_CALLBACK (load_categories_again), self, 0);
 }
 
 static void
-categories_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                  gpointer user_data)
+cf_categories_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
-  PageWatch *watch = user_data;
-  NuvashaLauncherContentPage *self = watch->page;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) categories = NULL;
+  finish_categories (user_data, result, TRUE);
+}
 
-  if (self == NULL)
-    {
-      page_watch_free (watch);
-      return;
-    }
-
-  categories = nuvashalauncher_modrinth_categories_finish (result, &error);
-
-  if (self->browse.use_curseforge || self->browse.filter_box == NULL)
-    {
-      page_watch_free (watch);
-      return;
-    }
-
-  /* A failed request is said so, with a way to try again: an empty list
-   * of check buttons reads as "no categories", not as a failure. */
-  if (categories == NULL)
-    {
-      self->browse.model->categories_loaded = FALSE;
-      /* Still render the provider + sort dropdowns so the user can switch providers. */
-      g_autoptr (GPtrArray) empty = g_ptr_array_new ();
-      fill_categories (self, empty);
-
-      {
-        GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
-        GtkLabel *label = GTK_LABEL (gtk_label_new (
-            error != NULL ? nuvashalauncher_error_message (error) : _("Could not load categories")));
-          gtk_widget_set_tooltip_text (GTK_WIDGET (label),
-                                       error != NULL ? nuvashalauncher_error_message (error) : NULL);
-        GtkButton *retry = GTK_BUTTON (gtk_button_new_with_label (_("Retry")));
-
-        gtk_label_set_wrap (GTK_LABEL (label), TRUE);
-        gtk_widget_set_size_request (GTK_WIDGET (box), 220, -1);
-        gtk_box_append (GTK_BOX (box), GTK_WIDGET (label));
-        gtk_box_append (GTK_BOX (box), GTK_WIDGET (retry));
-
-        gtk_box_append (GTK_BOX (self->browse.filter_box), GTK_WIDGET (box));
-        g_signal_connect_object (retry, "clicked",
-                                 G_CALLBACK (load_categories_again), self, 0);
-      }
-
-      page_watch_free (watch);
-      return;
-    }
-
-  fill_categories (self, categories);
-  page_watch_free (watch);
+static void
+categories_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  finish_categories (user_data, result, FALSE);
 }
 
 void
@@ -992,14 +851,8 @@ static void
 on_category_toggled (GtkCheckButton *button, gpointer user_data)
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  const char *category =
-    g_object_get_data (G_OBJECT (button), "nuvashalauncher-category");
-
-  if (category == NULL)
+  if (!nuvashalauncher_browser_toggle_category (button, self->browse.model->categories))
     return;
-
-  nuvashalauncher_browser_set_filter (self->browse.model->categories, category,
-                                      gtk_check_button_get_active (button));
   self->browse.model->offset = 0;
   self->browse.filter_dirty = TRUE;
   nuvashalauncher_content_page_on_search_changed (NULL, self);

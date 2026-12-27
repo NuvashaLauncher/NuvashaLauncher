@@ -5,6 +5,7 @@
 #include "modrinth-browser-ui.h"
 #include "modrinth-project.h"
 #include "icons.h"
+#include "curseforge/curseforge.h"
 #include "ui-feedback.h"
 #include "util/i18n.h"
 
@@ -19,6 +20,72 @@ nuvashalauncher_browser_set_filter (GPtrArray *values, const char *value, gboole
     g_ptr_array_add (values, g_strdup (value));
   else if (!active && present)
     g_ptr_array_remove_index (values, index);
+}
+
+#define CATEGORY_KEY "nuvashalauncher-category"
+
+void
+nuvashalauncher_browser_append_heading (GtkBox *box, const char *text)
+{
+  GtkWidget *heading = gtk_label_new (text);
+  gtk_label_set_xalign (GTK_LABEL (heading), 0.0);
+  gtk_widget_add_css_class (heading, "caption");
+  gtk_widget_add_css_class (heading, "dim-label");
+  gtk_widget_set_margin_top (heading, 6);
+  gtk_widget_set_margin_start (heading, 6);
+  gtk_box_append (box, heading);
+}
+
+void
+nuvashalauncher_browser_append_categories (GtkBox *box, GPtrArray *categories,
+                                          gboolean curseforge, GCallback toggled, gpointer owner)
+{
+  const char *current = NULL;
+  if (curseforge && categories->len > 0)
+    nuvashalauncher_browser_append_heading (box, _("Categories"));
+
+  for (guint i = 0; i < categories->len; i++)
+    {
+      g_autofree char *label = NULL;
+      char *id;
+      if (curseforge)
+        {
+          NuvashaLauncherCurseforgeCategory *cat = g_ptr_array_index (categories, i);
+          label = g_strdup (cat->name);
+          id = g_strdup_printf ("%u", cat->id);
+        }
+      else
+        {
+          NuvashaLauncherModrinthCategory *cat = g_ptr_array_index (categories, i);
+          if (g_strcmp0 (current, cat->header) != 0)
+            {
+              g_autofree char *heading = cat->header != NULL
+                ? nuvashalauncher_modrinth_category_label (cat->header) : g_strdup (_("Other"));
+              nuvashalauncher_browser_append_heading (box, heading);
+              current = cat->header != NULL ? cat->header : "other";
+            }
+          label = nuvashalauncher_modrinth_category_label (cat->name);
+          id = g_strdup (cat->name);
+        }
+
+      GtkWidget *button = gtk_check_button_new_with_label (label);
+      gtk_widget_add_css_class (button, "flat");
+      gtk_widget_set_hexpand (button, TRUE);
+      gtk_widget_set_halign (button, GTK_ALIGN_FILL);
+      g_object_set_data_full (G_OBJECT (button), CATEGORY_KEY, id, g_free);
+      g_signal_connect_object (button, "toggled", toggled, owner, 0);
+      gtk_box_append (box, button);
+    }
+}
+
+gboolean
+nuvashalauncher_browser_toggle_category (GtkCheckButton *button, GPtrArray *values)
+{
+  const char *category = g_object_get_data (G_OBJECT (button), CATEGORY_KEY);
+  if (category == NULL || values == NULL)
+    return FALSE;
+  nuvashalauncher_browser_set_filter (values, category, gtk_check_button_get_active (button));
+  return TRUE;
 }
 
 void

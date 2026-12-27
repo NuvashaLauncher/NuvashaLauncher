@@ -655,8 +655,93 @@ render_video (Paragraph style, xmlNode *node)
 }
 
 static void
+render_quote (Paragraph style, xmlNode *node)
+{
+  flush_text (&style);
+  GtkBox *parent = style.view->body;
+  GtkWidget *quote = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
+  gtk_widget_add_css_class (quote, "nuvashalauncher-project-quote");
+  gtk_box_append (parent, quote);
+  style.view->body = GTK_BOX (quote);
+  style.view->image_row = NULL;
+  render_nodes (style, node->children);
+  flush_text (&style);
+  style.view->body = parent;
+  style.view->image_row = NULL;
+}
+
+static void
+render_element (Paragraph style, xmlNode *node)
+{
+  static const char *const blocks[] = { "center", "p", "div", "pre", "tr", "hr", NULL };
+  static const char *const bold[] = { "b", "strong", "th", NULL };
+  Paragraph child = style;
+  gboolean heading = node->name[0] == 'h' && g_ascii_isdigit (node->name[1]);
+  gboolean block = heading || g_strv_contains (blocks, (const char *) node->name);
+  if (block)
+    {
+      flush_text (&style);
+      style.view->image_row = NULL;
+      child.alignment = content_alignment (node);
+    }
+  if (heading)
+    child.heading = node->name[1] - '0';
+  if (tag (node, "br"))
+    {
+      if (style.summary)
+        flush_text (&style);
+      else if (style.view->image_row && !style.markup->len)
+        style.view->image_row = NULL;
+      else
+        g_string_append_c (style.markup, '\n');
+    }
+  if (tag (node, "hr"))
+    gtk_box_append (style.view->body, gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
+  if ((tag (node, "td") || tag (node, "th")) && style.markup->len)
+    g_string_append (style.markup, "   │   ");
+
+  child.bold |= g_strv_contains (bold, (const char *) node->name);
+  child.italic |= tag (node, "i") || tag (node, "em");
+  if (tag (node, "sup"))
+    child.baseline_shift = 3;
+  if (tag (node, "sub"))
+    child.baseline_shift = -2;
+  child.pre |= tag (node, "pre");
+  child.code |= child.pre || tag (node, "code");
+  child.strike |= tag (node, "del") || tag (node, "s");
+
+  xmlChar *href = NULL;
+  if (tag (node, "a"))
+    {
+      href = xmlGetProp (node, BAD_CAST "href");
+      child.link = web_url ((char *) href) ? (char *) href : NULL;
+    }
+  if (tag (node, "img"))
+    {
+      flush_text (&style);
+      xmlChar *src = xmlGetProp (node, BAD_CAST "src");
+      xmlChar *alt = xmlGetProp (node, BAD_CAST "alt");
+      append_image (style.view, node, (char *) src, (char *) alt, style.link,
+                    content_alignment (node), style.summary, NULL);
+      xmlFree (src);
+      xmlFree (alt);
+    }
+  render_nodes (child, node->children);
+  if (child.link && href && child.view->image_row && child.markup->len &&
+      xmlFirstElementChild (node) && tag (xmlFirstElementChild (node), "img"))
+    flush_text (&child);
+  xmlFree (href);
+  if (block)
+    {
+      flush_text (&child);
+      style.view->image_row = NULL;
+    }
+}
+
+static void
 render_nodes (Paragraph style, xmlNode *nodes)
 {
+  static const char *const ignored[] = { "script", "style", "head", NULL };
   if (style.depth >= MAX_HTML_RENDER_DEPTH)
     return;
   style.depth++;
@@ -664,112 +749,22 @@ render_nodes (Paragraph style, xmlNode *nodes)
   for (xmlNode *node = nodes; node; node = node->next)
     {
       if (node->type == XML_TEXT_NODE)
-        {
-          append_text (&style, (const char *) node->content);
-          continue;
-        }
-      if (node->type != XML_ELEMENT_NODE || tag (node, "script") ||
-          tag (node, "style") || tag (node, "head"))
+        append_text (&style, (const char *) node->content);
+      else if (node->type != XML_ELEMENT_NODE || g_strv_contains (ignored, (const char *) node->name))
         continue;
-
-      if (tag (node, "blockquote"))
-        {
-          flush_text (&style);
-          GtkBox *parent = style.view->body;
-          GtkWidget *quote = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-          gtk_widget_add_css_class (quote, "nuvashalauncher-project-quote");
-          gtk_box_append (parent, quote);
-          style.view->body = GTK_BOX (quote);
-          style.view->image_row = NULL;
-          render_nodes (style, node->children);
-          flush_text (&style);
-          style.view->body = parent;
-          style.view->image_row = NULL;
-          continue;
-        }
-      if (tag (node, "iframe"))
-        {
-          render_video (style, node);
-          continue;
-        }
-      if (tag (node, "ol") || tag (node, "ul"))
-        {
-          render_list (style, node);
-          continue;
-        }
-      if (tag (node, "details"))
-        {
-          render_details (style, node);
-          continue;
-        }
-      if (tag (node, "summary") && tag (node->parent, "details") &&
-          node == xmlFirstElementChild (node->parent))
+      else if (tag (node, "blockquote"))
+        render_quote (style, node);
+      else if (tag (node, "iframe"))
+        render_video (style, node);
+      else if (tag (node, "ol") || tag (node, "ul"))
+        render_list (style, node);
+      else if (tag (node, "details"))
+        render_details (style, node);
+      else if (tag (node, "summary") && tag (node->parent, "details") &&
+               node == xmlFirstElementChild (node->parent))
         continue;
-
-      Paragraph child = style;
-      gboolean heading = node->name[0] == 'h' && g_ascii_isdigit (node->name[1]);
-      gboolean block = heading || tag (node, "center") ||
-                       tag (node, "p") || tag (node, "div") ||
-                       tag (node, "pre") || tag (node, "tr") ||
-                       tag (node, "hr");
-      if (block)
-        {
-          flush_text (&style);
-          style.view->image_row = NULL;
-          child.alignment = content_alignment (node);
-        }
-      if (heading)
-        child.heading = node->name[1] - '0';
-      if (tag (node, "br"))
-        {
-          if (style.summary)
-            flush_text (&style);
-          else if (style.view->image_row && !style.markup->len)
-            style.view->image_row = NULL;
-          else
-            g_string_append_c (style.markup, '\n');
-        }
-      if (tag (node, "hr"))
-        gtk_box_append (style.view->body, gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
-      if ((tag (node, "td") || tag (node, "th")) && style.markup->len)
-        g_string_append (style.markup, "   │   ");
-
-      child.bold |= tag (node, "b") || tag (node, "strong") || tag (node, "th");
-      child.italic |= tag (node, "i") || tag (node, "em");
-      if (tag (node, "sup"))
-        child.baseline_shift = 3;
-      if (tag (node, "sub"))
-        child.baseline_shift = -2;
-      child.pre |= tag (node, "pre");
-      child.code |= child.pre || tag (node, "code");
-      child.strike |= tag (node, "del") || tag (node, "s");
-
-      xmlChar *href = NULL;
-      if (tag (node, "a"))
-        {
-          href = xmlGetProp (node, BAD_CAST "href");
-          child.link = web_url ((char *) href) ? (char *) href : NULL;
-        }
-      if (tag (node, "img"))
-        {
-          flush_text (&style);
-          xmlChar *src = xmlGetProp (node, BAD_CAST "src");
-          xmlChar *alt = xmlGetProp (node, BAD_CAST "alt");
-          append_image (style.view, node, (char *) src, (char *) alt, style.link,
-                        content_alignment (node), style.summary, NULL);
-          xmlFree (src);
-          xmlFree (alt);
-        }
-      render_nodes (child, node->children);
-      if (href && child.link && child.view->image_row && child.markup->len &&
-          xmlFirstElementChild (node) && tag (xmlFirstElementChild (node), "img"))
-        flush_text (&child);
-      xmlFree (href);
-      if (block)
-        {
-          flush_text (&child);
-          style.view->image_row = NULL;
-        }
+      else
+        render_element (style, node);
     }
 }
 
@@ -780,12 +775,16 @@ collect_html (const char *part, MD_SIZE length, void *data)
 }
 
 static void
-render_description (ProjectView *view, const char *body)
+render_description (ProjectView *view, const char *body, gboolean markdown)
 {
   if (body == NULL || !*body)
     return;
   g_autoptr (GString) html = g_string_new ("<html><body>");
-  int status = md_html (body, strlen (body), collect_html, html, MD_DIALECT_GITHUB, 0);
+  int status = 0;
+  if (markdown)
+    status = md_html (body, strlen (body), collect_html, html, MD_DIALECT_GITHUB, 0);
+  else
+    g_string_append (html, body);
   g_string_append (html, "</body></html>");
   htmlDocPtr doc = status == 0 ?
     htmlReadMemory (html->str, html->len, NULL, "UTF-8",
@@ -854,7 +853,7 @@ project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer dat
     show_project_error (view);
   else
     {
-      render_description (view, details->body);
+      render_description (view, details->body, TRUE);
       add_project_links (view, details->source_url, details->issues_url, details->wiki_url);
     }
 
@@ -874,28 +873,6 @@ project_id_is_curseforge (const char *id)
 }
 
 static void
-render_html_description (ProjectView *view, const char *raw_html)
-{
-  if (raw_html == NULL || !*raw_html)
-    return;
-  g_autoptr (GString) html = g_string_new ("<html><body>");
-  g_string_append (html, raw_html);
-  g_string_append (html, "</body></html>");
-  htmlDocPtr doc = htmlReadMemory (html->str, (int) html->len, NULL, "UTF-8",
-                                   HTML_PARSE_NONET | HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING);
-  if (doc == NULL)
-    {
-      gtk_box_append (view->body, wrapped_label (raw_html));
-      return;
-    }
-  g_autoptr (GString) markup = g_string_new (NULL);
-  Paragraph paragraph = { .view = view, .markup = markup };
-  render_nodes (paragraph, xmlDocGetRootElement (doc));
-  flush_text (&paragraph);
-  xmlFreeDoc (doc);
-}
-
-static void
 cf_project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
 {
   g_autoptr (NuvashaLauncherProjectPage) view = NUVASHALAUNCHER_PROJECT_PAGE (data);
@@ -907,7 +884,7 @@ cf_project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer 
   if (html == NULL)
     show_project_error (view);
   else
-    render_html_description (view, html);
+    render_description (view, html, FALSE);
 
   if (view->pending_images == 0)
     show_project (view);

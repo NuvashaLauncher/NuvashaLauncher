@@ -16,7 +16,7 @@
 
 #include <glib.h>
 #include <glib/gstdio.h>
-#include <libsoup/soup.h>
+#include "test-http-server.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -187,40 +187,9 @@ server_url (const char *path)
 static inline void
 fixture_start (void)
 {
-  g_autoptr (GError) error = NULL;
-  GSList *uris = NULL;
-  char *uri_string = NULL;
-
   fixture.files = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                          free_string);
-  fixture.server = soup_server_new ("server-header", "nuvashalauncher-test", NULL);
-
-  if (!soup_server_listen_local (fixture.server, 0, 0, &error))
-    g_error ("the test server cannot listen: %s", error->message);
-
-  soup_server_add_handler (fixture.server, "/", server_handler, &fixture,
-                           NULL);
-
-  uris = soup_server_get_uris (fixture.server);
-
-  if (uris == NULL)
-    g_error ("the test server has no address");
-
-  uri_string = g_uri_to_string (uris->data);
-  fixture.base = g_strdup (uri_string);
-
-  /* The address keeps its trailing slash, every path in the tests
-   * starts with a slash of its own. */
-  if (fixture.base[0] != '\0')
-    {
-      gsize length = strlen (fixture.base);
-
-      if (fixture.base[length - 1] == '/')
-        fixture.base[length - 1] = '\0';
-    }
-
-  g_free (uri_string);
-  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  fixture.server = test_http_server_start (server_handler, &fixture, &fixture.base);
 
   /* Everything the server can be asked for. */
   {
