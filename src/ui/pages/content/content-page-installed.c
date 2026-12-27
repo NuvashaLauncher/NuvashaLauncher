@@ -600,6 +600,20 @@ add_detail_info_row (AdwPreferencesGroup *group, const char *title, const char *
   adw_preferences_group_add (group, GTK_WIDGET (row));
 }
 
+static AdwActionRow *
+add_detail_action (AdwPreferencesGroup *group, const char *title, const char *icon,
+                   GCallback callback, gpointer data)
+{
+  AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
+  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
+  gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (row), TRUE);
+  adw_action_row_add_suffix (row, gtk_image_new_from_icon_name (icon));
+  g_signal_connect (row, "activated", callback, data);
+  adw_preferences_group_add (group, GTK_WIDGET (row));
+  return row;
+}
+
 static void
 open_installed_file_dialog (NuvashaLauncherContentPage *self,
                             NuvashaLauncherContentFile *file)
@@ -608,9 +622,7 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
     return;
 
   AdwDialog *dialog = adw_preferences_dialog_new ();
-  const char *title = (file->project_name != NULL && *file->project_name != '\0')
-                        ? file->project_name
-                        : file->filename;
+  const char *title = nuvashalauncher_content_page_file_display_name (file);
   adw_dialog_set_title (dialog, title != NULL ? title : _("Details"));
 
   DetailsDialogData *d = g_new0 (DetailsDialogData, 1);
@@ -649,57 +661,39 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
   g_signal_connect (lock_row, "notify::active", G_CALLBACK (on_details_update_lock_changed), d);
   adw_preferences_group_add (actions_group, GTK_WIDGET (lock_row));
 
-  gboolean is_cf = FALSE;
-  if (file->provider != NULL && *file->provider != '\0')
-    is_cf = (g_ascii_strcasecmp (file->provider, "CurseForge") == 0);
-  else if (file->project_id != NULL && *file->project_id != '\0')
-    {
-      char *end = NULL;
-      gint64 pid = g_ascii_strtoll (file->project_id, &end, 10);
-      is_cf = (end != file->project_id && *end == '\0' && pid > 0);
-    }
+  gboolean has_project = file->project_id != NULL && *file->project_id != '\0';
+  const char *provider = file->provider;
+  if (provider == NULL || *provider == '\0')
+    provider = !has_project ? _("Local") :
+      content_is_curseforge_project_id (file->project_id) ? "CurseForge" : "Modrinth";
 
   g_autofree char *url = NULL;
   if (file->homepage != NULL &&
       (g_str_has_prefix (file->homepage, "https://") ||
        g_str_has_prefix (file->homepage, "http://")))
     url = g_strdup (file->homepage);
-  else if (file->project_id != NULL && *file->project_id != '\0')
+  else if (has_project)
     url = nuvashalauncher_catalog_project_url (
-      is_cf ? NUVASHALAUNCHER_PROVIDER_CURSEFORGE : NUVASHALAUNCHER_PROVIDER_MODRINTH,
+      g_ascii_strcasecmp (provider, "CurseForge") == 0
+        ? NUVASHALAUNCHER_PROVIDER_CURSEFORGE : NUVASHALAUNCHER_PROVIDER_MODRINTH,
       file->project_id);
 
   if (url != NULL)
     {
-      AdwActionRow *link_row = ADW_ACTION_ROW (adw_action_row_new ());
-      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (link_row), FALSE);
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (link_row), _("Project page"));
-      adw_action_row_set_subtitle (link_row, url);
-      gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (link_row), TRUE);
-      adw_action_row_add_suffix (link_row, gtk_image_new_from_icon_name ("external-link-symbolic"));
-      g_object_set_data_full (G_OBJECT (link_row), "nuvasha-url", g_steal_pointer (&url), g_free);
-      g_signal_connect (link_row, "activated", G_CALLBACK (on_details_open_url_activated), NULL);
-      adw_preferences_group_add (actions_group, GTK_WIDGET (link_row));
+      AdwActionRow *link = add_detail_action (actions_group, _("Project page"),
+                                              "external-link-symbolic",
+                                              G_CALLBACK (on_details_open_url_activated), NULL);
+      adw_action_row_set_subtitle (link, url);
+      g_object_set_data_full (G_OBJECT (link), "nuvasha-url", g_steal_pointer (&url), g_free);
     }
-
-  {
-    AdwActionRow *folder_row = ADW_ACTION_ROW (adw_action_row_new ());
-    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (folder_row), _("Open folder"));
-    gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (folder_row), TRUE);
-    adw_action_row_add_suffix (folder_row, gtk_image_new_from_icon_name ("folder-symbolic"));
-    g_signal_connect (folder_row, "activated", G_CALLBACK (on_details_open_folder_activated), d);
-    adw_preferences_group_add (actions_group, GTK_WIDGET (folder_row));
-  }
+  add_detail_action (actions_group, _("Open folder"), "folder-symbolic",
+                     G_CALLBACK (on_details_open_folder_activated), d);
 
   /* Details group with full metadata. */
   AdwPreferencesGroup *info_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
   adw_preferences_group_set_title (info_group, _("Details"));
   adw_preferences_page_add (pref_page, info_group);
 
-  const char *provider = (file->provider != NULL && *file->provider != '\0')
-                           ? file->provider
-                           : (file->project_id != NULL && *file->project_id != '\0'
-                                ? (is_cf ? "CurseForge" : "Modrinth") : _("Local"));
   add_detail_info_row (info_group, _("Provider"), provider);
   add_detail_info_row (info_group, _("Version"),
                        (file->version_name != NULL && *file->version_name != '\0')
@@ -708,18 +702,15 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
   add_detail_info_row (info_group, _("License"), file->license);
   add_detail_info_row (info_group, _("Description"), file->description);
 
+  g_autofree char *formatted = NULL;
   if (file->size > 0 && file->filename != NULL)
     {
-      g_autofree char *size_str = g_format_size (file->size);
-      g_autofree char *file_val = g_strdup_printf ("%s (%s)", file->filename, size_str);
-      add_detail_info_row (info_group, _("File"), file_val);
+      g_autofree char *size = g_format_size (file->size);
+      formatted = g_strdup_printf ("%s (%s)", file->filename, size);
     }
-  else
-    {
-      add_detail_info_row (info_group, _("File"), file->filename);
-    }
+  add_detail_info_row (info_group, _("File"), formatted ? formatted : file->filename);
 
-  if (file->required_dependencies != NULL && file->required_dependencies->len > 0)
+  if (file->required_dependencies != NULL)
     {
       g_autoptr (GString) deps = g_string_new (NULL);
       for (guint i = 0; i < file->required_dependencies->len; i++)
@@ -727,14 +718,11 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
           const char *dep = g_ptr_array_index (file->required_dependencies, i);
           if (dep == NULL || *dep == '\0')
             continue;
-          const char *tab = strchr (dep, '\t');
-          g_autofree char *dep_id = tab != NULL ? g_strndup (dep, (gsize) (tab - dep)) : g_strdup (dep);
           if (deps->len > 0)
             g_string_append (deps, ", ");
-          g_string_append (deps, dep_id);
+          g_string_append_len (deps, dep, strcspn (dep, "\t"));
         }
-      if (deps->len > 0)
-        add_detail_info_row (info_group, _("Dependencies"), deps->str);
+      add_detail_info_row (info_group, _("Dependencies"), deps->str);
     }
 
   /* Destructive delete group at the bottom. */

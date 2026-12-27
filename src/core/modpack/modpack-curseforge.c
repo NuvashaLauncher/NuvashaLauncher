@@ -43,6 +43,36 @@ nuvashalauncher_cf_modpack_free (NuvashaLauncherCfModpack *pack)
   g_free (pack);
 }
 
+static void
+parse_mod_loaders (NuvashaLauncherCfModpack *pack, JsonArray *loaders)
+{
+  for (guint i = 0; loaders != NULL && i < json_array_get_length (loaders); i++)
+    {
+      JsonObject *item = nuvashalauncher_json_object_of (json_array_get_element (loaders, i));
+      if (item == NULL)
+        continue;
+
+      /* Keep the first supported loader unless a primary one supersedes it. */
+      if (pack->loader_version != NULL &&
+          !json_object_get_boolean_member_with_default (item, "primary", FALSE))
+        continue;
+
+      const char *id = nuvashalauncher_json_nonempty_string (item, "id");
+      const char *dash = id != NULL ? strchr (id, '-') : NULL;
+      if (dash == NULL || dash[1] == '\0')
+        continue;
+
+      g_autofree char *name = g_strndup (id, dash - id);
+      NuvashaLauncherLoader loader;
+      if (!nuvashalauncher_loader_from_string (name, &loader) ||
+          loader == NUVASHALAUNCHER_LOADER_VANILLA || loader == NUVASHALAUNCHER_LOADER_CUSTOM)
+        continue;
+
+      pack->loader = loader;
+      g_set_str (&pack->loader_version, dash + 1);
+    }
+}
+
 NuvashaLauncherCfModpack *
 nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GError **error)
 {
@@ -81,74 +111,14 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
   pack->loader = NUVASHALAUNCHER_LOADER_VANILLA;
   pack->files = g_ptr_array_new_with_free_func (g_free);
 
-  if (json_object_has_member (obj, "minecraft"))
+  JsonObject *mc = nuvashalauncher_json_object_get_object (obj, "minecraft");
+  if (mc != NULL)
     {
-      JsonNode *mn = json_object_get_member (obj, "minecraft");
-      if (mn != NULL && JSON_NODE_HOLDS_OBJECT (mn))
-        {
-          JsonObject *mc = json_node_get_object (mn);
-          pack->minecraft_version = g_strdup (nuvashalauncher_json_nonempty_string (mc, "version"));
-          gint64 rec_ram = json_object_get_int_member_with_default (mc, "recommendedRam", 0);
-          if (rec_ram > 0 && rec_ram <= G_MAXUINT)
-            pack->recommended_ram = (guint) rec_ram;
-
-          if (json_object_has_member (mc, "modLoaders"))
-            {
-              JsonNode *ln = json_object_get_member (mc, "modLoaders");
-              if (ln != NULL && JSON_NODE_HOLDS_ARRAY (ln))
-                {
-                  JsonArray *la = json_node_get_array (ln);
-                  gboolean have_primary = FALSE;
-                  for (guint i = 0; i < json_array_get_length (la); i++)
-                    {
-                      JsonNode *elem = json_array_get_element (la, i);
-                      if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
-                        continue;
-                      JsonObject *lo = json_node_get_object (elem);
-                      const char *id = nuvashalauncher_json_nonempty_string (lo, "id");
-                      if (id == NULL)
-                        continue;
-                      gboolean primary = json_object_get_boolean_member_with_default (lo, "primary", FALSE);
-                      if (have_primary && !primary)
-                        continue;
-                      if (!primary && pack->loader != NUVASHALAUNCHER_LOADER_VANILLA)
-                        continue;
-
-                      NuvashaLauncherLoader parsed_loader = NUVASHALAUNCHER_LOADER_VANILLA;
-                      const char *parsed_ver = NULL;
-                      if (g_str_has_prefix (id, "forge-"))
-                        {
-                          parsed_loader = NUVASHALAUNCHER_LOADER_FORGE;
-                          parsed_ver = id + 6;
-                        }
-                      else if (g_str_has_prefix (id, "fabric-"))
-                        {
-                          parsed_loader = NUVASHALAUNCHER_LOADER_FABRIC;
-                          parsed_ver = id + 7;
-                        }
-                      else if (g_str_has_prefix (id, "quilt-"))
-                        {
-                          parsed_loader = NUVASHALAUNCHER_LOADER_QUILT;
-                          parsed_ver = id + 6;
-                        }
-                      else if (g_str_has_prefix (id, "neoforge-"))
-                        {
-                          parsed_loader = NUVASHALAUNCHER_LOADER_NEOFORGE;
-                          parsed_ver = id + 9;
-                        }
-                      if (parsed_loader != NUVASHALAUNCHER_LOADER_VANILLA &&
-                          parsed_ver != NULL && parsed_ver[0] != '\0')
-                        {
-                          pack->loader = parsed_loader;
-                          g_free (pack->loader_version);
-                          pack->loader_version = g_strdup (parsed_ver);
-                          if (primary)
-                            have_primary = TRUE;
-                        }
-                    }
-                }
-            }
-        }
+      pack->minecraft_version = g_strdup (nuvashalauncher_json_nonempty_string (mc, "version"));
+      gint64 ram = json_object_get_int_member_with_default (mc, "recommendedRam", 0);
+      if (ram > 0 && ram <= G_MAXUINT)
+        pack->recommended_ram = (guint) ram;
+      parse_mod_loaders (pack, nuvashalauncher_json_object_get_array (mc, "modLoaders"));
     }
 
   if (pack->minecraft_version == NULL)
@@ -159,7 +129,7 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
       return NULL;
     }
 
-  if (pack->loader_version != NULL && pack->loader_version[0] != '\0')
+  if (pack->loader_version != NULL)
     {
       char *normalized = nuvashalauncher_loader_version_normalize (
         pack->loader, pack->minecraft_version, pack->loader_version);
@@ -167,30 +137,22 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
       pack->loader_version = normalized;
     }
 
-  if (json_object_has_member (obj, "files"))
+  JsonArray *files = nuvashalauncher_json_object_get_array (obj, "files");
+  for (guint i = 0; files != NULL && i < json_array_get_length (files); i++)
     {
-      JsonNode *fn = json_object_get_member (obj, "files");
-      if (fn != NULL && JSON_NODE_HOLDS_ARRAY (fn))
+      JsonObject *fo = nuvashalauncher_json_object_of (json_array_get_element (files, i));
+      if (fo == NULL)
+        continue;
+      gint64 pid = json_object_get_int_member_with_default (fo, "projectID", 0);
+      gint64 fid = json_object_get_int_member_with_default (fo, "fileID", 0);
+      gboolean req = json_object_get_boolean_member_with_default (fo, "required", TRUE);
+      if (pid > 0 && fid > 0)
         {
-          JsonArray *fa = json_node_get_array (fn);
-          for (guint i = 0; i < json_array_get_length (fa); i++)
-            {
-              JsonNode *elem = json_array_get_element (fa, i);
-              if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
-                continue;
-              JsonObject *fo = json_node_get_object (elem);
-              gint64 pid = json_object_get_int_member_with_default (fo, "projectID", 0);
-              gint64 fid = json_object_get_int_member_with_default (fo, "fileID", 0);
-              gboolean req = json_object_get_boolean_member_with_default (fo, "required", TRUE);
-              if (pid > 0 && fid > 0)
-                {
-                  NuvashaLauncherCfModpackFile *f = g_new0 (NuvashaLauncherCfModpackFile, 1);
-                  f->project_id = (guint) pid;
-                  f->file_id = (guint) fid;
-                  f->required = req;
-                  g_ptr_array_add (pack->files, f);
-                }
-            }
+          NuvashaLauncherCfModpackFile *f = g_new0 (NuvashaLauncherCfModpackFile, 1);
+          f->project_id = (guint) pid;
+          f->file_id = (guint) fid;
+          f->required = req;
+          g_ptr_array_add (pack->files, f);
         }
     }
 
@@ -683,44 +645,11 @@ export_overrides_dir (struct archive   *a,
             }
 
           g_autofree char *entry_name = g_strconcat ("overrides/", rel, NULL);
-          struct archive_entry *ae = archive_entry_new ();
-          archive_entry_set_pathname (ae, entry_name);
-          archive_entry_set_size (ae, (la_int64_t) fst.st_size);
-          archive_entry_set_filetype (ae, AE_IFREG);
-          archive_entry_set_perm (ae, 0644);
-          gboolean hdr_ok = archive_write_header (a, ae) == ARCHIVE_OK;
-          archive_entry_free (ae);
-          if (!hdr_ok)
-            {
-              close (fd);
-              return FALSE;
-            }
-
-          guint8 chunk[16384];
-          for (;;)
-            {
-              if (g_cancellable_is_cancelled (cancellable))
-                {
-                  close (fd);
-                  return FALSE;
-                }
-              ssize_t r = read (fd, chunk, sizeof (chunk));
-              if (r < 0)
-                {
-                  if (errno == EINTR)
-                    continue;
-                  close (fd);
-                  return FALSE;
-                }
-              if (r == 0)
-                break;
-              if (archive_write_data (a, chunk, (size_t) r) < 0)
-                {
-                  close (fd);
-                  return FALSE;
-                }
-            }
+          gboolean ok = modpack_export_write_fd (a, fd, fst.st_size, full, entry_name,
+                                                 cancellable, NULL);
           close (fd);
+          if (!ok)
+            return FALSE;
 
           if (prog != NULL && prog->cb != NULL)
             {

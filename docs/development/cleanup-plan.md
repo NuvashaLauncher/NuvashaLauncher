@@ -2,27 +2,38 @@
 
 ## Structural cleanup audit against edb34538
 
-| Measure | Before batch 1 | After batch 12 | Reduction |
+| Measure | Before batch 1 | After follow-ups | Reduction |
 |---|---:|---:|---:|
-| Production C and header lines under src | 104,238 | 103,556 | 682 |
-| Test C and header lines, including new fixtures | 31,951 | 31,775 | 176 |
-| Decision points in src C files | 13,813 | 13,574 | 239 |
-| Functions above complexity 20 | 117 | 114 | 3 |
-| Clone matches | 236 | 220 | 16 |
-| Tokens covered by clone matches | 18,072 | 12,910 | 5,162 |
+| Production C and header lines under src | 104,238 | 103,071 | 1,167 |
+| Test C and header lines, including new fixtures | 31,951 | 31,788 | 163 |
+| Decision points in src C files | 13,813 | 13,437 | 376 |
+| Functions above complexity 20 | 117 | 107 | 10 |
+| Clone matches | 236 | 214 | 22 |
+| Tokens covered by clone matches | 18,072 | 11,872 | 6,200 |
 
-Lizard measured 3,329 functions, up from 3,301. Decision points sum each function’s cyclomatic complexity minus one so extracting helpers does not inflate the count. The Tree-sitter clone scan covered C and headers under src, tests and website. It normalized identifiers and strings and required at least 100 tokens and 10 lines. Matches can overlap and include translation tables, property bindings and test assertions.
+Lizard measured 3,355 functions, up from 3,301. Decision points sum each function’s cyclomatic complexity minus one so extracting helpers does not inflate the count. The Tree-sitter clone scan covered C and headers under src, tests and website. It normalized identifiers and strings and required at least 100 tokens and 10 lines. Matches can overlap and include translation tables, property bindings and test assertions.
 
 Batch 12 removed 10 production lines and 14 decision points. Instance JSON now uses the settings limits for memory and window dimensions. The website capture tool and launcher share world and server filenames. Mod metadata readers share archive member names, contact handling and nested JSON parsing. Clone counts held steady in this batch.
 
 All 24 functions without direct references in the syntax scan were accounted for by macros or compiler-registered destructors. Every C source basename appeared in Meson and every header basename appeared in source. These checks cannot prove runtime reachability.
 
-### Remaining review priorities
+### Follow-up through 46e967a7
 
-- Review staged file replacement and obsolete-file removal in [CurseForge updates](../../src/ui/pages/instance/instance-page-modpack-curseforge.c#L122) (47) alongside [CLI import](../../src/cli/cli-import.c#L378) (46). Test interrupted updates and preservation of user files before changing either.
-- Consider sharing category button setup between [content browsing](../../src/ui/pages/content/content-page-browser.c#L872) and [modpack browsing](../../src/ui/dialogs/modpack/download-modpack-browser.c#L265). The toggle callbacks differ.
-- Compare local HTTP server setup in [version tests](../../tests/core/minecraft/test-versions-common.h#L187) and [download tests](../../tests/core/download/test-download-common.h#L145). Keep each suite’s request handlers separate.
-- Other complex functions include [Markdown rendering](../../src/ui/widgets/modrinth-project.c#L658) (50), [version matching](../../src/core/content/content-version-range.c#L66) (48) and [log formatting](../../src/core/launcher/launcher-log.c#L389) (47). The [error mapping](../../src/core/app/errors.c#L35) (95) is mostly a switch and has lower priority.
+Compared with edb34538, the launcher had 1,016 fewer production lines and 336 fewer decision points. Tests had 167 fewer lines. The same scan found 215 clone matches covering 12,074 tokens, and 109 functions above complexity 20.
+
+The follow-up covered CurseForge updates, CLI imports, version matching, Markdown rendering, log formatting, category filters and HTTP test fixtures. Both normal and sanitizer builds passed all 81 tests.
+
+### Java and CurseForge follow-up against 46e967a7
+
+| Area | Production lines removed | Decision points removed | Main function complexity |
+|---|---:|---:|---:|
+| [Java discovery](../../src/core/java/java-discovery.c#L230) | 28 | 13 | 42 → 15 |
+| [Java extraction](../../src/core/java/java-download-extract.c#L218) | 76 | 5 | 44 → 23 |
+| [CurseForge search](../../src/core/curseforge/curseforge-requests.c#L557) | 47 | 22 | 44 → 6 |
+
+The three changes removed 151 production lines and added four test lines. The tests cover duplicate Java release keys, loader compatibility, category filtering and cache reuse. A separate comparison of the old and new archive path helpers matched on 117,642 generated cases.
+
+The next review candidates are [NBT payload reading](../../src/core/minecraft/nbt.c#L323) and [Java version parsing](../../src/core/java/java-parse.c#L36), both at complexity 44. The [error mapping](../../src/core/app/errors.c#L35) scores 95 largely because of its switch.
 
 ## Initial cleanup comparison against 79c5825d
 

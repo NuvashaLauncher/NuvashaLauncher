@@ -409,24 +409,6 @@ objects_downloaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_free (pending);
 }
 
-typedef struct {
-  char *hash;
-  char *bucket;
-  char *destination;
-} MissingAsset;
-
-static void
-missing_asset_free (gpointer data)
-{
-  MissingAsset *m = data;
-  if (m == NULL)
-    return;
-  g_free (m->hash);
-  g_free (m->bucket);
-  g_free (m->destination);
-  g_free (m);
-}
-
 typedef struct
 {
   ResolveRequest *request;
@@ -528,6 +510,8 @@ static void
 asset_verify_item_free (gpointer data)
 {
   AssetVerifyItem *item = data;
+  if (item == NULL)
+    return;
   g_free (item->hash);
   g_free (item->destination);
   g_free (item->bucket);
@@ -629,6 +613,13 @@ load_verified_stamp (const char *stamp_path,
 }
 
 static void
+record_verified_asset (AssetIndexLoad *load, const char *hash, const AssetStampEntry *stat)
+{
+  g_hash_table_replace (load->verified_stats, g_strdup (hash), g_memdup2 (stat, sizeof *stat));
+  load->verified_count++;
+}
+
+static void
 asset_index_parse_thread (GTask *task,
                           gpointer source_object G_GNUC_UNUSED,
                           gpointer task_data,
@@ -645,14 +636,12 @@ asset_index_parse_thread (GTask *task,
       !json_parser_load_from_data (parser, text, (gssize) length, &error) ||
       !JSON_NODE_HOLDS_OBJECT (json_parser_get_root (parser)))
     {
-      g_autoptr (GError) local = g_steal_pointer (&error);
-
       g_task_return_new_error (task,
                                NUVASHALAUNCHER_RESOLVE_ERROR,
                                NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
                                "the asset index \"%s\" cannot be read: %s",
                                load->path,
-                               local != NULL ? local->message
+                               error != NULL ? error->message
                                              : "it is not a JSON object");
       return;
     }
@@ -679,8 +668,8 @@ asset_index_parse_thread (GTask *task,
         JsonObjectIter iter;
         const char *name = NULL;
         JsonNode *node = NULL;
-        g_autoptr (GHashTable) seen =
-          g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+        /* Hash strings belong to the JSON parser for the entire scan. */
+        g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
         g_autoptr (GHashTable) ensured_buckets =
           g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
         g_autoptr (GPtrArray) verify_items =
@@ -689,7 +678,7 @@ asset_index_parse_thread (GTask *task,
         load->asset_paths =
           g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
         load->asset_hashes = g_ptr_array_new_with_free_func (g_free);
-        load->missing_assets = g_ptr_array_new_with_free_func (missing_asset_free);
+        load->missing_assets = g_ptr_array_new_with_free_func (asset_verify_item_free);
         load->verified_stats =
           g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
 
@@ -701,7 +690,6 @@ asset_index_parse_thread (GTask *task,
         json_object_iter_init (&iter, objects);
         while (json_object_iter_next (&iter, &name, &node))
           {
-            const char *hash = name;
             const char *asset_path = NULL;
             g_autofree char *bucket = NULL;
             g_autofree char *destination = NULL;
@@ -721,7 +709,7 @@ asset_index_parse_thread (GTask *task,
               }
 
             JsonObject *object = json_node_get_object (node);
-            hash = nuvashalauncher_json_object_get_string (object, "hash");
+            const char *hash = nuvashalauncher_json_object_get_string (object, "hash");
             if (hash == NULL && json_object_has_member (object, "hash"))
               {
                 g_task_return_new_error (
@@ -752,9 +740,8 @@ asset_index_parse_thread (GTask *task,
               g_hash_table_insert (load->asset_paths, g_strdup (asset_path),
                                    g_strdup (hash));
 
-            if (hash == NULL || g_hash_table_contains (seen, hash))
+            if (hash == NULL || !g_hash_table_add (seen, (gpointer) hash))
               continue;
-            g_hash_table_add (seen, g_strdup (hash));
             g_ptr_array_add (load->asset_hashes, g_strdup (hash));
 
             destination = asset_object_path (load->objects_dir, hash, &bucket);
@@ -780,10 +767,7 @@ asset_index_parse_thread (GTask *task,
                     (gint64) st.st_mtim.tv_sec == stamped->mtime_sec &&
                     st.st_mtim.tv_nsec == stamped->mtime_nsec)
                   {
-                    AssetStampEntry *copy = g_new0 (AssetStampEntry, 1);
-                    *copy = *stamped;
-                    g_hash_table_replace (load->verified_stats, g_strdup (hash), copy);
-                    load->verified_count++;
+                    record_verified_asset (load, hash, stamped);
                     continue;
                   }
               }
@@ -812,11 +796,7 @@ asset_index_parse_thread (GTask *task,
                 AssetVerifyItem *item = g_ptr_array_index (verify_items, i);
                 if (item->verified)
                   {
-                    AssetStampEntry *copy = g_new0 (AssetStampEntry, 1);
-                    *copy = item->stat;
-                    g_hash_table_replace (load->verified_stats,
-                                          g_strdup (item->hash), copy);
-                    load->verified_count++;
+                    record_verified_asset (load, item->hash, &item->stat);
                   }
                 else
                   {
@@ -832,11 +812,8 @@ asset_index_parse_thread (GTask *task,
                           }
                         g_hash_table_add (ensured_buckets, g_strdup (item->bucket));
                       }
-                    MissingAsset *m = g_new0 (MissingAsset, 1);
-                    m->hash = g_steal_pointer (&item->hash);
-                    m->bucket = g_steal_pointer (&item->bucket);
-                    m->destination = g_steal_pointer (&item->destination);
-                    g_ptr_array_add (load->missing_assets, m);
+                    g_ptr_array_add (load->missing_assets,
+                                     g_steal_pointer (&g_ptr_array_index (verify_items, i)));
                   }
               }
           }
@@ -895,9 +872,8 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
   if (load->asset_hashes != NULL)
     {
       request->total = request->done + load->asset_hashes->len;
-      for (guint i = 0; i < load->asset_hashes->len; i++)
-        g_ptr_array_add (request->asset_hashes,
-                         g_strdup (g_ptr_array_index (load->asset_hashes, i)));
+      g_ptr_array_extend_and_steal (request->asset_hashes,
+                                    g_steal_pointer (&load->asset_hashes));
     }
   else
     {
@@ -910,7 +886,7 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
     {
       for (guint i = 0; i < load->missing_assets->len; i++)
         {
-          MissingAsset *m = g_ptr_array_index (load->missing_assets, i);
+          AssetVerifyItem *m = g_ptr_array_index (load->missing_assets, i);
           g_autofree char *url = g_strdup_printf ("%s/%s/%s",
                                                   request->asset_base_url,
                                                   m->bucket, m->hash);

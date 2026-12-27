@@ -19,6 +19,7 @@
 #include <unistd.h>
 
 #define JAVA_PROBE_TIMEOUT_SECONDS 10
+#define MAX_RELEASE_BYTES (64 * 1024)
 
 typedef struct
 {
@@ -171,111 +172,82 @@ read_release_file_bounded (const char *path, char **contents)
   gsize len = 0;
 
   if (stat (path, &st) != 0 || !S_ISREG (st.st_mode) ||
-      st.st_size <= 0 || st.st_size > 65536)
+      st.st_size <= 0 || st.st_size > MAX_RELEASE_BYTES)
     return FALSE;
 
   return g_file_get_contents (path, contents, &len, NULL) &&
-         *contents != NULL && len <= 65536;
+         *contents != NULL && len <= MAX_RELEASE_BYTES;
 }
 
-/* Fast path for JDK 9+ (and JDK 8 with a top-level release file): read the
- * static `<java_home>/release` key-value file instead of spawning a JVM. */
+static char *
+read_java_release (const char *executable)
+{
+  g_autofree char *resolved = strchr (executable, G_DIR_SEPARATOR) == NULL
+    ? g_find_program_in_path (executable) : g_strdup (executable);
+  if (resolved == NULL || !g_file_test (resolved, G_FILE_TEST_IS_REGULAR) ||
+      access (resolved, X_OK) != 0)
+    return NULL;
+
+  g_autofree char *real_exec = real_path (resolved);
+  g_autofree char *bin = g_path_get_dirname (real_exec);
+  g_autofree char *bin_name = g_path_get_basename (bin);
+  if (!g_str_equal (bin_name, "bin"))
+    return NULL;
+
+  g_autofree char *home = g_path_get_dirname (bin);
+  g_autofree char *path = g_build_filename (home, "release", NULL);
+  g_autofree char *contents = NULL;
+  if (read_release_file_bounded (path, &contents))
+    return g_steal_pointer (&contents);
+
+  /* JDK 8 can put release one directory above jre/bin. */
+  g_autofree char *name = g_path_get_basename (home);
+  if (!g_str_equal (name, "jre"))
+    return NULL;
+  g_autofree char *jdk = g_path_get_dirname (home);
+  g_autofree char *fallback = g_build_filename (jdk, "release", NULL);
+  g_clear_pointer (&contents, g_free);
+  return read_release_file_bounded (fallback, &contents) ? g_steal_pointer (&contents) : NULL;
+}
+
+static gboolean
+release_arch_matches (const char *arch)
+{
+  static const char *const x64[] = { "x86_64", "amd64", "x64", NULL };
+  static const char *const arm64[] = { "aarch64", "arm64", NULL };
+  struct utsname host;
+  if (arch == NULL || !*arch || uname (&host) != 0)
+    return TRUE;
+  if (g_str_equal (host.machine, "x86_64") || g_str_equal (host.machine, "amd64"))
+    return g_strv_contains (x64, arch);
+  if (g_strv_contains (arm64, host.machine))
+    return g_strv_contains (arm64, arch);
+  return TRUE;
+}
+
+/* The release file uses KEY=value lines. Keep the first occurrence of each key. */
 static NuvashaLauncherJava *
 try_probe_from_release (const char *executable)
 {
-  g_autofree char *resolved_in_path = NULL;
-  const char *target = executable;
-  g_autofree char *real_exec = NULL;
-  g_autofree char *bin_dir = NULL;
-  g_autofree char *bin_name = NULL;
-  g_autofree char *home_dir = NULL;
-  g_autofree char *home_name = NULL;
-  g_autofree char *release_path = NULL;
-  g_autofree char *contents = NULL;
-
-  if (executable == NULL || *executable == '\0')
+  if (executable == NULL || !*executable)
     return NULL;
-
-  if (strchr (executable, G_DIR_SEPARATOR) == NULL)
-    {
-      resolved_in_path = g_find_program_in_path (executable);
-      if (resolved_in_path == NULL)
-        return NULL;
-      target = resolved_in_path;
-    }
-
-  if (!g_file_test (target, G_FILE_TEST_IS_REGULAR) ||
-      access (target, X_OK) != 0)
+  g_autofree char *contents = read_java_release (executable);
+  if (contents == NULL)
     return NULL;
-
-  real_exec = real_path (target);
-  bin_dir = g_path_get_dirname (real_exec);
-  bin_name = g_path_get_basename (bin_dir);
-  if (g_strcmp0 (bin_name, "bin") != 0)
-    return NULL;
-
-  home_dir = g_path_get_dirname (bin_dir);
-  release_path = g_build_filename (home_dir, "release", NULL);
-  if (!read_release_file_bounded (release_path, &contents))
-    {
-      home_name = g_path_get_basename (home_dir);
-      if (g_strcmp0 (home_name, "jre") == 0)
-        {
-          g_autofree char *jdk_dir = g_path_get_dirname (home_dir);
-          g_autofree char *jdk_release = g_build_filename (jdk_dir, "release", NULL);
-          if (!read_release_file_bounded (jdk_release, &contents))
-            return NULL;
-        }
-      else
-        return NULL;
-    }
 
   g_auto (GStrv) lines = g_strsplit (contents, "\n", 0);
-  g_autofree char *java_version = NULL;
-  g_autofree char *os_arch = NULL;
-  g_autofree char *implementor = NULL;
-  g_autofree char *impl_version = NULL;
-
-  for (guint i = 0; lines[i] != NULL; i++)
-    {
-      const char *line = lines[i];
-      if (java_version == NULL && g_str_has_prefix (line, "JAVA_VERSION="))
-        java_version = strip_release_quotes (line + strlen ("JAVA_VERSION="));
-      else if (os_arch == NULL && g_str_has_prefix (line, "OS_ARCH="))
-        os_arch = strip_release_quotes (line + strlen ("OS_ARCH="));
-      else if (implementor == NULL && g_str_has_prefix (line, "IMPLEMENTOR="))
-        implementor = strip_release_quotes (line + strlen ("IMPLEMENTOR="));
-      else if (impl_version == NULL && g_str_has_prefix (line, "IMPLEMENTOR_VERSION="))
-        impl_version = strip_release_quotes (line + strlen ("IMPLEMENTOR_VERSION="));
-    }
+  g_autofree char *java_version = strip_release_quotes (g_environ_getenv (lines, "JAVA_VERSION"));
+  g_autofree char *os_arch = strip_release_quotes (g_environ_getenv (lines, "OS_ARCH"));
+  g_autofree char *implementor = strip_release_quotes (g_environ_getenv (lines, "IMPLEMENTOR"));
+  g_autofree char *impl_version = strip_release_quotes (g_environ_getenv (lines, "IMPLEMENTOR_VERSION"));
 
   int major = 0;
   if (java_version == NULL ||
       !nuvashalauncher_java_parse_major (java_version, &major) || major <= 0)
     return NULL;
 
-  /* Verify OS_ARCH matches the host machine so a foreign-arch JDK release
-   * file is not accepted without actually probing the binary. */
-  if (os_arch != NULL && *os_arch != '\0')
-    {
-      struct utsname uts;
-
-      if (uname (&uts) == 0)
-        {
-          gboolean host_x64 = g_strcmp0 (uts.machine, "x86_64") == 0 ||
-                              g_strcmp0 (uts.machine, "amd64") == 0;
-          gboolean host_arm64 = g_strcmp0 (uts.machine, "aarch64") == 0 ||
-                                g_strcmp0 (uts.machine, "arm64") == 0;
-          gboolean release_x64 = g_strcmp0 (os_arch, "amd64") == 0 ||
-                                 g_strcmp0 (os_arch, "x86_64") == 0 ||
-                                 g_strcmp0 (os_arch, "x64") == 0;
-          gboolean release_arm64 = g_strcmp0 (os_arch, "aarch64") == 0 ||
-                                   g_strcmp0 (os_arch, "arm64") == 0;
-
-          if ((host_x64 && !release_x64) || (host_arm64 && !release_arm64))
-            return NULL;
-        }
-    }
+  if (!release_arch_matches (os_arch))
+    return NULL;
 
   char *vendor = NULL;
   if (impl_version != NULL && g_str_has_prefix (impl_version, "Temurin-"))

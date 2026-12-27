@@ -818,6 +818,7 @@ test_probe_release_file_fast_path (void)
 #endif
   g_autofree char *release_contents = g_strdup_printf (
     "JAVA_VERSION=\"21.0.5\"\n"
+    "JAVA_VERSION=\"17.0.1\"\n"
     "OS_ARCH=\"%s\"\n"
     "IMPLEMENTOR=\"Eclipse Adoptium\"\n"
     "IMPLEMENTOR_VERSION=\"Temurin-21.0.5+11\"\n",

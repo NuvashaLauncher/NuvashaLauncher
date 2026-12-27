@@ -26,112 +26,192 @@
 static gboolean
 symlink_target_stays_inside_root (const char *rel_link_path, const char *target)
 {
-  gint depth = 0;
-  g_autofree char *parent = NULL;
-  const char *p;
-
-  if (target == NULL || *target == '\0' || target[0] == '/' || strchr (target, '\\') != NULL)
+  if (target == NULL || !*target || *target == '/' || strchr (target, '\\') != NULL)
     return FALSE;
 
-  parent = g_path_get_dirname (rel_link_path);
-  if (g_strcmp0 (parent, ".") != 0)
-    {
-      p = parent;
-      while (*p != '\0')
-        {
-          const char *slash = strchr (p, '/');
-          depth++;
-          if (slash == NULL)
-            break;
-          p = slash + 1;
-        }
-    }
+  /* The link path has already passed the relative archive path checks. */
+  gint depth = 0;
+  for (const char *p = rel_link_path; *p; p++)
+    if (*p == '/')
+      depth++;
 
-  p = target;
-  while (*p != '\0')
+  const char *p = target;
+  while (*p)
     {
-      const char *slash = strchr (p, '/');
-      gsize len = slash != NULL ? (gsize) (slash - p) : strlen (p);
-
+      gsize len = strcspn (p, "/");
       if (len == 2 && p[0] == '.' && p[1] == '.')
         {
-          depth--;
-          if (depth < 0)
+          if (--depth < 0)
             return FALSE;
         }
-      else if (len > 0 && !(len == 1 && p[0] == '.'))
-        {
-          depth++;
-        }
-
-      if (slash == NULL)
-        break;
-      p = slash + 1;
+      else if (len > 0 && !(len == 1 && *p == '.'))
+        depth++;
+      p += len;
+      p += strspn (p, "/");
     }
-
   return TRUE;
 }
 
 static char *
 strip_top_directory (const char *raw_name, char **top_prefix, gboolean *is_root_dir)
 {
-  const char *p = raw_name;
-  const char *slash;
-  gsize prefix_len;
-  const char *rest;
-  gsize rest_len;
-
   *is_root_dir = FALSE;
-
-  if (p == NULL)
+  if (raw_name == NULL)
     return NULL;
 
-  while (p[0] == '.' && p[1] == '/')
+  const char *p = raw_name;
+  while (g_str_has_prefix (p, "./"))
     p += 2;
-
-  if (*p == '\0' || g_str_equal (p, "."))
+  if (!*p || g_str_equal (p, "."))
     {
       *is_root_dir = TRUE;
       return NULL;
     }
 
-  if (*p == '/')
-    return NULL;
-
-  slash = strchr (p, '/');
-  if (slash == NULL)
-    {
-      if (*top_prefix == NULL)
-        *top_prefix = g_strdup (p);
-      if (g_strcmp0 (*top_prefix, p) == 0)
-        {
-          *is_root_dir = TRUE;
-          return NULL;
-        }
-      return NULL;
-    }
-
-  prefix_len = (gsize) (slash - p);
+  gsize prefix_len = strcspn (p, "/");
   if (prefix_len == 0)
     return NULL;
-
   if (*top_prefix == NULL)
     *top_prefix = g_strndup (p, prefix_len);
   else if (strlen (*top_prefix) != prefix_len || strncmp (*top_prefix, p, prefix_len) != 0)
     return NULL;
 
-  rest = slash + 1;
-  rest_len = strlen (rest);
-  while (rest_len > 0 && rest[rest_len - 1] == '/')
-    rest_len--;
+  const char *rest = p + prefix_len;
+  if (*rest == '/')
+    rest++;
+  gsize len = strlen (rest);
+  while (len > 0 && rest[len - 1] == '/')
+    len--;
+  *is_root_dir = len == 0;
+  return *is_root_dir ? NULL : g_strndup (rest, len);
+}
 
-  if (rest_len == 0)
+static gboolean
+archive_error (GError **error, const char *message)
+{
+  g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                       NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE, message);
+  return FALSE;
+}
+
+static gboolean
+extraction_cancelled (GCancellable *cancellable, GError **error)
+{
+  if (!g_cancellable_is_cancelled (cancellable))
+    return FALSE;
+  g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                       NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_CANCELLED, "download cancelled");
+  return TRUE;
+}
+
+static gboolean
+write_archive_blocks (struct archive *archive, int fd, guint64 *total_bytes,
+                      GCancellable *cancellable, GError **error)
+{
+  const void *block;
+  size_t size;
+  la_int64_t offset;
+  int status;
+  while ((status = archive_read_data_block (archive, &block, &size, &offset)) == ARCHIVE_OK ||
+         status == ARCHIVE_WARN)
     {
-      *is_root_dir = TRUE;
-      return NULL;
+      if (extraction_cancelled (cancellable, error))
+        return FALSE;
+      if (size > JAVA_DOWNLOAD_MAX_UNPACKED_SIZE - *total_bytes)
+        return archive_error (error, "Java archive exceeds maximum unpacked size");
+
+      *total_bytes += size;
+      g_autoptr (GError) write_error = NULL;
+      if (!nuvashalauncher_fs_write_all_fd (fd, block, size, NULL, &write_error))
+        {
+          g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO, write_error->message);
+          return FALSE;
+        }
+    }
+  if (status == ARCHIVE_EOF)
+    return TRUE;
+  g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
+               "cannot extract file: %s", archive_error_string (archive));
+  return FALSE;
+}
+
+static gboolean
+extract_link (struct archive_entry *header, const char *dest_dir, const char *rel_path,
+              GPtrArray *created_symlinks, GError **error)
+{
+  const char *link_target = archive_entry_symlink (header);
+  g_autofree char *parent_rel = g_path_get_dirname (rel_path);
+  g_autofree char *base_name = g_path_get_basename (rel_path);
+
+  if (!symlink_target_stays_inside_root (rel_path, link_target))
+    {
+      g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                   NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
+                   "Java archive contains an unsafe symbolic link: %s",
+                   rel_path);
+      return FALSE;
     }
 
-  return g_strndup (rest, rest_len);
+  gboolean at_root = g_str_equal (parent_rel, ".");
+  if (!at_root && !nuvashalauncher_fs_make_directory_tree_nofollow (dest_dir, parent_rel, 0755, error))
+    return FALSE;
+  g_autofree char *parent_abs = at_root ? g_strdup (dest_dir)
+                                        : g_build_filename (dest_dir, parent_rel, NULL);
+  int dir_fd = nuvashalauncher_fs_open_directory_nofollow (parent_abs, error);
+  if (dir_fd < 0)
+    return FALSE;
+
+  int result = symlinkat (link_target, dir_fd, base_name);
+  int saved = errno;
+  close (dir_fd);
+  if (result < 0 && saved != EEXIST)
+    {
+      g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                   NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
+                   "cannot create symbolic link: %s", g_strerror (saved));
+      return FALSE;
+    }
+  g_ptr_array_add (created_symlinks, g_build_filename (parent_abs, base_name, NULL));
+  return TRUE;
+}
+
+static gboolean
+validate_links (const char *dest_dir, GPtrArray *links, GError **error)
+{
+  if (links->len == 0)
+    return TRUE;
+
+  g_autofree char *root = realpath (dest_dir, NULL);
+  if (root == NULL)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                           NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
+                           "cannot resolve extraction directory");
+      return FALSE;
+    }
+
+  for (guint i = 0; i < links->len; i++)
+    {
+      const char *path = g_ptr_array_index (links, i);
+      g_autofree char *resolved = realpath (path, NULL);
+      if (resolved != NULL && (g_str_equal (resolved, root) ||
+          (g_str_has_prefix (resolved, root) && resolved[strlen (root)] == G_DIR_SEPARATOR)))
+        continue;
+
+      int saved = errno;
+      g_unlink (path);
+      if (resolved != NULL)
+        return archive_error (error, "Java archive contains a symbolic link escaping the target directory");
+      if (saved == ENOENT)
+        return archive_error (error, "Java archive contains a dangling symbolic link");
+      g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                   NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
+                   "Java archive contains an invalid symbolic link: %s", g_strerror (saved));
+      return FALSE;
+    }
+  return TRUE;
 }
 
 static gboolean
@@ -179,27 +259,16 @@ extract_temurin_tar_gz (const char *archive_path,
       gboolean is_root_dir = FALSE;
       g_autofree char *rel_path = NULL;
 
-      if (g_cancellable_is_cancelled (cancellable))
-        {
-          g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_CANCELLED,
-                               "download cancelled");
-          goto out;
-        }
-
+      if (extraction_cancelled (cancellable, error))
+        goto out;
       if (++entries > JAVA_DOWNLOAD_MAX_ENTRIES)
         {
-          g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                               "Java archive contains too many entries");
+          archive_error (error, "Java archive contains too many entries");
           goto out;
         }
-
       if (archive_entry_hardlink (header) != NULL)
         {
-          g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                               "Java archive contains an unsupported hard link");
+          archive_error (error, "Java archive contains an unsupported hard link");
           goto out;
         }
 
@@ -211,9 +280,7 @@ extract_temurin_tar_gz (const char *archive_path,
         {
           if (archive_read_data_skip (archive) != ARCHIVE_OK)
             {
-              g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                                   NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                                   "Java archive is truncated");
+              archive_error (error, "Java archive is truncated");
               goto out;
             }
           continue;
@@ -240,112 +307,28 @@ extract_temurin_tar_gz (const char *archive_path,
           int out_fd = nuvashalauncher_fs_open_file_nofollow (
             dest_dir, rel_path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC,
             0755, file_mode, error);
-          const void *block = NULL;
-          size_t block_size = 0;
-          la_int64_t offset = 0;
-          int data_status;
-
           if (out_fd < 0)
             goto out;
-
-          while ((data_status = archive_read_data_block (archive, &block,
-                                                         &block_size, &offset)) == ARCHIVE_OK ||
-                 data_status == ARCHIVE_WARN)
-            {
-              if (g_cancellable_is_cancelled (cancellable))
-                {
-                  close (out_fd);
-                  g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                                       NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_CANCELLED,
-                                       "download cancelled");
-                  goto out;
-                }
-
-              if (block_size > JAVA_DOWNLOAD_MAX_UNPACKED_SIZE - total_bytes)
-                {
-                  close (out_fd);
-                  g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                                       NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                                       "Java archive exceeds maximum unpacked size");
-                  goto out;
-                }
-
-              total_bytes += block_size;
-              g_autoptr (GError) write_err = NULL;
-              if (!nuvashalauncher_fs_write_all_fd (out_fd, block, block_size, NULL, &write_err))
-                {
-                  g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
-                               "%s", write_err->message);
-                  close (out_fd);
-                  goto out;
-                }
-            }
-
-          if (close (out_fd) != 0)
+          gboolean written = write_archive_blocks (archive, out_fd, &total_bytes, cancellable, error);
+          int closed = close (out_fd);
+          if (!written)
+            goto out;
+          if (closed != 0)
             {
               g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
                            NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
                            "cannot close extracted file: %s", g_strerror (errno));
               goto out;
             }
-          if (data_status != ARCHIVE_EOF)
-            {
-              g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                           "cannot extract file: %s", archive_error_string (archive));
-              goto out;
-            }
         }
       else if (filetype == AE_IFLNK)
         {
-          const char *link_target = archive_entry_symlink (header);
-          g_autofree char *parent_rel = g_path_get_dirname (rel_path);
-          g_autofree char *base_name = g_path_get_basename (rel_path);
-          g_autofree char *parent_abs = NULL;
-          int dir_fd = -1;
-
-          if (!symlink_target_stays_inside_root (rel_path, link_target))
-            {
-              g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                           "Java archive contains an unsafe symbolic link: %s",
-                           rel_path);
-              goto out;
-            }
-
-          if (g_strcmp0 (parent_rel, ".") != 0)
-            {
-              if (!nuvashalauncher_fs_make_directory_tree_nofollow (dest_dir, parent_rel, 0755, error))
-                goto out;
-              parent_abs = g_build_filename (dest_dir, parent_rel, NULL);
-            }
-          else
-            {
-              parent_abs = g_strdup (dest_dir);
-            }
-
-          dir_fd = nuvashalauncher_fs_open_directory_nofollow (parent_abs, error);
-          if (dir_fd < 0)
+          if (!extract_link (header, dest_dir, rel_path, created_symlinks, error))
             goto out;
-
-          if (symlinkat (link_target, dir_fd, base_name) < 0 && errno != EEXIST)
-            {
-              int saved = errno;
-              close (dir_fd);
-              g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
-                           "cannot create symbolic link: %s", g_strerror (saved));
-              goto out;
-            }
-          close (dir_fd);
-          g_ptr_array_add (created_symlinks, g_build_filename (parent_abs, base_name, NULL));
         }
       else
         {
-          g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                               "Java archive contains an unsupported entry type");
+          archive_error (error, "Java archive contains an unsupported entry type");
           goto out;
         }
     }
@@ -358,70 +341,11 @@ extract_temurin_tar_gz (const char *archive_path,
       goto out;
     }
 
-  if (created_symlinks->len > 0)
-    {
-      g_autofree char *real_root = realpath (dest_dir, NULL);
-      gsize root_len = real_root != NULL ? strlen (real_root) : 0;
-
-      if (real_root == NULL)
-        {
-          g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
-                               "cannot resolve extraction directory");
-          goto out;
-        }
-
-      for (guint i = 0; i < created_symlinks->len; i++)
-        {
-          const char *link_path = g_ptr_array_index (created_symlinks, i);
-          g_autofree char *resolved = realpath (link_path, NULL);
-
-          if (resolved != NULL)
-            {
-              gboolean inside = g_strcmp0 (resolved, real_root) == 0 ||
-                                (g_str_has_prefix (resolved, real_root) &&
-                                 resolved[root_len] == G_DIR_SEPARATOR);
-              if (!inside)
-                {
-                  g_unlink (link_path);
-                  g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                                       NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                                       "Java archive contains a symbolic link escaping the target directory");
-                  goto out;
-                }
-            }
-          else if (errno != ENOENT)
-            {
-              g_unlink (link_path);
-              g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                           "Java archive contains an invalid symbolic link: %s",
-                           g_strerror (errno));
-              goto out;
-            }
-          else
-            {
-              /* Dangling symlink: reject it so chained relative links cannot
-               * point outside the extraction root to a non-existent path. */
-              g_unlink (link_path);
-              g_set_error_literal (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                                   NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
-                                   "Java archive contains a dangling symbolic link");
-              goto out;
-            }
-        }
-    }
-
-  ok = TRUE;
+  ok = validate_links (dest_dir, created_symlinks, error);
 
 out:
-  if (archive != NULL)
-    {
-      archive_read_close (archive);
-      archive_read_free (archive);
-    }
-  if (fd >= 0)
-    close (fd);
+  archive_read_free (archive);
+  close (fd);
   return ok;
 }
 

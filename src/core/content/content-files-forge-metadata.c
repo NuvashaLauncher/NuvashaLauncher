@@ -13,82 +13,58 @@
 
 #define json_string_member(obj, name) nuvashalauncher_json_object_dup_string ((obj), (name))
 
-char *
-nuvashalauncher_content_toml_string (const char *contents, const char *key)
+static char *
+read_quoted_value (const char *start)
 {
-  const char *p = contents;
-  gsize key_length = strlen (key);
-
-  while (*p != '\0')
+  char quote = *start;
+  if (start[1] == quote && start[2] == quote)
     {
-      /* Advance to the start of the current line's content, skipping leading whitespace. */
-      while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
-        p++;
-      if (*p == '\0')
-        break;
-      /* Skip full-line comments. */
-      if (*p == '#')
-        {
-          const char *nl = strchr (p, '\n');
-          if (nl == NULL)
-            break;
-          p = nl + 1;
-          continue;
-        }
+      char delimiter[] = { quote, quote, quote, '\0' };
+      start += 3;
+      if (*start == '\r')
+        start++;
+      if (*start == '\n')
+        start++;
+      const char *end = strstr (start, delimiter);
+      return end != NULL ? g_strndup (start, end - start) : NULL;
+    }
 
-      if (strncmp (p, key, key_length) == 0 &&
-          !g_ascii_isalnum (p[key_length]) && p[key_length] != '_')
-        {
-          const char *start = p + key_length;
-          while (*start == ' ' || *start == '\t')
-            start++;
-          if (*start == '=')
-            {
-              start++;
-              while (*start == ' ' || *start == '\t')
-                start++;
-              if ((start[0] == '\'' && start[1] == '\'' && start[2] == '\'') ||
-                  (start[0] == '"' && start[1] == '"' && start[2] == '"'))
-                {
-                  char q = start[0];
-                  char delim[4] = { q, q, q, '\0' };
-                  start += 3;
-                  if (*start == '\r')
-                    start++;
-                  if (*start == '\n')
-                    start++;
-                  const char *end = strstr (start, delim);
-                  return end != NULL ? g_strndup (start, (gsize) (end - start)) : NULL;
-                }
-              if (*start == '"' || *start == '\'')
-                {
-                  char quote = *start++;
-                  const char *end = start;
-                  while (*end != '\0' && *end != '\n')
-                    {
-                      if (quote == '"' && *end == '\\' && end[1] != '\0')
-                        {
-                          end += 2;
-                          continue;
-                        }
-                      if (*end == quote)
-                        return g_strndup (start, (gsize) (end - start));
-                      end++;
-                    }
-                  return NULL;
-                }
-            }
-        }
-
-      /* Skip to the next line. */
-      const char *nl = strchr (p, '\n');
-      if (nl == NULL)
-        break;
-      p = nl + 1;
+  start++;
+  for (const char *end = start; *end != '\0' && *end != '\n'; end++)
+    {
+      if (*end == quote)
+        return g_strndup (start, end - start);
+      if (quote == '"' && *end == '\\' && end[1] != '\0')
+        end++;
     }
   return NULL;
 }
 
+char *
+nuvashalauncher_content_toml_string (const char *contents, const char *key)
+{
+  gsize key_length = strlen (key);
+  const char *next;
+  for (const char *line = contents; line != NULL; line = next)
+    {
+      next = strchr (line, '\n');
+      if (next != NULL)
+        next++;
+
+      const char *p = line + strspn (line, " \t\r");
+      if (*p == '#' || strncmp (p, key, key_length) != 0)
+        continue;
+      p += key_length;
+      p += strspn (p, " \t");
+      if (*p != '=')
+        continue;
+      p++;
+      p += strspn (p, " \t");
+      if (*p == '"' || *p == '\'')
+        return read_quoted_value (p);
+    }
+  return NULL;
+}
 
 /* Escape raw control characters inside JSON strings so lenient 1.12.2
  * mcmod.info files (written for Forge's Gson) parse with json-glib. */
@@ -330,10 +306,9 @@ manifest_implementation_version_from_bytes (const guint8 *data, gsize len)
     {
       if (g_ascii_strncasecmp (lines[i], "Implementation-Version:", 23) == 0)
         {
-          char *val = g_strdup (g_strstrip (lines[i] + 23));
+          const char *val = g_strstrip (lines[i] + 23);
           if (*val != '\0')
-            return val;
-          g_free (val);
+            return g_strdup (val);
         }
     }
   return NULL;

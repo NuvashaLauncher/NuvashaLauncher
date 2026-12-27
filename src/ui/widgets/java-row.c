@@ -144,7 +144,8 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
   GPtrArray *ids = g_ptr_array_new_with_free_func (g_free);
   const NuvashaLauncherJava *fallback = NULL;
   g_autofree char *wanted_real = NULL;
-  guint position = GTK_INVALID_LIST_POSITION;
+  guint position = 0;
+  gboolean detected = FALSE;
 
   if (self->wanted != NULL && *self->wanted != '\0' &&
       !nuvashalauncher_java_is_executable (self->wanted))
@@ -153,7 +154,10 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
       g_clear_pointer (&self->probed, nuvashalauncher_java_free);
     }
 
-  wanted_real = self->wanted != NULL ? realpath (self->wanted, NULL) : NULL;
+  gboolean automatic = self->wanted == NULL || *self->wanted == '\0';
+  if (!automatic)
+    wanted_real = realpath (self->wanted, NULL);
+  const char *wanted_path = wanted_real != NULL ? wanted_real : self->wanted;
 
   /* The Java the automatic choice stands for: named in the first entry,
      and left out of the list below when it is one of the detected runtimes.
@@ -162,15 +166,13 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
   if (self->javas != NULL)
     fallback = nuvashalauncher_java_select (self->javas, NULL, self->required_major);
 
-  if (fallback == NULL && self->javas != NULL &&
-      (self->wanted == NULL || *self->wanted == '\0'))
+  if (fallback == NULL && self->javas != NULL && automatic)
     fallback = nuvashalauncher_java_best_compatible (self->javas, 0);
 
   if (fallback != NULL)
     {
       g_ptr_array_add (names, java_label (fallback));
       g_ptr_array_add (ids, NULL);
-      position = 0;
     }
 
   for (guint i = 0; self->javas != NULL && i < self->javas->len; i++)
@@ -178,8 +180,9 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
       NuvashaLauncherJava *java = g_ptr_array_index (self->javas, i);
       const char *real = java->real_executable != NULL
                            ? java->real_executable : java->executable;
-      gboolean is_wanted =
-        wanted_real != NULL && g_strcmp0 (real, wanted_real) == 0;
+      gboolean matches = g_strcmp0 (real, wanted_path) == 0;
+      gboolean is_wanted = wanted_real != NULL && matches;
+      detected |= matches;
 
       /* The runtime the automatic choice resolves to is the first entry;
          it does not belong in the list again, unless the instance itself
@@ -210,28 +213,14 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
       g_ptr_array_add (names, g_strdup (_("Add Java runtime")));
       self->add_index = names->len - 1;
     }
-
-  /* Keep one blank item when detection found nothing. AdwComboRow uses the
-   * model to keep the row enabled, while the error is shown only in the
-   * subtitle and the real recovery action is the suffix button. */
-  if (names->len == 0)
-    {
-      g_ptr_array_add (names, g_strdup (""));
-      position = 0;
-    }
-
+  else
+    /* Keep the row enabled so the suffix button can add a runtime. */
+    g_ptr_array_add (names, g_strdup (""));
 
   g_clear_pointer (&self->ids, g_ptr_array_unref);
   self->ids = ids;
-  self->automatic_selection = (self->wanted == NULL || *self->wanted == '\0');
+  self->automatic_selection = automatic;
   self->ready = TRUE;
-
-  /* Keep a real item selected so the popup is usable even when no exact
-     automatic runtime exists. */
-  if (position == GTK_INVALID_LIST_POSITION && names->len > 0 && ids->len > 0)
-    position = 0;
-
-  /* Filled in below, once the model carries the entry this points at. */
   self->restore = position;
   put_model (self, names, position, fallback ? fallback->executable : NULL);
 
@@ -241,47 +230,17 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
   gtk_widget_set_visible (GTK_WIDGET (self->retry), FALSE);
   adw_action_row_set_subtitle (ADW_ACTION_ROW (self), NULL);
 
-  /* A wanted path detection never saw needs a probe. */
-  if (self->wanted != NULL && *self->wanted != '\0' && !self->probe_started &&
-       self->probed == NULL &&
-       (position == GTK_INVALID_LIST_POSITION || position == 0))
+  if (!automatic && !detected && !self->probe_started && self->probed == NULL)
     {
-      g_autofree char *wanted_path_real = realpath (self->wanted, NULL);
-      gboolean found = FALSE;
-
-      for (guint i = 0; self->javas != NULL && i < self->javas->len; i++)
-        {
-          NuvashaLauncherJava *java = g_ptr_array_index (self->javas, i);
-          const char *real = java->real_executable != NULL
-                               ? java->real_executable : java->executable;
-
-          if (g_strcmp0 (real,
-                          wanted_path_real != NULL ? wanted_path_real : self->wanted) == 0)
-            {
-              found = TRUE;
-              break;
-            }
-        }
-
-      if (!found)
-        {
-          JavaAsk *ask = g_new0 (JavaAsk, 1);
-
-          self->probe_started = TRUE;
-          ask->row = g_object_ref (self);
-          ask->operation = nuvashalauncher_java_probe_async (
-            self->wanted, nuvashalauncher_java_row_custom_loaded,
-                                                 ask);
-          nuvashalauncher_task_scope_follow_cancellable (ask->operation,
-                                             self->cancellable);
-          self->operation = ask->operation;
-        }
+      JavaAsk *ask = g_new0 (JavaAsk, 1);
+      self->probe_started = TRUE;
+      ask->row = g_object_ref (self);
+      ask->operation = nuvashalauncher_java_probe_async (
+        self->wanted, nuvashalauncher_java_row_custom_loaded, ask);
+      nuvashalauncher_task_scope_follow_cancellable (ask->operation, self->cancellable);
+      self->operation = ask->operation;
     }
 }
-
-/* ---------------------------------------------------------- *
- * Async completion
- * ---------------------------------------------------------- */
 
 /* ---------------------------------------------------------- *
  * Public API

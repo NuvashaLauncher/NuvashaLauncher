@@ -40,37 +40,38 @@ read_u8 (NbtReader *r, guint8 *out, GError **error)
   return read_bytes (r, out, 1, error);
 }
 
+/* Copy the decoded bits so signed integers and floating-point tags
+ * can share the same readers without aliasing or numeric conversion. */
 static gboolean
-read_u16_be (NbtReader *r, guint16 *out, GError **error)
+read_bits16_be (NbtReader *r, void *out, GError **error)
 {
-  guint8 buf[2];
-  if (!read_bytes (r, buf, 2, error))
+  guint16 bits;
+  if (!read_bytes (r, &bits, sizeof bits, error))
     return FALSE;
-  *out = ((guint16) buf[0] << 8) | (guint16) buf[1];
+  bits = GUINT16_FROM_BE (bits);
+  memcpy (out, &bits, sizeof bits);
   return TRUE;
 }
 
 static gboolean
-read_u32_be (NbtReader *r, guint32 *out, GError **error)
+read_bits32_be (NbtReader *r, void *out, GError **error)
 {
-  guint8 buf[4];
-  if (!read_bytes (r, buf, 4, error))
+  guint32 bits;
+  if (!read_bytes (r, &bits, sizeof bits, error))
     return FALSE;
-  *out = ((guint32) buf[0] << 24) | ((guint32) buf[1] << 16) |
-         ((guint32) buf[2] << 8) | (guint32) buf[3];
+  bits = GUINT32_FROM_BE (bits);
+  memcpy (out, &bits, sizeof bits);
   return TRUE;
 }
 
 static gboolean
-read_u64_be (NbtReader *r, guint64 *out, GError **error)
+read_bits64_be (NbtReader *r, void *out, GError **error)
 {
-  guint8 buf[8];
-  if (!read_bytes (r, buf, 8, error))
+  guint64 bits;
+  if (!read_bytes (r, &bits, sizeof bits, error))
     return FALSE;
-  *out = ((guint64) buf[0] << 56) | ((guint64) buf[1] << 48) |
-         ((guint64) buf[2] << 40) | ((guint64) buf[3] << 32) |
-         ((guint64) buf[4] << 24) | ((guint64) buf[5] << 16) |
-         ((guint64) buf[6] << 8) | (guint64) buf[7];
+  bits = GUINT64_FROM_BE (bits);
+  memcpy (out, &bits, sizeof bits);
   return TRUE;
 }
 
@@ -119,7 +120,7 @@ read_string (NbtReader *r, GError **error)
   guint16 len = 0;
   char *s = NULL;
 
-  if (!read_u16_be (r, &len, error))
+  if (!read_bits16_be (r, &len, error))
     return NULL;
   if (len > r->len - r->pos)
     {
@@ -339,57 +340,21 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
   switch (tag->type)
     {
     case NUVASHALAUNCHER_NBT_BYTE:
-      {
-        guint8 u = 0;
-        if (!read_u8 (r, &u, error))
-          return FALSE;
-        tag->v_byte = (gint8) u;
-        return TRUE;
-      }
+      return read_bytes (r, &tag->v_byte, 1, error);
     case NUVASHALAUNCHER_NBT_SHORT:
-      {
-        guint16 u = 0;
-        if (!read_u16_be (r, &u, error))
-          return FALSE;
-        tag->v_short = (gint16) u;
-        return TRUE;
-      }
+      return read_bits16_be (r, &tag->v_short, error);
     case NUVASHALAUNCHER_NBT_INT:
-      {
-        guint32 u = 0;
-        if (!read_u32_be (r, &u, error))
-          return FALSE;
-        tag->v_int = (gint32) u;
-        return TRUE;
-      }
+      return read_bits32_be (r, &tag->v_int, error);
     case NUVASHALAUNCHER_NBT_LONG:
-      {
-        guint64 u = 0;
-        if (!read_u64_be (r, &u, error))
-          return FALSE;
-        tag->v_long = (gint64) u;
-        return TRUE;
-      }
+      return read_bits64_be (r, &tag->v_long, error);
     case NUVASHALAUNCHER_NBT_FLOAT:
-      {
-        guint32 u = 0;
-        if (!read_u32_be (r, &u, error))
-          return FALSE;
-        memcpy (&tag->v_float, &u, sizeof u);
-        return TRUE;
-      }
+      return read_bits32_be (r, &tag->v_float, error);
     case NUVASHALAUNCHER_NBT_DOUBLE:
-      {
-        guint64 u = 0;
-        if (!read_u64_be (r, &u, error))
-          return FALSE;
-        memcpy (&tag->v_double, &u, sizeof u);
-        return TRUE;
-      }
+      return read_bits64_be (r, &tag->v_double, error);
     case NUVASHALAUNCHER_NBT_BYTE_ARRAY:
       {
         guint32 ulen = 0;
-        if (!read_u32_be (r, &ulen, error))
+        if (!read_bits32_be (r, &ulen, error))
           return FALSE;
         gint32 slen = (gint32) ulen;
         if (slen < 0 || (gsize) slen > r->len - r->pos)
@@ -409,7 +374,7 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
       {
         guint8 elem_u = 0;
         guint32 ulen = 0;
-        if (!read_u8 (r, &elem_u, error) || !read_u32_be (r, &ulen, error))
+        if (!read_u8 (r, &elem_u, error) || !read_bits32_be (r, &ulen, error))
           return FALSE;
         gint32 slen = (gint32) ulen;
         if (slen < 0 || elem_u > NUVASHALAUNCHER_NBT_LONG_ARRAY)
@@ -458,7 +423,7 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
         gboolean wide = tag->type == NUVASHALAUNCHER_NBT_LONG_ARRAY;
         gsize width = wide ? sizeof (gint64) : sizeof (gint32);
         guint32 count;
-        if (!read_u32_be (r, &count, error))
+        if (!read_bits32_be (r, &count, error))
           return FALSE;
         if (count > G_MAXINT32 || count > (r->len - r->pos) / width)
           {

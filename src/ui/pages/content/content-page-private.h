@@ -210,6 +210,7 @@ void nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *se
 const char *version_name_of (NuvashaLauncherCatalogVersion *version);
 gboolean nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
                                                    NuvashaLauncherContentFile *file);
+gboolean content_is_curseforge_project_id (const char *project_id);
 const char *nuvashalauncher_content_page_file_display_name (NuvashaLauncherContentFile *file);
 void nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
                                                NuvashaLauncherContentFile *file);

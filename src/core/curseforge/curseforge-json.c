@@ -55,13 +55,13 @@ nuvashalauncher_curseforge_loader_type_from_string (const char *loader)
   if (loader == NULL)
     return 0;
   if (g_ascii_strcasecmp (loader, "forge") == 0)
-    return 1;
+    return CF_LOADER_FORGE;
   if (g_ascii_strcasecmp (loader, "fabric") == 0)
-    return 4;
+    return CF_LOADER_FABRIC;
   if (g_ascii_strcasecmp (loader, "quilt") == 0)
-    return 5;
+    return CF_LOADER_QUILT;
   if (g_ascii_strcasecmp (loader, "neoforge") == 0)
-    return 6;
+    return CF_LOADER_NEOFORGE;
   return 0;
 }
 

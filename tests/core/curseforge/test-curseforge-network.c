@@ -17,6 +17,9 @@ typedef struct {
 
 typedef struct {
   guint search_hits;
+  const char *loader;
+  const char *loaders;
+  const char *categories;
   guint fingerprint_hits;
 } MockServerStats;
 
@@ -40,7 +43,7 @@ static void
 mock_cf_handler (SoupServer        *server G_GNUC_UNUSED,
                  SoupServerMessage *msg,
                  const char        *path,
-                 GHashTable        *query G_GNUC_UNUSED,
+                 GHashTable        *query,
                  gpointer           user_data)
 {
   MockServerStats *stats = user_data;
@@ -57,7 +60,12 @@ mock_cf_handler (SoupServer        *server G_GNUC_UNUSED,
   if (g_str_equal (path, "/v1/mods/search"))
     {
       if (stats != NULL)
-        stats->search_hits++;
+        {
+          stats->search_hits++;
+          g_assert_cmpstr (g_hash_table_lookup (query, "modLoaderType"), ==, stats->loader);
+          g_assert_cmpstr (g_hash_table_lookup (query, "modLoaderTypes"), ==, stats->loaders);
+          g_assert_cmpstr (g_hash_table_lookup (query, "categoryIds"), ==, stats->categories);
+        }
       const char *body =
         "{\"data\":[{\"id\":12345,\"slug\":\"sodium\",\"name\":\"Sodium\","
         "\"summary\":\"Rendering engine\",\"downloadCount\":9999}],"
@@ -134,6 +142,22 @@ test_no_api_key_error (void)
 }
 
 static void
+check_search (NuvashaLauncherCurseforgeSearchQuery *query, MockServerStats *stats, guint hits)
+{
+  AsyncWait w = { .loop = g_main_loop_new (NULL, FALSE) };
+  NuvashaLauncherTaskScope *op =
+    nuvashalauncher_curseforge_search_async (query, on_search_done, &w);
+  g_main_loop_run (w.loop);
+  nuvashalauncher_task_scope_unref (op);
+  g_main_loop_unref (w.loop);
+  g_assert_no_error (w.error);
+  g_autoptr (NuvashaLauncherCurseforgeSearchResult) res = w.result;
+  g_assert_nonnull (res);
+  g_assert_cmpuint (res->projects->len, ==, 1);
+  g_assert_cmpuint (stats->search_hits, ==, hits);
+}
+
+static void
 test_mock_http_search_and_fingerprints (void)
 {
   g_autoptr (GError) error = NULL;
@@ -169,54 +193,32 @@ test_mock_http_search_and_fingerprints (void)
     .page_size = 20,
   };
 
-  /* 1. Search (cold miss -> writes to curseforge/api/) */
-  {
-    AsyncWait w = { .loop = g_main_loop_new (NULL, FALSE) };
-    NuvashaLauncherTaskScope *op =
-      nuvashalauncher_curseforge_search_async (&q, on_search_done, &w);
-    g_main_loop_run (w.loop);
-    nuvashalauncher_task_scope_unref (op);
-    g_main_loop_unref (w.loop);
-
-    g_assert_no_error (w.error);
-    g_assert_nonnull (w.result);
-    g_autoptr (NuvashaLauncherCurseforgeSearchResult) res = w.result;
-    g_assert_cmpuint (res->projects->len, ==, 1);
-    g_assert_cmpuint (stats.search_hits, ==, 1);
-  }
-
-  /* 1b. Repeat search hits disk cache without hitting the mock server */
-  {
-    AsyncWait w = { .loop = g_main_loop_new (NULL, FALSE) };
-    NuvashaLauncherTaskScope *op =
-      nuvashalauncher_curseforge_search_async (&q, on_search_done, &w);
-    g_main_loop_run (w.loop);
-    nuvashalauncher_task_scope_unref (op);
-    g_main_loop_unref (w.loop);
-
-    g_assert_no_error (w.error);
-    g_assert_nonnull (w.result);
-    g_autoptr (NuvashaLauncherCurseforgeSearchResult) res = w.result;
-    g_assert_cmpuint (res->projects->len, ==, 1);
-    g_assert_cmpuint (stats.search_hits, ==, 1);
-  }
-
-  /* 1c. Changing API key makes cached response from the old key ineligible */
+  stats.loader = "4";
+  check_search (&q, &stats, 1);
+  check_search (&q, &stats, 1); /* Cache hit until the API key changes. */
   nuvashalauncher_curseforge_set_api_key ("test-cf-key-2");
-  {
-    AsyncWait w = { .loop = g_main_loop_new (NULL, FALSE) };
-    NuvashaLauncherTaskScope *op =
-      nuvashalauncher_curseforge_search_async (&q, on_search_done, &w);
-    g_main_loop_run (w.loop);
-    nuvashalauncher_task_scope_unref (op);
-    g_main_loop_unref (w.loop);
+  check_search (&q, &stats, 2);
 
-    g_assert_no_error (w.error);
-    g_assert_nonnull (w.result);
-    g_autoptr (NuvashaLauncherCurseforgeSearchResult) res = w.result;
-    g_assert_cmpuint (res->projects->len, ==, 1);
-    g_assert_cmpuint (stats.search_hits, ==, 2);
-  }
+  g_autoptr (GPtrArray) loaders = g_ptr_array_new ();
+  g_ptr_array_add (loaders, "quilt");
+  g_ptr_array_add (loaders, "fabric");
+  g_ptr_array_add (loaders, "neoforge");
+  g_autoptr (GPtrArray) categories = g_ptr_array_new ();
+  g_ptr_array_add (categories, "42");
+  g_ptr_array_add (categories, "invalid");
+  g_ptr_array_add (categories, "43");
+  q.loaders = loaders;
+  q.category_ids = categories;
+  stats.loader = NULL;
+  stats.loaders = "[5,4,6,1]";
+  stats.categories = "[42,43]";
+  check_search (&q, &stats, 3);
+
+  /* Legacy Forge suppresses the whole loader filter, even after other IDs. */
+  q.minecraft_version = "1.12.2";
+  g_ptr_array_add (loaders, "forge");
+  stats.loaders = NULL;
+  check_search (&q, &stats, 4);
 
   /* Empty batches still finish asynchronously without contacting the server. */
   {
@@ -290,7 +292,8 @@ test_mock_http_search_and_fingerprints (void)
   /* Verify entries live under curseforge/api/ and never expose raw keys */
   g_autofree char *cf_api_dir =
     nuvashalauncher_cache_get_provider_api_directory (NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE);
-  g_assert_cmpuint (count_files_and_check_no_secret (cf_api_dir, "test-cf-key"), ==, 4);
+  g_assert_cmpuint (count_files_and_check_no_secret (cf_api_dir, "test-cf-key"), ==,
+                    stats.search_hits + stats.fingerprint_hits);
 
   nuvashalauncher_curseforge_client_clear_cache (
     nuvashalauncher_curseforge_client_get_default ());

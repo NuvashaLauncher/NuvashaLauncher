@@ -68,8 +68,8 @@ cf_fingerprint_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   g_task_return_boolean (task, TRUE);
 }
 
-static gboolean
-is_curseforge_project_id (const char *project_id)
+gboolean
+content_is_curseforge_project_id (const char *project_id)
 {
   if (project_id == NULL || *project_id == '\0')
     return FALSE;
@@ -85,7 +85,7 @@ file_is_curseforge (const NuvashaLauncherContentFile *file)
     return FALSE;
   if (g_strcmp0 (file->provider, "CurseForge") == 0)
     return TRUE;
-  return is_curseforge_project_id (file->project_id);
+  return content_is_curseforge_project_id (file->project_id);
 }
 
 static void identify_start (IdentifyRun *run);

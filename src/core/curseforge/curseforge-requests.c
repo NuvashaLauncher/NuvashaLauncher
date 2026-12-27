@@ -487,6 +487,72 @@ parse_search_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSED, GE
   return nuvashalauncher_curseforge_parse_search (json, length, error);
 }
 
+static void
+append_text_filter (GString *url, const char *key, const char *value)
+{
+  if (value == NULL || !*value)
+    return;
+  g_string_append_printf (url, "&%s=", key);
+  g_string_append_uri_escaped (url, value, NULL, FALSE);
+}
+
+static void
+add_loader_id (GPtrArray *ids, guint id)
+{
+  if (id != 0 && !g_ptr_array_find (ids, GUINT_TO_POINTER (id), NULL))
+    g_ptr_array_add (ids, GUINT_TO_POINTER (id));
+}
+
+/* Search supports several IDs. File listings only support one, so leave
+ * broader queries to the client-side compatibility check. */
+static void
+append_loader_filter (GString *url, const char *minecraft, const char *loader,
+                      GPtrArray *loaders, gboolean allow_multiple)
+{
+  g_autoptr (GPtrArray) ids = g_ptr_array_new ();
+  guint count = loaders != NULL ? loaders->len : 1;
+  for (guint i = 0; i < count; i++)
+    {
+      const char *name = loaders != NULL ? g_ptr_array_index (loaders, i) : loader;
+      guint id = nuvashalauncher_curseforge_loader_type_from_string (name);
+      /* Older Forge mods frequently have no loader tag. */
+      if (id == CF_LOADER_FORGE && nuvashalauncher_curseforge_mc_version_is_legacy (minecraft))
+        return;
+      add_loader_id (ids, id);
+      if (id == CF_LOADER_QUILT)
+        add_loader_id (ids, CF_LOADER_FABRIC);
+      if (id == CF_LOADER_NEOFORGE && g_strcmp0 (minecraft, "1.20.1") == 0)
+        add_loader_id (ids, CF_LOADER_FORGE);
+    }
+
+  if (ids->len == 1)
+    g_string_append_printf (url, "&modLoaderType=%u", GPOINTER_TO_UINT (ids->pdata[0]));
+  else if (allow_multiple && ids->len > 1)
+    {
+      g_string_append (url, "&modLoaderTypes=%5B");
+      for (guint i = 0; i < ids->len; i++)
+        g_string_append_printf (url, "%s%u", i ? "," : "", GPOINTER_TO_UINT (ids->pdata[i]));
+      g_string_append (url, "%5D");
+    }
+}
+
+static void
+append_category_filter (GString *url, GPtrArray *categories)
+{
+  gboolean added = FALSE;
+  for (guint i = 0; categories != NULL && i < categories->len; i++)
+    {
+      const char *id = g_ptr_array_index (categories, i);
+      if (id == NULL || !*id || id[strspn (id, "0123456789")])
+        continue;
+      g_string_append (url, added ? "," : "&categoryIds=%5B");
+      g_string_append (url, id);
+      added = TRUE;
+    }
+  if (added)
+    g_string_append (url, "%5D");
+}
+
 NuvashaLauncherTaskScope *
 nuvashalauncher_curseforge_search_async (const NuvashaLauncherCurseforgeSearchQuery *query,
                                          GAsyncReadyCallback                         callback,
@@ -511,8 +577,7 @@ nuvashalauncher_curseforge_search_async (const NuvashaLauncherCurseforgeSearchQu
         scope, empty, (GDestroyNotify) nuvashalauncher_curseforge_search_result_free);
       return scope;
     }
-  if (index + page_size > NUVASHALAUNCHER_CURSEFORGE_MAX_RESULTS)
-    page_size = NUVASHALAUNCHER_CURSEFORGE_MAX_RESULTS - index;
+  page_size = MIN (page_size, NUVASHALAUNCHER_CURSEFORGE_MAX_RESULTS - index);
 
   g_autoptr (GString) url = g_string_new (nuvashalauncher_curseforge_get_base_url ());
   g_string_append_printf (url, "/mods/search?gameId=%u&classId=%u&index=%u&pageSize=%u&sortOrder=desc",
@@ -521,115 +586,11 @@ nuvashalauncher_curseforge_search_async (const NuvashaLauncherCurseforgeSearchQu
   if (query->sort_field > 0)
     g_string_append_printf (url, "&sortField=%u", query->sort_field);
 
-  if (query->query != NULL && query->query[0] != '\0')
-    {
-      g_autofree char *escaped = g_uri_escape_string (query->query, NULL, FALSE);
-      g_string_append_printf (url, "&searchFilter=%s", escaped);
-    }
-
-  if (query->minecraft_version != NULL && query->minecraft_version[0] != '\0')
-    {
-      g_autofree char *escaped = g_uri_escape_string (query->minecraft_version, NULL, FALSE);
-      g_string_append_printf (url, "&gameVersion=%s", escaped);
-    }
-
-  /* Only mods and modpacks carry modLoaderType tags on CurseForge.
-   * On legacy Minecraft (< 1.14) with Forge, omit modLoaderType because many
-   * older Forge mods are untagged in CurseForge metadata. */
-  if (query->type == NUVASHALAUNCHER_CONTENT_MOD ||
-      query->type == NUVASHALAUNCHER_CONTENT_MODPACK)
-    {
-      gboolean legacy = nuvashalauncher_curseforge_mc_version_is_legacy (query->minecraft_version);
-      gboolean is_1201 = (g_strcmp0 (query->minecraft_version, "1.20.1") == 0);
-      g_autoptr (GArray) ids = g_array_new (FALSE, FALSE, sizeof (guint));
-      gboolean has_legacy_forge = FALSE;
-
-      if (query->loaders != NULL)
-        {
-          for (guint i = 0; i < query->loaders->len; i++)
-            {
-              guint lt = nuvashalauncher_curseforge_loader_type_from_string (
-                g_ptr_array_index (query->loaders, i));
-              if (lt == 1 && legacy)
-                {
-                  has_legacy_forge = TRUE;
-                  break;
-                }
-              if (lt > 0)
-                {
-                  g_array_append_val (ids, lt);
-                  if (lt == 5) { guint f = 4; g_array_append_val (ids, f); }
-                  if (lt == 6 && is_1201) { guint fg = 1; g_array_append_val (ids, fg); }
-                }
-            }
-        }
-      else
-        {
-          guint lt = nuvashalauncher_curseforge_loader_type_from_string (query->loader);
-          if (lt == 1 && legacy)
-            has_legacy_forge = TRUE;
-          else if (lt > 0)
-            {
-              g_array_append_val (ids, lt);
-              if (lt == 5) { guint f = 4; g_array_append_val (ids, f); }
-              if (lt == 6 && is_1201) { guint fg = 1; g_array_append_val (ids, fg); }
-            }
-        }
-
-      if (!has_legacy_forge)
-        {
-          /* Deduplicate loader IDs. */
-          g_autoptr (GArray) uniq = g_array_new (FALSE, FALSE, sizeof (guint));
-          for (guint i = 0; i < ids->len; i++)
-            {
-              guint v = g_array_index (ids, guint, i);
-              gboolean dup = FALSE;
-              for (guint j = 0; j < uniq->len; j++)
-                if (g_array_index (uniq, guint, j) == v) { dup = TRUE; break; }
-              if (!dup)
-                g_array_append_val (uniq, v);
-            }
-          if (uniq->len == 1)
-            {
-              g_string_append_printf (url, "&modLoaderType=%u", g_array_index (uniq, guint, 0));
-            }
-          else if (uniq->len > 1)
-            {
-              g_string_append (url, "&modLoaderTypes=%5B");
-              for (guint i = 0; i < uniq->len; i++)
-                {
-                  if (i > 0)
-                    g_string_append_c (url, ',');
-                  g_string_append_printf (url, "%u", g_array_index (uniq, guint, i));
-                }
-              g_string_append (url, "%5D");
-            }
-        }
-    }
-
-  if (query->category_ids != NULL && query->category_ids->len > 0)
-    {
-      guint added = 0;
-      for (guint i = 0; i < query->category_ids->len; i++)
-        {
-          const char *cid = g_ptr_array_index (query->category_ids, i);
-          if (cid == NULL || cid[0] == '\0')
-            continue;
-          gboolean digits = TRUE;
-          for (const char *p = cid; *p != '\0'; p++)
-            if (!g_ascii_isdigit (*p)) { digits = FALSE; break; }
-          if (!digits)
-            continue;
-          if (added == 0)
-            g_string_append (url, "&categoryIds=%5B");
-          else
-            g_string_append_c (url, ',');
-          g_string_append (url, cid);
-          added++;
-        }
-      if (added > 0)
-        g_string_append (url, "%5D");
-    }
+  append_text_filter (url, "searchFilter", query->query);
+  append_text_filter (url, "gameVersion", query->minecraft_version);
+  if (query->type == NUVASHALAUNCHER_CONTENT_MOD || query->type == NUVASHALAUNCHER_CONTENT_MODPACK)
+    append_loader_filter (url, query->minecraft_version, query->loader, query->loaders, TRUE);
+  append_category_filter (url, query->category_ids);
 
   return start_cf_request ("GET", url->str, NULL, parse_search_cb,
                            (GDestroyNotify) nuvashalauncher_curseforge_search_result_free,
@@ -676,23 +637,8 @@ nuvashalauncher_curseforge_files_async (guint               mod_id,
   g_autoptr (GString) url = g_string_new (nuvashalauncher_curseforge_get_base_url ());
   g_string_append_printf (url, "/mods/%u/files?pageSize=10000", mod_id);
 
-  if (minecraft_version != NULL && minecraft_version[0] != '\0')
-    {
-      g_autofree char *escaped = g_uri_escape_string (minecraft_version, NULL, FALSE);
-      g_string_append_printf (url, "&gameVersion=%s", escaped);
-    }
-
-  /* Omit modLoaderType when multiple loaders are compatible (Quilt->Fabric,
-   * NeoForge 1.20.1->Forge) or on legacy Forge (<1.14); client-side
-   * file_matches_mc_and_loader() performs the exact filter. */
-  guint loader_type = nuvashalauncher_curseforge_loader_type_from_string (loader);
-  gboolean multi_compat = (loader_type == 5) ||
-                          (loader_type == 6 && g_strcmp0 (minecraft_version, "1.20.1") == 0);
-  if (loader_type > 0 && !multi_compat &&
-      !(loader_type == 1 && nuvashalauncher_curseforge_mc_version_is_legacy (minecraft_version)))
-    {
-      g_string_append_printf (url, "&modLoaderType=%u", loader_type);
-    }
+  append_text_filter (url, "gameVersion", minecraft_version);
+  append_loader_filter (url, minecraft_version, loader, NULL, FALSE);
 
   FilesCtx *ctx = g_new0 (FilesCtx, 1);
   ctx->mc_version = g_strdup (minecraft_version);

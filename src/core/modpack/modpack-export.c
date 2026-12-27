@@ -103,17 +103,55 @@ export_progress (ExportRun *run, guint64 done, guint64 total,
   g_main_context_invoke (NULL, export_progress_dispatch, progress);
 }
 
+gboolean
+modpack_export_write_fd (struct archive *archive, int fd, gint64 size,
+                                  const char *source, const char *target,
+                                  GCancellable *cancellable, GError **error)
+{
+  struct archive_entry *entry = archive_entry_new ();
+  archive_entry_set_pathname (entry, target);
+  archive_entry_set_size (entry, size);
+  archive_entry_set_filetype (entry, AE_IFREG);
+  archive_entry_set_perm (entry, 0644);
+  int status = archive_write_header (archive, entry);
+  archive_entry_free (entry);
+  if (status != ARCHIVE_OK)
+    goto write_error;
+
+  char buffer[64 * 1024];
+  while (!g_cancellable_is_cancelled (cancellable))
+    {
+      ssize_t length = read (fd, buffer, sizeof buffer);
+      if (length == 0)
+        return TRUE;
+      if (length < 0)
+        {
+          if (errno == EINTR)
+            continue;
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                       "cannot read instance file \"%s\": %s", source, g_strerror (errno));
+          return FALSE;
+        }
+      if (archive_write_data (archive, buffer, (size_t) length) != length)
+        goto write_error;
+    }
+
+  g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                       NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED, "cancelled");
+  return FALSE;
+
+write_error:
+  g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+               "cannot write \"%s\": %s", target, archive_error_string (archive));
+  return FALSE;
+}
+
 static gboolean
 export_file (ExportRun *run, struct archive *archive, const char *source,
              const char *target,
              GCancellable *cancellable, GError **error)
 {
   GStatBuf stat_buf;
-  FILE *input = NULL;
-  struct archive_entry *entry = NULL;
-  char buffer[64 * 1024];
-  size_t length;
-
   int fd = open (source, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
 
   if (fd < 0 || fstat (fd, &stat_buf) != 0)
@@ -135,66 +173,12 @@ export_file (ExportRun *run, struct archive *archive, const char *source,
       return FALSE;
     }
 
-  input = fdopen (fd, "rb");
-  if (input == NULL)
-    {
-      close (fd);
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "cannot open instance file \"%s\": %s", source,
-                   g_strerror (errno));
-      return FALSE;
-    }
+  gboolean ok = modpack_export_write_fd (archive, fd, stat_buf.st_size, source, target,
+                                         cancellable, error);
+  close (fd);
+  if (!ok)
+    return FALSE;
 
-  entry = archive_entry_new ();
-  archive_entry_set_pathname (entry, target);
-  archive_entry_set_size (entry, (la_int64_t) stat_buf.st_size);
-  archive_entry_set_filetype (entry, AE_IFREG);
-  archive_entry_set_perm (entry, 0644);
-
-  if (archive_write_header (archive, entry) != ARCHIVE_OK)
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "cannot write \"%s\": %s", target,
-                   archive_error_string (archive));
-      archive_entry_free (entry);
-      fclose (input);
-      return FALSE;
-    }
-
-  while ((length = fread (buffer, 1, sizeof buffer, input)) > 0)
-    {
-      if (g_cancellable_is_cancelled (cancellable))
-        {
-          g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                               NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED, "cancelled");
-          archive_entry_free (entry);
-          fclose (input);
-          return FALSE;
-        }
-
-      if (archive_write_data (archive, buffer, length) != (la_ssize_t) length)
-      {
-        g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                     "cannot write \"%s\": %s", target,
-                     archive_error_string (archive));
-        archive_entry_free (entry);
-        fclose (input);
-        return FALSE;
-      }
-    }
-
-  if (ferror (input))
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "cannot read instance file \"%s\": %s", source,
-                   g_strerror (errno));
-      archive_entry_free (entry);
-      fclose (input);
-      return FALSE;
-    }
-
-  fclose (input);
-  archive_entry_free (entry);
   run->done++;
   if (run->done > run->total)
     run->total = run->done;

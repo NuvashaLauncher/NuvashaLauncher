@@ -101,11 +101,11 @@ open_installer (const char *path, int *out_fd, GError **error)
 
 static GByteArray *
 read_installer_entry (struct archive *archive, struct archive_entry *header,
-                      const char *name, GError **error)
+                      const char *name, guint64 limit, GError **error)
 {
   g_autoptr (GByteArray) bytes = NULL;
   if (archive_entry_size_is_set (header) &&
-      archive_entry_size (header) > (la_int64_t) MAX_INSTALLER_ENTRY_SIZE)
+      archive_entry_size (header) > (la_int64_t) limit)
     {
       g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
                    NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
@@ -134,8 +134,8 @@ read_installer_entry (struct archive *archive, struct archive_entry *header,
           return NULL;
         }
 
-      if ((guint64) bytes->len > MAX_INSTALLER_ENTRY_SIZE ||
-          (guint64) size > MAX_INSTALLER_ENTRY_SIZE - (guint64) bytes->len)
+      if ((guint64) bytes->len > limit ||
+          (guint64) size > limit - (guint64) bytes->len)
         {
           g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
                        NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
@@ -176,7 +176,7 @@ nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GErr
       if (name == NULL || !g_str_equal (name, entry))
         continue;
 
-      bytes = read_installer_entry (archive, header, name, error);
+      bytes = read_installer_entry (archive, header, name, MAX_INSTALLER_ENTRY_SIZE, error);
       break;
     }
 
@@ -251,7 +251,7 @@ nuvashalauncher_loader_read_zip_entries (const char *path,
       if (name == NULL || !g_hash_table_contains (wanted, name))
         continue;
 
-      bytes = read_installer_entry (archive, header, name, error);
+      bytes = read_installer_entry (archive, header, name, MAX_INSTALLER_ENTRY_SIZE, error);
       if (bytes == NULL)
         goto fail;
       g_hash_table_insert (results, g_strdup (name),
@@ -408,6 +408,33 @@ format_updated_manifest (GBytes *existing, const char *name, const char *value)
   return g_strconcat (head, "\r\n", attribute, NULL);
 }
 
+static gboolean
+write_manifest (struct archive *out, struct archive_entry *entry,
+                GBytes *existing, const char *name, const char *value)
+{
+  g_autofree char *text = format_updated_manifest (existing, name, value);
+  gsize len = strlen (text);
+  archive_entry_set_size (entry, (la_int64_t) len);
+  return archive_write_header (out, entry) == ARCHIVE_OK &&
+         archive_write_data (out, text, len) == (la_ssize_t) len;
+}
+
+static gboolean
+copy_jar_entry (struct archive *in, struct archive *out, struct archive_entry *entry)
+{
+  if (archive_write_header (out, entry) != ARCHIVE_OK)
+    return FALSE;
+
+  const void *block;
+  size_t size;
+  la_int64_t offset;
+  int status;
+  while ((status = archive_read_data_block (in, &block, &size, &offset)) == ARCHIVE_OK)
+    if (archive_write_data (out, block, size) != (la_ssize_t) size)
+      return FALSE;
+  return status == ARCHIVE_EOF;
+}
+
 gboolean
 nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const char *name,
                                                      const char *value, GError **error)
@@ -447,13 +474,11 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
     }
 
   {
-    g_autoptr (GError) temporary_error = NULL;
     temporary_fd = nuvashalauncher_fs_open_temporary_file (
-      temporary_directory, ".nuvashalauncher-new-XXXXXX", &temporary, &temporary_error);
+      temporary_directory, ".nuvashalauncher-new-XXXXXX", &temporary, error);
 
     if (temporary_fd < 0)
       {
-        g_propagate_error (error, g_steal_pointer (&temporary_error));
         close (fd);
         fd = -1;
         archive_read_free (in);
@@ -483,13 +508,6 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
   while ((status = archive_read_next_header (in, &header)) == ARCHIVE_OK ||
          status == ARCHIVE_WARN)
     {
-      struct archive_entry *copy = archive_entry_clone (header);
-      g_autoptr (GBytes) bytes = NULL;
-      g_autofree char *text = NULL;
-      const void *block = NULL;
-      size_t size = 0;
-      la_int64_t offset = 0;
-      int copy_status;
       const char *entry_name = archive_entry_pathname (header);
       g_autofree char *check_name = NULL;
       const char *name_to_check = entry_name;
@@ -510,83 +528,23 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
           archive_entry_symlink (header) != NULL ||
           archive_entry_hardlink (header) != NULL)
         {
-          archive_entry_free (copy);
           ok = FALSE;
           break;
         }
 
-      if (g_str_equal (archive_entry_pathname (header), "META-INF/MANIFEST.MF"))
+      struct archive_entry *copy = archive_entry_clone (header);
+      if (g_str_equal (entry_name, "META-INF/MANIFEST.MF"))
         {
-          GByteArray *manifest_bytes = g_byte_array_new ();
-
-          for (;;)
-            {
-              int read_status = archive_read_data_block (in, &block, &size,
-                                                         &offset);
-              if (read_status == ARCHIVE_EOF)
-                break;
-              if (read_status != ARCHIVE_OK ||
-                  (guint64) manifest_bytes->len > MAX_MANIFEST_ENTRY_SIZE ||
-                  (guint64) size > MAX_MANIFEST_ENTRY_SIZE - (guint64) manifest_bytes->len)
-                {
-                  g_byte_array_unref (manifest_bytes);
-                  manifest_bytes = NULL;
-                  ok = FALSE;
-                  break;
-                }
-              g_byte_array_append (manifest_bytes, block, size);
-            }
-
-          if (manifest_bytes != NULL)
-            bytes = g_byte_array_free_to_bytes (manifest_bytes);
-
-          if (bytes != NULL)
-            {
-              text = format_updated_manifest (bytes, name, value);
-              archive_entry_set_size (copy, strlen (text));
-              if (archive_write_header (out, copy) != ARCHIVE_OK)
-                ok = FALSE;
-              else
-                written = archive_write_data (out, text, strlen (text)) ==
-                          (la_ssize_t) strlen (text);
-              if (!written)
-                ok = FALSE;
-            }
-          else
-            ok = FALSE;
+          GByteArray *data = read_installer_entry (in, header, entry_name,
+                                                   MAX_MANIFEST_ENTRY_SIZE, NULL);
+          g_autoptr (GBytes) bytes = data ? g_byte_array_free_to_bytes (data) : NULL;
+          ok = bytes != NULL && write_manifest (out, copy, bytes, name, value);
+          written = ok;
         }
       else
-        {
-          if (archive_write_header (out, copy) != ARCHIVE_OK)
-            {
-              archive_entry_free (copy);
-              ok = FALSE;
-              break;
-            }
-
-          for (;;)
-            {
-              copy_status = archive_read_data_block (in, &block, &size, &offset);
-
-              if (copy_status == ARCHIVE_EOF)
-                break;
-
-              if (copy_status != ARCHIVE_OK)
-                {
-                  ok = FALSE;
-                  break;
-                }
-
-              if (archive_write_data (out, block, size) != (la_ssize_t) size)
-                {
-                  ok = FALSE;
-                  break;
-                }
-            }
-        }
+        ok = copy_jar_entry (in, out, copy);
 
       archive_entry_free (copy);
-
       if (!ok)
         break;
     }
@@ -597,20 +555,10 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
   if (ok && !written)
     {
       struct archive_entry *manifest = archive_entry_new ();
-      g_autofree char *text = format_updated_manifest (NULL, name, value);
-      gsize len = strlen (text);
-
       archive_entry_set_pathname (manifest, "META-INF/MANIFEST.MF");
       archive_entry_set_filetype (manifest, AE_IFREG);
       archive_entry_set_perm (manifest, 0644);
-      archive_entry_set_size (manifest, (la_int64_t) len);
-
-      if (archive_write_header (out, manifest) != ARCHIVE_OK ||
-          archive_write_data (out, text, len) != (la_ssize_t) len)
-        ok = FALSE;
-      else
-        written = TRUE;
-
+      ok = write_manifest (out, manifest, NULL, name, value);
       archive_entry_free (manifest);
     }
 
@@ -623,7 +571,7 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
     {
       g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
                    "the patched client jar at \"%s\" cannot be written: %s",
-                   path, out != NULL ? archive_error_string (out) : "");
+                   path, archive_error_string (out));
       archive_write_free (out);
       close (temporary_fd);
       temporary_fd = -1;
@@ -635,15 +583,6 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
   archive_write_free (out);
   close (temporary_fd);
   temporary_fd = -1;
-
-  if (!written)
-    {
-      g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                   "the patched client jar at \"%s\" has no manifest to "
-                   "write %s into", path, name);
-      nuvashalauncher_fs_unlink (temporary, NULL);
-      return FALSE;
-    }
 
   if (!nuvashalauncher_fs_rename (temporary, path, &local_error))
     {

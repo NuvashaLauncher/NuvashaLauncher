@@ -70,6 +70,13 @@ const char *nuvashalauncher_curseforge_get_base_url (void);
  * ---------------------------------------------------------- */
 
 guint    nuvashalauncher_curseforge_class_id_for_type (NuvashaLauncherContentType type);
+enum {
+  CF_LOADER_FORGE = 1,
+  CF_LOADER_FABRIC = 4,
+  CF_LOADER_QUILT = 5,
+  CF_LOADER_NEOFORGE = 6,
+};
+
 guint    nuvashalauncher_curseforge_loader_type_from_string (const char *loader);
 gboolean nuvashalauncher_curseforge_mc_version_is_legacy (const char *mc_version);
 

@@ -12,6 +12,12 @@
 #define NUVASHALAUNCHER_MODRINTH_CDN_HOST "cdn.modrinth.com"
 #define NUVASHALAUNCHER_MODRINTH_CDN_RAW_HOST "cdn-raw.modrinth.com"
 
+struct archive;
+/* The caller retains ownership of the open regular file. */
+gboolean modpack_export_write_fd (struct archive *archive, int fd, gint64 size,
+                                  const char *source, const char *target,
+                                  GCancellable *cancellable, GError **error);
+
 gboolean modpack_export_excludes_path (const char *relative, gboolean include_transient);
 
 NuvashaLauncherTaskScope *extract_overrides_async (const char *archive_path,

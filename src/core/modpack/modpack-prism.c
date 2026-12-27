@@ -238,6 +238,72 @@ parse_toml_string_val (const char *val)
   return g_strstrip (raw);
 }
 
+static NuvashaLauncherContentIndexEntry *
+parse_packwiz_entry (const char *contents)
+{
+  NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
+  g_autofree char *hash_format = NULL;
+  g_autofree char *hash = NULL;
+  const char *section = "";
+  const struct { const char *section; const char *key; char **field; } fields[] = {
+    { "", "filename", &entry->filename },
+    { "", "name", &entry->project_name },
+    { "", "x-prismlauncher-version-number", &entry->version_name },
+    { "download", "url", &entry->download_url },
+    { "download", "hash-format", &hash_format },
+    { "download", "hash", &hash },
+    { "update.curseforge", "project-id", &entry->project_id },
+    { "update.curseforge", "file-id", &entry->version_id },
+    { "update.modrinth", "mod-id", &entry->project_id },
+    { "update.modrinth", "version", &entry->version_id },
+  };
+
+  g_auto (GStrv) lines = g_strsplit (contents, "\n", -1);
+  for (guint i = 0; lines[i] != NULL; i++)
+    {
+      char *line = g_strstrip (lines[i]);
+      if (line[0] == '\0' || line[0] == '#')
+        continue;
+      if (line[0] == '[')
+        {
+          char *close = strchr (line, ']');
+          if (close != NULL)
+            {
+              *close = '\0';
+              section = line + 1;
+            }
+          continue;
+        }
+      char *eq = strchr (line, '=');
+      if (eq == NULL)
+        continue;
+      *eq = '\0';
+      char *key = g_strstrip (line);
+      g_autofree char *val = parse_toml_string_val (eq + 1);
+      if (val == NULL || val[0] == '\0')
+        continue;
+
+      if (g_str_equal (section, "update.curseforge"))
+        g_set_str (&entry->provider, "CurseForge");
+      else if (g_str_equal (section, "update.modrinth"))
+        g_set_str (&entry->provider, "Modrinth");
+
+      for (guint j = 0; j < G_N_ELEMENTS (fields); j++)
+        if (g_str_equal (section, fields[j].section) && g_str_equal (key, fields[j].key))
+          {
+            g_free (*fields[j].field);
+            *fields[j].field = g_steal_pointer (&val);
+            break;
+          }
+    }
+
+  if (g_strcmp0 (hash_format, "sha512") == 0)
+    entry->hash512 = g_steal_pointer (&hash);
+  else if (g_strcmp0 (hash_format, "sha1") == 0)
+    entry->hash = g_steal_pointer (&hash);
+  return entry;
+}
+
 static void
 import_packwiz_index_folder (const char *dest_dir,
                              NuvashaLauncherContentType type,
@@ -261,79 +327,8 @@ import_packwiz_index_folder (const char *dest_dir,
       if (!g_file_get_contents (toml_path, &contents, NULL, NULL))
         continue;
 
-      g_autofree char *filename = NULL;
-      g_autofree char *name = NULL;
-      g_autofree char *url = NULL;
-      g_autofree char *hash_format = NULL;
-      g_autofree char *hash = NULL;
-      g_autofree char *provider = NULL;
-      g_autofree char *project_id = NULL;
-      g_autofree char *version_id = NULL;
-      g_autofree char *version_name = NULL;
-      g_autofree char *section = g_strdup ("");
-
-      g_auto (GStrv) lines = g_strsplit (contents, "\n", -1);
-      for (guint i = 0; lines[i] != NULL; i++)
-        {
-          char *line = g_strstrip (lines[i]);
-          if (line[0] == '\0' || line[0] == '#')
-            continue;
-          if (line[0] == '[')
-            {
-              char *close = strchr (line, ']');
-              if (close != NULL)
-                {
-                  g_free (section);
-                  section = g_strndup (line + 1, (gsize) (close - line - 1));
-                }
-              continue;
-            }
-          char *eq = strchr (line, '=');
-          if (eq == NULL)
-            continue;
-          g_autofree char *key = g_strstrip (g_strndup (line, (gsize) (eq - line)));
-          g_autofree char *val = parse_toml_string_val (eq + 1);
-          if (val == NULL || val[0] == '\0')
-            continue;
-
-          if (section[0] == '\0')
-            {
-              if (g_str_equal (key, "filename"))
-                { g_free (filename); filename = g_steal_pointer (&val); }
-              else if (g_str_equal (key, "name"))
-                { g_free (name); name = g_steal_pointer (&val); }
-              else if (g_str_equal (key, "x-prismlauncher-version-number"))
-                { g_free (version_name); version_name = g_steal_pointer (&val); }
-            }
-          else if (g_str_equal (section, "download"))
-            {
-              if (g_str_equal (key, "url"))
-                { g_free (url); url = g_steal_pointer (&val); }
-              else if (g_str_equal (key, "hash-format"))
-                { g_free (hash_format); hash_format = g_steal_pointer (&val); }
-              else if (g_str_equal (key, "hash"))
-                { g_free (hash); hash = g_steal_pointer (&val); }
-            }
-          else if (g_str_equal (section, "update.curseforge"))
-            {
-              g_free (provider);
-              provider = g_strdup ("CurseForge");
-              if (g_str_equal (key, "project-id"))
-                { g_free (project_id); project_id = g_steal_pointer (&val); }
-              else if (g_str_equal (key, "file-id"))
-                { g_free (version_id); version_id = g_steal_pointer (&val); }
-            }
-          else if (g_str_equal (section, "update.modrinth"))
-            {
-              g_free (provider);
-              provider = g_strdup ("Modrinth");
-              if (g_str_equal (key, "mod-id"))
-                { g_free (project_id); project_id = g_steal_pointer (&val); }
-              else if (g_str_equal (key, "version"))
-                { g_free (version_id); version_id = g_steal_pointer (&val); }
-            }
-        }
-
+      g_autoptr (NuvashaLauncherContentIndexEntry) entry = parse_packwiz_entry (contents);
+      const char *filename = entry->filename;
       if (filename == NULL || filename[0] == '\0' ||
           g_str_equal (filename, ".") || g_str_equal (filename, "..") ||
           strchr (filename, '/') != NULL || strchr (filename, '\\') != NULL)
@@ -358,28 +353,13 @@ import_packwiz_index_folder (const char *dest_dir,
       if (info == NULL)
         continue;
 
-      NuvashaLauncherContentIndexEntry *entry = g_new0 (NuvashaLauncherContentIndexEntry, 1);
-      entry->filename = g_steal_pointer (&filename);
-      if (info != NULL)
-        {
-          entry->size = (guint64) g_file_info_get_size (info);
-          g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (info);
-          if (dt != NULL)
-            entry->mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
-                                g_date_time_get_microsecond (dt);
-        }
-      if (g_strcmp0 (hash_format, "sha512") == 0)
-        entry->hash512 = g_steal_pointer (&hash);
-      else if (g_strcmp0 (hash_format, "sha1") == 0)
-        entry->hash = g_steal_pointer (&hash);
-      entry->download_url = g_steal_pointer (&url);
-      entry->provider = g_steal_pointer (&provider);
-      entry->project_id = g_steal_pointer (&project_id);
-      entry->project_name = g_steal_pointer (&name);
-      entry->version_id = g_steal_pointer (&version_id);
-      entry->version_name = g_steal_pointer (&version_name);
+      entry->size = (guint64) g_file_info_get_size (info);
+      g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (info);
+      if (dt != NULL)
+        entry->mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
+                            g_date_time_get_microsecond (dt);
 
-      g_ptr_array_add (batch, entry);
+      g_ptr_array_add (batch, g_steal_pointer (&entry));
     }
 
   if (batch->len > 0)

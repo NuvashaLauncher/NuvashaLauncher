@@ -126,30 +126,46 @@ cache_expiration_is_valid (guint value)
          value == NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS;
 }
 
+static gboolean
+api_key_is_valid (const char *key)
+{
+  for (; *key != '\0'; key++)
+    if (g_ascii_iscntrl (*key))
+      return FALSE;
+  return TRUE;
+}
+
 static void
 load (NuvashaLauncherSettings *self)
 {
   if (self->desktop_settings == NULL || self->desktop_schema == NULL)
     return;
 
-  if (has_schema_key (self, SHOW_UNSTABLE_VERSIONS_KEY))
-    self->show_unstable_versions = g_settings_get_boolean (
-      self->desktop_settings, SHOW_UNSTABLE_VERSIONS_KEY);
+  const struct { const char *key; gboolean *value; } flags[] = {
+    { SHOW_UNSTABLE_VERSIONS_KEY, &self->show_unstable_versions },
+    { SHOW_UNSTABLE_LOADERS_KEY, &self->show_unstable_loaders },
+    { CACHE_MODRINTH_API_RESPONSES_KEY, &self->cache_modrinth_api_responses },
+    { EXPORT_METADATA_KEY, &self->export_metadata },
+    { DEFAULT_GAME_FULLSCREEN_KEY, &self->default_game_fullscreen },
+    { DEFAULT_USE_DEDICATED_GPU_KEY, &self->default_use_dedicated_gpu },
+    { DEFAULT_USE_GAMEMODE_KEY, &self->default_use_gamemode },
+    { DEFAULT_USE_MANGOHUD_KEY, &self->default_use_mangohud },
+    { HIDE_ON_LAUNCH_KEY, &self->hide_on_launch },
+    { SHOW_LOGS_ON_CRASH_KEY, &self->show_logs_on_crash },
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (flags); i++)
+    if (has_schema_key (self, flags[i].key))
+      *flags[i].value = g_settings_get_boolean (self->desktop_settings, flags[i].key);
+
   if (has_schema_key (self, LOG_LINE_LIMIT_KEY))
     self->log_line_limit = MAX (LOG_LINE_LIMIT_FLOOR,
                                 g_settings_get_uint (self->desktop_settings,
                                                      LOG_LINE_LIMIT_KEY));
-  if (has_schema_key (self, SHOW_UNSTABLE_LOADERS_KEY))
-    self->show_unstable_loaders = g_settings_get_boolean (
-      self->desktop_settings, SHOW_UNSTABLE_LOADERS_KEY);
   if (has_schema_key (self, LANGUAGE_KEY))
     {
       g_free (self->language);
       self->language = g_settings_get_string (self->desktop_settings, LANGUAGE_KEY);
     }
-  if (has_schema_key (self, CACHE_MODRINTH_API_RESPONSES_KEY))
-    self->cache_modrinth_api_responses = g_settings_get_boolean (
-      self->desktop_settings, CACHE_MODRINTH_API_RESPONSES_KEY);
   if (has_schema_key (self, CACHE_EXPIRATION_KEY))
     {
       guint exp = g_settings_get_uint (self->desktop_settings, CACHE_EXPIRATION_KEY);
@@ -158,9 +174,6 @@ load (NuvashaLauncherSettings *self)
       else
         self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
     }
-  if (has_schema_key (self, EXPORT_METADATA_KEY))
-    self->export_metadata = g_settings_get_boolean (
-      self->desktop_settings, EXPORT_METADATA_KEY);
   if (has_schema_key (self, DEFAULT_MEMORY_MIB_KEY))
     {
       guint mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MEMORY_MIB_KEY);
@@ -185,18 +198,6 @@ load (NuvashaLauncherSettings *self)
       self->default_game_height = (h >= NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT && h <= NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT)
         ? h : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT;
     }
-  if (has_schema_key (self, DEFAULT_GAME_FULLSCREEN_KEY))
-    self->default_game_fullscreen = g_settings_get_boolean (
-      self->desktop_settings, DEFAULT_GAME_FULLSCREEN_KEY);
-  if (has_schema_key (self, DEFAULT_USE_DEDICATED_GPU_KEY))
-    self->default_use_dedicated_gpu = g_settings_get_boolean (
-      self->desktop_settings, DEFAULT_USE_DEDICATED_GPU_KEY);
-  if (has_schema_key (self, DEFAULT_USE_GAMEMODE_KEY))
-    self->default_use_gamemode = g_settings_get_boolean (
-      self->desktop_settings, DEFAULT_USE_GAMEMODE_KEY);
-  if (has_schema_key (self, DEFAULT_USE_MANGOHUD_KEY))
-    self->default_use_mangohud = g_settings_get_boolean (
-      self->desktop_settings, DEFAULT_USE_MANGOHUD_KEY);
   if (has_schema_key (self, DEFAULT_MIN_MEMORY_MIB_KEY))
     {
       guint min_mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MIN_MEMORY_MIB_KEY);
@@ -211,10 +212,6 @@ load (NuvashaLauncherSettings *self)
       self->default_permgen_mib = perm <= NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB
         ? perm : NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB;
     }
-  if (has_schema_key (self, HIDE_ON_LAUNCH_KEY))
-    self->hide_on_launch = g_settings_get_boolean (self->desktop_settings, HIDE_ON_LAUNCH_KEY);
-  if (has_schema_key (self, SHOW_LOGS_ON_CRASH_KEY))
-    self->show_logs_on_crash = g_settings_get_boolean (self->desktop_settings, SHOW_LOGS_ON_CRASH_KEY);
   if (has_schema_key (self, LOG_PASTE_SERVICE_KEY))
     {
       g_autofree char *svc = g_settings_get_string (self->desktop_settings, LOG_PASTE_SERVICE_KEY);
@@ -225,21 +222,9 @@ load (NuvashaLauncherSettings *self)
     {
       g_autofree char *raw = g_settings_get_string (self->desktop_settings, CURSEFORGE_API_KEY);
       g_clear_pointer (&self->curseforge_api_key, g_free);
-      if (raw != NULL)
-        {
-          g_strstrip (raw);
-          gboolean valid = TRUE;
-          for (const unsigned char *p = (const unsigned char *) raw; *p != '\0'; p++)
-            {
-              if (*p < 0x20 || *p == 0x7f)
-                {
-                  valid = FALSE;
-                  break;
-                }
-            }
-          if (valid && raw[0] != '\0')
-            self->curseforge_api_key = g_steal_pointer (&raw);
-        }
+      g_strstrip (raw);
+      if (*raw != '\0' && api_key_is_valid (raw))
+        self->curseforge_api_key = g_steal_pointer (&raw);
     }
 }
 
@@ -1113,15 +1098,12 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
 
   g_autofree char *trimmed = g_strdup (value != NULL ? value : "");
   g_strstrip (trimmed);
-  for (const unsigned char *p = (const unsigned char *) trimmed; *p != '\0'; p++)
+  if (!api_key_is_valid (trimmed))
     {
-      if (*p < 0x20 || *p == 0x7f)
-        {
-          g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
-                               NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
-                               "the CurseForge API key contains invalid control characters");
-          return FALSE;
-        }
+      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
+                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                           "the CurseForge API key contains invalid control characters");
+      return FALSE;
     }
 
   if (!save_value (self, CURSEFORGE_API_KEY, g_variant_new_string (trimmed), error))
