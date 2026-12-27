@@ -964,104 +964,68 @@ nuvashalauncher_modrinth_no_compatible_message (NuvashaLauncherContentType type,
                           version);
 }
 
+/* Upgrade an unpinned requirement, but keep conflicting pins for the planner. */
+static gboolean
+merge_requirement (GPtrArray *pending, const NuvashaLauncherCatalogDependency *dep)
+{
+  for (guint i = 0; i < pending->len; i++)
+    {
+      NuvashaLauncherCatalogDependency *one = g_ptr_array_index (pending, i);
+      if (dep->project_id == NULL || one->project_id == NULL)
+        {
+          if (dep->version_id != NULL && g_strcmp0 (one->version_id, dep->version_id) == 0)
+            return TRUE;
+          continue;
+        }
+      if (!g_str_equal (one->project_id, dep->project_id))
+        continue;
+      if (one->version_id == NULL)
+        one->version_id = g_strdup (dep->version_id);
+      if (dep->version_id == NULL || g_str_equal (one->version_id, dep->version_id))
+        return TRUE;
+    }
+  return FALSE;
+}
+
 GPtrArray *
 nuvashalauncher_modrinth_resolve_install (NuvashaLauncherCatalogVersion *version,
                               GHashTable *installed, GPtrArray **conflicts,
                               GError **error)
 {
-  GPtrArray *pending = NULL;
-
   g_return_val_if_fail (version != NULL, NULL);
 
+  GDestroyNotify free_dep = (GDestroyNotify) nuvashalauncher_catalog_dependency_free;
+  g_autoptr (GPtrArray) pending = g_ptr_array_new_with_free_func (free_dep);
   if (conflicts != NULL)
-    *conflicts = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
+    *conflicts = g_ptr_array_new_with_free_func (free_dep);
 
-  if (version->dependencies == NULL)
-    return g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
-
-  /* Check conflicts only against content installed in this instance. */
-  if (conflicts != NULL)
+  GPtrArray *deps = version->dependencies;
+  for (guint i = 0; deps != NULL && i < deps->len; i++)
     {
-      for (guint i = 0; i < version->dependencies->len; i++)
+      NuvashaLauncherCatalogDependency *dep = g_ptr_array_index (deps, i);
+      const char *project = dep->project_id;
+      if (project != NULL && installed != NULL && g_hash_table_contains (installed, project))
         {
-          NuvashaLauncherCatalogDependency *dependency =
-            g_ptr_array_index (version->dependencies, i);
-
-          if (dependency->type != NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE ||
-              dependency->project_id == NULL || installed == NULL)
-            continue;
-
-          if (!g_hash_table_contains (installed, dependency->project_id))
-            continue;
-
-          g_ptr_array_add (*conflicts, nuvashalauncher_catalog_dependency_copy (dependency));
+          if (conflicts != NULL && dep->type == NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE)
+            g_ptr_array_add (*conflicts, nuvashalauncher_catalog_dependency_copy (dep));
+          continue;
         }
-    }
-
-  pending = g_ptr_array_new_with_free_func (
-      (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
-
-  for (guint i = 0; i < version->dependencies->len; i++)
-    {
-      NuvashaLauncherCatalogDependency *dependency =
-        g_ptr_array_index (version->dependencies, i);
-      gboolean already = FALSE;
-
-      /* Embedded is inside the file, optional is a choice and
-       * incompatible is a conflict: only dependencies the version cannot run
-       * without is fetched. */
-      if (dependency->type != NUVASHALAUNCHER_DEPENDENCY_REQUIRED)
+      if (dep->type != NUVASHALAUNCHER_DEPENDENCY_REQUIRED)
         continue;
-
-      /* A dependency that names neither a project nor a version cannot be fetched. */
-      if (dependency->project_id == NULL && dependency->version_id == NULL)
+      if (project == NULL && dep->version_id == NULL)
         {
           g_set_error_literal (error, NUVASHALAUNCHER_MODRINTH_ERROR,
                                NUVASHALAUNCHER_MODRINTH_ERROR_PARSE,
-                               "this version requires a dependency that "
-                               "names no project");
-          g_ptr_array_unref (pending);
+                               "this version requires a dependency that names no project");
           if (conflicts != NULL)
             g_clear_pointer (conflicts, g_ptr_array_unref);
           return NULL;
         }
-
-      /* Ignore self-dependencies. */
-      if (dependency->project_id != NULL && version->project_id != NULL &&
-          *version->project_id != '\0' &&
-          g_strcmp0 (dependency->project_id, version->project_id) == 0)
+      if (project != NULL && *project != '\0' && g_strcmp0 (project, version->project_id) == 0)
         continue;
-
-      if (dependency->project_id != NULL && installed != NULL &&
-          g_hash_table_contains (installed, dependency->project_id))
-        continue;
-
-      /* A pin is stricter than a project-only requirement. Keep distinct pins
-       * so the planner can reject an incompatible pair. */
-      for (guint j = 0; j < pending->len && !already; j++)
-        {
-          NuvashaLauncherCatalogDependency *one = g_ptr_array_index (pending, j);
-
-          if (dependency->project_id != NULL && one->project_id != NULL)
-            {
-              if (g_strcmp0 (one->project_id, dependency->project_id) != 0)
-                continue;
-              if (one->version_id == NULL && dependency->version_id != NULL)
-                one->version_id = g_strdup (dependency->version_id);
-              already = dependency->version_id == NULL ||
-                        g_strcmp0 (one->version_id, dependency->version_id) == 0;
-            }
-          else if (dependency->version_id != NULL && one->version_id != NULL)
-            already = g_strcmp0 (one->version_id, dependency->version_id) == 0;
-        }
-
-      if (already)
-        continue;
-
-      g_ptr_array_add (pending, nuvashalauncher_catalog_dependency_copy (dependency));
+      if (!merge_requirement (pending, dep))
+        g_ptr_array_add (pending, nuvashalauncher_catalog_dependency_copy (dep));
     }
 
-  return pending;
+  return g_steal_pointer (&pending);
 }

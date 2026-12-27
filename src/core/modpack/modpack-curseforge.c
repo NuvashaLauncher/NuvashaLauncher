@@ -565,6 +565,33 @@ nuvashalauncher_cf_modpack_index_downloads (const char *directory, GPtrArray *fi
   sync_indexes (directory, files, classes, NULL, tracked);
 }
 
+static gboolean
+write_override (struct archive *archive, const char *path, const char *relative,
+                CfExportProgress *prog, GCancellable *cancellable)
+{
+  int fd = open (path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+  if (fd < 0)
+    return TRUE;
+  struct stat st;
+  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
+    {
+      close (fd);
+      return TRUE;
+    }
+
+  g_autofree char *entry = g_strconcat ("overrides/", relative, NULL);
+  gboolean ok = modpack_export_write_fd (archive, fd, st.st_size, path, entry, cancellable, NULL);
+  close (fd);
+  if (ok && prog->cb != NULL)
+    {
+      prog->done++;
+      prog->total = MAX (prog->done, prog->total);
+      if (prog->done == 1 || prog->done == prog->total || prog->done % 16 == 0)
+        prog->cb (prog->done, prog->total, _("Writing archive"), prog->cb_data);
+    }
+  return ok;
+}
+
 /* The first pass counts the same paths that the archive pass will write. */
 static gboolean
 export_overrides_dir (struct archive   *a,
@@ -579,9 +606,7 @@ export_overrides_dir (struct archive   *a,
   if (g_cancellable_is_cancelled (cancellable))
     return FALSE;
 
-  g_autofree char *dir_path = rel_prefix[0] != '\0'
-    ? g_build_filename (base_dir, rel_prefix, NULL)
-    : g_strdup (base_dir);
+  g_autofree char *dir_path = g_build_filename (base_dir, rel_prefix, NULL);
   g_autoptr (GDir) dir = g_dir_open (dir_path, 0, NULL);
   if (dir == NULL)
     return TRUE;
@@ -597,11 +622,8 @@ export_overrides_dir (struct archive   *a,
           (modpack_export_excludes_path (name, FALSE) || g_str_equal (name, "natives")))
         continue;
 
-      g_autofree char *rel = rel_prefix[0] != '\0'
-        ? g_strconcat (rel_prefix, "/", name, NULL)
-        : g_strdup (name);
-      g_autofree char *full = g_build_filename (base_dir, rel, NULL);
-
+      g_autofree char *rel = g_build_filename (rel_prefix, name, NULL);
+      g_autofree char *full = g_build_filename (dir_path, name, NULL);
       struct stat lst;
       if (lstat (full, &lst) != 0 || S_ISLNK (lst.st_mode))
         continue;
@@ -612,53 +634,15 @@ export_overrides_dir (struct archive   *a,
                                      skip_path_a, skip_path_b, prog, cancellable))
             return FALSE;
         }
-      else if (S_ISREG (lst.st_mode))
+      else if (S_ISREG (lst.st_mode) && !g_hash_table_contains (indexed_cf_mods, rel))
         {
           g_autofree char *canon = g_canonicalize_filename (full, NULL);
-          if ((skip_path_a != NULL && g_strcmp0 (canon, skip_path_a) == 0) ||
-              (skip_path_b != NULL && g_strcmp0 (canon, skip_path_b) == 0))
+          if (g_str_equal (canon, skip_path_a) || g_str_equal (canon, skip_path_b))
             continue;
-
-          if (g_hash_table_contains (indexed_cf_mods, rel))
-            continue;
-          if (g_str_has_suffix (rel, ".disabled"))
-            {
-              g_autofree char *enabled_rel = g_strndup (rel, strlen (rel) - strlen (".disabled"));
-              if (g_hash_table_contains (indexed_cf_mods, enabled_rel))
-                continue;
-            }
-
           if (a == NULL)
-            {
-              prog->total++;
-              continue;
-            }
-
-          int fd = open (full, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
-          if (fd < 0)
-            continue;
-          struct stat fst;
-          if (fstat (fd, &fst) != 0 || !S_ISREG (fst.st_mode))
-            {
-              close (fd);
-              continue;
-            }
-
-          g_autofree char *entry_name = g_strconcat ("overrides/", rel, NULL);
-          gboolean ok = modpack_export_write_fd (a, fd, fst.st_size, full, entry_name,
-                                                 cancellable, NULL);
-          close (fd);
-          if (!ok)
+            prog->total++;
+          else if (!write_override (a, full, rel, prog, cancellable))
             return FALSE;
-
-          if (prog != NULL && prog->cb != NULL)
-            {
-              prog->done++;
-              if (prog->done > prog->total)
-                prog->total = prog->done;
-              if (prog->done == 1 || prog->done == prog->total || (prog->done % 16) == 0)
-                prog->cb (prog->done, prog->total, _("Writing archive"), prog->cb_data);
-            }
         }
     }
   return TRUE;
@@ -721,8 +705,9 @@ append_indexed_files (JsonBuilder *b, const char *directory,
           json_builder_add_boolean_value (b, exists_enabled);
           json_builder_end_object (b);
 
-          g_hash_table_add (indexed_cf_files,
-                            g_strconcat (folder, "/", e->filename, NULL));
+          /* Both passes skip enabled and disabled copies of indexed files. */
+          g_hash_table_add (indexed_cf_files, g_build_filename (folder, e->filename, NULL));
+          g_hash_table_add (indexed_cf_files, g_build_filename (folder, disabled_name, NULL));
 
           if (types[fidx] == NUVASHALAUNCHER_CONTENT_MOD)
             {
