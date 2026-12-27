@@ -182,6 +182,7 @@ ui_sources = files(
   'ui/widgets/loader-row.c',
   'ui/widgets/modrinth-browser-ui.c',
   'ui/widgets/modrinth-project.c',
+  'ui/widgets/reorder-list.c',
   'ui/widgets/settings-controls.c',
   'ui/widgets/texture-lru.c',
   'ui/widgets/ui-feedback.c',

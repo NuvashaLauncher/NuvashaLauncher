@@ -13,6 +13,9 @@
 
 #include <string.h>
 
+#define ACCOUNT_REFRESH_INTERVAL_SECONDS 3600
+#define ACCOUNT_REFRESH_WINDOW_SECONDS (12 * 3600)
+
 
 /* ---------------------------------------------------------- *
  * Secret Service-backed store
@@ -892,7 +895,7 @@ nuvashalauncher_account_refresh_due (const NuvashaLauncherAccount *account, gint
          account->launches == 0 && account->refresh_token != NULL &&
          *account->refresh_token != '\0' &&
          (!nuvashalauncher_account_token_is_valid (account, now) ||
-          account->expires_at - now < 12 * 3600);
+          account->expires_at - now < ACCOUNT_REFRESH_WINDOW_SECONDS);
 }
 
 gboolean
@@ -922,7 +925,8 @@ nuvashalauncher_accounts_start_refresh_timer (NuvashaLauncherAccounts *self)
 {
   if (self->refresh_timer != 0)
     return;
-  self->refresh_timer = g_timeout_add_seconds (3600, refresh_due_accounts, self);
+  self->refresh_timer = g_timeout_add_seconds (ACCOUNT_REFRESH_INTERVAL_SECONDS,
+                                               refresh_due_accounts, self);
   refresh_due_accounts (self);
 }
 

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _GNU_SOURCE
+#include "config.h"
 #include "util/fs.h"
 #include "render.h"
 
@@ -89,18 +90,20 @@ static const struct {
   { "packaging/arch/README.md", "arch" },
 };
 
+#define SITE_RESOURCE(name, prefix) { "website/resources/" name, prefix name }
+
 static const struct {
   const char *source;
   const char *target;
 } assets[] = {
-  { "website/resources/style.css", "style.css" },
-  { "website/resources/site.js", "site.js" },
-  { "website/resources/hero-light.webp", "assets/hero-light.webp" },
-  { "website/resources/hero-dark.webp", "assets/hero-dark.webp" },
-  { "website/resources/showcase-light.mp4", "assets/showcase-light.mp4" },
-  { "website/resources/showcase-dark.mp4", "assets/showcase-dark.mp4" },
-  { "website/resources/showcase-light.webp", "assets/showcase-light.webp" },
-  { "website/resources/showcase-dark.webp", "assets/showcase-dark.webp" },
+  SITE_RESOURCE ("style.css", ""),
+  SITE_RESOURCE ("site.js", ""),
+  SITE_RESOURCE ("hero-light.webp", "assets/"),
+  SITE_RESOURCE ("hero-dark.webp", "assets/"),
+  SITE_RESOURCE ("showcase-light.mp4", "assets/"),
+  SITE_RESOURCE ("showcase-dark.mp4", "assets/"),
+  SITE_RESOURCE ("showcase-light.webp", "assets/"),
+  SITE_RESOURCE ("showcase-dark.webp", "assets/"),
   { "data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg", "assets/icon.svg" },
   { "data/desktop/screenshots", "assets/screenshots" },
 };
@@ -380,10 +383,7 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
   g_autofree char *template = read_source (root, "website/templates/template.html", error);
   if (template == NULL)
     return FALSE;
-  g_autofree char *version = read_source (root, "VERSION", error);
-  if (version == NULL)
-    return FALSE;
-  g_strstrip (version);
+  const char *version = NUVASHALAUNCHER_VERSION;
   g_autoptr (GHashTable) links = document_links ();
 
   for (gsize i = 0; i < G_N_ELEMENTS (main_pages); i++)

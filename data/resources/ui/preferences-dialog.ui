@@ -11,36 +11,28 @@
   </object>
 
   <object class="GtkAdjustment" id="ram_adjustment">
-    <property name="lower">512</property>
-    <property name="upper">1048576</property>
     <property name="step-increment">128</property>
     <property name="page-increment">1024</property>
   </object>
 
   <object class="GtkAdjustment" id="min_ram_adjustment">
     <property name="lower">0</property>
-    <property name="upper">1048576</property>
     <property name="step-increment">128</property>
     <property name="page-increment">1024</property>
   </object>
 
   <object class="GtkAdjustment" id="permgen_adjustment">
     <property name="lower">0</property>
-    <property name="upper">4096</property>
     <property name="step-increment">64</property>
     <property name="page-increment">256</property>
   </object>
 
   <object class="GtkAdjustment" id="width_adjustment">
-    <property name="lower">320</property>
-    <property name="upper">3840</property>
     <property name="step-increment">32</property>
     <property name="page-increment">128</property>
   </object>
 
   <object class="GtkAdjustment" id="height_adjustment">
-    <property name="lower">240</property>
-    <property name="upper">2160</property>
     <property name="step-increment">32</property>
     <property name="page-increment">128</property>
   </object>

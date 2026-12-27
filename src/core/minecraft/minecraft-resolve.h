@@ -29,13 +29,11 @@
 
 G_BEGIN_DECLS
 
-/* Directory below g_get_user_data_dir() holding the shared Minecraft runtime
- * files: client jars, libraries, assets, natives, logging configs, and loaders. */
-#define NUVASHALAUNCHER_RESOLVE_DATA_SUBDIR "nuvashalauncher/minecraft"
-
 /* Where Mojang serves the objects of an asset index: the hash of the
  * object, split after two characters. */
 #define NUVASHALAUNCHER_RESOLVE_ASSET_BASE_URL "https://resources.download.minecraft.net"
+
+#define NUVASHALAUNCHER_MINECRAFT_LIBRARIES_DIR "libraries"
 
 #define NUVASHALAUNCHER_RESOLVE_ERROR (nuvashalauncher_resolve_error_quark ())
 
@@ -59,8 +57,8 @@ GQuark nuvashalauncher_resolve_error_quark (void);
  * therefore gives "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar", and
  * "de.oceanlabs.mcp:mcp_config:1.21-20240808.103037@zip" gives
  * "de/oceanlabs/mcp/mcp_config/1.21-20240808.103037/mcp_config-1.21-20240808.103037.zip".
- * An absent extension means jar. NULL when the string is not a
- * coordinate. */
+ * An absent extension means jar. Returns a safe relative file path or
+ * NULL for an invalid coordinate. */
 char *nuvashalauncher_resolve_maven_path (const char *coordinate);
 
 /* The same path with @classifier taken from elsewhere, which is how the

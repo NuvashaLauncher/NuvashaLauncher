@@ -7,6 +7,7 @@
 
 #include "cli.h"
 #include "accounts/accounts.h"
+#include "instance/instance-manager.h"
 #include "util/task.h"
 
 #include <json-glib/json-glib.h>
@@ -30,6 +31,7 @@ typedef struct {
 /* cli.c */
 void cli_print_json_builder (JsonBuilder *builder);
 gboolean cli_on_scope_signal (gpointer user_data);
+/* Wait for completion and release the caller's scope reference. */
 int cli_run_scope_loop (GMainLoop *loop, NuvashaLauncherTaskScope **scope);
 void cli_progress_init (CliProgressBar *bar);
 void cli_progress_update (CliProgressBar *bar, const char *label, double fraction);
@@ -55,6 +57,9 @@ int cli_list_accounts (CliListFormat format);
 int cli_list_java (gboolean json_output);
 
 /* cli-manage.c */
+void cli_print_instance (NuvashaLauncherInstance *instance, gboolean json_output);
+/* Borrowed from manager. Reports load and lookup failures on stderr. */
+NuvashaLauncherInstance *cli_load_instance (NuvashaLauncherInstanceManager *manager, const char *key);
 int cli_change_account (const char *key, gboolean remove);
 int cli_add_offline_account (const char *name);
 int cli_create_instance (const char *name, const char *mc_version,

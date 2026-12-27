@@ -80,11 +80,31 @@ test_install_dialog (void)
   g_assert_true (adw_alert_dialog_has_response (alert, "install"));
 }
 
+static void
+test_delete_dialog (void)
+{
+  if (!gtk_init_check ())
+    {
+      g_test_skip ("No display");
+      return;
+    }
+
+  g_autoptr (AdwAlertDialog) dialog =
+    g_object_ref_sink (nuvashalauncher_ui_delete_dialog_new ("<name>", "A & B"));
+  g_assert_false (adw_alert_dialog_get_heading_use_markup (dialog));
+  g_assert_false (adw_alert_dialog_get_body_use_markup (dialog));
+  g_assert_cmpstr (adw_alert_dialog_get_default_response (dialog), ==, "cancel");
+  g_assert_cmpstr (adw_alert_dialog_get_close_response (dialog), ==, "cancel");
+  g_assert_cmpint (adw_alert_dialog_get_response_appearance (dialog, "delete"),
+                   ==, ADW_RESPONSE_DESTRUCTIVE);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/errors/widgets", test_error_widgets);
   g_test_add_func ("/install/dialog", test_install_dialog);
+  g_test_add_func ("/delete/dialog", test_delete_dialog);
   return g_test_run ();
 }

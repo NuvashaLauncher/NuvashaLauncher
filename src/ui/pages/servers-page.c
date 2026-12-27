@@ -6,18 +6,14 @@
 #include "servers-page-private.h"
 #include "util/i18n.h"
 #include "minecraft/nbt.h"
+#include "widgets/reorder-list.h"
 #include "widgets/ui-feedback.h"
 
 void
 servers_page_entry_refresh_search_key (ServerEntry *s)
 {
-  g_autofree char *name_folded = s->name != NULL ? g_utf8_casefold (s->name, -1) : NULL;
-  g_autofree char *ip_folded = s->ip != NULL ? g_utf8_casefold (s->ip, -1) : NULL;
-
   g_free (s->search_key);
-  s->search_key = g_strconcat (name_folded != NULL ? name_folded : "",
-                               " ", ip_folded != NULL ? ip_folded : "",
-                               NULL);
+  s->search_key = nuvashalauncher_reorder_list_search_key (s->name, s->ip);
 }
 
 void
@@ -184,17 +180,8 @@ on_server_search_key (GtkEventControllerKey *controller G_GNUC_UNUSED,
 {
   NuvashaLauncherServersPage *self = NUVASHALAUNCHER_SERVERS_PAGE (user_data);
 
-  if (keyval == GDK_KEY_f && (state & GDK_CONTROL_MASK))
-    {
-      nuvashalauncher_servers_page_set_search_visible (self, TRUE);
-      return GDK_EVENT_STOP;
-    }
-  if (keyval == GDK_KEY_Escape && nuvashalauncher_servers_page_is_search_visible (self))
-    {
-      nuvashalauncher_servers_page_set_search_visible (self, FALSE);
-      return GDK_EVENT_STOP;
-    }
-  return GDK_EVENT_PROPAGATE;
+  return nuvashalauncher_reorder_list_handle_key (
+    GTK_WIDGET (self), self->search_bar, self->header_search_clamp, keyval, state);
 }
 
 static void
@@ -432,7 +419,7 @@ nuvashalauncher_servers_page_new (NuvashaLauncherInstance *instance,
   self->launcher = launcher != NULL ? g_object_ref (launcher) : NULL;
   g_object_get (instance, "directory", &dir, NULL);
   if (dir != NULL)
-    self->servers_dat_path = g_build_filename (dir, "servers.dat", NULL);
+    self->servers_dat_path = g_build_filename (dir, NUVASHALAUNCHER_SERVERS_FILE, NULL);
 
   nuvashalauncher_ui_prepare_icon_button (self->add_button, _("Add Server"));
   g_signal_connect_object (self->add_button, "clicked",
@@ -443,18 +430,8 @@ nuvashalauncher_servers_page_new (NuvashaLauncherInstance *instance,
   self->list_view = servers_page_create_list_view (self);
   gtk_scrolled_window_set_child (self->scroller, GTK_WIDGET (self->list_view));
 
-  self->search_bar = GTK_SEARCH_ENTRY (g_object_ref_sink (gtk_search_entry_new ()));
-  gtk_search_entry_set_placeholder_text (self->search_bar, _("Search"));
-  gtk_widget_set_hexpand (GTK_WIDGET (self->search_bar), TRUE);
-  gtk_widget_set_visible (GTK_WIDGET (self->search_bar), FALSE);
-  g_signal_connect_object (self->search_bar, "changed",
-                           G_CALLBACK (on_server_search_changed), self, 0);
-
-  GtkEventController *keys = gtk_event_controller_key_new ();
-  gtk_event_controller_set_propagation_phase (keys, GTK_PHASE_CAPTURE);
-  gtk_widget_add_controller (GTK_WIDGET (self), keys);
-  g_signal_connect_object (keys, "key-pressed",
-                           G_CALLBACK (on_server_search_key), self, 0);
+  self->search_bar = nuvashalauncher_reorder_list_search_new (
+    GTK_WIDGET (self), G_CALLBACK (on_server_search_changed), G_CALLBACK (on_server_search_key));
 
   g_signal_connect (self, "map", G_CALLBACK (on_servers_first_map), NULL);
   return self;

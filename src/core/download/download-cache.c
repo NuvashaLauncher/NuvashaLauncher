@@ -109,14 +109,6 @@ nuvashalauncher_download_global_cache_path_for_provider (NuvashaLauncherCachePro
   return g_build_filename (directory, name, NULL);
 }
 
-char *
-nuvashalauncher_download_global_cache_path (GChecksumType hash_type,
-                                            const char   *hash)
-{
-  return nuvashalauncher_download_global_cache_path_for_provider (
-    NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT, hash_type, hash);
-}
-
 /* Minecraft assets, libraries, versions, and Java downloads live under
  * dedicated global locations (and cache files live under user cache dir),
  * so duplicating them into ~/.cache/nuvashalauncher/files/ wastes space
@@ -229,14 +221,6 @@ nuvashalauncher_download_discard_cached_json_for_provider (
   nuvashalauncher_fs_unlink (path, NULL);
 }
 
-void
-nuvashalauncher_download_discard_cached_json (const char *url)
-{
-  g_return_if_fail (url != NULL);
-  nuvashalauncher_download_discard_cached_json_for_provider (
-    NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT, url, NULL, NULL, NULL);
-}
-
 JsonParser *
 nuvashalauncher_download_read_cached_json (const char *url)
 {
@@ -247,7 +231,7 @@ nuvashalauncher_download_read_cached_json (const char *url)
   g_autofree char *contents = NULL;
   gsize length = 0;
 
-  if (!nuvashalauncher_fs_get_contents_within (path, MAX_JSON_RESPONSE_SIZE,
+  if (!nuvashalauncher_fs_get_contents_within (path, NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE,
                                                &contents, &length, NULL))
     return NULL;
 

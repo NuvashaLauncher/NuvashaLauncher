@@ -4,13 +4,16 @@
 
 /* Per-instance <dir>/instance.json persistence and discovery. */
 #include "instance-manager-private.h"
+#include "instance-private.h"
+#include "util/json.h"
+#include "java/java.h"
 #include "util/i18n.h"
 #include "util/fs.h"
 #include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 #include <string.h>
 
-#define INSTANCE_SCHEMA_VERSION 1
+#define EXTERNAL_REGISTRY_SCHEMA_VERSION 1
 #define CORRUPT_SUFFIX ".corrupt"
 #define SAVE_DEBOUNCE_MS 200
 
@@ -109,7 +112,7 @@ build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
       g_autoptr (JsonBuilder) b = json_builder_new ();
       json_builder_begin_object (b);
       json_builder_set_member_name (b, "schema_version");
-      json_builder_add_int_value (b, 1);
+      json_builder_add_int_value (b, EXTERNAL_REGISTRY_SCHEMA_VERSION);
       json_builder_set_member_name (b, "directories");
       json_builder_begin_array (b);
       for (guint i = 0; i < external_dirs->len; i++)
@@ -430,45 +433,51 @@ quarantine_corrupt_file (const char *path)
                corrupt_path, rename_error != NULL ? rename_error->message : "unknown error");
 }
 
-static NuvashaLauncherInstance *
-load_single_instance_json (const char *dir)
+static JsonNode *
+load_versioned_metadata (const char *path, gint64 schema_version)
 {
-  g_autofree char *path = g_build_filename (dir, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
   g_autofree char *contents = NULL;
   gsize length = 0;
-  g_autoptr (GError) local_error = NULL;
+  g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_fs_get_contents_within (path,
                                                NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
-                                               &contents, &length, &local_error))
+                                               &contents, &length, NULL))
     return NULL;
 
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, contents, (gssize) length, &local_error))
+  g_autoptr (JsonNode) root =
+    nuvashalauncher_json_parse_root (contents, (gssize) length, &error);
+  JsonObject *object = nuvashalauncher_json_object_of (root);
+  if (object == NULL)
     {
-      g_message ("corrupt %s: %s", path, local_error->message);
+      if (error != NULL)
+        g_message ("corrupt %s: %s", path, error->message);
+      else
+        g_message ("invalid %s: root is not an object", path);
       quarantine_corrupt_file (path);
       return NULL;
     }
 
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      g_message ("invalid %s: root is not an object", path);
-      quarantine_corrupt_file (path);
-      return NULL;
-    }
-
-  JsonObject *root_obj = json_node_get_object (root);
-  JsonNode *sv = json_object_get_member (root_obj, "schema_version");
-  if (sv == NULL || !JSON_NODE_HOLDS_VALUE (sv) ||
-      json_node_get_value_type (sv) != G_TYPE_INT64 ||
-      json_node_get_int (sv) != INSTANCE_SCHEMA_VERSION)
+  JsonNode *version = json_object_get_member (object, "schema_version");
+  if (version == NULL || !JSON_NODE_HOLDS_VALUE (version) ||
+      json_node_get_value_type (version) != G_TYPE_INT64 ||
+      json_node_get_int (version) != schema_version)
     {
       g_message ("invalid %s: unsupported schema_version", path);
       quarantine_corrupt_file (path);
       return NULL;
     }
+  return g_steal_pointer (&root);
+}
+
+static NuvashaLauncherInstance *
+load_single_instance_json (const char *dir)
+{
+  g_autofree char *path = g_build_filename (dir, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
+  g_autoptr (JsonNode) root = load_versioned_metadata (path, INSTANCE_SCHEMA_VERSION);
+  g_autoptr (GError) local_error = NULL;
+  if (root == NULL)
+    return NULL;
 
   NuvashaLauncherInstance *inst = nuvashalauncher_instance_new_from_json_in_dir (
     root, dir, &local_error);
@@ -487,44 +496,18 @@ collect_external_directories (const char *external_path,
                               GPtrArray  *dirs,
                               gboolean   *needs_resave)
 {
-  g_autofree char *contents = NULL;
-  gsize length = 0;
-  if (!nuvashalauncher_fs_get_contents_within (external_path,
-                                               NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
-                                               &contents, &length, NULL))
+  g_autoptr (JsonNode) root =
+    load_versioned_metadata (external_path, EXTERNAL_REGISTRY_SCHEMA_VERSION);
+  if (root == NULL)
     return;
 
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, contents, (gssize) length, NULL))
+  JsonArray *arr = nuvashalauncher_json_object_get_array (json_node_get_object (root), "directories");
+  if (arr == NULL)
     {
       quarantine_corrupt_file (external_path);
       return;
     }
 
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      quarantine_corrupt_file (external_path);
-      return;
-    }
-  JsonObject *obj = json_node_get_object (root);
-  JsonNode *sv = json_object_get_member (obj, "schema_version");
-  if (sv == NULL || !JSON_NODE_HOLDS_VALUE (sv) ||
-      json_node_get_value_type (sv) != G_TYPE_INT64 ||
-      json_node_get_int (sv) != INSTANCE_SCHEMA_VERSION)
-    {
-      quarantine_corrupt_file (external_path);
-      return;
-    }
-
-  JsonNode *arr_node = json_object_get_member (obj, "directories");
-  if (arr_node == NULL || !JSON_NODE_HOLDS_ARRAY (arr_node))
-    {
-      quarantine_corrupt_file (external_path);
-      return;
-    }
-
-  JsonArray *arr = json_node_get_array (arr_node);
   for (guint i = 0; i < json_array_get_length (arr); i++)
     {
       JsonNode *elem = json_array_get_element (arr, i);
@@ -659,8 +642,7 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
       g_autofree char *java_path = NULL;
       g_object_get (instance, "java-path", &java_path, NULL);
       if (java_path != NULL &&
-          !(g_file_test (java_path, G_FILE_TEST_IS_REGULAR) &&
-            g_file_test (java_path, G_FILE_TEST_IS_EXECUTABLE)))
+          !nuvashalauncher_java_is_executable (java_path))
         {
           nuvashalauncher_instance_set_string (instance, "java-path", NULL, NULL);
           res->needs_resave = TRUE;

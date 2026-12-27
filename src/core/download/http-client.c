@@ -7,6 +7,8 @@
 #include "http-client.h"
 #include <errno.h>
 
+#define DEFAULT_HTTP_TIMEOUT_SECONDS 30u
+
 #ifndef NUVASHALAUNCHER_VERSION
 #define NUVASHALAUNCHER_VERSION "dev"
 #endif
@@ -23,7 +25,7 @@ nuvashalauncher_http_session_new (guint timeout_seconds,
                                   gint  max_conns,
                                   gint  max_conns_per_host)
 {
-  guint effective_timeout = timeout_seconds > 0 ? timeout_seconds : 30u;
+  guint effective_timeout = timeout_seconds > 0 ? timeout_seconds : DEFAULT_HTTP_TIMEOUT_SECONDS;
 
   if (max_conns > 0)
     {

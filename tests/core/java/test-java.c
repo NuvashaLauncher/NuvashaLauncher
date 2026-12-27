@@ -493,8 +493,15 @@ test_detect_list_jre_layout_and_dedup (void)
   g_autofree char *jdk8_jre_java =
     write_fake_java (jdk8_jre_bin, "java", report_oracle_18);
   g_file_set_contents (jdk8_libawt, "fake", -1, NULL);
-  (void) jdk8_java;
-  (void) jdk8_jre_java;
+  g_assert_false (nuvashalauncher_java_is_executable (NULL));
+  g_assert_false (nuvashalauncher_java_is_executable (""));
+  g_assert_false (nuvashalauncher_java_is_executable (jdk8_bin));
+  g_autofree char *preferred = java_find_executable_in_dir (jdk8_home);
+  g_assert_cmpstr (preferred, ==, jdk8_java);
+  g_assert_cmpint (g_chmod (jdk8_java, 0644), ==, 0);
+  g_autofree char *fallback = java_find_executable_in_dir (jdk8_home);
+  g_assert_cmpstr (fallback, ==, jdk8_jre_java);
+  g_assert_cmpint (g_chmod (jdk8_java, 0755), ==, 0);
   g_autofree char *real_java = write_fake_java (real_home_bin, "java",
                                                 report_openjdk_25);
   g_autofree char *head_java = write_fake_java (head_home_bin, "java",

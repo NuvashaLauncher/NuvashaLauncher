@@ -16,7 +16,7 @@ website_exe = executable('nuvasha-website',
     '../src/core/util/fs-tree.c',
     '../src/core/util/task.c',
   ],
-  include_directories: include_directories('../src/core'),
+  include_directories: [config_inc, include_directories('../src/core')],
   c_args: ['-DWEBSITE_SOURCE_ROOT="@0@"'.format(meson.project_source_root())],
   dependencies: website_deps,
 )

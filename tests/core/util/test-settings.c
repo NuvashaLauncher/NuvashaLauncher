@@ -129,6 +129,38 @@ test_cache_cleanup (void)
 }
 
 static void
+test_setting_limits (void)
+{
+  static const struct {
+    const char *key;
+    guint minimum, maximum, fallback;
+  } cases[] = {
+    { "default-game-width", 320, 7680, NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH },
+    { "default-game-height", 240, 4320, NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT },
+    { "default-permgen-mib", 0, 4096, NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB },
+    { "default-min-memory-mib", 0, NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB,
+      NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB },
+    { "default-memory-mib", 512, NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB,
+      NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB }
+  };
+  g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
+  g_autoptr (GSettings) desktop = nuvashalauncher_settings_open_gsettings ();
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      GParamSpec *spec = g_object_class_find_property (G_OBJECT_GET_CLASS (settings), cases[i].key);
+      g_assert_true (G_IS_PARAM_SPEC_UINT (spec));
+      g_assert_cmpuint (G_PARAM_SPEC_UINT (spec)->minimum, ==, cases[i].minimum);
+      g_assert_cmpuint (G_PARAM_SPEC_UINT (spec)->maximum, ==, cases[i].maximum);
+      g_assert_cmpuint (G_PARAM_SPEC_UINT (spec)->default_value, ==, cases[i].fallback);
+      if (desktop != NULL)
+        {
+          g_autoptr (GVariant) value = g_settings_get_default_value (desktop, cases[i].key);
+          g_assert_cmpuint (g_variant_get_uint32 (value), ==, cases[i].fallback);
+        }
+    }
+}
+
+static void
 test_missing_schema_fallback (void)
 {
   g_autoptr (NuvashaLauncherSettings) settings = g_object_new (NUVASHALAUNCHER_TYPE_SETTINGS, NULL);
@@ -256,6 +288,7 @@ main (int argc, char **argv)
   g_test_add_func ("/settings/defaults", test_defaults);
   g_test_add_func ("/settings/persistence", test_persistence);
   g_test_add_func ("/settings/invalid-expiration", test_invalid_expiration);
+  g_test_add_func ("/settings/limits", test_setting_limits);
   g_test_add_func ("/settings/missing-schema-fallback", test_missing_schema_fallback);
   g_test_add_func ("/settings/properties", test_settings_all_properties);
   g_test_add_func ("/cache/paths", test_cache_paths);

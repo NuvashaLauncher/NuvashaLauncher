@@ -61,11 +61,9 @@ void nuvashalauncher_loaders_set_meta_base_url (const char *base_url);
 #define NUVASHALAUNCHER_NEOFORGE_MAVEN_URL "https://maven.neoforged.net/releases"
 #define NUVASHALAUNCHER_FORGE_MAVEN_URL "https://maven.minecraftforge.net"
 
-/* The host the version list API of those two hangs off. NeoForge keeps
- * its repository under /releases but its API on the host itself, so the
- * two are not the same base. */
+/* NeoForge serves version lists outside its /releases repository.
+ * Forge publishes a separate metadata document. */
 #define NUVASHALAUNCHER_NEOFORGE_API_URL "https://maven.neoforged.net"
-#define NUVASHALAUNCHER_FORGE_API_URL "https://maven.minecraftforge.net"
 #define NUVASHALAUNCHER_FORGE_VERSIONS_URL "https://files.minecraftforge.net/net/minecraftforge/forge/maven-metadata.json"
 
 /* Where a loader is installed, under the same data directory the resolve

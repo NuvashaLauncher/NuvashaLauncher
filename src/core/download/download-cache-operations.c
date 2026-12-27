@@ -10,7 +10,6 @@
 #include "util/fs.h"
 #include "util/settings.h"
 #include "util/task.h"
-#include <errno.h>
 #include <fcntl.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -102,34 +101,23 @@ copy_cache_file (GTask *task, GCancellable *cancellable, const char *source_path
       g_autoptr (GFile) source = g_file_new_for_path (source_path);
       g_autoptr (GFile) destination = g_file_new_for_path (tmp_path);
 
-      if (!g_file_copy (source, destination,
-                        G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
-                        cancellable, NULL, NULL, &error))
-        {
-          if (parent_fd >= 0 && tmp_name != NULL)
-            nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
-          if (parent_fd >= 0)
-            close (parent_fd);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
+      populated = nuvashalauncher_fs_copy_file (
+        source, destination, G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
+        cancellable, &error);
     }
 
-  {
-    g_autofree char *destination_name = g_path_get_basename (destination_path);
-    if (!nuvashalauncher_fs_rename_at (parent_fd, tmp_name, destination_name, &error))
-      {
-        if (parent_fd >= 0 && tmp_name != NULL)
-          nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
-        if (parent_fd >= 0)
-          close (parent_fd);
-        g_task_return_error (task, g_steal_pointer (&error));
-        return;
-      }
-  }
+  g_autofree char *destination_name = g_path_get_basename (destination_path);
+  gboolean committed = populated &&
+    nuvashalauncher_fs_rename_at (parent_fd, tmp_name, destination_name, &error);
+  if (!committed)
+    nuvashalauncher_fs_unlink_at (parent_fd, tmp_name, NULL);
+  close (parent_fd);
 
-  if (parent_fd >= 0)
-    close (parent_fd);
+  if (!committed)
+    {
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
   g_task_return_boolean (task, TRUE);
 }
 
@@ -140,12 +128,10 @@ global_cache_copy_thread (GTask *task,
                           GCancellable *cancellable)
 {
   GlobalCacheCopyData *data = task_data;
-  if (g_mkdir_with_parents (data->cache_dir, 0755) != 0)
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_fs_make_directory (data->cache_dir, 0755, &error))
     {
-      int errsv = errno;
-      g_task_return_new_error (task, G_FILE_ERROR, g_file_error_from_errno (errsv),
-                               "cannot create cache directory \"%s\": %s",
-                               data->cache_dir, g_strerror (errsv));
+      g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
@@ -321,72 +307,21 @@ cache_parse_worker (GTask *task,
                     GCancellable *cancellable)
 {
   CacheParseTask *state = task_data;
-  int fd;
-  struct stat st;
-  g_autoptr (GByteArray) buf = NULL;
+  g_autofree char *contents = NULL;
+  gsize length = 0;
 
-  if (g_task_return_error_if_cancelled (task))
-    return;
-
-  fd = open (state->cache_path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
-  if (fd < 0)
+  if (!nuvashalauncher_fs_get_contents_within_full (
+        state->cache_path, NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE,
+        &contents, &length, &state->mtime, cancellable, NULL))
     {
-      g_task_return_boolean (task, TRUE);
+      /* An unreadable cache entry is a miss. Cancellation stops the request. */
+      if (!g_task_return_error_if_cancelled (task))
+        g_task_return_boolean (task, TRUE);
       return;
     }
-
-  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode) ||
-      st.st_size < 0 || st.st_size > NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
-    {
-      close (fd);
-      g_task_return_boolean (task, TRUE);
-      return;
-    }
-
-  state->mtime = (gint64) st.st_mtim.tv_sec;
-  buf = g_byte_array_sized_new ((guint) MIN (st.st_size, 65536) + 1);
-
-  for (;;)
-    {
-      char chunk[16384];
-      ssize_t n;
-
-      if (g_cancellable_is_cancelled (cancellable))
-        {
-          close (fd);
-          g_task_return_error_if_cancelled (task);
-          return;
-        }
-
-      n = read (fd, chunk, sizeof chunk);
-      if (n < 0)
-        {
-          if (errno == EINTR)
-            continue;
-          close (fd);
-          g_task_return_boolean (task, TRUE);
-          return;
-        }
-      if (n == 0)
-        break;
-      if ((gsize) buf->len + (gsize) n > (gsize) NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
-        {
-          close (fd);
-          g_task_return_boolean (task, TRUE);
-          return;
-        }
-      g_byte_array_append (buf, (const guint8 *) chunk, (guint) n);
-    }
-
-  close (fd);
-
-  {
-    guint8 nul = 0;
-    g_byte_array_append (buf, &nul, 1);
-  }
 
   state->parser = nuvashalauncher_download_cache_parser (
-    (const char *) buf->data, buf->len - 1, state->mtime, state->expiration,
+    contents, length, state->mtime, state->expiration,
     &state->fresh, &state->response, &state->etag);
 
   g_task_return_boolean (task, TRUE);

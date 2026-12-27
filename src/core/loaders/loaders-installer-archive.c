@@ -10,9 +10,9 @@
 #include "loaders-private.h"
 #include "util/fs.h"
 
-#include <archive.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include "util/archive-reader.h"
 #include <archive_entry.h>
 #include <errno.h>
 #include <glib/gstdio.h>
@@ -86,8 +86,7 @@ open_installer (const char *path, int *out_fd, GError **error)
     }
 
   archive_read_support_filter_all (archive);
-  if (archive_read_support_format_zip (archive) != ARCHIVE_OK ||
-      archive_read_open_fd (archive, fd, 65536) != ARCHIVE_OK)
+  if (!nuvashalauncher_archive_open_zip_fd (archive, fd))
     {
       g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
                    "the installer at \"%s\" cannot be read: %s", path,
@@ -437,8 +436,7 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
     }
 
   archive_read_support_filter_all (in);
-  if (archive_read_support_format_zip (in) != ARCHIVE_OK ||
-      archive_read_open_fd (in, fd, 65536) != ARCHIVE_OK)
+  if (!nuvashalauncher_archive_open_zip_fd (in, fd))
     {
       g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
                    "the patched client jar at \"%s\" cannot be read: %s", path,

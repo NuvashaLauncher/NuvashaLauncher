@@ -19,6 +19,9 @@
 
 G_BEGIN_DECLS
 
+/* Checks file type and permissions only. Runtime detection probes the JVM. */
+gboolean nuvashalauncher_java_is_executable (const char *path);
+
 #define NUVASHALAUNCHER_JAVA_ERROR (nuvashalauncher_java_error_quark ())
 
 typedef enum {

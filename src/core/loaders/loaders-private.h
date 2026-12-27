@@ -9,8 +9,10 @@
 #include <json-glib/json-glib.h>
 #include "util/task.h"
 
-const char *loader_meta (NuvashaLauncherLoader loader);
-const char *loader_maven (NuvashaLauncherLoader loader, const char **coordinate);
+char *loader_meta_versions_url (NuvashaLauncherLoader loader, const char *game_version);
+char *loader_versions_url (NuvashaLauncherLoader loader, const char *game_version);
+const char *loader_maven (NuvashaLauncherLoader loader);
+const char *loader_maven_coordinate (NuvashaLauncherLoader loader, const char *game_version);
 gboolean give_libraries_their_downloads (JsonNode *root, GError **error);
 
 char *nuvashalauncher_loader_jar_manifest_attribute (const char *path, const char *name);

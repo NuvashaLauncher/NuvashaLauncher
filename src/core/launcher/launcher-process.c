@@ -348,6 +348,32 @@ has_nvidia_gpu (void)
 }
 
 static void
+set_gpu_override (NuvashaLauncher *self, GSubprocessLauncher *launcher,
+                  const char *key, const char *value)
+{
+  g_subprocess_launcher_setenv (launcher, key, value, TRUE);
+  log_line (self, TAG_STATE, "  %s=%s", key, value);
+}
+
+static void
+configure_game_environment (NuvashaLauncher *self, GSubprocessLauncher *launcher)
+{
+  g_subprocess_launcher_unsetenv (launcher, "GDK_BACKEND");
+  if (!self->preparation.use_dedicated_gpu)
+    return;
+
+  /* Only log the overrides we set, never the inherited environment. */
+  log_section (self, "GPU environment");
+  set_gpu_override (self, launcher, "DRI_PRIME", "1");
+  if (has_nvidia_gpu ())
+    {
+      set_gpu_override (self, launcher, "__NV_PRIME_RENDER_OFFLOAD", "1");
+      set_gpu_override (self, launcher, "__GLX_VENDOR_LIBRARY_NAME", "nvidia");
+      set_gpu_override (self, launcher, "__VK_LAYER_NV_optimus", "NVIDIA_only");
+    }
+}
+
+static void
 on_gamemode_bus_ready (GObject      *source G_GNUC_UNUSED,
                        GAsyncResult *result,
                        gpointer      user_data)
@@ -503,30 +529,7 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
 
   g_subprocess_launcher_set_child_setup (launcher, child_setup, NULL, NULL);
 
-  /* The game is not nuvashalauncher and must not inherit a GDK backend selection. Nothing
-     else about the environment is changed, DISPLAY included. */
-  g_subprocess_launcher_unsetenv (launcher, "GDK_BACKEND");
-
-  if (self->preparation.use_dedicated_gpu)
-    {
-      /* Only report overrides set here, never the inherited environment. */
-      log_section (self, "GPU environment");
-      static const struct {
-        const char *key;
-        const char *value;
-      } overrides[] = {
-        { "DRI_PRIME", "1" },
-        { "__NV_PRIME_RENDER_OFFLOAD", "1" },
-        { "__GLX_VENDOR_LIBRARY_NAME", "nvidia" },
-        { "__VK_LAYER_NV_optimus", "NVIDIA_only" }
-      };
-      guint count = has_nvidia_gpu () ? G_N_ELEMENTS (overrides) : 1;
-      for (guint i = 0; i < count; i++)
-        {
-          g_subprocess_launcher_setenv (launcher, overrides[i].key, overrides[i].value, TRUE);
-          log_line (self, TAG_STATE, "  %s=%s", overrides[i].key, overrides[i].value);
-        }
-    }
+  configure_game_environment (self, launcher);
 
   /* The game writes its own files next to the instance: its worlds, its
      logs, its crash reports. */

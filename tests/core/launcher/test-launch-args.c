@@ -600,6 +600,14 @@ test_memory_opts_min_and_permgen (void)
   g_assert_true (argv_contains (java7, "-Xmx2048M"));
   g_assert_true (argv_contains (java7, "-XX:MaxPermSize=256m"));
 
+  g_autoptr (GPtrArray) custom_min = nuvashalauncher_launch_build_arguments_with_memory_opts (
+    resolved, &session, "/usr/bin/java", "/home/u/games/one",
+    "-Xms128M", 2048, 512, 0, 17, &error);
+  g_assert_no_error (error);
+  g_assert_true (argv_contains (custom_min, "-Xms128M"));
+  g_assert_true (argv_contains (custom_min, "-Xmx2048M"));
+  g_assert_false (argv_contains (custom_min, "-Xms512M"));
+
   /* Min RAM > Max RAM is clamped to Max RAM. */
   g_autoptr (GPtrArray) clamped = nuvashalauncher_launch_build_arguments_with_memory_opts (
     resolved, &session, "/usr/bin/java", "/home/u/games/one",
@@ -650,7 +658,8 @@ test_redact (void)
   g_autoptr (GPtrArray) argv = strings (
     "/usr/bin/java", "-Xmx2G", "--accessToken", "s3cr3t-token", "--username",
     "Player", "--password=hunter2", "--session=legacy-secret",
-    "--token", "token-secret", NULL);
+    "--token", "token-secret", "--uuid=uuid-secret", "--xuid", "xuid-secret",
+    "--tokenizer=visible", NULL);
   g_autofree char *shown = nuvashalauncher_launch_redact (argv);
   g_autoptr (GPtrArray) plain = strings ("/usr/bin/java", "-cp",
                                          "/games/one", "--demo", NULL);
@@ -663,6 +672,9 @@ test_redact (void)
   /* The token is gone, both as the value of the flag and as one
      argument. The stars are quoted, because a shell would read them as
      a glob. */
+  g_assert_null (strstr (shown, "uuid-secret"));
+  g_assert_null (strstr (shown, "xuid-secret"));
+  g_assert_nonnull (strstr (shown, "--tokenizer=visible"));
   g_assert_null (strstr (shown, "s3cr3t-token"));
   g_assert_null (strstr (shown, "Player"));
   g_assert_null (strstr (shown, "hunter2"));

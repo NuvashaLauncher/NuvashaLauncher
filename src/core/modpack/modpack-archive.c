@@ -16,14 +16,60 @@
 
 #include <errno.h>
 #include <fcntl.h>
-#include <archive.h>
+#include "modpack-zip-private.h"
 #include <unistd.h>
+#include "util/archive-reader.h"
 #include <archive_entry.h>
 #include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+
+ModpackZipReader *
+modpack_zip_open (const char *path, gboolean reopen, GError **error)
+{
+  const size_t block_size = 16 * 1024;
+  g_autoptr (ModpackZipReader) reader = archive_read_new ();
+  if (archive_read_support_format_zip (reader) != ARCHIVE_OK ||
+      archive_read_open_filename (reader, path, block_size) != ARCHIVE_OK)
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                   NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                   "cannot %s archive: %s", reopen ? "reopen" : "open",
+                   archive_error_string (reader));
+      return NULL;
+    }
+  return g_steal_pointer (&reader);
+}
+
+char *
+modpack_zip_read_text (ModpackZipReader *a, guint max_bytes, gboolean *too_large)
+{
+  g_autoptr (GByteArray) buf = g_byte_array_new ();
+  guint8 chunk[8192];
+  la_ssize_t n;
+
+  if (too_large != NULL)
+    *too_large = FALSE;
+  while ((n = archive_read_data (a, chunk, sizeof (chunk))) > 0)
+    {
+      if ((gsize) n > max_bytes - buf->len)
+        {
+          if (too_large != NULL)
+            *too_large = TRUE;
+          return NULL;
+        }
+      g_byte_array_append (buf, chunk, (guint) n);
+    }
+
+  if (n < 0)
+    return NULL;
+
+  guint8 nul = 0;
+  g_byte_array_append (buf, &nul, 1);
+  return (char *) g_byte_array_free (g_steal_pointer (&buf), FALSE);
+}
 
 /* Maximum inflated archive size. Tests may lower this limit. */
 static guint64 test_content_limit;
@@ -174,7 +220,7 @@ archive_read_entry (struct archive *archive, guint64 limit, GError **error)
   return g_byte_array_free_to_bytes (g_steal_pointer (&bytes));
 }
 
-#define MODRINTH_INDEX "modrinth.index.json"
+#define MAX_INDEX_BYTES (8 * 1024 * 1024)
 
 /* The index of the pack from a zip, and only a safe one: every entry
  * is checked on the way in. */
@@ -206,8 +252,7 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
       return NULL;
     }
 
-  if (archive_read_support_format_zip (archive) != ARCHIVE_OK ||
-      archive_read_open_fd (archive, fd, 65536) != ARCHIVE_OK)
+  if (!nuvashalauncher_archive_open_zip_fd (archive, fd))
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "the modpack cannot be read: %s",
@@ -284,7 +329,7 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
           size += (guint64) entry_size;
         }
 
-      if (g_str_equal (path, MODRINTH_INDEX) &&
+      if (g_str_equal (path, NUVASHALAUNCHER_MODRINTH_INDEX_FILE) &&
           archive_entry_filetype (header) == AE_IFREG)
         {
           if (index_bytes != NULL)
@@ -295,7 +340,7 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
               goto error;
             }
 
-          index_bytes = archive_read_entry (archive, 8 * 1024 * 1024, error);
+          index_bytes = archive_read_entry (archive, MAX_INDEX_BYTES, error);
 
           if (index_bytes == NULL)
             goto error;
@@ -448,7 +493,7 @@ NuvashaLauncherModpack *
 nuvashalauncher_modpack_new_from_zip_finish (GAsyncResult *result, GError **error)
 {
   g_return_val_if_fail (
-    nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"),
+    nuvashalauncher_task_result_is_valid (result, NULL),
     NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);

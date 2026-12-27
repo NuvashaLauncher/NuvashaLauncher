@@ -207,34 +207,52 @@ static gboolean
 export_path_is_launcher_metadata (const char *relative)
 {
   return g_str_equal (relative, NUVASHALAUNCHER_INSTANCE_FILE) ||
-         g_str_equal (relative, "instance.json.corrupt") ||
+         g_str_equal (relative, NUVASHALAUNCHER_INSTANCE_CORRUPT_FILE) ||
          g_str_equal (relative, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
          g_str_equal (relative, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
-         g_str_equal (relative, ".nuvasha-modpack-pending") ||
+         g_str_equal (relative, NUVASHALAUNCHER_MODPACK_PENDING_FILE) ||
          g_str_equal (relative, NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
-         g_str_equal (relative, ".index.json.corrupt") ||
+         g_str_equal (relative, NUVASHALAUNCHER_CONTENT_INDEX_CORRUPT_FILENAME) ||
          g_str_has_suffix (relative, G_DIR_SEPARATOR_S NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
-         g_str_has_suffix (relative, G_DIR_SEPARATOR_S ".index.json.corrupt");
+         g_str_has_suffix (relative, G_DIR_SEPARATOR_S NUVASHALAUNCHER_CONTENT_INDEX_CORRUPT_FILENAME);
 }
 
 static gboolean
-export_path_is_transient (const char *relative)
+root_name_matches (const char *relative, const char *const *names, gsize count)
 {
-  static const char *names[] = {
-    "logs", "crash-reports", "screenshots", "cache", "downloads", "debug",
-    "saves", "servers.dat", "servers.dat_old", "usercache.json",
-    "usernamecache.json", "command_history.txt", "realms_persistence.json",
-    ".fabric", ".quilt", ".mixin.out", ".connector"
-  };
   const char *end = strchr (relative, G_DIR_SEPARATOR);
   gsize length = end != NULL ? (gsize) (end - relative) : strlen (relative);
 
-  for (guint i = 0; i < G_N_ELEMENTS (names); i++)
+  for (gsize i = 0; i < count; i++)
     if (strlen (names[i]) == length &&
         strncmp (relative, names[i], length) == 0)
       return TRUE;
 
   return FALSE;
+}
+
+gboolean
+modpack_export_excludes_path (const char *relative, gboolean include_transient)
+{
+  static const char *const transient[] = {
+    "logs", "crash-reports", "screenshots", "saves",
+    NUVASHALAUNCHER_SERVERS_FILE, NUVASHALAUNCHER_SERVERS_BACKUP_FILE
+  };
+
+  return export_path_is_launcher_metadata (relative) ||
+         (!include_transient && root_name_matches (relative, transient, G_N_ELEMENTS (transient)));
+}
+
+static gboolean
+mrpack_excludes_path (const char *relative, gboolean include_transient)
+{
+  static const char *const extra[] = {
+    "cache", "downloads", "debug", "usercache.json", "usernamecache.json",
+    "command_history.txt", "realms_persistence.json", ".fabric", ".quilt", ".mixin.out", ".connector"
+  };
+
+  return modpack_export_excludes_path (relative, include_transient) ||
+         (!include_transient && root_name_matches (relative, extra, G_N_ELEMENTS (extra)));
 }
 
 static gboolean
@@ -280,9 +298,7 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
         g_build_filename (relative, name, NULL);
       GStatBuf stat_buf;
 
-      if (export_path_is_launcher_metadata (child_relative))
-        continue;
-      if (!include_transient && export_path_is_transient (child_relative))
+      if (mrpack_excludes_path (child_relative, include_transient))
         continue;
 
       if (g_lstat (source, &stat_buf) != 0)
@@ -584,9 +600,7 @@ export_count_directory (const char *root, const char *relative,
       g_autofree char *child = g_build_filename (relative, name, NULL);
       GStatBuf stat_buf;
 
-      if (export_path_is_launcher_metadata (child))
-        continue;
-      if (!include_transient && export_path_is_transient (child))
+      if (mrpack_excludes_path (child, include_transient))
         continue;
       if (g_lstat (source, &stat_buf) != 0)
         continue;
@@ -694,7 +708,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
     }
 
   manifest_entry = archive_entry_new ();
-  archive_entry_set_pathname (manifest_entry, "modrinth.index.json");
+  archive_entry_set_pathname (manifest_entry, NUVASHALAUNCHER_MODRINTH_INDEX_FILE);
   archive_entry_set_size (manifest_entry, (la_int64_t) manifest_length);
   archive_entry_set_filetype (manifest_entry, AE_IFREG);
   archive_entry_set_perm (manifest_entry, 0644);
@@ -928,7 +942,7 @@ gboolean
 nuvashalauncher_modpack_export_finish (GAsyncResult *result, GError **error)
 {
   g_return_val_if_fail (
-    nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"),
+    nuvashalauncher_task_result_is_valid (result, NULL),
     FALSE);
 
   return g_task_propagate_boolean (G_TASK (result), error);

@@ -4,6 +4,7 @@
 
 /* JSON serialization and parsing for NuvashaLauncherInstance. */
 #include "instance-private.h"
+#include "util/settings.h"
 #include <string.h>
 
 static const char *
@@ -306,7 +307,7 @@ nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
               return NULL;
             }
           gint64 val = json_node_get_int (mem_node);
-          if (val < 0 || val > 1048576)
+          if (val < 0 || val > NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB)
             {
               g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_ERROR,
                                    NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
@@ -318,7 +319,7 @@ nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
     }
 
   guint min_memory_mib = get_nonneg_uint (object, "min_memory_mib");
-  if (min_memory_mib > 1048576)
+  if (min_memory_mib > NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB)
     min_memory_mib = 0;
   guint permgen_mib = get_nonneg_uint (object, "permgen_mib");
   if (permgen_mib > 4096)
@@ -428,7 +429,7 @@ nuvashalauncher_instance_to_json_portable (NuvashaLauncherInstance *self,
   json_builder_begin_object (builder);
 
   json_builder_set_member_name (builder, "schema_version");
-  json_builder_add_int_value (builder, 1);
+  json_builder_add_int_value (builder, INSTANCE_SCHEMA_VERSION);
 
   json_builder_set_member_name (builder, "id");
   json_builder_add_string_value (builder, self->id);

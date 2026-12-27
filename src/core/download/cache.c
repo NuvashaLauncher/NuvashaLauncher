@@ -287,7 +287,7 @@ cache_prune_thread (GTask        *task G_GNUC_UNUSED,
       g_autofree char *cache_dir = nuvashalauncher_cache_get_root_directory ();
       g_autofree char *stamp_path = g_build_filename (cache_dir, CACHE_PRUNE_STAMP_NAME, NULL);
 
-      if (g_mkdir_with_parents (cache_dir, 0755) == 0)
+      if (nuvashalauncher_fs_make_directory (cache_dir, 0755, NULL))
         nuvashalauncher_fs_replace_contents (stamp_path, "", 0, 0644, NULL);
     }
 

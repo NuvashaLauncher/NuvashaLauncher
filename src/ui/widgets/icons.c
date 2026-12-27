@@ -678,14 +678,14 @@ nuvashalauncher_project_image_load_async (const char *url, GAsyncReadyCallback c
 GdkPixbuf *
 nuvashalauncher_project_image_load_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
   return g_task_propagate_pointer (G_TASK (result), error);
 }
 
 char *
 nuvashalauncher_icon_load_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

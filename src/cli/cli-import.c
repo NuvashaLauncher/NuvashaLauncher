@@ -19,30 +19,6 @@
 #include <signal.h>
 #include <string.h>
 
-static void
-print_imported_instance (NuvashaLauncherInstance *instance, gboolean json_output)
-{
-  g_autofree char *name = NULL;
-  g_object_get (instance, "name", &name, NULL);
-  const char *id = nuvashalauncher_instance_get_id (instance);
-
-  if (json_output)
-    {
-      g_autoptr (JsonBuilder) builder = json_builder_new ();
-      json_builder_begin_object (builder);
-      json_builder_set_member_name (builder, "id");
-      json_builder_add_string_value (builder, id != NULL ? id : "");
-      json_builder_set_member_name (builder, "name");
-      json_builder_add_string_value (builder, name != NULL ? name : "");
-      json_builder_end_object (builder);
-      cli_print_json_builder (builder);
-    }
-  else
-    {
-      g_print ("%s  %s\n", id != NULL ? id : "", name != NULL ? name : "");
-    }
-}
-
 /* ---------------------------------------------------------- *
  * PrismLauncher / MultiMC .zip import (runs on main thread so
  * GListStore mutations stay on the main context)
@@ -80,7 +56,7 @@ import_prism_zip (NuvashaLauncherInstanceManager *manager,
         }
     }
 
-  print_imported_instance (instance, json_output);
+  cli_print_instance (instance, json_output);
   return 0;
 }
 
@@ -127,15 +103,14 @@ import_mrpack (NuvashaLauncherInstanceManager *manager,
                const char                     *custom_name,
                gboolean                        json_output)
 {
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   MrpackImportData data = { .loop = loop };
   cli_progress_init (&data.progress);
   cli_progress_update (&data.progress, "Reading modpack", -1.0);
 
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_modpack_new_from_zip_async (zip_path, on_mrpack_read_done, &data);
-  int sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
-  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
+  int sig = cli_run_scope_loop (loop, &scope);
 
   if (sig != 0 || data.pack == NULL)
     {
@@ -143,7 +118,6 @@ import_mrpack (NuvashaLauncherInstanceManager *manager,
       if (sig == 0 && data.error != NULL)
         g_printerr ("%s\n", nuvashalauncher_error_message (data.error));
       g_clear_error (&data.error);
-      g_main_loop_unref (loop);
       return sig != 0 ? 128 + sig : 1;
     }
 
@@ -153,7 +127,6 @@ import_mrpack (NuvashaLauncherInstanceManager *manager,
       g_printerr ("%s\n", nuvashalauncher_error_message (data.error));
       g_clear_error (&data.error);
       nuvashalauncher_modpack_free (data.pack);
-      g_main_loop_unref (loop);
       return 1;
     }
 
@@ -163,11 +136,9 @@ import_mrpack (NuvashaLauncherInstanceManager *manager,
   scope = nuvashalauncher_modpack_install_async (
     data.pack, manager, name, NULL, NULL,
     on_mrpack_progress, on_mrpack_install_done, &data);
-  sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
-  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
+  sig = cli_run_scope_loop (loop, &scope);
   cli_progress_finish (&data.progress);
   nuvashalauncher_modpack_free (data.pack);
-  g_main_loop_unref (loop);
 
   if (sig != 0 || data.instance == NULL)
     {
@@ -177,7 +148,7 @@ import_mrpack (NuvashaLauncherInstanceManager *manager,
       return sig != 0 ? 128 + sig : 1;
     }
 
-  print_imported_instance (data.instance, json_output);
+  cli_print_instance (data.instance, json_output);
   g_object_unref (data.instance);
   return 0;
 }
@@ -216,13 +187,20 @@ on_cf_mods_batch_done (GObject *source G_GNUC_UNUSED, GAsyncResult *res, gpointe
 
 #define CF_CLI_MAX_CONCURRENT 16u
 
+static const NuvashaLauncherContentType indexed_types[] = {
+  NUVASHALAUNCHER_CONTENT_MOD,
+  NUVASHALAUNCHER_CONTENT_RESOURCE_PACK,
+  NUVASHALAUNCHER_CONTENT_SHADER_PACK,
+  NUVASHALAUNCHER_CONTENT_DATAPACK,
+};
+
 typedef struct {
   GMainLoop *loop;
   NuvashaLauncherDownloadService *dl;
   const char *stage_dir;
   GHashTable *mod_classes;   /* GUINT_TO_POINTER(mod_id) -> GUINT_TO_POINTER(class_id) */
   GPtrArray *queue;          /* borrowed NuvashaLauncherCurseforgeFile* */
-  GPtrArray *index_entries[4]; /* MOD, RESOURCE_PACK, SHADER_PACK, DATAPACK */
+  GPtrArray *index_entries[G_N_ELEMENTS (indexed_types)];
   GPtrArray *active_scopes;  /* owned NuvashaLauncherTaskScope* */
   CliProgressBar *progress;
   guint next_index;
@@ -233,28 +211,19 @@ typedef struct {
 } CfParallelDl;
 
 static guint
-cf_cli_class_id (GHashTable *mod_classes, guint mod_id)
+cf_index_slot (GHashTable *mod_classes, guint mod_id)
 {
-  if (mod_classes == NULL)
-    return 6;
-  gpointer v = g_hash_table_lookup (mod_classes, GUINT_TO_POINTER (mod_id));
-  return v != NULL ? GPOINTER_TO_UINT (v) : 6;
-}
-
-static guint
-cf_cli_type_slot (NuvashaLauncherContentType type)
-{
-  switch (type)
-    {
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK: return 1;
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:   return 2;
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:      return 3;
-    default:                                    return 0;
-    }
+  guint class_id = GPOINTER_TO_UINT (g_hash_table_lookup (mod_classes, GUINT_TO_POINTER (mod_id)));
+  NuvashaLauncherContentType type = nuvashalauncher_curseforge_content_type_for_class_id (class_id);
+  for (guint i = 0; i < G_N_ELEMENTS (indexed_types); i++)
+    if (indexed_types[i] == type)
+      return i;
+  return 0; /* Unknown classes are installed as mods. */
 }
 
 typedef struct {
   CfParallelDl *ctx;
+  guint slot;
   NuvashaLauncherCurseforgeFile *cf;
   NuvashaLauncherTaskScope *scope;
   char *dest;
@@ -340,9 +309,7 @@ on_cf_parallel_file_done (GObject *source G_GNUC_UNUSED, GAsyncResult *res, gpoi
                                  g_strdup_printf ("cf:%u", dep->mod_id));
             }
         }
-      guint cid = cf_cli_class_id (ctx->mod_classes, item->cf->mod_id);
-      guint slot = cf_cli_type_slot (nuvashalauncher_curseforge_content_type_for_class_id (cid));
-      g_ptr_array_add (ctx->index_entries[slot], ie);
+      g_ptr_array_add (ctx->index_entries[item->slot], ie);
       ctx->completed++;
       cli_progress_update (ctx->progress, "Downloading mods",
                            (double) ctx->completed / (double) ctx->queue->len);
@@ -365,13 +332,14 @@ cf_parallel_pump (CfParallelDl *ctx)
          !ctx->failed && ctx->received_signal == 0)
     {
       NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (ctx->queue, ctx->next_index++);
-      guint cid = cf_cli_class_id (ctx->mod_classes, cf->mod_id);
-      const char *folder = nuvashalauncher_curseforge_folder_for_class_id (cid);
+      guint slot = cf_index_slot (ctx->mod_classes, cf->mod_id);
+      const char *folder = nuvashalauncher_content_type_folder (indexed_types[slot]);
       g_autofree char *target_dir = g_build_filename (ctx->stage_dir, folder, NULL);
       nuvashalauncher_fs_make_directory (target_dir, 0755, NULL);
       g_autofree char *dest = g_build_filename (target_dir, cf->file_name, NULL);
       CfDlItem *item = g_new0 (CfDlItem, 1);
       item->ctx = ctx;
+      item->slot = slot;
       item->cf = cf;
       item->dest = g_strdup (dest);
       item->scope = nuvashalauncher_download_file_async (
@@ -444,8 +412,7 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
   if (tracked_files == NULL)
     tracked_files = g_ptr_array_new_with_free_func (g_free);
 
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-  int sig = 0;
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   guint blocked_count = 0;
 
   if (pack->files != NULL && pack->files->len > 0)
@@ -456,41 +423,30 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
           cli_progress_finish (&progress);
           g_printerr ("%s\n", nuvashalauncher_error_message (error));
           nuvashalauncher_fs_remove_tree (stage_dir);
-          g_main_loop_unref (loop);
           return 1;
         }
 
-      g_autoptr (GPtrArray) resolved_files = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_curseforge_file_free);
-
       cli_progress_update (&progress, "Resolving CurseForge mods", -1.0);
-      for (guint offset = 0; offset < pack->files->len && sig == 0; offset += 100)
+      g_autofree guint *ids = g_new (guint, pack->files->len);
+      for (guint i = 0; i < pack->files->len; i++)
         {
-          guint chunk = MIN (100u, pack->files->len - offset);
-          g_autofree guint *ids = g_new (guint, chunk);
-          for (guint j = 0; j < chunk; j++)
-            {
-              NuvashaLauncherCfModpackFile *mf = g_ptr_array_index (pack->files, offset + j);
-              ids[j] = mf->file_id;
-            }
-          CfBatchStep step = { .loop = loop };
-          NuvashaLauncherTaskScope *scope =
-            nuvashalauncher_curseforge_get_files_batch_async (ids, chunk, on_cf_batch_done, &step);
-          sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
-          g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
-          if (sig != 0 || step.files == NULL)
-            {
-              cli_progress_finish (&progress);
-              if (sig == 0 && step.error != NULL)
-                g_printerr ("%s\n", nuvashalauncher_error_message (step.error));
-              g_clear_error (&step.error);
-              nuvashalauncher_fs_remove_tree (stage_dir);
-              g_main_loop_unref (loop);
-              return sig != 0 ? 128 + sig : 1;
-            }
-          for (guint j = 0; j < step.files->len; j++)
-            g_ptr_array_add (resolved_files, g_steal_pointer (&g_ptr_array_index (step.files, j)));
-          g_ptr_array_unref (step.files);
+          NuvashaLauncherCfModpackFile *file = g_ptr_array_index (pack->files, i);
+          ids[i] = file->file_id;
+        }
+
+      CfBatchStep step = { .loop = loop };
+      NuvashaLauncherTaskScope *scope = nuvashalauncher_curseforge_get_files_batch_async (
+        ids, pack->files->len, on_cf_batch_done, &step);
+      int sig = cli_run_scope_loop (loop, &scope);
+      g_autoptr (GPtrArray) resolved_files = step.files;
+      if (sig != 0 || resolved_files == NULL)
+        {
+          cli_progress_finish (&progress);
+          if (sig == 0 && step.error != NULL)
+            g_printerr ("%s\n", nuvashalauncher_error_message (step.error));
+          g_clear_error (&step.error);
+          nuvashalauncher_fs_remove_tree (stage_dir);
+          return sig != 0 ? 128 + sig : 1;
         }
 
       g_autoptr (GPtrArray) dl_queue = g_ptr_array_new ();
@@ -523,11 +479,7 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
               CfModsBatchStep mstep = { .loop = loop };
               NuvashaLauncherTaskScope *mscope = nuvashalauncher_curseforge_mods_by_ids_async (
                 (const guint *) mod_ids->data, mod_ids->len, on_cf_mods_batch_done, &mstep);
-              if (mscope != NULL)
-                {
-                  cli_run_scope_loop (loop, &mscope);
-                  g_clear_pointer (&mscope, nuvashalauncher_task_scope_unref);
-                }
+              cli_run_scope_loop (loop, &mscope);
               if (mstep.projects != NULL)
                 {
                   for (guint i = 0; i < mstep.projects->len; i++)
@@ -559,7 +511,7 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
             .active_scopes = active_scopes,
             .progress = &progress,
           };
-          for (guint s = 0; s < 4; s++)
+          for (guint s = 0; s < G_N_ELEMENTS (indexed_types); s++)
             pdl.index_entries[s] = g_ptr_array_new_with_free_func (
               (GDestroyNotify) nuvashalauncher_content_index_entry_free);
 
@@ -579,45 +531,35 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
 
           if (pdl.received_signal != 0 || pdl.failed)
             {
-              for (guint s = 0; s < 4; s++)
+              for (guint s = 0; s < G_N_ELEMENTS (indexed_types); s++)
                 g_clear_pointer (&pdl.index_entries[s], g_ptr_array_unref);
               cli_progress_finish (&progress);
               if (pdl.received_signal == 0 && pdl.error != NULL)
                 g_printerr ("%s\n", nuvashalauncher_error_message (pdl.error));
               g_clear_error (&pdl.error);
               nuvashalauncher_fs_remove_tree (stage_dir);
-              g_main_loop_unref (loop);
               return pdl.received_signal != 0 ? 128 + pdl.received_signal : 1;
             }
 
-          static const NuvashaLauncherContentType slot_types[4] = {
-            NUVASHALAUNCHER_CONTENT_MOD,
-            NUVASHALAUNCHER_CONTENT_RESOURCE_PACK,
-            NUVASHALAUNCHER_CONTENT_SHADER_PACK,
-            NUVASHALAUNCHER_CONTENT_DATAPACK,
-          };
-          static const char *const slot_folders[4] = {
-            "mods", "resourcepacks", "shaderpacks", "datapacks",
-          };
-          for (guint s = 0; s < 4; s++)
+          for (guint s = 0; s < G_N_ELEMENTS (indexed_types); s++)
             {
+              const char *folder = nuvashalauncher_content_type_folder (indexed_types[s]);
               for (guint j = 0; j < pdl.index_entries[s]->len; j++)
                 {
                   NuvashaLauncherContentIndexEntry *ie = g_ptr_array_index (pdl.index_entries[s], j);
                   if (ie->filename != NULL && *ie->filename != '\0')
                     g_ptr_array_add (tracked_files,
-                                     g_strdup_printf ("%s/%s", slot_folders[s], ie->filename));
+                                     g_strdup_printf ("%s/%s", folder, ie->filename));
                 }
               if (pdl.index_entries[s]->len > 0)
                 nuvashalauncher_content_index_update_batch_sync (
-                  stage_dir, slot_types[s], pdl.index_entries[s], NULL);
+                  stage_dir, indexed_types[s], pdl.index_entries[s], NULL);
               g_clear_pointer (&pdl.index_entries[s], g_ptr_array_unref);
             }
         }
     }
 
   cli_progress_finish (&progress);
-  g_main_loop_unref (loop);
 
   {
     guint32 archive_fp = 0;
@@ -662,7 +604,7 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
     g_printerr ("Warning: %u mod(s) disabled third-party downloads on CurseForge and must be downloaded manually.\n",
                 blocked_count);
 
-  print_imported_instance (instance, json_output);
+  cli_print_instance (instance, json_output);
   return 0;
 }
 

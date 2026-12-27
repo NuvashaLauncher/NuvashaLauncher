@@ -240,7 +240,7 @@ copy_dir_recursive (const char *src, const char *dst, GError **error)
             {
               g_autoptr (GFile) gf_src = g_file_new_for_path (s);
               g_autoptr (GFile) gf_dst = g_file_new_for_path (d);
-              if (!g_file_copy (gf_src, gf_dst, G_FILE_COPY_NONE, NULL, NULL, NULL, error))
+              if (!nuvashalauncher_fs_copy_file (gf_src, gf_dst, G_FILE_COPY_NONE, NULL, error))
                 return FALSE;
             }
         }
@@ -434,17 +434,7 @@ worlds_page_delete_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
     return;
 
   g_autofree char *body = g_strdup_printf (_("Delete world “%s”? This cannot be undone."), w->name);
-  AdwAlertDialog *alert = ADW_ALERT_DIALOG (
-    adw_alert_dialog_new (_("Delete world"), body));
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
-  adw_alert_dialog_add_responses (alert,
-                                  "cancel", _("Cancel"),
-                                  "delete", _("Delete"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (alert, "delete", ADW_RESPONSE_DESTRUCTIVE);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
+  AdwAlertDialog *alert = nuvashalauncher_ui_delete_dialog_new (_("Delete world"), body);
 
   DeleteWorldData *d = g_new0 (DeleteWorldData, 1);
   d->page = g_object_ref (self);

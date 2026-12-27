@@ -235,17 +235,7 @@ servers_page_delete_server (NuvashaLauncherServersPage *self, guint index)
   ServerEntry *s = g_ptr_array_index (self->servers, index);
   g_autofree char *body =
     g_strdup_printf (_("Remove server “%s”?"), s->name != NULL ? s->name : s->ip);
-  AdwAlertDialog *alert = ADW_ALERT_DIALOG (
-    adw_alert_dialog_new (_("Remove server"), body));
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_set_body_use_markup (alert, FALSE);
-  adw_alert_dialog_add_responses (alert,
-                                  "cancel", _("Cancel"),
-                                  "delete", _("Delete"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (alert, "delete", ADW_RESPONSE_DESTRUCTIVE);
-  adw_alert_dialog_set_default_response (alert, "cancel");
-  adw_alert_dialog_set_close_response (alert, "cancel");
+  AdwAlertDialog *alert = nuvashalauncher_ui_delete_dialog_new (_("Remove server"), body);
 
   DeleteServerData *d = g_new0 (DeleteServerData, 1);
   d->page = g_object_ref (self);

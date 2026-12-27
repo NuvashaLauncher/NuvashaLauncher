@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "config.h"
+#include "java/java.h"
 #include "main-window-private.h"
 #include "pages/instance/instance-page.h"
 #include "util/i18n.h"
@@ -330,8 +331,7 @@ on_play_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       if (instance != NULL)
         g_object_get (instance, "java-path", &java_path, NULL);
       if (java_path != NULL &&
-          !(g_file_test (java_path, G_FILE_TEST_IS_REGULAR) &&
-            g_file_test (java_path, G_FILE_TEST_IS_EXECUTABLE)))
+          !nuvashalauncher_java_is_executable (java_path))
         nuvashalauncher_instance_manager_set_string (self->model->manager, instance,
                                                      "java-path", NULL, NULL);
 

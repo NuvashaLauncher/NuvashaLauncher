@@ -8,9 +8,9 @@
 
 #include "content-files.h"
 #include "content-files-private.h"
+#include "util/fs.h"
 #include "util/json.h"
 
-#include <glib/gstdio.h>
 #include <json-glib/json-glib.h>
 #include <string.h>
 
@@ -83,53 +83,44 @@ extract_pack_description (JsonNode *description)
 static const char *
 pack_format_mc_version (NuvashaLauncherContentType type, gint fmt, gboolean upper)
 {
-  if (type == NUVASHALAUNCHER_CONTENT_DATAPACK)
-    {
-      switch (fmt)
-        {
-        case 4:  return upper ? "1.14.4" : "1.13";
-        case 5:  return upper ? "1.16.1" : "1.15";
-        case 6:  return upper ? "1.16.5" : "1.16.2";
-        case 7:  return upper ? "1.17.1" : "1.17";
-        case 8:  return upper ? "1.18.1" : "1.18";
-        case 9:  return "1.18.2";
-        case 10: return upper ? "1.19.3" : "1.19";
-        case 12: return "1.19.4";
-        case 15: return upper ? "1.20.1" : "1.20";
-        case 18: return "1.20.2";
-        case 26: return upper ? "1.20.4" : "1.20.3";
-        case 41: return upper ? "1.20.6" : "1.20.5";
-        case 48: return upper ? "1.21.1" : "1.21";
-        case 57: return upper ? "1.21.3" : "1.21.2";
-        case 61: return "1.21.4";
-        case 71: return "1.21.5";
-        default: return NULL;
-        }
-    }
+  /* Zero means no matching format. A missing last version denotes one release. */
+  static const struct {
+    gint resource, data;
+    const char *first, *last;
+  } ranges[] = {
+    {  1,  0, "1.6.1", "1.8.9" },
+    {  2,  0, "1.9", "1.10.2" },
+    {  3,  0, "1.11", "1.12.2" },
+    {  4,  4, "1.13", "1.14.4" },
+    {  5,  5, "1.15", "1.16.1" },
+    {  6,  6, "1.16.2", "1.16.5" },
+    {  7,  7, "1.17", "1.17.1" },
+    {  0,  8, "1.18", "1.18.1" },
+    {  8,  0, "1.18", "1.18.2" },
+    {  0,  9, "1.18.2", NULL },
+    {  0, 10, "1.19", "1.19.3" },
+    {  9,  0, "1.19", "1.19.2" },
+    { 12,  0, "1.19.3", NULL },
+    { 13, 12, "1.19.4", NULL },
+    { 15, 15, "1.20", "1.20.1" },
+    { 18, 18, "1.20.2", NULL },
+    { 22, 26, "1.20.3", "1.20.4" },
+    { 32, 41, "1.20.5", "1.20.6" },
+    { 34, 48, "1.21", "1.21.1" },
+    { 42, 57, "1.21.2", "1.21.3" },
+    { 46, 61, "1.21.4", NULL },
+    { 55, 71, "1.21.5", NULL },
+  };
 
-  switch (fmt)
+  if (fmt <= 0)
+    return NULL;
+  for (guint i = 0; i < G_N_ELEMENTS (ranges); i++)
     {
-    case 1:  return upper ? "1.8.9" : "1.6.1";
-    case 2:  return upper ? "1.10.2" : "1.9";
-    case 3:  return upper ? "1.12.2" : "1.11";
-    case 4:  return upper ? "1.14.4" : "1.13";
-    case 5:  return upper ? "1.16.1" : "1.15";
-    case 6:  return upper ? "1.16.5" : "1.16.2";
-    case 7:  return upper ? "1.17.1" : "1.17";
-    case 8:  return upper ? "1.18.2" : "1.18";
-    case 9:  return upper ? "1.19.2" : "1.19";
-    case 12: return "1.19.3";
-    case 13: return "1.19.4";
-    case 15: return upper ? "1.20.1" : "1.20";
-    case 18: return "1.20.2";
-    case 22: return upper ? "1.20.4" : "1.20.3";
-    case 32: return upper ? "1.20.6" : "1.20.5";
-    case 34: return upper ? "1.21.1" : "1.21";
-    case 42: return upper ? "1.21.3" : "1.21.2";
-    case 46: return "1.21.4";
-    case 55: return "1.21.5";
-    default: return NULL;
+      gint format = type == NUVASHALAUNCHER_CONTENT_DATAPACK ? ranges[i].data : ranges[i].resource;
+      if (format == fmt)
+        return upper && ranges[i].last != NULL ? ranges[i].last : ranges[i].first;
     }
+  return NULL;
 }
 
 static gint
@@ -150,10 +141,11 @@ read_pack_format_int (JsonNode *node)
 }
 
 static void
-apply_pack_mcmeta_object (NuvashaLauncherContentFile *file,
-                          NuvashaLauncherContentType  type,
-                          JsonObject                 *pack)
+apply_pack_mcmeta (NuvashaLauncherContentFile *file, NuvashaLauncherContentType type,
+                   const char *contents, gsize length)
 {
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (contents, (gssize) length, NULL);
+  JsonObject *pack = nuvashalauncher_json_object_get_object (nuvashalauncher_json_object_of (root), "pack");
   if (pack == NULL)
     return;
 
@@ -236,22 +228,9 @@ nuvashalauncher_content_apply_pack_metadata (NuvashaLauncherContentFile *file, N
       g_autofree char *contents = NULL;
       gsize length = 0;
 
-      GStatBuf st;
-      if (g_lstat (mcmeta_path, &st) == 0 && S_ISREG (st.st_mode) &&
-          st.st_size >= 0 && st.st_size <= 1024 * 1024 &&
-          g_file_get_contents (mcmeta_path, &contents, &length, NULL) && contents != NULL)
-        {
-          g_autoptr (JsonParser) parser = json_parser_new ();
-          if (json_parser_load_from_data (parser, contents, (gssize) length, NULL))
-            {
-              JsonNode *root = json_parser_get_root (parser);
-              JsonNode *pack = root != NULL && JSON_NODE_HOLDS_OBJECT (root)
-                                 ? json_object_get_member (
-                                     json_node_get_object (root), "pack") : NULL;
-              if (pack != NULL && JSON_NODE_HOLDS_OBJECT (pack))
-                apply_pack_mcmeta_object (file, type, json_node_get_object (pack));
-            }
-        }
+      if (nuvashalauncher_fs_get_contents_within (mcmeta_path, MAX_LOCAL_ARCHIVE_MEMBER_SIZE,
+                                                 &contents, &length, NULL))
+        apply_pack_mcmeta (file, type, contents, length);
 
       if (g_file_test (pack_png, G_FILE_TEST_IS_REGULAR))
         {
@@ -286,19 +265,7 @@ nuvashalauncher_content_apply_pack_metadata (NuvashaLauncherContentFile *file, N
   icon = results[1];
 
   if (metadata != NULL)
-    {
-      g_autoptr (JsonParser) parser = json_parser_new ();
-      if (json_parser_load_from_data (parser, (const char *) metadata->data,
-                                      metadata->len, NULL))
-        {
-          JsonNode *root = json_parser_get_root (parser);
-          JsonNode *pack = root != NULL && JSON_NODE_HOLDS_OBJECT (root)
-                             ? json_object_get_member (
-                                 json_node_get_object (root), "pack") : NULL;
-          if (pack != NULL && JSON_NODE_HOLDS_OBJECT (pack))
-            apply_pack_mcmeta_object (file, type, json_node_get_object (pack));
-        }
-    }
+    apply_pack_mcmeta (file, type, (const char *) metadata->data, metadata->len);
   if (icon != NULL && file->sha1 != NULL && file->local_icon_path == NULL)
     {
       g_autofree char *path = NULL;

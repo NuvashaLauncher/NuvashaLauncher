@@ -84,8 +84,6 @@ nuvashalauncher_task_sequence_new (GCancellable *cancellable,
   g_task_set_task_data (sequence->task, nuvashalauncher_task_sequence_ref (sequence),
                         sequence_finalize);
   g_task_set_source_tag (sequence->task, "nuvashalauncher-task-sequence");
-  g_object_set_data (G_OBJECT (sequence->task), "nuvashalauncher-task-scope-marker",
-                     GINT_TO_POINTER (1));
   nuvashalauncher_task_scope_attach_task (sequence->task);
   sequence->step = step;
   sequence->user_data = user_data;
@@ -114,7 +112,7 @@ nuvashalauncher_task_sequence_scope (NuvashaLauncherTaskSequence *sequence)
   /* A scope that takes over a reference of its own: the sequence keeps
      the task running regardless, and this is the reference that lets the
      handle outlive the caller that stored it. */
-  scope = g_object_get_data (G_OBJECT (sequence->task), "nuvashalauncher-task-scope");
+  scope = nuvashalauncher_task_scope_peek_attached (sequence->task);
   if (scope != NULL)
     return nuvashalauncher_task_scope_ref (scope);
 

@@ -61,7 +61,7 @@ resolve_local_library_path (const char *instance_dir,
     }
 
   g_autofree char *maven_rel = nuvashalauncher_resolve_maven_path (coordinate);
-  if (maven_rel != NULL && nuvashalauncher_resolve_entry_name_is_safe (maven_rel))
+  if (maven_rel != NULL)
     {
       g_autofree char *by_maven = g_build_filename (libs_dir, maven_rel, NULL);
       if (g_file_test (by_maven, G_FILE_TEST_IS_REGULAR))
@@ -434,7 +434,7 @@ read_patch_info (const char *path)
 static GPtrArray *
 read_mmc_pack_order (const char *instance_dir)
 {
-  g_autofree char *pack_path = g_build_filename (instance_dir, "mmc-pack.json", NULL);
+  g_autofree char *pack_path = g_build_filename (instance_dir, NUVASHALAUNCHER_MMC_PACK_FILE, NULL);
   g_autofree char *contents = NULL;
   gsize length = 0;
 

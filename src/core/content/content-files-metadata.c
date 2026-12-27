@@ -12,13 +12,12 @@
 #include "util/task.h"
 #include "util/fs.h"
 
-#include <archive.h>
+#include "util/archive-reader.h"
 #include <archive_entry.h>
 #include <fcntl.h>
 #include <glib/gstdio.h>
 #include <unistd.h>
 
-#define MAX_LOCAL_ARCHIVE_MEMBER_SIZE (1024 * 1024)
 #define MAX_LOCAL_ICON_SIZE (16 * 1024 * 1024)
 #define MAX_LOCAL_BUNDLED_JAR_SIZE (64 * 1024 * 1024)
 #define MAX_LOCAL_BUNDLED_JAR_DEPTH 5
@@ -370,7 +369,7 @@ nuvashalauncher_content_read_archive_members (const char *path,
   archive = archive_read_new ();
   archive_read_support_filter_all (archive);
   archive_read_support_format_zip (archive);
-  if (archive_read_open_fd (archive, fd, 64 * 1024) != ARCHIVE_OK)
+  if (archive_read_open_fd (archive, fd, NUVASHALAUNCHER_ARCHIVE_BLOCK_SIZE) != ARCHIVE_OK)
     {
       archive_read_free (archive);
       close (fd);

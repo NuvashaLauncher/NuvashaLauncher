@@ -471,9 +471,11 @@ test_child_environment (void)
   /* The launcher process has a backend selection in its environment. The
      game is not Nuvasha Launcher and must not inherit it. */
   g_setenv ("GDK_BACKEND", "test-backend", TRUE);
+  launcher->preparation.use_dedicated_gpu = TRUE;
 
   argv = argv_of (write_script (
     "environment.sh",
+    "echo \"DRI_PRIME=${DRI_PRIME-unset}\"\n"
     "echo \"GDK_BACKEND=${GDK_BACKEND-unset}\"\n"
     "echo \"DISPLAY=${DISPLAY-unset}\"\n"
     "test \"$(pwd)\" = \"$1\" && echo cwd-ok"));
@@ -483,6 +485,7 @@ test_child_environment (void)
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
 
   assert_log_has (launcher, "[stdout] GDK_BACKEND=unset");
+  assert_log_has (launcher, "[stdout] DRI_PRIME=1");
 
   assert_log_has (launcher, expected_display);
 

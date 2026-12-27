@@ -412,8 +412,7 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
       else if (inventory != NULL)
         g_ptr_array_add (inventory, g_steal_pointer (&relative));
       else if (target_type == G_FILE_TYPE_UNKNOWN &&
-               !g_file_copy (child, target, G_FILE_COPY_NOFOLLOW_SYMLINKS,
-                             cancellable, NULL, NULL, error))
+               !nuvashalauncher_fs_copy_file (child, target, G_FILE_COPY_NOFOLLOW_SYMLINKS, cancellable, error))
         return FALSE;
     }
 

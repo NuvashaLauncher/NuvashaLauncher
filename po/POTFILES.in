@@ -193,6 +193,7 @@ src/ui/widgets/java-row.c
 src/ui/widgets/loader-row.c
 src/ui/widgets/modrinth-browser-ui.c
 src/ui/widgets/modrinth-project.c
+src/ui/widgets/reorder-list.c
 src/ui/widgets/settings-controls.c
 src/ui/widgets/texture-lru.c
 src/ui/widgets/ui-feedback.c

@@ -11,6 +11,8 @@
 
 G_BEGIN_DECLS
 
+AdwAlertDialog *nuvashalauncher_ui_delete_dialog_new (const char *heading, const char *body);
+
 /* Shows a plain-text toast while @page is still attached to a window. */
 void nuvashalauncher_ui_ensure_icons (void);
 void nuvashalauncher_ui_confirm_cancel_download (GtkWidget *widget, const char *ns, const char *key);
@@ -33,6 +35,7 @@ void nuvashalauncher_ui_error_toast (GtkWidget *page, GtkWidget *overlay,
 
 /* Shared presentation helpers for icon-only controls and dialog surfaces. */
 void nuvashalauncher_ui_set_action_label (GtkWidget *button, const char *label);
+GtkWidget *nuvashalauncher_ui_popover_button_new (const char *label, GCallback cb, gpointer user_data);
 void nuvashalauncher_ui_prepare_icon_button (GtkWidget *button, const char *label);
 void nuvashalauncher_ui_prepare_dialog_content (GtkWidget *content);
 void nuvashalauncher_ui_set_drag_preview (GtkDragSource *source, GdkDrag *drag, gpointer user_data);

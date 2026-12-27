@@ -389,13 +389,17 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     guint max_width = 0, max_height = 0;
 
     gtk_adjustment_set_upper (prefs->ram_adjustment, nuvashalauncher_settings_get_max_memory_mib ());
+    gtk_adjustment_set_lower (prefs->ram_adjustment, NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB);
+    gtk_adjustment_set_upper (prefs->permgen_adjustment, NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB);
     gtk_adjustment_set_upper (prefs->min_ram_adjustment,
                               nuvashalauncher_settings_get_default_memory_mib (settings));
     g_signal_connect_object (prefs->ram_adjustment, "value-changed",
                              G_CALLBACK (on_prefs_ram_changed), prefs->min_ram_adjustment, 0);
     nuvashalauncher_settings_window_limits (GTK_WIDGET (self), &max_width, &max_height);
     gtk_adjustment_set_upper (prefs->width_adjustment, max_width);
+    gtk_adjustment_set_lower (prefs->width_adjustment, NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH);
     gtk_adjustment_set_upper (prefs->height_adjustment, max_height);
+    gtk_adjustment_set_lower (prefs->height_adjustment, NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT);
   }
 
   const struct {

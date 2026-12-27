@@ -8,9 +8,11 @@
 
 #include "modpack.h"
 #include "content/content-index.h"
+#include "loaders/loader-patches.h"
 #include "util/fs.h"
+#include "util/settings.h"
 
-#include <archive.h>
+#include "modpack-zip-private.h"
 #include <archive_entry.h>
 #include <json-glib/json-glib.h>
 #include <string.h>
@@ -35,39 +37,17 @@ path_is_safe_rel (const char *rel)
   /* Block reserved launcher metadata files from being overwritten by archives. */
   if (n == 1 &&
       (g_str_equal (parts[0], NUVASHALAUNCHER_INSTANCE_FILE) ||
-       g_str_equal (parts[0], "instance.json.corrupt") ||
+       g_str_equal (parts[0], NUVASHALAUNCHER_INSTANCE_CORRUPT_FILE) ||
        g_str_equal (parts[0], NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
        g_str_equal (parts[0], NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
-       g_str_equal (parts[0], ".nuvasha-modpack-pending")))
+       g_str_equal (parts[0], NUVASHALAUNCHER_MODPACK_PENDING_FILE)))
     return FALSE;
   if (n > 0 &&
       (g_str_equal (parts[n - 1], NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
-       g_str_equal (parts[n - 1], ".index.json.corrupt")))
+       g_str_equal (parts[n - 1], NUVASHALAUNCHER_CONTENT_INDEX_CORRUPT_FILENAME)))
     return FALSE;
 
   return TRUE;
-}
-
-static char *
-read_archive_entry_string (struct archive *a, gsize max_bytes)
-{
-  g_autoptr (GByteArray) buf = g_byte_array_new ();
-  guint8 chunk[8192];
-  la_ssize_t n;
-
-  while ((n = archive_read_data (a, chunk, sizeof (chunk))) > 0)
-    {
-      if (buf->len + (gsize) n > max_bytes)
-        return NULL;
-      g_byte_array_append (buf, chunk, (guint) n);
-    }
-
-  if (n < 0)
-    return NULL;
-
-  guint8 nul = 0;
-  g_byte_array_append (buf, &nul, 1);
-  return (char *) g_byte_array_free (g_steal_pointer (&buf), FALSE);
 }
 
 /* Strips optional single top-level directory prefix from @entry_path if it
@@ -88,19 +68,17 @@ strip_prefix (const char *entry_path, const char *prefix)
   return entry_path;
 }
 
-static gboolean
-find_mmc_pack_prefix (const char *zip_path, char **out_prefix)
+gboolean
+nuvashalauncher_modpack_is_prism_zip (const char *zip_path)
 {
-  struct archive *a = archive_read_new ();
+  if (zip_path == NULL || zip_path[0] == '\0')
+    return FALSE;
+
+  g_autoptr (ModpackZipReader) a = modpack_zip_open (zip_path, FALSE, NULL);
   struct archive_entry *entry = NULL;
   gboolean found = FALSE;
-
-  archive_read_support_format_zip (a);
-  if (archive_read_open_filename (a, zip_path, 16384) != ARCHIVE_OK)
-    {
-      archive_read_free (a);
-      return FALSE;
-    }
+  if (a == NULL)
+    return FALSE;
 
   while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
     {
@@ -110,38 +88,17 @@ find_mmc_pack_prefix (const char *zip_path, char **out_prefix)
       while (*p == '/')
         p++;
 
-      if (g_str_equal (p, "mmc-pack.json"))
+      /* Accept the manifest at the root or one directory below it. */
+      const char *slash = strchr (p, '/');
+      const char *name = slash != NULL ? slash + 1 : p;
+      if (g_str_equal (name, NUVASHALAUNCHER_MMC_PACK_FILE))
         {
-          if (out_prefix != NULL)
-            *out_prefix = g_strdup ("");
           found = TRUE;
           break;
         }
-
-      if (g_str_has_suffix (p, "/mmc-pack.json"))
-        {
-          const char *slash = strchr (p, '/');
-          if (slash != NULL && g_str_equal (slash + 1, "mmc-pack.json"))
-            {
-              if (out_prefix != NULL)
-                *out_prefix = g_strndup (p, (gsize) (slash - p + 1));
-              found = TRUE;
-              break;
-            }
-        }
     }
 
-  archive_read_free (a);
   return found;
-}
-
-gboolean
-nuvashalauncher_modpack_is_prism_zip (const char *zip_path)
-{
-  if (zip_path == NULL || zip_path[0] == '\0')
-    return FALSE;
-
-  return find_mmc_pack_prefix (zip_path, NULL);
 }
 
 typedef struct {
@@ -206,7 +163,7 @@ parse_instance_cfg (const char *cfg_text, PrismCfgMeta *out)
       else if (g_str_equal (key, "MaxMemAlloc"))
         {
           gint64 v = g_ascii_strtoll (val, NULL, 10);
-          if (v > 0 && v <= 1048576)
+          if (v > 0 && v <= NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB)
             out->max_mem_alloc = (guint) v;
         }
       else if (g_str_equal (key, "OverrideJavaArgs"))
@@ -589,9 +546,9 @@ prism_entry_target (struct archive_entry *entry, const char *prefix,
     return NULL;
 
   const char *target_rel = NULL;
-  if (g_str_equal (rel, "mmc-pack.json") ||
-      g_str_has_prefix (rel, "patches/") ||
-      g_str_has_prefix (rel, "libraries/"))
+  if (g_str_equal (rel, NUVASHALAUNCHER_MMC_PACK_FILE) ||
+      g_str_has_prefix (rel, NUVASHALAUNCHER_PATCHES_SUBDIR "/") ||
+      g_str_has_prefix (rel, NUVASHALAUNCHER_LOCAL_LIBRARIES_SUBDIR "/"))
     target_rel = rel;
   else if (g_str_has_prefix (rel, "minecraft/"))
     target_rel = rel + strlen ("minecraft/");
@@ -631,23 +588,23 @@ read_prism_metadata_entry (struct archive *archive, const char *path, char **pre
       const char *slash = strchr (path, '/');
       if (slash != NULL)
         name = slash + 1;
-      if (g_str_equal (name, "mmc-pack.json"))
+      if (g_str_equal (name, NUVASHALAUNCHER_MMC_PACK_FILE))
         *prefix = g_strndup (path, name - path);
       else if (g_str_has_prefix (path, "minecraft/") || g_str_has_prefix (path, ".minecraft/"))
         return;
     }
 
-  if (g_str_equal (name, "mmc-pack.json"))
+  if (g_str_equal (name, NUVASHALAUNCHER_MMC_PACK_FILE))
     {
       g_free (*pack);
-      *pack = read_archive_entry_string (archive, MAX_METADATA_BYTES);
+      *pack = modpack_zip_read_text (archive, MAX_METADATA_BYTES, NULL);
     }
   else if (g_str_equal (name, "instance.cfg"))
     {
       g_free (*config);
-      *config = read_archive_entry_string (archive, MAX_METADATA_BYTES);
+      *config = modpack_zip_read_text (archive, MAX_METADATA_BYTES, NULL);
     }
-  else if (g_str_has_prefix (name, "patches/") && g_str_has_suffix (name, ".json"))
+  else if (g_str_has_prefix (name, NUVASHALAUNCHER_PATCHES_SUBDIR "/") && g_str_has_suffix (name, ".json"))
     *has_patches = TRUE;
 }
 
@@ -679,6 +636,124 @@ import_prism_metadata (const char *dest_dir, const PrismCfgMeta *cfg, GError **e
   return TRUE;
 }
 
+/* First pass shared by direct imports and cancellable staging. */
+static gboolean
+read_prism_metadata (const char   *zip_path,
+                     GCancellable *cancellable,
+                     char        **prefix,
+                     char        **mmc_pack_text,
+                     char        **instance_cfg_text,
+                     gboolean     *has_patches,
+                     GError      **error)
+{
+  if (g_cancellable_set_error_if_cancelled (cancellable, error))
+    return FALSE;
+
+  g_autoptr (ModpackZipReader) archive = modpack_zip_open (zip_path, FALSE, error);
+  struct archive_entry *entry = NULL;
+  if (archive == NULL)
+    return FALSE;
+
+  while (archive_read_next_header (archive, &entry) == ARCHIVE_OK)
+    {
+      if (g_cancellable_set_error_if_cancelled (cancellable, error))
+        {
+          return FALSE;
+        }
+
+      read_prism_metadata_entry (archive, archive_entry_pathname (entry), prefix,
+                                 mmc_pack_text, instance_cfg_text, has_patches);
+    }
+
+  if (*prefix == NULL || *mmc_pack_text == NULL)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                           NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
+                           *prefix == NULL ? "archive does not contain mmc-pack.json"
+                                           : "could not read mmc-pack.json");
+      return FALSE;
+    }
+  return TRUE;
+}
+
+static gboolean
+extract_prism_files (const char *zip_path, const char *dest_dir, const char *prefix,
+                     const char *icon_key, char **extracted_icon_rel,
+                     GCancellable *cancellable, GError **error)
+{
+  g_autoptr (ModpackZipReader) a = modpack_zip_open (zip_path, TRUE, error);
+  struct archive_entry *entry = NULL;
+  if (a == NULL)
+    return FALSE;
+
+  guint entries = 0;
+  guint64 total_bytes = 0;
+  int hdr_status = ARCHIVE_OK;
+
+  while ((hdr_status = archive_read_next_header (a, &entry)) == ARCHIVE_OK)
+    {
+      if (g_cancellable_set_error_if_cancelled (cancellable, error))
+        return FALSE;
+      if (++entries > NUVASHALAUNCHER_MODPACK_MAX_ENTRIES)
+        {
+          g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                               NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
+                               "archive has too many entries");
+          return FALSE;
+        }
+
+      const char *target_rel = prism_entry_target (entry, prefix, icon_key,
+                                                  extracted_icon_rel);
+      if (target_rel == NULL)
+        continue;
+
+      g_autofree char *full_dest = g_build_filename (dest_dir, target_rel, NULL);
+      g_autofree char *parent = g_path_get_dirname (full_dest);
+      if (!nuvashalauncher_fs_make_directory (parent, 0755, error))
+        return FALSE;
+
+      g_autoptr (GFile) out_file = g_file_new_for_path (full_dest);
+      g_autoptr (GFileOutputStream) out =
+        g_file_replace (out_file, NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION, cancellable, error);
+      if (out == NULL)
+        return FALSE;
+
+      guint8 buf[16384];
+      la_ssize_t n;
+      while ((n = archive_read_data (a, buf, sizeof (buf))) > 0)
+        {
+          total_bytes += (guint64) n;
+          if (total_bytes > NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE)
+            {
+              g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                                   NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
+                                   "archive exceeds maximum size");
+              return FALSE;
+            }
+          if (!g_output_stream_write_all (G_OUTPUT_STREAM (out), buf, (gsize) n, NULL, cancellable, error))
+            return FALSE;
+        }
+      if (n < 0)
+        {
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                       NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                       "corrupted archive entry: %s", archive_error_string (a));
+          return FALSE;
+        }
+      if (!g_output_stream_close (G_OUTPUT_STREAM (out), cancellable, error))
+        return FALSE;
+    }
+
+  if (hdr_status != ARCHIVE_EOF)
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                   NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                   "corrupted archive: %s", archive_error_string (a));
+      return FALSE;
+    }
+  return TRUE;
+}
+
 NuvashaLauncherInstance *
 nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manager,
                                           const char                     *zip_path,
@@ -689,50 +764,14 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   g_return_val_if_fail (zip_path != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  /* Pass 1: discover optional top-level prefix and read mmc-pack.json,
-   * optional instance.cfg, and check for patches/ in a single scan. */
   g_autofree char *prefix = NULL;
   g_autofree char *mmc_pack_text = NULL;
   g_autofree char *instance_cfg_text = NULL;
   gboolean has_patches = FALSE;
 
-  {
-    struct archive *a = archive_read_new ();
-    struct archive_entry *entry = NULL;
-    archive_read_support_format_zip (a);
-    if (archive_read_open_filename (a, zip_path, 16384) != ARCHIVE_OK)
-      {
-        g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                     NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                     "cannot open archive: %s", archive_error_string (a));
-        archive_read_free (a);
-        return NULL;
-      }
-
-    while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
-      {
-        read_prism_metadata_entry (a, archive_entry_pathname (entry), &prefix,
-                                   &mmc_pack_text, &instance_cfg_text, &has_patches);
-      }
-
-    archive_read_free (a);
-  }
-
-  if (prefix == NULL)
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                           NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                           "archive does not contain mmc-pack.json");
-      return NULL;
-    }
-
-  if (mmc_pack_text == NULL)
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                           NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                           "could not read mmc-pack.json");
-      return NULL;
-    }
+  if (!read_prism_metadata (zip_path, NULL, &prefix, &mmc_pack_text,
+                            &instance_cfg_text, &has_patches, error))
+    return NULL;
 
   g_autofree char *mc_version = NULL;
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
@@ -779,104 +818,13 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   g_autofree char *dest_dir = NULL;
   g_object_get (instance, "directory", &dest_dir, NULL);
 
-  /* Pass 2: extract mmc-pack.json, patches/, libraries/, and minecraft/ files. */
-  struct archive *a = archive_read_new ();
-  struct archive_entry *entry = NULL;
-  archive_read_support_format_zip (a);
-  if (archive_read_open_filename (a, zip_path, 16384) != ARCHIVE_OK)
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                   NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "cannot reopen archive: %s", archive_error_string (a));
-      archive_read_free (a);
-      cleanup_failed_prism_instance (manager, instance, dest_dir);
-      return NULL;
-    }
-
-  guint entries = 0;
-  guint64 total_bytes = 0;
   g_autofree char *extracted_icon_rel = NULL;
-  int hdr_status = ARCHIVE_OK;
-
-  while ((hdr_status = archive_read_next_header (a, &entry)) == ARCHIVE_OK)
+  if (!extract_prism_files (zip_path, dest_dir, prefix, cfg.icon_key,
+                            &extracted_icon_rel, NULL, error))
     {
-      if (++entries > NUVASHALAUNCHER_MODPACK_MAX_ENTRIES)
-        {
-          g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                               NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
-                               "archive has too many entries");
-          archive_read_free (a);
-          cleanup_failed_prism_instance (manager, instance, dest_dir);
-          return NULL;
-        }
-
-      const char *target_rel = prism_entry_target (entry, prefix, cfg.icon_key,
-                                                  &extracted_icon_rel);
-      if (target_rel == NULL)
-        continue;
-
-      g_autofree char *full_dest = g_build_filename (dest_dir, target_rel, NULL);
-      g_autofree char *parent = g_path_get_dirname (full_dest);
-      if (!nuvashalauncher_fs_make_directory (parent, 0755, error))
-        {
-          archive_read_free (a);
-          cleanup_failed_prism_instance (manager, instance, dest_dir);
-          return NULL;
-        }
-
-      g_autoptr (GFile) out_file = g_file_new_for_path (full_dest);
-      g_autoptr (GFileOutputStream) out =
-        g_file_replace (out_file, NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION, NULL, error);
-      if (out == NULL)
-        {
-          archive_read_free (a);
-          cleanup_failed_prism_instance (manager, instance, dest_dir);
-          return NULL;
-        }
-
-      guint8 buf[16384];
-      la_ssize_t n;
-      while ((n = archive_read_data (a, buf, sizeof (buf))) > 0)
-        {
-          total_bytes += (guint64) n;
-          if (total_bytes > NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE)
-            {
-              g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                                   NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
-                                   "archive exceeds maximum size");
-              archive_read_free (a);
-              cleanup_failed_prism_instance (manager, instance, dest_dir);
-              return NULL;
-            }
-          if (!g_output_stream_write_all (G_OUTPUT_STREAM (out), buf, (gsize) n, NULL, NULL, error))
-            {
-              archive_read_free (a);
-              cleanup_failed_prism_instance (manager, instance, dest_dir);
-              return NULL;
-            }
-        }
-      if (n < 0)
-        {
-          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                       NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                       "corrupted archive entry: %s", archive_error_string (a));
-          archive_read_free (a);
-          cleanup_failed_prism_instance (manager, instance, dest_dir);
-          return NULL;
-        }
-    }
-
-  if (hdr_status != ARCHIVE_EOF)
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                   NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "corrupted archive: %s", archive_error_string (a));
-      archive_read_free (a);
       cleanup_failed_prism_instance (manager, instance, dest_dir);
       return NULL;
     }
-
-  archive_read_free (a);
 
   if (extracted_icon_rel != NULL)
     {
@@ -940,49 +888,10 @@ prism_import_stage_thread (GTask        *task,
   g_autofree char *instance_cfg_text = NULL;
   gboolean has_patches = FALSE;
 
-  if (g_cancellable_set_error_if_cancelled (cancellable, &error))
+  if (!read_prism_metadata (r->zip_path, cancellable, &prefix, &mmc_pack_text,
+                            &instance_cfg_text, &has_patches, &error))
     {
       g_task_return_error (task, g_steal_pointer (&error));
-      return;
-    }
-
-  /* Pass 1: discover prefix and read mmc-pack.json + instance.cfg. */
-  {
-    struct archive *a = archive_read_new ();
-    struct archive_entry *entry = NULL;
-    archive_read_support_format_zip (a);
-    if (archive_read_open_filename (a, r->zip_path, 16384) != ARCHIVE_OK)
-      {
-        g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
-                                 NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                                 "cannot open archive: %s", archive_error_string (a));
-        archive_read_free (a);
-        return;
-      }
-
-    while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
-      {
-        if (g_cancellable_set_error_if_cancelled (cancellable, &error))
-          {
-            archive_read_free (a);
-            g_task_return_error (task, g_steal_pointer (&error));
-            return;
-          }
-
-        read_prism_metadata_entry (a, archive_entry_pathname (entry), &prefix,
-                                   &mmc_pack_text, &instance_cfg_text, &has_patches);
-      }
-
-    archive_read_free (a);
-  }
-
-  if (prefix == NULL || mmc_pack_text == NULL)
-    {
-      g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
-                               NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                               "%s", prefix != NULL
-                                 ? "could not read mmc-pack.json"
-                                 : "archive does not contain mmc-pack.json");
       return;
     }
 
@@ -1012,107 +921,9 @@ prism_import_stage_thread (GTask        *task,
       return;
     }
 
-  /* Pass 2: extract into staging directory off the main thread. */
-  struct archive *a = archive_read_new ();
-  struct archive_entry *entry = NULL;
-  archive_read_support_format_zip (a);
-  if (archive_read_open_filename (a, r->zip_path, 16384) != ARCHIVE_OK)
-    {
-      g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
-                               NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                               "cannot reopen archive: %s", archive_error_string (a));
-      archive_read_free (a);
-      return;
-    }
-
-  guint entries = 0;
-  guint64 total_bytes = 0;
-  int hdr_status = ARCHIVE_OK;
-
-  while ((hdr_status = archive_read_next_header (a, &entry)) == ARCHIVE_OK)
-    {
-      if (g_cancellable_set_error_if_cancelled (cancellable, &error))
-        {
-          archive_read_free (a);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
-
-      if (++entries > NUVASHALAUNCHER_MODPACK_MAX_ENTRIES)
-        {
-          archive_read_free (a);
-          g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
-                                   NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
-                                   "archive has too many entries");
-          return;
-        }
-
-      const char *target_rel = prism_entry_target (entry, prefix, r->cfg.icon_key,
-                                                  &r->extracted_icon_rel);
-      if (target_rel == NULL)
-        continue;
-
-      g_autofree char *full_dest = g_build_filename (r->staging_dir, target_rel, NULL);
-      g_autofree char *parent = g_path_get_dirname (full_dest);
-      if (!nuvashalauncher_fs_make_directory (parent, 0755, &error))
-        {
-          archive_read_free (a);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
-
-      g_autoptr (GFile) out_file = g_file_new_for_path (full_dest);
-      g_autoptr (GFileOutputStream) out =
-        g_file_replace (out_file, NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION, cancellable, &error);
-      if (out == NULL)
-        {
-          archive_read_free (a);
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
-
-      guint8 buf[16384];
-      la_ssize_t n;
-      while ((n = archive_read_data (a, buf, sizeof (buf))) > 0)
-        {
-          total_bytes += (guint64) n;
-          if (total_bytes > NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE)
-            {
-              archive_read_free (a);
-              g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
-                                       NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
-                                       "archive exceeds maximum size");
-              return;
-            }
-          if (!g_output_stream_write_all (G_OUTPUT_STREAM (out), buf, (gsize) n, NULL, cancellable, &error))
-            {
-              archive_read_free (a);
-              g_task_return_error (task, g_steal_pointer (&error));
-              return;
-            }
-        }
-      if (n < 0)
-        {
-          g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
-                                   NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                                   "corrupted archive entry: %s", archive_error_string (a));
-          archive_read_free (a);
-          return;
-        }
-    }
-
-  if (hdr_status != ARCHIVE_EOF)
-    {
-      g_task_return_new_error (task, NUVASHALAUNCHER_MODPACK_ERROR,
-                               NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                               "corrupted archive: %s", archive_error_string (a));
-      archive_read_free (a);
-      return;
-    }
-
-  archive_read_free (a);
-
-  if (!import_prism_metadata (r->staging_dir, &r->cfg, &error))
+  if (!extract_prism_files (r->zip_path, r->staging_dir, prefix, r->cfg.icon_key,
+                            &r->extracted_icon_rel, cancellable, &error) ||
+      !import_prism_metadata (r->staging_dir, &r->cfg, &error))
     {
       g_task_return_error (task, g_steal_pointer (&error));
       return;

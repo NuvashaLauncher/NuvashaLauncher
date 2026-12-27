@@ -75,8 +75,7 @@ choose_java (NuvashaLauncher *self, GPtrArray *javas, int required,
   g_object_get (self->instance, "java-path", instance_java, NULL);
   if (self->preparation.ignore_custom_java ||
       (*instance_java != NULL && **instance_java != '\0' &&
-       !(g_file_test (*instance_java, G_FILE_TEST_IS_REGULAR) &&
-         g_file_test (*instance_java, G_FILE_TEST_IS_EXECUTABLE))))
+       !nuvashalauncher_java_is_executable (*instance_java)))
     g_clear_pointer (instance_java, g_free);
 
   java = nuvashalauncher_java_select (javas, *instance_java, required);
@@ -649,8 +648,7 @@ launcher_resolve_java_async (NuvashaLauncher          *self,
 
   if (instance_java != NULL && *instance_java != '\0')
     {
-      if (g_file_test (instance_java, G_FILE_TEST_IS_REGULAR) &&
-          g_file_test (instance_java, G_FILE_TEST_IS_EXECUTABLE))
+      if (nuvashalauncher_java_is_executable (instance_java))
         {
           resolve->javas = g_ptr_array_new_with_free_func (
             (GDestroyNotify) nuvashalauncher_java_free);

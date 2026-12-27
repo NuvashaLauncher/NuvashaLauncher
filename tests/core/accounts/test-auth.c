@@ -280,7 +280,43 @@ test_device_code_errors (void)
     g_assert_cmpuint (code->expires_in, >, 0);
   }
 
+  const guint intervals[] = { 0, 1, 3600, 3601 };
+  const guint expected[] = { 5, 1, 3600, 5 };
+  for (guint i = 0; i < G_N_ELEMENTS (intervals); i++)
+    {
+      g_autofree char *json = g_strdup_printf (
+        "{\"user_code\":\"ABC\",\"device_code\":\"d\",\"verification_uri\":"
+        "\"https://microsoft.com/x\",\"interval\":%u}", intervals[i]);
+      g_autoptr (NuvashaLauncherDeviceCode) code =
+        nuvashalauncher_auth_device_code_from_json (json, -1, &error);
+      g_assert_no_error (error);
+      g_assert_nonnull (code);
+      g_assert_cmpuint (code->interval, ==, expected[i]);
+    }
+
   g_print ("ok - the code a user types, and the refusals that are not one\n");
+}
+
+static void
+test_token_expiry_limits (void)
+{
+  static const struct {
+    gint64 lifetime;
+    gint64 expected;
+  } cases[] = { { -1, 0 }, { 0, 0 }, { 1, G_MAXINT64 - 1 }, { 3, G_MAXINT64 } };
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autofree char *json = g_strdup_printf (
+        "{\"access_token\":\"sample\",\"expires_in\":%" G_GINT64_FORMAT "}", cases[i].lifetime);
+      g_autoptr (NuvashaLauncherOAuthToken) oauth =
+        nuvashalauncher_auth_oauth_token_from_json (json, -1, G_MAXINT64 - 2, NULL);
+      g_autoptr (NuvashaLauncherOAuthToken) game =
+        nuvashalauncher_auth_minecraft_token_from_json (json, -1, G_MAXINT64 - 2, NULL);
+      g_assert_nonnull (oauth);
+      g_assert_nonnull (game);
+      g_assert_cmpint (oauth->expires_at, ==, cases[i].expected);
+      g_assert_cmpint (game->expires_at, ==, cases[i].expected);
+    }
 }
 
 static void
@@ -795,6 +831,7 @@ main (void)
   test_device_code_errors ();
   test_polling ();
   test_token ();
+  test_token_expiry_limits ();
   test_xbox_token ();
   test_xsts_refusals ();
   test_minecraft_token ();

@@ -85,6 +85,38 @@ main (void)
   g_assert_cmpstr (contents, ==, "outside");
   g_clear_pointer (&contents, g_free);
 
+  {
+    g_autoptr (GCancellable) cancel = g_cancellable_new ();
+    gint64 mtime = 0;
+    struct stat metadata;
+    g_assert_cmpint (stat (outside, &metadata), ==, 0);
+    g_assert_true (nuvashalauncher_fs_get_contents_within_full (
+      outside, 7, &contents, &length, &mtime, cancel, &error));
+    g_assert_cmpint (mtime, ==, metadata.st_mtime);
+    g_assert_cmpstr (contents, ==, "outside");
+    g_clear_pointer (&contents, g_free);
+
+    g_autofree char *large = g_build_filename (root, "large", NULL);
+    const gsize size = 64 * 1024 + 1;
+    g_autofree char *payload = g_strnfill (size, 'x');
+    g_assert_true (g_file_set_contents (large, payload, -1, &error));
+    g_assert_true (nuvashalauncher_fs_get_contents_within_full (
+      large, size, &contents, &length, NULL, cancel, &error));
+    g_assert_cmpuint (length, ==, size);
+    g_assert_cmpstr (contents, ==, payload);
+    g_clear_pointer (&contents, g_free);
+    g_assert_cmpint (g_remove (large), ==, 0);
+
+    g_cancellable_cancel (cancel);
+    g_assert_false (nuvashalauncher_fs_get_contents_within_full (
+      outside, 7, &contents, &length, &mtime, cancel, &error));
+    g_assert_error (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+    g_clear_error (&error);
+    g_assert_null (contents);
+    g_assert_cmpuint (length, ==, 0);
+    g_assert_cmpint (mtime, ==, 0);
+  }
+
   g_assert_false (nuvashalauncher_fs_get_contents_within (outside, 3, &contents, &length,
                                               &error));
   g_assert_nonnull (error);

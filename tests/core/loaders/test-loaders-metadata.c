@@ -1,4 +1,34 @@
 #include "test-loaders-common.h"
+#include "loaders/loaders-private.h"
+
+static void
+test_version_endpoints (void)
+{
+  static const struct {
+    NuvashaLauncherLoader loader;
+    const char *game;
+    const char *url;
+  } cases[] = {
+    { NUVASHALAUNCHER_LOADER_FABRIC, "a/b", NUVASHALAUNCHER_FABRIC_META_URL "/versions/loader/a%2Fb" },
+    { NUVASHALAUNCHER_LOADER_QUILT, "1.21", NUVASHALAUNCHER_QUILT_META_URL "/versions/loader/1.21" },
+    { NUVASHALAUNCHER_LOADER_FORGE, "1.20.1", NUVASHALAUNCHER_FORGE_VERSIONS_URL },
+    { NUVASHALAUNCHER_LOADER_NEOFORGE, "1.20.1",
+      NUVASHALAUNCHER_NEOFORGE_API_URL "/api/maven/versions/releases/net/neoforged/forge" },
+    { NUVASHALAUNCHER_LOADER_NEOFORGE, "1.21",
+      NUVASHALAUNCHER_NEOFORGE_API_URL "/api/maven/versions/releases/net/neoforged/neoforge" },
+    { NUVASHALAUNCHER_LOADER_VANILLA, "1.21", NULL }
+  };
+
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autofree char *url = loader_versions_url (cases[i].loader, cases[i].game);
+      g_assert_cmpstr (url, ==, cases[i].url);
+    }
+
+  g_assert_cmpstr (loader_maven_coordinate (NUVASHALAUNCHER_LOADER_FORGE, "1.20.1"),
+                   ==, "net/minecraftforge/forge");
+  g_assert_null (loader_meta_versions_url (NUVASHALAUNCHER_LOADER_FORGE, "1.20.1"));
+}
 
 static void
 test_supported_loaders (void)
@@ -409,6 +439,7 @@ int
 main (int argc, char **argv)
 {
   (void) argc; (void) argv;
+  test_version_endpoints ();
   test_supported_loaders ();
   test_fabric_version_list ();
   test_quilt_version_list ();

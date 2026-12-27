@@ -214,9 +214,40 @@ test_metadata_dependencies_and_icon_loading (void)
   g_unlink (jar_with_icon);
 }
 
+static void
+test_directory_pack_formats (void)
+{
+  static const struct {
+    NuvashaLauncherContentType type;
+    int format;
+    const char *expected;
+  } cases[] = {
+    { NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, 8, "MC 1.18–1.18.2 (format 8)" },
+    { NUVASHALAUNCHER_CONTENT_DATAPACK, 8, "MC 1.18–1.18.1 (format 8)" },
+    { NUVASHALAUNCHER_CONTENT_DATAPACK, 9, "MC 1.18.2 (format 9)" },
+    { NUVASHALAUNCHER_CONTENT_DATAPACK, 1, "Format 1" },
+    { NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, 999, "Format 999" }
+  };
+  g_autofree char *dir = g_dir_make_tmp ("nuvasha-pack-XXXXXX", NULL);
+  g_assert_nonnull (dir);
+  g_autofree char *path = g_build_filename (dir, "pack.mcmeta", NULL);
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autofree char *json = g_strdup_printf ("{\"pack\":{\"pack_format\":%d}}", cases[i].format);
+      g_assert_true (g_file_set_contents (path, json, -1, NULL));
+      g_autoptr (NuvashaLauncherContentFile) file = g_new0 (NuvashaLauncherContentFile, 1);
+      file->path = g_strdup (dir);
+      nuvashalauncher_content_apply_pack_metadata (file, cases[i].type);
+      g_assert_cmpstr (file->version_name, ==, cases[i].expected);
+    }
+  g_assert_cmpint (g_unlink (path), ==, 0);
+  g_assert_cmpint (g_rmdir (dir), ==, 0);
+}
+
 int
 main (void)
 {
+  test_directory_pack_formats ();
   g_autofree char *valid = make_jar (
     "fabric.mod.json",
     "{\"id\":\"example\",\"name\":\"Example\","
@@ -246,7 +277,7 @@ main (void)
     "\"description\":\"legacy desc\",\"version\":\"0.9\","
     "\"logoFile\":\"legacy.png\"}]");
   g_autofree char *pack = make_jar_with_two_members (
-    "pack.mcmeta", "{\"pack\":{\"description\":\"Resource description\"}}",
+    "pack.mcmeta", "{\"pack\":{\"pack_format\":8,\"description\":\"Resource description\"}}",
     "ignored.txt", "not metadata", strlen ("not metadata"));
   g_autoptr (NuvashaLauncherContentFile) file = g_new0 (NuvashaLauncherContentFile, 1);
   g_autoptr (NuvashaLauncherContentFile) broken = g_new0 (NuvashaLauncherContentFile, 1);
@@ -314,6 +345,7 @@ main (void)
   nuvashalauncher_content_apply_local_metadata (
     pack_file, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK);
   g_assert_true (pack_file->local_metadata);
+  g_assert_cmpstr (pack_file->version_name, ==, "MC 1.18–1.18.2 (format 8)");
   g_assert_cmpstr (pack_file->description, ==, "Resource description");
 
   g_assert_cmpint (g_unlink (quilt), ==, 0);

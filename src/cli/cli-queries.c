@@ -275,21 +275,9 @@ find_instance_directory (const char *key)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_instance_manager_load (manager, &error))
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return NULL;
-    }
-
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_find (manager, key, &error);
+  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
   if (instance == NULL)
-    {
-      g_printerr ("%s\n", nuvashalauncher_error_message (error));
-      return NULL;
-    }
+    return NULL;
 
   char *directory = NULL;
   g_object_get (instance, "directory", &directory, NULL);
@@ -373,7 +361,7 @@ cli_list_servers (const char *instance_key, CliListFormat format)
   if (instance_dir == NULL)
     return 1;
 
-  g_autofree char *servers_dat = g_build_filename (instance_dir, "servers.dat", NULL);
+  g_autofree char *servers_dat = g_build_filename (instance_dir, NUVASHALAUNCHER_SERVERS_FILE, NULL);
   g_autoptr (GPtrArray) names = g_ptr_array_new_with_free_func (g_free);
   g_autoptr (GPtrArray) ips = g_ptr_array_new_with_free_func (g_free);
 
@@ -553,14 +541,12 @@ on_cli_java_detect_ready (GObject *source G_GNUC_UNUSED,
 int
 cli_list_java (gboolean json_output)
 {
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   ListJavaData data = { loop, NULL, NULL };
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_java_detect_async (on_cli_java_detect_ready, &data);
 
-  int sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
-  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
-  g_main_loop_unref (loop);
+  int sig = cli_run_scope_loop (loop, &scope);
 
   if (sig != 0)
     {

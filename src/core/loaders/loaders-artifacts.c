@@ -48,7 +48,7 @@ artifact_path (InstallRequest *request, const char *coordinate)
 
   relative = nuvashalauncher_resolve_maven_path (coordinate);
 
-  if (relative == NULL || !nuvashalauncher_resolve_entry_name_is_safe (relative))
+  if (relative == NULL)
     return NULL;
 
   return g_build_filename (request->libraries_dir, relative, NULL);
@@ -134,7 +134,6 @@ queue_artifact (InstallRequest *request, const char *coordinate,
                 gboolean optional)
 {
   const char *maven = NULL;
-  const char *name = NULL;
   const char *profile_url = NULL;
   const char *profile_sha1 = NULL;
   gboolean in_profile = FALSE;
@@ -142,14 +141,14 @@ queue_artifact (InstallRequest *request, const char *coordinate,
   g_autofree char *path = NULL;
   g_autofree char *url = NULL;
 
-  maven = loader_maven (request->loader, &name);
+  maven = loader_maven (request->loader);
 
   if (maven == NULL)
     return;
 
   relative = nuvashalauncher_resolve_maven_path (coordinate);
 
-  if (relative == NULL || !nuvashalauncher_resolve_entry_name_is_safe (relative))
+  if (relative == NULL)
     return;
 
   path = g_build_filename (request->libraries_dir, relative, NULL);

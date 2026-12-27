@@ -194,6 +194,12 @@ prism_result_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointe
   *completed = g_object_ref (result);
 }
 
+enum
+{
+  PRISM_TEST_ASYNC = 1,
+  PRISM_TEST_ROOT = 2
+};
+
 static void
 test_prism_zip_import (gconstpointer data)
 {
@@ -202,6 +208,14 @@ test_prism_zip_import (gconstpointer data)
   g_autofree char *instances_root = g_build_filename (data_dir, "instances", NULL);
   g_autofree char *zip_path = g_build_filename (tmp, "prism-export.zip", NULL);
   g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (data_dir);
+
+  g_assert_false (nuvashalauncher_modpack_is_prism_zip (zip_path));
+  g_assert_false (nuvashalauncher_modpack_is_curseforge_zip (zip_path));
+  g_assert_null (nuvashalauncher_modpack_import_prism_zip (
+    manager, zip_path, instances_root, &error));
+  g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE);
+  g_clear_error (&error);
 
   const char *mmc_pack =
     "{"
@@ -234,21 +248,23 @@ test_prism_zip_import (gconstpointer data)
     "project-id = 238222\n"
     "file-id = 5101366\n";
 
-  const ZipEntry entries[] = {
+  ZipEntry entries[] = {
     { "MyPack/mmc-pack.json", mmc_pack, strlen (mmc_pack), AE_IFREG, NULL },
     { "MyPack/instance.cfg", instance_cfg, strlen (instance_cfg), AE_IFREG, NULL },
     { "MyPack/minecraft/mods/jei.jar", "jarbytes", 8, AE_IFREG, NULL },
     { "MyPack/minecraft/mods/.index/jei.pw.toml", pw_toml, strlen (pw_toml), AE_IFREG, NULL },
     { "MyPack/minecraft/options.txt", "fov:80\n", 7, AE_IFREG, NULL },
   };
+  if (GPOINTER_TO_INT (data) & PRISM_TEST_ROOT)
+    for (guint i = 0; i < G_N_ELEMENTS (entries); i++)
+      entries[i].name += strlen ("MyPack/");
   zip_write (zip_path, entries, G_N_ELEMENTS (entries));
 
   g_assert_true (nuvashalauncher_modpack_is_prism_zip (zip_path));
   g_assert_false (nuvashalauncher_modpack_is_curseforge_zip (zip_path));
 
-  g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (data_dir);
   g_autoptr (NuvashaLauncherInstance) inst = NULL;
-  if (GPOINTER_TO_INT (data))
+  if (GPOINTER_TO_INT (data) & PRISM_TEST_ASYNC)
     {
       for (guint pass = 0; pass < 2; pass++)
         {
@@ -327,6 +343,31 @@ test_prism_zip_import (gconstpointer data)
 }
 
 static void
+test_cf_manifest_limit (void)
+{
+  g_autofree char *tmp = make_tmp_dir ();
+  g_autofree char *path = g_build_filename (tmp, "limit.zip", NULL);
+  g_autoptr (GError) error = NULL;
+  const char *json =
+    "{\"manifestType\":\"minecraftModpack\",\"name\":\"Limit\",\"minecraft\":{\"version\":\"1.20.1\"}}";
+  const gsize limit = 4 * 1024 * 1024;
+  g_autofree char *text = g_strnfill (limit + 1, ' ');
+  memcpy (text, json, strlen (json));
+  ZipEntry entry = { "manifest.json", text, limit, AE_IFREG, NULL };
+
+  zip_write (path, &entry, 1);
+  g_autoptr (NuvashaLauncherCfModpack) pack = nuvashalauncher_cf_modpack_read_zip (path, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (pack);
+
+  entry.size++;
+  zip_write (path, &entry, 1);
+  g_assert_null (nuvashalauncher_cf_modpack_read_zip (path, &error));
+  g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_BOMB);
+  remove_recursive (tmp);
+}
+
+static void
 test_cf_hardening_and_atomic_export (void)
 {
   g_autofree char *tmp = make_tmp_dir ();
@@ -369,6 +410,13 @@ test_cf_hardening_and_atomic_export (void)
   g_assert_true (g_file_get_contents (dest_zip, &preserved, NULL, &error));
   g_assert_cmpstr (preserved, ==, "keep-me");
 
+  const char *private_files[] = { "servers.dat", "servers.dat_old", "natives", ".hidden" };
+  for (guint i = 0; i < G_N_ELEMENTS (private_files); i++)
+    {
+      g_autofree char *path = g_build_filename (inst_dir, private_files[i], NULL);
+      g_assert_true (g_file_set_contents (path, "private", -1, &error));
+    }
+
   /* Stale .index.json size mismatch falls back to overrides/ instead of manifest.json. */
   g_autofree char *cf_jar = g_build_filename (mods_dir, "modified.jar", NULL);
   g_assert_true (g_file_set_contents (cf_jar, "modified-bytes-longer", -1, &error));
@@ -393,6 +441,11 @@ test_cf_hardening_and_atomic_export (void)
   g_assert_true (g_file_test (ext_mod, G_FILE_TEST_IS_REGULAR));
   /* Self-inclusion guard: dest_zip inside inst_dir was NOT bundled into overrides/. */
   g_assert_false (g_file_test (ext_self, G_FILE_TEST_EXISTS));
+  for (guint i = 0; i < G_N_ELEMENTS (private_files); i++)
+    {
+      g_autofree char *path = g_build_filename (ext2, private_files[i], NULL);
+      g_assert_false (g_file_test (path, G_FILE_TEST_EXISTS));
+    }
 
   remove_recursive (tmp);
 }
@@ -454,7 +507,13 @@ main (int argc, char **argv)
                    test_cf_hardening_and_atomic_export);
   g_test_add_func ("/modpack/curseforge/extract-collect-and-progress",
                    test_cf_extract_collect_and_progress);
+  g_test_add_data_func ("/modpack/prism/root", GINT_TO_POINTER (PRISM_TEST_ROOT),
+                        test_prism_zip_import);
+  g_test_add_data_func ("/modpack/prism/root-async", GINT_TO_POINTER (PRISM_TEST_ROOT | PRISM_TEST_ASYNC),
+                        test_prism_zip_import);
   g_test_add_data_func ("/modpack/prism/import-zip", NULL, test_prism_zip_import);
-  g_test_add_data_func ("/modpack/prism/cancel-and-retry", GINT_TO_POINTER (1), test_prism_zip_import);
+  g_test_add_data_func ("/modpack/prism/cancel-and-retry", GINT_TO_POINTER (PRISM_TEST_ASYNC),
+                        test_prism_zip_import);
+  g_test_add_func ("/modpack/curseforge/manifest-limit", test_cf_manifest_limit);
   return g_test_run ();
 }

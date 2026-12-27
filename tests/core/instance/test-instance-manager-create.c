@@ -339,6 +339,29 @@ assert_quarantined_file (const char *file_path, const char *original_text)
 
 
 static void
+test_invalid_external_registry (void)
+{
+  const char *invalid[] = {
+    "{", "[]", "{\"schema_version\":\"1\",\"directories\":[]}",
+    "{\"schema_version\":99,\"directories\":[]}",
+    "{\"schema_version\":1,\"directories\":false}"
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (invalid); i++)
+    {
+      g_autofree char *dir = make_tmp_dir ();
+      g_autofree char *path = g_build_filename (dir, "external-instances.json", NULL);
+      write_file (path, invalid[i]);
+      g_autoptr (NuvashaLauncherInstanceManager) manager = nuvashalauncher_instance_manager_new (dir);
+      g_autoptr (GError) error = NULL;
+      g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
+      g_assert_no_error (error);
+      g_assert_cmpuint (manager_count (manager), ==, 0);
+      assert_quarantined_file (path, invalid[i]);
+      remove_recursive (dir);
+    }
+}
+
+static void
 test_corrupt_file (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
@@ -617,6 +640,7 @@ main (int argc, char **argv)
   test_load_missing_file ();
   test_load_removes_missing_directory ();
   test_corrupt_file ();
+  test_invalid_external_registry ();
   test_missing_field_file ();
   test_version_mismatch ();
   test_duplicate_metadata_entries_are_quarantined ();

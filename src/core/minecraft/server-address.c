@@ -9,13 +9,10 @@
 
 gboolean
 nuvashalauncher_server_parse_address (const char *address,
-                      char **out_host,
-                      guint16 *out_port,
-                      gboolean *out_explicit_port)
+                                     char **out_host,
+                                     guint16 *out_port,
+                                     gboolean *out_explicit_port)
 {
-  g_autofree char *trimmed = NULL;
-  const char *colon;
-
   *out_host = NULL;
   *out_port = SLP_DEFAULT_PORT;
   *out_explicit_port = FALSE;
@@ -23,50 +20,48 @@ nuvashalauncher_server_parse_address (const char *address,
   if (address == NULL)
     return FALSE;
 
-  trimmed = g_strstrip (g_strdup (address));
+  g_autofree char *trimmed = g_strstrip (g_strdup (address));
   if (*trimmed == '\0')
     return FALSE;
 
-  if (trimmed[0] == '[')
+  const char *host = trimmed;
+  const char *end = trimmed + strlen (trimmed);
+  const char *port = NULL;
+  if (*host == '[')
     {
-      const char *close = strchr (trimmed, ']');
-      if (close == NULL || close == trimmed + 1)
+      host++;
+      end = strchr (host, ']');
+      if (end == NULL || end == host)
         return FALSE;
-      if (close[1] == ':')
+      if (end[1] == ':')
+        port = end + 2;
+      else if (end[1] != '\0')
+        return FALSE;
+    }
+  else
+    {
+      /* Multiple colons indicate an unbracketed IPv6 address without a port. */
+      const char *colon = strchr (host, ':');
+      if (colon != NULL && strchr (colon + 1, ':') == NULL)
         {
-          char *end = NULL;
-          unsigned long p;
-
-          if (close[2] == '\0')
+          if (colon == host)
             return FALSE;
-          p = strtoul (close + 2, &end, 10);
-          if (end == close + 2 || *end != '\0' || p == 0 || p > 65535)
-            return FALSE;
-          *out_port = (guint16) p;
-          *out_explicit_port = TRUE;
+          end = colon;
+          port = colon + 1;
         }
-      else if (close[1] != '\0')
-        {
-          return FALSE;
-        }
-      *out_host = g_strndup (trimmed + 1, (gsize) (close - (trimmed + 1)));
-      return TRUE;
     }
 
-  colon = strrchr (trimmed, ':');
-  if (colon != NULL && strchr (trimmed, ':') == colon)
+  if (port != NULL)
     {
-      char *end = NULL;
-      unsigned long p = strtoul (colon + 1, &end, 10);
-      if (colon == trimmed || end == colon + 1 || *end != '\0' || p == 0 || p > 65535)
+      char *tail = NULL;
+      unsigned long value = strtoul (port, &tail, 10);
+      if (tail == port || *tail != '\0' || value == 0 || value > G_MAXUINT16)
         return FALSE;
-      *out_host = g_strndup (trimmed, (gsize) (colon - trimmed));
-      *out_port = (guint16) p;
+      *out_port = (guint16) value;
       *out_explicit_port = TRUE;
-      return TRUE;
     }
 
-  *out_host = g_strdup (trimmed);
+  *out_host = g_strndup (host, (gsize) (end - host));
   return TRUE;
 }
 

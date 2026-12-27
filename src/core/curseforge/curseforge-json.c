@@ -16,42 +16,37 @@ nuvashalauncher_curseforge_error_quark (void)
   return g_quark_from_static_string ("nuvashalauncher-curseforge-error");
 }
 
+static const guint class_ids[] = {
+  [NUVASHALAUNCHER_CONTENT_MOD] = 6,
+  [NUVASHALAUNCHER_CONTENT_RESOURCE_PACK] = 12,
+  [NUVASHALAUNCHER_CONTENT_SHADER_PACK] = 6552,
+  [NUVASHALAUNCHER_CONTENT_MODPACK] = 4471,
+  [NUVASHALAUNCHER_CONTENT_DATAPACK] = 6945,
+};
+
 guint
 nuvashalauncher_curseforge_class_id_for_type (NuvashaLauncherContentType type)
 {
-  switch (type)
-    {
-    case NUVASHALAUNCHER_CONTENT_MOD:           return 6;
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK: return 12;
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:   return 6552;
-    case NUVASHALAUNCHER_CONTENT_MODPACK:       return 4471;
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:      return 6945;
-    default:                                    return 6;
-    }
+  if ((guint) type >= G_N_ELEMENTS (class_ids))
+    return class_ids[NUVASHALAUNCHER_CONTENT_MOD];
+  return class_ids[type];
 }
 
 const char *
 nuvashalauncher_curseforge_folder_for_class_id (guint class_id)
 {
-  switch (class_id)
-    {
-    case 12:   return "resourcepacks";
-    case 6552: return "shaderpacks";
-    case 6945: return "datapacks";
-    default:   return "mods";
-    }
+  return nuvashalauncher_content_type_folder (
+    nuvashalauncher_curseforge_content_type_for_class_id (class_id));
 }
 
 NuvashaLauncherContentType
 nuvashalauncher_curseforge_content_type_for_class_id (guint class_id)
 {
-  switch (class_id)
-    {
-    case 12:   return NUVASHALAUNCHER_CONTENT_RESOURCE_PACK;
-    case 6552: return NUVASHALAUNCHER_CONTENT_SHADER_PACK;
-    case 6945: return NUVASHALAUNCHER_CONTENT_DATAPACK;
-    default:   return NUVASHALAUNCHER_CONTENT_MOD;
-    }
+  /* Modpacks are searchable but do not have an installed content folder. */
+  for (guint i = 0; i < G_N_ELEMENTS (class_ids); i++)
+    if (i != NUVASHALAUNCHER_CONTENT_MODPACK && class_ids[i] == class_id)
+      return i;
+  return NUVASHALAUNCHER_CONTENT_MOD;
 }
 
 guint

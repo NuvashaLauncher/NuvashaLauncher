@@ -127,7 +127,7 @@ on_cli_device_code_ready (GObject *source G_GNUC_UNUSED,
 int
 cli_sign_in_microsoft (void)
 {
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   SignInData data = { loop, NULL, NULL, 1, NULL, NULL };
   CliSignalWatch sigint_watch = { &data.scope, 0, SIGINT, 0 };
   CliSignalWatch sigterm_watch = { &data.scope, 0, SIGTERM, 0 };
@@ -146,7 +146,6 @@ cli_sign_in_microsoft (void)
   g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
   g_clear_pointer (&data.code, nuvashalauncher_device_code_free);
-  g_main_loop_unref (loop);
   return sig != 0 ? 128 + sig : data.exit_code;
 }
 
@@ -288,7 +287,7 @@ cli_download_java_headless (const char *major_str)
 
   NuvashaLauncherDownloadService *service =
     nuvashalauncher_download_service_new ();
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   DownloadJavaData data = { loop, service, NULL, NULL, { 0 }, (int) parsed, 1, NULL, NULL };
   cli_progress_init (&data.progress);
   CliSignalWatch sigint_watch = { &data.scope, 0, SIGINT, 0 };
@@ -309,7 +308,6 @@ cli_download_java_headless (const char *major_str)
   g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
   g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
   g_clear_pointer (&data.release, nuvashalauncher_java_release_free);
-  g_main_loop_unref (loop);
   nuvashalauncher_download_service_free (service);
   return sig != 0 ? 128 + sig : data.exit_code;
 }
@@ -636,7 +634,7 @@ cli_launch_headless (const char *key,
   if (world_name != NULL || server_address != NULL)
     nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);
 
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   HeadlessLaunchData data = {
     .loop = loop,
     .manager = manager,
@@ -669,6 +667,5 @@ cli_launch_headless (const char *key,
               : sigterm_watch.received_signal;
   g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
   g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
-  g_main_loop_unref (loop);
   return sig != 0 ? 128 + sig : data.exit_code;
 }

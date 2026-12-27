@@ -8,8 +8,11 @@
 #include "modpack.h"
 
 #define NUVASHALAUNCHER_MODPACK_FORMAT_VERSION 1
+#define NUVASHALAUNCHER_MODRINTH_INDEX_FILE "modrinth.index.json"
 #define NUVASHALAUNCHER_MODRINTH_CDN_HOST "cdn.modrinth.com"
 #define NUVASHALAUNCHER_MODRINTH_CDN_RAW_HOST "cdn-raw.modrinth.com"
+
+gboolean modpack_export_excludes_path (const char *relative, gboolean include_transient);
 
 NuvashaLauncherTaskScope *extract_overrides_async (const char *archive_path,
                                        const char *directory,

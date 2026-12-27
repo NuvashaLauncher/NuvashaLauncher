@@ -229,62 +229,52 @@ nuvashalauncher_loaders_set_meta_base_url (const char *base_url)
     ? g_strdup (base_url) : NULL;
 }
 
-/* How @loader is reached. NULL for a loader this module does not know,
- * and for the loaders that have no meta service: those are reached
- * through their own maven instead, see loader_maven(). */
-const char *
-loader_meta (NuvashaLauncherLoader loader)
+/* Fabric and Quilt serve profiles below their game-specific version list. */
+char *
+loader_meta_versions_url (NuvashaLauncherLoader loader, const char *game_version)
 {
+  const char *base;
   switch (loader)
     {
     case NUVASHALAUNCHER_LOADER_FABRIC:
-      return custom_meta_base_url != NULL ? custom_meta_base_url : NUVASHALAUNCHER_FABRIC_META_URL;
-
+      base = NUVASHALAUNCHER_FABRIC_META_URL;
+      break;
     case NUVASHALAUNCHER_LOADER_QUILT:
-      return custom_meta_base_url != NULL ? custom_meta_base_url : NUVASHALAUNCHER_QUILT_META_URL;
-
+      base = NUVASHALAUNCHER_QUILT_META_URL;
+      break;
     default:
       return NULL;
     }
+
+  g_autofree char *game = g_uri_escape_string (game_version, NULL, FALSE);
+  return g_strdup_printf ("%s/versions/loader/%s",
+                          custom_meta_base_url != NULL ? custom_meta_base_url : base, game);
 }
 
-/* The maven a loader publishes its installer and its artifacts in, and
- * where in it the loader itself lives. NULL for a loader that has no
- * maven. */
 const char *
-loader_maven (NuvashaLauncherLoader loader, const char **coordinate)
+loader_maven (NuvashaLauncherLoader loader)
 {
   switch (loader)
     {
     case NUVASHALAUNCHER_LOADER_NEOFORGE:
-      *coordinate = "net/neoforged/neoforge";
       return NUVASHALAUNCHER_NEOFORGE_MAVEN_URL;
-
     case NUVASHALAUNCHER_LOADER_FORGE:
-      *coordinate = "net/minecraftforge/forge";
       return NUVASHALAUNCHER_FORGE_MAVEN_URL;
-
     default:
-      *coordinate = NULL;
       return NULL;
     }
 }
 
-/* The host the version list API of a maven loader hangs off. It is not
- * always the base the artifacts live in: NeoForge keeps its repository
- * under /releases while its API is on the host itself, so asking
- * <repo>/api/... about it answers 404. NULL for a loader with no maven. */
-static const char *
-loader_maven_api (NuvashaLauncherLoader loader)
+const char *
+loader_maven_coordinate (NuvashaLauncherLoader loader, const char *game_version)
 {
   switch (loader)
     {
     case NUVASHALAUNCHER_LOADER_NEOFORGE:
-      return NUVASHALAUNCHER_NEOFORGE_API_URL;
-
+      return nuvashalauncher_loader_is_neoforge_1201 (loader, game_version)
+        ? "net/neoforged/forge" : "net/neoforged/neoforge";
     case NUVASHALAUNCHER_LOADER_FORGE:
-      return NUVASHALAUNCHER_FORGE_API_URL;
-
+      return "net/minecraftforge/forge";
     default:
       return NULL;
     }
@@ -293,9 +283,7 @@ loader_maven_api (NuvashaLauncherLoader loader)
 gboolean
 nuvashalauncher_loader_publishes_an_installer (NuvashaLauncherLoader loader)
 {
-  const char *coordinate = NULL;
-
-  return loader_maven (loader, &coordinate) != NULL;
+  return loader_maven (loader) != NULL;
 }
 
 /* Separator between the Minecraft and loader versions. */
@@ -305,35 +293,37 @@ loader_version_separator (NuvashaLauncherLoader loader)
   return loader == NUVASHALAUNCHER_LOADER_FORGE ? '-' : '.';
 }
 
-/* The prefix NeoForge writes in front of its own numbers for a Minecraft
- * version. NeoForge drops the leading "1." of a modern Minecraft version
- * and writes a missing patch as 0: 1.21.1 is "21.1.", 1.21 is "21.0.".
- * A version that is not of the "1.x" shape, such as the snapshot "26.3",
- * is used as it is. */
+#define NEOFORGE_LEGACY_GAME_VERSION "1.20.1"
+
 gboolean
 nuvashalauncher_loader_is_neoforge_1201 (NuvashaLauncherLoader loader,
                                          const char           *game_version)
 {
   return loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
-         g_strcmp0 (game_version, "1.20.1") == 0;
+         g_strcmp0 (game_version, NEOFORGE_LEGACY_GAME_VERSION) == 0;
 }
 
 gboolean
 nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (const char *loader_name,
                                                        const char *game_version)
 {
-  return g_strcmp0 (game_version, "1.20.1") == 0 &&
+  return g_strcmp0 (game_version, NEOFORGE_LEGACY_GAME_VERSION) == 0 &&
          g_strcmp0 (loader_name, "neoforge") == 0;
 }
 
+/* The prefix NeoForge writes in front of its own numbers for a Minecraft
+ * version. NeoForge drops the leading "1." of a modern Minecraft version
+ * and writes a missing patch as 0: 1.21.1 is "21.1.", 1.21 is "21.0.".
+ * A version that is not of the "1.x" shape, such as the snapshot "26.3",
+ * is used as it is. */
 static char *
 neoforge_game_prefix (const char *game_version)
 {
   const char *own = game_version;
 
   /* NeoForge for Minecraft 1.20.1 uses Forge-style "1.20.1-47.1.x" versions. */
-  if (g_strcmp0 (game_version, "1.20.1") == 0)
-    return g_strdup ("1.20.1-");
+  if (g_strcmp0 (game_version, NEOFORGE_LEGACY_GAME_VERSION) == 0)
+    return g_strdup (NEOFORGE_LEGACY_GAME_VERSION "-");
 
   if (g_str_has_prefix (own, "1."))
     own += 2;
@@ -697,28 +687,17 @@ nuvashalauncher_loaders_maven_versions_from_json (NuvashaLauncherLoader      loa
                               game_version, error);
 }
 
-static char *
+char *
 loader_versions_url (NuvashaLauncherLoader loader, const char *game_version)
 {
   if (loader == NUVASHALAUNCHER_LOADER_FORGE)
     return g_strdup (NUVASHALAUNCHER_FORGE_VERSIONS_URL);
 
-  const char *api = loader_maven_api (loader);
-  if (api != NULL)
-    {
-      const char *coordinate = NULL;
-      loader_maven (loader, &coordinate);
-      if (nuvashalauncher_loader_is_neoforge_1201 (loader, game_version))
-        coordinate = "net/neoforged/forge";
-      return g_strdup_printf ("%s/api/maven/versions/releases/%s", api, coordinate);
-    }
+  if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
+    return g_strdup_printf (NUVASHALAUNCHER_NEOFORGE_API_URL "/api/maven/versions/releases/%s",
+                            loader_maven_coordinate (loader, game_version));
 
-  const char *meta = loader_meta (loader);
-  if (meta == NULL)
-    return NULL;
-
-  g_autofree char *quoted_game = g_uri_escape_string (game_version, NULL, FALSE);
-  return g_strdup_printf ("%s/versions/loader/%s", meta, quoted_game);
+  return loader_meta_versions_url (loader, game_version);
 }
 
 static GPtrArray *
@@ -823,7 +802,7 @@ nuvashalauncher_loaders_versions_async (NuvashaLauncherLoader           loader,
 GPtrArray *
 nuvashalauncher_loaders_versions_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

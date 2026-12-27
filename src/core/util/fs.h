@@ -31,6 +31,11 @@ gboolean nuvashalauncher_fs_make_directory (const char *path, int mode, GError *
 gboolean nuvashalauncher_fs_get_contents_within (const char *path, goffset maximum,
                                       char **contents, gsize *length,
                                       GError **error);
+/* Optional mtime is in seconds, obtained from the same descriptor as the data. */
+gboolean nuvashalauncher_fs_get_contents_within_full (const char *path, goffset maximum,
+                                                      char **contents, gsize *length,
+                                                      gint64 *mtime, GCancellable *cancellable,
+                                                      GError **error);
 gboolean nuvashalauncher_fs_unlink (const char *path, GError **error);
 gboolean nuvashalauncher_fs_rename (const char *source, const char *destination,
                         GError **error);

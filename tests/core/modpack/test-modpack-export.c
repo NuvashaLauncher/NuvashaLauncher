@@ -70,7 +70,7 @@ test_export_import_round_trip (void)
   g_assert_true (nuvashalauncher_instance_manager_save (source_manager, &error));
   g_assert_no_error (error);
 
-  g_assert_true (export_now (source, archive, &error));
+  g_assert_true (export_now (source, archive, FALSE, &error));
   g_assert_no_error (error);
   g_assert_true (g_file_test (archive, G_FILE_TEST_IS_REGULAR));
 
@@ -152,7 +152,7 @@ test_export_fabric_manifest (void)
 
   g_assert_no_error (error);
   g_assert_nonnull (instance);
-  g_assert_true (export_now (instance, archive, &error));
+  g_assert_true (export_now (instance, archive, FALSE, &error));
   g_assert_no_error (error);
   g_autoptr (NuvashaLauncherModpack) pack = nuvashalauncher_modpack_new_from_zip (archive, &error);
   g_assert_no_error (error);
@@ -214,43 +214,56 @@ test_export_atomic_failure_and_exclusions (void)
   g_assert_cmpuint (entries->len, ==, 1);
   write_nested_file (inst_dir, "screenshots/shot.png", "png-data");
   write_nested_file (inst_dir, "crash-reports/crash-1.txt", "crash-data");
+  write_nested_file (inst_dir, "servers.dat", "private");
+  write_nested_file (inst_dir, "servers.dat_old", "backup");
+  write_nested_file (inst_dir, "config/servers.dat", "nested");
+  write_nested_file (inst_dir, "mods/.index.json.corrupt", "metadata");
   write_nested_file (inst_dir, "logs/latest.log", "log-data");
   write_nested_file (inst_dir, "cache/tmp.bin", "cache-data");
 
   /* Exporting to a nonexistent parent directory must fail cleanly without leaving artifacts. */
-  g_assert_false (export_now (inst, bad_dest, &error));
+  g_assert_false (export_now (inst, bad_dest, FALSE, &error));
   g_assert_nonnull (error);
   g_clear_error (&error);
   g_assert_false (g_file_test (bad_dest, G_FILE_TEST_EXISTS));
 
-  /* Valid export preserves mods/ overrides and excludes transient directories. */
-  g_assert_true (export_now (inst, good_dest, &error));
-  g_assert_no_error (error);
-  g_assert_true (g_file_test (good_dest, G_FILE_TEST_IS_REGULAR));
+  const char *transient[] = {
+    "overrides/servers.dat", "overrides/servers.dat_old", "overrides/screenshots/shot.png",
+    "overrides/crash-reports/crash-1.txt", "overrides/logs/latest.log", "overrides/cache/tmp.bin"
+  };
+  for (guint pass = 0; pass < 2; pass++)
+    {
+      gboolean include_transient = pass == 1;
+      g_assert_true (export_now (inst, good_dest, include_transient, &error));
+      g_assert_no_error (error);
+      g_assert_true (g_file_test (good_dest, G_FILE_TEST_IS_REGULAR));
 
-  {
-    struct archive *reader = archive_read_new ();
-    struct archive_entry *entry = NULL;
-    gboolean saw_mod = FALSE;
-    gboolean saw_excluded = FALSE;
+      struct archive *reader = archive_read_new ();
+      struct archive_entry *entry = NULL;
+      gboolean saw_mod = FALSE;
+      gboolean saw_nested = FALSE;
+      gboolean found[G_N_ELEMENTS (transient)] = { FALSE };
 
-    g_assert_cmpint (archive_read_support_format_zip (reader), ==, ARCHIVE_OK);
-    g_assert_cmpint (archive_read_open_filename (reader, good_dest, 10240), ==, ARCHIVE_OK);
-    while (archive_read_next_header (reader, &entry) == ARCHIVE_OK)
-      {
-        const char *name = archive_entry_pathname (entry);
-        if (g_strcmp0 (name, "overrides/mods/keep.jar") == 0)
-          saw_mod = TRUE;
-        if (strstr (name, "screenshots/") != NULL ||
-            strstr (name, "crash-reports/") != NULL ||
-            strstr (name, "logs/") != NULL ||
-            strstr (name, "cache/") != NULL)
-          saw_excluded = TRUE;
-      }
-    g_assert_cmpint (archive_read_free (reader), ==, ARCHIVE_OK);
-    g_assert_true (saw_mod);
-    g_assert_false (saw_excluded);
-  }
+      g_assert_cmpint (archive_read_support_format_zip (reader), ==, ARCHIVE_OK);
+      g_assert_cmpint (archive_read_open_filename (reader, good_dest, 10240), ==, ARCHIVE_OK);
+      while (archive_read_next_header (reader, &entry) == ARCHIVE_OK)
+        {
+          const char *name = archive_entry_pathname (entry);
+          if (g_str_equal (name, "overrides/mods/keep.jar"))
+            saw_mod = TRUE;
+          if (g_str_equal (name, "overrides/config/servers.dat"))
+            saw_nested = TRUE;
+          g_assert_false (g_str_has_suffix (name, "/.index.json.corrupt"));
+          for (guint i = 0; i < G_N_ELEMENTS (transient); i++)
+            if (g_str_equal (name, transient[i]))
+              found[i] = TRUE;
+        }
+      g_assert_cmpint (archive_read_free (reader), ==, ARCHIVE_OK);
+      g_assert_true (saw_mod);
+      g_assert_true (saw_nested);
+      for (guint i = 0; i < G_N_ELEMENTS (transient); i++)
+        g_assert_cmpint (found[i], ==, include_transient);
+    }
 
   remove_recursive (root);
   g_print ("ok - export failure is atomic and excludes transient directories\n");

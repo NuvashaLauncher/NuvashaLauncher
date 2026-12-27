@@ -10,7 +10,7 @@
 #include "java.h"
 #include "java-private.h"
 
-#include <archive.h>
+#include "util/archive-reader.h"
 #include <archive_entry.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -163,7 +163,7 @@ extract_temurin_tar_gz (const char *archive_path,
   archive_read_support_filter_gzip (archive);
   archive_read_support_format_tar (archive);
 
-  if (archive_read_open_fd (archive, fd, 65536) != ARCHIVE_OK)
+  if (archive_read_open_fd (archive, fd, NUVASHALAUNCHER_ARCHIVE_BLOCK_SIZE) != ARCHIVE_OK)
     {
       g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
                    NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_ARCHIVE,
@@ -539,7 +539,7 @@ extract_worker (GTask *task,
       return;
     }
 
-  temp_java = java_download_find_executable_in_dir (temp_dir);
+  temp_java = java_find_executable_in_dir (temp_dir);
   if (temp_java == NULL)
     {
       nuvashalauncher_fs_remove_tree (temp_dir);
@@ -579,7 +579,7 @@ extract_worker (GTask *task,
   if (backup_dir != NULL)
     nuvashalauncher_fs_remove_tree (backup_dir);
 
-  final_java = java_download_find_executable_in_dir (final_dir);
+  final_java = java_find_executable_in_dir (final_dir);
   if (final_java == NULL)
     {
       g_task_return_new_error (task, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
@@ -768,7 +768,7 @@ char *
 nuvashalauncher_java_download_install_finish (GAsyncResult *result, GError **error)
 {
   g_return_val_if_fail (
-    nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"),
+    nuvashalauncher_task_result_is_valid (result, NULL),
     NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);

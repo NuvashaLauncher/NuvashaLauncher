@@ -255,7 +255,7 @@ nuvashalauncher_fs_remove_tree_async (const char *path, GAsyncReadyCallback call
 gboolean
 nuvashalauncher_fs_remove_tree_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), FALSE);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), FALSE);
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
@@ -440,8 +440,7 @@ copy_tree_depth (GFile *source, GFile *destination, GFileInfo *known_info,
       g_file_query_file_type (destination, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
                               cancellable) == G_FILE_TYPE_REGULAR)
     flags |= G_FILE_COPY_OVERWRITE;
-  return g_file_copy (source, destination, flags,
-                      cancellable, NULL, NULL, error);
+  return nuvashalauncher_fs_copy_file (source, destination, flags, cancellable, error);
 }
 
 gboolean
@@ -520,6 +519,6 @@ nuvashalauncher_fs_copy_tree_async (GFile *source, GFile *destination,
 gboolean
 nuvashalauncher_fs_copy_tree_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), FALSE);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), FALSE);
   return g_task_propagate_boolean (G_TASK (result), error);
 }

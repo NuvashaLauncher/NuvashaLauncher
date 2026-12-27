@@ -37,6 +37,10 @@ test_maven_paths (void)
   g_assert_null (nuvashalauncher_resolve_maven_path ("org.lwjgl::3.3.3"));
   g_assert_null (nuvashalauncher_resolve_maven_path ("org.lwjgl:lwjgl:"));
   g_assert_null (nuvashalauncher_resolve_maven_path ("../evil:lwjgl:3.3.3"));
+  g_assert_null (nuvashalauncher_resolve_maven_path (".org.lwjgl:lwjgl:3.3.3"));
+  g_assert_null (nuvashalauncher_resolve_maven_path ("org.lwjgl.:lwjgl:3.3.3"));
+  g_assert_null (nuvashalauncher_resolve_maven_path_classified (
+    "org..lwjgl:lwjgl:3.3.3", "natives-linux"));
   g_assert_null (nuvashalauncher_resolve_maven_path ("org.lwjgl:..:3.3.3"));
   g_assert_null (nuvashalauncher_resolve_maven_path ("org.lwjgl:lwjgl:3.3.3:../../x"));
   g_assert_null (nuvashalauncher_resolve_maven_path ("org/lwjgl:lwjgl:3.3.3"));
@@ -55,6 +59,7 @@ test_entry_names (void)
   g_assert_true (nuvashalauncher_resolve_entry_name_is_safe ("...weird name..."));
 
   g_assert_false (nuvashalauncher_resolve_entry_name_is_safe (NULL));
+  g_assert_false (nuvashalauncher_resolve_entry_name_is_safe ("folder/"));
   g_assert_false (nuvashalauncher_resolve_entry_name_is_safe (""));
   g_assert_false (nuvashalauncher_resolve_entry_name_is_safe ("/etc/passwd"));
   g_assert_false (nuvashalauncher_resolve_entry_name_is_safe ("../escape.so"));

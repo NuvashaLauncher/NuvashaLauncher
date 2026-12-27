@@ -5,6 +5,7 @@
 #include "config.h"
 #include "worlds-page-private.h"
 #include "util/i18n.h"
+#include "widgets/reorder-list.h"
 #include "widgets/ui-feedback.h"
 
 void
@@ -48,17 +49,8 @@ on_world_search_key (GtkEventControllerKey *controller G_GNUC_UNUSED,
   if (self->datapacks_page != NULL)
     return GDK_EVENT_PROPAGATE;
 
-  if (keyval == GDK_KEY_f && (state & GDK_CONTROL_MASK))
-    {
-      nuvashalauncher_worlds_page_set_search_visible (self, TRUE);
-      return GDK_EVENT_STOP;
-    }
-  if (keyval == GDK_KEY_Escape && nuvashalauncher_worlds_page_is_search_visible (self))
-    {
-      nuvashalauncher_worlds_page_set_search_visible (self, FALSE);
-      return GDK_EVENT_STOP;
-    }
-  return GDK_EVENT_PROPAGATE;
+  return nuvashalauncher_reorder_list_handle_key (
+    GTK_WIDGET (self), self->search_bar, self->header_search_clamp, keyval, state);
 }
 
 static void
@@ -321,18 +313,8 @@ nuvashalauncher_worlds_page_new (NuvashaLauncherInstance *instance,
                            G_CALLBACK (on_back_to_worlds_clicked), self, 0);
   self->back_button = g_object_ref_sink (back_btn);
 
-  self->search_bar = GTK_SEARCH_ENTRY (g_object_ref_sink (gtk_search_entry_new ()));
-  gtk_search_entry_set_placeholder_text (self->search_bar, _("Search"));
-  gtk_widget_set_hexpand (GTK_WIDGET (self->search_bar), TRUE);
-  gtk_widget_set_visible (GTK_WIDGET (self->search_bar), FALSE);
-  g_signal_connect_object (self->search_bar, "changed",
-                           G_CALLBACK (on_world_search_changed), self, 0);
-
-  GtkEventController *keys = gtk_event_controller_key_new ();
-  gtk_event_controller_set_propagation_phase (keys, GTK_PHASE_CAPTURE);
-  gtk_widget_add_controller (GTK_WIDGET (self), keys);
-  g_signal_connect_object (keys, "key-pressed",
-                           G_CALLBACK (on_world_search_key), self, 0);
+  self->search_bar = nuvashalauncher_reorder_list_search_new (
+    GTK_WIDGET (self), G_CALLBACK (on_world_search_changed), G_CALLBACK (on_world_search_key));
 
   g_signal_connect (self, "map", G_CALLBACK (on_worlds_first_map), NULL);
   return self;

@@ -148,9 +148,8 @@ stage_installer (InstallRequest *request)
       }
   }
 
-  maven = loader_maven (request->loader, &coordinate);
-  if (nuvashalauncher_loader_is_neoforge_1201 (request->loader, request->game_version))
-    coordinate = "net/neoforged/forge";
+  maven = loader_maven (request->loader);
+  coordinate = loader_maven_coordinate (request->loader, request->game_version);
 
   if (maven == NULL || coordinate == NULL)
     {
@@ -415,6 +414,7 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
   JsonNode *document = json_object_get_member (object, "versionInfo");
   g_autoptr (JsonParser) version_parser = NULL;
   g_autofree char *coordinate = NULL;
+  g_autofree char *relative = NULL;
   g_autofree char *entry = NULL;
   g_autofree char *game = NULL;
   g_autofree char *main_class = NULL;
@@ -444,8 +444,7 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
         return legacy_forge_invalid (work->loader_version, error);
 
       coordinate = nuvashalauncher_json_string (profile, "path");
-      g_autofree char *relative = coordinate != NULL
-        ? nuvashalauncher_resolve_maven_path (coordinate) : NULL;
+      relative = nuvashalauncher_resolve_maven_path (coordinate);
       if (relative == NULL)
         return legacy_forge_invalid (work->loader_version, error);
       entry = g_strconcat ("maven/", relative, NULL);
@@ -498,12 +497,11 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
       if (g_strcmp0 (library->name, coordinate) != 0 || library->artifact == NULL)
         continue;
 
-      g_autofree char *relative = nuvashalauncher_resolve_maven_path (coordinate);
+      if (relative == NULL)
+        relative = nuvashalauncher_resolve_maven_path (coordinate);
       if (relative == NULL || g_strcmp0 (library->artifact->path, relative) != 0)
         return legacy_forge_invalid (work->loader_version, error);
-      work->embedded_path = artifact_path (work->request, coordinate);
-      if (work->embedded_path == NULL)
-        return legacy_forge_invalid (work->loader_version, error);
+      work->embedded_path = g_build_filename (work->request->libraries_dir, relative, NULL);
       work->embedded_entry = g_steal_pointer (&entry);
       work->embedded_sha1 = g_strdup (library->artifact->sha1);
       g_clear_pointer (&library->artifact->url, g_free);
@@ -994,8 +992,8 @@ nuvashalauncher_loaders_install_async (NuvashaLauncherLoader              loader
   /* The artifacts of a profile go into the library directory of the games,
      which is where the document of the loader names them: the patched
      client jar among them, by its own coordinates. */
-  request->libraries_dir = g_build_filename (request->data_dir, "libraries",
-                                             NULL);
+  request->libraries_dir =
+    g_build_filename (request->data_dir, NUVASHALAUNCHER_MINECRAFT_LIBRARIES_DIR, NULL);
 
   jar_name = g_strdup_printf ("%s-%s-installer.jar",
                               nuvashalauncher_loader_to_string (loader),
@@ -1034,7 +1032,7 @@ nuvashalauncher_loaders_install_async (NuvashaLauncherLoader              loader
 NuvashaLauncherLoaderInstall *
 nuvashalauncher_loaders_install_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

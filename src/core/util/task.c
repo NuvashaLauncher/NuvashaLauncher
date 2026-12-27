@@ -4,6 +4,9 @@
 
 #include "task.h"
 
+#define TASK_SCOPE_KEY "nuvashalauncher-task-scope"
+#define TASK_SCOPE_MARKER TASK_SCOPE_KEY "-marker"
+
 /* A cancellable followed by a task scope without taking ownership. The
  * signal handler is disconnected before the scope is destroyed. */
 typedef struct
@@ -74,7 +77,7 @@ nuvashalauncher_task_result_is_valid (GAsyncResult *result, const char *expected
   const char *tag;
   if (!G_IS_TASK (result))
     return FALSE;
-  if (g_object_get_data (G_OBJECT (result), "nuvashalauncher-task-scope-marker") == NULL)
+  if (g_object_get_data (G_OBJECT (result), TASK_SCOPE_MARKER) == NULL)
     return FALSE;
   tag = g_task_get_source_tag (G_TASK (result));
   if (tag == NULL)
@@ -87,7 +90,7 @@ nuvashalauncher_task_result_is_valid (GAsyncResult *result, const char *expected
       g_str_equal (tag, "nuvashalauncher-task-sequence"))
     return TRUE;
 
-  return g_str_equal (expected_tag, "nuvashalauncher-task-scope");
+  return g_str_equal (expected_tag, TASK_SCOPE_KEY);
 }
 
 void
@@ -152,11 +155,17 @@ nuvashalauncher_task_scope_new_tagged (GObject *source_object, GCancellable *can
    * replace this with their API-specific tag. */
   g_task_set_source_tag (scope->task,
                          (gpointer) (source_tag != NULL ? source_tag
-                                                          : "nuvashalauncher-task-scope"));
+                                                          : TASK_SCOPE_KEY));
   g_object_set_data (G_OBJECT (scope->task),
-                     "nuvashalauncher-task-scope-marker", scope->task);
+                     TASK_SCOPE_MARKER, scope->task);
   nuvashalauncher_task_scope_take_task (scope);
   return scope;
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_task_scope_peek_attached (GTask *task)
+{
+  return g_object_get_data (G_OBJECT (task), TASK_SCOPE_KEY);
 }
 
 NuvashaLauncherTaskScope *
@@ -167,7 +176,7 @@ nuvashalauncher_task_scope_from_task (GTask *task)
 
   g_return_val_if_fail (G_IS_TASK (task), NULL);
 
-  existing = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
+  existing = nuvashalauncher_task_scope_peek_attached (task);
   if (existing != NULL)
     return nuvashalauncher_task_scope_ref (existing);
 
@@ -235,12 +244,12 @@ nuvashalauncher_task_scope_attach_task (GTask *task)
   g_return_if_fail (G_IS_TASK (task));
 
   if (g_task_get_source_tag (task) == NULL)
-    g_task_set_source_tag (task, "nuvashalauncher-task-scope");
+    g_task_set_source_tag (task, TASK_SCOPE_KEY);
 
   g_object_set_data (G_OBJECT (task),
-                     "nuvashalauncher-task-scope-marker", task);
+                     TASK_SCOPE_MARKER, task);
 
-  g_object_set_data_full (G_OBJECT (task), "nuvashalauncher-task-scope",
+  g_object_set_data_full (G_OBJECT (task), TASK_SCOPE_KEY,
                           nuvashalauncher_task_scope_from_task (task),
                           attached_task_destroyed);
 }
@@ -305,7 +314,7 @@ nuvashalauncher_task_scope_release_attached (GTask *task)
 
   g_return_if_fail (G_IS_TASK (task));
 
-  scope = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
+  scope = nuvashalauncher_task_scope_peek_attached (task);
   if (scope != NULL)
     scope_try_release_when_done (scope, FALSE);
 }

@@ -9,6 +9,7 @@
 #define _GNU_SOURCE
 
 #include "java-row-private.h"
+#include "java/java.h"
 #include "ui-feedback.h"
 #include "util/i18n.h"
 
@@ -146,8 +147,7 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
   guint position = GTK_INVALID_LIST_POSITION;
 
   if (self->wanted != NULL && *self->wanted != '\0' &&
-      !(g_file_test (self->wanted, G_FILE_TEST_IS_REGULAR) &&
-        g_file_test (self->wanted, G_FILE_TEST_IS_EXECUTABLE)))
+      !nuvashalauncher_java_is_executable (self->wanted))
     {
       g_clear_pointer (&self->wanted, g_free);
       g_clear_pointer (&self->probed, nuvashalauncher_java_free);

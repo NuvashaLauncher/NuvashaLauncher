@@ -92,8 +92,7 @@ copy_file_with_ficlone (const char   *source,
     g_autoptr (GFile) source_file = g_file_new_for_path (source);
     g_autoptr (GFile) target_file = g_file_new_for_path (target);
 
-    return g_file_copy (source_file, target_file, G_FILE_COPY_OVERWRITE,
-                        cancellable, NULL, NULL, error);
+    return nuvashalauncher_fs_copy_file (source_file, target_file, G_FILE_COPY_OVERWRITE, cancellable, error);
   }
 }
 

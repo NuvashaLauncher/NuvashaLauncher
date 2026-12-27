@@ -89,7 +89,7 @@ nuvashalauncher_modrinth_search_async (const NuvashaLauncherModrinthSearch *sear
 NuvashaLauncherModrinthResults *
 nuvashalauncher_modrinth_search_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -132,7 +132,7 @@ nuvashalauncher_modrinth_details_async (const char *project_id, GAsyncReadyCallb
 NuvashaLauncherModrinthDetails *
 nuvashalauncher_modrinth_details_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -254,7 +254,7 @@ nuvashalauncher_modrinth_versions_async (const char *project_id, NuvashaLauncher
 GPtrArray *
 nuvashalauncher_modrinth_versions_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -264,7 +264,7 @@ on_dependency_versions (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                         gpointer user_data)
 {
   g_autoptr (GTask) task = user_data;
-  NuvashaLauncherTaskScope *scope = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_peek_attached (task);
   g_autoptr (GError) error = NULL;
   GPtrArray *versions = nuvashalauncher_modrinth_versions_finish (result, &error);
 
@@ -279,7 +279,7 @@ on_dependency_project (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                        gpointer user_data)
 {
   g_autoptr (GTask) task = user_data;
-  NuvashaLauncherTaskScope *scope = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_peek_attached (task);
   InstanceAsk *ask = g_task_get_task_data (task);
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherModrinthDetails) project =
@@ -306,7 +306,7 @@ nuvashalauncher_modrinth_dependency_versions_async (
 {
   g_autoptr (GTask) task = g_task_new (NULL, NULL, callback, user_data);
   nuvashalauncher_task_scope_attach_task (task);
-  NuvashaLauncherTaskScope *scope = g_object_get_data (G_OBJECT (task), "nuvashalauncher-task-scope");
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_peek_attached (task);
   g_task_set_task_data (task, instance_ask_new (type, minecraft_version, loader), instance_ask_free);
 
   nuvashalauncher_task_scope_release_when_done (
@@ -386,7 +386,7 @@ nuvashalauncher_modrinth_categories_async (const char        *project_type,
 GPtrArray *
 nuvashalauncher_modrinth_categories_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -436,7 +436,7 @@ nuvashalauncher_modrinth_version_by_hash_async (const char *sha1,
 NuvashaLauncherCatalogVersion *
 nuvashalauncher_modrinth_version_by_hash_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -773,7 +773,7 @@ nuvashalauncher_modrinth_channel_updates_async (
 GHashTable *
 nuvashalauncher_modrinth_updates_by_hashes_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -883,7 +883,7 @@ GHashTable *
 nuvashalauncher_modrinth_versions_by_hashes_finish (GAsyncResult *result,
                                                     GError      **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -994,7 +994,7 @@ GHashTable *
 nuvashalauncher_modrinth_projects_by_ids_finish (GAsyncResult *result,
                                                  GError      **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

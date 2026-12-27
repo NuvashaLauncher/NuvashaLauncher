@@ -232,6 +232,16 @@ gboolean
 nuvashalauncher_fs_get_contents_within (const char *path, goffset maximum,
                             char **contents, gsize *length, GError **error)
 {
+  return nuvashalauncher_fs_get_contents_within_full (
+    path, maximum, contents, length, NULL, NULL, error);
+}
+
+gboolean
+nuvashalauncher_fs_get_contents_within_full (const char *path, goffset maximum,
+                                             char **contents, gsize *length,
+                                             gint64 *mtime, GCancellable *cancellable,
+                                             GError **error)
+{
   struct stat info;
   int fd = -1;
   gsize used = 0;
@@ -242,6 +252,11 @@ nuvashalauncher_fs_get_contents_within (const char *path, goffset maximum,
   *contents = NULL;
   if (length != NULL)
     *length = 0;
+
+  if (mtime != NULL)
+    *mtime = 0;
+  if (g_cancellable_set_error_if_cancelled (cancellable, error))
+    return FALSE;
 
   if (path == NULL || maximum < 0)
     {
@@ -280,6 +295,8 @@ nuvashalauncher_fs_get_contents_within (const char *path, goffset maximum,
     }
 
   capacity = (gsize) info.st_size + 1;
+  if (cancellable != NULL)
+    capacity = MIN (capacity, 64 * 1024);
   data = g_malloc (capacity);
   while (used <= (gsize) maximum)
     {
@@ -292,7 +309,16 @@ nuvashalauncher_fs_get_contents_within (const char *path, goffset maximum,
           data = g_realloc (data, capacity);
         }
 
-      ssize_t got = read (fd, data + used, capacity - used);
+      if (g_cancellable_set_error_if_cancelled (cancellable, error))
+        {
+          close (fd);
+          g_free (data);
+          return FALSE;
+        }
+      gsize chunk = capacity - used;
+      if (cancellable != NULL)
+        chunk = MIN (chunk, 16 * 1024);
+      ssize_t got = read (fd, data + used, chunk);
       if (got == 0)
         break;
       if (got < 0 && errno == EINTR)
@@ -321,6 +347,8 @@ nuvashalauncher_fs_get_contents_within (const char *path, goffset maximum,
     data = g_realloc (data, used + 1);
   data[used] = '\0';
   *contents = data;
+  if (mtime != NULL)
+    *mtime = info.st_mtime;
   if (length != NULL)
     *length = used;
   return TRUE;

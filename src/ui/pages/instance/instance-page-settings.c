@@ -37,7 +37,7 @@ on_add_patch_copied (GObject *source, GAsyncResult *result, gpointer user_data)
   g_autoptr (NuvashaLauncherInstancePage) self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   g_autoptr (GError) error = NULL;
 
-  if (!g_file_copy_finish (G_FILE (source), result, &error))
+  if (!nuvashalauncher_fs_copy_finish (G_FILE (source), result, &error))
     {
       if (self->instance != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         instance_page_show_error (self, error);
@@ -81,9 +81,9 @@ on_add_patch_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   GCancellable *cancellable = self->scope != NULL
     ? nuvashalauncher_task_scope_get_cancellable (self->scope) : NULL;
 
-  g_file_copy_async (file, dest, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
-                     cancellable, NULL, NULL,
-                     on_add_patch_copied, g_object_ref (self));
+  nuvashalauncher_fs_copy_async (file, dest, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
+                                 cancellable, NULL, NULL,
+                                 on_add_patch_copied, g_object_ref (self));
 }
 
 static void
@@ -275,9 +275,17 @@ setup_window_section (NuvashaLauncherInstancePage *self,
   ctrl->syncing = TRUE;
 
   ctrl->width_row = ADW_SPIN_ROW (gtk_builder_get_object (builder, "width_row"));
+  gtk_adjustment_set_upper (adw_spin_row_get_adjustment (ctrl->width_row),
+                            NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH);
+  gtk_adjustment_set_lower (adw_spin_row_get_adjustment (ctrl->width_row),
+                            NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH);
   adw_spin_row_set_value (ctrl->width_row, (double) shown_width);
 
   ctrl->height_row = ADW_SPIN_ROW (gtk_builder_get_object (builder, "height_row"));
+  gtk_adjustment_set_upper (adw_spin_row_get_adjustment (ctrl->height_row),
+                            NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT);
+  gtk_adjustment_set_lower (adw_spin_row_get_adjustment (ctrl->height_row),
+                            NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT);
   adw_spin_row_set_value (ctrl->height_row, (double) shown_height);
 
   ctrl->fullscreen_row =
@@ -596,8 +604,7 @@ create_settings_page (NuvashaLauncherInstancePage *self)
      list. The required version is not known yet and is set once the
      manifest loads. */
   if (java_path != NULL &&
-      !(g_file_test (java_path, G_FILE_TEST_IS_REGULAR) &&
-        g_file_test (java_path, G_FILE_TEST_IS_EXECUTABLE)))
+      !nuvashalauncher_java_is_executable (java_path))
     {
       nuvashalauncher_instance_manager_set_string (self->manager, self->instance,
                                                    "java-path", NULL, NULL);
@@ -618,6 +625,7 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   GtkAdjustment *memory =
     GTK_ADJUSTMENT (gtk_builder_get_object (builder, "memory_adjustment"));
   gtk_adjustment_set_upper (memory, nuvashalauncher_settings_get_max_memory_mib ());
+  gtk_adjustment_set_lower (memory, NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB);
   gtk_adjustment_set_value (memory, memory_mib);
   AdwSpinRow *memory_row =
     ADW_SPIN_ROW (gtk_builder_get_object (builder, "memory_row"));
@@ -650,6 +658,7 @@ create_settings_page (NuvashaLauncherInstancePage *self)
     permgen_mib = nuvashalauncher_settings_get_default_permgen_mib (self->settings);
   GtkAdjustment *permgen =
     GTK_ADJUSTMENT (gtk_builder_get_object (builder, "permgen_adjustment"));
+  gtk_adjustment_set_upper (permgen, NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB);
   gtk_adjustment_set_value (permgen, permgen_mib);
   AdwSpinRow *permgen_row =
     ADW_SPIN_ROW (gtk_builder_get_object (builder, "permgen_row"));

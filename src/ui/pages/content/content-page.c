@@ -27,6 +27,8 @@
 #include "content/content-files.h"
 #include "util/task.h"
 
+#define FOLDER_REFRESH_DELAY_MS 250
+
 G_DEFINE_FINAL_TYPE (NuvashaLauncherContentPage, nuvashalauncher_content_page, GTK_TYPE_BOX)
 
 static void
@@ -193,7 +195,7 @@ on_content_folder_changed (GFileMonitor *monitor, GFile *file, GFile *other,
     }
 
   g_clear_handle_id (&self->installed.folder_refresh_source, g_source_remove);
-  self->installed.folder_refresh_source = g_timeout_add (250, refresh_changed_content, self);
+  self->installed.folder_refresh_source = g_timeout_add (FOLDER_REFRESH_DELAY_MS, refresh_changed_content, self);
 }
 
 static void

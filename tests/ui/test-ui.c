@@ -782,8 +782,8 @@ test_catalog_navigation (NuvashaLauncherContentPage *page, NuvashaLauncherInstan
   g_assert_cmpuint (page->browse.model->categories->len, ==, 0);
   test_curseforge_details (nav, GTK_WIDGET (page), base);
   test_file_replacement (page, base);
-  nuvashalauncher_content_browser_model_set_query (page->browse.model, "pagination");
-  nuvashalauncher_content_page_run_search (page, FALSE);
+  /* Let the pending filter debounce use the same query as the search entry. */
+  gtk_editable_set_text (GTK_EDITABLE (page->browse.search_entry), "pagination");
   wait_for_text (GTK_WIDGET (page), "Page one");
   g_assert_cmpuint (page->browse.model->offset, ==, 1);
 
@@ -824,6 +824,23 @@ test_catalog_navigation (NuvashaLauncherContentPage *page, NuvashaLauncherInstan
 
   gtk_window_destroy (window);
   nuvashalauncher_modrinth_set_base_url (NULL);
+}
+
+static gboolean
+send_search_key (GtkWidget *page, guint keyval, GdkModifierType state)
+{
+  g_autoptr (GListModel) controllers = gtk_widget_observe_controllers (page);
+  for (guint i = 0; i < g_list_model_get_n_items (controllers); i++)
+    {
+      g_autoptr (GtkEventController) controller = g_list_model_get_item (controllers, i);
+      if (!GTK_IS_EVENT_CONTROLLER_KEY (controller))
+        continue;
+      gboolean handled = FALSE;
+      g_signal_emit_by_name (controller, "key-pressed", keyval, 0u, state, &handled);
+      if (handled)
+        return TRUE;
+    }
+  return FALSE;
 }
 
 static void
@@ -891,12 +908,15 @@ test_server_edits (NuvashaLauncherInstance *instance)
       else
         g_assert_null (entry->icon_b64);
     }
+  g_assert_true (send_search_key (GTK_WIDGET (page), GDK_KEY_f, GDK_CONTROL_MASK));
+  g_assert_true (nuvashalauncher_servers_page_is_search_visible (page));
   gtk_editable_set_text (GTK_EDITABLE (page->search_bar), "play.example");
-  servers_page_filter_rows (page);
   g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->filter_model)), ==, 0);
   gtk_editable_set_text (GTK_EDITABLE (page->search_bar), "FRIENDS");
-  servers_page_filter_rows (page);
   g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->filter_model)), ==, 1);
+  g_assert_true (send_search_key (GTK_WIDGET (page), GDK_KEY_Escape, 0));
+  g_assert_false (nuvashalauncher_servers_page_is_search_visible (page));
+  g_assert_cmpstr (gtk_editable_get_text (GTK_EDITABLE (page->search_bar)), ==, "");
   gtk_window_destroy (GTK_WINDOW (window));
 }
 
@@ -968,6 +988,14 @@ test_world_lifecycle (NuvashaLauncherInstance *instance)
   worlds_page_duplicate_world (page, original);
   WorldEntry *copy = wait_for_world (page, "A & B (Copy)", 2);
   g_assert_cmpstr (copy->folder_name, ==, "base Copy (1)");
+  g_assert_true (send_search_key (GTK_WIDGET (page), GDK_KEY_f, GDK_CONTROL_MASK));
+  g_assert_true (nuvashalauncher_worlds_page_is_search_visible (page));
+  gtk_editable_set_text (GTK_EDITABLE (page->search_bar), "BASE COPY (1)");
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->filter_model)), ==, 1);
+  g_assert_true (send_search_key (GTK_WIDGET (page), GDK_KEY_Escape, 0));
+  g_assert_false (nuvashalauncher_worlds_page_is_search_visible (page));
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->filter_model)), ==, 2);
+
   g_autofree char *copy_lock = g_build_filename (copy->path, "session.lock", NULL);
   g_autofree char *copy_chunk = g_build_filename (copy->path, "region", "r.0.0.mca", NULL);
   g_assert_false (g_file_test (copy_lock, G_FILE_TEST_EXISTS));

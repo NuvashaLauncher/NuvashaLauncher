@@ -165,7 +165,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_json_cached_async (NuvashaLau
                                               GAsyncReadyCallback callback,
                                               gpointer user_data);
 
-void nuvashalauncher_download_discard_cached_json (const char *url);
 void nuvashalauncher_download_discard_cached_json_for_provider (
   NuvashaLauncherCacheProvider provider,
   const char                  *url,
@@ -182,13 +181,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_json_metadata_cached_async (N
                                                         const char *url,
                                                         GAsyncReadyCallback callback,
                                                         gpointer user_data);
-
-NuvashaLauncherTaskScope *nuvashalauncher_download_json_post_cached_async (NuvashaLauncherDownloadService *service,
-                                                    const char *url,
-                                                   const char *body,
-                                                   const char *user_agent,
-                                                   GAsyncReadyCallback callback,
-                                                   gpointer user_data);
 
 /* Cached JSON request (GET when @body is NULL, allowlisted read-only POST when
  * @body is non-NULL) routed into @provider's cache directory. When

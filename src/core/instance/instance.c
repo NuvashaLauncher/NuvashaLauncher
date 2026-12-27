@@ -8,6 +8,7 @@
 
 #include "instance.h"
 #include "util/fs.h"
+#include "util/settings.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -512,19 +513,19 @@ nuvashalauncher_instance_class_init (NuvashaLauncherInstanceClass *klass)
   properties[PROP_MEMORY_MIB] =
     g_param_spec_uint ("memory-mib", "Maximum memory (MiB)",
                        "Maximum JVM heap memory in MiB (0 for global default)",
-                       0, 1048576, 0,
+                       0, NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB, 0,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   properties[PROP_MIN_MEMORY_MIB] =
     g_param_spec_uint ("min-memory-mib", "Minimum memory (MiB)",
                        "Minimum JVM heap memory (-Xms) in MiB (0 for global default)",
-                       0, 1048576, 0,
+                       0, NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB, 0,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   properties[PROP_PERMGEN_MIB] =
     g_param_spec_uint ("permgen-mib", "PermGen (MiB)",
                        "JVM PermGen size (-XX:MaxPermSize) in MiB (0 for global default)",
-                       0, 4096, 0,
+                       0, NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB, 0,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   properties[PROP_ACCOUNT_ID] =
@@ -536,13 +537,13 @@ nuvashalauncher_instance_class_init (NuvashaLauncherInstanceClass *klass)
   properties[PROP_GAME_WIDTH] =
     g_param_spec_uint ("game-width", "Game window width",
                        "Game window width override (0 for global default)",
-                       0, 7680, 0,
+                       0, NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH, 0,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   properties[PROP_GAME_HEIGHT] =
     g_param_spec_uint ("game-height", "Game window height",
                        "Game window height override (0 for global default)",
-                       0, 4320, 0,
+                       0, NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT, 0,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   properties[PROP_GAME_FULLSCREEN] =

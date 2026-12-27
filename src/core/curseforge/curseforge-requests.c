@@ -762,6 +762,30 @@ cf_chunked_batch_free (CfChunkedBatch *b)
   g_free (b);
 }
 
+static NuvashaLauncherTaskScope *
+start_cf_batch_request (const char         *url,
+                        const char         *json_key,
+                        const guint32      *ids,
+                        gsize               count,
+                        CfParseFunc         parse_func,
+                        GAsyncReadyCallback callback,
+                        gpointer            user_data)
+{
+  g_autoptr (GString) body = g_string_new ("{\"");
+  g_string_append (body, json_key);
+  g_string_append (body, "\":[");
+  for (gsize i = 0; i < count; i++)
+    {
+      if (i > 0)
+        g_string_append_c (body, ',');
+      g_string_append_printf (body, "%u", ids[i]);
+    }
+  g_string_append (body, "]}");
+  return start_cf_request ("POST", url, body->str, parse_func,
+                           (GDestroyNotify) g_ptr_array_unref,
+                           NULL, NULL, callback, user_data);
+}
+
 static void cf_chunked_batch_next (CfChunkedBatch *b);
 
 static void
@@ -806,21 +830,10 @@ cf_chunked_batch_next (CfChunkedBatch *b)
     }
 
   gsize n = MIN ((gsize) CF_BATCH_CHUNK_SIZE, b->count - b->offset);
-  g_autoptr (GString) body = g_string_new ("{\"");
-  g_string_append (body, b->json_key);
-  g_string_append (body, "\":[");
-  for (gsize i = 0; i < n; i++)
-    {
-      if (i > 0)
-        g_string_append_c (body, ',');
-      g_string_append_printf (body, "%u", b->ids[b->offset + i]);
-    }
-  g_string_append (body, "]}");
+  const guint32 *chunk = b->ids + b->offset;
   b->offset += n;
-
-  b->active = start_cf_request ("POST", b->url, body->str, b->parse_func,
-                                (GDestroyNotify) g_ptr_array_unref,
-                                NULL, NULL, on_cf_chunk_done, b);
+  b->active = start_cf_batch_request (b->url, b->json_key, chunk, n, b->parse_func,
+                                      on_cf_chunk_done, b);
   nuvashalauncher_task_scope_follow_cancellable (
     b->active, nuvashalauncher_task_scope_get_cancellable (b->scope));
 }
@@ -836,21 +849,7 @@ start_cf_chunked_batch (const char         *url,
                         gpointer            user_data)
 {
   if (count <= CF_BATCH_CHUNK_SIZE)
-    {
-      g_autoptr (GString) body = g_string_new ("{\"");
-      g_string_append (body, json_key);
-      g_string_append (body, "\":[");
-      for (gsize i = 0; i < count; i++)
-        {
-          if (i > 0)
-            g_string_append_c (body, ',');
-          g_string_append_printf (body, "%u", ids[i]);
-        }
-      g_string_append (body, "]}");
-      return start_cf_request ("POST", url, body->str, parse_func,
-                               (GDestroyNotify) g_ptr_array_unref,
-                               NULL, NULL, callback, user_data);
-    }
+    return start_cf_batch_request (url, json_key, ids, count, parse_func, callback, user_data);
 
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);

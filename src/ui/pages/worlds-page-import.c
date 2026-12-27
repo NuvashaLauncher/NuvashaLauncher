@@ -9,6 +9,7 @@
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "minecraft/nbt.h"
+#include "widgets/reorder-list.h"
 #include "widgets/ui-feedback.h"
 
 #define MAX_WORLD_UNPACKED_BYTES (G_GUINT64_CONSTANT (64) * 1024 * 1024 * 1024)
@@ -112,15 +113,7 @@ worlds_page_read_world_entry (const char *saves_dir, const char *folder_name)
       w->name = g_strdup (folder_name);
     }
 
-  {
-    g_autofree char *name_folded = w->name != NULL ? g_utf8_casefold (w->name, -1) : NULL;
-    g_autofree char *folder_folded = w->folder_name != NULL ? g_utf8_casefold (w->folder_name, -1) : NULL;
-
-    w->search_key = g_strconcat (name_folded != NULL ? name_folded : "",
-                                 " ", folder_folded != NULL ? folder_folded : "",
-                                 NULL);
-  }
-
+  w->search_key = nuvashalauncher_reorder_list_search_key (w->name, w->folder_name);
   return w;
 }
 

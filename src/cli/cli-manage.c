@@ -88,12 +88,13 @@ cli_add_offline_account (const char *name)
   return 0;
 }
 
-static void
-print_created_instance (NuvashaLauncherInstance *instance, gboolean json_output)
+void
+cli_print_instance (NuvashaLauncherInstance *instance, gboolean json_output)
 {
-  g_autofree char *created_name = NULL;
-  g_object_get (instance, "name", &created_name, NULL);
+  g_autofree char *name = NULL;
+  g_object_get (instance, "name", &name, NULL);
   const char *id = nuvashalauncher_instance_get_id (instance);
+
   if (json_output)
     {
       g_autoptr (JsonBuilder) builder = json_builder_new ();
@@ -101,13 +102,13 @@ print_created_instance (NuvashaLauncherInstance *instance, gboolean json_output)
       json_builder_set_member_name (builder, "id");
       json_builder_add_string_value (builder, id != NULL ? id : "");
       json_builder_set_member_name (builder, "name");
-      json_builder_add_string_value (builder, created_name != NULL ? created_name : "");
+      json_builder_add_string_value (builder, name != NULL ? name : "");
       json_builder_end_object (builder);
       cli_print_json_builder (builder);
     }
   else
     {
-      g_print ("%s  %s\n", id != NULL ? id : "", created_name != NULL ? created_name : "");
+      g_print ("%s  %s\n", id != NULL ? id : "", name != NULL ? name : "");
     }
 }
 
@@ -144,7 +145,7 @@ cli_create_instance (const char *name, const char *mc_version,
       return 1;
     }
 
-  print_created_instance (instance, json_output);
+  cli_print_instance (instance, json_output);
   return 0;
 }
 
@@ -168,8 +169,8 @@ finish_duplicate (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer 
   g_main_loop_quit (data->loop);
 }
 
-static NuvashaLauncherInstance *
-load_cli_instance (NuvashaLauncherInstanceManager *manager, const char *key)
+NuvashaLauncherInstance *
+cli_load_instance (NuvashaLauncherInstanceManager *manager, const char *key)
 {
   g_autoptr (GError) error = NULL;
   NuvashaLauncherInstance *instance = NULL;
@@ -186,19 +187,17 @@ cli_duplicate_instance (const char *key, const char *new_name, gboolean json_out
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = load_cli_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
   if (instance == NULL)
     return 1;
 
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   AsyncOpData data = { loop, manager, FALSE, NULL };
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_instance_manager_duplicate_with_options_async (
       manager, instance, new_name, NUVASHALAUNCHER_DUPLICATE_ALL,
       finish_duplicate, &data);
-  int sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
-  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
-  g_main_loop_unref (loop);
+  int sig = cli_run_scope_loop (loop, &scope);
 
   if (sig != 0 || data.instance == NULL)
     {
@@ -206,7 +205,7 @@ cli_duplicate_instance (const char *key, const char *new_name, gboolean json_out
       return sig != 0 ? 128 + sig : 1;
     }
 
-  print_created_instance (data.instance, json_output);
+  cli_print_instance (data.instance, json_output);
   g_object_unref (data.instance);
   return 0;
 }
@@ -222,7 +221,7 @@ cli_create_shortcut (const char *key,
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = load_cli_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
   if (instance == NULL)
     return 1;
 
@@ -279,18 +278,16 @@ cli_remove_instance (const char *key, gboolean keep_files)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = load_cli_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
   if (instance == NULL)
     return 1;
 
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   AsyncOpData data = { loop, manager, FALSE, NULL };
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_instance_manager_delete_async (manager, instance, !keep_files,
                                                    finish_delete, &data);
-  int sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
-  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
-  g_main_loop_unref (loop);
+  int sig = cli_run_scope_loop (loop, &scope);
   return sig != 0 ? 128 + sig : (data.success ? 0 : 1);
 }
 
@@ -384,7 +381,7 @@ cli_export_instance (const char *key, const char *output_path, const char *forma
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = load_cli_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
   if (instance == NULL)
     return 1;
 
@@ -414,7 +411,7 @@ cli_export_instance (const char *key, const char *output_path, const char *forma
 
   if (as_zip)
     {
-      GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+      g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
       g_autoptr (GCancellable) cancellable = g_cancellable_new ();
       CfExportWork work = { .loop = loop, .dest_path = g_strdup (resolved_path) };
       g_object_get (instance,
@@ -443,7 +440,6 @@ cli_export_instance (const char *key, const char *output_path, const char *forma
       g_clear_handle_id (&sigint_w.source_id, g_source_remove);
       g_clear_handle_id (&sigterm_w.source_id, g_source_remove);
       cli_progress_finish (&progress);
-      g_main_loop_unref (loop);
 
       int sig = sigint_w.received_signal != 0 ? sigint_w.received_signal : sigterm_w.received_signal;
       if (sig == 0 && !work.success && work.error != NULL)
@@ -458,7 +454,7 @@ cli_export_instance (const char *key, const char *output_path, const char *forma
       return sig != 0 ? 128 + sig : (work.success ? 0 : 1);
     }
 
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   AsyncOpData data = { loop, NULL, FALSE, NULL };
   CliProgressBar progress;
   cli_progress_init (&progress);
@@ -466,10 +462,8 @@ cli_export_instance (const char *key, const char *output_path, const char *forma
     nuvashalauncher_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
                                           FALSE, on_export_progress, &progress,
                                           finish_export, &data);
-  int sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
-  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
+  int sig = cli_run_scope_loop (loop, &scope);
   cli_progress_finish (&progress);
-  g_main_loop_unref (loop);
   return sig != 0 ? 128 + sig : (data.success ? 0 : 1);
 }
 
@@ -487,12 +481,10 @@ finish_clear_cache (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointe
 int
 cli_clear_cache (void)
 {
-  GMainLoop *loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   AsyncOpData data = { loop, NULL, FALSE, NULL };
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_cache_clear_all_async (finish_clear_cache, &data);
-  int sig = scope != NULL ? cli_run_scope_loop (loop, &scope) : 0;
-  g_clear_pointer (&scope, nuvashalauncher_task_scope_unref);
-  g_main_loop_unref (loop);
+  int sig = cli_run_scope_loop (loop, &scope);
   return sig != 0 ? 128 + sig : (data.success ? 0 : 1);
 }

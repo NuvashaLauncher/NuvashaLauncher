@@ -13,6 +13,7 @@
 #include <libsoup/soup.h>
 #include <string.h>
 
+#define DEVICE_POLL_SLOWDOWN_SECONDS 5
 #define MAX_AUTH_RESPONSE_SIZE (4ULL * 1024ULL * 1024ULL)
 
 static void sent (SoupSession *session, GAsyncResult *result, gpointer user_data);
@@ -530,7 +531,7 @@ nuvashalauncher_auth_device_code_async (GAsyncReadyCallback callback, gpointer u
 NuvashaLauncherDeviceCode *
 nuvashalauncher_auth_device_code_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
   return (NuvashaLauncherDeviceCode *) g_task_propagate_pointer (G_TASK (result), error);
@@ -658,7 +659,7 @@ token_answered (AuthRequest *self)
 
   /* Respect the service's request to slow down polling. */
   if (slow_down)
-    self->interval += 5;
+    self->interval += DEVICE_POLL_SLOWDOWN_SECONDS;
 
   /* The code is good for a quarter of an hour and no longer, so a user
      who walked away is told rather than left waiting. */
@@ -716,7 +717,7 @@ nuvashalauncher_auth_sign_in_async_with_options (const NuvashaLauncherDeviceCode
     }
 
   self->device_code = g_strdup (code->device_code);
-  self->interval = code->interval > 0 ? code->interval : 5;
+  self->interval = code->interval > 0 ? code->interval : DEVICE_POLL_DEFAULT_SECONDS;
   self->deadline = g_get_monotonic_time () / G_USEC_PER_SEC + code->expires_in;
 
   ask_for_token (self);

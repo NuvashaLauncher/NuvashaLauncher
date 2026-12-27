@@ -25,6 +25,8 @@ Shared AppStream screenshots live in `data/desktop/screenshots/` and are copied 
 
 ## Build
 
+The generator uses the project version from the root `meson.build` through the generated `config.h`. Rebuild the generator after changing the version so the homepage and asset URLs pick it up.
+
 The generator requires GCC (C17), Meson, Ninja, pkg-config and development files for GLib/GIO, libxml2 and MD4C. The browser loads Mermaid on pages that contain diagrams. The preview target also needs libsoup 3.
 
 | Distribution | Generator | Local preview |

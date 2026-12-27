@@ -15,7 +15,7 @@
 #include "util/fs.h"
 #include "util/i18n.h"
 
-#include <archive.h>
+#include "modpack-zip-private.h"
 #include <archive_entry.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -25,6 +25,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#define CURSEFORGE_MANIFEST_FILE "manifest.json"
 #define MAX_MANIFEST_BYTES (4 * 1024 * 1024)
 
 void
@@ -199,18 +200,11 @@ nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GErr
 static char *
 read_manifest_from_zip (const char *zip_path, GError **error)
 {
-  struct archive *a = archive_read_new ();
+  g_autoptr (ModpackZipReader) a = modpack_zip_open (zip_path, FALSE, error);
   struct archive_entry *entry = NULL;
   char *result = NULL;
-
-  archive_read_support_format_zip (a);
-  if (archive_read_open_filename (a, zip_path, 16384) != ARCHIVE_OK)
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "cannot open archive: %s", archive_error_string (a));
-      archive_read_free (a);
-      return NULL;
-    }
+  if (a == NULL)
+    return NULL;
 
   while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
     {
@@ -219,44 +213,26 @@ read_manifest_from_zip (const char *zip_path, GError **error)
         continue;
       while (*p == '/')
         p++;
-      if (g_str_equal (p, "manifest.json"))
+      if (g_str_equal (p, CURSEFORGE_MANIFEST_FILE))
         {
-          g_autoptr (GByteArray) buf = g_byte_array_new ();
-          guint8 chunk[8192];
-          la_ssize_t n;
-          gboolean too_large = FALSE;
-          while ((n = archive_read_data (a, chunk, sizeof (chunk))) > 0)
-            {
-              if (buf->len + (gsize) n > MAX_MANIFEST_BYTES)
-                {
-                  too_large = TRUE;
-                  break;
-                }
-              g_byte_array_append (buf, chunk, (guint) n);
-            }
+          gboolean too_large;
+          result = modpack_zip_read_text (a, MAX_MANIFEST_BYTES, &too_large);
           if (too_large)
             {
               g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                                    NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
                                    "CurseForge manifest.json exceeds maximum allowed size");
             }
-          else if (n < 0)
+          else if (result == NULL)
             {
               g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
                            NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                            "corrupted manifest.json entry: %s", archive_error_string (a));
             }
-          else
-            {
-              guint8 nul = 0;
-              g_byte_array_append (buf, &nul, 1);
-              result = (char *) g_byte_array_free (g_steal_pointer (&buf), FALSE);
-            }
           break;
         }
     }
 
-  archive_read_free (a);
   return result;
 }
 
@@ -345,16 +321,10 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
   gsize prefix_len = strlen (prefix);
   guint64 content_limit = nuvashalauncher_modpack_get_content_limit ();
 
-  struct archive *a = archive_read_new ();
+  g_autoptr (ModpackZipReader) a = modpack_zip_open (zip_path, FALSE, error);
   struct archive_entry *entry = NULL;
-  archive_read_support_format_zip (a);
-  if (archive_read_open_filename (a, zip_path, 16384) != ARCHIVE_OK)
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "cannot open archive: %s", archive_error_string (a));
-      archive_read_free (a);
-      return FALSE;
-    }
+  if (a == NULL)
+    return FALSE;
 
   guint entries = 0;
   guint64 total_bytes = 0;
@@ -365,7 +335,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
         {
           g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                                NUVASHALAUNCHER_MODPACK_ERROR_BOMB, "archive has too many entries");
-          archive_read_free (a);
           return FALSE;
         }
 
@@ -385,7 +354,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
         {
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
                        "archive entry '%s' is not a regular file", raw_p);
-          archive_read_free (a);
           return FALSE;
         }
 
@@ -394,7 +362,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
         {
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
                        "unsafe override path '%s'", raw_p);
-          archive_read_free (a);
           return FALSE;
         }
 
@@ -402,7 +369,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
       g_autofree char *parent = g_path_get_dirname (full);
       if (!nuvashalauncher_fs_make_directory (parent, 0755, error))
         {
-          archive_read_free (a);
           return FALSE;
         }
 
@@ -412,7 +378,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
           int errsv = errno;
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
                        "cannot open '%s' for writing: %s", rel, g_strerror (errsv));
-          archive_read_free (a);
           return FALSE;
         }
 
@@ -427,7 +392,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
               g_unlink (full);
               g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                                    NUVASHALAUNCHER_MODPACK_ERROR_BOMB, "archive exceeds maximum size");
-              archive_read_free (a);
               return FALSE;
             }
           g_autoptr (GError) write_err = NULL;
@@ -437,7 +401,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
                            "%s", write_err->message);
               close (out_fd);
               g_unlink (full);
-              archive_read_free (a);
               return FALSE;
             }
         }
@@ -447,7 +410,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
           g_unlink (full);
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                        "corrupted archive entry: %s", archive_error_string (a));
-          archive_read_free (a);
           return FALSE;
         }
       if (extracted != NULL)
@@ -458,11 +420,9 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "corrupted archive: %s", archive_error_string (a));
-      archive_read_free (a);
       return FALSE;
     }
 
-  archive_read_free (a);
   if (out_files != NULL)
     *out_files = g_steal_pointer (&extracted);
   return TRUE;
@@ -567,13 +527,7 @@ export_overrides_dir (struct archive   *a,
       if (name[0] == '.')
         continue;
       if (rel_prefix[0] == '\0' &&
-          (g_str_equal (name, NUVASHALAUNCHER_INSTANCE_FILE) ||
-           g_str_equal (name, "instance.json.corrupt") ||
-           g_str_equal (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
-           g_str_equal (name, "logs") || g_str_equal (name, "crash-reports") ||
-           g_str_equal (name, "natives") || g_str_equal (name, "saves") ||
-           g_str_equal (name, "screenshots") || g_str_equal (name, "servers.dat") ||
-           g_str_equal (name, "servers.dat_old")))
+          (modpack_export_excludes_path (name, FALSE) || g_str_equal (name, "natives")))
         continue;
 
       g_autofree char *rel = rel_prefix[0] != '\0'
@@ -884,7 +838,7 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
       prog.cb (0, prog.total, _("Writing archive"), prog.cb_data);
     }
 
-  gboolean ok = write_archive_buffer (a, "manifest.json", manifest_json, json_len) &&
+  gboolean ok = write_archive_buffer (a, CURSEFORGE_MANIFEST_FILE, manifest_json, json_len) &&
                 write_archive_buffer (a, "modlist.html", modlist_html->str, modlist_html->len) &&
                 export_overrides_dir (a, directory, "", indexed_cf_files,
                                       skip_dest, skip_tmp, &prog, cancellable);

@@ -119,26 +119,6 @@ nuvashalauncher_java_download_install_dir_name (const NuvashaLauncherJavaRelease
   return g_string_free (out, FALSE);
 }
 
-char *
-java_download_find_executable_in_dir (const char *root)
-{
-  static const char *const suffixes[] = {
-    "bin/java",
-    "jre/bin/java"
-  };
-
-  for (gsize i = 0; i < G_N_ELEMENTS (suffixes); i++)
-    {
-      g_autofree char *candidate = g_build_filename (root, suffixes[i], NULL);
-
-      if (g_file_test (candidate, G_FILE_TEST_IS_REGULAR) &&
-          g_file_test (candidate, G_FILE_TEST_IS_EXECUTABLE))
-        return g_steal_pointer (&candidate);
-    }
-
-  return NULL;
-}
-
 gboolean
 nuvashalauncher_java_download_is_installed (const NuvashaLauncherJavaRelease *release,
                                             const char *target_dir)
@@ -162,7 +142,7 @@ nuvashalauncher_java_download_is_installed (const NuvashaLauncherJavaRelease *re
 
   dir_name = nuvashalauncher_java_download_install_dir_name (release);
   install_dir = g_build_filename (base_dir, dir_name, NULL);
-  java_exe = java_download_find_executable_in_dir (install_dir);
+  java_exe = java_find_executable_in_dir (install_dir);
   return java_exe != NULL;
 }
 
@@ -606,7 +586,7 @@ GPtrArray *
 nuvashalauncher_java_download_list_finish (GAsyncResult *result, GError **error)
 {
   g_return_val_if_fail (
-    nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"),
+    nuvashalauncher_task_result_is_valid (result, NULL),
     NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);

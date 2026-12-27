@@ -86,6 +86,8 @@ cli_options_clear (CliOptions *opts)
   g_free (opts->completion_catalog);
 }
 
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (CliOptions, cli_options_clear)
+
 static const GOptionEntry cli_option_templates[] = {
   { "version", 'v', 0, G_OPTION_ARG_NONE, NULL, "Show the version", NULL },
   { "import", 'i', 0, G_OPTION_ARG_FILENAME, NULL, "Import a local modpack (.mrpack or .zip)", "FILE" },
@@ -220,6 +222,9 @@ cli_on_scope_signal (gpointer user_data)
 int
 cli_run_scope_loop (GMainLoop *loop, NuvashaLauncherTaskScope **scope)
 {
+  if (*scope == NULL)
+    return 0;
+
   CliSignalWatch sigint_watch = { scope, 0, SIGINT, 0 };
   CliSignalWatch sigterm_watch = { scope, 0, SIGTERM, 0 };
 
@@ -228,6 +233,7 @@ cli_run_scope_loop (GMainLoop *loop, NuvashaLauncherTaskScope **scope)
   g_main_loop_run (loop);
   g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
   g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
+  g_clear_pointer (scope, nuvashalauncher_task_scope_unref);
 
   return sigint_watch.received_signal != 0
            ? sigint_watch.received_signal
@@ -255,12 +261,15 @@ option_takes_value (const char *arg)
 }
 
 static gboolean
-has_help_flag (int argc, char **argv)
+has_help_flag (int argc, char **argv, gboolean *saw_double_dash)
 {
   for (int i = 1; i < argc; i++)
     {
       if (g_strcmp0 (argv[i], "--") == 0)
-        break;
+        {
+          *saw_double_dash = TRUE;
+          break;
+        }
       if (g_strcmp0 (argv[i], "--help") == 0 ||
           g_strcmp0 (argv[i], "-h") == 0 ||
           g_strcmp0 (argv[i], "-?") == 0)
@@ -271,16 +280,137 @@ has_help_flag (int argc, char **argv)
   return FALSE;
 }
 
+static gboolean
+has_conflicting_actions (const CliOptions *opts, gboolean positional_archive)
+{
+  const gboolean actions[] = {
+    opts->show_version,
+    opts->show_instances,
+    opts->show_accounts,
+    opts->list_worlds != NULL,
+    opts->list_servers != NULL,
+    opts->list_java,
+    opts->download_java != NULL,
+    opts->sign_in,
+    opts->switch_account != NULL,
+    opts->remove_account != NULL,
+    opts->add_offline_account != NULL,
+    opts->remove_instance != NULL,
+    opts->create_instance != NULL,
+    opts->duplicate_instance != NULL,
+    opts->create_shortcut != NULL,
+    opts->export_instance != NULL,
+    opts->clear_cache,
+    opts->launch_key != NULL,
+    opts->import_path != NULL,
+    positional_archive,
+  };
+  guint count = 0;
+  for (gsize i = 0; i < G_N_ELEMENTS (actions); i++)
+    if (actions[i])
+      count++;
+  return count > 1;
+}
+
+static const char *
+validate_launch_target (CliOptions *opts)
+{
+  gboolean offline = opts->offline || opts->offline_username != NULL;
+  gboolean accepts_target = opts->launch_key != NULL || opts->create_shortcut != NULL;
+
+  if (opts->account_key != NULL && opts->launch_key == NULL)
+    return "--account can only be used with --launch";
+  if (offline && !accepts_target)
+    return "--offline and --username can only be used with --launch or --create-shortcut";
+  if (opts->account_key != NULL && offline)
+    return "--account cannot be used with --offline or --username";
+  if (opts->offline_username != NULL &&
+      !nuvashalauncher_offline_username_is_valid (g_strstrip (opts->offline_username)))
+    return "--username must be 1-16 characters (letters, numbers, and underscores only)";
+  if ((opts->server_address != NULL || opts->world_name != NULL) &&
+      !accepts_target)
+    return "--server and --world can only be used with --launch or --create-shortcut";
+  if (opts->server_address != NULL && opts->world_name != NULL)
+    return "--server and --world cannot be used together";
+  return NULL;
+}
+
+static const char *
+validate_instance_options (const CliOptions *opts)
+{
+  if (opts->custom_name != NULL &&
+      opts->duplicate_instance == NULL && opts->create_shortcut == NULL &&
+      opts->import_path == NULL)
+    return "--name can only be used with --duplicate-instance, --create-shortcut, or --import";
+  if (opts->keep_files && opts->remove_instance == NULL)
+    return "--keep-files can only be used with --remove-instance";
+  if ((opts->mc_version != NULL || opts->loader_name != NULL || opts->loader_version != NULL) &&
+      opts->create_instance == NULL)
+    return "--mc-version, --loader, and --loader-version require --create-instance";
+  if (opts->create_instance != NULL && (opts->mc_version == NULL || *opts->mc_version == '\0'))
+    return "--create-instance requires --mc-version";
+  if (opts->loader_version != NULL &&
+      (opts->loader_name == NULL ||
+       g_ascii_strcasecmp (opts->loader_name, "vanilla") == 0 ||
+       g_ascii_strcasecmp (opts->loader_name, "custom") == 0))
+    return "--loader-version cannot be used with vanilla or custom loader";
+  return NULL;
+}
+
+static const char *
+validate_launch_options (const CliOptions *opts, gint64 *ram_mib, gint64 *min_ram_mib)
+{
+  if ((opts->ram != NULL || opts->min_ram != NULL || opts->jvm_args != NULL || opts->quiet) &&
+      opts->launch_key == NULL)
+    return "--ram, --min-ram, --jvm-args, and --quiet can only be used with --launch";
+  if (opts->ram != NULL &&
+      !g_ascii_string_to_signed (opts->ram, 10, 1, G_MAXINT, ram_mib, NULL))
+    return "--ram must be a positive number of MiB";
+  if (opts->min_ram != NULL &&
+      !g_ascii_string_to_signed (opts->min_ram, 10, 0, G_MAXINT, min_ram_mib, NULL))
+    return "--min-ram must be a non-negative number of MiB";
+  if (*ram_mib > 0 && *min_ram_mib > *ram_mib)
+    return "--min-ram cannot exceed --ram";
+  return NULL;
+}
+
+static const char *
+validate_output_options (const CliOptions *opts)
+{
+  gboolean lists_values = opts->show_instances || opts->show_accounts ||
+                          opts->list_worlds != NULL || opts->list_servers != NULL;
+
+  if (opts->output_path != NULL && opts->export_instance == NULL)
+    return "--output can only be used with --export-instance";
+  if (opts->export_format != NULL && opts->export_instance == NULL)
+    return "--format can only be used with --export-instance";
+  if (opts->export_instance != NULL &&
+      (opts->export_format == NULL ||
+       (g_ascii_strcasecmp (opts->export_format, "mrpack") != 0 &&
+        g_ascii_strcasecmp (opts->export_format, "zip") != 0)))
+    return "--export-instance requires --format (mrpack or zip)";
+  if (opts->json_output && !lists_values && !opts->list_java &&
+      opts->create_instance == NULL && opts->duplicate_instance == NULL &&
+      opts->create_shortcut == NULL && opts->import_path == NULL)
+    return "--json can only be used with --list-*, --create-instance, --duplicate-instance, --create-shortcut, or --import";
+  if (opts->completion_values && opts->json_output)
+    return "--completion-values cannot be used with --json";
+  if (opts->completion_values && !lists_values)
+    return "--completion-values can only be used with --list-instances, --list-accounts, --list-worlds, or --list-servers";
+  return NULL;
+}
+
 gboolean
 nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
 {
-  CliOptions opts = { 0 };
+  g_auto (CliOptions) opts = { 0 };
   gint64 ram_mib = -1;
   gint64 min_ram_mib = -1;
   g_autoptr (GOptionContext) ctx = build_option_context (&opts);
   g_autoptr (GError) error = NULL;
 
-  if (has_help_flag (*argc, *argv))
+  gboolean saw_double_dash = FALSE;
+  if (has_help_flag (*argc, *argv, &saw_double_dash))
     {
       g_autofree char *help = g_option_context_get_help (ctx, TRUE, NULL);
       g_print ("%s", help);
@@ -292,25 +422,12 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
     if (g_strcmp0 ((*argv)[i], "--gapplication-service") == 0)
       return FALSE;
 
-  gboolean saw_double_dash = FALSE;
-  for (int i = 1; i < *argc; i++)
-    {
-      if (g_strcmp0 ((*argv)[i], "--") == 0)
-        {
-          saw_double_dash = TRUE;
-          break;
-        }
-      if (option_takes_value ((*argv)[i]) && i + 1 < *argc)
-        i++;
-    }
-
   g_auto (GStrv) argv_owned = g_strdupv (*argv);
   g_autofree char **argv_copy = g_memdup2 (argv_owned, (gsize) (*argc + 1) * sizeof (char *));
   int argc_copy = *argc;
   if (!g_option_context_parse (ctx, &argc_copy, &argv_copy, &error))
     {
       g_printerr ("%s\n", error->message);
-      cli_options_clear (&opts);
       *exit_code = 2;
       return TRUE;
     }
@@ -318,7 +435,6 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   if (opts.completion_catalog != NULL)
     {
       *exit_code = cli_complete_catalog (opts.completion_catalog);
-      cli_options_clear (&opts);
       return TRUE;
     }
 
@@ -339,99 +455,23 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
         extra_positional = TRUE;
     }
 
-  g_return_val_if_fail (nuvashalauncher_cli_try_run != NULL, FALSE);
-  guint actions = (opts.show_version ? 1u : 0u) +
-                  (opts.show_instances ? 1u : 0u) +
-                  (opts.show_accounts ? 1u : 0u) +
-                  (opts.list_worlds != NULL ? 1u : 0u) +
-                  (opts.list_servers != NULL ? 1u : 0u) +
-                  (opts.list_java ? 1u : 0u) +
-                  (opts.download_java != NULL ? 1u : 0u) +
-                  (opts.sign_in ? 1u : 0u) +
-                  (opts.switch_account != NULL ? 1u : 0u) +
-                  (opts.remove_account != NULL ? 1u : 0u) +
-                  (opts.add_offline_account != NULL ? 1u : 0u) +
-                  (opts.remove_instance != NULL ? 1u : 0u) +
-                  (opts.create_instance != NULL ? 1u : 0u) +
-                  (opts.duplicate_instance != NULL ? 1u : 0u) +
-                  (opts.create_shortcut != NULL ? 1u : 0u) +
-                  (opts.export_instance != NULL ? 1u : 0u) +
-                  (opts.clear_cache ? 1u : 0u) +
-                  (opts.launch_key != NULL ? 1u : 0u) +
-                  (opts.import_path != NULL ? 1u : 0u) +
-                  (positional_mrpack != NULL ? 1u : 0u);
-
   const char *err_msg = NULL;
   if (extra_positional)
     err_msg = "unexpected positional argument";
-  else if (actions > 1)
+  else if (has_conflicting_actions (&opts, positional_mrpack != NULL))
     err_msg = "multiple conflicting actions specified";
-  else if (opts.account_key != NULL && opts.launch_key == NULL)
-    err_msg = "--account can only be used with --launch";
-  else if ((opts.offline || opts.offline_username != NULL) &&
-           opts.launch_key == NULL && opts.create_shortcut == NULL)
-    err_msg = "--offline and --username can only be used with --launch or --create-shortcut";
-  else if (opts.account_key != NULL && (opts.offline || opts.offline_username != NULL))
-    err_msg = "--account cannot be used with --offline or --username";
-  else if (opts.offline_username != NULL &&
-           !nuvashalauncher_offline_username_is_valid (g_strstrip (opts.offline_username)))
-    err_msg = "--username must be 1-16 characters (letters, numbers, and underscores only)";
-  else if ((opts.server_address != NULL || opts.world_name != NULL) &&
-           opts.launch_key == NULL && opts.create_shortcut == NULL)
-    err_msg = "--server and --world can only be used with --launch or --create-shortcut";
-  else if (opts.server_address != NULL && opts.world_name != NULL)
-    err_msg = "--server and --world cannot be used together";
-  else if (opts.custom_name != NULL &&
-           opts.duplicate_instance == NULL && opts.create_shortcut == NULL &&
-           opts.import_path == NULL)
-    err_msg = "--name can only be used with --duplicate-instance, --create-shortcut, or --import";
-  else if (opts.keep_files && opts.remove_instance == NULL)
-    err_msg = "--keep-files can only be used with --remove-instance";
-  else if ((opts.mc_version != NULL || opts.loader_name != NULL || opts.loader_version != NULL) &&
-           opts.create_instance == NULL)
-    err_msg = "--mc-version, --loader, and --loader-version require --create-instance";
-  else if (opts.create_instance != NULL && (opts.mc_version == NULL || *opts.mc_version == '\0'))
-    err_msg = "--create-instance requires --mc-version";
-  else if (opts.loader_version != NULL &&
-           (opts.loader_name == NULL ||
-            g_ascii_strcasecmp (opts.loader_name, "vanilla") == 0 ||
-            g_ascii_strcasecmp (opts.loader_name, "custom") == 0))
-    err_msg = "--loader-version cannot be used with vanilla or custom loader";
-  else if ((opts.ram != NULL || opts.min_ram != NULL || opts.jvm_args != NULL || opts.quiet) &&
-           opts.launch_key == NULL)
-    err_msg = "--ram, --min-ram, --jvm-args, and --quiet can only be used with --launch";
-  else if (opts.ram != NULL &&
-           !g_ascii_string_to_signed (opts.ram, 10, 1, G_MAXINT, &ram_mib, NULL))
-    err_msg = "--ram must be a positive number of MiB";
-  else if (opts.min_ram != NULL &&
-           !g_ascii_string_to_signed (opts.min_ram, 10, 0, G_MAXINT, &min_ram_mib, NULL))
-    err_msg = "--min-ram must be a non-negative number of MiB";
-  else if (ram_mib > 0 && min_ram_mib > 0 && min_ram_mib > ram_mib)
-    err_msg = "--min-ram cannot exceed --ram";
-  else if (opts.output_path != NULL && opts.export_instance == NULL)
-    err_msg = "--output can only be used with --export-instance";
-  else if (opts.export_format != NULL && opts.export_instance == NULL)
-    err_msg = "--format can only be used with --export-instance";
-  else if (opts.export_instance != NULL &&
-           (opts.export_format == NULL ||
-            (g_ascii_strcasecmp (opts.export_format, "mrpack") != 0 &&
-             g_ascii_strcasecmp (opts.export_format, "zip") != 0)))
-    err_msg = "--export-instance requires --format (mrpack or zip)";
-  else if (opts.json_output && !opts.show_instances && !opts.show_accounts &&
-           opts.list_worlds == NULL && opts.list_servers == NULL && !opts.list_java &&
-           opts.create_instance == NULL && opts.duplicate_instance == NULL &&
-           opts.create_shortcut == NULL && opts.import_path == NULL)
-    err_msg = "--json can only be used with --list-*, --create-instance, --duplicate-instance, --create-shortcut, or --import";
-  else if (opts.completion_values && opts.json_output)
-    err_msg = "--completion-values cannot be used with --json";
-  else if (opts.completion_values && !opts.show_instances && !opts.show_accounts &&
-           opts.list_worlds == NULL && opts.list_servers == NULL)
-    err_msg = "--completion-values can only be used with --list-instances, --list-accounts, --list-worlds, or --list-servers";
+  else
+    err_msg = validate_launch_target (&opts);
+  if (err_msg == NULL)
+    err_msg = validate_instance_options (&opts);
+  if (err_msg == NULL)
+    err_msg = validate_launch_options (&opts, &ram_mib, &min_ram_mib);
+  if (err_msg == NULL)
+    err_msg = validate_output_options (&opts);
 
   if (err_msg != NULL)
     {
       g_printerr ("%s; run with --help for usage.\n", err_msg);
-      cli_options_clear (&opts);
       *exit_code = 2;
       return TRUE;
     }
@@ -490,12 +530,8 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
                                   opts.world_name, opts.server_address,
                                   (int) ram_mib, (int) min_ram_mib, opts.jvm_args, opts.quiet);
   else
-    {
-      cli_options_clear (&opts);
-      return FALSE;
-    }
+    return FALSE;
 
-  cli_options_clear (&opts);
   return TRUE;
 }
 

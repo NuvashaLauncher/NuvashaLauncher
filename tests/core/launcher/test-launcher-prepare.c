@@ -9,6 +9,7 @@
 #include "instance/instance.h"
 #include "minecraft/minecraft-resolve.h"
 #include "minecraft/minecraft-versions.h"
+#include "minecraft/server-address.h"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -213,12 +214,59 @@ test_on_resolved_with_preset_java_runs_game (void)
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);
 }
 
+static void
+test_server_address (void)
+{
+  static const struct {
+    const char *address;
+    const char *host;
+    guint16 port;
+    gboolean explicit_port;
+  } cases[] = {
+    { " example.org ", "example.org", 25565, FALSE },
+    { "example.org:25565", "example.org", 25565, TRUE },
+    { "127.0.0.1:1", "127.0.0.1", 1, TRUE },
+    { "2001:db8::1", "2001:db8::1", 25565, FALSE },
+    { "[::1]", "::1", 25565, FALSE },
+    { "[::1]:65535", "::1", 65535, TRUE }
+  };
+  static const char *invalid[] = {
+    NULL, " ", ":123", "[]", "[::1", "[::1]x", "host:", "[::1]:",
+    "host:0", "[::1]:0", "host:65536", "[::1]:65536", "host:12x", "[::1]:abc"
+  };
+
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autofree char *host = NULL;
+      guint16 port;
+      gboolean explicit_port;
+      g_assert_true (nuvashalauncher_server_parse_address (
+        cases[i].address, &host, &port, &explicit_port));
+      g_assert_cmpstr (host, ==, cases[i].host);
+      g_assert_cmpuint (port, ==, cases[i].port);
+      g_assert_cmpint (explicit_port, ==, cases[i].explicit_port);
+    }
+
+  for (guint i = 0; i < G_N_ELEMENTS (invalid); i++)
+    {
+      g_autofree char *host = NULL;
+      guint16 port = 0;
+      gboolean explicit_port = TRUE;
+      g_assert_false (nuvashalauncher_server_parse_address (
+        invalid[i], &host, &port, &explicit_port));
+      g_assert_null (host);
+      g_assert_cmpuint (port, ==, SLP_DEFAULT_PORT);
+      g_assert_false (explicit_port);
+    }
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
   root = g_dir_make_tmp ("nuvashalauncher-prepare-test-XXXXXX", NULL);
 
+  g_test_add_func ("/launcher/prepare/server-address", test_server_address);
   g_test_add_func ("/launcher/prepare/choose-java", test_choose_java_compatible_and_headless);
   g_test_add_func ("/launcher/prepare/progress", test_resolve_progress_tracking);
   g_test_add_func ("/launcher/prepare/resolved-lifecycle", test_on_resolved_lifecycle);

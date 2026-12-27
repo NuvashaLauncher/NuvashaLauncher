@@ -462,7 +462,7 @@ read_chunk_ready (GObject *source, GAsyncResult *result, gpointer user_data)
   if (request->json)
     {
       const char *data = g_bytes_get_data (bytes, &size);
-      if (request->json_body->len + size > MAX_JSON_RESPONSE_SIZE)
+      if (request->json_body->len + size > NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
         {
           end_attempt (request,
                        g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,

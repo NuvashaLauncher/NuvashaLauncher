@@ -28,6 +28,7 @@ G_BEGIN_DECLS
 
 #define NUVASHALAUNCHER_MODPACK_ERROR (nuvashalauncher_modpack_error_quark ())
 #define NUVASHALAUNCHER_MODPACK_INVENTORY_FILE "modpack.json"
+#define NUVASHALAUNCHER_MODPACK_PENDING_FILE ".nuvasha-modpack-pending"
 #define NUVASHALAUNCHER_MODPACK_RECOVERY_FILE ".modpack-update-pending.json"
 
 typedef enum {

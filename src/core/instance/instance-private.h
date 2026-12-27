@@ -6,6 +6,8 @@
 #define NUVASHALAUNCHER_INSTANCE_PRIVATE_H
 #include "instance.h"
 
+#define INSTANCE_SCHEMA_VERSION 1
+
 /* Longest sanitized instance name in bytes, so that the directory leaf
  * "<name>-<short id>" always fits into a file name. */
 #define NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES 64

@@ -14,6 +14,10 @@
 #include <libsoup/soup.h>
 #include <string.h>
 
+#define LOG_UPLOAD_MAX_CONNECTIONS 2
+#define LOG_UPLOAD_MAX_BYTES (5 * 1024 * 1024)
+#define DPASTE_MAX_BYTES (900 * 1024)
+
 G_DEFINE_FINAL_TYPE (NuvashaLauncherLogsPage, nuvashalauncher_logs_page, GTK_TYPE_BOX)
 
 static void
@@ -545,7 +549,7 @@ start_log_upload (NuvashaLauncherLogsPage *self, const char *service)
     return;
 
   /* Cap upload size to the tail of the log so huge logs don't stall or hit HTTP 413. */
-  gsize max_bytes = (g_strcmp0 (service, "dpaste") == 0) ? (900 * 1024) : (5 * 1024 * 1024);
+  gsize max_bytes = (g_strcmp0 (service, "dpaste") == 0) ? DPASTE_MAX_BYTES : LOG_UPLOAD_MAX_BYTES;
   gsize raw_len = strlen (raw_content);
   const char *slice = raw_content;
   if (raw_len > max_bytes)
@@ -570,7 +574,8 @@ start_log_upload (NuvashaLauncherLogsPage *self, const char *service)
   if (content == NULL)
     content = g_strdup (slice);
 
-  g_autoptr (SoupSession) session = nuvashalauncher_http_session_new (30, 2, 2);
+  g_autoptr (SoupSession) session =
+    nuvashalauncher_http_session_new (0, LOG_UPLOAD_MAX_CONNECTIONS, 0);
   g_autoptr (SoupMessage) message = NULL;
 
   if (g_strcmp0 (service, "0x0st") == 0)

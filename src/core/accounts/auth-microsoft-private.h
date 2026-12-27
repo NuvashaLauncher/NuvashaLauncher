@@ -10,6 +10,8 @@
 
 #include <libsoup/soup.h>
 
+#define DEVICE_POLL_DEFAULT_SECONDS 5
+
 typedef enum {
   STEP_DEVICE_CODE,
   STEP_TOKEN,

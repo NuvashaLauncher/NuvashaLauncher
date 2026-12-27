@@ -3,6 +3,7 @@
  */
 
 #include "settings-controls.h"
+#include "util/settings.h"
 
 AdwSpinRow *
 nuvashalauncher_settings_spin_row_new (const char *title, GtkAdjustment *adjustment)
@@ -26,8 +27,8 @@ nuvashalauncher_settings_window_limits (GtkWidget *widget, guint *width, guint *
     ? gdk_display_get_monitor_at_surface (display, surface) : NULL;
   g_autoptr (GdkMonitor) first = NULL;
 
-  *width = 7680;
-  *height = 4320;
+  *width = NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH;
+  *height = NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT;
   if (monitor == NULL)
     {
       GListModel *monitors = gdk_display_get_monitors (display);
@@ -39,7 +40,7 @@ nuvashalauncher_settings_window_limits (GtkWidget *widget, guint *width, guint *
       GdkRectangle geometry;
       int scale = MAX (1, gdk_monitor_get_scale_factor (monitor));
       gdk_monitor_get_geometry (monitor, &geometry);
-      *width = CLAMP (geometry.width * scale, 320, 7680);
-      *height = CLAMP (geometry.height * scale, 240, 4320);
+      *width = CLAMP (geometry.width * scale, NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH, NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH);
+      *height = CLAMP (geometry.height * scale, NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT, NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT);
     }
 }

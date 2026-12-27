@@ -7,6 +7,8 @@
 
 #include <gdk/gdkevents.h>
 
+#define LOG_SEARCH_DELAY_MS 100
+
 struct _LogSearchField
 {
   GtkBox parent_instance;
@@ -263,7 +265,7 @@ logs_page_on_search_changed (GtkEditable *editable, gpointer user_data)
     update_log_search (self);
   else
     {
-      self->search_timer = g_timeout_add (100, search_debounce_cb, self);
+      self->search_timer = g_timeout_add (LOG_SEARCH_DELAY_MS, search_debounce_cb, self);
       logs_page_update_match_controls (self);
     }
 }

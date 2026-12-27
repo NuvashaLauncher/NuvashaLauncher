@@ -159,7 +159,7 @@ load (NuvashaLauncherSettings *self)
     {
       guint mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MEMORY_MIB_KEY);
       guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
-      self->default_memory_mib = (mem >= 512 && mem <= max_mem)
+      self->default_memory_mib = (mem >= NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB && mem <= max_mem)
         ? mem : MIN (NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB, max_mem);
     }
   if (has_schema_key (self, DEFAULT_JVM_ARGS_KEY))
@@ -170,13 +170,13 @@ load (NuvashaLauncherSettings *self)
   if (has_schema_key (self, DEFAULT_GAME_WIDTH_KEY))
     {
       guint w = g_settings_get_uint (self->desktop_settings, DEFAULT_GAME_WIDTH_KEY);
-      self->default_game_width = (w >= 320 && w <= 7680)
+      self->default_game_width = (w >= NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH && w <= NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH)
         ? w : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH;
     }
   if (has_schema_key (self, DEFAULT_GAME_HEIGHT_KEY))
     {
       guint h = g_settings_get_uint (self->desktop_settings, DEFAULT_GAME_HEIGHT_KEY);
-      self->default_game_height = (h >= 240 && h <= 4320)
+      self->default_game_height = (h >= NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT && h <= NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT)
         ? h : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT;
     }
   if (has_schema_key (self, DEFAULT_GAME_FULLSCREEN_KEY))
@@ -202,7 +202,8 @@ load (NuvashaLauncherSettings *self)
   if (has_schema_key (self, DEFAULT_PERMGEN_MIB_KEY))
     {
       guint perm = g_settings_get_uint (self->desktop_settings, DEFAULT_PERMGEN_MIB_KEY);
-      self->default_permgen_mib = perm <= 4096 ? perm : 0;
+      self->default_permgen_mib = perm <= NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB
+        ? perm : NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB;
     }
   if (has_schema_key (self, HIDE_ON_LAUNCH_KEY))
     self->hide_on_launch = g_settings_get_boolean (self->desktop_settings, HIDE_ON_LAUNCH_KEY);
@@ -534,7 +535,7 @@ nuvashalauncher_settings_get_max_memory_mib (void)
     return NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB;
 
   guint64 total_mib = (guint64) pages * (guint64) page_size / (1024 * 1024);
-  return (guint) CLAMP (total_mib, 512, 1048576);
+  return (guint) CLAMP (total_mib, NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB, NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB);
 }
 
 guint
@@ -555,7 +556,7 @@ nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (value < 512 || value > nuvashalauncher_settings_get_max_memory_mib ())
+  if (value < NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB || value > nuvashalauncher_settings_get_max_memory_mib ())
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
                    "the default RAM value is out of range");
@@ -624,7 +625,7 @@ nuvashalauncher_settings_set_default_game_width (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (value < 320 || value > 7680)
+  if (value < NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH || value > NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH)
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
                    "the default window width is out of range");
@@ -651,7 +652,7 @@ nuvashalauncher_settings_set_default_game_height (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (value < 240 || value > 4320)
+  if (value < NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT || value > NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT)
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
                    "the default window height is out of range");
@@ -778,11 +779,11 @@ nuvashalauncher_settings_set_default_permgen_mib (NuvashaLauncherSettings *self,
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-  if (value > 4096)
+  if (value > NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB)
     {
-      g_set_error_literal (error, NUVASHALAUNCHER_SETTINGS_ERROR,
-                           NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
-                           "the default PermGen size exceeds the 4096 MiB limit");
+      g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
+                   "the default PermGen size exceeds the %u MiB limit",
+                   NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB);
       return FALSE;
     }
   return set_uint_setting (self, &self->default_permgen_mib,
@@ -1066,23 +1067,26 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
     EXPORT_METADATA_KEY, NULL, NULL, FALSE,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_MEMORY_MIB] = g_param_spec_uint (
-    DEFAULT_MEMORY_MIB_KEY, NULL, NULL, 512, G_MAXUINT,
+    DEFAULT_MEMORY_MIB_KEY, NULL, NULL,
+    NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB, NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_MIN_MEMORY_MIB] = g_param_spec_uint (
-    DEFAULT_MIN_MEMORY_MIB_KEY, NULL, NULL, 0, G_MAXUINT,
+    DEFAULT_MIN_MEMORY_MIB_KEY, NULL, NULL, 0, NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_PERMGEN_MIB] = g_param_spec_uint (
-    DEFAULT_PERMGEN_MIB_KEY, NULL, NULL, 0, 4096,
+    DEFAULT_PERMGEN_MIB_KEY, NULL, NULL, 0, NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_GAME_WIDTH] = g_param_spec_uint (
-    DEFAULT_GAME_WIDTH_KEY, NULL, NULL, 320, G_MAXUINT,
+    DEFAULT_GAME_WIDTH_KEY, NULL, NULL,
+    NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH, NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_GAME_HEIGHT] = g_param_spec_uint (
-    DEFAULT_GAME_HEIGHT_KEY, NULL, NULL, 240, G_MAXUINT,
+    DEFAULT_GAME_HEIGHT_KEY, NULL, NULL,
+    NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT, NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT,
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_DEFAULT_GAME_FULLSCREEN] = g_param_spec_boolean (

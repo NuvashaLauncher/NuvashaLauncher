@@ -509,7 +509,7 @@ request_new (const char         *version_id,
                         ? g_strdup (data_dir)
                         : nuvashalauncher_data_get_minecraft_directory ();
   request->libraries_dir =
-    g_build_filename (request->data_dir, "libraries", NULL);
+    g_build_filename (request->data_dir, NUVASHALAUNCHER_MINECRAFT_LIBRARIES_DIR, NULL);
   request->assets_dir = g_build_filename (request->data_dir, "assets", NULL);
   request->indexes_dir =
     g_build_filename (request->assets_dir, "indexes", NULL);
@@ -678,7 +678,7 @@ nuvashalauncher_resolve_description_async (NuvashaLauncherVersionDescription *de
 NuvashaLauncherResolvedVersion *
 nuvashalauncher_resolve_version_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

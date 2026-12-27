@@ -517,7 +517,7 @@ nuvashalauncher_content_metadata_async (GPtrArray *files, NuvashaLauncherContent
 gboolean
 nuvashalauncher_content_metadata_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), FALSE);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), FALSE);
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
@@ -928,7 +928,7 @@ nuvashalauncher_content_scan_async (const char *instance_directory, NuvashaLaunc
 GPtrArray *
 nuvashalauncher_content_scan_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

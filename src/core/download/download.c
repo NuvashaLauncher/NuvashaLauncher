@@ -37,6 +37,12 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#define DOWNLOAD_TIMEOUT_SECONDS 60u
+#define MAX_CONCURRENT 24
+#define RESERVED_INTERACTIVE_SLOTS 4
+#define MAX_BULK_CONCURRENT (MAX_CONCURRENT - RESERVED_INTERACTIVE_SLOTS)
+G_STATIC_ASSERT (MAX_BULK_CONCURRENT > 0);
+
 /* API documents are parsed in the main context. Refuse unexpectedly huge
  * responses before they can monopolize memory or freeze the UI. */
 
@@ -141,7 +147,7 @@ get_session (NuvashaLauncherDownloadService *service)
   if (service->session == NULL)
     /* Set connection limits when constructing the session so they match
        the transfer scheduler. */
-    service->session = nuvashalauncher_http_session_new (60, MAX_CONCURRENT, MAX_CONCURRENT);
+    service->session = nuvashalauncher_http_session_new (DOWNLOAD_TIMEOUT_SECONDS, MAX_CONCURRENT, 0);
 
   return service->session;
 }
@@ -258,7 +264,7 @@ nuvashalauncher_download_start_transfer (DownloadRequest *request)
     }
 
   gboolean interactive = request->priority >= DOWNLOAD_PRIORITY_INTERACTIVE;
-  guint total = service->interactive_running + service->bulk_running;
+  guint total = nuvashalauncher_download_service_active (service);
   gboolean has_slot = total < MAX_CONCURRENT &&
                       (interactive || service->bulk_running < MAX_BULK_CONCURRENT);
 
@@ -310,7 +316,7 @@ nuvashalauncher_download_release_slot (DownloadRequest *request)
   else
     service->bulk_running--;
 
-  while (service->interactive_running + service->bulk_running < MAX_CONCURRENT)
+  while (nuvashalauncher_download_service_active (service) < MAX_CONCURRENT)
     {
       DownloadRequest *next = NULL;
       gboolean interactive_available =
@@ -319,20 +325,12 @@ nuvashalauncher_download_release_slot (DownloadRequest *request)
         service->bulk_running < MAX_BULK_CONCURRENT &&
         !g_queue_is_empty (&service->bulk_waiting);
 
-      /* Alternate between classes whenever both have work. This preserves
-       * responsiveness without allowing a long stream of interactive/API
-       * requests to starve the bulk queue. Priority still applies within
-       * each class through g_queue_insert_sorted(). */
-      if (interactive_available && bulk_available && service->prefer_interactive)
-        next = g_queue_pop_head (&service->interactive_waiting);
-      else if (interactive_available && !bulk_available)
+      /* Alternate when both queues have work, preserving FIFO within each. */
+      if (interactive_available && (!bulk_available || service->prefer_interactive))
         next = g_queue_pop_head (&service->interactive_waiting);
       else if (bulk_available)
         next = g_queue_pop_head (&service->bulk_waiting);
-      else if (interactive_available)
-        next = g_queue_pop_head (&service->interactive_waiting);
-
-      if (next == NULL)
+      else
         break;
 
       nuvashalauncher_download_destroy_source (next, &next->queue_cancel_source);
@@ -357,27 +355,24 @@ nuvashalauncher_download_release_slot (DownloadRequest *request)
     }
 }
 
-void
-nuvashalauncher_download_service_cancel_queued (NuvashaLauncherDownloadService *owned_service)
+static void
+cancel_waiting_requests (GQueue *queue)
 {
-  if (owned_service == NULL)
+  DownloadRequest *request;
+  while ((request = g_queue_pop_head (queue)) != NULL)
+    {
+      nuvashalauncher_download_destroy_source (request, &request->queue_cancel_source);
+      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
+    }
+}
+
+void
+nuvashalauncher_download_service_cancel_queued (NuvashaLauncherDownloadService *service)
+{
+  if (service == NULL)
     return;
-  NuvashaLauncherDownloadService *service = owned_service;
-
-  while (!g_queue_is_empty (&service->interactive_waiting))
-    {
-      DownloadRequest *request =
-        g_queue_pop_head (&service->interactive_waiting);
-      nuvashalauncher_download_destroy_source (request, &request->queue_cancel_source);
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-    }
-
-  while (!g_queue_is_empty (&service->bulk_waiting))
-    {
-      DownloadRequest *request = g_queue_pop_head (&service->bulk_waiting);
-      nuvashalauncher_download_destroy_source (request, &request->queue_cancel_source);
-      nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
-    }
+  cancel_waiting_requests (&service->interactive_waiting);
+  cancel_waiting_requests (&service->bulk_waiting);
 }
 
 /* ---------------------------------------------------------- *
@@ -640,7 +635,7 @@ nuvashalauncher_download_file_dual_hash_async (NuvashaLauncherDownloadService *s
 gboolean
 nuvashalauncher_download_file_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), FALSE);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), FALSE);
 
   return g_task_propagate_boolean (G_TASK (result), error);
 }
@@ -709,7 +704,7 @@ nuvashalauncher_download_set_cache_settings (NuvashaLauncherDownloadService *ser
 JsonParser *
 nuvashalauncher_download_json_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -731,20 +726,6 @@ nuvashalauncher_download_json_metadata_cached_async (NuvashaLauncherDownloadServ
 {
   return download_json (service, url, JSON_METADATA, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
                         NULL, NULL, NULL, NULL, callback, user_data);
-}
-
-NuvashaLauncherTaskScope *
-nuvashalauncher_download_json_post_cached_async (NuvashaLauncherDownloadService *service,
-                                     const char *url, const char *body,
-                                     const char *user_agent,
-                                     GAsyncReadyCallback callback,
-                                     gpointer user_data)
-{
-  g_return_val_if_fail (service != NULL, NULL);
-  g_return_val_if_fail (url != NULL, NULL);
-  g_return_val_if_fail (body != NULL, NULL);
-  return download_json (service, url, JSON_CACHED, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
-                        body, user_agent, NULL, NULL, callback, user_data);
 }
 
 NuvashaLauncherTaskScope *

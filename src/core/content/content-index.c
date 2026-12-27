@@ -667,7 +667,7 @@ GPtrArray *
 nuvashalauncher_content_index_load_finish (GAsyncResult *result, GError **error)
 {
   g_return_val_if_fail (
-    nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"),
+    nuvashalauncher_task_result_is_valid (result, NULL),
     NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);

@@ -18,6 +18,30 @@
 #include <string.h>
 #include <unistd.h>
 
+gboolean
+nuvashalauncher_java_is_executable (const char *path)
+{
+  return path != NULL && *path != '\0' &&
+         g_file_test (path, G_FILE_TEST_IS_REGULAR) &&
+         g_file_test (path, G_FILE_TEST_IS_EXECUTABLE);
+}
+
+/* JDK 8 may provide both binaries. Prefer the JDK and list it only once. */
+char *
+java_find_executable_in_dir (const char *root)
+{
+  static const char *const paths[] = { JAVA_EXECUTABLE_PATH, "jre/" JAVA_EXECUTABLE_PATH };
+
+  for (gsize i = 0; i < G_N_ELEMENTS (paths); i++)
+    {
+      g_autofree char *candidate = g_build_filename (root, paths[i], NULL);
+      if (nuvashalauncher_java_is_executable (candidate))
+        return g_steal_pointer (&candidate);
+    }
+
+  return NULL;
+}
+
 /* TRUE when <base>/lib holds AWT's X11 bridge, either straight in lib/
  * (OpenJDK 9 and newer) or under an architecture directory such as
  * lib/amd64/ (OpenJDK 8). A headless package carries

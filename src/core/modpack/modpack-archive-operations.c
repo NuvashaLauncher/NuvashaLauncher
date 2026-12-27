@@ -14,9 +14,9 @@
 #include "util/fs.h"
 #include "util/task.h"
 
-#include <archive.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include "util/archive-reader.h"
 #include <archive_entry.h>
 #include <errno.h>
 #include <glib/gstdio.h>
@@ -165,7 +165,7 @@ nuvashalauncher_modpack_verify_file_async (const NuvashaLauncherModpackFile *fil
 gboolean
 nuvashalauncher_modpack_verify_file_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), FALSE);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), FALSE);
 
   return g_task_propagate_boolean (G_TASK (result), error);
 }
@@ -360,8 +360,7 @@ extract_layers (const char *archive_path, const char *directory,
       return FALSE;
     }
 
-  if (archive_read_support_format_zip (archive) != ARCHIVE_OK ||
-      archive_read_open_fd (archive, fd, 65536) != ARCHIVE_OK)
+  if (!nuvashalauncher_archive_open_zip_fd (archive, fd))
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "the pack cannot be opened: %s",

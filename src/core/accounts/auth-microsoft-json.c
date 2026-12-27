@@ -5,12 +5,14 @@
 /* Microsoft, Xbox and Minecraft response parsers. The asynchronous
  * authentication chain remains in nuvashalauncher-auth-microsoft.c. */
 
-#include "auth-microsoft.h"
+#include "auth-microsoft-private.h"
 #include "util/json.h"
 #include "accounts-private.h"
 #include "util/i18n.h"
 
 #include <string.h>
+
+#define DEVICE_POLL_MAX_SECONDS 3600
 
 /* ---------------------------------------------------------- *
  * Reading an answer
@@ -82,7 +84,7 @@ nuvashalauncher_auth_device_code_from_json (const char *json, gssize length,
   NuvashaLauncherDeviceCode *code = NULL;
   JsonObject *object = NULL;
   gint64 expires_in = 0;
-  gint64 interval = 5;
+  gint64 interval;
 
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
@@ -103,8 +105,8 @@ nuvashalauncher_auth_device_code_from_json (const char *json, gssize length,
   /* Do not allow a service response to suspend the main-loop poll for an
    * effectively unbounded time. */
   if (!int_of (object, "interval", &interval) || interval < 1 ||
-      interval > 3600)
-    interval = 5;
+      interval > DEVICE_POLL_MAX_SECONDS)
+    interval = DEVICE_POLL_DEFAULT_SECONDS;
 
   /* A code without a place to type it, or without a code to type, is
      nothing a user could sign in with. The device code itself is what the
@@ -123,7 +125,7 @@ nuvashalauncher_auth_device_code_from_json (const char *json, gssize length,
   code->verification_uri = g_steal_pointer (&verification_uri);
   code->message = g_steal_pointer (&message);
   code->expires_in = (expires_in > 0 && expires_in <= G_MAXUINT) ? (guint) expires_in : 900;
-  code->interval = (interval > 0 && interval <= G_MAXUINT) ? (guint) interval : 5;
+  code->interval = (guint) interval;
   code->device_code = g_steal_pointer (&device_code);
 
   return code;
@@ -144,6 +146,17 @@ nuvashalauncher_oauth_token_free (NuvashaLauncherOAuthToken *token)
   g_free (token);
 }
 
+static NuvashaLauncherOAuthToken *
+token_from_object (JsonObject *object, gint64 now)
+{
+  NuvashaLauncherOAuthToken *token = g_new0 (NuvashaLauncherOAuthToken, 1);
+  gint64 expires_in = 0;
+  token->access_token = string_of (object, "access_token");
+  if (int_of (object, "expires_in", &expires_in) && expires_in > 0)
+    token->expires_at = now <= G_MAXINT64 - expires_in ? now + expires_in : G_MAXINT64;
+  return token;
+}
+
 NuvashaLauncherOAuthToken *
 nuvashalauncher_auth_oauth_token_from_json (const char *json, gssize length, gint64 now,
                                 GError **error)
@@ -151,7 +164,6 @@ nuvashalauncher_auth_oauth_token_from_json (const char *json, gssize length, gin
   g_autoptr (JsonParser) parser = NULL;
   NuvashaLauncherOAuthToken *token = NULL;
   JsonObject *object = NULL;
-  gint64 expires_in = 0;
 
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
@@ -160,16 +172,9 @@ nuvashalauncher_auth_oauth_token_from_json (const char *json, gssize length, gin
     return NULL;
 
   object = json_node_get_object (json_parser_get_root (parser));
-  int_of (object, "expires_in", &expires_in);
 
-  token = g_new0 (NuvashaLauncherOAuthToken, 1);
-  token->access_token = string_of (object, "access_token");
+  token = token_from_object (object, now);
   token->refresh_token = string_of (object, "refresh_token");
-  token->expires_at = (expires_in > 0 &&
-                       now <= G_MAXINT64 - expires_in)
-                        ? now + expires_in
-                        : (expires_in > 0 ? G_MAXINT64 : 0);
-
   /* The services answer a token the game is run with; Microsoft answers
    * the same shape with a refresh token as well. */
   if (token->access_token == NULL || *token->access_token == '\0')
@@ -407,7 +412,6 @@ nuvashalauncher_auth_minecraft_token_from_json (const char *json, gssize length,
   g_autofree char *message = NULL;
   NuvashaLauncherOAuthToken *token = NULL;
   JsonObject *object = NULL;
-  gint64 expires_in = 0;
 
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
@@ -418,14 +422,7 @@ nuvashalauncher_auth_minecraft_token_from_json (const char *json, gssize length,
   object = json_node_get_object (json_parser_get_root (parser));
   message = string_of (object, "errorMessage");
 
-  token = g_new0 (NuvashaLauncherOAuthToken, 1);
-  token->access_token = string_of (object, "access_token");
-  int_of (object, "expires_in", &expires_in);
-  token->expires_at = (expires_in > 0 &&
-                       now <= G_MAXINT64 - expires_in)
-                        ? now + expires_in
-                        : (expires_in > 0 ? G_MAXINT64 : 0);
-
+  token = token_from_object (object, now);
   if (token->access_token != NULL && *token->access_token != '\0')
     return token;
 

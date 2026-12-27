@@ -76,8 +76,9 @@ is_coordinate_part (const char *part)
 
 /* The maven path of @coordinate, with @extra_classifier used when the
    coordinate does not name one itself. */
-static char *
-maven_path (const char *coordinate, const char *extra_classifier)
+char *
+nuvashalauncher_resolve_maven_path_classified (const char *coordinate,
+                                              const char *extra_classifier)
 {
   g_auto (GStrv) parts = NULL;
   g_autofree char *classifier = NULL;
@@ -136,13 +137,11 @@ maven_path (const char *coordinate, const char *extra_classifier)
       (classifier != NULL && !is_coordinate_part (classifier)))
     return NULL;
 
-  group_path = g_strdup (parts[0]);
-
-  for (char *p = group_path; *p != '\0'; p++)
-    {
-      if (*p == '.')
-        *p = '/';
-    }
+  /* Each dot becomes a directory separator. Reject empty group segments
+     before building a path so no caller receives an absolute or ambiguous path. */
+  group_path = g_strdelimit (g_strdup (parts[0]), ".", '/');
+  if (!nuvashalauncher_resolve_entry_name_is_safe (group_path))
+    return NULL;
 
   if (classifier != NULL)
     file = g_strdup_printf ("%s-%s-%s.%s", parts[1], version, classifier,
@@ -151,25 +150,13 @@ maven_path (const char *coordinate, const char *extra_classifier)
     file = g_strdup_printf ("%s-%s.%s", parts[1], version,
                             extension != NULL ? extension : "jar");
 
-  {
-    g_autofree char *directory =
-      g_build_filename (group_path, parts[1], version, NULL);
-
-    return g_build_filename (directory, file, NULL);
-  }
+  return g_build_filename (group_path, parts[1], version, file, NULL);
 }
 
 char *
 nuvashalauncher_resolve_maven_path (const char *coordinate)
 {
-  return maven_path (coordinate, NULL);
-}
-
-char *
-nuvashalauncher_resolve_maven_path_classified (const char *coordinate,
-                                   const char *classifier)
-{
-  return maven_path (coordinate, classifier);
+  return nuvashalauncher_resolve_maven_path_classified (coordinate, NULL);
 }
 
 /* ---------------------------------------------------------- *
@@ -275,25 +262,9 @@ nuvashalauncher_resolve_native_classifier (const NuvashaLauncherLibrary       *l
 gboolean
 nuvashalauncher_resolve_entry_name_is_safe (const char *entry_name)
 {
-  g_auto (GStrv) parts = NULL;
-
-  if (entry_name == NULL || entry_name[0] == '\0')
-    return FALSE;
-
-  /* An absolute name would ignore the directory it is written into. */
-  if (entry_name[0] == '/' || strchr (entry_name, '\\') != NULL)
-    return FALSE;
-
-  parts = g_strsplit (entry_name, "/", -1);
-
-  for (guint i = 0; parts[i] != NULL; i++)
-    {
-      if (parts[i][0] == '\0' || g_str_equal (parts[i], ".") ||
-          g_str_equal (parts[i], ".."))
-        return FALSE;
-    }
-
-  return TRUE;
+  /* Archive directories may end in a slash, but library files may not. */
+  return nuvashalauncher_fs_archive_path_is_safe (entry_name) &&
+         !g_str_has_suffix (entry_name, "/");
 }
 
 /* ---------------------------------------------------------- *
@@ -334,16 +305,9 @@ static char *
 library_file_path (const NuvashaLauncherLibrary *library, const char *classifier,
                    const char *libraries_dir)
 {
-  g_autofree char *from_coordinates = NULL;
-
-  if (classifier != NULL)
-    from_coordinates =
-      nuvashalauncher_resolve_maven_path_classified (library->name, classifier);
-  else
-    from_coordinates = nuvashalauncher_resolve_maven_path (library->name);
-
-  if (from_coordinates == NULL ||
-      !nuvashalauncher_resolve_entry_name_is_safe (from_coordinates))
+  g_autofree char *from_coordinates =
+    nuvashalauncher_resolve_maven_path_classified (library->name, classifier);
+  if (from_coordinates == NULL)
     return NULL;
 
   return g_build_filename (libraries_dir, from_coordinates, NULL);

@@ -99,7 +99,7 @@ give_libraries_their_downloads (JsonNode *root, GError **error)
 
         /* The path is written into the library directory later on, so it
            has to be a name and nothing else. */
-        if (path == NULL || !nuvashalauncher_resolve_entry_name_is_safe (path))
+        if (path == NULL)
           {
             g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_NO_MAVEN,
                          "the coordinates \"%s\" are no library path", coordinate);
@@ -222,13 +222,10 @@ nuvashalauncher_loaders_profile_async (NuvashaLauncherLoader           loader,
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   ProfileRequest *request = NULL;
-  const char *base = NULL;
+  g_autofree char *base = loader_meta_versions_url (loader, game_version);
   g_autofree char *url = NULL;
-  g_autofree char *quoted_game = NULL;
   g_autofree char *quoted_loader = NULL;
 
-  base = loader_meta (loader);
-  quoted_game = g_uri_escape_string (game_version, NULL, FALSE);
   quoted_loader = g_uri_escape_string (loader_version, NULL, FALSE);
 
   request = g_new0 (ProfileRequest, 1);
@@ -253,8 +250,7 @@ nuvashalauncher_loaders_profile_async (NuvashaLauncherLoader           loader,
   /* The profile is a version document of its own that inherits from the
      Minecraft version: merging it over that version is what a loader
      instance runs. */
-  url = g_strdup_printf ("%s/versions/loader/%s/%s/profile/json", base,
-                         quoted_game, quoted_loader);
+  url = g_strdup_printf ("%s/%s/profile/json", base, quoted_loader);
 
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_json_metadata_cached_async (nuvashalauncher_downloads_get_service (), url, profile_loaded, request),
@@ -266,7 +262,7 @@ nuvashalauncher_loaders_profile_async (NuvashaLauncherLoader           loader,
 NuvashaLauncherVersionDescription *
 nuvashalauncher_loaders_profile_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

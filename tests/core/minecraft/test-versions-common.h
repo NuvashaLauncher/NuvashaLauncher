@@ -19,61 +19,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifndef NUVASHALAUNCHER_TEST_FIXTURES
-#define NUVASHALAUNCHER_TEST_FIXTURES "tests/fixtures"
-#endif
+#include "test-minecraft-fixtures.h"
 
 /* The cache these tests write into. g_get_user_cache_dir() remembers
  * its first answer, so the environment is set before anything can ask
  * for the real one; cache_start() below does that. */
 static char *cache_home;
-
-/* ---------------------------------------------------------- *
- * Fixture documents
- * ---------------------------------------------------------- */
-
-static inline char *
-fixture_text (const char *name)
-{
-  g_autofree char *path = g_build_filename (NUVASHALAUNCHER_TEST_FIXTURES, "minecraft", name, NULL);
-  g_autoptr (GError) error = NULL;
-  char *contents = NULL;
-
-  if (!g_file_get_contents (path, &contents, NULL, &error))
-    g_error ("the fixture \"%s\" cannot be read: %s", name, error->message);
-
-  return contents;
-}
-
-static inline NuvashaLauncherVersionDescription *
-fixture_version (const char *name)
-{
-  g_autofree char *text = fixture_text (name);
-  g_autoptr (GError) error = NULL;
-  NuvashaLauncherVersionDescription *description;
-
-  description = nuvashalauncher_version_description_new_from_json (text, -1, &error);
-
-  if (description == NULL)
-    g_error ("the fixture \"%s\" does not parse: %s", name, error->message);
-
-  return description;
-}
-
-static inline const NuvashaLauncherLibrary *
-find_library (NuvashaLauncherVersionDescription *description, const char *name)
-{
-  for (guint i = 0; i < description->libraries->len; i++)
-    {
-      NuvashaLauncherLibrary *library = g_ptr_array_index (description->libraries, i);
-
-      if (g_str_equal (library->name, name))
-        return library;
-    }
-
-  g_error ("there is no library named \"%s\"", name);
-  return NULL;
-}
 
 static inline char *
 hash_of (const void *data, gsize length)

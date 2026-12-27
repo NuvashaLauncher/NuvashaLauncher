@@ -157,6 +157,38 @@ nuvashalauncher_launch_classpath_uses_lwjgl2 (const char *classpath)
           strstr (classpath, "/org/lwjgl/lwjgl/lwjgl-platform/") != NULL);
 }
 
+static void
+add_memory_defaults (GPtrArray *argv, guint start, guint maximum, guint minimum,
+                     guint permgen, int java_major)
+{
+  gboolean has_max = FALSE;
+  gboolean has_min = FALSE;
+  gboolean has_permgen = FALSE;
+
+  for (guint i = start; i < argv->len; i++)
+    {
+      const char *arg = g_ptr_array_index (argv, i);
+      has_max |= g_str_has_prefix (arg, "-Xmx");
+      has_min |= g_str_has_prefix (arg, "-Xms");
+      has_permgen |= g_str_has_prefix (arg, "-XX:MaxPermSize=");
+    }
+
+  if (permgen > 0 && java_major > 0 && java_major < 8 && !has_permgen)
+    g_ptr_array_insert (argv, (gint) start, g_strdup_printf ("-XX:MaxPermSize=%um", permgen));
+
+  /* An explicit maximum suppresses both heap defaults. */
+  if (has_max)
+    return;
+
+  if (maximum > 0)
+    {
+      g_ptr_array_insert (argv, (gint) start, g_strdup_printf ("-Xmx%uM", maximum));
+      minimum = MIN (minimum, maximum);
+    }
+  if (minimum > 0 && !has_min)
+    g_ptr_array_insert (argv, (gint) start, g_strdup_printf ("-Xms%uM", minimum));
+}
+
 GPtrArray *
 nuvashalauncher_launch_build_arguments_internal (
   const NuvashaLauncherResolvedVersion *resolved,
@@ -269,57 +301,8 @@ nuvashalauncher_launch_build_arguments_internal (
   if (!add_shell_words (argv, jvm_args, error))
     return NULL;
 
-  /* Add -Xms / -Xmx / -XX:MaxPermSize only when not already specified in jvm_args. */
-  if (permgen_mib > 0 && java_major_version > 0 && java_major_version < 8)
-    {
-      gboolean has_user_permgen = FALSE;
-      for (guint i = user_args_start; i < argv->len; i++)
-        {
-          const char *arg = g_ptr_array_index (argv, i);
-          if (g_str_has_prefix (arg, "-XX:MaxPermSize="))
-            {
-              has_user_permgen = TRUE;
-              break;
-            }
-        }
-      if (!has_user_permgen)
-        g_ptr_array_insert (argv, (gint) user_args_start,
-                            g_strdup_printf ("-XX:MaxPermSize=%um", permgen_mib));
-    }
-
-  gboolean has_user_xmx = FALSE;
-  for (guint i = user_args_start; i < argv->len; i++)
-    {
-      const char *arg = g_ptr_array_index (argv, i);
-      if (g_str_has_prefix (arg, "-Xmx"))
-        {
-          has_user_xmx = TRUE;
-          break;
-        }
-    }
-
-  if (memory_mib > 0 && !has_user_xmx)
-    g_ptr_array_insert (argv, (gint) user_args_start,
-                        g_strdup_printf ("-Xmx%uM", memory_mib));
-
-  if (min_memory_mib > 0 && !has_user_xmx)
-    {
-      guint effective_min = (memory_mib > 0 && min_memory_mib > memory_mib)
-        ? memory_mib : min_memory_mib;
-      gboolean has_user_xms = FALSE;
-      for (guint i = user_args_start; i < argv->len; i++)
-        {
-          const char *arg = g_ptr_array_index (argv, i);
-          if (g_str_has_prefix (arg, "-Xms"))
-            {
-              has_user_xms = TRUE;
-              break;
-            }
-        }
-      if (!has_user_xms)
-        g_ptr_array_insert (argv, (gint) user_args_start,
-                            g_strdup_printf ("-Xms%uM", effective_min));
-    }
+  add_memory_defaults (argv, user_args_start, memory_mib, min_memory_mib,
+                       permgen_mib, java_major_version);
 
   /* LWJGL 2 tries to execute xrandr without checking whether it exists. This
    * disables that path and lets LWJGL use its XF86VidMode fallback when
@@ -441,6 +424,22 @@ append_argument (GString *out, const char *argument)
   }
 }
 
+static gboolean
+is_sensitive_option (const char *argument, const char *equals)
+{
+  static const char *const names[] = {
+    "--username", "--uuid", "--xuid", "--accessToken", "--session", "--password", "--token"
+  };
+  if (!g_str_has_prefix (argument, "--"))
+    return FALSE;
+
+  gsize length = equals != NULL ? (gsize) (equals - argument) : strlen (argument);
+  for (guint i = 0; i < G_N_ELEMENTS (names); i++)
+    if (strlen (names[i]) == length && strncmp (argument, names[i], length) == 0)
+      return TRUE;
+  return FALSE;
+}
+
 static char *
 redact_arguments (GPtrArray *argv, gboolean multiline)
 {
@@ -467,32 +466,18 @@ redact_arguments (GPtrArray *argv, gboolean multiline)
       if (i > 0)
         g_string_append_c (out, multiline && argument[0] == '-' ? '\n' : ' ');
 
-      /* Hide values supplied to flags that carry credentials. */
-      if (g_strcmp0 (argument, "--username") == 0 ||
-          g_strcmp0 (argument, "--uuid") == 0 ||
-          g_strcmp0 (argument, "--xuid") == 0 ||
-          g_strcmp0 (argument, "--accessToken") == 0 ||
-          g_strcmp0 (argument, "--session") == 0 ||
-          g_strcmp0 (argument, "--password") == 0 ||
-          g_strcmp0 (argument, "--token") == 0)
+      if (is_sensitive_option (argument, equals))
         {
-          g_string_append (out, argument);
-          hide_next = TRUE;
-          continue;
-        }
-
-      if ((g_str_has_prefix (argument, "--username=") ||
-           g_str_has_prefix (argument, "--uuid=") ||
-           g_str_has_prefix (argument, "--xuid=") ||
-           g_str_has_prefix (argument, "--accessToken=") ||
-           g_str_has_prefix (argument, "--session=") ||
-           g_str_has_prefix (argument, "--password=") ||
-           g_str_has_prefix (argument, "--token=")) &&
-          equals != NULL)
-        {
-          g_string_append_len (out, argument, (gssize) (equals - argument));
-          g_string_append_c (out, '=');
-          append_argument (out, "***");
+          if (equals == NULL)
+            {
+              g_string_append (out, argument);
+              hide_next = TRUE;
+            }
+          else
+            {
+              g_string_append_len (out, argument, (gssize) (equals - argument + 1));
+              append_argument (out, "***");
+            }
           continue;
         }
 

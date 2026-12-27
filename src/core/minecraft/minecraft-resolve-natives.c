@@ -10,7 +10,7 @@
 #include "util/task.h"
 #include "util/fs.h"
 
-#include <archive.h>
+#include "util/archive-reader.h"
 #include <archive_entry.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -297,8 +297,7 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
     }
 
   archive = archive_read_new ();
-  if (archive_read_support_format_zip (archive) != ARCHIVE_OK ||
-      archive_read_open_fd (archive, fd, 64 * 1024) != ARCHIVE_OK)
+  if (!nuvashalauncher_archive_open_zip_fd (archive, fd))
     {
       g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
                    "\"%s\" is not a jar nuvashalauncher can read: %s",
@@ -677,7 +676,7 @@ nuvashalauncher_resolve_extract_natives_async (GPtrArray         *jars,
 gboolean
 nuvashalauncher_resolve_extract_natives_finish (GAsyncResult *result, GError **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), FALSE);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), FALSE);
 
   return g_task_propagate_boolean (G_TASK (result), error);
 }

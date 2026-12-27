@@ -7,6 +7,7 @@
 /* Download JSON response handling. */
 
 #include "download-private.h"
+#include "util/fs.h"
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -220,7 +221,7 @@ nuvashalauncher_download_json_process_body (DownloadRequest *request, GBytes *bo
         if (body != NULL)
           g_bytes_get_data (body, &size);
 
-        if (size > MAX_JSON_RESPONSE_SIZE)
+        if (size > NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
           {
             nuvashalauncher_download_request_fail (
               request,
@@ -296,7 +297,7 @@ nuvashalauncher_download_json_stream_ready (GObject *source, GAsyncResult *resul
 
   headers = soup_message_get_response_headers (request->message);
   length = soup_message_headers_get_content_length (headers);
-  if (length > (goffset) MAX_JSON_RESPONSE_SIZE)
+  if (length > (goffset) NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
     {
       end_attempt (request,
                    g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,

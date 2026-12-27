@@ -78,6 +78,7 @@ guint64 nuvashalauncher_task_scope_get_id (const NuvashaLauncherTaskScope *scope
 NuvashaLauncherTaskState nuvashalauncher_task_scope_get_state (const NuvashaLauncherTaskScope *scope);
 void nuvashalauncher_task_scope_set_source_tag (NuvashaLauncherTaskScope *scope,
                                         gpointer          source_tag);
+/* A NULL expected tag accepts any tagged task from this module. */
 gboolean nuvashalauncher_task_result_is_valid (GAsyncResult *result,
                                        const char *expected_tag);
 void nuvashalauncher_task_scope_set_state (NuvashaLauncherTaskScope *scope, NuvashaLauncherTaskState state);
@@ -132,6 +133,8 @@ void nuvashalauncher_task_scope_follow_cancellable (NuvashaLauncherTaskScope *sc
 
 /* Bridge for operations implemented on top of an existing GTask.
  * Public callers own NuvashaLauncherTaskScope; the task keeps its own reference. */
+/* Borrowed, or NULL when no scope is attached. */
+NuvashaLauncherTaskScope *nuvashalauncher_task_scope_peek_attached (GTask *task);
 NuvashaLauncherTaskScope *nuvashalauncher_task_scope_from_task (GTask *task);
 void nuvashalauncher_task_scope_attach_task (GTask *task);
 void nuvashalauncher_task_scope_release_attached (GTask *task);

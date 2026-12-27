@@ -4,6 +4,7 @@
 
 #define _GNU_SOURCE
 #include "java-download-private.h"
+#include "java-private.h"
 #include "util/fs.h"
 #include "util/json.h"
 
@@ -114,7 +115,7 @@ prepare_files (Runtime *runtime)
       file->hash = hash;
       file->size = size;
       file->executable = nuvashalauncher_json_object_get_boolean (item, "executable", FALSE);
-      if (file->executable && g_str_equal (path, "bin/java"))
+      if (file->executable && g_str_equal (path, JAVA_EXECUTABLE_PATH))
         has_java = TRUE;
       runtime->total += size;
       g_ptr_array_add (runtime->files, file);

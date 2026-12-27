@@ -898,6 +898,23 @@ test_scope_concurrent_cancellation_stress (void)
   g_print ("ok - 64 concurrent thread-pool task scopes survive cancel races\n");
 }
 
+static void
+test_attached_scope_validation (void)
+{
+  g_autoptr (GTask) task = g_task_new (NULL, NULL, NULL, NULL);
+  GAsyncResult *result = G_ASYNC_RESULT (task);
+  g_task_set_source_tag (task, "test-operation");
+
+  g_assert_null (nuvashalauncher_task_scope_peek_attached (task));
+  g_assert_false (nuvashalauncher_task_result_is_valid (result, NULL));
+
+  nuvashalauncher_task_scope_attach_task (task);
+  g_assert_nonnull (nuvashalauncher_task_scope_peek_attached (task));
+  g_assert_true (nuvashalauncher_task_result_is_valid (result, NULL));
+  g_assert_true (nuvashalauncher_task_result_is_valid (result, "test-operation"));
+  g_assert_false (nuvashalauncher_task_result_is_valid (result, "other-operation"));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -922,6 +939,7 @@ main (int argc, char **argv)
   test_a_released_operation_outlives_the_code_that_completed_it ();
   test_callback_can_release_owned_operation ();
   test_scope_does_not_follow_its_own_cancellable ();
+  test_attached_scope_validation ();
   test_scope_ids_and_states ();
   test_scope_uses_task_context ();
 

@@ -9,8 +9,6 @@
 
 #include <libsoup/soup.h>
 
-#define MAX_CONCURRENT 24
-#define MAX_BULK_CONCURRENT 20
 #define DOWNLOAD_PRIORITY_BULK 0
 #define DOWNLOAD_PRIORITY_INTERACTIVE 100
 
@@ -113,7 +111,6 @@ gboolean nuvashalauncher_download_verify_file_hashes_finish (GAsyncResult *resul
 NuvashaLauncherSettings *nuvashalauncher_download_get_cache_settings (DownloadRequest *request);
 NuvashaLauncherCacheProvider nuvashalauncher_download_cache_provider_for_url (const char *url);
 char *nuvashalauncher_download_api_cache_path (DownloadRequest *request);
-char *nuvashalauncher_download_global_cache_path (GChecksumType hash_type, const char *hash);
 char *nuvashalauncher_download_global_cache_path_for_provider (NuvashaLauncherCacheProvider provider,
                                                                GChecksumType                hash_type,
                                                                const char                  *hash);
@@ -164,7 +161,6 @@ gboolean queued_cancelled (gpointer user_data);
 void nuvashalauncher_download_json_process_body (DownloadRequest *request, GBytes *body);
 void nuvashalauncher_download_json_stream_ready (GObject *source, GAsyncResult *result, gpointer user_data);
 
-#define MAX_JSON_RESPONSE_SIZE (64ULL * 1024ULL * 1024ULL)
 GError *check_status (DownloadRequest *request);
 void end_attempt (DownloadRequest *request, GError *error);
 void read_next_chunk (DownloadRequest *request);

@@ -11,7 +11,6 @@
 #define JAVA_DOWNLOAD_MAX_UNPACKED_SIZE (G_GUINT64_CONSTANT (2) * 1024 * 1024 * 1024)
 #define JAVA_DOWNLOAD_MAX_ENTRIES 65536U
 
-char *java_download_find_executable_in_dir (const char *root);
 gboolean java_download_is_valid_sha256_hex (const char *hex);
 
 gboolean java_mojang_valid_sha1 (const char *hash);

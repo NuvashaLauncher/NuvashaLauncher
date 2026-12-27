@@ -18,6 +18,8 @@
 #include <sys/utsname.h>
 #include <unistd.h>
 
+#define JAVA_PROBE_TIMEOUT_SECONDS 10
+
 typedef struct
 {
   NuvashaLauncherTaskScope *scope;
@@ -377,7 +379,7 @@ fast_probe_ready (GObject      *source G_GNUC_UNUSED,
       return;
     }
 
-  probe->timeout_source = g_timeout_add_seconds (10, on_probe_timeout, probe);
+  probe->timeout_source = g_timeout_add_seconds (JAVA_PROBE_TIMEOUT_SECONDS, on_probe_timeout, probe);
   nuvashalauncher_task_scope_track_source (probe->scope, probe->timeout_source);
 
   g_subprocess_communicate_utf8_async (probe->process, NULL,
@@ -425,7 +427,7 @@ NuvashaLauncherJava *
 nuvashalauncher_java_probe_finish (GAsyncResult  *result,
                        GError       **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -626,7 +628,7 @@ GPtrArray *
 nuvashalauncher_java_probe_list_finish (GAsyncResult  *result,
                             GError       **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }
@@ -635,25 +637,12 @@ nuvashalauncher_java_probe_list_finish (GAsyncResult  *result,
  * Detecting the installations on this machine
  * ---------------------------------------------------------- */
 
-static gboolean
-add_candidate (GPtrArray  *candidates,
-               const char *path);
-
-/* Search-gate: prefer @home/bin/java and only fall back to @home/jre/bin/java
- * when @home/bin/java is absent. JDK 8 installations contain both as separate
- * binaries, so checking both would list the same JDK twice. */
 static void
-add_jvm_home (GPtrArray  *candidates,
-              const char *home)
+add_jvm_home (GPtrArray *candidates, const char *home)
 {
-  g_autofree char *bin_java = g_build_filename (home, "bin", "java", NULL);
-
-  if (add_candidate (candidates, bin_java))
-    return;
-
-  g_autofree char *jre_java =
-    g_build_filename (home, "jre", "bin", "java", NULL);
-  add_candidate (candidates, jre_java);
+  char *path = java_find_executable_in_dir (home);
+  if (path != NULL)
+    g_ptr_array_add (candidates, path);
 }
 
 static void
@@ -728,23 +717,6 @@ default_roots (void)
   return (char **) g_ptr_array_free (g_steal_pointer (&out), FALSE);
 }
 
-static gboolean
-add_candidate (GPtrArray  *candidates,
-               const char *path)
-{
-  if (path == NULL || *path == '\0')
-    return FALSE;
-
-  if (g_file_test (path, G_FILE_TEST_IS_REGULAR) &&
-      g_file_test (path, G_FILE_TEST_IS_EXECUTABLE))
-    {
-      g_ptr_array_add (candidates, g_strdup (path));
-      return TRUE;
-    }
-
-  return FALSE;
-}
-
 void
 nuvashalauncher_java_register_custom_path (const char *executable)
 {
@@ -798,8 +770,7 @@ collect_candidates_from_inputs (char * const *roots,
 
   for (guint i = 0; custom != NULL && custom[i] != NULL; i++)
     {
-      if (g_file_test (custom[i], G_FILE_TEST_IS_REGULAR) &&
-          g_file_test (custom[i], G_FILE_TEST_IS_EXECUTABLE))
+      if (nuvashalauncher_java_is_executable (custom[i]))
         {
           g_ptr_array_add (candidates, g_strdup (custom[i]));
           g_ptr_array_add (valid_custom, g_strdup (custom[i]));
@@ -808,7 +779,8 @@ collect_candidates_from_inputs (char * const *roots,
         pruned = TRUE;
     }
 
-  add_candidate (candidates, on_path);
+  if (nuvashalauncher_java_is_executable (on_path))
+    g_ptr_array_add (candidates, g_strdup (on_path));
 
   if (out_pruned != NULL)
     *out_pruned = pruned;
@@ -1062,7 +1034,7 @@ GPtrArray *
 nuvashalauncher_java_detect_finish (GAsyncResult  *result,
                         GError       **error)
 {
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, "nuvashalauncher-task-scope"), NULL);
+  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
 }

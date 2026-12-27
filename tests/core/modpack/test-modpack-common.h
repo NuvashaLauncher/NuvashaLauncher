@@ -314,12 +314,13 @@ install_now (NuvashaLauncherModpack *pack, NuvashaLauncherInstanceManager *manag
 }
 
 static inline gboolean
-export_now (NuvashaLauncherInstance *instance, const char *path, GError **error)
+export_now (NuvashaLauncherInstance *instance, const char *path, gboolean include_transient,
+            GError **error)
 {
   AsyncWait wait = { 0 };
 
   wait.operation = nuvashalauncher_modpack_export_async (instance, path, NULL, NULL, NULL,
-                                             FALSE, NULL, NULL, export_done,
+                                             include_transient, NULL, NULL, export_done,
                                              &wait);
   async_wait_run (&wait);
 

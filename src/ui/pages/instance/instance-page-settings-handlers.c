@@ -398,7 +398,6 @@ instance_settings_java_status_refresh (NuvashaLauncherInstancePage *self)
   const NuvashaLauncherJava *effective = NULL;
   const char *message = NULL;
   GPtrArray *detected;
-  const char *selected_path;
   g_autofree char *current = NULL;
 
   if (self->java_row == NULL || !nuvashalauncher_java_row_get_ready (row))
@@ -414,17 +413,13 @@ instance_settings_java_status_refresh (NuvashaLauncherInstancePage *self)
   if (self->permgen_row != NULL)
     gtk_widget_set_visible (self->permgen_row,
                             self->required_java <= 0 || self->required_java < 8);
-  selected_path = nuvashalauncher_java_row_get_selected_path (row);
 
-   if (message == NULL && self->required_java > 0)
+  if (message == NULL && self->required_java > 0)
     {
       effective = nuvashalauncher_java_select (detected, current, self->required_java);
 
-       if (effective == NULL && current != NULL &&
-           !g_file_test (current, G_FILE_TEST_IS_EXECUTABLE) &&
-           !(selected_path != NULL && *selected_path != '\0' &&
-             g_strcmp0 (selected_path, current) == 0 &&
-             g_file_test (selected_path, G_FILE_TEST_IS_EXECUTABLE)))
+      if (effective == NULL && current != NULL &&
+          !nuvashalauncher_java_is_executable (current))
         message = _("The configured Java was not detected; make sure it "
                      "is still a usable java executable");
       else if (effective != NULL &&

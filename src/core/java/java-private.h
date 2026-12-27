@@ -7,6 +7,10 @@
 
 #include "java.h"
 
+#define JAVA_EXECUTABLE_PATH "bin/java"
+
+char *java_find_executable_in_dir (const char *root);
+
 gboolean java_has_xawt (const char *executable);
 gboolean java_home_has_xawt (const char *java_home);
 char *real_path (const char *path);
