@@ -8,6 +8,7 @@ project('nuvashalauncher', 'c',
   default_options: [
     'c_std=c17',
     'warning_level=2',
+    'werror=true',
     'b_pie=true',
     'buildtype=debugoptimized',
   ],

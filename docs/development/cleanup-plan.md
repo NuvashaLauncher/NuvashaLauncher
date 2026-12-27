@@ -1,6 +1,35 @@
 # NuvashaLauncher cleanup plan
 
-## Structural cleanup audit against edb34538
+## Final audit at 627f10b1
+
+The seven batches in 627f10b1 removed a net 159 production lines and 43 decision points across seven files. The final audit changed documentation only. All 81 tests passed in both the normal and ASan/UBSan builds on the code committed here. The GCC analyzer build passed.
+
+| Measure | Original 79c5825d | Final 627f10b1 | Change |
+|---|---:|---:|---:|
+| Production C and header lines under src | 104,638 | 102,537 | −2,101 |
+| Test C and header lines | 31,588 | 31,788 | +200 |
+| Decision points in src C files | 14,064 | 13,290 | −774 |
+| Functions above complexity 20 | 122 | 104 | −18 |
+| Clone matches | 239 | 214 | −25 |
+| Tokens covered by clone matches | 19,388 | 11,872 | −7,516 |
+
+Both snapshots used the scan settings below. Of 214 overlapping matches, 137 have both ends under src. The largest match pairs language labels with Modrinth category labels because the scan normalizes strings. The 39% drop in matched tokens measures duplication coverage, not lines deleted. The latest seven batches left both clone measures unchanged.
+
+### Unused code review
+
+The syntax scan found 3,412 function definitions across 290 C files and headers under src and website. A second check grouped 3,394 distinct names and excluded declarations from references. Of the 99 names without a direct use, 94 were initialization hooks verified against GObject type macros and five were compiler-registered destructors. No additional unused functions or macros were confirmed. All source basenames appeared in Meson and all header basenames appeared in source. Name matching cannot prove runtime reachability or distinguish all file-local functions with identical names.
+
+### Optional follow-up
+
+- Review [path validation](../../src/core/util/fs.c#L66) alongside [relative path validation](../../src/core/util/fs.c#L728). Cover trailing slashes and backslashes in tests before sharing any component checks. The two callers accept different paths.
+- Review the [instance settings setters](../../src/core/instance/instance-manager-settings.c#L217) if more settings are added. They share rollback logic but use different property types.
+- For future changes, prioritize [asset verification](../../src/core/minecraft/minecraft-resolve-assets.c#L623) and CLI dispatch. Their complexity scores are 39 and 41.
+
+### Error mapping follow-up
+
+[Error messages](../../src/core/app/errors.c) now use tables for 24 domains and 67 code-specific entries. The file shrank from 253 to 215 lines. The lookup function’s complexity fell from 95 to 11, leaving 103 functions above 20. A temporary comparison checked 19,501 inputs against the previous implementation. All results matched, and gettext extracted the same 42 messages.
+
+## Structural cleanup snapshot after Java and CurseForge follow-up against edb34538
 
 | Measure | Before batch 1 | After follow-ups | Reduction |
 |---|---:|---:|---:|
@@ -33,7 +62,7 @@ The follow-up covered CurseForge updates, CLI imports, version matching, Markdow
 
 The three changes removed 151 production lines and added four test lines. The tests cover duplicate Java release keys, loader compatibility, category filtering and cache reuse. A separate comparison of the old and new archive path helpers matched on 117,642 generated cases.
 
-The next review candidates are [NBT payload reading](../../src/core/minecraft/nbt.c#L323) and [Java version parsing](../../src/core/java/java-parse.c#L36), both at complexity 44. The [error mapping](../../src/core/app/errors.c#L35) scores 95 largely because of its switch.
+The subsequent NBT and Java parsing pass reduced both functions from 44 to 38. Its results and the later batches are included in the final audit above.
 
 ## Initial cleanup comparison against 79c5825d
 
