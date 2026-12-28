@@ -96,6 +96,7 @@ core_sources = files(
   'core/minecraft/minecraft-versions.c',
   'core/minecraft/nbt.c',
   'core/minecraft/saved-games.c',
+  'core/minecraft/world-import.c',
   'core/minecraft/server-address.c',
   'core/modpack/modpack-archive-operations.c',
   'core/modpack/modpack-archive.c',

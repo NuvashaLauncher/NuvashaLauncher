@@ -151,14 +151,14 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
       return NULL;
     }
 
-  gint64 size = nuvashalauncher_json_int64_or_zero (object, "size");
+  gint64 size = nuvashalauncher_json_object_get_int (object, "size", 0);
   entry->size = size > 0 ? (guint64) size : 0;
-  entry->mtime_usec = nuvashalauncher_json_int64_or_zero (object, "mtime_usec");
+  entry->mtime_usec = nuvashalauncher_json_object_get_int (object, "mtime_usec", 0);
 
   JsonObject *hashes = nuvashalauncher_json_object_get_object (object, "hashes");
   entry->hash = index_string (hashes, "sha1", "");
   entry->hash512 = index_string (hashes, "sha512", "");
-  gint64 fp = nuvashalauncher_json_int64_or_zero (hashes, "murmur2");
+  gint64 fp = nuvashalauncher_json_object_get_int (hashes, "murmur2", 0);
   if (fp > 0 && fp <= G_MAXUINT32)
     entry->murmur2 = (guint32) fp;
 
@@ -840,9 +840,9 @@ folder_queue_flush_idle (gpointer user_data)
   run->folder = g_strdup (queue->folder);
   run->batch = batch;
 
-  g_autoptr (GTask) task = g_task_new (NULL, NULL, folder_batch_write_ready, run);
-  g_task_set_task_data (task, run, batch_run_free);
-  g_task_run_in_thread (task, folder_batch_write_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, NULL, folder_batch_write_ready, run),
+    folder_batch_write_thread, run, batch_run_free);
   return G_SOURCE_REMOVE;
 }
 

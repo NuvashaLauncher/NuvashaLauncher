@@ -246,9 +246,9 @@ row_start_icon_load (InstanceRowWidgets *rw, gboolean force_reload)
   req->pixel_size = pixel_size;
 
   rw->icon_cancellable = g_cancellable_new ();
-  nuvashalauncher_task_run_worker (NULL, rw->icon_cancellable,
-                                  instance_icon_worker_thread, req, instance_icon_request_free,
-                                  on_instance_icon_loaded, g_object_ref (rw->list_item));
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, rw->icon_cancellable, on_instance_icon_loaded, g_object_ref (rw->list_item)),
+    instance_icon_worker_thread, req, instance_icon_request_free);
 }
 
 static void

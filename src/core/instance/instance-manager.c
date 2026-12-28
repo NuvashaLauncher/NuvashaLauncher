@@ -983,7 +983,7 @@ check_instance_directories_async (NuvashaLauncherInstanceManager *self)
   self->dir_check_in_flight = TRUE;
   self->dir_check_again = FALSE;
 
-  g_autoptr (GTask) task = g_task_new (self, NULL, on_dir_check_done, NULL);
-  g_task_set_task_data (task, work, dir_check_work_free);
-  g_task_run_in_thread (task, dir_check_worker_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (self, NULL, on_dir_check_done, NULL),
+    dir_check_worker_thread, work, dir_check_work_free);
 }

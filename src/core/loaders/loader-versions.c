@@ -294,8 +294,10 @@ gboolean
 nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (const char *loader_name,
                                                        const char *game_version)
 {
-  return g_strcmp0 (game_version, NEOFORGE_LEGACY_GAME_VERSION) == 0 &&
-         g_strcmp0 (loader_name, "neoforge") == 0;
+  NuvashaLauncherLoader loader;
+
+  return nuvashalauncher_loader_from_string (loader_name, &loader) &&
+         nuvashalauncher_loader_is_neoforge_1201 (loader, game_version);
 }
 
 /* The prefix NeoForge writes in front of its own numbers for a Minecraft

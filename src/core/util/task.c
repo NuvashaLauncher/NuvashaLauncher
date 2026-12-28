@@ -4,16 +4,6 @@
 
 #include "task.h"
 
-void
-nuvashalauncher_task_run_worker (gpointer source, GCancellable *cancellable,
-                                GTaskThreadFunc worker, gpointer data, GDestroyNotify destroy,
-                                GAsyncReadyCallback callback, gpointer user_data)
-{
-  g_autoptr (GTask) task = g_task_new (source, cancellable, callback, user_data);
-  g_task_set_task_data (task, data, destroy);
-  g_task_run_in_thread (task, worker);
-}
-
 #define TASK_SCOPE_KEY "nuvashalauncher-task-scope"
 #define TASK_SCOPE_MARKER TASK_SCOPE_KEY "-marker"
 
@@ -39,6 +29,7 @@ struct _NuvashaLauncherTaskScope
   GArray *followed;
   gboolean owns_task;
   gint unref_when_done;
+  GTaskThreadFunc worker;
 };
 
 static gint next_task_id;
@@ -168,6 +159,8 @@ nuvashalauncher_task_scope_new_tagged (GObject *source_object, GCancellable *can
                                                           : TASK_SCOPE_KEY));
   g_object_set_data (G_OBJECT (scope->task),
                      TASK_SCOPE_MARKER, scope->task);
+  /* Borrowed: the scope owns the task, so it outlives this pointer. */
+  g_object_set_data (G_OBJECT (scope->task), TASK_SCOPE_KEY, scope);
   nuvashalauncher_task_scope_take_task (scope);
   return scope;
 }
@@ -749,4 +742,40 @@ nuvashalauncher_task_scope_take_task (NuvashaLauncherTaskScope *scope)
 {
   g_return_if_fail (scope != NULL);
   scope->owns_task = TRUE;
+}
+
+/* Thread entry for nuvashalauncher_task_scope_run_worker(). The worker
+ * completes the task itself; this records how it ended and lets go of the
+ * scope reference the thread was holding. */
+static void
+scope_worker_thread (GTask *task, gpointer source, gpointer data, GCancellable *cancellable)
+{
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_peek_attached (task);
+
+  nuvashalauncher_task_scope_set_state (scope, NUVASHALAUNCHER_TASK_STATE_RUNNING);
+  scope->worker (task, source, data, cancellable);
+
+  if (!g_task_had_error (task))
+    nuvashalauncher_task_scope_set_state (scope, NUVASHALAUNCHER_TASK_STATE_COMPLETED);
+  else if (g_cancellable_is_cancelled (cancellable))
+    nuvashalauncher_task_scope_set_state (scope, NUVASHALAUNCHER_TASK_STATE_CANCELLED);
+  else
+    nuvashalauncher_task_scope_set_state (scope, NUVASHALAUNCHER_TASK_STATE_FAILED);
+
+  g_atomic_int_set (&scope->returned, 1);
+  scope_try_release_when_done (scope, FALSE);
+  nuvashalauncher_task_scope_unref (scope);
+}
+
+void
+nuvashalauncher_task_scope_run_worker (NuvashaLauncherTaskScope *scope, GTaskThreadFunc worker,
+                                       gpointer data, GDestroyNotify destroy)
+{
+  g_return_if_fail (scope != NULL && scope->task != NULL);
+
+  scope->worker = worker;
+  g_task_set_task_data (scope->task, data, destroy);
+  g_atomic_int_set (&scope->unref_when_done, TRUE);
+  nuvashalauncher_task_scope_ref (scope);
+  g_task_run_in_thread (scope->task, scope_worker_thread);
 }

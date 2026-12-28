@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "java-download-private.h"
+#include "util/task.h"
 #include "util/fs.h"
 #include "java.h"
 #include "java-private.h"
@@ -561,7 +562,6 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED,
   InstallState *state = user_data;
   g_autoptr (GError) error = NULL;
   ExtractJob *job;
-  g_autoptr (GTask) worker_task = NULL;
 
   if (!nuvashalauncher_download_file_finish (result, &error))
     {
@@ -587,11 +587,9 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED,
   job->target_dir = g_strdup (state->target_dir);
   job->dir_name = nuvashalauncher_java_download_install_dir_name (state->release);
 
-  worker_task = g_task_new (NULL,
-                            nuvashalauncher_task_scope_get_cancellable (state->scope),
-                            on_extract_done, state);
-  g_task_set_task_data (worker_task, job, extract_job_free);
-  g_task_run_in_thread (worker_task, extract_worker);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (state->scope), on_extract_done, state),
+    extract_worker, job, extract_job_free);
 }
 
 NuvashaLauncherTaskScope *

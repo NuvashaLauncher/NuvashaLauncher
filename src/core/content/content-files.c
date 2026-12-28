@@ -187,6 +187,7 @@ nuvashalauncher_content_delete_async (GFile *file, int io_priority,
         G_FILE_TYPE_DIRECTORY)
     {
       g_autoptr (GTask) task = g_task_new (file, cancellable, callback, user_data);
+      nuvashalauncher_task_scope_attach_task (task);
       g_task_set_source_tag (task, (gpointer) delete_dir_tag);
       g_task_run_in_thread (task, delete_directory_thread);
       return;

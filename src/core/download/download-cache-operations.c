@@ -142,15 +142,12 @@ void
 global_cache_copy (DownloadRequest *request)
 {
   GlobalCacheCopyData *data = g_new0 (GlobalCacheCopyData, 1);
-  g_autoptr (GTask) task = g_task_new (NULL,
-                                       g_task_get_cancellable (request->task),
-                                       global_cache_copy_thread_ready, request);
-
   data->dest_path = g_strdup (request->dest_path);
   data->global_cache_path = g_strdup (request->global_cache_path);
   data->cache_dir = g_path_get_dirname (request->global_cache_path);
-  g_task_set_task_data (task, data, (GDestroyNotify) global_cache_copy_data_free);
-  g_task_run_in_thread (task, global_cache_copy_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), global_cache_copy_thread_ready, request),
+    global_cache_copy_thread, data, (GDestroyNotify) global_cache_copy_data_free);
 }
 
 static gboolean
@@ -217,14 +214,11 @@ static void
 global_cache_restore (DownloadRequest *request)
 {
   GlobalCacheRestoreData *data = g_new0 (GlobalCacheRestoreData, 1);
-  g_autoptr (GTask) task = g_task_new (NULL,
-                                       g_task_get_cancellable (request->task),
-                                       global_cache_restore_thread_ready, request);
-
   data->global_cache_path = g_strdup (request->global_cache_path);
   data->dest_path = g_strdup (request->dest_path);
-  g_task_set_task_data (task, data, (GDestroyNotify) global_cache_restore_data_free);
-  g_task_run_in_thread (task, global_cache_restore_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), global_cache_restore_thread_ready, request),
+    global_cache_restore_thread, data, (GDestroyNotify) global_cache_restore_data_free);
 }
 
 static void
@@ -394,16 +388,13 @@ json_cache_start (DownloadRequest *request)
   request->cache_path = nuvashalauncher_download_api_cache_path (request);
   {
     CacheParseTask *state = g_new0 (CacheParseTask, 1);
-    g_autoptr (GTask) parse_task = NULL;
 
     state->cache_path = g_strdup (request->cache_path);
     state->expiration = (gint64) request->cache_expiration;
 
-    parse_task = g_task_new (NULL, g_task_get_cancellable (request->task),
-                             cache_parse_ready, request);
-    g_task_set_task_data (parse_task, state,
-                          (GDestroyNotify) cache_parse_task_free);
-    g_task_run_in_thread (parse_task, cache_parse_worker);
+    nuvashalauncher_task_scope_run_worker (
+      nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), cache_parse_ready, request),
+      cache_parse_worker, state, (GDestroyNotify) cache_parse_task_free);
   }
 }
 

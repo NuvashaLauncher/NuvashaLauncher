@@ -7,6 +7,7 @@
 /* Download JSON response handling. */
 
 #include "download-private.h"
+#include "util/task.h"
 #include "util/fs.h"
 
 #include <fcntl.h>
@@ -197,7 +198,6 @@ nuvashalauncher_download_json_process_body (DownloadRequest *request, GBytes *bo
     request->stale_json != NULL && status == SOUP_STATUS_NOT_MODIFIED;
   gboolean encode_cache = request->api_cache && request->cache_path != NULL;
   JsonProcessTask *state = NULL;
-  g_autoptr (GTask) parse_task = NULL;
 
   if (!is_not_modified)
     {
@@ -263,11 +263,9 @@ nuvashalauncher_download_json_process_body (DownloadRequest *request, GBytes *bo
         state->etag = g_strdup (request->response_etag);
     }
 
-  parse_task = g_task_new (NULL, g_task_get_cancellable (request->task),
-                           json_process_body_ready, request);
-  g_task_set_task_data (parse_task, state,
-                        (GDestroyNotify) json_process_task_free);
-  g_task_run_in_thread (parse_task, json_process_body_worker);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), json_process_body_ready, request),
+    json_process_body_worker, state, (GDestroyNotify) json_process_task_free);
 }
 
 void

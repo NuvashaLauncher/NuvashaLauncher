@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "modpack-install-private.h"
+#include "util/task.h"
 #include "app/errors.h"
 #include "content/content-index.h"
 #include "download/download.h"
@@ -204,7 +205,6 @@ modpack_install_seed_manifest_indexes (InstallRun *run)
   GPtrArray *stat_entries =
     g_ptr_array_new_with_free_func ((GDestroyNotify) index_stat_entry_free);
   IndexStatTaskData *data = g_new0 (IndexStatTaskData, 1);
-  g_autoptr (GTask) task = NULL;
 
   for (guint i = 0; i < run->files->len; i++)
     {
@@ -218,10 +218,9 @@ modpack_install_seed_manifest_indexes (InstallRun *run)
   data->run = run;
   data->stat_entries = stat_entries;
 
-  task = g_task_new (NULL, run->cancellable, modpack_stat_indexes_ready, data);
-  g_task_set_task_data (task, g_ptr_array_ref (stat_entries),
-                        (GDestroyNotify) g_ptr_array_unref);
-  g_task_run_in_thread (task, modpack_stat_indexes_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, run->cancellable, modpack_stat_indexes_ready, data),
+    modpack_stat_indexes_thread, g_ptr_array_ref (stat_entries), (GDestroyNotify) g_ptr_array_unref);
 }
 
 static void
@@ -433,17 +432,15 @@ modpack_install_dispatch_download (InstallFileOp *op)
 
   {
     DispatchMkdirData *mkdir_data = g_new0 (DispatchMkdirData, 1);
-    g_autoptr (GTask) task = NULL;
 
     mkdir_data->dest = g_build_filename (run->temp, file->path, NULL);
     mkdir_data->parent = g_path_get_dirname (mkdir_data->dest);
     mkdir_data->url = g_strdup (url);
     mkdir_data->op = op;
 
-    task = g_task_new (NULL, run->children_cancellable,
-                       dispatch_mkdir_ready, mkdir_data);
-    g_task_set_task_data (task, mkdir_data, NULL);
-    g_task_run_in_thread (task, dispatch_mkdir_thread);
+    nuvashalauncher_task_scope_run_worker (
+      nuvashalauncher_task_scope_new (NULL, run->children_cancellable, dispatch_mkdir_ready, mkdir_data),
+      dispatch_mkdir_thread, mkdir_data, NULL);
   }
 }
 
@@ -591,16 +588,14 @@ install_file_done (GObject *source G_GNUC_UNUSED,
 
   {
     InstallFileStatData *stat_data = g_new0 (InstallFileStatData, 1);
-    g_autoptr (GTask) task = NULL;
 
     stat_data->dest = g_build_filename (run->temp, file->path, NULL);
     stat_data->max_size = op->max_size;
     stat_data->op = op;
 
-    task = g_task_new (NULL, run->children_cancellable,
-                       install_file_stat_ready, stat_data);
-    g_task_set_task_data (task, stat_data, NULL);
-    g_task_run_in_thread (task, install_file_stat_thread);
+    nuvashalauncher_task_scope_run_worker (
+      nuvashalauncher_task_scope_new (NULL, run->children_cancellable, install_file_stat_ready, stat_data),
+      install_file_stat_thread, stat_data, NULL);
   }
 }
 

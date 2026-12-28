@@ -3,6 +3,7 @@
  */
 
 #include "launcher-private.h"
+#include "util/task.h"
 #include "app/errors.h"
 #include "accounts/accounts.h"
 #include "accounts/auth-microsoft.h"
@@ -502,7 +503,6 @@ run_the_game (NuvashaLauncher *self)
                                ? self->active_quick_play_server : NULL;
 
   LaunchGamePlan *plan = g_new0 (LaunchGamePlan, 1);
-  g_autoptr (GTask) worker = NULL;
 
   plan->launcher = g_object_ref (self);
   plan->generation = self->launch_generation;
@@ -518,10 +518,9 @@ run_the_game (NuvashaLauncher *self)
   plan->find_xrandr = need_xrandr;
   plan->legacy_server = g_strdup (legacy_server);
 
-  worker = g_task_new (NULL, self->preparation.cancellable,
-                       on_launch_tools_ready, plan);
-  g_task_set_task_data (worker, plan, launch_game_plan_free);
-  g_task_run_in_thread (worker, launch_tools_lookup_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, self->preparation.cancellable, on_launch_tools_ready, plan),
+    launch_tools_lookup_thread, plan, launch_game_plan_free);
 }
 
 typedef struct {

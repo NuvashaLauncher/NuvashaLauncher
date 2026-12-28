@@ -98,9 +98,9 @@ save_server_snapshot (NuvashaLauncherServersPage *self, NuvashaLauncherNbtTag *r
   op->path = g_strdup (self->servers_dat_path);
   op->root = root;
   /* Detached saves during disposal must not retain the page. */
-  nuvashalauncher_task_run_worker (callback ? self : NULL, NULL,
-                                  servers_save_thread, op, (GDestroyNotify) servers_save_op_free,
-                                  callback, NULL);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (callback ? self : NULL, NULL, callback, NULL),
+    servers_save_thread, op, (GDestroyNotify) servers_save_op_free);
 }
 
 static void
@@ -237,9 +237,9 @@ nuvashalauncher_servers_page_reload (NuvashaLauncherServersPage *self)
     }
 
   self->load_cancellable = g_cancellable_new ();
-  nuvashalauncher_task_run_worker (self, self->load_cancellable,
-                                  servers_load_thread, g_strdup (self->servers_dat_path), g_free,
-                                  on_servers_load_done, NULL);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (self, self->load_cancellable, on_servers_load_done, NULL),
+    servers_load_thread, g_strdup (self->servers_dat_path), g_free);
 }
 
 static void

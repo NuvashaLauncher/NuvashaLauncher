@@ -10,6 +10,7 @@
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "minecraft/nbt.h"
+#include "minecraft/world-import.h"
 #include "widgets/ui-feedback.h"
 
 #include <errno.h>
@@ -160,9 +161,9 @@ on_rename_world_response (GObject      *source,
       op->new_name = g_strdup (new_name);
       if (d->page->instance != NULL)
         nuvashalauncher_instance_track_file_change (d->page->instance, TRUE);
-      nuvashalauncher_task_run_worker (d->page, NULL,
-                                      rename_world_thread, op, (GDestroyNotify) rename_world_op_free,
-                                      on_world_change_done, NULL);
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (d->page, NULL, on_world_change_done, NULL),
+        rename_world_thread, op, (GDestroyNotify) rename_world_op_free);
     }
   rename_world_data_free (d);
 }
@@ -248,23 +249,6 @@ copy_dir_recursive (const char *src, const char *dst, GError **error)
   return TRUE;
 }
 
-char *
-worlds_page_unique_folder_in (const char *parent, const char *base_name)
-{
-  g_autofree char *candidate = g_build_filename (parent, base_name, NULL);
-  if (!g_file_test (candidate, G_FILE_TEST_EXISTS))
-    return g_strdup (base_name);
-
-  for (int i = 1; i < 1000; i++)
-    {
-      g_autofree char *name = g_strdup_printf ("%s (%d)", base_name, i);
-      g_autofree char *path = g_build_filename (parent, name, NULL);
-      if (!g_file_test (path, G_FILE_TEST_EXISTS))
-        return g_steal_pointer (&name);
-    }
-  return g_strdup_printf ("%s_%ld", base_name, (long) g_get_real_time ());
-}
-
 typedef struct
 {
   char *src_path;
@@ -320,7 +304,7 @@ worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
     return;
 
   g_autofree char *copy_base = g_strdup_printf ("%s Copy", w->folder_name);
-  g_autofree char *dest_folder = worlds_page_unique_folder_in (self->saves_dir, copy_base);
+  g_autofree char *dest_folder = nuvashalauncher_world_unique_folder (self->saves_dir, copy_base);
   DuplicateWorldOp *op = g_new0 (DuplicateWorldOp, 1);
 
   op->src_path = g_strdup (w->path);
@@ -329,9 +313,9 @@ worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 
   if (self->instance != NULL)
     nuvashalauncher_instance_track_file_change (self->instance, TRUE);
-  nuvashalauncher_task_run_worker (self, NULL,
-                                  duplicate_world_thread, op, (GDestroyNotify) duplicate_world_op_free,
-                                  on_world_change_done, NULL);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (self, NULL, on_world_change_done, NULL),
+    duplicate_world_thread, op, (GDestroyNotify) duplicate_world_op_free);
 }
 
 void
@@ -399,9 +383,9 @@ on_delete_world_response (GObject      *source,
     {
       if (d->page->instance != NULL)
         nuvashalauncher_instance_track_file_change (d->page->instance, TRUE);
-      nuvashalauncher_task_run_worker (d->page, NULL,
-                                      delete_world_thread, g_steal_pointer (&d->world_path), g_free,
-                                      on_delete_world_done, NULL);
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (d->page, NULL, on_delete_world_done, NULL),
+        delete_world_thread, g_steal_pointer (&d->world_path), g_free);
     }
   delete_world_data_free (d);
 }

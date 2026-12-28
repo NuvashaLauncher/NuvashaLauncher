@@ -372,6 +372,8 @@ nuvashalauncher_accounts_load_async (NuvashaLauncherAccounts *self,
   g_return_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self));
 
   GTask *task = g_task_new (self, cancellable, callback, user_data);
+
+  nuvashalauncher_task_scope_attach_task (task);
   nuvashalauncher_secret_store_load_async (cancellable, on_accounts_load_ready, task);
 }
 
@@ -403,6 +405,8 @@ nuvashalauncher_accounts_flush_async (NuvashaLauncherAccounts *self,
   g_return_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self));
 
   GTask *task = g_task_new (self, cancellable, callback, user_data);
+
+  nuvashalauncher_task_scope_attach_task (task);
 
   if (g_task_return_error_if_cancelled (task))
     {
@@ -911,6 +915,8 @@ nuvashalauncher_accounts_refresh_async (NuvashaLauncherAccounts *self,
   g_return_if_fail (id != NULL);
 
   g_autoptr (GTask) waiter = g_task_new (self, cancellable, callback, user_data);
+
+  nuvashalauncher_task_scope_attach_task (waiter);
   const NuvashaLauncherAccount *account = nuvashalauncher_accounts_find (self, id);
 
   if (g_task_return_error_if_cancelled (waiter))

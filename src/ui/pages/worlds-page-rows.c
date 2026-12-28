@@ -79,9 +79,9 @@ static void
 start_reorder_batch (NuvashaLauncherWorldsPage *self, GPtrArray *updates)
 {
   self->reorder_in_flight = TRUE;
-  nuvashalauncher_task_run_worker (self, NULL,
-                                  reorder_worlds_thread, updates, (GDestroyNotify) g_ptr_array_unref,
-                                  on_reorder_worlds_done, NULL);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (self, NULL, on_reorder_worlds_done, NULL),
+    reorder_worlds_thread, updates, (GDestroyNotify) g_ptr_array_unref);
 }
 
 static void

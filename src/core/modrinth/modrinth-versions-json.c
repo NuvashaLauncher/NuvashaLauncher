@@ -82,7 +82,7 @@ file_from_node (JsonNode *node)
   file->url = g_steal_pointer (&url);
   file->sha1 = g_steal_pointer (&sha1);
   file->sha512 = g_steal_pointer (&sha512);
-  file->primary = nuvashalauncher_json_boolean (node, "primary", FALSE);
+  file->primary = nuvashalauncher_json_object_get_boolean (nuvashalauncher_json_object_of (node), "primary", FALSE);
   file->size = (goffset) nuvashalauncher_json_int (node, "size", 0);
 
   return file;

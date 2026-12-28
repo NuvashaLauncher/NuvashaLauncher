@@ -165,9 +165,9 @@ servers_page_bind_icon (NuvashaLauncherServersPage *self,
     }
   req->icon_b64 = g_strdup (icon_b64);
 
-  nuvashalauncher_task_run_worker (icon, cancellable,
-                                  server_icon_decode_thread, g_strdup (icon_b64), g_free,
-                                  on_server_icon_decoded, req);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (icon, cancellable, on_server_icon_decoded, req),
+    server_icon_decode_thread, g_strdup (icon_b64), g_free);
 }
 
 /* ---------------------------------------------------------- *

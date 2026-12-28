@@ -208,7 +208,7 @@ parse_latest_asset_response (JsonParser *parser,
           !java_download_is_valid_sha256_hex (checksum))
         continue;
 
-      gint64 size = nuvashalauncher_json_int64_or_zero (pkg, "size");
+      gint64 size = nuvashalauncher_json_object_get_int (pkg, "size", 0);
       const char *release_name = json_string_field (item, "release_name");
       JsonObject *version = json_object_field (item, "version");
       const char *semver = nuvashalauncher_json_nonempty_string (version, "semver");

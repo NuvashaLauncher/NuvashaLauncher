@@ -3,6 +3,7 @@
  */
 
 #include "config.h"
+#include "util/task.h"
 #include "desktop-shortcut.h"
 #include "util/fs.h"
 
@@ -664,9 +665,9 @@ nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance
 
   if (!is_running_in_flatpak ())
     {
-      g_autoptr (GTask) task = g_task_new (NULL, cancellable, callback, user_data);
-      g_task_set_task_data (task, op, shortcut_async_op_free);
-      g_task_run_in_thread (task, native_shortcut_thread);
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (NULL, cancellable, callback, user_data),
+        native_shortcut_thread, op, shortcut_async_op_free);
       return;
     }
 
@@ -679,6 +680,7 @@ nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance
     file_base, op->instance_id, target_world, target_server, offline_username);
   op->desktop_file_id = g_strdup_printf (NUVASHALAUNCHER_APP_ID ".%s", raw_filename);
   op->task = g_task_new (NULL, cancellable, callback, user_data);
+  nuvashalauncher_task_scope_attach_task (op->task);
 
   g_bus_get (G_BUS_TYPE_SESSION, cancellable, on_portal_bus_ready, op);
 }

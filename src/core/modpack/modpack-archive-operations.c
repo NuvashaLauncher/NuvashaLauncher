@@ -132,7 +132,6 @@ nuvashalauncher_modpack_verify_file_async (const NuvashaLauncherModpackFile *fil
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  g_autoptr (GTask) worker = NULL;
   VerifyRun *run = NULL;
 
   g_return_val_if_fail (file != NULL, NULL);
@@ -154,10 +153,9 @@ nuvashalauncher_modpack_verify_file_async (const NuvashaLauncherModpackFile *fil
   run->sha512 = g_strdup (file->sha512);
   run->scope = nuvashalauncher_task_scope_ref (scope);
 
-  worker = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
-                       verify_file_done, run);
-  g_task_set_task_data (worker, run, NULL);
-  g_task_run_in_thread (worker, verify_file_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope), verify_file_done, run),
+    verify_file_thread, run, NULL);
 
   return g_steal_pointer (&scope);
 }

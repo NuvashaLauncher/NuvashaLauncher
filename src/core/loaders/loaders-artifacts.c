@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "util/json.h"
+#include "util/task.h"
 #include "loaders-private.h"
 #include "download/download.h"
 #include "download/downloads.h"
@@ -522,10 +523,9 @@ batch_dispatch (ArtifactBatch *batch)
           op->files = g_steal_pointer (&unpack_files);
           g_ptr_array_set_free_func (op->files, install_file_free);
           batch->in_flight++;
-          g_autoptr (GTask) task =
-            g_task_new (NULL, batch->children_cancellable, unpack_batch_ready, op);
-          g_task_set_task_data (task, op, NULL);
-          g_task_run_in_thread (task, unpack_batch_worker_thread);
+          nuvashalauncher_task_scope_run_worker (
+            nuvashalauncher_task_scope_new (NULL, batch->children_cancellable, unpack_batch_ready, op),
+            unpack_batch_worker_thread, op, NULL);
           return;
         }
       else if (unpack_files != NULL && unpack_files->len > 0)
@@ -560,10 +560,9 @@ batch_dispatch (ArtifactBatch *batch)
       if (file->kind == FILE_UNPACK)
         {
           op->installer = g_strdup (request->installer);
-          g_autoptr (GTask) worker =
-            g_task_new (NULL, batch->children_cancellable, unpack_ready, op);
-          g_task_set_task_data (worker, op, NULL);
-          g_task_run_in_thread (worker, unpack_worker_thread);
+          nuvashalauncher_task_scope_run_worker (
+            nuvashalauncher_task_scope_new (NULL, batch->children_cancellable, unpack_ready, op),
+            unpack_worker_thread, op, NULL);
           continue;
         }
 

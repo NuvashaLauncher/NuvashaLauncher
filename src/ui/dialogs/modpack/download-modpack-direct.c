@@ -411,9 +411,9 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
   w->instance = g_object_ref (instance);
   w->dest_dir = g_steal_pointer (&dest_dir);
 
-  nuvashalauncher_task_run_worker (NULL, NULL,
-                                  cf_pack_finalize_thread, w, cf_pack_finalize_work_free,
-                                  on_cf_pack_finalize_done, w);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, NULL, on_cf_pack_finalize_done, w),
+    cf_pack_finalize_thread, w, cf_pack_finalize_work_free);
 }
 
 static void cf_pack_pump (CfPackDownloadState *st);
@@ -692,9 +692,9 @@ start_cf_pack_extract (DirectModpackJob *job, const char *zip_path)
   CfPackExtractWork *w = g_new0 (CfPackExtractWork, 1);
   w->job = job;
   w->zip_path = g_strdup (zip_path);
-  nuvashalauncher_task_run_worker (
-    NULL, job->download != NULL ? nuvashalauncher_download_get_cancellable (job->download) : NULL,
-    cf_pack_extract_thread, w, cf_pack_extract_work_free, on_cf_pack_extract_done, w);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, job->download != NULL ? nuvashalauncher_download_get_cancellable (job->download) : NULL, on_cf_pack_extract_done, w),
+    cf_pack_extract_thread, w, cf_pack_extract_work_free);
 }
 
 static void

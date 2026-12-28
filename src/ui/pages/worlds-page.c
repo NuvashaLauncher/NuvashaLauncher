@@ -106,9 +106,9 @@ nuvashalauncher_worlds_page_reload (NuvashaLauncherWorldsPage *self)
     }
 
   self->reload_cancellable = g_cancellable_new ();
-  nuvashalauncher_task_run_worker (self, self->reload_cancellable,
-                                  worlds_reload_thread, g_strdup (self->saves_dir), g_free,
-                                  on_worlds_reload_done, NULL);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (self, self->reload_cancellable, on_worlds_reload_done, NULL),
+    worlds_reload_thread, g_strdup (self->saves_dir), g_free);
 }
 
 static void

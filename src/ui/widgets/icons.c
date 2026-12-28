@@ -309,9 +309,9 @@ nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
       return;
     }
 
-  nuvashalauncher_task_run_worker (widget, cancellable,
-                                  icon_file_decode_thread, g_strdup (path), g_free,
-                                  on_icon_file_decode_ready, NULL);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (widget, cancellable, on_icon_file_decode_ready, NULL),
+    icon_file_decode_thread, g_strdup (path), g_free);
 }
 
 /* How many icons are fetched at the same time.
@@ -533,9 +533,9 @@ run_icon_scale_worker (IconLoad *load, gboolean downloaded)
   IconScaleRequest *req = g_new0 (IconScaleRequest, 1);
   req->load = load;
   req->downloaded = downloaded;
-  nuvashalauncher_task_run_worker (NULL, g_task_get_cancellable (load->task),
-                                  icon_scale_worker_thread, req, icon_scale_request_free,
-                                  icon_scale_worker_done, req);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (load->task), icon_scale_worker_done, req),
+    icon_scale_worker_thread, req, icon_scale_request_free);
 }
 
 static void

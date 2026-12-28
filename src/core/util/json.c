@@ -81,15 +81,6 @@ nuvashalauncher_json_object_get_boolean (JsonObject *object,
 }
 
 /* Index integers must be stored as JSON integers, never rounded from doubles. */
-gint64
-nuvashalauncher_json_int64_or_zero (JsonObject *object, const char *key)
-{
-  JsonNode *node = object != NULL ? json_object_get_member (object, key) : NULL;
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) || json_node_get_value_type (node) != G_TYPE_INT64)
-    return 0;
-  return json_node_get_int (node);
-}
-
 gboolean
 nuvashalauncher_json_object_try_get_int (JsonObject *object,
                                          const char *name,
@@ -166,13 +157,6 @@ nuvashalauncher_json_string (JsonNode *node, const char *name)
 {
   return nuvashalauncher_json_object_dup_string (
     nuvashalauncher_json_object_of (node), name);
-}
-
-gboolean
-nuvashalauncher_json_boolean (JsonNode *node, const char *name, gboolean fallback)
-{
-  return nuvashalauncher_json_object_get_boolean (
-    nuvashalauncher_json_object_of (node), name, fallback);
 }
 
 gint64

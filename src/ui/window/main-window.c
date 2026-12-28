@@ -153,9 +153,9 @@ nuvashalauncher_main_window_import_file (NuvashaLauncherMainWindow *self, const 
   job->manager = g_object_ref (self->model->manager);
   job->path = g_strdup (path);
 
-  nuvashalauncher_task_run_worker (NULL, NULL,
-                                  detect_import_zip_thread, g_strdup (path), g_free,
-                                  on_import_zip_detected, job);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, NULL, on_import_zip_detected, job),
+    detect_import_zip_thread, g_strdup (path), g_free);
 }
 
 static gboolean

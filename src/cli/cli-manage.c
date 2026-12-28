@@ -12,9 +12,6 @@
 #include "modpack/modpack.h"
 #include "modpack/modpack-curseforge.h"
 
-#include <glib-unix.h>
-#include <signal.h>
-
 int
 cli_change_account (const char *key, gboolean remove)
 {
@@ -153,6 +150,7 @@ typedef struct {
   GMainLoop *loop;
   gboolean success;
   NuvashaLauncherInstance *instance;
+  gboolean (*export_finish) (GAsyncResult *, GError **);
 } AsyncOpData;
 
 static void
@@ -304,73 +302,10 @@ finish_export (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer use
 {
   AsyncOpData *data = user_data;
   g_autoptr (GError) error = NULL;
-  data->success = nuvashalauncher_modpack_export_finish (result, &error);
+  data->success = data->export_finish (result, &error);
   if (error != NULL)
     g_printerr ("%s\n", nuvashalauncher_error_message (error));
   g_main_loop_quit (data->loop);
-}
-
-typedef struct {
-  char *name;
-  char *directory;
-  char *mc_version;
-  NuvashaLauncherLoader loader;
-  char *loader_version;
-  guint memory_mib;
-  char *dest_path;
-  GMainLoop *loop;
-  gboolean success;
-  GError *error;
-} CfExportWork;
-
-typedef struct {
-  GCancellable *cancellable;
-  guint source_id;
-  int signal_num;
-  int received_signal;
-} CancellableSignalWatch;
-
-static gboolean
-on_cancellable_signal (gpointer user_data)
-{
-  CancellableSignalWatch *w = user_data;
-  w->source_id = 0;
-  w->received_signal = w->signal_num;
-  if (w->cancellable != NULL)
-    g_cancellable_cancel (w->cancellable);
-  return G_SOURCE_REMOVE;
-}
-
-static void
-cf_export_thread (GTask        *task,
-                  gpointer      source_object G_GNUC_UNUSED,
-                  gpointer      task_data,
-                  GCancellable *cancellable)
-{
-  CfExportWork *w = task_data;
-  NuvashaLauncherCfExportParams params = {
-    .name = w->name,
-    .directory = w->directory,
-    .mc_version = w->mc_version,
-    .loader = w->loader,
-    .loader_version = w->loader_version,
-    .memory_mib = w->memory_mib,
-    .pack_version = NULL,
-    .author = NULL,
-  };
-  GError *err = NULL;
-  if (nuvashalauncher_cf_modpack_export_zip_params (&params, w->dest_path, cancellable, &err))
-    g_task_return_boolean (task, TRUE);
-  else
-    g_task_return_error (task, err);
-}
-
-static void
-on_cf_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *res, gpointer user_data)
-{
-  CfExportWork *w = user_data;
-  w->success = g_task_propagate_boolean (G_TASK (res), &w->error);
-  g_main_loop_quit (w->loop);
 }
 
 int
@@ -405,59 +340,21 @@ cli_export_instance (const char *key, const char *output_path, const char *forma
         }
     }
 
-  if (as_zip)
-    {
-      g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
-      g_autoptr (GCancellable) cancellable = g_cancellable_new ();
-      CfExportWork work = { .loop = loop, .dest_path = g_strdup (resolved_path) };
-      g_object_get (instance,
-                    "name", &work.name,
-                    "directory", &work.directory,
-                    "minecraft-version", &work.mc_version,
-                    "loader", &work.loader,
-                    "loader-version", &work.loader_version,
-                    "memory-mib", &work.memory_mib,
-                    NULL);
-
-      CliProgressBar progress;
-      cli_progress_init (&progress);
-      cli_progress_update (&progress, "Exporting instance", -1.0);
-
-      CancellableSignalWatch sigint_w = { cancellable, 0, SIGINT, 0 };
-      CancellableSignalWatch sigterm_w = { cancellable, 0, SIGTERM, 0 };
-      sigint_w.source_id = g_unix_signal_add (SIGINT, on_cancellable_signal, &sigint_w);
-      sigterm_w.source_id = g_unix_signal_add (SIGTERM, on_cancellable_signal, &sigterm_w);
-
-      g_autoptr (GTask) task = g_task_new (NULL, cancellable, on_cf_export_done, &work);
-      g_task_set_task_data (task, &work, NULL);
-      g_task_run_in_thread (task, cf_export_thread);
-      g_main_loop_run (loop);
-
-      g_clear_handle_id (&sigint_w.source_id, g_source_remove);
-      g_clear_handle_id (&sigterm_w.source_id, g_source_remove);
-      cli_progress_finish (&progress);
-
-      int sig = sigint_w.received_signal != 0 ? sigint_w.received_signal : sigterm_w.received_signal;
-      if (sig == 0 && !work.success && work.error != NULL)
-        g_printerr ("%s\n", nuvashalauncher_error_message (work.error));
-
-      g_clear_error (&work.error);
-      g_free (work.name);
-      g_free (work.directory);
-      g_free (work.mc_version);
-      g_free (work.loader_version);
-      g_free (work.dest_path);
-      return sig != 0 ? 128 + sig : (work.success ? 0 : 1);
-    }
-
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
-  AsyncOpData data = { .loop = loop };
+  AsyncOpData data = {
+    .loop = loop,
+    .export_finish = as_zip ? nuvashalauncher_cf_modpack_export_finish
+                            : nuvashalauncher_modpack_export_finish
+  };
   CliProgressBar progress;
   cli_progress_init (&progress);
-  NuvashaLauncherTaskScope *scope =
-    nuvashalauncher_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
-                                          FALSE, on_export_progress, &progress,
-                                          finish_export, &data);
+  cli_progress_update (&progress, "Exporting instance", -1.0);
+  NuvashaLauncherTaskScope *scope = as_zip
+    ? nuvashalauncher_cf_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
+                                              NULL, NULL, finish_export, &data)
+    : nuvashalauncher_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
+                                           FALSE, on_export_progress, &progress,
+                                           finish_export, &data);
   int sig = cli_run_scope_loop (loop, &scope);
   cli_progress_finish (&progress);
   return sig != 0 ? 128 + sig : (data.success ? 0 : 1);

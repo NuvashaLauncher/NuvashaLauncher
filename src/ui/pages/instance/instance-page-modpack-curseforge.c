@@ -233,9 +233,9 @@ static void
 cf_modpack_update_finalize (CfModpackUpdate *up)
 {
   nuvashalauncher_download_set_detail (up->download, _("Finalizing instance"));
-  nuvashalauncher_task_run_worker (NULL, NULL,
-                                  cf_update_apply_thread, up, NULL,
-                                  on_cf_update_apply_done, up);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, NULL, on_cf_update_apply_done, up),
+    cf_update_apply_thread, up, NULL);
 }
 
 static void
@@ -354,9 +354,9 @@ static void
 cf_update_start_filter (CfModpackUpdate *up)
 {
   nuvashalauncher_download_set_detail (up->download, _("Checking files"));
-  nuvashalauncher_task_run_worker (
-    NULL, nuvashalauncher_download_get_cancellable (up->download),
-    cf_update_filter_thread, up, NULL, on_cf_update_filter_done, up);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_download_get_cancellable (up->download), on_cf_update_filter_done, up),
+    cf_update_filter_thread, up, NULL);
 }
 
 static void
@@ -484,9 +484,9 @@ on_cf_update_zip_downloaded (GObject *source G_GNUC_UNUSED,
     }
 
   nuvashalauncher_download_set_detail (up->download, _("Extracting files"));
-  nuvashalauncher_task_run_worker (
-    NULL, nuvashalauncher_download_get_cancellable (up->download),
-    cf_update_extract_thread, up, NULL, on_cf_update_extract_done, up);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_download_get_cancellable (up->download), on_cf_update_extract_done, up),
+    cf_update_extract_thread, up, NULL);
 }
 
 void

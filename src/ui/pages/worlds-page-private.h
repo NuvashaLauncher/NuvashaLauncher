@@ -54,7 +54,6 @@ gint worlds_page_compare_worlds (gconstpointer a, gconstpointer b);
 void worlds_page_on_add_world_clicked (GtkButton *button, gpointer user_data);
 
 /* worlds-page-actions.c */
-char *worlds_page_unique_folder_in (const char *parent, const char *base_name);
 void worlds_page_join_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_rename_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);

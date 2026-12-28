@@ -5,6 +5,7 @@
 /* API/file cache keys and JSON envelope parsing for the download engine. */
 
 #include "download-private.h"
+#include "util/task.h"
 #include "cache.h"
 #include "util/fs.h"
 
@@ -326,10 +327,9 @@ nuvashalauncher_download_cache_write_done (GObject *source,
       !request->api_cache_mkdir_tried)
     {
       request->api_cache_mkdir_tried = TRUE;
-      g_autoptr (GTask) task = g_task_new (
-        NULL, g_task_get_cancellable (request->task), cache_mkdir_ready, request);
-      g_task_set_task_data (task, g_path_get_dirname (request->cache_path), g_free);
-      g_task_run_in_thread (task, cache_mkdir_worker);
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), cache_mkdir_ready, request),
+        cache_mkdir_worker, g_path_get_dirname (request->cache_path), g_free);
       return;
     }
 

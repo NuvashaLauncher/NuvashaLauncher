@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "minecraft-resolve-private.h"
+#include "util/task.h"
 #include "download/download.h"
 #include "download/downloads.h"
 #include "util/fs.h"
@@ -206,10 +207,9 @@ resolve_copies (ResolveRequest *request)
 
   operation_started (request);
   {
-    GTask *worker = g_task_new (NULL, request->cancellable, virtual_copies_ready, op);
-    g_task_set_task_data (worker, op, (GDestroyNotify) virtual_copies_op_free);
-    g_task_run_in_thread (worker, virtual_copies_thread);
-    g_object_unref (worker);
+    nuvashalauncher_task_scope_run_worker (
+      nuvashalauncher_task_scope_new (NULL, request->cancellable, virtual_copies_ready, op),
+      virtual_copies_thread, op, (GDestroyNotify) virtual_copies_op_free);
   }
 }
 
@@ -376,10 +376,9 @@ assets_downloaded (ResolveRequest *request)
 
       request->asset_stamp_written = TRUE;
       operation_started (request);
-      GTask *worker = g_task_new (NULL, request->cancellable, write_asset_stamp_ready, op);
-      g_task_set_task_data (worker, op, write_asset_stamp_op_free);
-      g_task_run_in_thread (worker, write_asset_stamp_thread);
-      g_object_unref (worker);
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (NULL, request->cancellable, write_asset_stamp_ready, op),
+        write_asset_stamp_thread, op, write_asset_stamp_op_free);
       return;
     }
 
@@ -876,10 +875,9 @@ resolve_objects (ResolveRequest *request)
     load->index_sha1 = g_strdup (request->description->asset_index->sha1);
 
   operation_started (request);
-  GTask *worker = g_task_new (NULL, request->cancellable, asset_index_parsed_ready, load);
-  g_task_set_task_data (worker, load, NULL);
-  g_task_run_in_thread (worker, asset_index_parse_thread);
-  g_object_unref (worker);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, request->cancellable, asset_index_parsed_ready, load),
+    asset_index_parse_thread, load, NULL);
 }
 
 void

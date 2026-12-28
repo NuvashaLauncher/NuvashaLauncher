@@ -133,9 +133,9 @@ on_staged (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_da
       return;
     }
 
-  nuvashalauncher_task_run_worker (
-    NULL, nuvashalauncher_download_get_cancellable (update->download),
-    merge_thread, update, NULL, on_merged, update);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_download_get_cancellable (update->download), on_merged, update),
+    merge_thread, update, NULL);
 }
 
 static void

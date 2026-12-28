@@ -708,9 +708,9 @@ processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
         return;
       }
 
-    g_autoptr (GTask) reader = g_task_new (process, g_task_get_cancellable (request->task),
-                                          processor_finished, request);
-    g_task_run_in_thread (reader, read_processor_output);
+    nuvashalauncher_task_scope_run_worker (
+      nuvashalauncher_task_scope_new (process, g_task_get_cancellable (request->task), processor_finished, request),
+      read_processor_output, NULL, NULL);
   }
 }
 
@@ -725,7 +725,6 @@ stage_run (InstallRequest *request)
   const char *tool = NULL;
   g_autofree char *jar = NULL;
   ProcessorRunPrep *prep = NULL;
-  g_autoptr (GTask) worker = NULL;
 
   request->stage = STAGE_RUN;
 
@@ -822,8 +821,7 @@ stage_run (InstallRequest *request)
         prep->outputs = g_steal_pointer (&outputs);
     }
 
-  worker = g_task_new (NULL, g_task_get_cancellable (request->task),
-                       processor_main_class_ready, prep);
-  g_task_set_task_data (worker, prep, NULL);
-  g_task_run_in_thread (worker, processor_main_class_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), processor_main_class_ready, prep),
+    processor_main_class_thread, prep, NULL);
 }

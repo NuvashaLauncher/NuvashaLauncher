@@ -637,7 +637,6 @@ static void
 stage_profile (InstallRequest *request)
 {
   ProfileLoadWork *work = g_new0 (ProfileLoadWork, 1);
-  g_autoptr (GTask) worker = NULL;
 
   request->stage = STAGE_PROFILE;
   work->request = request;
@@ -645,10 +644,9 @@ stage_profile (InstallRequest *request)
   work->loader_version = g_strdup (request->loader_version);
   work->installer = g_strdup (request->installer);
 
-  worker = g_task_new (NULL, g_task_get_cancellable (request->task),
-                       stage_profile_ready, work);
-  g_task_set_task_data (worker, work, NULL);
-  g_task_run_in_thread (worker, stage_profile_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), stage_profile_ready, work),
+    stage_profile_thread, work, NULL);
 }
 
 typedef struct
@@ -771,17 +769,15 @@ static void
 install_done (InstallRequest *request)
 {
   InstallDoneWork *work = g_new0 (InstallDoneWork, 1);
-  g_autoptr (GTask) worker = NULL;
 
   work->request = request;
   work->loader = request->loader;
   work->loader_version = g_strdup (request->loader_version);
   work->patched_jar = g_strdup (request->patched_jar);
 
-  worker = g_task_new (NULL, g_task_get_cancellable (request->task),
-                       install_done_ready, work);
-  g_task_set_task_data (worker, work, NULL);
-  g_task_run_in_thread (worker, install_done_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), install_done_ready, work),
+    install_done_thread, work, NULL);
 }
 
 void

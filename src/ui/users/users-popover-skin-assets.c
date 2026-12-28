@@ -275,9 +275,9 @@ nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
   g_weak_ref_init (&load->image_ref, image);
   load->path = g_strdup (path);
 
-  nuvashalauncher_task_run_worker (NULL, NULL,
-                                  local_avatar_decode_thread, load, NULL,
-                                  local_avatar_decode_ready, load);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, NULL, local_avatar_decode_ready, load),
+    local_avatar_decode_thread, load, NULL);
   return TRUE;
 }
 

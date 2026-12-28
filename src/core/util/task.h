@@ -9,12 +9,6 @@
 
 G_BEGIN_DECLS
 
-/* One-shot workers complete with g_task_return_*(). The task owns data
- * until after callback returns. Use a scope for multi-step operations. */
-void nuvashalauncher_task_run_worker (gpointer source, GCancellable *cancellable,
-                                     GTaskThreadFunc worker, gpointer data, GDestroyNotify destroy,
-                                     GAsyncReadyCallback callback, gpointer user_data);
-
 /* TRUE when running under the test suite's fast-timer mode. */
 static inline gboolean
 nuvashalauncher_task_use_fast_timers (void)
@@ -76,7 +70,7 @@ NuvashaLauncherTaskScope *nuvashalauncher_task_scope_new_tagged (GObject *source
                                           gpointer user_data,
                                           const char *source_tag);
 #define nuvashalauncher_task_scope_new(source_object, cancellable, callback, user_data) \
-  nuvashalauncher_task_scope_new_tagged ((source_object), (cancellable), (callback), \
+  nuvashalauncher_task_scope_new_tagged ((GObject *) (source_object), (cancellable), (callback), \
                                  (user_data), G_STRFUNC)
 NuvashaLauncherTaskScope *nuvashalauncher_task_scope_ref (NuvashaLauncherTaskScope *scope);
 void nuvashalauncher_task_scope_unref (NuvashaLauncherTaskScope *scope);
@@ -146,6 +140,14 @@ void nuvashalauncher_task_scope_attach_task (GTask *task);
 void nuvashalauncher_task_scope_release_attached (GTask *task);
 GTask *nuvashalauncher_task_scope_task (const NuvashaLauncherTaskScope *scope);
 void nuvashalauncher_task_scope_take_task (NuvashaLauncherTaskScope *scope);
+
+/* Runs @worker on a thread for a scope made with nuvashalauncher_task_scope_new().
+ * The worker completes the task with g_task_return_*(). The task owns @data
+ * until after the callback returns. This hands the caller's scope reference
+ * over: the scope releases itself when the worker finishes. Take a reference
+ * first to keep a handle for cancelling. */
+void nuvashalauncher_task_scope_run_worker (NuvashaLauncherTaskScope *scope, GTaskThreadFunc worker,
+                                            gpointer data, GDestroyNotify destroy);
 
 /* Cancellable watch with caller-owned callback data. */
 guint nuvashalauncher_cancellable_watch (GCancellable  *cancellable,

@@ -143,6 +143,7 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
     g_autoptr (GTask) save_task =
       g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (probe->scope),
                   probe_save_ready, probe);
+    nuvashalauncher_task_scope_attach_task (save_task);
     g_task_set_check_cancellable (save_task, FALSE);
     g_task_set_task_data (save_task, probe, NULL);
     g_task_run_in_thread (save_task, probe_save_worker_thread);
@@ -380,6 +381,7 @@ java_probe_async_internal (const char         *executable,
 
   fast_task = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
                           fast_probe_ready, probe);
+  nuvashalauncher_task_scope_attach_task (fast_task);
   g_task_set_check_cancellable (fast_task, FALSE);
   g_task_set_task_data (fast_task, probe, NULL);
   g_task_run_in_thread (fast_task, fast_probe_thread);
@@ -543,10 +545,9 @@ probe_list_pump (ProbeList *list)
       (g_cancellable_is_cancelled (cancellable) || list->next >= list->total))
     {
       list->finished = TRUE;
-      g_autoptr (GTask) save_task =
-        g_task_new (NULL, NULL, probe_list_save_ready, list);
-      g_task_set_task_data (save_task, nuvashalauncher_java_probe_cache_file_path (), g_free);
-      g_task_run_in_thread (save_task, probe_list_save_thread);
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (NULL, NULL, probe_list_save_ready, list),
+        probe_list_save_thread, nuvashalauncher_java_probe_cache_file_path (), g_free);
     }
 }
 
@@ -952,54 +953,37 @@ candidate_scan_ready (GObject *source G_GNUC_UNUSED,
   candidate_scan_free (scan);
 }
 
+static NuvashaLauncherTaskScope *
+start_candidate_scan (CandidateScan *scan, GAsyncReadyCallback callback, gpointer user_data)
+{
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+  nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
+  scan->scope = nuvashalauncher_task_scope_ref (scope);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope), candidate_scan_ready, scan),
+    candidate_scan_thread, scan, NULL);
+  return scope;
+}
+
 NuvashaLauncherTaskScope *
 nuvashalauncher_java_detect_async (GAsyncReadyCallback callback, gpointer user_data)
 {
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   g_autoptr (GSettings) settings = nuvashalauncher_settings_open_gsettings ();
   CandidateScan *scan = g_new0 (CandidateScan, 1);
-  g_autoptr (GTask) task = NULL;
-
-  nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
-
-  scan->scope = nuvashalauncher_task_scope_ref (scope);
-  scan->use_custom_roots = FALSE;
   scan->java_home = g_strdup (g_getenv ("JAVA_HOME"));
   scan->custom = settings != NULL
                    ? g_settings_get_strv (settings, NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY)
                    : NULL;
-
-  task = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
-                     candidate_scan_ready, scan);
-  g_task_set_task_data (task, scan, NULL);
-  g_task_run_in_thread (task, candidate_scan_thread);
-
-  return g_steal_pointer (&scope);
+  return start_candidate_scan (scan, callback, user_data);
 }
 
 NuvashaLauncherTaskScope *
-nuvashalauncher_java_detect_list_async (char            **roots,
-                            GAsyncReadyCallback callback,
-                            gpointer         user_data)
+nuvashalauncher_java_detect_list_async (char **roots, GAsyncReadyCallback callback, gpointer user_data)
 {
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   CandidateScan *scan = g_new0 (CandidateScan, 1);
-  g_autoptr (GTask) task = NULL;
-
-  nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
-
-  scan->scope = nuvashalauncher_task_scope_ref (scope);
   scan->use_custom_roots = TRUE;
   scan->roots = g_strdupv (roots);
-
-  task = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
-                     candidate_scan_ready, scan);
-  g_task_set_task_data (task, scan, NULL);
-  g_task_run_in_thread (task, candidate_scan_thread);
-
-  return g_steal_pointer (&scope);
+  return start_candidate_scan (scan, callback, user_data);
 }
 
 GPtrArray *

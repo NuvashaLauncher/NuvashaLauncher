@@ -1,5 +1,6 @@
 #include "test-modpack-common.h"
 #include "loaders/loaders-private.h"
+#include "minecraft/world-import.h"
 
 static void
 install_file_free_for_test (gpointer data)
@@ -131,10 +132,42 @@ test_archive_readers_close_fds (void)
   remove_recursive (directory);
 }
 
+static void
+test_world_import (void)
+{
+  g_autofree char *dir = make_tmp_dir ();
+  g_autofree char *zip = g_build_filename (dir, "World.zip", NULL);
+  g_autofree char *level = g_build_filename (dir, "World", "level.dat", NULL);
+  g_autofree char *partial = g_build_filename (dir, "World (1)", NULL);
+  const ZipEntry entries[] = { ZIP_FILE ("level.dat", "level"), ZIP_FILE ("region/data", "data") };
+  write_zip_entries (zip, entries, G_N_ELEMENTS (entries), TRUE);
+  g_autoptr (GError) error = NULL;
+  g_assert_true (nuvashalauncher_world_import (zip, dir, &error));
+  g_assert_no_error (error);
+  g_assert_true (g_file_test (level, G_FILE_TEST_IS_REGULAR));
+
+  /* Corrupt the second local header after a valid level.dat. */
+  g_autofree char *bytes = NULL;
+  gsize len = 0;
+  g_assert_true (g_file_get_contents (zip, &bytes, &len, &error));
+  gsize offset = 4;
+  while (offset + 4 <= len && memcmp (bytes + offset, "PK\003\004", 4) != 0)
+    offset++;
+  g_assert_cmpuint (offset + 4, <=, len);
+  bytes[offset] = 'X';
+  g_assert_true (g_file_set_contents (zip, bytes, len, &error));
+  g_assert_false (nuvashalauncher_world_import (zip, dir, &error));
+  g_assert_nonnull (error);
+  g_assert_false (g_file_test (partial, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (level, G_FILE_TEST_IS_REGULAR));
+  remove_recursive (dir);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/archive/world-import", test_world_import);
   g_test_add_func ("/archive/file-descriptors-close", test_archive_readers_close_fds);
   g_test_add_func ("/loaders/artifact-queue-symlink", test_artifact_queue_does_not_trust_symlinks);
   return g_test_run ();

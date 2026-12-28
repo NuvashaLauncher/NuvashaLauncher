@@ -413,14 +413,12 @@ static void
 start_write_chunk (DownloadRequest *request, GBytes *bytes)
 {
   WriteChunkData *data = g_new0 (WriteChunkData, 1);
-  GTask *task = g_task_new (NULL, NULL, write_chunk_ready, request);
-
   data->request = request;
   data->bytes = bytes;
   request->write_in_flight = TRUE;
-  g_task_set_task_data (task, data, write_chunk_data_free);
-  g_task_run_in_thread (task, write_chunk_thread);
-  g_object_unref (task);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, NULL, write_chunk_ready, request),
+    write_chunk_thread, data, write_chunk_data_free);
 }
 
 void
@@ -610,12 +608,9 @@ verify_and_install (DownloadRequest *request)
   /* Flush (for interactive priority) and atomically rename in a worker thread
    * so fsync()/renameat() never block the main thread. */
   {
-    GTask *task = g_task_new (NULL,
-                              g_task_get_cancellable (request->task),
-                              publish_ready, request);
-    g_task_set_task_data (task, request, NULL);
-    g_task_run_in_thread (task, publish_thread);
-    g_object_unref (task);
+    nuvashalauncher_task_scope_run_worker (
+      nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), publish_ready, request),
+      publish_thread, request, NULL);
   }
 }
 
@@ -814,15 +809,13 @@ attempt_failed (DownloadRequest *request, GError *error)
        (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP && request->http_status >= 500)))
     {
       StaleJsonParse *parse = g_new0 (StaleJsonParse, 1);
-      g_autoptr (GTask) worker = NULL;
 
       parse->request = request;
       parse->json = g_steal_pointer (&request->stale_json);
       parse->fallback_error = error;
-      worker = g_task_new (NULL, g_task_get_cancellable (request->task),
-                           stale_json_parse_ready, parse);
-      g_task_set_task_data (worker, parse, stale_json_parse_free);
-      g_task_run_in_thread (worker, stale_json_parse_thread);
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), stale_json_parse_ready, parse),
+        stale_json_parse_thread, parse, stale_json_parse_free);
       return;
     }
 

@@ -622,7 +622,6 @@ nuvashalauncher_resolve_extract_natives_async (GPtrArray         *jars,
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   ExtractRequest *request;
-  GTask *worker;
 
   g_return_val_if_fail (jars != NULL, NULL);
   g_return_val_if_fail (natives_directory != NULL, NULL);
@@ -644,11 +643,9 @@ nuvashalauncher_resolve_extract_natives_async (GPtrArray         *jars,
   request->directory = g_strdup (natives_directory);
 
   g_task_set_check_cancellable (nuvashalauncher_task_scope_task (scope), FALSE);
-  worker = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
-                       extract_natives_worker_done, request);
-  g_task_set_task_data (worker, request, (GDestroyNotify) extract_request_free);
-  g_task_run_in_thread (worker, extract_natives_worker_thread);
-  g_object_unref (worker);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope), extract_natives_worker_done, request),
+    extract_natives_worker_thread, request, (GDestroyNotify) extract_request_free);
 
   return g_steal_pointer (&scope);
 }

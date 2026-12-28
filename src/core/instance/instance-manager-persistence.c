@@ -4,6 +4,7 @@
 
 /* Per-instance <dir>/instance.json persistence and discovery. */
 #include "instance-manager-private.h"
+#include "util/task.h"
 #include "instance-private.h"
 #include "util/json.h"
 #include "java/java.h"
@@ -286,9 +287,9 @@ start_deferred_save_write (NuvashaLauncherInstanceManager *self)
   batch->generation = ++self->save_generation;
   g_mutex_unlock (&self->save_io_mutex);
 
-  g_autoptr (GTask) task = g_task_new (self, NULL, on_deferred_write_done, NULL);
-  g_task_set_task_data (task, batch, save_batch_free);
-  g_task_run_in_thread (task, deferred_save_worker);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (self, NULL, on_deferred_write_done, NULL),
+    deferred_save_worker, batch, save_batch_free);
 }
 
 static gboolean
@@ -791,14 +792,15 @@ nuvashalauncher_instance_manager_load_async (NuvashaLauncherInstanceManager *sel
 
   g_autoptr (GTask) outer = g_task_new (self, cancellable, callback, user_data);
 
+  nuvashalauncher_task_scope_attach_task (outer);
+
   LoadWorkResult *res = g_new0 (LoadWorkResult, 1);
   res->metadata_path = g_strdup (self->metadata_path);
   res->instances_dir = g_strdup (self->instances_dir);
 
-  g_autoptr (GTask) inner = g_task_new (self, cancellable, on_load_worker_done,
-                                        g_steal_pointer (&outer));
-  g_task_set_task_data (inner, res, load_work_result_free);
-  g_task_run_in_thread (inner, load_worker_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (self, cancellable, on_load_worker_done, g_steal_pointer (&outer)),
+    load_worker_thread, res, load_work_result_free);
 }
 
 gboolean

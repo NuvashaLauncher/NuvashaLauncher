@@ -193,9 +193,9 @@ on_skin_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   job->directory = skin_directory_path ();
 
   GCancellable *cancellable = menu->cancellable;
-  nuvashalauncher_task_run_worker (NULL, cancellable,
-                                  skin_import_worker, job, skin_import_job_free,
-                                  on_skin_import_done, g_steal_pointer (&menu));
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, cancellable, on_skin_import_done, g_steal_pointer (&menu)),
+    skin_import_worker, job, skin_import_job_free);
 }
 
 void

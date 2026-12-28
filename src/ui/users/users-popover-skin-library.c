@@ -141,9 +141,9 @@ cache_cape_bytes_async (const char *path, GBytes *bytes)
   data->path = g_strdup (path);
   data->bytes = g_bytes_ref (bytes);
 
-  nuvashalauncher_task_run_worker (NULL, NULL,
-                                  cache_cape_write_worker, data, cache_cape_write_data_free,
-                                  NULL, NULL);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, NULL, NULL, NULL),
+    cache_cape_write_worker, data, cache_cape_write_data_free);
 }
 
 /* The Mojang default characters are never fetched or bundled. A profile
@@ -306,7 +306,7 @@ append_local_skins (GObject                         *owner,
   scan->user_data = user_data;
   scan->user_data_destroy = user_data_destroy;
 
-  nuvashalauncher_task_run_worker (NULL, cancellable,
-                                  append_local_skins_thread, NULL, NULL,
-                                  append_local_skins_done, scan);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, cancellable, append_local_skins_done, scan),
+    append_local_skins_thread, NULL, NULL);
 }

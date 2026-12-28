@@ -5,6 +5,7 @@
 /* PrismLauncher / MultiMC .zip instance importer. */
 
 #include "modpack-prism.h"
+#include "util/task.h"
 
 #include "modpack.h"
 #include "content/content-index.h"
@@ -913,12 +914,12 @@ nuvashalauncher_modpack_import_prism_zip_async (NuvashaLauncherInstanceManager *
   g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (manager));
   g_return_if_fail (zip_path != NULL && *zip_path != '\0');
 
-  g_autoptr (GTask) task = g_task_new (manager, cancellable, callback, user_data);
   PrismStageResult *r = g_new0 (PrismStageResult, 1);
   r->zip_path = g_strdup (zip_path);
   r->instances_root = g_strdup (instances_root);
-  g_task_set_task_data (task, r, prism_stage_result_free);
-  g_task_run_in_thread (task, prism_import_stage_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (manager, cancellable, callback, user_data),
+    prism_import_stage_thread, r, prism_stage_result_free);
 }
 
 NuvashaLauncherInstance *

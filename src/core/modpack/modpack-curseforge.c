@@ -7,6 +7,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "util/json.h"
+#include "util/task.h"
 #include "modpack-curseforge.h"
 
 #include "modpack.h"
@@ -1018,10 +1019,9 @@ nuvashalauncher_cf_modpack_export_async (NuvashaLauncherInstance                
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   run->scope = nuvashalauncher_task_scope_ref (scope);
-  g_autoptr (GTask) task = g_task_new (
-    NULL, nuvashalauncher_task_scope_get_cancellable (scope), NULL, NULL);
-  g_task_set_task_data (task, run, cf_export_async_run_free);
-  g_task_run_in_thread (task, cf_export_async_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope), NULL, NULL),
+    cf_export_async_thread, run, cf_export_async_run_free);
   return scope;
 }
 

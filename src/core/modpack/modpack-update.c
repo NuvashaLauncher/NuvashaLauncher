@@ -62,7 +62,7 @@ nuvashalauncher_modpack_metadata_read (const char *directory)
 
   g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (contents, (gssize) length, NULL);
   JsonObject *obj = nuvashalauncher_json_object_of (root);
-  if (nuvashalauncher_json_int64_or_zero (obj, "schema_version") != 1)
+  if (nuvashalauncher_json_object_get_int (obj, "schema_version", 0) != 1)
     return NULL;
 
   NuvashaLauncherModpackMetadata *meta = g_new0 (NuvashaLauncherModpackMetadata, 1);
@@ -84,7 +84,7 @@ nuvashalauncher_modpack_metadata_read (const char *directory)
 
   JsonObject *hashes = nuvashalauncher_json_object_get_object (obj, "hashes");
   meta->archive_sha1 = nuvashalauncher_json_object_dup_string (hashes, "sha1");
-  gint64 fingerprint = nuvashalauncher_json_int64_or_zero (hashes, "murmur2");
+  gint64 fingerprint = nuvashalauncher_json_object_get_int (hashes, "murmur2", 0);
   if (fingerprint > 0 && fingerprint <= G_MAXUINT32)
     meta->archive_murmur2 = (guint32) fingerprint;
 

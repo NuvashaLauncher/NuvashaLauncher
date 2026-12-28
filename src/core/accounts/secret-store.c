@@ -195,7 +195,7 @@ file_store_read (const char  *path,
 
   JsonObject *obj = nuvashalauncher_json_object_of (json_parser_get_root (parser));
   if (obj && (!json_object_has_member (obj, "schema_version") ||
-              nuvashalauncher_json_int64_or_zero (obj, "schema_version") == 1))
+              nuvashalauncher_json_object_get_int (obj, "schema_version", 0) == 1))
     {
       active = nuvashalauncher_json_object_dup_string (obj, "active");
       JsonArray *arr = nuvashalauncher_json_object_get_array (obj, "accounts");
@@ -568,6 +568,7 @@ nuvashalauncher_secret_store_load_async (GCancellable        *cancellable,
                                          gpointer             user_data)
 {
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
+  nuvashalauncher_task_scope_attach_task (task);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
   if (start_account_file_op (task, FILE_OP_LOAD, NULL, NULL))
@@ -648,6 +649,8 @@ nuvashalauncher_secret_store_save_account_async (const NuvashaLauncherAccount *a
 
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
+  nuvashalauncher_task_scope_attach_task (task);
+
 #ifdef NUVASHALAUNCHER_TEST_BUILD
   if (start_account_file_op (task, FILE_OP_SAVE_ACCOUNT, NULL, account))
     return;
@@ -678,6 +681,8 @@ nuvashalauncher_secret_store_save_active_async (const char          *account_id,
 
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
+  nuvashalauncher_task_scope_attach_task (task);
+
 #ifdef NUVASHALAUNCHER_TEST_BUILD
   if (start_account_file_op (task, FILE_OP_SAVE_ACTIVE, account_id, NULL))
     return;
@@ -706,6 +711,8 @@ nuvashalauncher_secret_store_remove_account_async (const char          *account_
 
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
+  nuvashalauncher_task_scope_attach_task (task);
+
 #ifdef NUVASHALAUNCHER_TEST_BUILD
   if (start_account_file_op (task, FILE_OP_REMOVE_ACCOUNT, account_id, NULL))
     return;
@@ -729,6 +736,7 @@ nuvashalauncher_secret_store_clear_active_async (GCancellable        *cancellabl
                                                  gpointer             user_data)
 {
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
+  nuvashalauncher_task_scope_attach_task (task);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
   if (start_account_file_op (task, FILE_OP_CLEAR_ACTIVE, NULL, NULL))

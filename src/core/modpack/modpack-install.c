@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "modpack-install-private.h"
+#include "util/task.h"
 #include "app/errors.h"
 #include "util/i18n.h"
 #include "util/fs.h"
@@ -380,18 +381,15 @@ modpack_install_maybe_finish_fail (InstallRun *run)
   if (temp != NULL || target != NULL)
     {
       InstallFailCleanup *cleanup = g_new0 (InstallFailCleanup, 1);
-      GTask *worker = NULL;
 
       cleanup->run = run;
       cleanup->error = error;
       cleanup->temp = temp;
       cleanup->target = target;
 
-      worker = g_task_new (NULL, NULL, install_fail_cleanup_done, cleanup);
-      g_task_set_task_data (worker, cleanup,
-                            (GDestroyNotify) install_fail_cleanup_free);
-      g_task_run_in_thread (worker, install_fail_cleanup_thread);
-      g_object_unref (worker);
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (NULL, NULL, install_fail_cleanup_done, cleanup),
+        install_fail_cleanup_thread, cleanup, (GDestroyNotify) install_fail_cleanup_free);
       return;
     }
 
@@ -698,9 +696,9 @@ overrides_extracted (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       return;
     }
 
-  g_autoptr (GTask) task = g_task_new (NULL, run->cancellable, inventory_written, run);
-  g_task_set_task_data (task, run, NULL);
-  g_task_run_in_thread (task, write_inventory);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, run->cancellable, inventory_written, run),
+    write_inventory, run, NULL);
 }
 
 

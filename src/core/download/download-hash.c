@@ -157,17 +157,15 @@ nuvashalauncher_download_hash_file_async (GFile *file, GChecksumType type,
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  g_autoptr (GTask) worker = NULL;
   HashFile *hash = g_new0 (HashFile, 1);
 
   hash->file = g_object_ref (file);
   hash->type = type;
   hash->scope = nuvashalauncher_task_scope_ref (scope);
 
-  worker = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
-                       hash_file_done, hash);
-  g_task_set_task_data (worker, hash, NULL);
-  g_task_run_in_thread (worker, hash_file_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope), hash_file_done, hash),
+    hash_file_thread, hash, NULL);
 
   return g_steal_pointer (&scope);
 }
@@ -254,7 +252,6 @@ nuvashalauncher_download_verify_file_hashes_async (GFile *file,
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  g_autoptr (GTask) worker = NULL;
   VerifyHashes *verify = g_new0 (VerifyHashes, 1);
 
   verify->file = g_object_ref (file);
@@ -264,10 +261,9 @@ nuvashalauncher_download_verify_file_hashes_async (GFile *file,
   verify->type2 = type2;
   verify->scope = nuvashalauncher_task_scope_ref (scope);
 
-  worker = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
-                       verify_hashes_done, verify);
-  g_task_set_task_data (worker, verify, NULL);
-  g_task_run_in_thread (worker, verify_hashes_thread);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope), verify_hashes_done, verify),
+    verify_hashes_thread, verify, NULL);
 
   return g_steal_pointer (&scope);
 }

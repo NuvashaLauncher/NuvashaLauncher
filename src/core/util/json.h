@@ -32,7 +32,6 @@ char       *nuvashalauncher_json_object_dup_string (JsonObject *object,
 gboolean    nuvashalauncher_json_object_get_boolean (JsonObject *object,
                                                      const char *name,
                                                      gboolean    fallback);
-gint64 nuvashalauncher_json_int64_or_zero (JsonObject *object, const char *key);
 gboolean    nuvashalauncher_json_object_try_get_int (JsonObject *object,
                                                      const char *name,
                                                      gint64     *value);
@@ -44,8 +43,6 @@ JsonObject *nuvashalauncher_json_object_get_object (JsonObject *object,
 JsonArray  *nuvashalauncher_json_object_get_array (JsonObject *object,
                                                    const char *name);
 char *nuvashalauncher_json_string (JsonNode *node, const char *name);
-gboolean nuvashalauncher_json_boolean (JsonNode *node, const char *name,
-                           gboolean fallback);
 gint64 nuvashalauncher_json_int (JsonNode *node, const char *name, gint64 fallback);
 GPtrArray *nuvashalauncher_json_string_array (JsonNode *node, const char *name);
 
