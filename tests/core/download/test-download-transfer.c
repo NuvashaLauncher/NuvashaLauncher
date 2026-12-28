@@ -236,104 +236,38 @@ test_retry_on_server_error (void)
 }
 
 static void
-test_not_found_is_not_retried (void)
+check_file_failure (const char *url, int expected_error, guint expected_hits)
 {
   g_autofree char *dir = make_test_dir ();
   g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
-  g_autofree char *url = server_url ("/missing");
   AsyncRun run = { 0 };
   AsyncCall call = { 0 };
 
   fixture.hits = 0;
-
   async_run_init (&run);
   call_file (&run, &call, url, dest, NULL, G_CHECKSUM_SHA256);
   async_run_wait (&run);
 
-  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP);
+  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR, expected_error);
   g_assert_false (call.success);
-  g_assert_cmpuint (fixture.hits, ==, 1);
+  g_assert_cmpuint (fixture.hits, ==, expected_hits);
   g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
   g_assert_cmpuint (dir_entry_count (dir), ==, 0);
-
   clear_download_test (&call, &run, dir);
-
-  g_print ("ok - a 404 fails without a retry\n");
 }
 
 static void
-test_rate_limit (void)
+test_file_failures (void)
 {
-  g_autofree char *dir = make_test_dir ();
-  g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
-  g_autofree char *url = server_url ("/limited");
-  AsyncRun run = { 0 };
-  AsyncCall call = { 0 };
+  g_autofree char *missing = server_url ("/missing");
+  g_autofree char *limited = server_url ("/limited");
 
-  fixture.hits = 0;
-
-  async_run_init (&run);
-  call_file (&run, &call, url, dest, NULL, G_CHECKSUM_SHA256);
-  async_run_wait (&run);
-
-  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                  NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED);
-  g_assert_false (call.success);
-  /* Retry-After: 0 makes every wait immediate, the attempts remain. */
-  g_assert_cmpuint (fixture.hits, ==, 3);
-  g_assert_cmpuint (dir_entry_count (dir), ==, 0);
-
-  clear_download_test (&call, &run, dir);
-
-  g_print ("ok - a rate limited answer retries and gives up as 429\n");
-}
-
-static void
-test_invalid_url (void)
-{
-  g_autofree char *dir = make_test_dir ();
-  g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
-  AsyncRun run = { 0 };
-  AsyncCall call = { 0 };
-
-  fixture.hits = 0;
-
-  async_run_init (&run);
-  call_file (&run, &call, "not a url at all", dest, NULL, G_CHECKSUM_SHA256);
-  async_run_wait (&run);
-
-  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID);
-  g_assert_cmpuint (fixture.hits, ==, 0);
-  g_assert_cmpuint (dir_entry_count (dir), ==, 0);
-
-  clear_download_test (&call, &run, dir);
-
-  g_print ("ok - an unusable url fails before any request\n");
-}
-
-static void
-test_connection_refused (void)
-{
-  g_autofree char *dir = make_test_dir ();
-  g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
-  AsyncRun run = { 0 };
-  AsyncCall call = { 0 };
-
-  fixture.hits = 0;
-
-  async_run_init (&run);
-  call_file (&run, &call, "http://127.0.0.1:1/file", dest, NULL,
-             G_CHECKSUM_SHA256);
-  async_run_wait (&run);
-
-  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK);
-  g_assert_false (call.success);
-  g_assert_cmpuint (fixture.hits, ==, 0);
-  g_assert_cmpuint (dir_entry_count (dir), ==, 0);
-
-  clear_download_test (&call, &run, dir);
-
-  g_print ("ok - a refused connection is a network error\n");
+  check_file_failure (missing, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP, 1);
+  /* Retry-After is zero, so all three attempts run without delay. */
+  check_file_failure (limited, NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED, 3);
+  check_file_failure ("not a url at all", NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID, 0);
+  check_file_failure ("http://127.0.0.1:1/file", NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK, 0);
+  g_print ("ok - download failures respect retry limits and leave no files\n");
 }
 
 static void
@@ -429,10 +363,7 @@ main (void)
   test_cancellation ();
   test_cancellation_before_start ();
   test_retry_on_server_error ();
-  test_not_found_is_not_retried ();
-  test_rate_limit ();
-  test_invalid_url ();
-  test_connection_refused ();
+  test_file_failures ();
   test_malformed_json_is_not_retried ();
   test_redirects ();
   finish_download_tests (root);

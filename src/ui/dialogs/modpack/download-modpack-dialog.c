@@ -11,7 +11,6 @@
 
 #include "config.h"
 #include "download-modpack-dialog-private.h"
-#include "content/content-format.h"
 
 #include "dialogs/dialogs.h"
 #include "download/downloads.h"

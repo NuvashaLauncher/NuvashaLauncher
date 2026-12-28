@@ -7,7 +7,6 @@
 #include "download-modpack-dialog-private.h"
 #include "curseforge/curseforge.h"
 #include "util/settings.h"
-#include "content/content-format.h"
 #include "download/downloads.h"
 #include "download/download.h"
 #include "widgets/ui-feedback.h"

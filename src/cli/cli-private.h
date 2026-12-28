@@ -60,7 +60,7 @@ int cli_list_java (gboolean json_output);
 /* cli-manage.c */
 void cli_print_instance (NuvashaLauncherInstance *instance, gboolean json_output);
 /* Borrowed from manager. Reports load and lookup failures on stderr. */
-NuvashaLauncherInstance *cli_load_instance (NuvashaLauncherInstanceManager *manager, const char *key);
+NuvashaLauncherInstance *cli_load_instance (NuvashaLauncherContext *ctx, const char *key);
 int cli_change_account (const char *key, gboolean remove);
 int cli_add_offline_account (const char *name);
 int cli_create_instance (const char *name, const char *mc_version,

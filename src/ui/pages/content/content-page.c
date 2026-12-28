@@ -12,7 +12,6 @@
 #include "config.h"
 #include "content-page.h"
 #include "content/content-index.h"
-#include "content/content-format.h"
 #include "widgets/ui-feedback.h"
 #include "download/download.h"
 #include "download/downloads.h"

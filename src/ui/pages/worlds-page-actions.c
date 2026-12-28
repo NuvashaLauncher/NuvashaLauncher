@@ -116,7 +116,7 @@ rename_world_thread (GTask        *task,
 }
 
 static void
-on_rename_world_done (GObject *source, GAsyncResult *result,
+on_world_change_done (GObject *source, GAsyncResult *result,
                       gpointer user_data G_GNUC_UNUSED)
 {
   NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
@@ -158,7 +158,7 @@ on_rename_world_response (GObject      *source,
 
       op->level_dat_path = g_steal_pointer (&d->level_dat_path);
       op->new_name = g_strdup (new_name);
-      task = g_task_new (d->page, NULL, on_rename_world_done, NULL);
+      task = g_task_new (d->page, NULL, on_world_change_done, NULL);
       g_task_set_task_data (task, op, (GDestroyNotify) rename_world_op_free);
       if (d->page->instance != NULL)
         nuvashalauncher_instance_track_file_change (d->page->instance, TRUE);
@@ -313,24 +313,6 @@ duplicate_world_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
   g_task_return_boolean (task, TRUE);
 }
 
-static void
-on_duplicate_world_done (GObject *source, GAsyncResult *result,
-                         gpointer user_data G_GNUC_UNUSED)
-{
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
-  if (self->instance != NULL)
-    nuvashalauncher_instance_track_file_change (self->instance, FALSE);
-  g_autoptr (GError) error = NULL;
-
-  if (!g_task_propagate_boolean (G_TASK (result), &error))
-    {
-      nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), error);
-      return;
-    }
-
-  nuvashalauncher_worlds_page_reload (self);
-}
-
 void
 worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 {
@@ -346,7 +328,7 @@ worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
   op->dest_path = g_build_filename (self->saves_dir, dest_folder, NULL);
   op->copy_title = g_strdup_printf ("%s (%s)", w->name, _("Copy"));
 
-  task = g_task_new (self, NULL, on_duplicate_world_done, NULL);
+  task = g_task_new (self, NULL, on_world_change_done, NULL);
   g_task_set_task_data (task, op, (GDestroyNotify) duplicate_world_op_free);
   if (self->instance != NULL)
     nuvashalauncher_instance_track_file_change (self->instance, TRUE);

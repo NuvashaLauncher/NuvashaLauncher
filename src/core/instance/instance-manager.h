@@ -251,16 +251,6 @@ gboolean nuvashalauncher_instance_manager_delete_finish (NuvashaLauncherInstance
                                              GAsyncResult *result,
                                              GError **error);
 
-/* Opens the instance directory with the default file manager. */
-NuvashaLauncherTaskScope *nuvashalauncher_instance_manager_open_folder_async (NuvashaLauncherInstanceManager *self,
-                                                       NuvashaLauncherInstance *instance,
-                                                       GAsyncReadyCallback callback,
-                                                       gpointer user_data);
-
-gboolean nuvashalauncher_instance_manager_open_folder_finish (NuvashaLauncherInstanceManager *self,
-                                                  GAsyncResult *result,
-                                                  GError **error);
-
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_INSTANCE_MANAGER_H */

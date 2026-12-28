@@ -36,7 +36,6 @@ core_test_sources = [
   'core/content/test-content-index.c',
   'core/content/test-content-metadata.c',
   'core/content/test-content-models.c',
-  'core/content/test-unit-content-format.c',
   'core/curseforge/test-curseforge-api.c',
   'core/curseforge/test-curseforge-network.c',
   'core/download/test-cache.c',

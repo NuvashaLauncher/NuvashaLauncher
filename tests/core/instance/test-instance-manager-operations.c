@@ -54,17 +54,6 @@ delete_finished (GObject *source, GAsyncResult *result, gpointer user_data)
 }
 
 static void
-open_folder_finished (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  AsyncCall *call = user_data;
-  call->success = nuvashalauncher_instance_manager_open_folder_finish (
-    NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &call->error);
-  nuvashalauncher_task_scope_unref (call->operation);
-  call->operation = NULL;
-  g_main_loop_quit (call->loop);
-}
-
-static void
 change_directory_finished (GObject *source, GAsyncResult *result,
                             gpointer user_data)
 {
@@ -336,45 +325,7 @@ test_duplicate_without_directory (void)
 
 
 static void
-test_delete_metadata_only (void)
-{
-  g_autofree char *data_dir = make_tmp_dir ();
-  g_autoptr (GError) error = NULL;
-
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (data_dir);
-
-  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Kept");
-
-  g_autofree char *directory = prop_string (instance, "directory");
-
-  AsyncCall call = { 0 };
-  call.loop = g_main_loop_new (NULL, FALSE);
-
-   call.operation = nuvashalauncher_instance_manager_delete_async (
-     manager, instance, FALSE, delete_finished, &call);
-  async_call_run (&call);
-  g_assert_no_error (call.error);
-  g_assert_true (call.success);
-
-  g_assert_cmpuint (manager_count (manager), ==, 0);
-  g_assert_true (g_file_test (directory, G_FILE_TEST_IS_DIR));
-
-  g_autoptr (NuvashaLauncherInstanceManager) fresh = nuvashalauncher_instance_manager_new (data_dir);
-  g_assert_true (nuvashalauncher_instance_manager_load (fresh, &error));
-  g_assert_no_error (error);
-  g_assert_cmpuint (manager_count (fresh), ==, 0);
-
-  async_call_clear (&call);
-  g_object_unref (instance);
-  remove_recursive (data_dir);
-
-  g_print ("ok - delete keeps the directory on request\n");
-}
-
-
-static void
-test_delete_with_directory (void)
+test_delete_instance (gboolean delete_files)
 {
   g_autofree char *data_dir = make_tmp_dir ();
   g_autoptr (GError) error = NULL;
@@ -393,14 +344,20 @@ test_delete_with_directory (void)
   AsyncCall call = { 0 };
   call.loop = g_main_loop_new (NULL, FALSE);
 
-   call.operation = nuvashalauncher_instance_manager_delete_async (
-     manager, instance, TRUE, delete_finished, &call);
+  call.operation = nuvashalauncher_instance_manager_delete_async (
+    manager, instance, delete_files, delete_finished, &call);
   async_call_run (&call);
   g_assert_no_error (call.error);
   g_assert_true (call.success);
 
   g_assert_cmpuint (manager_count (manager), ==, 0);
-  g_assert_false (g_file_test (directory, G_FILE_TEST_EXISTS));
+  if (delete_files)
+    g_assert_false (g_file_test (directory, G_FILE_TEST_EXISTS));
+  else
+    {
+      g_assert_true (g_file_test (directory, G_FILE_TEST_IS_DIR));
+      g_assert_true (g_file_test (level_path, G_FILE_TEST_IS_REGULAR));
+    }
 
   g_autoptr (NuvashaLauncherInstanceManager) fresh = nuvashalauncher_instance_manager_new (data_dir);
   g_assert_true (nuvashalauncher_instance_manager_load (fresh, &error));
@@ -411,7 +368,7 @@ test_delete_with_directory (void)
   g_object_unref (instance);
   remove_recursive (data_dir);
 
-  g_print ("ok - delete removes the directory\n");
+  g_print ("ok - delete %s the directory\n", delete_files ? "removes" : "keeps");
 }
 
 
@@ -444,47 +401,6 @@ test_delete_unregistered (void)
   remove_recursive (data_dir);
 
   g_print ("ok - delete of an unregistered instance\n");
-}
-
-
-static void
-test_open_folder_without_directory (void)
-{
-  g_autofree char *data_dir = make_tmp_dir ();
-  g_autoptr (GError) error = NULL;
-
-  g_autoptr (NuvashaLauncherInstanceManager) manager =
-    nuvashalauncher_instance_manager_new (data_dir);
-
-  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Folderless");
-
-  g_autofree char *directory = prop_string (instance, "directory");
-  g_autofree char *icon = g_build_filename (directory, "icon.png", NULL);
-  g_autofree char *inst_json = g_build_filename (directory, "instance.json", NULL);
-  g_assert_true (nuvashalauncher_fs_unlink (icon, &error));
-  g_assert_no_error (error);
-  g_assert_true (nuvashalauncher_fs_unlink (inst_json, &error));
-  g_assert_no_error (error);
-  g_assert_cmpint (g_rmdir (directory), ==, 0);
-
-  /* The directory is gone, so nothing is launched: the test fails
-   * with an error instead of needing a file manager. */
-  AsyncCall call = { 0 };
-  call.loop = g_main_loop_new (NULL, FALSE);
-
-  call.operation =
-    nuvashalauncher_instance_manager_open_folder_async (manager, instance,
-                                            open_folder_finished, &call);
-  async_call_run (&call);
-  g_assert_error (call.error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH);
-  g_assert_false (call.success);
-
-  async_call_clear (&call);
-  g_object_unref (instance);
-  remove_recursive (data_dir);
-
-  g_print ("ok - open folder of a missing directory\n");
 }
 
 
@@ -942,10 +858,9 @@ main (int argc, char **argv)
   test_model_updates_are_atomic ();
   test_duplicate ();
   test_duplicate_without_directory ();
-  test_delete_metadata_only ();
-  test_delete_with_directory ();
+  test_delete_instance (FALSE);
+  test_delete_instance (TRUE);
   test_delete_unregistered ();
-  test_open_folder_without_directory ();
   test_change_directory_validation ();
   test_change_directory_moves_files ();
   test_change_directory_failure_keeps_everything ();

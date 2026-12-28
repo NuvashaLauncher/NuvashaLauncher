@@ -8,6 +8,18 @@
 #include "loaders.h"
 #include <json-glib/json-glib.h>
 #include "util/task.h"
+#include "util/json.h"
+
+/* An empty document still goes through the domain-specific root check. */
+static inline gboolean
+loader_parse_document (const char *json, gssize length, JsonNode **root, GError **error)
+{
+  g_return_val_if_fail (json != NULL, FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  *root = nuvashalauncher_json_parse_root (json, length, error);
+  return error == NULL || *error == NULL;
+}
 
 char *loader_meta_versions_url (NuvashaLauncherLoader loader, const char *game_version);
 char *loader_versions_url (NuvashaLauncherLoader loader, const char *game_version);

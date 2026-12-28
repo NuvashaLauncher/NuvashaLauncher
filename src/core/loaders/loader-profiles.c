@@ -175,11 +175,8 @@ NuvashaLauncherVersionDescription *
 nuvashalauncher_loaders_profile_from_json (const char *json, gssize length,
                                GError **error)
 {
-  g_return_val_if_fail (json != NULL, NULL);
-  g_return_val_if_fail (error == NULL || *error == NULL, NULL);
-
-  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (json, length, error);
-  if (error && *error)
+  g_autoptr (JsonNode) root = NULL;
+  if (!loader_parse_document (json, length, &root, error))
     return NULL;
   return profile_from_root (root, error);
 }

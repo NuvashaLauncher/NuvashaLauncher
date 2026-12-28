@@ -51,7 +51,5 @@ gboolean nuvashalauncher_content_write_cached_local_icon (const char *sha1,
                                                           GError **error);
 void nuvashalauncher_content_merge_dependencies (GPtrArray **destination,
                                      GPtrArray *source);
-gboolean nuvashalauncher_content_version_satisfies (const char *version,
-                                                    const char *range);
 
 #endif
