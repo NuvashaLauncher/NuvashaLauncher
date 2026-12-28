@@ -137,37 +137,59 @@ java_label (const NuvashaLauncherJava *java)
   return g_strdup_printf ("%s %d", vendor, java->major_version);
 }
 
+static const NuvashaLauncherJava *
+automatic_java (NuvashaLauncherJavaRow *self, gboolean automatic)
+{
+  if (self->javas == NULL)
+    return NULL;
+  const NuvashaLauncherJava *java =
+    nuvashalauncher_java_select (self->javas, NULL, self->required_major);
+  if (java == NULL && automatic)
+    return nuvashalauncher_java_best_compatible (self->javas, 0);
+  return java;
+}
+
+static void
+probe_missing_java (NuvashaLauncherJavaRow *self)
+{
+  if (self->probe_started || self->probed != NULL)
+    return;
+  JavaAsk *ask = g_new0 (JavaAsk, 1);
+  self->probe_started = TRUE;
+  ask->row = g_object_ref (self);
+  ask->operation = nuvashalauncher_java_probe_async (
+    self->wanted, nuvashalauncher_java_row_custom_loaded, ask);
+  nuvashalauncher_task_scope_follow_cancellable (ask->operation, self->cancellable);
+  self->operation = ask->operation;
+}
+
+static gboolean
+use_automatic_java (NuvashaLauncherJavaRow *self)
+{
+  if (self->wanted == NULL || *self->wanted == '\0')
+    return TRUE;
+  if (nuvashalauncher_java_is_executable (self->wanted))
+    return FALSE;
+  g_clear_pointer (&self->wanted, g_free);
+  g_clear_pointer (&self->probed, nuvashalauncher_java_free);
+  return TRUE;
+}
+
 void
 nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
 {
   GPtrArray *names = g_ptr_array_new_with_free_func (g_free);
   GPtrArray *ids = g_ptr_array_new_with_free_func (g_free);
-  const NuvashaLauncherJava *fallback = NULL;
   g_autofree char *wanted_real = NULL;
   guint position = 0;
   gboolean detected = FALSE;
 
-  if (self->wanted != NULL && *self->wanted != '\0' &&
-      !nuvashalauncher_java_is_executable (self->wanted))
-    {
-      g_clear_pointer (&self->wanted, g_free);
-      g_clear_pointer (&self->probed, nuvashalauncher_java_free);
-    }
-
-  gboolean automatic = self->wanted == NULL || *self->wanted == '\0';
+  gboolean automatic = use_automatic_java (self);
   if (!automatic)
     wanted_real = realpath (self->wanted, NULL);
   const char *wanted_path = wanted_real != NULL ? wanted_real : self->wanted;
 
-  /* The Java the automatic choice stands for: named in the first entry,
-     and left out of the list below when it is one of the detected runtimes.
-     If no exact runtime exists, still show the best detected runtime so the
-     row always starts with a useful selection. */
-  if (self->javas != NULL)
-    fallback = nuvashalauncher_java_select (self->javas, NULL, self->required_major);
-
-  if (fallback == NULL && self->javas != NULL && automatic)
-    fallback = nuvashalauncher_java_best_compatible (self->javas, 0);
+  const NuvashaLauncherJava *fallback = automatic_java (self, automatic);
 
   if (fallback != NULL)
     {
@@ -202,8 +224,7 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
       g_ptr_array_add (names, java_label (self->probed));
       g_ptr_array_add (ids, g_strdup (self->probed->executable));
 
-      if (self->wanted != NULL &&
-          g_strcmp0 (self->probed->executable, self->wanted) == 0)
+      if (self->wanted != NULL && g_strcmp0 (self->probed->executable, self->wanted) == 0)
         position = names->len - 1;
     }
 
@@ -230,16 +251,8 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
   gtk_widget_set_visible (GTK_WIDGET (self->retry), FALSE);
   adw_action_row_set_subtitle (ADW_ACTION_ROW (self), NULL);
 
-  if (!automatic && !detected && !self->probe_started && self->probed == NULL)
-    {
-      JavaAsk *ask = g_new0 (JavaAsk, 1);
-      self->probe_started = TRUE;
-      ask->row = g_object_ref (self);
-      ask->operation = nuvashalauncher_java_probe_async (
-        self->wanted, nuvashalauncher_java_row_custom_loaded, ask);
-      nuvashalauncher_task_scope_follow_cancellable (ask->operation, self->cancellable);
-      self->operation = ask->operation;
-    }
+  if (!automatic && !detected)
+    probe_missing_java (self);
 }
 
 /* ---------------------------------------------------------- *

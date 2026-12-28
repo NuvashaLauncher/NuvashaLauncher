@@ -187,91 +187,45 @@ parse_latest_asset_response (JsonParser *parser,
                              const char *expected_arch)
 {
   JsonNode *root = json_parser_get_root (parser);
-  JsonArray *items;
-  guint len;
-
   if (root == NULL || !JSON_NODE_HOLDS_ARRAY (root))
     return NULL;
 
-  items = json_node_get_array (root);
-  len = json_array_get_length (items);
-
-  for (guint i = 0; i < len; i++)
+  JsonArray *items = json_node_get_array (root);
+  for (guint i = 0; i < json_array_get_length (items); i++)
     {
-      JsonNode *item_node = json_array_get_element (items, i);
-      JsonObject *item;
-      JsonObject *binary;
-      JsonObject *pkg;
-      JsonObject *version_obj;
-      const char *os;
-      const char *arch;
-      const char *image_type;
-      const char *link;
-      const char *checksum;
-      const char *pkg_name;
-      const char *release_name;
-      const char *semver = NULL;
-      gint64 size = 0;
-      g_autoptr (NuvashaLauncherJavaRelease) release = NULL;
-
-      if (item_node == NULL || !JSON_NODE_HOLDS_OBJECT (item_node))
-        continue;
-      item = json_node_get_object (item_node);
-
-      binary = json_object_field (item, "binary");
-      if (binary == NULL)
+      JsonObject *item = nuvashalauncher_json_object_of (json_array_get_element (items, i));
+      JsonObject *binary = json_object_field (item, "binary");
+      if (g_strcmp0 (json_string_field (binary, "os"), "linux") != 0 ||
+          g_strcmp0 (json_string_field (binary, "architecture"), expected_arch) != 0 ||
+          g_strcmp0 (json_string_field (binary, "image_type"), "jdk") != 0)
         continue;
 
-      os = json_string_field (binary, "os");
-      arch = json_string_field (binary, "architecture");
-      image_type = json_string_field (binary, "image_type");
-      if (g_strcmp0 (os, "linux") != 0 ||
-          g_strcmp0 (arch, expected_arch) != 0 ||
-          g_strcmp0 (image_type, "jdk") != 0)
-        continue;
-
-      pkg = json_object_field (binary, "package");
-      if (pkg == NULL)
-        continue;
-
-      link = json_string_field (pkg, "link");
-      checksum = json_string_field (pkg, "checksum");
-      pkg_name = json_string_field (pkg, "name");
-      if (link == NULL || *link == '\0' ||
-          pkg_name == NULL || !g_str_has_suffix (pkg_name, ".tar.gz") ||
+      JsonObject *pkg = json_object_field (binary, "package");
+      const char *link = nuvashalauncher_json_nonempty_string (pkg, "link");
+      const char *checksum = json_string_field (pkg, "checksum");
+      const char *pkg_name = json_string_field (pkg, "name");
+      if (!link || !pkg_name || !g_str_has_suffix (pkg_name, ".tar.gz") ||
           !java_download_is_valid_sha256_hex (checksum))
         continue;
 
-      if (json_object_has_member (pkg, "size"))
-        {
-          JsonNode *size_node = json_object_get_member (pkg, "size");
-          if (size_node != NULL && JSON_NODE_HOLDS_VALUE (size_node) &&
-              json_node_get_value_type (size_node) == G_TYPE_INT64)
-            size = json_node_get_int (size_node);
-        }
+      gint64 size = nuvashalauncher_json_int64_or_zero (pkg, "size");
+      const char *release_name = json_string_field (item, "release_name");
+      JsonObject *version = json_object_field (item, "version");
+      const char *semver = nuvashalauncher_json_nonempty_string (version, "semver");
+      if (semver == NULL)
+        semver = nuvashalauncher_json_nonempty_string (version, "openjdk_version");
 
-      release_name = json_string_field (item, "release_name");
-      version_obj = json_object_field (item, "version");
-      if (version_obj != NULL)
-        {
-          semver = json_string_field (version_obj, "semver");
-          if (semver == NULL || *semver == '\0')
-            semver = json_string_field (version_obj, "openjdk_version");
-        }
-
-      release = g_new0 (NuvashaLauncherJavaRelease, 1);
+      NuvashaLauncherJavaRelease *release = g_new0 (NuvashaLauncherJavaRelease, 1);
       release->major_version = major_version;
       release->lts = lts;
       release->release_name = g_strdup (release_name != NULL ? release_name : "");
-      release->version_display = g_strdup ((semver != NULL && *semver != '\0')
-                                             ? semver
-                                             : (release_name != NULL ? release_name : ""));
+      release->version_display = g_strdup (semver ? semver : release->release_name);
       release->package_name = g_strdup (pkg_name);
       release->download_url = g_strdup (link);
       release->sha256 = g_ascii_strdown (checksum, -1);
       release->size = size > 0 ? (guint64) size : 0;
       release->arch = g_strdup (expected_arch);
-      return g_steal_pointer (&release);
+      return release;
     }
 
   return NULL;

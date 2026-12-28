@@ -723,12 +723,49 @@ stale_json_parse_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpo
 
 /* Decides whether the attempt is worth repeating and schedules it, or
  * ends the request with the error. Consumes @error. */
+static gboolean
+should_retry (DownloadRequest *request, int code)
+{
+  if (request->attempts >= MAX_ATTEMPTS)
+    return FALSE;
+
+  switch (code)
+    {
+    case NUVASHALAUNCHER_DOWNLOAD_ERROR_IO:
+    case NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT:
+    case NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID:
+      return FALSE;
+    case NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM:
+      if (request->hash_retried)
+        return FALSE;
+      request->hash_retried = TRUE;
+      return TRUE;
+    case NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP:
+      return request->http_status >= 500;
+    default:
+      return TRUE;
+    }
+}
+
+static guint
+retry_delay (DownloadRequest *request, int code)
+{
+  if (code == NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED ||
+      (code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP && request->http_status == 503))
+    {
+      gint64 asked = retry_after_ms (request);
+      if (asked >= 0 && asked != RETRY_DELAY_MS)
+        return (guint) asked;
+    }
+  guint shift = request->attempts > 0 ? MIN (request->attempts - 1, 6u) : 0u;
+  guint backoff = MIN ((guint) (RETRY_DELAY_MS << shift), (guint) MAX_RETRY_AFTER_MS);
+  guint jitter = backoff > 4 ? (guint) g_random_int_range (0, (gint) (backoff / 4 + 1)) : 0u;
+  return MIN (backoff + jitter, (guint) MAX_RETRY_AFTER_MS);
+}
+
 static void
 attempt_failed (DownloadRequest *request, GError *error)
 {
-  gboolean retry = FALSE;
-  guint delay_ms = RETRY_DELAY_MS;
-
   if (request_was_cancelled (request, error))
     {
       g_clear_error (&error);
@@ -748,55 +785,9 @@ attempt_failed (DownloadRequest *request, GError *error)
       error = wrapped;
     }
 
-  if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_IO) ||
-      g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_SIZE_LIMIT) ||
-      g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID))
-    retry = FALSE;
-  else if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                            NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM))
+  if (should_retry (request, error->code))
     {
-
-      retry = !request->hash_retried && request->attempts < MAX_ATTEMPTS;
-      request->hash_retried = retry;
-    }
-  else if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP))
-    {
-      retry = request->http_status >= 500 && request->attempts < MAX_ATTEMPTS;
-      if (retry && request->http_status == 503)
-        {
-          gint64 asked = retry_after_ms (request);
-          if (asked >= 0)
-            delay_ms = (guint) asked;
-        }
-    }
-  else if (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                            NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED))
-    {
-      retry = request->attempts < MAX_ATTEMPTS;
-
-      if (retry)
-        {
-          gint64 asked = retry_after_ms (request);
-
-          if (asked >= 0)
-            delay_ms = (guint) asked;
-        }
-    }
-  else
-    retry = request->attempts < MAX_ATTEMPTS;
-
-  if (retry)
-    {
-      if ((!g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                             NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED) &&
-           request->http_status != 503) ||
-          delay_ms == RETRY_DELAY_MS)
-        {
-          guint shift = request->attempts > 0 ? MIN (request->attempts - 1, 6u) : 0u;
-          guint backoff = MIN ((guint) (RETRY_DELAY_MS << shift), (guint) MAX_RETRY_AFTER_MS);
-          guint jitter = backoff > 4 ? (guint) g_random_int_range (0, (gint) (backoff / 4 + 1)) : 0u;
-          delay_ms = MIN (backoff + jitter, (guint) MAX_RETRY_AFTER_MS);
-        }
+      guint delay_ms = retry_delay (request, error->code);
       if (delay_ms > 1 && nuvashalauncher_task_use_fast_timers ())
         delay_ms = 1;
       nuvashalauncher_download_discard_temporary (request);
@@ -818,13 +809,9 @@ attempt_failed (DownloadRequest *request, GError *error)
     }
 
   if (request->stale_json != NULL &&
-      (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                        NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK) ||
-       g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                        NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED) ||
-       (g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                         NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP) &&
-        request->http_status >= 500)))
+      (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK ||
+       error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED ||
+       (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP && request->http_status >= 500)))
     {
       StaleJsonParse *parse = g_new0 (StaleJsonParse, 1);
       g_autoptr (GTask) worker = NULL;

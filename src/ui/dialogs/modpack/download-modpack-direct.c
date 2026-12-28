@@ -728,6 +728,24 @@ on_direct_pack_downloaded (GObject *source G_GNUC_UNUSED,
     nuvashalauncher_download_get_cancellable (job->download));
 }
 
+static NuvashaLauncherCatalogFile *
+direct_archive_file (NuvashaLauncherCatalogVersion *version)
+{
+  if (!version || !version->files)
+    return NULL;
+  for (guint i = 0; i < version->files->len; i++)
+    {
+      NuvashaLauncherCatalogFile *candidate = g_ptr_array_index (version->files, i);
+
+      if (candidate->filename != NULL &&
+          candidate->url != NULL && candidate->url[0] != '\0' &&
+          (g_str_has_suffix (candidate->filename, ".mrpack") ||
+           g_str_has_suffix (candidate->filename, ".zip")))
+        return candidate;
+    }
+  return NULL;
+}
+
 void
 start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manager,
                                            NuvashaLauncherCatalogProject *project,
@@ -736,42 +754,8 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
                                            gpointer user_data,
                                            GDestroyNotify destroy_data)
 {
-  NuvashaLauncherCatalogFile *file = NULL;
-  const char *name = NULL;
-  DirectModpackJob *job = NULL;
-
-  if (version != NULL && version->files != NULL)
-    {
-      for (guint i = 0; i < version->files->len; i++)
-        {
-          NuvashaLauncherCatalogFile *candidate = g_ptr_array_index (version->files, i);
-
-          if (candidate->filename != NULL &&
-              candidate->url != NULL && candidate->url[0] != '\0' &&
-              (g_str_has_suffix (candidate->filename, ".mrpack") ||
-               g_str_has_suffix (candidate->filename, ".zip")))
-            {
-              file = candidate;
-              break;
-            }
-        }
-    }
-
-  if (file == NULL)
-    {
-      if (on_finished != NULL)
-        on_finished (FALSE, user_data);
-      if (destroy_data != NULL && user_data != NULL)
-        destroy_data (user_data);
-      return;
-    }
-
-  name = (project != NULL && project->title != NULL && *project->title != '\0')
-           ? project->title
-           : "modpack";
-
-  g_autofree char *template = nuvashalauncher_modpack_create_temp_archive (NULL);
-
+  NuvashaLauncherCatalogFile *file = direct_archive_file (version);
+  g_autofree char *template = file ? nuvashalauncher_modpack_create_temp_archive (NULL) : NULL;
   if (template == NULL)
     {
       if (on_finished != NULL)
@@ -781,7 +765,10 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
       return;
     }
 
-  job = g_new0 (DirectModpackJob, 1);
+  const char *name = (project != NULL && project->title != NULL && *project->title != '\0')
+           ? project->title
+           : "modpack";
+  DirectModpackJob *job = g_new0 (DirectModpackJob, 1);
   job->manager = manager != NULL ? g_object_ref (manager) : NULL;
   job->download = g_object_ref (
     nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, name));

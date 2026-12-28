@@ -10,6 +10,8 @@
 #include "content/content-index.h"
 #include "loaders/loader-patches.h"
 #include "util/fs.h"
+#include "util/json.h"
+#include "instance/instance-components.h"
 #include "util/settings.h"
 
 #include "modpack-zip-private.h"
@@ -366,6 +368,21 @@ import_packwiz_index_folder (const char *dest_dir,
     nuvashalauncher_content_index_update_batch_sync (dest_dir, type, batch, NULL);
 }
 
+static NuvashaLauncherLoader
+prism_loader (const char *uid)
+{
+  if (g_str_equal (uid, NUVASHALAUNCHER_COMPONENT_FABRIC))
+    return NUVASHALAUNCHER_LOADER_FABRIC;
+  if (g_str_equal (uid, NUVASHALAUNCHER_COMPONENT_QUILT))
+    return NUVASHALAUNCHER_LOADER_QUILT;
+  if (g_str_equal (uid, NUVASHALAUNCHER_COMPONENT_FORGE))
+    return NUVASHALAUNCHER_LOADER_FORGE;
+  /* Prism uses a shorter component ID for NeoForge. */
+  if (g_str_equal (uid, "net.neoforged"))
+    return NUVASHALAUNCHER_LOADER_NEOFORGE;
+  return NUVASHALAUNCHER_LOADER_VANILLA;
+}
+
 static gboolean
 parse_mmc_pack_metadata (const char             *json_text,
                          char                  **out_mc_version,
@@ -388,8 +405,8 @@ parse_mmc_pack_metadata (const char             *json_text,
     }
 
   JsonObject *obj = json_node_get_object (root);
-  if (!json_object_has_member (obj, "components") ||
-      !JSON_NODE_HOLDS_ARRAY (json_object_get_member (obj, "components")))
+  JsonArray *comps = nuvashalauncher_json_object_get_array (obj, "components");
+  if (comps == NULL)
     {
       g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                            NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
@@ -397,7 +414,6 @@ parse_mmc_pack_metadata (const char             *json_text,
       return FALSE;
     }
 
-  JsonArray *comps = json_node_get_array (json_object_get_member (obj, "components"));
   g_autofree char *mc_version = NULL;
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
   g_autofree char *loader_version = NULL;
@@ -405,45 +421,19 @@ parse_mmc_pack_metadata (const char             *json_text,
 
   for (guint i = 0; i < json_array_get_length (comps); i++)
     {
-      JsonNode *elem = json_array_get_element (comps, i);
-      if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
-        continue;
-      JsonObject *c = json_node_get_object (elem);
-      const char *uid = json_object_has_member (c, "uid")
-        ? json_object_get_string_member_with_default (c, "uid", NULL) : NULL;
-      const char *ver = json_object_has_member (c, "version")
-        ? json_object_get_string_member_with_default (c, "version", NULL) : NULL;
-      if (uid == NULL || ver == NULL || ver[0] == '\0')
+      JsonObject *c = nuvashalauncher_json_object_of (json_array_get_element (comps, i));
+      const char *uid = nuvashalauncher_json_object_get_string (c, "uid");
+      const char *ver = nuvashalauncher_json_nonempty_string (c, "version");
+      if (!uid || !ver)
         continue;
 
-      if (g_str_equal (uid, "net.minecraft"))
+      NuvashaLauncherLoader component = prism_loader (uid);
+      if (g_str_equal (uid, NUVASHALAUNCHER_COMPONENT_MINECRAFT))
+        g_set_str (&mc_version, ver);
+      else if (component != NUVASHALAUNCHER_LOADER_VANILLA)
         {
-          g_free (mc_version);
-          mc_version = g_strdup (ver);
-        }
-      else if (g_str_equal (uid, "net.fabricmc.fabric-loader"))
-        {
-          loader = NUVASHALAUNCHER_LOADER_FABRIC;
-          g_free (loader_version);
-          loader_version = g_strdup (ver);
-        }
-      else if (g_str_equal (uid, "org.quiltmc.quilt-loader"))
-        {
-          loader = NUVASHALAUNCHER_LOADER_QUILT;
-          g_free (loader_version);
-          loader_version = g_strdup (ver);
-        }
-      else if (g_str_equal (uid, "net.minecraftforge"))
-        {
-          loader = NUVASHALAUNCHER_LOADER_FORGE;
-          g_free (loader_version);
-          loader_version = g_strdup (ver);
-        }
-      else if (g_str_equal (uid, "net.neoforged"))
-        {
-          loader = NUVASHALAUNCHER_LOADER_NEOFORGE;
-          g_free (loader_version);
-          loader_version = g_strdup (ver);
+          loader = component;
+          g_set_str (&loader_version, ver);
         }
       else if (!g_str_has_prefix (uid, "org.lwjgl") &&
                !g_str_equal (uid, "net.fabricmc.intermediary") &&
@@ -466,7 +456,7 @@ parse_mmc_pack_metadata (const char             *json_text,
       loader = NUVASHALAUNCHER_LOADER_CUSTOM;
       g_clear_pointer (&loader_version, g_free);
     }
-  else if (loader_version != NULL && loader_version[0] != '\0')
+  else if (loader_version != NULL)
     {
       char *normalized = nuvashalauncher_loader_version_normalize (loader, mc_version, loader_version);
       g_free (loader_version);

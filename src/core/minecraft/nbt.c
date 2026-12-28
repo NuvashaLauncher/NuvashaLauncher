@@ -360,6 +360,61 @@ read_numeric_array (NbtReader *r, NuvashaLauncherNbtTag *tag, GError **error)
   return TRUE;
 }
 
+static gboolean read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **error);
+
+static gboolean
+read_list_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **error)
+{
+  guint8 elem_u = 0;
+  guint32 ulen = 0;
+  if (!read_u8 (r, &elem_u, error) || !read_bits32_be (r, &ulen, error))
+    return FALSE;
+  gint32 slen = (gint32) ulen;
+  if (slen < 0 || elem_u > NUVASHALAUNCHER_NBT_LONG_ARRAY)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "Invalid NBT list header");
+      return FALSE;
+    }
+  tag->v_list.elem_type = (NuvashaLauncherNbtType) elem_u;
+  for (gint32 i = 0; i < slen; i++)
+    {
+      g_autoptr (NuvashaLauncherNbtTag) elem =
+        nuvashalauncher_nbt_tag_new (tag->v_list.elem_type, NULL);
+      if (!read_payload (r, elem, depth + 1, error))
+        return FALSE;
+      g_ptr_array_add (tag->v_list.items, g_steal_pointer (&elem));
+    }
+  return TRUE;
+}
+
+static gboolean
+read_compound_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **error)
+{
+  while (TRUE)
+    {
+      guint8 child_type = 0;
+      if (!read_u8 (r, &child_type, error))
+        return FALSE;
+      if (child_type == NUVASHALAUNCHER_NBT_END)
+        return TRUE;
+      if (child_type > NUVASHALAUNCHER_NBT_LONG_ARRAY)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                               "Unknown NBT tag type");
+          return FALSE;
+        }
+      g_autofree char *child_name = read_string (r, error);
+      if (child_name == NULL)
+        return FALSE;
+      g_autoptr (NuvashaLauncherNbtTag) child =
+        nuvashalauncher_nbt_tag_new ((NuvashaLauncherNbtType) child_type, child_name);
+      if (!read_payload (r, child, depth + 1, error))
+        return FALSE;
+      g_ptr_array_add (tag->v_compound, g_steal_pointer (&child));
+    }
+}
+
 static gboolean
 read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **error)
 {
@@ -399,52 +454,9 @@ read_payload (NbtReader *r, NuvashaLauncherNbtTag *tag, guint depth, GError **er
       tag->v_string = read_string (r, error);
       return tag->v_string != NULL;
     case NUVASHALAUNCHER_NBT_LIST:
-      {
-        guint8 elem_u = 0;
-        guint32 ulen = 0;
-        if (!read_u8 (r, &elem_u, error) || !read_bits32_be (r, &ulen, error))
-          return FALSE;
-        gint32 slen = (gint32) ulen;
-        if (slen < 0 || elem_u > NUVASHALAUNCHER_NBT_LONG_ARRAY)
-          {
-            g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                                 "Invalid NBT list header");
-            return FALSE;
-          }
-        tag->v_list.elem_type = (NuvashaLauncherNbtType) elem_u;
-        for (gint32 i = 0; i < slen; i++)
-          {
-            g_autoptr (NuvashaLauncherNbtTag) elem =
-              nuvashalauncher_nbt_tag_new (tag->v_list.elem_type, NULL);
-            if (!read_payload (r, elem, depth + 1, error))
-              return FALSE;
-            g_ptr_array_add (tag->v_list.items, g_steal_pointer (&elem));
-          }
-        return TRUE;
-      }
+      return read_list_payload (r, tag, depth, error);
     case NUVASHALAUNCHER_NBT_COMPOUND:
-      while (TRUE)
-        {
-          guint8 child_type = 0;
-          if (!read_u8 (r, &child_type, error))
-            return FALSE;
-          if (child_type == NUVASHALAUNCHER_NBT_END)
-            return TRUE;
-          if (child_type > NUVASHALAUNCHER_NBT_LONG_ARRAY)
-            {
-              g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                                   "Unknown NBT tag type");
-              return FALSE;
-            }
-          g_autofree char *child_name = read_string (r, error);
-          if (child_name == NULL)
-            return FALSE;
-          g_autoptr (NuvashaLauncherNbtTag) child =
-            nuvashalauncher_nbt_tag_new ((NuvashaLauncherNbtType) child_type, child_name);
-          if (!read_payload (r, child, depth + 1, error))
-            return FALSE;
-          g_ptr_array_add (tag->v_compound, g_steal_pointer (&child));
-        }
+      return read_compound_payload (r, tag, depth, error);
     default:
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
                            "Unsupported NBT tag type");

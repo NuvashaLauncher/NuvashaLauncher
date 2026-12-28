@@ -280,21 +280,17 @@ update_percent_width (GtkAdjustment *adjustment, GParamSpec *pspec G_GNUC_UNUSED
   gtk_widget_queue_resize (button);
 }
 
-static void
-append_image (ProjectView *view, xmlNode *node, const char *url, const char *alt, const char *link,
-              GtkAlign alignment, GtkBox *summary, const char *fallback_url)
+static GtkWidget *
+image_button (xmlNode *node, const char *url, const char *alt, const char *link)
 {
-  if (!web_url (url))
-    return;
   xmlChar *title = xmlGetProp (node, BAD_CAST "title");
   const char *label = alt && *alt ? alt : (const char *) title;
   gboolean video = xmlStrEqual (node->name, BAD_CAST "iframe");
-  g_autofree char *fallback = video
-    ? g_strconcat ("▶  ", label && *label ? label : _("Watch on YouTube"), NULL)
-    : NULL;
+  if (!label || !*label)
+    label = video ? _("Watch on YouTube") : _("View image");
+  g_autofree char *caption = video ? g_strconcat ("▶  ", label, NULL) : NULL;
   GtkWidget *button = gtk_link_button_new_with_label (web_url (link) ? link : url,
-                                                      video ? fallback :
-                                                      label && *label ? label : _("View image"));
+                                                       video ? caption : label);
   if (title)
     gtk_widget_set_tooltip_text (button, (const char *) title);
   xmlFree (title);
@@ -303,6 +299,16 @@ append_image (ProjectView *view, xmlNode *node, const char *url, const char *alt
   if (video)
     gtk_widget_add_css_class (button, "video-preview");
   gtk_widget_set_valign (button, GTK_ALIGN_CENTER);
+  return button;
+}
+
+static void
+append_image (ProjectView *view, xmlNode *node, const char *url, const char *alt, const char *link,
+              GtkAlign alignment, GtkBox *summary, const char *fallback_url)
+{
+  if (!web_url (url))
+    return;
+  GtkWidget *button = image_button (node, url, alt, link);
 
   int percent = 0;
   int width = image_dimension (node, "width", &percent);
@@ -356,6 +362,7 @@ append_image (ProjectView *view, xmlNode *node, const char *url, const char *alt
             }
         }
     }
+
   if (view->pending_images >= 24 || !g_str_has_prefix (url, "https://"))
     return;
 
@@ -684,10 +691,45 @@ render_quote (Paragraph style, xmlNode *node)
 }
 
 static void
+render_spacing (Paragraph *style, xmlNode *node)
+{
+  if (tag (node, "br"))
+    {
+      if (style->summary)
+        flush_text (style);
+      else if (style->view->image_row && !style->markup->len)
+        style->view->image_row = NULL;
+      else
+        g_string_append_c (style->markup, '\n');
+    }
+  if (tag (node, "hr"))
+    gtk_box_append (style->view->body, gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
+  if ((tag (node, "td") || tag (node, "th")) && style->markup->len)
+    g_string_append (style->markup, "   │   ");
+}
+
+static void
+apply_inline_style (Paragraph *child, xmlNode *node)
+{
+  static const char *const bold[] = { "b", "strong", "th", NULL };
+  static const char *const italic[] = { "i", "em", NULL };
+  static const char *const strike[] = { "del", "s", NULL };
+  const char *name = (const char *) node->name;
+  child->bold |= g_strv_contains (bold, name);
+  child->italic |= g_strv_contains (italic, name);
+  if (tag (node, "sup"))
+    child->baseline_shift = 3;
+  if (tag (node, "sub"))
+    child->baseline_shift = -2;
+  child->pre |= tag (node, "pre");
+  child->code |= child->pre || tag (node, "code");
+  child->strike |= g_strv_contains (strike, name);
+}
+
+static void
 render_element (Paragraph style, xmlNode *node)
 {
   static const char *const blocks[] = { "center", "p", "div", "pre", "tr", "hr", NULL };
-  static const char *const bold[] = { "b", "strong", "th", NULL };
   Paragraph child = style;
   gboolean heading = node->name[0] == 'h' && g_ascii_isdigit (node->name[1]);
   gboolean block = heading || g_strv_contains (blocks, (const char *) node->name);
@@ -699,29 +741,8 @@ render_element (Paragraph style, xmlNode *node)
     }
   if (heading)
     child.heading = node->name[1] - '0';
-  if (tag (node, "br"))
-    {
-      if (style.summary)
-        flush_text (&style);
-      else if (style.view->image_row && !style.markup->len)
-        style.view->image_row = NULL;
-      else
-        g_string_append_c (style.markup, '\n');
-    }
-  if (tag (node, "hr"))
-    gtk_box_append (style.view->body, gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
-  if ((tag (node, "td") || tag (node, "th")) && style.markup->len)
-    g_string_append (style.markup, "   │   ");
-
-  child.bold |= g_strv_contains (bold, (const char *) node->name);
-  child.italic |= tag (node, "i") || tag (node, "em");
-  if (tag (node, "sup"))
-    child.baseline_shift = 3;
-  if (tag (node, "sub"))
-    child.baseline_shift = -2;
-  child.pre |= tag (node, "pre");
-  child.code |= child.pre || tag (node, "code");
-  child.strike |= tag (node, "del") || tag (node, "s");
+  render_spacing (&style, node);
+  apply_inline_style (&child, node);
 
   xmlChar *href = NULL;
   if (tag (node, "a"))

@@ -615,6 +615,71 @@ add_detail_action (AdwPreferencesGroup *group, const char *title, const char *ic
 }
 
 static void
+add_project_link (AdwPreferencesGroup *actions_group, NuvashaLauncherContentFile *file,
+                  const char *provider, gboolean has_project)
+{
+  g_autofree char *url = NULL;
+  if (file->homepage != NULL &&
+      (g_str_has_prefix (file->homepage, "https://") ||
+       g_str_has_prefix (file->homepage, "http://")))
+    url = g_strdup (file->homepage);
+  else if (has_project)
+    url = nuvashalauncher_catalog_project_url (
+      g_ascii_strcasecmp (provider, "CurseForge") == 0
+        ? NUVASHALAUNCHER_PROVIDER_CURSEFORGE : NUVASHALAUNCHER_PROVIDER_MODRINTH,
+      file->project_id);
+
+  if (url != NULL)
+    {
+      AdwActionRow *link = add_detail_action (actions_group, _("Project page"),
+                                              "external-link-symbolic",
+                                              G_CALLBACK (on_details_open_url_activated), NULL);
+      adw_action_row_set_subtitle (link, url);
+      g_object_set_data_full (G_OBJECT (link), "nuvasha-url", g_steal_pointer (&url), g_free);
+    }
+}
+
+static void
+add_file_metadata (AdwPreferencesPage *pref_page, NuvashaLauncherContentFile *file,
+                   const char *provider)
+{
+  AdwPreferencesGroup *info_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  adw_preferences_group_set_title (info_group, _("Details"));
+  adw_preferences_page_add (pref_page, info_group);
+
+  add_detail_info_row (info_group, _("Provider"), provider);
+  add_detail_info_row (info_group, _("Version"),
+                       (file->version_name != NULL && *file->version_name != '\0')
+                         ? file->version_name : file->local_version);
+  add_detail_info_row (info_group, _("Authors"), file->authors);
+  add_detail_info_row (info_group, _("License"), file->license);
+  add_detail_info_row (info_group, _("Description"), file->description);
+
+  g_autofree char *formatted = NULL;
+  if (file->size > 0 && file->filename != NULL)
+    {
+      g_autofree char *size = g_format_size (file->size);
+      formatted = g_strdup_printf ("%s (%s)", file->filename, size);
+    }
+  add_detail_info_row (info_group, _("File"), formatted ? formatted : file->filename);
+
+  if (file->required_dependencies != NULL)
+    {
+      g_autoptr (GString) deps = g_string_new (NULL);
+      for (guint i = 0; i < file->required_dependencies->len; i++)
+        {
+          const char *dep = g_ptr_array_index (file->required_dependencies, i);
+          if (dep == NULL || *dep == '\0')
+            continue;
+          if (deps->len > 0)
+            g_string_append (deps, ", ");
+          g_string_append_len (deps, dep, strcspn (dep, "\t"));
+        }
+      add_detail_info_row (info_group, _("Dependencies"), deps->str);
+    }
+}
+
+static void
 open_installed_file_dialog (NuvashaLauncherContentPage *self,
                             NuvashaLauncherContentFile *file)
 {
@@ -667,63 +732,11 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
     provider = !has_project ? _("Local") :
       content_is_curseforge_project_id (file->project_id) ? "CurseForge" : "Modrinth";
 
-  g_autofree char *url = NULL;
-  if (file->homepage != NULL &&
-      (g_str_has_prefix (file->homepage, "https://") ||
-       g_str_has_prefix (file->homepage, "http://")))
-    url = g_strdup (file->homepage);
-  else if (has_project)
-    url = nuvashalauncher_catalog_project_url (
-      g_ascii_strcasecmp (provider, "CurseForge") == 0
-        ? NUVASHALAUNCHER_PROVIDER_CURSEFORGE : NUVASHALAUNCHER_PROVIDER_MODRINTH,
-      file->project_id);
-
-  if (url != NULL)
-    {
-      AdwActionRow *link = add_detail_action (actions_group, _("Project page"),
-                                              "external-link-symbolic",
-                                              G_CALLBACK (on_details_open_url_activated), NULL);
-      adw_action_row_set_subtitle (link, url);
-      g_object_set_data_full (G_OBJECT (link), "nuvasha-url", g_steal_pointer (&url), g_free);
-    }
+  add_project_link (actions_group, file, provider, has_project);
   add_detail_action (actions_group, _("Open folder"), "folder-symbolic",
                      G_CALLBACK (on_details_open_folder_activated), d);
 
-  /* Details group with full metadata. */
-  AdwPreferencesGroup *info_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  adw_preferences_group_set_title (info_group, _("Details"));
-  adw_preferences_page_add (pref_page, info_group);
-
-  add_detail_info_row (info_group, _("Provider"), provider);
-  add_detail_info_row (info_group, _("Version"),
-                       (file->version_name != NULL && *file->version_name != '\0')
-                         ? file->version_name : file->local_version);
-  add_detail_info_row (info_group, _("Authors"), file->authors);
-  add_detail_info_row (info_group, _("License"), file->license);
-  add_detail_info_row (info_group, _("Description"), file->description);
-
-  g_autofree char *formatted = NULL;
-  if (file->size > 0 && file->filename != NULL)
-    {
-      g_autofree char *size = g_format_size (file->size);
-      formatted = g_strdup_printf ("%s (%s)", file->filename, size);
-    }
-  add_detail_info_row (info_group, _("File"), formatted ? formatted : file->filename);
-
-  if (file->required_dependencies != NULL)
-    {
-      g_autoptr (GString) deps = g_string_new (NULL);
-      for (guint i = 0; i < file->required_dependencies->len; i++)
-        {
-          const char *dep = g_ptr_array_index (file->required_dependencies, i);
-          if (dep == NULL || *dep == '\0')
-            continue;
-          if (deps->len > 0)
-            g_string_append (deps, ", ");
-          g_string_append_len (deps, dep, strcspn (dep, "\t"));
-        }
-      add_detail_info_row (info_group, _("Dependencies"), deps->str);
-    }
+  add_file_metadata (pref_page, file, provider);
 
   /* Destructive delete group at the bottom. */
   AdwPreferencesGroup *danger_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());

@@ -188,19 +188,9 @@ restore_hidden_window (NuvashaLauncherMainWindow *self)
     g_application_release (G_APPLICATION (app));
 }
 
-/* Keep launch failures in the window toast and open crash logs on crash. */
-void
-nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *self,
-                                                   NuvashaLauncher            *launcher,
-                                                   NuvashaLauncherLaunchState  state,
-                                                   const char                 *detail)
+static void
+update_game_visibility (NuvashaLauncherMainWindow *self, NuvashaLauncherLaunchState state)
 {
-  g_autofree char *message = NULL;
-  const char *what = NULL;
-
-  g_return_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW (self));
-  g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (launcher));
-
   if (state == NUVASHALAUNCHER_LAUNCH_RUNNING)
     {
       if (self->model != NULL && self->model->settings != NULL &&
@@ -223,13 +213,46 @@ nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *s
       if (self->hidden_for_game && !any_launcher_running (self))
         restore_hidden_window (self);
     }
+}
+
+static void
+show_logs_after_crash (NuvashaLauncherMainWindow *self, NuvashaLauncher *launcher)
+{
+  gboolean show_logs = (self->model == NULL || self->model->settings == NULL) ||
+    nuvashalauncher_settings_get_show_logs_on_crash (self->model->settings);
+  if (show_logs)
+    {
+      if (self->hidden_for_game)
+        restore_hidden_window (self);
+      else
+        {
+          gtk_widget_set_visible (GTK_WIDGET (self), TRUE);
+          gtk_window_present (GTK_WINDOW (self));
+        }
+      nuvashalauncher_main_window_show_crash_logs (self, launcher);
+    }
+}
+
+void
+nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *self,
+                                                   NuvashaLauncher            *launcher,
+                                                   NuvashaLauncherLaunchState  state,
+                                                   const char                 *detail)
+{
+  g_autofree char *message = NULL;
+  const char *what = NULL;
+
+  g_return_if_fail (NUVASHALAUNCHER_IS_MAIN_WINDOW (self));
+  g_return_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (launcher));
+
+  update_game_visibility (self, state);
 
   switch (state)
     {
     case NUVASHALAUNCHER_LAUNCH_CRASHED:
       what = _("Minecraft crashed");
+      show_logs_after_crash (self, launcher);
       break;
-
     case NUVASHALAUNCHER_LAUNCH_FAILED:
       what = _("Minecraft could not start");
       break;
@@ -242,29 +265,12 @@ nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *s
       return;
     }
 
-  if (state == NUVASHALAUNCHER_LAUNCH_CRASHED)
-    {
-      gboolean show_logs = (self->model == NULL || self->model->settings == NULL) ||
-        nuvashalauncher_settings_get_show_logs_on_crash (self->model->settings);
-      if (show_logs)
-        {
-          if (self->hidden_for_game)
-            restore_hidden_window (self);
-          else
-            {
-              gtk_widget_set_visible (GTK_WIDGET (self), TRUE);
-              gtk_window_present (GTK_WINDOW (self));
-            }
-          nuvashalauncher_main_window_show_crash_logs (self, launcher);
-        }
-    }
-
-  if (state == NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN)
-    message = g_strdup (detail != NULL && *detail != '\0' ? detail : what);
-  else if (detail != NULL && *detail != '\0')
-    message = g_strdup_printf ("%s: %s", what, detail);
-  else
+  if (!detail || !*detail)
     message = g_strdup (what);
+  else if (state == NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN)
+    message = g_strdup (detail);
+  else
+    message = g_strdup_printf ("%s: %s", what, detail);
 
   if (self->ui.toast_overlay != NULL)
     {

@@ -302,105 +302,34 @@ symlink_target_is_safe (const char *target)
 #define COPY_TREE_MAX_DEPTH 128
 
 static gboolean
-copy_tree_depth (GFile *source, GFile *destination, GFileInfo *known_info,
-                 guint depth, GHashTable *replaceable, NuvashaLauncherFsCopyFilter filter,
-                 gpointer filter_data, GCancellable *cancellable, GError **error)
+ensure_copy_directory (GFile *destination, GCancellable *cancellable, GError **error)
 {
-  g_autoptr (GFileInfo) info = NULL;
   g_autoptr (GError) local_error = NULL;
-  GFileType type;
-
-  if (depth > COPY_TREE_MAX_DEPTH)
+  if (!g_file_make_directory (destination, cancellable, &local_error))
     {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_TOO_MANY_LINKS,
-                           "directory copy exceeded maximum depth");
-      return FALSE;
-    }
-
-  if (g_cancellable_set_error_if_cancelled (cancellable, error))
-    return FALSE;
-
-  if (g_file_equal (source, destination) || g_file_has_prefix (destination, source))
-    {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
-                           "cannot copy a directory into itself");
-      return FALSE;
-    }
-
-  if (known_info != NULL)
-    info = g_object_ref (known_info);
-  else
-    info = g_file_query_info (source,
-                              G_FILE_ATTRIBUTE_STANDARD_TYPE ","
-                              G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET,
-                              G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
-                              cancellable, error);
-  if (info == NULL)
-    return FALSE;
-
-  type = g_file_info_get_file_type (info);
-  if (type == G_FILE_TYPE_DIRECTORY)
-    {
-      g_autoptr (GFileEnumerator) enumerator = NULL;
-      GFileInfo *child_info = NULL;
-
-      if (!g_file_make_directory (destination, cancellable, &local_error))
-        {
-          if (!g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_EXISTS))
-            {
-              g_propagate_error (error, g_steal_pointer (&local_error));
-              return FALSE;
-            }
-          g_clear_error (&local_error);
-          if (g_file_query_file_type (destination,
-                                      G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
-                                      cancellable) != G_FILE_TYPE_DIRECTORY)
-            {
-              g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY,
-                                   "destination exists and is not a directory");
-              return FALSE;
-            }
-        }
-
-      enumerator = g_file_enumerate_children (
-        source, G_FILE_ATTRIBUTE_STANDARD_NAME ","
-        G_FILE_ATTRIBUTE_STANDARD_TYPE ","
-        G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET,
-        G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable, error);
-      if (enumerator == NULL)
-        return FALSE;
-
-      while ((child_info = g_file_enumerator_next_file (enumerator,
-                                                         cancellable,
-                                                         &local_error)) != NULL)
-        {
-          const char *child_name = g_file_info_get_name (child_info);
-          if (filter != NULL && !filter (child_name, depth, filter_data))
-            {
-              g_object_unref (child_info);
-              continue;
-            }
-          g_autoptr (GFile) child_source = g_file_get_child (source, child_name);
-          g_autoptr (GFile) child_destination = g_file_get_child (destination, child_name);
-
-          if (!copy_tree_depth (child_source, child_destination, child_info,
-                                depth + 1, replaceable, filter, filter_data, cancellable, error))
-            {
-              g_object_unref (child_info);
-              return FALSE;
-            }
-          g_object_unref (child_info);
-        }
-
-      if (local_error != NULL)
+      if (!g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_EXISTS))
         {
           g_propagate_error (error, g_steal_pointer (&local_error));
           return FALSE;
         }
-
-      return TRUE;
+      g_clear_error (&local_error);
+      if (g_file_query_file_type (destination,
+                                  G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
+                                  cancellable) != G_FILE_TYPE_DIRECTORY)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY,
+                               "destination exists and is not a directory");
+          return FALSE;
+        }
     }
+  return TRUE;
+}
 
+static gboolean
+copy_leaf (GFile *source, GFile *destination, GFileInfo *info, GHashTable *replaceable,
+           GCancellable *cancellable, GError **error)
+{
+  GFileType type = g_file_info_get_file_type (info);
   if (type == G_FILE_TYPE_SYMBOLIC_LINK)
     {
       const char *target = g_file_info_get_symlink_target (info);
@@ -441,6 +370,79 @@ copy_tree_depth (GFile *source, GFile *destination, GFileInfo *known_info,
                               cancellable) == G_FILE_TYPE_REGULAR)
     flags |= G_FILE_COPY_OVERWRITE;
   return nuvashalauncher_fs_copy_file (source, destination, flags, cancellable, error);
+}
+
+static gboolean
+copy_tree_depth (GFile *source, GFile *destination, GFileInfo *known_info,
+                 guint depth, GHashTable *replaceable, NuvashaLauncherFsCopyFilter filter,
+                 gpointer filter_data, GCancellable *cancellable, GError **error)
+{
+  g_autoptr (GFileInfo) info = NULL;
+  GFileType type;
+
+  if (depth > COPY_TREE_MAX_DEPTH)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_TOO_MANY_LINKS,
+                           "directory copy exceeded maximum depth");
+      return FALSE;
+    }
+
+  if (g_cancellable_set_error_if_cancelled (cancellable, error))
+    return FALSE;
+
+  if (g_file_equal (source, destination) || g_file_has_prefix (destination, source))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                           "cannot copy a directory into itself");
+      return FALSE;
+    }
+
+  if (known_info != NULL)
+    info = g_object_ref (known_info);
+  else
+    info = g_file_query_info (source,
+                              G_FILE_ATTRIBUTE_STANDARD_TYPE ","
+                              G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET,
+                              G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
+                              cancellable, error);
+  if (info == NULL)
+    return FALSE;
+
+  type = g_file_info_get_file_type (info);
+  if (type == G_FILE_TYPE_DIRECTORY)
+    {
+      g_autoptr (GFileEnumerator) enumerator = NULL;
+      GFileInfo *child_info = NULL;
+
+      if (!ensure_copy_directory (destination, cancellable, error))
+        return FALSE;
+
+      enumerator = g_file_enumerate_children (
+        source, G_FILE_ATTRIBUTE_STANDARD_NAME ","
+        G_FILE_ATTRIBUTE_STANDARD_TYPE ","
+        G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET,
+        G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable, error);
+      if (enumerator == NULL)
+        return FALSE;
+
+      while (g_file_enumerator_iterate (enumerator, &child_info, NULL, cancellable, error))
+        {
+          if (child_info == NULL)
+            return TRUE;
+          const char *child_name = g_file_info_get_name (child_info);
+          if (filter != NULL && !filter (child_name, depth, filter_data))
+            continue;
+          g_autoptr (GFile) child_source = g_file_get_child (source, child_name);
+          g_autoptr (GFile) child_destination = g_file_get_child (destination, child_name);
+
+          if (!copy_tree_depth (child_source, child_destination, child_info,
+                                depth + 1, replaceable, filter, filter_data, cancellable, error))
+            return FALSE;
+        }
+      return FALSE;
+    }
+
+  return copy_leaf (source, destination, info, replaceable, cancellable, error);
 }
 
 gboolean

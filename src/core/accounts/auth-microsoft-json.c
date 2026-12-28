@@ -523,14 +523,36 @@ nuvashalauncher_minecraft_profile_free (NuvashaLauncherMinecraftProfile *profile
   g_free (profile);
 }
 
+static void
+read_active_skin (NuvashaLauncherMinecraftProfile *profile, JsonArray *skins)
+{
+  for (guint i = 0; skins && i < json_array_get_length (skins); i++)
+    {
+      JsonObject *skin = nuvashalauncher_json_object_of (json_array_get_element (skins, i));
+      const char *url = nuvashalauncher_json_nonempty_string (skin, "url");
+      const char *state = nuvashalauncher_json_object_get_string (skin, "state");
+      if (!url || (state && !g_str_equal (state, "ACTIVE")))
+        continue;
+
+      /* Older profiles use metadata.model instead of variant. */
+      JsonObject *metadata = nuvashalauncher_json_object_get_object (skin, "metadata");
+      const char *model = nuvashalauncher_json_object_get_string (metadata, "model");
+      const char *variant = nuvashalauncher_json_object_get_string (skin, "variant");
+      profile->avatar_url = g_strdup (url);
+      profile->skin_model = g_strdup (
+        ((variant != NULL && g_ascii_strcasecmp (variant, "slim") == 0) ||
+         (model != NULL && g_ascii_strcasecmp (model, "slim") == 0))
+          ? "SLIM" : "CLASSIC");
+      return;
+    }
+}
+
 NuvashaLauncherMinecraftProfile *
 nuvashalauncher_auth_profile_from_json (const char *json, gssize length, GError **error)
 {
   g_autoptr (JsonParser) parser = NULL;
   g_autofree char *message = NULL;
   NuvashaLauncherMinecraftProfile *profile = NULL;
-  JsonNode *skins = NULL;
-  JsonArray *array = NULL;
   JsonObject *object = NULL;
 
   g_return_val_if_fail (json != NULL, NULL);
@@ -562,72 +584,17 @@ nuvashalauncher_auth_profile_from_json (const char *json, gssize length, GError 
       return NULL;
     }
 
-  /* The skin that is worn is the one to show for the account. */
-  skins = json_object_get_member (object, "skins");
-
-  if (skins != NULL && JSON_NODE_HOLDS_ARRAY (skins))
+  read_active_skin (profile, nuvashalauncher_json_object_get_array (object, "skins"));
+  JsonArray *capes = nuvashalauncher_json_object_get_array (object, "capes");
+  for (guint i = 0; capes && i < json_array_get_length (capes); i++)
     {
-      array = json_node_get_array (skins);
-
-      for (guint i = 0; i < json_array_get_length (array); i++)
+      JsonObject *cape = nuvashalauncher_json_object_of (json_array_get_element (capes, i));
+      if (g_strcmp0 (nuvashalauncher_json_object_get_string (cape, "state"), "ACTIVE") == 0)
         {
-          JsonNode *item = json_array_get_element (array, i);
-          g_autofree char *state = NULL;
-          g_autofree char *url = NULL;
-          g_autofree char *variant = NULL;
-          const char *model = NULL;
-          JsonNode *metadata = NULL;
-
-          if (!JSON_NODE_HOLDS_OBJECT (item))
-            continue;
-
-          state = string_of (json_node_get_object (item), "state");
-          url = string_of (json_node_get_object (item), "url");
-          variant = string_of (json_node_get_object (item), "variant");
-          metadata = json_object_get_member (json_node_get_object (item), "metadata");
-          if (metadata != NULL && JSON_NODE_HOLDS_OBJECT (metadata))
-            model = json_object_get_string_member_with_default (
-              json_node_get_object (metadata), "model", NULL);
-
-          if (url != NULL && *url != '\0' &&
-              (state == NULL || g_str_equal (state, "ACTIVE")))
-            {
-              profile->avatar_url = g_steal_pointer (&url);
-              /* The services API has returned both `variant` values such as
-               * "classic" and the older metadata form `model: "default"`.
-               * Store one canonical value so the UI does not fall back to
-               * Classic every time the account is reloaded. */
-              profile->skin_model = g_strdup (
-                ((variant != NULL && g_ascii_strcasecmp (variant, "slim") == 0) ||
-                 (model != NULL && g_ascii_strcasecmp (model, "slim") == 0))
-                  ? "SLIM" : "CLASSIC");
-              break;
-            }
+          profile->cape_id = string_of (cape, "id");
+          break;
         }
-      }
-
-  {
-    JsonNode *capes = json_object_get_member (object, "capes");
-    if (capes != NULL && JSON_NODE_HOLDS_ARRAY (capes))
-      {
-        JsonArray *cape_array = json_node_get_array (capes);
-        for (guint i = 0; i < json_array_get_length (cape_array); i++)
-          {
-            JsonNode *item = json_array_get_element (cape_array, i);
-            JsonObject *cape;
-            g_autofree char *state = NULL;
-            if (!JSON_NODE_HOLDS_OBJECT (item))
-              continue;
-            cape = json_node_get_object (item);
-            state = string_of (cape, "state");
-            if (g_strcmp0 (state, "ACTIVE") == 0)
-              {
-                profile->cape_id = string_of (cape, "id");
-                break;
-              }
-          }
-      }
-  }
+    }
 
   return profile;
 }

@@ -411,6 +411,65 @@ on_world_launch_during_fetch (NuvashaLauncher *launcher G_GNUC_UNUSED,
 }
 
 static void
+connect_fetch_cancellation (FetchRun *run)
+{
+  NuvashaLauncherContentPage *self = run->page;
+  if (self != NULL && self->instance != NULL)
+    {
+      run->instance = g_object_ref (self->instance);
+      nuvashalauncher_instance_track_file_change (run->instance, TRUE);
+    }
+
+  run->children_cancellable = g_cancellable_new ();
+  if (self != NULL && self->world_launcher != NULL)
+    g_signal_connect_object (self->world_launcher, "state",
+                             G_CALLBACK (on_world_launch_during_fetch),
+                             run->children_cancellable, 0);
+  run->outer_cancellable = g_object_ref (nuvashalauncher_download_get_cancellable (run->download));
+  run->cancel_handler = g_cancellable_connect (
+    run->outer_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
+    run->children_cancellable, NULL);
+  if (run->picker_cancellable != NULL)
+    run->picker_cancel_handler = g_cancellable_connect (
+      run->picker_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
+      run->children_cancellable, NULL);
+  if (self != NULL && self->install_model->updating &&
+      self->installed.update_cancellable != NULL)
+    {
+      run->update_cancellable = g_object_ref (self->installed.update_cancellable);
+      run->update_cancel_handler = g_cancellable_connect (
+        run->update_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
+        run->children_cancellable, NULL);
+    }
+}
+
+static void
+show_blocked_downloads (NuvashaLauncherContentPage *self, GPtrArray *blocked_names)
+{
+  g_autofree char *body = NULL;
+  if (blocked_names->len == 1)
+    {
+      body = g_strdup_printf (
+        _("The author of \"%s\" disabled third-party downloads on CurseForge. "
+          "Download it manually from CurseForge and drop the file into your instance folder."),
+        (const char *) g_ptr_array_index (blocked_names, 0));
+    }
+  else
+    {
+      g_ptr_array_add (blocked_names, NULL);
+      g_autofree char *list = g_strjoinv (", ", (char **) blocked_names->pdata);
+      body = g_strdup_printf (
+        _("The authors of these projects disabled third-party downloads on CurseForge: %s. "
+          "Download them manually from CurseForge and drop the files into your instance folder."),
+        list);
+    }
+  AdwDialog *alert = adw_alert_dialog_new (_("Manual Download Required"), body);
+  adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
+  adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
+  adw_dialog_present (alert, GTK_WIDGET (self));
+}
+
+static void
 fetch_start_all (FetchRun *run)
 {
   NuvashaLauncherContentPage *self = run->page;
@@ -446,33 +505,7 @@ fetch_start_all (FetchRun *run)
       }
   }
 
-  if (self != NULL && self->instance != NULL)
-    {
-      run->instance = g_object_ref (self->instance);
-      nuvashalauncher_instance_track_file_change (run->instance, TRUE);
-    }
-
-  run->children_cancellable = g_cancellable_new ();
-  if (self != NULL && self->world_launcher != NULL)
-    g_signal_connect_object (self->world_launcher, "state",
-                             G_CALLBACK (on_world_launch_during_fetch),
-                             run->children_cancellable, 0);
-  run->outer_cancellable = g_object_ref (nuvashalauncher_download_get_cancellable (run->download));
-  run->cancel_handler = g_cancellable_connect (
-    run->outer_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
-    run->children_cancellable, NULL);
-  if (run->picker_cancellable != NULL)
-    run->picker_cancel_handler = g_cancellable_connect (
-      run->picker_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
-      run->children_cancellable, NULL);
-  if (self != NULL && self->install_model->updating &&
-      self->installed.update_cancellable != NULL)
-    {
-      run->update_cancellable = g_object_ref (self->installed.update_cancellable);
-      run->update_cancel_handler = g_cancellable_connect (
-        run->update_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
-        run->children_cancellable, NULL);
-    }
+  connect_fetch_cancellation (run);
 
   g_autoptr (GPtrArray) blocked_names = g_ptr_array_new ();
 
@@ -500,35 +533,8 @@ fetch_start_all (FetchRun *run)
         run->children_cancellable);
     }
 
-  if (blocked_names->len > 0 && run->page != NULL)
-    {
-      g_autofree char *body = NULL;
-      if (blocked_names->len == 1)
-        {
-          body = g_strdup_printf (
-            _("The author of \"%s\" disabled third-party downloads on CurseForge. "
-              "Download it manually from CurseForge and drop the file into your instance folder."),
-            (const char *) g_ptr_array_index (blocked_names, 0));
-        }
-      else
-        {
-          g_autoptr (GString) list = g_string_new (NULL);
-          for (guint i = 0; i < blocked_names->len; i++)
-            {
-              if (i > 0)
-                g_string_append (list, ", ");
-              g_string_append (list, g_ptr_array_index (blocked_names, i));
-            }
-          body = g_strdup_printf (
-            _("The authors of these projects disabled third-party downloads on CurseForge: %s. "
-              "Download them manually from CurseForge and drop the files into your instance folder."),
-            list->str);
-        }
-      AdwDialog *alert = adw_alert_dialog_new (_("Manual Download Required"), body);
-      adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
-      adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
-      adw_dialog_present (alert, GTK_WIDGET (run->page));
-    }
+  if (blocked_names->len > 0 && self != NULL)
+    show_blocked_downloads (self, blocked_names);
 
   if (run->in_flight == 0)
     {

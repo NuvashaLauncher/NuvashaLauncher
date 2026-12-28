@@ -231,6 +231,58 @@ nuvashalauncher_fs_get_contents_within (const char *path, goffset maximum,
     path, maximum, contents, length, NULL, NULL, error);
 }
 
+static gboolean
+read_bounded_file (int fd, const char *path, gsize size, gsize maximum,
+                   char **contents, gsize *length, GCancellable *cancellable, GError **error)
+{
+  gsize used = 0;
+  gsize capacity = size + 1;
+  if (cancellable != NULL)
+    capacity = MIN (capacity, 64 * 1024);
+  g_autofree char *data = g_malloc (capacity);
+  for (;;)
+    {
+      if (used >= capacity)
+        {
+          gsize next_capacity = MIN ((gsize) maximum + 1, MAX (capacity * 2, 4096));
+          if (next_capacity <= used)
+            next_capacity = (gsize) maximum + 1;
+          capacity = next_capacity;
+          data = g_realloc (data, capacity);
+        }
+
+      if (g_cancellable_set_error_if_cancelled (cancellable, error))
+        return FALSE;
+      gsize chunk = capacity - used;
+      if (cancellable != NULL)
+        chunk = MIN (chunk, 16 * 1024);
+      ssize_t got = read (fd, data + used, chunk);
+      if (got == 0)
+        break;
+      if (got < 0 && errno == EINTR)
+        continue;
+      if (got < 0)
+        {
+          int saved_errno = errno;
+          g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+                       "cannot read \"%s\": %s", path, g_strerror (saved_errno));
+          return FALSE;
+        }
+      used += (gsize) got;
+      if (used > maximum)
+        {
+          g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_FAILED,
+                       "file \"%s\" exceeds the permitted size", path);
+          return FALSE;
+        }
+    }
+  data[used] = '\0';
+  *contents = g_steal_pointer (&data);
+  if (length != NULL)
+    *length = used;
+  return TRUE;
+}
+
 gboolean
 nuvashalauncher_fs_get_contents_within_full (const char *path, goffset maximum,
                                              char **contents, gsize *length,
@@ -239,9 +291,6 @@ nuvashalauncher_fs_get_contents_within_full (const char *path, goffset maximum,
 {
   struct stat info;
   int fd = -1;
-  gsize used = 0;
-  gsize capacity = 0;
-  char *data = NULL;
 
   g_return_val_if_fail (contents != NULL, FALSE);
   *contents = NULL;
@@ -289,63 +338,13 @@ nuvashalauncher_fs_get_contents_within_full (const char *path, goffset maximum,
       return FALSE;
     }
 
-  capacity = (gsize) info.st_size + 1;
-  if (cancellable != NULL)
-    capacity = MIN (capacity, 64 * 1024);
-  data = g_malloc (capacity);
-  while (used <= (gsize) maximum)
-    {
-      if (used >= capacity)
-        {
-          gsize next_capacity = MIN ((gsize) maximum + 1, MAX (capacity * 2, 4096));
-          if (next_capacity <= used)
-            next_capacity = (gsize) maximum + 1;
-          capacity = next_capacity;
-          data = g_realloc (data, capacity);
-        }
-
-      if (g_cancellable_set_error_if_cancelled (cancellable, error))
-        {
-          close (fd);
-          g_free (data);
-          return FALSE;
-        }
-      gsize chunk = capacity - used;
-      if (cancellable != NULL)
-        chunk = MIN (chunk, 16 * 1024);
-      ssize_t got = read (fd, data + used, chunk);
-      if (got == 0)
-        break;
-      if (got < 0 && errno == EINTR)
-        continue;
-      if (got < 0)
-        {
-          int saved_errno = errno;
-          g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
-                       "cannot read \"%s\": %s", path, g_strerror (saved_errno));
-          close (fd);
-          g_free (data);
-          return FALSE;
-        }
-      used += (gsize) got;
-      if (used > (gsize) maximum)
-        {
-          g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_FAILED,
-                       "file \"%s\" exceeds the permitted size", path);
-          close (fd);
-          g_free (data);
-          return FALSE;
-        }
-    }
+  gboolean ok = read_bounded_file (fd, path, (gsize) info.st_size, (gsize) maximum,
+                                    contents, length, cancellable, error);
   close (fd);
-  if (used >= capacity)
-    data = g_realloc (data, used + 1);
-  data[used] = '\0';
-  *contents = data;
+  if (!ok)
+    return FALSE;
   if (mtime != NULL)
     *mtime = info.st_mtime;
-  if (length != NULL)
-    *length = used;
   return TRUE;
 }
 

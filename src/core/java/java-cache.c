@@ -154,26 +154,16 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
                                                &contents, &length, NULL))
     return;
 
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, contents, (gssize) length, NULL))
-    return;
-
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    return;
-
-  JsonObject *root_obj = json_node_get_object (root);
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (contents, (gssize) length, NULL);
+  JsonObject *root_obj = nuvashalauncher_json_object_of (root);
   gint64 schema_version = 0;
   if (!json_object_get_int_checked (root_obj, "schema_version", &schema_version) ||
-      schema_version != 1 ||
-      !json_object_has_member (root_obj, "entries"))
+      schema_version != 1)
     return;
 
-  JsonNode *entries_node = json_object_get_member (root_obj, "entries");
-  if (entries_node == NULL || !JSON_NODE_HOLDS_OBJECT (entries_node))
+  JsonObject *entries = nuvashalauncher_json_object_get_object (root_obj, "entries");
+  if (entries == NULL)
     return;
-
-  JsonObject *entries = json_node_get_object (entries_node);
   JsonObjectIter iter;
   const char *exec_key = NULL;
   JsonNode *val_node = NULL;
@@ -181,15 +171,10 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
   json_object_iter_init (&iter, entries);
   while (json_object_iter_next (&iter, &exec_key, &val_node))
     {
-      gint64 dev = 0, ino = 0, size = 0, mtime_sec = 0, mtime_nsec = 0, major = 0;
-      const char *arch = NULL;
-      const char *vendor = NULL;
-
-      if (exec_key == NULL || *exec_key == '\0' ||
-          val_node == NULL || !JSON_NODE_HOLDS_OBJECT (val_node))
+      JsonObject *obj = nuvashalauncher_json_object_of (val_node);
+      if (!exec_key || !*exec_key || !obj)
         continue;
-
-      JsonObject *obj = json_node_get_object (val_node);
+      gint64 dev = 0, ino = 0, size = 0, mtime_sec = 0, mtime_nsec = 0, major = 0;
       if (!json_object_get_int_checked (obj, "dev", &dev) ||
           !json_object_get_int_checked (obj, "ino", &ino) ||
           !json_object_get_int_checked (obj, "size", &size) ||
@@ -201,13 +186,9 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
       NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
       java->executable = g_strdup (exec_key);
       java->major_version = (int) major;
-      arch = json_object_get_string_checked (obj, "arch");
-      if (arch != NULL)
-        java->arch = g_strdup (arch);
+      java->arch = g_strdup (json_object_get_string_checked (obj, "arch"));
       java->version = g_strdup (json_object_get_string_checked (obj, "runtime_version"));
-      vendor = json_object_get_string_checked (obj, "vendor");
-      if (vendor != NULL)
-        java->vendor = g_strdup (vendor);
+      java->vendor = g_strdup (json_object_get_string_checked (obj, "vendor"));
       java->headless = json_object_get_bool_checked (obj, "headless", FALSE);
 
       ProbeCacheEntry *entry = g_new0 (ProbeCacheEntry, 1);

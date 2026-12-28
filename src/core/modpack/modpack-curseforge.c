@@ -656,6 +656,23 @@ export_overrides_dir (struct archive   *a,
   return TRUE;
 }
 
+static gint64
+positive_index_id (const char *text)
+{
+  if (text == NULL)
+    return 0;
+  char *end = NULL;
+  gint64 id = g_ascii_strtoll (text, &end, 10);
+  return id > 0 && *end == '\0' ? id : 0;
+}
+
+static gboolean
+indexed_regular_file (const char *directory, const char *folder, const char *name, struct stat *st)
+{
+  g_autofree char *path = g_build_filename (directory, folder, name, NULL);
+  return lstat (path, st) == 0 && S_ISREG (st->st_mode);
+}
+
 static void
 append_indexed_files (JsonBuilder *b, const char *directory,
                       GHashTable *indexed_cf_files, GString *modlist_html)
@@ -674,32 +691,20 @@ append_indexed_files (JsonBuilder *b, const char *directory,
       for (guint i = 0; i < entries->len; i++)
         {
           NuvashaLauncherContentIndexEntry *e = g_ptr_array_index (entries, i);
-          if (e->filename == NULL || e->filename[0] == '\0' ||
-              e->provider == NULL || g_ascii_strcasecmp (e->provider, "CurseForge") != 0 ||
-              e->project_id == NULL || e->version_id == NULL ||
-              e->project_id[0] == '\0' || e->version_id[0] == '\0')
+          if (!e->filename || !*e->filename || !e->provider ||
+              g_ascii_strcasecmp (e->provider, "CurseForge") != 0)
             continue;
-          char *end_pid = NULL;
-          char *end_fid = NULL;
-          gint64 pid = g_ascii_strtoll (e->project_id, &end_pid, 10);
-          gint64 fid = g_ascii_strtoll (e->version_id, &end_fid, 10);
-          if (end_pid == e->project_id || *end_pid != '\0' || pid <= 0 ||
-              end_fid == e->version_id || *end_fid != '\0' || fid <= 0)
+          gint64 pid = positive_index_id (e->project_id);
+          gint64 fid = positive_index_id (e->version_id);
+          if (!pid || !fid)
             continue;
 
           /* Verify the file still exists on disk (enabled or .disabled) and
            * matches the recorded size so modified files fall back to overrides/. */
-          g_autofree char *enabled_path =
-            g_build_filename (directory, folder, e->filename, NULL);
           g_autofree char *disabled_name = g_strconcat (e->filename, ".disabled", NULL);
-          g_autofree char *disabled_path =
-            g_build_filename (directory, folder, disabled_name, NULL);
           struct stat st;
-          gboolean exists_enabled =
-            (lstat (enabled_path, &st) == 0 && S_ISREG (st.st_mode));
-          gboolean exists_disabled =
-            !exists_enabled && (lstat (disabled_path, &st) == 0 && S_ISREG (st.st_mode));
-          if (!exists_enabled && !exists_disabled)
+          gboolean exists_enabled = indexed_regular_file (directory, folder, e->filename, &st);
+          if (!exists_enabled && !indexed_regular_file (directory, folder, disabled_name, &st))
             continue;
           if (e->size > 0 && (guint64) st.st_size != e->size)
             continue;

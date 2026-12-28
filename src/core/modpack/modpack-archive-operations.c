@@ -175,6 +175,81 @@ nuvashalauncher_modpack_verify_file_finish (GAsyncResult *result, GError **error
  * ---------------------------------------------------------- */
 
 static gboolean
+write_override (struct archive *archive, const char *directory, const char *relative,
+                const char *name, guint64 *used, guint64 max_size, GError **error)
+{
+  g_autoptr (GError) local_error = NULL;
+  int fd = nuvashalauncher_fs_open_file_nofollow (directory, relative,
+                                     O_WRONLY | O_CREAT | O_TRUNC, 0755, 0644,
+                                     &local_error);
+  FILE *out = fd >= 0 ? fdopen (fd, "wb") : NULL;
+  if (out == NULL)
+    {
+      if (fd >= 0)
+        close (fd);
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                   "\"%s\" cannot be written: %s", name,
+                   local_error != NULL ? local_error->message : g_strerror (errno));
+      return FALSE;
+    }
+
+  for (;;)
+    {
+      const void *block = NULL;
+      size_t size = 0;
+      la_int64_t offset = 0;
+      int status = archive_read_data_block (archive, &block, &size, &offset);
+
+      if (status == ARCHIVE_EOF)
+        break;
+
+      if (status != ARCHIVE_OK)
+        {
+          fclose (out);
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                       "\"%s\" cannot be read out of the archive: %s", name,
+                       archive_error_string (archive));
+          return FALSE;
+        }
+
+      if (size == 0)
+        continue;
+      /* The bomb protection runs on the bytes that did inflate, not
+       * on what the entry announced. */
+      if (*used > max_size ||
+          (guint64) size > max_size - *used)
+        {
+          fclose (out);
+          g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                               NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
+                               "the overrides decode past the size one "
+                               "pack carries");
+          return FALSE;
+        }
+
+      if (fwrite (block, 1, size, out) != size)
+        {
+          fclose (out);
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                       "\"%s\" cannot be written: %s", name,
+                       g_strerror (errno));
+          return FALSE;
+        }
+
+      *used += size;
+    }
+
+  if (fclose (out) != 0)
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
+                   "\"%s\" cannot be closed: %s", name, g_strerror (errno));
+      return FALSE;
+    }
+
+  return TRUE;
+}
+
+static gboolean
 extract_entry (struct archive *archive,
                struct archive_entry *header,
                const char *directory,
@@ -185,7 +260,6 @@ extract_entry (struct archive *archive,
 {
   const char *name = archive_entry_pathname (header);
   g_autofree char *relative = NULL;
-  FILE *out = NULL;
 
   if (name == NULL)
     {
@@ -194,22 +268,10 @@ extract_entry (struct archive *archive,
       return FALSE;
     }
 
-  if (g_str_equal (prefix, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
-    {
-      if (!g_str_equal (name, prefix))
-        return TRUE;
-      relative = g_strdup (name);
-    }
-  else
-    {
-      if (!g_str_has_prefix (name, prefix))
-        return TRUE;
-      relative = g_strdup (name + strlen (prefix));
-    }
-
-  /* The prefix itself is no file. */
-  if (relative[0] == '\0')
+  gboolean icon = g_str_equal (prefix, NUVASHALAUNCHER_INSTANCE_ICON_FILE);
+  if (icon ? !g_str_equal (name, prefix) : !g_str_has_prefix (name, prefix))
     return TRUE;
+  relative = g_strdup (icon ? name : name + strlen (prefix));
 
   /* A directory ends in a /: no name of its own to check against the
    * safety rules, only its contents. */
@@ -226,7 +288,7 @@ extract_entry (struct archive *archive,
 
   /* nuvashalauncher's content indexes are launcher metadata, never game files. */
   if (g_str_equal (relative, NUVASHALAUNCHER_CONTENT_INDEX_FILENAME) ||
-      g_str_has_suffix (relative, "/.index.json"))
+      g_str_has_suffix (relative, "/" NUVASHALAUNCHER_CONTENT_INDEX_FILENAME))
     return TRUE;
 
   if (!nuvashalauncher_modpack_path_is_safe (relative))
@@ -259,79 +321,7 @@ extract_entry (struct archive *archive,
       return FALSE;
     }
 
-  {
-    g_autoptr (GError) local_error = NULL;
-    int fd = nuvashalauncher_fs_open_file_nofollow (directory, relative,
-                                       O_WRONLY | O_CREAT | O_TRUNC, 0755, 0644,
-                                       &local_error);
-    if (fd >= 0)
-      out = fdopen (fd, "wb");
-    if (out == NULL && fd >= 0)
-      close (fd);
-    if (out == NULL)
-      {
-        g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                     "\"%s\" cannot be written: %s", name,
-                     local_error != NULL ? local_error->message : g_strerror (errno));
-        return FALSE;
-      }
-  }
-
-  for (;;)
-    {
-      const void *block = NULL;
-      size_t size = 0;
-      la_int64_t offset = 0;
-      int status = archive_read_data_block (archive, &block, &size, &offset);
-
-      if (status == ARCHIVE_EOF)
-        break;
-
-      if (status != ARCHIVE_OK)
-        {
-          fclose (out);
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                       "\"%s\" cannot be read out of the archive: %s", name,
-                       archive_error_string (archive));
-          return FALSE;
-        }
-
-      if (size != 0)
-        {
-          /* The bomb protection runs on the bytes that did inflate, not
-           * on what the entry announced. */
-          if (*used > max_size ||
-              (guint64) size > max_size - *used)
-            {
-              fclose (out);
-              g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                                   NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
-                                   "the overrides decode past the size one "
-                                   "pack carries");
-              return FALSE;
-            }
-
-          if (fwrite (block, 1, size, out) != size)
-            {
-              fclose (out);
-              g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                           "\"%s\" cannot be written: %s", name,
-                           g_strerror (errno));
-              return FALSE;
-            }
-
-          *used += size;
-        }
-    }
-
-  if (fclose (out) != 0)
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "\"%s\" cannot be closed: %s", name, g_strerror (errno));
-      return FALSE;
-    }
-
-  return TRUE;
+  return write_override (archive, directory, relative, name, used, max_size, error);
 }
 
 /* Single archive pass for icon.png, overrides/, and client-overrides/.

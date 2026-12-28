@@ -155,6 +155,63 @@ launch_game_plan_free (gpointer data)
 }
 
 static void
+append_window_arguments (GPtrArray *argv, guint width, guint height, gboolean fullscreen)
+{
+  if (fullscreen)
+    {
+      if (!g_ptr_array_find_with_equal_func (argv, "--fullscreen", g_str_equal, NULL))
+        g_ptr_array_add (argv, g_strdup ("--fullscreen"));
+    }
+  else if (width > 0 && height > 0 &&
+           !g_ptr_array_find_with_equal_func (argv, "--width", g_str_equal, NULL) &&
+           !g_ptr_array_find_with_equal_func (argv, "--height", g_str_equal, NULL))
+    {
+      g_ptr_array_add (argv, g_strdup ("--width"));
+      g_ptr_array_add (argv, g_strdup_printf ("%u", width));
+      g_ptr_array_add (argv, g_strdup ("--height"));
+      g_ptr_array_add (argv, g_strdup_printf ("%u", height));
+    }
+}
+
+static void
+append_quick_play (NuvashaLauncher *self, GPtrArray *argv, const char *server_host, guint16 server_port)
+{
+  const char *qp_world = self->active_quick_play_world;
+  const char *qp_server = self->active_quick_play_server;
+  if (qp_world != NULL && *qp_world != '\0')
+    {
+      if (self->preparation.resolved->quick_play_singleplayer)
+        {
+          g_ptr_array_add (argv, g_strdup ("--quickPlaySingleplayer"));
+          g_ptr_array_add (argv, g_strdup (qp_world));
+        }
+      else
+        {
+          log_line (self, TAG_STATE,
+                    "[WARN] This Minecraft profile does not support singleplayer Quick Play.");
+        }
+    }
+  else if (qp_server != NULL && *qp_server != '\0')
+    {
+      if (self->preparation.resolved->quick_play_multiplayer)
+        {
+          g_ptr_array_add (argv, g_strdup ("--quickPlayMultiplayer"));
+          g_ptr_array_add (argv, g_strdup (qp_server));
+        }
+      else if (server_host != NULL)
+        {
+          g_ptr_array_add (argv, g_strdup ("--server"));
+          g_ptr_array_add (argv, g_strdup (server_host));
+          g_ptr_array_add (argv, g_strdup ("--port"));
+          g_ptr_array_add (argv, g_strdup_printf ("%u", server_port));
+        }
+    }
+
+  g_clear_pointer (&self->active_quick_play_world, g_free);
+  g_clear_pointer (&self->active_quick_play_server, g_free);
+}
+
+static void
 finish_run_the_game (NuvashaLauncher *self,
                      const char      *effective_jvm_args,
                      guint            memory_mib,
@@ -214,69 +271,17 @@ finish_run_the_game (NuvashaLauncher *self,
       return;
     }
 
-  if (effective_fullscreen)
-    {
-      if (!g_ptr_array_find_with_equal_func (argv, "--fullscreen", g_str_equal, NULL))
-        g_ptr_array_add (argv, g_strdup ("--fullscreen"));
-    }
-  else if (effective_width > 0 && effective_height > 0 &&
-           !g_ptr_array_find_with_equal_func (argv, "--width", g_str_equal, NULL) &&
-           !g_ptr_array_find_with_equal_func (argv, "--height", g_str_equal, NULL))
-    {
-      g_ptr_array_add (argv, g_strdup ("--width"));
-      g_ptr_array_add (argv, g_strdup_printf ("%u", effective_width));
-      g_ptr_array_add (argv, g_strdup ("--height"));
-      g_ptr_array_add (argv, g_strdup_printf ("%u", effective_height));
-    }
+  append_window_arguments (argv, effective_width, effective_height, effective_fullscreen);
+  append_quick_play (self, argv, server_host, server_port);
 
-  {
-    const char *qp_world = self->active_quick_play_world;
-    const char *qp_server = self->active_quick_play_server;
-    if (qp_world != NULL && *qp_world != '\0')
+  /* Insert in reverse order so gamemoderun wraps mangohud and Java. */
+  const char *wrappers[] = { mangohud_bin, gamemode_bin };
+  for (guint i = 0; i < G_N_ELEMENTS (wrappers); i++)
+    if (wrappers[i] != NULL)
       {
-        if (self->preparation.resolved->quick_play_singleplayer)
-          {
-            g_ptr_array_add (argv, g_strdup ("--quickPlaySingleplayer"));
-            g_ptr_array_add (argv, g_strdup (qp_world));
-          }
-        else
-          {
-            log_line (self, TAG_STATE,
-                      "[WARN] This Minecraft profile does not support singleplayer Quick Play.");
-          }
+        g_ptr_array_insert (argv, 0, g_strdup (wrappers[i]));
+        main_class_index++;
       }
-    else if (qp_server != NULL && *qp_server != '\0')
-      {
-        if (self->preparation.resolved->quick_play_multiplayer)
-          {
-            g_ptr_array_add (argv, g_strdup ("--quickPlayMultiplayer"));
-            g_ptr_array_add (argv, g_strdup (qp_server));
-          }
-        else if (server_host != NULL)
-          {
-            g_ptr_array_add (argv, g_strdup ("--server"));
-            g_ptr_array_add (argv, g_strdup (server_host));
-            g_ptr_array_add (argv, g_strdup ("--port"));
-            g_ptr_array_add (argv, g_strdup_printf ("%u", server_port));
-          }
-      }
-
-    g_clear_pointer (&self->active_quick_play_world, g_free);
-    g_clear_pointer (&self->active_quick_play_server, g_free);
-  }
-
-  /* Optional performance wrappers: gamemoderun wraps mangohud which wraps java. */
-  if (mangohud_bin != NULL)
-    {
-      g_ptr_array_insert (argv, 0, g_strdup (mangohud_bin));
-      main_class_index++;
-    }
-
-  if (gamemode_bin != NULL)
-    {
-      g_ptr_array_insert (argv, 0, g_strdup (gamemode_bin));
-      main_class_index++;
-    }
 
   log_section (self, "Java runtime");
   if (self->preparation.java_description)

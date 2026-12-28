@@ -7,6 +7,7 @@
 #include "logs-page-private.h"
 #include "download/http-client.h"
 #include "util/fs.h"
+#include "util/json.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
 
@@ -422,6 +423,36 @@ on_upload_dialog_response (AdwAlertDialog *dialog G_GNUC_UNUSED,
     }
 }
 
+static char *
+paste_response_url (const char *service, GBytes *body, GError **error)
+{
+  gsize len = 0;
+  const char *data = g_bytes_get_data (body, &len);
+  if (g_strcmp0 (service, "0x0st") == 0 || g_strcmp0 (service, "dpaste") == 0)
+    {
+      g_autofree char *raw = g_strndup (data != NULL ? data : "", len);
+      g_strstrip (raw);
+      if (g_str_has_prefix (raw, "http://") || g_str_has_prefix (raw, "https://"))
+        return g_steal_pointer (&raw);
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
+                           *raw ? raw : _("The paste service rejected the log upload."));
+      return NULL;
+    }
+
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (data, (gssize) len, error);
+  if (!root && error && *error)
+    return NULL;
+  JsonObject *obj = nuvashalauncher_json_object_of (root);
+  const char *url = nuvashalauncher_json_nonempty_string (obj, "url");
+  if (url && nuvashalauncher_json_object_get_boolean (obj, "success", FALSE))
+    return g_strdup (url);
+
+  const char *message = nuvashalauncher_json_nonempty_string (obj, "error");
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
+                       message ? message : _("mclo.gs rejected the log upload."));
+  return NULL;
+}
+
 static void
 on_paste_upload_finished (GObject      *source,
                           GAsyncResult *result,
@@ -457,56 +488,11 @@ on_paste_upload_finished (GObject      *source,
       return;
     }
 
-  gsize len = 0;
-  const char *data = g_bytes_get_data (body, &len);
-  g_autofree char *url_owned = NULL;
-
-  if (g_strcmp0 (service, "0x0st") == 0 || g_strcmp0 (service, "dpaste") == 0)
+  g_autofree char *url_owned = paste_response_url (service, body, &error);
+  if (url_owned == NULL)
     {
-      g_autofree char *raw = g_strndup (data != NULL ? data : "", len);
-      g_strstrip (raw);
-      if (g_str_has_prefix (raw, "http://") || g_str_has_prefix (raw, "https://"))
-        url_owned = g_steal_pointer (&raw);
-      else
-        {
-          g_autoptr (GError) api_error = g_error_new (
-            G_IO_ERROR, G_IO_ERROR_FAILED,
-            "%s", raw[0] != '\0' ? raw : _("The paste service rejected the log upload."));
-          nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), api_error);
-          return;
-        }
-    }
-  else
-    {
-      g_autoptr (JsonParser) parser = json_parser_new ();
-      if (!json_parser_load_from_data (parser, data, (gssize) len, &error))
-        {
-          nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
-          return;
-        }
-
-      JsonNode *root = json_parser_get_root (parser);
-      JsonObject *obj = (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
-                          ? json_node_get_object (root)
-                          : NULL;
-      gboolean success = obj != NULL &&
-                         json_object_get_boolean_member_with_default (obj, "success", FALSE);
-      const char *url = obj != NULL
-                          ? json_object_get_string_member_with_default (obj, "url", NULL)
-                          : NULL;
-
-      if (!success || url == NULL || *url == '\0')
-        {
-          const char *api_err = obj != NULL
-                                  ? json_object_get_string_member_with_default (obj, "error", NULL)
-                                  : NULL;
-          g_autoptr (GError) api_error = g_error_new_literal (
-            G_IO_ERROR, G_IO_ERROR_FAILED,
-            api_err != NULL && *api_err != '\0' ? api_err : _("mclo.gs rejected the log upload."));
-          nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), api_error);
-          return;
-        }
-      url_owned = g_strdup (url);
+      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
+      return;
     }
 
   GdkDisplay *display = gtk_widget_get_display (GTK_WIDGET (self));
