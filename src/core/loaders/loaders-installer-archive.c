@@ -435,6 +435,21 @@ copy_jar_entry (struct archive *in, struct archive *out, struct archive_entry *e
   return status == ARCHIVE_EOF;
 }
 
+static gboolean
+safe_jar_entry (struct archive_entry *header, const char *name)
+{
+  if (!name || archive_entry_filetype (header) == AE_IFLNK ||
+      archive_entry_symlink (header) || archive_entry_hardlink (header))
+    return FALSE;
+  gsize len = strlen (name);
+  if (archive_entry_filetype (header) == AE_IFDIR && len > 1 && name[len - 1] == '/')
+    {
+      g_autofree char *directory = g_strndup (name, len - 1);
+      return nuvashalauncher_fs_relative_path_is_safe (directory);
+    }
+  return nuvashalauncher_fs_relative_path_is_safe (name);
+}
+
 gboolean
 nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const char *name,
                                                      const char *value, GError **error)
@@ -509,24 +524,7 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
          status == ARCHIVE_WARN)
     {
       const char *entry_name = archive_entry_pathname (header);
-      g_autofree char *check_name = NULL;
-      const char *name_to_check = entry_name;
-
-      if (entry_name != NULL && archive_entry_filetype (header) == AE_IFDIR)
-        {
-          gsize len = strlen (entry_name);
-          if (len > 1 && entry_name[len - 1] == '/')
-            {
-              check_name = g_strndup (entry_name, len - 1);
-              name_to_check = check_name;
-            }
-        }
-
-      if (name_to_check == NULL ||
-          !nuvashalauncher_fs_relative_path_is_safe (name_to_check) ||
-          archive_entry_filetype (header) == AE_IFLNK ||
-          archive_entry_symlink (header) != NULL ||
-          archive_entry_hardlink (header) != NULL)
+      if (!safe_jar_entry (header, entry_name))
         {
           ok = FALSE;
           break;

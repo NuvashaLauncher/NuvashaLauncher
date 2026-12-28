@@ -3,6 +3,7 @@
  */
 
 /* Update discovery and batch installation for the content page. */
+#include "content/content-index.h"
 #include "content-page-private.h"
 #include "widgets/ui-feedback.h"
 #include "app/errors.h"
@@ -624,24 +625,10 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button G_GNUC_UNU
           if (file->update_locked)
             continue;
 
-          gint64 cf_pid = 0;
-          gint64 cf_fid = 0;
-          gboolean is_cf = FALSE;
-          if (file->project_id != NULL && file->project_id[0] != '\0' &&
-              file->version_id != NULL && file->version_id[0] != '\0')
-            {
-              char *end1 = NULL;
-              char *end2 = NULL;
-              cf_pid = g_ascii_strtoll (file->project_id, &end1, 10);
-              cf_fid = g_ascii_strtoll (file->version_id, &end2, 10);
-              if (end1 != file->project_id && *end1 == '\0' && cf_pid > 0 &&
-                  end2 != file->version_id && *end2 == '\0' && cf_fid > 0 &&
-                  (g_strcmp0 (file->provider, "CurseForge") == 0 ||
-                   file->provider == NULL || file->provider[0] == '\0'))
-                is_cf = TRUE;
-            }
-
-          if (is_cf)
+          gint64 cf_pid = nuvashalauncher_content_index_numeric_id (file->project_id);
+          gint64 cf_fid = nuvashalauncher_content_index_numeric_id (file->version_id);
+          if (cf_pid && cf_fid && (!file->provider || !*file->provider ||
+                                   g_str_equal (file->provider, "CurseForge")))
             {
               if (has_cf_key)
                 {

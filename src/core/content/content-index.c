@@ -234,19 +234,33 @@ add_string_array (JsonBuilder *builder, const char *name, GPtrArray *values)
 }
 
 static void
+add_index_string (JsonBuilder *builder, const char *name, const char *value)
+{
+  if (value && *value)
+    {
+      json_builder_set_member_name (builder, name);
+      json_builder_add_string_value (builder, value);
+    }
+}
+
+static const char *
+portable_icon_path (const char *folder, const char *path)
+{
+  if (!folder || !path || !*path)
+    return NULL;
+  gsize len = strlen (folder);
+  if (g_str_has_prefix (path, folder) && path[len] == '/' && path[len + 1])
+    return path + len + 1;
+  if (g_path_is_absolute (path) || strstr (path, ".."))
+    return NULL;
+  return path;
+}
+
+static void
 entry_to_builder (JsonBuilder *builder, const char *folder,
                   NuvashaLauncherContentIndexEntry *entry)
 {
   json_builder_begin_object (builder);
-#define ADD_OPT_STRING(name, value) \
-  G_STMT_START { \
-    const char *_v = (value); \
-    if (_v != NULL && *_v != '\0') \
-      { \
-        json_builder_set_member_name (builder, name); \
-        json_builder_add_string_value (builder, _v); \
-      } \
-  } G_STMT_END
   json_builder_set_member_name (builder, "size");
   json_builder_add_int_value (builder, (gint64) entry->size);
   json_builder_set_member_name (builder, "mtime_usec");
@@ -259,8 +273,8 @@ entry_to_builder (JsonBuilder *builder, const char *folder,
       {
         json_builder_set_member_name (builder, "hashes");
         json_builder_begin_object (builder);
-        ADD_OPT_STRING ("sha1", entry->hash);
-        ADD_OPT_STRING ("sha512", entry->hash512);
+        add_index_string (builder, "sha1", entry->hash);
+        add_index_string (builder, "sha512", entry->hash512);
         if (has_murmur2)
           {
             json_builder_set_member_name (builder, "murmur2");
@@ -269,56 +283,44 @@ entry_to_builder (JsonBuilder *builder, const char *folder,
         json_builder_end_object (builder);
       }
   }
-  ADD_OPT_STRING ("download_url", entry->download_url);
-  if (entry->env_client != NULL && *entry->env_client != '\0' &&
-      g_strcmp0 (entry->env_client, "required") != 0)
-    ADD_OPT_STRING ("env_client", entry->env_client);
-  if (entry->env_server != NULL && *entry->env_server != '\0' &&
-      g_strcmp0 (entry->env_server, "required") != 0)
-    ADD_OPT_STRING ("env_server", entry->env_server);
+  add_index_string (builder, "download_url", entry->download_url);
+  if (g_strcmp0 (entry->env_client, "required") != 0)
+    add_index_string (builder, "env_client", entry->env_client);
+  if (g_strcmp0 (entry->env_server, "required") != 0)
+    add_index_string (builder, "env_server", entry->env_server);
   {
     const char *prov = (entry->provider != NULL && *entry->provider != '\0')
       ? entry->provider
       : ((entry->project_id != NULL && *entry->project_id != '\0')
            ? INDEX_PROVIDER : NULL);
-    ADD_OPT_STRING ("provider", prov);
+    add_index_string (builder, "provider", prov);
   }
-  ADD_OPT_STRING ("project_id", entry->project_id);
-  ADD_OPT_STRING ("local_id", entry->local_id);
-  ADD_OPT_STRING ("local_version", entry->local_version);
-  ADD_OPT_STRING ("project_name", entry->project_name);
-  ADD_OPT_STRING ("description", entry->description);
-  ADD_OPT_STRING ("authors", entry->authors);
-  ADD_OPT_STRING ("homepage", entry->homepage);
-  ADD_OPT_STRING ("license", entry->license);
+  add_index_string (builder, "project_id", entry->project_id);
+  add_index_string (builder, "local_id", entry->local_id);
+  add_index_string (builder, "local_version", entry->local_version);
+  add_index_string (builder, "project_name", entry->project_name);
+  add_index_string (builder, "description", entry->description);
+  add_index_string (builder, "authors", entry->authors);
+  add_index_string (builder, "homepage", entry->homepage);
+  add_index_string (builder, "license", entry->license);
   if (entry->update_locked)
     {
       json_builder_set_member_name (builder, "update_locked");
       json_builder_add_boolean_value (builder, TRUE);
     }
-  ADD_OPT_STRING ("icon_url", entry->icon_url);
+  add_index_string (builder, "icon_url", entry->icon_url);
   if (entry->metadata_checked)
     {
       json_builder_set_member_name (builder, "metadata_checked");
       json_builder_add_boolean_value (builder, TRUE);
     }
-  ADD_OPT_STRING ("local_icon_member", entry->local_icon_member);
+  add_index_string (builder, "local_icon_member", entry->local_icon_member);
   /* Only persist local_icon_path when it lives inside the content folder
    * (stored relatively for portability). Cache paths are ephemeral and
    * re-extracted on demand from local_icon_member. */
-  if (entry->local_icon_path != NULL && *entry->local_icon_path != '\0' && folder != NULL)
-    {
-      gsize flen = strlen (folder);
-      if (strncmp (entry->local_icon_path, folder, flen) == 0 &&
-          entry->local_icon_path[flen] == '/' && entry->local_icon_path[flen + 1] != '\0')
-        ADD_OPT_STRING ("local_icon_path", entry->local_icon_path + flen + 1);
-      else if (!g_path_is_absolute (entry->local_icon_path) &&
-               strstr (entry->local_icon_path, "..") == NULL)
-        ADD_OPT_STRING ("local_icon_path", entry->local_icon_path);
-    }
-  ADD_OPT_STRING ("version_id", entry->version_id);
-  ADD_OPT_STRING ("version_name", entry->version_name);
-#undef ADD_OPT_STRING
+  add_index_string (builder, "local_icon_path", portable_icon_path (folder, entry->local_icon_path));
+  add_index_string (builder, "version_id", entry->version_id);
+  add_index_string (builder, "version_name", entry->version_name);
   add_string_array (builder, "provided_ids", entry->provided_ids);
   add_string_array (builder, "required_dependencies", entry->required_dependencies);
   add_string_array (builder, "optional_dependencies", entry->optional_dependencies);
@@ -935,4 +937,14 @@ nuvashalauncher_content_index_modify_finish (GAsyncResult *result, GError **erro
 {
   g_return_val_if_fail (G_IS_TASK (result), FALSE);
   return g_task_propagate_boolean (G_TASK (result), error);
+}
+
+gint64
+nuvashalauncher_content_index_numeric_id (const char *text)
+{
+  if (text == NULL)
+    return 0;
+  char *end = NULL;
+  gint64 id = g_ascii_strtoll (text, &end, 10);
+  return id > 0 && *end == '\0' ? id : 0;
 }

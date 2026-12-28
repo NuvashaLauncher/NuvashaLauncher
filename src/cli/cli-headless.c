@@ -468,6 +468,38 @@ on_launch_output (NuvashaLauncher *launcher G_GNUC_UNUSED,
 }
 
 static void
+finish_headless_session (HeadlessLaunchData *data, NuvashaLauncher *launcher,
+                         NuvashaLauncherLaunchState state)
+{
+  cli_progress_finish (&data->progress);
+  restore_instance_overrides (data);
+  if ((data->launched || state == NUVASHALAUNCHER_LAUNCH_CRASHED) &&
+      data->manager != NULL && data->instance != NULL)
+    {
+      guint64 elapsed = data->launched
+        ? (guint64) ((g_get_monotonic_time () - data->play_start_us) / G_USEC_PER_SEC)
+        : 0;
+      nuvashalauncher_instance_manager_finish_session (
+        data->manager, data->instance, elapsed,
+        state == NUVASHALAUNCHER_LAUNCH_CRASHED, NULL);
+    }
+  /* Terminal failures are logged before the state signal. Quiet launches
+   * skip the output subscription, so replay just that sanitized line. */
+  gboolean failed = state != NUVASHALAUNCHER_LAUNCH_STOPPED;
+  if (failed && data->quiet)
+    {
+      const char *line = nuvashalauncher_launcher_get_last_log_line (launcher);
+      if (line)
+        on_launch_output (launcher, line, TRUE, data);
+      else
+        print_launch_error (nuvashalauncher_launch_state_to_string (state));
+    }
+  data->exit_code = failed ? 1 : 0;
+  data->finished = TRUE;
+  g_main_loop_quit (data->loop);
+}
+
+static void
 on_launch_state (NuvashaLauncher *launcher,
                  NuvashaLauncherLaunchState state,
                  const char *detail G_GNUC_UNUSED,
@@ -490,46 +522,10 @@ on_launch_state (NuvashaLauncher *launcher,
         }
       break;
     case NUVASHALAUNCHER_LAUNCH_STOPPED:
-      cli_progress_finish (&data->progress);
-      restore_instance_overrides (data);
-      if (data->launched && data->manager != NULL && data->instance != NULL)
-        {
-          guint64 elapsed = (guint64) ((g_get_monotonic_time () - data->play_start_us) / G_USEC_PER_SEC);
-          nuvashalauncher_instance_manager_finish_session (
-            data->manager, data->instance, elapsed, FALSE, NULL);
-        }
-      data->exit_code = 0;
-      data->finished = TRUE;
-      g_main_loop_quit (data->loop);
-      break;
     case NUVASHALAUNCHER_LAUNCH_CRASHED:
     case NUVASHALAUNCHER_LAUNCH_FAILED:
     case NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN:
-      cli_progress_finish (&data->progress);
-      restore_instance_overrides (data);
-      if ((data->launched || state == NUVASHALAUNCHER_LAUNCH_CRASHED) &&
-          data->manager != NULL && data->instance != NULL)
-        {
-          guint64 elapsed = data->launched
-            ? (guint64) ((g_get_monotonic_time () - data->play_start_us) / G_USEC_PER_SEC)
-            : 0;
-          nuvashalauncher_instance_manager_finish_session (
-            data->manager, data->instance, elapsed,
-            state == NUVASHALAUNCHER_LAUNCH_CRASHED, NULL);
-        }
-      /* Terminal failures are logged before the state signal. Quiet launches
-       * skip the output subscription, so replay just that sanitized line. */
-      if (data->quiet)
-        {
-          const char *line = nuvashalauncher_launcher_get_last_log_line (launcher);
-          if (line)
-            on_launch_output (launcher, line, TRUE, data);
-          else
-            print_launch_error (nuvashalauncher_launch_state_to_string (state));
-        }
-      data->exit_code = 1;
-      data->finished = TRUE;
-      g_main_loop_quit (data->loop);
+      finish_headless_session (data, launcher, state);
       break;
     case NUVASHALAUNCHER_LAUNCH_DOWNLOADING:
       if (!data->quiet)
@@ -550,6 +546,28 @@ on_launch_state (NuvashaLauncher *launcher,
                              -1.0);
       break;
     }
+}
+
+static gboolean
+configure_headless_launch (NuvashaLauncher *launcher, const char *account_key,
+                           gboolean offline, const char *offline_username,
+                           const char *world_name, const char *server_address, GError **error)
+{
+  if (offline || offline_username != NULL)
+    {
+      g_autofree char *trimmed = g_strdup (offline_username);
+      if (trimmed != NULL)
+        g_strstrip (trimmed);
+      const char *uname = (trimmed != NULL && trimmed[0] != '\0')
+        ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
+      nuvashalauncher_launcher_set_offline_username (launcher, uname);
+    }
+  else if (account_key != NULL &&
+           !nuvashalauncher_launcher_set_account (launcher, account_key, error))
+    return FALSE;
+  if (world_name != NULL || server_address != NULL)
+    nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);
+  return TRUE;
 }
 
 int
@@ -615,24 +633,12 @@ cli_launch_headless (const char *key,
   if (min_ram_mib == 0)
     nuvashalauncher_launcher_disable_min_heap (launcher);
 
-  if (offline || offline_username != NULL)
-    {
-      g_autofree char *trimmed = offline_username != NULL ? g_strdup (offline_username) : NULL;
-      if (trimmed != NULL)
-        g_strstrip (trimmed);
-      const char *uname = (trimmed != NULL && trimmed[0] != '\0')
-        ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
-      nuvashalauncher_launcher_set_offline_username (launcher, uname);
-    }
-  else if (account_key != NULL &&
-           !nuvashalauncher_launcher_set_account (launcher, account_key, &error))
+  if (!configure_headless_launch (launcher, account_key, offline, offline_username,
+                                  world_name, server_address, &error))
     {
       print_launch_error (nuvashalauncher_error_message (error));
       return 1;
     }
-
-  if (world_name != NULL || server_address != NULL)
-    nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);
 
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   HeadlessLaunchData data = {

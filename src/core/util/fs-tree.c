@@ -23,6 +23,47 @@
  * missing path to make the original operation fail. */
 #define REMOVE_TREE_MAX_DEPTH 128
 
+static gboolean remove_tree_at (int parent_fd, const char *name, guint depth,
+                                GCancellable *cancellable, GError **error);
+
+static gboolean
+unlink_tree_entry (int parent_fd, const char *name, int flags, GError **error)
+{
+  if (unlinkat (parent_fd, name, flags) == 0 || errno == ENOENT)
+    return TRUE;
+  int saved_errno = errno;
+  g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+               flags == AT_REMOVEDIR ? "cannot remove directory \"%s\": %s" : "cannot remove \"%s\": %s",
+               name, g_strerror (saved_errno));
+  return FALSE;
+}
+
+static gboolean
+remove_children (DIR *directory, const char *name, guint depth,
+                 GCancellable *cancellable, GError **error)
+{
+  for (;;)
+    {
+      errno = 0;
+      struct dirent *entry = readdir (directory);
+      if (entry == NULL)
+        break;
+
+      if (g_str_equal (entry->d_name, ".") ||
+          g_str_equal (entry->d_name, ".."))
+        continue;
+
+      if (!remove_tree_at (dirfd (directory), entry->d_name, depth + 1, cancellable, error))
+        return FALSE;
+    }
+  if (errno == 0)
+    return TRUE;
+  int saved_errno = errno;
+  g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+               "cannot read \"%s\": %s", name, g_strerror (saved_errno));
+  return FALSE;
+}
+
 static gboolean
 remove_tree_at (int parent_fd, const char *name, guint depth,
                 GCancellable *cancellable, GError **error)
@@ -30,7 +71,7 @@ remove_tree_at (int parent_fd, const char *name, guint depth,
   struct stat info;
   int fd = -1;
 
-  if (cancellable != NULL && g_cancellable_set_error_if_cancelled (cancellable, error))
+  if (g_cancellable_set_error_if_cancelled (cancellable, error))
     return FALSE;
 
   if (depth > REMOVE_TREE_MAX_DEPTH)
@@ -50,17 +91,8 @@ remove_tree_at (int parent_fd, const char *name, guint depth,
       return FALSE;
     }
 
-  if (!S_ISDIR (info.st_mode) || S_ISLNK (info.st_mode))
-    {
-      if (unlinkat (parent_fd, name, 0) != 0 && errno != ENOENT)
-        {
-          int saved_errno = errno;
-          g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
-                       "cannot remove \"%s\": %s", name, g_strerror (saved_errno));
-          return FALSE;
-        }
-      return TRUE;
-    }
+  if (!S_ISDIR (info.st_mode))
+    return unlink_tree_entry (parent_fd, name, 0, error);
 
   fd = openat (parent_fd, name,
                O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
@@ -74,64 +106,23 @@ remove_tree_at (int parent_fd, const char *name, guint depth,
       return FALSE;
     }
 
-  {
-    DIR *directory = fdopendir (fd);
-
-    if (directory == NULL)
-      {
-        int saved_errno = errno;
-        close (fd);
-        g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
-                     "cannot read \"%s\": %s", name, g_strerror (saved_errno));
-        return FALSE;
-      }
-
-    gboolean success = TRUE;
-
-    for (;;)
-      {
-        errno = 0;
-        struct dirent *entry = readdir (directory);
-        if (entry == NULL)
-          break;
-
-        if (g_str_equal (entry->d_name, ".") ||
-            g_str_equal (entry->d_name, ".."))
-          continue;
-
-        if (!remove_tree_at (dirfd (directory), entry->d_name, depth + 1, cancellable, error))
-          {
-            success = FALSE;
-            break;
-          }
-      }
-
-    if (success && errno != 0 && (error == NULL || *error == NULL))
-      {
-        int saved_errno = errno;
-        g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
-                     "cannot read \"%s\": %s", name, g_strerror (saved_errno));
-        success = FALSE;
-      }
-
-    closedir (directory);
-
-    if (!success)
+  DIR *directory = fdopendir (fd);
+  if (!directory)
+    {
+      int saved_errno = errno;
+      close (fd);
+      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
+                   "cannot read \"%s\": %s", name, g_strerror (saved_errno));
       return FALSE;
-  }
+    }
+  gboolean success = remove_children (directory, name, depth, cancellable, error);
+  closedir (directory);
+  if (!success)
+    return FALSE;
 
   /* AT_REMOVEDIR never follows a symlink. If the directory name was replaced
    * while it was being cleaned, this fails rather than deleting a new tree. */
-  if (unlinkat (parent_fd, name, AT_REMOVEDIR) != 0 && errno != ENOENT)
-    {
-      int saved_errno = errno;
-      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
-                   "cannot remove directory \"%s\": %s", name,
-                   g_strerror (saved_errno));
-      return FALSE;
-    }
-
-  return TRUE;
+  return unlink_tree_entry (parent_fd, name, AT_REMOVEDIR, error);
 }
 
 static gboolean

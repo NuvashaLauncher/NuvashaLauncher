@@ -102,6 +102,8 @@ gboolean nuvashalauncher_content_index_update_batch_sync (const char *instance_d
 gboolean nuvashalauncher_content_index_modify_finish (GAsyncResult *result,
                                           GError **error);
 
+gint64 nuvashalauncher_content_index_numeric_id (const char *text);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CONTENT_INDEX_H */

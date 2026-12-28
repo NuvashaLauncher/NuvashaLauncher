@@ -285,6 +285,63 @@ nuvashalauncher_instance_set_property (GObject      *object,
 }
 
 static void
+get_numeric_property (NuvashaLauncherInstance *self, guint prop_id,
+                      GValue *value, GParamSpec *pspec)
+{
+  switch (prop_id)
+    {
+    case PROP_MEMORY_MIB:
+      g_value_set_uint (value, self->memory_mib);
+      break;
+    case PROP_MIN_MEMORY_MIB:
+      g_value_set_uint (value, self->min_memory_mib);
+      break;
+    case PROP_PERMGEN_MIB:
+      g_value_set_uint (value, self->permgen_mib);
+      break;
+    case PROP_GAME_WIDTH:
+      g_value_set_uint (value, self->game_width);
+      break;
+    case PROP_GAME_HEIGHT:
+      g_value_set_uint (value, self->game_height);
+      break;
+    case PROP_GAME_FULLSCREEN:
+      g_value_set_int (value, self->game_fullscreen);
+      break;
+    case PROP_USE_DEDICATED_GPU:
+      g_value_set_int (value, self->use_dedicated_gpu);
+      break;
+    case PROP_USE_GAMEMODE:
+      g_value_set_int (value, self->use_gamemode);
+      break;
+    case PROP_USE_MANGOHUD:
+      g_value_set_int (value, self->use_mangohud);
+      break;
+    case PROP_PLAY_SECONDS:
+      g_value_set_uint64 (value, self->play_seconds);
+      break;
+    case PROP_LAST_PLAYED_AT:
+      g_value_set_int64 (value, self->last_played_at);
+      break;
+    case PROP_CREATED_AT:
+      g_value_set_int64 (value, self->created_at);
+      break;
+    case PROP_LAUNCH_COUNT:
+      g_value_set_uint (value, self->launch_count);
+      break;
+    case PROP_CRASH_COUNT:
+      g_value_set_uint (value, self->crash_count);
+      break;
+    case PROP_UPDATING_MODPACK:
+      g_value_set_boolean (value, nuvashalauncher_instance_is_updating_modpack (self));
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (G_OBJECT (self), prop_id, pspec);
+      break;
+    }
+}
+
+static void
 nuvashalauncher_instance_get_property (GObject    *object,
                            guint       prop_id,
                            GValue     *value,
@@ -330,72 +387,12 @@ nuvashalauncher_instance_get_property (GObject    *object,
       g_value_set_string (value, self->jvm_args);
       break;
 
-    case PROP_MEMORY_MIB:
-      g_value_set_uint (value, self->memory_mib);
-      break;
-
-    case PROP_MIN_MEMORY_MIB:
-      g_value_set_uint (value, self->min_memory_mib);
-      break;
-
-    case PROP_PERMGEN_MIB:
-      g_value_set_uint (value, self->permgen_mib);
-      break;
-
     case PROP_ACCOUNT_ID:
       g_value_set_string (value, self->account_id);
       break;
 
-    case PROP_GAME_WIDTH:
-      g_value_set_uint (value, self->game_width);
-      break;
-
-    case PROP_GAME_HEIGHT:
-      g_value_set_uint (value, self->game_height);
-      break;
-
-    case PROP_GAME_FULLSCREEN:
-      g_value_set_int (value, self->game_fullscreen);
-      break;
-
-    case PROP_USE_DEDICATED_GPU:
-      g_value_set_int (value, self->use_dedicated_gpu);
-      break;
-
-    case PROP_USE_GAMEMODE:
-      g_value_set_int (value, self->use_gamemode);
-      break;
-
-    case PROP_USE_MANGOHUD:
-      g_value_set_int (value, self->use_mangohud);
-      break;
-
-    case PROP_PLAY_SECONDS:
-      g_value_set_uint64 (value, self->play_seconds);
-      break;
-
-    case PROP_LAST_PLAYED_AT:
-      g_value_set_int64 (value, self->last_played_at);
-      break;
-
-    case PROP_CREATED_AT:
-      g_value_set_int64 (value, self->created_at);
-      break;
-
-    case PROP_LAUNCH_COUNT:
-      g_value_set_uint (value, self->launch_count);
-      break;
-
-    case PROP_CRASH_COUNT:
-      g_value_set_uint (value, self->crash_count);
-      break;
-
-    case PROP_UPDATING_MODPACK:
-      g_value_set_boolean (value, nuvashalauncher_instance_is_updating_modpack (self));
-      break;
-
     default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+      get_numeric_property (self, prop_id, value, pspec);
       break;
     }
 }

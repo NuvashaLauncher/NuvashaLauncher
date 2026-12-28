@@ -301,6 +301,32 @@ bind_installed_icon (InstalledRowWidgets *rw)
 }
 
 static void
+sync_row_icon (InstalledRowWidgets *rw, ContentFileRowItem *item, NuvashaLauncherContentFile *file)
+{
+  if (file->local_icon_path != NULL && *file->local_icon_path != '\0' &&
+      !g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
+    g_clear_pointer (&file->local_icon_path, g_free);
+
+  const char *desired_source = NULL;
+  if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
+    desired_source = file->local_icon_path;
+  else if (file->local_icon_member == NULL || item->local_icon_failed)
+    desired_source = (file->icon_url != NULL && *file->icon_url != '\0')
+                       ? file->icon_url
+                       : NULL;
+
+  gboolean needs_local_extract =
+    file->local_icon_path == NULL &&
+    file->local_icon_member != NULL &&
+    !item->local_icon_failed &&
+    !item->local_icon_loading;
+
+  if (!rw->icon_bound || needs_local_extract ||
+      g_strcmp0 (rw->bound_icon_source, desired_source) != 0)
+    bind_installed_icon (rw);
+}
+
+static void
 sync_installed_row (InstalledRowWidgets *rw)
 {
   ContentFileRowItem *item = rw->item;
@@ -332,27 +358,7 @@ sync_installed_row (InstalledRowWidgets *rw)
         gtk_widget_set_visible (rw->disabled_badge, !file->enabled);
     }
 
-  if (file->local_icon_path != NULL && *file->local_icon_path != '\0' &&
-      !g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
-    g_clear_pointer (&file->local_icon_path, g_free);
-
-  const char *desired_source = NULL;
-  if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
-    desired_source = file->local_icon_path;
-  else if (file->local_icon_member == NULL || item->local_icon_failed)
-    desired_source = (file->icon_url != NULL && *file->icon_url != '\0')
-                       ? file->icon_url
-                       : NULL;
-
-  gboolean needs_local_extract =
-    file->local_icon_path == NULL &&
-    file->local_icon_member != NULL &&
-    !item->local_icon_failed &&
-    !item->local_icon_loading;
-
-  if (!rw->icon_bound || needs_local_extract ||
-      g_strcmp0 (rw->bound_icon_source, desired_source) != 0)
-    bind_installed_icon (rw);
+  sync_row_icon (rw, item, file);
 }
 
 static void

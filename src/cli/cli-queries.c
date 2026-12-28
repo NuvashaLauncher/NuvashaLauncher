@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "util/json.h"
 #include "cli-private.h"
 #include "app/context.h"
 #include "app/errors.h"
@@ -25,28 +26,32 @@ print_completion_field (const char *value)
   fputc ('\0', stdout);
 }
 
+static int
+complete_loader_versions (const char *catalog)
+{
+  g_auto (GStrv) parts = g_strsplit (catalog + strlen ("loader:"), ":", 2);
+  NuvashaLauncherLoader loader;
+  if (g_strv_length (parts) != 2 || *parts[1] == '\0' ||
+      !nuvashalauncher_loader_from_string (parts[0], &loader))
+    return 2;
+
+  g_autoptr (GPtrArray) versions = nuvashalauncher_loaders_versions_cached (loader, parts[1]);
+  if (versions == NULL)
+    return 1;
+
+  for (guint i = 0; i < versions->len; i++)
+    {
+      const NuvashaLauncherLoaderVersion *version = g_ptr_array_index (versions, i);
+      print_completion_field (version->version);
+    }
+  return 0;
+}
+
 int
 cli_complete_catalog (const char *catalog)
 {
   if (g_str_has_prefix (catalog, "loader:"))
-    {
-      g_auto (GStrv) parts = g_strsplit (catalog + strlen ("loader:"), ":", 2);
-      NuvashaLauncherLoader loader;
-      if (g_strv_length (parts) != 2 || *parts[1] == '\0' ||
-          !nuvashalauncher_loader_from_string (parts[0], &loader))
-        return 2;
-
-      g_autoptr (GPtrArray) versions = nuvashalauncher_loaders_versions_cached (loader, parts[1]);
-      if (versions == NULL)
-        return 1;
-
-      for (guint i = 0; i < versions->len; i++)
-        {
-          const NuvashaLauncherLoaderVersion *version = g_ptr_array_index (versions, i);
-          print_completion_field (version->version);
-        }
-      return 0;
-    }
+    return complete_loader_versions (catalog);
 
   gboolean java = g_str_equal (catalog, "java");
   if (!java && !g_str_equal (catalog, "minecraft"))
@@ -56,15 +61,10 @@ cli_complete_catalog (const char *catalog)
                          : NUVASHALAUNCHER_VERSION_MANIFEST_URL;
   g_autoptr (JsonParser) parser = nuvashalauncher_download_read_cached_json (url);
   JsonNode *root = parser != NULL ? json_parser_get_root (parser) : NULL;
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+  JsonArray *entries = nuvashalauncher_json_object_get_array (
+    nuvashalauncher_json_object_of (root), java ? "available_releases" : "versions");
+  if (!entries)
     return 1;
-
-  JsonObject *object = json_node_get_object (root);
-  JsonNode *member = json_object_get_member (object, java ? "available_releases" : "versions");
-  if (member == NULL || !JSON_NODE_HOLDS_ARRAY (member))
-    return 1;
-
-  JsonArray *entries = json_node_get_array (member);
   for (guint i = 0; i < json_array_get_length (entries); i++)
     {
       JsonNode *entry = json_array_get_element (entries, i);
@@ -77,11 +77,12 @@ cli_complete_catalog (const char *catalog)
               print_completion_field (major_str);
             }
         }
-      else if (!java && JSON_NODE_HOLDS_OBJECT (entry))
+      else if (!java)
         {
-          JsonNode *id = json_object_get_member (json_node_get_object (entry), "id");
-          if (id != NULL && JSON_NODE_HOLDS_VALUE (id) && json_node_get_value_type (id) == G_TYPE_STRING)
-            print_completion_field (json_node_get_string (id));
+          const char *id = nuvashalauncher_json_object_get_string (
+            nuvashalauncher_json_object_of (entry), "id");
+          if (id)
+            print_completion_field (id);
         }
     }
   return 0;

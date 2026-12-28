@@ -731,6 +731,12 @@ export_thread (GTask *task G_GNUC_UNUSED,
   nuvashalauncher_task_scope_return_boolean (scope, TRUE);
 }
 
+static const char *
+first_nonempty (const char *value, const char *fallback)
+{
+  return value && *value ? value : fallback;
+}
+
 static char *
 export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
                  const char *summary, const char *version_id, GError **error)
@@ -739,35 +745,22 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
   g_autofree char *directory = NULL;
   g_autofree char *version = NULL;
   g_autofree char *loader_version = NULL;
-  g_autofree char *icon = NULL;
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   g_autoptr (JsonGenerator) generator = json_generator_new ();
   g_autoptr (JsonNode) root = NULL;
-  g_autofree char *result = NULL;
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
-  gsize length = 0;
 
   g_object_get (instance, "name", &name, "directory", &directory,
                 "minecraft-version", &version,
-                "loader", &loader, "loader-version", &loader_version,
-                "icon", &icon, NULL);
+                "loader", &loader, "loader-version", &loader_version, NULL);
 
   g_autoptr (NuvashaLauncherModpackMetadata) mp =
     directory != NULL ? nuvashalauncher_modpack_metadata_read (directory) : NULL;
-  const char *stored_pack_name = mp != NULL ? mp->name : NULL;
-  const char *stored_summary = mp != NULL ? mp->summary : NULL;
-  const char *stored_version_id = mp != NULL
-    ? (mp->version_name != NULL && *mp->version_name != '\0' ? mp->version_name : mp->version_id)
-    : NULL;
-
-  const char *effective_name = pack_name != NULL && *pack_name != '\0'
-                                 ? pack_name
-                                 : (stored_pack_name != NULL && *stored_pack_name != '\0')
-                                   ? stored_pack_name : name;
-  const char *effective_summary = summary != NULL && *summary != '\0'
-                                    ? summary : stored_summary;
-  const char *effective_version_id = version_id != NULL && *version_id != '\0'
-                                      ? version_id : stored_version_id;
+  const char *effective_name = first_nonempty (pack_name, mp ? mp->name : NULL);
+  effective_name = first_nonempty (effective_name, name);
+  const char *effective_summary = first_nonempty (summary, mp ? mp->summary : NULL);
+  const char *stored_version = mp ? first_nonempty (mp->version_name, mp->version_id) : NULL;
+  const char *effective_version_id = first_nonempty (version_id, stored_version);
 
   if (version == NULL || *version == '\0')
     {
@@ -782,19 +775,14 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
   json_builder_set_member_name (builder, "game");
   json_builder_add_string_value (builder, "minecraft");
   json_builder_set_member_name (builder, "name");
-  json_builder_add_string_value (builder,
-                                 effective_name != NULL && *effective_name != '\0'
-                                   ? effective_name : "Nuvasha Launcher Instance");
+  json_builder_add_string_value (builder, first_nonempty (effective_name, "Nuvasha Launcher Instance"));
   if (effective_summary != NULL && *effective_summary != '\0')
     {
       json_builder_set_member_name (builder, "summary");
       json_builder_add_string_value (builder, effective_summary);
     }
   json_builder_set_member_name (builder, "versionId");
-  json_builder_add_string_value (
-    builder,
-    (effective_version_id != NULL && *effective_version_id != '\0')
-      ? effective_version_id : "1.0.0");
+  json_builder_add_string_value (builder, first_nonempty (effective_version_id, "1.0.0"));
   json_builder_set_member_name (builder, "dependencies");
   json_builder_begin_object (builder);
   json_builder_set_member_name (builder, "minecraft");
@@ -822,8 +810,7 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
   json_generator_set_pretty (generator, TRUE);
   json_generator_set_indent (generator, 2);
   json_generator_set_root (generator, root);
-  result = json_generator_to_data (generator, &length);
-  return g_steal_pointer (&result);
+  return json_generator_to_data (generator, NULL);
 }
 
 NuvashaLauncherTaskScope *

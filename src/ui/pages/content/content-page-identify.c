@@ -314,6 +314,36 @@ identify_cf_fingerprints_ready (GObject *source G_GNUC_UNUSED,
 }
 
 static void
+update_identified_project (NuvashaLauncherContentPage *self, NuvashaLauncherContentFile *file,
+                           NuvashaLauncherCatalogVersion *version, GPtrArray *missing_projects)
+{
+  const char *known_name = g_hash_table_lookup (self->browse.model->project_titles,
+                                                version->project_id);
+  const char *known_icon = g_hash_table_lookup (self->browse.model->project_icons,
+                                                version->project_id);
+  gboolean needs_details = known_name == NULL;
+
+  if (!file->local_metadata || file->project_name == NULL ||
+      *file->project_name == '\0' ||
+      g_strcmp0 (file->project_name, version->project_id) == 0)
+    g_set_str (&file->project_name, known_name);
+  if ((file->icon_url == NULL || *file->icon_url == '\0') &&
+      known_icon != NULL && *known_icon != '\0')
+    g_set_str (&file->icon_url, known_icon);
+  if ((file->icon_url == NULL || *file->icon_url == '\0') &&
+      file->local_icon_path == NULL && file->local_icon_member == NULL)
+    needs_details = TRUE;
+  if (needs_details && version->project_id != NULL &&
+      *version->project_id != '\0')
+    {
+      if (missing_projects != NULL)
+        content_page_add_remote_dependency (&missing_projects, version->project_id);
+      else
+        content_page_request_project_title (self, version->project_id);
+    }
+}
+
+static void
 apply_identified_version (NuvashaLauncherContentPage     *self,
                           NuvashaLauncherContentFile     *file,
                           NuvashaLauncherCatalogVersion *version,
@@ -322,36 +352,7 @@ apply_identified_version (NuvashaLauncherContentPage     *self,
   g_set_str (&file->provider, "Modrinth");
   g_set_str (&file->project_id, version->project_id);
   {
-    const char *known_name = g_hash_table_lookup (self->browse.model->project_titles,
-                                                  version->project_id);
-    const char *known_icon = g_hash_table_lookup (self->browse.model->project_icons,
-                                                  version->project_id);
-    gboolean needs_details = known_name == NULL;
-
-    if (!file->local_metadata || file->project_name == NULL ||
-        *file->project_name == '\0' ||
-        g_strcmp0 (file->project_name, version->project_id) == 0)
-      {
-        g_free (file->project_name);
-        file->project_name = g_strdup (known_name);
-      }
-    if ((file->icon_url == NULL || *file->icon_url == '\0') &&
-        known_icon != NULL && *known_icon != '\0')
-      {
-        g_free (file->icon_url);
-        file->icon_url = g_strdup (known_icon);
-      }
-    if ((file->icon_url == NULL || *file->icon_url == '\0') &&
-        file->local_icon_path == NULL && file->local_icon_member == NULL)
-      needs_details = TRUE;
-    if (needs_details && version->project_id != NULL &&
-        *version->project_id != '\0')
-      {
-        if (missing_projects != NULL)
-          content_page_add_remote_dependency (&missing_projects, version->project_id);
-        else
-          content_page_request_project_title (self, version->project_id);
-      }
+  update_identified_project (self, file, version, missing_projects);
   }
   g_set_str (&file->version_id, version->version_id);
   g_set_str (&file->version_name, version->name);

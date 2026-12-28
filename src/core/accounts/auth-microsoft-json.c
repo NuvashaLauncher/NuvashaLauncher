@@ -272,27 +272,31 @@ nuvashalauncher_xbox_token_free (NuvashaLauncherXboxToken *token)
 }
 
 static const char *
-xsts_refusal (gint64 code)
+xsts_refusal (gint64 code, NuvashaLauncherAuthError *reason)
 {
   switch (code)
     {
     case 2148916233:
+      *reason = NUVASHALAUNCHER_AUTH_ERROR_XBOX_PROFILE;
       /* The Microsoft account has never been an Xbox one. */
       return _("this Microsoft account has no Xbox profile behind it yet: "
                "sign in to xbox.com once with it, then sign in here again");
 
     case 2148916238:
+      *reason = NUVASHALAUNCHER_AUTH_ERROR_XBOX_FAMILY;
       /* A child account, which the services do not serve. */
       return _("this is a child account: it has to be added to a Microsoft "
                "family by an adult before it can play");
 
     case 2148916235:
     case 2148916236:
+      *reason = NUVASHALAUNCHER_AUTH_ERROR_XBOX_COUNTRY;
       return _("Xbox Live is not available for the country this account is "
                "registered in");
 
     case 2148916222:
     case 2148916223:
+      *reason = NUVASHALAUNCHER_AUTH_ERROR_XBOX_AGE;
       return _("this account needs an adult to verify it before it can play, "
                "which is what South Korean accounts have to do");
 
@@ -309,7 +313,6 @@ nuvashalauncher_auth_xbox_token_from_json (const char *json, gssize length,
   g_autofree char *message = NULL;
   NuvashaLauncherXboxToken *token = NULL;
   JsonObject *object = NULL;
-  JsonNode *claims = NULL;
   gint64 xerr = 0;
 
   g_return_val_if_fail (json != NULL, NULL);
@@ -325,27 +328,12 @@ nuvashalauncher_auth_xbox_token_from_json (const char *json, gssize length,
 
   /* The hash of the user is in the display claims, and it is half of what
      the services are given to identify the player. */
-  claims = json_object_get_member (object, "DisplayClaims");
-
-  if (token->token != NULL && claims != NULL &&
-      JSON_NODE_HOLDS_OBJECT (claims))
+  JsonObject *claims = nuvashalauncher_json_object_get_object (object, "DisplayClaims");
+  JsonArray *xui = nuvashalauncher_json_object_get_array (claims, "xui");
+  if (token->token && xui && json_array_get_length (xui) > 0)
     {
-      JsonNode *xui = json_object_get_member (json_node_get_object (claims),
-                                             "xui");
-
-      if (xui != NULL && JSON_NODE_HOLDS_ARRAY (xui))
-        {
-          JsonArray *array = json_node_get_array (xui);
-
-          if (json_array_get_length (array) > 0)
-            {
-              JsonNode *first = json_array_get_element (array, 0);
-
-              if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
-                token->user_hash =
-                  string_of (json_node_get_object (first), "uhs");
-            }
-        }
+      JsonObject *first = nuvashalauncher_json_object_of (json_array_get_element (xui, 0));
+      token->user_hash = string_of (first, "uhs");
     }
 
   if (token->token != NULL && *token->token != '\0' &&
@@ -354,19 +342,8 @@ nuvashalauncher_auth_xbox_token_from_json (const char *json, gssize length,
 
   if (int_of (object, "XErr", &xerr))
     {
-      const char *words = xsts_refusal (xerr);
       NuvashaLauncherAuthError code = NUVASHALAUNCHER_AUTH_ERROR_XBOX;
-
-      switch (xerr)
-        {
-        case 2148916233: code = NUVASHALAUNCHER_AUTH_ERROR_XBOX_PROFILE; break;
-        case 2148916238: code = NUVASHALAUNCHER_AUTH_ERROR_XBOX_FAMILY; break;
-        case 2148916235:
-        case 2148916236: code = NUVASHALAUNCHER_AUTH_ERROR_XBOX_COUNTRY; break;
-        case 2148916222:
-        case 2148916223: code = NUVASHALAUNCHER_AUTH_ERROR_XBOX_AGE; break;
-        default: break;
-        }
+      const char *words = xsts_refusal (xerr, &code);
 
       g_set_error (error, NUVASHALAUNCHER_AUTH_ERROR, code, "%s (XErr %"
                    G_GINT64_FORMAT ")%s%s", words != NULL ? words

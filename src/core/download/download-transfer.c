@@ -883,6 +883,63 @@ queued_cancelled (gpointer user_data)
   return G_SOURCE_REMOVE;
 }
 
+static gboolean
+prepare_download_message (DownloadRequest *request)
+{
+  request->message = soup_message_new (
+      request->body != NULL ? SOUP_METHOD_POST : SOUP_METHOD_GET,
+      request->url);
+
+  GUri *uri = request->message != NULL ? soup_message_get_uri (request->message) : NULL;
+  if (uri == NULL || g_uri_get_host (uri) == NULL || g_uri_get_userinfo (uri) != NULL ||
+      (g_strcmp0 (g_uri_get_scheme (uri), "https") != 0 && !loopback_http (uri)))
+    {
+      g_autofree char *url = url_for_message (request->url);
+
+      nuvashalauncher_download_request_fail (request,
+                    g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
+                                 "\"%s\" is not a usable download url", url));
+      return FALSE;
+    }
+
+  if (g_strcmp0 (g_getenv ("NUVASHALAUNCHER_TEST_OFFLINE"), "1") == 0 &&
+      !uri_is_loopback (uri))
+    {
+      g_autofree char *url = url_for_message (request->url);
+
+      nuvashalauncher_download_request_fail (
+        request,
+        g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK,
+                     "external network access is disabled in tests for %s", url));
+      return FALSE;
+    }
+
+  soup_message_add_flags (request->message, SOUP_MESSAGE_NO_REDIRECT);
+
+  if (request->body != NULL)
+    {
+      g_autoptr (GBytes) body =
+        g_bytes_new (request->body, strlen (request->body));
+
+      soup_message_set_request_body_from_bytes (
+        request->message, "application/json", body);
+    }
+
+  SoupMessageHeaders *headers = soup_message_get_request_headers (request->message);
+  if (request->user_agent)
+    soup_message_headers_replace (headers, "User-Agent", request->user_agent);
+  if (request->auth_header_name && *request->auth_header_name &&
+      request->auth_header_value && *request->auth_header_value)
+    soup_message_headers_replace (headers, request->auth_header_name, request->auth_header_value);
+  if (request->json)
+    {
+      soup_message_headers_replace (headers, "Accept", "application/json");
+      if (request->cache_etag)
+        soup_message_headers_replace (headers, "If-None-Match", request->cache_etag);
+    }
+  return TRUE;
+}
+
 void
 start_attempt (DownloadRequest *request)
 {
@@ -920,66 +977,8 @@ start_attempt (DownloadRequest *request)
   request->attempts++;
   request->redirects = 0;
 
-  request->message = soup_message_new (
-      request->body != NULL ? SOUP_METHOD_POST : SOUP_METHOD_GET,
-      request->url);
-
-  GUri *uri = request->message != NULL ? soup_message_get_uri (request->message) : NULL;
-  if (uri == NULL || g_uri_get_host (uri) == NULL || g_uri_get_userinfo (uri) != NULL ||
-      (g_strcmp0 (g_uri_get_scheme (uri), "https") != 0 && !loopback_http (uri)))
-    {
-      g_autofree char *url = url_for_message (request->url);
-
-      nuvashalauncher_download_request_fail (request,
-                    g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                                 "\"%s\" is not a usable download url", url));
-      return;
-    }
-
-  if (g_strcmp0 (g_getenv ("NUVASHALAUNCHER_TEST_OFFLINE"), "1") == 0 &&
-      !uri_is_loopback (uri))
-    {
-      g_autofree char *url = url_for_message (request->url);
-
-      nuvashalauncher_download_request_fail (
-        request,
-        g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK,
-                     "external network access is disabled in tests for %s", url));
-      return;
-    }
-
-  soup_message_add_flags (request->message, SOUP_MESSAGE_NO_REDIRECT);
-
-  if (request->body != NULL)
-    {
-      g_autoptr (GBytes) body =
-        g_bytes_new (request->body, strlen (request->body));
-
-      soup_message_set_request_body_from_bytes (
-        request->message, "application/json", body);
-    }
-
-  if (request->user_agent != NULL)
-    soup_message_headers_replace (
-        soup_message_get_request_headers (request->message), "User-Agent",
-         request->user_agent);
-
-  if (request->auth_header_name != NULL && request->auth_header_name[0] != '\0' &&
-      request->auth_header_value != NULL && request->auth_header_value[0] != '\0')
-    soup_message_headers_replace (
-      soup_message_get_request_headers (request->message),
-      request->auth_header_name,
-      request->auth_header_value);
-
-  if (request->json)
-    soup_message_headers_replace (
-      soup_message_get_request_headers (request->message),
-      "Accept", "application/json");
-
-  if (request->json && request->cache_etag != NULL)
-    soup_message_headers_replace (
-      soup_message_get_request_headers (request->message), "If-None-Match",
-      request->cache_etag);
+  if (!prepare_download_message (request))
+    return;
 
   if (request->json)
     {

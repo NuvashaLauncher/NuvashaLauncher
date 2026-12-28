@@ -3,6 +3,7 @@
  */
 
 /* JSON serialization and parsing for NuvashaLauncherInstance. */
+#include "util/json.h"
 #include "instance-private.h"
 #include "util/settings.h"
 #include <string.h>
@@ -238,6 +239,32 @@ add_timestamp_iso8601 (JsonBuilder *builder, const char *member_name, gint64 uni
   json_builder_add_string_value (builder, iso);
 }
 
+static gboolean
+read_instance_memory (JsonObject *object, guint *memory_mib, GError **error)
+{
+  JsonNode *mem_node = json_object_get_member (object, "memory_mib");
+  if (!mem_node || JSON_NODE_HOLDS_NULL (mem_node))
+    return TRUE;
+  if (!JSON_NODE_HOLDS_VALUE (mem_node) ||
+      json_node_get_value_type (mem_node) != G_TYPE_INT64)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_ERROR,
+                           NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
+                           "instance field \"memory_mib\" must be an integer");
+      return FALSE;
+    }
+  gint64 val = json_node_get_int (mem_node);
+  if (val < 0 || val > NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_ERROR,
+                           NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
+                           "instance field \"memory_mib\" is out of range");
+      return FALSE;
+    }
+  *memory_mib = (guint) val;
+  return TRUE;
+}
+
 NuvashaLauncherInstance *
 nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
                                                const char *override_directory,
@@ -245,14 +272,13 @@ nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
 {
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  if (node == NULL || !JSON_NODE_HOLDS_OBJECT (node))
+  JsonObject *object = nuvashalauncher_json_object_of (node);
+  if (!object)
     {
       g_set_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
                    "instance entry is not a JSON object");
       return NULL;
     }
-
-  JsonObject *object = json_node_get_object (node);
 
   const char *id = get_required_string (object, "id", error);
   if (id == NULL)
@@ -287,9 +313,12 @@ nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
   if (!get_optional_string (object, "icon", &raw_icon, error))
     return NULL;
   g_autofree char *resolved_icon = NULL;
+  const char *icon = raw_icon;
   if (icon_is_relative_file_path (raw_icon))
-    resolved_icon = g_build_filename (directory, raw_icon, NULL);
-  const char *icon = resolved_icon != NULL ? resolved_icon : raw_icon;
+    {
+      resolved_icon = g_build_filename (directory, raw_icon, NULL);
+      icon = resolved_icon;
+    }
 
   const char *java_path = NULL;
   if (!get_optional_string (object, "java_path", &java_path, error))
@@ -300,30 +329,8 @@ nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
     return NULL;
 
   guint memory_mib = 0;
-  if (json_object_has_member (object, "memory_mib"))
-    {
-      JsonNode *mem_node = json_object_get_member (object, "memory_mib");
-      if (!JSON_NODE_HOLDS_NULL (mem_node))
-        {
-          if (!JSON_NODE_HOLDS_VALUE (mem_node) ||
-              json_node_get_value_type (mem_node) != G_TYPE_INT64)
-            {
-              g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_ERROR,
-                                   NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
-                                   "instance field \"memory_mib\" must be an integer");
-              return NULL;
-            }
-          gint64 val = json_node_get_int (mem_node);
-          if (val < 0 || val > NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB)
-            {
-              g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_ERROR,
-                                   NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
-                                   "instance field \"memory_mib\" is out of range");
-              return NULL;
-            }
-          memory_mib = (guint) val;
-        }
-    }
+  if (!read_instance_memory (object, &memory_mib, error))
+    return NULL;
 
   guint min_memory_mib = get_uint_override (object, "min_memory_mib",
                                              NUVASHALAUNCHER_SETTINGS_MAX_MEMORY_MIB);

@@ -656,16 +656,6 @@ export_overrides_dir (struct archive   *a,
   return TRUE;
 }
 
-static gint64
-positive_index_id (const char *text)
-{
-  if (text == NULL)
-    return 0;
-  char *end = NULL;
-  gint64 id = g_ascii_strtoll (text, &end, 10);
-  return id > 0 && *end == '\0' ? id : 0;
-}
-
 static gboolean
 indexed_regular_file (const char *directory, const char *folder, const char *name, struct stat *st)
 {
@@ -694,8 +684,8 @@ append_indexed_files (JsonBuilder *b, const char *directory,
           if (!e->filename || !*e->filename || !e->provider ||
               g_ascii_strcasecmp (e->provider, "CurseForge") != 0)
             continue;
-          gint64 pid = positive_index_id (e->project_id);
-          gint64 fid = positive_index_id (e->version_id);
+          gint64 pid = nuvashalauncher_content_index_numeric_id (e->project_id);
+          gint64 fid = nuvashalauncher_content_index_numeric_id (e->version_id);
           if (!pid || !fid)
             continue;
 
@@ -737,16 +727,10 @@ append_indexed_files (JsonBuilder *b, const char *directory,
     }
 }
 
-gboolean
-nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParams *params,
-                                              const char                          *dest_zip_path,
-                                              GCancellable                        *cancellable,
-                                              GError                             **error)
+static char *
+build_cf_manifest (const NuvashaLauncherCfExportParams *params, GHashTable *indexed_cf_files,
+                   GString *modlist_html, gsize *length)
 {
-  g_return_val_if_fail (params != NULL, FALSE);
-  g_return_val_if_fail (dest_zip_path != NULL, FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
   const char *name = params->name;
   const char *directory = params->directory;
   const char *mc_version = params->mc_version;
@@ -755,10 +739,6 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   guint memory_mib = params->memory_mib;
   const char *pack_version = params->pack_version;
   const char *author = params->author;
-
-  g_autoptr (GHashTable) indexed_cf_files =
-    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  g_autoptr (GString) modlist_html = g_string_new ("<ul>");
 
   g_autoptr (JsonBuilder) b = json_builder_new ();
   json_builder_begin_object (b);
@@ -799,7 +779,7 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   json_builder_set_member_name (b, "version");
   json_builder_add_string_value (b, (pack_version != NULL && *pack_version) ? pack_version : "1.0.0");
   json_builder_set_member_name (b, "author");
-  json_builder_add_string_value (b, (author != NULL && *author) ? author : "");
+  json_builder_add_string_value (b, author != NULL ? author : "");
 
   json_builder_set_member_name (b, "files");
   json_builder_begin_array (b);
@@ -816,8 +796,28 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   json_generator_set_pretty (gen, TRUE);
   json_generator_set_indent (gen, 2);
   json_generator_set_root (gen, root);
+  return json_generator_to_data (gen, length);
+}
+
+gboolean
+nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParams *params,
+                                              const char                          *dest_zip_path,
+                                              GCancellable                        *cancellable,
+                                              GError                             **error)
+{
+  g_return_val_if_fail (params != NULL, FALSE);
+  g_return_val_if_fail (dest_zip_path != NULL, FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
+  const char *directory = params->directory;
+
+  g_autoptr (GHashTable) indexed_cf_files =
+    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  g_autoptr (GString) modlist_html = g_string_new ("<ul>");
+
   gsize json_len = 0;
-  g_autofree char *manifest_json = json_generator_to_data (gen, &json_len);
+  g_autofree char *manifest_json =
+    build_cf_manifest (params, indexed_cf_files, modlist_html, &json_len);
 
   g_autofree char *dest_dir = g_path_get_dirname (dest_zip_path);
   g_autofree char *tmp_path = NULL;

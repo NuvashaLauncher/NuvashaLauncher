@@ -5,6 +5,7 @@
 /* Loader artifact queueing and transfer execution. */
 #define _GNU_SOURCE
 
+#include "util/json.h"
 #include "loaders-private.h"
 #include "download/download.h"
 #include "download/downloads.h"
@@ -62,37 +63,22 @@ find_profile_library_artifact (InstallRequest *request,
                                gboolean       *out_found)
 {
   JsonObject *profile = install_profile (request);
-  JsonNode *libs_node = NULL;
-  JsonArray *libs = NULL;
+  JsonArray *libs = nuvashalauncher_json_object_get_array (profile, "libraries");
 
   *out_url = NULL;
   *out_sha1 = NULL;
   *out_found = FALSE;
 
-  if (profile == NULL || !json_object_has_member (profile, "libraries"))
-    return FALSE;
-
-  libs_node = json_object_get_member (profile, "libraries");
-  if (libs_node == NULL || !JSON_NODE_HOLDS_ARRAY (libs_node))
+  if (!libs)
     return FALSE;
 
   if (request->profile_libraries == NULL)
     {
       request->profile_libraries = g_hash_table_new (g_str_hash, g_str_equal);
-      libs = json_node_get_array (libs_node);
       for (guint i = 0; i < json_array_get_length (libs); i++)
         {
-          JsonNode *item = json_array_get_element (libs, i);
-          if (item == NULL || !JSON_NODE_HOLDS_OBJECT (item))
-            continue;
-          JsonObject *obj = json_node_get_object (item);
-          if (!json_object_has_member (obj, "name"))
-            continue;
-          JsonNode *name_node = json_object_get_member (obj, "name");
-          if (name_node == NULL || !JSON_NODE_HOLDS_VALUE (name_node) ||
-              json_node_get_value_type (name_node) != G_TYPE_STRING)
-            continue;
-          const char *lib_name = json_node_get_string (name_node);
+          JsonObject *obj = nuvashalauncher_json_object_of (json_array_get_element (libs, i));
+          const char *lib_name = nuvashalauncher_json_object_get_string (obj, "name");
           if (lib_name != NULL && !g_hash_table_contains (request->profile_libraries, lib_name))
             g_hash_table_insert (request->profile_libraries, (gpointer) lib_name, obj);
         }
@@ -103,24 +89,10 @@ find_profile_library_artifact (InstallRequest *request,
     return FALSE;
 
   *out_found = TRUE;
-  JsonNode *dl_node = json_object_get_member (obj, "downloads");
-  if (dl_node != NULL && JSON_NODE_HOLDS_OBJECT (dl_node))
-    {
-      JsonObject *dl = json_node_get_object (dl_node);
-      JsonNode *art_node = json_object_get_member (dl, "artifact");
-      if (art_node != NULL && JSON_NODE_HOLDS_OBJECT (art_node))
-        {
-          JsonObject *art = json_node_get_object (art_node);
-          JsonNode *url_node = json_object_get_member (art, "url");
-          JsonNode *sha1_node = json_object_get_member (art, "sha1");
-          if (url_node != NULL && JSON_NODE_HOLDS_VALUE (url_node) &&
-              json_node_get_value_type (url_node) == G_TYPE_STRING)
-            *out_url = json_node_get_string (url_node);
-          if (sha1_node != NULL && JSON_NODE_HOLDS_VALUE (sha1_node) &&
-              json_node_get_value_type (sha1_node) == G_TYPE_STRING)
-            *out_sha1 = json_node_get_string (sha1_node);
-        }
-    }
+  JsonObject *downloads = nuvashalauncher_json_object_get_object (obj, "downloads");
+  JsonObject *artifact = nuvashalauncher_json_object_get_object (downloads, "artifact");
+  *out_url = nuvashalauncher_json_object_get_string (artifact, "url");
+  *out_sha1 = nuvashalauncher_json_object_get_string (artifact, "sha1");
   return TRUE;
 }
 

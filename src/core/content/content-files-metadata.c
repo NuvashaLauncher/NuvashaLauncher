@@ -755,25 +755,35 @@ apply_local_json (NuvashaLauncherContentFile *file, ModMember member,
 }
 
 
+static void
+prepare_metadata_list (GPtrArray **list, gboolean reset)
+{
+  if (*list == NULL)
+    *list = g_ptr_array_new_with_free_func (g_free);
+  else if (reset)
+    g_ptr_array_set_size (*list, 0);
+}
+
+static char *
+normalize_icon_member (char *member)
+{
+  if (!member || *member != '/')
+    return member;
+  const char *start = member + strspn (member, "/");
+  char *normalized = *start ? g_strdup (start) : NULL;
+  g_free (member);
+  return normalized;
+}
+
 void
 nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, NuvashaLauncherContentType type)
 {
-  if (file->provided_ids == NULL)
-    file->provided_ids = g_ptr_array_new_with_free_func (g_free);
-  else
-    g_ptr_array_set_size (file->provided_ids, 0);
-  if (file->required_dependencies == NULL)
-    file->required_dependencies = g_ptr_array_new_with_free_func (g_free);
-  else if (type == NUVASHALAUNCHER_CONTENT_MOD)
-    g_ptr_array_set_size (file->required_dependencies, 0);
-  if (file->optional_dependencies == NULL)
-    file->optional_dependencies = g_ptr_array_new_with_free_func (g_free);
-  else if (type == NUVASHALAUNCHER_CONTENT_MOD)
-    g_ptr_array_set_size (file->optional_dependencies, 0);
-  if (file->incompatible_dependencies == NULL)
-    file->incompatible_dependencies = g_ptr_array_new_with_free_func (g_free);
-  else if (type == NUVASHALAUNCHER_CONTENT_MOD)
-    g_ptr_array_set_size (file->incompatible_dependencies, 0);
+  gboolean reset = type == NUVASHALAUNCHER_CONTENT_MOD;
+  prepare_metadata_list (&file->provided_ids, TRUE);
+  prepare_metadata_list (&file->required_dependencies, reset);
+  prepare_metadata_list (&file->optional_dependencies, reset);
+  prepare_metadata_list (&file->incompatible_dependencies, reset);
+
   if (type == NUVASHALAUNCHER_CONTENT_RESOURCE_PACK ||
       type == NUVASHALAUNCHER_CONTENT_DATAPACK)
     {
@@ -812,21 +822,8 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
   for (gsize i = 0; i < G_N_ELEMENTS (results); i++)
     g_clear_pointer (&results[i], g_byte_array_unref);
 
-  if (icon_member != NULL)
-    {
-      const char *trimmed = icon_member;
-      while (*trimmed == '/')
-        trimmed++;
-      if (trimmed != icon_member)
-        {
-          char *normalized = *trimmed != '\0' ? g_strdup (trimmed) : NULL;
-          g_free (icon_member);
-          icon_member = normalized;
-        }
-    }
-
   g_free (file->local_icon_member);
-  file->local_icon_member = icon_member;
+  file->local_icon_member = normalize_icon_member (icon_member);
   if (file->local_metadata && file->version_name != NULL && *file->version_name != '\0')
     {
       g_free (file->local_version);

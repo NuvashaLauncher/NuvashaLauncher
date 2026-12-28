@@ -326,11 +326,38 @@ extract_entry (struct archive *archive,
 
 /* Single archive pass for icon.png, overrides/, and client-overrides/.
  * client-overrides/ always wins over overrides/ regardless of entry order. */
+static const char *
+layer_prefix (struct archive_entry *header, GHashTable *client_overridden, gboolean root_icon)
+{
+  const char *name = archive_entry_pathname (header);
+  gboolean regular = archive_entry_filetype (header) == AE_IFREG;
+  if (!name)
+    return NULL;
+  if (regular && g_str_equal (name, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
+    return NUVASHALAUNCHER_INSTANCE_ICON_FILE;
+
+  gboolean client = g_str_has_prefix (name, "client-overrides/");
+  if (!client && !g_str_has_prefix (name, "overrides/"))
+    return NULL;
+  const char *prefix = client ? "client-overrides/" : "overrides/";
+  if (!regular)
+    return prefix;
+
+  const char *relative = name + strlen (prefix);
+  if (client)
+    g_hash_table_add (client_overridden, g_strdup (relative));
+  else if (g_hash_table_contains (client_overridden, relative))
+    return NULL;
+  if (root_icon && g_str_equal (relative, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
+    return NULL;
+  return prefix;
+}
+
 static gboolean
 extract_layers (const char *archive_path, const char *directory,
                 guint64 *used, guint64 max_size, GError **error)
 {
-  struct archive *archive = NULL;
+  gboolean ok = FALSE;
   struct archive_entry *header = NULL;
   g_autoptr (GHashTable) client_overridden =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
@@ -338,26 +365,22 @@ extract_layers (const char *archive_path, const char *directory,
   int status = ARCHIVE_OK;
   guint paths = 0;
 
-  archive = archive_read_new ();
-
   int fd = open (archive_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
   if (fd < 0)
     {
       int saved_errno = errno;
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "cannot open \"%s\": %s", archive_path, g_strerror (saved_errno));
-      archive_read_free (archive);
       return FALSE;
     }
 
+  struct archive *archive = archive_read_new ();
   if (!nuvashalauncher_archive_open_zip_fd (archive, fd))
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "the pack cannot be opened: %s",
                    archive_error_string (archive));
-      close (fd);
-      archive_read_free (archive);
-      return FALSE;
+      goto done;
     }
 
   while ((status = archive_read_next_header (archive, &header)) == ARCHIVE_OK ||
@@ -368,74 +391,29 @@ extract_layers (const char *archive_path, const char *directory,
           g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                                NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
                                "the archive has more entries than one pack");
-          archive_read_close (archive);
-          close (fd);
-          fd = -1;
-          archive_read_free (archive);
-          return FALSE;
+          goto done;
         }
 
       if (!nuvashalauncher_modpack_archive_entry_is_safe (
             archive_entry_pathname (header), archive_entry_filetype (header),
             archive_entry_hardlink (header), error))
-        {
-          archive_read_close (archive);
-          close (fd);
-          fd = -1;
-          archive_read_free (archive);
-          return FALSE;
-        }
+        goto done;
 
-      const char *name = archive_entry_pathname (header);
-      const char *prefix = NULL;
-
-      if (name != NULL && g_str_equal (name, NUVASHALAUNCHER_INSTANCE_ICON_FILE) &&
-          archive_entry_filetype (header) == AE_IFREG)
-        prefix = NUVASHALAUNCHER_INSTANCE_ICON_FILE;
-      else if (name != NULL && g_str_has_prefix (name, "client-overrides/"))
-        {
-          const char *rel = name + strlen ("client-overrides/");
-          if (archive_entry_filetype (header) == AE_IFREG)
-            {
-              g_hash_table_add (client_overridden, g_strdup (rel));
-              if (!root_icon_extracted || !g_str_equal (rel, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
-                prefix = "client-overrides/";
-            }
-          else
-            prefix = "client-overrides/";
-        }
-      else if (name != NULL && g_str_has_prefix (name, "overrides/"))
-        {
-          const char *rel = name + strlen ("overrides/");
-          if (archive_entry_filetype (header) != AE_IFREG ||
-              (!g_hash_table_contains (client_overridden, rel) &&
-               (!root_icon_extracted || !g_str_equal (rel, NUVASHALAUNCHER_INSTANCE_ICON_FILE))))
-            prefix = "overrides/";
-        }
+      const char *prefix = layer_prefix (header, client_overridden, root_icon_extracted);
 
       if (prefix != NULL)
         {
           if (!extract_entry (archive, header, directory, prefix, used, max_size, error))
-            {
-              archive_read_close (archive);
-              close (fd);
-              fd = -1;
-              archive_read_free (archive);
-              return FALSE;
-            }
+            goto done;
           if (g_str_equal (prefix, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
             root_icon_extracted = TRUE;
         }
 
       if (archive_read_data_skip (archive) != ARCHIVE_OK)
         {
-          archive_read_close (archive);
-          close (fd);
-          fd = -1;
-          archive_read_free (archive);
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                        "the archive cannot be read all the way through");
-          return FALSE;
+          goto done;
         }
     }
 
@@ -444,19 +422,14 @@ extract_layers (const char *archive_path, const char *directory,
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "the overrides cannot be read: %s",
                    archive_error_string (archive));
-      archive_read_close (archive);
-      close (fd);
-      fd = -1;
-      archive_read_free (archive);
-      return FALSE;
+      goto done;
     }
+  ok = TRUE;
 
-  archive_read_close (archive);
-  close (fd);
-  fd = -1;
+done:
   archive_read_free (archive);
-
-  return TRUE;
+  close (fd);
+  return ok;
 }
 
 gboolean

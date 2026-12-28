@@ -494,28 +494,34 @@ notify_upload_error (NuvashaLauncherSkinService *self, const GError *error,
 }
 
 static void
+advance_skin_queue (NuvashaLauncherSkinService *self)
+{
+  start_pending_skin_upload (self);
+  if (!self->upload_in_flight)
+    send_pending_cape_change (self);
+  skin_service_update_busy (self);
+}
+
+static void
 on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
 {
   SkinUpload *upload = user_data;
-  g_autoptr (NuvashaLauncherSkinService) self =
-    upload != NULL ? g_object_ref (upload->service) : NULL;
+  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) response =
     nuvashalauncher_minecraft_services_send_finish (result, &error);
-  gboolean rate_limited = error != NULL &&
-                          error->domain == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR &&
-                          error->code == NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED;
-
-  if (self != NULL && (response == NULL || error != NULL) && rate_limited &&
-      self->upload_retry_attempt < 3)
+  gboolean rate_limited = g_error_matches (error, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
+                                            NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED);
+  gboolean success = response != NULL && error == NULL;
+  if (rate_limited && self->upload_retry_attempt < 3)
     {
       guint delay = nuvashalauncher_minecraft_services_retry_delay (
-        upload != NULL ? upload->message : NULL, self->upload_retry_attempt++);
+        upload->message, self->upload_retry_attempt++);
 
       /* Keep the failed selection unless the user has already selected a
        * newer one. The next attempt always uses the latest pending URL. */
-      if (self->pending_upload_url == NULL && upload != NULL)
+      if (self->pending_upload_url == NULL)
         {
           self->pending_upload_url = g_strdup (upload->url);
           self->pending_upload_variant = g_strdup (upload->variant);
@@ -524,37 +530,26 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       schedule_pending_skin_upload (self, delay);
       notify_error (self, error);
     }
-  else if (self != NULL && (response == NULL || error != NULL))
+  else if (!success)
     {
       self->upload_retry_attempt = 0;
       if (!self->pending_upload_url || !g_cancellable_is_cancelled (upload->cancellable))
         notify_upload_error (self, error, rate_limited);
     }
 
-  if (self != NULL)
+  self->upload_in_flight = FALSE;
+  g_clear_object (&self->upload_cancellable);
+  if (success)
     {
-      self->upload_in_flight = FALSE;
-      g_clear_object (&self->upload_cancellable);
-      if (response != NULL && error == NULL)
-        {
-          self->upload_retry_after = 0;
-          self->upload_retry_attempt = 0;
-          g_signal_emit (self, skin_service_signals[SIGNAL_UPLOAD_SUCCEEDED], 0);
-        }
+      self->upload_retry_after = 0;
+      self->upload_retry_attempt = 0;
+      g_signal_emit (self, skin_service_signals[SIGNAL_UPLOAD_SUCCEEDED], 0);
     }
   skin_upload_background_finish (upload);
-  if (self != NULL && !rate_limited)
-    {
-      start_pending_skin_upload (self);
-      if (!self->upload_in_flight)
-        send_pending_cape_change (self);
-    }
-  skin_service_update_busy (self);
-  if (self != NULL)
-    tracker_notify_idle (self->tracker);
-
-  if (upload != NULL)
-    skin_upload_free (upload);
+  if (!rate_limited)
+    advance_skin_queue (self);
+  tracker_notify_idle (self->tracker);
+  skin_upload_free (upload);
 }
 
 static gboolean
@@ -578,10 +573,7 @@ skin_upload_finish_and_advance (SkinUpload *upload, const GError *error)
   g_clear_object (&self->upload_cancellable);
   skin_upload_background_finish (upload);
   skin_upload_free (upload);
-  start_pending_skin_upload (self);
-  if (!self->upload_in_flight)
-    send_pending_cape_change (self);
-  skin_service_update_busy (self);
+  advance_skin_queue (self);
   tracker_notify_idle (self->tracker);
 }
 

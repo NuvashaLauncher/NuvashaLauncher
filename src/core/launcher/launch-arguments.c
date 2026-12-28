@@ -197,6 +197,45 @@ append_version_arguments (GPtrArray *argv, GPtrArray *args, GHashTable *placehol
       g_ptr_array_index (args, i), placeholders));
 }
 
+static void
+add_runtime_defaults (GPtrArray *argv, const NuvashaLauncherResolvedVersion *resolved,
+                      gboolean check_xrandr, gboolean has_xrandr)
+{
+  /* LWJGL 2 tries to execute xrandr without checking whether it exists. This
+   * disables that path and lets LWJGL use its XF86VidMode fallback when
+   * xrandr is unavailable. LWJGL 3 does not
+   * read this property, so it is safe to add it only to old classpaths. */
+  if (nuvashalauncher_launch_classpath_uses_lwjgl2 (resolved->classpath))
+    {
+      g_autofree char *xrandr = check_xrandr ? g_find_program_in_path ("xrandr") : NULL;
+      gboolean effective_xrandr = check_xrandr ? (xrandr != NULL) : has_xrandr;
+
+      if (!effective_xrandr)
+        g_ptr_array_add (argv, g_strdup ("-DLWJGL_DISABLE_XRANDR=true"));
+    }
+
+  /* A document of 1.13 and newer already carries the library path and
+     the classpath; an older one carries neither, so both go here when
+     they are missing instead of twice when they are not. */
+  if (!argv_has (argv, NULL, "-Djava.library.path="))
+    g_ptr_array_add (argv, g_strdup_printf (
+                           "-Djava.library.path=%s",
+                           resolved->natives_directory != NULL
+                             ? resolved->natives_directory
+                             : ""));
+
+  if (!argv_has (argv, "-cp", NULL) &&
+      !argv_has (argv, "-classpath", NULL) &&
+      !argv_has (argv, "--class-path", "--class-path="))
+    {
+      g_ptr_array_add (argv, g_strdup ("-cp"));
+      g_ptr_array_add (argv, g_strdup (resolved->classpath != NULL ? resolved->classpath : ""));
+    }
+
+  if (!argv_has (argv, NULL, "-Dlog4j2.formatMsgNoLookups="))
+    g_ptr_array_add (argv, g_strdup ("-Dlog4j2.formatMsgNoLookups=true"));
+}
+
 GPtrArray *
 nuvashalauncher_launch_build_arguments_internal (
   const NuvashaLauncherResolvedVersion *resolved,
@@ -297,39 +336,7 @@ nuvashalauncher_launch_build_arguments_internal (
   add_memory_defaults (argv, user_args_start, memory_mib, min_memory_mib,
                        permgen_mib, java_major_version);
 
-  /* LWJGL 2 tries to execute xrandr without checking whether it exists. This
-   * disables that path and lets LWJGL use its XF86VidMode fallback when
-   * xrandr is unavailable. LWJGL 3 does not
-   * read this property, so it is safe to add it only to old classpaths. */
-  if (nuvashalauncher_launch_classpath_uses_lwjgl2 (resolved->classpath))
-    {
-      g_autofree char *xrandr = check_xrandr ? g_find_program_in_path ("xrandr") : NULL;
-      gboolean effective_xrandr = check_xrandr ? (xrandr != NULL) : has_xrandr;
-
-      if (!effective_xrandr)
-        g_ptr_array_add (argv, g_strdup ("-DLWJGL_DISABLE_XRANDR=true"));
-    }
-
-  /* A document of 1.13 and newer already carries the library path and
-     the classpath; an older one carries neither, so both go here when
-     they are missing instead of twice when they are not. */
-  if (!argv_has (argv, NULL, "-Djava.library.path="))
-    g_ptr_array_add (argv, g_strdup_printf (
-                           "-Djava.library.path=%s",
-                           resolved->natives_directory != NULL
-                             ? resolved->natives_directory
-                             : ""));
-
-  if (!argv_has (argv, "-cp", NULL) &&
-      !argv_has (argv, "-classpath", NULL) &&
-      !argv_has (argv, "--class-path", "--class-path="))
-    {
-      g_ptr_array_add (argv, g_strdup ("-cp"));
-      g_ptr_array_add (argv, g_strdup (resolved->classpath != NULL ? resolved->classpath : ""));
-    }
-
-  if (!argv_has (argv, NULL, "-Dlog4j2.formatMsgNoLookups="))
-    g_ptr_array_add (argv, g_strdup ("-Dlog4j2.formatMsgNoLookups=true"));
+  add_runtime_defaults (argv, resolved, check_xrandr, has_xrandr);
 
   if (resolved->logging_argument != NULL)
     g_ptr_array_add (argv,
