@@ -568,6 +568,17 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
     }
 }
 
+static gboolean
+is_directory_pack (GFile *child, NuvashaLauncherContentType type)
+{
+  g_autofree char *path = g_file_get_path (child);
+  if (!path)
+    return FALSE;
+  gboolean shader = type == NUVASHALAUNCHER_CONTENT_SHADER_PACK;
+  g_autofree char *marker = g_build_filename (path, shader ? "shaders" : "pack.mcmeta", NULL);
+  return g_file_test (marker, shader ? G_FILE_TEST_IS_DIR : G_FILE_TEST_IS_REGULAR);
+}
+
 /* One batch of the folder, then the next, so that a folder with a
  * thousand files in it is read without the main loop waiting. */
 static void
@@ -622,20 +633,7 @@ batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           run->type != NUVASHALAUNCHER_CONTENT_MOD)
         {
           child = g_file_get_child (run->folder, name);
-          g_autofree char *dir_path = g_file_get_path (child);
-          if (dir_path != NULL)
-            {
-              if (run->type == NUVASHALAUNCHER_CONTENT_SHADER_PACK)
-                {
-                  g_autofree char *shaders = g_build_filename (dir_path, "shaders", NULL);
-                  is_dir_pack = g_file_test (shaders, G_FILE_TEST_IS_DIR);
-                }
-              else
-                {
-                  g_autofree char *mcmeta = g_build_filename (dir_path, "pack.mcmeta", NULL);
-                  is_dir_pack = g_file_test (mcmeta, G_FILE_TEST_IS_REGULAR);
-                }
-            }
+          is_dir_pack = is_directory_pack (child, run->type);
           if (!is_dir_pack)
             continue;
         }

@@ -406,6 +406,16 @@ register_gamemode_portal_for_pid (pid_t pid)
              GINT_TO_POINTER (pid));
 }
 
+static char *
+classpath_summary (const char *cp)
+{
+  guint entries = 1;
+  for (const char *p = cp; *p; p++)
+    if (*p == G_SEARCHPATH_SEPARATOR)
+      entries++;
+  return g_strdup_printf ("<%u entries>", entries);
+}
+
 static void
 log_arguments (NuvashaLauncher *self, GPtrArray *argv, guint first, guint end, const char *label)
 {
@@ -416,6 +426,7 @@ log_arguments (NuvashaLauncher *self, GPtrArray *argv, guint first, guint end, c
   while (len && G_IS_DIR_SEPARATOR (natives[len - 1]))
     len--;
 
+  static const char *const classpath_flags[] = { "-cp", "-classpath", "--class-path", NULL };
   for (guint i = first; i < end; i++)
     {
       const char *arg = g_ptr_array_index (argv, i);
@@ -428,15 +439,10 @@ log_arguments (NuvashaLauncher *self, GPtrArray *argv, guint first, guint end, c
                                                 (int) (value - arg), arg, value + len));
       else
         g_ptr_array_add (args, g_strdup (arg));
-      if ((g_str_equal (arg, "-cp") || g_str_equal (arg, "-classpath") ||
-           g_str_equal (arg, "--class-path")) && i + 1 < end)
+      if (i + 1 < end && g_strv_contains (classpath_flags, arg))
         {
           const char *cp = g_ptr_array_index (argv, ++i);
-          guint entries = 1;
-          for (const char *p = cp; *p; p++)
-            if (*p == G_SEARCHPATH_SEPARATOR)
-              entries++;
-          g_ptr_array_add (args, g_strdup_printf ("<%u entries>", entries));
+          g_ptr_array_add (args, classpath_summary (cp));
         }
     }
   if (!label)

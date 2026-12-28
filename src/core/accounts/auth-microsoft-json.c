@@ -579,43 +579,15 @@ nuvashalauncher_auth_profile_from_json (const char *json, gssize length, GError 
 char *
 nuvashalauncher_auth_profile_uuid (const char *id)
 {
-  g_autoptr (GString) out = NULL;
-
   g_return_val_if_fail (id != NULL, NULL);
 
   /* The services publish the id as 32 hex characters, and the game is
      given it dashed, which is the form every other account carries. */
-  if (strlen (id) == 36 && id[8] == '-' && id[13] == '-' && id[18] == '-' &&
-      id[23] == '-')
+  g_autofree char *dashed = NULL;
+  if (strlen (id) == 32)
     {
-      for (guint i = 0; i < 36; i++)
-        {
-          if (i == 8 || i == 13 || i == 18 || i == 23)
-            continue;
-          if (!g_ascii_isxdigit (id[i]))
-            return NULL;
-        }
-      return g_ascii_strdown (id, -1);
+      dashed = g_strdup_printf ("%.8s-%.4s-%.4s-%.4s-%.12s", id, id + 8, id + 12, id + 16, id + 20);
+      id = dashed;
     }
-
-  if (strlen (id) != 32)
-    return NULL;
-
-  for (guint i = 0; i < 32; i++)
-    {
-      if (!g_ascii_isxdigit (id[i]))
-        return NULL;
-    }
-
-  out = g_string_new (NULL);
-
-  for (guint i = 0; i < 32; i++)
-    {
-      if (i == 8 || i == 12 || i == 16 || i == 20)
-        g_string_append_c (out, '-');
-
-      g_string_append_c (out, g_ascii_tolower (id[i]));
-    }
-
-  return g_string_free (g_steal_pointer (&out), FALSE);
+  return g_uuid_string_is_valid (id) ? g_ascii_strdown (id, -1) : NULL;
 }

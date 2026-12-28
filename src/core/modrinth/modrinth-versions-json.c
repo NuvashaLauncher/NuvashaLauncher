@@ -109,9 +109,8 @@ static NuvashaLauncherCatalogVersion *
 version_from_node (JsonNode *node)
 {
   NuvashaLauncherCatalogVersion *version = NULL;
-  JsonNode *array_node = NULL;
-
-  if (nuvashalauncher_json_object_of (node) == NULL)
+  JsonObject *object = nuvashalauncher_json_object_of (node);
+  if (!object)
     return NULL;
 
   version = g_new0 (NuvashaLauncherCatalogVersion, 1);
@@ -139,39 +138,22 @@ version_from_node (JsonNode *node)
 
   version->files =
     g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_catalog_file_free);
-  array_node = json_object_get_member (nuvashalauncher_json_object_of (node), "files");
-
-  if (array_node != NULL && JSON_NODE_HOLDS_ARRAY (array_node))
+  JsonArray *files = nuvashalauncher_json_object_get_array (object, "files");
+  for (guint i = 0; files && i < json_array_get_length (files); i++)
     {
-      JsonArray *array = json_node_get_array (array_node);
-      guint length = json_array_get_length (array);
-
-      for (guint i = 0; i < length; i++)
-        {
-          NuvashaLauncherCatalogFile *file =
-            file_from_node (json_array_get_element (array, i));
-
-          if (file != NULL)
-            g_ptr_array_add (version->files, file);
-        }
+      NuvashaLauncherCatalogFile *file = file_from_node (json_array_get_element (files, i));
+      if (file)
+        g_ptr_array_add (version->files, file);
     }
 
   version->dependencies = g_ptr_array_new_with_free_func (
       (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
-  array_node = json_object_get_member (nuvashalauncher_json_object_of (node), "dependencies");
-
-  if (array_node != NULL && JSON_NODE_HOLDS_ARRAY (array_node))
+  JsonArray *deps = nuvashalauncher_json_object_get_array (object, "dependencies");
+  for (guint i = 0; deps && i < json_array_get_length (deps); i++)
     {
-      JsonArray *array = json_node_get_array (array_node);
-      guint length = json_array_get_length (array);
-
-      for (guint i = 0; i < length; i++)
-        {
-          JsonNode *item = json_array_get_element (array, i);
-
-          if (nuvashalauncher_json_object_of (item) != NULL)
-            g_ptr_array_add (version->dependencies, dependency_from_node (item));
-        }
+      JsonNode *item = json_array_get_element (deps, i);
+      if (nuvashalauncher_json_object_of (item))
+        g_ptr_array_add (version->dependencies, dependency_from_node (item));
     }
 
   if (version->version_id == NULL || version->files->len == 0)

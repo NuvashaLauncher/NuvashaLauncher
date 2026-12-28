@@ -82,11 +82,10 @@ nuvashalauncher_resolve_maven_path_classified (const char *coordinate,
 {
   g_auto (GStrv) parts = NULL;
   g_autofree char *classifier = NULL;
-  g_autofree char *extension = NULL;
+  const char *extension = "jar";
   g_autofree char *group_path = NULL;
   g_autofree char *version = NULL;
   g_autofree char *file = NULL;
-  const char *at = NULL;
   guint count;
 
   if (coordinate == NULL)
@@ -108,26 +107,16 @@ nuvashalauncher_resolve_maven_path_classified (const char *coordinate,
   version = g_strdup (parts[2]);
 
   if (count == 4)
-    {
-      if (!is_coordinate_part (parts[3]))
-        return NULL;
+    classifier = g_strdup (parts[3]);
+  else if (extra_classifier && *extra_classifier)
+    classifier = g_strdup (extra_classifier);
 
-      classifier = g_strdup (parts[3]);
-    }
-  else if (extra_classifier != NULL && extra_classifier[0] != '\0')
-    {
-      if (!is_coordinate_part (extra_classifier))
-        return NULL;
-
-      classifier = g_strdup (extra_classifier);
-    }
-
-  at = strchr (classifier != NULL ? classifier : version, '@');
+  char *at = strchr (classifier ? classifier : version, '@');
 
   if (at != NULL)
     {
-      *((char *) at) = '\0';
-      extension = g_strdup (at + 1);
+      *at = '\0';
+      extension = at + 1;
 
       if (!is_coordinate_part (extension))
         return NULL;
@@ -145,10 +134,10 @@ nuvashalauncher_resolve_maven_path_classified (const char *coordinate,
 
   if (classifier != NULL)
     file = g_strdup_printf ("%s-%s-%s.%s", parts[1], version, classifier,
-                            extension != NULL ? extension : "jar");
+                            extension);
   else
     file = g_strdup_printf ("%s-%s.%s", parts[1], version,
-                            extension != NULL ? extension : "jar");
+                            extension);
 
   return g_build_filename (group_path, parts[1], version, file, NULL);
 }

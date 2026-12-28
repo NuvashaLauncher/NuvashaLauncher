@@ -741,6 +741,34 @@ move_copy_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   }
 }
 
+static void
+finish_local_move (MoveData *data, gboolean renamed)
+{
+  g_autoptr (GError) local_error = NULL;
+  NuvashaLauncherInstance *instance = data->instance;
+  NuvashaLauncherInstanceManager *self = data->self;
+  nuvashalauncher_instance_set_directory (instance, data->new_directory, NULL);
+  if (data->new_icon != NULL)
+    nuvashalauncher_instance_set_string (instance, "icon", data->new_icon, NULL);
+
+  if (!nuvashalauncher_instance_manager_save (self, &local_error) ||
+      !instance_manager_flush_sync (self, &local_error))
+    {
+      if (!renamed)
+        nuvashalauncher_fs_remove_tree (data->new_directory);
+      nuvashalauncher_instance_set_directory (instance, data->old_directory, NULL);
+      if (data->old_icon != NULL)
+        nuvashalauncher_instance_set_string (instance, "icon", data->old_icon, NULL);
+      if (renamed && g_rename (data->new_directory, data->old_directory) != 0)
+        g_warning ("cannot restore renamed instance directory %s -> %s: %s",
+                   data->new_directory, data->old_directory, g_strerror (errno));
+      move_return_error (data, g_steal_pointer (&local_error));
+      return;
+    }
+  nuvashalauncher_task_scope_return_boolean_deferred (data->scope, TRUE);
+  move_data_free (data);
+}
+
 NuvashaLauncherTaskScope *
 nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstanceManager *self,
                                              NuvashaLauncherInstance *instance,
@@ -801,23 +829,7 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
            return nuvashalauncher_task_scope_ref (task_scope);
          }
 
-       nuvashalauncher_instance_set_directory (instance, data->new_directory, NULL);
-       if (data->new_icon != NULL)
-         nuvashalauncher_instance_set_string (instance, "icon", data->new_icon, NULL);
-
-       if (!nuvashalauncher_instance_manager_save (self, &local_error) ||
-          !instance_manager_flush_sync (self, &local_error))
-         {
-           nuvashalauncher_fs_remove_tree (data->new_directory);
-           nuvashalauncher_instance_set_directory (instance, data->old_directory, NULL);
-           if (data->old_icon != NULL)
-             nuvashalauncher_instance_set_string (instance, "icon", data->old_icon, NULL);
-          move_return_error (data, g_steal_pointer (&local_error));
-          return nuvashalauncher_task_scope_ref (task_scope);
-        }
-
-       nuvashalauncher_task_scope_return_boolean_deferred (data->scope, TRUE);
-      move_data_free (data);
+      finish_local_move (data, FALSE);
       return nuvashalauncher_task_scope_ref (task_scope);
     }
 
@@ -825,25 +837,7 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
    * metadata op, avoiding any GFileMonitor race with check_instance_directories). */
   if (g_rename (data->old_directory, data->new_directory) == 0)
     {
-      nuvashalauncher_instance_set_directory (instance, data->new_directory, NULL);
-      if (data->new_icon != NULL)
-        nuvashalauncher_instance_set_string (instance, "icon", data->new_icon, NULL);
-
-      if (!nuvashalauncher_instance_manager_save (self, &local_error) ||
-          !instance_manager_flush_sync (self, &local_error))
-        {
-          nuvashalauncher_instance_set_directory (instance, data->old_directory, NULL);
-          if (data->old_icon != NULL)
-            nuvashalauncher_instance_set_string (instance, "icon", data->old_icon, NULL);
-          if (g_rename (data->new_directory, data->old_directory) != 0)
-            g_warning ("cannot restore renamed instance directory %s -> %s: %s",
-                       data->new_directory, data->old_directory, g_strerror (errno));
-          move_return_error (data, g_steal_pointer (&local_error));
-          return nuvashalauncher_task_scope_ref (task_scope);
-        }
-
-      nuvashalauncher_task_scope_return_boolean_deferred (data->scope, TRUE);
-      move_data_free (data);
+      finish_local_move (data, TRUE);
       return nuvashalauncher_task_scope_ref (task_scope);
     }
 

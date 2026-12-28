@@ -226,8 +226,8 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
   if (!json_parser_load_from_data (parser, json, length, error))
     return NULL;
 
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+  JsonObject *src = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+  if (!src)
     {
       g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
                    NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
@@ -235,7 +235,6 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
       return NULL;
     }
 
-  JsonObject *src = json_node_get_object (root);
   g_autoptr (JsonObject) normalized = json_object_new ();
 
   /* id and type are required by nuvashalauncher_version_description_new_from_node(). */
@@ -307,10 +306,7 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
         {
           NuvashaLauncherLibrary *lib = g_ptr_array_index (desc->libraries, idx);
           if (lib->artifact != NULL)
-            {
-              g_free (lib->artifact->local_path);
-              lib->artifact->local_path = g_strdup (local_path);
-            }
+            g_set_str (&lib->artifact->local_path, local_path);
         }
     }
 

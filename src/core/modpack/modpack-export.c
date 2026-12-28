@@ -572,6 +572,24 @@ export_count_directory (const char *root, const char *relative,
   return total;
 }
 
+static gboolean
+write_export_manifest (struct archive *archive, const char *manifest, GError **error)
+{
+  gsize length = strlen (manifest);
+  struct archive_entry *entry = archive_entry_new ();
+  archive_entry_set_pathname (entry, NUVASHALAUNCHER_MODRINTH_INDEX_FILE);
+  archive_entry_set_size (entry, (la_int64_t) length);
+  archive_entry_set_filetype (entry, AE_IFREG);
+  archive_entry_set_perm (entry, 0644);
+  gboolean ok = archive_write_header (archive, entry) == ARCHIVE_OK &&
+                archive_write_data (archive, manifest, length) == (la_ssize_t) length;
+  archive_entry_free (entry);
+  if (!ok)
+    g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                 "cannot write the modpack manifest: %s", archive_error_string (archive));
+  return ok;
+}
+
 static void
 export_thread (GTask *task G_GNUC_UNUSED,
                 gpointer source_object G_GNUC_UNUSED,
@@ -581,8 +599,6 @@ export_thread (GTask *task G_GNUC_UNUSED,
   g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&run->scope);
   g_autoptr (GError) error = NULL;
   struct archive *archive = NULL;
-  struct archive_entry *manifest_entry = NULL;
-  gsize manifest_length = 0;
   g_autofree char *canonical_root = realpath (run->instance_directory, NULL);
   if (canonical_root == NULL)
     canonical_root = g_canonicalize_filename (run->instance_directory, NULL);
@@ -618,7 +634,6 @@ export_thread (GTask *task G_GNUC_UNUSED,
     run->total++;
   export_progress (run, 0, run->total, _("Writing archive"));
 
-  manifest_length = strlen (run->manifest);
 
   if (g_str_has_prefix (canonical_archive, root_prefix))
     {
@@ -657,42 +672,19 @@ export_thread (GTask *task G_GNUC_UNUSED,
       g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "cannot create \"%s\": %s", run->archive_path,
                    archive_error_string (archive));
-      archive_write_free (archive);
-      close (archive_fd);
-      nuvashalauncher_fs_unlink (run->temporary_archive, NULL);
-      nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
-      return;
+      goto open_failed;
     }
 
-  manifest_entry = archive_entry_new ();
-  archive_entry_set_pathname (manifest_entry, NUVASHALAUNCHER_MODRINTH_INDEX_FILE);
-  archive_entry_set_size (manifest_entry, (la_int64_t) manifest_length);
-  archive_entry_set_filetype (manifest_entry, AE_IFREG);
-  archive_entry_set_perm (manifest_entry, 0644);
-
-  if (archive_write_header (archive, manifest_entry) != ARCHIVE_OK ||
-      archive_write_data (archive, run->manifest, manifest_length) !=
-        (la_ssize_t) manifest_length)
-    {
-      g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "cannot write the modpack manifest: %s",
-                   archive_error_string (archive));
-      archive_entry_free (manifest_entry);
-      archive_write_fail (archive);
-      archive_write_free (archive);
-      close (archive_fd);
-      nuvashalauncher_fs_unlink (run->temporary_archive, NULL);
-      nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
-      return;
-    }
+  if (!write_export_manifest (archive, run->manifest, &error))
+    goto write_failed;
 
   run->done = 1;
-      export_progress (run, run->done, run->total, _("Writing archive"));
+  export_progress (run, run->done, run->total, _("Writing archive"));
 
   if (!export_directory (run, archive, canonical_root, "", run->indexed_paths,
                          run->include_transient, cancellable, &error) ||
       (run->icon_path != NULL &&
-       !export_file (run, archive, run->icon_path, "overrides/icon.png",
+       !export_file (run, archive, run->icon_path, "overrides/" NUVASHALAUNCHER_INSTANCE_ICON_FILE,
                      cancellable,
                      &error)) ||
       g_cancellable_is_cancelled (cancellable) ||
@@ -705,16 +697,9 @@ export_thread (GTask *task G_GNUC_UNUSED,
                        : NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                      g_cancellable_is_cancelled (cancellable)
                        ? "cancelled" : "cannot finish the modpack archive");
-      archive_entry_free (manifest_entry);
-      archive_write_fail (archive);
-      archive_write_free (archive);
-      close (archive_fd);
-      nuvashalauncher_fs_unlink (run->temporary_archive, NULL);
-      nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
-      return;
+      goto write_failed;
     }
 
-  archive_entry_free (manifest_entry);
   archive_write_free (archive);
   close (archive_fd);
 
@@ -729,6 +714,15 @@ export_thread (GTask *task G_GNUC_UNUSED,
 
   export_progress (run, run->total, run->total, _("Export complete"));
   nuvashalauncher_task_scope_return_boolean (scope, TRUE);
+  return;
+
+write_failed:
+  archive_write_fail (archive);
+open_failed:
+  archive_write_free (archive);
+  close (archive_fd);
+  nuvashalauncher_fs_unlink (run->temporary_archive, NULL);
+  nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
 }
 
 static const char *

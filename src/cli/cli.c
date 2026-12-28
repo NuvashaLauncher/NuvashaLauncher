@@ -493,11 +493,11 @@ cli_progress_init (CliProgressBar *bar)
 void
 cli_progress_update (CliProgressBar *bar, const char *label, double fraction)
 {
-  const int width = 24;
+  enum { width = 24 };
   gint64 now_us;
   int percent;
   int filled;
-  char fill_buf[25];
+  char fill_buf[width + 1];
   const char *text;
 
   if (bar == NULL)
@@ -557,11 +557,8 @@ cli_progress_update (CliProgressBar *bar, const char *label, double fraction)
     }
 
   filled = (percent * width) / 100;
-  if (filled > width)
-    filled = width;
-
-  for (int i = 0; i < width; i++)
-    fill_buf[i] = (i < filled) ? '#' : '-';
+  memset (fill_buf, '#', filled);
+  memset (fill_buf + filled, '-', width - filled);
   fill_buf[width] = '\0';
 
   g_printerr ("\r\033[K%-24.24s [%s] %3d%%", text, fill_buf, percent);

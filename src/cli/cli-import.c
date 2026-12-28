@@ -406,6 +406,28 @@ import_cf_files (NuvashaLauncherCfModpack *pack, const char *stage_dir,
 }
 
 static int
+stage_cf_files (NuvashaLauncherCfModpack *pack, const char *zip_path, const char *stage_dir,
+                gboolean has_files, GPtrArray **tracked_files, guint *blocked_count, GError **error)
+{
+  CliProgressBar progress;
+  cli_progress_init (&progress);
+  cli_progress_update (&progress, "Extracting overrides", -1.0);
+  int status = 0;
+  if (!nuvashalauncher_cf_modpack_extract_overrides_collect (zip_path, pack->overrides_dir,
+                                                             stage_dir, tracked_files, error))
+    status = 1;
+  else
+    {
+      if (*tracked_files == NULL)
+        *tracked_files = g_ptr_array_new_with_free_func (g_free);
+      if (has_files)
+        status = import_cf_files (pack, stage_dir, *tracked_files, &progress, blocked_count, error);
+    }
+  cli_progress_finish (&progress);
+  return status;
+}
+
+static int
 import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
                        const char                     *zip_path,
                        const char                     *custom_name,
@@ -446,24 +468,10 @@ import_curseforge_zip (NuvashaLauncherInstanceManager *manager,
       return 1;
     }
 
-  CliProgressBar progress;
-  cli_progress_init (&progress);
-  cli_progress_update (&progress, "Extracting overrides", -1.0);
-
   g_autoptr (GPtrArray) tracked_files = NULL;
   guint blocked_count = 0;
-  int status = 0;
-  if (!nuvashalauncher_cf_modpack_extract_overrides_collect (zip_path, pack->overrides_dir,
-                                                             stage_dir, &tracked_files, &error))
-    status = 1;
-  else
-    {
-      if (tracked_files == NULL)
-        tracked_files = g_ptr_array_new_with_free_func (g_free);
-      if (has_files)
-        status = import_cf_files (pack, stage_dir, tracked_files, &progress, &blocked_count, &error);
-    }
-  cli_progress_finish (&progress);
+  int status = stage_cf_files (pack, zip_path, stage_dir, has_files,
+                               &tracked_files, &blocked_count, &error);
   if (status != 0)
     {
       if (error != NULL)

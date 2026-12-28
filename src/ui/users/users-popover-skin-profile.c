@@ -390,24 +390,18 @@ skin_menu_select_saved_skin (NuvashaLauncherSkinMenu *menu)
 static void
 apply_active_profile_skin (NuvashaLauncherSkinMenu *menu, JsonObject *profile)
 {
-  JsonNode *skins = json_object_get_member (profile, "skins");
-  JsonArray *array;
-
-  if (menu->account == NULL || menu->skin_dirty || skins == NULL ||
-      !JSON_NODE_HOLDS_ARRAY (skins))
+  JsonArray *array = nuvashalauncher_json_object_get_array (profile, "skins");
+  if (!menu->account || menu->skin_dirty || !array)
     return;
   if (menu->account->avatar_url != NULL &&
       g_str_has_prefix (menu->account->avatar_url, "file://"))
     return;
 
-  array = json_node_get_array (skins);
   for (guint i = 0; i < json_array_get_length (array); i++)
     {
-      JsonNode *node = json_array_get_element (array, i);
-      if (!JSON_NODE_HOLDS_OBJECT (node))
+      JsonObject *skin = nuvashalauncher_json_object_of (json_array_get_element (array, i));
+      if (!skin)
         continue;
-
-      JsonObject *skin = json_node_get_object (node);
       const char *state = json_object_get_string_member_with_default (skin, "state", "ACTIVE");
       const char *alias = json_object_get_string_member_with_default (skin, "alias", NULL);
       const char *url = json_object_get_string_member_with_default (skin, "url", "");
@@ -483,12 +477,57 @@ set_cape_details (NuvashaLauncherSkinMenu *menu, const char *id, const char *ali
 }
 
 static void
+apply_profile_capes (NuvashaLauncherSkinMenu *menu, JsonArray *capes)
+{
+  const char *active_cape_id = NULL;
+  const char *active_cape_alias = NULL;
+  const char *active_cape_url = NULL;
+  guint selected_cape_idx = 0;
+
+  menu->applying_profile = TRUE;
+  for (guint i = 0; i < json_array_get_length (capes); i++)
+    {
+      JsonObject *object = nuvashalauncher_json_object_of (json_array_get_element (capes, i));
+      const char *id = nuvashalauncher_json_nonempty_string (object, "id");
+      if (id == NULL)
+        continue;
+
+      const char *alias = nuvashalauncher_json_nonempty_string (object, "alias");
+      const char *url = nuvashalauncher_json_nonempty_string (object, "url");
+      const char *state = nuvashalauncher_json_object_get_string (object, "state");
+      gboolean active = g_strcmp0 (state, "ACTIVE") == 0;
+      g_ptr_array_add (menu->cape_ids, g_strdup (id));
+      g_ptr_array_add (menu->cape_urls, g_strdup (url != NULL ? url : ""));
+      gtk_string_list_append (menu->cape_list,
+                              alias && !g_str_equal (alias, id) ? alias : _("Cape"));
+      if (active)
+        {
+          active_cape_id = id;
+          active_cape_alias = alias != NULL ? alias : id;
+          active_cape_url = url;
+        }
+      gboolean saved = menu->account && g_strcmp0 (menu->account->cape_id, id) == 0;
+      if (saved || (active && !menu->cape_dirty))
+        {
+          selected_cape_idx = menu->cape_ids->len;
+          if (!menu->cape_dirty && url != NULL)
+            load_view_texture (menu->view, url, TRUE);
+        }
+    }
+  if (selected_cape_idx > 0)
+    gtk_drop_down_set_selected (menu->capes, selected_cape_idx);
+  g_set_str (&menu->initial_cape_id, active_cape_id);
+  if (!menu->cape_dirty && menu->account != NULL &&
+      set_cape_details (menu, active_cape_id, active_cape_alias, active_cape_url))
+    save_cape_choice (menu);
+  menu->applying_profile = FALSE;
+}
+
+static void
 apply_profile_json (NuvashaLauncherSkinMenu *menu, const char *json)
 {
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, json, -1, NULL))
-    return;
-  JsonObject *root = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+  g_autoptr (JsonNode) node = nuvashalauncher_json_parse_root (json, -1, NULL);
+  JsonObject *root = nuvashalauncher_json_object_of (node);
   if (root == NULL)
     return;
   menu->applying_profile = TRUE;
@@ -498,50 +537,7 @@ apply_profile_json (NuvashaLauncherSkinMenu *menu, const char *json)
 
   JsonArray *capes = nuvashalauncher_json_object_get_array (root, "capes");
   if (capes != NULL)
-    {
-      const char *active_cape_id = NULL;
-      const char *active_cape_alias = NULL;
-      const char *active_cape_url = NULL;
-      guint selected_cape_idx = 0;
-
-      menu->applying_profile = TRUE;
-      for (guint i = 0; i < json_array_get_length (capes); i++)
-        {
-          JsonObject *object = nuvashalauncher_json_object_of (json_array_get_element (capes, i));
-          const char *id = nuvashalauncher_json_nonempty_string (object, "id");
-          if (id == NULL)
-            continue;
-
-          const char *alias = nuvashalauncher_json_nonempty_string (object, "alias");
-          const char *url = nuvashalauncher_json_object_get_string (object, "url");
-          const char *state = nuvashalauncher_json_object_get_string (object, "state");
-          gboolean active = g_strcmp0 (state, "ACTIVE") == 0;
-          g_ptr_array_add (menu->cape_ids, g_strdup (id));
-          g_ptr_array_add (menu->cape_urls, g_strdup (url != NULL ? url : ""));
-          gtk_string_list_append (menu->cape_list,
-                                  alias && !g_str_equal (alias, id) ? alias : _("Cape"));
-          if (active)
-            {
-              active_cape_id = id;
-              active_cape_alias = alias != NULL ? alias : id;
-              active_cape_url = url;
-            }
-          gboolean saved = menu->account && g_strcmp0 (menu->account->cape_id, id) == 0;
-          if (saved || (active && !menu->cape_dirty))
-            {
-              selected_cape_idx = menu->cape_ids->len;
-              if (!menu->cape_dirty && url != NULL && *url != '\0')
-                load_view_texture (menu->view, url, TRUE);
-            }
-        }
-      if (selected_cape_idx > 0)
-        gtk_drop_down_set_selected (menu->capes, selected_cape_idx);
-      g_set_str (&menu->initial_cape_id, active_cape_id);
-      if (!menu->cape_dirty && menu->account != NULL &&
-          set_cape_details (menu, active_cape_id, active_cape_alias, active_cape_url))
-        save_cape_choice (menu);
-      menu->applying_profile = FALSE;
-    }
+    apply_profile_capes (menu, capes);
   g_object_set_data (G_OBJECT (menu->dialog), "nuvashalauncher-capes-loaded",
                      GINT_TO_POINTER (1));
 }

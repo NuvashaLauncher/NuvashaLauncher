@@ -35,6 +35,32 @@ strip_chat_styles (GString *line)
   g_string_truncate (line, dest - line->str);
 }
 
+static char *
+mask_player_name (const char *body, const char *player)
+{
+  if (!player || !*player)
+    return NULL;
+  const char *match = strstr (body, player);
+  if (!match)
+    return NULL;
+  /* Match a whole name, not a substring of a mod or launcher identifier. */
+  gsize length = strlen (player);
+  GString *masked = g_string_new (NULL);
+  const char *cursor = body;
+  while (match)
+    {
+      if ((match == body || !player_char (match[-1])) && !player_char (match[length]))
+        {
+          g_string_append_len (masked, cursor, match - cursor);
+          g_string_append (masked, "<player>");
+          cursor = match + length;
+        }
+      match = strstr (match + length, player);
+    }
+  g_string_append (masked, cursor);
+  return g_string_free (masked, FALSE);
+}
+
 /* Sanitize before retaining or emitting the line, including CLI output
  * and selections copied from the GTK text view. */
 static char *
@@ -71,31 +97,9 @@ censor_private_text (NuvashaLauncher *self, const char *text)
       g_string_replace (result, value, substitutions[i].replacement, 0);
     }
 
-  /* Match a whole name, not a substring of a mod or launcher identifier. */
-  const char *player = self->log_player;
-  if (player && *player)
-    {
-      const char *body = result ? result->str : text;
-      const char *match = strstr (body, player);
-      if (match)
-        {
-          gsize length = strlen (player);
-          GString *masked = g_string_new (NULL);
-          const char *cursor = body;
-          while (match)
-            {
-              if ((match == body || !player_char (match[-1])) && !player_char (match[length]))
-                {
-                  g_string_append_len (masked, cursor, match - cursor);
-                  g_string_append (masked, "<player>");
-                  cursor = match + length;
-                }
-              match = strstr (match + length, player);
-            }
-          g_string_append (masked, cursor);
-          return g_string_free (masked, FALSE);
-        }
-    }
+  char *masked = mask_player_name (result ? result->str : text, self->log_player);
+  if (masked)
+    return masked;
   return result ? g_string_free (g_steal_pointer (&result), FALSE) : NULL;
 }
 
@@ -432,6 +436,12 @@ expand_chat (char *message)
   return g_string_free (display, FALSE);
 }
 
+static gboolean
+has_log_timestamp (const char *line)
+{
+  return (strnlen (line, 9) == 9 && line[2] == ':' && line[5] == ':' && line[8] == ' ');
+}
+
 char *
 nuvashalauncher_launcher_format_log_entry (const char *line, NuvashaLauncherLogLevel *level)
 {
@@ -442,7 +452,7 @@ nuvashalauncher_launcher_format_log_entry (const char *line, NuvashaLauncherLogL
   const char *body = line;
   const char *stream = NULL;
   gboolean launcher = FALSE;
-  if (strnlen (line, 9) == 9 && line[2] == ':' && line[5] == ':' && line[8] == ' ')
+  if (has_log_timestamp (line))
     {
       body += 9;
       if (g_str_has_prefix (body, "[state] "))

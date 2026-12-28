@@ -361,6 +361,17 @@ archive_entry_bytes (struct archive *archive, struct archive_entry *header,
   return TRUE;
 }
 
+static gsize
+pending_member_index (const char *name, const char *const *members,
+                      GByteArray **results, gsize count)
+{
+  if (name)
+    for (gsize i = 0; i < count; i++)
+      if (!results[i] && g_strcmp0 (name, members[i]) == 0)
+        return i;
+  return count;
+}
+
 void
 nuvashalauncher_content_read_archive_members (const char *path,
                                               const char * const *members,
@@ -396,34 +407,15 @@ nuvashalauncher_content_read_archive_members (const char *path,
          ((status = archive_read_next_header (archive, &header)) == ARCHIVE_OK ||
           status == ARCHIVE_WARN))
     {
-      const char *entry_name;
-      gboolean matched = FALSE;
-
       if (++entries > MAX_LOCAL_ARCHIVE_ENTRIES)
         break;
-
-      entry_name = archive_entry_pathname (header);
-      if (archive_entry_filetype (header) == AE_IFREG && entry_name != NULL)
-        {
-          for (gsize i = 0; i < count; i++)
-            {
-              if (out_results[i] == NULL && g_strcmp0 (entry_name, members[i]) == 0)
-                {
-                  if (archive_entry_bytes (archive, header, &out_results[i]) &&
-                      out_results[i] != NULL)
-                    {
-                      if (stop_on_first)
-                        remaining = 0;
-                      else
-                        remaining--;
-                    }
-                  matched = TRUE;
-                  break;
-                }
-            }
-        }
-      if (!matched)
+      const char *name = archive_entry_pathname (header);
+      gsize index = archive_entry_filetype (header) == AE_IFREG
+        ? pending_member_index (name, members, out_results, count) : count;
+      if (index == count)
         archive_read_data_skip (archive);
+      else if (archive_entry_bytes (archive, header, &out_results[index]) && out_results[index])
+        remaining = stop_on_first ? 0 : remaining - 1;
     }
 
   if (status != ARCHIVE_EOF && status != ARCHIVE_OK && status != ARCHIVE_WARN)
@@ -585,56 +577,47 @@ read_declared_jars (NuvashaLauncherContentFile *file, JsonObject *object, const 
       }
 }
 
+static void
+append_author (GString *out, const char *name)
+{
+  if (!name || !*name)
+    return;
+  if (out->len)
+    g_string_append (out, ", ");
+  g_string_append (out, name);
+}
+
 char *
 nuvashalauncher_content_json_authors_string (JsonObject *object, const char *member)
 {
   JsonNode *node = json_object_get_member (object, member);
   if (node == NULL)
     return NULL;
-  if (JSON_NODE_HOLDS_VALUE (node) && json_node_get_value_type (node) == G_TYPE_STRING)
-    return json_node_dup_string (node);
+  const char *single = nuvashalauncher_json_string_of (node);
+  if (single)
+    return g_strdup (single);
+
+  g_autoptr (GString) out = g_string_new (NULL);
   if (JSON_NODE_HOLDS_ARRAY (node))
     {
       JsonArray *arr = json_node_get_array (node);
-      g_autoptr (GString) out = g_string_new (NULL);
       for (guint i = 0; i < json_array_get_length (arr); i++)
         {
           JsonNode *item = json_array_get_element (arr, i);
-          const char *name = NULL;
-          if (item == NULL)
-            continue;
-          if (JSON_NODE_HOLDS_VALUE (item) && json_node_get_value_type (item) == G_TYPE_STRING)
-            name = json_node_get_string (item);
-          else if (JSON_NODE_HOLDS_OBJECT (item))
-            name = json_object_get_string_member_with_default (json_node_get_object (item), "name", NULL);
-          if (name != NULL && *name != '\0')
-            {
-              if (out->len > 0)
-                g_string_append (out, ", ");
-              g_string_append (out, name);
-            }
+          const char *name = nuvashalauncher_json_string_of (item);
+          if (!name)
+            name = nuvashalauncher_json_object_get_string (nuvashalauncher_json_object_of (item), "name");
+          append_author (out, name);
         }
-      return out->len > 0 ? g_string_free (g_steal_pointer (&out), FALSE) : NULL;
     }
-  if (JSON_NODE_HOLDS_OBJECT (node))
+  else if (JSON_NODE_HOLDS_OBJECT (node))
     {
-      /* Quilt contributors map: { "AuthorName": "Role", ... } */
-      GList *members = json_object_get_members (json_node_get_object (node));
-      g_autoptr (GString) out = g_string_new (NULL);
-      for (GList *l = members; l != NULL; l = l->next)
-        {
-          const char *name = l->data;
-          if (name != NULL && *name != '\0')
-            {
-              if (out->len > 0)
-                g_string_append (out, ", ");
-              g_string_append (out, name);
-            }
-        }
-      g_list_free (members);
-      return out->len > 0 ? g_string_free (g_steal_pointer (&out), FALSE) : NULL;
+      /* Quilt maps contributor names to roles. */
+      g_autoptr (GList) members = json_object_get_members (json_node_get_object (node));
+      for (GList *l = members; l; l = l->next)
+        append_author (out, l->data);
     }
-  return NULL;
+  return out->len ? g_string_free (g_steal_pointer (&out), FALSE) : NULL;
 }
 
 static char *

@@ -782,6 +782,32 @@ nuvashalauncher_settings_set_log_paste_service (NuvashaLauncherSettings *self,
   return TRUE;
 }
 
+static const struct {
+  gboolean (*get) (NuvashaLauncherSettings *);
+  gboolean (*set) (NuvashaLauncherSettings *, gboolean, GError **);
+} boolean_properties[N_PROPS] = {
+  [PROP_SHOW_UNSTABLE_VERSIONS] = {
+    nuvashalauncher_settings_get_show_unstable_versions, nuvashalauncher_settings_set_show_unstable_versions },
+  [PROP_SHOW_UNSTABLE_LOADERS] = {
+    nuvashalauncher_settings_get_show_unstable_loaders, nuvashalauncher_settings_set_show_unstable_loaders },
+  [PROP_CACHE_MODRINTH_API_RESPONSES] = {
+    nuvashalauncher_settings_get_cache_modrinth_api_responses, nuvashalauncher_settings_set_cache_modrinth_api_responses },
+  [PROP_EXPORT_METADATA] = {
+    nuvashalauncher_settings_get_export_metadata, nuvashalauncher_settings_set_export_metadata },
+  [PROP_DEFAULT_GAME_FULLSCREEN] = {
+    nuvashalauncher_settings_get_default_game_fullscreen, nuvashalauncher_settings_set_default_game_fullscreen },
+  [PROP_DEFAULT_USE_DEDICATED_GPU] = {
+    nuvashalauncher_settings_get_default_use_dedicated_gpu, nuvashalauncher_settings_set_default_use_dedicated_gpu },
+  [PROP_DEFAULT_USE_GAMEMODE] = {
+    nuvashalauncher_settings_get_default_use_gamemode, nuvashalauncher_settings_set_default_use_gamemode },
+  [PROP_DEFAULT_USE_MANGOHUD] = {
+    nuvashalauncher_settings_get_default_use_mangohud, nuvashalauncher_settings_set_default_use_mangohud },
+  [PROP_HIDE_ON_LAUNCH] = {
+    nuvashalauncher_settings_get_hide_on_launch, nuvashalauncher_settings_set_hide_on_launch },
+  [PROP_SHOW_LOGS_ON_CRASH] = {
+    nuvashalauncher_settings_get_show_logs_on_crash, nuvashalauncher_settings_set_show_logs_on_crash },
+};
+
 static void
 nuvashalauncher_settings_get_property (GObject    *object,
                                        guint       prop_id,
@@ -790,22 +816,16 @@ nuvashalauncher_settings_get_property (GObject    *object,
 {
   NuvashaLauncherSettings *self = NUVASHALAUNCHER_SETTINGS (object);
 
+  if (prop_id < N_PROPS && boolean_properties[prop_id].get)
+    {
+      g_value_set_boolean (value, boolean_properties[prop_id].get (self));
+      return;
+    }
+
   switch (prop_id)
     {
-    case PROP_SHOW_UNSTABLE_VERSIONS:
-      g_value_set_boolean (value, self->show_unstable_versions);
-      break;
     case PROP_LOG_LINE_LIMIT:
       g_value_set_uint (value, self->log_line_limit);
-      break;
-    case PROP_SHOW_UNSTABLE_LOADERS:
-      g_value_set_boolean (value, self->show_unstable_loaders);
-      break;
-    case PROP_CACHE_MODRINTH_API_RESPONSES:
-      g_value_set_boolean (value, self->cache_modrinth_api_responses);
-      break;
-    case PROP_EXPORT_METADATA:
-      g_value_set_boolean (value, self->export_metadata);
       break;
     case PROP_DEFAULT_MEMORY_MIB:
       g_value_set_uint (value, self->default_memory_mib);
@@ -821,24 +841,6 @@ nuvashalauncher_settings_get_property (GObject    *object,
       break;
     case PROP_DEFAULT_GAME_HEIGHT:
       g_value_set_uint (value, self->default_game_height);
-      break;
-    case PROP_DEFAULT_GAME_FULLSCREEN:
-      g_value_set_boolean (value, self->default_game_fullscreen);
-      break;
-    case PROP_DEFAULT_USE_DEDICATED_GPU:
-      g_value_set_boolean (value, self->default_use_dedicated_gpu);
-      break;
-    case PROP_DEFAULT_USE_GAMEMODE:
-      g_value_set_boolean (value, self->default_use_gamemode);
-      break;
-    case PROP_DEFAULT_USE_MANGOHUD:
-      g_value_set_boolean (value, self->default_use_mangohud);
-      break;
-    case PROP_HIDE_ON_LAUNCH:
-      g_value_set_boolean (value, self->hide_on_launch);
-      break;
-    case PROP_SHOW_LOGS_ON_CRASH:
-      g_value_set_boolean (value, self->show_logs_on_crash);
       break;
     case PROP_LOG_PASTE_SERVICE:
       g_value_set_string (value, nuvashalauncher_settings_get_log_paste_service (self));
@@ -869,22 +871,16 @@ nuvashalauncher_settings_set_property (GObject      *object,
 {
   NuvashaLauncherSettings *self = NUVASHALAUNCHER_SETTINGS (object);
 
+  if (prop_id < N_PROPS && boolean_properties[prop_id].set)
+    {
+      boolean_properties[prop_id].set (self, g_value_get_boolean (value), NULL);
+      return;
+    }
+
   switch (prop_id)
     {
-    case PROP_SHOW_UNSTABLE_VERSIONS:
-      nuvashalauncher_settings_set_show_unstable_versions (self, g_value_get_boolean (value), NULL);
-      break;
     case PROP_LOG_LINE_LIMIT:
       nuvashalauncher_settings_set_log_line_limit (self, g_value_get_uint (value), NULL);
-      break;
-    case PROP_SHOW_UNSTABLE_LOADERS:
-      nuvashalauncher_settings_set_show_unstable_loaders (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_CACHE_MODRINTH_API_RESPONSES:
-      nuvashalauncher_settings_set_cache_modrinth_api_responses (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_EXPORT_METADATA:
-      nuvashalauncher_settings_set_export_metadata (self, g_value_get_boolean (value), NULL);
       break;
     case PROP_DEFAULT_MEMORY_MIB:
       nuvashalauncher_settings_set_default_memory_mib (self, g_value_get_uint (value), NULL);
@@ -900,24 +896,6 @@ nuvashalauncher_settings_set_property (GObject      *object,
       break;
     case PROP_DEFAULT_GAME_HEIGHT:
       nuvashalauncher_settings_set_default_game_height (self, g_value_get_uint (value), NULL);
-      break;
-    case PROP_DEFAULT_GAME_FULLSCREEN:
-      nuvashalauncher_settings_set_default_game_fullscreen (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_DEFAULT_USE_DEDICATED_GPU:
-      nuvashalauncher_settings_set_default_use_dedicated_gpu (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_DEFAULT_USE_GAMEMODE:
-      nuvashalauncher_settings_set_default_use_gamemode (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_DEFAULT_USE_MANGOHUD:
-      nuvashalauncher_settings_set_default_use_mangohud (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_HIDE_ON_LAUNCH:
-      nuvashalauncher_settings_set_hide_on_launch (self, g_value_get_boolean (value), NULL);
-      break;
-    case PROP_SHOW_LOGS_ON_CRASH:
-      nuvashalauncher_settings_set_show_logs_on_crash (self, g_value_get_boolean (value), NULL);
       break;
     case PROP_LOG_PASTE_SERVICE:
       nuvashalauncher_settings_set_log_paste_service (self, g_value_get_string (value), NULL);

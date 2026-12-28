@@ -138,7 +138,20 @@ nuvashalauncher_download_should_global_cache (const char *dest_path)
 }
 
 #define NLC_HEADER_PREFIX "NLC1 "
-#define NLC_HEADER_PREFIX_LEN 5
+#define NLC_HEADER_PREFIX_LEN (sizeof (NLC_HEADER_PREFIX) - 1)
+
+static gboolean
+parse_cache_header (const char *header, gint64 *created, const char **etag)
+{
+  char *endptr = NULL;
+  errno = 0;
+  *created = g_ascii_strtoll (header, &endptr, 10);
+  if (errno == ERANGE || endptr == header || (*endptr != '\0' && *endptr != ' ') || *created < 0)
+    return FALSE;
+  if (*endptr == ' ' && endptr[1] != '\0')
+    *etag = endptr + 1;
+  return TRUE;
+}
 
 JsonParser *
 nuvashalauncher_download_cache_parser (const char *contents,
@@ -163,15 +176,10 @@ nuvashalauncher_download_cache_parser (const char *contents,
   gsize header_len = (gsize) (newline - contents);
   g_autofree char *header = g_strndup (contents + NLC_HEADER_PREFIX_LEN,
                                        header_len - NLC_HEADER_PREFIX_LEN);
-  char *endptr = NULL;
-  errno = 0;
-  gint64 created = g_ascii_strtoll (header, &endptr, 10);
-  if (errno == ERANGE || endptr == header || (*endptr != '\0' && *endptr != ' ') || created < 0)
-    return NULL;
-
+  gint64 created;
   const char *parsed_etag = NULL;
-  if (*endptr == ' ' && endptr[1] != '\0')
-    parsed_etag = endptr + 1;
+  if (!parse_cache_header (header, &created, &parsed_etag))
+    return NULL;
 
   gsize body_offset = header_len + 1;
   const char *body = contents + body_offset;

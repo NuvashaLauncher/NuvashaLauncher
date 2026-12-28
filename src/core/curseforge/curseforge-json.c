@@ -153,6 +153,18 @@ nuvashalauncher_curseforge_project_to_modrinth (const NuvashaLauncherCurseforgeP
   return out;
 }
 
+static gboolean
+is_known_loader_tag (const char *tag)
+{
+  static const char *const loaders[] = {
+    "Forge", "Fabric", "Quilt", "NeoForge", "Rift", "LiteLoader", "Cauldron"
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (loaders); i++)
+    if (g_ascii_strcasecmp (tag, loaders[i]) == 0)
+      return TRUE;
+  return FALSE;
+}
+
 NuvashaLauncherCatalogVersion *
 nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCurseforgeFile *file)
 {
@@ -188,13 +200,7 @@ nuvashalauncher_curseforge_file_to_modrinth_version (const NuvashaLauncherCursef
           if (g_ascii_strcasecmp (gv, "Client") == 0 ||
               g_ascii_strcasecmp (gv, "Server") == 0)
             continue;
-          if (g_ascii_strcasecmp (gv, "Forge") == 0 ||
-              g_ascii_strcasecmp (gv, "Fabric") == 0 ||
-              g_ascii_strcasecmp (gv, "Quilt") == 0 ||
-              g_ascii_strcasecmp (gv, "NeoForge") == 0 ||
-              g_ascii_strcasecmp (gv, "LiteLoader") == 0 ||
-              g_ascii_strcasecmp (gv, "Rift") == 0 ||
-              g_ascii_strcasecmp (gv, "Cauldron") == 0)
+          if (is_known_loader_tag (gv))
             g_ptr_array_add (v->loaders, g_ascii_strdown (gv, -1));
           else
             g_ptr_array_add (v->game_versions, g_strdup (gv));
@@ -277,64 +283,31 @@ parse_project_object (JsonObject *obj)
   p->downloads = (guint64) MAX (0, opt_int (obj, "downloadCount", 0));
   p->categories = g_ptr_array_new_with_free_func (g_free);
 
-  if (json_object_has_member (obj, "authors"))
+  JsonArray *authors = nuvashalauncher_json_object_get_array (obj, "authors");
+  if (authors && json_array_get_length (authors))
     {
-      JsonNode *an = json_object_get_member (obj, "authors");
-      if (an != NULL && JSON_NODE_HOLDS_ARRAY (an))
-        {
-          JsonArray *aa = json_node_get_array (an);
-          if (json_array_get_length (aa) > 0)
-            {
-              JsonNode *first = json_array_get_element (aa, 0);
-              if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
-                p->author = g_strdup (nuvashalauncher_json_nonempty_string (json_node_get_object (first), "name"));
-            }
-        }
+      JsonObject *first = nuvashalauncher_json_object_of (json_array_get_element (authors, 0));
+      p->author = g_strdup (nuvashalauncher_json_nonempty_string (first, "name"));
     }
 
-  if (json_object_has_member (obj, "logo"))
-    {
-      JsonNode *ln = json_object_get_member (obj, "logo");
-      if (ln != NULL && JSON_NODE_HOLDS_OBJECT (ln))
-        {
-          JsonObject *logo = json_node_get_object (ln);
-          const char *thumb = nuvashalauncher_json_nonempty_string (logo, "thumbnailUrl");
-          p->icon_url = g_strdup (thumb != NULL ? thumb : nuvashalauncher_json_nonempty_string (logo, "url"));
-        }
-    }
+  JsonObject *logo = nuvashalauncher_json_object_get_object (obj, "logo");
+  const char *thumb = nuvashalauncher_json_nonempty_string (logo, "thumbnailUrl");
+  p->icon_url = g_strdup (thumb != NULL ? thumb : nuvashalauncher_json_nonempty_string (logo, "url"));
 
-  if (json_object_has_member (obj, "links"))
-    {
-      JsonNode *ln = json_object_get_member (obj, "links");
-      if (ln != NULL && JSON_NODE_HOLDS_OBJECT (ln))
-        {
-          JsonObject *lo = json_node_get_object (ln);
-          p->website_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "websiteUrl"));
-          p->source_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "sourceUrl"));
-          p->issues_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "issuesUrl"));
-          p->wiki_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "wikiUrl"));
-        }
-    }
+  JsonObject *lo = nuvashalauncher_json_object_get_object (obj, "links");
+  p->website_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "websiteUrl"));
+  p->source_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "sourceUrl"));
+  p->issues_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "issuesUrl"));
+  p->wiki_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "wikiUrl"));
 
-  if (json_object_has_member (obj, "categories"))
+  JsonArray *categories = nuvashalauncher_json_object_get_array (obj, "categories");
+  for (guint i = 0; categories && i < json_array_get_length (categories); i++)
     {
-      JsonNode *cn = json_object_get_member (obj, "categories");
-      if (cn != NULL && JSON_NODE_HOLDS_ARRAY (cn))
-        {
-          JsonArray *ca = json_node_get_array (cn);
-          for (guint i = 0; i < json_array_get_length (ca); i++)
-            {
-              JsonNode *elem = json_array_get_element (ca, i);
-              if (elem != NULL && JSON_NODE_HOLDS_OBJECT (elem))
-                {
-                  const char *cname = nuvashalauncher_json_nonempty_string (json_node_get_object (elem), "name");
-                  if (cname != NULL)
-                    g_ptr_array_add (p->categories, g_strdup (cname));
-                }
-            }
-        }
+      JsonObject *item = nuvashalauncher_json_object_of (json_array_get_element (categories, i));
+      const char *name = nuvashalauncher_json_nonempty_string (item, "name");
+      if (name)
+        g_ptr_array_add (p->categories, g_strdup (name));
     }
-
   return p;
 }
 
@@ -422,18 +395,6 @@ parse_file_object (JsonObject *obj)
   return f;
 }
 
-static gboolean
-is_known_loader_tag (const char *tag)
-{
-  return g_ascii_strcasecmp (tag, "Forge") == 0 ||
-         g_ascii_strcasecmp (tag, "Fabric") == 0 ||
-         g_ascii_strcasecmp (tag, "Quilt") == 0 ||
-         g_ascii_strcasecmp (tag, "NeoForge") == 0 ||
-         g_ascii_strcasecmp (tag, "Rift") == 0 ||
-         g_ascii_strcasecmp (tag, "LiteLoader") == 0 ||
-         g_ascii_strcasecmp (tag, "Cauldron") == 0;
-}
-
 /* Matches CurseForge file compatibility, including PrismLauncher's < 1.14
  * Forge rule: accept files that have the MC version and either tag "Forge"
  * or carry no loader tag at all. */
@@ -442,25 +403,13 @@ file_matches_mc_and_loader (const NuvashaLauncherCurseforgeFile *file,
                             const char                          *mc_version,
                             const char                          *loader)
 {
-  if (mc_version != NULL && mc_version[0] != '\0')
-    {
-      gboolean has_mc = FALSE;
-      for (guint i = 0; i < file->game_versions->len; i++)
-        {
-          if (g_strcmp0 (g_ptr_array_index (file->game_versions, i), mc_version) == 0)
-            {
-              has_mc = TRUE;
-              break;
-            }
-        }
-      if (!has_mc)
-        return FALSE;
-    }
+  if (mc_version && *mc_version &&
+      !g_ptr_array_find_with_equal_func (file->game_versions, mc_version, g_str_equal, NULL))
+    return FALSE;
 
   if (loader == NULL || loader[0] == '\0' || g_ascii_strcasecmp (loader, "custom") == 0)
     return TRUE;
 
-  gboolean has_matching_loader = FALSE;
   gboolean has_any_loader = FALSE;
 
   gboolean quilt_accepts_fabric = (g_ascii_strcasecmp (loader, "quilt") == 0);
@@ -477,12 +426,9 @@ file_matches_mc_and_loader (const NuvashaLauncherCurseforgeFile *file,
           if (g_ascii_strcasecmp (tag, loader) == 0 ||
               (quilt_accepts_fabric && g_ascii_strcasecmp (tag, "Fabric") == 0) ||
               (neoforge_1201_accepts_forge && g_ascii_strcasecmp (tag, "Forge") == 0))
-            has_matching_loader = TRUE;
+            return TRUE;
         }
     }
-
-  if (has_matching_loader)
-    return TRUE;
 
   /* On legacy Minecraft (< 1.14), Forge files frequently lack a "Forge" tag. */
   if (g_ascii_strcasecmp (loader, "forge") == 0 &&

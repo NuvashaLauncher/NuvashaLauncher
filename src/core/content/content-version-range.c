@@ -13,10 +13,9 @@ parse_version_tuple (const char *str, guint64 parts[4], guint *out_count)
 {
   if (str == NULL)
     return FALSE;
-  while (*str == ' ' || *str == '\t' || *str == 'v' || *str == 'V')
-    str++;
+  str += strspn (str, " \tvV");
   /* Skip common MC prefixes like "mc1.20.1-" when a numeric version follows. */
-  if ((str[0] == 'm' || str[0] == 'M') && (str[1] == 'c' || str[1] == 'C'))
+  if (g_ascii_strncasecmp (str, "mc", 2) == 0)
     {
       const char *dash = strchr (str, '-');
       if (dash != NULL && g_ascii_isdigit (dash[1]))

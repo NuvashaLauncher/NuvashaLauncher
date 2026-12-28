@@ -369,6 +369,16 @@ java_mojang_valid_sha1 (const char *hash)
   return hash && strlen (hash) == 40 && strspn (hash, "0123456789abcdef") == 40;
 }
 
+static gboolean
+is_lts_major (guint64 major)
+{
+  static const guint versions[] = { 8, 11, 17, 21, 25 };
+  for (guint i = 0; i < G_N_ELEMENTS (versions); i++)
+    if (versions[i] == major)
+      return TRUE;
+  return FALSE;
+}
+
 gboolean
 java_mojang_parse_index (JsonObject *root, GPtrArray *releases)
 {
@@ -406,7 +416,7 @@ java_mojang_parse_index (JsonObject *root, GPtrArray *releases)
 
           NuvashaLauncherJavaRelease *r = g_new0 (NuvashaLauncherJavaRelease, 1);
           r->major_version = (int) major;
-          r->lts = major == 8 || major == 11 || major == 17 || major == 21 || major == 25;
+          r->lts = is_lts_major (major);
           r->release_name = g_strdup_printf ("java-%s", version);
           r->version_display = g_strdup (version);
           r->package_name = g_strdup (component);

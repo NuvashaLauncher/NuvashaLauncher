@@ -485,46 +485,27 @@ natives_stamp_matches (const char *directory, const char *stamp_key)
     }
   g_byte_array_append (raw, (const guint8 *) "", 1);
 
-  const char *text = (const char *) raw->data;
-  const char *newline = strchr (text, '\n');
-  if (newline == NULL)
+  char *text = (char *) raw->data;
+  g_autofree char *header = g_strconcat (NATIVES_STAMP_PREFIX, stamp_key, "\n", NULL);
+  gboolean matches = g_str_has_prefix (text, header);
+  if (matches)
     {
-      close (dir_fd);
-      return FALSE;
-    }
-
-  g_autofree char *expected_header = g_strconcat (NATIVES_STAMP_PREFIX, stamp_key, NULL);
-  if ((gsize) (newline - text) != strlen (expected_header) ||
-      memcmp (text, expected_header, (gsize) (newline - text)) != 0)
-    {
-      close (dir_fd);
-      return FALSE;
-    }
-
-  const char *cursor = newline + 1;
-  while (*cursor != '\0')
-    {
-      const char *end = strchr (cursor, '\n');
-      gsize line_len = end != NULL ? (gsize) (end - cursor) : strlen (cursor);
-      if (line_len > 0)
+      char *state = NULL;
+      for (char *rel = strtok_r (text + strlen (header), "\n", &state);
+           rel; rel = strtok_r (NULL, "\n", &state))
         {
-          g_autofree char *rel = g_strndup (cursor, line_len);
           struct stat st;
           if (!nuvashalauncher_resolve_entry_name_is_safe (rel) ||
               fstatat (dir_fd, rel, &st, AT_SYMLINK_NOFOLLOW) != 0 ||
               !S_ISREG (st.st_mode))
             {
-              close (dir_fd);
-              return FALSE;
+              matches = FALSE;
+              break;
             }
         }
-      if (end == NULL)
-        break;
-      cursor = end + 1;
     }
-
   close (dir_fd);
-  return TRUE;
+  return matches;
 }
 
 static void

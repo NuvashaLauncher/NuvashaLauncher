@@ -629,18 +629,16 @@ nbt_payload_size (const NuvashaLauncherNbtTag *tag)
   if (tag == NULL)
     return 0;
 
+  static const guint8 widths[] = {
+    [NUVASHALAUNCHER_NBT_BYTE] = 1, [NUVASHALAUNCHER_NBT_SHORT] = 2,
+    [NUVASHALAUNCHER_NBT_INT] = 4, [NUVASHALAUNCHER_NBT_FLOAT] = 4,
+    [NUVASHALAUNCHER_NBT_LONG] = 8, [NUVASHALAUNCHER_NBT_DOUBLE] = 8
+  };
+  if ((guint) tag->type < G_N_ELEMENTS (widths))
+    return widths[tag->type];
+
   switch (tag->type)
     {
-    case NUVASHALAUNCHER_NBT_BYTE:
-      return 1;
-    case NUVASHALAUNCHER_NBT_SHORT:
-      return 2;
-    case NUVASHALAUNCHER_NBT_INT:
-    case NUVASHALAUNCHER_NBT_FLOAT:
-      return 4;
-    case NUVASHALAUNCHER_NBT_LONG:
-    case NUVASHALAUNCHER_NBT_DOUBLE:
-      return 8;
     case NUVASHALAUNCHER_NBT_BYTE_ARRAY:
       return 4 + (tag->v_byte_array.data != NULL ? tag->v_byte_array.len : 0);
     case NUVASHALAUNCHER_NBT_STRING:

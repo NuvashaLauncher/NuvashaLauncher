@@ -219,9 +219,8 @@ nuvashalauncher_modpack_new_from_json (const char *json, gssize length, GError *
     }
 
   {
-    JsonNode *files_node = json_object_get_member (object, "files");
-
-    if (files_node == NULL || !JSON_NODE_HOLDS_ARRAY (files_node))
+  JsonArray *files = nuvashalauncher_json_object_get_array (object, "files");
+  if (!files)
       {
         g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                              NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
@@ -229,7 +228,6 @@ nuvashalauncher_modpack_new_from_json (const char *json, gssize length, GError *
         return NULL;
       }
 
-    JsonArray *files = json_node_get_array (files_node);
     g_autoptr (GHashTable) seen_paths =
       g_hash_table_new (g_str_hash, g_str_equal);
 
@@ -283,10 +281,7 @@ nuvashalauncher_modpack_new_from_json (const char *json, gssize length, GError *
 
             dep->name = g_strdup (member_name);
 
-            if (member_value != NULL &&
-                JSON_NODE_HOLDS_VALUE (member_value) &&
-                json_node_get_value_type (member_value) == G_TYPE_STRING)
-              dep->version = json_node_dup_string (member_value);
+            dep->version = g_strdup (nuvashalauncher_json_string_of (member_value));
 
             if (dep->version == NULL || *dep->version == '\0')
               {

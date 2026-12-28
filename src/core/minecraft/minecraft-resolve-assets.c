@@ -545,7 +545,7 @@ load_verified_stamp (const char *stamp_path,
                                                &contents, &length, NULL))
     return NULL;
 
-  const char *newline = strchr (contents, '\n');
+  char *newline = strchr (contents, '\n');
   if (newline == NULL)
     return NULL;
 
@@ -570,34 +570,26 @@ load_verified_stamp (const char *stamp_path,
     return NULL;
 
   GHashTable *map = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
-  const char *cursor = newline + 1;
-  while (*cursor != '\0')
+  char *state = NULL;
+  for (char *line = strtok_r (newline + 1, "\n", &state);
+       line; line = strtok_r (NULL, "\n", &state))
     {
-      const char *end = strchr (cursor, '\n');
-      gsize line_len = end != NULL ? (gsize) (end - cursor) : strlen (cursor);
-      if (line_len > 0)
+      char obj_hash[64] = { 0 };
+      guint64 obj_ino = 0;
+      gint64 obj_size = 0, obj_sec = 0;
+      long obj_nsec = 0;
+      if (sscanf (line, "%63s %" G_GUINT64_FORMAT " %" G_GINT64_FORMAT
+                  " %" G_GINT64_FORMAT " %ld",
+                  obj_hash, &obj_ino, &obj_size, &obj_sec, &obj_nsec) == 5 &&
+          strlen (obj_hash) == ASSET_SHA1_LENGTH)
         {
-          g_autofree char *line = g_strndup (cursor, line_len);
-          char obj_hash[64] = { 0 };
-          guint64 obj_ino = 0;
-          gint64 obj_size = 0, obj_sec = 0;
-          long obj_nsec = 0;
-          if (sscanf (line, "%63s %" G_GUINT64_FORMAT " %" G_GINT64_FORMAT
-                      " %" G_GINT64_FORMAT " %ld",
-                      obj_hash, &obj_ino, &obj_size, &obj_sec, &obj_nsec) == 5 &&
-              strlen (obj_hash) == ASSET_SHA1_LENGTH)
-            {
-              AssetStampEntry *entry = g_new0 (AssetStampEntry, 1);
-              entry->ino = obj_ino;
-              entry->size = obj_size;
-              entry->mtime_sec = obj_sec;
-              entry->mtime_nsec = obj_nsec;
-              g_hash_table_replace (map, g_strdup (obj_hash), entry);
-            }
+          AssetStampEntry *entry = g_new0 (AssetStampEntry, 1);
+          entry->ino = obj_ino;
+          entry->size = obj_size;
+          entry->mtime_sec = obj_sec;
+          entry->mtime_nsec = obj_nsec;
+          g_hash_table_replace (map, g_strdup (obj_hash), entry);
         }
-      if (end == NULL)
-        break;
-      cursor = end + 1;
     }
 
   return map;

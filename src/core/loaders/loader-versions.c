@@ -96,6 +96,18 @@ nuvashalauncher_loader_version_free (NuvashaLauncherLoaderVersion *version)
  * Comparing versions
  * ---------------------------------------------------------- */
 
+static const char *
+next_version_number (const char **cursor)
+{
+  const char *start = *cursor;
+  while (*start == '0')
+    start++;
+  *cursor = start;
+  while (g_ascii_isdigit (**cursor))
+    (*cursor)++;
+  return start;
+}
+
 /* Compares two versions the way a version reads: a run of digits is
  * compared as a number on both sides, so that "47.100" is newer than
  * "47.99", and everything else as text. */
@@ -104,43 +116,17 @@ compare_versions (const char *left, const char *right)
 {
   while (*left != '\0' && *right != '\0')
     {
-      int result;
 
       if (g_ascii_isdigit (*left) && g_ascii_isdigit (*right))
         {
-          const char *left_end = left;
-          const char *right_end = right;
-          const char *left_significant = left;
-          const char *right_significant = right;
-          gsize left_length;
-          gsize right_length;
-
-          while (g_ascii_isdigit (*left_end))
-            left_end++;
-          while (g_ascii_isdigit (*right_end))
-            right_end++;
-
-          while (left_significant < left_end && *left_significant == '0')
-            left_significant++;
-          while (right_significant < right_end && *right_significant == '0')
-            right_significant++;
-
-          left_length = left_end - left_significant;
-          right_length = right_end - right_significant;
-
-          if (left_length != right_length)
-            result = left_length > right_length ? 1 : -1;
-          else
-            result = left_length == 0
-                       ? 0
-                       : memcmp (left_significant, right_significant,
-                                 left_length);
-
-          if (result != 0)
+          const char *a = next_version_number (&left);
+          const char *b = next_version_number (&right);
+          gsize a_len = left - a, b_len = right - b;
+          if (a_len != b_len)
+            return a_len > b_len ? 1 : -1;
+          int result = memcmp (a, b, a_len);
+          if (result)
             return result;
-
-          left = left_end;
-          right = right_end;
           continue;
         }
 
