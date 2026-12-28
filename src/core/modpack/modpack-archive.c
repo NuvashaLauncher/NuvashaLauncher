@@ -222,111 +222,68 @@ archive_read_entry (struct archive *archive, guint64 limit, GError **error)
 
 #define MAX_INDEX_BYTES (8 * 1024 * 1024)
 
-/* The index of the pack from a zip, and only a safe one: every entry
- * is checked on the way in. */
-NuvashaLauncherModpack *
-nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
+static char *
+checked_entry_path (struct archive_entry *header, GError **error)
 {
-  struct archive *archive = NULL;
+  const char *name = archive_entry_pathname (header);
+  guint32 type = archive_entry_filetype (header);
+  if (name == NULL || !nuvashalauncher_modpack_archive_entry_is_safe (
+        name, type, archive_entry_hardlink (header), error))
+    return NULL;
+
+  gsize len = strlen (name);
+  if (type == AE_IFDIR && len > 0 && name[len - 1] == '/')
+    len--;
+  char *path = g_strndup (name, len);
+  if (nuvashalauncher_modpack_path_is_safe (path))
+    return path;
+  g_free (path);
+  g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
+               "the archive names \"%s\", which is not a path the "
+               "instance can hold",
+               name);
+  return NULL;
+}
+
+/* Check every entry, including those following the index. */
+static GBytes *
+scan_modpack_index (struct archive *archive, gboolean *has_icon, GError **error)
+{
   struct archive_entry *header = NULL;
-  g_autoptr (NuvashaLauncherModpack) pack = NULL;
   g_autoptr (GBytes) index_bytes = NULL;
+  guint64 remaining = nuvashalauncher_modpack_get_content_limit ();
   guint64 paths = 0;
-  guint64 size = 0;
-  guint64 max_content_size = nuvashalauncher_modpack_get_content_limit ();
-  int status = ARCHIVE_OK;
-  gboolean has_root_icon = FALSE;
-  gboolean has_override_icon = FALSE;
-
-  g_return_val_if_fail (zip_path != NULL, NULL);
-
-  archive = archive_read_new ();
-
-  int fd = open (zip_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-  if (fd < 0)
-    {
-      int saved_errno = errno;
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "cannot open \"%s\": %s", zip_path, g_strerror (saved_errno));
-      archive_read_free (archive);
-      return NULL;
-    }
-
-  if (!nuvashalauncher_archive_open_zip_fd (archive, fd))
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "the modpack cannot be read: %s",
-                   archive_error_string (archive));
-      close (fd);
-      archive_read_free (archive);
-      return NULL;
-    }
-
+  int status;
   while ((status = archive_read_next_header (archive, &header)) == ARCHIVE_OK ||
          status == ARCHIVE_WARN)
     {
-      const char *name = NULL;
-      g_autofree char *path = NULL;
-      la_int64_t entry_size = 0;
-
-      paths++;
-
-      /* The bombs a manifest would deflate to the size of the disk: an
-       * archive with no limit on its entries, or that announces more
-       * content than a pack can have, fails before the index is even
-       * asked for. */
-      if (paths > NUVASHALAUNCHER_MODPACK_MAX_ENTRIES)
+      if (++paths > NUVASHALAUNCHER_MODPACK_MAX_ENTRIES)
         {
           g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                                NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
                                "the archive has more entries than one pack");
-          goto error;
+          return NULL;
         }
 
-      name = archive_entry_pathname (header);
+      g_autofree char *path = checked_entry_path (header, error);
+      if (path == NULL)
+        return NULL;
+      if (g_str_equal (path, NUVASHALAUNCHER_INSTANCE_ICON_FILE) ||
+          g_str_equal (path, "overrides/" NUVASHALAUNCHER_INSTANCE_ICON_FILE) ||
+          g_str_equal (path, "client-overrides/" NUVASHALAUNCHER_INSTANCE_ICON_FILE))
+        *has_icon = TRUE;
 
-      if (name == NULL ||
-          !nuvashalauncher_modpack_archive_entry_is_safe (
-            name, archive_entry_filetype (header),
-            archive_entry_hardlink (header), error))
-        goto error;
-
-      entry_size = archive_entry_size (header);
-
-      /* Strip a directory's trailing slash before validating its path. */
-      if (archive_entry_filetype (header) == AE_IFDIR &&
-          name[0] != '\0' && name[strlen (name) - 1] == '/')
-        path = g_strndup (name, strlen (name) - 1);
-      else
-        path = g_strdup (name);
-
-      if (!nuvashalauncher_modpack_path_is_safe (path))
-        {
-          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH,
-                       "the archive names \"%s\", which is not a path the "
-                       "instance can hold",
-                       name);
-          goto error;
-        }
-
-      if (g_str_equal (path, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
-        has_root_icon = TRUE;
-      else if (g_str_equal (path, "overrides/icon.png") ||
-               g_str_equal (path, "client-overrides/icon.png"))
-        has_override_icon = TRUE;
-
+      la_int64_t entry_size = archive_entry_size (header);
       if (entry_size > 0)
         {
-          if (size > max_content_size ||
-              (guint64) entry_size > max_content_size - size)
+          if ((guint64) entry_size > remaining)
             {
               g_set_error_literal (
                 error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
                 "the archive carries more content than one pack");
-              goto error;
+              return NULL;
             }
-
-          size += (guint64) entry_size;
+          remaining -= (guint64) entry_size;
         }
 
       if (g_str_equal (path, NUVASHALAUNCHER_MODRINTH_INDEX_FILE) &&
@@ -337,13 +294,13 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
               g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
                                    NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
                                    "the archive has more than one modrinth.index.json");
-              goto error;
+              return NULL;
             }
 
           index_bytes = archive_read_entry (archive, MAX_INDEX_BYTES, error);
 
           if (index_bytes == NULL)
-            goto error;
+            return NULL;
 
           continue;
         }
@@ -353,7 +310,7 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                        "an entry of the archive cannot be skipped: %s",
                        archive_error_string (archive));
-          goto error;
+          return NULL;
         }
     }
 
@@ -362,14 +319,8 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                    "the archive cannot be read all the way through: %s",
                    archive_error_string (archive));
-      goto error;
+      return NULL;
     }
-
-  archive_read_close (archive);
-  close (fd);
-  fd = -1;
-  archive_read_free (archive);
-
   if (index_bytes == NULL)
     {
       g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
@@ -378,48 +329,56 @@ nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
                            "root");
       return NULL;
     }
+  return g_steal_pointer (&index_bytes);
+}
 
-  {
-    gsize length = 0;
-    const char *data = g_bytes_get_data (index_bytes, &length);
+NuvashaLauncherModpack *
+nuvashalauncher_modpack_new_from_zip (const char *zip_path, GError **error)
+{
+  g_return_val_if_fail (zip_path != NULL, NULL);
 
-    /* A JSON document holds no raw NUL byte: a name that smuggles one
-     * past JSON would come out of the parser as two strings. Refusing
-     * the document for it stops the path from being one name where the
-     * parser saw another. */
-    if (memchr (data, '\0', length) != NULL)
-      {
-        g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                             NUVASHALAUNCHER_MODPACK_ERROR_PATH,
-                             "the index carries a NUL byte");
-        return NULL;
-      }
-
-    pack = nuvashalauncher_modpack_new_from_json (data, (gssize) length, error);
-
-    if (pack == NULL)
+  int fd = open (zip_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0)
+    {
+      int saved_errno = errno;
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                   "cannot open \"%s\": %s", zip_path, g_strerror (saved_errno));
       return NULL;
-  }
+    }
 
-  pack->archive_path = g_strdup (zip_path);
-  /* nuvashalauncher stores its local instance icon as an ordinary override file. This
-   * does not add fields to modrinth.index.json or change the .mrpack schema;
-   * other launchers simply install the harmless extra override. */
-  /* Both root icon.png and overrides/icon.png land at icon.png after the
-   * override prefix is stripped during installation. */
-  if (has_root_icon || has_override_icon)
-    pack->icon = g_strdup (NUVASHALAUNCHER_INSTANCE_ICON_FILE);
-
-  return g_steal_pointer (&pack);
-
-error:
-
-  archive_read_close (archive);
-  close (fd);
-  fd = -1;
+  struct archive *archive = archive_read_new ();
+  gboolean has_icon = FALSE;
+  g_autoptr (GBytes) index_bytes = NULL;
+  if (nuvashalauncher_archive_open_zip_fd (archive, fd))
+    index_bytes = scan_modpack_index (archive, &has_icon, error);
+  else
+    g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
+                 "the modpack cannot be read: %s",
+                 archive_error_string (archive));
   archive_read_free (archive);
+  close (fd);
+  if (index_bytes == NULL)
+    return NULL;
 
-  return NULL;
+  gsize length = 0;
+  const char *data = g_bytes_get_data (index_bytes, &length);
+  /* A raw NUL could truncate a path during JSON parsing. */
+  if (memchr (data, '\0', length) != NULL)
+    {
+      g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                           NUVASHALAUNCHER_MODPACK_ERROR_PATH,
+                           "the index carries a NUL byte");
+      return NULL;
+    }
+
+  NuvashaLauncherModpack *pack =
+    nuvashalauncher_modpack_new_from_json (data, (gssize) length, error);
+  if (pack == NULL)
+    return NULL;
+  pack->archive_path = g_strdup (zip_path);
+  if (has_icon)
+    pack->icon = g_strdup (NUVASHALAUNCHER_INSTANCE_ICON_FILE);
+  return pack;
 }
 
 typedef struct {

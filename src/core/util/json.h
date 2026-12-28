@@ -31,6 +31,7 @@ char       *nuvashalauncher_json_object_dup_string (JsonObject *object,
 gboolean    nuvashalauncher_json_object_get_boolean (JsonObject *object,
                                                      const char *name,
                                                      gboolean    fallback);
+gint64 nuvashalauncher_json_int64_or_zero (JsonObject *object, const char *key);
 gboolean    nuvashalauncher_json_object_try_get_int (JsonObject *object,
                                                      const char *name,
                                                      gint64     *value);

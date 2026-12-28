@@ -118,65 +118,60 @@ sanitize_lenient_mcmod_json (const guint8 *data, gsize length)
   return g_string_free (out, FALSE);
 }
 
+/* Plain ordering hints only count outside the requiredMods list. */
+static const char *
+mcmod_dependency_spec (const char *raw, gboolean allow_ordering)
+{
+  const char *colon = strchr (raw, ':');
+  if (colon == NULL)
+    return raw;
+  if (g_str_has_prefix (raw, "required-after:") || g_str_has_prefix (raw, "required-before:"))
+    return colon + 1;
+  if (allow_ordering && (g_str_has_prefix (raw, "after:") || g_str_has_prefix (raw, "before:")))
+    return colon + 1;
+  return NULL;
+}
+
+static gboolean
+has_mcmod_dependency (GPtrArray *deps, const char *id)
+{
+  gsize len = strlen (id);
+  for (guint i = 0; i < deps->len; i++)
+    {
+      const char *existing = g_ptr_array_index (deps, i);
+      if (strcspn (existing, "\t") == len && g_ascii_strncasecmp (existing, id, len) == 0)
+        return TRUE;
+    }
+  return FALSE;
+}
+
 static void
 parse_mcmod_dep_list (JsonObject *object, const char *member,
                       const char *self_id, GPtrArray *required_deps)
 {
-  if (object == NULL || required_deps == NULL)
+  JsonArray *arr = nuvashalauncher_json_object_get_array (object, member);
+  if (arr == NULL || required_deps == NULL)
     return;
-  JsonNode *node = json_object_get_member (object, member);
-  if (node == NULL || !JSON_NODE_HOLDS_ARRAY (node))
-    return;
-  JsonArray *arr = json_node_get_array (node);
+
+  gboolean allow_ordering = !g_str_equal (member, "requiredMods");
   for (guint i = 0; i < json_array_get_length (arr); i++)
     {
       JsonNode *elem = json_array_get_element (arr, i);
-      if (elem == NULL || !JSON_NODE_HOLDS_VALUE (elem) ||
-          json_node_get_value_type (elem) != G_TYPE_STRING)
+      if (!JSON_NODE_HOLDS_VALUE (elem) || json_node_get_value_type (elem) != G_TYPE_STRING)
         continue;
       const char *raw = json_node_get_string (elem);
-      if (raw == NULL || *raw == '\0')
+      const char *spec = raw ? mcmod_dependency_spec (raw, allow_ordering) : NULL;
+      if (spec == NULL)
         continue;
 
-      /* Handle Forge ordering prefixes: strip required-*: always;
-       * for optional lists also accept after:/before:, otherwise skip them. */
-      const char *colon = strchr (raw, ':');
-      if (colon != NULL)
-        {
-          if (g_str_has_prefix (raw, "required-after:") ||
-              g_str_has_prefix (raw, "required-before:"))
-            raw = colon + 1;
-          else if (!g_str_equal (member, "requiredMods") &&
-                   (g_str_has_prefix (raw, "after:") ||
-                    g_str_has_prefix (raw, "before:")))
-            raw = colon + 1;
-          else
-            continue;
-        }
-
-      const char *at = strchr (raw, '@');
-      g_autofree char *dep_id = at != NULL ? g_strndup (raw, (gsize) (at - raw)) : g_strdup (raw);
-      g_strstrip (dep_id);
-      const char *range = (at != NULL && at[1] != '\0') ? at + 1 : NULL;
-
-      if (dep_id[0] == '\0' || nuvashalauncher_content_is_builtin_mod_dependency (dep_id) ||
-          (self_id != NULL && g_ascii_strcasecmp (dep_id, self_id) == 0))
+      gsize len = strcspn (spec, "@");
+      g_autofree char *id = g_strndup (spec, len);
+      g_strstrip (id);
+      if (*id == '\0' || nuvashalauncher_content_is_builtin_mod_dependency (id) ||
+          (self_id && g_ascii_strcasecmp (id, self_id) == 0) || has_mcmod_dependency (required_deps, id))
         continue;
-
-      gboolean dup = FALSE;
-      for (guint j = 0; j < required_deps->len; j++)
-        {
-          const char *existing = g_ptr_array_index (required_deps, j);
-          const char *tab = strchr (existing, '\t');
-          gsize elen = tab != NULL ? (gsize) (tab - existing) : strlen (existing);
-          if (strlen (dep_id) == elen && g_ascii_strncasecmp (existing, dep_id, elen) == 0)
-            {
-              dup = TRUE;
-              break;
-            }
-        }
-      if (!dup)
-        nuvashalauncher_content_add_dependency_with_range (required_deps, dep_id, range);
+      nuvashalauncher_content_add_dependency_with_range (required_deps, id,
+                                                         spec[len] ? spec + len + 1 : NULL);
     }
 }
 

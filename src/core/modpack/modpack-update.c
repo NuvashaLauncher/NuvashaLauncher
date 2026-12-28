@@ -60,24 +60,13 @@ nuvashalauncher_modpack_metadata_read (const char *directory)
   if (!nuvashalauncher_fs_get_contents_within (path, 16 * 1024 * 1024, &contents, &length, NULL))
     return NULL;
 
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, contents, (gssize) length, NULL))
-    return NULL;
-
-  JsonNode *root = json_parser_get_root (parser);
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    return NULL;
-
-  JsonObject *obj = json_node_get_object (root);
-  JsonNode *sv = json_object_get_member (obj, "schema_version");
-  if (sv == NULL || !JSON_NODE_HOLDS_VALUE (sv) ||
-      json_node_get_value_type (sv) != G_TYPE_INT64 ||
-      json_node_get_int (sv) != 1)
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (contents, (gssize) length, NULL);
+  JsonObject *obj = nuvashalauncher_json_object_of (root);
+  if (nuvashalauncher_json_int64_or_zero (obj, "schema_version") != 1)
     return NULL;
 
   NuvashaLauncherModpackMetadata *meta = g_new0 (NuvashaLauncherModpackMetadata, 1);
-  g_autofree char *raw_prov = nuvashalauncher_json_object_dup_string (obj, "provider");
-  meta->provider = normalize_provider (raw_prov);
+  meta->provider = normalize_provider (nuvashalauncher_json_object_get_string (obj, "provider"));
   meta->name = nuvashalauncher_json_object_dup_string (obj, "name");
   meta->summary = nuvashalauncher_json_object_dup_string (obj, "summary");
   meta->project_id = nuvashalauncher_json_object_dup_string (obj, "project_id");
@@ -85,48 +74,31 @@ nuvashalauncher_modpack_metadata_read (const char *directory)
   meta->version_name = nuvashalauncher_json_object_dup_string (obj, "version_name");
   meta->channel = nuvashalauncher_json_object_dup_string (obj, "channel");
 
-  g_autofree char *pub_at = nuvashalauncher_json_object_dup_string (obj, "published_at");
-  if (pub_at != NULL && *pub_at != '\0')
+  const char *published = nuvashalauncher_json_nonempty_string (obj, "published_at");
+  if (published != NULL)
     {
-      g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (pub_at, NULL);
+      g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (published, NULL);
       if (dt != NULL)
-        meta->published_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
-                               g_date_time_get_microsecond (dt);
+        meta->published_usec = g_date_time_to_unix_usec (dt);
     }
 
-  JsonNode *hashes_node = json_object_get_member (obj, "hashes");
-  if (hashes_node != NULL && JSON_NODE_HOLDS_OBJECT (hashes_node))
-    {
-      JsonObject *hashes = json_node_get_object (hashes_node);
-      meta->archive_sha1 = nuvashalauncher_json_object_dup_string (hashes, "sha1");
-      if (json_object_has_member (hashes, "murmur2"))
-        {
-          JsonNode *n = json_object_get_member (hashes, "murmur2");
-          if (n != NULL && JSON_NODE_HOLDS_VALUE (n) && json_node_get_value_type (n) == G_TYPE_INT64)
-            {
-              gint64 v = json_node_get_int (n);
-              if (v > 0 && v <= G_MAXUINT32)
-                meta->archive_murmur2 = (guint32) v;
-            }
-        }
-    }
+  JsonObject *hashes = nuvashalauncher_json_object_get_object (obj, "hashes");
+  meta->archive_sha1 = nuvashalauncher_json_object_dup_string (hashes, "sha1");
+  gint64 fingerprint = nuvashalauncher_json_int64_or_zero (hashes, "murmur2");
+  if (fingerprint > 0 && fingerprint <= G_MAXUINT32)
+    meta->archive_murmur2 = (guint32) fingerprint;
 
   meta->files = g_ptr_array_new_with_free_func (g_free);
-  if (json_object_has_member (obj, "files"))
+  JsonArray *files = nuvashalauncher_json_object_get_array (obj, "files");
+  for (guint i = 0; files && i < json_array_get_length (files); i++)
     {
-      JsonNode *fn = json_object_get_member (obj, "files");
-      if (fn != NULL && JSON_NODE_HOLDS_ARRAY (fn))
-        {
-          JsonArray *fa = json_node_get_array (fn);
-          for (guint i = 0; i < json_array_get_length (fa); i++)
-            {
-              const char *s = json_array_get_string_element (fa, i);
-              if (s != NULL && *s != '\0')
-                g_ptr_array_add (meta->files, g_strdup (s));
-            }
-        }
+      JsonNode *item = json_array_get_element (files, i);
+      if (!JSON_NODE_HOLDS_VALUE (item) || json_node_get_value_type (item) != G_TYPE_STRING)
+        continue;
+      const char *value = json_node_get_string (item);
+      if (value && *value)
+        g_ptr_array_add (meta->files, g_strdup (value));
     }
-
   return meta;
 }
 

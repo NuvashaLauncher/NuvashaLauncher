@@ -74,6 +74,16 @@ nuvashalauncher_json_object_get_boolean (JsonObject *object,
   return json_node_get_boolean (member);
 }
 
+/* Index integers must be stored as JSON integers, never rounded from doubles. */
+gint64
+nuvashalauncher_json_int64_or_zero (JsonObject *object, const char *key)
+{
+  JsonNode *node = object != NULL ? json_object_get_member (object, key) : NULL;
+  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) || json_node_get_value_type (node) != G_TYPE_INT64)
+    return 0;
+  return json_node_get_int (node);
+}
+
 gboolean
 nuvashalauncher_json_object_try_get_int (JsonObject *object,
                                          const char *name,

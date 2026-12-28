@@ -148,16 +148,6 @@ read_dependencies (JsonObject *object, NuvashaLauncherContentIndexEntry *entry)
     }
 }
 
-/* Index integers must be stored as JSON integers, never rounded from doubles. */
-static gint64
-index_integer (JsonObject *object, const char *key)
-{
-  JsonNode *node = object != NULL ? json_object_get_member (object, key) : NULL;
-  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) || json_node_get_value_type (node) != G_TYPE_INT64)
-    return 0;
-  return json_node_get_int (node);
-}
-
 static char *
 index_string (JsonObject *object, const char *key, const char *fallback)
 {
@@ -183,14 +173,14 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
       return NULL;
     }
 
-  gint64 size = index_integer (object, "size");
+  gint64 size = nuvashalauncher_json_int64_or_zero (object, "size");
   entry->size = size > 0 ? (guint64) size : 0;
-  entry->mtime_usec = index_integer (object, "mtime_usec");
+  entry->mtime_usec = nuvashalauncher_json_int64_or_zero (object, "mtime_usec");
 
   JsonObject *hashes = nuvashalauncher_json_object_get_object (object, "hashes");
   entry->hash = index_string (hashes, "sha1", "");
   entry->hash512 = index_string (hashes, "sha512", "");
-  gint64 fp = index_integer (hashes, "murmur2");
+  gint64 fp = nuvashalauncher_json_int64_or_zero (hashes, "murmur2");
   if (fp > 0 && fp <= G_MAXUINT32)
     entry->murmur2 = (guint32) fp;
 
