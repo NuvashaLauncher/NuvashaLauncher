@@ -431,10 +431,8 @@ flush_text (Paragraph *p)
   g_string_truncate (p->markup, 0);
 }
 
-/* Only emit our own GTK markup. Each run is balanced so an image can
- * split a paragraph even inside nested emphasis or a link. */
-static void
-append_text (Paragraph *p, const char *text)
+static const char *
+paragraph_text_start (Paragraph *p, const char *text)
 {
   const char *start = text;
   int spaces = 0;
@@ -451,10 +449,19 @@ append_text (Paragraph *p, const char *text)
         adw_wrap_box_set_child_spacing (p->view->image_row, 6 + 4 * MIN (spaces, 16));
       if (p->markup->len && !g_ascii_isspace (p->markup->str[p->markup->len - 1]))
         g_string_append_c (p->markup, ' ');
-      return;
+      return NULL;
     }
-  if (!p->markup->len || p->markup->str[p->markup->len - 1] == '\n')
-    text = start;
+  return !p->markup->len || p->markup->str[p->markup->len - 1] == '\n' ? start : text;
+}
+
+/* Only emit our own GTK markup. Each run is balanced so an image can
+ * split a paragraph even inside nested emphasis or a link. */
+static void
+append_text (Paragraph *p, const char *text)
+{
+  text = paragraph_text_start (p, text);
+  if (text == NULL)
+    return;
   g_autofree char *escaped = g_markup_escape_text (text, -1);
   if (!p->pre && !p->code)
     {
@@ -477,11 +484,17 @@ append_text (Paragraph *p, const char *text)
   if (p->baseline_shift)
     g_string_append_printf (p->markup, "<span size=\"small\" rise=\"%d\">",
                             p->baseline_shift * PANGO_SCALE);
-  g_string_append_printf (p->markup, "%s%s%s%s%s%s%s%s%s",
-                          p->bold ? "<b>" : "", p->italic ? "<i>" : "",
-                          p->code ? "<tt>" : "", p->strike ? "<s>" : "", escaped,
-                          p->strike ? "</s>" : "", p->code ? "</tt>" : "",
-                          p->italic ? "</i>" : "", p->bold ? "</b>" : "");
+  const struct { gboolean active; const char *open, *close; } styles[] = {
+    { p->bold, "<b>", "</b>" }, { p->italic, "<i>", "</i>" },
+    { p->code, "<tt>", "</tt>" }, { p->strike, "<s>", "</s>" },
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (styles); i++)
+    if (styles[i].active)
+      g_string_append (p->markup, styles[i].open);
+  g_string_append (p->markup, escaped);
+  for (guint i = G_N_ELEMENTS (styles); i > 0; i--)
+    if (styles[i - 1].active)
+      g_string_append (p->markup, styles[i - 1].close);
   if (p->baseline_shift)
     g_string_append (p->markup, "</span>");
   if (p->link)

@@ -17,6 +17,7 @@
 #include <unistd.h>
 
 #define MAX_ATTEMPTS 3
+#define MAX_REDIRECTS 10
 #define RETRY_DELAY_MS 100
 #define MAX_RETRY_AFTER_MS (30 * 1000)
 #define CHUNK_SIZE (256 * 1024)
@@ -199,6 +200,23 @@ redirect_stream_closed (GObject *source, GAsyncResult *result, gpointer user_dat
                            request);
 }
 
+static gboolean
+redirect_allowed (DownloadRequest *request, GUri *current, GUri *next,
+                  guint status, gboolean post)
+{
+  if (request->redirects >= MAX_REDIRECTS || (post && (status == 307 || status == 308)))
+    return FALSE;
+  if (next == NULL || g_uri_get_host (next) == NULL || g_uri_get_userinfo (next) != NULL)
+    return FALSE;
+  if (g_strcmp0 (g_uri_get_scheme (next), "https") != 0 &&
+      !(loopback_http (current) && loopback_http (next)))
+    return FALSE;
+  if (request->service->redirect_validator == NULL)
+    return TRUE;
+  g_autofree char *url = g_uri_to_string (next);
+  return request->service->redirect_validator (request->url, url);
+}
+
 GInputStream *
 download_finish_response (DownloadRequest *request, SoupSession *session, GAsyncResult *result)
 {
@@ -220,14 +238,8 @@ download_finish_response (DownloadRequest *request, SoupSession *session, GAsync
   GUri *current = soup_message_get_uri (request->message);
   g_autoptr (GUri) next = location != NULL && *location != '\0'
     ? g_uri_parse_relative (current, location, SOUP_HTTP_URI_FLAGS, NULL) : NULL;
-  g_autofree char *next_url = next != NULL ? g_uri_to_string (next) : NULL;
   gboolean post = g_strcmp0 (soup_message_get_method (request->message), SOUP_METHOD_POST) == 0;
-  if ((post && (status == 307 || status == 308)) || request->redirects >= 10 ||
-      next == NULL || g_uri_get_host (next) == NULL || g_uri_get_userinfo (next) != NULL ||
-      (g_strcmp0 (g_uri_get_scheme (next), "https") != 0 &&
-       !(loopback_http (current) && loopback_http (next))) ||
-      (request->service->redirect_validator != NULL &&
-       !request->service->redirect_validator (request->url, next_url)))
+  if (!redirect_allowed (request, current, next, status, post))
     {
       end_attempt (request,
                    g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR,
@@ -238,13 +250,10 @@ download_finish_response (DownloadRequest *request, SoupSession *session, GAsync
 
   SoupMessageHeaders *req_headers =
     soup_message_get_request_headers (request->message);
-  gboolean cross_origin =
-    g_strcmp0 (g_uri_get_scheme (current), g_uri_get_scheme (next)) != 0 ||
-    g_ascii_strcasecmp (g_uri_get_host (current) != NULL ? g_uri_get_host (current) : "",
-                        g_uri_get_host (next) != NULL ? g_uri_get_host (next) : "") != 0 ||
-    g_uri_get_port (current) != g_uri_get_port (next);
-
-  if (cross_origin)
+  const char *host = g_uri_get_host (current);
+  if (host == NULL || g_ascii_strcasecmp (host, g_uri_get_host (next)) != 0 ||
+      g_strcmp0 (g_uri_get_scheme (current), g_uri_get_scheme (next)) != 0 ||
+      g_uri_get_port (current) != g_uri_get_port (next))
     {
       soup_message_headers_remove (req_headers, "Authorization");
       soup_message_headers_remove (req_headers, "Cookie");

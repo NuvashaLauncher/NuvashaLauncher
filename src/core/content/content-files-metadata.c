@@ -493,75 +493,76 @@ parse_mod_object (GByteArray *bytes)
 }
 
 static void
+read_bundle_metadata (GByteArray *bytes, gboolean fabric, gboolean jarjar,
+                      GPtrArray *ids, GPtrArray *nested_paths)
+{
+  if (!fabric && !jarjar)
+    {
+      g_autofree char *contents = g_strndup ((const char *) bytes->data, bytes->len);
+      g_autofree char *id = nuvashalauncher_content_toml_string (contents, "modId");
+      if (id && *id)
+        g_ptr_array_add (ids, g_steal_pointer (&id));
+      return;
+    }
+
+  g_autoptr (JsonObject) object = parse_mod_object (bytes);
+  if (object == NULL)
+    return;
+  const char *id = nuvashalauncher_json_nonempty_string (object, "id");
+  if (fabric && id != NULL)
+    {
+      g_ptr_array_add (ids, g_strdup (id));
+      nuvashalauncher_content_local_provided_ids_from_json (object, ids);
+    }
+  if (nested_paths != NULL)
+    collect_jar_paths (object, fabric ? "file" : "path", nested_paths);
+}
+
+static void
 read_bundled_ids (GByteArray *jar, GPtrArray *ids, guint depth)
 {
-  struct archive *archive = archive_read_new ();
-  struct archive_entry *header;
-  g_autoptr (GPtrArray) nested_paths = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GPtrArray) paths = g_ptr_array_new_with_free_func (g_free);
+  gboolean recurse = depth < MAX_LOCAL_BUNDLED_JAR_DEPTH;
   gboolean found_meta = FALSE;
 
-  archive_read_support_format_zip (archive);
-  if (archive_read_open_memory (archive, jar->data, jar->len) == ARCHIVE_OK)
-    for (guint i = 0; i < MAX_LOCAL_ARCHIVE_ENTRIES &&
-         archive_read_next_header (archive, &header) == ARCHIVE_OK; i++)
-      {
-        const char *entry_name = archive_entry_pathname (header);
-        gboolean jarjar = depth < MAX_LOCAL_BUNDLED_JAR_DEPTH &&
-                          g_strcmp0 (entry_name, mod_members[MOD_JARJAR]) == 0;
-        gboolean fabric = g_strcmp0 (entry_name, mod_members[MOD_FABRIC]) == 0;
-        if (!jarjar)
+  /* A nested JAR can precede the metadata declaring it. Reopen only if needed. */
+  for (guint pass = 0; pass < 2; pass++)
+    {
+      struct archive *archive = archive_read_new ();
+      struct archive_entry *header;
+      archive_read_support_format_zip (archive);
+      if (archive_read_open_memory (archive, jar->data, jar->len) == ARCHIVE_OK)
+        for (guint i = 0; i < MAX_LOCAL_ARCHIVE_ENTRIES &&
+             archive_read_next_header (archive, &header) == ARCHIVE_OK; i++)
           {
-            if (found_meta || (!fabric &&
-                g_strcmp0 (entry_name, mod_members[MOD_FORGE]) != 0 &&
-                g_strcmp0 (entry_name, mod_members[MOD_NEOFORGE]) != 0))
+            const char *name = archive_entry_pathname (header);
+            if (name == NULL)
               continue;
-            found_meta = TRUE;
+            g_autoptr (GByteArray) bytes = NULL;
+            if (pass == 1)
+              {
+                if (g_ptr_array_find_with_equal_func (paths, name, g_str_equal, NULL) &&
+                    archive_entry_bytes (archive, header, &bytes))
+                  read_bundled_ids (bytes, ids, depth + 1);
+                continue;
+              }
+
+            gboolean jarjar = recurse && g_str_equal (name, mod_members[MOD_JARJAR]);
+            gboolean fabric = g_str_equal (name, mod_members[MOD_FABRIC]);
+            if (!jarjar)
+              {
+                if (found_meta || (!fabric && !g_str_equal (name, mod_members[MOD_FORGE]) &&
+                                   !g_str_equal (name, mod_members[MOD_NEOFORGE])))
+                  continue;
+                found_meta = TRUE;
+              }
+            if (archive_entry_bytes (archive, header, &bytes) && bytes->len)
+              read_bundle_metadata (bytes, fabric, jarjar, ids, recurse ? paths : NULL);
           }
-
-        g_autoptr (GByteArray) bytes = NULL;
-        if (!archive_entry_bytes (archive, header, &bytes) || !bytes->len)
-          continue;
-        if (!fabric && !jarjar)
-          {
-            g_autofree char *contents = g_strndup ((const char *) bytes->data, bytes->len);
-            g_autofree char *id = nuvashalauncher_content_toml_string (contents, "modId");
-            if (id && *id)
-              g_ptr_array_add (ids, g_steal_pointer (&id));
-            continue;
-          }
-
-        g_autoptr (JsonObject) object = parse_mod_object (bytes);
-        if (object == NULL)
-          continue;
-        const char *id = nuvashalauncher_json_nonempty_string (object, "id");
-        if (fabric && id != NULL)
-          {
-            g_ptr_array_add (ids, g_strdup (id));
-            nuvashalauncher_content_local_provided_ids_from_json (object, ids);
-          }
-        if (depth < MAX_LOCAL_BUNDLED_JAR_DEPTH)
-          collect_jar_paths (object, fabric ? "file" : "path", nested_paths);
-      }
-  archive_read_free (archive);
-
-  if (nested_paths->len == 0 || depth >= MAX_LOCAL_BUNDLED_JAR_DEPTH)
-    return;
-
-  struct archive *nested_archive = archive_read_new ();
-  archive_read_support_format_zip (nested_archive);
-  if (archive_read_open_memory (nested_archive, jar->data, jar->len) == ARCHIVE_OK)
-    for (guint i = 0; i < MAX_LOCAL_ARCHIVE_ENTRIES &&
-         archive_read_next_header (nested_archive, &header) == ARCHIVE_OK; i++)
-      {
-        const char *entry_name = archive_entry_pathname (header);
-        if (entry_name == NULL ||
-            !g_ptr_array_find_with_equal_func (nested_paths, entry_name, g_str_equal, NULL))
-          continue;
-        g_autoptr (GByteArray) inner = NULL;
-        if (archive_entry_bytes (nested_archive, header, &inner))
-          read_bundled_ids (inner, ids, depth + 1);
-      }
-  archive_read_free (nested_archive);
+      archive_read_free (archive);
+      if (paths->len == 0)
+        break;
+    }
 }
 
 static void
