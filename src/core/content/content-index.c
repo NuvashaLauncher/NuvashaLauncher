@@ -51,36 +51,28 @@ copy_string_array (GPtrArray *src)
   return copy;
 }
 
+/* Copy and release the same owned strings. Arrays have separate ownership rules. */
+#define INDEX_STRING_FIELDS(apply) \
+  apply (filename) apply (hash) apply (hash512) apply (download_url) \
+  apply (env_client) apply (env_server) apply (provider) apply (project_id) \
+  apply (local_id) apply (local_version) apply (project_name) apply (description) \
+  apply (authors) apply (homepage) apply (license) apply (icon_url) \
+  apply (local_icon_member) apply (local_icon_path) apply (version_id) apply (version_name)
+
 static NuvashaLauncherContentIndexEntry *
 entry_deep_copy (const NuvashaLauncherContentIndexEntry *src)
 {
   NuvashaLauncherContentIndexEntry *copy = g_new0 (NuvashaLauncherContentIndexEntry, 1);
 
-  copy->filename = g_strdup (src->filename);
+#define COPY_STRING(field) copy->field = g_strdup (src->field);
+  INDEX_STRING_FIELDS (COPY_STRING)
+#undef COPY_STRING
+
   copy->size = src->size;
   copy->mtime_usec = src->mtime_usec;
-  copy->hash = g_strdup (src->hash);
-  copy->hash512 = g_strdup (src->hash512);
-  copy->download_url = g_strdup (src->download_url);
-  copy->env_client = g_strdup (src->env_client);
-  copy->env_server = g_strdup (src->env_server);
-  copy->provider = g_strdup (src->provider);
-  copy->project_id = g_strdup (src->project_id);
-  copy->local_id = g_strdup (src->local_id);
-  copy->local_version = g_strdup (src->local_version);
-  copy->project_name = g_strdup (src->project_name);
-  copy->description = g_strdup (src->description);
-  copy->authors = g_strdup (src->authors);
-  copy->homepage = g_strdup (src->homepage);
-  copy->license = g_strdup (src->license);
   copy->update_locked = src->update_locked;
   copy->murmur2 = src->murmur2;
-  copy->icon_url = g_strdup (src->icon_url);
   copy->metadata_checked = src->metadata_checked;
-  copy->local_icon_member = g_strdup (src->local_icon_member);
-  copy->local_icon_path = g_strdup (src->local_icon_path);
-  copy->version_id = g_strdup (src->version_id);
-  copy->version_name = g_strdup (src->version_name);
   copy->provided_ids = copy_string_array (src->provided_ids);
   copy->required_dependencies = copy_string_array (src->required_dependencies);
   copy->optional_dependencies = copy_string_array (src->optional_dependencies);
@@ -94,32 +86,18 @@ nuvashalauncher_content_index_entry_free (NuvashaLauncherContentIndexEntry *entr
   if (entry == NULL)
     return;
 
-  g_free (entry->filename);
-  g_free (entry->hash);
-  g_free (entry->hash512);
-  g_free (entry->download_url);
-  g_free (entry->env_client);
-  g_free (entry->env_server);
-  g_free (entry->provider);
-  g_free (entry->project_id);
-  g_free (entry->local_id);
-  g_free (entry->local_version);
-  g_free (entry->project_name);
-  g_free (entry->description);
-  g_free (entry->authors);
-  g_free (entry->homepage);
-  g_free (entry->license);
-  g_free (entry->icon_url);
-  g_free (entry->local_icon_member);
-  g_free (entry->local_icon_path);
-  g_free (entry->version_id);
-  g_free (entry->version_name);
+#define FREE_STRING(field) g_free (entry->field);
+  INDEX_STRING_FIELDS (FREE_STRING)
+#undef FREE_STRING
+
   g_clear_pointer (&entry->provided_ids, g_ptr_array_unref);
   g_clear_pointer (&entry->required_dependencies, g_ptr_array_unref);
   g_clear_pointer (&entry->optional_dependencies, g_ptr_array_unref);
   g_clear_pointer (&entry->incompatible_dependencies, g_ptr_array_unref);
   g_free (entry);
 }
+
+#undef INDEX_STRING_FIELDS
 
 static void
 read_dependencies (JsonObject *object, NuvashaLauncherContentIndexEntry *entry)

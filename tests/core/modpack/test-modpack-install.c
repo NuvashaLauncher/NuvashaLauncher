@@ -2,6 +2,19 @@
 #include "download/download.h"
 #include <libsoup/soup.h>
 
+static NuvashaLauncherModpack *
+load_resolved_pack (const char *path)
+{
+  g_autoptr (GError) error = NULL;
+  NuvashaLauncherModpack *pack = nuvashalauncher_modpack_new_from_zip (path, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (pack);
+  g_assert_cmpstr (pack->archive_path, ==, path);
+  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
+  g_assert_no_error (error);
+  return pack;
+}
+
 /* Keep the real provider URL through manifest validation and index generation.
  * Only this test executable redirects the transport to a local server. */
 static char *mirror_base;
@@ -70,9 +83,7 @@ test_mirror_retry (void)
   zip_write (archive, entries, G_N_ELEMENTS (entries));
   g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (root);
   g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherModpack) pack = nuvashalauncher_modpack_new_from_zip (archive, &error);
-  g_assert_no_error (error);
-  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
+  g_autoptr (NuvashaLauncherModpack) pack = load_resolved_pack (archive);
   g_autoptr (NuvashaLauncherInstance) instance = install_now (pack, manager, "Retry", NULL, &error);
   g_assert_null (instance);
   g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH);
@@ -146,12 +157,7 @@ test_install_offline (void)
 
   manager = manager_new (data_dir);
 
-  pack = nuvashalauncher_modpack_new_from_zip (zip_path, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (pack);
-  g_assert_cmpstr (pack->archive_path, ==, zip_path);
-  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
-  g_assert_no_error (error);
+  pack = load_resolved_pack (zip_path);
 
   /* An unregistered directory can remain from an earlier import. */
   g_autofree char *orphan = nuvashalauncher_instance_manager_default_directory (
@@ -264,11 +270,7 @@ test_install_rolls_back (void)
 
   manager = manager_new (data_dir);
 
-  pack = nuvashalauncher_modpack_new_from_zip (zip_path, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (pack);
-  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
-  g_assert_no_error (error);
+  pack = load_resolved_pack (zip_path);
 
   instance = install_now (pack, manager, "Bad Pack", target, &error);
   g_assert_null (instance);
@@ -318,11 +320,7 @@ test_install_leaves_user_data (void)
 
   manager = manager_new (data_dir);
 
-  pack = nuvashalauncher_modpack_new_from_zip (zip_path, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (pack);
-  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
-  g_assert_no_error (error);
+  pack = load_resolved_pack (zip_path);
 
   instance = install_now (pack, manager, "Taken Pack", target, &error);
   g_assert_null (instance);
@@ -392,10 +390,7 @@ test_install_invalid_arguments (void)
   zip_write (zip_path, entries, G_N_ELEMENTS (entries));
 
   manager = manager_new (data_dir);
-  pack = nuvashalauncher_modpack_new_from_zip (zip_path, &error);
-  g_assert_no_error (error);
-  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
-  g_assert_no_error (error);
+  pack = load_resolved_pack (zip_path);
 
   /* NULL pack */
   instance = install_now (NULL, manager, "Pack", NULL, &error);
@@ -441,11 +436,7 @@ test_install_with_content_types (void)
   zip_write (zip_path, entries, G_N_ELEMENTS (entries));
 
   manager = manager_new (data_dir);
-  pack = nuvashalauncher_modpack_new_from_zip (zip_path, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (pack);
-  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
-  g_assert_no_error (error);
+  pack = load_resolved_pack (zip_path);
 
   instance = install_now (pack, manager, "Full Content Pack", NULL, &error);
   g_assert_no_error (error);
@@ -482,10 +473,7 @@ test_install_icon_and_remove_archive (void)
   zip_write (zip_path, entries, G_N_ELEMENTS (entries));
 
   manager = manager_new (data_dir);
-  pack = nuvashalauncher_modpack_new_from_zip (zip_path, &error);
-  g_assert_no_error (error);
-  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
-  g_assert_no_error (error);
+  pack = load_resolved_pack (zip_path);
 
   instance = install_now (pack, manager, "Icon Pack", NULL, &error);
   g_assert_no_error (error);
@@ -553,10 +541,7 @@ test_install_cancellation_cleans_up (void)
   };
 
   zip_write (zip_path, entries, G_N_ELEMENTS (entries));
-  pack = nuvashalauncher_modpack_new_from_zip (zip_path, &error);
-  g_assert_no_error (error);
-  g_assert_true (nuvashalauncher_modpack_resolve (pack, &error));
-  g_assert_no_error (error);
+  pack = load_resolved_pack (zip_path);
 
   CancelInstallWait wait = { .loop = g_main_loop_new (NULL, FALSE) };
   wait.scope = nuvashalauncher_modpack_install_async (
@@ -621,9 +606,7 @@ test_update_preserves_instance_data (void)
 
   zip_write (old_zip, old_entries, G_N_ELEMENTS (old_entries));
   zip_write (new_zip, new_entries, G_N_ELEMENTS (new_entries));
-  g_autoptr (NuvashaLauncherModpack) old = nuvashalauncher_modpack_new_from_zip (old_zip, &error);
-  g_assert_no_error (error);
-  g_assert_true (nuvashalauncher_modpack_resolve (old, &error));
+  g_autoptr (NuvashaLauncherModpack) old = load_resolved_pack (old_zip);
   g_autoptr (NuvashaLauncherInstance) instance =
     install_now (old, manager, "Upgrade Pack", NULL, &error);
   g_assert_no_error (error);
@@ -643,9 +626,7 @@ test_update_preserves_instance_data (void)
   g_assert_true (g_file_set_contents (user_config, "my config", -1, &error));
   g_assert_true (g_file_set_contents (managed_config, "edited config", -1, &error));
 
-  g_autoptr (NuvashaLauncherModpack) next = nuvashalauncher_modpack_new_from_zip (new_zip, &error);
-  g_assert_no_error (error);
-  g_assert_true (nuvashalauncher_modpack_resolve (next, &error));
+  g_autoptr (NuvashaLauncherModpack) next = load_resolved_pack (new_zip);
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   g_autofree char *bad_index = pack_index ("Unreachable Pack",
     "{\"path\":\"mods/new.jar\",\"hashes\":{\"sha1\":\"aa\",\"sha512\":\"bb\"},"

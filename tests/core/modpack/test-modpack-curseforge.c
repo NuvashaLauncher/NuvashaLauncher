@@ -60,43 +60,31 @@ test_cf_manifest_loader_normalization (void)
   NuvashaLauncherCfModpackFile *f1 = g_ptr_array_index (forge->files, 1);
   g_assert_false (f1->required);
 
-  /* NeoForge on 1.20.1 gets "1.20.1-" prefix; NeoForge on 1.20.4+ stays unprefixed. */
-  const char *nf_1201 =
-    "{\"manifestType\":\"minecraftModpack\",\"name\":\"NF1\",\"minecraft\":{\"version\":\"1.20.1\","
-    "\"modLoaders\":[{\"id\":\"neoforge-47.1.106\",\"primary\":true}]}}";
-  g_autoptr (NuvashaLauncherCfModpack) p_nf1 =
-    nuvashalauncher_cf_modpack_parse_manifest (nf_1201, -1, &error);
-  g_assert_no_error (error);
-  g_assert_cmpint (p_nf1->loader, ==, NUVASHALAUNCHER_LOADER_NEOFORGE);
-  g_assert_cmpstr (p_nf1->loader_version, ==, "1.20.1-47.1.106");
+  /* Only NeoForge for 1.20.1 needs the Minecraft version prefix. */
+  const struct {
+    const char *game;
+    const char *id;
+    NuvashaLauncherLoader loader;
+    const char *version;
+  } cases[] = {
+    { "1.20.1", "neoforge-47.1.106", NUVASHALAUNCHER_LOADER_NEOFORGE, "1.20.1-47.1.106" },
+    { "1.21.1", "neoforge-21.1.72", NUVASHALAUNCHER_LOADER_NEOFORGE, "21.1.72" },
+    { "1.20.4", "fabric-0.15.11", NUVASHALAUNCHER_LOADER_FABRIC, "0.15.11" },
+    { "1.20.1", "quilt-0.25.0", NUVASHALAUNCHER_LOADER_QUILT, "0.25.0" },
+  };
 
-  const char *nf_121 =
-    "{\"manifestType\":\"minecraftModpack\",\"name\":\"NF2\",\"minecraft\":{\"version\":\"1.21.1\","
-    "\"modLoaders\":[{\"id\":\"neoforge-21.1.72\",\"primary\":true}]}}";
-  g_autoptr (NuvashaLauncherCfModpack) p_nf2 =
-    nuvashalauncher_cf_modpack_parse_manifest (nf_121, -1, &error);
-  g_assert_no_error (error);
-  g_assert_cmpint (p_nf2->loader, ==, NUVASHALAUNCHER_LOADER_NEOFORGE);
-  g_assert_cmpstr (p_nf2->loader_version, ==, "21.1.72");
-
-  /* Fabric, Quilt, and Vanilla. */
-  const char *fabric_json =
-    "{\"manifestType\":\"minecraftModpack\",\"name\":\"Fab\",\"minecraft\":{\"version\":\"1.20.4\","
-    "\"modLoaders\":[{\"id\":\"fabric-0.15.11\",\"primary\":true}]}}";
-  g_autoptr (NuvashaLauncherCfModpack) p_fab =
-    nuvashalauncher_cf_modpack_parse_manifest (fabric_json, -1, &error);
-  g_assert_no_error (error);
-  g_assert_cmpint (p_fab->loader, ==, NUVASHALAUNCHER_LOADER_FABRIC);
-  g_assert_cmpstr (p_fab->loader_version, ==, "0.15.11");
-
-  const char *quilt_json =
-    "{\"manifestType\":\"minecraftModpack\",\"name\":\"Q\",\"minecraft\":{\"version\":\"1.20.1\","
-    "\"modLoaders\":[{\"id\":\"quilt-0.25.0\",\"primary\":true}]}}";
-  g_autoptr (NuvashaLauncherCfModpack) p_q =
-    nuvashalauncher_cf_modpack_parse_manifest (quilt_json, -1, &error);
-  g_assert_no_error (error);
-  g_assert_cmpint (p_q->loader, ==, NUVASHALAUNCHER_LOADER_QUILT);
-  g_assert_cmpstr (p_q->loader_version, ==, "0.25.0");
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autofree char *json = g_strdup_printf (
+        "{\"manifestType\":\"minecraftModpack\",\"name\":\"Pack\",\"minecraft\":{\"version\":\"%s\","
+        "\"modLoaders\":[{\"id\":\"%s\",\"primary\":true}]}}", cases[i].game, cases[i].id);
+      g_autoptr (NuvashaLauncherCfModpack) pack =
+        nuvashalauncher_cf_modpack_parse_manifest (json, -1, &error);
+      g_assert_no_error (error);
+      g_assert_nonnull (pack);
+      g_assert_cmpint (pack->loader, ==, cases[i].loader);
+      g_assert_cmpstr (pack->loader_version, ==, cases[i].version);
+    }
 
   /* Missing minecraft.version is rejected. */
   const char *bad_json =

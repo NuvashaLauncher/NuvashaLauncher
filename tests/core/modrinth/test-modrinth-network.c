@@ -265,80 +265,51 @@ batch_updates_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_main_loop_quit (wait->loop);
 }
 
+static GHashTable *
+fetch_batch_updates (NetworkFixture *fixture, const char *path,
+                     NuvashaLauncherContentType type, GPtrArray *hashes)
+{
+  g_autofree char *url = url_for (fixture, path);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  BatchUpdatesWait wait = { .loop = loop };
+  guint hits_before = fixture->hits;
+
+  wait.operation = nuvashalauncher_modrinth_updates_by_hashes_url_async (
+    url, type, hashes, "1.20.1", "fabric", NULL, batch_updates_finished, &wait);
+  g_main_loop_run (loop);
+  g_assert_no_error (wait.error);
+  g_assert_nonnull (wait.updates);
+  g_assert_cmpuint (fixture->hits, ==, hits_before + (hashes->len != 0));
+  return wait.updates;
+}
+
 static void
 test_batch_updates_network (NetworkFixture *fixture)
 {
-  g_autofree char *url = url_for (fixture, "/version_files/update");
+  const char *path = "/version_files/update";
   g_autoptr (GPtrArray) hashes = g_ptr_array_new ();
-  g_autoptr (GPtrArray) empty_hashes = g_ptr_array_new ();
-  BatchUpdatesWait wait = { 0 };
-  BatchUpdatesWait empty_wait = { 0 };
-  NuvashaLauncherCatalogVersion *v1 = NULL;
-  guint hits_before = fixture->hits;
-
   g_ptr_array_add (hashes, "hash1");
   g_ptr_array_add (hashes, "hash2");
+  g_autoptr (GHashTable) mods =
+    fetch_batch_updates (fixture, path, NUVASHALAUNCHER_CONTENT_MOD, hashes);
+  g_assert_cmpuint (g_hash_table_size (mods), ==, 1);
+  NuvashaLauncherCatalogVersion *mod = g_hash_table_lookup (mods, "hash1");
+  g_assert_nonnull (mod);
+  g_assert_cmpstr (mod->version_id, ==, "v2");
+  g_assert_null (g_hash_table_lookup (mods, "hash2"));
 
-  wait.loop = g_main_loop_new (NULL, FALSE);
-  wait.operation = nuvashalauncher_modrinth_updates_by_hashes_url_async (
-    url, NUVASHALAUNCHER_CONTENT_MOD, hashes, "1.20.1", "fabric", NULL,
-    batch_updates_finished, &wait);
-  g_main_loop_run (wait.loop);
+  g_ptr_array_set_size (hashes, 0);
+  g_autoptr (GHashTable) empty =
+    fetch_batch_updates (fixture, path, NUVASHALAUNCHER_CONTENT_MOD, hashes);
+  g_assert_cmpuint (g_hash_table_size (empty), ==, 0);
 
-  g_assert_no_error (wait.error);
-  g_assert_nonnull (wait.updates);
-  g_assert_cmpuint (fixture->hits, ==, hits_before + 1);
-  g_assert_cmpuint (g_hash_table_size (wait.updates), ==, 1);
-
-  v1 = g_hash_table_lookup (wait.updates, "hash1");
-  g_assert_nonnull (v1);
-  g_assert_cmpstr (v1->version_id, ==, "v2");
-  g_assert_null (g_hash_table_lookup (wait.updates, "hash2"));
-
-  g_hash_table_unref (wait.updates);
-  g_main_loop_unref (wait.loop);
-
-  hits_before = fixture->hits;
-  empty_wait.loop = g_main_loop_new (NULL, FALSE);
-  empty_wait.operation = nuvashalauncher_modrinth_updates_by_hashes_url_async (
-    url, NUVASHALAUNCHER_CONTENT_MOD, empty_hashes, "1.20.1", "fabric", NULL,
-    batch_updates_finished, &empty_wait);
-  g_main_loop_run (empty_wait.loop);
-
-  g_assert_no_error (empty_wait.error);
-  g_assert_nonnull (empty_wait.updates);
-  g_assert_cmpuint (g_hash_table_size (empty_wait.updates), ==, 0);
-  g_assert_cmpuint (fixture->hits, ==, hits_before);
-
-  g_hash_table_unref (empty_wait.updates);
-  g_main_loop_unref (empty_wait.loop);
-
-  {
-    g_autofree char *shader_url = url_for (fixture, "/version_files/update-shader");
-    g_autoptr (GPtrArray) shader_hashes = g_ptr_array_new ();
-    BatchUpdatesWait shader_wait = { 0 };
-    NuvashaLauncherCatalogVersion *sv = NULL;
-
-    g_ptr_array_add (shader_hashes, "shaderhash1");
-    hits_before = fixture->hits;
-    shader_wait.loop = g_main_loop_new (NULL, FALSE);
-    shader_wait.operation = nuvashalauncher_modrinth_updates_by_hashes_url_async (
-      shader_url, NUVASHALAUNCHER_CONTENT_SHADER_PACK, shader_hashes, "1.20.1", "fabric", NULL,
-      batch_updates_finished, &shader_wait);
-    g_main_loop_run (shader_wait.loop);
-
-    g_assert_no_error (shader_wait.error);
-    g_assert_nonnull (shader_wait.updates);
-    g_assert_cmpuint (fixture->hits, ==, hits_before + 1);
-    g_assert_cmpuint (g_hash_table_size (shader_wait.updates), ==, 1);
-
-    sv = g_hash_table_lookup (shader_wait.updates, "shaderhash1");
-    g_assert_nonnull (sv);
-    g_assert_cmpstr (sv->version_id, ==, "sv2");
-
-    g_hash_table_unref (shader_wait.updates);
-    g_main_loop_unref (shader_wait.loop);
-  }
+  g_ptr_array_add (hashes, "shaderhash1");
+  g_autoptr (GHashTable) shaders = fetch_batch_updates (
+    fixture, "/version_files/update-shader", NUVASHALAUNCHER_CONTENT_SHADER_PACK, hashes);
+  g_assert_cmpuint (g_hash_table_size (shaders), ==, 1);
+  NuvashaLauncherCatalogVersion *shader = g_hash_table_lookup (shaders, "shaderhash1");
+  g_assert_nonnull (shader);
+  g_assert_cmpstr (shader->version_id, ==, "sv2");
 
   g_print ("ok - batch Modrinth updates send one POST and filter incompatible versions\n");
 }

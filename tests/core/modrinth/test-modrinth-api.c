@@ -286,18 +286,26 @@ test_project_details (void)
   g_print ("ok - a project answer is read, license and author included\n");
 }
 
+static GPtrArray *
+fixture_versions (const char *json, NuvashaLauncherContentType type,
+                  const char *game, const char *loader)
+{
+  g_autoptr (GError) error = NULL;
+  GPtrArray *versions = nuvashalauncher_modrinth_versions_from_json (
+    json, -1, type, game, loader, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (versions);
+  return versions;
+}
+
 static void
 test_versions_of_a_mod (void)
 {
   g_autofree char *json = read_fixture ("modrinth-versions-mods.json");
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions = NULL;
   NuvashaLauncherCatalogVersion *version = NULL;
 
-  versions = nuvashalauncher_modrinth_versions_from_json (
-      json, -1, NUVASHALAUNCHER_CONTENT_MOD, "1.20.1", "fabric", &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (versions);
+  g_autoptr (GPtrArray) versions =
+    fixture_versions (json, NUVASHALAUNCHER_CONTENT_MOD, "1.20.1", "fabric");
 
   /* The fixture holds five versions for 1.20(.1): one for Fabric, one
    * for Forge, one for NeoForge, one older for 1.19.4 and one for 1.21.
@@ -332,14 +340,11 @@ test_versions_of_a_pack (void)
 {
   g_autofree char *json =
     read_fixture ("modrinth-versions-resource-pack.json");
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions = NULL;
   NuvashaLauncherCatalogVersion *version = NULL;
 
   /* No loader is asked for: the game loads a pack itself. */
-  versions = nuvashalauncher_modrinth_versions_from_json (
-      json, -1, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "1.20.1", NULL, &error);
-  g_assert_no_error (error);
+  g_autoptr (GPtrArray) versions =
+    fixture_versions (json, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "1.20.1", NULL);
   g_assert_cmpuint (versions->len, ==, 1);
 
   version = g_ptr_array_index (versions, 0);
@@ -348,10 +353,7 @@ test_versions_of_a_pack (void)
   /* The same answer asked for another loader is not narrowed: a pack
    * that says "minecraft" runs whatever runs the game. */
   {
-    g_autoptr (GPtrArray) any = nuvashalauncher_modrinth_versions_from_json (
-        json, -1, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "1.20", "forge", &error);
-
-    g_assert_no_error (error);
+    g_autoptr (GPtrArray) any = fixture_versions (json, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK, "1.20", "forge");
     g_assert_cmpuint (any->len, ==, 2);
   }
 
@@ -363,17 +365,13 @@ test_versions_of_a_shader (void)
 {
   g_autofree char *json =
     read_fixture ("modrinth-shader-versions.json");
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions = NULL;
   NuvashaLauncherCatalogVersion *version = NULL;
 
   /* A loader is not asked for, and not asked about: the loaders a shader
      publishes are the programs that can read it, not the one running
      beside the game. */
-  versions = nuvashalauncher_modrinth_versions_from_json (
-      json, -1, NUVASHALAUNCHER_CONTENT_SHADER_PACK, "1.20.1", "fabric", &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (versions);
+  g_autoptr (GPtrArray) versions =
+    fixture_versions (json, NUVASHALAUNCHER_CONTENT_SHADER_PACK, "1.20.1", "fabric");
 
   /* Only the two that list 1.20.1. The third does not, and is left out
      here rather than shown and refused afterwards. */

@@ -268,6 +268,16 @@ set_modern_arguments (NuvashaLauncherResolvedVersion *resolved)
 }
 
 static void
+assert_java_prefix (GPtrArray *argv, const char *classpath)
+{
+  g_assert_cmpstr (at (argv, 0), ==, "/usr/bin/java");
+  g_assert_cmpstr (at (argv, 1), ==,
+                   "-Djava.library.path=/home/u/.local/share/nuvashalauncher/natives");
+  g_assert_cmpstr (at (argv, 2), ==, "-cp");
+  g_assert_cmpstr (at (argv, 3), ==, classpath);
+}
+
+static void
 test_build_arguments_modern (void)
 {
   g_autoptr (NuvashaLauncherResolvedVersion) resolved = resolved_new ("1.20.1");
@@ -289,13 +299,7 @@ test_build_arguments_modern (void)
   g_assert_no_error (error);
   g_assert_nonnull (argv);
 
-  g_assert_cmpstr (at (argv, 0), ==, "/usr/bin/java");
-
-  /* The document first, in the order it wrote them. */
-  g_assert_cmpstr (at (argv, 1), ==,
-                   "-Djava.library.path=/home/u/.local/share/nuvashalauncher/natives");
-  g_assert_cmpstr (at (argv, 2), ==, "-cp");
-  g_assert_cmpstr (at (argv, 3), ==, resolved->classpath);
+  assert_java_prefix (argv, resolved->classpath);
 
   /* Then the instance, split like a shell line. */
   g_assert_cmpstr (at (argv, 4), ==, "-Xmx2G");
@@ -435,11 +439,7 @@ test_build_arguments_legacy (void)
 
   /* An old document says nothing about where the natives are and which
      jars are on the classpath, so Nuvasha Launcher adds both. */
-  g_assert_cmpstr (at (argv, 0), ==, "/usr/bin/java");
-  g_assert_cmpstr (at (argv, 1), ==,
-                   "-Djava.library.path=/home/u/.local/share/nuvashalauncher/natives");
-  g_assert_cmpstr (at (argv, 2), ==, "-cp");
-  g_assert_cmpstr (at (argv, 3), ==, resolved->classpath);
+  assert_java_prefix (argv, resolved->classpath);
 
   /* The main class comes after the JVM, with the game arguments behind
      it. */

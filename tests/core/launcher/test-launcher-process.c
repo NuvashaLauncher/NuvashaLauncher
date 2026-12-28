@@ -568,73 +568,32 @@ test_duplicate_launch_prevention (void)
  * ---------------------------------------------------------- */
 
 static void
-test_stop_ends_the_game (void)
+check_game_stop (gboolean ignore_term)
 {
-  g_autoptr (NuvashaLauncherInstance) instance = new_instance ("stop");
+  const char *name = ignore_term ? "forced" : "stop";
+  const char *trap = ignore_term ? "trap '' TERM" : "trap 'echo asked-to-stop; exit 0' TERM";
+  g_autofree char *script = g_strdup_printf (
+    "%s\necho game-ready\nwhile true; do sleep 0.05; done", trap);
+  g_autoptr (NuvashaLauncherInstance) instance = new_instance (name);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
-  g_autoptr (GPtrArray) argv = NULL;
+  g_autoptr (GPtrArray) argv = argv_of (write_script (ignore_term ? "forced.sh" : "stop.sh", script));
   g_autoptr (GError) error = NULL;
   Watch running = { 0 };
   Watch stopped = { 0 };
 
-  argv = argv_of (write_script (
-    "stop.sh",
-    "trap 'echo \"the game was asked to stop\"; exit 0' TERM\n"
-    "echo \"the game is running\"\n"
-    "while true; do sleep 0.05; done"));
-
   g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
-
-  /* Wait for the game to say it is up before asking it to stop. */
-  watch_for_line (&running, launcher, "the game is running");
+  g_assert_no_error (error);
+  watch_for_line (&running, launcher, "game-ready");
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_RUNNING);
   watch_clear (&running);
 
   nuvashalauncher_launcher_stop (launcher);
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_STOPPING);
-
   watch_until (&stopped, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
-
-  /* SIGTERM first: the game ends by itself and says so. */
   g_assert_cmpint (stopped.state, ==, NUVASHALAUNCHER_LAUNCH_STOPPED);
   assert_log_has (launcher, "Stopping Minecraft...");
-  assert_log_has (launcher, "the game was asked to stop");
+  assert_log_has (launcher, ignore_term ? "did not stop within" : "asked-to-stop");
   assert_log_has (launcher, "Minecraft stopped.");
-
-  watch_clear (&stopped);
-}
-
-static void
-test_stop_forces_a_game_that_ignores_sigterm (void)
-{
-  g_autoptr (NuvashaLauncherInstance) instance = new_instance ("forced");
-  g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
-  g_autoptr (GPtrArray) argv = NULL;
-  g_autoptr (GError) error = NULL;
-  Watch running = { 0 };
-  Watch stopped = { 0 };
-
-  /* A game that ignores SIGTERM still has to end: after the timeout it
-     is stopped for good, and that is said in the log. */
-  argv = argv_of (write_script (
-    "forced.sh",
-    "trap '' TERM\n"
-    "echo \"the game ignores SIGTERM\"\n"
-    "while true; do sleep 0.2; done"));
-
-  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
-
-  watch_for_line (&running, launcher, "the game ignores SIGTERM");
-  watch_clear (&running);
-
-  nuvashalauncher_launcher_stop (launcher);
-  watch_until (&stopped, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
-
-  /* A game that was asked to stop and did not crashed: it stopped. */
-  g_assert_cmpint (stopped.state, ==, NUVASHALAUNCHER_LAUNCH_STOPPED);
-  assert_log_has (launcher, "did not stop within");
-  assert_log_has (launcher, "Minecraft stopped.");
-
   watch_clear (&stopped);
 }
 
@@ -898,10 +857,10 @@ main (void)
   test_duplicate_launch_prevention ();
   g_print ("ok - an instance is only ever launched once\n");
 
-  test_stop_ends_the_game ();
+  check_game_stop (FALSE);
   g_print ("ok - a stop ends the game through SIGTERM\n");
 
-  test_stop_forces_a_game_that_ignores_sigterm ();
+  check_game_stop (TRUE);
   g_print ("ok - a game that ignores SIGTERM is stopped for good\n");
 
   test_line_limit_and_clear ();

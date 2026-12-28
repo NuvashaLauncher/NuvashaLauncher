@@ -2,6 +2,18 @@
 #include "test-resolve-common.h"
 
 static void
+load_test_manifest (Served *served, const char *dir, AsyncRun *run, ResolveCall *call)
+{
+  g_autofree char *url = server_url ("/manifest.json");
+  serve_version (served, dir);
+  async_run_init (run);
+  fetch_manifest (run, call, url);
+  async_run_wait (run);
+  g_assert_no_error (call->error);
+  g_assert_nonnull (call->manifest);
+}
+
+static void
 test_resolve_modern (void)
 {
   g_autofree char *dir = make_test_dir ();
@@ -21,16 +33,8 @@ test_resolve_modern (void)
   ResolveCall call = { 0 };
   Served served;
 
-  g_autofree char *manifest_url = server_url ("/manifest.json");
   fill_served (&served, "24w14a", "test");
-  serve_version (&served, dir);
-
-  async_run_init (&run);
-  fetch_manifest (&run, &call, manifest_url);
-  async_run_wait (&run);
-
-  g_assert_no_error (call.error);
-  g_assert_nonnull (call.manifest);
+  load_test_manifest (&served, dir, &run, &call);
   g_assert_cmpuint (fixture.hits, ==, 1);
 
   start_resolve (&run, &call, call.manifest, "24w14a", data_dir,
@@ -186,19 +190,11 @@ test_resolve_legacy_assets (void)
 
   /* A version with an old index: virtual, and mapping its paths onto the
      resources of the game. */
-  g_autofree char *manifest_url = server_url ("/manifest.json");
   fill_served (&served, "test-legacy", "legacy");
   served.virtual_index = TRUE;
   served.paths[0] = (char *) "sounds/step.ogg";
   served.paths[1] = NULL;
-  serve_version (&served, dir);
-
-  async_run_init (&run);
-  fetch_manifest (&run, &call, manifest_url);
-  async_run_wait (&run);
-
-  g_assert_no_error (call.error);
-  g_assert_nonnull (call.manifest);
+  load_test_manifest (&served, dir, &run, &call);
 
   start_resolve (&run, &call, call.manifest, "test-legacy", data_dir,
                  natives_dir, assets_url);
@@ -268,16 +264,8 @@ test_resolve_asset_preverification (void)
   ResolveCall call = { 0 };
   Served served;
 
-  g_autofree char *manifest_url = server_url ("/manifest.json");
   fill_served (&served, "test-preverify", "test-preverify");
-  serve_version (&served, dir);
-
-  async_run_init (&run);
-  fetch_manifest (&run, &call, manifest_url);
-  async_run_wait (&run);
-
-  g_assert_no_error (call.error);
-  g_assert_nonnull (call.manifest);
+  load_test_manifest (&served, dir, &run, &call);
 
   /* Step 1: Initial full resolve downloads everything into data_dir. */
   start_resolve (&run, &call, call.manifest, "test-preverify", data_dir,
@@ -346,16 +334,8 @@ test_resolve_failures (void)
   ResolveCall call = { 0 };
   Served served;
 
-  g_autofree char *manifest_url = server_url ("/manifest.json");
   fill_served (&served, "test-version", "test");
-  serve_version (&served, dir);
-
-  async_run_init (&run);
-  fetch_manifest (&run, &call, manifest_url);
-  async_run_wait (&run);
-
-  g_assert_no_error (call.error);
-  g_assert_nonnull (call.manifest);
+  load_test_manifest (&served, dir, &run, &call);
 
   /* A version the manifest does not know is not resolved. */
   start_resolve (&run, &call, call.manifest, "no-such-version", data_dir, NULL,

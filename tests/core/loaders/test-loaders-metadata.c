@@ -71,9 +71,7 @@ test_fabric_version_list (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/fabric-loader-list.json",
-                            &json, NULL, &error))
-    g_error ("the fixture cannot be read: %s", error->message);
+  json = read_loader_fixture ("fabric-loader-list.json");
 
   versions = nuvashalauncher_loaders_versions_from_json (json, -1, &error);
   g_assert_no_error (error);
@@ -105,9 +103,7 @@ test_quilt_version_list (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/quilt-loader-list.json",
-                            &json, NULL, &error))
-    g_error ("the fixture cannot be read: %s", error->message);
+  json = read_loader_fixture ("quilt-loader-list.json");
 
   versions = nuvashalauncher_loaders_versions_from_json (json, -1, &error);
   g_assert_no_error (error);
@@ -228,6 +224,17 @@ test_compatibility_filtering (void)
   g_print ("ok - the versions of a loader are told apart by their names\n");
 }
 
+static GPtrArray *
+maven_versions (NuvashaLauncherLoader loader, const char *game, const char *json)
+{
+  g_autoptr (GError) error = NULL;
+  GPtrArray *versions =
+    nuvashalauncher_loaders_maven_versions_from_json (loader, game, json, -1, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (versions);
+  return versions;
+}
+
 static void
 test_neoforge_version_list (void)
 {
@@ -235,17 +242,12 @@ test_neoforge_version_list (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/neoforge-versions.json", &json,
-                            NULL, &error))
-    g_error ("the fixture cannot be read: %s", error->message);
+  json = read_loader_fixture ("neoforge-versions.json");
 
   /* The maven holds every version NeoForge ever published, for every game;
      only the ones named after the game that was asked for are versions of
      it. */
-  versions = nuvashalauncher_loaders_maven_versions_from_json (NUVASHALAUNCHER_LOADER_NEOFORGE, "26.3",
-                                                    json, -1, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (versions);
+  versions = maven_versions (NUVASHALAUNCHER_LOADER_NEOFORGE, "26.3", json);
   g_assert_cmpuint (versions->len, ==, 3);
   g_assert_cmpstr (version_at (versions, 0)->version, ==, "26.3.0.51-beta");
   g_assert_cmpstr (version_at (versions, 2)->version, ==, "26.3.0.49-beta");
@@ -258,9 +260,7 @@ test_neoforge_version_list (void)
 
   /* Another game version out of the same answer. */
   g_clear_pointer (&versions, g_ptr_array_unref);
-  versions = nuvashalauncher_loaders_maven_versions_from_json (NUVASHALAUNCHER_LOADER_NEOFORGE,
-                                                    "21.1", json, -1, &error);
-  g_assert_no_error (error);
+  versions = maven_versions (NUVASHALAUNCHER_LOADER_NEOFORGE, "21.1", json);
   g_assert_cmpuint (versions->len, ==, 3);
   g_assert_cmpstr (version_at (versions, 0)->version, ==, "21.1.256");
   g_assert_true (version_at (versions, 0)->stable);
@@ -271,9 +271,7 @@ test_neoforge_version_list (void)
   /* The same list asked for with the real Minecraft version the user
      picked, which NeoForge spells without the leading "1.". */
   g_clear_pointer (&versions, g_ptr_array_unref);
-  versions = nuvashalauncher_loaders_maven_versions_from_json (NUVASHALAUNCHER_LOADER_NEOFORGE,
-                                                   "1.21.1", json, -1, &error);
-  g_assert_no_error (error);
+  versions = maven_versions (NUVASHALAUNCHER_LOADER_NEOFORGE, "1.21.1", json);
   g_assert_cmpuint (versions->len, ==, 3);
   g_assert_cmpstr (version_at (versions, 0)->version, ==, "21.1.256");
   g_assert_true (version_at (versions, 0)->stable);
@@ -296,14 +294,9 @@ test_forge_version_list (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) versions = NULL;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/forge-versions.json", &json,
-                            NULL, &error))
-    g_error ("the fixture cannot be read: %s", error->message);
+  json = read_loader_fixture ("forge-versions.json");
 
-  versions = nuvashalauncher_loaders_maven_versions_from_json (NUVASHALAUNCHER_LOADER_FORGE, "1.20.1",
-                                                    json, -1, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (versions);
+  versions = maven_versions (NUVASHALAUNCHER_LOADER_FORGE, "1.20.1", json);
   g_assert_cmpuint (versions->len, ==, 3);
 
   /* Newest first, and the numbers compared as numbers: 47.10 would be
@@ -318,9 +311,7 @@ test_forge_version_list (void)
   g_assert_true (version_at (versions, 2)->stable);
 
   g_clear_pointer (&versions, g_ptr_array_unref);
-  versions = nuvashalauncher_loaders_maven_versions_from_json (NUVASHALAUNCHER_LOADER_FORGE, "1.16.5",
-                                                    json, -1, &error);
-  g_assert_no_error (error);
+  versions = maven_versions (NUVASHALAUNCHER_LOADER_FORGE, "1.16.5", json);
   g_assert_cmpuint (versions->len, ==, 1);
   g_assert_cmpstr (version_at (versions, 0)->version, ==, "1.16.5-36.2.34");
 
@@ -367,9 +358,7 @@ test_versions_for_display (void)
   g_autoptr (GPtrArray) shown = NULL;
   guint selected = 0;
 
-  if (!g_file_get_contents (NUVASHALAUNCHER_TEST_FIXTURES "/loaders/fabric-loader-list.json",
-                            &json, NULL, &error))
-    g_error ("the fixture cannot be read: %s", error->message);
+  json = read_loader_fixture ("fabric-loader-list.json");
 
   published = nuvashalauncher_loaders_versions_from_json (json, -1, &error);
   g_assert_no_error (error);

@@ -27,6 +27,18 @@
 #define NUVASHALAUNCHER_TEST_FIXTURES "tests/fixtures"
 #endif
 
+static inline char *
+read_loader_fixture (const char *name)
+{
+  g_autofree char *path = g_build_filename (NUVASHALAUNCHER_TEST_FIXTURES, "loaders", name, NULL);
+  g_autoptr (GError) error = NULL;
+  char *json = NULL;
+
+  if (!g_file_get_contents (path, &json, NULL, &error))
+    g_error ("Cannot read %s: %s", name, error->message);
+  return json;
+}
+
 static inline const NuvashaLauncherLoaderVersion *
 version_at (GPtrArray *versions, guint index)
 {
