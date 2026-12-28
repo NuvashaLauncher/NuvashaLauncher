@@ -12,7 +12,7 @@
  * the argument builder takes is written here by hand, which is the same
  * shape nuvashalauncher_resolve_version_finish() hands back. */
 
-#include "launcher/launcher.h"
+#include "launcher/launcher-private.h"
 
 #include "minecraft/minecraft-resolve.h"
 
@@ -174,8 +174,8 @@ test_arguments_carry_the_account (void)
              "${user_type}", NULL);
   resolved->logging_argument = NULL;
 
-  argv = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, &error);
+  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
+                                     "/home/u/games/one", NULL, 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -275,9 +275,9 @@ test_build_arguments_modern (void)
 
   session = nuvashalauncher_launch_session_for (account);
 
-  argv = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
+  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
                                      "/home/u/games/one", "-Xmx2G -Xss1M",
-                                     &error);
+                                     0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -353,15 +353,15 @@ test_build_arguments_without_jvm_args (void)
 
   session = nuvashalauncher_launch_session_for (account);
 
-  with_empty = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
-                                           "/home/u/games/one", "", &error);
+  with_empty = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
+                                           "/home/u/games/one", "", 0, &error);
   g_assert_no_error (error);
   g_assert_nonnull (with_empty);
 
   /* A missing value must behave the same, in case an instance written by
      hand left the field out entirely. */
-  with_none = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
-                                         "/home/u/games/one", NULL, &error);
+  with_none = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
+                                         "/home/u/games/one", NULL, 0, &error);
   g_assert_no_error (error);
   g_assert_nonnull (with_none);
 
@@ -388,8 +388,8 @@ test_version_type_fallback (void)
   resolved->jvm_arguments = strings (NULL);
   resolved->game_arguments = strings ("${version_type}", NULL);
 
-  argv = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, &error);
+  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
+                                     "/home/u/games/one", NULL, 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -424,8 +424,8 @@ test_build_arguments_legacy (void)
              "--versionType", "${version_type}", NULL);
   resolved->logging_argument = NULL;
 
-  argv = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, &error);
+  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
+                                     "/home/u/games/one", NULL, 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -480,8 +480,8 @@ test_build_arguments_legacy_session (void)
   resolved->game_arguments = strings ("--username", "${auth_player_name}",
                                       "--session", "${auth_session}", NULL);
 
-  argv = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, &error);
+  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
+                                     "/home/u/games/one", NULL, 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -514,8 +514,8 @@ test_build_arguments_failures (void)
   resolved->game_arguments = strings ("--demo", NULL);
   g_clear_pointer (&resolved->main_class, g_free);
 
-  argv = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, &error);
+  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
+                                     "/home/u/games/one", NULL, 0, &error);
 
   g_assert_null (argv);
   g_assert_error (error, NUVASHALAUNCHER_LAUNCH_ERROR, NUVASHALAUNCHER_LAUNCH_ERROR_NO_MAIN_CLASS);
@@ -525,9 +525,9 @@ test_build_arguments_failures (void)
   /* JVM arguments that are not a command line fail the launch instead of
      being split by guesswork. */
   resolved->main_class = g_strdup ("net.minecraft.client.main.Main");
-  argv = nuvashalauncher_launch_build_arguments (resolved, &session, "/usr/bin/java",
+  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
                                      "/home/u/games/one", "-Xmx2G \"unclosed",
-                                     &error);
+                                     0, &error);
 
   g_assert_null (argv);
   g_assert_error (error, NUVASHALAUNCHER_LAUNCH_ERROR, NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS);
@@ -592,26 +592,26 @@ test_memory_opts_min_and_permgen (void)
   resolved->game_arguments = strings ("--demo", NULL);
 
   /* Java 7: emits -Xms, -Xmx, and -XX:MaxPermSize. */
-  g_autoptr (GPtrArray) java7 = nuvashalauncher_launch_build_arguments_with_memory_opts (
+  g_autoptr (GPtrArray) java7 = nuvashalauncher_launch_build_arguments_internal (
     resolved, &session, "/usr/bin/java", "/home/u/games/one",
-    NULL, 2048, 512, 256, 7, &error);
+    NULL, 2048, 512, 256, 7, TRUE, FALSE, NULL, &error);
   g_assert_no_error (error);
   g_assert_true (argv_contains (java7, "-Xms512M"));
   g_assert_true (argv_contains (java7, "-Xmx2048M"));
   g_assert_true (argv_contains (java7, "-XX:MaxPermSize=256m"));
 
-  g_autoptr (GPtrArray) custom_min = nuvashalauncher_launch_build_arguments_with_memory_opts (
+  g_autoptr (GPtrArray) custom_min = nuvashalauncher_launch_build_arguments_internal (
     resolved, &session, "/usr/bin/java", "/home/u/games/one",
-    "-Xms128M", 2048, 512, 0, 17, &error);
+    "-Xms128M", 2048, 512, 0, 17, TRUE, FALSE, NULL, &error);
   g_assert_no_error (error);
   g_assert_true (argv_contains (custom_min, "-Xms128M"));
   g_assert_true (argv_contains (custom_min, "-Xmx2048M"));
   g_assert_false (argv_contains (custom_min, "-Xms512M"));
 
   /* Min RAM > Max RAM is clamped to Max RAM. */
-  g_autoptr (GPtrArray) clamped = nuvashalauncher_launch_build_arguments_with_memory_opts (
+  g_autoptr (GPtrArray) clamped = nuvashalauncher_launch_build_arguments_internal (
     resolved, &session, "/usr/bin/java", "/home/u/games/one",
-    NULL, 1024, 4096, 0, 17, &error);
+    NULL, 1024, 4096, 0, 17, TRUE, FALSE, NULL, &error);
   g_assert_no_error (error);
   g_assert_true (argv_contains (clamped, "-Xms1024M"));
   g_assert_true (argv_contains (clamped, "-Xmx1024M"));
@@ -620,17 +620,17 @@ test_memory_opts_min_and_permgen (void)
   int modern_javas[] = { 0, 8, 17, 21 };
   for (guint i = 0; i < G_N_ELEMENTS (modern_javas); i++)
     {
-      g_autoptr (GPtrArray) args = nuvashalauncher_launch_build_arguments_with_memory_opts (
+      g_autoptr (GPtrArray) args = nuvashalauncher_launch_build_arguments_internal (
         resolved, &session, "/usr/bin/java", "/home/u/games/one",
-        NULL, 2048, 512, 256, modern_javas[i], &error);
+        NULL, 2048, 512, 256, modern_javas[i], TRUE, FALSE, NULL, &error);
       g_assert_no_error (error);
       g_assert_false (argv_contains (args, "-XX:MaxPermSize=256m"));
     }
 
   /* User JVM args containing -Xms, -Xmx, or -XX:MaxPermSize= suppress automatic flags. */
-  g_autoptr (GPtrArray) overridden = nuvashalauncher_launch_build_arguments_with_memory_opts (
+  g_autoptr (GPtrArray) overridden = nuvashalauncher_launch_build_arguments_internal (
     resolved, &session, "/usr/bin/java", "/home/u/games/one",
-    "-Xms256M -Xmx4G -XX:MaxPermSize=128M", 2048, 512, 256, 7, &error);
+    "-Xms256M -Xmx4G -XX:MaxPermSize=128M", 2048, 512, 256, 7, TRUE, FALSE, NULL, &error);
   g_assert_no_error (error);
   g_assert_true (argv_contains (overridden, "-Xms256M"));
   g_assert_true (argv_contains (overridden, "-Xmx4G"));
@@ -640,9 +640,9 @@ test_memory_opts_min_and_permgen (void)
   g_assert_false (argv_contains (overridden, "-XX:MaxPermSize=256m"));
 
   /* When user passes -Xmx without -Xms, auto -Xms is also skipped to avoid -Xms > user -Xmx. */
-  g_autoptr (GPtrArray) user_xmx_only = nuvashalauncher_launch_build_arguments_with_memory_opts (
+  g_autoptr (GPtrArray) user_xmx_only = nuvashalauncher_launch_build_arguments_internal (
     resolved, &session, "/usr/bin/java", "/home/u/games/one",
-    "-Xmx512M", 4096, 1024, 0, 17, &error);
+    "-Xmx512M", 4096, 1024, 0, 17, TRUE, FALSE, NULL, &error);
   g_assert_no_error (error);
   g_assert_true (argv_contains (user_xmx_only, "-Xmx512M"));
   g_assert_false (argv_contains (user_xmx_only, "-Xms1024M"));

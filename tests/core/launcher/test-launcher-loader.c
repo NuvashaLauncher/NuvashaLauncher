@@ -13,27 +13,14 @@
 #include <glib/gstdio.h>
 #include <stdlib.h>
 
+#include "test-launcher-instance.h"
+
 static char *root;
-
-static NuvashaLauncherInstance *
-create_loader_instance (const char *name)
-{
-  g_autofree char *dir = g_build_filename (root, name, NULL);
-  g_autoptr (GError) error = NULL;
-  NuvashaLauncherInstance *instance = NULL;
-
-  g_assert_cmpint (g_mkdir_with_parents (dir, 0755), ==, 0);
-  instance = nuvashalauncher_instance_new (NULL, name, dir, "1.20.1",
-                                           NUVASHALAUNCHER_LOADER_FABRIC, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
-  return instance;
-}
 
 static void
 test_manifest_ready_error_handling (void)
 {
-  g_autoptr (NuvashaLauncherInstance) instance = create_loader_instance ("manifest-fail");
+  g_autoptr (NuvashaLauncherInstance) instance = create_launch_instance (root, "manifest-fail", NUVASHALAUNCHER_LOADER_FABRIC);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
 
   NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_new_tagged (
@@ -123,7 +110,7 @@ test_incomplete_game (gconstpointer data)
   g_autoptr (NuvashaLauncherVersionManifest) manifest =
     nuvashalauncher_version_manifest_new_from_json (json, -1, &error);
   g_assert_no_error (error);
-  g_autoptr (NuvashaLauncherInstance) instance = create_loader_instance ("incomplete");
+  g_autoptr (NuvashaLauncherInstance) instance = create_launch_instance (root, "incomplete", NUVASHALAUNCHER_LOADER_FABRIC);
   g_object_set (instance, "loader", loader, "loader-version", "0.15.0", NULL);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
   launcher->version = g_strdup ("1.20.1");

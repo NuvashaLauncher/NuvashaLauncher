@@ -49,8 +49,6 @@ const char *nuvashalauncher_modrinth_client_get_base_url (
 NuvashaLauncherDownloadService *nuvashalauncher_modrinth_client_get_download_service (
   NuvashaLauncherModrinthClient *self);
 
-/* Override base URL for tests; NULL resets to NUVASHALAUNCHER_MODRINTH_URL. */
-void        nuvashalauncher_modrinth_set_base_url (const char *base_url);
 const char *nuvashalauncher_modrinth_get_base_url (void);
 
 /* Modrinth asks every client to name itself, and to carry an address its

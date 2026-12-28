@@ -61,8 +61,6 @@ void        nuvashalauncher_curseforge_client_clear_cache (
 void        nuvashalauncher_curseforge_set_api_key (const char *api_key);
 gboolean    nuvashalauncher_curseforge_has_api_key (void);
 
-/* Override base URL for tests; NULL resets to NUVASHALAUNCHER_CURSEFORGE_URL. */
-void        nuvashalauncher_curseforge_set_base_url (const char *base_url);
 const char *nuvashalauncher_curseforge_get_base_url (void);
 
 /* ---------------------------------------------------------- *

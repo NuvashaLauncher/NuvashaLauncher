@@ -64,7 +64,6 @@ NuvashaLauncherTaskScope *copy_tree_async (GFile *source, GFile *destination,
                                GAsyncReadyCallback callback,
                                gpointer user_data);
 gboolean copy_tree_finish (GAsyncResult *result, GError **error);
-gboolean check_instance_directories (gpointer user_data);
 void check_instance_directories_async (NuvashaLauncherInstanceManager *self);
 gboolean instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
                                       GError **error);

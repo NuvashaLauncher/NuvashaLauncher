@@ -269,6 +269,14 @@ async_call_clear (AsyncCall *call)
 }
 
 static inline void
+clear_download_test (AsyncCall *call, AsyncRun *run, const char *dir)
+{
+  async_call_clear (call);
+  async_run_clear (run);
+  remove_test_dir (dir);
+}
+
+static inline void
 progress_cb (goffset bytes_done, goffset total, gpointer user_data)
 {
   AsyncCall *call = user_data;

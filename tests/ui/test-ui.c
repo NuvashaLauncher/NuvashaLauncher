@@ -590,7 +590,8 @@ test_curseforge_details (AdwNavigationView *nav, GtkWidget *parent, const char *
   g_autoptr (GdkPixbuf) image = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, 8, 4);
   gdk_pixbuf_fill (image, 0x2266aaff);
   g_assert_true (gdk_pixbuf_save (image, path, "png", NULL, NULL));
-  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base);
   nuvashalauncher_curseforge_set_api_key ("test-only");
   NuvashaLauncherCatalogProject project = { .project_id = "123", .title = "Local" };
   nuvashalauncher_modrinth_project_present (parent, &project);
@@ -624,13 +625,15 @@ test_curseforge_details (AdwNavigationView *nav, GtkWidget *parent, const char *
   g_assert_cmpint (gdk_paintable_get_intrinsic_height (paintable), ==, 4);
   g_assert_true (adw_navigation_view_pop (nav));
   nuvashalauncher_curseforge_set_api_key (NULL);
-  nuvashalauncher_curseforge_set_base_url (NULL);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), NULL);
 }
 
 static void
 test_pack_filters (NuvashaLauncherDownloadModpackDialog *packs, const char *base)
 {
-  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base);
   nuvashalauncher_curseforge_set_api_key ("test-only");
   GtkWidget *popup = GTK_WIDGET (packs->filter_popover);
   modpack_load_categories (packs);
@@ -664,13 +667,15 @@ test_pack_filters (NuvashaLauncherDownloadModpackDialog *packs, const char *base
   wait_for_text (popup, "Adventure");
 
   nuvashalauncher_curseforge_set_api_key (NULL);
-  nuvashalauncher_curseforge_set_base_url (NULL);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), NULL);
 }
 
 static void
 test_provider_switch (NuvashaLauncherContentPage *page, const char *base)
 {
-  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base);
   nuvashalauncher_curseforge_set_api_key ("test-only");
   GtkWidget *box = GTK_WIDGET (page->browse.filter_box);
   GtkDropDown *provider = GTK_DROP_DOWN (gtk_widget_get_first_child (box));
@@ -699,7 +704,8 @@ test_provider_switch (NuvashaLauncherContentPage *page, const char *base)
   g_assert_cmpuint (page->browse.model->categories->len, ==, 0);
   wait_for_text (box, "Adventure");
   g_assert_null (find_text (box, "CF tools"));
-  nuvashalauncher_curseforge_set_base_url (NULL);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), NULL);
   nuvashalauncher_curseforge_set_api_key (NULL);
 }
 
@@ -713,7 +719,8 @@ test_catalog_navigation (NuvashaLauncherContentPage *page, NuvashaLauncherInstan
   GSList *uris = soup_server_get_uris (server);
   g_autofree char *base = g_strdup_printf ("http://127.0.0.1:%d/v2", g_uri_get_port (uris->data));
   g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
-  nuvashalauncher_modrinth_set_base_url (base);
+  nuvashalauncher_modrinth_client_set_base_url (
+    nuvashalauncher_modrinth_client_get_default (), base);
 
   GtkWindow *window = GTK_WINDOW (adw_window_new ());
   AdwNavigationView *nav = ADW_NAVIGATION_VIEW (adw_navigation_view_new ());
@@ -823,7 +830,8 @@ test_catalog_navigation (NuvashaLauncherContentPage *page, NuvashaLauncherInstan
   test_provider_switch (page, base);
 
   gtk_window_destroy (window);
-  nuvashalauncher_modrinth_set_base_url (NULL);
+  nuvashalauncher_modrinth_client_set_base_url (
+    nuvashalauncher_modrinth_client_get_default (), NULL);
 }
 
 static gboolean

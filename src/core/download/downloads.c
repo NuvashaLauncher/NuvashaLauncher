@@ -40,12 +40,6 @@ struct _NuvashaLauncherDownloads
   NuvashaLauncherDownloadService *service;
   NuvashaLauncherDownloadRedirectFunc redirect_validator;
 
-  /* How many files the user has picked for a later install, summed over
-     every content page that is open. It is not a download and it does
-     not stop anything: it is what the header counts on the icon of the
-     downloads button. */
-  guint picked;
-
   guint progress_emit_source;
   gint64 last_progress_emit_us;
 };
@@ -342,36 +336,6 @@ nuvashalauncher_downloads_count (void)
     return 0;
 
   return default_downloads->jobs->len;
-}
-
-/* What the header shows on the icon of the downloads button: how many
-   files are picked across every content page and installed with one
-   press of the button at the foot of their list. A page says its part
-   when what it has on changes and when it goes away, so the count of a
-   page that took its picks removes them when it is destroyed. */
-guint
-nuvashalauncher_downloads_picked (void)
-{
-  if (default_downloads == NULL)
-    return 0;
-
-  return default_downloads->picked;
-}
-
-void
-nuvashalauncher_downloads_picked_add (gint delta)
-{
-  NuvashaLauncherDownloads *self = nuvashalauncher_downloads_get_default ();
-  gint picked = (gint) self->picked + delta;
-
-  if (picked < 0)
-    picked = 0;
-
-  if ((guint) picked == self->picked)
-    return;
-
-  self->picked = (guint) picked;
-  emit_changed ();
 }
 
 GPtrArray *

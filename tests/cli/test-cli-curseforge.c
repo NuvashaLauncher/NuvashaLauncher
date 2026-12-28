@@ -19,7 +19,8 @@ main (void)
   GSList *uris = soup_server_get_uris (server);
   g_autofree char *base = g_strdup_printf ("http://127.0.0.1:%d/v1", g_uri_get_port (uris->data));
   g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
-  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base);
   g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
   g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (settings, "test-only", NULL));
 

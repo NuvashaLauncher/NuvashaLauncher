@@ -750,7 +750,7 @@ test_spawn_failure_is_a_failure (void)
 static void
 test_format_log_line (void)
 {
-  gboolean is_error = FALSE;
+  NuvashaLauncherLogLevel parsed_level;
   g_autofree char *out = NULL;
 
   static const struct {
@@ -777,76 +777,70 @@ test_format_log_line (void)
       g_assert_cmpint (level, ==, cases[i].expected);
     }
 
-  out = nuvashalauncher_launcher_format_log_line (
-    "18:06:59 [stdout] [Render thread/INFO] [CHAT] Hello\\nWorld", &is_error);
+  out = nuvashalauncher_launcher_format_log_entry (
+    "18:06:59 [stdout] [Render thread/INFO] [CHAT] Hello\\nWorld", &parsed_level);
   g_assert_cmpstr (out, ==, "[Render thread/INFO] [CHAT] Hello\n    World");
   g_clear_pointer (&out, g_free);
-  out = nuvashalauncher_launcher_format_log_line (
-    "18:06:59 [stdout] [INFO] C:\\natives\\netty", &is_error);
+  out = nuvashalauncher_launcher_format_log_entry (
+    "18:06:59 [stdout] [INFO] C:\\natives\\netty", &parsed_level);
   g_assert_cmpstr (out, ==, "[INFO] C:\\natives\\netty");
   g_clear_pointer (&out, g_free);
 
   /* Pure Log4j wrapper lines are dropped. */
-  g_assert_null (nuvashalauncher_launcher_format_log_line (
-    "18:06:21 [stdout]   <log4j:Event logger=\"net.minecraft\" level=\"INFO\">", &is_error));
-  g_assert_null (nuvashalauncher_launcher_format_log_line (
-    "18:06:21 [stdout]   </log4j:Event>", &is_error));
-  g_assert_null (nuvashalauncher_launcher_format_log_line (
-    "18:06:21 [stdout] ]]></log4j:Message>", &is_error));
-  g_assert_null (nuvashalauncher_launcher_format_log_line (
-    "18:06:59 [stdout] ]]></log4j:Throwable>", &is_error));
+  g_assert_null (nuvashalauncher_launcher_format_log_entry (
+    "18:06:21 [stdout]   <log4j:Event logger=\"net.minecraft\" level=\"INFO\">", &parsed_level));
+  g_assert_null (nuvashalauncher_launcher_format_log_entry (
+    "18:06:21 [stdout]   </log4j:Event>", &parsed_level));
+  g_assert_null (nuvashalauncher_launcher_format_log_entry (
+    "18:06:21 [stdout] ]]></log4j:Message>", &parsed_level));
+  g_assert_null (nuvashalauncher_launcher_format_log_entry (
+    "18:06:59 [stdout] ]]></log4j:Throwable>", &parsed_level));
 
   /* Single-line Log4j message strips XML tags. */
-  is_error = FALSE;
-  out = nuvashalauncher_launcher_format_log_line (
+  out = nuvashalauncher_launcher_format_log_entry (
     "18:06:21 [stdout]     <log4j:Message><![CDATA[Loading Minecraft 26.3]]></log4j:Message>",
-    &is_error);
+    &parsed_level);
   g_assert_cmpstr (out, ==, "Loading Minecraft 26.3");
-  g_assert_false (is_error);
+  g_assert_false (parsed_level == NUVASHA_LOG_ERROR || parsed_level == NUVASHA_LOG_FATAL);
   g_clear_pointer (&out, g_free);
 
   /* Multiline Log4j message opening line strips prefix without needing closing tag. */
-  is_error = FALSE;
-  out = nuvashalauncher_launcher_format_log_line (
-    "18:06:21 [stdout]     <log4j:Message><![CDATA[Loading 204 mods:", &is_error);
+  out = nuvashalauncher_launcher_format_log_entry (
+    "18:06:21 [stdout]     <log4j:Message><![CDATA[Loading 204 mods:", &parsed_level);
   g_assert_cmpstr (out, ==, "Loading 204 mods:");
-  g_assert_false (is_error);
+  g_assert_false (parsed_level == NUVASHA_LOG_ERROR || parsed_level == NUVASHA_LOG_FATAL);
   g_clear_pointer (&out, g_free);
 
   /* Multiline Log4j throwable opening line strips prefix and flags error. */
-  is_error = FALSE;
-  out = nuvashalauncher_launcher_format_log_line (
+  out = nuvashalauncher_launcher_format_log_entry (
     "18:06:59 [stdout]     <log4j:Throwable><![CDATA[com.google.gson.JsonParseException: bad",
-    &is_error);
+    &parsed_level);
   g_assert_cmpstr (out, ==, "com.google.gson.JsonParseException: bad");
-  g_assert_true (is_error);
+  g_assert_true (parsed_level == NUVASHA_LOG_ERROR || parsed_level == NUVASHA_LOG_FATAL);
   g_clear_pointer (&out, g_free);
 
   /* Stack trace continuation preserves leading indentation. */
-  is_error = FALSE;
-  out = nuvashalauncher_launcher_format_log_line (
+  out = nuvashalauncher_launcher_format_log_entry (
     "18:06:59 [stdout] \tat knot//net.minecraft.client.Main.main(Main.java:1)",
-    &is_error);
+    &parsed_level);
   g_assert_cmpstr (out, ==, "\tat knot//net.minecraft.client.Main.main(Main.java:1)");
   g_clear_pointer (&out, g_free);
 
-  is_error = TRUE;
-  out = nuvashalauncher_launcher_format_log_line (
-    "18:06:59 [stderr] OpenJDK 64-Bit Server VM warning: test", &is_error);
-  g_assert_false (is_error);
+  out = nuvashalauncher_launcher_format_log_entry (
+    "18:06:59 [stderr] OpenJDK 64-Bit Server VM warning: test", &parsed_level);
+  g_assert_false (parsed_level == NUVASHA_LOG_ERROR || parsed_level == NUVASHA_LOG_FATAL);
   g_clear_pointer (&out, g_free);
 
-  out = nuvashalauncher_launcher_format_log_line (
-    "18:06:59 [stderr] [main/INFO] Ready", &is_error);
-  g_assert_false (is_error);
+  out = nuvashalauncher_launcher_format_log_entry (
+    "18:06:59 [stderr] [main/INFO] Ready", &parsed_level);
+  g_assert_false (parsed_level == NUVASHA_LOG_ERROR || parsed_level == NUVASHA_LOG_FATAL);
   g_clear_pointer (&out, g_free);
 
   /* Explicit failures on stderr keep the error prefix. */
-  is_error = FALSE;
-  out = nuvashalauncher_launcher_format_log_line (
-    "18:06:59 [stderr] Failed to load plugin", &is_error);
+  out = nuvashalauncher_launcher_format_log_entry (
+    "18:06:59 [stderr] Failed to load plugin", &parsed_level);
   g_assert_cmpstr (out, ==, "[18:06:59] [ERROR] Failed to load plugin");
-  g_assert_true (is_error);
+  g_assert_true (parsed_level == NUVASHA_LOG_ERROR || parsed_level == NUVASHA_LOG_FATAL);
 }
 
 static void

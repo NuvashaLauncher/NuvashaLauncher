@@ -137,18 +137,6 @@ add_shell_words (GPtrArray *argv, const char *line, GError **error)
   return TRUE;
 }
 
-GPtrArray *
-nuvashalauncher_launch_build_arguments (const NuvashaLauncherResolvedVersion *resolved,
-                            const NuvashaLauncherLaunchSession   *session,
-                            const char             *java_executable,
-                            const char             *game_directory,
-                            const char             *jvm_args,
-                            GError                **error)
-{
-  return nuvashalauncher_launch_build_arguments_with_memory (
-    resolved, session, java_executable, game_directory, jvm_args, 0, error);
-}
-
 gboolean
 nuvashalauncher_launch_classpath_uses_lwjgl2 (const char *classpath)
 {
@@ -365,25 +353,6 @@ nuvashalauncher_launch_build_arguments_with_memory (
   return nuvashalauncher_launch_build_arguments_internal (
     resolved, session, java_executable, game_directory, jvm_args,
     memory_mib, 0, 0, 0, TRUE, FALSE, NULL, error);
-}
-
-GPtrArray *
-nuvashalauncher_launch_build_arguments_with_memory_opts (
-  const NuvashaLauncherResolvedVersion *resolved,
-  const NuvashaLauncherLaunchSession   *session,
-  const char                           *java_executable,
-  const char                           *game_directory,
-  const char                           *jvm_args,
-  guint                                 memory_mib,
-  guint                                 min_memory_mib,
-  guint                                 permgen_mib,
-  int                                   java_major_version,
-  GError                              **error)
-{
-  return nuvashalauncher_launch_build_arguments_internal (
-    resolved, session, java_executable, game_directory, jvm_args,
-    memory_mib, min_memory_mib, permgen_mib, java_major_version,
-    TRUE, FALSE, NULL, error);
 }
 
 /* g_shell_quote() quotes every word, which is what a terminal needs and

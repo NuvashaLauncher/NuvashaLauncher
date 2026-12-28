@@ -522,13 +522,9 @@ nuvashalauncher_loaders_versions_from_json (const char *json, gssize length,
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (GError) parse_error = NULL;
-  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (json, length, &parse_error);
-  if (parse_error)
-    {
-      g_propagate_error (error, g_steal_pointer (&parse_error));
-      return NULL;
-    }
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (json, length, error);
+  if (error && *error)
+    return NULL;
   return versions_from_root (root, error);
 }
 

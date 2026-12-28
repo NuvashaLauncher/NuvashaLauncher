@@ -220,7 +220,7 @@ static char *
 find_instance_directory (const char *key)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
-  NuvashaLauncherInstance *instance = cli_load_instance (ctx, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (nuvashalauncher_context_get_instances (ctx), key);
   if (instance == NULL)
     return NULL;
 
@@ -312,24 +312,18 @@ cli_list_servers (const char *instance_key, CliListFormat format)
     {
       g_autoptr (NuvashaLauncherNbtTag) root =
         nuvashalauncher_nbt_parse_file (servers_dat, NULL);
-      NuvashaLauncherNbtTag *list =
-        root != NULL ? nuvashalauncher_nbt_compound_get (root, "servers") : NULL;
-
-      if (list != NULL && list->type == NUVASHALAUNCHER_NBT_LIST &&
-          list->v_list.items != NULL)
+      GPtrArray *items = nuvashalauncher_nbt_compound_get_list (root, "servers");
+      for (guint i = 0; items && i < items->len; i++)
         {
-          for (guint i = 0; i < list->v_list.items->len; i++)
-            {
-              NuvashaLauncherNbtTag *item = g_ptr_array_index (list->v_list.items, i);
-              if (item->type != NUVASHALAUNCHER_NBT_COMPOUND)
-                continue;
-              const char *name = nuvashalauncher_nbt_compound_get_string (item, "name");
-              const char *ip = nuvashalauncher_nbt_compound_get_string (item, "ip");
-              if (format == CLI_LIST_COMPLETION)
-                print_completion_field (ip);
-              else
-                print_pair (builder, "name", name != NULL ? name : "", "ip", ip != NULL ? ip : "");
-            }
+          NuvashaLauncherNbtTag *item = g_ptr_array_index (items, i);
+          if (item->type != NUVASHALAUNCHER_NBT_COMPOUND)
+            continue;
+          const char *name = nuvashalauncher_nbt_compound_get_string (item, "name");
+          const char *ip = nuvashalauncher_nbt_compound_get_string (item, "ip");
+          if (format == CLI_LIST_COMPLETION)
+            print_completion_field (ip);
+          else
+            print_pair (builder, "name", name != NULL ? name : "", "ip", ip != NULL ? ip : "");
         }
     }
 

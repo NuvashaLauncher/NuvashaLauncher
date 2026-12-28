@@ -1117,6 +1117,17 @@ configure_skin_dialog (CaptureApp *cap, AdwDialog *skin_dlg)
 }
 
 static void
+open_skin_dialog (CaptureApp *cap)
+{
+  AdwDialog *skin_dlg =
+    nuvashalauncher_users_skin_menu_new (cap->users_popover, cap->skin_avatar, cap->account);
+  adw_dialog_set_presentation_mode (skin_dlg, ADW_DIALOG_FLOATING);
+  adw_dialog_present (skin_dlg, GTK_WIDGET (cap->win));
+  wait_for_dialog_ready (cap, skin_dlg);
+  configure_skin_dialog (cap, skin_dlg);
+}
+
+static void
 run_screenshots (CaptureApp *cap)
 {
   const char *suffix = cap->dark ? "dark" : "light";
@@ -1165,12 +1176,7 @@ run_screenshots (CaptureApp *cap)
   /* 5. Explorer: Skin menu (1010x674) */
   if (cap->account != NULL)
     {
-      AdwDialog *skin_dlg =
-        nuvashalauncher_users_skin_menu_new (cap->users_popover, cap->skin_avatar, cap->account);
-      adw_dialog_set_presentation_mode (skin_dlg, ADW_DIALOG_FLOATING);
-      adw_dialog_present (skin_dlg, GTK_WIDGET (cap->win));
-      wait_for_dialog_ready (cap, skin_dlg);
-      configure_skin_dialog (cap, skin_dlg);
+      open_skin_dialog (cap);
       g_autofree char *path = g_strdup_printf ("%s/skin-menu-%s.png", cap->out_dir, suffix);
       if (!capture_window_png (cap, path, FALSE))
         cap->exit_code = 1;
@@ -1341,12 +1347,7 @@ run_showcase (CaptureApp *cap)
   /* Scene 11: Skin Menu (2.2s) -> Main Menu (1.0s) */
   if (cap->account != NULL)
     {
-      AdwDialog *skin_dlg =
-        nuvashalauncher_users_skin_menu_new (cap->users_popover, cap->skin_avatar, cap->account);
-      adw_dialog_set_presentation_mode (skin_dlg, ADW_DIALOG_FLOATING);
-      adw_dialog_present (skin_dlg, GTK_WIDGET (cap->win));
-      wait_for_dialog_ready (cap, skin_dlg);
-      configure_skin_dialog (cap, skin_dlg);
+      open_skin_dialog (cap);
       record_hold (cap, 2.2);
       close_visible_dialog (cap);
     }

@@ -54,16 +54,6 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherJava, nuvashalauncher_java_free)
  * wants (its javaVersion.majorVersion). */
 gboolean nuvashalauncher_java_is_compatible (const NuvashaLauncherJava *java, int required_major);
 
-/* The argument of `java -version`, straight from the executable:
- * "1.8.0_x" is 8, "17.0.x" is 17, "21" is 21. Works on the banner
- * alone and on the full -XshowSettings:properties output when that is
- * what is given. Returns FALSE when there is nothing to parse. */
-gboolean nuvashalauncher_java_parse_version (const char  *output,
-                                 gssize       length,
-                                 int         *major_version,
-                                 char       **architecture,
-                                 char       **vendor);
-
 /* The closest Java that still satisfies the instance: the compatible
  * one with the smallest major version, NULL when none fits. A runtime
  * that can open a window beats a headless one, even a newer major,

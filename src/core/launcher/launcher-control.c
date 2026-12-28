@@ -92,7 +92,7 @@ launcher_needs_sign_in_for (NuvashaLauncher *self, const char *account_id)
   set_state (self, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN, detail);
 }
 
-static void
+void
 launcher_auth_failed_for (NuvashaLauncher *self, const char *account_id, const GError *error)
 {
   /* A connection or service failure does not invalidate saved credentials. */
@@ -105,12 +105,6 @@ launcher_auth_failed_for (NuvashaLauncher *self, const char *account_id, const G
     }
   else
     launch_finished_with_error (self, error != NULL ? g_error_copy (error) : NULL);
-}
-
-void
-launcher_auth_failed (NuvashaLauncher *self, const GError *error)
-{
-  launcher_auth_failed_for (self, NULL, error);
 }
 
 static void

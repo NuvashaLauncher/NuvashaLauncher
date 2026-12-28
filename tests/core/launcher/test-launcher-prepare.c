@@ -15,27 +15,14 @@
 #include <glib/gstdio.h>
 #include <stdlib.h>
 
+#include "test-launcher-instance.h"
+
 static char *root;
-
-static NuvashaLauncherInstance *
-create_test_instance (const char *name)
-{
-  g_autofree char *dir = g_build_filename (root, name, NULL);
-  g_autoptr (GError) error = NULL;
-  NuvashaLauncherInstance *instance = NULL;
-
-  g_assert_cmpint (g_mkdir_with_parents (dir, 0755), ==, 0);
-  instance = nuvashalauncher_instance_new (NULL, name, dir, "1.20.1",
-                                           NUVASHALAUNCHER_LOADER_VANILLA, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
-  return instance;
-}
 
 static void
 test_choose_java_compatible_and_headless (void)
 {
-  g_autoptr (NuvashaLauncherInstance) instance = create_test_instance ("java-inst");
+  g_autoptr (NuvashaLauncherInstance) instance = create_launch_instance (root, "java-inst", NUVASHALAUNCHER_LOADER_VANILLA);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
   g_autoptr (GPtrArray) javas = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_java_free);
   g_autofree char *inst_java = NULL;
@@ -81,7 +68,7 @@ test_choose_java_compatible_and_headless (void)
 static void
 test_resolve_progress_tracking (void)
 {
-  g_autoptr (NuvashaLauncherInstance) instance = create_test_instance ("progress-inst");
+  g_autoptr (NuvashaLauncherInstance) instance = create_launch_instance (root, "progress-inst", NUVASHALAUNCHER_LOADER_VANILLA);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
   NuvashaLauncherResolveProgress prog = { 0 };
 
@@ -123,7 +110,7 @@ test_resolve_progress_tracking (void)
 static void
 test_on_resolved_lifecycle (void)
 {
-  g_autoptr (NuvashaLauncherInstance) instance = create_test_instance ("resolved-inst");
+  g_autoptr (NuvashaLauncherInstance) instance = create_launch_instance (root, "resolved-inst", NUVASHALAUNCHER_LOADER_VANILLA);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
 
   /* Create a task scope tagged "nuvashalauncher-task-scope" */
@@ -142,7 +129,7 @@ test_on_resolved_lifecycle (void)
 static void
 test_on_resolved_success_triggers_java_search (void)
 {
-  g_autoptr (NuvashaLauncherInstance) instance = create_test_instance ("resolved-succ-inst");
+  g_autoptr (NuvashaLauncherInstance) instance = create_launch_instance (root, "resolved-succ-inst", NUVASHALAUNCHER_LOADER_VANILLA);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
 
   NuvashaLauncherResolvedVersion *res = g_new0 (NuvashaLauncherResolvedVersion, 1);
@@ -164,7 +151,7 @@ test_on_resolved_success_triggers_java_search (void)
 static void
 test_on_resolved_with_preset_java_runs_game (void)
 {
-  g_autoptr (NuvashaLauncherInstance) instance = create_test_instance ("resolved-preset-inst");
+  g_autoptr (NuvashaLauncherInstance) instance = create_launch_instance (root, "resolved-preset-inst", NUVASHALAUNCHER_LOADER_VANILLA);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
 
   g_autofree char *mods = g_build_filename (launcher->game_directory, "mods", NULL);

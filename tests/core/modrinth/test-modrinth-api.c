@@ -593,7 +593,8 @@ test_base_url_override (void)
 {
   g_assert_cmpstr (nuvashalauncher_modrinth_get_base_url (), ==, NUVASHALAUNCHER_MODRINTH_URL);
 
-  nuvashalauncher_modrinth_set_base_url ("http://127.0.0.1:18080/v2");
+  nuvashalauncher_modrinth_client_set_base_url (
+    nuvashalauncher_modrinth_client_get_default (), "http://127.0.0.1:18080/v2");
   g_assert_cmpstr (nuvashalauncher_modrinth_get_base_url (), ==, "http://127.0.0.1:18080/v2");
 
   g_autoptr (NuvashaLauncherModrinthSearch) search =
@@ -601,7 +602,8 @@ test_base_url_override (void)
   g_autofree char *url = nuvashalauncher_modrinth_search_url (search);
   g_assert_true (g_str_has_prefix (url, "http://127.0.0.1:18080/v2/search?"));
 
-  nuvashalauncher_modrinth_set_base_url (NULL);
+  nuvashalauncher_modrinth_client_set_base_url (
+    nuvashalauncher_modrinth_client_get_default (), NULL);
   g_assert_cmpstr (nuvashalauncher_modrinth_get_base_url (), ==, NUVASHALAUNCHER_MODRINTH_URL);
 }
 

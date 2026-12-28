@@ -134,7 +134,7 @@ NuvashaLauncherAccount *active_account (NuvashaLauncher *self);
 void on_manifest_ready (GObject *source, GAsyncResult *result,
                         gpointer user_data);
 void launch_finished_with_error (NuvashaLauncher *self, GError *error);
-void launcher_auth_failed (NuvashaLauncher *self, const GError *error);
+void launcher_auth_failed_for (NuvashaLauncher *self, const char *account_id, const GError *error);
 const NuvashaLauncherJava *choose_java (NuvashaLauncher *self, GPtrArray *javas, int required,
                             char **instance_java);
 void remember_java (NuvashaLauncher *self, const NuvashaLauncherJava *java);

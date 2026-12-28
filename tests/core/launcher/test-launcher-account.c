@@ -358,7 +358,7 @@ test_network_failure_preserves_tokens (void)
   g_assert_no_error (error);
   error = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR,
     NUVASHALAUNCHER_AUTH_ERROR_NETWORK, "temporary network outage");
-  launcher_auth_failed (launcher, error);
+  launcher_auth_failed_for (launcher, NULL, error);
   NuvashaLauncherAccount *stored = nuvashalauncher_accounts_get_active (accounts);
   g_assert_nonnull (stored);
   g_assert_cmpstr (stored->access_token, ==, account->access_token);
@@ -371,7 +371,7 @@ test_network_failure_preserves_tokens (void)
   gboolean slow = FALSE;
   nuvashalauncher_auth_polling_error ("{\"error\":\"server_error\"}", -1, &slow, &error);
   g_assert_error (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_SERVICE);
-  launcher_auth_failed (launcher, error);
+  launcher_auth_failed_for (launcher, NULL, error);
   stored = nuvashalauncher_accounts_get_active (accounts);
   g_assert_cmpstr (stored->access_token, ==, account->access_token);
   g_assert_cmpstr (stored->refresh_token, ==, account->refresh_token);

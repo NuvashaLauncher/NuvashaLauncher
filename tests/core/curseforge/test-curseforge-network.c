@@ -119,7 +119,8 @@ static void
 test_no_api_key_error (void)
 {
   nuvashalauncher_curseforge_set_api_key (NULL);
-  nuvashalauncher_curseforge_set_base_url ("http://127.0.0.1:1/v1");
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), "http://127.0.0.1:1/v1");
 
   AsyncWait w = { .loop = g_main_loop_new (NULL, FALSE) };
   NuvashaLauncherCurseforgeSearchQuery q = {
@@ -183,7 +184,8 @@ test_mock_http_search_and_fingerprints (void)
 
   g_autofree char *base_url = g_strconcat (uri_str, "v1", NULL);
   nuvashalauncher_curseforge_set_api_key ("test-cf-key");
-  nuvashalauncher_curseforge_set_base_url (base_url);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base_url);
 
   NuvashaLauncherCurseforgeSearchQuery q = {
     .type = NUVASHALAUNCHER_CONTENT_MOD,
@@ -300,7 +302,8 @@ test_mock_http_search_and_fingerprints (void)
   g_assert_false (g_file_test (cf_api_dir, G_FILE_TEST_EXISTS));
 
   nuvashalauncher_curseforge_set_api_key (NULL);
-  nuvashalauncher_curseforge_set_base_url (NULL);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), NULL);
   nuvashalauncher_fs_remove_tree (cache_tmp);
 }
 

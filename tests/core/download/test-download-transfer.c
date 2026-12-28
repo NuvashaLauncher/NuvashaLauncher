@@ -49,9 +49,7 @@ test_successful_download (void)
   /* The temporary file is gone: the directory holds the destination. */
   g_assert_cmpuint (dir_entry_count (dir), ==, 1);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - successful download\n");
 }
@@ -76,9 +74,7 @@ test_file_size_limit (void)
   g_assert_cmpuint (fixture.hits, ==, 1);
   g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - a file download obeys its caller-supplied size limit\n");
 }
@@ -110,9 +106,7 @@ test_checksum_mismatch (void)
   g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
   g_assert_cmpuint (dir_entry_count (dir), ==, 0);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - checksum mismatch fails and is retried once\n");
 }
@@ -137,9 +131,7 @@ test_invalid_expected_hash (void)
   g_assert_cmpuint (fixture.hits, ==, 0);
   g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - invalid expected hashes are rejected\n");
 }
@@ -176,9 +168,7 @@ test_cancellation (void)
   contents = read_text_file (dest);
   g_assert_cmpstr (contents, ==, "original");
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - cancellation leaves no temporary file\n");
 }
@@ -206,9 +196,7 @@ test_cancellation_before_start (void)
   g_assert_cmpuint (fixture.hits, ==, 0);
   g_assert_cmpuint (dir_entry_count (dir), ==, 0);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - a cancelled request never reaches the server\n");
 }
@@ -242,9 +230,7 @@ test_retry_on_server_error (void)
   g_assert_cmpmem (contents, FILE_BODY_SIZE, fixture.file_body->str,
                    fixture.file_body->len);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - a server error is retried until it works\n");
 }
@@ -270,9 +256,7 @@ test_not_found_is_not_retried (void)
   g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
   g_assert_cmpuint (dir_entry_count (dir), ==, 0);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - a 404 fails without a retry\n");
 }
@@ -299,9 +283,7 @@ test_rate_limit (void)
   g_assert_cmpuint (fixture.hits, ==, 3);
   g_assert_cmpuint (dir_entry_count (dir), ==, 0);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - a rate limited answer retries and gives up as 429\n");
 }
@@ -324,9 +306,7 @@ test_invalid_url (void)
   g_assert_cmpuint (fixture.hits, ==, 0);
   g_assert_cmpuint (dir_entry_count (dir), ==, 0);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - an unusable url fails before any request\n");
 }
@@ -351,9 +331,7 @@ test_connection_refused (void)
   g_assert_cmpuint (fixture.hits, ==, 0);
   g_assert_cmpuint (dir_entry_count (dir), ==, 0);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - a refused connection is a network error\n");
 }
@@ -436,9 +414,7 @@ test_redirects (void)
   g_assert_no_error (call.error);
   g_assert_true (call.success);
   g_assert_cmpuint (fixture.hits, ==, 3);
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
   g_print ("ok - each redirect is validated before the request is sent\n");
 }
 

@@ -261,57 +261,25 @@ test_archive_paths_are_refused (void)
   g_autofree char *index_json = minimal_pack_index ("Traversal");
   g_autofree char *zip_path = g_build_filename (dir, "pack.mrpack", NULL);
 
-  /* A path that steps out of the instance. */
-  {
-    ZipEntry entries[] = {
-      { "modrinth.index.json", index_json, strlen (index_json), AE_IFREG,
-        NULL },
-      ZIP_FILE ("../escape.txt", "outside"),
-    };
+  const struct {
+    const char *path;
+    const char *description;
+  } cases[] = {
+    { "../escape.txt", "an entry that steps out of the instance" },
+    { "/tmp/escape.txt", "an entry with an absolute path" },
+    { "mods\\..\\escape.txt", "an entry with a backslash in it" },
+    { "C:/escape.txt", "an entry with a drive name in it" },
+  };
 
-    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
-    expect_zip_refused ("an entry that steps out of the instance", zip_path,
-                        NUVASHALAUNCHER_MODPACK_ERROR_PATH);
-  }
-
-  /* An absolute path. */
-  {
-    ZipEntry entries[] = {
-      { "modrinth.index.json", index_json, strlen (index_json), AE_IFREG,
-        NULL },
-      ZIP_FILE ("/tmp/escape.txt", "outside"),
-    };
-
-    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
-    expect_zip_refused ("an entry with an absolute path", zip_path,
-                        NUVASHALAUNCHER_MODPACK_ERROR_PATH);
-  }
-
-  /* A path with the separator of another system. */
-  {
-    ZipEntry entries[] = {
-      { "modrinth.index.json", index_json, strlen (index_json), AE_IFREG,
-        NULL },
-      ZIP_FILE ("mods\\..\\escape.txt", "outside"),
-    };
-
-    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
-    expect_zip_refused ("an entry with a backslash in it", zip_path,
-                        NUVASHALAUNCHER_MODPACK_ERROR_PATH);
-  }
-
-  /* A drive name. */
-  {
-    ZipEntry entries[] = {
-      { "modrinth.index.json", index_json, strlen (index_json), AE_IFREG,
-        NULL },
-      ZIP_FILE ("C:/escape.txt", "outside"),
-    };
-
-    write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
-    expect_zip_refused ("an entry with a drive name in it", zip_path,
-                        NUVASHALAUNCHER_MODPACK_ERROR_PATH);
-  }
+  for (gsize i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      ZipEntry entries[] = {
+        { "modrinth.index.json", index_json, strlen (index_json), AE_IFREG, NULL },
+        ZIP_FILE (cases[i].path, "outside"),
+      };
+      write_zip_entries (zip_path, entries, G_N_ELEMENTS (entries), TRUE);
+      expect_zip_refused (cases[i].description, zip_path, NUVASHALAUNCHER_MODPACK_ERROR_PATH);
+    }
 
   remove_recursive (dir);
   g_print ("ok - an archive that names a path outside is refused\n");

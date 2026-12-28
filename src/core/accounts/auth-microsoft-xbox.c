@@ -190,8 +190,7 @@ ask_minecraft (AuthRequest *self)
    * sends the XBL3 token and explicitly identifies the PC launcher;
    * the older login_with_xbox identityToken endpoint can return a token that
    * is not accepted by the entitlement/profile services. */
-  xtoken = g_strdup_printf ("XBL3.0 x=%s;%s", self->xbl_user_hash,
-                            self->xsts_token);
+  xtoken = nuvashalauncher_auth_identity_token (self->xbl_user_hash, self->xsts_token);
 
   json_builder_begin_object (builder);
   json_builder_set_member_name (builder, "xtoken");

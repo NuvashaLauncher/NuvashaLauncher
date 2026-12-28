@@ -153,13 +153,6 @@ char *nuvashalauncher_launch_substitute (const char  *value,
  * Fails with NUVASHALAUNCHER_LAUNCH_ERROR_NO_MAIN_CLASS when the document names no
  * main class and with NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS when the JVM arguments
  * of the instance do not parse as a command line. (transfer full) */
-GPtrArray *nuvashalauncher_launch_build_arguments (const NuvashaLauncherResolvedVersion *resolved,
-                                      const NuvashaLauncherLaunchSession   *session,
-                                      const char             *java_executable,
-                                      const char             *game_directory,
-                                      const char             *jvm_args,
-                                      GError                **error);
-
 GPtrArray *nuvashalauncher_launch_build_arguments_with_memory (
                                       const NuvashaLauncherResolvedVersion *resolved,
                                       const NuvashaLauncherLaunchSession   *session,
@@ -167,18 +160,6 @@ GPtrArray *nuvashalauncher_launch_build_arguments_with_memory (
                                       const char             *game_directory,
                                       const char             *jvm_args,
                                       guint                   memory_mib,
-                                      GError                **error);
-
-GPtrArray *nuvashalauncher_launch_build_arguments_with_memory_opts (
-                                      const NuvashaLauncherResolvedVersion *resolved,
-                                      const NuvashaLauncherLaunchSession   *session,
-                                      const char             *java_executable,
-                                      const char             *game_directory,
-                                      const char             *jvm_args,
-                                      guint                   memory_mib,
-                                      guint                   min_memory_mib,
-                                      guint                   permgen_mib,
-                                      int                     java_major_version,
                                       GError                **error);
 
 /* Shell-quoted arguments with credentials and player identifiers masked.
@@ -303,12 +284,6 @@ typedef enum {
 
 char *nuvashalauncher_launcher_format_log_entry (const char *line,
                                                  NuvashaLauncherLogLevel *level);
-
-/* Format a raw launcher log line for display (CLI or UI), stripping internal
- * stream tags and single-line or multiline Log4j XML wrappers. Returns NULL
- * for pure wrapper lines that should be hidden. */
-char *nuvashalauncher_launcher_format_log_line (const char *line,
-                                                gboolean   *out_is_error);
 
 /* Last sanitized log line, borrowed until the log changes. */
 const char *nuvashalauncher_launcher_get_last_log_line (NuvashaLauncher *self);

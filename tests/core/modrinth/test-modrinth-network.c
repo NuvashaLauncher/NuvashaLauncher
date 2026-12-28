@@ -281,7 +281,7 @@ test_batch_updates_network (NetworkFixture *fixture)
 
   wait.loop = g_main_loop_new (NULL, FALSE);
   wait.operation = nuvashalauncher_modrinth_updates_by_hashes_url_async (
-    url, NUVASHALAUNCHER_CONTENT_MOD, hashes, "1.20.1", "fabric",
+    url, NUVASHALAUNCHER_CONTENT_MOD, hashes, "1.20.1", "fabric", NULL,
     batch_updates_finished, &wait);
   g_main_loop_run (wait.loop);
 
@@ -301,7 +301,7 @@ test_batch_updates_network (NetworkFixture *fixture)
   hits_before = fixture->hits;
   empty_wait.loop = g_main_loop_new (NULL, FALSE);
   empty_wait.operation = nuvashalauncher_modrinth_updates_by_hashes_url_async (
-    url, NUVASHALAUNCHER_CONTENT_MOD, empty_hashes, "1.20.1", "fabric",
+    url, NUVASHALAUNCHER_CONTENT_MOD, empty_hashes, "1.20.1", "fabric", NULL,
     batch_updates_finished, &empty_wait);
   g_main_loop_run (empty_wait.loop);
 
@@ -323,7 +323,7 @@ test_batch_updates_network (NetworkFixture *fixture)
     hits_before = fixture->hits;
     shader_wait.loop = g_main_loop_new (NULL, FALSE);
     shader_wait.operation = nuvashalauncher_modrinth_updates_by_hashes_url_async (
-      shader_url, NUVASHALAUNCHER_CONTENT_SHADER_PACK, shader_hashes, "1.20.1", "fabric",
+      shader_url, NUVASHALAUNCHER_CONTENT_SHADER_PACK, shader_hashes, "1.20.1", "fabric", NULL,
       batch_updates_finished, &shader_wait);
     g_main_loop_run (shader_wait.loop);
 

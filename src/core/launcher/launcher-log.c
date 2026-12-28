@@ -490,13 +490,3 @@ nuvashalauncher_launcher_format_log_entry (const char *line, NuvashaLauncherLogL
     }
   return g_steal_pointer (&result);
 }
-
-char *
-nuvashalauncher_launcher_format_log_line (const char *line, gboolean *out_is_error)
-{
-  NuvashaLauncherLogLevel level;
-  char *result = nuvashalauncher_launcher_format_log_entry (line, &level);
-  if (out_is_error)
-    *out_is_error = level == NUVASHA_LOG_ERROR || level == NUVASHA_LOG_FATAL;
-  return result;
-}

@@ -34,13 +34,6 @@
 #include "util/i18n.h"
 #include "util/json.h"
 
-void
-nuvashalauncher_modrinth_set_base_url (const char *base_url)
-{
-  nuvashalauncher_modrinth_client_set_base_url (
-    nuvashalauncher_modrinth_client_get_default (), base_url);
-}
-
 const char *
 nuvashalauncher_modrinth_get_base_url (void)
 {
@@ -691,8 +684,8 @@ static NuvashaLauncherTaskScope *
 request_hashes (const char *url, GPtrArray *hashes, const HashUpdateFilter *filter,
                 GAsyncReadyCallback callback, gpointer user_data);
 
-static NuvashaLauncherTaskScope *
-updates_by_hashes_url_async (
+NuvashaLauncherTaskScope *
+nuvashalauncher_modrinth_updates_by_hashes_url_async (
   const char                 *url,
   NuvashaLauncherContentType  type,
   GPtrArray                  *hashes,
@@ -709,23 +702,13 @@ updates_by_hashes_url_async (
 }
 
 NuvashaLauncherTaskScope *
-nuvashalauncher_modrinth_updates_by_hashes_url_async (
-  const char *url, NuvashaLauncherContentType type, GPtrArray *hashes,
-  const char *minecraft_version, const char *loader, GAsyncReadyCallback callback,
-  gpointer user_data)
-{
-  return updates_by_hashes_url_async (url, type, hashes, minecraft_version, loader,
-                                     NULL, callback, user_data);
-}
-
-NuvashaLauncherTaskScope *
 nuvashalauncher_modrinth_channel_updates_async (
   NuvashaLauncherContentType type, GPtrArray *hashes, const char *minecraft_version,
   const char *loader, const char *channel, GAsyncReadyCallback callback, gpointer user_data)
 {
   g_autofree char *url = g_strdup_printf ("%s/version_files/update",
                                           nuvashalauncher_modrinth_get_base_url ());
-  return updates_by_hashes_url_async (url,
+  return nuvashalauncher_modrinth_updates_by_hashes_url_async (url,
                                      type, hashes, minecraft_version, loader,
                                      channel, callback, user_data);
 }

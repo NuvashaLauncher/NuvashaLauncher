@@ -138,14 +138,3 @@ nuvashalauncher_java_parse_version_full (const char  *output,
 
   return TRUE;
 }
-
-gboolean
-nuvashalauncher_java_parse_version (const char  *output,
-                                    gssize       length,
-                                    int         *major_version,
-                                    char       **architecture,
-                                    char       **vendor)
-{
-  return nuvashalauncher_java_parse_version_full (
-    output, length, major_version, architecture, vendor, NULL, NULL);
-}

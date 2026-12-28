@@ -94,11 +94,6 @@ void nuvashalauncher_download_finish (NuvashaLauncherDownload *self);
 
 guint nuvashalauncher_downloads_count (void);
 
-/* Number of files selected across content pages for later installation. */
-guint nuvashalauncher_downloads_picked (void);
-
-void nuvashalauncher_downloads_picked_add (gint delta);
-
 /* (transfer none) every running download, in the order it started. Never
  * NULL; do not modify. */
 GPtrArray *nuvashalauncher_downloads_get_all (void);

@@ -261,6 +261,13 @@ nuvashalauncher_nbt_compound_set (NuvashaLauncherNbtTag *compound,
   g_ptr_array_add (compound->v_compound, child);
 }
 
+GPtrArray *
+nuvashalauncher_nbt_compound_get_list (const NuvashaLauncherNbtTag *compound, const char *name)
+{
+  NuvashaLauncherNbtTag *tag = nuvashalauncher_nbt_compound_get (compound, name);
+  return tag && tag->type == NUVASHALAUNCHER_NBT_LIST ? tag->v_list.items : NULL;
+}
+
 const char *
 nuvashalauncher_nbt_compound_get_string (const NuvashaLauncherNbtTag *compound,
                                          const char *name)

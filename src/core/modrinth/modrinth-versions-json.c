@@ -399,13 +399,9 @@ nuvashalauncher_modrinth_versions_from_json (const char *json, gssize length,
                                  const char *minecraft_version,
                                  const char *loader, GError **error)
 {
-  g_autoptr (GError) parse_error = NULL;
-  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (json, length, &parse_error);
-  if (parse_error)
-    {
-      g_propagate_error (error, g_steal_pointer (&parse_error));
-      return NULL;
-    }
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (json, length, error);
+  if (error && *error)
+    return NULL;
   return nuvashalauncher_modrinth_versions_from_node (
       root, type, minecraft_version, loader, error);
 }

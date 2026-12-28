@@ -198,33 +198,27 @@ servers_load_thread (GTask        *task,
     {
       g_autoptr (NuvashaLauncherNbtTag) root =
         nuvashalauncher_nbt_parse_file (path, NULL);
-      NuvashaLauncherNbtTag *list =
-        root != NULL ? nuvashalauncher_nbt_compound_get (root, "servers") : NULL;
-
-      if (list != NULL && list->type == NUVASHALAUNCHER_NBT_LIST &&
-          list->v_list.items != NULL)
+      GPtrArray *items = nuvashalauncher_nbt_compound_get_list (root, "servers");
+      for (guint i = 0; items && i < items->len; i++)
         {
-          for (guint i = 0; i < list->v_list.items->len; i++)
-            {
-              NuvashaLauncherNbtTag *c = g_ptr_array_index (list->v_list.items, i);
-              if (g_cancellable_is_cancelled (cancellable))
-                break;
-              if (c->type != NUVASHALAUNCHER_NBT_COMPOUND)
-                continue;
+          NuvashaLauncherNbtTag *c = g_ptr_array_index (items, i);
+          if (g_cancellable_is_cancelled (cancellable))
+            break;
+          if (c->type != NUVASHALAUNCHER_NBT_COMPOUND)
+            continue;
 
-              ServerEntry *s = g_new0 (ServerEntry, 1);
-              s->name = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "name"));
-              s->ip = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "ip"));
-              s->icon_b64 = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "icon"));
-              s->has_accept_textures =
-                nuvashalauncher_nbt_compound_get (c, "acceptTextures") != NULL;
-              s->accept_textures =
-                nuvashalauncher_nbt_compound_get_byte (c, "acceptTextures", 0);
-              s->has_hidden = nuvashalauncher_nbt_compound_get (c, "hidden") != NULL;
-              s->hidden = nuvashalauncher_nbt_compound_get_byte (c, "hidden", 0);
-              servers_page_entry_refresh_search_key (s);
-              g_ptr_array_add (servers, s);
-            }
+          ServerEntry *s = g_new0 (ServerEntry, 1);
+          s->name = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "name"));
+          s->ip = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "ip"));
+          s->icon_b64 = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "icon"));
+          s->has_accept_textures =
+            nuvashalauncher_nbt_compound_get (c, "acceptTextures") != NULL;
+          s->accept_textures =
+            nuvashalauncher_nbt_compound_get_byte (c, "acceptTextures", 0);
+          s->has_hidden = nuvashalauncher_nbt_compound_get (c, "hidden") != NULL;
+          s->hidden = nuvashalauncher_nbt_compound_get_byte (c, "hidden", 0);
+          servers_page_entry_refresh_search_key (s);
+          g_ptr_array_add (servers, s);
         }
     }
 

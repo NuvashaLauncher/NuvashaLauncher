@@ -798,65 +798,6 @@ remove_instance_and_save (NuvashaLauncherInstanceManager *self,
   return TRUE;
 }
 
-/* Keep the model consistent with the filesystem. This deliberately checks
- * directories outside the normal nuvashalauncher instances root too, because users can
- * choose an arbitrary instance directory. */
-gboolean
-check_instance_directories (gpointer user_data)
-{
-  NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (user_data);
-  gboolean changed = FALSE;
-
-  for (guint i = g_list_model_get_n_items (G_LIST_MODEL (self->instances));
-       i > 0;
-       i--)
-    {
-      guint position = i - 1;
-      g_autoptr (NuvashaLauncherInstance) instance =
-        g_list_model_get_item (G_LIST_MODEL (self->instances), position);
-      g_autofree char *directory = instance_directory (instance);
-
-      if (g_file_test (directory, G_FILE_TEST_IS_DIR))
-        continue;
-
-      /* If the instance was moved with user data (e.g. username change or backup restore),
-       * check if it exists in the current instances directory before removing it,
-       * provided no other registered instance already owns that directory. */
-      g_autofree char *basename = g_path_get_basename (directory);
-      g_autofree char *migrated = g_build_filename (self->instances_dir, basename, NULL);
-      if (g_file_test (migrated, G_FILE_TEST_IS_DIR) &&
-          !instance_directory_is_used (self, instance, migrated))
-        {
-          g_autoptr (GError) error = NULL;
-          if (nuvashalauncher_instance_set_directory (instance, migrated, &error))
-            {
-              changed = TRUE;
-              g_debug ("migrated instance directory to: %s", migrated);
-              continue;
-            }
-        }
-
-      /* Only auto-remove instances managed under self->instances_dir. Instances
-       * stored on external or removable media must not be wiped when unmounted. */
-      if (!path_contains (self->instances_dir, directory))
-        continue;
-
-          g_list_store_remove (self->instances, position);
-      changed = TRUE;
-      g_debug ("removed instance whose directory disappeared: %s", directory);
-    }
-
-  if (changed)
-    {
-      g_autoptr (GError) error = NULL;
-      if (!nuvashalauncher_instance_manager_save (self, &error))
-        g_warning ("could not persist instance directory changes: %s",
-                   error->message);
-    }
-
-  return G_SOURCE_CONTINUE;
-}
-
 typedef enum {
   DIR_ACTION_KEEP,
   DIR_ACTION_MIGRATE,

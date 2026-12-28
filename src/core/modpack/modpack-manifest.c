@@ -365,43 +365,31 @@ nuvashalauncher_modpack_resolve (NuvashaLauncherModpack *modpack, GError **error
   return TRUE;
 }
 
-GPtrArray *
-nuvashalauncher_modpack_required_client_files (NuvashaLauncherModpack *modpack)
+static GPtrArray *
+client_files (NuvashaLauncherModpack *modpack, gboolean optional)
 {
-  GPtrArray *files = g_ptr_array_new_with_free_func (NULL);
-
+  GPtrArray *files = g_ptr_array_new ();
   g_return_val_if_fail (modpack != NULL, files);
 
   for (guint i = 0; i < modpack->files->len; i++)
     {
       NuvashaLauncherModpackFile *file = g_ptr_array_index (modpack->files, i);
-
-      /* A file with no env object belongs to what both sides can run:
-       * the client can run everything it is not told to refuse. */
-      if (file->env_client == NUVASHALAUNCHER_MODPACK_ENV_UNSUPPORTED ||
-          file->env_client == NUVASHALAUNCHER_MODPACK_ENV_OPTIONAL)
-        continue;
-
-      g_ptr_array_add (files, file);
+      /* Missing environment metadata defaults to required. */
+      if (file->env_client != NUVASHALAUNCHER_MODPACK_ENV_UNSUPPORTED &&
+          (file->env_client == NUVASHALAUNCHER_MODPACK_ENV_OPTIONAL) == optional)
+        g_ptr_array_add (files, file);
     }
-
   return files;
+}
+
+GPtrArray *
+nuvashalauncher_modpack_required_client_files (NuvashaLauncherModpack *modpack)
+{
+  return client_files (modpack, FALSE);
 }
 
 GPtrArray *
 nuvashalauncher_modpack_optional_client_files (NuvashaLauncherModpack *modpack)
 {
-  GPtrArray *files = g_ptr_array_new_with_free_func (NULL);
-
-  g_return_val_if_fail (modpack != NULL, files);
-
-  for (guint i = 0; i < modpack->files->len; i++)
-    {
-      NuvashaLauncherModpackFile *file = g_ptr_array_index (modpack->files, i);
-
-      if (file->env_client == NUVASHALAUNCHER_MODPACK_ENV_OPTIONAL)
-        g_ptr_array_add (files, file);
-    }
-
-  return files;
+  return client_files (modpack, TRUE);
 }

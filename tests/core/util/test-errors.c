@@ -59,136 +59,98 @@ test_error_domains_exhaustive (void)
   g_assert_cmpstr (nuvashalauncher_error_message (NULL), ==,
                    "The operation failed. Check the logs for more information.");
 
-  /* TLS Error */
-  g_autoptr (GError) tls_err = g_error_new_literal (G_TLS_ERROR, G_TLS_ERROR_BAD_CERTIFICATE, "cert failed");
-  g_assert_cmpstr (nuvashalauncher_error_message (tls_err), ==,
-                   "Secure connection failed. Check your system clock and network connection.");
+  const struct {
+    GQuark domain;
+    int code;
+    const char *diagnostic;
+    const char *expected;
+  } cases[] = {
+    { G_TLS_ERROR, G_TLS_ERROR_BAD_CERTIFICATE, "cert failed",
+      "Secure connection failed. Check your system clock and network connection." },
+    { JSON_PARSER_ERROR, JSON_PARSER_ERROR_PARSE, "parse error",
+      "The service returned an invalid response. Try again later." },
+    { G_SPAWN_ERROR, G_SPAWN_ERROR_NOENT, "spawn failed",
+      "The Java executable could not be used. Select a working Java runtime." },
+    { G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, "denied",
+      "Access was denied. Check the folder permissions." },
+    { G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "not found",
+      "The file or folder was not found. Check its location." },
+    { G_IO_ERROR, G_IO_ERROR_EXISTS, "exists",
+      "The destination already exists. Choose another location." },
+    { G_IO_ERROR, G_IO_ERROR_FAILED, "failed",
+      "The operation failed. Check the logs for more information." },
+    { G_IO_ERROR, G_IO_ERROR_CONNECTION_CLOSED, "closed",
+      "The connection failed. Check your internet connection and try again." },
+    { G_FILE_ERROR, G_FILE_ERROR_ACCES, "no access",
+      "Access was denied. Check the folder permissions." },
+    { G_FILE_ERROR, G_FILE_ERROR_NOSPC, "no space",
+      "There is not enough free disk space." },
+    { G_FILE_ERROR, G_FILE_ERROR_IO, "generic io",
+      "Could not read or write files. Check the location, permissions, and free disk space." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_EXPIRED, "exp",
+      "The sign-in request expired. Start again to get a new code." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_DECLINED, "dec",
+      "Sign-in was declined. Start again if you want to sign in." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NO_GAME, "nogame",
+      "This account does not own Minecraft: Java Edition." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NO_PROFILE, "noprof",
+      "Set up a Minecraft: Java Edition profile on minecraft.net, then try again." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NO_CLIENT_ID, "nocli",
+      "Microsoft sign-in is not configured in this build. Update the launcher." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_PROFILE, "xprof",
+      "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once with it, then sign in here again." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_FAMILY, "xfam",
+      "This is a child account. It must be added to a Microsoft family by an adult before it can play." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_COUNTRY, "xctry",
+      "Xbox Live is not available for the country this account is registered in." },
+    { NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_AGE, "xage",
+      "This account needs an adult to verify it before it can play." },
+    { NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP, "http",
+      "The service rejected the request. Try again later." },
+    { NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED, "rate",
+      "Too many requests. Wait a moment and try again." },
+    { NUVASHALAUNCHER_MODRINTH_ERROR, NUVASHALAUNCHER_MODRINTH_ERROR_NOT_FOUND, "nf",
+      "The requested file, project, or compatible version was not found." },
+    { NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED, "rate",
+      "Too many requests. Wait a moment and try again." },
+    { NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD, "dl",
+      "Pack could not be fetched" },
+    { NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_LOADER, "ldr",
+      "Could not install this mod loader. Choose another version or check the logs." },
+    { NUVASHALAUNCHER_LOADERS_ERROR, 1, "ldr",
+      "Could not install this mod loader. Choose another version or check the logs." },
+    { NUVASHALAUNCHER_JAVA_ERROR, 1, "java",
+      "The Java executable could not be used. Select a working Java runtime." },
+    { NUVASHALAUNCHER_MC_ERROR, 1, "mc",
+      "The game metadata is invalid or unavailable. Refresh the version list and try again." },
+    { NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_IO, "io",
+      "Could not read or write files. Check the location, permissions, and free disk space." },
+    { NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH, "path",
+      "The archive is invalid or unsafe. Download it again from a trusted source." },
+    { NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE, "the directory is already used",
+      "The destination already exists. Choose another location." },
+    { NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND, "nf",
+      "This instance is no longer available. Refresh the instance list." },
+    { NUVASHALAUNCHER_LAUNCH_ERROR, 1, "launch",
+      "Your instance settings are invalid. Check the selected version and JVM arguments." },
+    { NUVASHALAUNCHER_INSTANCE_ERROR, 1, "inst",
+      "Choose another instance name or directory." },
+    { NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO, "sett",
+      "Could not read or write files. Check the location, permissions, and free disk space." },
+    { NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID, "sett",
+      "One or more settings are invalid. Check your preferences and try again." },
+    { NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_IO, "accio",
+      "Could not access the account store. Check your system keyring and file permissions." },
+    { NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_INVALID, "custom invalid msg",
+      "custom invalid msg" },
+  };
 
-  /* JSON Parser Error */
-  g_autoptr (GError) json_err = g_error_new_literal (JSON_PARSER_ERROR, JSON_PARSER_ERROR_PARSE, "parse error");
-  g_assert_cmpstr (nuvashalauncher_error_message (json_err), ==,
-                   "The service returned an invalid response. Try again later.");
-
-  /* G_SPAWN_ERROR */
-  g_autoptr (GError) spawn_err = g_error_new_literal (G_SPAWN_ERROR, G_SPAWN_ERROR_NOENT, "spawn failed");
-  g_assert_cmpstr (nuvashalauncher_error_message (spawn_err), ==,
-                   "The Java executable could not be used. Select a working Java runtime.");
-
-  /* G_IO_ERROR codes */
-  g_autoptr (GError) io_perm = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, "denied");
-  g_assert_cmpstr (nuvashalauncher_error_message (io_perm), ==, "Access was denied. Check the folder permissions.");
-
-  g_autoptr (GError) io_nf = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "not found");
-  g_assert_cmpstr (nuvashalauncher_error_message (io_nf), ==, "The file or folder was not found. Check its location.");
-
-  g_autoptr (GError) io_exists = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_EXISTS, "exists");
-  g_assert_cmpstr (nuvashalauncher_error_message (io_exists), ==, "The destination already exists. Choose another location.");
-
-  g_autoptr (GError) io_fail = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_FAILED, "failed");
-  g_assert_cmpstr (nuvashalauncher_error_message (io_fail), ==, "The operation failed. Check the logs for more information.");
-
-  g_autoptr (GError) io_closed = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CONNECTION_CLOSED, "closed");
-  g_assert_cmpstr (nuvashalauncher_error_message (io_closed), ==, "The connection failed. Check your internet connection and try again.");
-
-  /* G_FILE_ERROR codes */
-  g_autoptr (GError) file_acc = g_error_new_literal (G_FILE_ERROR, G_FILE_ERROR_ACCES, "no access");
-  g_assert_cmpstr (nuvashalauncher_error_message (file_acc), ==, "Access was denied. Check the folder permissions.");
-
-  g_autoptr (GError) file_spc = g_error_new_literal (G_FILE_ERROR, G_FILE_ERROR_NOSPC, "no space");
-  g_assert_cmpstr (nuvashalauncher_error_message (file_spc), ==, "There is not enough free disk space.");
-
-  g_autoptr (GError) file_other = g_error_new_literal (G_FILE_ERROR, G_FILE_ERROR_IO, "generic io");
-  g_assert_cmpstr (nuvashalauncher_error_message (file_other), ==, "Could not read or write files. Check the location, permissions, and free disk space.");
-
-  /* NUVASHALAUNCHER_AUTH_ERROR codes */
-  g_autoptr (GError) auth_exp = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_EXPIRED, "exp");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_exp), ==, "The sign-in request expired. Start again to get a new code.");
-
-  g_autoptr (GError) auth_dec = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_DECLINED, "dec");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_dec), ==, "Sign-in was declined. Start again if you want to sign in.");
-
-  g_autoptr (GError) auth_nogame = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NO_GAME, "nogame");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_nogame), ==, "This account does not own Minecraft: Java Edition.");
-
-  g_autoptr (GError) auth_noprof = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NO_PROFILE, "noprof");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_noprof), ==, "Set up a Minecraft: Java Edition profile on minecraft.net, then try again.");
-
-  g_autoptr (GError) auth_nocli = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_NO_CLIENT_ID, "nocli");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_nocli), ==, "Microsoft sign-in is not configured in this build. Update the launcher.");
-
-  g_autoptr (GError) auth_xprof = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_PROFILE, "xprof");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_xprof), ==, "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once with it, then sign in here again.");
-
-  g_autoptr (GError) auth_xfam = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_FAMILY, "xfam");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_xfam), ==, "This is a child account. It must be added to a Microsoft family by an adult before it can play.");
-
-  g_autoptr (GError) auth_xctry = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_COUNTRY, "xctry");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_xctry), ==, "Xbox Live is not available for the country this account is registered in.");
-
-  g_autoptr (GError) auth_xage = g_error_new_literal (NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_AGE, "xage");
-  g_assert_cmpstr (nuvashalauncher_error_message (auth_xage), ==, "This account needs an adult to verify it before it can play.");
-
-  /* NUVASHALAUNCHER_DOWNLOAD_ERROR codes */
-  g_autoptr (GError) dl_http = g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP, "http");
-  g_assert_cmpstr (nuvashalauncher_error_message (dl_http), ==, "The service rejected the request. Try again later.");
-
-  g_autoptr (GError) dl_rate = g_error_new_literal (NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED, "rate");
-  g_assert_cmpstr (nuvashalauncher_error_message (dl_rate), ==, "Too many requests. Wait a moment and try again.");
-
-  /* NUVASHALAUNCHER_MODRINTH_ERROR codes */
-  g_autoptr (GError) mr_nf = g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR, NUVASHALAUNCHER_MODRINTH_ERROR_NOT_FOUND, "nf");
-  g_assert_cmpstr (nuvashalauncher_error_message (mr_nf), ==, "The requested file, project, or compatible version was not found.");
-
-  /* NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR */
-  g_autoptr (GError) ms_rate = g_error_new_literal (NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED, "rate");
-  g_assert_cmpstr (nuvashalauncher_error_message (ms_rate), ==, "Too many requests. Wait a moment and try again.");
-
-  /* NUVASHALAUNCHER_MODPACK_ERROR */
-  g_autoptr (GError) mp_dl = g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD, "dl");
-  g_assert_cmpstr (nuvashalauncher_error_message (mp_dl), ==, "Pack could not be fetched");
-
-  g_autoptr (GError) mp_load = g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_LOADER, "ldr");
-  g_assert_cmpstr (nuvashalauncher_error_message (mp_load), ==, "Could not install this mod loader. Choose another version or check the logs.");
-
-  /* Other subsystems */
-  g_autoptr (GError) loaders_err = g_error_new_literal (NUVASHALAUNCHER_LOADERS_ERROR, 1, "ldr");
-  g_assert_cmpstr (nuvashalauncher_error_message (loaders_err), ==, "Could not install this mod loader. Choose another version or check the logs.");
-
-  g_autoptr (GError) java_err = g_error_new_literal (NUVASHALAUNCHER_JAVA_ERROR, 1, "java");
-  g_assert_cmpstr (nuvashalauncher_error_message (java_err), ==, "The Java executable could not be used. Select a working Java runtime.");
-
-  g_autoptr (GError) mc_err = g_error_new_literal (NUVASHALAUNCHER_MC_ERROR, 1, "mc");
-  g_assert_cmpstr (nuvashalauncher_error_message (mc_err), ==, "The game metadata is invalid or unavailable. Refresh the version list and try again.");
-
-  g_autoptr (GError) r_io = g_error_new_literal (NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_IO, "io");
-  g_assert_cmpstr (nuvashalauncher_error_message (r_io), ==, "Could not read or write files. Check the location, permissions, and free disk space.");
-
-  g_autoptr (GError) r_path = g_error_new_literal (NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH, "path");
-  g_assert_cmpstr (nuvashalauncher_error_message (r_path), ==, "The archive is invalid or unsafe. Download it again from a trusted source.");
-
-  g_autoptr (GError) im_used = g_error_new_literal (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE, "the directory is already used");
-  g_assert_cmpstr (nuvashalauncher_error_message (im_used), ==, "The destination already exists. Choose another location.");
-
-  g_autoptr (GError) im_nf = g_error_new_literal (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND, "nf");
-  g_assert_cmpstr (nuvashalauncher_error_message (im_nf), ==, "This instance is no longer available. Refresh the instance list.");
-
-  g_autoptr (GError) launch_err = g_error_new_literal (NUVASHALAUNCHER_LAUNCH_ERROR, 1, "launch");
-  g_assert_cmpstr (nuvashalauncher_error_message (launch_err), ==, "Your instance settings are invalid. Check the selected version and JVM arguments.");
-
-  g_autoptr (GError) inst_err = g_error_new_literal (NUVASHALAUNCHER_INSTANCE_ERROR, 1, "inst");
-  g_assert_cmpstr (nuvashalauncher_error_message (inst_err), ==, "Choose another instance name or directory.");
-
-  g_autoptr (GError) sett_io = g_error_new_literal (NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO, "sett");
-  g_assert_cmpstr (nuvashalauncher_error_message (sett_io), ==, "Could not read or write files. Check the location, permissions, and free disk space.");
-
-  g_autoptr (GError) sett_inv = g_error_new_literal (NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID, "sett");
-  g_assert_cmpstr (nuvashalauncher_error_message (sett_inv), ==, "One or more settings are invalid. Check your preferences and try again.");
-
-  g_autoptr (GError) acc_io = g_error_new_literal (NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_IO, "accio");
-  g_assert_cmpstr (nuvashalauncher_error_message (acc_io), ==, "Could not access the account store. Check your system keyring and file permissions.");
-
-  g_autoptr (GError) acc_inv = g_error_new_literal (NUVASHALAUNCHER_ACCOUNTS_ERROR, NUVASHALAUNCHER_ACCOUNTS_ERROR_INVALID, "custom invalid msg");
-  g_assert_cmpstr (nuvashalauncher_error_message (acc_inv), ==, "custom invalid msg");
+  for (gsize i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autoptr (GError) error =
+        g_error_new_literal (cases[i].domain, cases[i].code, cases[i].diagnostic);
+      g_assert_cmpstr (nuvashalauncher_error_message (error), ==, cases[i].expected);
+    }
 }
 
 static void

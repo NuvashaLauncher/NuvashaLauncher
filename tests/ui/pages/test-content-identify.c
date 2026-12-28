@@ -271,8 +271,10 @@ test_identification (guint count, gboolean fallback)
   GSList *uris = soup_server_get_uris (server);
   g_autofree char *url = g_strdup_printf ("http://127.0.0.1:%d/v2", g_uri_get_port (uris->data));
   g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
-  nuvashalauncher_modrinth_set_base_url (url);
-  nuvashalauncher_curseforge_set_base_url (url);
+  nuvashalauncher_modrinth_client_set_base_url (
+    nuvashalauncher_modrinth_client_get_default (), url);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), url);
   if (fallback)
     nuvashalauncher_curseforge_set_api_key ("test-only");
   g_autoptr (NuvashaLauncherContentPage) page = g_object_ref_sink (
@@ -314,8 +316,10 @@ test_identification (guint count, gboolean fallback)
   g_assert_cmpuint (catalog.titles, ==, 1);
   flush_dirty_index_files (page);
   g_clear_object (&page);
-  nuvashalauncher_modrinth_set_base_url (NULL);
-  nuvashalauncher_curseforge_set_base_url (NULL);
+  nuvashalauncher_modrinth_client_set_base_url (
+    nuvashalauncher_modrinth_client_get_default (), NULL);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), NULL);
   if (fallback)
     nuvashalauncher_curseforge_set_api_key (NULL);
   for (guint i = 0; i < count; i++)

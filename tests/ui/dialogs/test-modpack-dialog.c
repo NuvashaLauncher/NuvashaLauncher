@@ -118,7 +118,8 @@ test_remote_files (void)
   GSList *uris = soup_server_get_uris (server);
   g_autofree char *base = g_strdup_printf ("http://127.0.0.1:%d/v1", g_uri_get_port (uris->data));
   g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
-  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base);
   nuvashalauncher_curseforge_set_api_key ("test-only");
   g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (root);
   nuvashalauncher_download_modpack_import_curseforge_zip (manager, path);
@@ -134,7 +135,8 @@ test_remote_files (void)
   g_autoptr (NuvashaLauncherModpackMetadata) meta = nuvashalauncher_modpack_metadata_read (dir);
   g_assert_nonnull (meta);
   g_assert_cmpuint (meta->files->len, ==, 3);
-  nuvashalauncher_curseforge_set_base_url (NULL);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), NULL);
   nuvashalauncher_curseforge_set_api_key (NULL);
   remove_recursive (root);
 }
@@ -312,7 +314,8 @@ test_curseforge_update (NuvashaLauncherInstanceManager *manager,
   g_assert_true (g_file_test (added, G_FILE_TEST_IS_REGULAR));
   g_assert_false (g_file_test (old, G_FILE_TEST_EXISTS));
   g_autofree char *base = g_uri_resolve_relative (url, "/v1", 0, NULL);
-  nuvashalauncher_curseforge_set_base_url (base);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base);
   nuvashalauncher_curseforge_set_api_key ("test-only");
   test_instance_actions (page);
   g_autoptr (NuvashaLauncherModpackMetadata) installed =
@@ -322,7 +325,8 @@ test_curseforge_update (NuvashaLauncherInstanceManager *manager,
   g_autofree char *preserved = NULL;
   g_assert_true (g_file_get_contents (personal, &preserved, NULL, NULL));
   g_assert_cmpstr (preserved, ==, "custom");
-  nuvashalauncher_curseforge_set_base_url (NULL);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), NULL);
   nuvashalauncher_curseforge_set_api_key (NULL);
 }
 

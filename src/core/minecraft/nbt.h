@@ -75,6 +75,9 @@ NuvashaLauncherNbtTag *nuvashalauncher_nbt_compound_get (
     const NuvashaLauncherNbtTag *compound, const char *name);
 void nuvashalauncher_nbt_compound_set (NuvashaLauncherNbtTag *compound,
                                        NuvashaLauncherNbtTag *child);
+/* Borrowed list items, or NULL for a missing or non-list tag. */
+GPtrArray *nuvashalauncher_nbt_compound_get_list (const NuvashaLauncherNbtTag *compound,
+                                                  const char *name);
 const char *nuvashalauncher_nbt_compound_get_string (
     const NuvashaLauncherNbtTag *compound, const char *name);
 gint8 nuvashalauncher_nbt_compound_get_byte (

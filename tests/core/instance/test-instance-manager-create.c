@@ -583,7 +583,9 @@ test_migrated_instance_directory (void)
   g_object_unref (instance);
 
   /* check_instance_directories should not delete this portable instance */
-  check_instance_directories (manager);
+  check_instance_directories_async (manager);
+  while (manager->dir_check_in_flight)
+    g_main_context_iteration (NULL, TRUE);
   g_assert_cmpuint (manager_count (manager), ==, 1);
 
   remove_recursive (data_dir);

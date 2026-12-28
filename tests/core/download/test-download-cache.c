@@ -86,9 +86,7 @@ test_cached_reuse (void)
   g_assert_cmpmem (contents, FILE_BODY_SIZE, fixture.file_body->str,
                    fixture.file_body->len);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - a matching cache skips the download\n");
 }
@@ -120,9 +118,7 @@ test_global_file_cache_reuse (void)
   async_run_wait (&run);
   g_assert_true (call.success);
   g_assert_cmpuint (fixture.hits, ==, 1);
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - verified global files are reused across destinations\n");
 }
@@ -157,9 +153,7 @@ test_corrupt_cache_redownload (void)
                    fixture.file_body->len);
   g_assert_cmpuint (dir_entry_count (dir), ==, 1);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
 
   g_print ("ok - a corrupt cache entry is downloaded again\n");
 }
@@ -195,9 +189,7 @@ test_destination_symlink_is_not_replaced (void)
   g_assert_cmpmem (contents, FILE_BODY_SIZE, fixture.file_body->str,
                    fixture.file_body->len);
 
-  async_call_clear (&call);
-  async_run_clear (&run);
-  remove_test_dir (dir);
+  clear_download_test (&call, &run, dir);
   g_print ("ok - a download does not follow a destination symlink\n");
 }
 

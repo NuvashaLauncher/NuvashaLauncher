@@ -161,13 +161,6 @@ nuvashalauncher_curseforge_has_api_key (void)
     nuvashalauncher_curseforge_client_get_default ());
 }
 
-void
-nuvashalauncher_curseforge_set_base_url (const char *base_url)
-{
-  nuvashalauncher_curseforge_client_set_base_url (
-    nuvashalauncher_curseforge_client_get_default (), base_url);
-}
-
 const char *
 nuvashalauncher_curseforge_get_base_url (void)
 {

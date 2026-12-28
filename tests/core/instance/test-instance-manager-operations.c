@@ -76,6 +76,17 @@ change_directory_finished (GObject *source, GAsyncResult *result,
   g_main_loop_quit (call->loop);
 }
 
+static NuvashaLauncherInstance *
+create_vanilla_instance (NuvashaLauncherInstanceManager *manager, const char *name)
+{
+  g_autoptr (GError) error = NULL;
+  NuvashaLauncherInstance *instance = nuvashalauncher_instance_manager_create (
+    manager, name, NULL, "1.21.1", NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (instance);
+  return instance;
+}
+
 static void
 test_rename (void)
 {
@@ -85,11 +96,7 @@ test_rename (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_create (manager, "Original", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
+  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Original");
 
   g_assert_true (nuvashalauncher_instance_manager_rename (manager, instance,
                                               "  Renamed Pack  ", &error));
@@ -288,11 +295,7 @@ test_duplicate_without_directory (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_create (manager, "Vanishing", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
+  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Vanishing");
 
   g_autofree char *directory = prop_string (instance, "directory");
   g_autofree char *instances_root =
@@ -341,11 +344,7 @@ test_delete_metadata_only (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_create (manager, "Kept", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
+  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Kept");
 
   g_autofree char *directory = prop_string (instance, "directory");
 
@@ -383,11 +382,7 @@ test_delete_with_directory (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_create (manager, "Gone", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
+  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Gone");
 
   g_autofree char *directory = prop_string (instance, "directory");
   g_autofree char *level_path =
@@ -461,11 +456,7 @@ test_open_folder_without_directory (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_create (manager, "Folderless", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
+  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Folderless");
 
   g_autofree char *directory = prop_string (instance, "directory");
   g_autofree char *icon = g_build_filename (directory, "icon.png", NULL);
@@ -646,11 +637,7 @@ test_change_directory_moves_files (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_create (manager, "Mover", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
+  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Mover");
 
   g_autofree char *old_directory = prop_string (instance, "directory");
   g_autofree char *save_path = g_build_filename (old_directory, "world",
@@ -748,11 +735,7 @@ test_change_directory_failure_keeps_everything (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager =
     nuvashalauncher_instance_manager_new (data_dir);
 
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_manager_create (manager, "Keeper", NULL, "1.21.1",
-                                 NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
-  g_assert_no_error (error);
-  g_assert_nonnull (instance);
+  NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Keeper");
 
   g_autofree char *old_directory = prop_string (instance, "directory");
   g_autofree char *level =

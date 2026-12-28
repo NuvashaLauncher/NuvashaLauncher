@@ -103,22 +103,22 @@ test_parse_banner_modern (void)
   g_autofree char *vendor = NULL;
   int major = 0;
 
-  g_assert_true (nuvashalauncher_java_parse_version (report_openjdk_25, -1, &major,
-                                         &arch, &vendor));
+  g_assert_true (nuvashalauncher_java_parse_version_full (report_openjdk_25, -1, &major,
+                                         &arch, &vendor, NULL, NULL));
   g_assert_cmpint (major, ==, 25);
   g_assert_cmpstr (arch, ==, "64-bit");
   g_assert_cmpstr (vendor, ==, "OpenJDK");
 
   g_clear_pointer (&arch, g_free);
   g_clear_pointer (&vendor, g_free);
-  g_assert_true (nuvashalauncher_java_parse_version (report_openjdk_21, -1, &major,
-                                         &arch, &vendor));
+  g_assert_true (nuvashalauncher_java_parse_version_full (report_openjdk_21, -1, &major,
+                                         &arch, &vendor, NULL, NULL));
   g_assert_cmpint (major, ==, 21);
 
   g_clear_pointer (&arch, g_free);
   g_clear_pointer (&vendor, g_free);
-  g_assert_true (nuvashalauncher_java_parse_version (report_openjdk_17, -1, &major,
-                                         &arch, &vendor));
+  g_assert_true (nuvashalauncher_java_parse_version_full (report_openjdk_17, -1, &major,
+                                         &arch, &vendor, NULL, NULL));
   g_assert_cmpint (major, ==, 17);
 }
 
@@ -129,8 +129,8 @@ test_parse_banner_legacy_1_8 (void)
   g_autofree char *vendor = NULL;
   int major = 0;
 
-  g_assert_true (nuvashalauncher_java_parse_version (report_oracle_18, -1, &major,
-                                         &arch, &vendor));
+  g_assert_true (nuvashalauncher_java_parse_version_full (report_oracle_18, -1, &major,
+                                         &arch, &vendor, NULL, NULL));
   g_assert_cmpint (major, ==, 8);
   g_assert_cmpstr (arch, ==, "64-bit");
   g_assert_cmpstr (vendor, ==, "Java(TM) SE");
@@ -143,8 +143,8 @@ test_parse_show_settings_picks_os_arch (void)
   g_autofree char *vendor = NULL;
   int major = 0;
 
-  g_assert_true (nuvashalauncher_java_parse_version (report_with_settings, -1, &major,
-                                         &arch, &vendor));
+  g_assert_true (nuvashalauncher_java_parse_version_full (report_with_settings, -1, &major,
+                                         &arch, &vendor, NULL, NULL));
   g_assert_cmpint (major, ==, 21);
   g_assert_cmpstr (arch, ==, "amd64");
   g_assert_cmpstr (vendor, ==, "OpenJDK");
@@ -159,16 +159,16 @@ test_parse_odd_reports_still_parse (void)
 
   /* No "Runtime Environment" phrasing at all: the parser keeps what
    * it has instead of failing. */
-  g_assert_true (nuvashalauncher_java_parse_version (report_adoptium, -1, &major,
-                                         &arch, &vendor));
+  g_assert_true (nuvashalauncher_java_parse_version_full (report_adoptium, -1, &major,
+                                         &arch, &vendor, NULL, NULL));
   g_assert_cmpint (major, ==, 17);
   g_assert_null (vendor);
 
-  g_assert_false (nuvashalauncher_java_parse_version ("hello\nworld\n", -1, &major,
-                                          &arch, &vendor));
-  g_assert_false (nuvashalauncher_java_parse_version ("", -1, &major, &arch, &vendor));
-  g_assert_false (nuvashalauncher_java_parse_version ("java version \"\"\n", -1, &major,
-                                          &arch, &vendor));
+  g_assert_false (nuvashalauncher_java_parse_version_full ("hello\nworld\n", -1, &major,
+                                          &arch, &vendor, NULL, NULL));
+  g_assert_false (nuvashalauncher_java_parse_version_full ("", -1, &major, &arch, &vendor, NULL, NULL));
+  g_assert_false (nuvashalauncher_java_parse_version_full ("java version \"\"\n", -1, &major,
+                                          &arch, &vendor, NULL, NULL));
 }
 
 /* ---------------------------------------------------------- *

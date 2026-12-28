@@ -56,6 +56,7 @@ NuvashaLauncherTaskScope *nuvashalauncher_modrinth_updates_by_hashes_url_async (
   GPtrArray                  *hashes,
   const char                 *minecraft_version,
   const char                 *loader,
+  const char                 *channel,
   GAsyncReadyCallback         callback,
   gpointer                    user_data);
 
