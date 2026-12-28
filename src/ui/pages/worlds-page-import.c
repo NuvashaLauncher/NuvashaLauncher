@@ -189,25 +189,28 @@ write_archive_entry_to_path (struct archive *a, const char *target,
   return TRUE;
 }
 
-static gboolean
-extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
+static struct archive *
+open_world_archive (const char *zip_path, GError **error)
 {
   struct archive *a = archive_read_new ();
   archive_read_support_format_all (a);
   archive_read_support_filter_all (a);
 
-  if (archive_read_open_filename (a, zip_path, 10240) != ARCHIVE_OK)
-    {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                           archive_error_string (a) != NULL
-                             ? archive_error_string (a)
-                             : "Archive error");
-      archive_read_free (a);
-      return FALSE;
-    }
+  if (archive_read_open_filename (a, zip_path, 10240) == ARCHIVE_OK)
+    return a;
 
-  /* Detect whether level.dat sits at root or inside a single top-level dir. */
-  g_autofree char *prefix = NULL;
+  const char *message = archive_error_string (a);
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, message ? message : "Archive error");
+  archive_read_free (a);
+  return NULL;
+}
+
+static gboolean
+find_world_prefix (const char *zip_path, char **prefix, GError **error)
+{
+  struct archive *a = open_world_archive (zip_path, error);
+  if (a == NULL)
+    return FALSE;
   gboolean found_root_level = FALSE;
   struct archive_entry *entry = NULL;
 
@@ -222,17 +225,26 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
           break;
         }
       const char *slash = strchr (p, '/');
-      if (slash != NULL && g_strcmp0 (slash + 1, NUVASHALAUNCHER_WORLD_LEVEL_FILE) == 0 && prefix == NULL)
-        prefix = g_strndup (p, (gsize) (slash - p + 1));
+      if (slash != NULL && g_strcmp0 (slash + 1, NUVASHALAUNCHER_WORLD_LEVEL_FILE) == 0 && *prefix == NULL)
+        *prefix = g_strndup (p, (gsize) (slash - p + 1));
     }
   archive_read_free (a);
 
-  if (!found_root_level && prefix == NULL)
+  if (!found_root_level && *prefix == NULL)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
                            "Archive does not contain a Minecraft world (level.dat missing)");
       return FALSE;
     }
+  return TRUE;
+}
+
+static gboolean
+extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
+{
+  g_autofree char *prefix = NULL;
+  if (!find_world_prefix (zip_path, &prefix, error))
+    return FALSE;
 
   g_autofree char *base = g_path_get_basename (zip_path);
   char *dot = strrchr (base, '.');
@@ -252,20 +264,14 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
       return FALSE;
     }
 
-  a = archive_read_new ();
-  archive_read_support_format_all (a);
-  archive_read_support_filter_all (a);
-  if (archive_read_open_filename (a, zip_path, 10240) != ARCHIVE_OK)
+  struct archive *a = open_world_archive (zip_path, error);
+  if (a == NULL)
     {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                           archive_error_string (a) != NULL
-                             ? archive_error_string (a)
-                             : "Archive error");
-      archive_read_free (a);
       nuvashalauncher_fs_remove_tree (dest_dir);
       return FALSE;
     }
 
+  struct archive_entry *entry = NULL;
   gboolean ok = TRUE;
   guint64 total_bytes = 0;
   while (archive_read_next_header (a, &entry) == ARCHIVE_OK)
@@ -279,17 +285,10 @@ extract_world_zip (const char *zip_path, const char *saves_dir, GError **error)
             continue;
           p += strlen (prefix);
         }
-      while (*p == '/')
-        p++;
-      if (*p == '\0')
-        continue;
-
-      /* Trim trailing slash on directory entries before path validation. */
+      p += strspn (p, "/");
       gsize plen = strlen (p);
       while (plen > 0 && p[plen - 1] == '/')
         plen--;
-      if (plen == 0)
-        continue;
       g_autofree char *rel = g_strndup (p, plen);
       if (!nuvashalauncher_fs_archive_path_is_safe (rel))
         continue;

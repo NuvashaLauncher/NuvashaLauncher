@@ -371,7 +371,7 @@ parse_file_object (JsonObject *obj)
   f->file_name = g_strdup (raw_name);
   f->download_url = g_strdup (nuvashalauncher_json_nonempty_string (obj, "downloadUrl")); /* NULL when blocked */
   f->date_published = g_strdup (nuvashalauncher_json_nonempty_string (obj, "fileDate"));
-  if (f->date_published != NULL && f->date_published[0] != '\0')
+  if (f->date_published != NULL)
     {
       g_autoptr (GDateTime) dt = g_date_time_new_from_iso8601 (f->date_published, NULL);
       if (dt != NULL)
@@ -387,75 +387,38 @@ parse_file_object (JsonObject *obj)
   f->game_versions = g_ptr_array_new_with_free_func (g_free);
   f->dependencies = g_ptr_array_new_with_free_func (g_free);
 
-  if (json_object_has_member (obj, "hashes"))
+  JsonArray *hashes = nuvashalauncher_json_object_get_array (obj, "hashes");
+  for (guint i = 0; hashes && i < json_array_get_length (hashes); i++)
     {
-      JsonNode *hn = json_object_get_member (obj, "hashes");
-      if (hn != NULL && JSON_NODE_HOLDS_ARRAY (hn))
-        {
-          JsonArray *ha = json_node_get_array (hn);
-          for (guint i = 0; i < json_array_get_length (ha); i++)
-            {
-              JsonNode *elem = json_array_get_element (ha, i);
-              if (elem != NULL && JSON_NODE_HOLDS_OBJECT (elem))
-                {
-                  JsonObject *ho = json_node_get_object (elem);
-                  if (opt_int (ho, "algo", 0) == 1) /* SHA-1 */
-                    {
-                      g_free (f->sha1);
-                      f->sha1 = g_strdup (nuvashalauncher_json_nonempty_string (ho, "value"));
-                    }
-                }
-            }
-        }
+      JsonObject *hash = nuvashalauncher_json_object_of (json_array_get_element (hashes, i));
+      if (opt_int (hash, "algo", 0) == 1)
+        g_set_str (&f->sha1, nuvashalauncher_json_nonempty_string (hash, "value"));
     }
 
-  if (json_object_has_member (obj, "gameVersions"))
+  JsonArray *versions = nuvashalauncher_json_object_get_array (obj, "gameVersions");
+  for (guint i = 0; versions && i < json_array_get_length (versions); i++)
     {
-      JsonNode *gn = json_object_get_member (obj, "gameVersions");
-      if (gn != NULL && JSON_NODE_HOLDS_ARRAY (gn))
-        {
-          JsonArray *ga = json_node_get_array (gn);
-          for (guint i = 0; i < json_array_get_length (ga); i++)
-            {
-              JsonNode *elem = json_array_get_element (ga, i);
-              if (elem != NULL && JSON_NODE_HOLDS_VALUE (elem) &&
-                  json_node_get_value_type (elem) == G_TYPE_STRING)
-                {
-                  const char *gv = json_node_get_string (elem);
-                  if (gv != NULL && gv[0] != '\0')
-                    g_ptr_array_add (f->game_versions, g_strdup (gv));
-                }
-            }
-        }
+      JsonNode *node = json_array_get_element (versions, i);
+      if (!JSON_NODE_HOLDS_VALUE (node) || json_node_get_value_type (node) != G_TYPE_STRING)
+        continue;
+      const char *version = json_node_get_string (node);
+      if (version && *version)
+        g_ptr_array_add (f->game_versions, g_strdup (version));
     }
 
-  if (json_object_has_member (obj, "dependencies"))
+  JsonArray *deps = nuvashalauncher_json_object_get_array (obj, "dependencies");
+  for (guint i = 0; deps && i < json_array_get_length (deps); i++)
     {
-      JsonNode *dn = json_object_get_member (obj, "dependencies");
-      if (dn != NULL && JSON_NODE_HOLDS_ARRAY (dn))
-        {
-          JsonArray *da = json_node_get_array (dn);
-          for (guint i = 0; i < json_array_get_length (da); i++)
-            {
-              JsonNode *elem = json_array_get_element (da, i);
-              if (elem != NULL && JSON_NODE_HOLDS_OBJECT (elem))
-                {
-                  JsonObject *dep_obj = json_node_get_object (elem);
-                  gint64 dep_mod = opt_int (dep_obj, "modId", 0);
-                  gint64 rel = opt_int (dep_obj, "relationType", 0);
-                  if (dep_mod > 0 && rel > 0)
-                    {
-                      NuvashaLauncherCurseforgeDependency *dep =
-                        g_new0 (NuvashaLauncherCurseforgeDependency, 1);
-                      dep->mod_id = (guint) dep_mod;
-                      dep->relation_type = (guint) rel;
-                      g_ptr_array_add (f->dependencies, dep);
-                    }
-                }
-            }
-        }
+      JsonObject *item = nuvashalauncher_json_object_of (json_array_get_element (deps, i));
+      gint64 mod = opt_int (item, "modId", 0);
+      gint64 relation = opt_int (item, "relationType", 0);
+      if (mod <= 0 || relation <= 0)
+        continue;
+      NuvashaLauncherCurseforgeDependency *dep = g_new0 (NuvashaLauncherCurseforgeDependency, 1);
+      dep->mod_id = (guint) mod;
+      dep->relation_type = (guint) relation;
+      g_ptr_array_add (f->dependencies, dep);
     }
-
   return f;
 }
 

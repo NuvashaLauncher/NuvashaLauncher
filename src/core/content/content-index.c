@@ -4,6 +4,7 @@
 
 #include "content-index.h"
 #include "util/task.h"
+#include "util/json.h"
 #include "util/fs.h"
 #include "content-files.h"
 
@@ -147,6 +148,23 @@ read_dependencies (JsonObject *object, NuvashaLauncherContentIndexEntry *entry)
     }
 }
 
+/* Index integers must be stored as JSON integers, never rounded from doubles. */
+static gint64
+index_integer (JsonObject *object, const char *key)
+{
+  JsonNode *node = object != NULL ? json_object_get_member (object, key) : NULL;
+  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) || json_node_get_value_type (node) != G_TYPE_INT64)
+    return 0;
+  return json_node_get_int (node);
+}
+
+static char *
+index_string (JsonObject *object, const char *key, const char *fallback)
+{
+  const char *value = nuvashalauncher_json_nonempty_string (object, key);
+  return g_strdup (value != NULL ? value : fallback);
+}
+
 static NuvashaLauncherContentIndexEntry *
 entry_from_object (const char *key, const char *folder, JsonObject *object, GError **error)
 {
@@ -165,92 +183,35 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
       return NULL;
     }
 
-  {
-    JsonNode *node = json_object_get_member (object, "size");
-    if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-        json_node_get_value_type (node) == G_TYPE_INT64)
-      {
-        gint64 val = json_node_get_int (node);
-        if (val >= 0)
-          entry->size = (guint64) val;
-      }
-    node = json_object_get_member (object, "mtime_usec");
-    if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-        json_node_get_value_type (node) == G_TYPE_INT64)
-      entry->mtime_usec = json_node_get_int (node);
+  gint64 size = index_integer (object, "size");
+  entry->size = size > 0 ? (guint64) size : 0;
+  entry->mtime_usec = index_integer (object, "mtime_usec");
 
-    JsonNode *hashes_node = json_object_get_member (object, "hashes");
-    if (hashes_node != NULL && JSON_NODE_HOLDS_OBJECT (hashes_node))
-      {
-        JsonObject *hashes = json_node_get_object (hashes_node);
-        entry->hash = g_strdup (json_object_get_string_member_with_default (
-          hashes, "sha1", ""));
-        entry->hash512 = g_strdup (json_object_get_string_member_with_default (
-          hashes, "sha512", ""));
-        node = json_object_get_member (hashes, "murmur2");
-        if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-            json_node_get_value_type (node) == G_TYPE_INT64)
-          {
-            gint64 fp = json_node_get_int (node);
-            if (fp > 0 && fp <= G_MAXUINT32)
-              entry->murmur2 = (guint32) fp;
-          }
-      }
-    else
-      {
-        entry->hash = g_strdup ("");
-        entry->hash512 = g_strdup ("");
-      }
-  }
-  entry->download_url = g_strdup (json_object_get_string_member_with_default (
-    object, "download_url", ""));
-  entry->env_client = g_strdup (json_object_get_string_member_with_default (
-    object, "env_client", "required"));
-  if (entry->env_client == NULL || *entry->env_client == '\0')
-    {
-      g_free (entry->env_client);
-      entry->env_client = g_strdup ("required");
-    }
-  entry->env_server = g_strdup (json_object_get_string_member_with_default (
-    object, "env_server", "required"));
-  if (entry->env_server == NULL || *entry->env_server == '\0')
-    {
-      g_free (entry->env_server);
-      entry->env_server = g_strdup ("required");
-    }
-  entry->project_id = g_strdup (json_object_get_string_member_with_default (
-    object, "project_id", ""));
-  {
-    const char *prov = json_object_get_string_member_with_default (object, "provider", "");
-    if (*prov != '\0')
-      entry->provider = g_strdup (prov);
-    else if (entry->project_id != NULL && *entry->project_id != '\0')
-      entry->provider = g_strdup (INDEX_PROVIDER);
-    else
-      entry->provider = g_strdup ("");
-  }
-  entry->local_id = g_strdup (json_object_get_string_member_with_default (
-    object, "local_id", ""));
-  entry->local_version = g_strdup (json_object_get_string_member_with_default (
-    object, "local_version", ""));
-  entry->project_name = g_strdup (json_object_get_string_member_with_default (
-    object, "project_name", ""));
-  entry->icon_url = g_strdup (json_object_get_string_member_with_default (
-    object, "icon_url", ""));
-  entry->description = g_strdup (json_object_get_string_member_with_default (
-    object, "description", ""));
-  entry->authors = g_strdup (json_object_get_string_member_with_default (
-    object, "authors", ""));
-  entry->homepage = g_strdup (json_object_get_string_member_with_default (
-    object, "homepage", ""));
-  entry->license = g_strdup (json_object_get_string_member_with_default (
-    object, "license", ""));
+  JsonObject *hashes = nuvashalauncher_json_object_get_object (object, "hashes");
+  entry->hash = index_string (hashes, "sha1", "");
+  entry->hash512 = index_string (hashes, "sha512", "");
+  gint64 fp = index_integer (hashes, "murmur2");
+  if (fp > 0 && fp <= G_MAXUINT32)
+    entry->murmur2 = (guint32) fp;
+
+  entry->download_url = index_string (object, "download_url", "");
+  entry->env_client = index_string (object, "env_client", "required");
+  entry->env_server = index_string (object, "env_server", "required");
+  entry->project_id = index_string (object, "project_id", "");
+  entry->provider = index_string (object, "provider", *entry->project_id ? INDEX_PROVIDER : "");
+  entry->local_id = index_string (object, "local_id", "");
+  entry->local_version = index_string (object, "local_version", "");
+  entry->project_name = index_string (object, "project_name", "");
+  entry->icon_url = index_string (object, "icon_url", "");
+  entry->description = index_string (object, "description", "");
+  entry->authors = index_string (object, "authors", "");
+  entry->homepage = index_string (object, "homepage", "");
+  entry->license = index_string (object, "license", "");
   entry->update_locked = json_object_get_boolean_member_with_default (
     object, "update_locked", FALSE);
   entry->metadata_checked = json_object_get_boolean_member_with_default (
     object, "metadata_checked", FALSE);
-  entry->local_icon_member = g_strdup (
-    json_object_get_string_member_with_default (object, "local_icon_member", ""));
+  entry->local_icon_member = index_string (object, "local_icon_member", "");
   {
     const char *raw_icon = json_object_get_string_member_with_default (
       object, "local_icon_path", "");
@@ -260,10 +221,8 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
     else
       entry->local_icon_path = g_strdup (raw_icon);
   }
-  entry->version_id = g_strdup (json_object_get_string_member_with_default (
-    object, "version_id", ""));
-  entry->version_name = g_strdup (json_object_get_string_member_with_default (
-    object, "version_name", ""));
+  entry->version_id = index_string (object, "version_id", "");
+  entry->version_name = index_string (object, "version_name", "");
   entry->provided_ids = g_ptr_array_new_with_free_func (g_free);
   entry->required_dependencies = g_ptr_array_new_with_free_func (g_free);
   entry->optional_dependencies = g_ptr_array_new_with_free_func (g_free);
