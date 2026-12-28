@@ -66,31 +66,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft ei antanut koodia, jolla olisi voinut kirjautua sisään"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM lataukset"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1fk lataukset"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s latausta"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s · kirjoittaja %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "kirjoittaja %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -378,26 +353,6 @@ msgid "The requested dependency versions conflict."
 msgstr "Riippuvuuksien vaaditut versiot ovat ristiriidassa keskenään."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr ""
-"Se ei toimi yhdessä kohteen %s kanssa, joka tällä instanssilla jo on.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Konfliktit\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s asennetaan"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s “%s”"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "Riippuvuuden vaadittu versio ei ole saatavilla tälle instanssille."
 
@@ -408,12 +363,12 @@ msgstr "Tämä projekti ei julkaise mitään, mikä sopii tähän tapaukseen."
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "Tiedoston kaksoiskappaletta ”%s” ei voitu poistaa: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "Korvattua tiedostoa ”%s” ei voitu poistaa"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -565,7 +520,7 @@ msgstr "Lisenssi"
 msgid "Description"
 msgstr "Kuvaus"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Tiedosto"
 
@@ -661,7 +616,7 @@ msgstr "Vahvistaa"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "Kansiota ei voitu avata: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -767,7 +722,7 @@ msgstr "Modpakettia ei voitu asentaa"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "Instanssin kuvaketta ei voitu kopioida"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -913,7 +868,7 @@ msgstr "Kohde on jo olemassa. Valitse toinen sijainti."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "Kirjautumispyyntö vanheni. Aloita alusta saadaksesi uuden koodin."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -967,7 +922,7 @@ msgstr "Aikuisen on vahvistettava tämä tili ennen pelaamista."
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Kirjautuminen Microsoft-tilillä epäonnistui. Yritä uudelleen."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1141,22 +1096,13 @@ msgstr "Mukauta"
 msgid "Import skin…"
 msgstr "Tuo iho…"
 
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Vie ihoa…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services -virhe"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "Valittua modipakettitiedostoa ei ole tallennettu paikallisesti."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1967,7 +1913,7 @@ msgstr "Mukautettu"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Virhe"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2981,3 +2927,7 @@ msgstr "Hae lokista"
 
 msgid "Clear search"
 msgstr "Tyhjennä haku"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Oletus"

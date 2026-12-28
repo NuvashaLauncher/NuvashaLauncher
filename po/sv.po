@@ -66,31 +66,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft ville inte ge mig en kod att logga in med"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM nedladdningar"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1fk nedladdningar"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s nedladdningar"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s · av %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "av %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -378,25 +353,6 @@ msgid "The requested dependency versions conflict."
 msgstr "De nödvändiga versionerna av beroendena är i konflikt med varandra."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "Det fungerar inte tillsammans med %s, som denna instans redan har.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Konflikter\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s installeras"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s “%s”"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr ""
 "Den nödvändiga versionen av beroendet är inte tillgänglig för den här "
@@ -409,12 +365,12 @@ msgstr "Det här projektet publicerar ingenting som passar denna instans."
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "Kunde inte ta bort dubblettfilen ”%s”: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "Kunde inte ta bort den ersatta filen ”%s”"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -567,7 +523,7 @@ msgstr "Licens"
 msgid "Description"
 msgstr "Beskrivning"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Fil"
 
@@ -663,7 +619,7 @@ msgstr "Bekräfta"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "Kunde inte öppna mappen: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -770,7 +726,7 @@ msgstr "Det gick inte att installera modpaketet"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "Kunde inte kopiera instansens ikon"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -916,7 +872,7 @@ msgstr "Målet finns redan. Välj en annan plats."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "Inloggningsbegäran har gått ut. Börja om för att få en ny kod."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -969,7 +925,7 @@ msgstr "Det här kontot måste verifieras av en vuxen innan det kan spela."
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Det gick inte att logga in med Microsoft. Försök igen."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1146,22 +1102,13 @@ msgstr "Anpassa"
 msgid "Import skin…"
 msgstr "Importera utseende…"
 
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Exportera skal..."
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services-fel"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "Den valda modpaketsfilen är inte sparad lokalt."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1877,7 +1824,7 @@ msgstr "Välj en Minecraft-version först"
 
 #: src/ui/widgets/loader-row.c
 msgid "Loader version"
-msgstr "Loader version"
+msgstr "Laddarens version"
 
 #: src/ui/widgets/modrinth-browser-ui.c
 msgid "Release"
@@ -1970,7 +1917,7 @@ msgstr "Anpassad"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Fel"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2619,7 +2566,7 @@ msgstr "Microsoft · Inloggning krävs"
 
 #: src/ui/widgets/version-row.c
 msgid "Minecraft version"
-msgstr "Minecraft version"
+msgstr "Minecraft-version"
 
 #: src/ui/pages/worlds-page-actions.c
 msgid "Rename world"
@@ -2985,3 +2932,7 @@ msgstr "Sök i loggen"
 
 msgid "Clear search"
 msgstr "Rensa sökning"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Standard"

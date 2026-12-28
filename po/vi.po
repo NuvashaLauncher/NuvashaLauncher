@@ -65,31 +65,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft sẽ không cung cấp mã để đăng nhập bằng"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM lượt tải xuống"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%1fk lượt tải xuống"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s lượt tải xuống"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s · bởi %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "bởi %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -377,25 +352,6 @@ msgid "The requested dependency versions conflict."
 msgstr "Các phiên bản thành phần phụ thuộc được yêu cầu xung đột với nhau."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "Không chạy được cùng %s vốn đã có trong phiên bản này.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Xung đột\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s đang được cài đặt"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s “%s”"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr ""
 "Phiên bản thành phần phụ thuộc được yêu cầu không khả dụng cho cấu hình này."
@@ -407,12 +363,12 @@ msgstr "Dự án này không xuất bản gì phù hợp với trường hợp n
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "Không thể xóa tệp trùng lặp “%s”: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "Không thể xóa tệp đã được thay thế “%s”"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -563,7 +519,7 @@ msgstr "Giấy phép"
 msgid "Description"
 msgstr "Mô tả"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Tệp"
 
@@ -657,7 +613,7 @@ msgstr "Xác nhận"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "Không thể mở thư mục: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -762,7 +718,7 @@ msgstr "Không thể cài đặt modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "Không thể sao chép biểu tượng phiên bản"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -902,7 +858,7 @@ msgstr "Đích đã tồn tại. Chọn vị trí khác."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "Yêu cầu đăng nhập đã hết hạn. Hãy bắt đầu lại để nhận mã mới."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -953,7 +909,7 @@ msgstr "Tài khoản này cần người lớn xác minh trước khi có thể 
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Đăng nhập bằng Microsoft không thành công. Hãy thử lại."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1127,22 +1083,13 @@ msgstr "Tùy chỉnh"
 msgid "Import skin…"
 msgstr "Da nhập khẩu…"
 
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Xuất khẩu da…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Lỗi Minecraft Services"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "Tệp gói mod đã chọn không được lưu trên thiết bị này."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1949,7 +1896,7 @@ msgstr "Tùy chỉnh"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Lỗi"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2957,3 +2904,7 @@ msgstr "Tìm trong nhật ký"
 
 msgid "Clear search"
 msgstr "Xóa tìm kiếm"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Mặc định"

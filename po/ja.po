@@ -66,31 +66,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "マイクロソフトは、ログイン用のコードを提供してくれませんでした"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM ダウンロード"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1fk ダウンロード"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s ダウンロード"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s  ·  作成者: %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "作成者: %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -363,25 +338,6 @@ msgid "The requested dependency versions conflict."
 msgstr "依存関係が要求するバージョンが互いに競合しています。"
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "このインスタンスに既に含まれている %s とは併用できません。\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "対立\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s をインストールしています"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s「%s」"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "このインスタンスでは必要な依存関係のバージョンを利用できません。"
 
@@ -392,12 +348,12 @@ msgstr "このプロジェクトには、このインスタンスに適合する
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "重複ファイル「%s」を削除できませんでした: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "置き換えられたファイル「%s」を削除できませんでした"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -550,7 +506,7 @@ msgstr "ライセンス"
 msgid "Description"
 msgstr "説明"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "ファイル"
 
@@ -639,7 +595,7 @@ msgstr "確認"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "フォルダーを開けませんでした: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -744,7 +700,7 @@ msgstr "MODパックをインストールできませんでした"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "インスタンスのアイコンをコピーできませんでした"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -888,7 +844,7 @@ msgstr "保存先が既に存在します。別の場所を選択してくださ
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "サインイン要求の有効期限が切れました。最初からやり直して新しいコードを取得してください。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -943,7 +899,7 @@ msgstr "このアカウントはプレイする前に大人の確認が必要で
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Microsoft アカウントでのサインインに失敗しました。もう一度お試しください。"
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1125,23 +1081,13 @@ msgstr "カスタマイズ"
 msgid "Import skin…"
 msgstr "スキンをインポート…"
 
-# UI string
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "スキンをエクスポート…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services のエラー"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "選択した Mod パックのファイルはローカルに保存されていません。"
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1950,7 +1896,7 @@ msgstr "カスタム"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "エラー"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2578,7 +2524,7 @@ msgstr "このスキンはスキンライブラリから削除されます。"
 #: src/ui/users/users-popover-skin-library.c
 #: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
-msgstr "Skin"
+msgstr "スキン"
 
 #: src/ui/users/users-popover-skin-profile.c
 msgid "Cape"
@@ -2972,3 +2918,7 @@ msgstr "ログを検索"
 
 msgid "Clear search"
 msgstr "検索をクリア"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "デフォルト"

@@ -18,7 +18,7 @@ msgstr "Microsoft"
 
 #: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
 msgid "Offline"
-msgstr "Offline"
+msgstr "Luring"
 
 #: src/core/accounts/accounts.c
 msgid "A name cannot be empty."
@@ -64,31 +64,6 @@ msgstr ""
 #: src/core/accounts/auth-microsoft.c
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft tidak memberikan kode untuk masuk"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM unduhan"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1fk unduhan"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s unduhan"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s · oleh %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "oleh %s"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
@@ -377,25 +352,6 @@ msgid "The requested dependency versions conflict."
 msgstr "Versi dependensi yang diperlukan saling bertentangan."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "Tidak kompatibel dengan %s yang sudah ada di instans ini.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Konflik\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s sedang dipasang"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s “%s”"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "Versi dependensi yang diperlukan tidak tersedia untuk instans ini."
 
@@ -406,12 +362,12 @@ msgstr "Proyek ini tidak menerbitkan apa pun yang sesuai dengan contoh ini."
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "Gagal menghapus berkas duplikat “%s”: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "Gagal menghapus berkas “%s” yang telah diganti"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -563,9 +519,9 @@ msgstr "Lisensi"
 msgid "Description"
 msgstr "Deskripsi"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
-msgstr "File"
+msgstr "Berkas"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Dependencies"
@@ -657,7 +613,7 @@ msgstr "Mengonfirmasi"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "Gagal membuka folder: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -763,7 +719,7 @@ msgstr "Tidak dapat menginstal modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "Gagal menyalin ikon instans"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -906,7 +862,7 @@ msgstr "Tujuan sudah ada. Pilih lokasi lain."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "Permintaan masuk telah kedaluwarsa. Mulai lagi untuk mendapatkan kode baru."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -957,7 +913,7 @@ msgstr "Akun ini memerlukan verifikasi orang dewasa sebelum dapat bermain."
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Gagal masuk dengan Microsoft. Coba lagi."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1130,22 +1086,13 @@ msgstr "Sesuaikan"
 msgid "Import skin…"
 msgstr "Impor kulit…"
 
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Ekspor kulit…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Kesalahan Minecraft Services"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "Berkas modpack yang dipilih tidak tersimpan secara lokal."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1956,7 +1903,7 @@ msgstr "Kustom"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Kesalahan"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2967,3 +2914,7 @@ msgstr "Cari log"
 
 msgid "Clear search"
 msgstr "Hapus pencarian"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Bawaan"

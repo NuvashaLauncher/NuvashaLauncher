@@ -21,7 +21,7 @@
           </object>
         </child>
         <property name="content">
-          <object class="GtkBox" id="boxy">
+          <object class="GtkBox">
             <property name="css-classes">nuvashalauncher-dialog-content</property>
             <property name="orientation">vertical</property>
             <child><object class="AdwPreferencesPage" id="page-holder"/></child>

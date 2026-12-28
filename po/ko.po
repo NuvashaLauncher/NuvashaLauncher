@@ -65,31 +65,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "마이크로소프트는 로그인할 수 있는 코드를 제공하지 않았습니다."
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM 다운로드"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1fk 다운로드"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s 다운로드"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s  ·  제작자: %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "제작자: %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -362,25 +337,6 @@ msgid "The requested dependency versions conflict."
 msgstr "필요한 종속 항목의 버전이 서로 충돌합니다."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "이 인스턴스에 이미 있는 %s와(과) 함께 실행할 수 없습니다.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "갈등\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s 설치 중"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s “%s”"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "이 인스턴스에서 필요한 종속 항목 버전을 사용할 수 없습니다."
 
@@ -391,12 +347,12 @@ msgstr "이 프로젝트에는 이 인스턴스에 맞는 항목이 없습니다
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "중복 파일 “%s”을(를) 삭제할 수 없습니다: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "교체된 파일 “%s”을(를) 삭제할 수 없습니다"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -547,7 +503,7 @@ msgstr "라이선스"
 msgid "Description"
 msgstr "설명"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "파일"
 
@@ -634,7 +590,7 @@ msgstr "확인"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "폴더를 열 수 없습니다: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -737,7 +693,7 @@ msgstr "모드팩을 설치할 수 없습니다."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "인스턴스 아이콘을 복사할 수 없습니다"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -876,7 +832,7 @@ msgstr "대상이 이미 있습니다. 다른 위치를 선택하세요."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "로그인 요청이 만료되었습니다. 새 코드를 받으려면 처음부터 다시 시작하세요."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -927,7 +883,7 @@ msgstr "이 계정은 플레이하기 전에 성인의 확인이 필요합니다
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Microsoft 로그인에 실패했습니다. 다시 시도하세요."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1100,23 +1056,13 @@ msgstr "사용자 지정"
 msgid "Import skin…"
 msgstr "스킨 가져오기…"
 
-# UI string
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "스킨 내보내기…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services 오류"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "선택한 모드팩 파일이 로컬에 저장되어 있지 않습니다."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1920,7 +1866,7 @@ msgstr "사용자 지정"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "오류"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2545,7 +2491,7 @@ msgstr "이 스킨은 스킨 라이브러리에서 삭제됩니다."
 #: src/ui/users/users-popover-skin-library.c
 #: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
-msgstr "Skin"
+msgstr "스킨"
 
 #: src/ui/users/users-popover-skin-profile.c
 msgid "Cape"
@@ -2938,3 +2884,7 @@ msgstr "로그 검색"
 
 msgid "Clear search"
 msgstr "검색 지우기"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "기본값"

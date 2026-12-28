@@ -66,31 +66,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Společnost Microsoft neposkytla kód pro přihlášení"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM stažení"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1fk stažení"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s stažení"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s · od %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "od %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -393,25 +368,6 @@ msgid "The requested dependency versions conflict."
 msgstr "Požadované verze závislostí jsou ve vzájemném konfliktu."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "Nefunguje s %s, který tato instance již má.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Konflikty\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s se instaluje"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s „%s“"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "Požadovaná verze závislosti není pro tuto instanci dostupná."
 
@@ -422,12 +378,12 @@ msgstr "Tento projekt nepublikuje nic, co by odpovídalo této instanci."
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "Duplicitní soubor „%s“ nelze odstranit: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "Nahrazený soubor „%s“ nelze odstranit"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -578,7 +534,7 @@ msgstr "Licence"
 msgid "Description"
 msgstr "Popis"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Soubor"
 
@@ -678,7 +634,7 @@ msgstr "Potvrdit"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "Složku nelze otevřít: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -785,7 +741,7 @@ msgstr "Modpack se nepodařilo nainstalovat"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "Ikonu instance nelze zkopírovat"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -934,7 +890,7 @@ msgstr "Cíl již existuje. Zvolte jiné umístění."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "Platnost žádosti o přihlášení vypršela. Začněte znovu a získejte nový kód."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -987,7 +943,7 @@ msgstr "Tento účet musí před hraním ověřit dospělá osoba."
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Přihlášení přes Microsoft se nezdařilo. Zkuste to znovu."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1160,22 +1116,13 @@ msgstr "Přizpůsobit"
 msgid "Import skin…"
 msgstr "Importovat vzhled…"
 
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Export skinu…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Chyba Minecraft Services"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "Vybraný soubor modpacku není místní."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1985,7 +1932,7 @@ msgstr "Vlastní"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Chyba"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2545,7 +2492,7 @@ msgstr "Hrát"
 #: src/ui/widgets/ui-feedback.c
 #, c-format
 msgid "Stop %s?"
-msgstr "Stop %s?"
+msgstr "Zastavit %s?"
 
 #: src/ui/widgets/ui-feedback.c
 msgid "the game"
@@ -2995,3 +2942,7 @@ msgstr "Hledat v záznamu"
 
 msgid "Clear search"
 msgstr "Vymazat hledání"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Výchozí"

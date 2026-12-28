@@ -80,7 +80,7 @@
               </object>
             </child>
             <child>
-              <object class="AdwActionRow" id="downloader_row">
+              <object class="AdwActionRow">
                 <property name="use-markup">false</property>
                 <property name="title" translatable="yes">Java Downloader</property>
                 <property name="activatable-widget">java_downloader_button</property>
@@ -189,7 +189,7 @@
         </child>
 
         <child>
-          <object class="AdwPreferencesGroup" id="versions_group">
+          <object class="AdwPreferencesGroup">
             <property name="title" translatable="yes">Versions</property>
             <child>
               <object class="AdwSwitchRow" id="unstable_versions_row">
@@ -225,7 +225,7 @@
         </child>
 
         <child>
-          <object class="AdwPreferencesGroup" id="logs_group">
+          <object class="AdwPreferencesGroup">
             <property name="title" translatable="yes">Logs</property>
             <child>
               <object class="AdwSpinRow" id="limit_row">
@@ -261,7 +261,7 @@
         </child>
 
         <child>
-          <object class="AdwPreferencesGroup" id="cache_group">
+          <object class="AdwPreferencesGroup">
             <property name="title" translatable="yes">Cache</property>
             <child>
               <object class="AdwSwitchRow" id="cache_api_row">
@@ -276,7 +276,7 @@
               </object>
             </child>
             <child>
-              <object class="AdwActionRow" id="clear_cache_row">
+              <object class="AdwActionRow">
                 <property name="use-markup">false</property>
                 <property name="title" translatable="yes">Clear cache</property>
                 <child type="suffix">

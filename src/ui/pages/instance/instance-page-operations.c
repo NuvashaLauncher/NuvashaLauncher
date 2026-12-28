@@ -236,7 +236,6 @@ struct _NuvashaLauncherExportModpackDialog
   AdwEntryRow *name_row;
   AdwEntryRow *summary_row;
   AdwEntryRow *version_row;
-  GtkToggleButton *format_mrpack_btn;
   GtkToggleButton *format_zip_btn;
   GtkButton *cancel_button;
   GtkButton *export_button;
@@ -271,7 +270,6 @@ nuvashalauncher_export_modpack_dialog_class_init (NuvashaLauncherExportModpackDi
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, name_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, summary_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, version_row);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, format_mrpack_btn);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, format_zip_btn);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, cancel_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherExportModpackDialog, export_button);

@@ -67,31 +67,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "A Microsoft nem adott meg bejelentkezéshez szükséges kódot"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM letöltések"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1fk letöltések"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s letöltés"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s · szerző: %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "készítette: %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -379,27 +354,6 @@ msgid "The requested dependency versions conflict."
 msgstr "A függőségek szükséges verziói ütköznek egymással."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr ""
-"Nem működik együtt a(z) %s csomaggal, amely már telepítve van ebben a "
-"példányban.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Konfliktusok\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s telepítése folyamatban van"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s „%s”"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "A függőség szükséges verziója nem érhető el ehhez a példányhoz."
 
@@ -410,12 +364,12 @@ msgstr "Ez a projekt nem tesz közzé semmit, ami ehhez a példányhoz illik."
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "A(z) „%s” fájl másodpéldánya nem törölhető: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "A lecserélt „%s” fájl nem törölhető"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -567,7 +521,7 @@ msgstr "Licenc"
 msgid "Description"
 msgstr "Leírás"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Fájl"
 
@@ -662,7 +616,7 @@ msgstr "Erősítse meg"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "A mappa nem nyitható meg: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -768,7 +722,7 @@ msgstr "A modcsomag telepítése nem sikerült"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "A példány ikonja nem másolható"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -919,7 +873,7 @@ msgstr "A cél már létezik. Válasszon másik helyet."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "A bejelentkezési kérelem lejárt. Új kódért kezdd újra a bejelentkezést."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -976,7 +930,7 @@ msgstr "Ezt a fiókot egy felnőttnek kell ellenőriznie a játék előtt."
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "A Microsoft-fiókkal való bejelentkezés sikertelen. Próbáld újra."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1153,22 +1107,13 @@ msgstr "Testreszabás"
 msgid "Import skin…"
 msgstr "Import bőr…"
 
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Bőr exportálása…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services-hiba"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "A kiválasztott modcsomagfájl nem helyi fájl."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1976,7 +1921,7 @@ msgstr "Egyéni"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Hiba"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2531,7 +2476,7 @@ msgstr "Nyissa meg az oldalt a böngészőjében, majd írja be ezt a kódot:"
 
 #: src/ui/widgets/ui-feedback.c
 msgid "Stop"
-msgstr "Stop"
+msgstr "Leállítás"
 
 #: src/ui/widgets/ui-feedback.c
 msgid "Play"
@@ -2991,3 +2936,7 @@ msgstr "Keresés a naplóban"
 
 msgid "Clear search"
 msgstr "Keresés törlése"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Alapértelmezett"

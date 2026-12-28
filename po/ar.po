@@ -67,31 +67,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "لم توفر «مايكروسوفت» رمزًا يمكن استخدامُه لتسجيل الدخول"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1fM التنزيلات"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1fk التنزيلات"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s التنزيلات"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s · بواسطة %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "بواسطة %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -439,25 +414,6 @@ msgid "The requested dependency versions conflict."
 msgstr "إصدارات التبعيات المطلوبة متعارضة."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "لا يعمل مع %s، الموجود بالفعل في هذه النسخة.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "الصراعات\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "يتم الآن تثبيت %s"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s “%s”"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "إصدار التبعية المطلوب غير متاح لهذه النسخة."
 
@@ -468,12 +424,12 @@ msgstr "لا ينشر هذا المشروع أي شيء يناسب هذه الح
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "تعذّر حذف الملف المكرّر «%s»: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "تعذّر حذف الملف المستبدل «%s»"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -624,7 +580,7 @@ msgstr "الترخيص"
 msgid "Description"
 msgstr "الوصف"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "الملف"
 
@@ -741,7 +697,7 @@ msgstr "يتأكد"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "تعذّر فتح المجلد: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -854,7 +810,7 @@ msgstr "تعذر تثبيت حزمة التعديلات"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "تعذّر نسخ أيقونة النسخة"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -1004,7 +960,7 @@ msgstr "الوجهة موجودة بالفعل. اختر موقعًا آخر."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "انتهت صلاحية طلب تسجيل الدخول. ابدأ من جديد للحصول على رمز جديد."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -1054,7 +1010,7 @@ msgstr "يحتاج هذا الحساب إلى تحقق شخص بالغ قبل أ
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "تعذّر تسجيل الدخول باستخدام Microsoft. حاول مجددًا."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1221,22 +1177,13 @@ msgstr "تخصيص"
 msgid "Import skin…"
 msgstr "استيراد الجلد..."
 
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "تصدير الجلد..."
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "خطأ في خدمات Minecraft"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "ملف حزمة التعديلات المحدد غير محلي."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -2051,7 +1998,7 @@ msgstr "مخصص"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "خطأ"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -3058,3 +3005,7 @@ msgstr "البحث في السجل"
 
 msgid "Clear search"
 msgstr "مسح البحث"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "افتراضي"

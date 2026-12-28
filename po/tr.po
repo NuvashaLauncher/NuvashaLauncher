@@ -65,31 +65,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft, oturum açmak için bir kod vermedi"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1f milyon indirme"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1f bin indirme"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s indirme"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s  ·  %s tarafından"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "%s tarafından"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -377,25 +352,6 @@ msgid "The requested dependency versions conflict."
 msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "Bu örnekte zaten bulunan %s ile birlikte çalışmaz.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Çatışmalar\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "%s yükleniyor"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s “%s”"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "Bağımlılığın gerekli sürümü bu örnek için kullanılamıyor."
 
@@ -406,12 +362,12 @@ msgstr "Bu proje bu örneğe uyan hiçbir şey yayımlamıyor."
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "Yinelenen “%s” dosyası silinemedi: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "Değiştirilen “%s” dosyası silinemedi"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -563,7 +519,7 @@ msgstr "Lisans"
 msgid "Description"
 msgstr "Açıklama"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Dosya"
 
@@ -657,7 +613,7 @@ msgstr "Onayla"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "Klasör açılamadı: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -763,7 +719,7 @@ msgstr "Mod paketi yüklenemedi"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "Örnek simgesi kopyalanamadı"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -907,7 +863,7 @@ msgstr "Hedef zaten var. Başka bir konum seçin."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "Oturum açma isteğinin süresi doldu. Yeni bir kod almak için baştan başlayın."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -961,7 +917,7 @@ msgstr ""
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Microsoft ile oturum açılamadı. Tekrar deneyin."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1139,23 +1095,13 @@ msgstr "Özelleştir"
 msgid "Import skin…"
 msgstr "Kaplama içe aktar…"
 
-# UI string
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Kaplamayı dışa aktar…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Minecraft Services hatası"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "Seçilen mod paketi dosyası yerel olarak depolanmıyor."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1965,7 +1911,7 @@ msgstr "Özel"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Hata"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2987,3 +2933,7 @@ msgstr "Günlükte ara"
 
 msgid "Clear search"
 msgstr "Aramayı temizle"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Varsayılan"

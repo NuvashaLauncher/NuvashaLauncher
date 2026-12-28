@@ -66,31 +66,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft non ha fornito un codice per effettuare l'accesso"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1f M download"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1f mila download"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s download"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s  ·  di %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "di %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -378,25 +353,6 @@ msgid "The requested dependency versions conflict."
 msgstr "Le versioni richieste delle dipendenze sono in conflitto tra loro."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "Non è compatibile con %s, già presente in questa istanza.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Conflitti\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "Installazione di %s"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s «%s»"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr ""
 "La versione richiesta della dipendenza non è disponibile per questa istanza."
@@ -408,12 +364,12 @@ msgstr "Questo progetto non pubblica nulla di compatibile con questa istanza."
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "Impossibile eliminare il file duplicato «%s»: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "Impossibile eliminare il file sostituito «%s»"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -548,7 +504,7 @@ msgstr "Locale"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Provider"
-msgstr "Provider"
+msgstr "Fornitore"
 
 #: src/ui/pages/content/content-page-installed.c
 msgid "Version"
@@ -566,7 +522,7 @@ msgstr "Licenza"
 msgid "Description"
 msgstr "Descrizione"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "File"
 
@@ -662,7 +618,7 @@ msgstr "Conferma"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "Impossibile aprire la cartella: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -769,7 +725,7 @@ msgstr "Impossibile installare il modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "Impossibile copiare l’icona dell’istanza"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -917,7 +873,7 @@ msgstr "La destinazione esiste già. Scegli un’altra posizione."
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "La richiesta di accesso è scaduta. Ricomincia per ottenere un nuovo codice."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -970,7 +926,7 @@ msgstr ""
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Accesso con Microsoft non riuscito. Riprova."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1151,23 +1107,13 @@ msgstr "Personalizza"
 msgid "Import skin…"
 msgstr "Importa skin…"
 
-# UI string
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Esporta skin…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Errore di Minecraft Services"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "Il file del modpack selezionato non è salvato in locale."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1980,7 +1926,7 @@ msgstr "Personalizzato"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Errore"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -3007,3 +2953,7 @@ msgstr "Cerca nel registro"
 
 msgid "Clear search"
 msgstr "Cancella ricerca"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Predefinita"

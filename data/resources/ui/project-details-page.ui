@@ -16,7 +16,7 @@
               <object class="GtkStackPage">
                 <property name="name">project</property>
                 <property name="child">
-                  <object class="GtkScrolledWindow" id="scroll">
+                  <object class="GtkScrolledWindow">
                     <property name="hscrollbar-policy">never</property>
                     <property name="vscrollbar-policy">automatic</property>
                     <property name="child">

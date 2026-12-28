@@ -609,7 +609,7 @@ instance_settings_update_icon_row (NuvashaLauncherInstancePage *self)
     return;
 
   gtk_label_set_text (GTK_LABEL (self->icon_path_label),
-                      icon != NULL ? icon : "Default");
+                      icon != NULL ? icon : _("Default"));
 }
 
 static void

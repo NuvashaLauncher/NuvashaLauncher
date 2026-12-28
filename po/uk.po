@@ -67,31 +67,6 @@ msgstr ""
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Компанія Microsoft не надала код для входу в систему"
 
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fM downloads"
-msgstr "%.1f млн завантажень"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%.1fk downloads"
-msgstr "%.1f тис. завантажень"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s downloads"
-msgstr "%s завантажень"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "%s  ·  by %s"
-msgstr "%s  ·  автор: %s"
-
-#: src/core/content/content-format.c
-#, c-format
-msgid "by %s"
-msgstr "автор: %s"
-
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
@@ -379,25 +354,6 @@ msgid "The requested dependency versions conflict."
 msgstr "Потрібні версії залежностей несумісні між собою."
 
 #: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "It does not run with %s, which this instance already has.\n"
-msgstr "Несумісно з %s, який уже є в цьому екземплярі.\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-msgid "Conflicts\n"
-msgstr "Конфлікти\n"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s is being installed"
-msgstr "Встановлення %s"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, c-format
-msgid "%s “%s”"
-msgstr "%s «%s»"
-
-#: src/ui/pages/content/content-page-install-plan.c
 msgid "The required dependency version is unavailable for this instance."
 msgstr "Потрібна версія залежності недоступна для цього екземпляра."
 
@@ -408,12 +364,12 @@ msgstr "Цей проєкт не публікує нічого сумісног�
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "The duplicate file “%s” could not be removed: %s"
+msgstr "Не вдалося видалити дублікат файлу «%s»: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
 #, c-format
 msgid "The replaced file “%s” could not be removed"
-msgstr "The replaced file “%s” could not be removed"
+msgstr "Не вдалося видалити замінений файл «%s»"
 
 #: src/ui/pages/content/content-page-install.c
 msgid "The folder cannot be created"
@@ -564,7 +520,7 @@ msgstr "Ліцензія"
 msgid "Description"
 msgstr "Опис"
 
-#: src/ui/pages/content/content-page-installed.c
+#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
 msgid "File"
 msgstr "Файл"
 
@@ -658,7 +614,7 @@ msgstr "Підтвердити"
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
 #, c-format
 msgid "The folder could not be opened: %s"
-msgstr "The folder could not be opened: %s"
+msgstr "Не вдалося відкрити теку: %s"
 
 #: src/ui/pages/content/content-page.c
 #, c-format
@@ -763,7 +719,7 @@ msgstr "Не вдалося встановити модпак"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 msgid "Could not copy the instance icon"
-msgstr "Could not copy the instance icon"
+msgstr "Не вдалося скопіювати піктограму збірки"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 msgid "Downloading files"
@@ -912,7 +868,7 @@ msgstr "Місце призначення вже існує. Виберіть і
 
 #: src/core/util/errors.c
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "The sign-in request expired. Start again to get a new code."
+msgstr "Термін дії запиту на вхід минув. Почніть спочатку, щоб отримати новий код."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 msgid "Your saved sign-in is no longer valid. Sign in again."
@@ -964,7 +920,7 @@ msgstr "Цей обліковий запис має підтвердити до�
 
 #: src/core/util/errors.c
 msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft sign-in failed. Try again."
+msgstr "Не вдалося ввійти через Microsoft. Спробуйте ще раз."
 
 #: src/core/util/errors.c
 msgid "The download is too large."
@@ -1144,23 +1100,13 @@ msgstr "Налаштувати"
 msgid "Import skin…"
 msgstr "Імпортувати скін…"
 
-# UI string
-#: src/core/util/i18n.c
-msgid "Export skin…"
-msgstr "Експортувати скін…"
-
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 msgid "Minecraft Services error"
 msgstr "Помилка Minecraft Services"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 msgid "The selected modpack file is not local."
-msgstr "The selected modpack file is not local."
-
-#: src/core/util/i18n.c
-#, c-format
-msgid "The log folder could not be opened: %s"
-msgstr "The log folder could not be opened: %s"
+msgstr "Вибраний файл модпака не збережено на цьому пристрої."
 
 #: src/core/util/i18n.c
 msgid "System default"
@@ -1971,7 +1917,7 @@ msgstr "Власний"
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
 msgid "Error"
-msgstr "Error"
+msgstr "Помилка"
 
 #: src/ui/pages/logs-page.c
 msgid "Upload Failed"
@@ -2601,7 +2547,7 @@ msgstr "Цей скін буде видалено з бібліотеки."
 #: src/ui/users/users-popover-skin-library.c
 #: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
 msgid "Skin"
-msgstr "Skin"
+msgstr "Скін"
 
 #: src/ui/users/users-popover-skin-profile.c
 msgid "Cape"
@@ -2997,3 +2943,7 @@ msgstr "Пошук у журналі"
 
 msgid "Clear search"
 msgstr "Очистити пошук"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c
+msgid "Default"
+msgstr "Типова"

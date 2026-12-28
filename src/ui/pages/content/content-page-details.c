@@ -20,7 +20,7 @@ version_name_of (NuvashaLauncherCatalogVersion *version)
   if (version->version_number != NULL && *version->version_number != '\0')
     return version->version_number;
 
-  return version->version_id != NULL ? version->version_id : "the file";
+  return version->version_id != NULL ? version->version_id : _("File");
 }
 
 /* Format a version label with its publication date. */

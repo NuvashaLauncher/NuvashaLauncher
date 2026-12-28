@@ -6,7 +6,7 @@
   <object class="GtkBox" id="installed_box">
     <property name="orientation">vertical</property>
     <child>
-      <object class="GtkBox" id="installed_content">
+      <object class="GtkBox">
         <property name="orientation">vertical</property>
         <property name="vexpand">true</property>
         <child>
@@ -63,7 +63,7 @@
   <object class="GtkBox" id="browse_box">
     <property name="orientation">vertical</property>
     <child>
-      <object class="GtkBox" id="browse_content">
+      <object class="GtkBox">
         <property name="orientation">vertical</property>
         <property name="vexpand">true</property>
         <child>
@@ -144,7 +144,7 @@
 
   <object class="GtkPopover" id="browse_filter_popover">
     <property name="child">
-      <object class="GtkScrolledWindow" id="browse_filter_scroller">
+      <object class="GtkScrolledWindow">
         <property name="width-request">280</property>
         <property name="max-content-height">420</property>
         <property name="propagate-natural-height">true</property>
