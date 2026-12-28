@@ -12,6 +12,7 @@
 #include "modpack.h"
 #include "modpack-private.h"
 #include "content/content-index.h"
+#include "util/archive-reader.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 
@@ -400,16 +401,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
   if (out_files != NULL)
     *out_files = g_steal_pointer (&extracted);
   return TRUE;
-}
-
-gboolean
-nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
-                                              const char *overrides_dir,
-                                              const char *dest_dir,
-                                              GError    **error)
-{
-  return nuvashalauncher_cf_modpack_extract_overrides_collect (
-    zip_path, overrides_dir, dest_dir, NULL, error);
 }
 
 static gboolean
@@ -837,7 +828,7 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
 
   struct archive *a = archive_write_new ();
   archive_write_set_format_zip (a);
-  archive_write_set_bytes_per_block (a, 64 * 1024);
+  archive_write_set_bytes_per_block (a, NUVASHALAUNCHER_ARCHIVE_BLOCK_SIZE);
   if (archive_write_open_fd (a, tmp_fd) != ARCHIVE_OK)
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,

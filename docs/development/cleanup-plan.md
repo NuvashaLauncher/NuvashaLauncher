@@ -1,29 +1,28 @@
 # NuvashaLauncher cleanup plan
 
-## Final audit at 627f10b1
+## Targeted cleanup after 443c2d60
 
-The seven batches in 627f10b1 removed a net 159 production lines and 43 decision points across seven files. The final audit changed documentation only. All 81 tests passed in both the normal and ASan/UBSan builds on the code committed here. The GCC analyzer build passed.
-
-| Measure | Original 79c5825d | Final 627f10b1 | Change |
+| Measure | Original 79c5825d | Before this pass 443c2d60 | After this pass |
 |---|---:|---:|---:|
-| Production C and header lines under src | 104,638 | 102,537 | −2,101 |
-| Test C and header lines | 31,588 | 31,788 | +200 |
-| Decision points in src C files | 14,064 | 13,290 | −774 |
-| Functions above complexity 20 | 122 | 104 | −18 |
-| Clone matches | 239 | 214 | −25 |
-| Tokens covered by clone matches | 19,388 | 11,872 | −7,516 |
+| C and header lines under src | 104,638 | 101,601 | 101,422 |
+| Test C and header lines | 31,588 | 31,795 | 31,751 |
+| Decision points in src C files | 14,064 | 12,713 | 12,698 |
+| Functions above complexity 20 | 122 | 0 | 0 |
+| Normalized clone matches | 239 | 204 | 203 |
+| Tokens covered by normalized matches | 19,388 | 11,503 | 11,219 |
+| Exact matches in src and website at 60 tokens | — | 18 | 12 |
+| Exact matches including tests at 100 tokens | — | 1 | 0 |
 
-Both snapshots used the scan settings below. Of 214 overlapping matches, 137 have both ends under src. The largest match pairs language labels with Modrinth category labels because the scan normalizes strings. The 39% drop in matched tokens measures duplication coverage, not lines deleted. The latest seven batches left both clone measures unchanged.
+Lizard measured 3,475 functions with a maximum complexity of 19. Decision points sum each function’s complexity minus one. All clone scans require at least ten lines. The normalized scan covers src, tests and website at 100 tokens and counts similar structures even when names and values differ. Matches can overlap.
 
-### Unused code review
+### Changes and remaining work
 
-The syntax scan found 3,412 function definitions across 290 C files and headers under src and website. A second check grouped 3,394 distinct names and excluded declarations from references. Of the 99 names without a direct use, 94 were initialization hooks verified against GObject type macros and five were compiler-registered destructors. No additional unused functions or macros were confirmed. All source basenames appeared in Meson and all header basenames appeared in source. Name matching cannot prove runtime reachability or distinguish all file-local functions with identical names.
+- Shared SHA-1 file verification, JSON parsing, CLI instance loading and test directory cleanup removed 115 net lines. The 12 smaller exact matches span 60–83 tokens. Review loader parsing and CLI command setup when those paths next change.
+- Replaced 13 literal uses with named values for time conversion, pack metadata, world icons and archive blocks. This added four lines. The filename scan still flags `manifest.json` in unrelated Java and CurseForge formats. Keep those independent.
+- Removed five forwarding functions and the test-only fingerprint implementation, saving 112 net lines. Tests now compare file fingerprints against fixed results from the old implementation.
+- Of 63 names referenced only by tests, 57 remain. The 99 names without direct references include 94 GObject hooks and five cleanup callbacks. No further dead functions were confirmed by this check.
 
-### Optional follow-up
-
-- Review [path validation](../../src/core/util/fs.c#L66) alongside [relative path validation](../../src/core/util/fs.c#L728). Cover trailing slashes and backslashes in tests before sharing any component checks. The two callers accept different paths.
-- Review the [instance settings setters](../../src/core/instance/instance-manager-settings.c#L217) if more settings are added. They share rollback logic but use different property types.
-- For future changes, prioritize [asset verification](../../src/core/minecraft/minecraft-resolve-assets.c#L623) and CLI dispatch. Their complexity scores are 39 and 41.
+## Historical follow-ups
 
 ### Error mapping follow-up
 

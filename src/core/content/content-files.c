@@ -575,7 +575,7 @@ is_directory_pack (GFile *child, NuvashaLauncherContentType type)
   if (!path)
     return FALSE;
   gboolean shader = type == NUVASHALAUNCHER_CONTENT_SHADER_PACK;
-  g_autofree char *marker = g_build_filename (path, shader ? "shaders" : "pack.mcmeta", NULL);
+  g_autofree char *marker = g_build_filename (path, shader ? "shaders" : NUVASHALAUNCHER_PACK_METADATA_FILE, NULL);
   return g_file_test (marker, shader ? G_FILE_TEST_IS_DIR : G_FILE_TEST_IS_REGULAR);
 }
 

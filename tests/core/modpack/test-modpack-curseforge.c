@@ -173,8 +173,8 @@ test_cf_export_roundtrip (void)
 
   /* Extract overrides and verify local.jar + config/test.toml were bundled, while jei.jar was not. */
   g_autofree char *extract_dir = g_build_filename (tmp, "extracted", NULL);
-  g_assert_true (nuvashalauncher_cf_modpack_extract_overrides (
-    dest_zip, parsed->overrides_dir, extract_dir, &error));
+  g_assert_true (nuvashalauncher_cf_modpack_extract_overrides_collect (
+    dest_zip, parsed->overrides_dir, extract_dir, NULL, &error));
   g_assert_no_error (error);
 
   g_autofree char *ext_local = g_build_filename (extract_dir, "mods", "local.jar", NULL);
@@ -383,7 +383,7 @@ test_cf_hardening_and_atomic_export (void)
     { "overrides/mods/.index.json", "{}", 2, AE_IFREG, NULL },
   };
   zip_write (zip_path, bad_entries, G_N_ELEMENTS (bad_entries));
-  g_assert_false (nuvashalauncher_cf_modpack_extract_overrides (zip_path, "overrides", extract_dir, &error));
+  g_assert_false (nuvashalauncher_cf_modpack_extract_overrides_collect (zip_path, "overrides", extract_dir, NULL, &error));
   g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_PATH);
   g_clear_error (&error);
 
@@ -435,7 +435,7 @@ test_cf_hardening_and_atomic_export (void)
   g_assert_cmpuint (parsed->files->len, ==, 0);
 
   g_autofree char *ext2 = g_build_filename (tmp, "ext2", NULL);
-  g_assert_true (nuvashalauncher_cf_modpack_extract_overrides (dest_zip, "overrides", ext2, &error));
+  g_assert_true (nuvashalauncher_cf_modpack_extract_overrides_collect (dest_zip, "overrides", ext2, NULL, &error));
   g_autofree char *ext_mod = g_build_filename (ext2, "mods", "modified.jar", NULL);
   g_autofree char *ext_self = g_build_filename (ext2, "existing.zip", NULL);
   g_assert_true (g_file_test (ext_mod, G_FILE_TEST_IS_REGULAR));

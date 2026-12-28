@@ -282,20 +282,6 @@ const char *nuvashalauncher_launcher_get_quick_play_server (NuvashaLauncher *sel
  * A launcher that is not busy does nothing. */
 void nuvashalauncher_launcher_stop (NuvashaLauncher *self);
 
-/* The last step of a launch: runs @argv, java included as its first
- * element, with the instance directory as the working directory and
- * without a GDK_BACKEND selection from nuvashalauncher.
- *
- * This is public because it is the one step a headless test can drive on
- * its own with a fake java: the state machine, the two output readers
- * and the stop are then exactly the ones a real launch goes through.
- * Fails with NUVASHALAUNCHER_LAUNCH_ERROR_ALREADY_RUNNING while a process of this
- * instance is up, and ends in the Failed state with the reason in the
- * log when the process cannot be started at all. */
-gboolean nuvashalauncher_launcher_spawn (NuvashaLauncher *self,
-                             GPtrArray    *argv,
-                             GError      **error);
-
 /* Maximum number of retained log lines. */
 guint nuvashalauncher_launcher_get_line_limit (NuvashaLauncher *self);
 

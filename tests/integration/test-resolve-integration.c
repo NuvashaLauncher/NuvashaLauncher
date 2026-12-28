@@ -165,7 +165,7 @@ test_resolve_modern (void)
   g_free (call.last_stage);
   free_served (&served);
   async_run_clear (&run);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - a version is resolved, then served from the caches\n");
 }
@@ -240,7 +240,7 @@ test_resolve_legacy_assets (void)
   g_free (call.last_stage);
   free_served (&served);
   async_run_clear (&run);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - a virtual asset index is copied where the game reads it\n");
 }
@@ -331,7 +331,7 @@ test_resolve_asset_preverification (void)
   g_free (call.last_stage);
   free_served (&served);
   async_run_clear (&run);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - asset pre-verification detects valid files and redownloads corrupted ones\n");
 }
@@ -370,7 +370,7 @@ test_resolve_failures (void)
   g_free (call.last_stage);
   free_served (&served);
   async_run_clear (&run);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - a version that cannot be resolved fails as it should\n");
 }
@@ -385,19 +385,19 @@ main (int argc, char **argv)
   {
     g_autofree char *api_cache = g_build_filename (cache_home, "nuvashalauncher", "api", NULL);
     if (g_file_test (api_cache, G_FILE_TEST_IS_DIR))
-      remove_test_dir (api_cache);
+      nuvashalauncher_fs_remove_tree (api_cache);
   }
   test_resolve_legacy_assets ();
   {
     g_autofree char *api_cache = g_build_filename (cache_home, "nuvashalauncher", "api", NULL);
     if (g_file_test (api_cache, G_FILE_TEST_IS_DIR))
-      remove_test_dir (api_cache);
+      nuvashalauncher_fs_remove_tree (api_cache);
   }
   test_resolve_asset_preverification ();
   {
     g_autofree char *api_cache = g_build_filename (cache_home, "nuvashalauncher", "api", NULL);
     if (g_file_test (api_cache, G_FILE_TEST_IS_DIR))
-      remove_test_dir (api_cache);
+      nuvashalauncher_fs_remove_tree (api_cache);
   }
   test_resolve_failures ();
   fixture_stop ();

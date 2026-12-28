@@ -6,6 +6,7 @@
 #define NUVASHALAUNCHER_FS_H
 
 #include <gio/gio.h>
+#include <glib/gstdio.h>
 #include "task.h"
 
 G_BEGIN_DECLS
@@ -130,6 +131,10 @@ NuvashaLauncherTaskScope *nuvashalauncher_fs_copy_tree_filtered_async (
 gboolean nuvashalauncher_fs_copy_tree_finish (GAsyncResult *result, GError **error);
 
 char    *nuvashalauncher_fs_safe_name (const char *id);
+/* Reuses a SHA-1 checksum. A negative size skips the size check. */
+gboolean nuvashalauncher_fs_verify_sha1 (const char *path, const char *expected_sha1,
+                                        gint64 expected_size, GChecksum *checksum,
+                                        GStatBuf *out_stat);
 gboolean nuvashalauncher_fs_file_matches_sha1 (const char *path,
                                                const char *expected_sha1);
 

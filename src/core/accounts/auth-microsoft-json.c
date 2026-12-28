@@ -19,37 +19,30 @@
  * ---------------------------------------------------------- */
 
 /* Parse @json and return its root object. */
-static gboolean
-open_object (const char          *json,
-             gssize               length,
-             JsonParser         **parser,
-             GError             **error)
+static JsonObject *
+open_object (const char *json, gssize length, GError **error)
 {
+  g_autoptr (JsonParser) parser = json_parser_new ();
   g_autoptr (GError) local_error = NULL;
-  JsonNode *root = NULL;
 
-  *parser = json_parser_new ();
-
-  if (!json_parser_load_from_data (*parser, json, length, &local_error))
+  if (!json_parser_load_from_data (parser, json, length, &local_error))
     {
       g_set_error (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_PARSE,
                    "the service answered something that is not a document: "
                    "%s", local_error->message);
-      g_clear_object (parser);
-      return FALSE;
+      return NULL;
     }
 
-  root = json_parser_get_root (*parser);
+  JsonNode *root = json_parser_get_root (parser);
 
   if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
     {
       g_set_error (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_PARSE,
                    "the service answered something that is not a document");
-      g_clear_object (parser);
-      return FALSE;
+      return NULL;
     }
 
-  return TRUE;
+  return json_node_dup_object (root);
 }
 
 #define string_of(obj, m) nuvashalauncher_json_object_dup_string ((obj), (m))
@@ -76,23 +69,21 @@ NuvashaLauncherDeviceCode *
 nuvashalauncher_auth_device_code_from_json (const char *json, gssize length,
                                 GError **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
   g_autofree char *user_code = NULL;
   g_autofree char *verification_uri = NULL;
   g_autofree char *message = NULL;
   g_autofree char *device_code = NULL;
   NuvashaLauncherDeviceCode *code = NULL;
-  JsonObject *object = NULL;
   gint64 expires_in = 0;
   gint64 interval;
 
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  if (!open_object (json, length, &parser, error))
+  g_autoptr (JsonObject) object = open_object (json, length, error);
+  if (!object)
     return NULL;
 
-  object = json_node_get_object (json_parser_get_root (parser));
 
   user_code = string_of (object, "user_code");
   verification_uri = string_of (object, "verification_uri");
@@ -161,17 +152,15 @@ NuvashaLauncherOAuthToken *
 nuvashalauncher_auth_oauth_token_from_json (const char *json, gssize length, gint64 now,
                                 GError **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
   NuvashaLauncherOAuthToken *token = NULL;
-  JsonObject *object = NULL;
 
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  if (!open_object (json, length, &parser, error))
+  g_autoptr (JsonObject) object = open_object (json, length, error);
+  if (!object)
     return NULL;
 
-  object = json_node_get_object (json_parser_get_root (parser));
 
   token = token_from_object (object, now);
   token->refresh_token = string_of (object, "refresh_token");
@@ -192,10 +181,8 @@ gboolean
 nuvashalauncher_auth_polling_error (const char *json, gssize length, gboolean *slow_down,
                          GError **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
   g_autofree char *error_code = NULL;
   g_autofree char *said = NULL;
-  JsonObject *object = NULL;
 
   g_return_val_if_fail (json != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
@@ -203,10 +190,10 @@ nuvashalauncher_auth_polling_error (const char *json, gssize length, gboolean *s
   if (slow_down != NULL)
     *slow_down = FALSE;
 
-  if (!open_object (json, length, &parser, error))
+  g_autoptr (JsonObject) object = open_object (json, length, error);
+  if (!object)
     return TRUE;
 
-  object = json_node_get_object (json_parser_get_root (parser));
   error_code = string_of (object, "error");
   said = string_of (object, "error_description");
 
@@ -309,19 +296,17 @@ NuvashaLauncherXboxToken *
 nuvashalauncher_auth_xbox_token_from_json (const char *json, gssize length,
                                GError **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
   g_autofree char *message = NULL;
   NuvashaLauncherXboxToken *token = NULL;
-  JsonObject *object = NULL;
   gint64 xerr = 0;
 
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  if (!open_object (json, length, &parser, error))
+  g_autoptr (JsonObject) object = open_object (json, length, error);
+  if (!object)
     return NULL;
 
-  object = json_node_get_object (json_parser_get_root (parser));
   token = g_new0 (NuvashaLauncherXboxToken, 1);
   token->token = string_of (object, "Token");
   message = string_of (object, "Message");
@@ -385,18 +370,16 @@ NuvashaLauncherOAuthToken *
 nuvashalauncher_auth_minecraft_token_from_json (const char *json, gssize length,
                                     gint64 now, GError **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
   g_autofree char *message = NULL;
   NuvashaLauncherOAuthToken *token = NULL;
-  JsonObject *object = NULL;
 
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  if (!open_object (json, length, &parser, error))
+  g_autoptr (JsonObject) object = open_object (json, length, error);
+  if (!object)
     return NULL;
 
-  object = json_node_get_object (json_parser_get_root (parser));
   message = string_of (object, "errorMessage");
 
   token = token_from_object (object, now);
@@ -421,7 +404,6 @@ gboolean
 nuvashalauncher_auth_owns_minecraft_from_json (const char *json, gssize length,
                                    GError **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
   JsonNode *items = NULL;
   JsonArray *array = NULL;
   g_autofree char *message = NULL;
@@ -429,12 +411,11 @@ nuvashalauncher_auth_owns_minecraft_from_json (const char *json, gssize length,
   g_return_val_if_fail (json != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (!open_object (json, length, &parser, error))
+  g_autoptr (JsonObject) object = open_object (json, length, error);
+  if (!object)
     return FALSE;
 
   {
-    JsonObject *object = json_node_get_object (json_parser_get_root (parser));
-
     /* The service has used both names over time. Current responses call the
      * collection "entitlements" and its entry field "name"; older
      * responses used "items" and "entitlementName". */
@@ -527,18 +508,16 @@ read_active_skin (NuvashaLauncherMinecraftProfile *profile, JsonArray *skins)
 NuvashaLauncherMinecraftProfile *
 nuvashalauncher_auth_profile_from_json (const char *json, gssize length, GError **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
   g_autofree char *message = NULL;
   NuvashaLauncherMinecraftProfile *profile = NULL;
-  JsonObject *object = NULL;
 
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  if (!open_object (json, length, &parser, error))
+  g_autoptr (JsonObject) object = open_object (json, length, error);
+  if (!object)
     return NULL;
 
-  object = json_node_get_object (json_parser_get_root (parser));
   profile = g_new0 (NuvashaLauncherMinecraftProfile, 1);
   profile->id = string_of (object, "id");
   profile->name = string_of (object, "name");

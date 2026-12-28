@@ -359,18 +359,6 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
   return nuvashalauncher_task_scope_ref (task_scope);
 }
 
-NuvashaLauncherTaskScope *
-nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager *self,
-                                      NuvashaLauncherInstance *source_instance,
-                                      GAsyncReadyCallback callback,
-                                      gpointer user_data)
-{
-  return nuvashalauncher_instance_manager_duplicate_with_options_async (
-    self, source_instance, NULL,
-    NUVASHALAUNCHER_DUPLICATE_ALL & ~NUVASHALAUNCHER_DUPLICATE_STATS,
-    callback, user_data);
-}
-
 NuvashaLauncherInstance *
 nuvashalauncher_instance_manager_duplicate_finish (NuvashaLauncherInstanceManager *self,
                                        GAsyncResult *result,

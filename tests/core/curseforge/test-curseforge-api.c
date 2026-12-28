@@ -11,12 +11,23 @@ static void
 test_murmur2_fingerprint (void)
 {
   /* Whitespace (tab, LF, CR, space) must be stripped before hashing. */
-  const char *a = "hello world";
-  const char *b = "he\tllo\r\n  world ";
-  guint32 ha = nuvashalauncher_curseforge_fingerprint_bytes ((const guint8 *) a, strlen (a));
-  guint32 hb = nuvashalauncher_curseforge_fingerprint_bytes ((const guint8 *) b, strlen (b));
-  g_assert_cmpuint (ha, ==, hb);
-  g_assert_cmpuint (ha, !=, 0);
+  const char *inputs[] = { "hello world", "he\tllo\r\n  world " };
+  g_autoptr (GError) error = NULL;
+  g_autofree char *dir = g_dir_make_tmp ("fingerprint-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree char *path = g_build_filename (dir, "input", NULL);
+
+  for (guint i = 0; i < G_N_ELEMENTS (inputs); i++)
+    {
+      guint32 actual = 0;
+      g_assert_true (g_file_set_contents (path, inputs[i], -1, &error));
+      g_assert_no_error (error);
+      g_assert_true (nuvashalauncher_curseforge_fingerprint_file (path, &actual, &error));
+      g_assert_no_error (error);
+      g_assert_cmpuint (actual, ==, 2824650221u);
+    }
+  g_remove (path);
+  g_rmdir (dir);
 }
 
 static void
@@ -163,7 +174,7 @@ test_streaming_fingerprint_file (void)
   g_assert_true (g_file_set_contents (path, (const char *) buf, (gssize) len, &error));
   g_assert_no_error (error);
 
-  guint32 expected = nuvashalauncher_curseforge_fingerprint_bytes (buf, len);
+  const guint32 expected = 2221985336u; /* From the original in-memory implementation. */
   guint32 actual = 0;
   g_assert_true (nuvashalauncher_curseforge_fingerprint_file (path, &actual, &error));
   g_assert_no_error (error);

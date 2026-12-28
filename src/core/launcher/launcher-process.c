@@ -302,12 +302,6 @@ attach_game_arguments (GSubprocessLauncher *launcher, GPtrArray *argv,
   return TRUE;
 }
 
-gboolean
-nuvashalauncher_launcher_spawn (NuvashaLauncher *self, GPtrArray *argv, GError **error)
-{
-  return nuvashalauncher_launcher_spawn_game (self, argv, 0, error);
-}
-
 static gboolean
 has_nvidia_gpu (void)
 {

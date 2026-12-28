@@ -225,14 +225,6 @@ typedef enum {
   NUVASHALAUNCHER_DUPLICATE_ALL           = 0xFF
 } NuvashaLauncherDuplicateFlags;
 
-/* Copies the files of @source into a fresh directory, registers the
- * copy as "Copy of <name>" with a new id and saves. The copy appears in
- * the list only after its files were copied. */
-NuvashaLauncherTaskScope *nuvashalauncher_instance_manager_duplicate_async (NuvashaLauncherInstanceManager *self,
-                                                     NuvashaLauncherInstance *source,
-                                                     GAsyncReadyCallback callback,
-                                                     gpointer user_data);
-
 NuvashaLauncherTaskScope *nuvashalauncher_instance_manager_duplicate_with_options_async (
                                                      NuvashaLauncherInstanceManager *self,
                                                      NuvashaLauncherInstance *source,

@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "util/json.h"
 #include "loaders.h"
 #include "loaders-private.h"
 
@@ -174,17 +175,17 @@ NuvashaLauncherVersionDescription *
 nuvashalauncher_loaders_profile_from_json (const char *json, gssize length,
                                GError **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
-
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  parser = json_parser_new ();
-
-  if (!json_parser_load_from_data (parser, json, length, error))
-    return NULL;
-
-  return profile_from_root (json_parser_get_root (parser), error);
+  g_autoptr (GError) parse_error = NULL;
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (json, length, &parse_error);
+  if (parse_error)
+    {
+      g_propagate_error (error, g_steal_pointer (&parse_error));
+      return NULL;
+    }
+  return profile_from_root (root, error);
 }
 
 static void

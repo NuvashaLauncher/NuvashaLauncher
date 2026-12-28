@@ -28,6 +28,7 @@ typedef enum {
 } NuvashaLauncherLoader;
 
 #define NUVASHALAUNCHER_WORLD_LEVEL_FILE "level.dat"
+#define NUVASHALAUNCHER_WORLD_ICON_FILE "icon.png"
 #define NUVASHALAUNCHER_SERVERS_FILE "servers.dat"
 #define NUVASHALAUNCHER_SERVERS_BACKUP_FILE NUVASHALAUNCHER_SERVERS_FILE "_old"
 #define NUVASHALAUNCHER_INSTANCE_FILE "instance.json"
@@ -99,15 +100,11 @@ NuvashaLauncherInstance *nuvashalauncher_instance_new_from_json_in_dir (JsonNode
                                                                         const char *directory,
                                                                         GError    **error);
 
-NuvashaLauncherInstance *nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error);
-
 /* (transfer full). The instance must be valid, see
  * nuvashalauncher_instance_validate(). When @include_directory is FALSE, omits
  * "directory" and stores in-instance icons as relative paths (portable instance.json). */
 JsonNode *nuvashalauncher_instance_to_json_portable (NuvashaLauncherInstance *self,
                                                      gboolean                 include_directory);
-
-JsonNode *nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self);
 
 /* TRUE when every field of @self holds a usable value. */
 gboolean nuvashalauncher_instance_validate (NuvashaLauncherInstance *self, GError **error);

@@ -789,7 +789,7 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
 {
   g_autoptr (GFile) file = NULL;
   SkinUpload *upload;
-  gint64 now = g_get_real_time () / 1000000;
+  gint64 now = g_get_real_time () / G_USEC_PER_SEC;
   gint64 mono_now = g_get_monotonic_time () / G_USEC_PER_SEC;
 
   if (self == NULL || self->pending_upload_url == NULL ||
@@ -1009,7 +1009,7 @@ send_pending_cape_change (NuvashaLauncherSkinService *self)
   SoupMessage *message;
   CapeChange *change;
   g_autofree char *cape_id = NULL;
-  gint64 now = g_get_real_time () / 1000000;
+  gint64 now = g_get_real_time () / G_USEC_PER_SEC;
   gint64 mono_now = g_get_monotonic_time () / G_USEC_PER_SEC;
 
   if (self == NULL || self->pending_cape_id == NULL || self->cape_in_flight)
@@ -1095,7 +1095,7 @@ nuvashalauncher_skin_service_delete_active_skin (NuvashaLauncherSkinService *sel
   if (self->account == NULL ||
       self->account->type != NUVASHALAUNCHER_ACCOUNT_MICROSOFT ||
       self->account->access_token == NULL ||
-      !nuvashalauncher_account_token_is_valid (self->account, g_get_real_time () / 1000000))
+      !nuvashalauncher_account_token_is_valid (self->account, g_get_real_time () / G_USEC_PER_SEC))
     return;
 
   message = nuvashalauncher_minecraft_services_message (

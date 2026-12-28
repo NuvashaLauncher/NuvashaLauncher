@@ -461,7 +461,7 @@ seed_survival_worlds_and_servers (CaptureApp *cap, const char *instance_dir)
     {
       g_autofree char *wdir = g_build_filename (saves_dir, worlds[i].folder, NULL);
       g_autofree char *level_dat = g_build_filename (wdir, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
-      g_autofree char *icon_png = g_build_filename (wdir, "icon.png", NULL);
+      g_autofree char *icon_png = g_build_filename (wdir, NUVASHALAUNCHER_WORLD_ICON_FILE, NULL);
       g_mkdir_with_parents (wdir, 0755);
 
       write_world_or_server_icon_png (icon_png, worlds[i].icon_style);

@@ -170,8 +170,9 @@ finish_duplicate (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer 
 }
 
 NuvashaLauncherInstance *
-cli_load_instance (NuvashaLauncherInstanceManager *manager, const char *key)
+cli_load_instance (NuvashaLauncherContext *ctx, const char *key)
 {
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
   g_autoptr (GError) error = NULL;
   NuvashaLauncherInstance *instance = NULL;
 
@@ -186,12 +187,12 @@ int
 cli_duplicate_instance (const char *key, const char *new_name, gboolean json_output)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
-  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (ctx, key);
   if (instance == NULL)
     return 1;
 
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
   AsyncOpData data = { loop, manager, FALSE, NULL };
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_instance_manager_duplicate_with_options_async (
@@ -220,8 +221,7 @@ cli_create_shortcut (const char *key,
                      gboolean json_output)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
-  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (ctx, key);
   if (instance == NULL)
     return 1;
 
@@ -277,12 +277,12 @@ int
 cli_remove_instance (const char *key, gboolean keep_files)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
-  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (ctx, key);
   if (instance == NULL)
     return 1;
 
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
   AsyncOpData data = { loop, manager, FALSE, NULL };
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_instance_manager_delete_async (manager, instance, !keep_files,
@@ -380,8 +380,7 @@ int
 cli_export_instance (const char *key, const char *output_path, const char *format)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
-  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (ctx, key);
   if (instance == NULL)
     return 1;
 

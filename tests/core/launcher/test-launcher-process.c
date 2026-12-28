@@ -8,8 +8,9 @@
  *
  * Nothing here touches the network and nothing needs a display. The
  * process is usually a shell script. The JVM smoke test runs Java itself.
- * Both go through nuvashalauncher_launcher_spawn(), the last step of a game launch. */
+ * Both go through nuvashalauncher_launcher_spawn_game(), the last step of a game launch. */
 
+#include "util/fs.h"
 #include "launcher/launcher-private.h"
 #include "java/java.h"
 
@@ -137,36 +138,6 @@ assert_log_has (NuvashaLauncher *launcher, const char *text)
 
 static char *root;
 
-/* The temporary directory and everything a test wrote in it. */
-static void
-remove_test_dir (const char *path)
-{
-  g_autoptr (GPtrArray) children = g_ptr_array_new_with_free_func (g_free);
-  GDir *dir = g_dir_open (path, 0, NULL);
-  const char *name = NULL;
-
-  if (dir == NULL)
-    return;
-
-  while ((name = g_dir_read_name (dir)) != NULL)
-    g_ptr_array_add (children, g_build_filename (path, name, NULL));
-
-  g_dir_close (dir);
-
-  for (guint i = 0; i < children->len; i++)
-    {
-      const char *child = g_ptr_array_index (children, i);
-
-      if (g_file_test (child, G_FILE_TEST_IS_DIR) &&
-          !g_file_test (child, G_FILE_TEST_IS_SYMLINK))
-        remove_test_dir (child);
-      else
-        g_remove (child);
-    }
-
-  g_rmdir (path);
-}
-
 static NuvashaLauncherInstance *
 new_instance (const char *name)
 {
@@ -252,7 +223,7 @@ test_output_and_clean_exit (void)
     "echo \"second line\" >&2\n"
     "exit 0"));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   g_assert_no_error (error);
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_RUNNING);
 
@@ -346,7 +317,7 @@ test_real_java_launch (void)
     "} }\n", -1, &error));
   g_assert_no_error (error);
   g_ptr_array_add (argv, g_steal_pointer (&source_path));
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   g_assert_no_error (error);
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
   g_assert_cmpint (watch.state, ==, NUVASHALAUNCHER_LAUNCH_STOPPED);
@@ -369,7 +340,7 @@ test_exit_code_makes_a_crash (void)
                                 "echo \"about to die\"\n"
                                 "exit 3"));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_CRASHED);
 
   g_assert_cmpint (watch.state, ==, NUVASHALAUNCHER_LAUNCH_CRASHED);
@@ -412,7 +383,7 @@ test_crash_report_makes_a_crash (void)
     argv = argv_of (write_script ("reported.sh", body));
   }
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_CRASHED);
 
   g_assert_cmpint (watch.state, ==, NUVASHALAUNCHER_LAUNCH_CRASHED);
@@ -444,7 +415,7 @@ test_old_crash_report_does_not_count (void)
 
   argv = argv_of (write_script ("oldreport.sh", "exit 0"));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
 
   g_assert_cmpint (watch.state, ==, NUVASHALAUNCHER_LAUNCH_STOPPED);
@@ -481,7 +452,7 @@ test_child_environment (void)
     "test \"$(pwd)\" = \"$1\" && echo cwd-ok"));
   g_ptr_array_add (argv, g_strdup (nuvashalauncher_launcher_get_game_directory (launcher)));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
 
   assert_log_has (launcher, "[stdout] GDK_BACKEND=unset");
@@ -511,7 +482,7 @@ test_child_inherits_the_rest_of_the_environment (void)
   argv = argv_of (write_script (
     "inherited.sh", "echo \"$NUVASHALAUNCHER_TEST_ENVIRONMENT_MARK\""));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
 
   assert_log_has (launcher, "[stdout] inherited-value");
@@ -540,13 +511,13 @@ test_duplicate_launch_prevention (void)
     "echo \"running\"\n"
     "while true; do sleep 0.05; done"));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   g_assert_no_error (error);
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_RUNNING);
 
   /* While the process of this instance is up, a second one is refused:
      that is what keeps a game from being started twice. */
-  g_assert_false (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_false (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   g_assert_error (error, NUVASHALAUNCHER_LAUNCH_ERROR, NUVASHALAUNCHER_LAUNCH_ERROR_ALREADY_RUNNING);
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_RUNNING);
 
@@ -583,7 +554,7 @@ test_duplicate_launch_prevention (void)
      exactly how the pipeline ends, and a launch that is over is a launch
      that may start again. */
   g_clear_error (&error);
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   g_assert_no_error (error);
   nuvashalauncher_launcher_stop (launcher);
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
@@ -612,7 +583,7 @@ test_stop_ends_the_game (void)
     "echo \"the game is running\"\n"
     "while true; do sleep 0.05; done"));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
 
   /* Wait for the game to say it is up before asking it to stop. */
   watch_for_line (&running, launcher, "the game is running");
@@ -651,7 +622,7 @@ test_stop_forces_a_game_that_ignores_sigterm (void)
     "echo \"the game ignores SIGTERM\"\n"
     "while true; do sleep 0.2; done"));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
 
   watch_for_line (&running, launcher, "the game ignores SIGTERM");
   watch_clear (&running);
@@ -689,7 +660,7 @@ test_line_limit_and_clear (void)
     "while [ $i -le 20010 ]; do echo \"line $i\"; i=$((i + 1)); done\n"
     "exit 0"));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
 
   g_assert_cmpuint (nuvashalauncher_launcher_get_line_count (launcher), ==, 20000);
@@ -767,7 +738,7 @@ test_spawn_failure_is_a_failure (void)
   g_autoptr (GPtrArray) argv = argv_of (g_steal_pointer (&missing));
   g_autoptr (GError) error = NULL;
 
-  g_assert_false (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_false (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   g_assert_nonnull (error);
 
   /* Nothing was started: the launch failed and said why. */
@@ -891,7 +862,7 @@ test_classpath_summary_in_log (void)
   g_ptr_array_add (argv, g_strdup ("/a.jar:/b.jar:/c.jar:/d.jar:/e.jar"));
   g_ptr_array_add (argv, g_strdup ("Main"));
 
-  g_assert_true (nuvashalauncher_launcher_spawn (launcher, argv, &error));
+  g_assert_true (nuvashalauncher_launcher_spawn_game (launcher, argv, 0, &error));
   g_assert_no_error (error);
   watch_until (&watch, launcher, NUVASHALAUNCHER_LAUNCH_STOPPED);
 
@@ -954,7 +925,7 @@ main (void)
   test_classpath_summary_in_log ();
   g_print ("ok - long classpaths are summarized in the launch log\n");
 
-  remove_test_dir (root);
+  nuvashalauncher_fs_remove_tree (root);
   g_clear_pointer (&root, g_free);
 
   return EXIT_SUCCESS;

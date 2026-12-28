@@ -229,7 +229,7 @@ nuvashalauncher_content_apply_pack_metadata (NuvashaLauncherContentFile *file, N
 {
   if (file->path != NULL && g_file_test (file->path, G_FILE_TEST_IS_DIR))
     {
-      g_autofree char *mcmeta_path = g_build_filename (file->path, "pack.mcmeta", NULL);
+      g_autofree char *mcmeta_path = g_build_filename (file->path, NUVASHALAUNCHER_PACK_METADATA_FILE, NULL);
       g_autofree char *pack_png = g_build_filename (file->path, "pack.png", NULL);
       g_autofree char *contents = NULL;
       gsize length = 0;
@@ -248,7 +248,7 @@ nuvashalauncher_content_apply_pack_metadata (NuvashaLauncherContentFile *file, N
       return;
     }
 
-  static const char * const members[] = { "pack.mcmeta", "pack.png" };
+  static const char * const members[] = { NUVASHALAUNCHER_PACK_METADATA_FILE, "pack.png" };
   GByteArray *results[2] = { NULL, NULL };
   g_autoptr (GByteArray) metadata = NULL;
   g_autoptr (GByteArray) icon = NULL;

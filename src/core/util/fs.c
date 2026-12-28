@@ -597,28 +597,26 @@ nuvashalauncher_fs_safe_name (const char *id)
 }
 
 gboolean
-nuvashalauncher_fs_file_matches_sha1 (const char *path,
-                                      const char *expected_sha1)
+nuvashalauncher_fs_verify_sha1 (const char *path, const char *expected_sha1,
+                                gint64 expected_size, GChecksum *checksum, GStatBuf *out_stat)
 {
-  int fd;
-  struct stat st;
-  g_autoptr (GChecksum) checksum = NULL;
-  guint8 buf[65536];
-
   if (path == NULL || expected_sha1 == NULL || *expected_sha1 == '\0')
     return FALSE;
 
-  fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  int fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
   if (fd < 0)
     return FALSE;
 
-  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
+  GStatBuf st;
+  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode) ||
+      (expected_size >= 0 && st.st_size != expected_size))
     {
       close (fd);
       return FALSE;
     }
 
-  checksum = g_checksum_new (G_CHECKSUM_SHA1);
+  guint8 buf[65536];
+  g_checksum_reset (checksum);
   for (;;)
     {
       ssize_t n = read (fd, buf, sizeof buf);
@@ -634,7 +632,18 @@ nuvashalauncher_fs_file_matches_sha1 (const char *path,
     }
 
   close (fd);
-  return g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_sha1) == 0;
+  if (g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_sha1) != 0)
+    return FALSE;
+  if (out_stat)
+    *out_stat = st;
+  return TRUE;
+}
+
+gboolean
+nuvashalauncher_fs_file_matches_sha1 (const char *path, const char *expected_sha1)
+{
+  g_autoptr (GChecksum) checksum = g_checksum_new (G_CHECKSUM_SHA1);
+  return nuvashalauncher_fs_verify_sha1 (path, expected_sha1, -1, checksum, NULL);
 }
 
 void

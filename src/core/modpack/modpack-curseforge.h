@@ -58,11 +58,6 @@ NuvashaLauncherCfModpack *nuvashalauncher_cf_modpack_parse_manifest (const char 
 NuvashaLauncherCfModpack *nuvashalauncher_cf_modpack_read_zip (const char *zip_path,
                                                                GError    **error);
 
-gboolean nuvashalauncher_cf_modpack_extract_overrides (const char *zip_path,
-                                                       const char *overrides_dir,
-                                                       const char *dest_dir,
-                                                       GError    **error);
-
 gboolean nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
                                                                const char  *overrides_dir,
                                                                const char  *dest_dir,

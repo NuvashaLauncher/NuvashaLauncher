@@ -219,8 +219,9 @@ test_duplicate (void)
   AsyncCall call = { 0 };
   call.loop = g_main_loop_new (NULL, FALSE);
 
-   call.operation = nuvashalauncher_instance_manager_duplicate_async (
-     manager, instance, duplicate_finished, &call);
+   call.operation = nuvashalauncher_instance_manager_duplicate_with_options_async (
+     manager, instance, NULL, NUVASHALAUNCHER_DUPLICATE_ALL & ~NUVASHALAUNCHER_DUPLICATE_STATS,
+     duplicate_finished, &call);
   async_call_run (&call);
   g_assert_no_error (call.error);
   g_assert_nonnull (call.result);
@@ -314,8 +315,9 @@ test_duplicate_without_directory (void)
   AsyncCall call = { 0 };
   call.loop = g_main_loop_new (NULL, FALSE);
 
-   call.operation = nuvashalauncher_instance_manager_duplicate_async (
-     manager, instance, duplicate_finished, &call);
+   call.operation = nuvashalauncher_instance_manager_duplicate_with_options_async (
+     manager, instance, NULL, NUVASHALAUNCHER_DUPLICATE_ALL & ~NUVASHALAUNCHER_DUPLICATE_STATS,
+     duplicate_finished, &call);
   async_call_run (&call);
   g_assert_error (call.error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND);
   g_assert_null (call.result);

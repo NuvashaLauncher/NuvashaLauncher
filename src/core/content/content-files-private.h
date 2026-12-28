@@ -9,6 +9,7 @@
 #include <json-glib/json-glib.h>
 
 #define MAX_LOCAL_ARCHIVE_MEMBER_SIZE (1024 * 1024)
+#define NUVASHALAUNCHER_PACK_METADATA_FILE "pack.mcmeta"
 
 void nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file,
                                        NuvashaLauncherContentType type);

@@ -225,7 +225,7 @@ auth_xbox_minecraft_answered (AuthRequest *self)
     }
 
   token = nuvashalauncher_auth_minecraft_token_from_json (self->body, -1,
-                                                          g_get_real_time () / 1000000,
+                                                          g_get_real_time () / G_USEC_PER_SEC,
                                                           &error);
 
   if (token == NULL)

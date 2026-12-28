@@ -440,54 +440,6 @@ asset_index_load_free (AssetIndexLoad *load)
   g_free (load);
 }
 
-static gboolean
-file_matches_sha1 (const char *path, const char *expected_hash,
-                   gint64 expected_size, GChecksum *checksum,
-                   AssetStampEntry *out_stat)
-{
-  int fd = open (path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-  struct stat st;
-  guint8 buf[65536];
-
-  if (fd < 0)
-    return FALSE;
-
-  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
-    {
-      close (fd);
-      return FALSE;
-    }
-
-  /* Quick reject: if size is known and file size does not match, avoid reading */
-  if (expected_size >= 0 && (gint64) st.st_size != expected_size)
-    {
-      close (fd);
-      return FALSE;
-    }
-
-  g_checksum_reset (checksum);
-  for (;;)
-    {
-      ssize_t n = read (fd, buf, sizeof buf);
-      if (n > 0)
-        g_checksum_update (checksum, buf, (gssize) n);
-      else if (n == 0)
-        break;
-      else if (errno != EINTR)
-        {
-          close (fd);
-          return FALSE;
-        }
-    }
-
-  close (fd);
-  if (g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_hash) != 0)
-    return FALSE;
-
-  *out_stat = asset_stamp_from_stat (&st);
-  return TRUE;
-}
-
 typedef struct {
   char *hash;
   char *destination;
@@ -523,9 +475,11 @@ asset_verify_worker (gpointer data, gpointer user_data G_GNUC_UNUSED)
       checksum = g_checksum_new (G_CHECKSUM_SHA1);
       g_private_replace (&asset_verify_checksum_key, checksum);
     }
-  item->verified = file_matches_sha1 (item->destination, item->hash,
-                                      item->expected_size, checksum,
-                                      &item->stat);
+  GStatBuf st;
+  item->verified = nuvashalauncher_fs_verify_sha1 (item->destination, item->hash,
+                                                  item->expected_size, checksum, &st);
+  if (item->verified)
+    item->stat = asset_stamp_from_stat (&st);
 }
 
 static GHashTable *

@@ -199,16 +199,13 @@ GPtrArray *
 nuvashalauncher_modrinth_categories_from_json (const char *json, gssize length,
                                    const char *project_type, GError **error)
 {
-  g_autoptr (JsonParser) parser = json_parser_new ();
   g_autoptr (GError) parse_error = NULL;
-
-  if (!json_parser_load_from_data (parser, json != NULL ? json : "",
-                                   json != NULL ? length : 0, &parse_error))
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (json, length, &parse_error);
+  if (parse_error)
     {
       g_propagate_error (error, g_steal_pointer (&parse_error));
       return NULL;
     }
-
   return nuvashalauncher_modrinth_categories_from_node (
-      json_parser_get_root (parser), project_type, error);
+      root, project_type, error);
 }

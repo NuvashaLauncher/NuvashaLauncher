@@ -84,7 +84,6 @@ gboolean nuvashalauncher_curseforge_mc_version_is_legacy (const char *mc_version
  * Murmur2 fingerprinting (seed 1, whitespace stripped)
  * ---------------------------------------------------------- */
 
-guint32 nuvashalauncher_curseforge_fingerprint_bytes (const guint8 *data, gsize length);
 gboolean nuvashalauncher_curseforge_fingerprint_file (const char *path,
                                                       guint32    *out_fingerprint,
                                                       GError    **error);

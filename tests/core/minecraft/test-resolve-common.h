@@ -20,6 +20,7 @@
 
 #include "minecraft/minecraft-versions.h"
 #include "download/cache.h"
+#include "util/fs.h"
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -213,35 +214,6 @@ cache_stop (void)
 
   g_rmdir (cache_dir);
   g_rmdir (cache_home);
-}
-
-static inline void
-remove_test_dir (const char *path)
-{
-  g_autoptr (GPtrArray) children = g_ptr_array_new_with_free_func (g_free);
-  GDir *dir = g_dir_open (path, 0, NULL);
-  const char *name = NULL;
-
-  if (dir == NULL)
-    return;
-
-  while ((name = g_dir_read_name (dir)) != NULL)
-    g_ptr_array_add (children, g_build_filename (path, name, NULL));
-
-  g_dir_close (dir);
-
-  for (guint i = 0; i < children->len; i++)
-    {
-      const char *child = g_ptr_array_index (children, i);
-
-      if (g_file_test (child, G_FILE_TEST_IS_DIR) &&
-          !g_file_test (child, G_FILE_TEST_IS_SYMLINK))
-        remove_test_dir (child);
-      else
-        g_remove (child);
-    }
-
-  g_rmdir (path);
 }
 
 /* ---------------------------------------------------------- *

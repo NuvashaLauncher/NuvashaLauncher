@@ -220,8 +220,7 @@ static char *
 find_instance_directory (const char *key)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
-  NuvashaLauncherInstanceManager *manager = nuvashalauncher_context_get_instances (ctx);
-  NuvashaLauncherInstance *instance = cli_load_instance (manager, key);
+  NuvashaLauncherInstance *instance = cli_load_instance (ctx, key);
   if (instance == NULL)
     return NULL;
 

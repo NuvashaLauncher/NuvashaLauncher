@@ -173,10 +173,10 @@ test_jvm_args_survive_null (void)
   g_assert_cmpstr (stored, ==, "");
 
   /* The whole point: an instance written after this still reads back. */
-  node = nuvashalauncher_instance_to_json (instance);
+  node = nuvashalauncher_instance_to_json_portable (instance, TRUE);
   g_assert_nonnull (node);
 
-  reloaded = nuvashalauncher_instance_new_from_json (node, &error);
+  reloaded = nuvashalauncher_instance_new_from_json_in_dir (node, NULL, &error);
   g_assert_no_error (error);
   g_assert_nonnull (reloaded);
 
@@ -358,11 +358,11 @@ test_json_round_trip (void)
                 "jvm-args", "-Xmx4G -Xms1G",
                 NULL);
 
-  JsonNode *node = nuvashalauncher_instance_to_json (original);
+  JsonNode *node = nuvashalauncher_instance_to_json_portable (original, TRUE);
   g_assert_nonnull (node);
 
   g_autoptr (NuvashaLauncherInstance) copy =
-    nuvashalauncher_instance_new_from_json (node, &error);
+    nuvashalauncher_instance_new_from_json_in_dir (node, NULL, &error);
   json_node_unref (node);
 
   g_assert_no_error (error);
@@ -434,7 +434,7 @@ test_missing_fields (void)
       JsonNode *node = build_instance_json (required[i]);
 
       g_autoptr (NuvashaLauncherInstance) instance =
-        nuvashalauncher_instance_new_from_json (node, &error);
+        nuvashalauncher_instance_new_from_json_in_dir (node, NULL, &error);
 
       json_node_unref (node);
 
@@ -452,7 +452,7 @@ assert_invalid_instance_json (const char *text)
   g_autoptr (GError) error = NULL;
   g_autoptr (JsonParser) parser = parse_json (text);
   g_autoptr (NuvashaLauncherInstance) instance =
-    nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
+    nuvashalauncher_instance_new_from_json_in_dir (json_parser_get_root (parser), NULL, &error);
   g_assert_null (instance);
   g_assert_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID);
 }
@@ -508,7 +508,7 @@ test_malformed_json (void)
                        TEST_UUID);
     g_autoptr (JsonParser) parser = parse_json (text);
     g_autoptr (NuvashaLauncherInstance) instance =
-      nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
+      nuvashalauncher_instance_new_from_json_in_dir (json_parser_get_root (parser), NULL, &error);
     g_autofree char *jvm_args = NULL;
 
     g_assert_no_error (error);
@@ -527,7 +527,7 @@ test_malformed_json (void)
                        TEST_UUID);
     g_autoptr (JsonParser) parser = parse_json (text);
     g_autoptr (NuvashaLauncherInstance) instance =
-      nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
+      nuvashalauncher_instance_new_from_json_in_dir (json_parser_get_root (parser), NULL, &error);
 
     g_assert_null (instance);
     g_assert_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID);
@@ -552,7 +552,7 @@ test_optional_fields (void)
                      TEST_UUID);
   g_autoptr (JsonParser) parser = parse_json (text);
   g_autoptr (NuvashaLauncherInstance) instance =
-    nuvashalauncher_instance_new_from_json (json_parser_get_root (parser), &error);
+    nuvashalauncher_instance_new_from_json_in_dir (json_parser_get_root (parser), NULL, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (instance);

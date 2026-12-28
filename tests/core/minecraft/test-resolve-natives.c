@@ -62,7 +62,7 @@ test_natives_extraction (void)
 
   g_clear_error (&call.error);
   async_run_clear (&run);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - natives are unpacked, excluded entries are left out\n");
 }
@@ -106,7 +106,7 @@ test_default_exclude (void)
   g_assert_true (g_file_test (path, G_FILE_TEST_EXISTS));
 
   async_run_clear (&run);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - a jar with no exclude list still keeps META-INF out\n");
 }
@@ -201,7 +201,7 @@ test_malicious_jar (void)
   path = g_build_filename (natives, "lib.so", NULL);
   g_assert_true (g_file_test (path, G_FILE_TEST_EXISTS));
 
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - a jar cannot write outside the natives directory\n");
 }
@@ -247,7 +247,7 @@ test_symlinked_directory (void)
   }
 
   g_clear_error (&call.error);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - a symlinked directory of the natives is refused\n");
 }
@@ -312,7 +312,7 @@ test_natives_stamp_reuse_and_invalidation (void)
   g_assert_true (g_file_get_contents (so_path, &text, NULL, NULL));
   g_assert_cmpstr (text, ==, "the lwjgl native");
 
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
   g_print ("ok - natives stamp reuses valid extractions and invalidates on missing output\n");
 }
 

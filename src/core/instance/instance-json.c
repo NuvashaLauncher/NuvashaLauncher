@@ -393,12 +393,6 @@ nuvashalauncher_instance_new_from_json_in_dir (JsonNode   *node,
   return self;
 }
 
-NuvashaLauncherInstance *
-nuvashalauncher_instance_new_from_json (JsonNode *node, GError **error)
-{
-  return nuvashalauncher_instance_new_from_json_in_dir (node, NULL, error);
-}
-
 static void
 add_nonempty_string (JsonBuilder *builder,
                      const char  *member_name,
@@ -512,10 +506,4 @@ nuvashalauncher_instance_to_json_portable (NuvashaLauncherInstance *self,
   json_builder_end_object (builder);
 
   return json_builder_get_root (builder);
-}
-
-JsonNode *
-nuvashalauncher_instance_to_json (NuvashaLauncherInstance *self)
-{
-  return nuvashalauncher_instance_to_json_portable (self, TRUE);
 }

@@ -20,59 +20,6 @@ is_cf_whitespace (guint8 b)
   return b == 9 || b == 10 || b == 13 || b == 32;
 }
 
-guint32
-nuvashalauncher_curseforge_fingerprint_bytes (const guint8 *data, gsize length)
-{
-  const guint32 m = 0x5bd1e995U;
-  const guint32 r = 24U;
-
-  gsize normalized_len = 0;
-  for (gsize i = 0; i < length; i++)
-    {
-      if (!is_cf_whitespace (data[i]))
-        normalized_len++;
-    }
-
-  guint32 h = 1U ^ (guint32) normalized_len;
-  guint32 k = 0;
-  guint shift = 0;
-
-  for (gsize i = 0; i < length; i++)
-    {
-      guint8 b = data[i];
-      if (is_cf_whitespace (b))
-        continue;
-
-      k |= ((guint32) b) << shift;
-      shift += 8;
-
-      if (shift == 32)
-        {
-          k *= m;
-          k ^= k >> r;
-          k *= m;
-
-          h *= m;
-          h ^= k;
-
-          k = 0;
-          shift = 0;
-        }
-    }
-
-  if (shift > 0)
-    {
-      h ^= k;
-      h *= m;
-    }
-
-  h ^= h >> 13;
-  h *= m;
-  h ^= h >> 15;
-
-  return h;
-}
-
 static ssize_t
 read_fingerprint_chunk (int fd, guint8 *buf, gsize capacity, const char *path, GError **error)
 {

@@ -69,7 +69,7 @@ worlds_page_read_world_entry (const char *saves_dir, const char *folder_name)
   w->level_dat_path = g_steal_pointer (&level_dat);
   w->game_type = -1;
 
-  g_autofree char *icon = g_build_filename (w->path, "icon.png", NULL);
+  g_autofree char *icon = g_build_filename (w->path, NUVASHALAUNCHER_WORLD_ICON_FILE, NULL);
   if (g_file_test (icon, G_FILE_TEST_IS_REGULAR))
     w->icon_path = g_steal_pointer (&icon);
 

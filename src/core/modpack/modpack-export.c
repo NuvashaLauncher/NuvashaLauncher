@@ -10,6 +10,7 @@
 #include "modpack.h"
 #include "modpack-private.h"
 #include "content/content-index.h"
+#include "util/archive-reader.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "util/json.h"
@@ -665,7 +666,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
 
   archive = archive_write_new ();
   archive_write_set_format_zip (archive);
-  archive_write_set_bytes_per_block (archive, 64 * 1024);
+  archive_write_set_bytes_per_block (archive, NUVASHALAUNCHER_ARCHIVE_BLOCK_SIZE);
 
   if (archive_write_open_fd (archive, archive_fd) != ARCHIVE_OK)
     {

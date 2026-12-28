@@ -117,7 +117,7 @@ request_new (NuvashaLauncherTaskScope         *scope,
      task. The caller keeps the operation alive until its callback. */
   self->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
   self->scope = scope;
-  self->now = g_get_real_time () / 1000000;
+  self->now = g_get_real_time () / G_USEC_PER_SEC;
   if (options != NULL)
     {
       self->transport = options->transport;
@@ -615,7 +615,7 @@ token_answered (AuthRequest *self)
 
   if (self->status == SOUP_STATUS_OK)
     {
-      token = nuvashalauncher_auth_oauth_token_from_json (self->body, -1, g_get_real_time () / 1000000, &error);
+      token = nuvashalauncher_auth_oauth_token_from_json (self->body, -1, g_get_real_time () / G_USEC_PER_SEC, &error);
 
       if (token == NULL)
         {
