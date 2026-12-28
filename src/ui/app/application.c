@@ -51,6 +51,8 @@ pending_launch_free (gpointer data)
   g_free (req);
 }
 
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (PendingLaunch, pending_launch_free)
+
 struct _NuvashaLauncherApplication {
   AdwApplication parent_instance;
 
@@ -426,6 +428,18 @@ nuvashalauncher_application_open (GApplication *app,
     g_application_activate (app);
 }
 
+static gboolean
+valid_launch_options (const PendingLaunch *req, gboolean importing)
+{
+  gboolean offline = req->offline || req->offline_username != NULL;
+  if (req->launch_id == NULL)
+    return !offline && !req->account_id && !req->server_address && !req->world_name;
+
+  return !importing && !(offline && req->account_id) &&
+         !(req->server_address && req->world_name) &&
+         (!req->offline_username || nuvashalauncher_offline_username_is_valid (req->offline_username));
+}
+
 static int
 nuvashalauncher_application_command_line (GApplication            *app,
                                           GApplicationCommandLine *command_line)
@@ -434,74 +448,44 @@ nuvashalauncher_application_command_line (GApplication            *app,
   GVariantDict *options =
     g_application_command_line_get_options_dict (command_line);
   const char *import_path = NULL;
-  const char *launch_id = NULL;
-  const char *account_id = NULL;
-  g_autofree char *offline_username = NULL;
-  gboolean offline = FALSE;
-  const char *server_address = NULL;
-  const char *world_name = NULL;
+  g_autoptr (PendingLaunch) req = g_new0 (PendingLaunch, 1);
   g_auto (GStrv) arguments = NULL;
   int argument_count = 0;
   g_autoptr (GPtrArray) file_paths = g_ptr_array_new ();
 
   g_variant_dict_lookup (options, "import", "&s", &import_path);
-  g_variant_dict_lookup (options, "launch", "&s", &launch_id);
-  g_variant_dict_lookup (options, "account", "&s", &account_id);
-  g_variant_dict_lookup (options, "offline", "b", &offline);
-  if (g_variant_dict_lookup (options, "username", "s", &offline_username))
-    g_strstrip (offline_username);
-  g_variant_dict_lookup (options, "server", "&s", &server_address);
-  g_variant_dict_lookup (options, "world", "&s", &world_name);
+  g_variant_dict_lookup (options, "launch", "s", &req->launch_id);
+  g_variant_dict_lookup (options, "account", "s", &req->account_id);
+  g_variant_dict_lookup (options, "offline", "b", &req->offline);
+  if (g_variant_dict_lookup (options, "username", "s", &req->offline_username))
+    g_strstrip (req->offline_username);
+  g_variant_dict_lookup (options, "server", "s", &req->server_address);
+  g_variant_dict_lookup (options, "world", "s", &req->world_name);
 
   arguments = g_application_command_line_get_arguments (command_line, &argument_count);
-  for (int i = 1; i < argument_count; i++)
-    if (arguments[i][0] != '-' && nuvashalauncher_modpack_has_archive_suffix (arguments[i]))
-      g_ptr_array_add (file_paths, arguments[i]);
+  if (import_path != NULL)
+    g_ptr_array_add (file_paths, (gpointer) import_path);
+  else
+    for (int i = 1; i < argument_count; i++)
+      if (arguments[i][0] != '-' && nuvashalauncher_modpack_has_archive_suffix (arguments[i]))
+        g_ptr_array_add (file_paths, arguments[i]);
 
-  {
-    guint actions = (launch_id != NULL) + (import_path != NULL || file_paths->len > 0);
-
-    if (actions > 1 ||
-        (account_id != NULL && launch_id == NULL) ||
-        ((offline || offline_username != NULL) && launch_id == NULL) ||
-        (account_id != NULL && (offline || offline_username != NULL)) ||
-        (offline_username != NULL && !nuvashalauncher_offline_username_is_valid (offline_username)) ||
-        ((server_address != NULL || world_name != NULL) && launch_id == NULL) ||
-        (server_address != NULL && world_name != NULL))
-      {
-        g_application_command_line_printerr (
-          command_line,
-          "invalid combination of options; run with --help for usage.\n");
-        return 2;
-      }
-  }
-
-  if (launch_id != NULL)
+  if (!valid_launch_options (req, file_paths->len > 0))
     {
-      PendingLaunch *req = g_new0 (PendingLaunch, 1);
-      req->command_line = g_object_ref (command_line);
-      req->launch_id = g_strdup (launch_id);
-      req->account_id = g_strdup (account_id);
-      req->offline = offline;
-      req->offline_username = g_steal_pointer (&offline_username);
-      req->server_address = g_strdup (server_address);
-      req->world_name = g_strdup (world_name);
+      g_application_command_line_printerr (
+        command_line, "invalid combination of options; run with --help for usage.\n");
+      return 2;
+    }
 
+  if (req->launch_id != NULL)
+    {
+      req->command_line = g_object_ref (command_line);
       if (self->pending_launches == NULL)
         self->pending_launches = g_ptr_array_new_with_free_func (pending_launch_free);
-      g_ptr_array_add (self->pending_launches, req);
+      g_ptr_array_add (self->pending_launches, g_steal_pointer (&req));
 
       ensure_instances_loading (self);
       try_flush_pending_work (self);
-      return 0;
-    }
-
-  if (import_path != NULL)
-    {
-      g_autoptr (GFile) import_file =
-        g_application_command_line_create_file_for_arg (command_line, import_path);
-      g_autofree char *resolved_path = g_file_get_path (import_file);
-      queue_import_file (self, resolved_path != NULL ? resolved_path : import_path);
       return 0;
     }
 

@@ -7,6 +7,7 @@
 #define _GNU_SOURCE
 
 #include "instance.h"
+#include "instance-components.h"
 #include "util/fs.h"
 #include "util/settings.h"
 
@@ -135,29 +136,67 @@ optional_string (const char *value)
 }
 
 static void
-sync_loader_component (NuvashaLauncherInstance *self)
+sync_component (NuvashaLauncherInstance *self, const char *component, const char *version)
 {
-  if (self->components == NULL)
+  if (self->components == NULL || component == NULL)
     return;
+  if (version != NULL)
+    g_hash_table_replace (self->components, g_strdup (component), g_strdup (version));
+  else
+    g_hash_table_remove (self->components, component);
+}
 
-  const char *component = NULL;
-
-  if (self->loader == NUVASHALAUNCHER_LOADER_FABRIC)
-    component = "net.fabricmc.fabric-loader";
-  else if (self->loader == NUVASHALAUNCHER_LOADER_FORGE)
-    component = "net.minecraftforge";
-  else if (self->loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
-    component = "net.neoforged.neoforge";
-  else if (self->loader == NUVASHALAUNCHER_LOADER_QUILT)
-    component = "org.quiltmc.quilt-loader";
-
-  if (component != NULL)
+static void
+set_numeric_property (NuvashaLauncherInstance *self, guint prop_id,
+                      const GValue *value, GParamSpec *pspec)
+{
+  switch (prop_id)
     {
-      if (self->loader_version != NULL)
-        g_hash_table_replace (self->components, g_strdup (component),
-                              g_strdup (self->loader_version));
-      else
-        g_hash_table_remove (self->components, component);
+    case PROP_MEMORY_MIB:
+      self->memory_mib = g_value_get_uint (value);
+      break;
+    case PROP_MIN_MEMORY_MIB:
+      self->min_memory_mib = g_value_get_uint (value);
+      break;
+    case PROP_PERMGEN_MIB:
+      self->permgen_mib = g_value_get_uint (value);
+      break;
+    case PROP_GAME_WIDTH:
+      self->game_width = g_value_get_uint (value);
+      break;
+    case PROP_GAME_HEIGHT:
+      self->game_height = g_value_get_uint (value);
+      break;
+    case PROP_GAME_FULLSCREEN:
+      self->game_fullscreen = g_value_get_int (value);
+      break;
+    case PROP_USE_DEDICATED_GPU:
+      self->use_dedicated_gpu = g_value_get_int (value);
+      break;
+    case PROP_USE_GAMEMODE:
+      self->use_gamemode = g_value_get_int (value);
+      break;
+    case PROP_USE_MANGOHUD:
+      self->use_mangohud = g_value_get_int (value);
+      break;
+    case PROP_PLAY_SECONDS:
+      self->play_seconds = g_value_get_uint64 (value);
+      break;
+    case PROP_LAST_PLAYED_AT:
+      self->last_played_at = g_value_get_int64 (value);
+      break;
+    case PROP_CREATED_AT:
+      self->created_at = g_value_get_int64 (value);
+      break;
+    case PROP_LAUNCH_COUNT:
+      self->launch_count = g_value_get_uint (value);
+      break;
+    case PROP_CRASH_COUNT:
+      self->crash_count = g_value_get_uint (value);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (G_OBJECT (self), prop_id, pspec);
+      break;
     }
 }
 
@@ -193,34 +232,27 @@ nuvashalauncher_instance_set_property (GObject      *object,
     case PROP_MINECRAFT_VERSION:
       g_free (self->minecraft_version);
       self->minecraft_version = g_value_dup_string (value);
-      if (self->components != NULL)
-        {
-          if (self->minecraft_version != NULL)
-            g_hash_table_replace (self->components, g_strdup ("net.minecraft"),
-                                  g_strdup (self->minecraft_version));
-          else
-            g_hash_table_remove (self->components, "net.minecraft");
-        }
+      sync_component (self, NUVASHALAUNCHER_COMPONENT_MINECRAFT, self->minecraft_version);
       break;
 
     case PROP_LOADER:
       if (self->components != NULL)
         {
-          g_hash_table_remove (self->components,
-                               "net.fabricmc.fabric-loader");
-          g_hash_table_remove (self->components, "net.minecraftforge");
-          g_hash_table_remove (self->components,
-                               "net.neoforged.neoforge");
-          g_hash_table_remove (self->components, "org.quiltmc.quilt-loader");
+          g_hash_table_remove (self->components, NUVASHALAUNCHER_COMPONENT_FABRIC);
+          g_hash_table_remove (self->components, NUVASHALAUNCHER_COMPONENT_FORGE);
+          g_hash_table_remove (self->components, NUVASHALAUNCHER_COMPONENT_NEOFORGE);
+          g_hash_table_remove (self->components, NUVASHALAUNCHER_COMPONENT_QUILT);
         }
       self->loader = g_value_get_enum (value);
-      sync_loader_component (self);
+      sync_component (self, nuvashalauncher_instance_component_id_for_loader (self->loader),
+                      self->loader_version);
       break;
 
     case PROP_LOADER_VERSION:
       g_free (self->loader_version);
       self->loader_version = optional_string (g_value_get_string (value));
-      sync_loader_component (self);
+      sync_component (self, nuvashalauncher_instance_component_id_for_loader (self->loader),
+                      self->loader_version);
       break;
 
     case PROP_ICON:
@@ -235,25 +267,10 @@ nuvashalauncher_instance_set_property (GObject      *object,
 
     case PROP_JVM_ARGS:
       g_free (self->jvm_args);
-      /* An instance with no arguments holds an empty string, never a
-       * null. What is here is what gets serialized, and the parser
-       * refuses a null, so storing one writes a file that cannot be read
-       * back and the manager answers by quarantining every instance in
-       * it. */
-      self->jvm_args = g_strdup (g_value_get_string (value) != NULL
-                                    ? g_value_get_string (value) : "");
-      break;
-
-    case PROP_MEMORY_MIB:
-      self->memory_mib = g_value_get_uint (value);
-      break;
-
-    case PROP_MIN_MEMORY_MIB:
-      self->min_memory_mib = g_value_get_uint (value);
-      break;
-
-    case PROP_PERMGEN_MIB:
-      self->permgen_mib = g_value_get_uint (value);
+      /* The instance parser requires a string even when no arguments are set. */
+      self->jvm_args = g_value_dup_string (value);
+      if (self->jvm_args == NULL)
+        self->jvm_args = g_strdup ("");
       break;
 
     case PROP_ACCOUNT_ID:
@@ -261,52 +278,8 @@ nuvashalauncher_instance_set_property (GObject      *object,
       self->account_id = optional_string (g_value_get_string (value));
       break;
 
-    case PROP_GAME_WIDTH:
-      self->game_width = g_value_get_uint (value);
-      break;
-
-    case PROP_GAME_HEIGHT:
-      self->game_height = g_value_get_uint (value);
-      break;
-
-    case PROP_GAME_FULLSCREEN:
-      self->game_fullscreen = g_value_get_int (value);
-      break;
-
-    case PROP_USE_DEDICATED_GPU:
-      self->use_dedicated_gpu = g_value_get_int (value);
-      break;
-
-    case PROP_USE_GAMEMODE:
-      self->use_gamemode = g_value_get_int (value);
-      break;
-
-    case PROP_USE_MANGOHUD:
-      self->use_mangohud = g_value_get_int (value);
-      break;
-
-    case PROP_PLAY_SECONDS:
-      self->play_seconds = g_value_get_uint64 (value);
-      break;
-
-    case PROP_LAST_PLAYED_AT:
-      self->last_played_at = g_value_get_int64 (value);
-      break;
-
-    case PROP_CREATED_AT:
-      self->created_at = g_value_get_int64 (value);
-      break;
-
-    case PROP_LAUNCH_COUNT:
-      self->launch_count = g_value_get_uint (value);
-      break;
-
-    case PROP_CRASH_COUNT:
-      self->crash_count = g_value_get_uint (value);
-      break;
-
     default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+      set_numeric_property (self, prop_id, value, pspec);
       break;
     }
 }

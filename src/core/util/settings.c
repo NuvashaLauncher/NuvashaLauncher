@@ -136,6 +136,41 @@ api_key_is_valid (const char *key)
 }
 
 static void
+load_game_limits (NuvashaLauncherSettings *self)
+{
+  guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
+  const struct {
+    const char *key;
+    guint *target;
+    guint min, max, fallback;
+  } limits[] = {
+    { DEFAULT_MEMORY_MIB_KEY, &self->default_memory_mib, NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB,
+      max_mem, MIN (NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB, max_mem) },
+    { DEFAULT_GAME_WIDTH_KEY, &self->default_game_width, NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH,
+      NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH, NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH },
+    { DEFAULT_GAME_HEIGHT_KEY, &self->default_game_height, NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT,
+      NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT, NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT },
+    { DEFAULT_PERMGEN_MIB_KEY, &self->default_permgen_mib, 0,
+      NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB, NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB },
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (limits); i++)
+    {
+      if (!has_schema_key (self, limits[i].key))
+        continue;
+      guint value = g_settings_get_uint (self->desktop_settings, limits[i].key);
+      *limits[i].target = value >= limits[i].min && value <= limits[i].max
+        ? value : limits[i].fallback;
+    }
+  if (has_schema_key (self, DEFAULT_MIN_MEMORY_MIB_KEY))
+    {
+      guint min_mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MIN_MEMORY_MIB_KEY);
+      if (min_mem > max_mem)
+        min_mem = NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB;
+      self->default_min_memory_mib = MIN (min_mem, self->default_memory_mib);
+    }
+}
+
+static void
 load (NuvashaLauncherSettings *self)
 {
   if (self->desktop_settings == NULL || self->desktop_schema == NULL)
@@ -174,43 +209,11 @@ load (NuvashaLauncherSettings *self)
       else
         self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
     }
-  if (has_schema_key (self, DEFAULT_MEMORY_MIB_KEY))
-    {
-      guint mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MEMORY_MIB_KEY);
-      guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
-      self->default_memory_mib = (mem >= NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB && mem <= max_mem)
-        ? mem : MIN (NUVASHALAUNCHER_SETTINGS_DEFAULT_MEMORY_MIB, max_mem);
-    }
+  load_game_limits (self);
   if (has_schema_key (self, DEFAULT_JVM_ARGS_KEY))
     {
       g_free (self->default_jvm_args);
       self->default_jvm_args = g_settings_get_string (self->desktop_settings, DEFAULT_JVM_ARGS_KEY);
-    }
-  if (has_schema_key (self, DEFAULT_GAME_WIDTH_KEY))
-    {
-      guint w = g_settings_get_uint (self->desktop_settings, DEFAULT_GAME_WIDTH_KEY);
-      self->default_game_width = (w >= NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH && w <= NUVASHALAUNCHER_SETTINGS_MAX_GAME_WIDTH)
-        ? w : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_WIDTH;
-    }
-  if (has_schema_key (self, DEFAULT_GAME_HEIGHT_KEY))
-    {
-      guint h = g_settings_get_uint (self->desktop_settings, DEFAULT_GAME_HEIGHT_KEY);
-      self->default_game_height = (h >= NUVASHALAUNCHER_SETTINGS_MIN_GAME_HEIGHT && h <= NUVASHALAUNCHER_SETTINGS_MAX_GAME_HEIGHT)
-        ? h : NUVASHALAUNCHER_SETTINGS_DEFAULT_GAME_HEIGHT;
-    }
-  if (has_schema_key (self, DEFAULT_MIN_MEMORY_MIB_KEY))
-    {
-      guint min_mem = g_settings_get_uint (self->desktop_settings, DEFAULT_MIN_MEMORY_MIB_KEY);
-      guint max_mem = nuvashalauncher_settings_get_max_memory_mib ();
-      self->default_min_memory_mib = min_mem <= max_mem ? min_mem : NUVASHALAUNCHER_SETTINGS_DEFAULT_MIN_MEMORY_MIB;
-      if (self->default_min_memory_mib > self->default_memory_mib)
-        self->default_min_memory_mib = self->default_memory_mib;
-    }
-  if (has_schema_key (self, DEFAULT_PERMGEN_MIB_KEY))
-    {
-      guint perm = g_settings_get_uint (self->desktop_settings, DEFAULT_PERMGEN_MIB_KEY);
-      self->default_permgen_mib = perm <= NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB
-        ? perm : NUVASHALAUNCHER_SETTINGS_DEFAULT_PERMGEN_MIB;
     }
   if (has_schema_key (self, LOG_PASTE_SERVICE_KEY))
     {
