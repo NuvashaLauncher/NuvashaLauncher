@@ -22,6 +22,13 @@
 
 G_BEGIN_DECLS
 
+static inline void
+nuvashalauncher_icon_cancel_load (GCancellable **load)
+{
+  g_cancellable_cancel (*load);
+  g_clear_object (load);
+}
+
 /* The square every icon of a list is shown in. */
 #define NUVASHALAUNCHER_ICON_SIZE 64
 

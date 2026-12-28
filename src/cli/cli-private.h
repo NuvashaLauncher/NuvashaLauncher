@@ -21,6 +21,11 @@ typedef struct {
 } CliSignalWatch;
 
 typedef struct {
+  CliSignalWatch interrupt;
+  CliSignalWatch terminate;
+} CliScopeSignals;
+
+typedef struct {
   gboolean is_tty;
   gboolean active;
   gint64 last_draw_us;
@@ -31,7 +36,9 @@ typedef struct {
 
 /* cli.c */
 void cli_print_json_builder (JsonBuilder *builder);
-gboolean cli_on_scope_signal (gpointer user_data);
+void cli_watch_scope (CliScopeSignals *signals, NuvashaLauncherTaskScope **scope);
+int cli_scope_signal (const CliScopeSignals *signals);
+int cli_wait_scope (GMainLoop *loop, CliScopeSignals *signals);
 /* Wait for completion and release the caller's scope reference. */
 int cli_run_scope_loop (GMainLoop *loop, NuvashaLauncherTaskScope **scope);
 void cli_progress_init (CliProgressBar *bar);

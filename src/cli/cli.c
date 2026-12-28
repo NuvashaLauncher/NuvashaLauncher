@@ -161,7 +161,7 @@ cli_print_json_builder (JsonBuilder *builder)
   g_print ("%s\n", data);
 }
 
-gboolean
+static gboolean
 cli_on_scope_signal (gpointer user_data)
 {
   CliSignalWatch *watch = user_data;
@@ -177,25 +177,42 @@ cli_on_scope_signal (gpointer user_data)
   return G_SOURCE_REMOVE;
 }
 
+void
+cli_watch_scope (CliScopeSignals *signals, NuvashaLauncherTaskScope **scope)
+{
+  signals->interrupt = (CliSignalWatch) { scope, 0, SIGINT, 0 };
+  signals->terminate = (CliSignalWatch) { scope, 0, SIGTERM, 0 };
+  signals->interrupt.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &signals->interrupt);
+  signals->terminate.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &signals->terminate);
+}
+
+int
+cli_scope_signal (const CliScopeSignals *signals)
+{
+  return signals->interrupt.received_signal != 0
+           ? signals->interrupt.received_signal
+           : signals->terminate.received_signal;
+}
+
+int
+cli_wait_scope (GMainLoop *loop, CliScopeSignals *signals)
+{
+  g_main_loop_run (loop);
+  g_clear_handle_id (&signals->interrupt.source_id, g_source_remove);
+  g_clear_handle_id (&signals->terminate.source_id, g_source_remove);
+  g_clear_pointer (signals->interrupt.scope, nuvashalauncher_task_scope_unref);
+  return cli_scope_signal (signals);
+}
+
 int
 cli_run_scope_loop (GMainLoop *loop, NuvashaLauncherTaskScope **scope)
 {
   if (*scope == NULL)
     return 0;
 
-  CliSignalWatch sigint_watch = { scope, 0, SIGINT, 0 };
-  CliSignalWatch sigterm_watch = { scope, 0, SIGTERM, 0 };
-
-  sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
-  sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
-  g_main_loop_run (loop);
-  g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
-  g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
-  g_clear_pointer (scope, nuvashalauncher_task_scope_unref);
-
-  return sigint_watch.received_signal != 0
-           ? sigint_watch.received_signal
-           : sigterm_watch.received_signal;
+  CliScopeSignals signals;
+  cli_watch_scope (&signals, scope);
+  return cli_wait_scope (loop, &signals);
 }
 
 static gboolean

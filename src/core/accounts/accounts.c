@@ -446,46 +446,37 @@ nuvashalauncher_accounts_flush_finish (NuvashaLauncherAccounts  *self,
 
 typedef struct {
   GMainLoop *loop;
-  gboolean   ok;
-  GError    *error;
+  GAsyncResult *result;
 } SyncWait;
 
 static void
-on_sync_load_done (GObject *source, GAsyncResult *result, gpointer user_data)
+on_sync_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
   SyncWait *wait = user_data;
-  wait->ok = nuvashalauncher_accounts_load_finish (NUVASHALAUNCHER_ACCOUNTS (source),
-                                                   result, &wait->error);
+  wait->result = g_object_ref (result);
   g_main_loop_quit (wait->loop);
 }
 
+static GAsyncResult *
+wait_for_accounts (NuvashaLauncherAccounts *self,
+                   void (*start) (NuvashaLauncherAccounts *, GCancellable *,
+                                  GAsyncReadyCallback, gpointer))
+{
+  g_autoptr (GMainLoop) loop = g_main_loop_new (g_main_context_get_thread_default (), FALSE);
+  SyncWait wait = { .loop = loop };
+  start (self, NULL, on_sync_done, &wait);
+  g_main_loop_run (loop);
+  return wait.result;
+}
+
 gboolean
-nuvashalauncher_accounts_load_sync (NuvashaLauncherAccounts  *self,
-                                    GError                  **error)
+nuvashalauncher_accounts_load_sync (NuvashaLauncherAccounts *self, GError **error)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_ACCOUNTS (self), FALSE);
   g_return_val_if_fail (g_main_depth () == 0, FALSE);
 
-  SyncWait wait = { .loop = g_main_loop_new (g_main_context_get_thread_default (), FALSE) };
-  nuvashalauncher_accounts_load_async (self, NULL, on_sync_load_done, &wait);
-  g_main_loop_run (wait.loop);
-  g_main_loop_unref (wait.loop);
-
-  if (!wait.ok && wait.error != NULL)
-    g_propagate_error (error, wait.error);
-  else if (wait.error != NULL)
-    g_error_free (wait.error);
-
-  return wait.ok;
-}
-
-static void
-on_sync_flush_done (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  SyncWait *wait = user_data;
-  wait->ok = nuvashalauncher_accounts_flush_finish (NUVASHALAUNCHER_ACCOUNTS (source),
-                                                    result, &wait->error);
-  g_main_loop_quit (wait->loop);
+  g_autoptr (GAsyncResult) result = wait_for_accounts (self, nuvashalauncher_accounts_load_async);
+  return nuvashalauncher_accounts_load_finish (self, result, error);
 }
 
 gboolean
@@ -506,17 +497,8 @@ nuvashalauncher_accounts_flush_sync (NuvashaLauncherAccounts  *self,
       return TRUE;
     }
 
-  SyncWait wait = { .loop = g_main_loop_new (g_main_context_get_thread_default (), FALSE) };
-  nuvashalauncher_accounts_flush_async (self, NULL, on_sync_flush_done, &wait);
-  g_main_loop_run (wait.loop);
-  g_main_loop_unref (wait.loop);
-
-  if (!wait.ok && wait.error != NULL)
-    g_propagate_error (error, wait.error);
-  else if (wait.error != NULL)
-    g_error_free (wait.error);
-
-  return wait.ok;
+  g_autoptr (GAsyncResult) result = wait_for_accounts (self, nuvashalauncher_accounts_flush_async);
+  return nuvashalauncher_accounts_flush_finish (self, result, error);
 }
 
 GPtrArray *

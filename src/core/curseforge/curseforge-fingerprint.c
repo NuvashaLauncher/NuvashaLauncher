@@ -11,7 +11,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
-#include <string.h>
+#include <glib/gstdio.h>
 #include <unistd.h>
 
 static inline gboolean
@@ -46,7 +46,7 @@ nuvashalauncher_curseforge_fingerprint_file (const char *path,
   g_return_val_if_fail (out_fingerprint != NULL, FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  int fd = open (path, O_RDONLY | O_CLOEXEC);
+  g_autofd int fd = open (path, O_RDONLY | O_CLOEXEC);
   if (fd < 0)
     {
       int saved = errno;
@@ -57,29 +57,19 @@ nuvashalauncher_curseforge_fingerprint_file (const char *path,
 
   guint8 buf[65536];
   gsize normalized_len = 0;
+  ssize_t n;
 
   /* Pass 1: count non-whitespace bytes without loading the file into RAM. */
-  for (;;)
-    {
-      ssize_t n = read_fingerprint_chunk (fd, buf, sizeof (buf), path, error);
-      if (n < 0)
-        {
-          close (fd);
-          return FALSE;
-        }
-      if (n == 0)
-        break;
-      for (ssize_t i = 0; i < n; i++)
-        {
-          if (!is_cf_whitespace (buf[i]))
-            normalized_len++;
-        }
-    }
+  while ((n = read_fingerprint_chunk (fd, buf, sizeof (buf), path, error)) > 0)
+    for (ssize_t i = 0; i < n; i++)
+      if (!is_cf_whitespace (buf[i]))
+        normalized_len++;
+  if (n < 0)
+    return FALSE;
 
   if (lseek (fd, 0, SEEK_SET) < 0)
     {
       int saved = errno;
-      close (fd);
       g_set_error (error, G_IO_ERROR, g_io_error_from_errno (saved),
                    "Failed to rewind \"%s\": %s", path, g_strerror (saved));
       return FALSE;
@@ -92,41 +82,31 @@ nuvashalauncher_curseforge_fingerprint_file (const char *path,
   guint32 k = 0;
   guint shift = 0;
 
-  for (;;)
-    {
-      ssize_t n = read_fingerprint_chunk (fd, buf, sizeof (buf), path, error);
-      if (n < 0)
-        {
-          close (fd);
-          return FALSE;
-        }
-      if (n == 0)
-        break;
-      for (ssize_t i = 0; i < n; i++)
-        {
-          guint8 b = buf[i];
-          if (is_cf_whitespace (b))
-            continue;
+  while ((n = read_fingerprint_chunk (fd, buf, sizeof (buf), path, error)) > 0)
+    for (ssize_t i = 0; i < n; i++)
+      {
+        guint8 b = buf[i];
+        if (is_cf_whitespace (b))
+          continue;
 
-          k |= ((guint32) b) << shift;
-          shift += 8;
+        k |= ((guint32) b) << shift;
+        shift += 8;
 
-          if (shift == 32)
-            {
-              k *= m;
-              k ^= k >> r;
-              k *= m;
+        if (shift == 32)
+          {
+            k *= m;
+            k ^= k >> r;
+            k *= m;
 
-              h *= m;
-              h ^= k;
+            h *= m;
+            h ^= k;
 
-              k = 0;
-              shift = 0;
-            }
-        }
-    }
-
-  close (fd);
+            k = 0;
+            shift = 0;
+          }
+      }
+  if (n < 0)
+    return FALSE;
 
   if (shift > 0)
     {

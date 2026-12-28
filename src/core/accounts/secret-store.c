@@ -540,6 +540,28 @@ on_search_ready (GObject      *source G_GNUC_UNUSED,
   g_ptr_array_unref (to_retrieve);
 }
 
+#ifdef NUVASHALAUNCHER_TEST_BUILD
+static gboolean
+start_account_file_op (GTask *task, FileOpKind kind, const char *account_id,
+                       const NuvashaLauncherAccount *account)
+{
+  const char *store_file = test_secret_store_file ();
+  if (store_file == NULL)
+    return FALSE;
+
+  FileOpData *op = g_new0 (FileOpData, 1);
+  op->kind = kind;
+  op->path = g_strdup (store_file);
+  if (account != NULL)
+    op->account = nuvashalauncher_account_copy (account);
+  op->account_id = g_strdup (account_id);
+  g_task_set_task_data (task, op, file_op_data_free);
+  g_task_run_in_thread (task, file_op_thread);
+  g_object_unref (task);
+  return TRUE;
+}
+#endif
+
 void
 nuvashalauncher_secret_store_load_async (GCancellable        *cancellable,
                                          GAsyncReadyCallback  callback,
@@ -548,18 +570,8 @@ nuvashalauncher_secret_store_load_async (GCancellable        *cancellable,
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
-  const char *store_file = test_secret_store_file ();
-  if (store_file != NULL)
-    {
-      FileOpData *op = g_new0 (FileOpData, 1);
-      op->kind = FILE_OP_LOAD;
-      op->path = g_strdup (store_file);
-      g_task_set_task_data (task, op, file_op_data_free);
-      g_task_run_in_thread (task, file_op_thread);
-      g_object_unref (task);
-      return;
-    }
-
+  if (start_account_file_op (task, FILE_OP_LOAD, NULL, NULL))
+    return;
 #endif
   SecretLoadState *state = g_new0 (SecretLoadState, 1);
   state->task = task;
@@ -637,19 +649,8 @@ nuvashalauncher_secret_store_save_account_async (const NuvashaLauncherAccount *a
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
-  const char *store_file = test_secret_store_file ();
-  if (store_file != NULL)
-    {
-      FileOpData *op = g_new0 (FileOpData, 1);
-      op->kind = FILE_OP_SAVE_ACCOUNT;
-      op->path = g_strdup (store_file);
-      op->account = nuvashalauncher_account_copy (account);
-      g_task_set_task_data (task, op, file_op_data_free);
-      g_task_run_in_thread (task, file_op_thread);
-      g_object_unref (task);
-      return;
-    }
-
+  if (start_account_file_op (task, FILE_OP_SAVE_ACCOUNT, NULL, account))
+    return;
 #endif
   char *payload = account_payload (account);
   secret_password_store (account_schema_for_store (), SECRET_COLLECTION_DEFAULT,
@@ -667,25 +668,6 @@ nuvashalauncher_secret_store_save_account_finish (GAsyncResult  *result,
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
-#ifdef NUVASHALAUNCHER_TEST_BUILD
-static gboolean
-start_account_file_op (GTask *task, FileOpKind kind, const char *account_id)
-{
-  const char *store_file = test_secret_store_file ();
-  if (store_file == NULL)
-    return FALSE;
-
-  FileOpData *op = g_new0 (FileOpData, 1);
-  op->kind = kind;
-  op->path = g_strdup (store_file);
-  op->account_id = g_strdup (account_id);
-  g_task_set_task_data (task, op, file_op_data_free);
-  g_task_run_in_thread (task, file_op_thread);
-  g_object_unref (task);
-  return TRUE;
-}
-#endif
-
 void
 nuvashalauncher_secret_store_save_active_async (const char          *account_id,
                                                 GCancellable        *cancellable,
@@ -697,7 +679,7 @@ nuvashalauncher_secret_store_save_active_async (const char          *account_id,
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
-  if (start_account_file_op (task, FILE_OP_SAVE_ACTIVE, account_id))
+  if (start_account_file_op (task, FILE_OP_SAVE_ACTIVE, account_id, NULL))
     return;
 #endif
   secret_password_store (active_schema_for_store (), SECRET_COLLECTION_DEFAULT,
@@ -725,7 +707,7 @@ nuvashalauncher_secret_store_remove_account_async (const char          *account_
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
-  if (start_account_file_op (task, FILE_OP_REMOVE_ACCOUNT, account_id))
+  if (start_account_file_op (task, FILE_OP_REMOVE_ACCOUNT, account_id, NULL))
     return;
 #endif
   secret_password_clear (account_schema_for_store (), cancellable,
@@ -749,18 +731,8 @@ nuvashalauncher_secret_store_clear_active_async (GCancellable        *cancellabl
   GTask *task = g_task_new (NULL, cancellable, callback, user_data);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
-  const char *store_file = test_secret_store_file ();
-  if (store_file != NULL)
-    {
-      FileOpData *op = g_new0 (FileOpData, 1);
-      op->kind = FILE_OP_CLEAR_ACTIVE;
-      op->path = g_strdup (store_file);
-      g_task_set_task_data (task, op, file_op_data_free);
-      g_task_run_in_thread (task, file_op_thread);
-      g_object_unref (task);
-      return;
-    }
-
+  if (start_account_file_op (task, FILE_OP_CLEAR_ACTIVE, NULL, NULL))
+    return;
 #endif
   secret_password_clear (active_schema_for_store (), cancellable,
                          on_clear_ready, task,

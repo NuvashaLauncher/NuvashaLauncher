@@ -189,17 +189,24 @@ require_registered (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstanc
   return FALSE;
 }
 
+/* Return an owned scope. Only hand off the task when work can start. */
 static NuvashaLauncherTaskScope *
-begin_instance_operation (GTask *task, NuvashaLauncherInstance *instance)
+begin_instance_operation (NuvashaLauncherInstanceManager *self,
+                          NuvashaLauncherInstance *instance,
+                          GAsyncReadyCallback callback, gpointer user_data,
+                          GTask **out_task)
 {
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
+
+  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
   nuvashalauncher_task_scope_attach_task (task);
-  NuvashaLauncherTaskScope *task_scope = nuvashalauncher_task_scope_peek_attached (task);
+  NuvashaLauncherTaskScope *task_scope = nuvashalauncher_task_scope_from_task (task);
   if (nuvashalauncher_instance_is_updating_modpack (instance))
-    {
-      nuvashalauncher_task_scope_return_error (task_scope,
-        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
-      return NULL;
-    }
+    nuvashalauncher_task_scope_return_error (task_scope,
+      g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
+  else
+    *out_task = g_steal_pointer (&task);
   return task_scope;
 }
 
@@ -212,15 +219,11 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
                                       GAsyncReadyCallback callback,
                                       gpointer user_data)
 {
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (source_instance), NULL);
-
-  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
-  NuvashaLauncherTaskScope *task_scope = begin_instance_operation (task, source_instance);
-  if (task_scope == NULL)
-    return nuvashalauncher_task_scope_from_task (task);
-  if (!require_registered (self, source_instance, task_scope))
-    return nuvashalauncher_task_scope_ref (task_scope);
+  g_autoptr (GTask) task = NULL;
+  NuvashaLauncherTaskScope *task_scope =
+    begin_instance_operation (self, source_instance, callback, user_data, &task);
+  if (task == NULL || !require_registered (self, source_instance, task_scope))
+    return task_scope;
 
   g_autofree char *source_name = instance_name (source_instance);
   g_autofree char *source_directory = instance_directory (source_instance);
@@ -255,7 +258,7 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
    if (!check_instance_directory (self, directory, NULL, &canonical, &local_error))
      {
        nuvashalauncher_task_scope_return_error (task_scope, g_steal_pointer (&local_error));
-       return nuvashalauncher_task_scope_ref (task_scope);
+       return task_scope;
      }
 
   g_free (directory);
@@ -268,7 +271,7 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
    if (copy == NULL)
      {
        nuvashalauncher_task_scope_return_error (task_scope, g_steal_pointer (&local_error));
-        return nuvashalauncher_task_scope_ref (task_scope);
+        return task_scope;
      }
 
   if (icon != NULL && source_directory != NULL && g_str_has_prefix (icon, source_directory))
@@ -328,7 +331,7 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
                      NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO,
                      "cannot create \"%s\": %s",
                      self->instances_dir, instances_error->message));
-        return nuvashalauncher_task_scope_ref (task_scope);
+        return task_scope;
     }
 
   char *stage = nuvashalauncher_fs_make_temporary_directory (
@@ -336,7 +339,7 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
   if (stage == NULL)
     {
       nuvashalauncher_task_scope_return_error (task_scope, g_steal_pointer (&local_error));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return task_scope;
     }
 
   DuplicateData *data = g_new0 (DuplicateData, 1);
@@ -356,7 +359,7 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
     duplicate_copy_ready, data);
   nuvashalauncher_task_scope_follow_cancellable (
     data->copy_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));
-  return nuvashalauncher_task_scope_ref (task_scope);
+  return task_scope;
 }
 
 NuvashaLauncherInstance *
@@ -462,16 +465,11 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
                                    GAsyncReadyCallback callback,
                                    gpointer user_data)
 {
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
-
-  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
-  NuvashaLauncherTaskScope *task_scope = begin_instance_operation (task, instance);
-  if (task_scope == NULL)
-    return nuvashalauncher_task_scope_from_task (task);
-
-  if (!require_registered (self, instance, task_scope))
-    return nuvashalauncher_task_scope_ref (task_scope);
+  g_autoptr (GTask) task = NULL;
+  NuvashaLauncherTaskScope *task_scope =
+    begin_instance_operation (self, instance, callback, user_data, &task);
+  if (task == NULL || !require_registered (self, instance, task_scope))
+    return task_scope;
 
   if (!delete_directory)
     {
@@ -482,7 +480,7 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
        else
          nuvashalauncher_task_scope_return_boolean (task_scope, TRUE);
 
-       return nuvashalauncher_task_scope_ref (task_scope);
+       return task_scope;
     }
 
   g_autofree char *directory = instance_directory (instance);
@@ -499,7 +497,7 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
                                         nuvashalauncher_task_scope_get_cancellable (task_scope),
                                         delete_directory_ready,
                                         data);
-  return nuvashalauncher_task_scope_ref (task_scope);
+  return task_scope;
 }
 
 gboolean
@@ -764,13 +762,11 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
                                              GAsyncReadyCallback callback,
                                              gpointer user_data)
 {
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
-
-  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
-  NuvashaLauncherTaskScope *task_scope = begin_instance_operation (task, instance);
-  if (task_scope == NULL)
-    return nuvashalauncher_task_scope_from_task (task);
+  g_autoptr (GTask) task = NULL;
+  NuvashaLauncherTaskScope *task_scope =
+    begin_instance_operation (self, instance, callback, user_data, &task);
+  if (task == NULL)
+    return task_scope;
 
   g_autofree char *path = NULL;
   g_autofree char *old_directory = NULL;
@@ -780,7 +776,7 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
                                                  &path, &local_error))
     {
        nuvashalauncher_task_scope_return_error (task_scope, g_steal_pointer (&local_error));
-       return nuvashalauncher_task_scope_ref (task_scope);
+       return task_scope;
     }
 
   g_object_get (instance, "directory", &old_directory, NULL);
@@ -814,11 +810,11 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
        if (!nuvashalauncher_fs_make_directory (data->new_directory, 0755, &local_error))
          {
            move_return_error (data, g_steal_pointer (&local_error));
-           return nuvashalauncher_task_scope_ref (task_scope);
+           return task_scope;
          }
 
       finish_local_move (data, FALSE);
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return task_scope;
     }
 
   /* Fast path: atomic same-filesystem rename() on the main thread (O(1)
@@ -826,7 +822,7 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
   if (g_rename (data->old_directory, data->new_directory) == 0)
     {
       finish_local_move (data, TRUE);
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return task_scope;
     }
 
   {
@@ -839,7 +835,7 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
                      data->old_directory, data->new_directory,
                      g_strerror (saved_errno));
         move_return_error (data, g_steal_pointer (&local_error));
-        return nuvashalauncher_task_scope_ref (task_scope);
+        return task_scope;
       }
   }
 
@@ -851,7 +847,7 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
     nuvashalauncher_task_scope_follow_cancellable (
       data->copy_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));
   }
-  return nuvashalauncher_task_scope_ref (task_scope);
+  return task_scope;
 }
 
 gboolean

@@ -244,11 +244,7 @@ server_row_widgets_free (gpointer data)
   if (rw == NULL)
     return;
 
-  if (rw->icon_cancellable != NULL)
-    {
-      g_cancellable_cancel (rw->icon_cancellable);
-      g_clear_object (&rw->icon_cancellable);
-    }
+  nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
   g_clear_signal_handler (&rw->changed_handler, rw->item);
   g_clear_object (&rw->item);
   g_clear_pointer (&rw->bound_icon_b64, g_free);
@@ -281,8 +277,7 @@ sync_server_row (ServerRowWidgets *rw)
 
   if (!rw->icon_bound || g_strcmp0 (rw->bound_icon_b64, s->icon_b64) != 0)
     {
-      g_cancellable_cancel (rw->icon_cancellable);
-      g_clear_object (&rw->icon_cancellable);
+      nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
       rw->icon_cancellable = g_cancellable_new ();
       g_clear_pointer (&rw->bound_icon_b64, g_free);
       rw->bound_icon_b64 = g_strdup (s->icon_b64);
@@ -475,8 +470,7 @@ server_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   if (rw == NULL)
     return;
 
-  g_cancellable_cancel (rw->icon_cancellable);
-  g_clear_object (&rw->icon_cancellable);
+  nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
   g_clear_pointer (&rw->bound_icon_b64, g_free);
   rw->icon_bound = FALSE;
   nuvashalauncher_icon_widget_clear (rw->icon);

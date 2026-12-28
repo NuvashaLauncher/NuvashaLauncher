@@ -24,15 +24,13 @@ typedef struct {
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherDeviceCode *code;
   int exit_code;
-  CliSignalWatch *sigint_watch;
-  CliSignalWatch *sigterm_watch;
+  CliScopeSignals signals;
 } SignInData;
 
 static gboolean
 sign_in_interrupted (SignInData *data)
 {
-  if ((data->sigint_watch != NULL && data->sigint_watch->received_signal != 0) ||
-      (data->sigterm_watch != NULL && data->sigterm_watch->received_signal != 0))
+  if (cli_scope_signal (&data->signals) != 0)
     {
       g_main_loop_quit (data->loop);
       return TRUE;
@@ -128,23 +126,11 @@ int
 cli_sign_in_microsoft (void)
 {
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
-  SignInData data = { loop, NULL, NULL, 1, NULL, NULL };
-  CliSignalWatch sigint_watch = { &data.scope, 0, SIGINT, 0 };
-  CliSignalWatch sigterm_watch = { &data.scope, 0, SIGTERM, 0 };
-  data.sigint_watch = &sigint_watch;
-  data.sigterm_watch = &sigterm_watch;
-  sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
-  sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
+  SignInData data = { .loop = loop, .exit_code = 1 };
+  cli_watch_scope (&data.signals, &data.scope);
 
   data.scope = nuvashalauncher_auth_device_code_async (on_cli_device_code_ready, &data);
-  g_main_loop_run (loop);
-
-  int sig = sigint_watch.received_signal != 0
-              ? sigint_watch.received_signal
-              : sigterm_watch.received_signal;
-  g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
-  g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
-  g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
+  int sig = cli_wait_scope (loop, &data.signals);
   g_clear_pointer (&data.code, nuvashalauncher_device_code_free);
   return sig != 0 ? 128 + sig : data.exit_code;
 }
@@ -157,8 +143,7 @@ typedef struct {
   CliProgressBar progress;
   int major;
   int exit_code;
-  CliSignalWatch *sigint_watch;
-  CliSignalWatch *sigterm_watch;
+  CliScopeSignals signals;
 } DownloadJavaData;
 
 static void
@@ -216,8 +201,7 @@ on_cli_java_download_list_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (GPtrArray) releases =
     nuvashalauncher_java_download_list_finish (result, &error);
 
-  if ((data->sigint_watch != NULL && data->sigint_watch->received_signal != 0) ||
-      (data->sigterm_watch != NULL && data->sigterm_watch->received_signal != 0))
+  if (cli_scope_signal (&data->signals) != 0)
     {
       g_main_loop_quit (data->loop);
       return;
@@ -288,25 +272,13 @@ cli_download_java_headless (const char *major_str)
   NuvashaLauncherDownloadService *service =
     nuvashalauncher_download_service_new ();
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
-  DownloadJavaData data = { loop, service, NULL, NULL, { 0 }, (int) parsed, 1, NULL, NULL };
+  DownloadJavaData data = { .loop = loop, .service = service, .major = (int) parsed, .exit_code = 1 };
   cli_progress_init (&data.progress);
-  CliSignalWatch sigint_watch = { &data.scope, 0, SIGINT, 0 };
-  CliSignalWatch sigterm_watch = { &data.scope, 0, SIGTERM, 0 };
-  data.sigint_watch = &sigint_watch;
-  data.sigterm_watch = &sigterm_watch;
-  sigint_watch.source_id = g_unix_signal_add (SIGINT, cli_on_scope_signal, &sigint_watch);
-  sigterm_watch.source_id = g_unix_signal_add (SIGTERM, cli_on_scope_signal, &sigterm_watch);
+  cli_watch_scope (&data.signals, &data.scope);
 
   data.scope = nuvashalauncher_java_download_list_async (
     service, NULL, on_cli_java_download_list_ready, &data);
-  g_main_loop_run (loop);
-
-  int sig = sigint_watch.received_signal != 0
-              ? sigint_watch.received_signal
-              : sigterm_watch.received_signal;
-  g_clear_handle_id (&sigint_watch.source_id, g_source_remove);
-  g_clear_handle_id (&sigterm_watch.source_id, g_source_remove);
-  g_clear_pointer (&data.scope, nuvashalauncher_task_scope_unref);
+  int sig = cli_wait_scope (loop, &data.signals);
   g_clear_pointer (&data.release, nuvashalauncher_java_release_free);
   nuvashalauncher_download_service_free (service);
   return sig != 0 ? 128 + sig : data.exit_code;
